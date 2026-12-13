@@ -490,13 +490,32 @@ public final class McSlimeWorldgen {
                 BlockPos pos = origin.above(dy);
                 BlockState below = level.getBlockState(pos.below());
                 if (isReplaceableAir(level, pos) && below.getFluidState().isEmpty() && below.isSolidRender()
-                        && !isOnLandmark(level, pos)) {
+                        && flatFooting(level, pos) && !isOnLandmark(level, pos)) {
                     if (nodeNearby(level, pos)) return false;
                     level.setBlock(pos, state, 2);
                     return true;
                 }
             }
             return false;
+        }
+
+        /**
+         * The node's model is wider than its block, so on a slope part of it hangs in the air (user: 資源點還會在斜的坡上
+         * 生成導致他的模型懸空): all eight blocks round its footing must be solid at the same level, with open space
+         * above them (no step up or down anywhere under the model).
+         */
+        private static boolean flatFooting(WorldGenLevel level, BlockPos pos) {
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    q.set(pos.getX() + dx, pos.getY() - 1, pos.getZ() + dz);
+                    BlockState g = level.getBlockState(q);
+                    if (!g.getFluidState().isEmpty() || !g.isSolidRender()) return false;
+                    q.set(pos.getX() + dx, pos.getY(), pos.getZ() + dz);
+                    if (!isReplaceableAir(level, q)) return false;
+                }
+            }
+            return true;
         }
 
         /** True when another resource node stands within {@link #NODE_SPACING} blocks (and 4 up or down) of {@code pos}. */

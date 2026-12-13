@@ -401,7 +401,9 @@ public final class ArchipelagoTerrain {
 
             @Override
             public double worldWater(int x, int z) {
-                return topologyY(x, z) < ArchipelagoTopology.SEA_LEVEL ? ArchipelagoTopology.SEA_LEVEL - BASE_Y : -1;
+                // the sea lies flat at sea level wherever the ground dips under it, not only where the topology's own
+                // column was sea: per-column on/off left dry pits and steps in the beach water (user: 海灘有水面沒填平)
+                return ArchipelagoTopology.SEA_LEVEL - BASE_Y;
             }
         };
     }
@@ -450,6 +452,7 @@ public final class ArchipelagoTerrain {
             }
             if (!present) continue;
             Sculpt s = b.fields[zone.ordinal()].sculpt(cx0, cz0, cx0 + 15, cz0 + 15, feather(zone));
+            java.util.Set<Long> drained = perchedLeaks(b, zone, s, cx0, cz0);
             for (int i = 0; i < 256; i++) {
                 if (owner[i] != zone) continue;
                 int lx = i & 15, lz = i >> 4, x = cx0 + lx, z = cz0 + lz;
@@ -457,7 +460,9 @@ public final class ArchipelagoTerrain {
                 for (int y = worldSurface.getFirstAvailable(lx, lz); y > top; y--) set(chunk, lx, y, lz, air, oceanFloor, worldSurface);
                 for (int y = top; y >= BASE_Y; y--) {
                     Mat m = s.get(x, y - BASE_Y, z);
-                    BlockState st = m == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea : TerrainKitBuilder.stateAt(s, pal, x, y - BASE_Y, z);
+                    BlockState st = m == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea
+                            : m.fluid() && drained.contains(BlockPos.asLong(x, y, z)) ? air
+                            : TerrainKitBuilder.stateAt(s, pal, x, y - BASE_Y, z);
                     set(chunk, lx, y, lz, st, oceanFloor, worldSurface);
                     if (!st.getFluidState().isEmpty()) {
                         pp.set(x, y, z);
@@ -466,6 +471,58 @@ public final class ArchipelagoTerrain {
                 }
             }
         }
+    }
+
+    /** How far round the chunk {@link #perchedLeaks} looks, so a pool or channel crossing the border drains the same in both chunks. */
+    private static final int LEAK_MARGIN = 12;
+
+    /**
+     * Fluid above sea level that cannot stay put: over air, or beside open air, it would run down the hill or off the
+     * island as a falling sheet (user: 懸浮的原版水環會流動的問題(他只會直接流到底部)). Leaking cells are drained, and
+     * the cells next to them re-checked, until what is left is held on every side. Worked on a window
+     * {@link #LEAK_MARGIN} wider than the chunk (windows agree where they overlap), so neighbouring chunks drain alike.
+     * Returns the drained cells of the chunk as world block positions.
+     */
+    private static java.util.Set<Long> perchedLeaks(Bound b, Zone zone, Sculpt chunkWindow, int cx0, int cz0) {
+        int sea = ArchipelagoTopology.SEA_LEVEL - BASE_Y;
+        boolean any = false;
+        for (int x = cx0; x <= cx0 + 15 && !any; x++)
+            for (int z = cz0; z <= cz0 + 15 && !any; z++)
+                for (int y = sea + 1; y < chunkWindow.height; y++)
+                    if (chunkWindow.get(x, y, z).fluid()) { any = true; break; }
+        if (!any) return java.util.Set.of();
+        int m = LEAK_MARGIN;
+        Sculpt w = b.fields[zone.ordinal()].sculpt(cx0 - m, cz0 - m, cx0 + 15 + m, cz0 + 15 + m, feather(zone));
+        java.util.Set<Long> gone = new java.util.HashSet<>();
+        java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+        for (int x = w.x0; x <= w.x1; x++)
+            for (int z = w.z0; z <= w.z1; z++)
+                for (int y = sea + 1; y < w.height; y++)
+                    if (w.get(x, y, z).fluid()) todo.add(new int[]{x, y, z});
+        int[][] around = {{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        while (!todo.isEmpty()) {
+            int[] c = todo.poll();
+            long key = BlockPos.asLong(c[0], c[1], c[2]);
+            if (gone.contains(key) || !w.get(c[0], c[1], c[2]).fluid()) continue;
+            boolean leaks = false;
+            for (int[] d : around) {
+                int nx = c[0] + d[0], ny = c[1] + d[1], nz = c[2] + d[2];
+                if (!w.inside(nx, ny, nz)) continue;   // past the window: assumed held (the next window decides)
+                Mat n = w.get(nx, ny, nz);
+                boolean open = gone.contains(BlockPos.asLong(nx, ny, nz)) || n == Mat.AIR;   // plants on a bank count as held
+                if (open) { leaks = true; break; }
+            }
+            if (!leaks) continue;
+            gone.add(key);
+            for (int[] d : around) todo.add(new int[]{c[0] - d[0], c[1] - d[1], c[2] - d[2]});   // whoever leaned on it
+            todo.add(new int[]{c[0], c[1] + 1, c[2]});
+        }
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        for (long k : gone) {
+            int x = BlockPos.getX(k), z = BlockPos.getZ(k);
+            if (x >= cx0 && x <= cx0 + 15 && z >= cz0 && z <= cz0 + 15) out.add(BlockPos.asLong(x, BlockPos.getY(k) + BASE_Y, z));
+        }
+        return out;
     }
 
     private static void set(ChunkAccess chunk, int lx, int y, int lz, BlockState st, Heightmap a, Heightmap b) {

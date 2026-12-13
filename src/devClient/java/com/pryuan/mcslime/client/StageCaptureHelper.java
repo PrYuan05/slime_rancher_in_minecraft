@@ -64,7 +64,7 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)   // Sky-lighting session: L6 light (night plan C) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -161,7 +161,7 @@ public final class StageCaptureHelper {
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
-                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) {
+                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -431,6 +431,8 @@ public final class StageCaptureHelper {
             tickStageStorySites(mc, server, t);      // 材質 session: every map data node and story portal where the world put it
         } else if ("review_region_map".equals(CAPTURE_STAGE)) {
             tickStageRegionMap(mc, server, t);       // the M region map: none / two / all nodes revealed, clouds clearing, labyrinth map
+        } else if ("review_water_fix".equals(CAPTURE_STAGE)) {
+            tickStageWaterFix(mc, server, t);        // overworld water / node fix: before-after (MCSLIME_CAPTURE_SEED=777, MCSLIME_WF_TAG, MCSLIME_WF_SPOTS)
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
@@ -9334,6 +9336,127 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_SC_TAG", "after");
         if (local == SC_STEP - 20) grab(mc, "sc_" + tag + "_" + String.format("%02d", i + 1) + "_" + names[i] + ".png");
+    }
+
+    // Overworld water / resource node fix, before-after (MCSLIME_CAPTURE_STAGE=review_water_fix, MCSLIME_CAPTURE_SEED=777).
+    // Scans the island round spawn for: dry pits below sea level next to the sea, water above sea level with air under
+    // or beside it, and resource nodes whose 3x3 footing is not flat. Logs the counts; the first run (MCSLIME_WF_SPOTS
+    // file absent) writes the spots it shoots so the second run shoots the very same places.
+    private static final int WF_R = 416, WF_STEP = 200;
+    private static final java.util.List<BlockPos> wfSpots = new java.util.ArrayList<>();
+    private static final java.util.List<String> wfNames = new java.util.ArrayList<>();
+    private static volatile boolean wfReady;
+    private static int wfT0 = -1;
+
+    private static boolean wfFlat(ServerLevel lv, BlockPos n) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos g = n.offset(dx, -1, dz);
+            var gs = lv.getBlockState(g);
+            if (!gs.getFluidState().isEmpty() || !gs.isSolidRender()) return false;
+        }
+        return true;
+    }
+
+    private static void tickStageWaterFix(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        String tag = System.getenv().getOrDefault("MCSLIME_WF_TAG", "after");
+        if (t == 30) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            int sea = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.SEA_LEVEL;
+            java.util.List<BlockPos> pits = new java.util.ArrayList<>(), leaks = new java.util.ArrayList<>(), bad = new java.util.ArrayList<>();
+            int nodes = 0;
+            for (int cx = -WF_R >> 4; cx <= WF_R >> 4; cx++) for (int cz = -WF_R >> 4; cz <= WF_R >> 4; cz++) {
+                var ch = lv.getChunk(cx, cz);
+                for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+                    int x = (cx << 4) + lx, z = (cz << 4) + lz;
+                    int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1;
+                    BlockPos tp = new BlockPos(x, top, z);
+                    var ts = lv.getBlockState(tp);
+                    if (top < sea && ts.getFluidState().isEmpty()) {   // dry ground under sea level: a pit if the sea is near
+                        boolean nearSea = false;
+                        for (int d = -3; d <= 3 && !nearSea; d++)
+                            for (int e = -3; e <= 3 && !nearSea; e++)
+                                nearSea = !lv.getFluidState(new BlockPos(x + d, sea, z + e)).isEmpty();
+                        if (nearSea) pits.add(tp);
+                    }
+                    for (int y = sea + 1; y <= top + 1; y++) {
+                        BlockPos p = new BlockPos(x, y, z);
+                        if (lv.getFluidState(p).isEmpty()) continue;
+                        boolean leak = lv.getBlockState(p.below()).isAir();
+                        for (var dir : net.minecraft.core.Direction.Plane.HORIZONTAL) leak |= lv.getBlockState(p.relative(dir)).isAir()
+                                && lv.getFluidState(p).isSource();
+                        if (!lv.getFluidState(p).isSource()) leak = true;   // flowing water = it ran somewhere
+                        if (leak) leaks.add(p);
+                    }
+                    for (int y = top - 3; y <= top + 2; y++) {
+                        BlockPos p = new BlockPos(x, y, z);
+                        if (lv.getBlockState(p).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock
+                                && lv.getBlockState(p.below()).isSolidRender()) {
+                            nodes++;
+                            if (!wfFlat(lv, p)) bad.add(p);
+                        }
+                    }
+                }
+            }
+            for (int[] q : new int[][]{{0, 0}, {200, 0}, {0, 300}, {-300, -300}, {380, 380}}) {
+                int h = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, q[0], q[1]);
+                McSlimeMod.LOGGER.info("[WF] probe {} {} top {} block {} fluidAtSea {}", q[0], q[1], h,
+                        lv.getBlockState(new BlockPos(q[0], h - 1, q[1])), lv.getFluidState(new BlockPos(q[0], sea, q[1])));
+            }
+            McSlimeMod.LOGGER.info("[WF] {}: pits below sea level by the sea {}, leaking / flowing water above sea level {}, nodes {} of which off-flat {}",
+                    tag, pits.size(), leaks.size(), nodes, bad.size());
+            java.nio.file.Path f = java.nio.file.Path.of(System.getenv().getOrDefault("MCSLIME_WF_SPOTS", "wf_spots.txt"));
+            try {
+                if (java.nio.file.Files.exists(f)) {
+                    for (String line : java.nio.file.Files.readAllLines(f)) {
+                        String[] a = line.trim().split(" ");
+                        if (a.length < 4) continue;
+                        wfNames.add(a[0]);
+                        wfSpots.add(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3])));
+                    }
+                } else {
+                    java.util.function.BiConsumer<String, java.util.List<BlockPos>> pick = (name, l) -> {
+                        java.util.List<BlockPos> chosen = new java.util.ArrayList<>();
+                        for (BlockPos p : l) {
+                            if (chosen.size() >= 3) break;
+                            if (chosen.stream().anyMatch(q -> q.distManhattan(p) < 40)) continue;
+                            chosen.add(p);
+                        }
+                        for (BlockPos p : chosen) { wfNames.add(name + (wfNames.size() + 1)); wfSpots.add(p); }
+                    };
+                    pick.accept("beach", pits);
+                    pick.accept("water", leaks);
+                    pick.accept("node", bad);
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < wfSpots.size(); i++)
+                        sb.append(wfNames.get(i)).append(' ').append(wfSpots.get(i).getX()).append(' ')
+                                .append(wfSpots.get(i).getY()).append(' ').append(wfSpots.get(i).getZ()).append('\n');
+                    java.nio.file.Files.writeString(f, sb.toString());
+                }
+            } catch (java.io.IOException ex) {
+                McSlimeMod.LOGGER.warn("[WF] spots file", ex);
+            }
+            McSlimeMod.LOGGER.info("[WF] spots {} {}", wfNames, wfSpots);
+            wfReady = true;
+        });
+        if (!wfReady) return;
+        if (wfT0 < 0) wfT0 = t + 100;
+        if (t < wfT0) return;
+        int i = (t - wfT0) / WF_STEP, local = (t - wfT0) % WF_STEP;
+        if (i >= wfSpots.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = wfSpots.get(i);
+        if (local == 0) rfrAim(server, s.getX() + 9.5, s.getY() + 7, s.getZ() + 9.5, s.getX() + 0.5, s.getY(), s.getZ() + 0.5);
+        if (local == WF_STEP - 20) grab(mc, "wf_" + tag + "_" + String.format("%02d", i + 1) + "_" + wfNames.get(i) + ".png");
     }
 
     // 材質 session：全息圖示高度 A／B 對照（MCSLIME_CAPTURE_STAGE=review_map_node_height）。不改預設值：
