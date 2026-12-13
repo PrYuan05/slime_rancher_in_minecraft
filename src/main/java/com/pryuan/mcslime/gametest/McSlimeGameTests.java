@@ -2565,6 +2565,28 @@ public final class McSlimeGameTests {
             helper.fail("the Sky has " + lay.skyDebris().size() + " drifting stones and " + seen + " balustrade blocks");
             return;
         }
+        // no bright pink cloud anywhere in the Sky (user: 上面粉色的雲刪掉): the sea, its mounds, the banks and the
+        // wall-foot collars are all white, mist or shade
+        int clouds = 0;
+        for (int x = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.x0 - 30; x <= com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.x1 + 30; x += 6)
+            for (int z = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.z0 - 30; z <= com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.z1 + 30; z += 5) {
+                if (com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.blockZone(x, z) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY) continue;
+                var col = lay.column(x, z);
+                for (int y = 24; y < 120; y++) {
+                    var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.cloudBlockAt(col, x, y, z);
+                    if (st == null) continue;
+                    clouds++;
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                    if (!id.getPath().matches("labyrinth_cloud_(white|mist|shade)")) {
+                        helper.fail("pink or stray cloud in the Sky at " + x + "," + y + "," + z + ": " + id);
+                        return;
+                    }
+                }
+            }
+        if (clouds < 1000) {
+            helper.fail("only " + clouds + " cloud blocks sampled in the Sky");
+            return;
+        }
         helper.succeed();
     }
 }

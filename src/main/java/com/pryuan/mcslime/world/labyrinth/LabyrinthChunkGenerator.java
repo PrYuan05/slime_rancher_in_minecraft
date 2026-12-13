@@ -523,7 +523,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     LabyrinthZone zn = zones[lx + 16 * lz];
                     BlockState st = state(m, zn);
                     // round 9 (L6): the cloud sea in tones by height, the Sky's stone shading up from grey-blue to pink-cream
-                    if (m == Mat.CLOUD && y <= LabyrinthLayout.CLOUD_BANK_MAX) st = cloudTone(mats, lx, lz, y, bx + lx, bz + lz);
+                    // (user: no bright pink cloud in the Sky - its pink-lilac comes from the light and the upper stone only)
+                    if (m == Mat.CLOUD && (y <= LabyrinthLayout.CLOUD_BANK_MAX || zn == LabyrinthZone.SKY)) st = cloudTone(mats, lx, lz, y, bx + lx, bz + lz);
                     else if (zn == LabyrinthZone.SKY) st = skyTone(m, st, bx + lx, y, bz + lz);
                     // Waterworks pools: coral block patches on the stone floor under the water
                     if (zn == LabyrinthZone.WATER && (m == Mat.PALE || m == Mat.BRICK) && y + 1 < GEN_DEPTH
@@ -547,35 +548,45 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("mcslime", name)).orElse(fallback);
     }
 
-    private static volatile BlockState[] cloudTones;   // white, mist, shade, pink
+    private static volatile BlockState[] cloudTones;   // white, mist, shade
 
     /**
      * The cloud sea's tone at (x, y, z) (user: 雲朵調整白一點，顏色可以疊加深度): white on the mounds' and banks' tops,
      * light grey-blue mist on their flanks and the low sea's tops, blue-lilac shade underneath and in the deepest
-     * hollows, dithered where two meet; the pink of the wall-foot collars only on their tops (y 35 on).
+     * hollows, dithered where two meet. No pink (user: 上面粉色的雲刪掉, 我不要看到這麼跳色的): the wall-foot collars
+     * (between the mounds and the banks) and any cloud higher up take the same tones, their tops half mist so a faint
+     * lilac stays at the wall's foot.
      */
     private static BlockState cloudTone(Mat[] mats, int lx, int lz, int y, int x, int z) {
-        BlockState[] t = cloudTones;
-        if (t == null) {
-            BlockState pink = McSlimeBlocks.LABYRINTH_CLOUD.get().defaultBlockState();
-            t = cloudTones = new BlockState[]{opt("labyrinth_cloud_white", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
-                    opt("labyrinth_cloud_mist", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
-                    opt("labyrinth_cloud_shade", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(), pink};
-        }
         boolean up = y + 1 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.CLOUD;
         boolean down = y > 0 && mats[lx + 16 * (lz + 16 * (y - 1))] == Mat.CLOUD;
+        boolean nearTop = y + 2 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 2))] != Mat.CLOUD;
+        return cloudTone(up, down, nearTop, y, x, z);
+    }
+
+    /** The Sky's cloud block at (x, y, z) in the layout's column {@code c} there, as the generator places it (for the GameTests). */
+    public static BlockState cloudBlockAt(Mat[] c, int x, int y, int z) {
+        if (c[y] != Mat.CLOUD) return null;
+        return cloudTone(y + 1 < c.length && c[y + 1] == Mat.CLOUD, y > 0 && c[y - 1] == Mat.CLOUD, y + 2 >= c.length || c[y + 2] != Mat.CLOUD, y, x, z);
+    }
+
+    private static BlockState cloudTone(boolean up, boolean down, boolean nearTop, int y, int x, int z) {
+        BlockState[] t = cloudTones;
+        if (t == null) {
+            t = cloudTones = new BlockState[]{opt("labyrinth_cloud_white", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_mist", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_shade", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState()};
+        }
         double r = hash01(x, y, z);
-        boolean bank = y >= LabyrinthLayout.CLOUD_BANK_MIN;
-        if (!bank && y > LabyrinthLayout.CLOUD_MOUND_MAX) return t[3];
-        if (!bank && y == LabyrinthLayout.CLOUD_MOUND_MAX && !up && r < 0.3) return t[3];
+        boolean bank = y >= LabyrinthLayout.CLOUD_BANK_MIN, collar = !bank && y > LabyrinthLayout.CLOUD_MOUND_MAX;
         if (!up) {   // a top
+            if (collar) return r < 0.5 ? t[0] : t[1];
             if (bank || y >= 33) return t[0];
             if (y >= 31) return r < 0.65 ? t[0] : t[1];
             return y >= 29 || r < 0.5 ? t[1] : t[2];
         }
         if (!down) return t[2];   // an underside
-        boolean nearTop = y + 2 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 2))] != Mat.CLOUD;
-        if (bank) return nearTop && r < 0.6 ? t[0] : y <= LabyrinthLayout.CLOUD_BANK_MIN + 1 && r < 0.4 ? t[2] : t[1];   // white caps, mist flanks
+        if (bank || collar) return nearTop && r < 0.6 ? t[0] : y <= LabyrinthLayout.CLOUD_BANK_MIN + 1 && r < 0.4 ? t[2] : t[1];   // white caps, mist flanks
         if (nearTop && y >= 31) return r < 0.5 ? t[0] : t[1];
         return y <= 27 && r < 0.6 ? t[2] : t[1];
     }
