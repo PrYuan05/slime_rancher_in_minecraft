@@ -16,9 +16,9 @@ layout(location = 3) in vec2 sliceInfo;
 
 layout(location = 0) out vec4 fragColor;
 
-const float MASK_LO_BOTTOM = 0.62;
-const float MASK_LO_TOP = 0.76;
-const float MASK_SPAN = 0.20;
+const float MASK_LO_BOTTOM = 0.712;
+const float MASK_LO_TOP = 0.86;
+const float MASK_SPAN = 0.014;
 const vec3 SUN_DIR = vec3(-0.86, 0.42, -0.29);
 const float HG_G = 0.45;
 const float RIM_AMBIENT = 0.25;
@@ -33,10 +33,15 @@ const vec2 SUN_UV = vec2(-0.0113, -0.0038);
 const float SLOPE_GAIN = 6.0;
 const float SLOPE_SHADE = 0.25;
 const float SLOPE_LIGHT = 0.55;
+// stacked look: the sheet one step up, seen toward the sun, casts a cool shade on this one
+const float STEP_H = 0.1111111;
+const float CAST_SHADE = 0.3;
+const vec3 CAST_TINT = vec3(0.84, 0.88, 1.0);
 
 void main() {
     float density = texture(Sampler0, texCoord0).a;
-    float slope = clamp((density - texture(Sampler0, texCoord0 + SUN_UV).a) * SLOPE_GAIN, -1.0, 1.0);
+    float towardSun = texture(Sampler0, texCoord0 + SUN_UV).a;
+    float slope = clamp((density - towardSun) * SLOPE_GAIN, -1.0, 1.0);
     float h = sliceInfo.x;
     float day = sliceInfo.y;
     float lo = mix(MASK_LO_BOTTOM, MASK_LO_TOP, h);
@@ -52,7 +57,11 @@ void main() {
     float rim = 4.0 * m * (1.0 - m);
     float lining = clamp((rim * (RIM_AMBIENT + (1.0 - RIM_AMBIENT) * hg) * LINING_AMOUNT + SLOPE_LIGHT * max(slope, 0.0))
             * mix(NIGHT_LINING, 1.0, day), 0.0, 1.0);
+    float loUp = mix(MASK_LO_BOTTOM, MASK_LO_TOP, h + STEP_H);
+    float cast = h + STEP_H <= 1.0 ? smoothstep(loUp, loUp + MASK_SPAN, towardSun) * (1.0 - smoothstep(loUp, loUp + MASK_SPAN, density)) : 0.0;
     vec3 body = vertexColor.rgb * (1.0 - CORE_SHADE * smoothstep(0.6, 1.0, m)) * (1.0 - SLOPE_SHADE * max(-slope, 0.0));
+    body *= mix(vec3(1.0), CAST_TINT * (1.0 - CAST_SHADE), cast);
+    lining *= 1.0 - cast;
     vec3 lit = min(vertexColor.rgb * LINING_GAIN * mix(MOON_LINING, SUN_LINING, day), vec3(1.0));
     fragColor = vec4(mix(body, lit, lining), a);
 }

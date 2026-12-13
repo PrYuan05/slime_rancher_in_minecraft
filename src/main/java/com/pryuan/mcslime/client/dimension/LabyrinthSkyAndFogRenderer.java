@@ -185,9 +185,9 @@ public final class LabyrinthSkyAndFogRenderer {
                 float h = LabyrinthCloudLight.sliceH(i);
                 float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(i);
                 float dy = (float) (y - cy);
-                float[] own = LabyrinthCloudLight.sliceRgb(h);
+                float[] own = DEBUG_SHEETS ? debugHue(h) : LabyrinthCloudLight.sliceRgb(h);
                 float[] col = {tint[0] * own[0], tint[1] * own[1], tint[2] * own[2]};
-                float maxAlpha = LabyrinthCloudLight.sliceAlpha(h) * share;
+                float maxAlpha = (DEBUG_SHEETS ? 0.6F : LabyrinthCloudLight.sliceAlpha(h)) * share;
                 for (int gx = 0; gx < grid; gx++) {
                     for (int gz = 0; gz < grid; gz++) {
                         float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
@@ -206,6 +206,14 @@ public final class LabyrinthSkyAndFogRenderer {
                 }
             }
         });
+    }
+
+    /** Review aid, {@code MCSLIME_CLOUD_DEBUG=1}: each sheet a strong hue by its height (red low .. violet high). */
+    private static final boolean DEBUG_SHEETS = "1".equals(System.getenv("MCSLIME_CLOUD_DEBUG"));
+
+    private static float[] debugHue(float h) {
+        int c = java.awt.Color.HSBtoRGB(0.8F * h, 0.9F, 1.0F);
+        return new float[]{((c >> 16) & 255) / 255.0F, ((c >> 8) & 255) / 255.0F, (c & 255) / 255.0F};
     }
 
     private static void sliceVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, float alpha,

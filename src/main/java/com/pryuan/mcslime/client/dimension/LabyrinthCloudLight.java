@@ -15,17 +15,21 @@ package com.pryuan.mcslime.client.dimension;
  * mirror, and the constants here must match the shader's (LabyrinthCloudLightTest reads the shader to check).
  */
 public final class LabyrinthCloudLight {
-    public static final int SLICES = 12;
+    public static final int SLICES = 10;
     /**
-     * The lowest and the highest sheet, in blocks over {@link LabyrinthSkyLighting#CLOUD_SURFACE_Y}: the tallest crowns
-     * stand about 6 blocks over the sea, just under the eye of SR2 105's look across it (y 37.5).
+     * Each sheet's height over {@link LabyrinthSkyLighting#CLOUD_SURFACE_Y}: half a block apart, a whole block apart
+     * at the crowns; always .25 / .75 over the surface (.3 / .8 of a block), never on a block face. The tallest crowns
+     * stand under 6 blocks over the sea, under the cloud banks and their skirts.
      */
-    public static final float SLICE_BOTTOM = 0.25F, SLICE_TOP = 5.75F;
+    static final float[] OFFSETS = {0.25F, 0.75F, 1.25F, 1.75F, 2.25F, 2.75F, 3.25F, 3.75F, 4.75F, 5.75F};
     /** Blocks per texture repeat: wide puffs to go with their height. */
     public static final float TILE = 150.0F;
 
-    /** The bottom sheet keeps only the thicker half of the cloud, the top only the crowns: the valleys stay clear. */
-    static final float MASK_LO_BOTTOM = 0.62F, MASK_LO_TOP = 0.76F, MASK_SPAN = 0.20F;
+    /**
+     * The bottom sheet keeps only the thicker half of the cloud, the top only the crowns: the valleys stay clear. The
+     * thresholds step further apart from sheet to sheet than each edge is soft, so every sheet's rim is a step of its own.
+     */
+    static final float MASK_LO_BOTTOM = 0.712F, MASK_LO_TOP = 0.86F, MASK_SPAN = 0.014F;
     static final float[] SUN_DIR = {-0.86F, 0.42F, -0.29F};
     static final float HG_G = 0.45F, RIM_AMBIENT = 0.25F, NIGHT_LINING = 0.45F, LINING_AMOUNT = 1.0F, LINING_GAIN = 1.2F;
     static final float[] SUN_LINING = {1.06F, 1.0F, 0.9F}, MOON_LINING = {0.92F, 0.98F, 1.1F};
@@ -33,11 +37,14 @@ public final class LabyrinthCloudLight {
     /** The second density sample toward the sun (texture units, about 1.8 blocks) and how the slope lights. */
     static final float[] SUN_UV = {-0.0113F, -0.0038F};
     static final float SLOPE_GAIN = 6.0F, SLOPE_SHADE = 0.25F, SLOPE_LIGHT = 0.55F;
+    /** The stacked look: the sheet one step up, seen toward the sun, shades this one (cool). */
+    static final float STEP_H = 1.0F / (SLICES - 1), CAST_SHADE = 0.3F;
+    static final float[] CAST_TINT = {0.84F, 0.88F, 1.0F};
 
     /** The undersides (low sheets): a cool shaded grey-blue. The tops: a warm white. */
-    static final int UNDER = 0xCCD6F0, TOP = 0xF8F4EE;
+    static final int UNDER = 0xA8B6DA, TOP = 0xFAF5EE;
     /** Each sheet's opacity, low sheets a little more solid. */
-    static final float ALPHA_BOTTOM = 0.10F, ALPHA_TOP = 0.13F;
+    static final float ALPHA_BOTTOM = 0.14F, ALPHA_TOP = 0.09F;
 
     private LabyrinthCloudLight() {}
 
@@ -48,7 +55,7 @@ public final class LabyrinthCloudLight {
 
     /** Sheet {@code i}'s height over the cloud surface, in blocks. */
     public static float sliceOffset(int i) {
-        return SLICE_BOTTOM + (SLICE_TOP - SLICE_BOTTOM) * sliceH(i);
+        return OFFSETS[i];
     }
 
     /** A sheet's own colour by its height: cool undersides to warm white tops (times the day / night tint). */
@@ -90,14 +97,23 @@ public final class LabyrinthCloudLight {
         float lining = clamp01((rim * (RIM_AMBIENT + (1.0F - RIM_AMBIENT) * forward(view)) * LINING_AMOUNT + SLOPE_LIGHT * Math.max(slope, 0.0F))
                 * (NIGHT_LINING + (1.0F - NIGHT_LINING) * day));
         float core = (1.0F - CORE_SHADE * smoothstep(0.6F, 1.0F, m)) * (1.0F - SLOPE_SHADE * Math.max(-slope, 0.0F));
+        float cast = castShade(density, towardSun, h);
+        lining *= 1.0F - cast;
         float[] out = new float[4];
         for (int k = 0; k < 3; k++) {
-            float body = tint[k] * core;
+            float body = tint[k] * core * (1.0F + (CAST_TINT[k] * (1.0F - CAST_SHADE) - 1.0F) * cast);
             float lit = Math.min(1.0F, tint[k] * LINING_GAIN * (MOON_LINING[k] + (SUN_LINING[k] - MOON_LINING[k]) * day));
             out[k] = body + (lit - body) * lining;
         }
         out[3] = alpha * m;
         return out;
+    }
+
+    /** How much the sheet one step up shades this texel: it covers the point toward the sun but not this one. */
+    public static float castShade(float density, float towardSun, float h) {
+        float up = h + STEP_H;
+        if (up > 1.0F + 1e-4F) return 0.0F;
+        return mask(towardSun, up) * (1.0F - mask(density, up));
     }
 
     private static float smoothstep(float e0, float e1, float x) {

@@ -56,6 +56,10 @@ class LabyrinthCloudLightTest {
         assertEquals(LabyrinthCloudLight.SLOPE_GAIN, constant(src, "SLOPE_GAIN"), 1e-6F);
         assertEquals(LabyrinthCloudLight.SLOPE_SHADE, constant(src, "SLOPE_SHADE"), 1e-6F);
         assertEquals(LabyrinthCloudLight.SLOPE_LIGHT, constant(src, "SLOPE_LIGHT"), 1e-6F);
+        assertEquals(LabyrinthCloudLight.STEP_H, constant(src, "STEP_H"), 1e-6F);
+        assertEquals(LabyrinthCloudLight.CAST_SHADE, constant(src, "CAST_SHADE"), 1e-6F);
+        float[] cast = vec3(src, "CAST_TINT");
+        for (int k = 0; k < 3; k++) assertEquals(LabyrinthCloudLight.CAST_TINT[k], cast[k], 1e-6F);
         Matcher uv = Pattern.compile("const vec2 SUN_UV = vec2\\(([-0-9.]+), ([-0-9.]+)\\);").matcher(src);
         assertTrue(uv.find());
         assertEquals(LabyrinthCloudLight.SUN_UV[0], Float.parseFloat(uv.group(1)), 1e-6F);
@@ -102,13 +106,17 @@ class LabyrinthCloudLightTest {
         // #106's translucent three-tone cloud blocks are what the eye sees: nothing over the valleys, the flanks faint,
         // and even a crown's full stack of sheets stays see-through
         assertEquals(0.0F, stackOpacity(0.6F), 1e-6F);
-        assertTrue(stackOpacity(0.75F) < 0.35F, "a flank: " + stackOpacity(0.75F));
-        assertTrue(stackOpacity(1.0F) > 0.6F && stackOpacity(1.0F) <= 0.8F, "a crown: " + stackOpacity(1.0F));
+        assertTrue(stackOpacity(0.7F) < 0.4F, "a flank: " + stackOpacity(0.7F));
+        assertTrue(stackOpacity(1.0F) > 0.6F && stackOpacity(1.0F) <= 0.72F, "a crown: " + stackOpacity(1.0F));
         for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
             assertTrue(LabyrinthCloudLight.sliceAlpha(LabyrinthCloudLight.sliceH(i)) <= 0.15F);
         }
+        // more room between the sheets at the crowns
+        int n = LabyrinthCloudLight.SLICES;
+        assertTrue(LabyrinthCloudLight.sliceOffset(n - 1) - LabyrinthCloudLight.sliceOffset(n - 2)
+                > LabyrinthCloudLight.sliceOffset(1) - LabyrinthCloudLight.sliceOffset(0));
         // how high the cloud stands: the highest sheet that still keeps half of a texel
-        assertTrue(standsTo(0.7F) < 0.2F, "the thinner cloud stays low: " + standsTo(0.7F));
+        assertTrue(standsTo(0.7F) < 0.4F, "the thinner cloud stays low: " + standsTo(0.7F));
         assertTrue(standsTo(0.99F) > 0.9F, "crowns reach the top: " + standsTo(0.99F));
     }
 
@@ -156,7 +164,7 @@ class LabyrinthCloudLightTest {
         assertTrue(lum(under) < lum(top) - 0.08F);
         assertTrue(under[2] - under[0] > 0.08F, "undersides cool");
         assertTrue(top[0] >= top[2], "tops warm");
-        assertTrue(lum(top) > 0.93F && lum(under) > 0.78F, "still a light sea");
+        assertTrue(lum(top) > 0.93F && lum(under) > 0.68F, "still a light sea");
     }
 
     @Test
@@ -196,6 +204,26 @@ class LabyrinthCloudLightTest {
         assertTrue(lum(sunSide) > lum(flat) + 0.03F, "sun side lit");
         assertTrue(lum(farSide) < lum(flat) - 0.03F, "far side shaded");
         assertTrue(lum(sunSide) - lum(farSide) > 0.1F, "clear relief: " + (lum(sunSide) - lum(farSide)));
+    }
+
+    @Test
+    void eachSheetCastsACoolShadeOnTheOneBelowSoTheStepsRead() {
+        float h = LabyrinthCloudLight.sliceH(3), up = LabyrinthCloudLight.sliceH(4);
+        float loUp = LabyrinthCloudLight.MASK_LO_BOTTOM + (LabyrinthCloudLight.MASK_LO_TOP - LabyrinthCloudLight.MASK_LO_BOTTOM) * up;
+        float lo = LabyrinthCloudLight.MASK_LO_BOTTOM + (LabyrinthCloudLight.MASK_LO_TOP - LabyrinthCloudLight.MASK_LO_BOTTOM) * h;
+        // the thresholds step further apart than an edge is soft: a texel can be fully on this sheet and off the next
+        assertTrue(loUp - lo > LabyrinthCloudLight.MASK_SPAN);
+        float here = lo + LabyrinthCloudLight.MASK_SPAN + 0.0005F, sunward = loUp + LabyrinthCloudLight.MASK_SPAN + 0.02F;
+        assertEquals(1.0F, LabyrinthCloudLight.mask(here, h), 1e-6F);                          // this sheet is here
+        assertTrue(LabyrinthCloudLight.castShade(here, sunward, h) > 0.95F);
+        assertEquals(0.0F, LabyrinthCloudLight.castShade(here, here, h), 1e-6F);               // open sky toward the sun
+        assertEquals(0.0F, LabyrinthCloudLight.castShade(sunward, sunward, h), 1e-6F);        // under the sheet itself
+        float[] tint = LabyrinthCloudLight.sliceRgb(h), down = norm(0.0F, -1.0F, 0.0F);
+        float[] shaded = LabyrinthCloudLight.shade(here, sunward, h, 1.0F, tint, 1.0F, down);
+        float[] open = LabyrinthCloudLight.shade(here, here, h, 1.0F, tint, 1.0F, down);
+        assertTrue(lum(open) - lum(shaded) > 0.15F, "a clear step: " + (lum(open) - lum(shaded)));
+        assertTrue(shaded[2] - shaded[0] > open[2] - open[0], "the shade is cool");
+        assertEquals(0.0F, LabyrinthCloudLight.castShade(0.99F, 0.5F, 1.0F), 1e-6F);            // nothing over the top sheet
     }
 
     @Test
