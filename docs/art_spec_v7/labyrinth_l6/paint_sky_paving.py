@@ -54,28 +54,53 @@ def hsv(h, s, v):
 
 
 # 0 最深的縫（藍，H222）→ 7 最亮的邊（往青，H186）。石板本體在 3~5。
-PAVE = [hsv(222, .30, .36), hsv(216, .27, .46), hsv(210, .24, .56), hsv(205, .21, .63),
-        hsv(201, .19, .69), hsv(197, .17, .74), hsv(192, .15, .80), hsv(186, .13, .86)]
+PAVE = [hsv(222, .30, .38), hsv(216, .27, .48), hsv(210, .24, .58), hsv(204, .21, .655),
+        hsv(200, .19, .69), hsv(196, .17, .725), hsv(191, .15, .80), hsv(186, .13, .86)]   # 3~5 石板本體：三個很近的色調（ΔV 約 3.5%）
 TEAL = [hsv(192, .62, .34), hsv(186, .60, .42), hsv(180, .57, .50), hsv(175, .55, .57),
         hsv(169, .50, .65), hsv(162, .44, .74)]
 
 
 def levels(off):
-    return K.stone_levels(off)
+    """石板本體只用 3~5 三個很近的色調；off 只改哪一個佔多數（暗一點／亮一點的石板），不會跳到更遠的色階而變成斑點。"""
+    return {-1: (3, 3, 4), 0: (3, 4, 5), 1: (4, 5, 5)}[max(-1, min(1, off))]
 
 
 def paving_sets():
-    """大石板：每列 16／24／32 px 高（1~2 格），寬 24~56 px；每塊石板整體亮暗略不同（off），塊內 2~3 個近色調。"""
-    rnd = random.Random(951)
-    st = K.courses(rnd, (16, 24, 32), (1, 3, 3), 24, 56, gap=8)
+    """大塊平滑石板（審查第 2 輪重畫，使用者：「走道的方塊也改成其他的大塊石塊的樣子」）：
+    每列 16／24／32 px 高，石長 16~48 px（中型為主，夾幾塊大石板）；每塊石板只有 2~3 個很近的色調（大片柔和色塊，
+    沒有細碎斑點），左上緣受光、右下的縫是陰影。和漸層磚 paint_sky_gradient.py 同一種畫法。"""
+    for seed in range(951, 1100):                        # 16／24／32 的列高要剛好排滿 128 px：換種子直到排得下
+        rnd = random.Random(seed)
+        try:
+            st = K.courses(rnd, (16, 24, 32), (3, 4, 2), 16, 48, gap=8)
+            break
+        except IndexError:
+            continue
     for s in st:
-        s.off = rnd.choice((0, 0, 1, -1))
-    sets = K.make_sets(st, 95, levels, vjoint=2, hjoint=1, split_p=0.35, fine_w=0.66, micro=0.9)
+        s.off = rnd.choice((0, 0, 0, 0, 1, -1))
+    sets = K.make_sets(st, 95, levels, vjoint=2, hjoint=1, split_p=0.3, fine_w=0.72, micro=1.0)
+    for k, idx in enumerate(sets):
+        grain(idx, 960 + k, 0.2, keep=K.RING if k else None)
     return [K.to_img(i, PAVE) for i in sets]
 
 
+def grain(idx, seed, p, keep=None):
+    """石板本體裡加很淡的 2 px 橫向小簇：只在 3~5 三個近色調之間差一階（不會變成斑點），讓平面不死平。
+    keep：四組共用的格邊（RING）不動，連接材質的格邊才會四組相同。"""
+    rnd = random.Random(seed)
+    n = idx.shape[0]
+    for y in range(n):
+        for x in range(n - 1):
+            a, b = idx[y, x], idx[y, x + 1]
+            if a == b and 3 <= a <= 5 and rnd.random() < p and (keep is None or not (keep[y, x] or keep[y, x + 1])):
+                c = a + rnd.choice((-1, 1))
+                if 3 <= c <= 5:
+                    idx[y, x] = idx[y, x + 1] = c
+    K.undither(idx, keep)
+
+
 def single16():
-    """16 px 單張（階梯、物品、粒子）：同一套排石法，週期 16。"""
+    """16 px 單張（階梯、半磚物品、粒子）：兩層 8 px，每層一條直縫、上下錯開，遠看和大圖同一個尺度。"""
     saved = (K.N, K.RING, K.vnoise)
     orig = K.vnoise
     try:
@@ -83,10 +108,10 @@ def single16():
         K.RING = K.ring()
         K.vnoise = lambda s, cell: orig(s, min(cell, 8))
         rnd = random.Random(956)
-        st = K.courses(rnd, (8, 16), (2, 1), 8, 16, gap=4)
+        st = K.courses(rnd, (8,), (1,), 16, 16, gap=6)
         for s in st:
             s.off = rnd.choice((0, 0, 1, -1))
-        idx = K.paint(st, 957, levels, vjoint=2, hjoint=1, fine_w=0.66, micro=0.9)
+        idx = K.paint(st, 957, levels, vjoint=2, hjoint=1, fine_w=0.6, micro=0.74)
         K.undither(idx)
         return K.to_img(idx, PAVE)
     finally:

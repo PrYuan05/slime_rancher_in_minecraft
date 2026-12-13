@@ -62,16 +62,39 @@ def ramp(tone, hist):
 
 
 def levels(off):
-    return (K.base.clamp(3 + off, 2, 5), K.base.clamp(4 + off, 3, 6), K.base.clamp(5 + off, 3, 6))
+    """石塊本體只用 3~5 三個很近的色調；off 只改哪一個佔多數（和步道 paint_sky_paving.py 同一個做法）。"""
+    return {-1: (3, 3, 4), 0: (3, 4, 5), 1: (4, 5, 5)}[max(-1, min(1, off))]
+
+
+def grain(idx, seed, p, keep=None):
+    """石塊本體裡加很淡的 2 px 橫向小簇（3~5 之間差一階），平面不死平也不會變成斑點；keep（格邊）不動。"""
+    rnd = random.Random(seed)
+    n = idx.shape[0]
+    for y in range(n):
+        for x in range(n - 1):
+            a, b = idx[y, x], idx[y, x + 1]
+            if a == b and 3 <= a <= 5 and rnd.random() < p and (keep is None or not (keep[y, x] or keep[y, x + 1])):
+                c = a + rnd.choice((-1, 1))
+                if 3 <= c <= 5:
+                    idx[y, x] = idx[y, x + 1] = c
+    K.undither(idx, keep)
 
 
 def big_sets():
-    """128 px：層高 8／16／24 px（小、大混排），磚長 16~44 px；每塊磚整體略亮／略暗（off）。"""
-    rnd = random.Random(981)
-    st = K.courses(rnd, (8, 16, 24), (4, 4, 1), 16, 44, gap=6)
+    """128 px：層高 16／24／32 px（大塊方石，和步道同一個尺度），石長 16~48 px；每塊整體略亮／略暗（off）。"""
+    for seed in range(981, 1200):                        # 使用者：「牆面…也要改成大片的方塊」→ 和步道同一個尺度
+        rnd = random.Random(seed)                         # 16／24／32 的列高要剛好排滿 128 px：換種子直到排得下
+        try:
+            st = K.courses(rnd, (16, 24, 32), (3, 4, 2), 16, 48, gap=8)
+            break
+        except IndexError:
+            continue
     for s in st:
         s.off = rnd.choice((0, 0, 0, 1, -1))
-    return K.make_sets(st, 98, levels, vjoint=1, hjoint=0, split_p=0.3, fine_w=0.6, micro=0.74)
+    sets = K.make_sets(st, 98, levels, vjoint=1, hjoint=0, split_p=0.3, fine_w=0.72, micro=1.0)
+    for k, idx in enumerate(sets):
+        grain(idx, 990 + k, 0.26, keep=K.RING if k else None)
+    return sets
 
 
 def single16():
@@ -87,6 +110,7 @@ def single16():
             s.off = rnd.choice((0, 0, 1, -1))
         idx = K.paint(st, 987, levels, vjoint=1, hjoint=0, fine_w=0.6, micro=0.5)
         K.undither(idx)
+        grain(idx, 989, 0.26)
         return idx
     finally:
         K.N, K.RING, K.vnoise = saved
