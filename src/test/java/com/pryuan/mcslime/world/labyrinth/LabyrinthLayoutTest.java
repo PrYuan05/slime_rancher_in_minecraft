@@ -461,8 +461,8 @@ class LabyrinthLayoutTest {
 
     @Test
     void warpGateIsAnOpenRingAsWideAsItsPad() {
-        // #93 round 11: a free-standing ring: pillars 2 wide and 6 tall either side of a 3-wide door of light 5 tall over
-        // the 3 x 3 pad, a rounded head with a keystone, on a 7 x 3 plinth; nothing in front of or behind it above the plinth
+        // #93 round 13: a chunky round stone ring, 2 wide on its face and 2 deep, round an empty 3 x 5 doorway (plus a
+        // one-cell crown) whose veil is one course at f = 0; square 3 x 4 feet; open beside and over the stepped head
         for (boolean ns : new boolean[]{true, false}) {
             LabyrinthLayout.Warp w = new LabyrinthLayout.Warp("t", 0, 0, 0, 9, 0, 9, ns, "t");
             java.util.Map<String, Integer> kind = new java.util.HashMap<>();
@@ -470,18 +470,24 @@ class LabyrinthLayoutTest {
                 kind.put(c[4] + "," + c[5] + "," + c[6], c[3]);
                 assertEquals(c[6], ns ? c[2] : c[0], "f runs through the door");
                 assertEquals(c[4], ns ? c[0] : c[2], "u runs across the door");
-                if (c[5] >= 1) assertEquals(0, c[6], "one course thick above the plinth: " + java.util.Arrays.toString(c));
+                if (c[5] >= 1) assertTrue(c[6] == 0 || c[6] == 1, "two courses deep above the feet: " + java.util.Arrays.toString(c));
+                if (c[3] == LabyrinthLayout.Warp.LIGHT) assertEquals(0, c[6], "the veil is one course");
             }
-            for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++)
-                assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "door of light fills 3 x 5 at " + u + "," + h);
-            for (int u : new int[]{-3, -2, 2, 3}) {
-                for (int h = 1; h <= 5; h++) assertNotNull(kind.get((u / 3 * 3 == u ? u / 3 * 2 : u) + "," + h + ",0"), "pillar at " + u + "," + h);
-                for (int f = -1; f <= 1; f++) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at " + u + "," + f);
+            for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++) {
+                assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "doorway veil fills 3 x 5 at " + u + "," + h);
+                assertNull(kind.get(u + "," + h + ",1"), "the doorway is empty behind its veil at " + u + "," + h);
             }
-            // round 12: hollow, one block of ring: open beside the pillars above the feet, and over the shoulders
-            for (int u : new int[]{-3, 3}) for (int h = 2; h <= 7; h++) assertNull(kind.get(u + "," + h + ",0"), "open beside the ring at " + u + "," + h);
-            for (int u : new int[]{-2, 2}) assertNull(kind.get(u + ",7,0"), "round shoulder at " + u);
-            assertEquals(LabyrinthLayout.Warp.TRIM, kind.get("0,6,0"), "a stone keystone over the doorway (a pure stone ring)");
+            assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get("0,6,0"), "the doorway's crown");
+            for (int f = 0; f <= 1; f++) {
+                for (int u : new int[]{-3, -2, 2, 3}) for (int h = 1; h <= 5; h++)
+                    assertEquals(LabyrinthLayout.Warp.TRIM, kind.get(u + "," + h + "," + f), "pillar 2 wide, 2 deep at " + u + "," + h + "," + f);
+                for (int h = 7; h <= 8; h++) assertEquals(LabyrinthLayout.Warp.TRIM, kind.get("0," + h + "," + f), "head 2 thick at the top, h" + h);
+                for (int u : new int[]{-1, 1}) assertTrue(kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_NEG || kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_POS, "rounded inner corner");
+                for (int u : new int[]{-3, 3}) assertNull(kind.get(u + ",7," + f), "round shoulder at " + u);
+                for (int u : new int[]{-2, 2}) assertNull(kind.get(u + ",8," + f), "round shoulder at " + u);
+            }
+            for (int u : new int[]{-4, -3, -2, 2, 3, 4}) for (int f = -1; f <= 2; f++)
+                assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "square foot at " + u + "," + f);
             for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
         }
     }
