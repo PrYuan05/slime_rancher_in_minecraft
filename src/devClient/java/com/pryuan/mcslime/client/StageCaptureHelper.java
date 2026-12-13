@@ -6695,6 +6695,9 @@ public final class StageCaptureHelper {
         names.add("l6_p0_eye_terrace");
         shots.add(lookAt(88.5, 73.62, 110.5, 88, 90, 72));
         names.add("l6_p0_eye_lowdisc");
+        // the cloud collars at the ring wall's foot, close (user: no bright pink cloud)
+        shots.add(lookAt(30.5, 47, 118.5, 44, 36, 146));
+        names.add("l6_wall_foot_clouds");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
