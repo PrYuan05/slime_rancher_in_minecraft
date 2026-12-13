@@ -6670,6 +6670,18 @@ public final class StageCaptureHelper {
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
         var sampler = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        // rooms whose every anchor is boxed in keep their first one (the Waterworks junction is small)
+        java.util.Map<String, com.pryuan.mcslime.world.labyrinth.SpawnAnchor> firstOf = new java.util.LinkedHashMap<>();
+        java.util.Set<String> anyClear = new java.util.HashSet<>();
+        for (var a : lay.spawnAnchors()) {
+            firstOf.putIfAbsent(a.room(), a);
+            boolean bx = false;
+            for (int dx = -1; dx <= 1 && !bx; dx++) for (int dz = -1; dz <= 1 && !bx; dz++) for (int dy = 1; dy <= 2 && !bx; dy++) {
+                var c = sampler.at(a.x() + dx, a.y() + dy, a.z() + dz);
+                bx = c != null && !c.passable();
+            }
+            if (!bx) anyClear.add(a.room());
+        }
         for (var a : lay.spawnAnchors()) {
             if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || seenRoom.contains(a.room())) continue;
             // round 11: skip an anchor with leaves or rock right round the lens (dream_central_in looked into a canopy)
@@ -6678,7 +6690,7 @@ public final class StageCaptureHelper {
                 var c = sampler.at(a.x() + dx, a.y() + dy, a.z() + dz);
                 boxed = c != null && !c.passable();
             }
-            if (boxed) continue;
+            if (boxed && (anyClear.contains(a.room()) || firstOf.get(a.room()) != a)) continue;
             seenRoom.add(a.room());
             var mod = lay.modules().stream().filter(m -> m.name().equals(a.room())).findFirst().orElse(null);
             double tx = mod != null ? mod.cx() + 0.5 : a.x() + 10.5, tz = mod != null ? mod.cz() + 0.5 : a.z() + 0.5;
