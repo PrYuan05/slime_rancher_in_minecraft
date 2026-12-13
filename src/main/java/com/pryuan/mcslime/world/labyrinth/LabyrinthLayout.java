@@ -2031,20 +2031,21 @@ public final class LabyrinthLayout {
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
         public java.util.List<int[]> gate() {
-            // #93 round 11 (coordinator, after SR2 014: a free-standing open ring, no box, no roof): two indigo pillars
-            // 2 wide and 6 tall (u = +-2, +-3) with the 3-wide door of light between them (3 x 5 over the 3 x 3 pad), a
-            // round head over the gap (an upside-down stair rounding each upper corner of the opening, a glowing keystone
-            // over its middle, stairs rounding the outer shoulders), on a 7 x 3 plinth of the zone's floor stone. One
-            // course thick: you see past it on both sides. INNER_POS faces +u (the stair's full side toward +u).
+            // #93 round 12 (user: 「請 L1 改成完全鏤空、門洞明顯 3 格寬的圓拱」, after SR2 014's background stone ring): a hollow
+            // ring one block thick round the 3 x 5 door of light, nothing else: 1-wide indigo pillars (u = +-2, h1..5),
+            // a semicircular head (stairs at the shoulders, upside-down stairs rounding the door's top corners, a glowing
+            // keystone, a crown of stairs over it), and square feet (a stair either side at h1 on a 7 x 3 plinth of the
+            // zone's floor stone). Everything beside and above the ring is open: you see through on both sides.
             java.util.List<int[]> out = new ArrayList<>();
             for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 7; h++) {
                 int a = Math.abs(u), kind = -1;
                 if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the pad is the floor between the pillars
                 else if (f != 0) kind = -1;
-                else if (a >= 2 && h <= 5) kind = TRIM;                        // the pillars
-                else if (a <= 1 && h <= 5) kind = LIGHT;                       // the door of light
-                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : KEY;
-                else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
+                else if (a == 3) kind = h == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;   // the feet
+                else if (a == 2) kind = h <= 5 ? TRIM : h == 6 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
+                else if (h <= 5) kind = LIGHT;                                 // the door of light
+                else if (h == 6) kind = a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : KEY;
+                else kind = a == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : TRIM;     // h7, the crown
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -2644,20 +2645,8 @@ public final class LabyrinthLayout {
                 else if (hash(x, 483, z) < 0.3) put(x, F + 2, z, Mat.FLAME_GRASS);
             }
         }
-        // round 11 (SR2 039, "the beam floats"): the Prismacore's pedestal, a ring of pale stone with green-lit
-        // corners round the centre, and the green beam rising from it to the hanging lamp. The centre (PRISMACORE) stays
-        // standable with three clear (the finale's landing point, and the step down from the ring), so the beam's
-        // froglight core starts at F + 4 and its lime glass arms at F + 5, clear of anyone standing on the ring
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if ((dx != 0 || dz != 0) && sc.at(CX + dx, F + 1, CZ + dz) == null)
-                put(CX + dx, F + 1, CZ + dz, Math.abs(dx) + Math.abs(dz) == 2 ? Mat.LIGHT_GREEN : Mat.PALE);
-        int roof = F + 4;
-        while (roof < F + 60 && sc.at(CX, roof, CZ) == null) roof++;
-        if (roof < F + 60) for (int y = F + 4; y < roof; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            if (sc.at(CX + dx, y, CZ + dz) != null || Math.abs(dx) + Math.abs(dz) == 2) continue;
-            if (dx == 0 && dz == 0) put(CX, y, CZ, Mat.LIGHT_GREEN);
-            else if (y >= F + 5) put(CX + dx, y, CZ + dz, Mat.GLASS_LIME);
-        }
+        // round 12 (user: 「核心的綠光柱是gigi的投影不是什麼台座的東西」): SR2 039's green light is Gigi's hologram in the
+        // cutscene, not the room, so no beam and no pedestal; the glowing floor ring and the coral planters stay
         // ivy up the hall's wall, in clumps between the doors and niches
         for (int x = CX - 24; x <= CX + 24; x++) for (int z = CZ - 24; z <= CZ + 24; z++) {
             double r = Math.hypot(x - CX, z - CZ);

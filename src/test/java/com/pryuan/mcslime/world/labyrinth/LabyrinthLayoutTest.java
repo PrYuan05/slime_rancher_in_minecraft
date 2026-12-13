@@ -475,9 +475,12 @@ class LabyrinthLayoutTest {
             for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++)
                 assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "door of light fills 3 x 5 at " + u + "," + h);
             for (int u : new int[]{-3, -2, 2, 3}) {
-                for (int h = 1; h <= 6; h++) assertNotNull(kind.get(u + "," + h + ",0"), "pillar at " + u + "," + h);
+                for (int h = 1; h <= 5; h++) assertNotNull(kind.get((u / 3 * 3 == u ? u / 3 * 2 : u) + "," + h + ",0"), "pillar at " + u + "," + h);
                 for (int f = -1; f <= 1; f++) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at " + u + "," + f);
             }
+            // round 12: hollow, one block of ring: open beside the pillars above the feet, and over the shoulders
+            for (int u : new int[]{-3, 3}) for (int h = 2; h <= 7; h++) assertNull(kind.get(u + "," + h + ",0"), "open beside the ring at " + u + "," + h);
+            for (int u : new int[]{-2, 2}) assertNull(kind.get(u + ",7,0"), "round shoulder at " + u);
             assertEquals(LabyrinthLayout.Warp.KEY, kind.get("0,6,0"), "keystone over the door");
             for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
         }
@@ -674,7 +677,7 @@ class LabyrinthLayoutTest {
         int top = 60;
         while (s.at(cx, top, cz) == null || s.at(cx, top, cz) == Mat.CHAIN || s.at(cx, top, cz) == Mat.LIGHT && top < 95
                 || s.at(cx, top, cz) == Mat.BRICK && top < 95
-                || s.at(cx, top, cz) == Mat.LIGHT_GREEN && top < 95) top++;   // the hanging lamp, its collar, and the green beam (round 10)
+                || s.at(cx, top, cz) == Mat.LIGHT_GREEN && top < 95) top++;   // the hanging lamp and its collar
         assertTrue(top >= 108 && top <= 112, "core crown should be ~Y109, was " + top);
         for (int[] d : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
             int r = 1;   // from the green beam's edge (round 10: a 3-wide column at the centre)
@@ -683,7 +686,6 @@ class LabyrinthLayoutTest {
         }
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
             assertTrue(s.at(cx + dx, 59, cz + dz) != null && s.at(cx + dx, 59, cz + dz).stopsBeam(), "arena floor hole at " + dx + "," + dz);
-            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && (dx != 0 || dz != 0)) continue;   // round 11: the Prismacore's pedestal ring
             assertNull(s.at(cx + dx, 60, cz + dz), "arena clutter at " + dx + "," + dz);
         }
     }
