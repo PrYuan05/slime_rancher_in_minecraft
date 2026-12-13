@@ -6625,6 +6625,9 @@ public final class StageCaptureHelper {
         names.add("l6_path_eye");
         shots.add(lookAt(39.5, 82.4, 20.5, 33, 80.6, 17.5));
         names.add("l6_path_patch_boulder");
+        // round 9: the big plaza's paved path at eye level, from its east entry toward the middle
+        shots.add(lookAt(22.5, 81.6, 20.5, -6, 80.6, 20.5));
+        names.add("l6_plaza_eye");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
