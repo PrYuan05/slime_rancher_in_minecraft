@@ -639,6 +639,45 @@ class LabyrinthLayoutTest {
      * stone tower that rises whole from the cloud sea, its blades never sweeping the tower): each hub cell is left for the hub block in front of a bronze
      * housing, and the disc the blades sweep (the hub's plane and the 0.3 of the next one they reach into) is clear.
      */
+    /**
+     * Strand court round 4 (user): tower B's door and tower A's side windows are the Sky Shadow doors' bronze grille; the
+     * temple's and the gem tower's round doors sit in crest rings d7 before pale stone, the hole behind rounded with
+     * stairs; each windmill's crown is a dome closed over the axle's root, the axle leaving it from the side.
+     */
+    @Test
+    void theStrandCourtHasBronzeGrillesCrestDoorsAndDomedMills() {
+        var g = layout.strandGrilles();
+        int tb = 0, ta = 0;
+        for (int[] c : g) {
+            assertTrue(c[3] >= 16 && c[3] <= 25, "only the bars' rows of the Shadow door picture: " + java.util.Arrays.toString(c));
+            Mat m = s.at(c[0], c[1], c[2]);
+            assertTrue(m == null || m == Mat.AIR, "a grille cell is left for the grille: " + java.util.Arrays.toString(c) + " " + m);
+            if (c[2] == LabyrinthLayout.SC_TOWER_B[1] - 4) tb++; else ta++;
+        }
+        assertEquals(10, tb, "tower B's arched door: 3 x 3 and its head");
+        assertTrue(ta >= 6, "tower A's two side windows: " + ta);
+        java.util.Set<String> rings = new java.util.HashSet<>();
+        for (int[] r : layout.strandRings()) rings.add(r[0] + "," + r[1] + "," + r[2] + ":" + r[4]);
+        int tx = LabyrinthLayout.SC_TEMPLE[0], tz = LabyrinthLayout.SC_TEMPLE[1], F = LabyrinthLayout.SC_F;
+        assertTrue(rings.contains(tx + "," + (F + 8) + "," + (tz - 10) + ":7"), "the temple door's crest ring d7: " + rings);
+        assertTrue(rings.contains(LabyrinthLayout.SC_GEM[0] + "," + (F + 1) + "," + (LabyrinthLayout.SC_GEM[1] + 5) + ":7"), "the gem door's: " + rings);
+        assertNull(s.at(tx, F + 11, tz - 9), "the temple door's hole");
+        assertEquals(Mat.COPPER_ROOF, s.at(tx, F + 11, tz - 8), "its leaf, set back");
+        assertTrue(s.at(tx + 2, F + 13, tz - 9).name().startsWith("PSTAIR_T"), "a top corner of the hole is an upside-down stair");
+        assertTrue(s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_") && !s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_T"),
+                "a bottom corner is an upright stair");
+        assertEquals(Mat.AMETHYST, s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 3), "the gem, set back in the hole");
+        assertNull(s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 4), "the gem door's hole");
+        for (var h : layout.windmillHubs()) {
+            int k = LabyrinthLayout.SC_MILL_HOUSING + 1;
+            int cx = h.x() - k * h.facing().dx, cz = h.z() - k * h.facing().dz;
+            assertEquals(Mat.COPPER_ROOF, s.at(cx, h.y() + 2, cz), "the dome closes over the axle's root: " + h);
+            int ax = cx + 5 * h.facing().dx, az = cz + 5 * h.facing().dz;
+            assertEquals(Mat.BRONZE, s.at(ax, h.y(), az), "the axle leaves the dome's side: " + h);
+            assertNull(s.at(ax, h.y() + 1, az), "out of the dome there: " + h);
+        }
+    }
+
     @Test
     void theStrandCourtWindmillsTurnClearOfTheirTowers() {
         var hubs = layout.windmillHubs();
@@ -683,7 +722,7 @@ class LabyrinthLayoutTest {
                     "five hoops round the windmill tower at " + c[0] + "," + c[1]);
         assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 3 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 3).count() >= 3 * 12,
                 "three hoops round the plaza column");
-        assertEquals(1, layout.strandRings().size(), "the swirl emblem's ring");
+        assertEquals(3, layout.strandRings().size(), "the swirl emblem's ring, then (round 4) the temple's and the gem door's");
         int[] r = layout.strandRings().get(0);
         for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < r[4]; dy++)
             assertNull(s.at(r[0], r[1] + dy, r[2] + dz), "the ring's cell is open at dz " + dz + " up " + dy);

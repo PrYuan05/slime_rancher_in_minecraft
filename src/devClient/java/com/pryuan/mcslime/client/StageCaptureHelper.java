@@ -6761,11 +6761,13 @@ public final class StageCaptureHelper {
                 lookAt(-200.5, 95.62, 412.5, -247, 104, 400), lookAt(-222.5, 108.62, 432.5, -251, 106, 428),
                 lookAt(-145.5, 81.62, 444.5, -170, 82.2, 442.5), lookAt(-176.5, 86.62, 446.5, -193, 89, 462),
                 lookAt(-183.5, 81.62, 440.5, -183, 82.5, 433), lookAt(-205.5, 81.62, 413.5, -207, 82.5, 420),
-                lookAt(-203.5, 82.62, 441.5, -257, 78, 428)};
+                lookAt(-203.5, 82.62, 441.5, -257, 78, 428), lookAt(-171.5, 89.62, 431.5, -178, 90.5, 428.5),
+                lookAt(-193.5, 87.62, 444.5, -193, 90.5, 453), lookAt(-191.5, 81.62, 396.5, -191, 83.5, 390)};
         l1Names = new String[]{"strand_cave_to_tunnel", "strand_tunnel_exit", "strand_bridge", "strand_overview",
                 "strand_temple", "strand_temple_door", "strand_towers", "strand_spout", "strand_plaza", "strand_gem_door",
                 "strand_jump_route", "strand_jump_side", "strand_mills", "strand_mill_close", "strand_tunnel_mouth", "strand_temple_3q",
-                "strand_tower_a_door", "strand_tower_b_door", "strand_mill_tower"};
+                "strand_tower_a_door", "strand_tower_b_door", "strand_mill_tower", "strand_tower_a_window",
+                "strand_temple_door_close", "strand_gem_door_close"};
     }
 
     /**
