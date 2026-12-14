@@ -616,6 +616,9 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_CAVE_FLOOR_ITEM = ITEMS.registerSimpleBlockItem("sr2_cave_floor", McSlimeBlocks.SR2_CAVE_FLOOR);
     public static final DeferredItem<BlockItem> SR2_CAVE_ROOF_ITEM = ITEMS.registerSimpleBlockItem("sr2_cave_roof", McSlimeBlocks.SR2_CAVE_ROOF);
     public static final DeferredItem<BlockItem> EV_CAVE_PLATE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_plate_rock", McSlimeBlocks.EV_CAVE_PLATE_ROCK);
+    public static final DeferredItem<BlockItem> EV_CAVE_PLATE_ROCK_VIOLET_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_plate_rock_violet", McSlimeBlocks.EV_CAVE_PLATE_ROCK_VIOLET);
+    public static final DeferredItem<BlockItem> EMBER_BOULDER_ROCK_VIOLET_ITEM = ITEMS.registerSimpleBlockItem("ember_boulder_rock_violet", McSlimeBlocks.EMBER_BOULDER_ROCK_VIOLET);
+    public static final DeferredItem<BlockItem> EMBER_BOULDER_ROCK_DARK_VIOLET_ITEM = ITEMS.registerSimpleBlockItem("ember_boulder_rock_dark_violet", McSlimeBlocks.EMBER_BOULDER_ROCK_DARK_VIOLET);
     public static final DeferredItem<BlockItem> PB_CAVE_ICE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("pb_cave_ice_rock", McSlimeBlocks.PB_CAVE_ICE_ROCK);
     public static final DeferredItem<BlockItem> PB_CAVE_ICE_FLOOR_ITEM = ITEMS.registerSimpleBlockItem("pb_cave_ice_floor", McSlimeBlocks.PB_CAVE_ICE_FLOOR);
     public static final DeferredItem<BlockItem> EV_CAVE_LAVA_SEAM_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_lava_seam", McSlimeBlocks.EV_CAVE_LAVA_SEAM);
