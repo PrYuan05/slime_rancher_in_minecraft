@@ -856,7 +856,7 @@ public final class McSlimeBlocks {
     /** 4 px band against a face: tower and pillar hoops, blade edges ({@link com.pryuan.mcslime.block.LabyrinthBrassBandBlock#hoopState}). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassBandBlock> LABYRINTH_BRASS_BAND = BLOCKS.registerBlock("labyrinth_brass_band",
             p -> new com.pryuan.mcslime.block.LabyrinthBrassBandBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
-    /** Round frames 2–5 blocks across, one block per cell ({@link com.pryuan.mcslime.block.LabyrinthBrassRingBlock#place}). */
+    /** Round frames 2–9 blocks across (6–9: crest frames), one block per cell ({@link com.pryuan.mcslime.block.LabyrinthBrassRingBlock#place}). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D2 = BLOCKS.registerBlock("labyrinth_brass_ring_d2",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(2, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D3 = BLOCKS.registerBlock("labyrinth_brass_ring_d3",
@@ -865,14 +865,26 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(4, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D5 = BLOCKS.registerBlock("labyrinth_brass_ring_d5",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(5, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D6 = BLOCKS.registerBlock("labyrinth_brass_ring_d6",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(6, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D7 = BLOCKS.registerBlock("labyrinth_brass_ring_d7",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(7, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D8 = BLOCKS.registerBlock("labyrinth_brass_ring_d8",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(8, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D9 = BLOCKS.registerBlock("labyrinth_brass_ring_d9",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(9, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
 
-    /** The brass ring block for a diameter of 2 to 5 blocks. */
+    /** The brass ring block for a diameter of 2 to 9 blocks (6 and up are crest frames). */
     public static com.pryuan.mcslime.block.LabyrinthBrassRingBlock labyrinthBrassRing(int diameter) {
         return switch (diameter) {
             case 2 -> LABYRINTH_BRASS_RING_D2.get();
             case 3 -> LABYRINTH_BRASS_RING_D3.get();
             case 4 -> LABYRINTH_BRASS_RING_D4.get();
             case 5 -> LABYRINTH_BRASS_RING_D5.get();
+            case 6 -> LABYRINTH_BRASS_RING_D6.get();
+            case 7 -> LABYRINTH_BRASS_RING_D7.get();
+            case 8 -> LABYRINTH_BRASS_RING_D8.get();
+            case 9 -> LABYRINTH_BRASS_RING_D9.get();
             default -> throw new IllegalArgumentException("brass ring diameter " + diameter);
         };
     }

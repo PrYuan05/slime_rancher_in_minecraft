@@ -24,7 +24,7 @@ class BrassRingMathTest {
 
     @Test
     void cellsMatchGeneratedBlockstates() throws Exception {
-        for (int d = 2; d <= 5; d++) {
+        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
             String json = Files.readString(STATES.resolve("labyrinth_brass_ring_d" + d + ".json"));
             List<int[]> cells = BrassRingMath.cells(d);
             for (int i = 0; i < cells.size(); i++) {
@@ -41,7 +41,7 @@ class BrassRingMathTest {
 
     @Test
     void ringIsOpenInTheMiddleAndClosedAround() {
-        for (int d = 2; d <= 5; d++) {
+        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
             int n = 16 * d;
             assertTrue(!BrassRingMath.inRing(d, n / 2, n / 2), "d" + d + " centre is open");
             for (int a = 0; a < 360; a += 5) {      // every ray from the centre crosses the ring

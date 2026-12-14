@@ -11,7 +11,35 @@ public final class BrassRingMath {
     private BrassRingMath() {}
 
     /** Ring width in px by diameter (index = diameter). */
-    public static final int[] RING_WIDTH = {0, 0, 4, 4, 5, 6};
+    public static final int[] RING_WIDTH = {0, 0, 4, 4, 5, 6, 7, 8, 8, 9};
+    /** Largest diameter; from {@link #CREST} up the frame is the crest kind (raised rims, bead band, rivets). */
+    public static final int MAX_DIAMETER = 9;
+    public static final int CREST = 6;
+
+    /** Ring position across its width: 0 = outermost pixel row .. width-1 = innermost. */
+    public static int band(int d, int gx, int gy) {
+        double r = 8 * d;
+        double dx = gx + 0.5 - r;
+        double dy = gy + 0.5 - r;
+        int k = (int) (r - Math.sqrt(dx * dx + dy * dy));
+        return Math.max(0, Math.min(RING_WIDTH[d] - 1, k));
+    }
+
+    /** How far the brass stands out from the wall at a ring pixel, in px (paint_brass_frame.py {@code relief}). */
+    public static int depth(int d, int gx, int gy) {
+        if (d < CREST) {
+            return 4;
+        }
+        int w = RING_WIDTH[d];
+        int k = band(d, gx, gy);
+        if (k == 0 || k == w - 1) {
+            return 3;
+        }
+        if (k == 1 || k == 2 || k == w - 2) {
+            return 5;
+        }
+        return 4;
+    }
 
     /** Whether pixel (gx, gy) of a ring {@code d} blocks across (0..16d-1, origin bottom-left) is brass. */
     public static boolean inRing(int d, int gx, int gy) {

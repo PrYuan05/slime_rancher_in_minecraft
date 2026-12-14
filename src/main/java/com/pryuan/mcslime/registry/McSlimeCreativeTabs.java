@@ -384,6 +384,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D3_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D4_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D5_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D6_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D7_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D8_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D9_ITEM.get());
                         out.accept(McSlimeItems.GIANT_LILY_PAD_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_ITEM.get());

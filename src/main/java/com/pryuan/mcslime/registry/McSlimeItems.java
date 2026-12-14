@@ -461,6 +461,14 @@ public final class McSlimeItems {
             p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D4.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D5_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d5",
             p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D5.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D6_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d6",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D6.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D7_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d7",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D7.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D8_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d8",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D8.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D9_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d9",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D9.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> GIANT_LILY_PAD_ITEM = ITEMS.registerSimpleBlockItem("giant_lily_pad", McSlimeBlocks.GIANT_LILY_PAD);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral_block", McSlimeBlocks.LABYRINTH_CORAL_BLOCK);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral", McSlimeBlocks.LABYRINTH_CORAL);
