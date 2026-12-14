@@ -1,450 +1,1666 @@
 {
   "variants": {
-    "axis=x,col=0,row=0": {
+    "axis=x,col=0,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_0"
     },
-    "axis=z,col=0,row=0": {
+    "axis=z,col=0,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_0",
       "y": 90
     },
-    "axis=x,col=0,row=1": {
+    "axis=x,col=0,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_0"
+    },
+    "axis=z,col=0,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_0",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_1"
     },
-    "axis=z,col=0,row=1": {
+    "axis=z,col=0,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_1",
       "y": 90
     },
-    "axis=x,col=0,row=2": {
+    "axis=x,col=0,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_1"
+    },
+    "axis=z,col=0,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_1",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_2"
     },
-    "axis=z,col=0,row=2": {
+    "axis=z,col=0,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_2",
       "y": 90
     },
-    "axis=x,col=0,row=3": {
+    "axis=x,col=0,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_2"
+    },
+    "axis=z,col=0,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_2",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_3"
     },
-    "axis=z,col=0,row=3": {
+    "axis=z,col=0,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_3",
       "y": 90
     },
-    "axis=x,col=0,row=4": {
+    "axis=x,col=0,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_3"
+    },
+    "axis=z,col=0,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_3",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_4"
     },
-    "axis=z,col=0,row=4": {
+    "axis=z,col=0,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_4",
       "y": 90
     },
-    "axis=x,col=0,row=5": {
+    "axis=x,col=0,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_4"
+    },
+    "axis=z,col=0,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_4",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_5"
     },
-    "axis=z,col=0,row=5": {
+    "axis=z,col=0,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_5",
       "y": 90
     },
-    "axis=x,col=0,row=6": {
+    "axis=x,col=0,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_5"
+    },
+    "axis=z,col=0,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_5",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_6"
     },
-    "axis=z,col=0,row=6": {
+    "axis=z,col=0,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_6",
       "y": 90
     },
-    "axis=x,col=0,row=7": {
+    "axis=x,col=0,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_6"
+    },
+    "axis=z,col=0,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_6",
+      "y": 90
+    },
+    "axis=x,col=0,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=0,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=0,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_7"
     },
-    "axis=z,col=0,row=7": {
+    "axis=z,col=0,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_0_7",
       "y": 90
     },
-    "axis=x,col=1,row=0": {
+    "axis=x,col=0,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_7"
+    },
+    "axis=z,col=0,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_0_7",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_0"
     },
-    "axis=z,col=1,row=0": {
+    "axis=z,col=1,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_0",
       "y": 90
     },
-    "axis=x,col=1,row=1": {
+    "axis=x,col=1,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_0"
+    },
+    "axis=z,col=1,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_0",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_1"
     },
-    "axis=z,col=1,row=1": {
+    "axis=z,col=1,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_1",
       "y": 90
     },
-    "axis=x,col=1,row=2": {
+    "axis=x,col=1,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_1"
+    },
+    "axis=z,col=1,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_1",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_2"
     },
-    "axis=z,col=1,row=2": {
+    "axis=z,col=1,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_2",
       "y": 90
     },
-    "axis=x,col=1,row=3": {
+    "axis=x,col=1,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_2"
+    },
+    "axis=z,col=1,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_2",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_3"
     },
-    "axis=z,col=1,row=3": {
+    "axis=z,col=1,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_3",
       "y": 90
     },
-    "axis=x,col=1,row=4": {
+    "axis=x,col=1,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_3"
+    },
+    "axis=z,col=1,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_3",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_4"
     },
-    "axis=z,col=1,row=4": {
+    "axis=z,col=1,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_4",
       "y": 90
     },
-    "axis=x,col=1,row=5": {
+    "axis=x,col=1,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_4"
+    },
+    "axis=z,col=1,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_4",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_5"
     },
-    "axis=z,col=1,row=5": {
+    "axis=z,col=1,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_5",
       "y": 90
     },
-    "axis=x,col=1,row=6": {
+    "axis=x,col=1,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_5"
+    },
+    "axis=z,col=1,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_5",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_6"
     },
-    "axis=z,col=1,row=6": {
+    "axis=z,col=1,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_6",
       "y": 90
     },
-    "axis=x,col=1,row=7": {
+    "axis=x,col=1,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_6"
+    },
+    "axis=z,col=1,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_6",
+      "y": 90
+    },
+    "axis=x,col=1,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=1,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=1,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_7"
     },
-    "axis=z,col=1,row=7": {
+    "axis=z,col=1,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_1_7",
       "y": 90
     },
-    "axis=x,col=2,row=0": {
+    "axis=x,col=1,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_7"
+    },
+    "axis=z,col=1,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_1_7",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_0"
     },
-    "axis=z,col=2,row=0": {
+    "axis=z,col=2,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_0",
       "y": 90
     },
-    "axis=x,col=2,row=1": {
+    "axis=x,col=2,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_0"
+    },
+    "axis=z,col=2,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_0",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_1"
     },
-    "axis=z,col=2,row=1": {
+    "axis=z,col=2,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_1",
       "y": 90
     },
-    "axis=x,col=2,row=2": {
+    "axis=x,col=2,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_1"
+    },
+    "axis=z,col=2,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_1",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_2"
     },
-    "axis=z,col=2,row=2": {
+    "axis=z,col=2,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_2",
       "y": 90
     },
-    "axis=x,col=2,row=3": {
+    "axis=x,col=2,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_2"
+    },
+    "axis=z,col=2,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_2",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_3"
     },
-    "axis=z,col=2,row=3": {
+    "axis=z,col=2,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_3",
       "y": 90
     },
-    "axis=x,col=2,row=4": {
+    "axis=x,col=2,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_3"
+    },
+    "axis=z,col=2,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_3",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_4"
     },
-    "axis=z,col=2,row=4": {
+    "axis=z,col=2,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_4",
       "y": 90
     },
-    "axis=x,col=2,row=5": {
+    "axis=x,col=2,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_4"
+    },
+    "axis=z,col=2,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_4",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_5"
     },
-    "axis=z,col=2,row=5": {
+    "axis=z,col=2,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_5",
       "y": 90
     },
-    "axis=x,col=2,row=6": {
+    "axis=x,col=2,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_5"
+    },
+    "axis=z,col=2,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_5",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_6"
     },
-    "axis=z,col=2,row=6": {
+    "axis=z,col=2,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_6",
       "y": 90
     },
-    "axis=x,col=2,row=7": {
+    "axis=x,col=2,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_6"
+    },
+    "axis=z,col=2,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_6",
+      "y": 90
+    },
+    "axis=x,col=2,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=2,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=2,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_7"
     },
-    "axis=z,col=2,row=7": {
+    "axis=z,col=2,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_2_7",
       "y": 90
     },
-    "axis=x,col=3,row=0": {
+    "axis=x,col=2,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_7"
+    },
+    "axis=z,col=2,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_2_7",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_0"
     },
-    "axis=z,col=3,row=0": {
+    "axis=z,col=3,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_0",
       "y": 90
     },
-    "axis=x,col=3,row=1": {
+    "axis=x,col=3,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_0"
+    },
+    "axis=z,col=3,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_0",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_1"
     },
-    "axis=z,col=3,row=1": {
+    "axis=z,col=3,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_1",
       "y": 90
     },
-    "axis=x,col=3,row=2": {
+    "axis=x,col=3,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_1"
+    },
+    "axis=z,col=3,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_1",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_2"
     },
-    "axis=z,col=3,row=2": {
+    "axis=z,col=3,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_2",
       "y": 90
     },
-    "axis=x,col=3,row=3": {
+    "axis=x,col=3,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_2"
+    },
+    "axis=z,col=3,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_2",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_3"
     },
-    "axis=z,col=3,row=3": {
+    "axis=z,col=3,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_3",
       "y": 90
     },
-    "axis=x,col=3,row=4": {
+    "axis=x,col=3,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_3"
+    },
+    "axis=z,col=3,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_3",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_4"
     },
-    "axis=z,col=3,row=4": {
+    "axis=z,col=3,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_4",
       "y": 90
     },
-    "axis=x,col=3,row=5": {
+    "axis=x,col=3,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_4"
+    },
+    "axis=z,col=3,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_4",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_5"
     },
-    "axis=z,col=3,row=5": {
+    "axis=z,col=3,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_5",
       "y": 90
     },
-    "axis=x,col=3,row=6": {
+    "axis=x,col=3,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_5"
+    },
+    "axis=z,col=3,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_5",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_6"
     },
-    "axis=z,col=3,row=6": {
+    "axis=z,col=3,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_6",
       "y": 90
     },
-    "axis=x,col=3,row=7": {
+    "axis=x,col=3,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_6"
+    },
+    "axis=z,col=3,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_6",
+      "y": 90
+    },
+    "axis=x,col=3,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=3,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=3,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_7"
     },
-    "axis=z,col=3,row=7": {
+    "axis=z,col=3,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_3_7",
       "y": 90
     },
-    "axis=x,col=4,row=0": {
+    "axis=x,col=3,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_7"
+    },
+    "axis=z,col=3,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_3_7",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_0"
     },
-    "axis=z,col=4,row=0": {
+    "axis=z,col=4,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_0",
       "y": 90
     },
-    "axis=x,col=4,row=1": {
+    "axis=x,col=4,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_0"
+    },
+    "axis=z,col=4,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_0",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_1"
     },
-    "axis=z,col=4,row=1": {
+    "axis=z,col=4,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_1",
       "y": 90
     },
-    "axis=x,col=4,row=2": {
+    "axis=x,col=4,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_1"
+    },
+    "axis=z,col=4,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_1",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_2"
     },
-    "axis=z,col=4,row=2": {
+    "axis=z,col=4,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_2",
       "y": 90
     },
-    "axis=x,col=4,row=3": {
+    "axis=x,col=4,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_2"
+    },
+    "axis=z,col=4,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_2",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_3"
     },
-    "axis=z,col=4,row=3": {
+    "axis=z,col=4,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_3",
       "y": 90
     },
-    "axis=x,col=4,row=4": {
+    "axis=x,col=4,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_3"
+    },
+    "axis=z,col=4,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_3",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_4"
     },
-    "axis=z,col=4,row=4": {
+    "axis=z,col=4,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_4",
       "y": 90
     },
-    "axis=x,col=4,row=5": {
+    "axis=x,col=4,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_4"
+    },
+    "axis=z,col=4,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_4",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_5"
     },
-    "axis=z,col=4,row=5": {
+    "axis=z,col=4,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_5",
       "y": 90
     },
-    "axis=x,col=4,row=6": {
+    "axis=x,col=4,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_5"
+    },
+    "axis=z,col=4,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_5",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_6"
     },
-    "axis=z,col=4,row=6": {
+    "axis=z,col=4,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_6",
       "y": 90
     },
-    "axis=x,col=4,row=7": {
+    "axis=x,col=4,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_6"
+    },
+    "axis=z,col=4,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_6",
+      "y": 90
+    },
+    "axis=x,col=4,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=4,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=4,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_7"
     },
-    "axis=z,col=4,row=7": {
+    "axis=z,col=4,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_4_7",
       "y": 90
     },
-    "axis=x,col=5,row=0": {
+    "axis=x,col=4,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_7"
+    },
+    "axis=z,col=4,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_4_7",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_0"
     },
-    "axis=z,col=5,row=0": {
+    "axis=z,col=5,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_0",
       "y": 90
     },
-    "axis=x,col=5,row=1": {
+    "axis=x,col=5,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_0"
+    },
+    "axis=z,col=5,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_0",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_1"
     },
-    "axis=z,col=5,row=1": {
+    "axis=z,col=5,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_1",
       "y": 90
     },
-    "axis=x,col=5,row=2": {
+    "axis=x,col=5,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_1"
+    },
+    "axis=z,col=5,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_1",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_2"
     },
-    "axis=z,col=5,row=2": {
+    "axis=z,col=5,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_2",
       "y": 90
     },
-    "axis=x,col=5,row=3": {
+    "axis=x,col=5,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_2"
+    },
+    "axis=z,col=5,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_2",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_3"
     },
-    "axis=z,col=5,row=3": {
+    "axis=z,col=5,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_3",
       "y": 90
     },
-    "axis=x,col=5,row=4": {
+    "axis=x,col=5,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_3"
+    },
+    "axis=z,col=5,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_3",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_4"
     },
-    "axis=z,col=5,row=4": {
+    "axis=z,col=5,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_4",
       "y": 90
     },
-    "axis=x,col=5,row=5": {
+    "axis=x,col=5,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_4"
+    },
+    "axis=z,col=5,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_4",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_5"
     },
-    "axis=z,col=5,row=5": {
+    "axis=z,col=5,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_5",
       "y": 90
     },
-    "axis=x,col=5,row=6": {
+    "axis=x,col=5,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_5"
+    },
+    "axis=z,col=5,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_5",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_6"
     },
-    "axis=z,col=5,row=6": {
+    "axis=z,col=5,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_6",
       "y": 90
     },
-    "axis=x,col=5,row=7": {
+    "axis=x,col=5,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_6"
+    },
+    "axis=z,col=5,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_6",
+      "y": 90
+    },
+    "axis=x,col=5,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=5,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=5,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_7"
     },
-    "axis=z,col=5,row=7": {
+    "axis=z,col=5,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_5_7",
       "y": 90
     },
-    "axis=x,col=6,row=0": {
+    "axis=x,col=5,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_7"
+    },
+    "axis=z,col=5,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_5_7",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_0"
     },
-    "axis=z,col=6,row=0": {
+    "axis=z,col=6,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_0",
       "y": 90
     },
-    "axis=x,col=6,row=1": {
+    "axis=x,col=6,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_0"
+    },
+    "axis=z,col=6,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_0",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_1"
     },
-    "axis=z,col=6,row=1": {
+    "axis=z,col=6,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_1",
       "y": 90
     },
-    "axis=x,col=6,row=2": {
+    "axis=x,col=6,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_1"
+    },
+    "axis=z,col=6,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_1",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_2"
     },
-    "axis=z,col=6,row=2": {
+    "axis=z,col=6,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_2",
       "y": 90
     },
-    "axis=x,col=6,row=3": {
+    "axis=x,col=6,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_2"
+    },
+    "axis=z,col=6,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_2",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_3"
     },
-    "axis=z,col=6,row=3": {
+    "axis=z,col=6,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_3",
       "y": 90
     },
-    "axis=x,col=6,row=4": {
+    "axis=x,col=6,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_3"
+    },
+    "axis=z,col=6,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_3",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_4"
     },
-    "axis=z,col=6,row=4": {
+    "axis=z,col=6,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_4",
       "y": 90
     },
-    "axis=x,col=6,row=5": {
+    "axis=x,col=6,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_4"
+    },
+    "axis=z,col=6,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_4",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_5"
     },
-    "axis=z,col=6,row=5": {
+    "axis=z,col=6,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_5",
       "y": 90
     },
-    "axis=x,col=6,row=6": {
+    "axis=x,col=6,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_5"
+    },
+    "axis=z,col=6,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_5",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_6"
     },
-    "axis=z,col=6,row=6": {
+    "axis=z,col=6,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_6",
       "y": 90
     },
-    "axis=x,col=6,row=7": {
+    "axis=x,col=6,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_6"
+    },
+    "axis=z,col=6,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_6",
+      "y": 90
+    },
+    "axis=x,col=6,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=6,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=6,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_7"
     },
-    "axis=z,col=6,row=7": {
+    "axis=z,col=6,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_6_7",
       "y": 90
     },
-    "axis=x,col=7,row=0": {
+    "axis=x,col=6,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_7"
+    },
+    "axis=z,col=6,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_6_7",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=0,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_0"
     },
-    "axis=z,col=7,row=0": {
+    "axis=z,col=7,lit=true,row=0,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_0",
       "y": 90
     },
-    "axis=x,col=7,row=1": {
+    "axis=x,col=7,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_0"
+    },
+    "axis=z,col=7,lit=true,row=0,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_0",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=1,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_1"
     },
-    "axis=z,col=7,row=1": {
+    "axis=z,col=7,lit=true,row=1,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_1",
       "y": 90
     },
-    "axis=x,col=7,row=2": {
+    "axis=x,col=7,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_1"
+    },
+    "axis=z,col=7,lit=true,row=1,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_1",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=2,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_2"
     },
-    "axis=z,col=7,row=2": {
+    "axis=z,col=7,lit=true,row=2,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_2",
       "y": 90
     },
-    "axis=x,col=7,row=3": {
+    "axis=x,col=7,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_2"
+    },
+    "axis=z,col=7,lit=true,row=2,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_2",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=3,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_3"
     },
-    "axis=z,col=7,row=3": {
+    "axis=z,col=7,lit=true,row=3,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_3",
       "y": 90
     },
-    "axis=x,col=7,row=4": {
+    "axis=x,col=7,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_3"
+    },
+    "axis=z,col=7,lit=true,row=3,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_3",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=4,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_4"
     },
-    "axis=z,col=7,row=4": {
+    "axis=z,col=7,lit=true,row=4,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_4",
       "y": 90
     },
-    "axis=x,col=7,row=5": {
+    "axis=x,col=7,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_4"
+    },
+    "axis=z,col=7,lit=true,row=4,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_4",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=5,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_5"
     },
-    "axis=z,col=7,row=5": {
+    "axis=z,col=7,lit=true,row=5,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_5",
       "y": 90
     },
-    "axis=x,col=7,row=6": {
+    "axis=x,col=7,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_5"
+    },
+    "axis=z,col=7,lit=true,row=5,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_5",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=6,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_6"
     },
-    "axis=z,col=7,row=6": {
+    "axis=z,col=7,lit=true,row=6,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_6",
       "y": 90
     },
-    "axis=x,col=7,row=7": {
+    "axis=x,col=7,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_6"
+    },
+    "axis=z,col=7,lit=true,row=6,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_6",
+      "y": 90
+    },
+    "axis=x,col=7,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=z,col=7,lit=false,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_off"
+    },
+    "axis=x,col=7,lit=true,row=7,side=false": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_7"
     },
-    "axis=z,col=7,row=7": {
+    "axis=z,col=7,lit=true,row=7,side=false": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_7",
+      "y": 90
+    },
+    "axis=x,col=7,lit=true,row=7,side=true": {
+      "model": "mcslime:block/labyrinth_prism_curtain_7_7"
+    },
+    "axis=z,col=7,lit=true,row=7,side=true": {
       "model": "mcslime:block/labyrinth_prism_curtain_7_7",
       "y": 90
     }

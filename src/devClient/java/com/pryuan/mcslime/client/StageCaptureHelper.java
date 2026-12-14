@@ -6055,7 +6055,7 @@ public final class StageCaptureHelper {
         int n = 0, foot = Integer.MAX_VALUE, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var vs = lv.getBlockState(p);   // the walk-through only (the side panels run on to the hall's walls)
-            if (!vs.is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get()) || vs.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.SIDE)) continue;
+            if (!(vs.is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get()) || vs.is(com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PRISM_CURTAIN.get())) || vs.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.SIDE)) continue;
             sx += p.getX() + 0.5; sy += p.getY() + 0.5; sz += p.getZ() + 0.5; n++;
             foot = Math.min(foot, p.getY());
             x0 = Math.min(x0, p.getX()); x1 = Math.max(x1, p.getX()); z0 = Math.min(z0, p.getZ()); z1 = Math.max(z1, p.getZ());

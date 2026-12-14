@@ -1179,6 +1179,9 @@ public final class McSlimeGameTests {
         // the cloud-sea pillars: one stone, by height like the walls (grey-blue at the foot, pink-cream up high)
         event.registerTest(McSlimeMod.id("sky_pillar_stone_tones"), new FunctionGameTestInstance(FN_SKY_PILLAR_STONE_TONES.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the gateways' prism curtain (#128): dark, and its pad shut, until the beam opens the gate; then lit with the pad open
+        event.registerTest(McSlimeMod.id("prism_curtain_lights_with_gate"), new FunctionGameTestInstance(FN_PRISM_CURTAIN_LIGHTS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2638,5 +2641,55 @@ public final class McSlimeGameTests {
             return;
         }
         helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISM_CURTAIN_LIGHTS =
+            TEST_FUNCTIONS.register("prism_curtain_lights_with_gate", () -> McSlimeGameTests::testPrismCurtainLights);
+
+    /**
+     * The Labyrinth gateways' prism curtain (user: 光束打中才亮, as SR2 9:09:58 to 9:10:07): while the beam gate is shut
+     * it is dark (no light, nothing to see or hit) and the 3 x 3 pad under it is shut too; once the receiver opens the
+     * gate both open together. Its side cells are a thin wall either way; a curtain placed by hand (no gate) stays lit.
+     */
+    private static void testPrismCurtainLights(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gate = "gate:gametest_prism_curtain_" + Long.toHexString(level.getRandom().nextLong());
+        var LIT = com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock.LIT;
+        BlockPos rel = new BlockPos(3, 3, 3), padRel = new BlockPos(3, 2, 3), loneRel = new BlockPos(6, 3, 3);
+        helper.setBlock(padRel, McSlimeBlocks.STORY_PORTAL.get().defaultBlockState());
+        helper.setBlock(rel, McSlimeBlocks.LABYRINTH_PRISM_CURTAIN.get().defaultBlockState());
+        helper.setBlock(loneRel, McSlimeBlocks.LABYRINTH_PRISM_CURTAIN.get().defaultBlockState().setValue(LIT, true));
+        BlockPos abs = helper.absolutePos(rel), padAbs = helper.absolutePos(padRel), loneAbs = helper.absolutePos(loneRel);
+        if (!(level.getBlockEntity(abs) instanceof com.pryuan.mcslime.block.RainbowArchVeilBlockEntity curtain)) {
+            helper.fail("the prism curtain has no gate block entity");
+            return;
+        }
+        if (!(level.getBlockEntity(padAbs) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad)) {
+            helper.fail("story portal has no block entity");
+            return;
+        }
+        curtain.setGateId(gate);
+        pad.configure("portal:gametest_prism_curtain", gate, "", "minecraft:overworld", padAbs.above());
+        helper.runAtTickTime(30, () -> {
+            var st = level.getBlockState(abs);
+            if (st.getValue(LIT) || st.getLightEmission() != 0) { helper.fail("the curtain is lit while its gate is shut"); return; }
+            if (!st.getShape(level, abs).isEmpty()) { helper.fail("the dark curtain can be seen or picked"); return; }
+            if (level.getBlockState(padAbs).getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) {
+                helper.fail("the pad under the dark curtain is open"); return;
+            }
+            var side = st.setValue(com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock.SIDE, true);
+            if (side.getCollisionShape(level, abs).isEmpty()) { helper.fail("the curtain's side cell lets you through"); return; }
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, gate);
+        });
+        helper.runAtTickTime(80, () -> {
+            var st = level.getBlockState(abs);
+            if (!st.getValue(LIT) || st.getLightEmission() != 15) { helper.fail("the curtain did not light when its gate opened"); return; }
+            if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the lit curtain blocks the way"); return; }
+            if (!level.getBlockState(padAbs).getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) {
+                helper.fail("the pad did not open with the curtain"); return;
+            }
+            if (!level.getBlockState(loneAbs).getValue(LIT)) { helper.fail("a hand-placed curtain went dark"); return; }
+            helper.succeed();
+        });
     }
 }

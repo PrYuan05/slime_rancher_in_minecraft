@@ -140,6 +140,9 @@ final class LabyrinthGateway {
         return id == null || StoryStructureBuilder.isOpen(id);
     }
 
+    /** What fills a gateway's opening: #128's prism curtain, lit by its gate's flag (it took the rainbow veil's place). */
+    static final String CURTAIN = "mcslime:labyrinth_prism_curtain";
+
     static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp,
                      RainbowArch.Style style) {
         String axis = RainbowArch.veilAxis(fx, fz);
@@ -175,11 +178,11 @@ final class LabyrinthGateway {
                 case CHAIN -> { if (!wall) g.set(px, py, pz, "minecraft:iron_chain[axis=y,waterlogged=false]"); }
                 case CORBEL -> g.set(px, py, pz, RING + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
                         + ",half=top,shape=straight,waterlogged=false]");
-                case VEIL -> {
+                case VEIL -> {   // #128's prism curtain, cell for cell (user: 光束打中才亮, SR2 9:09:58 to 9:10:07)
                     CompoundTag v = new CompoundTag();
-                    v.putString("id", "mcslime:rainbow_arch_veil");
+                    v.putString("id", "mcslime:rainbow_arch_veil");   // the veil's block entity keeps it lit from the gate's flag
                     v.putString("GateId", gate);
-                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(c.h())
+                    g.set(px, py, pz, CURTAIN + "[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(c.h())
                             + ",side=" + !RainbowArch.walkThrough(c.a(), c.h()) + "]", v);
                 }
                 case PAD -> {   // no light shaft out of these pads: SR2's curtain has none (user: 白光柱要拿掉)
@@ -296,7 +299,7 @@ final class LabyrinthGateway {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
-                    g.set(px, y + h, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(h) + ",side=true]", v);
+                    g.set(px, y + h, pz, CURTAIN + "[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(h) + ",side=true]", v);
                 }
                 if (!any) break;   // the hall's wall
             }

@@ -29,7 +29,7 @@ class LabyrinthGatewayTest {
     }
 
     private static boolean passable(String id) {
-        return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
+        return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil") || id.startsWith("mcslime:labyrinth_prism_curtain")
                 || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.startsWith("mcslime:labyrinth_capsule_lamp") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
                 || id.startsWith("mcslime:radiant") || id.contains("amethyst") || id.startsWith("minecraft:light") || id.contains("torch") || id.contains("vine") || id.contains("grass");
     }
@@ -66,7 +66,14 @@ class LabyrinthGatewayTest {
                     .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
             assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
 
-            List<int[]> veil = g.cellsOf("mcslime:rainbow_arch_veil");
+            // #128's prism curtain fills the opening now, cell for cell where the rainbow veil was, dark until the beam opens the gate
+            assertEquals(0, g.cellsOf("mcslime:rainbow_arch_veil").size(), gate.story() + ": a rainbow veil cell left");
+            List<int[]> veil = g.cellsOf("mcslime:labyrinth_prism_curtain[");
+            for (int[] v : veil) {
+                String id = g.idAt(v[0], v[1], v[2]);
+                assertTrue(id.contains("lit=false"), gate.story() + ": the curtain is lit before the beam opens the gate at " + v[0] + "," + v[1] + "," + v[2]);
+                assertEquals("mcslime:rainbow_arch_veil", g.nbtAt(v[0], v[1], v[2]).getStringOr("id", ""), gate.story() + ": a curtain cell without the gate's block entity");
+            }
             var style = gate.style();
             boolean ember = style == com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER;
             long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells(style).stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
@@ -105,15 +112,15 @@ class LabyrinthGatewayTest {
                 String id = g.idAt(v[0], v[1], v[2]);
                 boolean ax = id.contains("axis=x");
                 String up = g.idAt(v[0], v[1] + 1, v[2]);
-                if (up != null && up.startsWith("mcslime:rainbow_arch_veil["))
+                if (up != null && up.startsWith("mcslime:labyrinth_prism_curtain["))
                     assertEquals((tile(id, "row") + 1) % 8, tile(up, "row"), gate.story() + ": the picture breaks going up at " + v[0] + "," + v[1] + "," + v[2]);
                 String back = g.idAt(v[0] - (ax ? 1 : 0), v[1], v[2] - (ax ? 0 : 1));
-                if (back != null && back.startsWith("mcslime:rainbow_arch_veil["))
+                if (back != null && back.startsWith("mcslime:labyrinth_prism_curtain["))
                     assertEquals((tile(id, "col") + 1) % 8, tile(back, "col"), gate.story() + ": the picture breaks across at " + v[0] + "," + v[1] + "," + v[2]);
             }
             for (int[] s : stairs) {   // a stair's fill is its column's tile, the veil under it the same column
                 String below = g.idAt(s[0], s[1] - 1, s[2]);
-                assertTrue(below.startsWith("mcslime:rainbow_arch_veil["), gate.story() + ": no veil under a rainbow stair");
+                assertTrue(below.startsWith("mcslime:labyrinth_prism_curtain["), gate.story() + ": no veil under a rainbow stair");
                 assertEquals(tile(below, "col"), tile(g.idAt(s[0], s[1], s[2]), "col"), gate.story() + ": a rainbow stair's tile is off its column");
             }
             List<int[]> pads = g.cellsOf("mcslime:story_portal");

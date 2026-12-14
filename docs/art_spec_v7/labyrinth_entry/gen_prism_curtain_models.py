@@ -5,6 +5,8 @@ veil cell for a curtain cell keeping AXIS / COL / ROW: the texture (paint_prism_
 COL = floorMod(-(x, or z on a Z sheet), 8), ROW = floorMod(height above the opening's foot - 1, 8); in model UV
 (16 = the whole texture) a tile is 2 x 2, and both faces map u = tile + (16 - x) / 8 so neighbouring cells meet.
 The sheet is 2 px thick (z 7..9), full-bright, unshaded.
+LIT / SIDE as on the veil: unlit (its gate shut) every cell is the empty {NAME}_off model, so the opening shows
+nothing until the beam opens the gate; SIDE (the opening's outer columns, a thin wall) does not change the look.
 
 Usage (repo root): python -I docs/art_spec_v7/labyrinth_entry/gen_prism_curtain_models.py
 """
@@ -45,12 +47,19 @@ def write(path, obj):
 
 def main():
     variants = {}
+    off = NAME + '_off'
+    write(ASSETS / 'models/block' / (off + '.json'), {'textures': {'particle': 'mcslime:block/' + NAME}, 'elements': []})
     for col in range(TILES):
         for row in range(TILES):
             m = f'{NAME}_{col}_{row}'
             write(ASSETS / 'models/block' / (m + '.json'), model(col, row))
-            variants[f'axis=x,col={col},row={row}'] = {'model': 'mcslime:block/' + m}
-            variants[f'axis=z,col={col},row={row}'] = {'model': 'mcslime:block/' + m, 'y': 90}
+            for lit in ('false', 'true'):
+                for side in ('false', 'true'):
+                    for axis, y in (('x', None), ('z', 90)):
+                        v = {'model': 'mcslime:block/' + (m if lit == 'true' else off)}
+                        if y and lit == 'true':
+                            v['y'] = y
+                        variants[f'axis={axis},col={col},lit={lit},row={row},side={side}'] = v
     write(ASSETS / 'blockstates' / (NAME + '.json'), {'variants': variants})
     write(ASSETS / 'items' / (NAME + '.json'), {'model': {'type': 'minecraft:model', 'model': 'mcslime:item/' + NAME}})
     write(ASSETS / 'models/item' / (NAME + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'mcslime:item/' + NAME}})
