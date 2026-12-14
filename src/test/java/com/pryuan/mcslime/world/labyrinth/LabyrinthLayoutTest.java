@@ -314,6 +314,159 @@ class LabyrinthLayoutTest {
 
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
+    private static boolean solid(Mat m) {
+        // a block fluid cannot take: full blocks, glass, slabs (never a plant, which fluid washes away)
+        return m != null && m != Mat.AIR && m != Mat.LAVA && m != Mat.WATER && m != Mat.FALL_LAVA && m != Mat.FALL_WATER && !m.plant();
+    }
+
+    @Test
+    void waterworksSluicesPipeAndSandMounds() {
+        // SR2 t=27669: three round ring-mouthed sluices high in the arrival hall's wall, each pouring a waterfall, and a
+        // thick pipe across it (t=27667); t=28093 / t=28351: pink sand heaped at the walls' feet
+        int F = LabyrinthLayout.WATER_ENTRY[1] - 1, sluices = 0, across = 0, falls = 0, mounds = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.WATER || Math.abs(r.z() - 440) > 15) continue;
+            if (r.y() == F + LabyrinthLayout.SLUICE_H && r.mouth() >= 0) sluices++;
+            if (r.y() == F + LabyrinthLayout.ACROSS_H && r.len() > 15) across++;
+        }
+        for (int x = -140; x <= -120; x++) for (int z = 425; z <= 445; z++) for (int y = F; y <= F + 9; y++)
+            if (s.at(x, y, z) == Mat.FALL_WATER) falls++;
+        for (int x = -260; x <= 20; x++) for (int z = 160; z <= 470; z++) for (int y = 60; y <= 100; y++)
+            if (s.at(x, y, z) == Mat.SAND && s.at(x, y - 1, z) == Mat.SAND && s.at(x, y + 1, z) == null) mounds++;
+        System.out.println("[LabWaterSR2] sluices " + sluices + " across " + across + " falls " + falls + " mound tops " + mounds);
+        assertEquals(3, sluices, "three sluice mouths");
+        assertEquals(1, across, "one pipe across the arrival cave");
+        assertTrue(falls >= 3 * 2 * 6, "a sheet from each sluice: " + falls);
+        assertTrue(mounds >= 20, "sand heaped at the walls: " + mounds);
+    }
+
+    @Test
+        void spoutsPourFromTheirMouthsIntoPools() {
+        // user: 「讓岩漿與水真的會從雕像與水管出來」 - every ring-mouthed spout holds its source in the mouth's lower row
+        // (open: no pipe there), and every live column falls into a pool of its own fluid; the generator ticks them
+        int mouths = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (r.mouth() < 0) continue;
+            int open = 0;
+            for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] q = r.at(r.mouth(), a, b);
+                Mat m = s.at(q[0], q[1], q[2]);
+                if (q[1] == r.y() && (m == Mat.LAVA || m == Mat.WATER)) open++;
+            }
+            assertEquals(2, open, "a source in each lower cell of the mouth of " + r);
+            mouths++;
+        }
+        int cols = 0;
+        for (int[] c : layout.liveFluids()) {
+            int lo = Integer.MAX_VALUE;
+            Mat kind = null;
+            for (int y = c[2]; y <= c[3]; y++) {
+                Mat m = s.at(c[0], y, c[1]);
+                if (m == Mat.FALL_LAVA || m == Mat.FALL_WATER) { lo = Math.min(lo, y); kind = m; }
+            }
+            if (kind == null) continue;
+            Mat under = s.at(c[0], lo - 1, c[1]);
+            assertEquals(kind == Mat.FALL_LAVA ? Mat.LAVA : Mat.WATER, under, "the sheet at " + c[0] + "," + c[1] + " lands in a pool");
+            cols++;
+        }
+        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流」 - every live source standing on a floor (a mouth, a trough, a
+        // step) has solid curbs round it: no open side but the pipe it comes out of, so it only runs forward and down
+        java.util.Set<Long> pipeCells = new java.util.HashSet<>();
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+            int[] q = r.at(i, a, b);
+            pipeCells.add(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL));
+        }
+        int curbed = 0;
+        // a source over its own sheet (the statue's mouth) is open on one side only, the way it pours: in game it flows
+        // to every open side, and one open to the back ran over the statue's plinth onto the floor
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || solid(s.at(c[0], y - 1, c[1]))) continue;
+            int open = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                if (!pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL)) && !solid(s.at(x, y, z))
+                        && s.at(x, y, z) != Mat.LAVA && s.at(x, y, z) != Mat.WATER) open++;
+            }
+            assertTrue(open <= 1, "the source over its sheet at " + c[0] + "," + y + "," + c[1] + " is open on " + open + " sides");
+        }
+        // (a column's lowest cell is the pool it falls into, its plants under water: not an outlet)
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || !solid(s.at(c[0], y - 1, c[1]))) continue;
+            // user: 「一條圓弧水管」 - it runs in an open half-pipe: a trough piece under it and its arc walls both sides
+            assertTrue(s.at(c[0], y - 1, c[1]).name().startsWith("TROUGH_"),
+                    "the live source at " + c[0] + "," + y + "," + c[1] + " runs in the half-pipe: " + s.at(c[0], y - 1, c[1]));
+            int walls = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Mat n = s.at(c[0] + o[0], y, c[1] + o[1]);
+                if (n != null && n.name().startsWith("TROUGH_")) walls++;
+            }
+            assertTrue(walls >= 1, "the half-pipe's arc wall beside the live source at " + c[0] + "," + y + "," + c[1]);
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                Mat n = s.at(x, y, z);
+                boolean pipe = pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL));
+                assertTrue(pipe || n == Mat.LAVA || n == Mat.WATER || n == Mat.FALL_LAVA || n == Mat.FALL_WATER || solid(n),
+                        "a live source at " + c[0] + "," + y + "," + c[1] + " is open to the side at " + x + "," + z + ": " + n);
+                assertNotEquals(Mat.MAGMA, n, "the curb beside the live source at " + c[0] + "," + y + "," + c[1] + " stays trim brick");
+                Mat top = s.at(x, y + 1, z);
+                assertTrue(pipe || !solid(n) || top == null || !(top.plant() || top.name().contains("CORAL")),
+                        "nothing grows on the curb beside the live source at " + c[0] + "," + y + "," + c[1] + ": " + top);
+            }
+            curbed++;
+        }
+        System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size() + " curbed sources " + curbed);
+        assertTrue(mouths >= 2 && cols >= 4, "spouts: " + mouths + " sheets: " + cols);
+        // coordinator: nothing but the stair's own lava within 6 of the statue's stair, and no fall within 8 (cave pools there read as a spill)
+        java.util.Set<Long> live = new java.util.HashSet<>();
+        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) live.add(((long) c[0] << 40) ^ ((long) y << 20) ^ (c[1] & 0xFFFFFL));
+        int stray = 0;
+        for (int x = 281; x <= 306; x++) for (int z = 217; z <= 235; z++) for (int y = 66; y <= 82; y++) {
+            Mat m = s.at(x, y, z);
+            // pools keep well off (12; 6 is checked, the arrival spout's own pool stands 7 off), magma 4, falls 8
+            boolean in6 = x >= 283 && x <= 304 && z >= 219 && z <= 233, in4 = x >= 285 && x <= 302 && z >= 221 && z <= 231;
+            if ((m == Mat.FALL_LAVA || (in6 && m == Mat.LAVA) || (in4 && m == Mat.MAGMA)) && !live.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL))) stray++;
+        }
+        assertEquals(0, stray, "lava or magma beside the statue's stair");
+    }
+
+    @Test
+    void lavaArrivalSpoutAndBrokenBridge() {
+        // the user's SR2 Lava Depths description: in the arrival cave a short wall pipe pours lava into a pool; in the
+        // great cave the broken bridge is cool grey-blue slabs
+        int F = LabyrinthLayout.LAVA_ENTRY[1] - 1, falls = 0, pool = 0, mouth = 0, pave = 0;
+        LabyrinthLayout.PipeRun spout = null;
+        for (LabyrinthLayout.PipeRun r : layout.pipes())
+            if (r.y() == F + LabyrinthLayout.ARRIVAL_SPOUT_H && LabyrinthZone.at(r.x(), r.z()) == LabyrinthZone.LAVA) spout = r;
+        assertNotNull(spout, "a spout pipe in the arrival cave");
+        for (int x = 300; x <= 316; x++) for (int z = 220; z <= 232; z++) for (int y = F - 1; y <= F + 10; y++) {
+            Mat m = s.at(x, y, z);
+            if (m == Mat.FALL_LAVA) falls++;
+            if (m == Mat.LAVA && y == F - 1) pool++;
+            if (m == Mat.BRONZE) mouth++;
+        }
+        for (int x = 311; x <= 314; x++) for (int z = -10; z <= 40; z++) for (int y = 50; y <= 63; y++)
+            if (s.at(x, y, z) == Mat.PAVE) pave++;
+        // the statue across the cave (t=33040): a gateless plort statue on its plinth, lava in its two basins
+        LabyrinthLayout.Mech statue = null;
+        for (LabyrinthLayout.Mech m : layout.mechs())
+            if (m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && m.id().isEmpty() && Math.abs(m.z() - 226) < 6 && m.x() < 300) statue = m;
+        assertNotNull(statue, "a lava statue in the arrival cave");
+        int basin = 0;
+        for (int x = statue.x() + 1; x <= statue.x() + 8; x++) for (int z = statue.z() - 2; z <= statue.z() + 2; z++)
+            for (int y = F; y <= statue.y() + 3; y++) if (s.at(x, y, z) == Mat.LAVA || s.at(x, y, z) == Mat.FALL_LAVA) basin++;
+        System.out.println("[LabArrivalSpout] " + spout + " falls " + falls + " pool " + pool + " bronze " + mouth + "; statue " + statue
+                + " basin lava " + basin + "; broken bridge paving " + pave);
+        assertTrue(spout.mouth() >= 0, "the spout pipe ends in a ring mouth");
+        assertTrue(falls >= 14, "a sheet of lava from the spout: " + falls);
+        assertTrue(pool >= 12, "a pool under the spout: " + pool);
+        assertEquals(0, mouth, "round ring mouths now, no bronze square");
+        assertTrue(basin >= 10, "lava from the statue's mouth through its basins: " + basin);
+        assertTrue(s.at(statue.x(), statue.y(), statue.z()) == null || s.at(statue.x(), statue.y(), statue.z()) == Mat.AIR, "the statue's cell is clear");
+        assertTrue(pave > 20, "the broken bridge in grey-blue paving: " + pave);
+    }
+
     @Test
     void lavaDepthsGreatPipes() {
         // the user's SR2 Lava Depths analysis: a great pipe across the river as a bridge, its top at the walk, over lava
@@ -321,7 +474,7 @@ class LabyrinthLayoutTest {
         int fh = LabyrinthZone.LAVA.floor, overLava = 0, walkable = 0, spoutAir = 0, falls = 0;
         LabyrinthLayout.PipeRun bridge = null, spout = null;
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA) continue;
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA || r.z() > 60) continue;   // the great cave's, not the arrival's
             if (r.y() == fh - 1) bridge = r; else if (r.y() > fh) spout = r;
         }
         assertNotNull(bridge, "a pipe bridge in the great cave");
@@ -396,7 +549,8 @@ class LabyrinthLayoutTest {
                 int[] p = r.at(i, a, b);
                 Mat m = s.at(p[0], p[1], p[2]);
                 all++;
-                if (m == null || m == Mat.AIR) air++;
+                // a spout's source in its open mouth counts as the run's (its opening, not rock)
+                if (m == null || m == Mat.AIR || (i == r.mouth() && (m == Mat.WATER || m == Mat.LAVA))) air++;
             }
             System.out.println("[labyrinth] pipe " + r + " open " + air + "/" + all);
             assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);
@@ -1421,7 +1575,9 @@ class LabyrinthLayoutTest {
 
     @Test
     void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
-        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()).toList();
+        // (the Lava arrival cave's lava statue is gateless too, and not one of the avenue's)
+        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()
+                && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).toList();
         assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
         for (Mech m : deco) {
             assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));

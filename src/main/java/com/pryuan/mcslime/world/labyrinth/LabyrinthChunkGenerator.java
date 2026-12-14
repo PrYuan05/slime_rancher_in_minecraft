@@ -232,6 +232,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         ArchStoneBlock.Part[] parts = {ArchStoneBlock.Part.R1, ArchStoneBlock.Part.R2_SIDE, ArchStoneBlock.Part.R2_TOP};
         for (int pi = 0; pi < 3; pi++) for (int fi = 0; fi < 4; fi++)
             m.put(arches[pi][fi], arch.setValue(ArchStoneBlock.FACING, faces[fi]).setValue(ArchStoneBlock.PART, parts[pi]));
+        // the open half-pipe, by part and the way to its centre line
+        BlockState trough = McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get().defaultBlockState();
+        com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.Part[] troughParts = com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.Part.values();
+        for (int pi = 0; pi < troughParts.length; pi++) for (LabyrinthLayout.Dir d : LabyrinthLayout.Dir.values())
+            m.put(LabyrinthLayout.trough(pi, d), trough.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.FACING, dir(d))
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.PART, troughParts[pi]));
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
@@ -388,6 +394,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         lava.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK_EMBER.get().defaultBlockState());
         lava.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
         lava.put(Mat.WARM_STONE_Y, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
+        // the great cave's broken bridge: light grey-blue slabs (SR2 t=33094 / t=33100); sky paving reads slate-purple
+        // in the lava light
+        lava.put(Mat.PAVE, McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState());
+        lava.put(Mat.PAVE_ALT, McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState());
         // L1 (user: 改成多用模組內的方塊): the Lava Depths' light in Ember Valley's amber glow, its foliage in the red shrub
         lava.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
         lava.put(Mat.WART, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
@@ -396,6 +406,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
+        // the Waterworks' sand pink (SR2 7:48:07 t=28087 / 7:48:13 t=28093: pink sand over the floors and heaped at the walls)
+        water.put(Mat.SAND, McSlimeBlocks.SS_PINK_SAND.get().defaultBlockState());
         water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
         bricks(sky, cream(), cream());
         // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own
@@ -432,6 +444,22 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     }
 
     /** Draws the layout's Waterworks pipes into the chunk's air: 2x2 runs with a ring every 8 blocks, and bend joints. */
+    /**
+     * Fluid ticks on the layout's live fluid columns (spouts, sluices, the lava statue), so worldgen's still blocks
+     * flow once the chunk loads: the sources pour from their mouths, the sheets settle into their pools.
+     */
+    private static void liveFluids(ChunkAccess chunk, int bx, int bz) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int[] c : LabyrinthLayout.get().liveFluids()) {
+            if (c[0] < bx || c[0] >= bx + 16 || c[1] < bz || c[1] >= bz + 16) continue;
+            for (int y = c[2]; y <= c[3]; y++) {
+                net.minecraft.world.level.material.FluidState fs = chunk.getFluidState(pos.set(c[0], y, c[1]));
+                if (fs.isEmpty()) continue;
+                chunk.getFluidTicks().schedule(new net.minecraft.world.ticks.ScheduledTick<>(fs.getType(), pos.immutable(), 0L, 0L));
+            }
+        }
+    }
+
     private static void pipes(ChunkAccess chunk, Mat[] mats, int bx, int bz) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LabyrinthLayout layout = LabyrinthLayout.get();
@@ -440,7 +468,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
                 int[] p = r.at(i, a, b);
                 if (!openAir(mats, p[0] - bx, p[1], p[2] - bz)) continue;
-                Block pipe = Math.floorMod(i, 8) == 4 ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
+                Block pipe = r.ring(i) ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
                 // cross-section corner: the two cross axes in x -> y -> z order, skipping the run's axis
                 chunk.setBlockState(pos.set(p[0], p[1], p[2]), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, axis, a, b));
             }
@@ -620,6 +648,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             }
         }
         pipes(chunk, mats, bx, bz);
+        liveFluids(chunk, bx, bz);
         multiblocks(chunk, bx, bz);
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
@@ -845,6 +874,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
             // data's fourth field, when there: how big the statue is drawn (L6's avenue)
             if (d.length > 3 && !d[3].isEmpty()) statue.setScale(Float.parseFloat(d[3]));
+            // fifth: drawn this far forward (blocks); sixth "lava": lava pours from its mouth (the Lava arrival cave's)
+            if (d.length > 4 && !d[4].isEmpty()) statue.setShift(Float.parseFloat(d[4]));
+            if (d.length > 5) statue.setPours("lava".equals(d[5]));
         }
         else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
             // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set

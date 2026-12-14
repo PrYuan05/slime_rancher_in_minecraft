@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=east,part=side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_side"
+    },
+    "facing=east,part=corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_corner"
+    },
+    "facing=east,part=bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_bottom"
+    },
+    "facing=east,part=narrow_side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_side"
+    },
+    "facing=east,part=narrow_corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_corner"
+    },
+    "facing=east,part=narrow_bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_bottom"
+    },
+    "facing=south,part=side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_side",
+      "y": 90
+    },
+    "facing=south,part=corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_corner",
+      "y": 90
+    },
+    "facing=south,part=bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_bottom",
+      "y": 90
+    },
+    "facing=south,part=narrow_side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_side",
+      "y": 90
+    },
+    "facing=south,part=narrow_corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_corner",
+      "y": 90
+    },
+    "facing=south,part=narrow_bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_bottom",
+      "y": 90
+    },
+    "facing=west,part=side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_side",
+      "y": 180
+    },
+    "facing=west,part=corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_corner",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_bottom",
+      "y": 180
+    },
+    "facing=west,part=narrow_side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_side",
+      "y": 180
+    },
+    "facing=west,part=narrow_corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_corner",
+      "y": 180
+    },
+    "facing=west,part=narrow_bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_bottom",
+      "y": 180
+    },
+    "facing=north,part=side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_side",
+      "y": 270
+    },
+    "facing=north,part=corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_corner",
+      "y": 270
+    },
+    "facing=north,part=bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_bottom",
+      "y": 270
+    },
+    "facing=north,part=narrow_side": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_side",
+      "y": 270
+    },
+    "facing=north,part=narrow_corner": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_corner",
+      "y": 270
+    },
+    "facing=north,part=narrow_bottom": {
+      "model": "mcslime:block/labyrinth_pipe_trough_narrow_bottom",
+      "y": 270
+    }
+  }
+}
