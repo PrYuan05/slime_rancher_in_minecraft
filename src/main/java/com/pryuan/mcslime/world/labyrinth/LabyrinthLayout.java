@@ -3385,14 +3385,25 @@ public final class LabyrinthLayout {
                 mechs.add(new Mech(x, y, mid, MechKind.WHEEL_DOOR, Dir.NORTH, SKY_WHEEL_GATE, 0, null, bronze ? "" : "glass"));
             }
         skyGarden();
+        // its frame (coordinator: the brown block rim becomes a crest ring the window's size): #136's d17, a block
+        // proud of the wall on the deck side; inside its lip the wall steps back to the door, the step rounded with stairs
+        strandRings.add(new int[]{WHEEL_X, WHEEL_Y - 8, face - 1, Dir.NORTH.ordinal(), 17});
         int span = 10;   // clear of the towers either side (x -90 and -54, 6.5 round)
         int sill = HOP_DECKS[HOP_DECKS.length - 1][3] + 1;
         add(WHEEL_X - span, sill - 3, face - 1, WHEEL_X + span, CORNICE - 1, mid + 1, (x, y, z) -> {
             double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
             if (z == mid + 1) return r <= WHEEL_R - 1.0 ? Mat.AIR : null;   // the wall's back layer open behind the door
+            if (z == face - 1) return r <= WHEEL_R + 1.2 ? Mat.AIR : null;    // the crest ring's layer (strandRings)
             if (r <= WHEEL_R + 1.2) {
-                if (z == face - 1) return r > WHEEL_R - 1.0 && r <= WHEEL_R + 0.2 ? Mat.BRONZE : r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : null;
-                if (r > WHEEL_R - 1.0) return z == face && r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : Mat.BRONZE;   // rim and moulding
+                if (r > WHEEL_R - 1.0) {   // between the door and the ring's lip: a round recess, the wall's middle its back
+                    if (z == mid) return Mat.ASHLAR;
+                    double rin = (8.0 * 17 - com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[17]) / 16.0;
+                    if (r <= rin - 0.05) return Mat.AIR;
+                    // a wall cell whose inner corner pokes inside the lip: a stair, its high half outward
+                    if (dx != 0 && dy != 0 && r <= rin + 0.75 && Math.hypot(Math.abs(dx) - 0.5, Math.abs(dy) - 0.5) < rin - 0.1)
+                        return stair(true, dx < 0 ? Dir.WEST : Dir.EAST, dy > 0);
+                    return Mat.ASHLAR;
+                }
                 double a = Math.atan2(dy, dx), off = Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r;   // across the nearest spoke
                 boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
                 // the spokes, hub, inner ring and panes are the door (coordinator: the wheel window is the door):

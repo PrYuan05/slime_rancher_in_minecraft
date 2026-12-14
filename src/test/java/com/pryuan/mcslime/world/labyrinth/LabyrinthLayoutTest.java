@@ -723,7 +723,7 @@ class LabyrinthLayoutTest {
                     "five hoops round the windmill tower at " + c[0] + "," + c[1]);
         assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 3 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 3).count() >= 3 * 12,
                 "three hoops round the plaza column");
-        assertEquals(3, layout.strandRings().size(), "the swirl emblem's ring, then (round 4) the temple's and the gem door's");
+        assertEquals(3, layout.strandRings().stream().filter(r -> r[0] < -150).count(), "the swirl emblem's ring, then (round 4) the temple's and the gem door's");
         int[] r = layout.strandRings().get(0);
         for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < r[4]; dy++)
             assertNull(s.at(r[0], r[1] + dy, r[2] + dz), "the ring's cell is open at dz " + dz + " up " + dy);
@@ -1445,7 +1445,19 @@ class LabyrinthLayoutTest {
         assertTrue(door.contains(key(wx + 5, wy, face)), "a spoke is the door");
         assertFalse(door.contains(key(wx + 2, wy + 4, face)), "a pane open on the face");
         assertTrue(glass.contains(key(wx + 2, wy + 4, LabyrinthLayout.WALL_S)), "sky glass behind the pane, the door's too");
-        assertEquals(Mat.BRONZE, s.at(wx, wy + 7, face), "the rim stays");
+        // its frame: #136's crest ring d17 a block proud of the wall, a round recess inside its lip (coordinator)
+        assertTrue(layout.strandRings().stream().anyMatch(r -> r[0] == wx && r[1] == wy - 8 && r[2] == face - 1 && r[4] == 17),
+                "the wheel window's crest ring d17");
+        var bl = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(
+                new net.minecraft.core.BlockPos(wx, wy - 8, face - 1), net.minecraft.core.Direction.NORTH, 17);
+        for (int[] c : com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cells(17)) {
+            var p = com.pryuan.mcslime.block.BrassFrameGeometry.offset(bl, net.minecraft.core.Direction.NORTH, c[0], c[1]);
+            Mat m = s.at(p.getX(), p.getY(), p.getZ());   // a vine on the wall's face gives way to the ring
+            assertTrue(m == null || m.name().startsWith("VINE_"), "the ring's cell is open at " + p + ": " + m);
+        }
+        assertNull(s.at(wx, wy + 7, face), "the recess inside the ring's lip");
+        assertEquals(Mat.ASHLAR, s.at(wx, wy + 7, LabyrinthLayout.WALL_S), "the recess's back");
+        assertTrue(s.at(wx + 6, wy + 5, face).name().startsWith("PSTAIR_T"), "a top corner of the recess is an upside-down stair");
     }
 
     /**
