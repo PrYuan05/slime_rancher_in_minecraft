@@ -527,6 +527,14 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             tag.putString("id", "DUMMY");
             chunk.setBlockEntityNbt(tag);
         }
+        // L6: the Strand court's bounce blooms (its jump route), each block its quarter of the 2 x 2
+        for (int[] b : layout.strandBlooms())
+            for (int i = 0; i < 4; i++) {
+                int x = b[0] + i % 2, z = b[2] + i / 2;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, b[1], z), bloom.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
+            }
     }
 
     /** In this chunk and air in the layout. */

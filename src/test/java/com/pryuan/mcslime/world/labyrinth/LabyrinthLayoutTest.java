@@ -597,39 +597,101 @@ class LabyrinthLayoutTest {
         assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
     }
 
-    // ------------------------------------------------------------------ windmills
+    // ------------------------------------------------------------------ L6: the Strand court
 
     /**
-     * L6 routes A4 (user decision 4; on #131 「燈塔的尺寸要非常大 同時葉片也要轉」): landmark windmill towers on the distant
-     * arcades' crowns. Each leaves its hub cell empty in front of a bronze axle housing, facing into the Sky, for the
-     * windmill hub block, whose scaled blades sweep a disc clear of masonry.
+     * L6 (video ALl5YeG1MZw 2026-2160, the coordinator's plan): a tunnel out of the Waterworks arrival cave's west wall
+     * leads on foot to the Strand court, and from it to the temple's porch, the plaza, the towers' doors and the jump
+     * route's bloom.
      */
     @Test
-    void theDistantArcadesCarryWindmillTowersWithAnEmptyHubCell() {
+    void theStrandCourtIsAWalkFromTheWaterworksArrival() {
+        for (int x = LabyrinthLayout.SC_EXIT[0]; x <= LabyrinthLayout.SC_TUNNEL_X_IN; x++)
+            for (int z = LabyrinthLayout.SC_TUNNEL_Z0; z <= LabyrinthLayout.SC_TUNNEL_Z1; z++)
+                assertTrue(standable(x, LabyrinthLayout.SC_F + 1, z, false), "the tunnel and its bridge at " + x + "," + z);
+        assertTrue(reached(reachWater, LabyrinthLayout.SC_EXIT), "the court's edge is a walk from the Waterworks arrival");
+        int[][] sights = {
+                {LabyrinthLayout.SC_TEMPLE[0], LabyrinthLayout.SC_F + 8, LabyrinthLayout.SC_TEMPLE[1] - 11},   // the temple's porch
+                {LabyrinthLayout.SC_PLAZA[0] + 6, LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_PLAZA[1]},      // the plaza
+                {LabyrinthLayout.SC_GEM[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_GEM[1] + 7},          // before the gem door
+                {LabyrinthLayout.SC_TOWER_A[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_TOWER_A[1] + 7},  // tower A's door
+                {LabyrinthLayout.SC_TOWER_B[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_TOWER_B[1] - 6},  // tower B's door
+                {LabyrinthLayout.SC_ROUTE[0][0] + 1, LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_ROUTE[0][1] - 3}};   // by the bloom
+        for (int[] p : sights) assertTrue(reached(reachWater, p), "the court's " + p[0] + "," + p[1] + "," + p[2] + " is off the walk");
+    }
+
+    /**
+     * The court is in the Sky's light (coordinator: a Sky box, added at the end of the zone's boxes); the Waterworks
+     * arrival hall's box, its cave included, is still the Waterworks.
+     */
+    @Test
+    void theStrandCourtLiesInASkyBoxAndTheWaterworksHallStaysWaterworks() {
+        for (int[] p : new int[][]{LabyrinthLayout.SC_EXIT, LabyrinthLayout.SC_TEMPLE, LabyrinthLayout.SC_PLAZA, LabyrinthLayout.SC_MILLS[1],
+                LabyrinthLayout.SC_ROUTE[LabyrinthLayout.SC_ROUTE.length - 1]})
+            assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(p[0], p.length == 3 && p == LabyrinthLayout.SC_EXIT ? p[2] : p[1]), "court " + p[0]);
+        for (int x = -170; x <= -110; x++) for (int z = 391; z <= 472; z++)
+            assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(x, z), "the Waterworks arrival hall's box at " + x + "," + z);
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(-200, 300), "the Waterworks' body stays the Waterworks");
+    }
+
+    /**
+     * The court's three windmills (SR2 2080, 2159-2160; coordinator: scale 3, the rotor in front of the tower's top, its
+     * blades never sweeping the tower or its pillar): each hub cell is left for the hub block in front of a bronze
+     * housing, and the disc the blades sweep (the hub's plane and the 0.3 of the next one they reach into) is clear.
+     */
+    @Test
+    void theStrandCourtWindmillsTurnClearOfTheirTowers() {
         var hubs = layout.windmillHubs();
-        Set<Dir> facings = new HashSet<>();
-        assertTrue(hubs.size() >= 4, "windmills " + hubs.size());
+        assertEquals(LabyrinthLayout.SC_MILLS.length, hubs.size(), "the court's three windmills: " + hubs);
         for (var h : hubs) {
-            facings.add(h.facing());
-            assertTrue(h.y() + h.reach() < LabyrinthLayout.HEIGHT, "the blades fit under the top: " + h);
-            assertTrue(h.reach() >= 3 * LabyrinthLayout.WINDMILL_R, "the blades span 3-4 times the tower's width: " + h);
-            assertTrue(LabyrinthLayout.WINDMILL_H >= 2 * 22, "the towers are landmarks, 2-3 times the first draft's 22: " + h);
+            assertEquals(3, h.scale(), "scale 3: " + h);
             assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
             assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
-            int o = LabyrinthLayout.WINDMILL_HOUSING + 1;
-            int cx = h.x() - o * h.facing().dx, cz = h.z() - o * h.facing().dz;
-            assertEquals(Mat.ASHLAR_TRIM, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1, cz), "the plinth on the arcade: " + h);
-            assertNotNull(s.at(cx, LabyrinthLayout.DISTANT_TOP, cz), "the tower stands on the arcade's top: " + h);
-            assertEquals(Mat.COPPER, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1 + LabyrinthLayout.WINDMILL_H, cz), "the finial: " + h);
-            // the blades' disc in front of the housing is clear of masonry
-            int d = (int) Math.ceil(h.reach());
-            for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
-                if (Math.hypot(a, y) > h.reach()) continue;
-                int x = h.x() + a * h.facing().dz, z = h.z() + a * h.facing().dx;
-                assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z);
-            }
+            int cx = h.x() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dx, cz = h.z() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dz;
+            assertNotNull(s.at(cx, LabyrinthLayout.SC_MILL_BASE - 20, cz), "the tower stands on a pillar out of the clouds: " + h);
+            assertTrue(h.y() - h.reach() > LabyrinthLayout.SC_MILL_BASE + 1, "the blades turn over the tower's plinth: " + h);
+            int d = (int) Math.ceil(h.reach() + 0.5);
+            for (int ahead = 0; ahead <= 1; ahead++)
+                for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
+                    if (Math.hypot(a, y) > h.reach() + 0.5 || (ahead == 0 && a == 0 && y == 0)) continue;
+                    int x = h.x() + ahead * h.facing().dx + a * h.facing().dz, z = h.z() + ahead * h.facing().dz + a * h.facing().dx;
+                    assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z + ": " + h);
+                }
         }
-        assertTrue(facings.size() >= 2, "windmills face the Sky from more than one side: " + facings);
+    }
+
+    /**
+     * The jump route (SR2 2109/2133; coordinator: a 2x2 bounce bloom in the middle of each disc, 4-5 up a step, gaps a
+     * bounce clears): each bloom is there on ground with a clear flight over it, each step rises less than the bloom's
+     * lift (velocity 1.2, about 8.2 up) leaves room for, and lands within a bounce's reach as measured in game: the
+     * bloom throws a player from its near edge, 1.3 short of its middle, and they come down at +4 4.0-4.5 on walking
+     * and 5.8 sprinting, so the next disc's near edge is at most 3.8 from the launch and its far edge past 6.8.
+     */
+    @Test
+    void theStrandCourtJumpRouteIsBloomToBloomWithinABounce() {
+        int[][] r = LabyrinthLayout.SC_ROUTE;
+        assertEquals(r.length - 1, layout.strandBlooms().size(), "a bloom on the island and on every disc");
+        double apex = 0, v = 1.2;
+        for (int t = 0; t < 60; t++) { apex += Math.max(0, v); v = (v - 0.08) * 0.98; }
+        for (int i = 0; i + 1 < r.length; i++) {
+            int[] a = r[i], b = r[i + 1];
+            for (int q = 0; q < 4; q++) {
+                int bx = a[0] - 1 + q % 2, bz = a[1] - 1 + q / 2;
+                assertEquals(Mat.BOUNCE, s.at(bx, a[2] + 1, bz), "the bloom on step " + i);
+                Mat under = s.at(bx, a[2], bz);
+                assertTrue(under != null && under.supports(), "the bloom on step " + i + " stands on " + under);
+                for (int y = a[2] + 2; y <= b[2] + 3; y++) assertTrue(pass(s.at(bx, y, bz)), "clear flight up from step " + i + " at y " + y);
+            }
+            int rise = b[2] - a[2];
+            assertTrue(rise >= 4 && rise <= 5 && rise + 2 < apex, "step " + i + " rises " + rise + " (the bloom lifts " + apex + ")");
+            double dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            double rb = i + 1 == r.length - 1 ? LabyrinthLayout.SC_TOP_R : LabyrinthLayout.SC_DISC_R;
+            assertTrue(dist - rb + 1.3 <= 3.8 && dist + rb + 1.3 >= 5.8 + 1.0, "step " + i + ": the next disc from " + (dist - rb + 1.3) + " to " + (dist + rb + 1.3) + " from the launch");
+            if (i > 0) assertTrue(dist - rb - LabyrinthLayout.SC_DISC_R <= 4.0, "the gap after disc " + i + " is over 4");
+            Mat top = s.at(b[0], b[2], b[1]);
+            assertTrue(top != null && top.supports() && standable(b[0], b[2] + 1, b[1], false) || i + 1 < r.length - 1,
+                    "the top is ground with room to stand: " + top);
+        }
     }
 
     // ------------------------------------------------------------------ nothing floats
