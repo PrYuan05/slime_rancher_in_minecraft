@@ -208,7 +208,23 @@ def paint_band() -> Image.Image:
 
 
 # ---------------------------------------------------------------- 圓框（Java BrassRingMath.inRing 同一個公式）
-RING_W = {2: 4, 3: 4, 4: 5, 5: 6}
+RING_W = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9}
+SIZES = (2, 3, 4, 5, 6, 7, 8, 9)
+CREST = 6          # 直徑 ≥ 6：紋章框（三層浮雕＋卷草溝＋鉚釘），配漩渦紋章（labyrinth_swirl_medallion）的層疊浮雕
+
+
+def relief(d, gx, gy):
+    """像素的厚度（px，離牆）。d2～d5 一律 4；紋章框：外階 3、外緣凸脊 5、卷草帶 4、內唇 5、內階 3。
+    Java BrassRingMath.depth 同一張表。"""
+    if d < CREST:
+        return 4
+    w = RING_W[d]
+    k = ring_depth(d, gx, gy)
+    if k == 0 or k == w - 1:
+        return 3
+    if k in (1, 2) or k == w - 2:
+        return 5
+    return 4
 
 
 def in_ring(d: int, gx: int, gy: int) -> bool:
@@ -292,6 +308,69 @@ def paint_ring(d: int) -> Image.Image:
             if 0 <= xx < n and 0 <= yy < n and in_ring(d, xx, yy):
                 px[xx, n - 1 - yy] = P0 if ox == 0 else P1
     # mipmap 安全：框外的透明像素填成最近的框色（不讓遠處邊緣變黑）
+    fill_outside(im, n)
+    return im
+
+
+def paint_crest(d: int) -> Image.Image:
+    """紋章框（d6～d9）：像漩渦紋章那樣的層疊浮雕。外階（次暗）→ 外緣凸脊（亮脊＋鉚釘）→ 下凹的卷草帶
+    （沿圓周的珠串，下半圈刻痕裡積銅綠，接紋章的綠）→ 內唇凸脊 → 內階（暗）。左上亮、右下暗 ±1 階。"""
+    import math
+    n = 16 * d
+    size = tex_size(d)
+    w = RING_W[d]
+    h = w - 5                          # 卷草帶寬
+    r = 8 * d
+    rmid = r - 3 - h / 2
+    period = 12.0
+    im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    px = im.load()
+    rivets = [math.radians(11.25 + 22.5 * i) for i in range(16)]
+    for gy in range(n):
+        for gx in range(n):
+            if not in_ring(d, gx, gy):
+                continue
+            k = ring_depth(d, gx, gy)
+            ang_r = math.atan2(gy + 0.5 - r, gx + 0.5 - r)
+            ang = math.degrees(ang_r) % 360
+            lit = math.cos(math.radians(ang - 135))
+            shade = 1 if lit > 0.55 else (-1 if lit < -0.55 else 0)
+            if k == 0:
+                c = step(B2, shade)
+            elif k == 1:
+                c = B5 if lit > -0.6 else B4b
+                if 105 <= ang <= 165:
+                    c = B6
+            elif k == 2:
+                c = step(B4, shade) if shade < 1 else B4b
+            elif k == w - 2:
+                c = step(B4, shade)
+            elif k == w - 1:
+                c = B1 if lit > -0.3 else B0
+            else:
+                # 下凹的珠串帶（bead-and-reel）：最外一列是凸脊下的陰影，其餘每 5 px 一顆珠（亮、中、中、暗）＋1 px 刻痕
+                j = k - 3
+                s_arc = (ang_r % (2 * math.pi)) * rmid
+                if j == 0:
+                    c = step(B2, shade)
+                else:
+                    q = int(s_arc) % 5
+                    if q == 4:
+                        c = P0 if 200 <= ang <= 340 else B1
+                    else:
+                        c = step([B4, B3b, B3, B2][q], shade)
+            px[gx, n - 1 - gy] = c
+    # 鉚釘：外緣凸脊上 16 顆 2×2（左上高光、右下陰影）
+    rr = r - 2.0
+    for a in rivets:
+        cx = r + rr * math.cos(a)
+        cy = r + rr * math.sin(a)
+        x0, y0 = int(math.floor(cx - 0.5)), int(math.floor(cy - 0.5))
+        cols = {(0, 1): B6, (1, 1): B4, (0, 0): B2, (1, 0): B1}      # (dx, dy)，dy=1 在上
+        for (ox, oy), c in cols.items():
+            xx, yy = x0 + ox, y0 + oy
+            if in_ring(d, xx, yy) and ring_depth(d, xx, yy) in (1, 2):
+                px[xx, n - 1 - yy] = c
     fill_outside(im, n)
     return im
 
@@ -419,14 +498,19 @@ def ring_cell_model(d, cx, cy):
     size = tex_size(d)
     sc = 16 / size
     n = 16 * d
-    mask = [[in_ring(d, cx * 16 + u, cy * 16 + v) for u in range(16)] for v in range(16)]
-
-    def filled(gu, gv):
-        return 0 <= gu < n and 0 <= gv < n and in_ring(d, gu, gv)
+    def depth_at(gu, gv):
+        return relief(d, gu, gv) if 0 <= gu < n and 0 <= gv < n and in_ring(d, gu, gv) else 0
 
     els = []
-    for (u0, u1, v0, v1) in rects_from_mask(mask):
-        f, t = uvd_box(u0, u1, v0, v1, 0, DEPTH)
+    layers = sorted({depth_at(cx * 16 + u, cy * 16 + v) for u in range(16) for v in range(16)} - {0})
+    rects = []
+    for dep in layers:
+        mask = [[depth_at(cx * 16 + u, cy * 16 + v) == dep for u in range(16)] for v in range(16)]
+        rects += [(r_, dep) for r_ in rects_from_mask(mask)]
+    for ((u0, u1, v0, v1), dep) in rects:
+        def filled(gu, gv, dep=dep):
+            return depth_at(gu, gv) >= dep
+        f, t = uvd_box(u0, u1, v0, v1, 0, dep)
         gu0, gu1 = cx * 16 + u0, cx * 16 + u1
         gv0, gv1 = cy * 16 + v0, cy * 16 + v1
         # 正面 UV：在大貼圖裡的位置（貼圖第 0 列在上）
@@ -512,8 +596,8 @@ def write_all():
     save_png(blk, TEX / 'labyrinth_brass_block.png')
     save_png(band, TEX / 'labyrinth_brass_band.png')
     rings = {}
-    for d in (2, 3, 4, 5):
-        rings[d] = paint_ring(d)
+    for d in SIZES:
+        rings[d] = paint_ring(d) if d < CREST else paint_crest(d)
         save_png(rings[d], TEX / f'labyrinth_brass_ring_d{d}.png')
         save_png(ring_icon(d), ITEX / f'labyrinth_brass_ring_d{d}.png')
 
@@ -554,7 +638,7 @@ def write_all():
     save_json({"model": {"type": "minecraft:model", "model": f"{NS}:block/labyrinth_brass_band_t0_straight"}}, ITEMS / 'labyrinth_brass_band.json')
 
     # ---- rings
-    for d in (2, 3, 4, 5):
+    for d in SIZES:
         cells = ring_cells(d)
         variants = {}
         for i, (cx, cy) in enumerate(cells):
@@ -582,7 +666,7 @@ def preview(blk, band, rings):
         for j in range(3):
             tile.paste(blk, (i * 16, j * 16))
     panels.append(tile.resize((48 * 4, 48 * 4), Image.NEAREST))
-    for d in (2, 3, 4, 5):
+    for d in SIZES:
         n = 16 * d
         im = rings[d].crop((0, 0, n, n))
         # 框外改成石頭灰，看圓的輪廓
@@ -594,7 +678,7 @@ def preview(blk, band, rings):
                 if in_ring(d, x, n - 1 - y):
                     mp[x, y] = 255
         bg.paste(im, (0, 0), mask)
-        k = max(2, 240 // n)
+        k = max(2, 300 // n)
         panels.append(bg.resize((n * k, n * k), Image.NEAREST))
     W = sum(p.width for p in panels) + 10 * (len(panels) + 1)
     H = max(p.height for p in panels) + 20
