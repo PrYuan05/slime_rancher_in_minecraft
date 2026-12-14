@@ -3787,8 +3787,8 @@ public final class LabyrinthLayout {
     final List<int[]> strandGrilles = new ArrayList<>();
     public List<int[]> strandGrilles() { return Collections.unmodifiableList(strandGrilles); }
 
-    /** A grille cell of the bars only (the picture's rows 3 and 4, whose bars run on into each other): {@code col} 0..4. */
-    static int grillePart(int col, int h) { return (h % 2 == 0 ? 3 : 4) * 5 + col + 1; }
+    /** A grille cell of the bars only (the picture's row 4: row 3 holds the sun badge's foot), whose bars run on up and down: {@code col} 0..4. */
+    static int grillePart(int col, int h) { return 4 * 5 + col + 1; }
 
     /**
      * A round door hole behind a crest ring {@code d} across (the 材質 session's way, review_brass_crest): a wall cell whose

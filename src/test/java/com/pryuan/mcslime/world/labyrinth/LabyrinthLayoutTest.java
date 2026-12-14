@@ -649,7 +649,7 @@ class LabyrinthLayoutTest {
         var g = layout.strandGrilles();
         int tb = 0, ta = 0;
         for (int[] c : g) {
-            assertTrue(c[3] >= 16 && c[3] <= 25, "only the bars' rows of the Shadow door picture: " + java.util.Arrays.toString(c));
+            assertTrue(c[3] >= 21 && c[3] <= 25, "only the bars' row of the Shadow door picture: " + java.util.Arrays.toString(c));
             Mat m = s.at(c[0], c[1], c[2]);
             assertTrue(m == null || m == Mat.AIR, "a grille cell is left for the grille: " + java.util.Arrays.toString(c) + " " + m);
             if (c[2] == LabyrinthLayout.SC_TOWER_B[1] - 4) tb++; else ta++;
