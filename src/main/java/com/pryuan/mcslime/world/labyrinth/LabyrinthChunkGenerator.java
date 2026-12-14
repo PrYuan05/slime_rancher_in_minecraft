@@ -238,6 +238,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         for (int pi = 0; pi < troughParts.length; pi++) for (LabyrinthLayout.Dir d : LabyrinthLayout.Dir.values())
             m.put(LabyrinthLayout.trough(pi, d), trough.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.FACING, dir(d))
                     .setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.PART, troughParts[pi]));
+        // the same 2-wide pieces upside down: the great pipes' upper halves
+        for (int pi = 0; pi < 3; pi++) for (LabyrinthLayout.Dir d : LabyrinthLayout.Dir.values())
+            m.put(LabyrinthLayout.troughUp(pi, d), trough.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.FACING, dir(d))
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.PART, troughParts[pi])
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.UPPER, true));
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
@@ -474,6 +479,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LabyrinthLayout layout = LabyrinthLayout.get();
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (r.core()) continue;   // a great pipe's water and shell are in the block grid (the sluices)
             Direction.Axis axis = Direction.Axis.values()[r.axis()];
             for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
                 int[] p = r.at(i, a, b);

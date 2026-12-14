@@ -182,7 +182,11 @@ public final class LabyrinthLayout {
         // the 材質 session's Waterworks decor (#121, #124, #126), laid by {@link #waterDecor}: shelf fungus and the swirl
         // medallion on a wall (the suffix is the way to the wall, as VINE_*), hanging kelp strands (KELP_TIP the lowest)
         SHELF_FUNGUS_N, SHELF_FUNGUS_E, SHELF_FUNGUS_S, SHELF_FUNGUS_W, MEDALLION_N, MEDALLION_E, MEDALLION_S, MEDALLION_W,
-        KELP, KELP_TIP;
+        KELP, KELP_TIP,
+        // the open half-pipe turned upside down (labyrinth_pipe_trough upper=true): over a half-pipe it closes a round
+        // pipe, the sluices' 4 x 4 great pipes round their 2 x 2 water (user: 「可以容下2*2的water的水管」)
+        TROUGH_USIDE_N, TROUGH_USIDE_E, TROUGH_USIDE_S, TROUGH_USIDE_W, TROUGH_UCORNER_N, TROUGH_UCORNER_E, TROUGH_UCORNER_S, TROUGH_UCORNER_W,
+        TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -261,6 +265,8 @@ public final class LabyrinthLayout {
 
     /** A piece of the open half-pipe: {@code part} (TROUGH_*, + TROUGH_NARROW for the 1-wide pipe), {@code toCentre} the way to its centre line. */
     public static Mat trough(int part, Dir toCentre) { return Mat.values()[Mat.TROUGH_SIDE_N.ordinal() + 4 * part + toCentre.ordinal()]; }
+    /** The same piece of a 2-wide half-pipe upside down (TROUGH_SIDE, _CORNER or _BOTTOM): the upper half of a round pipe. */
+    public static Mat troughUp(int part, Dir toCentre) { return Mat.values()[Mat.TROUGH_USIDE_N.ordinal() + 4 * part + toCentre.ordinal()]; }
 
     /**
      * Round 10 (SR2's pierced balustrade, user-approved from the footage review): a low stone rail two high, pierced
@@ -347,8 +353,14 @@ public final class LabyrinthLayout {
      * cross-section's low corner at (x, y, z), running {@code len} blocks along {@code axis} (0 x, 1 y, 2 z), a ring
      * every 8 blocks. Kept out of the block grid so walkways and tests see the halls as before.
      */
-    public record PipeRun(int x, int y, int z, int axis, int len, int mouth) {
-        public PipeRun(int x, int y, int z, int axis, int len) { this(x, y, z, axis, len, -1); }
+    public record PipeRun(int x, int y, int z, int axis, int len, int mouth, boolean core) {
+        public PipeRun(int x, int y, int z, int axis, int len) { this(x, y, z, axis, len, -1, false); }
+        public PipeRun(int x, int y, int z, int axis, int len, int mouth) { this(x, y, z, axis, len, mouth, false); }
+        /**
+         * The run as a great pipe: its 2 x 2 is water and a 4 x 4 shell of half-pipes rounds it, both laid in the block
+         * grid by the piece that owns it (the Waterworks' sluices), so the generator draws nothing for it.
+         */
+        public PipeRun cored() { return new PipeRun(x, y, z, axis, len, mouth, true); }
         /** Whether block {@code i} along the run is a ring: every 8th, and the run's open mouth if it has one. */
         public boolean ring(int i) { return Math.floorMod(i, 8) == 4 || i == mouth; }
         /** Block {@code i} along the run, at ({@code a}, {@code b}) on the two cross axes (x, y, z order, run axis skipped). */
@@ -1430,6 +1442,25 @@ public final class LabyrinthLayout {
      * the height over the mouth's lower row. The source fills the mouth and trough in the half-pipe (labyrinth_pipe_trough,
      * the pipe's own metal); it spills off the trough's end and falls {@code drop} cells. Null outside it.
      */
+    /**
+     * A Waterworks sluice (SR2 7:41:08-7:41:10, t=27668-27670: round dark-teal openings high in the arrival hall's
+     * wall, each pouring a waterfall; user: 「可以容下2*2的water的水管讓他外面可以直接包起水」): a great pipe whose 2 x 2
+     * core is water and whose 4 x 4 shell is the pipe metal's half-pipe below and the same upside down above, so the
+     * shell holds the water in and it runs out only at the mouth. {@code du} across from the core's first column,
+     * {@code dvm} forward of the mouth (0 the mouth, -1 the run, -2 its end in the wall), {@code dh} over the core's
+     * lower row. Forward of the mouth it is {@link #spoutChannel}'s trough and sheet. Null outside it.
+     */
+    static Mat sluicePipe(Frame f, int du, int dvm, int dh, int drop) {
+        if (dvm >= 1) return spoutChannel(f, du, dvm, dh, drop, Mat.WATER, Mat.FALL_WATER);
+        if (du < -1 || du > 2 || dh < -1 || dh > 2) return null;
+        if (dvm <= -2) return Mat.CAVE_ROCK;                                 // sunk in the wall: a rock plug seals its end
+        boolean in = du == 0 || du == 1, low = dh <= 0;
+        if (in && (dh == 0 || dh == 1)) return Mat.WATER;                    // the 2 x 2 core, sources all through
+        Dir toCentre = f.alongU(du <= 0 ? 1 : -1);
+        int part = in ? TROUGH_BOTTOM : (dh == -1 || dh == 2) ? TROUGH_CORNER : TROUGH_SIDE;
+        return low ? trough(part, toCentre) : troughUp(part, toCentre);
+    }
+
     static Mat spoutChannel(Frame f, int du, int dvm, int dh, int drop, Mat src, Mat fall) {
         boolean in = du == 0 || du == 1, side = du == -1 || du == 2;
         if (dvm == 0 || dvm == 1) {
@@ -1459,16 +1490,19 @@ public final class LabyrinthLayout {
         int seed = lava ? 61 : 67;
         module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
         // ancient arches sunk into the side walls: {u, side}
-        int[][] reliefs = {{7, 1}, {17, -1}, {25, 1}};
+        int[][] reliefs = {{6, 1}, {17, -1}, {25, 1}};   // u 6 (was 7): its frame clear of the first sluice's shell
         // the Waterworks' sluices (SR2 7:41:09 t=27669: round teal-ringed openings high in the hall's wall, each
         // pouring a waterfall): three short ring-mouthed pipes out of the east wall, {u, the first wall cell v}; and one
         // pipe across the cave from wall to wall (t=27667 / t=27669: a thick dark teal pipe across the hall)
-        final int[][] sluices = lava ? new int[0][] : new int[][]{{12, 0}, {15, 0}, {18, 0}};   // clear of the east wall's sunk arches (u 7, 25)
+        // 4 apart (user, of the 3-apart great pipes: 「中間得那個有縫」): each 4 x 4 shell whole, touching the next; clear of the
+        // east wall's sunk arches (u 6, 25)
+        final int[][] sluices = lava ? new int[0][] : new int[][]{{11, 0}, {15, 0}, {19, 0}};
         for (int[] sl : sluices) {
             sl[1] = Math.min(caveWallV(f, sl[0], 1, F, SLUICE_H, seed), caveWallV(f, sl[0] + 1, 1, F, SLUICE_H, seed));
-            pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H));   // 2 out of the wall, 1 in
-            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H);
-            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1] - 2, F + SLUICE_H - 1, F + SLUICE_H + 1);   // no coral on the half-pipe
+            pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H).cored());   // 2 out of the wall, 1 in; see sluicePipe
+            // live from the pool to the core's upper row, which spills out of the mouth over the trough
+            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H + 1);
+            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
         }
         if (!lava) {
             int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
@@ -1503,8 +1537,8 @@ public final class LabyrinthLayout {
             // the generator ticks them (liveFluids) so the water really pours
             for (int[] sl : sluices) {
                 int vm = sl[1] - 2;
-                if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm || v < vm - 2) continue;
-                Mat sm = spoutChannel(f, u - sl[0], vm - v, y - F - SLUICE_H, SLUICE_H, Mat.WATER, Mat.FALL_WATER);
+                if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm + 2 || v < vm - 2) continue;
+                Mat sm = sluicePipe(f, u - sl[0], vm - v, y - F - SLUICE_H, SLUICE_H);
                 if (sm != null) return sm;
             }
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
