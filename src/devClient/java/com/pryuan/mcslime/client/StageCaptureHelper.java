@@ -63,7 +63,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
-                    || "labyrinth_sky_light".equals(CAPTURE_STAGE)   // Sky-lighting session: L6 light (night plan C) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -169,6 +169,14 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: violet-blue Ember cave rock
+            } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: shared Labyrinth brass frames
+            } else if ("review_brass_crest".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: brass crest frames d5/d7/d9
+            } else if ("review_brass_crest17".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: brass crest frames d11..d17
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vachotbar".equals(CAPTURE_STAGE) || "review_pedia".equals(CAPTURE_STAGE)) {
@@ -194,8 +202,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
                     || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)
-                    || "review_gate_bricks".equals(CAPTURE_STAGE)) {
+                    || "review_gate_bricks".equals(CAPTURE_STAGE) || "review_entry_blocks".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
+            } else if ("review_windmill".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth windmill blades
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -322,6 +332,14 @@ public final class StageCaptureHelper {
             tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
+        } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
+            tickStageVioletCave(mc, server, t);  // material session: violet-blue Ember cave rock, after then before
+        } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
+            tickStageBrassFrame(mc, server, t);  // material session: brass ring doors d3/d4/d5, hoops, blade loop
+        } else if ("review_brass_crest".equals(CAPTURE_STAGE)) {
+            tickStageBrassCrest(mc, server, t);  // material session: brass crest frames d5/d7/d9 around round door holes
+        } else if ("review_brass_crest17".equals(CAPTURE_STAGE)) {
+            tickStageBrassCrest17(mc, server, t);  // material session: brass crest frames d11/d13/d15/d17
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
@@ -356,10 +374,14 @@ public final class StageCaptureHelper {
             tickStageEmberRock(mc, server, t);       // material session: the Lava Depths cave rock in the real labyrinth, close + wide
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
+        } else if ("review_windmill".equals(CAPTURE_STAGE)) {
+            tickStageWindmill(mc, server, t);        // material session: Labyrinth windmill hub + turning blades on towers
         } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
             tickStageZonePlants(mc, server, t);      // material session: terrarium moss, lilac moss, cobalt grass, ruby grass
         } else if ("review_gate_bricks".equals(CAPTURE_STAGE)) {
-            tickStageGateBricks(mc, server, t);      // material session: lilac vs ember gate brick, same lightness
+            tickStageGateBricks(mc, server, t);
+        } else if ("review_entry_blocks".equals(CAPTURE_STAGE)) {
+            tickStageEntryBlocks(mc, server, t);     // material session: Labyrinth entry-route blocks (capsule lamp) on a brick wall      // material session: lilac vs ember gate brick, same lightness
         } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
             tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
         } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
@@ -5541,6 +5563,14 @@ public final class StageCaptureHelper {
         if (local == 610 && storyEye != null) grab(mc, n + storyName + "_eye.png");
         if (local == 620 && storyInside != null) setCamera(server, storyInside[0], storyInside[1], storyInside[2], (float) storyInside[3], (float) storyInside[4]);
         if (local == 800 && storyInside != null) grab(mc, n + storyName + "_inside.png");
+        if (STORY_EXTRA != null) {   // L6 routes B3/B4: fixed extra cameras (seed-bound world coordinates) instead of the door/flow shots
+            for (int d = 0; d < Math.min(5, STORY_EXTRA.size()); d++) {
+                double[] v = (double[]) STORY_EXTRA.get(d)[1];
+                if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+                if (local == 990 + d * 190) grab(mc, n + storyName + "_" + STORY_EXTRA.get(d)[0] + ".png");
+            }
+            return;
+        }
         if (STORY_FLOW) {   // portal flow shots: before, the Gordos burst, after
             tickStoryFlow(mc, server, n, local);
             return;
@@ -5777,6 +5807,24 @@ public final class StageCaptureHelper {
     // ---- portal flow capture (docs/collab/portal_flow.md): MCSLIME_CAPTURE_FLOW=1 with the story_anchors stage ----
     /** Shoot each station's Gordo before and after it bursts, its 3 x 3 portals close up and its map node, instead of the door shots. */
     private static final boolean STORY_FLOW = "1".equals(System.getenv("MCSLIME_CAPTURE_FLOW"));
+    /**
+     * L6 routes B3/B4: MCSLIME_STORY_EXTRA="name@ex,ey,ez,ax,ay,az;..." - up to 5 fixed cameras (eye, then the point looked
+     * at) shot after the inside shot instead of the door/flow shots, to frame a structure's part the stock cameras miss.
+     */
+    private static final java.util.List<Object[]> STORY_EXTRA = storyExtra(System.getenv("MCSLIME_STORY_EXTRA"));
+
+    private static java.util.List<Object[]> storyExtra(String env) {
+        if (env == null || env.isBlank()) return null;
+        java.util.List<Object[]> out = new java.util.ArrayList<>();
+        for (String part : env.split(";")) {
+            String[] nv = part.split("@");
+            String[] c = nv[1].split(",");
+            double[] v = new double[6];
+            for (int k = 0; k < 6; k++) v[k] = Double.parseDouble(c[k].trim());
+            out.add(new Object[]{nv[0].trim(), storyLook(v[0], v[1], v[2], v[3], v[4], v[5])});
+        }
+        return out;
+    }
     /** Flow shots before the burst (name suffix, camera), at most 2: the Gordos, the map node; the Gordo cameras are shot again after it. */
     private static volatile java.util.List<Object[]> storyFlowShots = java.util.List.of();
     private static volatile java.util.List<Object[]> storyFlowAfter = java.util.List.of();
@@ -5836,8 +5884,17 @@ public final class StageCaptureHelper {
         for (int d = 0; d < Math.min(3, post.size()); d++) {
             double[] v = (double[]) post.get(d)[1];
             boolean gordo = d < after.size();
-            if (local == 1270 + d * 175) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
-            if (local == 1440 + d * 175) grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+            // L6 routes A2: the level shot stands only 5-7 out in the narrow halls, so it opens the lens to get the
+            // frame floor to lintel in without tilting
+            boolean wideLens = "arch_level".equals(post.get(d)[0]);
+            if (local == 1270 + d * 175) {
+                if (wideLens) mc.options.fov().set(110);
+                setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            }
+            if (local == 1440 + d * 175) {
+                grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+                if (wideLens) mc.options.fov().set(70);
+            }
         }
         double[] top = storyTop;
         if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
@@ -5963,6 +6020,8 @@ public final class StageCaptureHelper {
             shots.add(new Object[]{"arch", arch[0]});
             after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_stair", arch[4]}, new Object[]{"arch_wide", arch[3]},
                     new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
+            double[] level = ARCH_LEVEL ? storyArchLevel(lv, arch) : null;   // L6 routes A2: the frame head-on, level, first
+            if (level != null) after.add(0, new Object[]{"arch_level", level});
         }
         for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
             if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
@@ -6020,6 +6079,36 @@ public final class StageCaptureHelper {
         // stair: close under one of the opening's top corners, a rainbow-filled stair (RainbowStairBlock)
         double[] stair = storyLook(cx + fx * 1.9 + ax * 1.1, foot + 5.0, cz + fz * 1.9 + az * 1.1, cx + ax * 1.8, foot + 6.1, cz + az * 1.8);
         return new double[][]{far, close, out, wide, stair};
+    }
+
+    /**
+     * L6 routes A2 (MCSLIME_STORY_ARCH_LEVEL=1): the portal frame as SR2 shows it (7:40:36, 9:10:14) - straight in front,
+     * level (pitch 0), 9-10 blocks out, the eye half way up so the paving and the lintel's crown both show. The frame's
+     * middle, foot and facing come back out of {@link #storyArchCams}'s far and out cameras; the first spot back from 10
+     * to 7 with air at the eye and under it.
+     */
+    private static final boolean ARCH_LEVEL = "1".equals(System.getenv("MCSLIME_STORY_ARCH_LEVEL"));
+
+    private static double[] storyArchLevel(ServerLevel lv, double[][] arch) {
+        double[] far = arch[0], out = arch[2];
+        double fx = (far[0] - out[0]) / 5.8, fz = (far[2] - out[2]) / 5.8;
+        double cx = out[0] - fx * 0.7, cz = out[2] - fz * 0.7, foot = far[1] - 3.0;
+        // farthest first, eye half way up the opening; the whole sight line to the frame's face must be open (a spot
+        // out past the hall's wall would look at the wall), so step in, and lower the eye, until it is
+        for (double ey = foot + 5.5; ey >= foot + 3.5; ey -= 0.5) for (double d = 10.0; d >= 5.0; d -= 0.5) {
+            double ex = cx + fx * d, ez = cz + fz * d;
+            boolean clear = true;
+            for (double t = 1.2; t <= d && clear; t += 0.4) {
+                BlockPos q = BlockPos.containing(cx + fx * t, ey, cz + fz * t);
+                if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty()) clear = false;
+            }
+            if (clear && lv.getBlockState(BlockPos.containing(ex, ey - 1, ez)).getCollisionShape(lv, BlockPos.containing(ex, ey - 1, ez)).isEmpty()) {
+                McSlimeMod.LOGGER.info("[StoryFlow] arch level camera {} out, eye {} over the foot", d, ey - foot);
+                return storyLook(ex, ey, ez, cx, ey, cz);
+            }
+        }
+        McSlimeMod.LOGGER.info("[StoryFlow] arch level camera: no clear spot");
+        return null;
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim
@@ -6733,9 +6822,176 @@ public final class StageCaptureHelper {
         // round 5: close on the Twin's south ruin wall's upper half (its arcade tier, cornices, pilasters), from the south-west
         shots.add(lookAt(70.5, 74, 121.5, 90, 70, 94));
         names.add("l6_twin_wall_upper_close");
+        // routes A3: the jetpack deck chain off bridge 4 and the wheel window behind it (SR2 8:04:42), from the bridge
+        // and from out over the clouds
+        shots.add(lookAt(-1.5, 90.62, 128.5, -30, 86, 132));
+        names.add("l6_hop_chain_from_bridge");
+        shots.add(lookAt(-46.5, 104.62, 104.5, -62, 94, 140));
+        names.add("l6_hop_chain_wheel_window");
+        shots.add(lookAt(-33.5, 91.62, 132.5, -44, 90, 129));   // the decks all at y 90 now (the beam puzzle)
+        names.add("l6_hop_chain_on_deck");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
+
+    /**
+     * L6, the deck chain's beam puzzle (MCSLIME_SHOT_SETS=hopbeam): as generated (the projectors turned the wrong way,
+     * the wheel window shut), then with every projector turned to its solution as a player would (the prep before the
+     * "solved" shots), the beam left to run deck to deck, up into the orb, and open the window onto the garden itself;
+     * the flag's state is logged ([HOPBEAM]).
+     */
+    private static void hopBeamShots() {
+        l1Shots = new double[][]{
+                lookAt(-52.5, 97.62, 124.5, -70, 105, 145), lookAt(-70.5, 104.62, 130.5, -70, 104, 145),
+                lookAt(-9.5, 103, 113.5, -44, 91, 132),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-9.5, 103, 113.5, -44, 91, 132), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-62.5, 93.62, 134.5, -70, 104, 146), lookAt(-70.5, 92.62, 136.5, -70, 98, 160),
+                lookAt(-70.5, 99.62, 151.5, -70, 99, 176), lookAt(-54.5, 121, 183.5, -72, 97, 162),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-52.5, 96, 120.5, -62, 92, 132), lookAt(-64.5, 98.62, 159.5, -70, 104, 146)};
+        // the wheel first: the run's first shot can catch the camera before it settles
+        l1Names = new String[]{"l6_hop_beam_before_wheel", "l6_hop_wheel_ring_front", "l6_hop_beam_before_bridge",
+                "l6_hop_beam_before_side", "l6_hop_beam_before_deck",
+                "l6_hop_beam_solved_bridge", "l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open",
+                "l6_hop_garden", "l6_hop_garden_over", "l6_hop_beam_solved_side", "l6_hop_beam_solved_deck",
+                "l6_hop_beam_solved_turn", "l6_hop_garden_back"};
+        java.util.function.Consumer<ServerLevel> solve = lv -> {
+            var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+            int turned = 0;
+            for (var m : lay.mechs()) {
+                if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PROJECTOR
+                        || !m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE) || m.solution() == null) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                var st = lv.getBlockState(p);
+                if (!st.hasProperty(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING)) { McSlimeMod.LOGGER.info("[HOPBEAM] no projector at {}", p.toShortString()); continue; }
+                var want = net.minecraft.core.Direction.valueOf(m.solution().name());
+                if (st.getValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING) != want) {
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, want), 3);
+                    turned++;
+                }
+            }
+            McSlimeMod.LOGGER.info("[HOPBEAM] projectors turned to their solutions: {}; flag set before: {}", turned,
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE));
+        };
+        java.util.function.Consumer<ServerLevel> report = lv -> {
+            int left = 0;
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.WHEEL_DOOR
+                        && lv.getBlockState(new BlockPos(m.x(), m.y(), m.z())).is(com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get())) left++;
+            for (var seg : com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.getAllActiveSegments())
+                if (seg.from().getX() < -10 && seg.from().getX() > -80 && seg.from().getZ() > 120 && seg.from().getZ() < 150)
+                    McSlimeMod.LOGGER.info("[HOPBEAM] segment {} -> {}", seg.from().toShortString(), seg.to().toShortString());
+            McSlimeMod.LOGGER.info("[HOPBEAM] flag set: {}, wheel door blocks still standing: {}",
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE), left);
+        };
+        ZONE_PREP.put("l6_hop_beam_before_bridge", report);
+        ZONE_PREP.put("l6_hop_beam_before_wheel", report);
+        ZONE_PREP.put("l6_hop_beam_solved_bridge", solve);
+        for (String n : new String[]{"l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open", "l6_hop_garden"}) ZONE_PREP.put(n, report);
+    }
+
+    /**
+     * L6, the Strand court (MCSLIME_SHOT_SETS=strand): the arrival cave looking at the new tunnel, the view out of the
+     * tunnel, the court from above, the temple and its door, the towers, the swirl spout, the plaza, the gem door, the
+     * jump route along and from the side, and the windmills (grabbed several times, the blades turning).
+     */
+    private static void strandShots() {
+        l1Shots = new double[][]{
+                lookAt(-139.5, 81.62, 449.5, -152, 82.2, 442.5), lookAt(-157.5, 81.62, 442.5, -193, 84, 442.5),
+                lookAt(-171.5, 81.62, 442.5, -195, 86, 430), lookAt(-158.5, 118, 497.5, -198, 84, 432),
+                lookAt(-193.5, 81.62, 433.5, -193, 88, 462), lookAt(-193.5, 88.62, 446.5, -193, 90, 453),
+                lookAt(-194.5, 84.62, 445.5, -195, 90, 424), lookAt(-182.5, 81.62, 451.5, -173, 86, 451),
+                lookAt(-177.5, 85.62, 416.5, -191, 82, 404), lookAt(-188.5, 84.62, 401.5, -191, 87, 390),
+                lookAt(-236.5, 101.62, 487.5, -210, 83, 476), lookAt(-212.5, 97, 503.5, -222, 90, 481),
+                lookAt(-200.5, 95.62, 412.5, -247, 104, 400), lookAt(-222.5, 108.62, 432.5, -251, 106, 428),
+                lookAt(-145.5, 81.62, 444.5, -170, 82.2, 442.5), lookAt(-176.5, 86.62, 446.5, -193, 89, 462),
+                lookAt(-183.5, 81.62, 440.5, -183, 82.5, 433), lookAt(-205.5, 81.62, 413.5, -207, 82.5, 420),
+                lookAt(-203.5, 82.62, 441.5, -257, 78, 428), lookAt(-171.5, 89.62, 431.5, -178, 90.5, 428.5),
+                lookAt(-193.5, 87.62, 444.5, -193, 90.5, 453), lookAt(-191.5, 81.62, 396.5, -191, 83.5, 390)};
+        l1Names = new String[]{"strand_cave_to_tunnel", "strand_tunnel_exit", "strand_bridge", "strand_overview",
+                "strand_temple", "strand_temple_door", "strand_towers", "strand_spout", "strand_plaza", "strand_gem_door",
+                "strand_jump_route", "strand_jump_side", "strand_mills", "strand_mill_close", "strand_tunnel_mouth", "strand_temple_3q",
+                "strand_tower_a_door", "strand_tower_b_door", "strand_mill_tower", "strand_tower_a_window",
+                "strand_temple_door_close", "strand_gem_door_close"};
+    }
+
+    /**
+     * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
+     * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
+     * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
+     * third-person frames are grabbed along the way.
+     */
+    private static void tickStrandJump(Minecraft mc, IntegratedServer server, int t) {
+        String mode = System.getenv("MCSLIME_STRAND_JUMP");
+        boolean[] runs = "walk".equals(mode) ? new boolean[]{false} : "sprint".equals(mode) ? new boolean[]{true} : new boolean[]{true, false};
+        java.util.function.Consumer<String> cmd = c -> server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), c));
+        if (t == 5) {
+            cmd.accept("gamemode survival @a");
+            cmd.accept("time set 6000");
+            cmd.accept("effect give @a minecraft:resistance 900 4 true");
+        }
+        final int RUN = 420;
+        if (t < 60) return;
+        int k = (t - 60) / RUN, local = (t - 60) % RUN;
+        if (k >= runs.length || mc.player == null) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            if (k >= runs.length && local == 0) mc.stop();
+            return;
+        }
+        boolean sprint = runs[k];
+        String tag = sprint ? "sprint" : "walk";
+        int[][] r = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SC_ROUTE;
+        double dx = r[1][0] - r[0][0], dz = r[1][1] - r[0][1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        if (local == 0) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            cmd.accept(String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.2f %d %.2f %.1f 15",
+                    r[0][0] - 4.5 * ux, r[0][2] + 1, r[0][1] - 4.5 * uz, yaw));
+            strandAir = false;
+        }
+        if (local < 100) return;
+        var pl = mc.player;
+        pl.setYRot(yaw);
+        pl.setXRot(15);
+        if (local == 100) McSlimeMod.LOGGER.info("[STRAND] {} run starts at {} {} {}, yaw {}", tag, pl.getX(), pl.getY(), pl.getZ(), yaw);
+        boolean hold = local < RUN - 30;
+        mc.options.keyUp.setDown(hold);
+        mc.options.keySprint.setDown(hold && sprint);
+        if (!sprint) pl.setSprinting(false);
+        if (local % 4 == 0) McSlimeMod.LOGGER.info("[STRAND] {} t{} pos {} {} {} v {} {} {} ground {} sprinting {}", tag, local,
+                String.format(java.util.Locale.ROOT, "%.2f", pl.getX()), String.format(java.util.Locale.ROOT, "%.2f", pl.getY()),
+                String.format(java.util.Locale.ROOT, "%.2f", pl.getZ()), String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().x),
+                String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().y), String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().z),
+                pl.onGround(), pl.isSprinting());
+        if (!pl.onGround()) strandAir = true;
+        else if (strandAir) {
+            strandAir = false;
+            BlockPos below = BlockPos.containing(pl.getX(), pl.getY() - 0.2, pl.getZ());
+            double best = 1e9; int step = -1;
+            for (int i = 0; i < r.length; i++) {
+                double d = Math.hypot(pl.getX() - r[i][0], pl.getZ() - r[i][1]);
+                if (Math.abs(pl.getY() - (r[i][2] + 1)) < 1.5 && d < best) { best = d; step = i; }
+            }
+            McSlimeMod.LOGGER.info("[STRAND] {} LANDED t{} at {} {} {} on {} (step {}, {} from its middle)", tag, local,
+                    String.format(java.util.Locale.ROOT, "%.2f", pl.getX()), String.format(java.util.Locale.ROOT, "%.2f", pl.getY()),
+                    String.format(java.util.Locale.ROOT, "%.2f", pl.getZ()), pl.level().getBlockState(below).getBlock().getDescriptionId(),
+                    step, String.format(java.util.Locale.ROOT, "%.2f", best));
+        }
+        if (local >= 110 && local <= 330 && (local - 110) % 12 == 0) grab(mc, "strand_jump_" + tag + "_" + String.format("%02d", (local - 110) / 12) + ".png");
+        if (local == RUN - 10) {
+            int[] top = r[r.length - 1];
+            boolean onTop = Math.abs(pl.getY() - (top[2] + 1)) < 0.6 && Math.hypot(pl.getX() - top[0], pl.getZ() - top[1]) <= com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SC_TOP_R;
+            McSlimeMod.LOGGER.info("[STRAND] {} RESULT {} at {} {} {}", tag, onTop ? "REACHED THE TOP" : "did not reach the top",
+                    pl.getX(), pl.getY(), pl.getZ());
+        }
+    }
+
+    private static boolean strandAir;
 
     /**
      * L1_SHOTS plus close-ups found from the layout (33 on): the Waterworks pipe bend joint, a giant lily pad and coral,
@@ -6756,6 +7012,8 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("main", arg -> l1Main());
         SHOT_SETS.put("l6", arg -> l6Shots());
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
+        SHOT_SETS.put("strand", arg -> strandShots());
+        SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
     }
 
     private static synchronized void l1Extra() {
@@ -6966,10 +7224,25 @@ public final class StageCaptureHelper {
                 // #110 follow-ups: the Terrarium's cobalt court from above and from its floor, ruby grass at the Lava floor's steps
                 {203, 102, -136, 219, 80, -149}, {208, 81.62, -149, 228, 85, -150}, {303.5, 64.12, 27.5, 308.5, 62, 33.5},
                 // the Lava Depths' great pipes: the pipe bridge over the river from its south end, the spout from the side (east, below its axis)
-                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5}};
+                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5},
+                // the Lava arrival cave's spout from the side (south, below its axis); the great cave's broken grey-blue bridge
+                {306, 76, 236, 310, 78.5, 225.5}, {319, 70, 9.5, 312.5, 60, 9.5},
+                // the arrival cave's lava statue and its basins, three-quarter front
+                {299, 82, 226.5, 290.5, 79.5, 226.5},
+                // the live spouts from the front at an angle (the lava between its curbs): the great cave's, the arrival cave's, the statue's stair
+                {298.5, 72, 14, 293.5, 69.5, 8}, {303, 80, 230, 308.5, 77.5, 225.5}, {297, 82, 231, 292, 78, 226.5},
+                // the Waterworks arrival cave's three sluices from across the cave, its portal head-on from the cave
+                // (nothing in front of it), and each sluice from the front at an angle (its water between its curbs)
+                {-149, 85, 434.5, -129, 87, 434.5}, {-140, 84, 432, -140, 82, 450},
+                {-137, 88, 442, -130, 85.5, 437.5}, {-137, 88, 439, -130, 85.5, 434.5}, {-137, 88, 436, -130, 85.5, 431.5},
+                // all three sluices at once, ~8 out and ~45 degrees to the wall: rings, openings, troughs and falls
+                {-138, 89, 443, -130, 85, 434.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
-                "lava_pipe_bridge", "lava_spout_pipe"};
+                "lava_pipe_bridge", "lava_spout_pipe",
+                "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue",
+                "lava_spout_close", "lava_arrival_spout_close", "lava_statue_side",
+                "water_sluices", "water_portal_front", "water_sluice1_side", "water_sluice2_side", "water_sluice3_side", "water_sluices_45"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
@@ -7190,6 +7463,7 @@ public final class StageCaptureHelper {
             var src = server.createCommandSourceStack().withSuppressedOutput();
             server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
         });
+        if (System.getenv("MCSLIME_STRAND_JUMP") != null && "labyrinth_l1".equals(CAPTURE_STAGE)) { tickStrandJump(mc, server, t); return; }
         if (t < 20) return;
         String sel = System.getenv("MCSLIME_M4_SHOTS");
         boolean l1 = "labyrinth_l1".equals(CAPTURE_STAGE);
@@ -7280,6 +7554,8 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
         if (local == 360) grab(mc, name + ".png");
+        // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
+        if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");
     }
 
     // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a
@@ -9162,6 +9438,254 @@ public final class StageCaptureHelper {
         return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
     }
 
+    // 材質 session：Ember 門後的紫藍色岩洞（MCSLIME_CAPTURE_STAGE=review_violet_cave，參照 SR2 9:09:38 t=32978）。
+    // 一條 13 寬 × 9 高、往北 26 格的彎曲隧道：牆以 ev_cave_plate_rock_violet 為主，夾 ember_boulder_rock_violet 的圓塊，
+    // 洞頂 ember_boulder_rock_dark_violet。外殼兩格厚，不透天光，只用看不見的 light 方塊（11 級）照明。
+    // 先拍紫藍版三張，再把三種岩石換回原本的熔岩谷岩石，同一個機位再拍三張（改前／改後）。
+    private static final String[][] VC_SWAP = {
+            {"ev_cave_plate_rock_violet", "ev_cave_plate_rock"},
+            {"ember_boulder_rock_violet", "ember_boulder_rock"},
+            {"ember_boulder_rock_dark_violet", "ember_boulder_rock_dark"}};
+
+    private static void tickStageVioletCave(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var plate = b.apply("ev_cave_plate_rock_violet");
+                var boulder = b.apply("ember_boulder_rock_violet");
+                var dark = b.apply("ember_boulder_rock_dark_violet");
+                var light = net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15);
+                int[][] blobs = {{-6, 2, -3}, {6, 3, -8}, {-5, 5, -13}, {5, 1, -17}, {-6, 3, -21}, {4, 6, -2}, {0, 8, -11}};
+                for (int z = -24; z <= 6; z++) {
+                    double rx = 6.0 + 1.3 * Math.sin(z * 0.37), ry = 4.4 + 0.7 * Math.cos(z * 0.29), cx = 1.2 * Math.sin(z * 0.21);
+                    for (int x = -11; x <= 11; x++) for (int y = -2; y <= 11; y++) {
+                        double ex = (x - cx) / rx, ey = (y - 4.0) / ry;
+                        boolean inside = y >= 0 && z <= 4 && z >= -22 && ex * ex + ey * ey < 1.0;
+                        var pos = new BlockPos(x, g + y, z);
+                        if (inside) { lv.setBlock(pos, air, 2); continue; }
+                        var s = y >= 6 ? dark : plate;
+                        for (int[] bl : blobs) {
+                            double dx = x - bl[0], dy = y - bl[1], dz = z - bl[2];
+                            if (dx * dx + dy * dy * 1.4 + dz * dz < 6.5) s = boulder;
+                        }
+                        lv.setBlock(pos, s, 2);
+                    }
+                }
+                for (int z = -21; z <= 3; z += 3) for (int x : new int[] {-3, 0, 3}) lv.setBlock(new BlockPos(x, g + (x == 0 ? 6 : 2), z), light, 2);
+            });
+        }
+        String[] vcTag = {"", "_before"};
+        for (int k = 0; k < 2; k++) {
+            int o = k * 230;
+            if (t == 50 + o) setCamera(server, 0.5, gy + 2.6, 3.5, 180.0F, 2.0F);
+            if (t == 110 + o) grab(mc, "vc_1_tunnel" + vcTag[k] + ".png");
+            if (t == 120 + o) setCamera(server, 1.5, gy + 2.4, -6.5, 90.0F, 4.0F);
+            if (t == 170 + o) grab(mc, "vc_2_wall" + vcTag[k] + ".png");
+            if (t == 180 + o) {
+                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "effect give @a minecraft:night_vision infinite 0 true"));
+                setCamera(server, 0.5, gy + 2.6, 3.5, 180.0F, 2.0F);
+            }
+            if (t == 230 + o) grab(mc, "vc_3_tunnel_nv" + vcTag[k] + ".png");
+            if (t == 236 + o) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    "effect clear @a minecraft:night_vision"));
+        }
+        if (t == 240) server.execute(() -> {
+            var lv = server.overworld();
+            int g = groundY;
+            for (String[] sw : VC_SWAP) {
+                var from = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(sw[0]));
+                var to = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(sw[1])).defaultBlockState();
+                for (int z = -24; z <= 6; z++) for (int x = -11; x <= 11; x++) for (int y = -2; y <= 11; y++) {
+                    var pos = new BlockPos(x, g + y, z);
+                    if (lv.getBlockState(pos).is(from)) lv.setBlock(pos, to, 2);
+                }
+            }
+        });
+        if (t == 520) mc.stop();
+    }
+
+    // 材質 session：銅紋章圓框（MCSLIME_CAPTURE_STAGE=review_brass_crest）。一面朝南的淡色迷宮磚牆並排 d5、d7、d9，
+    // 每個框後面挖一個圓門洞（格中心在內圈半徑內的牆格挖空，後面墊暗色磚），白天拍全景、d7 正面近景、d7 斜看、d9 近景。
+    // 材質 session：大銅紋章圓框（MCSLIME_CAPTURE_STAGE=review_brass_crest17）。同一面牆並排 d11、d13、d15、d17，
+    // 拍全景、d17 正面（#129 輪輻窗那種 17 格寬的大圓窗）、d17 斜看、d17 左上外緣近景（鉚釘與珠串帶）。
+    private static void tickStageBrassCrest17(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> brassCrestWall(server, new int[][] {{11, -37}, {13, -25}, {15, -11}, {17, 5}}, -42, 26, -39, 23, 18));
+        }
+        if (t == 60) setCamera(server, -8.0, gy + 8.0, 33.0, 180.0F, 4.0F);
+        if (t == 110) grab(mc, "bc17_1_d11_to_d17.png");
+        if (t == 120) setCamera(server, 13.5, gy + 7.4, 17.5, 180.0F, 0.0F);
+        if (t == 170) grab(mc, "bc17_2_d17_front.png");
+        if (t == 180) setCamera(server, 2.0, gy + 6.5, 8.0, 221.5F, 0.0F);
+        if (t == 230) grab(mc, "bc17_3_d17_angle.png");
+        if (t == 240) setCamera(server, 7.5, gy + 12.9, 0.5, 180.0F, 0.0F);
+        if (t == 290) grab(mc, "bc17_4_d17_rim.png");
+        if (t == 310) mc.stop();
+    }
+
+    private static void tickStageBrassCrest(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> brassCrestWall(server, new int[][] {{5, -15}, {7, -8}, {9, 2}}, -20, 16, -17, 13, 11));
+        }
+        if (t == 50) setCamera(server, -1.5, gy + 4.8, 15.5, 180.0F, 6.0F);
+        if (t == 100) grab(mc, "bc_1_d5_d7_d9.png");
+        if (t == 110) setCamera(server, -4.5, gy + 2.4, 3.2, 180.0F, -5.0F);
+        if (t == 160) grab(mc, "bc_2_d7_close.png");
+        if (t == 170) setCamera(server, 1.2, gy + 2.6, -0.2, 128.0F, -3.0F);
+        if (t == 220) grab(mc, "bc_3_d7_angle.png");
+        if (t == 230) setCamera(server, 6.5, gy + 3.2, 5.5, 180.0F, -6.0F);
+        if (t == 280) grab(mc, "bc_4_d9_close.png");
+        if (t == 300) mc.stop();
+    }
+
+    // 銅紋章框的測試牆：淡色迷宮磚牆（背後兩層石磚）朝南，每個 {直徑, 左下 x} 挖一個圓門洞再套框。
+    private static void brassCrestWall(IntegratedServer server, int[][] doors, int clearX0, int clearX1, int wallX0, int wallX1, int wallTop) {
+        var lv = server.overworld();
+        int g = groundY;
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var pale = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState();
+        var stone = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
+        var dark = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState();
+        for (int x = clearX0; x <= clearX1; x++) for (int z = -10; z <= 16 + wallTop; z++) {
+            for (int y = 0; y <= wallTop + 3; y++) lv.setBlock(new BlockPos(x, g + y, z), air, 2);
+            lv.setBlock(new BlockPos(x, g - 1, z), pale, 2);
+        }
+        for (int x = wallX0; x <= wallX1; x++) for (int y = 0; y <= wallTop; y++) {
+            lv.setBlock(new BlockPos(x, g + y, -6), pale, 2);
+            lv.setBlock(new BlockPos(x, g + y, -7), stone, 2);
+            lv.setBlock(new BlockPos(x, g + y, -8), stone, 2);
+        }
+        for (int[] dr : doors) {
+            int d = dr[0], x0 = dr[1];
+            double rin = (8.0 * d - com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[d]) / 16.0;
+            for (int cx = 0; cx < d; cx++) for (int cy = 0; cy < d; cy++) {
+                double ex = cx + 0.5 - d / 2.0, ey = cy + 0.5 - d / 2.0;
+                if (Math.sqrt(ex * ex + ey * ey) > rin - 0.05) continue;
+                // 洞邊的斜角格放淡色磚階梯（高的那半朝外），方洞變成八角近似的圓洞
+                double fx = Math.abs(ex) + 0.5, fy = Math.abs(ey) + 0.5;
+                boolean corner = ex != 0 && ey != 0 && Math.sqrt(fx * fx + fy * fy) > rin + 0.3;
+                var fill = corner
+                        ? com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get().defaultBlockState()
+                                .setValue(net.minecraft.world.level.block.StairBlock.FACING, ex < 0 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST)
+                                .setValue(net.minecraft.world.level.block.StairBlock.HALF, ey < 0 ? net.minecraft.world.level.block.state.properties.Half.BOTTOM : net.minecraft.world.level.block.state.properties.Half.TOP)
+                        : air;
+                lv.setBlock(new BlockPos(x0 + cx, g + cy, -6), fill, 2);
+                lv.setBlock(new BlockPos(x0 + cx, g + cy, -7), fill, 2);
+                lv.setBlock(new BlockPos(x0 + cx, g + cy, -8), dark, 2);
+            }
+            com.pryuan.mcslime.block.LabyrinthBrassRingBlock.place(lv, new BlockPos(x0, g, -5), net.minecraft.core.Direction.SOUTH,
+                    com.pryuan.mcslime.registry.McSlimeBlocks.labyrinthBrassRing(d), 2);
+        }
+    }
+
+    // 材質 session：Labyrinth 共用銅框（MCSLIME_CAPTURE_STAGE=review_brass_frame，參照 SR2 ALl5YeG1MZw t=2037/2040/2062/2159）。
+    // 一面朝南的淡色迷宮磚牆，牆前貼直徑 3、4、5 的銅圓框（中間挖一格門洞），一個用 d2 圓角＋銅帶拼的迴紋針形葉片邊，
+    // 牆前一排銅方塊／半磚／階梯／牆，右邊一座圓塔，上下兩圈銅箍（hoopState 自動接內外轉角）。白天拍 6 張。
+    private static void tickStageBrassFrame(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var pale = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState();
+                var stone = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
+                var dark = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState();
+                for (int x = -20; x <= 22; x++) for (int z = -10; z <= 14; z++) {
+                    for (int y = 0; y <= 14; y++) lv.setBlock(new BlockPos(x, g + y, z), air, 2);
+                    lv.setBlock(new BlockPos(x, g - 1, z), pale, 2);
+                }
+                for (int x = -18; x <= 9; x++) for (int y = 0; y <= 8; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -6), pale, 2);
+                    lv.setBlock(new BlockPos(x, g + y, -7), stone, 2);
+                }
+                // 三個圓框：左下角格的 x，面朝南（觀看者的右手是 +x）
+                int[][] doors = {{3, -16}, {4, -11}, {5, -5}};
+                for (int[] dr : doors) {
+                    int d = dr[0], x0 = dr[1];
+                    var ring = com.pryuan.mcslime.registry.McSlimeBlocks.labyrinthBrassRing(d);
+                    com.pryuan.mcslime.block.LabyrinthBrassRingBlock.place(lv, new BlockPos(x0, g, -5), net.minecraft.core.Direction.SOUTH, ring, 2);
+                    for (int cx = 0; cx < d; cx++) for (int cy = 0; cy < d; cy++) {
+                        if (com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(d, cx, cy) >= 0) continue;
+                        lv.setBlock(new BlockPos(x0 + cx, g + cy, -6), air, 2);
+                        lv.setBlock(new BlockPos(x0 + cx, g + cy, -7), dark, 2);
+                    }
+                }
+                // 迴紋針形的葉片邊：兩端 d2 的左右半圓，中間 4 格上下兩條銅帶
+                var d2 = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_RING_D2.get();
+                var band = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BAND.get();
+                var south = net.minecraft.core.Direction.SOUTH;
+                int lx = 2, ly = g + 5, len = 4;
+                for (int cy = 0; cy < 2; cy++) {
+                    lv.setBlock(new BlockPos(lx, ly + cy, -5), d2.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, south)
+                            .setValue(d2.cellProperty(), com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(2, 0, cy)), 2);
+                    lv.setBlock(new BlockPos(lx + len + 1, ly + cy, -5), d2.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, south)
+                            .setValue(d2.cellProperty(), com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(2, 1, cy)), 2);
+                }
+                for (int i = 1; i <= len; i++) {
+                    var bs = band.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.FACING, south);
+                    lv.setBlock(new BlockPos(lx + i, ly, -5), bs.setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 0), 2);
+                    lv.setBlock(new BlockPos(lx + i, ly + 1, -5), bs.setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 2), 2);
+                }
+                // 直的銅帶當門楣：d4 上方一條橫帶，d5 左右兩條直帶
+                for (int x = -11; x <= -8; x++) lv.setBlock(new BlockPos(x, g + 5, -5), band.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.FACING, south).setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 0), 2);
+                // 銅方塊一家：方塊、半磚、階梯、牆
+                lv.setBlock(new BlockPos(2, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(3, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_SLAB.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(4, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_STAIRS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+                lv.setBlock(new BlockPos(5, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_WALL.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(6, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(6, g + 1, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                // 圓塔（半徑 2.7 的像素圓，9 高），兩圈銅箍
+                int tx = 14, tz = -1;
+                java.util.function.Predicate<BlockPos> isTower = q -> {
+                    int dx = q.getX() - tx, dz = q.getZ() - tz;
+                    return q.getY() >= g && q.getY() <= g + 9 && dx * dx + dz * dz <= 7;
+                };
+                for (int x = tx - 3; x <= tx + 3; x++) for (int z = tz - 3; z <= tz + 3; z++) for (int y = 0; y <= 9; y++) {
+                    var q = new BlockPos(x, g + y, z);
+                    if (isTower.test(q)) lv.setBlock(q, stone, 2);
+                }
+                for (int hy : new int[] {g + 3, g + 7}) {
+                    for (int x = tx - 4; x <= tx + 4; x++) for (int z = tz - 4; z <= tz + 4; z++) {
+                        var q = new BlockPos(x, hy, z);
+                        if (isTower.test(q)) continue;
+                        var st = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.hoopState(band, q, isTower);
+                        if (st != null) lv.setBlock(q, st, 2);
+                    }
+                }
+            });
+        }
+        if (t == 50) setCamera(server, -3.5, gy + 4.2, 11.5, 180.0F, 8.0F);
+        if (t == 100) grab(mc, "bf_1_overview.png");
+        if (t == 110) setCamera(server, -11.0, gy + 2.2, 2.6, 180.0F, 4.0F);
+        if (t == 160) grab(mc, "bf_2_d3_d4.png");
+        if (t == 170) setCamera(server, 2.6, gy + 2.6, 0.8, 135.0F, 4.0F);
+        if (t == 220) grab(mc, "bf_3_d5_angle.png");
+        if (t == 230) setCamera(server, 14.5, gy + 4.5, 7.5, 180.0F, 8.0F);
+        if (t == 280) grab(mc, "bf_4_tower_hoops.png");
+        if (t == 290) setCamera(server, 4.5, gy + 3.6, 1.2, 180.0F, 14.0F);
+        if (t == 340) grab(mc, "bf_5_loop_blocks.png");
+        if (t == 350) setCamera(server, 19.0, gy + 7.5, 4.5, 135.0F, 28.0F);
+        if (t == 400) grab(mc, "bf_6_tower_above.png");
+        if (t == 420) mc.stop();
+    }
+
     // 材質 session：熔岩深處的暖色洞穴岩（L1 #93 第 12 輪）。每一格：傳送到熔岩區中心，找最近一片朝空氣的目標牆面，
     // 6.5 格外一張、13 格外一張。目標用「新 id|舊 id」，改前（區域還用丁香灰岩）改後拍到的是同一面牆。
     private static final String[][] ER_TARGETS = {
@@ -10533,6 +11057,72 @@ public final class StageCaptureHelper {
         if (t == 320) mc.stop();
     }
 
+    // 材質 session：迷宮入口路線的新方塊（MCSLIME_CAPTURE_STAGE=review_entry_blocks）。一面 17 寬 × 6 高的磚牆
+    // （西半暗磚、東半暮色磚），南面掛六盞膠囊壁燈（兩排、高低錯開），東端一根柱子側面也掛一盞看側面。白天一張；
+    // 夜裡加上屋頂和三面牆擋掉天光，只剩燈照著牆，拍三張；最後拆掉屋頂再拍一張白天側面。
+    private static void tickStageEntryBlocks(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -8; x <= 8; x++) for (int y = 0; y < 6; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -2), b.apply(x < 0 ? "labyrinth_dark_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                for (int y = 0; y < 6; y++) lv.setBlock(new BlockPos(10, g + y, 0), b.apply("labyrinth_dusk_brick"), 2);
+                var lamp = b.apply("labyrinth_capsule_lamp");
+                for (int x : new int[]{-6, -2, 2, 6}) lv.setBlock(new BlockPos(x, g + 2, -1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int x : new int[]{-4, 4}) lv.setBlock(new BlockPos(x, g + 4, -1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                lv.setBlock(new BlockPos(9, g + 2, 0), lamp.setValue(FACING, net.minecraft.core.Direction.WEST), 2);
+                lv.setBlock(new BlockPos(10, g + 2, 1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 3.0, 9.5, 180.0F, 4.0F);
+        if (t == 90) grab(mc, "eb_1_day.png");
+        if (t == 100) {
+            setTime(server, 18000);
+            server.execute(() -> {   // a roof over the scene so only the lamps light the wall at night
+                var lv = server.overworld();
+                var roof = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("labyrinth_dark_brick")).defaultBlockState();
+                for (int x = -16; x <= 16; x++) for (int z = -4; z <= 14; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), roof, 2);
+                for (int x = -16; x <= 16; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 14), roof, 2);
+                for (int z = -4; z <= 14; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-16, groundY + y, z), roof, 2);
+                    lv.setBlock(new BlockPos(16, groundY + y, z), roof, 2);
+                }
+            });
+        }
+        if (t == 150) grab(mc, "eb_2_night.png");
+        if (t == 160) setCamera(server, -0.5, gy + 2.6, 2.6, 200.0F, 8.0F);
+        if (t == 210) grab(mc, "eb_3_night_close.png");
+        if (t == 220) setCamera(server, 6.5, gy + 2.8, 3.5, 125.0F, 8.0F);
+        if (t == 270) grab(mc, "eb_4_night_side.png");
+        if (t == 280) {
+            setTime(server, 6000);
+            server.execute(() -> {   // take the roof and the hall's walls off again for the daylight side view
+                var lv = server.overworld();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -16; x <= 16; x++) for (int z = -4; z <= 14; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), air, 2);
+                for (int x = -16; x <= 16; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 14), air, 2);
+                for (int z = -4; z <= 14; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-16, groundY + y, z), air, 2);
+                    lv.setBlock(new BlockPos(16, groundY + y, z), air, 2);
+                }
+            });
+        }
+        if (t == 330) grab(mc, "eb_5_day_side.png");
+        if (t == 370) mc.stop();
+    }
+
     // 材質 session：出口門的磚（MCSLIME_CAPTURE_STAGE=review_gate_bricks）。夢境門的淡紫磚和熔岩門的餘燼磚各一座
     // 5 寬 × 6 高的門框（中間 3×4 的門洞），門檻是半磚、兩側一排階梯、頂上一排牆，看兩種磚是不是同一個亮度。
     private static void tickStageGateBricks(Minecraft mc, IntegratedServer server, int t) {
@@ -10570,6 +11160,47 @@ public final class StageCaptureHelper {
         if (t == 100) setCamera(server, 0.5, gy + 2.0, 4.0, 180.0F, 2.0F);
         if (t == 150) grab(mc, "gb_2_close.png");
         if (t == 190) mc.stop();
+    }
+
+    // 材質 session：迷宮風車（MCSLIME_CAPTURE_STAGE=review_windmill）。一座 3 寬 × 9 高的暮色磚塔，南面離地 5 格掛
+    // 一個風車軸心（葉片半徑 3 格，SR2 labyWindmill02 的比例）；東邊一座矮塔西面也掛一個，看別的朝向和起始角度。
+    // 正面兩張（隔 20 tick，看葉片有轉）、斜 45° 一張、從下往上一張、側面看厚度一張。
+    private static void tickStageWindmill(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for (int x = -16; x <= 16; x++) for (int z = -10; z <= 16; z++) for (int y = g; y <= g + 14; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -16; x <= 16; x++) for (int z = -10; z <= 16; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -1; x <= 1; x++) for (int z = -3; z <= -1; z++) for (int y = 0; y < 9; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply(y == 8 ? "labyrinth_dark_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                var hub = b.apply("labyrinth_windmill_hub");
+                lv.setBlock(new BlockPos(0, g + 5, 0), hub.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int x = 9; x <= 10; x++) for (int z = 2; z <= 3; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply("labyrinth_dark_brick"), 2);
+                }
+                lv.setBlock(new BlockPos(8, g + 4, 2), hub.setValue(FACING, net.minecraft.core.Direction.WEST), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 4.0, 11.5, 180.0F, 0.0F);
+        if (t == 90) grab(mc, "wm_1_front.png");
+        if (t == 110) grab(mc, "wm_2_front_later.png");
+        if (t == 120) setCamera(server, 8.5, gy + 3.5, 10.5, 140.0F, 2.0F);
+        if (t == 170) grab(mc, "wm_3_angle.png");
+        if (t == 180) setCamera(server, 1.5, gy + 0.2, 4.5, 175.0F, -40.0F);
+        if (t == 230) grab(mc, "wm_4_below.png");
+        if (t == 240) setCamera(server, -6.5, gy + 4.0, 1.5, 270.0F, 2.0F);
+        if (t == 290) grab(mc, "wm_5_side.png");
+        if (t == 330) mc.stop();
     }
 
     // 材質 session：天空區灰藍鋪石（MCSLIME_CAPTURE_STAGE=review_sky_paving）。一片 22×10 的步道甲板：

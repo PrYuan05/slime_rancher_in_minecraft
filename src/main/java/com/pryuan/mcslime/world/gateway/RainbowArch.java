@@ -4,25 +4,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Grey Labyrinth gateway (SR2, 7:40 of the walkthrough: past the beam door, in a wide dark cave hall, a stone
- * walkway leads to a free-standing stone gate whose whole opening swirls with a rainbow, a great glow behind it; walk
- * into it and you are in the labyrinth). Pure geometry, so the labyrinth's own gate back out can share it.
+ * The Grey Labyrinth gateway's portal frame (SR2 7:40:36, t=27636, Strand side: a free-standing stone frame in the dark
+ * cave, two square pale pillars, a thick dark lintel overhanging them on curved brackets, capsule lamps hanging from
+ * it on chains, the prism curtain filling an opening with its corners cut; 9:10:14, t=33014, Ember side: the same
+ * curtain in a stepped opening, capsule lamps on chains either side). Pure geometry, so the labyrinth's own gate back
+ * out can share it. (Named for the rainbow arch it replaced: the curtain is still the rainbow veil block until the
+ * prism curtain block lands.)
  *
  * <p>Local frame: {@code a} across the gate, {@code h} up from its foot (the level the portal pads lie on, the floor
- * one under it), {@code d} along its facing (positive toward the hall in front, where the traveller comes from). A
- * free-standing frame one block deep on a paved plinth: two slim pillars, a tall opening 5 wide and 7 high with its
- * top corners rounded, a lintel 7 wide and 3 deep across their heads with a carved keystone on its face, a cap
- * overhanging it front and back and a raised crown on that; lanterns hang under the lintel either side of each
- * pillar and stand before the pillars' feet. The rainbow sheet fills the whole opening, the 3 x 3 portal is the floor it stands in: stepping into the
- * rainbow is stepping onto the portal. Nothing behind it: the gate stands clear of the hall's walls.
+ * one under it), {@code d} along its facing (positive toward the hall in front, where the traveller comes from). The
+ * two sides' frames differ ({@link Style}): the Strand's a 5 x 8 opening between square pillars under a thick lintel
+ * standing out past them on brackets, the Ember's a wide 7 x 9 stepped opening in a frame recessed in two layers; lamps
+ * hang on chains under the lintel, two in front and two behind. The curtain fills the opening, the 3 x 3 portal is the floor it
+ * stands in: stepping into the curtain is stepping onto the portal. Nothing behind it: the gate stands clear of the
+ * hall's walls.
  */
 public final class RainbowArch {
     /**
-     * MAIN: the pillars, the cap's middle; RING: the lintel (a touch darker); KEY: the keystone (front face only);
-     * PAVE / PAVE_EDGE: the plinth's paving and its darker border (one under the foot); HANG / LAMP: hanging and
-     * standing lanterns.
+     * MAIN: the pillars and the opening's cut corners (pale); RING: the lintel (dark); CORBEL: its brackets (dark
+     * stairs, upside down); CHAIN / HANG: the lamps' chains and the lamps; PAVE / PAVE_EDGE: the plinth's paving and
+     * its darker border (one under the foot). RING_STAIR, CAP_SLAB, KEY and LAMP are the old arch's, no longer used.
      */
-    public enum Part { MAIN, RING, RING_STAIR, CAP_SLAB, KEY, LAMP, HANG, VEIL, PAD, CLEAR, PAVE, PAVE_EDGE }
+    public enum Part { MAIN, RING, RING_STAIR, CAP_SLAB, KEY, LAMP, HANG, VEIL, PAD, CLEAR, PAVE, PAVE_EDGE, CORBEL, CHAIN }
 
     /**
      * One cell: local position, what goes there and {@code n}: the veil's row (0 at the foot), or a stair's facing
@@ -31,71 +34,154 @@ public final class RainbowArch {
     public record Cell(int a, int h, int d, Part part, int n) {}
 
     /**
-     * The opening's half width and height; the pillars' {@code a}; the lintel's level and half span (flush with the
-     * pillars: the gate stays 7 wide, so it fits the Starlight hall); the plinth's half width.
+     * The two sides' frames (coordinator round 2, against the footage):
+     * <ul>
+     * <li>{@link #STRAND}, SR2 7:40:36 (t=27636): square pale pillars and a thick dark lintel standing out past
+     * them on curved brackets; the curtain a tall rounded panel, about 1 : 1.55. Opening 5 x 8, its corners cut;
+     * pillars 7 apart over all; the lintel 3 high and 9 wide: only 1 past each pillar, as the rift's hall is 9 wide
+     * between the giant wall (RIFT_WALL_Z) and the template's edge (RIFT_SIZE, shared with TerrainKits).</li>
+     * <li>{@link #EMBER}, SR2 9:10:14 (t=33014): a wide stepped opening, its four corners stepped in a block (a cross
+     * shape), about 1 : 1.3 and some 6 tenths of the frame's width; the frame recessed in two layers toward it. Opening
+     * 7 x 9; an inner jamb ring set back one behind the outer frame's face (11 wide, its face toward the traveller,
+     * +d), a capping lintel over both.</li>
+     * </ul>
+     * Fields: the opening's half width and height, the inner jamb's {@code a} (the opening's edge plus one), the outer
+     * frame's {@code a}, the lintel's rows, its overhang past the outer frame, and whether the frame steps back.
      */
-    public static final int HALF_OPEN = 2, OPEN_H = 7, PILLAR_A = HALF_OPEN + 1, LINTEL_H = OPEN_H + 1, SPAN = PILLAR_A,
-            PLINTH_A = SPAN + 1;
-    /** The keystone's level (the lintel's), the gate's top (the crown), the pads' and the sheet's plane. */
-    public static final int CROWN_H = LINTEL_H, TOP_H = LINTEL_H + 2, PAD_D = 0, FACE_D = 0;
+    public enum Style {
+        STRAND(2, 8, 3, 3, 3, 1, false),
+        EMBER(3, 9, 4, 5, 2, 0, true);
+
+        public final int halfOpen, openH, jambA, outerA, lintelRows, overhang, lintelH, topH, span, plinthA;
+        public final boolean stepped;
+
+        Style(int halfOpen, int openH, int jambA, int outerA, int lintelRows, int overhang, boolean stepped) {
+            this.halfOpen = halfOpen;
+            this.openH = openH;
+            this.jambA = jambA;
+            this.outerA = outerA;
+            this.lintelRows = lintelRows;
+            this.overhang = overhang;
+            this.stepped = stepped;
+            this.lintelH = openH + 1;
+            this.topH = openH + lintelRows;
+            this.span = outerA + overhang;
+            this.plinthA = Math.max(outerA + 1, span);
+        }
+
+        /** The opening's half width at height {@code h}: one less on the foot and top rows (the cut corners), -1 outside. */
+        public int halfWidth(int h) {
+            if (h < 1 || h > openH) return -1;
+            return h == 1 || h == openH ? halfOpen - 1 : halfOpen;
+        }
+
+        /** Is (a, h) in the opening. */
+        public boolean open(int a, int h) {
+            return Math.abs(a) <= halfWidth(h);
+        }
+    }
+
+    /**
+     * The Strand frame's measures, kept for the builder's older callers: the opening's half width and height, the
+     * pillars' {@code a}, the lintel's lowest level and half span, the plinth's half width.
+     */
+    public static final int HALF_OPEN = Style.STRAND.halfOpen, OPEN_H = Style.STRAND.openH, PILLAR_A = Style.STRAND.jambA,
+            LINTEL_H = Style.STRAND.lintelH, SPAN = Style.STRAND.span, PLINTH_A = Style.STRAND.plinthA;
+    /** The gate's top; the pads' and the sheet's plane. */
+    public static final int CROWN_H = Style.STRAND.topH, TOP_H = CROWN_H, PAD_D = 0, FACE_D = 0;
     /** The veil's rows: the opening's height. */
     public static final int VEIL_ROWS = OPEN_H;
-    /** The ground the gate takes, clear of rock (the hall round it is the builder's): a +-SPAN, d -2..3; its plinth a +-PLINTH_A. */
+    /** The ground the gate takes, clear of rock (the hall round it is the builder's): out to its frame, d -2..3. */
     public static final int REACH_D = 2;
 
-    private static final List<Cell> CELLS = build();
+    private static final java.util.Map<Style, List<Cell>> CELLS = new java.util.EnumMap<>(Style.class);
+
+    static {
+        for (Style s : Style.values()) CELLS.put(s, build(s));
+    }
 
     private RainbowArch() {}
 
+    /** The Strand frame's cells. */
     public static List<Cell> cells() {
-        return CELLS;
+        return cells(Style.STRAND);
     }
 
-    /** The opening's half width at height {@code h}: 2 up to 6, then 1 (the rounded corners), -1 outside. */
+    public static List<Cell> cells(Style style) {
+        return CELLS.get(style);
+    }
+
+    /** The opening's half width at height {@code h} (the Strand frame). */
     static int halfWidth(int h) {
-        if (h < 1 || h > OPEN_H) return -1;
-        return h < OPEN_H ? HALF_OPEN : HALF_OPEN - 1;
+        return Style.STRAND.halfWidth(h);
     }
 
     /**
      * The opening's walk-through, the 3 x 3 pads' columns: the veil there lets you through (onto the portal); the
-     * opening's outer columns, the pads' row beside them and the curtain past the frame are a thin wall.
+     * opening's outer columns are a thin wall.
      */
     public static boolean walkThrough(int a, int h) {
         return Math.abs(a) <= 1 && h >= 1;
     }
 
-    /** Is (a, h) in the opening: 5 wide and 6 high, then 3 at the top. */
+    /** Is (a, h) in the Strand frame's opening. */
     public static boolean open(int a, int h) {
-        return Math.abs(a) <= halfWidth(h);
+        return Style.STRAND.open(a, h);
     }
 
-    private static List<Cell> build() {
+    private static List<Cell> build(Style s) {
         List<Cell> out = new ArrayList<>();
         // the gate's own room, kept clear (listed first: the pieces placed after it win)
-        for (int d = -REACH_D; d <= REACH_D + 1; d++) for (int a = -SPAN; a <= SPAN; a++) for (int h = 0; h <= TOP_H; h++)
+        // (out to the frame only: the lintel's overhang, its brackets and outer lamps may sit in the hall's rock)
+        for (int d = -REACH_D; d <= REACH_D + 1; d++) for (int a = -s.outerA; a <= s.outerA; a++) for (int h = 0; h <= s.topH; h++)
             out.add(new Cell(a, h, d, Part.CLEAR, 0));
         // the plinth's paving, a darker border round it, one under the foot
-        for (int d = -REACH_D; d <= REACH_D + 1; d++) for (int a = -PLINTH_A; a <= PLINTH_A; a++)
-            out.add(new Cell(a, -1, d, Math.abs(a) == PLINTH_A || d == -REACH_D || d == REACH_D + 1 ? Part.PAVE_EDGE : Part.PAVE, 0));
-        for (int s : new int[]{-1, 1}) {
-            for (int d = -1; d <= 1; d++) out.add(new Cell(s * PILLAR_A, 0, d, Part.MAIN, 0));               // the pillar's foot
-            for (int h = 1; h <= OPEN_H; h++) out.add(new Cell(s * PILLAR_A, h, FACE_D, Part.MAIN, 0));     // the pillar
-            out.add(new Cell(s * HALF_OPEN, OPEN_H, FACE_D, Part.RING_STAIR, s));                          // a rounded corner
-            out.add(new Cell(s * SPAN, OPEN_H, -1, Part.HANG, 0));                                           // lanterns under the lintel's ends
-            out.add(new Cell(s * SPAN, OPEN_H, 1, Part.HANG, 0));
-            out.add(new Cell(s * PILLAR_A, 0, REACH_D, Part.LAMP, 0));                                       // and before the pillar's foot
+        for (int d = -REACH_D; d <= REACH_D + 1; d++) for (int a = -s.plinthA; a <= s.plinthA; a++)
+            out.add(new Cell(a, -1, d, Math.abs(a) == s.plinthA || d == -REACH_D || d == REACH_D + 1 ? Part.PAVE_EDGE : Part.PAVE, 0));
+        for (int sd : new int[]{-1, 1}) {
+            // the jambs: the outer frame 3 deep; on the stepped frame the inner ring is set back a block from the
+            // traveller's side (d -1..0)
+            for (int a = s.jambA; a <= s.outerA; a++) {
+                boolean inner = s.stepped && a < s.outerA;
+                for (int d = -1; d <= (inner ? 0 : 1); d++) for (int h = 0; h <= s.openH; h++) out.add(new Cell(sd * a, h, d, Part.MAIN, 0));
+            }
+            // the cut corners and the sill either side of the pads, in the sheet's plane
+            for (int a = 2; a < s.jambA; a++) for (int h = 0; h <= s.openH; h++)
+                if (!s.open(sd * a, h)) out.add(new Cell(sd * a, h, FACE_D, Part.MAIN, 0));
+            if (!s.stepped) {
+                // brackets under the lintel's overhang, past each pillar
+                for (int a = s.outerA + 1; a <= s.span; a++) for (int d = -1; d <= 1; d++)
+                    out.add(new Cell(sd * a, s.openH, d, Part.CORBEL, -sd));
+            }
+            // lamps on chains, in front and behind: one at the jamb and one further out, hung from the lintel
+            int[] lampA = {s.jambA, s.stepped ? s.outerA : s.outerA + 1};
+            for (int d : new int[]{-REACH_D, REACH_D}) for (int k = 0; k < 2; k++) {
+                int a = lampA[k], low = s.openH - 2 + k, top = lintelBottom(s, sd * a, d) - 1;
+                for (int h = low + 1; h <= top; h++) out.add(new Cell(sd * a, h, d, Part.CHAIN, 0));
+                out.add(new Cell(sd * a, low, d, Part.HANG, 0));
+            }
         }
-        for (int d = -1; d <= 1; d++) for (int a = -SPAN; a <= SPAN; a++)                                     // the lintel
-            out.add(new Cell(a, LINTEL_H, d, a == 0 && d == 1 ? Part.KEY : Part.RING, 0));
-        for (int d = -REACH_D; d <= REACH_D; d++) for (int a = -SPAN; a <= SPAN; a++)                         // its overhanging cap
-            out.add(new Cell(a, LINTEL_H + 1, d, Math.abs(a) <= 2 && Math.abs(d) <= 1 ? Part.MAIN : Part.CAP_SLAB, 0));
-        for (int a = -1; a <= 1; a++) out.add(new Cell(a, TOP_H, 0, Part.CAP_SLAB, 0));                     // the crown
-        for (int a = -HALF_OPEN; a <= HALF_OPEN; a++) for (int h = 1; h <= OPEN_H; h++)
-            if (open(a, h)) out.add(new Cell(a, h, FACE_D, Part.VEIL, h - 1));
-        for (int s : new int[]{-1, 1}) out.add(new Cell(s * HALF_OPEN, 0, FACE_D, Part.VEIL, 0));         // and the pads' row, down to the paving
+        // the lintel: across the head; the stepped frame's lowest row is set back like the inner jambs, its top row caps
+        // the whole frame and stands out a block in front and behind (the lamps hang from it)
+        for (int h = s.lintelH; h <= s.topH; h++) for (int a = -s.span; a <= s.span; a++) {
+            int d0 = -REACH_D, d1 = REACH_D;
+            if (s.stepped && h == s.lintelH) {
+                d0 = -1;
+                d1 = Math.abs(a) < s.outerA ? 0 : 1;
+            }
+            for (int d = d0; d <= d1; d++) out.add(new Cell(a, h, d, Part.RING, 0));
+        }
+        for (int a = -s.halfOpen; a <= s.halfOpen; a++) for (int h = 1; h <= s.openH; h++)
+            if (s.open(a, h)) out.add(new Cell(a, h, FACE_D, Part.VEIL, h - 1));
         for (int a = -1; a <= 1; a++) for (int d = PAD_D - 1; d <= PAD_D + 1; d++) out.add(new Cell(a, 0, d, Part.PAD, 0));
         return List.copyOf(out);
+    }
+
+    /** The lowest lintel level over (a, d): the stepped frame's bottom row reaches only d -1..1 (-1..0 inside the outer frame). */
+    private static int lintelBottom(Style s, int a, int d) {
+        if (!s.stepped) return s.lintelH;
+        boolean low = Math.abs(a) < s.outerA ? d >= -1 && d <= 0 : d >= -1 && d <= 1;
+        return low ? s.lintelH : s.lintelH + 1;
     }
 
     /**

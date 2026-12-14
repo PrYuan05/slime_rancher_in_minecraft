@@ -64,7 +64,8 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         var bs = be.getBlockState();
         StoryPortalBlock.Part part = bs.hasProperty(StoryPortalBlock.PART) ? bs.getValue(StoryPortalBlock.PART) : StoryPortalBlock.Part.SINGLE;
-        state.show = bs.hasProperty(StoryPortalBlock.ACTIVE) && bs.getValue(StoryPortalBlock.ACTIVE) && part.beam();
+        state.show = bs.hasProperty(StoryPortalBlock.ACTIVE) && bs.getValue(StoryPortalBlock.ACTIVE) && part.beam()
+                && !be.noBeam();   // L6 A2: the Labyrinth gateways' pads (in the prism curtain) have no shaft
         state.big = part == StoryPortalBlock.Part.CENTER;
         Level level = be.getLevel();
         state.time = level == null ? 0 : (level.getGameTime() % 24000L) + partialTick;

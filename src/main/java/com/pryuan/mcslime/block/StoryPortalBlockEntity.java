@@ -41,6 +41,12 @@ public class StoryPortalBlockEntity extends BlockEntity {
      * pad over the next second ({@code StoryPortalRenderer}). Long.MIN_VALUE for a pad that was always there.
      */
     private long risenAt = Long.MIN_VALUE;
+    /**
+     * L6 routes A2: a pad drawn without its light shaft (NBT {@code NoBeam}): the Grey Labyrinth gateways' pads stand in
+     * the prism curtain, which SR2 shows with no shaft (7:40:36, 9:10:14; user: 傳送門中間那道白光柱要拿掉). Set only by
+     * their templates; every other portal keeps its beam.
+     */
+    private boolean noBeam = false;
 
     public StoryPortalBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.STORY_PORTAL.get(), pos, state);
@@ -53,6 +59,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
     public BlockPos getFallbackTargetPos() { return new BlockPos(targetX, targetY, targetZ); }
     public boolean isHidden() { return hidden; }
     public long risenAt() { return risenAt; }
+    public boolean noBeam() { return noBeam; }
     public void setHidden(boolean hidden) { this.hidden = hidden; setChanged(); }
 
     /**
@@ -252,6 +259,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         out.putInt("TargetY", targetY);
         out.putInt("TargetZ", targetZ);
         if (hidden) out.putBoolean("Hidden", true);
+        if (noBeam) out.putBoolean("NoBeam", true);
     }
 
     @Override
@@ -265,6 +273,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         targetY = in.getIntOr("TargetY", 73);
         targetZ = in.getIntOr("TargetZ", 18);
         hidden = in.getBooleanOr("Hidden", false);
+        noBeam = in.getBooleanOr("NoBeam", false);
         risenAt = in.getLongOr("RisenAt", Long.MIN_VALUE);
         registeredAnchor = false;
     }
