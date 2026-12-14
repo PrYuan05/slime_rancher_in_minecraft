@@ -1,0 +1,240 @@
+# mcslime 程式碼地圖（ARCHITECTURE）
+
+2026-12-14 由協調 session 整理，來源是六個分工 session 的交接筆記（地形、材質、L1、L2、光影、音效），當時 main 在 069efbbd。
+本文件的路徑都相對於 repo 根目錄。Java 程式在 `src/main/java/com/pryuan/mcslime/`，下文簡寫成 `…/`。
+
+## 0. 負責範圍
+
+| 範圍 | 主要檔案 | 注意 |
+|---|---|---|
+| 主世界地形、群島、故事結構、迷宮入口閘門 | `…/world/terrain`、`…/world/archipelago`、`…/world/archkit`、`…/world/gateway`、`…/datagen/StoryStructureBuilder`、`LabyrinthGateway` | 改了要跑 runData |
+| 迷宮配置骨架（6 區、路線、出口、Lava／Waterworks 內部、Strand 外庭、裝飾） | `…/world/labyrinth/LabyrinthLayout` 等 | 天空區地形和雲海也在同一個檔案 |
+| 迷宮史萊姆生成、Shadow 史萊姆 | `…/world/labyrinth/spawn/`、`…/mechanic/ShadowProjectileHandler` | 以規格第 5 章為準 |
+| 迷宮天空、霧、夜晚、光影後製、雲片、星空 | `…/client/dimension/` | 每個 shader 常數都有 Java 對照測試 |
+| 方塊、物品、生物的貼圖與模型 | `src/main/resources/assets/mcslime/{textures,models,blockstates,items}`、`docs/art_spec_v7/` | 用 texture skill |
+| 音效 | `…/registry/McSlimeSounds`、`assets/mcslime/sounds.json`、`…/client/*Audio*` | 素材只從 `sr2_resource` 取 |
+| 拍照工具 | `src/devClient/java/…/client/StageCaptureHelper.java` | 所有人共用，只能往後加 |
+
+**不要動的東西**（除非使用者點名）：
+- 史萊姆模型和音效、Gordo、Corral、UI 和 Slimepedia、雞、Market Stall。
+- Refinery：只能加配方。
+- #93 的 warp gate 和 `placeWarps`。
+- `Mat` 的 `SOIL, BOUNCE, LAMP, WARP,` 這一行。
+- #76 的 PortalSwitch。
+- `GrassBladeRenderer`、`FlowerPatches`（客戶端草和花）。
+- SLATE_PILLAR／TEAL／CAP 的方塊對照。
+- 不准大範圍 `setBlock`。
+
+## 1. 套件總覽（`…/`）
+- `block`：自訂方塊。迷宮的方塊是 `Labyrinth*Block`，另有 `BrassRingMath`、`ShadowPotBlock`。
+- `client`：渲染、HUD、音效客戶端、`client/dimension`（迷宮光影）。
+- `datagen`：runData 會產生故事結構 nbt 和模型。
+- `dimension/LabyrinthDimension`：灰色迷宮維度、入口落點、回程。
+- `entity`、`slime`、`vacpack`、`ranch`、`economy`、`slimepedia`、`item`：玩法本體。
+- `event/McSlimeEvents`：tick 和事件的掛鉤（共用檔）。
+- `gametest/McSlimeGameTests`：GameTest，目前 60 項（共用檔）。
+- `progression/ProgressionSavedData`：旗標，用 `isFlagUnlocked`。
+- `registry`：`McSlimeBlocks`、`McSlimeItems`、`McSlimeEntities`、`McSlimeSounds`、`McSlimeCreativeTabs`。
+- `world`：主世界生成、群島、閘門、迷宮。
+
+## 2. 主世界地形與故事結構
+- **地形場**：`world/terrain/TerrainKits.java`（約 4600 行），由 `TerrainKitBuilder` 驅動。
+- **群島**：`world/archipelago/`，包括 `ArchipelagoTerrain`、`ArchipelagoHeightShaper`、`ArchipelagoTopology`、`SpawnPlateau`、`GlacierSkyline`、`PortalNetwork`、`SeaFog`、`RegionMapBaker`。
+- **遺跡**：`world/archkit/ArchRuins.java`。
+- **故事結構**：`datagen/StoryStructureBuilder.java` 是一個 DataProvider。
+  - runData 時把每個結構畫進 `TemplateGrid`，輸出 `src/generated/resources/data/mcslime/structure/story/*.nbt`（30 個）。
+  - 洞穴要明寫 `minecraft:air` 或 `cave_air` 才會挖空。
+  - 放置規則在 `data/mcslime/worldgen/structure/story_*.json` 和 `structure_set/story_*.json`。
+  - 裡面 (−288,72,8)、(8,80,288) 這兩個舊的備用座標，執行時用不到。
+- **迷宮入口閘門**：
+  - Ember 側是 `ev_labyrinth_gate`（story 7），Strand 側是 `ss_labyrinth_rift`（story 9）。
+  - `datagen/LabyrinthGateway.java`：光束門 `beamDoor()`（3×3 板，控制器在底部中央）和兩側岩洞。
+  - `world/gateway/RainbowArch.java`：門框幾何。
+    - Strand 是 5×8 開口。Ember 是 7×9 階梯開口。
+    - 座標 `a` 橫跨門，`h` 從門腳往上，`d` 朝門前大廳。
+    - 迷宮回程的門也用同一套。
+  - 稜鏡簾 `labyrinth_prism_curtain`（LIT、SIDE）配 `RainbowArchVeilBlockEntity`：只有光束打中、閘門開了才亮（#138）。
+- **seed 777 的 EV gate 座標換算**（拍照用）：
+  - 世界 x = −1791 + 樣板 z
+  - 世界 z = −703 − 樣板 x
+  - 世界 y = 94 + 樣板 y
+  - 依據是 log 的 `[StoryFlow] arch at (-1786, 99, -725) facing (1.0, 0.0)`。樣板尺寸一改就要用這行 log 重推。
+
+## 3. 灰色迷宮配置（`world/labyrinth/`）
+### LabyrinthLayout（約 7300 行，純 Java 單例）
+- `LabyrinthLayout.get()` 依固定順序建構：
+  `cloudSea, core, sky, skyLandmarks, lava, water, dream, terrarium, placeWarps, skyLayers, skyHopChain, strandCourt, skyFragments, dress, vegetation, skyWall, skyWheelWindow, mossGarden, finishZones, resolveAnchors`
+  - **先寫入的勝出**，所以這個順序就是優先權。
+- 幾何寫法：
+  - `Piece(x0,y0,z0,x1,y1,z1, Shape)` 用 `add()` 加入。`Shape.at()` 回傳 `Mat`，回傳 null 表示不管這格。
+  - 單格覆寫用 `block()`、`plantAt()`。`guarded` 的格子拒收，`forced` 強制寫入。
+- `Mat` enum：
+  - **只能往尾端加**。總數要小於 255，因為 Sampler 用一個 byte 存；目前 231 個。
+  - 有方向的變體連續排 4 個（N/E/S/W），取法是 `values()[base + 4*part + dir]`。
+  - `stopsBeam()`、`passable()`、`supports()` 給光束和測試用。
+- `Frame(x,z,Dir)`：局部 (u,v) 轉世界座標。各區的房間都用 Frame 寫。
+- `Sampler`：給測試和工具隨機存取，以 chunk 為單位快取。用法 `new LabyrinthLayout.Sampler(layout).at(x,y,z)`。
+- 清單 API：`mechs()`、`rooms()`、`modules()`、`warps()`、`spawnAnchors()`、`bridgeGates()`、`windmillHubs()`、`fragments()`。
+- 重要座標：
+
+  | 名稱 | 座標 |
+  |---|---|
+  | `LAVA_ENTRY` | 300,72,240 |
+  | `WATER_ENTRY` | −140,80,450 |
+  | `SKY_PLAZA` | 0,81,20 |
+  | `PRISMACORE` | 0,60,−215 |
+  | `PORTAL_LANDING` | −21,80,108（目前沒有東西傳送到這裡） |
+
+  - 雲海在 Y 26–30，上層雲堆到 45。
+- 各區方法：`sky()`、`lava()`、`water()`、`dream()`、`terrarium()`、`core()`，佈置集中在 `dress()`。
+- Waterworks 抵達洞 `cave()`：
+  - 出水口 `sluices` 在 u 11/15/19，由 `sluicePipe()` 做成 4×4 外殼包 2×2 水心。
+  - 牆上拱門在 `reliefs`。
+  - 裝飾 `waterDecor()` 在 `dress()` 最後呼叫：層孔菌 44、海帶 137 串、圓飾 68。
+- Lava 到達洞：雕像嘴巴的熔岩階梯（`STATUE_U/V/H`、`statueBasins()`），熔岩噴口還是 2×2（`lavaPipes()`、`mouthRun`）。
+- 管線：
+  - `PipeRun(x,y,z,axis,len,mouth,core)`，`core=true` 表示水已經寫在方塊格裡，生成器不畫。
+  - 半管方塊是 `block/LabyrinthPipeTroughBlock`：FACING 朝管心，另有 PART、UPPER；`upper=true` 在 blockstate 用 x:180 翻轉。
+  - 半管模型由 `docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py` 產生。
+  - `spoutChannel()` 放兩側管壁和底，流體用一般方塊。
+
+### 區域 `LabyrinthZone`
+| 區 | x | z | y | floor |
+|---|---|---|---|---|
+| SKY | −120..140 | −110..140 | 70–115 | 80 |
+| CORE | −70..90 | −300..−130 | 59–110 | 59 |
+| LAVA | 170..430 | −80..170 | 40–100 | 61 |
+| WATER | −290..10 | 150..390 | 50–95 | 75 |
+| DREAM | −470..−150 | −330..130 | 80–135 | 92 |
+| TERRARIUM | 150..390 | −340..−110 | 75–120 | 86 |
+
+- 例外框 `extensions()`：
+  - LAVA 的 Ember 到達洞。
+  - WATER 的 Starlight 到達洞。
+  - SKY 的 Strand 外庭 {−275,−171,355,505}。
+  - 輪窗後的花園。
+- 不在任何框裡的點，歸 24 格內最近的區，再遠就歸 SKY。
+- Dream 子區：z < −110 是 NORTH，x < −320 是 WEST，其餘是 CENTRAL。
+
+### 機關與旗標
+- `Mech(x,y,z, kind, facing, id, count, solution, data)`：同一個 id 的機關一起開。
+- 旗標常數在 `LabyrinthLayout` 開頭：`SKY_BEAM_GATE`、`LAVA_STATUE_GATE`、`WATER_STATUE_GATE`、`DREAM_SUNDIAL` 等。
+- 建構用的方法：`statues()`、`gateWall()`、`beamPuzzle()`。
+- **路線照 SR2**：Ember→Lava、Strand→Waterworks，天空只能從雕像門進去。迷宮內部不互傳，只有四個出口，由 `noWarpsBetween…` 和 `sr2ExitGates…` 兩個測試鎖住。
+
+### LabyrinthChunkGenerator
+- `buildPalette()` 把 Mat 對到 BlockState，每區各有自己的磚。
+  - 新 Mat 要放在 `for (Mat mat : Mat.values())` 完整性檢查之前，否則 GameTest 會報 "palette misses"。
+- 機關在約第 850 行變成方塊，BlockEntity 在約第 870 行設定。
+- `pipes()` 畫 2×2 水管，只畫進空氣。
+- **新增 Mat 要改三處**：enum、palette，必要時還有 `stopsBeam`／`solidAt`。
+
+### LabyrinthDimension（`dimension/`）
+- `entryPosForAnchor("portal:labyrinth_water_dim")` 回傳 WATER 的落點，其他回傳 LAVA。
+- `ensureHubLoaded()` 載入 3×3 chunk；落點下方是空的，就補一塊 5×5 的該區地板。
+- 回程出口：`block/LabyrinthWarpPadBlock.landing()`。
+
+## 4. 迷宮史萊姆生成（`world/labyrinth/spawn/`）
+- 規格在 `GREY_LABYRINTH_SPEC.md` 第 5 章。
+- `LabyrinthSpawnTable`：唯一的生成表。
+  - 迷宮生物群系 JSON **刻意不放 spawner**，因為夜晚、近水、近岩漿、暗處、子區這些條件原版寫不進去。
+  - `Condition` 有 ANY、NIGHT、NEAR_WATER、NEAR_LAVA、DARK（光照 ≤ 7）。
+  - Prismacore 不自然生成。
+  - Gold 和 Lucky 各 1%。
+  - Candied Hen 和 Sloomber 只在 Dream 北區、西區。
+- `LabyrinthSpawnRules`（純規則）：
+  - 每 300 tick 跑一次；玩家 48 格內少於 8 隻才補。
+  - 生成點在水平 16–48 格，避開玩家正前方 ±40°。
+  - 每個點 8 格內最多 4 隻。
+  - Prisma 擾動期間，20% 機率生成不穩定史萊姆。
+- `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
+- `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。
+  - Yolky 固定點取各區錨點排序後的中間那個，所以**錨點一變，位置就跟著變**。
+- Shadow 史萊姆（`mechanic/ShadowProjectileHandler`）：鑽地 60 tick；放著 3600 tick 不管會消失（用存檔的遊戲時間算）；靠近 5 格內會驚動牠。
+- 測試：`LabyrinthSpawningTest`、`AnchorPointSourceTest`，GameTest 是 `labyrinth_spawner_two_minutes`。
+
+## 5. 迷宮光影（`client/dimension/`）
+- **掛鉤**：在 `McSlimeClient` 約第 158–169 行。
+- **維度設定**：`data/mcslime/dimension_type/grey_labyrinth.json`。
+  - 用 custom_skybox、固定時間。
+  - `cloud_color` 的 alpha 是 0，用來關掉原版雲。
+- **LabyrinthAtmosphereState**：三層霧。
+  1. 區域霧色，邊界 48 格混色。
+  2. Prisma 干擾時的彩虹。
+  3. 雲潛時的白霧。
+- **LabyrinthSkyLighting**：只作用在 SKY 區（L6），乘上 `skyShare(x,z)`。`FOG_MAX_AMOUNT 0.5`，讓遠處的牆永遠透得出輪廓。
+- **LabyrinthSkyDome**：只在 L6 畫漸層天空。pipeline 有 dome、雲海底板、雲片、星（加法混色）。
+- **LabyrinthNight**：夜晚跟主島時鐘走，黃昏 11800→13600，黎明 22300→24000。
+  - 午夜配色使用者說「維持這樣」，不要再改。
+- **LabyrinthSoftLight** 加上 `LabyrinthSoftLightRenderer`：每區一組 Profile，用 post effect `assets/mcslime/post_effect/labyrinth_soft_light.json` 套上去。
+  - 熔岩區用 v2：shadowDesat 0.35，只作用在 luma 0.22–0.38。
+- **雲片**：`LabyrinthCloudLight`、`LabyrinthCloudTops`（256² 高度圖），shader 是 `labyrinth_cloud`。
+  - 只畫在雲丘上，掃描範圍 y26–37、`MOUND_MIN_SURFACE 32`。L6 地形一改就要重新對。
+- **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
+- **測試**：`Labyrinth{SkyLighting,Night,SoftLight,CloudLight,CloudTops,Stars}Test`。**改 shader 數值時，Java 對照要一起改。**
+- 開關（只用環境變數）：
+  - `MCSLIME_SOFT_LIGHT=0`、`MCSLIME_LAB_NIGHT=0`、`MCSLIME_CLOUD_SHEETS=0`、`MCSLIME_STARS=0`
+  - `MCSLIME_CLOUD_DEBUG=1`：彩虹高度圖。這不是 bug。
+
+## 6. 貼圖與模型
+- **Skill**：`.claude/skills/minecraft-texture-crafter/SKILL.md`。
+  - 檢核腳本：`inspect_vanilla_texture.py --kind …`、`inspect_model_uv.py`、`inspect_mob_texture.py`。
+  - 原版 jar 在主 checkout 的 `build/moddev/artifacts/minecraft-patched-26.3.0.118.jar`，腳本會自動往上找。
+- **新做的 3D 模型（工法 H）**：`tools/ssbrush_baker.py`。
+  - 流程：白模 → `cull_hidden_faces` → `pack_unique_uvs` → `ScreenSpaceCanvas` 著色 → 寫回 UV。
+  - 畫好後呼叫 `share_horizontal`，讓左右相鄰像素在短距離內共用顏色。
+- **體素上色**：`docs/art_spec_v7/models/vanilla_paint.py`。範例是 `labyrinth_entry/build_windmill.py`、`build_capsule_lamp.py`。
+- **生成腳本慣例**：
+  - 一支腳本產生貼圖、模型、blockstate、item 定義。
+  - 預設只輸出預覽到 `build/previews/<主題>/`，加 `--write` 才寫入。
+  - 寫入前用 `backup_then()` 備份。
+- **銅框（#136）**：參數化範例。
+  - Python 端是 `docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py`（`RING_W`），Java 端是 `block/BrassRingMath`（`RING_WIDTH`、`SIZES`），兩邊用同一個整數公式。
+  - 要加新直徑，兩邊各加一項。`BrassRingMathTest` 會比對兩邊。
+  - 大框是一格一個方塊，用 `cell` 屬性區分。
+- **迷宮方塊慣例**：
+  - `strength(-1, 3600000)`，不寫 loot table。
+  - 加進 `vacpack_unmineable` 和 `blocks_motion_no_leaves` 兩個 tag。
+- **手繪像素圖示的方法**（使用者稱讚過）：`docs/art_spec_v7/batch_e/sr2_icons.py`，形狀表加自動外框加 256 細節層。
+- **SR2 參考圖**放在 `docs/art_spec_v7/references/<主題>/`，對照圖放在 `docs/collab/<主題>/`。
+
+## 7. 音效
+- **事件註冊**：`registry/McSlimeSounds.java`，用 `register("<id>")`。
+  - id 前綴是 `entity|block|item|ui|ambient|player.mcslime.*`。
+  - 玩具音效走 `toyHit()`，腳步聲走 `footstep(kind, material)`。
+- **對照表** `assets/mcslime/sounds.json`：約 299 個 key，長音檔加 `"stream": true`。
+  - 字幕翻譯放在兩個 lang 檔的 `subtitles.mcslime.*`。
+- **音檔**：`assets/mcslime/sounds/<分類>/<名>_NN.ogg`。
+- **客戶端**：
+  - `ZoneAmbienceClient`：區域底噪。
+  - `ZoneMusicClient`：配樂。
+  - `WeatherAudioClient`：天氣。
+  - `FootstepAudioClient`：腳步、跳、落地。
+  - `EnvironmentAudioClient`：落水柱、滴水、熔岩。
+  - `vacpack/VacPitchChain`：吸吐時每次升一個半音。
+- **素材**：主 checkout 的 `sr2_resource/Assets/Audio/SFX/*.ogg`，約 2870 個檔案。
+- **刻意保留原版的音效**：村民收購、焚化爐灰燼、樹汁和花蜜、規劃工具、陪伴模式切換、雲海救援、一般流水。
+
+## 8. 拍照工具（`src/devClient/java/…/client/StageCaptureHelper.java`，約 12000 行）
+- stage 用 else-if 串接，每個 stage 有 setup 和 tick 兩段。
+  - 鏡頭用 `setCamera(server,x,y,z,yaw,pitch)`。
+  - 約 50 tick 後 `grab(mc,"名.png")`，最後 `mc.stop()`。
+  - yaw：0 是南，90 西，180 北，270 東。
+- 常用 stage：
+  - `labyrinth_l1`：迷宮。用 `MCSLIME_SHOT_SETS="main,l6,zone:<arg>,strand,hopbeam,decor,sluice"` 串接多組，`MCSLIME_M4_MATCH` 用名稱 regex 挑鏡頭。
+  - `story_anchors`：主世界故事結構。
+    - `MCSLIME_CAPTURE_SEED=777`、`MCSLIME_CAPTURE_STORY_ONLY=7,9`
+    - `MCSLIME_CAPTURE_FLOW=1`：拍走進門的流程。
+    - `MCSLIME_STORY_ARCH_LEVEL=1`：拍門框正面水平照。
+    - `MCSLIME_STORY_EXTRA="名@ex,ey,ez,ax,ay,az;…"`：最多 5 個固定鏡頭。
+  - `labyrinth_sky_light`：光影。`MCSLIME_SL_SHOTS`、`MCSLIME_SL_TIME`（6000 中午、18000 午夜、12800 黃昏）。
+  - `labyrinth_spawn`：L2。
+  - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
+- **鏡頭編號會因串接而位移，用名稱挑比較穩。**
+
+## 9. 測試
+- **單元測試**：`./gradlew.bat build` 約 4–5 分鐘，目前約 260 個。
+  - 已知失敗：`M5ProgressionAndArchipelagoTest` 的 `allElevenStoryStructureNbts`（conservatory_hub 沒有挖空）。
+- **迷宮主要測試**：`src/test/java/…/world/labyrinth/LabyrinthLayoutTest.java`。
+  - 工具：`walk(start, mechsSolid)` 和 `walk(start, Set<Long> closed)` 做步行洪水填充（上 1 格、下 3 格），另有 `cellsOf(Mech)`、`standable`、`reached`。
+- **GameTest**：`./gradlew.bat runGameTestServer`，log 要有 `All 60 required tests passed`。
