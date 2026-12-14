@@ -259,6 +259,10 @@ class LabyrinthLayoutTest {
 
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
+    private static boolean solid(Mat m) {
+        return m != null && m != Mat.AIR && m != Mat.LAVA && m != Mat.WATER && m != Mat.FALL_LAVA && m != Mat.FALL_WATER;
+    }
+
     @Test
     void spoutsPourFromTheirMouthsIntoPools() {
         // user: 「讓岩漿與水真的會從雕像與水管出來」 - every ring-mouthed spout holds its source in the mouth's lower row
@@ -288,7 +292,27 @@ class LabyrinthLayoutTest {
             assertEquals(kind == Mat.FALL_LAVA ? Mat.LAVA : Mat.WATER, under, "the sheet at " + c[0] + "," + c[1] + " lands in a pool");
             cols++;
         }
-        System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size());
+        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流」 - every live source standing on a floor (a mouth, a trough, a
+        // step) has solid curbs round it: no open side but the pipe it comes out of, so it only runs forward and down
+        java.util.Set<Long> pipeCells = new java.util.HashSet<>();
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+            int[] q = r.at(i, a, b);
+            pipeCells.add(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL));
+        }
+        int curbed = 0;
+        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || !solid(s.at(c[0], y - 1, c[1]))) continue;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                Mat n = s.at(x, y, z);
+                boolean pipe = pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL));
+                assertTrue(pipe || n == Mat.LAVA || n == Mat.WATER || n == Mat.FALL_LAVA || n == Mat.FALL_WATER || solid(n),
+                        "a live source at " + c[0] + "," + y + "," + c[1] + " is open to the side at " + x + "," + z + ": " + n);
+            }
+            curbed++;
+        }
+        System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size() + " curbed sources " + curbed);
         assertTrue(mouths >= 2 && cols >= 4, "spouts: " + mouths + " sheets: " + cols);
     }
 

@@ -1314,7 +1314,7 @@ public final class LabyrinthLayout {
      * a lower, wider one on the floor. The cells round the statue's body are kept clear.
      */
     private static Mat statueBasins(int u, int v, int h, ZonePalette p) {
-        if (u < STATUE_U - 2 || u > STATUE_U + 2 || v < STATUE_V - 1 || v > STATUE_V + 7 || h < 1 || h > STATUE_H + 3) return null;
+        if (u < STATUE_U - 2 || u > STATUE_U + 2 || v < STATUE_V - 1 || v > STATUE_V + 8 || h < 1 || h > STATUE_H + 3) return null;
         final int B = BASIN_H;
         int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
         // the statue's body (scale 2.5, ~2.9 high, its face ~1.4 out) on a plinth that lifts it clear of the basins'
@@ -1322,23 +1322,43 @@ public final class LabyrinthLayout {
         // the face at STATUE_H + 1 (SR2 t=33040 / t=33094: the lava leaves the open mouth)
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
-        if (dv == 2 && du == 0 && h == STATUE_H + 1) return Mat.LAVA;                        // from the mouth
-        if (dv == 2 && du == 0 && h > B && h <= STATUE_H) return Mat.FALL_LAVA;
-        if (dv == 2 && du == 0 && h > STATUE_H + 1) return Mat.AIR;
-        // the upper basin: dv 2..4, its lava at B, a notch in its front lip
-        if (adu <= 1 && dv >= 2 && dv <= 4) {
-            if (h == B) return du == 0 ? Mat.LAVA : p.wall();
-            if (h >= 2 && h < B) return p.wall();
-            if (h > B) return Mat.AIR;
+        if (adu > 1) return null;
+        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流（像是階梯旁加上左右有地板門檔水這樣」 - the lava runs down a
+        // 1-wide stair from the mouth, a curb wall on each side of every step: the mouth's chute (dv 2, curbs up to the
+        // mouth), the upper step (dv 2..4, lava at B), the drop (dv 5) and the lower step (dv 5..7, lava at 2), a rim
+        if (dv == 2 && h > B) {
+            if (du == 0) return h == STATUE_H + 1 ? Mat.LAVA : h <= STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
+            return h <= STATUE_H + 1 ? p.wall() : Mat.AIR;
+        }
+        if (h == 1) return p.wall();                                                         // the floor under it all
+        if (dv >= 2 && dv <= 4) {                                                            // the upper step
+            if (du == 0) return h == B ? Mat.LAVA : h < B ? p.wall() : Mat.AIR;
+            return h <= B + 1 ? p.wall() : Mat.AIR;
+        }
+        if (dv >= 5 && dv <= 7) {                                                            // the drop and the lower step
+            if (du == 0) return h == 2 ? Mat.LAVA : dv == 5 && h <= B ? Mat.FALL_LAVA : Mat.AIR;
+            return h <= (dv == 5 ? B + 1 : 3) ? p.wall() : Mat.AIR;
+        }
+        if (dv == 8) return h == 2 ? p.wall() : Mat.AIR;                                     // the lower step's front rim
+        return null;
+    }
+
+    /**
+     * A spout's channel (user: lava and water only run forward from a mouth, curbs on both sides, like a stair's side
+     * walls): {@code du} is the frame u from the pipe's first column (0 and 1 the channel), {@code dvm} the cells forward
+     * of the mouth (0 the mouth's lower row, 1 a trough beyond it, 2 the sheet), {@code dh} the height over the mouth's
+     * lower row. The source fills the mouth and trough on a floor between two curbs; it spills off the trough's end and
+     * falls {@code drop} cells. Null outside it.
+     */
+    static Mat spoutChannel(int du, int dvm, int dh, int drop, Mat src, Mat fall, Mat curb) {
+        boolean in = du == 0 || du == 1, side = du == -1 || du == 2;
+        if (dvm == 0 || dvm == 1) {
+            if (in && dh == 0) return src;
+            if ((in || side) && dh == -1) return curb;                                       // the trough's floor
+            if (side && dh == 0) return curb;                                                // its curbs
             return null;
         }
-        if (du == 0 && dv == 5 && h == B - 1) return Mat.FALL_LAVA;                          // over the notch
-        // the lower basin: dv 5..7, wider, its lava at h 2 on the floor
-        if (dv >= 5 && dv <= 7) {
-            if (h == 2) return adu <= 1 && dv <= 6 ? Mat.LAVA : p.wall();
-            if (h == 1) return p.wall();
-            if (h > 2 && !(du == 0 && dv == 5 && h == B - 1)) return Mat.AIR;
-        }
+        if (dvm == 2 && in && dh <= 0 && dh >= -drop) return fall;
         return null;
     }
 
@@ -1374,17 +1394,17 @@ public final class LabyrinthLayout {
             // pools lie at F - 1 and nothing around them is lower, so lava and water stay put
             // the spout's round pool under its sheet (see below)
             boolean pool = cavePool(u, v, x, z, W, lava, seed)
-                    || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - ARRIVAL_SPOUT_V, 2) <= 6.25);
+                    || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 2), 2) <= 6.25);
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
             int cl = caveRoof(u, v, x, z, F, W, seed);
             // #93 round 8's lava down the east wall at u 14-15, now a short great pipe out of the wall with a round ring
             // mouth, lava spilling from it as a 2-wide sheet into a round pool (SR2 9:10:40 t=33040, right: a round
             // ring-mouthed pipe shooting lava down)
-            // its source in the mouth's lower row, the ring's upper half over it, the sheet falling from the opening
-            if (lava && (u == 14 || u == 15) && v == ARRIVAL_SPOUT_V) {
-                int sh = y - F - ARRIVAL_SPOUT_H;
-                if (sh == 0) return Mat.LAVA;
-                if (y >= F && sh < 0) return Mat.FALL_LAVA;
+            // its source in the mouth's lower row (the ring's upper half over it) and a trough beyond, curbed both sides,
+            // the sheet falling off the trough's end
+            if (lava && u >= 13 && u <= 16 && v <= ARRIVAL_SPOUT_V && v >= ARRIVAL_SPOUT_V - 2) {
+                Mat sm = spoutChannel(u - 14, ARRIVAL_SPOUT_V - v, y - F - ARRIVAL_SPOUT_H, ARRIVAL_SPOUT_H, Mat.LAVA, Mat.FALL_LAVA, p.trim());
+                if (sm != null) return sm;
             }
             // the slime statue across from it (t=33040, left: a round slime face, ears up, pouring lava from its open
             // mouth into a stepped stone basin): on a plinth against the west wall, its lava falling into an upper
@@ -3812,7 +3832,7 @@ public final class LabyrinthLayout {
         // the spout: two columns from u = SPOUT_U, from its ring mouth at v = SPOUT_V back 7, its end sunk in the wall
         int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
         pipes.add(mouthRun(hub, su, sv, sv + 6, FH + HubVol.SPOUT_H));
-        for (int u = su; u <= su + 1; u++) liveColumn(hub, u, sv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H);
+        for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H);
     }
 
     /**
@@ -3846,9 +3866,9 @@ public final class LabyrinthLayout {
         cave("lava_entry_cave", L, arrival, FE, true);
         // the arrival spout's pipe: frame columns u 14-15, from its ring mouth at v ARRIVAL_SPOUT_V 4 back into the east wall
         pipes.add(mouthRun(arrival, 14, ARRIVAL_SPOUT_V, ARRIVAL_SPOUT_V + 3, FE + ARRIVAL_SPOUT_H));
-        for (int u = 14; u <= 15; u++) liveColumn(arrival, u, ARRIVAL_SPOUT_V, FE - 1, FE + ARRIVAL_SPOUT_H);
+        for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
-        for (int dv = 2; dv <= 5; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 2, FE + STATUE_H + 1);
+        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 2, FE + STATUE_H + 1);
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
                 arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
@@ -4089,10 +4109,10 @@ public final class LabyrinthLayout {
             // right: a round pipe mouth with a thick ring shooting lava; 9:11:34 t=33094, left: a ring-faced outlet
             // pouring lava), lava spilling from it and falling as a 2-wide sheet into the river
             // its source in the mouth's lower row (the pipe is drawn only into air, so the mouth stays open there, the
-            // ring's upper half a lip over it), the sheet falling from the opening
-            if ((u == SPOUT_U || u == SPOUT_U + 1) && v == SPOUT_V && rr(u, v) < 1) {
-                if (h == SPOUT_H) return Mat.LAVA;
-                if (h > RIVER_H && h < SPOUT_H) return Mat.FALL_LAVA;
+            // ring's upper half a lip over it) and a trough beyond, curbed both sides; the sheet falls off its end
+            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && v <= SPOUT_V && v >= SPOUT_V - 2) {
+                Mat sm = spoutChannel(u - SPOUT_U, SPOUT_V - v, h - SPOUT_H, SPOUT_H - RIVER_H - 1, Mat.LAVA, Mat.FALL_LAVA, p.trim());
+                if (sm != null) return sm;
             }
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
