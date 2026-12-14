@@ -322,6 +322,19 @@ class LabyrinthLayoutTest {
             pipeCells.add(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL));
         }
         int curbed = 0;
+        // a source over its own sheet (the statue's mouth) is open on one side only, the way it pours: in game it flows
+        // to every open side, and one open to the back ran over the statue's plinth onto the floor
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || solid(s.at(c[0], y - 1, c[1]))) continue;
+            int open = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                if (!pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL)) && !solid(s.at(x, y, z))
+                        && s.at(x, y, z) != Mat.LAVA && s.at(x, y, z) != Mat.WATER) open++;
+            }
+            assertTrue(open <= 1, "the source over its sheet at " + c[0] + "," + y + "," + c[1] + " is open on " + open + " sides");
+        }
         // (a column's lowest cell is the pool it falls into, its plants under water: not an outlet)
         for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
             Mat m = s.at(c[0], y, c[1]);
