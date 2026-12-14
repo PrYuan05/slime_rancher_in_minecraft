@@ -5537,6 +5537,14 @@ public final class StageCaptureHelper {
         if (local == 610 && storyEye != null) grab(mc, n + storyName + "_eye.png");
         if (local == 620 && storyInside != null) setCamera(server, storyInside[0], storyInside[1], storyInside[2], (float) storyInside[3], (float) storyInside[4]);
         if (local == 800 && storyInside != null) grab(mc, n + storyName + "_inside.png");
+        if (STORY_EXTRA != null) {   // L6 routes B3/B4: fixed extra cameras (seed-bound world coordinates) instead of the door/flow shots
+            for (int d = 0; d < Math.min(5, STORY_EXTRA.size()); d++) {
+                double[] v = (double[]) STORY_EXTRA.get(d)[1];
+                if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+                if (local == 990 + d * 190) grab(mc, n + storyName + "_" + STORY_EXTRA.get(d)[0] + ".png");
+            }
+            return;
+        }
         if (STORY_FLOW) {   // portal flow shots: before, the Gordos burst, after
             tickStoryFlow(mc, server, n, local);
             return;
@@ -5773,6 +5781,24 @@ public final class StageCaptureHelper {
     // ---- portal flow capture (docs/collab/portal_flow.md): MCSLIME_CAPTURE_FLOW=1 with the story_anchors stage ----
     /** Shoot each station's Gordo before and after it bursts, its 3 x 3 portals close up and its map node, instead of the door shots. */
     private static final boolean STORY_FLOW = "1".equals(System.getenv("MCSLIME_CAPTURE_FLOW"));
+    /**
+     * L6 routes B3/B4: MCSLIME_STORY_EXTRA="name@ex,ey,ez,ax,ay,az;..." - up to 5 fixed cameras (eye, then the point looked
+     * at) shot after the inside shot instead of the door/flow shots, to frame a structure's part the stock cameras miss.
+     */
+    private static final java.util.List<Object[]> STORY_EXTRA = storyExtra(System.getenv("MCSLIME_STORY_EXTRA"));
+
+    private static java.util.List<Object[]> storyExtra(String env) {
+        if (env == null || env.isBlank()) return null;
+        java.util.List<Object[]> out = new java.util.ArrayList<>();
+        for (String part : env.split(";")) {
+            String[] nv = part.split("@");
+            String[] c = nv[1].split(",");
+            double[] v = new double[6];
+            for (int k = 0; k < 6; k++) v[k] = Double.parseDouble(c[k].trim());
+            out.add(new Object[]{nv[0].trim(), storyLook(v[0], v[1], v[2], v[3], v[4], v[5])});
+        }
+        return out;
+    }
     /** Flow shots before the burst (name suffix, camera), at most 2: the Gordos, the map node; the Gordo cameras are shot again after it. */
     private static volatile java.util.List<Object[]> storyFlowShots = java.util.List.of();
     private static volatile java.util.List<Object[]> storyFlowAfter = java.util.List.of();
