@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A brass band, 4 px tall and 4 px deep, lying against the back of its cell: the hoops on the Strand court's towers
+ * A brass band, 8 px tall and 4 px deep, lying against the back of its cell: the hoops on the Strand court's towers
  * and pillars (SR2 ALl5YeG1MZw t=2040, 2062) and the straight edges of windmill blades (t=2159).
  * <ul>
  *   <li>{@link #FACING}: the way the band's front faces (its back is against the block on the opposite side).</li>
@@ -38,7 +38,7 @@ public class LabyrinthBrassBandBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
     public static final EnumProperty<StairsShape> SHAPE = BlockStateProperties.STAIRS_SHAPE;
-    public static final int HEIGHT = 4;
+    public static final int HEIGHT = 8;   // v2: wider hoops like SR2 t=2062 (paint_brass_frame.py BAND_H)
     public static final int DEPTH = 4;
 
     private final VoxelShape[][][] shapes = new VoxelShape[6][4][StairsShape.values().length];

@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mcslime:block/labyrinth_brass_block",
     "band": "mcslime:block/labyrinth_brass_band",
-    "edge": "mcslime:block/labyrinth_brass_band"
+    "edge": "mcslime:block/labyrinth_brass_edge"
   },
   "elements": [
     {
@@ -14,7 +14,7 @@
       ],
       "to": [
         4,
-        4,
+        8,
         16
       ],
       "faces": {
@@ -23,54 +23,57 @@
             0,
             0,
             4,
-            4
+            8
           ],
           "texture": "#band"
         },
         "south": {
           "uv": [
-            12,
-            4,
+            8,
+            0,
             16,
-            8
+            4
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "up": {
           "uv": [
             12,
-            4,
+            0,
             16,
-            8
+            4
           ],
           "texture": "#edge"
         },
         "down": {
           "uv": [
             3,
-            4,
+            0,
             7,
-            8
+            4
           ],
           "texture": "#edge"
         },
         "east": {
           "uv": [
             1,
-            4,
-            5,
-            8
+            0,
+            9,
+            4
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "west": {
           "uv": [
             5,
-            4,
-            9,
-            8
+            0,
+            13,
+            4
           ],
+          "rotation": 90,
           "texture": "#edge"
         }
       }
