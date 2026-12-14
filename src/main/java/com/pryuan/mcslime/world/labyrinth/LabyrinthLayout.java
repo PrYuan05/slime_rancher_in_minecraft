@@ -5393,7 +5393,7 @@ public final class LabyrinthLayout {
                     boolean byOutlet = false;
                     for (int[] o : outlets) byOutlet |= Math.max(Math.abs(o[0] - x), Math.abs(o[2] - z)) <= 8 && Math.abs(o[1] - y) <= 4;
                     double clump = noise2(x / 5.0, z / 5.0, 811);
-                    if (fullBlock(sc.at(x, y + 1, z)) && (byOutlet ? clump > 0.35 && hash(x, 813 + y, z) < 0.45
+                    if (fullBlock(sc.at(x, y + 1, z)) && (byOutlet ? clump > 0.4 && hash(x, 813 + y, z) < 0.25
                             : clump > 0.72 && hash(x, 813 + y, z) < 0.06)) {
                         boolean rim = false, clear = true;
                         for (Dir d : dirs) rim |= sc.at(x + d.dx, y + 1, z + d.dz) == null;
@@ -5421,7 +5421,7 @@ public final class LabyrinthLayout {
                         break;
                     }
                     // over a walker's head (3-5 up), so a cap is never in the way, in a few small clusters
-                    if (fungus && floor >= 3 && floor <= 5 && noise2(x / 4.0, (z + y) / 4.0, 821) > 0.66 && hash(x, 823 + y, z) < 0.35) {
+                    if (fungus && floor >= 3 && floor <= 5 && noise2(x / 4.0, (z + y) / 4.0, 821) > 0.68 && hash(x, 823 + y, z) < 0.18) {
                         put(x, y, z, onWall(Mat.SHELF_FUNGUS_N, wall));
                         continue;
                     }
