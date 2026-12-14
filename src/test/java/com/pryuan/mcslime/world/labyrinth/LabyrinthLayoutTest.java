@@ -322,7 +322,8 @@ class LabyrinthLayoutTest {
             pipeCells.add(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL));
         }
         int curbed = 0;
-        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) {
+        // (a column's lowest cell is the pool it falls into, its plants under water: not an outlet)
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
             Mat m = s.at(c[0], y, c[1]);
             if ((m != Mat.LAVA && m != Mat.WATER) || !solid(s.at(c[0], y - 1, c[1]))) continue;
             for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
