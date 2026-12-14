@@ -47,23 +47,36 @@ _spec.loader.exec_module(pic)
 sys.argv = _argv
 
 DRY = '--dry' in sys.argv
-W = C.Writer(Path('.texture_backups/2026-12-14_ember_violet_cave'), DRY)
+W = C.Writer(Path('.texture_backups/2026-12-14_ember_violet_cave_r2'), DRY)
 P = C.hs
-COLD = 232   # darks lean to the deep-cave blue
+COLD = 232   # darks lean to the deep-cave blue (round 1 ramps, kept for the record)
+
+
+def V(*hsv):
+    """Round 2 (2026-12-14, coordinator after the #133 shots: still too dark and grey-violet next to 32978): ramps given
+    directly as (H, S%, V%) so the hue shift is explicit — darks deep indigo H 236~246 (not black, V >= 34), mids +10~15% V,
+    lit faces magenta-violet H 268~281 at S 58~62 — the low end of the asked 270~290, because Minecraft's warm block
+    light pushes them on toward wine-pink in game (first try at H 272~288 read pink under the light blocks)."""
+    import colorsys
+    out = []
+    for h, sat, val in hsv:
+        r, g, b = colorsys.hsv_to_rgb(h / 360, sat / 100, val / 100)
+        out.append('#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255)))
+    return out
 
 # same generators and seeds as the Ember rocks (paint_sr2_cave_rock.py / paint_island_connected.py EMBER), violet ramps
 SPECS = {
     'ev_cave_plate_rock_violet': dict(
         kind='cube', seed=704,
-        pal=P(['#2c2660', '#352e70', '#3f377f', '#4b418e', '#594d9c', '#6c5fae'], COLD),
+        pal=V((236, 62, 40), (241, 60, 47), (248, 58, 54), (258, 58, 62), (268, 60, 70), (277, 62, 79)),
         gen=G.plates(count=13, aspect=1.25, tones=(2, 3, 3, 4), edge='dark', cracks=6, lit=0.95, grains=((1, 340), (-1, 340)))),
     'ember_boulder_rock_violet': dict(
         kind='cube', seed=402,
-        pal=P(['#3d3580', '#483f8f', '#544a9d', '#6255aa', '#7262b6', '#8676c4'], COLD),
+        pal=V((240, 58, 52), (248, 56, 59), (257, 56, 66), (266, 58, 73), (274, 60, 80), (281, 58, 87)),
         gen=G.plates(count=11, aspect=1.25, tones=(2, 3, 3, 4), cracks=14, grains=((1, 380), (-1, 380)))),
     'ember_boulder_rock_dark_violet': dict(
         kind='cube', seed=403,
-        pal=P(['#1f1b4c', '#26215a', '#2e2868', '#373075', '#423a83', '#514894'], COLD),
+        pal=V((234, 64, 34), (238, 62, 40), (244, 60, 46), (251, 58, 52), (259, 58, 58), (268, 60, 65)),
         gen=G.plates(count=13, aspect=1.25, tones=(2, 3, 3, 4), cracks=12, grains=((1, 420), (-1, 420)))),
 }
 ORIGINAL = {'ev_cave_plate_rock_violet': 'ev_cave_plate_rock', 'ember_boulder_rock_violet': 'ember_boulder_rock',
