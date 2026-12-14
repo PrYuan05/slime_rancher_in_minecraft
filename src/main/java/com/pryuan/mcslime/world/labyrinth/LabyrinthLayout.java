@@ -1562,9 +1562,9 @@ public final class LabyrinthLayout {
     private static boolean cavePool(int u, int v, int x, int z, double W, boolean lava, int seed) {
         if (u * u + v * v <= 20 || u > 26 || Math.abs(v) > W - 2) return false;
         if (lava && Math.abs(v) < 3) return false;                                // the path stays dry by the lava
-        // no cave pool within 5 of the statue's stair or 3 of the spout's trough: it would read as their lava spilling
-        // sideways (at 3 a pool 4 off the stair still looked like it touched in the oblique shot)
-        if (lava && (near(u, v, STATUE_U - 1, STATUE_U + 1, STATUE_V - 1, STATUE_V + 8, 5)
+        // no cave pool within 12 of the statue's stair or 3 of the spout's trough: it would read as their lava spilling
+        // sideways (from the raised oblique camera even a pool 6 off the stair looked as if it touched it)
+        if (lava && (near(u, v, STATUE_U - 1, STATUE_U + 1, STATUE_V - 1, STATUE_V + 8, 12)
                 || near(u, v, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, 3))) return false;
         return noise2(x / 6.0, z / 6.0, seed + 4) > (lava ? 0.5 : 0.56);
     }
