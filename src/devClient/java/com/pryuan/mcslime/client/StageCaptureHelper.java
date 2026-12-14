@@ -7026,6 +7026,66 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
+        SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
+    }
+
+    /**
+     * The Waterworks' decor where the layout put it (MCSLIME_SHOT_SETS=decor): for each of shelf fungus, hanging kelp and
+     * the swirl medallion, the two thickest clusters (the entry route's and the arrival cave's first), each from 3-5
+     * out in front of it (a wall piece) or beside and under it (kelp), so the shot is of the piece itself.
+     */
+    private static void decorShots() {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        String[] kinds = {"SHELF_FUNGUS_", "KELP", "MEDALLION_"};
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String kind : kinds) {
+            java.util.List<int[]> cells = new java.util.ArrayList<>();   // x, y, z, module rank
+            for (var m : lay.modules()) {
+                if (m.zone() != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER) continue;
+                int rank = m.name().equals("water_entry_cave") ? 2 : m.name().equals("water_corridor_entry") ? 1 : 0;
+                for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                    var mt = sc.at(x, y, z);
+                    if (mt != null && mt.name().startsWith(kind) && !(kind.equals("KELP") && mt.name().equals("KELP"))) cells.add(new int[]{x, y, z, rank});
+                }
+            }
+            java.util.Map<int[], Integer> score = new java.util.HashMap<>();
+            for (int[] c : cells) {
+                int n = 0;
+                for (int[] d : cells) if (Math.abs(d[0] - c[0]) <= 4 && Math.abs(d[1] - c[1]) <= 3 && Math.abs(d[2] - c[2]) <= 4) n++;
+                score.put(c, n + 100 * c[3]);
+            }
+            cells.sort((a, b) -> score.get(b) - score.get(a));
+            java.util.List<int[]> picked = new java.util.ArrayList<>();
+            for (int[] c : cells) {
+                if (picked.size() >= 2) break;
+                if (picked.stream().anyMatch(q -> Math.abs(q[0] - c[0]) + Math.abs(q[2] - c[2]) < 12)) continue;
+                var mt = sc.at(c[0], c[1], c[2]);
+                int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};   // N, E, S, W
+                java.util.List<int[]> tries = new java.util.ArrayList<>();
+                if (kind.equals("KELP")) for (int[] d : dirs) tries.add(new int[]{d[0], d[1], -1});
+                else {
+                    char w = mt.name().charAt(mt.name().length() - 1);
+                    int[] toWall = dirs["NESW".indexOf(w)];
+                    tries.add(new int[]{-toWall[0], -toWall[1], 0});
+                }
+                double[] cam = null;
+                for (int[] t : tries) for (int dist = 5; dist >= 3 && cam == null; dist--) {
+                    int ex = c[0] + t[0] * dist, ez = c[2] + t[1] * dist, ey = c[1] + t[2];
+                    boolean clear = true;
+                    for (int k = 1; k <= dist && clear; k++) clear = sc.at(c[0] + t[0] * k, ey, c[2] + t[1] * k) == null;
+                    if (clear && sc.at(ex, ey - 1, ez) == null) cam = lookAt(ex + 0.5, ey + 0.1, ez + 0.5, c[0] + 0.5, c[1] + 0.5, c[2] + 0.5);
+                }
+                if (cam == null) continue;
+                picked.add(c);
+                shots.add(cam);
+                names.add("decor_" + kind.toLowerCase(java.util.Locale.ROOT).replace("_", "") + "_" + picked.size() + "_" + c[0] + "_" + c[1] + "_" + c[2]);
+                McSlimeMod.LOGGER.info("[DECOR] {} at {},{},{} score {} cam {}", kind, c[0], c[1], c[2], score.get(c), java.util.Arrays.toString(cam));
+            }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
     }
 
     private static synchronized void l1Extra() {
