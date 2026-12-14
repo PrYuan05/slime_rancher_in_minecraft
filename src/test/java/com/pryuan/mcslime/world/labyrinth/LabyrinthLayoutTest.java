@@ -281,6 +281,39 @@ class LabyrinthLayoutTest {
     }
 
     @Test
+        void spoutsPourFromTheirMouthsIntoPools() {
+        // user: 「讓岩漿與水真的會從雕像與水管出來」 - every ring-mouthed spout holds its source in the mouth's lower row
+        // (open: no pipe there), and every live column falls into a pool of its own fluid; the generator ticks them
+        int mouths = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (r.mouth() < 0) continue;
+            int open = 0;
+            for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] q = r.at(r.mouth(), a, b);
+                Mat m = s.at(q[0], q[1], q[2]);
+                if (q[1] == r.y() && (m == Mat.LAVA || m == Mat.WATER)) open++;
+            }
+            assertEquals(2, open, "a source in each lower cell of the mouth of " + r);
+            mouths++;
+        }
+        int cols = 0;
+        for (int[] c : layout.liveFluids()) {
+            int lo = Integer.MAX_VALUE;
+            Mat kind = null;
+            for (int y = c[2]; y <= c[3]; y++) {
+                Mat m = s.at(c[0], y, c[1]);
+                if (m == Mat.FALL_LAVA || m == Mat.FALL_WATER) { lo = Math.min(lo, y); kind = m; }
+            }
+            if (kind == null) continue;
+            Mat under = s.at(c[0], lo - 1, c[1]);
+            assertEquals(kind == Mat.FALL_LAVA ? Mat.LAVA : Mat.WATER, under, "the sheet at " + c[0] + "," + c[1] + " lands in a pool");
+            cols++;
+        }
+        System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size());
+        assertTrue(mouths >= 2 && cols >= 4, "spouts: " + mouths + " sheets: " + cols);
+    }
+
+    @Test
     void lavaArrivalSpoutAndBrokenBridge() {
         // the user's SR2 Lava Depths description: in the arrival cave a short wall pipe pours lava into a pool; in the
         // great cave the broken bridge is cool grey-blue slabs
@@ -398,7 +431,8 @@ class LabyrinthLayoutTest {
                 int[] p = r.at(i, a, b);
                 Mat m = s.at(p[0], p[1], p[2]);
                 all++;
-                if (m == null || m == Mat.AIR) air++;
+                // a spout's source in its open mouth counts as the run's (its opening, not rock)
+                if (m == null || m == Mat.AIR || (i == r.mouth() && (m == Mat.WATER || m == Mat.LAVA))) air++;
             }
             System.out.println("[labyrinth] pipe " + r + " open " + air + "/" + all);
             assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);

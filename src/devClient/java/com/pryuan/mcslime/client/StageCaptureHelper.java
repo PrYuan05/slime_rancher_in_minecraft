@@ -6967,13 +6967,18 @@ public final class StageCaptureHelper {
                 {306, 76, 236, 310, 78.5, 225.5}, {319, 70, 9.5, 312.5, 60, 9.5},
                 // the arrival cave's lava statue and its basins, three-quarter front
                 {299, 82, 226.5, 290.5, 79.5, 226.5},
-                // the Waterworks arrival cave's three sluices from across the cave, and its pipe across from the side
-                {-149, 85, 434.5, -129, 87, 434.5}, {-140, 85, 437, -140, 88.5, 446.5}};
+                // side close-ups of the live spouts: the great cave's, the arrival cave's, the statue's mouth
+                {299, 70.5, 9.5, 293.5, 70, 6.5}, {305, 79.5, 230.5, 309.5, 78, 225.5}, {294, 80, 231, 291.5, 79, 226.5},
+                // the Waterworks arrival cave's three sluices from across the cave, its portal head-on from the cave
+                // (nothing in front of it), and each sluice close from the side
+                {-149, 85, 434.5, -129, 87, 434.5}, {-140, 84, 432, -140, 82, 450},
+                {-134, 87, 441.5, -129.5, 86, 437.5}, {-134, 87, 438.5, -129.5, 86, 434.5}, {-134, 87, 435.5, -129.5, 86, 431.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
                 "lava_pipe_bridge", "lava_spout_pipe",
                 "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue",
-                "water_sluices", "water_across_pipe"};
+                "lava_spout_close", "lava_arrival_spout_close", "lava_statue_side",
+                "water_sluices", "water_portal_front", "water_sluice1_side", "water_sluice2_side", "water_sluice3_side"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));

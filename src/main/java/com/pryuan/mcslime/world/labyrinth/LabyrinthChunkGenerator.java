@@ -436,6 +436,22 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     }
 
     /** Draws the layout's Waterworks pipes into the chunk's air: 2x2 runs with a ring every 8 blocks, and bend joints. */
+    /**
+     * Fluid ticks on the layout's live fluid columns (spouts, sluices, the lava statue), so worldgen's still blocks
+     * flow once the chunk loads: the sources pour from their mouths, the sheets settle into their pools.
+     */
+    private static void liveFluids(ChunkAccess chunk, int bx, int bz) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int[] c : LabyrinthLayout.get().liveFluids()) {
+            if (c[0] < bx || c[0] >= bx + 16 || c[1] < bz || c[1] >= bz + 16) continue;
+            for (int y = c[2]; y <= c[3]; y++) {
+                net.minecraft.world.level.material.FluidState fs = chunk.getFluidState(pos.set(c[0], y, c[1]));
+                if (fs.isEmpty()) continue;
+                chunk.getFluidTicks().schedule(new net.minecraft.world.ticks.ScheduledTick<>(fs.getType(), pos.immutable(), 0L, 0L));
+            }
+        }
+    }
+
     private static void pipes(ChunkAccess chunk, Mat[] mats, int bx, int bz) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LabyrinthLayout layout = LabyrinthLayout.get();
@@ -573,6 +589,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             }
         }
         pipes(chunk, mats, bx, bz);
+        liveFluids(chunk, bx, bz);
         multiblocks(chunk, bx, bz);
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
