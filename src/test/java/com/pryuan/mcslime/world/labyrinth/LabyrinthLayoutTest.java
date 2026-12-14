@@ -597,6 +597,41 @@ class LabyrinthLayoutTest {
         assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
     }
 
+    // ------------------------------------------------------------------ windmills
+
+    /**
+     * L6 routes A4 (user decision 4; on #131 「燈塔的尺寸要非常大 同時葉片也要轉」): landmark windmill towers on the distant
+     * arcades' crowns. Each leaves its hub cell empty in front of a bronze axle housing, facing into the Sky, for the
+     * windmill hub block, whose scaled blades sweep a disc clear of masonry.
+     */
+    @Test
+    void theDistantArcadesCarryWindmillTowersWithAnEmptyHubCell() {
+        var hubs = layout.windmillHubs();
+        Set<Dir> facings = new HashSet<>();
+        assertTrue(hubs.size() >= 4, "windmills " + hubs.size());
+        for (var h : hubs) {
+            facings.add(h.facing());
+            assertTrue(h.y() + h.reach() < LabyrinthLayout.HEIGHT, "the blades fit under the top: " + h);
+            assertTrue(h.reach() >= 3 * LabyrinthLayout.WINDMILL_R, "the blades span 3-4 times the tower's width: " + h);
+            assertTrue(LabyrinthLayout.WINDMILL_H >= 2 * 22, "the towers are landmarks, 2-3 times the first draft's 22: " + h);
+            assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
+            assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
+            int o = LabyrinthLayout.WINDMILL_HOUSING + 1;
+            int cx = h.x() - o * h.facing().dx, cz = h.z() - o * h.facing().dz;
+            assertEquals(Mat.ASHLAR_TRIM, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1, cz), "the plinth on the arcade: " + h);
+            assertNotNull(s.at(cx, LabyrinthLayout.DISTANT_TOP, cz), "the tower stands on the arcade's top: " + h);
+            assertEquals(Mat.COPPER, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1 + LabyrinthLayout.WINDMILL_H, cz), "the finial: " + h);
+            // the blades' disc in front of the housing is clear of masonry
+            int d = (int) Math.ceil(h.reach());
+            for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
+                if (Math.hypot(a, y) > h.reach()) continue;
+                int x = h.x() + a * h.facing().dz, z = h.z() + a * h.facing().dx;
+                assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z);
+            }
+        }
+        assertTrue(facings.size() >= 2, "windmills face the Sky from more than one side: " + facings);
+    }
+
     // ------------------------------------------------------------------ nothing floats
 
     /**

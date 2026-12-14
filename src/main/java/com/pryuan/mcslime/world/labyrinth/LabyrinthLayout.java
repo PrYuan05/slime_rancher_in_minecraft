@@ -218,7 +218,7 @@ public final class LabyrinthLayout {
         return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
                 || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
             case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
-                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
+                 ASHLAR_TRIM, KEYSTONE, COPPER, BRONZE -> true;
             default -> false;
         };
     }
@@ -370,6 +370,8 @@ public final class LabyrinthLayout {
     public List<Room> rooms() { return Collections.unmodifiableList(rooms); }
     public List<int[]> fragments() { return Collections.unmodifiableList(fragments); }
     public List<Module> modules() { return Collections.unmodifiableList(modules); }
+    /** Where the Sky's windmill blades turn: one hub per tower, for the windmill hub block and its renderer. */
+    public List<WindmillHub> windmillHubs() { return Collections.unmodifiableList(windmillHubs); }
     public List<BridgeGate> bridgeGates() { return Collections.unmodifiableList(bridgeGates); }
 
     // ------------------------------------------------------------------ spawn anchor API (L2)
@@ -2900,6 +2902,7 @@ public final class LabyrinthLayout {
         skyPaths();
         cloudPillars();
         distantArcades();
+        skyWindmills();
         driftingStones();
     }
 
@@ -3683,6 +3686,89 @@ public final class LabyrinthLayout {
             }
         }
         sc.clear();
+    }
+
+    /**
+     * A windmill's blade hub: the empty cell in front of the bronze axle housing on its tower's hub band, where the
+     * windmill hub block goes; {@code facing} is the way the blades face (toward the Sky), they turn in the plane
+     * across it. {@code scale} is the hub block's blade scale, {@code reach} the blades' tip radius in blocks at that
+     * scale (the part models reach 2.875 blocks at scale 1): about 3.5 times the tower's width across, so they clear
+     * the tower's face and dome.
+     */
+    public record WindmillHub(int x, int y, int z, Dir facing, int scale, double reach) {}
+
+    final List<WindmillHub> windmillHubs = new ArrayList<>();
+
+    /** Which distant arcade piers carry a windmill: {side (0 north, 1 south, 3 east), the pier's start along it}. */
+    static final int[][] WINDMILL_PIERS = {{0, -76}, {0, 84}, {1, 64}, {1, 144}, {3, -46}, {3, 94}};
+    /**
+     * The windmill tower's shaft radius and how high it stands over the arcade's top, dome and finial included. User
+     * (on #131): 「燈塔的尺寸要非常大」 - the towers are the skyline's biggest things seen from the entrance and the hop
+     * chain: 2.7 times the first draft's 22 high, 2.5 times its girth.
+     */
+    static final double WINDMILL_R = 6.5;
+    static final int WINDMILL_H = 60;
+    /** The hub's height over the tower's foot, the blades' scale and their tip radius (2.875 blocks a scale). */
+    static final int WINDMILL_HUB_H = 46, WINDMILL_BLADE_SCALE = 8;
+    static final double WINDMILL_REACH = 2.875 * WINDMILL_BLADE_SCALE;
+    /** How far in front of the tower's axis the axle housing stands; the hub cell is one further. */
+    static final int WINDMILL_HOUSING = 7;
+
+    /**
+     * Windmill towers on the distant arcades' crowns (user decision 4; SR2 labyWindmill02 and iconDecorMiniatureWindmill):
+     * a round lilac tower over a pier, on a stepped plinth, a plain shaft, two arcaded tiers (pilasters, recessed bays,
+     * arch heads), gold rings proud of it at the plinth, under each tier and round the hub, a bronze axle housing
+     * facing the Sky, and a dome with a copper finial. The blades are #123's windmill hub block and its renderer, at
+     * {@link #windmillHubs}, scaled to the tower. Only on piers that stand.
+     */
+    private void skyWindmills() {
+        int X0 = WALL_W - DISTANT_OFF, X1 = WALL_E + DISTANT_OFF, Z0 = WALL_N - DISTANT_OFF, Z1 = WALL_S + DISTANT_OFF;
+        int e = (int) Math.ceil(WINDMILL_R) + 3;
+        for (int[] wp : WINDMILL_PIERS) {
+            int side = wp[0], t = wp[1];
+            boolean stands = false;
+            for (int[] b : distantBays) if (b[0] == side && (b[1] == t || b[1] + DISTANT_BAY == t)) stands = true;
+            if (!stands) continue;
+            boolean alongX = side <= 1;
+            int fixed = side == 0 ? Z0 : side == 1 ? Z1 : side == 2 ? X0 : X1;
+            int cx = alongX ? t + 2 : fixed, cz = alongX ? fixed : t + 2;
+            Dir facing = side == 0 ? Dir.SOUTH : side == 1 ? Dir.NORTH : side == 2 ? Dir.EAST : Dir.WEST;
+            int base = DISTANT_TOP + 1, hub = base + WINDMILL_HUB_H;
+            add(cx - e, base, cz - e, cx + e, base + WINDMILL_H, cz + e, (x, y, z) -> windmillCell(x - cx, y - base, z - cz, facing));
+            int o = WINDMILL_HOUSING + 1;
+            windmillHubs.add(new WindmillHub(cx + o * facing.dx, hub, cz + o * facing.dz, facing, WINDMILL_BLADE_SCALE, WINDMILL_REACH));
+        }
+    }
+
+    /** One cell of a windmill tower, {@code h} up from its foot on the arcade's top, (dx, dz) from its axis. */
+    private static Mat windmillCell(int dx, int h, int dz, Dir facing) {
+        double r = Math.hypot(dx, dz), R = WINDMILL_R;
+        int ahead = dx * facing.dx + dz * facing.dz, aside = Math.abs(dx * facing.dz - dz * facing.dx);
+        int hh = h - WINDMILL_HUB_H;
+        // the axle housing: a bronze boss on the hub band, its face one block proud of the gold ring
+        if (ahead == WINDMILL_HOUSING && aside <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;
+        // the icon (iconDecorMiniatureWindmill): a lilac tower, gold rings proud of it at the plinth, under each tier
+        // and round the hub, so they read from the Sky's far side
+        if (h == 0) return r <= R + 2.5 ? Mat.ASHLAR_TRIM : null;   // the plinth, stepped
+        if (h == 1) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
+        boolean ring = h == 7 || h == 8 || h == 24 || h == 25 || h == 35 || h == 36 || Math.abs(hh) <= 1;
+        if (ring) return r <= R + 0.9 ? Mat.GOLD_PALE : null;
+        if (h == 48) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;   // the cornice under the dome
+        if (h >= 49 && h <= 57) {   // the dome
+            double f = (h - 48.5) / 9.5;
+            return r <= (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3 ? Mat.PALE : null;
+        }
+        if (h >= 58) return r <= (h == WINDMILL_H ? 0.0 : 0.5) ? Mat.COPPER : null;   // the finial
+        if (h <= 6) return r <= R + 0.5 ? Mat.PALE : null;   // the drum over the plinth
+        if (r > R) return null;
+        int top = h >= 26 && h <= 33 ? 33 : h >= 37 && h <= 44 ? 44 : -1;   // the two arcaded tiers
+        if (top < 0 || r <= R - 1) return Mat.PALE;   // the shaft, and the tiers' core
+        if (h == top) return Mat.ASHLAR_TRIM;   // the arch heads' course
+        double a = Math.atan2(dz, dx);
+        double d = Math.abs(Math.IEEEremainder(a, Math.PI / 6)) * r;   // how far round from the nearest pilaster
+        if (d < 0.8) return Mat.PALE;   // a pilaster
+        if (h == top - 1 && d < 1.4) return Mat.ASHLAR_TRIM;   // an arch's springing
+        return null;   // the bays, recessed
     }
 
     /** The distant arcade bays that stand: {side (0 north, 1 south, 2 west, 3 east), start}, for the tests. */
