@@ -7027,6 +7027,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("strand", arg -> strandShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
+        SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
     }
 
     /**
@@ -7034,6 +7035,52 @@ public final class StageCaptureHelper {
      * the swirl medallion, the two thickest clusters (the entry route's and the arrival cave's first), each from 3-5
      * out in front of it (a wall piece) or beside and under it (kelp), so the shot is of the piece itself.
      */
+    /**
+     * The Waterworks' great sluice pipes (MCSLIME_SHOT_SETS=sluice): each from 7 ahead of its mouth, a little under it,
+     * and from the side; {@link #logSluices} checks the water in the world just before each shot.
+     */
+    private static void sluiceShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        int n = 0;
+        for (var r : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipes()) {
+            if (!r.core()) continue;
+            n++;
+            int in = r.mouth() == 0 ? 1 : -1;
+            int[] m0 = r.at(r.mouth(), 0, 0), m1 = r.at(r.mouth(), 1, 1);
+            double cx = (m0[0] + m1[0]) / 2.0 + 0.5, cy = (m0[1] + m1[1]) / 2.0 + 0.5, cz = (m0[2] + m1[2]) / 2.0 + 0.5;
+            int[] ahead = r.at(r.mouth() - 7 * in, 0, 0);
+            double ax = r.axis() == 0 ? ahead[0] + 0.5 : cx, az = r.axis() == 0 ? cz : ahead[2] + 0.5;
+            shots.add(lookAt(ax, cy - 1.5, az, cx, cy, cz));
+            names.add("sluice_" + n + "_front");
+            double sx = r.axis() == 0 ? (m0[0] - 4 * in) + 0.5 : cx + 6, sz = r.axis() == 0 ? cz + 6 : (m0[2] - 4 * in) + 0.5;
+            shots.add(lookAt(sx, cy - 1, sz, cx, cy - 1, cz));
+            names.add("sluice_" + n + "_side");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** In the world, after its fluids have ticked: each great pipe's core still water, no water outside its shell but ahead of the mouth. */
+    private static void logSluices(IntegratedServer server) {
+        ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+        if (lv == null) return;
+        for (var r : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipes()) {
+            if (!r.core()) continue;
+            int in = r.mouth() == 0 ? 1 : -1, core = 0, leaks = 0, shell = 0;
+            for (int k = 0; k <= 2; k++) for (int a = -2; a <= 3; a++) for (int b = -2; b <= 3; b++) {
+                int[] q = r.at(r.mouth() + k * in, a, b);
+                BlockPos p = new BlockPos(q[0], q[1], q[2]);
+                if (!lv.hasChunkAt(p)) continue;
+                boolean isCore = a >= 0 && a <= 1 && b >= 0 && b <= 1;
+                if (k <= 1 && isCore && lv.getFluidState(p).isSource()) core++;
+                if (lv.getBlockState(p).getBlock() == com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get()) shell++;
+                if (!isCore && !lv.getFluidState(p).isEmpty()) leaks++;   // water beside, over, under or behind the pipe
+            }
+            McSlimeMod.LOGGER.info("[SLUICE] {} core sources {}/8 shell {} leaks {}", r, core, shell, leaks);
+        }
+    }
+
     private static void decorShots() {
         var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
         var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
@@ -7625,6 +7672,7 @@ public final class StageCaptureHelper {
                     "execute in mcslime:grey_labyrinth run summon minecraft:mannequin %.1f %d %.1f {Rotation:[150f,0f]}", mx, w.y() + 1, mz));
             McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
+        if (local == 350 && name.contains("sluice_")) server.execute(() -> logSluices(server));
         if (local == 360) grab(mc, name + ".png");
         // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
         if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,12 +33,16 @@ import java.util.Map;
  *       that, and under the fluid (one each side of the centre line).</li>
  *   <li>{@code narrow_side}, {@code narrow_corner}, {@code narrow_bottom}: a 1-wide channel (the statue's stair).</li>
  * </ul>
+ * {@link #UPPER} turns the piece upside down (the blockstate's x = 180): an upper half over a lower one closes a round
+ * pipe, the Waterworks sluices' 4 x 4 great pipe round its 2 x 2 water.
+ * <p>
  * Model space: centre line toward +x (east), run along z. The models are baked by
  * docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py from the same profile as {@link #solid}.
  */
 public class LabyrinthPipeTroughBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
+    public static final BooleanProperty UPPER = BooleanProperty.create("upper");
 
     public enum Part implements StringRepresentable {
         SIDE("side", 32, 16, 23.0, 27.0), CORNER("corner", 32, 32, 23.0, 27.0), BOTTOM("bottom", 16, 32, 23.0, 27.0),
@@ -69,12 +74,13 @@ public class LabyrinthPipeTroughBlock extends Block {
     }
 
     private static final Map<Part, Map<Direction, VoxelShape>> SHAPES = new EnumMap<>(Part.class);
+    private static final Map<Part, Map<Direction, VoxelShape>> SHAPES_UP = new EnumMap<>(Part.class);
 
     static {
         for (Part part : Part.values()) {
-            Map<Direction, VoxelShape> byFacing = new EnumMap<>(Direction.class);
+            Map<Direction, VoxelShape> byFacing = new EnumMap<>(Direction.class), up = new EnumMap<>(Direction.class);
             for (Direction f : Direction.Plane.HORIZONTAL) {
-                VoxelShape s = Shapes.empty();
+                VoxelShape s = Shapes.empty(), su = Shapes.empty();
                 for (int y = 0; y < 16; y++) {
                     int x = 0;
                     while (x < 16) {
@@ -82,12 +88,15 @@ public class LabyrinthPipeTroughBlock extends Block {
                         int x1 = x + 1;
                         while (x1 < 16 && solid(part, x1, y)) x1++;
                         s = Shapes.or(s, box(x, x1, y, f));
+                        su = Shapes.or(su, box(x, x1, 15 - y, f));
                         x = x1;
                     }
                 }
                 byFacing.put(f, s.optimize());
+                up.put(f, su.optimize());
             }
             SHAPES.put(part, byFacing);
+            SHAPES_UP.put(part, up);
         }
     }
 
@@ -103,12 +112,12 @@ public class LabyrinthPipeTroughBlock extends Block {
 
     public LabyrinthPipeTroughBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE).setValue(UPPER, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART);
+        builder.add(FACING, PART, UPPER);
     }
 
     @Override
@@ -119,7 +128,7 @@ public class LabyrinthPipeTroughBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(PART)).get(state.getValue(FACING));
+        return (state.getValue(UPPER) ? SHAPES_UP : SHAPES).get(state.getValue(PART)).get(state.getValue(FACING));
     }
 
     @Override
