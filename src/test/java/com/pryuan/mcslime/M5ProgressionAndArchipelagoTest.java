@@ -298,4 +298,37 @@ class M5ProgressionAndArchipelagoTest {
         }
         assertFalse(java.nio.file.Files.exists(storyDir.resolve("conservatory_hub.nbt")), "The Conservatory hub template must be gone");
     }
+
+    @Test
+    void labyrinthGatePadsFallBackToTheZoneArrivalSpots() throws Exception {
+        // the two overworld gates' pads: their fallback target is where LabyrinthDimension lands the player,
+        // not the old hand-copied (-288,72,8) / (8,80,288), the first of which lies in the Dream zone, the second 160 blocks from the Waterworks arrival
+        java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();
+        while (root != null && !java.nio.file.Files.exists(root.resolve("src/main/resources"))) {
+            root = root.getParent();
+        }
+        assertNotNull(root);
+        java.nio.file.Path storyDir = root.resolve("src/generated/resources/data/mcslime/structure/story");
+        String[][] gates = {
+                {"ev_labyrinth_gate", "portal:labyrinth_lava_overworld"},
+                {"ss_labyrinth_rift", "portal:labyrinth_water_overworld"}};
+        net.minecraft.core.BlockPos[] entries = {
+                com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS,
+                com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS};
+        for (int g = 0; g < gates.length; g++) {
+            int pads = 0;
+            try (var in = java.nio.file.Files.newInputStream(storyDir.resolve(gates[g][0] + ".nbt"))) {
+                var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+                var blocks = tag.getListOrEmpty("blocks");
+                for (int i = 0; i < blocks.size(); i++) {
+                    var be = blocks.getCompoundOrEmpty(i).getCompoundOrEmpty("nbt");
+                    if (!gates[g][1].equals(be.getStringOr("LinkId", ""))) continue;
+                    pads++;
+                    assertEquals(entries[g], new net.minecraft.core.BlockPos(be.getIntOr("TargetX", 0), be.getIntOr("TargetY", 0),
+                            be.getIntOr("TargetZ", 0)), gates[g][0] + " pad fallback");
+                }
+            }
+            assertTrue(pads > 0, gates[g][0] + " has no " + gates[g][1] + " pad");
+        }
+    }
 }
