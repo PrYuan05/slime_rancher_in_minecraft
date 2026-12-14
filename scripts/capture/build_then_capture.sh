@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # usage: bash scripts/capture/build_then_capture.sh [<stage> <shot-regex>]
 # Holds the game lock for `./gradlew.bat build` (compile + all unit tests); if it passes and a stage is given,
-# goes straight on to capture.sh. Prints the tests/failures counts from build/test-results.
+# goes straight on to capture.sh. `test --rerun` forces the tests to run even when Gradle has cached results. Prints the tests/failures counts from build/test-results.
 set -u
 . "$(dirname "$0")/lib.sh"
 lock_take "build+test" || exit 3
-cd "$WT" && ./gradlew.bat build --no-watch-fs --console=plain > "$LOGS/build.log" 2>&1; rc=$?
+cd "$WT" && ./gradlew.bat build test --rerun --no-watch-fs --console=plain > "$LOGS/build.log" 2>&1; rc=$?
 lock_give
 echo "build exit $rc: $(grep -E 'BUILD (SUCCESSFUL|FAILED)' "$LOGS/build.log" | tail -1)"
 grep -E "error:|FAILED|tests completed" "$LOGS/build.log" | head -15
