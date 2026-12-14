@@ -5854,8 +5854,17 @@ public final class StageCaptureHelper {
         for (int d = 0; d < Math.min(3, post.size()); d++) {
             double[] v = (double[]) post.get(d)[1];
             boolean gordo = d < after.size();
-            if (local == 1270 + d * 175) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
-            if (local == 1440 + d * 175) grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+            // L6 routes A2: the level shot stands only 5-7 out in the narrow halls, so it opens the lens to get the
+            // frame floor to lintel in without tilting
+            boolean wideLens = "arch_level".equals(post.get(d)[0]);
+            if (local == 1270 + d * 175) {
+                if (wideLens) mc.options.fov().set(110);
+                setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            }
+            if (local == 1440 + d * 175) {
+                grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+                if (wideLens) mc.options.fov().set(70);
+            }
         }
         double[] top = storyTop;
         if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
@@ -5981,6 +5990,8 @@ public final class StageCaptureHelper {
             shots.add(new Object[]{"arch", arch[0]});
             after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_stair", arch[4]}, new Object[]{"arch_wide", arch[3]},
                     new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
+            double[] level = ARCH_LEVEL ? storyArchLevel(lv, arch) : null;   // L6 routes A2: the frame head-on, level, first
+            if (level != null) after.add(0, new Object[]{"arch_level", level});
         }
         for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
             if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
@@ -6038,6 +6049,36 @@ public final class StageCaptureHelper {
         // stair: close under one of the opening's top corners, a rainbow-filled stair (RainbowStairBlock)
         double[] stair = storyLook(cx + fx * 1.9 + ax * 1.1, foot + 5.0, cz + fz * 1.9 + az * 1.1, cx + ax * 1.8, foot + 6.1, cz + az * 1.8);
         return new double[][]{far, close, out, wide, stair};
+    }
+
+    /**
+     * L6 routes A2 (MCSLIME_STORY_ARCH_LEVEL=1): the portal frame as SR2 shows it (7:40:36, 9:10:14) - straight in front,
+     * level (pitch 0), 9-10 blocks out, the eye half way up so the paving and the lintel's crown both show. The frame's
+     * middle, foot and facing come back out of {@link #storyArchCams}'s far and out cameras; the first spot back from 10
+     * to 7 with air at the eye and under it.
+     */
+    private static final boolean ARCH_LEVEL = "1".equals(System.getenv("MCSLIME_STORY_ARCH_LEVEL"));
+
+    private static double[] storyArchLevel(ServerLevel lv, double[][] arch) {
+        double[] far = arch[0], out = arch[2];
+        double fx = (far[0] - out[0]) / 5.8, fz = (far[2] - out[2]) / 5.8;
+        double cx = out[0] - fx * 0.7, cz = out[2] - fz * 0.7, foot = far[1] - 3.0;
+        // farthest first, eye half way up the opening; the whole sight line to the frame's face must be open (a spot
+        // out past the hall's wall would look at the wall), so step in, and lower the eye, until it is
+        for (double ey = foot + 5.5; ey >= foot + 3.5; ey -= 0.5) for (double d = 10.0; d >= 5.0; d -= 0.5) {
+            double ex = cx + fx * d, ez = cz + fz * d;
+            boolean clear = true;
+            for (double t = 1.2; t <= d && clear; t += 0.4) {
+                BlockPos q = BlockPos.containing(cx + fx * t, ey, cz + fz * t);
+                if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty()) clear = false;
+            }
+            if (clear && lv.getBlockState(BlockPos.containing(ex, ey - 1, ez)).getCollisionShape(lv, BlockPos.containing(ex, ey - 1, ez)).isEmpty()) {
+                McSlimeMod.LOGGER.info("[StoryFlow] arch level camera {} out, eye {} over the foot", d, ey - foot);
+                return storyLook(ex, ey, ez, cx, ey, cz);
+            }
+        }
+        McSlimeMod.LOGGER.info("[StoryFlow] arch level camera: no clear spot");
+        return null;
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim
