@@ -271,6 +271,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_PALE_BRICK_ITEM.get());
                         out.accept(McSlimeItems.GILDED_LABYRINTH_BRICK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VOID_CRACK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CAPSULE_LAMP_ITEM.get());
                         out.accept(McSlimeItems.SHADOW_POT_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_PRISMA_MATTER.get());
                         out.accept(McSlimeItems.PRISMA_PLORT.get());
