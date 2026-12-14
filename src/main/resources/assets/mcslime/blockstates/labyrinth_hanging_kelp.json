@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "tip=false": {"model": "mcslime:block/labyrinth_hanging_kelp_plant"},
+    "tip=true": {"model": "mcslime:block/labyrinth_hanging_kelp"}
+  }
+}

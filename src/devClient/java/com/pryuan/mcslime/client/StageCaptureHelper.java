@@ -198,6 +198,8 @@ public final class StageCaptureHelper {
             } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)
                     || "review_nodes_others".equals(CAPTURE_STAGE) || "review_nodes_sap".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_hanging_kelp".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth waterworks hanging kelp
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
@@ -362,6 +364,8 @@ public final class StageCaptureHelper {
             tickStageNodes(mc, server, t);
         } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
             tickStageNodesGround(mc, server, t);     // terrain session: SR2-sized nodes tinted by the ground under them
+        } else if ("review_hanging_kelp".equals(CAPTURE_STAGE)) {
+            tickStageHangingKelp(mc, server, t);     // material session: waterworks kelp hanging from a ledge and an arch
         } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
             tickStageLilypads(mc, server, t);        // terrain session: flat SR2 lily pads, 4 kinds and the 2×2 big pad
         } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE)) {
@@ -10896,6 +10900,55 @@ public final class StageCaptureHelper {
             grab(mc, "l3_01_overview.png");
             mc.stop();
         }
+    }
+
+    // 材質 session：迷宮水道的垂掛海帶（MCSLIME_CAPTURE_STAGE=review_hanging_kelp）。一面 15 寬 × 7 高的暮色磚牆，
+    // 頂上一排往外凸一格的暗磚簷，簷下垂著長短不一（1～3 格）的海帶；旁邊一座 3 寬的拱門，門楣下也垂幾串（像 SR2 7:48:13）。
+    // 正面、斜側、從下往上各一張。
+    private static void tickStageHangingKelp(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -7; x <= 7; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, g + y, -2), b.apply("labyrinth_dusk_brick"), 2);
+                for (int x = -7; x <= 7; x++) lv.setBlock(new BlockPos(x, g + 6, -1), b.apply("labyrinth_dark_brick"), 2);   // the ledge
+                var kelp = b.apply("labyrinth_hanging_kelp");
+                var tip = com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP;
+                int[] len = {2, 3, 1, 2, 3, 1, 2, 2, 3, 1, 2, 1, 3, 2, 1};
+                for (int x = -7; x <= 7; x++) {
+                    int n = len[x + 7];
+                    for (int k = 1; k <= n; k++) lv.setBlock(new BlockPos(x, g + 6 - k, -1), kelp.setValue(tip, k == n), 2);
+                }
+                // an arch east of the wall: two 1-wide piers, a 3-wide lintel at y 5, kelp under the lintel
+                for (int y = 0; y < 6; y++) {
+                    lv.setBlock(new BlockPos(9, g + y, 1), b.apply("labyrinth_dark_brick"), 2);
+                    lv.setBlock(new BlockPos(13, g + y, 1), b.apply("labyrinth_dark_brick"), 2);
+                }
+                for (int x = 9; x <= 13; x++) lv.setBlock(new BlockPos(x, g + 5, 1), b.apply("labyrinth_dark_brick"), 2);
+                for (int x = 10; x <= 12; x++) {
+                    int n = x == 11 ? 1 : 2;
+                    for (int k = 1; k <= n; k++) lv.setBlock(new BlockPos(x, g + 5 - k, 1), kelp.setValue(tip, k == n), 2);
+                }
+            });
+        }
+        if (t == 40) setCamera(server, 1.5, gy + 2.0, 9.5, 180.0F, 2.0F);
+        if (t == 90) grab(mc, "hk_1_front.png");
+        if (t == 100) setCamera(server, 6.5, gy + 1.5, 4.5, 130.0F, -12.0F);
+        if (t == 150) grab(mc, "hk_2_angle.png");
+        if (t == 160) setCamera(server, -1.5, gy + 0.0, 2.0, 170.0F, -45.0F);
+        if (t == 210) grab(mc, "hk_3_below.png");
+        if (t == 220) setCamera(server, 11.0, gy + 1.0, 6.0, 180.0F, -8.0F);
+        if (t == 270) grab(mc, "hk_4_arch.png");
+        if (t == 310) mc.stop();
     }
 
     // 材質 session：L3 的大面牆與地面（MCSLIME_CAPTURE_STAGE=review_labyrinth_l3_walls），看平鋪重複感與變體貼圖。

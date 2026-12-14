@@ -491,6 +491,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss", McSlimeBlocks.LABYRINTH_LILAC_MOSS);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss_carpet", McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET);
+    public static final DeferredItem<BlockItem> LABYRINTH_HANGING_KELP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_hanging_kelp", McSlimeBlocks.LABYRINTH_HANGING_KELP);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PAVING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_paving", McSlimeBlocks.LABYRINTH_SKY_PAVING);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PAVING_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_paving_stairs", McSlimeBlocks.LABYRINTH_SKY_PAVING_STAIRS);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PAVING_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_paving_slab", McSlimeBlocks.LABYRINTH_SKY_PAVING_SLAB);

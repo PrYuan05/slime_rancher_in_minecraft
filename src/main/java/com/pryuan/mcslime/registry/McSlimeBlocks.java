@@ -974,6 +974,11 @@ public final class McSlimeBlocks {
                     .sound(SoundType.AMETHYST).noCollision().noOcclusion().isSuffocating((st, l, ps) -> false).isViewBlocking((st, l, ps, box) -> false)));
 
     /** Waterworks lilac moss: the pool edges and cave floor patches in the zone's violet instead of green (#91 round 3). */
+    /** Labyrinth waterworks hanging kelp (SR2 7:41:09, 7:48:13): green blades trailing from ledges, out of water. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthHangingKelpBlock> LABYRINTH_HANGING_KELP = BLOCKS.registerBlock("labyrinth_hanging_kelp",
+            p -> new com.pryuan.mcslime.block.LabyrinthHangingKelpBlock(p.mapColor(MapColor.COLOR_GREEN).noCollision().instabreak()
+                    .sound(SoundType.WET_GRASS).noOcclusion().replaceable().ignitedByLava()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
     public static final DeferredBlock<Block> LABYRINTH_LILAC_MOSS = BLOCKS.registerSimpleBlock("labyrinth_lilac_moss",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
     public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_LILAC_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_lilac_moss_carpet",
