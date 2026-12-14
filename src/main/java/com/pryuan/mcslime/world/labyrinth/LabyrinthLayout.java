@@ -3996,6 +3996,27 @@ public final class LabyrinthLayout {
     final List<int[]> strandRings = new ArrayList<>();
     public List<int[]> strandRings() { return Collections.unmodifiableList(strandRings); }
 
+    /** The court's bronze grilles (labyrinth_bronze_grille, the Sky Shadow doors' bars): {x, y, z, part, 0 = along x / 1 = along z}. */
+    final List<int[]> strandGrilles = new ArrayList<>();
+    public List<int[]> strandGrilles() { return Collections.unmodifiableList(strandGrilles); }
+
+    /** A grille cell of the bars only (the picture's row 4: row 3 holds the sun badge's foot), whose bars run on up and down: {@code col} 0..4. */
+    static int grillePart(int col, int h) { return 4 * 5 + col + 1; }
+
+    /**
+     * A round door hole behind a crest ring {@code d} across (the 材質 session's way, review_brass_crest): a wall cell whose
+     * middle lies inside the ring's inner edge is cut; the four corner cells of the cut take a pale stair, its high half
+     * outward, so the square hole reads round. (ex, ey) is the cell's middle from the ring's middle; {@code left} the
+     * direction of -ex as the wall runs. Null: not in the hole.
+     */
+    static Mat crestHole(int d, double ex, double ey, Dir left) {
+        double rin = (8.0 * d - com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[d]) / 16.0;
+        if (Math.hypot(ex, ey) > rin - 0.05) return null;
+        double fx = Math.abs(ex) + 0.5, fy = Math.abs(ey) + 0.5;
+        boolean corner = ex != 0 && ey != 0 && Math.hypot(fx, fy) > rin + 0.3;
+        return corner ? stair(true, ex < 0 ? left : left.opposite(), ey > 0) : Mat.AIR;
+    }
+
     /** Every air cell at height {@code y} round a solid outline of {@code f} (its 8 neighbours) gets a brass band. */
     private void scHoop(int cx, int cz, int y, int reach, Shape f) {
         for (int x = cx - reach; x <= cx + reach; x++)
@@ -4025,6 +4046,19 @@ public final class LabyrinthLayout {
         for (int h : new int[]{4, 8, 12})                                          // the plaza column's brass hoops
             scHoop(SC_PLAZA[0], SC_PLAZA[1], SC_F + h, 3, (x, y, z) -> Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]) <= 1.5 ? Mat.ASHLAR : null);
         strandRings.add(new int[]{-173, SC_F + 6, 451, Dir.WEST.ordinal(), 5});      // the swirl emblem's ring
+        // round 4 (user: the gem and temple doors' frames looked cheap; frame them like the swirl emblem): crest rings
+        // d7 on pale stone, the hole behind each rounded with stairs
+        strandRings.add(new int[]{SC_TEMPLE[0], SC_F + 8, SC_TEMPLE[1] - 10, Dir.NORTH.ordinal(), 7});
+        strandRings.add(new int[]{SC_GEM[0], SC_F + 1, SC_GEM[1] + 5, Dir.SOUTH.ordinal(), 7});
+        // round 4 (user: use our own bronze bars): tower B's door and tower A's side windows are the Shadow doors' grille
+        for (int dx = -1; dx <= 1; dx++)
+            for (int h = 1; h <= 4; h++)
+                if (h <= 3 || dx == 0) strandGrilles.add(new int[]{SC_TOWER_B[0] + dx, SC_F + h, SC_TOWER_B[1] - 4, grillePart(dx + 2, h), 0});
+        for (int side : new int[]{-5, 5})
+            for (int dz = -1; dz <= 1; dz++)
+                for (int h = 9; h <= 13; h++)
+                    if (win(dz, h - 9, 1, 1) == WinPart.OPEN)
+                        strandGrilles.add(new int[]{SC_TOWER_A[0] + side, SC_F + h, SC_TOWER_A[1] + dz, grillePart(dz + 2, h), 1});
         add(-178, SC_F, 446, SC_EAST, SC_F + 11, 456, LabyrinthLayout::scSpoutCell);
         add(X0, SC_F - 1, 440, X1, SC_F + 5, 444, (x, y, z) -> {
             Mat[] col = was[x - X0][z - 440];
@@ -4046,7 +4080,7 @@ public final class LabyrinthLayout {
         // the windmills: a slate pillar out of the clouds, a round banded tower, the hub on its east face
         for (int[] m : SC_MILLS) {
             int cx = m[0], cz = m[1];
-            add(cx - 9, WALL_FOOT, cz - 9, cx + 9, SC_MILL_BASE + SC_MILL_H, cz + 9, (x, y, z) -> scMillCell(x - cx, y, z - cz));
+            add(cx - 9, WALL_FOOT, cz - 9, cx + 9, SC_MILL_BASE + SC_MILL_HUB_H + 4, cz + 9, (x, y, z) -> scMillCell(x - cx, y, z - cz));
             windmillHubs.add(new WindmillHub(cx + SC_MILL_HOUSING + 1, SC_MILL_BASE + SC_MILL_HUB_H, cz, Dir.EAST, SC_MILL_SCALE, SC_MILL_REACH));
             for (int y : new int[]{50, 68, SC_MILL_BASE + 6, SC_MILL_BASE + 11, SC_MILL_BASE + 16})   // its brass hoops
                 scHoop(cx, cz, y, 9, (x, yy, z) -> scMillCell(x - cx, yy, z - cz));
@@ -4105,7 +4139,7 @@ public final class LabyrinthLayout {
     /**
      * The temple (SR2 2036-2038): a round drum 19 across on a podium 7 high, its walls 11 high over the podium in the
      * pink ashlar, a cornice and a flat roof (its dome is not in the footage); on the north a porch on two columns over
-     * the round door (round 3: a brass ring 7 across round a green copper leaf 5 across, so it reads round in blocks;
+     * the round door (round 4: a crest ring d7 round a green copper leaf set back in a rounded hole, so it reads round in blocks;
      * SR2's is about 3 across) and 7 steps down to the path; two cypresses east of it.
      */
     private static Mat scTempleCell(int x, int y, int z) {
@@ -4122,10 +4156,10 @@ public final class LabyrinthLayout {
             return h < k ? Mat.PALE : h == k ? paveStair(Dir.SOUTH) : h <= k + 3 ? Mat.AIR : null;
         }
         boolean porch = Math.abs(dx) <= 4 && dz >= -13 && dz <= -10;
-        // the round door on the drum's flat north face, its middle 11 up: the ring stands a block proud of the wall
-        double dd = Math.hypot(dx, h - 11);
-        if (dz == -9 && h >= 8 && dd <= 2.3) return Mat.COPPER_ROOF;
-        if ((dz == -9 || dz == -10) && h >= 8 && dd > 2.3 && dd <= 3.3) return Mat.BRASS;
+        // the round door on the drum's flat north face, its middle 11 up (round 4): a crest ring d7 in front of the wall
+        // (strandRings), the hole in the wall rounded with stairs, the copper door leaf set back behind it
+        if (dz == -9 && h >= 8 && h <= 14) { Mat c = crestHole(7, dx, h - 11, Dir.WEST); if (c != null) return c; }
+        if (dz == -8 && h >= 8 && Math.hypot(dx, h - 11) <= 2.95) return Mat.COPPER_ROOF;
         if (porch) {
             if (h >= 1 && h <= 6) return Mat.PALE;
             if (h == 7) return Mat.PAVE;
@@ -4194,7 +4228,7 @@ public final class LabyrinthLayout {
         int dx = x - SC_TOWER_B[0], dz = z - SC_TOWER_B[1], h = y - SC_F;
         int adx = Math.abs(dx);
         boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
-        if (dz == -4 && arch) return Mat.BARS_X;                                 // the lattice
+        if (dz == -4 && arch) return Mat.AIR;                                    // the grille (strandGrilles)
         if (dz == -3 && arch) return Mat.AIR;                                    // dark behind it
         if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.BRONZE;   // the wooden arch
         if (dz == -4 && dx == 0 && h == 5) return Mat.KEYSTONE;
@@ -4210,8 +4244,7 @@ public final class LabyrinthLayout {
         int dx = x - SC_GEM[0], dz = z - SC_GEM[1], h = y - SC_F, cy = 4;
         double d = Math.hypot(dx, h - cy);
         if (dz == 5 && h >= 1) {
-            if (d <= 2.5) return Mat.AIR;                                                   // the door is set back
-            if (d <= 3.5) return (dx == 0 && h == cy + 3) || (Math.abs(dx) == 2 && h == cy + 2) ? Mat.LIGHT : Mat.BRASS;
+            if (d <= 3.5) return Mat.AIR;          // round 4: the crest ring d7's cells (strandRings), in front of the wall
             double f = Math.hypot(dx, h - 13);
             if (h == 13 && Math.abs(dx) <= 3) return Mat.BRONZE;                           // the fan's hinge
             if (h > 13 && f <= 3.2) {
@@ -4221,9 +4254,10 @@ public final class LabyrinthLayout {
             return null;
         }
         if (dz == 4 && h >= 0 && h <= 9 && Math.abs(dx) <= 4) {
-            if (d <= 2.5) return 2 * Math.abs(dx) + Math.abs(h - cy) <= 2 ? Mat.AMETHYST : Mat.SKY_SMOOTH;   // stone, a tall gem
-            return Mat.PALE;                                                                 // the portal wall
+            Mat c = h >= 1 && h <= 7 ? crestHole(7, dx, h - cy, Dir.WEST) : null;
+            return c != null ? c : Mat.PALE;                                                  // the portal wall, its round hole
         }
+        if (dz == 3 && d <= 2.95) return 2 * Math.abs(dx) + Math.abs(h - cy) <= 2 ? Mat.AMETHYST : Mat.SKY_SMOOTH;   // the stone door, a tall gem
         return scTowerBody(dx, h, dz, 4.5, 18);
     }
 
@@ -4297,15 +4331,18 @@ public final class LabyrinthLayout {
         int hh = h - SC_MILL_HUB_H;
         if (dx == SC_MILL_HOUSING && Math.abs(dz) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;   // the axle housing
         if (hh == 0 && dz == 0 && dx >= 0 && dx < SC_MILL_HOUSING) return Mat.BRONZE;           // the axle over the dome
-        if (dx == 0 && dz == 0 && h >= 24 && hh < 0) return Mat.BRONZE;                         // the mast on its crown
         if (h == 0) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
         if (h == 1) return r <= R + 0.6 ? Mat.ASHLAR_TRIM : null;
         if (h == 19) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
-        if (h >= 20 && h <= 23) {
-            double f = (h - 19.5) / 4.5;
-            return r <= (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3 ? Mat.PALE : null;   // the dome
+        // round 4 (user: a dome over the axle's root, SR2 2159's round caps): a verdigris dome on eight brass ribs, high
+        // enough to close over the axle, which leaves it from the dome's side for the housing and the rotor; a finial
+        if (h >= 20 && h <= SC_MILL_HUB_H + 3) {
+            double f = (h - 19.5) / (SC_MILL_HUB_H - 19.5 + 2.5), rr = (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3;
+            if (r > rr) return h == SC_MILL_HUB_H + 3 && r < 0.5 ? Mat.BRASS : null;
+            boolean rib = r > rr - 1.2 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) + Math.PI / 8, Math.PI / 4)) * Math.max(r, 1) < 0.55;
+            return h == 20 ? Mat.ASHLAR_TRIM : rib ? Mat.BRASS : Mat.COPPER_ROOF;
         }
-        if (h >= 24) return null;
+        if (h > SC_MILL_HUB_H + 3) return null;
         if (r > R) return null;
         if (r > R - 1 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 4)) * r < 0.6) return Mat.SKY_PILASTER;
         return Mat.PALE;

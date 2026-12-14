@@ -19,8 +19,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * One cell of a round brass door frame {@link #diameter} blocks across (SR2 ALl5YeG1MZw t=2037, the temple's round
- * door): d3 for the temple door, d4 for the gem gate, d5 for the lava passage, d2 for the quarter-round corners of
- * windmill blade edges. The ring is a pixel circle at 16 texels a block, {@link #RING_WIDTH} px wide and 4 px deep,
+ * door): d2 for the quarter-round corners of windmill blade edges, d3–d5 plain frames, d6–d9 crest frames (stepped relief
+ * like the swirl medallion: raised outer rim with rivets, a recessed bead band, a raised inner lip; the temple door
+ * and the gem gate are d7). The ring is a pixel circle at 16 texels a block, {@link #RING_WIDTH} px wide and 4 px deep,
  * lying against the back of its cells; only cells the ring passes through exist, numbered row by row from the
  * bottom-left as seen from the front ({@link #cells}).
  * <p>{@link #place} puts a whole ring down; the item places a whole ring with its bottom-middle cell on the clicked
@@ -31,11 +32,11 @@ public class LabyrinthBrassRingBlock extends Block {
     /** Ring width in px by diameter (index = diameter). */
     public static final int[] RING_WIDTH = BrassRingMath.RING_WIDTH;
     public static final int DEPTH = 4;
-    private static final IntegerProperty[] CELL = new IntegerProperty[6];
+    private static final IntegerProperty[] CELL = new IntegerProperty[BrassRingMath.MAX_DIAMETER + 1];
     private static final ThreadLocal<Integer> BUILDING = new ThreadLocal<>();
 
     static {
-        for (int d = 2; d <= 5; d++) {
+        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
             CELL[d] = IntegerProperty.create("cell", 0, cells(d).size() - 1);
         }
     }
@@ -61,7 +62,7 @@ public class LabyrinthBrassRingBlock extends Block {
     }
 
     public static LabyrinthBrassRingBlock create(int diameter, Properties properties) {
-        if (diameter < 2 || diameter > 5) {
+        if (diameter < 2 || diameter > BrassRingMath.MAX_DIAMETER) {
             throw new IllegalArgumentException("brass ring diameter " + diameter);
         }
         BUILDING.set(diameter);
@@ -110,7 +111,7 @@ public class LabyrinthBrassRingBlock extends Block {
                     if (prev != null) {
                         prev[3] = v + 1;
                     } else {
-                        rows.add(new int[] {u, u1, v, v + 1, 0, DEPTH});
+                        rows.add(new int[] {u, u1, v, v + 1, 0, d < BrassRingMath.CREST ? DEPTH : 5});
                     }
                     u = u1;
                 } else {

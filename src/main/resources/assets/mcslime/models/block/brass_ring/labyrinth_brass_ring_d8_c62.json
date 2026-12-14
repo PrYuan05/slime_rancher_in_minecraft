@@ -1,0 +1,112 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/labyrinth_brass_block",
+    "ring": "mcslime:block/labyrinth_brass_ring_d8",
+    "edge": "mcslime:block/labyrinth_brass_band"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        2,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.75,
+            11.875,
+            14.0,
+            12.0
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            14,
+            4,
+            16,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            1,
+            4,
+            3,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            3,
+            4,
+            6,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        13
+      ],
+      "to": [
+        1,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.875,
+            11.75,
+            14.0,
+            11.875
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            1,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            4,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            8,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

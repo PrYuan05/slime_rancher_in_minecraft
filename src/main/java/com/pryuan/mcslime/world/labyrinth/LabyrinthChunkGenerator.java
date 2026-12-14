@@ -560,6 +560,13 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                         .setValue(ring.cellProperty(), i));
             }
         }
+        // L6: the court's bronze grilles (round 4), cells of the Sky Shadow doors' bars standing still
+        for (int[] g : layout.strandGrilles()) {
+            if (g[0] - bx < 0 || g[0] - bx > 15 || g[2] - bz < 0 || g[2] - bz > 15) continue;
+            chunk.setBlockState(new BlockPos(g[0], g[1], g[2]), McSlimeBlocks.LABYRINTH_BRONZE_GRILLE.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock.PART, g[3])
+                    .setValue(com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock.AXIS, g[4] == 0 ? Direction.Axis.X : Direction.Axis.Z));
+        }
     }
 
     /** In this chunk and air in the layout. */
