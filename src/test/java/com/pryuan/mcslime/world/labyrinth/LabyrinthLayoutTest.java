@@ -55,37 +55,50 @@ class LabyrinthLayoutTest {
         layout = LabyrinthLayout.get();
         s = new LabyrinthLayout.Sampler(layout);
         mechCells = new HashSet<>();
-        for (Mech m : layout.mechs()) {
-            if (m.kind() == MechKind.PLORT_DOOR) {
-                for (int i = -1; i <= 1; i++) for (int j = 0; j < 3; j++)
-                    mechCells.add(key(m.x() + i * m.facing().dx, m.y() + j, m.z() + i * m.facing().dz));
-            } else {
-                mechCells.add(key(m.x(), m.y(), m.z()));
-                if (m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.ORB)
-                    mechCells.add(key(m.x(), m.y() + 1, m.z()));
-            }
-        }
+        for (Mech m : layout.mechs()) mechCells.addAll(cellsOf(m));
         reachLava = walk(LabyrinthLayout.LAVA_ENTRY, false);
         reachWater = walk(LabyrinthLayout.WATER_ENTRY, false);
     }
 
+    /** The cells a mechanism blocks until it is solved: a plort door's 3 x 3, else its own block (and the one above a device). */
+    static Set<Long> cellsOf(Mech m) {
+        Set<Long> cells = new HashSet<>();
+        if (m.kind() == MechKind.PLORT_DOOR) {
+            for (int i = -1; i <= 1; i++) for (int j = 0; j < 3; j++)
+                cells.add(key(m.x() + i * m.facing().dx, m.y() + j, m.z() + i * m.facing().dz));
+        } else {
+            cells.add(key(m.x(), m.y(), m.z()));
+            if (m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.ORB)
+                cells.add(key(m.x(), m.y() + 1, m.z()));
+        }
+        return cells;
+    }
+
     static boolean pass(Mat m) { return m == null || m.passable(); }
 
-    static boolean passAt(int x, int y, int z, boolean mechsSolid) {
-        if (mechsSolid && mechCells.contains(key(x, y, z))) return false;
+    static boolean passAt(int x, int y, int z, boolean mechsSolid) { return passAt(x, y, z, mechsSolid ? mechCells : Set.of()); }
+
+    /** {@code closed}: the mechanism cells still shut. */
+    static boolean passAt(int x, int y, int z, Set<Long> closed) {
+        if (closed.contains(key(x, y, z))) return false;
         return pass(s.at(x, y, z));
     }
 
-    static boolean standable(int x, int y, int z, boolean mechsSolid) {
+    static boolean standable(int x, int y, int z, boolean mechsSolid) { return standable(x, y, z, mechsSolid ? mechCells : Set.of()); }
+
+    static boolean standable(int x, int y, int z, Set<Long> closed) {
         Mat below = s.at(x, y - 1, z);
-        return below != null && below.supports() && passAt(x, y, z, mechsSolid) && passAt(x, y + 1, z, mechsSolid);
+        return below != null && below.supports() && passAt(x, y, z, closed) && passAt(x, y + 1, z, closed);
     }
 
     static long key(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
 
     /** Flood fill of everywhere a player can walk to (step up 1, drop up to 3). Mechs are open doors unless {@code mechsSolid}. */
-    static Set<Long> walk(int[] start, boolean mechsSolid) {
-        assertTrue(standable(start[0], start[1], start[2], mechsSolid), "start must be standable: " + start[0] + "," + start[1] + "," + start[2]);
+    static Set<Long> walk(int[] start, boolean mechsSolid) { return walk(start, mechsSolid ? mechCells : Set.of()); }
+
+    /** The same walk with only the mechanism cells in {@code closed} shut. */
+    static Set<Long> walk(int[] start, Set<Long> closed) {
+        assertTrue(standable(start[0], start[1], start[2], closed), "start must be standable: " + start[0] + "," + start[1] + "," + start[2]);
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(start);
@@ -98,9 +111,9 @@ class LabyrinthLayoutTest {
                 if (nx < X_MIN || nx > X_MAX || nz < Z_MIN || nz > Z_MAX) continue;
                 for (int dy : new int[]{0, 1, -1, -2, -3}) {
                     int ny = c[1] + dy;
-                    if (dy == 1 && !passAt(c[0], c[1] + 2, c[2], mechsSolid)) continue;
-                    if (dy < 0 && !(passAt(nx, c[1], nz, mechsSolid) && passAt(nx, c[1] + 1, nz, mechsSolid))) continue;
-                    if (!standable(nx, ny, nz, mechsSolid)) continue;
+                    if (dy == 1 && !passAt(c[0], c[1] + 2, c[2], closed)) continue;
+                    if (dy < 0 && !(passAt(nx, c[1], nz, closed) && passAt(nx, c[1] + 1, nz, closed))) continue;
+                    if (!standable(nx, ny, nz, closed)) continue;
                     if (seen.add(key(nx, ny, nz))) q.add(new int[]{nx, ny, nz});
                     break;
                 }
@@ -218,6 +231,47 @@ class LabyrinthLayoutTest {
         Set<Long> west = walk(anchorIn("dream_west"), true);
         assertFalse(reached(west, anchorIn("water_hub")), "the Shadow plort door must hold shortcut 6");
         assertTrue(reached(reachLava, anchorIn("dream_west")) && reached(reachLava, anchorIn("water_hub")));
+    }
+
+    /**
+     * SR2's route (user: 「照 SR2 改」, docs/reference/slime_rancher_wiki/Locations/the_grey_labyrinth_*): the Starlight
+     * Strand's Flutter rift lands in the Waterworks and the Ember Valley's Boom gate in the Lava Depths, never straight
+     * in the Impossible Sky, which is only walked into through each zone's plort statue door (Angler, Puddle, Tabby to
+     * the Waterworks gatehouse and bridge 4; three Rock and a Boom to bridge 3).
+     */
+    @Test
+    void sr2RouteStrandToWaterworksEmberToLavaAndTheSkyOnlyThroughTheStatueDoors() {
+        var water = com.pryuan.mcslime.dimension.LabyrinthDimension.entryPosForAnchor("portal:labyrinth_water_dim");
+        var lava = com.pryuan.mcslime.dimension.LabyrinthDimension.entryPosForAnchor("portal:labyrinth_lava_dim");
+        assertEquals(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS, water, "the Strand's rift lands at WATER_ENTRY_POS");
+        assertEquals(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS, lava, "the Ember Valley gate lands at LAVA_ENTRY_POS");
+        assertTrue(java.util.Arrays.equals(LabyrinthLayout.WATER_ENTRY, new int[]{water.getX(), water.getY(), water.getZ()}),
+                "the dimension's water landing is the layout's arrival cave");
+        assertTrue(java.util.Arrays.equals(LabyrinthLayout.LAVA_ENTRY, new int[]{lava.getX(), lava.getY(), lava.getZ()}),
+                "the dimension's lava landing is the layout's arrival cave");
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(water.getX(), water.getZ()), "the Strand's rift lands in the Waterworks");
+        assertEquals(LabyrinthZone.LAVA, LabyrinthZone.at(lava.getX(), lava.getZ()), "the Ember Valley gate lands in the Lava Depths");
+
+        Set<Long> waterDoor = new HashSet<>(), lavaDoor = new HashSet<>(), shortcut = new HashSet<>();
+        for (Mech m : layout.mechs()) {
+            if (m.id().equals(LabyrinthLayout.WATER_STATUE_GATE)) waterDoor.addAll(cellsOf(m));
+            if (m.id().equals(LabyrinthLayout.LAVA_STATUE_GATE)) lavaDoor.addAll(cellsOf(m));
+            if (m.id().equals(LabyrinthLayout.DREAM_SUNDIAL)) shortcut.addAll(cellsOf(m));
+        }
+        assertFalse(waterDoor.isEmpty() || lavaDoor.isEmpty() || shortcut.isEmpty(), "both statue doors and the Shadow shortcut door are in the layout");
+        // every other door open, only the two statue doors shut, and the Shadow door on Dream Land west's shortcut back
+        // to the Waterworks (SR2 opens it from the Dream side, so only after the Sky): neither arrival walks into the Sky
+        Set<Long> statueDoors = new HashSet<>(waterDoor);
+        statueDoors.addAll(lavaDoor);
+        statueDoors.addAll(shortcut);
+        assertFalse(reached(walk(LabyrinthLayout.WATER_ENTRY, statueDoors), LabyrinthLayout.SKY_PLAZA), "the Waterworks reaches the Sky only through its statue door");
+        assertFalse(reached(walk(LabyrinthLayout.LAVA_ENTRY, statueDoors), LabyrinthLayout.SKY_PLAZA), "the Lava Depths reach the Sky only through their statue door");
+        // every other door shut, only the zone's own statue door open: that door is enough
+        Set<Long> allButWater = new HashSet<>(mechCells), allButLava = new HashSet<>(mechCells);
+        allButWater.removeAll(waterDoor);
+        allButLava.removeAll(lavaDoor);
+        assertTrue(reached(walk(LabyrinthLayout.WATER_ENTRY, allButWater), LabyrinthLayout.SKY_PLAZA), "the Waterworks statue door opens the way to the Sky");
+        assertTrue(reached(walk(LabyrinthLayout.LAVA_ENTRY, allButLava), LabyrinthLayout.SKY_PLAZA), "the Lava statue door opens the way to the Sky");
     }
 
     static int[] anchorIn(String room) {
