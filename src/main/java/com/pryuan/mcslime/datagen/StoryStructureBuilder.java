@@ -607,10 +607,11 @@ public final class StoryStructureBuilder implements DataProvider {
     /**
      * SR2 9:09:38 (t=32978): the cave behind the Ember gate is purple-blue (user: 照 SR2 改成紫藍色, close to Ember
      * Valley's own). The hall's faces (rock next to its air, z 0-11) take #134's violet variants of Ember Valley's
-     * rocks: the violet cave plate rock on most of them (about 80%), the dark violet boulder rock on the roof and in
-     * the deep ends (the back wall and the wing ends), a few patches of the light violet boulder rock. The rest of
-     * Ember Valley keeps its own rocks. Lit only by a few hidden lights low in the hall: block light is warm and turns
-     * the violet into a dull purple, so no lanterns or torches in here and as little light as still shows the colour.
+     * rocks: the violet cave plate rock on most of them, the dark violet boulder rock on the roof only, a few patches of
+     * the light violet boulder rock. The rest of Ember Valley keeps its own rocks. SR2's cave is a bright blue-violet with
+     * a blue glow in its depths: hidden lights (level 15) every 5 blocks over the whole floor and a few halfway up the
+     * walls, and a glowing patch of sea lanterns on the end wall of each wing (the mod has no blue glowing full block).
+     * No lanterns or torches in here.
      */
     private static void evPurpleHall(TemplateGrid g, int n, int h) {
         int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -623,25 +624,36 @@ public final class StoryStructureBuilder implements DataProvider {
             if (!face) continue;
             double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
             boolean roof = "minecraft:cave_air".equals(g.idAt(x, y - 1, z)) && y >= 16;
-            boolean deep = z <= 1 || Math.abs(x - cx) >= 13;
-            g.set(x, y, z, roof && v > -0.3 || deep && v > 0.15 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
-        }
-        // a few hidden lights 3 over the hall's floor, every 7 blocks in two rows (round 4: fewer and dimmer than
-        // round 3's level 15 every 4 and the roof lights, which washed the violet out)
-        for (int x = 2; x < n; x += 7) for (int z : new int[]{3, 9}) {
-            for (int y = 3; y < h - 4; y++) {
-                if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(g.idAt(x, y - 1, z))) continue;
-                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=" + EV_HALL_LIGHT + "]");
-                break;
+            // SR2's blue glow in the depths: an oval patch on each wing's end wall, halfway up
+            double ex = (y - 7) / 3.2, ez = (z - 5.5) / 3.0;
+            if (Math.abs(x - cx) >= 14 && ex * ex + ez * ez <= 1.0 && v < 0.35) {
+                g.set(x, y, z, EV_DEPTH_GLOW);
+                continue;
             }
+            g.set(x, y, z, roof && v > -0.3 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
+        }
+        // hidden lights (round 5: bright, the colour needs the light): 3 over the floor every 5 blocks in two rows
+        // across both wings, and every 10 blocks 7 over the floor, halfway up the walls
+        for (int x = 2; x < n; x += 5) for (int z : new int[]{3, 8}) evHallLight(g, x, z, 3, h);
+        for (int x = 4; x < n; x += 10) for (int z : new int[]{3, 9}) evHallLight(g, x, z, 7, h);
+    }
+
+    /** A hidden light {@code up} over the hall's floor in column (x, z), if that cell is the hall's air. */
+    private static void evHallLight(TemplateGrid g, int x, int z, int up, int h) {
+        for (int y = 3; y < h - 4; y++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(g.idAt(x, y - 1, z))) continue;
+            if ("minecraft:cave_air".equals(g.idAt(x, y + up, z))) g.set(x, y + up, z, "minecraft:light[level=" + EV_HALL_LIGHT + "]");
+            return;
         }
     }
 
     /** #134's violet Ember rocks, for the cave behind the Ember gate only. */
     static final String EV_ROCK_VIOLET = "mcslime:ev_cave_plate_rock_violet", EV_ROCK_VIOLET_LIGHT = "mcslime:ember_boulder_rock_violet",
             EV_ROCK_VIOLET_DARK = "mcslime:ember_boulder_rock_dark_violet";
-    /** The hall's hidden lights' level: low, block light being warm. */
-    static final int EV_HALL_LIGHT = 13;
+    /** The hall's hidden lights' level (round 5: full; a little warm, but the violet reads). */
+    static final int EV_HALL_LIGHT = 15;
+    /** The glow in the hall's depths: the mod has no blue glowing full block. */
+    static final String EV_DEPTH_GLOW = "minecraft:sea_lantern";
 
     /**
      * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
