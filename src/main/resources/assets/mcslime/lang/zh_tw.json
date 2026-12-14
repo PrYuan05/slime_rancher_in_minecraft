@@ -1791,6 +1791,19 @@
   "block.mcslime.labyrinth_pipe": "迷宮管線",
   "block.mcslime.labyrinth_pipe_ring": "迷宮管線銅環",
   "block.mcslime.labyrinth_pipe_bend": "迷宮管線彎頭",
+  "block.mcslime.labyrinth_brass_block": "迷宮黃銅方塊",
+  "block.mcslime.labyrinth_brass_stairs": "迷宮黃銅階梯",
+  "block.mcslime.labyrinth_brass_slab": "迷宮黃銅半磚",
+  "block.mcslime.labyrinth_brass_wall": "迷宮黃銅牆",
+  "block.mcslime.labyrinth_brass_band": "迷宮銅箍",
+  "block.mcslime.labyrinth_brass_ring_d2": "迷宮銅圓框（直徑 2）",
+  "block.mcslime.labyrinth_brass_ring_d3": "迷宮銅圓框（直徑 3）",
+  "block.mcslime.labyrinth_brass_ring_d4": "迷宮銅圓框（直徑 4）",
+  "block.mcslime.labyrinth_brass_ring_d5": "迷宮銅圓框（直徑 5）",
+  "block.mcslime.labyrinth_brass_ring_d6": "迷宮銅紋章圓框（直徑 6）",
+  "block.mcslime.labyrinth_brass_ring_d7": "迷宮銅紋章圓框（直徑 7）",
+  "block.mcslime.labyrinth_brass_ring_d8": "迷宮銅紋章圓框（直徑 8）",
+  "block.mcslime.labyrinth_brass_ring_d9": "迷宮銅紋章圓框（直徑 9）",
   "block.mcslime.giant_lily_pad": "巨型蓮葉平台",
   "block.mcslime.labyrinth_coral_block": "迷宮珊瑚方塊",
   "block.mcslime.labyrinth_coral": "迷宮珊瑚",
@@ -1806,5 +1819,6 @@
   "block.mcslime.labyrinth_warp_light": "迷宮傳送光門",
   "message.mcslime.labyrinth_warp.warped": "穿過迷宮傳送",
   "block.mcslime.labyrinth_lilac_moss": "淡紫苔蘚",
-  "block.mcslime.labyrinth_lilac_moss_carpet": "淡紫苔蘚地毯"
+  "block.mcslime.labyrinth_lilac_moss_carpet": "淡紫苔蘚地毯",
+  "block.mcslime.labyrinth_bronze_grille": "青銅柵欄"
 }

@@ -3,9 +3,9 @@
 Reference: sr2_resource labyWindmill02_blade.glb (front projection in
 docs/art_spec_v7/references/labyrinth_entry/windmill_blade_mesh_front.png) and the deco icon
 iconDecorMiniatureWindmill.png:
-  - three blades 120 degrees apart, each a thick gold stadium frame (round head) with a lilac panel over its inner
+  - three blades 120 degrees apart, each a thick brass stadium frame (round head) with a cream panel over its inner
     three quarters, the head end left open (openwork);
-  - a gold ring hub with a lilac disc and a gold cap.
+  - a brass ring hub with a cream disc and a brass cap.
   Mesh ratios (blade tip radius 1.87, frame width 0.62, ring 0.25) scaled to a 3-block tip radius: tip at 46 px,
   frame 16 px wide, rails 3 px, hub ring 7 px.
 
@@ -40,9 +40,11 @@ WRITE = '--write' in sys.argv
 B = 'mcslime:block/'
 
 MATS = {
-    # SR2 blade gold is a warm orange-gold (icon #F5A623 family), darker than the Prisma brass
-    'gold': vp.Mat('#e0a034', 0.085, up=0.12, down=0.12, n=7),
-    'lilac': vp.Mat('#c09ad8', 0.06, rim=False, up=0.08, down=0.08, ground=False),   # smooth painted panel
+    # 2026-12-14: the frame now uses the shared Labyrinth brass (labyrinth_brass_* blocks, paint_brass_frame.py: mid
+    # #a36c41 .. light #d1a264, shadows red-brown), and the panels are cream like the far windmills in SR2
+    # ALl5YeG1MZw t=2080 / t=2159 (pale greige-cream, H 25-45, low saturation; was lilac).
+    'gold': vp.Mat('#b98249', 0.085, up=0.12, down=0.12, n=7),
+    'cream': vp.Mat('#e8dcc2', 0.055, rim=False, up=0.08, down=0.08, ground=False),   # smooth painted panel
 }
 
 # (x1, y1, z1, x2, y2, z2, material); blade along +Y from the rotor centre, front face at z = -1.5 .. back z = 1.5
@@ -55,12 +57,12 @@ BLADE = [
     (-7, 40, Z0, -4, 43, Z1, 'gold'),      # rounded head: corner steps and the head bar
     (4, 40, Z0, 7, 43, Z1, 'gold'),
     (-5, 43, Z0, 5, 46, Z1, 'gold'),
-    (-5, 10, PZ0, 5, 35, PZ1, 'lilac'),    # panel, round-tipped, leaving the head open
-    (-4, 35, PZ0, 4, 37, PZ1, 'lilac'),
+    (-5, 10, PZ0, 5, 32, PZ1, 'cream'),    # panel, round-tipped, leaving the head an open ring (SR2 t=2080)
+    (-4, 32, PZ0, 4, 34, PZ1, 'cream'),
 ]
 HZ0, HZ1 = -3, 1
 HUB = [
-    (-4, -4, HZ0 + 1, 4, 4, HZ1, 'lilac'),   # disc
+    (-4, -4, HZ0 + 1, 4, 4, HZ1, 'cream'),   # disc
     (-4, 4, HZ0, 4, 7, HZ1, 'gold'),         # ring: four bars and four corner steps
     (-4, -7, HZ0, 4, -4, HZ1, 'gold'),
     (-7, -4, HZ0, -4, 4, HZ1, 'gold'),
@@ -146,11 +148,11 @@ HUB_BLOCK_MODEL = {
 
 
 def item_sprite(rotor_png):
-    """Front view of the rotor drawn from geometry at 16x16: three blades 120 degrees apart (gold frame, lilac panel,
-    open head) around the gold hub ring; frame edges facing the top-left light one step lighter."""
+    """Front view of the rotor drawn from geometry at 16x16: three blades 120 degrees apart (brass frame, cream panel,
+    open head) around the brass hub ring; frame edges facing the top-left light one step lighter."""
     import math
-    gold = [hsv(26, .80, .50), hsv(32, .74, .68), hsv(40, .66, .84), hsv(48, .50, .96)]
-    lil = [hsv(270, .36, .60), hsv(278, .28, .78)]
+    gold = [hsv(19, .62, .50), hsv(26, .60, .64), hsv(32, .55, .78), hsv(38, .44, .90)]   # labyrinth brass ramp
+    lil = [hsv(36, .16, .80), hsv(42, .12, .92)]                                          # cream panel
     cx, cy = 8.0, 8.6
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y in range(16):
@@ -166,7 +168,7 @@ def item_sprite(rotor_png):
                 along, perp = px * ux + py * uy, -px * uy + py * ux
                 if 2.0 < along <= 7.9 and abs(perp) < 2.0 and not (along > 7.0 and abs(perp) > 1.2):
                     if abs(perp) < 1.0 and along < 7.0:
-                        col = lil[0] if along < 5.8 else None          # panel, head left open
+                        col = lil[0] if along < 5.4 else None          # panel, head left open
                     else:
                         sgn = math.copysign(1, perp)
                         nx, ny = (ux, uy) if along > 7.0 else (-uy * sgn, ux * sgn)

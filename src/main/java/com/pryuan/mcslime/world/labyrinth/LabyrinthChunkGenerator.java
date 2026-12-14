@@ -304,6 +304,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
         m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
+        m.put(Mat.CLAY_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());   // L6 Strand court planter
+        m.put(Mat.BRASS, McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState());   // L6 Strand court door rings (#136)
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -526,6 +528,44 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             tag.putInt("x", h.x()); tag.putInt("y", h.y()); tag.putInt("z", h.z());
             tag.putString("id", "DUMMY");
             chunk.setBlockEntityNbt(tag);
+        }
+        // L6: the Strand court's bounce blooms (its jump route), each block its quarter of the 2 x 2
+        for (int[] b : layout.strandBlooms())
+            for (int i = 0; i < 4; i++) {
+                int x = b[0] + i % 2, z = b[2] + i / 2;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, b[1], z), bloom.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
+            }
+        // L6: the Strand court's brass hoops round its towers and column (#136), each band turned to the wall beside it
+        Block band = McSlimeBlocks.LABYRINTH_BRASS_BAND.get();
+        for (int[] b : layout.strandBands()) {
+            if (b[0] - bx < 0 || b[0] - bx > 15 || b[2] - bz < 0 || b[2] - bz > 15) continue;
+            BlockState st = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.hoopState(band, new BlockPos(b[0], b[1], b[2]), p -> {
+                Mat w = layout.column(p.getX(), p.getZ())[p.getY()];
+                return w != null && w.supports();
+            });
+            if (st != null) chunk.setBlockState(pos.set(b[0], b[1], b[2]), st);
+        }
+        // L6: the Strand court's round brass frames (#136), every cell of the ring that falls in this chunk
+        for (int[] r : layout.strandRings()) {
+            Direction facing = dir(LabyrinthLayout.Dir.values()[r[3]]);
+            com.pryuan.mcslime.block.LabyrinthBrassRingBlock ring = McSlimeBlocks.labyrinthBrassRing(r[4]);
+            BlockPos bl = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(new BlockPos(r[0], r[1], r[2]), facing, r[4]);
+            java.util.List<int[]> cs = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cells(r[4]);
+            for (int i = 0; i < cs.size(); i++) {
+                BlockPos p = com.pryuan.mcslime.block.BrassFrameGeometry.offset(bl, facing, cs.get(i)[0], cs.get(i)[1]);
+                if (p.getX() - bx < 0 || p.getX() - bx > 15 || p.getZ() - bz < 0 || p.getZ() - bz > 15) continue;
+                chunk.setBlockState(p, ring.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, facing)
+                        .setValue(ring.cellProperty(), i));
+            }
+        }
+        // L6: the court's bronze grilles (round 4), cells of the Sky Shadow doors' bars standing still
+        for (int[] g : layout.strandGrilles()) {
+            if (g[0] - bx < 0 || g[0] - bx > 15 || g[2] - bz < 0 || g[2] - bz > 15) continue;
+            chunk.setBlockState(new BlockPos(g[0], g[1], g[2]), McSlimeBlocks.LABYRINTH_BRONZE_GRILLE.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock.PART, g[3])
+                    .setValue(com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock.AXIS, g[4] == 0 ? Direction.Axis.X : Direction.Axis.Z));
         }
     }
 
