@@ -440,7 +440,8 @@ public final class StoryStructureBuilder implements DataProvider {
      * The tunnel leads to a small chamber with the portal to the Grey Labyrinth's lava depths and a map node.
      */
     private static CompoundTag buildEvLabyrinthGate() {
-        int n = 45, h = 22, base = 4;
+        // h 30 (was 22): the hall past the beam door is 1.6 times as high now (user: 洞穴大小可以增大); same footprint
+        int n = 45, h = 30, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         // dressed like the volcanic field it stands in (ash ground with magma cracks), so its foot runs into the land
@@ -460,14 +461,17 @@ public final class StoryStructureBuilder implements DataProvider {
                 break;
             }
         }
-        // a clean round arch through the face (no ragged rock in the doorway), framed by two rings of dark stone
-        for (int z = face - 5; z <= face + 1; z++) for (int x = 0; x < n; x++) for (int y = base + 1; y < h; y++) {
+        // SR2 9:09:24 (t=32964, the Labyrinth's arched wall in the volcanic cliff): a great round-headed niche let into
+        // the rock, three arches stepping back into it one behind the other (salmon-red trim bands on lavender stone
+        // panels), the small round-headed doorway at the foot of the innermost, a low stone ledge along its foot and
+        // green vines hanging over it. The Boom Gordo plugs the doorway.
+        evArchedWall(g, c, base, face, n, h);
+        // the doorway: a clean round arch through the face and on into the chamber (no ragged rock in it), a band of
+        // the trim round it on the niche's back panel
+        for (int z = face - 6; z <= face + 3; z++) for (int x = 0; x < n; x++) for (int y = base + 1; y < h; y++) {
             double u = (x + 0.5 - c) / 2.6, v = (y + 0.5 - base) / 6.2, e = u * u + v * v;
             if (e < 1) g.set(x, y, z, GordoHomes.AIR);
-            else if (z >= face - 1 && z <= face && e < 1.75 && hill.rock(x, y, z)) {
-                boolean key = Math.abs(x + 0.5 - c) < 1 && y + 0.5 - base > 6;
-                g.set(x, y, z, key ? "minecraft:chiseled_polished_blackstone" : e < 1.35 ? "minecraft:polished_blackstone_bricks" : "minecraft:deepslate_bricks");
-            }
+            else if (z == face - 3 && e < 1.45 && EV_WALL_PANEL.equals(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_TRIM);
         }
         // portal flow type A: past the Boom Gordo, a beam puzzle (the lamp's beam bounced off a Radiant Projector onto
         // the receiver) opens the beam door in the back of the chamber; behind it, in a rough rock chamber bulging out
@@ -479,13 +483,15 @@ public final class StoryStructureBuilder implements DataProvider {
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH);
         String emberBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH;
         // SR2: past the door, a wide dark hall, a raised walkway across its sunk floor to the free-standing gate
-        LabyrinthGateway.annex(g, c, base, 6.5, 10.0, 10.0, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
+        // the hall: 1.5 times as wide (rx 10 -> 15) and 1.6 times as high (10 -> 16) as it was (user, SR2 9:09:38: a
+        // tall wide cave); as deep as before, its north wall at the template's edge
+        LabyrinthGateway.annex(g, c, base, 6.5, EV_HALL_RX, EV_HALL_HIGH, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
                 "mcslime:ev_cave_plate_rock", (x, y, z) -> z <= 11);
         LabyrinthGateway.walkway(g, cx, base, 5, cx - 10, cx - 16, cx + 16, "mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock",
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
         LabyrinthGateway.arch(g, cx, base + 1, 5, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
-                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:lantern",
+                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "mcslime:labyrinth_capsule_lamp",   // #122's capsule wall lamps (user)
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);   // SR2 9:10:14: the wide stepped opening
         LabyrinthGateway.lichen(g, (int) c - 7, base + 2, 0, (int) c + 7, base + 14, 14, 0xA4C5L, 0.2);
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
@@ -494,8 +500,235 @@ public final class StoryStructureBuilder implements DataProvider {
             break;
         }
         g.addGordo(c, base + 1.0, face - 2.0, "boom", "link:ev_boom_gate");
-        gordoWall(g, (int) c - 3, base + 1, face - 3, (int) c + 3, base + 7, face - 1, "link:ev_boom_gate");
+        gordoWall(g, (int) c - 3, base + 1, face - 2, (int) c + 3, base + 7, face, "link:ev_boom_gate");
+        evCharredCave(g, c, base, n, h);   // last: only where the chamber's floor is still open
+        evPurpleHall(g, n, h);
         return g.toNbt();
+    }
+
+    /**
+     * The Ember gate's arched wall (SR2 9:09:24): lilac stone panels, the concentric arch rings in a dark wine-red stone
+     * (coordinator round 2: 深色的紫紅石材), the cliff round the niche in the hill's purple-grey boulder rock.
+     */
+    static final String EV_WALL_PANEL = "mcslime:labyrinth_lilac_brick", EV_WALL_TRIM = "mcslime:labyrinth_wine_brick",
+            EV_WALL_LEDGE = "mcslime:labyrinth_stone_brick", EV_CLIFF = "mcslime:ember_boulder_rock", EV_CLIFF_DARK = "mcslime:ember_boulder_rock_dark";
+    /**
+     * The niche's arch rings' outer radii (about the doorway's foot), innermost first: the outermost 14, so the niche is
+     * about 28 wide, 5-6 times the doorway (5.2). Each ring steps the niche's back 2 deeper toward the middle.
+     */
+    static final double[] EV_WALL_RINGS = {7.0, 10.5, 14.0};
+    /** The cliff's highest level: round 2's template top (21); the hall grew to 30 high, the cliff must not rise out of the hill. */
+    static final int EV_CLIFF_TOP = 21;
+    /** How wide each ring's band of the wine stone is. */
+    static final double EV_WALL_BAND = 1.5;
+
+    /**
+     * SR2 9:09:24 (t=32964): a great half-round niche let into the cliff over the Ember gate ({@code face}: the hill's
+     * surface on the tunnel line), centred on the doorway ({@code c}, {@code base} + 1). Coordinator round 2: not a
+     * free-standing dome but a recess in the rock face. A cliff of the hill's boulder rock is raised round it, up to
+     * 3 over its crown and 4 out either side, its front at {@code face} + 2; inside the outermost radius the face is cut
+     * back in three steps, 2 deeper per ring (the innermost at {@code face} - 3), each ring's outer edge a band of the
+     * wine stone (on the step's face too), the rest lilac panels backed with 2 more of them. A ledge 1 high runs along the
+     * niche's foot, open in the doorway's lane; vines hang over the rings' upper edges.
+     */
+    private static void evArchedWall(TemplateGrid g, double c, int base, int face, int n, int h) {
+        double rOut = EV_WALL_RINGS[2];
+        int cy = base + 1, front = Math.min(n - 1, face + 2);
+        // the cliff: rock round the niche, filled only where the hill left it open
+        for (int x = 0; x < n; x++) {
+            double ax = Math.abs(x + 0.5 - c);
+            if (ax > rOut + 4.5) continue;
+            int top = (int) Math.min(EV_CLIFF_TOP, cy + rOut + 3 - Math.max(0, ax - rOut) * 1.6 + 1.2 * (GordoHomes.hash(0xE7B0L, x, 0, face) - 0.5));
+            for (int y = base; y <= top; y++) for (int z = face - 6; z <= front; z++) {
+                if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
+                // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
+                if (z == front && GordoHomes.hash(0xE7B1L, x, y, z) < 0.25 + 0.08 * Math.max(0, ax - rOut)) continue;
+                if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF);
+            }
+        }
+        // the niche: three steps back, a wine band at each ring's edge, lilac panels
+        for (int x = 0; x < n; x++) for (int y = cy; y < h; y++) {
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
+            if (r >= rOut) continue;
+            int ring = r < EV_WALL_RINGS[0] ? 0 : r < EV_WALL_RINGS[1] ? 1 : 2;
+            int surf = face - 3 + 2 * ring;
+            String b = EV_WALL_RINGS[ring] - r <= EV_WALL_BAND ? EV_WALL_TRIM : EV_WALL_PANEL;
+            for (int z = surf + 1; z <= front; z++) g.set(x, y, z, GordoHomes.AIR);
+            g.set(x, y, surf, b);
+            for (int z = surf - 1; z >= surf - 2; z--) if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_PANEL);
+        }
+        // the steps' sides: where a ring's surface meets the deeper one inside it, the band runs back along the step
+        for (int x = 0; x < n; x++) for (int y = cy; y < h; y++) {
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
+            for (int k = 0; k < 2; k++) {
+                double rr = EV_WALL_RINGS[k];
+                if (r < rr || r >= rr + 1.0) continue;
+                int outer = face - 3 + 2 * (k + 1);
+                for (int z = outer - 2; z < outer; z++) g.set(x, y, z, EV_WALL_TRIM);
+            }
+        }
+        // the ledge along its foot (and the ground in front of the cut kept closed)
+        for (int x = (int) Math.floor(c - rOut); x <= (int) Math.ceil(c + rOut); x++) {
+            if (x < 0 || x >= n || Math.abs(x + 0.5 - c) <= 3.5) continue;   // the doorway's lane
+            for (int z = face - 3; z <= front; z++) {
+                if (Math.hypot(x + 0.5 - c, 0.5) >= rOut) continue;
+                if (isOpenOrNull(g.idAt(x, base, z))) g.set(x, base, z, EV_WALL_LEDGE);
+                if (z >= face - 2 && isOpenOrNull(g.idAt(x, base + 1, z))) g.set(x, base + 1, z, EV_WALL_LEDGE);
+            }
+        }
+        // vines over the rings' upper edges, strands 3-7 long hanging on the band in front of the panel
+        int strands = 0;
+        for (int x = (int) (c - rOut); x <= (int) (c + rOut) && strands < 8; x += 2) {
+            if (x < 0 || x >= n || GordoHomes.hash(0xE7A1L, x, 0, face) < 0.4) continue;
+            for (int y = h - 2; y > cy + 3; y--) {
+                double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
+                if (r >= rOut || r < EV_WALL_RINGS[0] - EV_WALL_BAND) continue;
+                int ring = r < EV_WALL_RINGS[0] ? 0 : r < EV_WALL_RINGS[1] ? 1 : 2, z = face - 3 + 2 * ring + 1;
+                if (z >= n) break;
+                int len = 3 + (int) (GordoHomes.hash(0xE7A2L, x, y, z) * 5);
+                for (int k = 0; k < len; k++) {
+                    String behind = g.idAt(x, y - k, z - 1);
+                    if (!isOpenOrNull(g.idAt(x, y - k, z)) || behind == null || isOpen(behind) || y - k <= base + 1) break;
+                    g.set(x, y - k, z, "minecraft:vine[east=false,north=true,south=false,up=false,west=false]");
+                }
+                strands++;
+                break;
+            }
+        }
+    }
+
+    private static boolean isOpenOrNull(String id) {
+        return id == null || isOpen(id);
+    }
+
+    /** The Ember hall's half-width and height (LabyrinthGateway.annex), 1.5 and 1.6 times round 1's 10 and 10. */
+    static final double EV_HALL_RX = 15.0, EV_HALL_HIGH = 16.0;
+
+    /**
+     * SR2 9:09:38 (t=32978): the cave behind the Ember gate is purple-blue (user: 照 SR2 改成紫藍色, close to Ember
+     * Valley's own). The hall's faces (rock next to its air, z 0-11) take #134's violet variants of Ember Valley's
+     * rocks: the violet cave plate rock on most of them, the dark violet boulder rock on the roof only, a few patches of
+     * the light violet boulder rock. The rest of Ember Valley keeps its own rocks. SR2's cave is a bright blue-violet with
+     * a blue glow in its depths, which is SR2's ambient light (user: 不用做): hidden lights (level 15) every 5 blocks over
+     * the whole floor and a few halfway up the walls, and plain violet rock on the wings' end walls. No lanterns or
+     * torches in here.
+     */
+    private static void evPurpleHall(TemplateGrid g, int n, int h) {
+        int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int x = 0; x < n; x++) for (int y = 0; y < h; y++) for (int z = 0; z <= 11; z++) {
+            String id = g.idAt(x, y, z);
+            if (!"mcslime:ev_cave_plate_rock".equals(id) && !"mcslime:ember_ash_rock".equals(id)) continue;
+            boolean face = false;
+            for (int[] d : side) if ("minecraft:cave_air".equals(g.idAt(x + d[0], y + d[1], z + d[2]))) face = true;
+            if (!face) continue;
+            double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
+            boolean roof = "minecraft:cave_air".equals(g.idAt(x, y - 1, z)) && y >= 16;
+            g.set(x, y, z, roof && v > -0.3 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
+        }
+        // hidden lights (round 5: bright, the colour needs the light): 3 over the floor every 5 blocks in two rows
+        // across both wings, and every 10 blocks 7 over the floor, halfway up the walls
+        for (int x = 2; x < n; x += 5) for (int z : new int[]{3, 8}) evHallLight(g, x, z, 3, h);
+        for (int x = 4; x < n; x += 10) for (int z : new int[]{3, 9}) evHallLight(g, x, z, 7, h);
+    }
+
+    /** A hidden light {@code up} over the hall's floor in column (x, z), if that cell is the hall's air. */
+    private static void evHallLight(TemplateGrid g, int x, int z, int up, int h) {
+        for (int y = 3; y < h - 4; y++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(g.idAt(x, y - 1, z))) continue;
+            if ("minecraft:cave_air".equals(g.idAt(x, y + up, z))) g.set(x, y + up, z, "minecraft:light[level=" + EV_HALL_LIGHT + "]");
+            return;
+        }
+    }
+
+    /** #134's violet Ember rocks, for the cave behind the Ember gate only. */
+    static final String EV_ROCK_VIOLET = "mcslime:ev_cave_plate_rock_violet", EV_ROCK_VIOLET_LIGHT = "mcslime:ember_boulder_rock_violet",
+            EV_ROCK_VIOLET_DARK = "mcslime:ember_boulder_rock_dark_violet";
+    /** The hall's hidden lights' level (round 5: full; a little warm, but the violet reads). */
+    static final int EV_HALL_LIGHT = 15;
+    /** How far out from the hall's middle the dead trees stand at least. */
+    static final int EV_TREE_OUT = 7;
+
+    /**
+     * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
+     * orange-glowing spiky plants at the foot of its walls. Over the chamber behind the Boom Gordo and the dark hall
+     * past the beam door ({@code c}: the template's centre; the hall's floor partly sunk 2): two dead trees of charwood
+     * (a trunk 3-4 high, a branch or two) on the two open floor spots the farthest apart, off the walkway's lane, and
+     * spike flowers in floor cells against the rock.
+     */
+    private static void evCharredCave(TemplateGrid g, double c, int base, int n, int h) {
+        int cx = (int) c, z1 = (int) c + 1;
+        List<int[]> spots = new ArrayList<>();
+        int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int x = cx - 14; x <= cx + 14; x++) for (int z = 1; z <= z1; z++) {
+            if (x < 1 || x >= n - 1 || Math.abs(x - cx) <= 4) continue;   // the walkway's and the doorway's lane
+            // the trees clear of the sight line from the beam door (you step out at the hall's front middle, z 10.5)
+            // to the glow in each wing's depths (z 5.5, 17.5 out): their arms reach 3 out, so more than 4.5 off it
+            // (coordinator round 6/7: the glow straight ahead as you come in, the trees beside it)
+            double off = Math.abs(x + 0.5 - (cx + 0.5)), lineZ = 10.5 - 5.0 * off / 17.5;
+            boolean aside = off >= EV_TREE_OUT && Math.abs(z + 0.5 - lineZ) > 4.5;
+            int fy = evFloor(g, x, z, base);
+            if (fy < 0) continue;
+            boolean clear = true;
+            for (int y = fy + 1; y <= fy + 10 && clear; y++) if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) clear = false;
+            int around = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                if ("minecraft:cave_air".equals(g.idAt(x + dx, fy + 1, z + dz))) around++;
+            if (aside && clear && around >= 8) spots.add(new int[]{x, fy, z});
+            // a spike flower against the rock
+            boolean wall = false;
+            for (int[] d : side) {
+                String id = g.idAt(x + d[0], fy + 1, z + d[1]);
+                if (id != null && (id.contains("rock") || id.contains("ash"))) wall = true;
+            }
+            if (wall && "minecraft:cave_air".equals(g.idAt(x, fy + 1, z)) && GordoHomes.hash(0xE7A3L, x, fy, z) < 0.4)
+                g.set(x, fy + 1, z, "mcslime:ember_spike_flower");
+        }
+        spots.removeIf(t -> !"minecraft:cave_air".equals(g.idAt(t[0], t[1] + 1, t[2])));
+        int[] best = null;
+        double far = 0;
+        for (int i = 0; i < spots.size(); i++) for (int j = i + 1; j < spots.size(); j++) {
+            double d = Math.hypot(spots.get(i)[0] - spots.get(j)[0], spots.get(i)[2] - spots.get(j)[2]);
+            if (d > far) { far = d; best = new int[]{i, j}; }
+        }
+        if (best == null) return;
+        // SR2 32978's dead trees are tall and thin, branching all the way up (coordinator round 2: make ours bigger, in
+        // proportion to the cave): a trunk 8-9 high, arms 2-3 out turning up 2-3 on alternate sides, a fork at the top
+        for (int k = 0; k < 2; k++) {
+            int[] t = spots.get(best[k]);
+            int x = t[0], z = t[2], top = t[1] + 8 + k, sx = x < cx ? -1 : 1;
+            for (int y = t[1] + 1; y <= top; y++) g.set(x, y, z, "mcslime:ev_charwood_log[axis=y]");
+            // arms: {height above the floor, dx, dz}; in proportion to the taller hall
+            int[][] arms = {{3, sx, 0}, {5, 0, 1}, {6, -sx, 0}, {7, 0, -1}, {top - t[1], sx, 0}, {top - t[1], -sx, 0}};
+            for (int[] a : arms) {
+                int y = t[1] + a[0], ax = x + a[1], az = z + a[2];
+                String axis = a[1] != 0 ? "x" : "z";
+                // out 1-2, then the tip turns up 1-2
+                int len = a[0] >= 7 ? 2 : 3;
+                for (int o = 1; o <= len; o++) {
+                    ax = x + a[1] * o;
+                    az = z + a[2] * o;
+                    if (!"minecraft:cave_air".equals(g.idAt(ax, y, az))) { len = o - 1; break; }
+                    g.set(ax, y, az, "mcslime:ev_charwood_log[axis=" + axis + "]");
+                }
+                if (len == 0) continue;
+                ax = x + a[1] * len;
+                az = z + a[2] * len;
+                for (int up = 1; up <= 2 + (a[0] & 1); up++) {
+                    if (!"minecraft:cave_air".equals(g.idAt(ax, y + up, az))) break;
+                    g.set(ax, y + up, az, "mcslime:ev_charwood_log[axis=y]");
+                }
+            }
+        }
+    }
+
+    /** The floor under (x, z) near {@code base}: the first solid cell from base down to base - 3 with open air over it, or -1. */
+    private static int evFloor(TemplateGrid g, int x, int z, int base) {
+        for (int y = base; y >= base - 3; y--) {
+            String id = g.idAt(x, y, z);
+            if (isOpenOrNull(id)) continue;
+            return "minecraft:cave_air".equals(g.idAt(x, y + 1, z)) && (id.contains("rock") || id.contains("ash")) ? y : -1;
+        }
+        return -1;
     }
 
     // --- 9. SS Gordo Caves (58, 54) ---
