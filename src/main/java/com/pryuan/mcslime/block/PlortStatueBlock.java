@@ -110,4 +110,26 @@ public class PlortStatueBlock extends Block implements EntityBlock {
         }
         return InteractionResult.SUCCESS;
     }
+
+    /**
+     * A pouring statue (the Lava arrival cave's) drips lava at its mouth, so the lava in the cell before its face reads
+     * as coming out of it. The mouth is where PlortStatueRenderer draws it: its face SIZE / 2 out, its mouth
+     * (8 + MOUTH_Y) / 16 of SIZE up, both times the statue's scale.
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof PlortStatueBlockEntity be) || !be.pours()) return;
+        Direction f = state.getValue(FACING);
+        double out = 0.5 * 1.15 * be.getScale() + be.getShift() - 0.05, up = (8 - 0.9) / 16.0 * 1.15 * be.getScale();
+        for (int k = 0; k < 2; k++) {
+            double side = (random.nextDouble() - 0.5) * 0.5;
+            double x = pos.getX() + 0.5 + f.getStepX() * out + f.getStepZ() * side;
+            double z = pos.getZ() + 0.5 + f.getStepZ() * out + f.getStepX() * side;
+            double y = pos.getY() + up + (random.nextDouble() - 0.5) * 0.3;
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.DRIPPING_LAVA, x, y, z, 0, 0, 0);
+        }
+        if (random.nextInt(4) == 0)
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, pos.getX() + 0.5 + f.getStepX() * out,
+                    pos.getY() + up, pos.getZ() + 0.5 + f.getStepZ() * out, 0, 0, 0);
+    }
 }
