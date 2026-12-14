@@ -7220,10 +7220,25 @@ public final class StageCaptureHelper {
                 // #110 follow-ups: the Terrarium's cobalt court from above and from its floor, ruby grass at the Lava floor's steps
                 {203, 102, -136, 219, 80, -149}, {208, 81.62, -149, 228, 85, -150}, {303.5, 64.12, 27.5, 308.5, 62, 33.5},
                 // the Lava Depths' great pipes: the pipe bridge over the river from its south end, the spout from the side (east, below its axis)
-                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5}};
+                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5},
+                // the Lava arrival cave's spout from the side (south, below its axis); the great cave's broken grey-blue bridge
+                {306, 76, 236, 310, 78.5, 225.5}, {319, 70, 9.5, 312.5, 60, 9.5},
+                // the arrival cave's lava statue and its basins, three-quarter front
+                {299, 82, 226.5, 290.5, 79.5, 226.5},
+                // the live spouts from the front at an angle (the lava between its curbs): the great cave's, the arrival cave's, the statue's stair
+                {298.5, 72, 14, 293.5, 69.5, 8}, {303, 80, 230, 308.5, 77.5, 225.5}, {297, 82, 231, 292, 78, 226.5},
+                // the Waterworks arrival cave's three sluices from across the cave, its portal head-on from the cave
+                // (nothing in front of it), and each sluice from the front at an angle (its water between its curbs)
+                {-149, 85, 434.5, -129, 87, 434.5}, {-140, 84, 432, -140, 82, 450},
+                {-137, 88, 442, -130, 85.5, 437.5}, {-137, 88, 439, -130, 85.5, 434.5}, {-137, 88, 436, -130, 85.5, 431.5},
+                // all three sluices at once, ~8 out and ~45 degrees to the wall: rings, openings, troughs and falls
+                {-138, 89, 443, -130, 85, 434.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
-                "lava_pipe_bridge", "lava_spout_pipe"};
+                "lava_pipe_bridge", "lava_spout_pipe",
+                "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue",
+                "lava_spout_close", "lava_arrival_spout_close", "lava_statue_side",
+                "water_sluices", "water_portal_front", "water_sluice1_side", "water_sluice2_side", "water_sluice3_side", "water_sluices_45"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));

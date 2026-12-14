@@ -912,6 +912,9 @@ public final class McSlimeBlocks {
             default -> throw new IllegalArgumentException("brass ring diameter " + diameter);
         };
     }
+    /** The open half-pipe the spouts', sluices' and statue's fluid runs in (user: 「一條圓弧水管」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeTroughBlock> LABYRINTH_PIPE_TROUGH = BLOCKS.registerBlock("labyrinth_pipe_trough",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeTroughBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilyPadBlock> GIANT_LILY_PAD = BLOCKS.registerBlock("giant_lily_pad",
             p -> new com.pryuan.mcslime.block.GiantLilyPadBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.LILY_PAD).noOcclusion()));
     public static final DeferredBlock<Block> LABYRINTH_CORAL_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_coral_block",

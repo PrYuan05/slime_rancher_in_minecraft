@@ -42,6 +42,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         public boolean active;
         public float yaw;
         public float scale = 1.0F;
+        public float shiftX, shiftZ;
         public final net.minecraft.client.renderer.item.ItemStackRenderState plort = new net.minecraft.client.renderer.item.ItemStackRenderState();
     }
 
@@ -62,6 +63,8 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         Direction facing = bs.hasProperty(PlortStatueBlock.FACING) ? bs.getValue(PlortStatueBlock.FACING) : Direction.NORTH;
         state.yaw = facing.toYRot();
         state.scale = be.getScale();
+        state.shiftX = facing.getStepX() * be.getShift();
+        state.shiftZ = facing.getStepZ() * be.getShift();
         state.plort.clear();
         if (state.active && state.species != null && be.getLevel() != null) {
             net.minecraft.world.item.Item item = com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(state.species);
@@ -80,6 +83,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (s.species == null) return;
         poseStack.pushPose();
+        if (s.shiftX != 0.0F || s.shiftZ != 0.0F) poseStack.translate(s.shiftX, 0.0, s.shiftZ);
         if (s.scale != 1.0F) {
             // a bigger statue (L6's avenue) grows from the middle of its block's floor
             poseStack.translate(0.5, 0.0, 0.5);
