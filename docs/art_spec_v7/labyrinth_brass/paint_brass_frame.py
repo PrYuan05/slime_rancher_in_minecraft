@@ -20,11 +20,19 @@
 
 組成（全部 16 texel／格，元素整數座標，一律「背面貼牆」：零件貼在格子的背面，深 4 px）：
 - labyrinth_brass_block（整格）＋ _slab / _stairs / _wall
-- labyrinth_brass_band：4 px 高、4 px 深的帶，facing（6 向，正面朝向）× turn（0 下緣、1 左緣、2 上緣、3 右緣，沿哪一邊貼齊）
+- labyrinth_brass_band：8 px 高、4 px 深的帶（v2：SR2 t=2062 柱箍是寬箍，原本 4 px 太細），facing（6 向，正面朝向）× turn（0 下緣、1 左緣、2 上緣、3 右緣，沿哪一邊貼齊）
   × shape（straight / inner_left / inner_right / outer_left / outer_right，和樓梯同名，給圓塔箍的內外轉角）
 - labyrinth_brass_ring_d2…d5：直徑 2～5 格的圓框，每格一個 cell（只列有銅的格子），facing 6 向。
   圓用 1 px 格的整數判斷（和 Java 的 BrassRingMath.inRing 同一個公式），所以圓框在遊戲裡就是像素圓。
-  d2 的四格剛好是半徑 1 格的 1/4 圓角，和 band 同寬（4 px），可以拼風車葉片那種迴紋針形的邊。
+  d2 的四格剛好是半徑 1 格的 1/4 圓角（4 px 寬）。
+- labyrinth_brass_edge：所有零件側面／頂面共用的橫向拉絲（v2 從 band 貼圖拆出來，band 正面要 8 列）。
+
+v2（2026-12-15，使用者看過 #136 對照圖後「三項都改」）：
+- 銅箍加粗到 8 px，正面剖面＝上緣亮唇、寬的拉絲本體、下方陰影溝、下緣小唇（照 SR2 t=2062 柱箍）。
+- 銅方塊拿掉 gold_block 的 45° 斜光條和四邊斜面框：改成橫向拉絲＋上 1/3 一道橫亮帶，左右無框，
+  橫向拼接成連續的銅板（SR2 銅件的亮面沿長軸走，不是斜的；原本拼起來像木箱）。
+- 紋章框（d ≥ 6）拿掉珠串：中間的凹槽改成平滑的同心溝，溝中一道細亮圈（SR2 t=2037 神殿門框是 2～3 道平滑圈），
+  鉚釘減半。厚度表不變（BrassRingMath.depth 不用改）。
 """
 from __future__ import annotations
 
@@ -45,7 +53,7 @@ ITEX = A / 'textures/item'
 MODELS = A / 'models/block'
 STATES = A / 'blockstates'
 ITEMS = A / 'items'
-BACKUP = Path('.texture_backups/2026-12-14_labyrinth_brass')
+BACKUP = Path('.texture_backups/2026-12-15_labyrinth_brass_v2')
 PREVIEW = Path('build/previews')
 NS = 'mcslime'
 
@@ -91,7 +99,12 @@ def backup_then(path: Path):
             shutil.copy2(path, dst)
 
 
+WRITE = '--write' in sys.argv     # 預設只出預覽到 build/previews；加 --write 才寫入資源
+
+
 def save_png(im: Image.Image, path: Path):
+    if not WRITE:
+        return
     backup_then(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     im.save(path)
@@ -99,6 +112,8 @@ def save_png(im: Image.Image, path: Path):
 
 
 def save_json(obj, path: Path):
+    if not WRITE:
+        return
     backup_then(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(obj, dict) and len(obj.get('elements', ())) > 8:
@@ -133,86 +148,80 @@ def streaks(px, rng, x0, x1, y0, y1, colors, n, lmin=2, lmax=6):
 
 # ================================================================= textures
 def paint_block() -> Image.Image:
-    """整格銅板：gold_block 的 1 px 斜面外框＋內部兩道 45° 斜光帶（亮帶中心 1 px 亮脊、兩側微差緩衝），
-    其餘是固有色與微差交織的大簇；下緣內側兩點銅綠。"""
+    """整格銅板（v2）：平滑的縱向明暗（上亮下暗，金屬面），上 1/3 一道橫向亮脊（高光短條），
+    拉絲只用同階微差（B3/B3b、B4/B4b），不放深色條紋，免得變成木紋；左右不畫框，橫向拼接成連續的銅板。
+    上緣 1 px 亮邊、下緣 1 px 暗邊，下緣兩點銅綠。"""
+    rng = random.Random(9101)
+    rows = [B4b, B4, B5, B5, B4, B4b, B3b, B3, B3, B3b, B3, B3, B3b, B3, B2, B2]
     im = canvas(16, 16, B3)
     px = im.load()
-    for y in range(2, 14):
-        for x in range(2, 14):
-            k = x + (15 - y)          # 斜向座標（左下→右上的帶）
-            c = B3
-            if 9 <= k <= 13:
-                c = B4 if k != 11 else B5
-                if k in (9, 13):
-                    c = B4b if (x + y) % 3 else B4
-            elif 18 <= k <= 20:
-                c = B4 if k == 19 else B3b
-            elif k in (7, 8, 14, 15, 17, 21):
-                c = B3b
-            elif k <= 5 or k >= 24:
-                c = B2 if (x * 7 + y * 3) % 5 == 0 else B3
+    for y, c in enumerate(rows):
+        for x in range(16):
             px[x, y] = c
-    for (x, y) in [(5, 9), (6, 8), (10, 4), (11, 3)]:
-        px[x, y] = B6
-    # 斜面外框（上左亮、下右暗，內側再一圈緩衝）
-    for i in range(16):
-        px[i, 0] = B5
-        px[0, i] = B5
-        px[i, 15] = B1
-        px[15, i] = B1
-    for i in range(1, 15):
-        px[i, 1] = B4b
-        px[1, i] = B4b
-        px[i, 14] = B2
-        px[14, i] = B2
-    px[15, 0] = B3
-    px[0, 15] = B3
-    px[1, 1] = B6
-    px[2, 1] = B6
-    px[1, 2] = B5
-    px[14, 14] = B1
-    px[13, 14] = B1
-    # 銅綠：下緣內側兩小簇，貼著暗邊
-    for (x, y) in [(4, 14), (5, 14), (11, 14), (12, 14)]:
+    micro = {B4: B4b, B4b: B4, B3: B3b, B3b: B3, B2: B3, B5: B4b}   # 同階微差，不放深色條
+    for y in (1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
+        for _ in range(2 if y in (4, 7, 8, 11, 13) else 1):
+            x = rng.randrange(16)
+            for i in range(rng.randint(3, 6)):
+                px[(x + i) % 16, y] = micro[rows[y]]
+    # 打散長條：1~2 px 的同階微差點（拉絲的斷點）
+    for _ in range(48):
+        x, y = rng.randrange(16), rng.randrange(1, 15)
+        c = micro[rows[y]]
+        for i in range(rng.randint(1, 2)):
+            px[(x + i) % 16, y] = c
+    for (x, ln) in [(3, 3), (11, 2)]:
+        for i in range(ln):
+            px[x + i, 2] = B6
+    for (x, y) in [(5, 15), (6, 15), (12, 15)]:
         px[x, y] = P0
-    px[12, 13] = P1
+    px[6, 14] = P1
     return im
 
 
 def paint_band() -> Image.Image:
-    """band 貼圖：第 0~3 列＝帶子正面的剖面（亮緣、亮脊、固有色、暗唇），第 4~15 列＝側面／頂面用的拉絲銅（長條、少量高光）。"""
+    """band 貼圖（v2）：第 0~7 列＝帶子正面的剖面（上緣亮唇、亮部、平滑本體、陰影溝、下緣小唇），
+    拉絲只用同階微差；第 8~15 列不用（填固有色，mipmap 安全）。"""
     rng = random.Random(9102)
+    prof = [B5, B4, B4b, B3b, B3, B2, B1, B3]
     im = canvas(16, 16, B3)
     px = im.load()
-    for x in range(16):
-        px[x, 0] = B4
-        px[x, 1] = B5
-        px[x, 2] = B3
-        px[x, 3] = B1
+    for y, c in enumerate(prof):
+        for x in range(16):
+            px[x, y] = c
     for x in (2, 3, 4, 10, 11):
-        px[x, 1] = B6
-    for x in (6, 7, 14):
-        px[x, 2] = B3b
-    for x in (8, 9):
-        px[x, 0] = B4b
-    px[13, 3] = P0
-    px[14, 3] = P0
-    for g in range(3):
-        y0 = 4 + g * 4
-        rows = [B4, B3b, B3, B2]
-        for dy, c in enumerate(rows):
+        px[x, 0] = B6
+    micro = {B4: B4b, B4b: B4, B3: B3b, B3b: B3}
+    for y in (1, 2, 3, 4):
+        x = rng.randrange(16)
+        for i in range(rng.randint(4, 7)):
+            px[(x + i) % 16, y] = micro[prof[y]]
+    px[13, 6] = P0
+    px[14, 6] = P0
+    px[14, 7] = P1
+    return im
+
+
+def paint_edge() -> Image.Image:
+    """側面／頂面共用的銅（16×16）：上亮下暗的平滑漸層（每 8 列一組），同階微差拉絲與一段亮條，不放深色條紋。"""
+    rng = random.Random(9103)
+    im = canvas(16, 16, B3)
+    px = im.load()
+    grp = [B4, B4b, B3b, B3, B3, B3b, B3, B2]
+    micro = {B4: B4b, B4b: B4, B3: B3b, B3b: B3, B2: B3}
+    for g in range(2):
+        for dy, c in enumerate(grp):
+            y = g * 8 + dy
             for x in range(16):
-                px[x, y0 + dy] = c
-        x = rng.randrange(0, 8)
-        for i in range(rng.randint(5, 8)):
-            px[(x + i) % 16, y0] = B5
-        px[(x + 2) % 16, y0] = B6
-        x = rng.randrange(0, 16)
-        for i in range(rng.randint(3, 5)):
-            px[(x + i) % 16, y0 + 2] = B3b
-        x = rng.randrange(0, 16)
-        for i in range(3):
-            px[(x + i) % 16, y0 + 3] = B1
+                px[x, y] = c
+            if dy in (1, 3, 4, 6):
+                x0 = rng.randrange(16)
+                for i in range(rng.randint(4, 7)):
+                    px[(x0 + i) % 16, y] = micro[c]
+        x0 = rng.randrange(16)
+        for i in range(5):
+            px[(x0 + i) % 16, g * 8] = B5
+        px[(x0 + 2) % 16, g * 8] = B6
     return im
 
 
@@ -368,25 +377,26 @@ def paint_crest(d: int) -> Image.Image:
             elif k >= w - 1 - L:
                 c = step(B4, shade) if k == w - 1 - L else step(B3, shade)
             else:
-                # 珠串帶：最外一列是凸脊下的陰影，其餘每 P px 一顆珠＋1 px 刻痕
+                # v2 平滑同心溝（取代珠串）：最外一列是凸脊下的陰影，中間一道細亮圈，其餘是沿圓周拉絲的固有色
                 j = k - (R + 1)
-                s_arc = (ang_r % (2 * math.pi)) * rmid
+                mid = h // 2
                 if j == 0:
-                    c = step(B2, shade)
-                elif wide and j == h - 1:
-                    c = step(B3, shade)
+                    c = step(B1 if h >= 5 else B2, shade)
+                elif j == mid:
+                    c = B5 if lit > -0.6 else B4b
+                    if 110 <= ang <= 160:
+                        c = B6
+                elif j == mid + 1 and h >= 6:
+                    c = step(B4, shade)
                 else:
-                    q = int(s_arc) % P
-                    if q == P - 1:
-                        c = P0 if 200 <= ang <= 340 else B1
-                    else:
-                        c = beads[q]
-                        if wide and (j == 1 or j == h - 2):
-                            c = step(c, -1)
-                        c = step(c, shade)
+                    c = step(B3 if j < mid else B3b, shade)
+                    if int(ang / 7) % 4 == 0 and c is B3:
+                        c = B3b
+                    if j == h - 1 and 215 <= ang <= 325 and int(ang / 5) % 5 == 0:
+                        c = P0          # 下半圈溝底幾點銅綠
             px[gx, n - 1 - gy] = c
     # 鉚釘：外緣凸脊上，數量照圓周（d ≤ 9 固定 16 顆 2×2；更大的每 4 顆一組按直徑加，凸脊 3 列時 3×3）
-    count = 16 if d <= 9 else 4 * round(16 * d / 7 / 4)
+    count = 8 if d <= 9 else 4 * round(8 * d / 7 / 4)     # v2 減半（使用者：紋章框偏花）
     rr = r - 1 - R / 2
     if R == 2:
         cols = {(0, 1): B6, (1, 1): B4, (0, 0): B2, (1, 0): B1}      # (dx, dy)，dy=1 在上
@@ -469,12 +479,12 @@ def uvd_box(u0, u1, v0, v1, d0, d1):
 
 
 def edge_uv(a, b, s=0):
-    """側面／背面用的拉絲區（band 貼圖第 4~15 列）：a×b 的面，1:1 取樣；太高就轉 90° 讓拉絲沿長軸。"""
-    if b <= 12:
+    """側面／背面用的拉絲（labyrinth_brass_edge，16×16）：a×b 的面，1:1 取樣；比寬還高就轉 90° 讓拉絲沿長軸。"""
+    if b <= a:
         s = min(s % 16, 16 - a)
-        return {"uv": [s, 4, s + a, 4 + b]}
+        return {"uv": [s, 0, s + a, b]}
     s = min(s % 16, 16 - b)
-    return {"uv": [s, 4, s + b, 4 + a], "rotation": 90}
+    return {"uv": [s, 0, s + b, a], "rotation": 90}
 
 
 def box_faces(f, t, front, start=0, skip=()):
@@ -562,12 +572,12 @@ def ring_cell_model(d, cx, cy):
     return {"parent": "minecraft:block/block",
             "textures": {"particle": f"{NS}:block/labyrinth_brass_block",
                          "ring": f"{NS}:block/labyrinth_brass_ring_d{d}",
-                         "edge": f"{NS}:block/labyrinth_brass_band"},
+                         "edge": f"{NS}:block/labyrinth_brass_edge"},
             "elements": els}
 
 
 # ---------------------------------------------------------------- band
-BAND_H = 4
+BAND_H = 8
 
 
 def band_boxes(turn, shape):
@@ -604,7 +614,7 @@ def band_model(turn, shape):
     for i, (kind, u0, u1, v0, v1, d0, d1) in enumerate(band_boxes(turn, shape)):
         f, t = uvd_box(u0, u1, v0, v1, d0, d1)
         lu, lv = u1 - u0, v1 - v0
-        if lu >= lv:                       # 橫條：剖面第 0 列（亮緣）在上
+        if turn % 2 == 0:                  # 橫條（含轉角小柱）：剖面第 0 列（亮緣）在上
             front = {"uv": [16 - u1, 0, 16 - u1 + lu, lv]}
         else:                              # 直條：轉 90°，拉絲沿長軸
             front = {"uv": [v0, 0, v0 + lv, lu], "rotation": 90}
@@ -612,7 +622,7 @@ def band_model(turn, shape):
     return {"parent": "minecraft:block/block",
             "textures": {"particle": f"{NS}:block/labyrinth_brass_block",
                          "band": f"{NS}:block/labyrinth_brass_band",
-                         "edge": f"{NS}:block/labyrinth_brass_band"},
+                         "edge": f"{NS}:block/labyrinth_brass_edge"},
             "elements": els}
 
 
@@ -626,8 +636,10 @@ def write_all():
     # ---- textures
     blk = paint_block()
     band = paint_band()
+    edge = paint_edge()
     save_png(blk, TEX / 'labyrinth_brass_block.png')
     save_png(band, TEX / 'labyrinth_brass_band.png')
+    save_png(edge, TEX / 'labyrinth_brass_edge.png')
     rings = {}
     for d in SIZES:
         rings[d] = paint_ring(d) if d < CREST else paint_crest(d)
@@ -684,15 +696,15 @@ def write_all():
         save_json({"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/labyrinth_brass_ring_d{d}"}},
                   A / 'models/item' / f'labyrinth_brass_ring_d{d}.json')
         print(f'ring d{d}: {len(cells)} cells {cells}')
-    return blk, band, rings
+    return blk, band, rings, edge
 
 
 # ================================================================= preview
-def preview(blk, band, rings):
+def preview(blk, band, rings, edge):
     PREVIEW.mkdir(parents=True, exist_ok=True)
     sc = 6
     panels = []
-    for im in (blk, band):
+    for im in (blk, band, edge):
         panels.append(im.resize((16 * sc, 16 * sc), Image.NEAREST))
     tile = Image.new('RGBA', (48, 48))
     for i in range(3):
@@ -725,6 +737,6 @@ def preview(blk, band, rings):
 
 
 if __name__ == '__main__':
-    blk, band, rings = write_all()
-    preview(blk, band, rings)
-    print(f'wrote {len(written)} files')
+    blk, band, rings, edge = write_all()
+    preview(blk, band, rings, edge)
+    print(f'wrote {len(written)} files' if WRITE else 'preview only (add --write to write assets)')
