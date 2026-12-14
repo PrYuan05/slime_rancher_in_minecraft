@@ -169,6 +169,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: shared Labyrinth brass frames
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vachotbar".equals(CAPTURE_STAGE) || "review_pedia".equals(CAPTURE_STAGE)) {
@@ -322,6 +324,8 @@ public final class StageCaptureHelper {
             tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
+        } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
+            tickStageBrassFrame(mc, server, t);  // material session: brass ring doors d3/d4/d5, hoops, blade loop
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
@@ -9264,6 +9268,102 @@ public final class StageCaptureHelper {
     private static int ssrGround(ServerLevel level, double x, double z) {
         level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    // 材質 session：Labyrinth 共用銅框（MCSLIME_CAPTURE_STAGE=review_brass_frame，參照 SR2 ALl5YeG1MZw t=2037/2040/2062/2159）。
+    // 一面朝南的淡色迷宮磚牆，牆前貼直徑 3、4、5 的銅圓框（中間挖一格門洞），一個用 d2 圓角＋銅帶拼的迴紋針形葉片邊，
+    // 牆前一排銅方塊／半磚／階梯／牆，右邊一座圓塔，上下兩圈銅箍（hoopState 自動接內外轉角）。白天拍 6 張。
+    private static void tickStageBrassFrame(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var pale = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState();
+                var stone = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
+                var dark = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState();
+                for (int x = -20; x <= 22; x++) for (int z = -10; z <= 14; z++) {
+                    for (int y = 0; y <= 14; y++) lv.setBlock(new BlockPos(x, g + y, z), air, 2);
+                    lv.setBlock(new BlockPos(x, g - 1, z), pale, 2);
+                }
+                for (int x = -18; x <= 9; x++) for (int y = 0; y <= 8; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -6), pale, 2);
+                    lv.setBlock(new BlockPos(x, g + y, -7), stone, 2);
+                }
+                // 三個圓框：左下角格的 x，面朝南（觀看者的右手是 +x）
+                int[][] doors = {{3, -16}, {4, -11}, {5, -5}};
+                for (int[] dr : doors) {
+                    int d = dr[0], x0 = dr[1];
+                    var ring = com.pryuan.mcslime.registry.McSlimeBlocks.labyrinthBrassRing(d);
+                    com.pryuan.mcslime.block.LabyrinthBrassRingBlock.place(lv, new BlockPos(x0, g, -5), net.minecraft.core.Direction.SOUTH, ring, 2);
+                    for (int cx = 0; cx < d; cx++) for (int cy = 0; cy < d; cy++) {
+                        if (com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(d, cx, cy) >= 0) continue;
+                        lv.setBlock(new BlockPos(x0 + cx, g + cy, -6), air, 2);
+                        lv.setBlock(new BlockPos(x0 + cx, g + cy, -7), dark, 2);
+                    }
+                }
+                // 迴紋針形的葉片邊：兩端 d2 的左右半圓，中間 4 格上下兩條銅帶
+                var d2 = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_RING_D2.get();
+                var band = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BAND.get();
+                var south = net.minecraft.core.Direction.SOUTH;
+                int lx = 2, ly = g + 5, len = 4;
+                for (int cy = 0; cy < 2; cy++) {
+                    lv.setBlock(new BlockPos(lx, ly + cy, -5), d2.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, south)
+                            .setValue(d2.cellProperty(), com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(2, 0, cy)), 2);
+                    lv.setBlock(new BlockPos(lx + len + 1, ly + cy, -5), d2.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, south)
+                            .setValue(d2.cellProperty(), com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cellIndex(2, 1, cy)), 2);
+                }
+                for (int i = 1; i <= len; i++) {
+                    var bs = band.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.FACING, south);
+                    lv.setBlock(new BlockPos(lx + i, ly, -5), bs.setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 0), 2);
+                    lv.setBlock(new BlockPos(lx + i, ly + 1, -5), bs.setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 2), 2);
+                }
+                // 直的銅帶當門楣：d4 上方一條橫帶，d5 左右兩條直帶
+                for (int x = -11; x <= -8; x++) lv.setBlock(new BlockPos(x, g + 5, -5), band.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.FACING, south).setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN, 0), 2);
+                // 銅方塊一家：方塊、半磚、階梯、牆
+                lv.setBlock(new BlockPos(2, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(3, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_SLAB.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(4, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_STAIRS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+                lv.setBlock(new BlockPos(5, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_WALL.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(6, g, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                lv.setBlock(new BlockPos(6, g + 1, -4), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), 2);
+                // 圓塔（半徑 2.7 的像素圓，9 高），兩圈銅箍
+                int tx = 14, tz = -1;
+                java.util.function.Predicate<BlockPos> isTower = q -> {
+                    int dx = q.getX() - tx, dz = q.getZ() - tz;
+                    return q.getY() >= g && q.getY() <= g + 9 && dx * dx + dz * dz <= 7;
+                };
+                for (int x = tx - 3; x <= tx + 3; x++) for (int z = tz - 3; z <= tz + 3; z++) for (int y = 0; y <= 9; y++) {
+                    var q = new BlockPos(x, g + y, z);
+                    if (isTower.test(q)) lv.setBlock(q, stone, 2);
+                }
+                for (int hy : new int[] {g + 3, g + 7}) {
+                    for (int x = tx - 4; x <= tx + 4; x++) for (int z = tz - 4; z <= tz + 4; z++) {
+                        var q = new BlockPos(x, hy, z);
+                        if (isTower.test(q)) continue;
+                        var st = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.hoopState(band, q, isTower);
+                        if (st != null) lv.setBlock(q, st, 2);
+                    }
+                }
+            });
+        }
+        if (t == 50) setCamera(server, -3.5, gy + 4.2, 11.5, 180.0F, 8.0F);
+        if (t == 100) grab(mc, "bf_1_overview.png");
+        if (t == 110) setCamera(server, -11.0, gy + 2.2, 2.6, 180.0F, 4.0F);
+        if (t == 160) grab(mc, "bf_2_d3_d4.png");
+        if (t == 170) setCamera(server, 2.6, gy + 2.6, 0.8, 135.0F, 4.0F);
+        if (t == 220) grab(mc, "bf_3_d5_angle.png");
+        if (t == 230) setCamera(server, 14.5, gy + 4.5, 7.5, 180.0F, 8.0F);
+        if (t == 280) grab(mc, "bf_4_tower_hoops.png");
+        if (t == 290) setCamera(server, 4.5, gy + 3.6, 1.2, 180.0F, 14.0F);
+        if (t == 340) grab(mc, "bf_5_loop_blocks.png");
+        if (t == 350) setCamera(server, 19.0, gy + 7.5, 4.5, 135.0F, 28.0F);
+        if (t == 400) grab(mc, "bf_6_tower_above.png");
+        if (t == 420) mc.stop();
     }
 
     // 材質 session：熔岩深處的暖色洞穴岩（L1 #93 第 12 輪）。每一格：傳送到熔岩區中心，找最近一片朝空氣的目標牆面，

@@ -449,6 +449,19 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe", McSlimeBlocks.LABYRINTH_PIPE);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_ring", McSlimeBlocks.LABYRINTH_PIPE_RING);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_BEND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_bend", McSlimeBlocks.LABYRINTH_PIPE_BEND);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_brass_block", McSlimeBlocks.LABYRINTH_BRASS_BLOCK);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_brass_stairs", McSlimeBlocks.LABYRINTH_BRASS_STAIRS);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_brass_slab", McSlimeBlocks.LABYRINTH_BRASS_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_brass_wall", McSlimeBlocks.LABYRINTH_BRASS_WALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_BAND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_brass_band", McSlimeBlocks.LABYRINTH_BRASS_BAND);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D2_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d2",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D2.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D3_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d3",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D3.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D4_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d4",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D4.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D5_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d5",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D5.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> GIANT_LILY_PAD_ITEM = ITEMS.registerSimpleBlockItem("giant_lily_pad", McSlimeBlocks.GIANT_LILY_PAD);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral_block", McSlimeBlocks.LABYRINTH_CORAL_BLOCK);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral", McSlimeBlocks.LABYRINTH_CORAL);
