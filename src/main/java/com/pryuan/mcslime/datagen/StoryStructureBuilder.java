@@ -440,7 +440,8 @@ public final class StoryStructureBuilder implements DataProvider {
      * The tunnel leads to a small chamber with the portal to the Grey Labyrinth's lava depths and a map node.
      */
     private static CompoundTag buildEvLabyrinthGate() {
-        int n = 45, h = 22, base = 4;
+        // h 30 (was 22): the hall past the beam door is 1.6 times as high now (user: 洞穴大小可以增大); same footprint
+        int n = 45, h = 30, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         // dressed like the volcanic field it stands in (ash ground with magma cracks), so its foot runs into the land
@@ -482,7 +483,9 @@ public final class StoryStructureBuilder implements DataProvider {
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH);
         String emberBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH;
         // SR2: past the door, a wide dark hall, a raised walkway across its sunk floor to the free-standing gate
-        LabyrinthGateway.annex(g, c, base, 6.5, 10.0, 10.0, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
+        // the hall: 1.5 times as wide (rx 10 -> 15) and 1.6 times as high (10 -> 16) as it was (user, SR2 9:09:38: a
+        // tall wide cave); as deep as before, its north wall at the template's edge
+        LabyrinthGateway.annex(g, c, base, 6.5, EV_HALL_RX, EV_HALL_HIGH, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
                 "mcslime:ev_cave_plate_rock", (x, y, z) -> z <= 11);
         LabyrinthGateway.walkway(g, cx, base, 5, cx - 10, cx - 16, cx + 16, "mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock");
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
@@ -497,6 +500,7 @@ public final class StoryStructureBuilder implements DataProvider {
         g.addGordo(c, base + 1.0, face - 2.0, "boom", "link:ev_boom_gate");
         gordoWall(g, (int) c - 3, base + 1, face - 2, (int) c + 3, base + 7, face, "link:ev_boom_gate");
         evCharredCave(g, c, base, n, h);   // last: only where the chamber's floor is still open
+        evPurpleHall(g, n, h);
         return g.toNbt();
     }
 
@@ -593,6 +597,36 @@ public final class StoryStructureBuilder implements DataProvider {
         return id == null || isOpen(id);
     }
 
+    /** The Ember hall's half-width and height (LabyrinthGateway.annex), 1.5 and 1.6 times round 1's 10 and 10. */
+    static final double EV_HALL_RX = 15.0, EV_HALL_HIGH = 16.0;
+
+    /**
+     * SR2 9:09:38 (t=32978): the cave behind the Ember gate is purple-blue (user: 照 SR2 改成紫藍色, close to Ember
+     * Valley's own). Ember Valley's own stones only: the hall's faces (rock next to its air, z 0-11) stay mostly the
+     * cave plate rock (hue 261) with patches of the dark boulder rock (257) and a few of the light one (274), and the
+     * hall is lit from hidden lights under its roof so the colour reads instead of going black.
+     */
+    private static void evPurpleHall(TemplateGrid g, int n, int h) {
+        int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int x = 0; x < n; x++) for (int y = 0; y < h; y++) for (int z = 0; z <= 11; z++) {
+            String id = g.idAt(x, y, z);
+            if (!"mcslime:ev_cave_plate_rock".equals(id) && !"mcslime:ember_ash_rock".equals(id)) continue;
+            boolean face = false;
+            for (int[] d : side) if ("minecraft:cave_air".equals(g.idAt(x + d[0], y + d[1], z + d[2]))) face = true;
+            if (!face) continue;
+            double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
+            g.set(x, y, z, v > 0.18 ? "mcslime:ember_boulder_rock_dark" : v < -0.45 ? "mcslime:ember_boulder_rock" : "mcslime:ev_cave_plate_rock");
+        }
+        // lights: under the roof every 5 blocks, 2 below the highest air in the column
+        for (int x = 2; x < n; x += 5) for (int z = 1; z <= 11; z += 5) {
+            for (int y = h - 1; y > 6; y--) {
+                if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) continue;
+                if ("minecraft:cave_air".equals(g.idAt(x, y - 2, z))) g.set(x, y - 2, z, "minecraft:light[level=12]");
+                break;
+            }
+        }
+    }
+
     /**
      * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
      * orange-glowing spiky plants at the foot of its walls. Over the chamber behind the Boom Gordo and the dark hall
@@ -604,12 +638,12 @@ public final class StoryStructureBuilder implements DataProvider {
         int cx = (int) c, z1 = (int) c + 1;
         List<int[]> spots = new ArrayList<>();
         int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int x = cx - 10; x <= cx + 10; x++) for (int z = 1; z <= z1; z++) {
+        for (int x = cx - 14; x <= cx + 14; x++) for (int z = 1; z <= z1; z++) {
             if (x < 1 || x >= n - 1 || Math.abs(x - cx) <= 4) continue;   // the walkway's and the doorway's lane
             int fy = evFloor(g, x, z, base);
             if (fy < 0) continue;
             boolean clear = true;
-            for (int y = fy + 1; y <= fy + 6 && clear; y++) if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) clear = false;
+            for (int y = fy + 1; y <= fy + 10 && clear; y++) if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) clear = false;
             int around = 0;
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                 if ("minecraft:cave_air".equals(g.idAt(x + dx, fy + 1, z + dz))) around++;
@@ -631,19 +665,19 @@ public final class StoryStructureBuilder implements DataProvider {
             if (d > far) { far = d; best = new int[]{i, j}; }
         }
         if (best == null) return;
-        // SR2 32978's dead trees are tall and thin, about twice a player's height, branching all the way up (coordinator
-        // round 2: make ours bigger): a trunk 5-6 high, arms stepping out and up on alternate sides, a fork at the top
+        // SR2 32978's dead trees are tall and thin, branching all the way up (coordinator round 2: make ours bigger, in
+        // proportion to the cave): a trunk 8-9 high, arms 2-3 out turning up 2-3 on alternate sides, a fork at the top
         for (int k = 0; k < 2; k++) {
             int[] t = spots.get(best[k]);
-            int x = t[0], z = t[2], top = t[1] + 5 + k, sx = x < cx ? -1 : 1;
+            int x = t[0], z = t[2], top = t[1] + 8 + k, sx = x < cx ? -1 : 1;
             for (int y = t[1] + 1; y <= top; y++) g.set(x, y, z, "mcslime:ev_charwood_log[axis=y]");
-            // arms: {height above the floor, dx, dz}
-            int[][] arms = {{3, sx, 0}, {4, 0, 1}, {5, -sx, 0}, {top - t[1], sx, 0}, {top - t[1], -sx, 0}};
+            // arms: {height above the floor, dx, dz}; in proportion to the taller hall
+            int[][] arms = {{3, sx, 0}, {5, 0, 1}, {6, -sx, 0}, {7, 0, -1}, {top - t[1], sx, 0}, {top - t[1], -sx, 0}};
             for (int[] a : arms) {
                 int y = t[1] + a[0], ax = x + a[1], az = z + a[2];
                 String axis = a[1] != 0 ? "x" : "z";
                 // out 1-2, then the tip turns up 1-2
-                int len = a[0] >= 5 ? 1 : 2;
+                int len = a[0] >= 7 ? 2 : 3;
                 for (int o = 1; o <= len; o++) {
                     ax = x + a[1] * o;
                     az = z + a[2] * o;
@@ -651,7 +685,9 @@ public final class StoryStructureBuilder implements DataProvider {
                     g.set(ax, y, az, "mcslime:ev_charwood_log[axis=" + axis + "]");
                 }
                 if (len == 0) continue;
-                for (int up = 1; up <= 1 + (a[0] & 1); up++) {
+                ax = x + a[1] * len;
+                az = z + a[2] * len;
+                for (int up = 1; up <= 2 + (a[0] & 1); up++) {
                     if (!"minecraft:cave_air".equals(g.idAt(ax, y + up, az))) break;
                     g.set(ax, y + up, az, "mcslime:ev_charwood_log[axis=y]");
                 }
