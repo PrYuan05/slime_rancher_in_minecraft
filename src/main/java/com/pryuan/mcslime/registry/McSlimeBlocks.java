@@ -703,6 +703,12 @@ public final class McSlimeBlocks {
     /** The rainbow in a Grey Labyrinth gateway arch, lit by the beam receiver's flag (RainbowArch). */
     public static final DeferredBlock<com.pryuan.mcslime.block.RainbowArchVeilBlock> RAINBOW_ARCH_VEIL =
             BLOCKS.registerBlock("rainbow_arch_veil", com.pryuan.mcslime.block.RainbowArchVeilBlock::new);
+    /** Grey Labyrinth windmill hub (SR2 labyWindmill02): the axle on a tower face; its block entity's renderer turns three
+     *  gold openwork blades (3-block radius) in front of it. Terrain's windmill towers place it, FACING out of the wall. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWindmillHubBlock> LABYRINTH_WINDMILL_HUB = BLOCKS.registerBlock("labyrinth_windmill_hub",
+            p -> new com.pryuan.mcslime.block.LabyrinthWindmillHubBlock(p.mapColor(MapColor.GOLD).strength(2.0F, 6.0F)
+                    .sound(SoundType.COPPER).noOcclusion(),
+                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(4, 4, 15, 12, 12, 16), Block.box(6, 6, 8, 10, 10, 15))));
     /** The rainbow arch's keystone: labyrinth stone carved with a slime's face (unbreakable, like the other labyrinth bricks). */
     public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
             BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
@@ -849,6 +855,63 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 16.0));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBendBlock> LABYRINTH_PIPE_BEND = BLOCKS.registerBlock("labyrinth_pipe_bend",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeBendBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    // ---- Shared Labyrinth brass frame pieces (SR2 ALl5YeG1MZw t=2037 round door frames, 2040/2062 hoops, 2159 windmill
+    // edges). Textures and models: docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py.
+    public static final DeferredBlock<Block> LABYRINTH_BRASS_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_brass_block",
+            p -> p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_BRASS_STAIRS = BLOCKS.registerBlock("labyrinth_brass_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_BRASS_BLOCK.get().defaultBlockState(), p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_BRASS_SLAB = BLOCKS.registerBlock("labyrinth_brass_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_BRASS_WALL = BLOCKS.registerBlock("labyrinth_brass_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).forceSolidOn()));
+    /** 4 px band against a face: tower and pillar hoops, blade edges ({@link com.pryuan.mcslime.block.LabyrinthBrassBandBlock#hoopState}). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassBandBlock> LABYRINTH_BRASS_BAND = BLOCKS.registerBlock("labyrinth_brass_band",
+            p -> new com.pryuan.mcslime.block.LabyrinthBrassBandBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** Round frames 2–9 blocks across (6–9: crest frames), one block per cell ({@link com.pryuan.mcslime.block.LabyrinthBrassRingBlock#place}). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D2 = BLOCKS.registerBlock("labyrinth_brass_ring_d2",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(2, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D3 = BLOCKS.registerBlock("labyrinth_brass_ring_d3",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(3, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D4 = BLOCKS.registerBlock("labyrinth_brass_ring_d4",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(4, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D5 = BLOCKS.registerBlock("labyrinth_brass_ring_d5",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(5, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D6 = BLOCKS.registerBlock("labyrinth_brass_ring_d6",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(6, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D7 = BLOCKS.registerBlock("labyrinth_brass_ring_d7",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(7, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D8 = BLOCKS.registerBlock("labyrinth_brass_ring_d8",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(8, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D9 = BLOCKS.registerBlock("labyrinth_brass_ring_d9",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(9, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D11 = BLOCKS.registerBlock("labyrinth_brass_ring_d11",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(11, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D13 = BLOCKS.registerBlock("labyrinth_brass_ring_d13",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(13, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D15 = BLOCKS.registerBlock("labyrinth_brass_ring_d15",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(15, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D17 = BLOCKS.registerBlock("labyrinth_brass_ring_d17",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(17, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
+    /** The brass ring block for a diameter of 2–9, 11, 13, 15 or 17 blocks (6 and up are crest frames). */
+    public static com.pryuan.mcslime.block.LabyrinthBrassRingBlock labyrinthBrassRing(int diameter) {
+        return switch (diameter) {
+            case 2 -> LABYRINTH_BRASS_RING_D2.get();
+            case 3 -> LABYRINTH_BRASS_RING_D3.get();
+            case 4 -> LABYRINTH_BRASS_RING_D4.get();
+            case 5 -> LABYRINTH_BRASS_RING_D5.get();
+            case 6 -> LABYRINTH_BRASS_RING_D6.get();
+            case 7 -> LABYRINTH_BRASS_RING_D7.get();
+            case 8 -> LABYRINTH_BRASS_RING_D8.get();
+            case 9 -> LABYRINTH_BRASS_RING_D9.get();
+            case 11 -> LABYRINTH_BRASS_RING_D11.get();
+            case 13 -> LABYRINTH_BRASS_RING_D13.get();
+            case 15 -> LABYRINTH_BRASS_RING_D15.get();
+            case 17 -> LABYRINTH_BRASS_RING_D17.get();
+            default -> throw new IllegalArgumentException("brass ring diameter " + diameter);
+        };
+    }
     public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilyPadBlock> GIANT_LILY_PAD = BLOCKS.registerBlock("giant_lily_pad",
             p -> new com.pryuan.mcslime.block.GiantLilyPadBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.LILY_PAD).noOcclusion()));
     public static final DeferredBlock<Block> LABYRINTH_CORAL_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_coral_block",
@@ -936,6 +999,14 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_ORANGE).replaceable().noCollision().instabreak()
                     .sound(SoundType.GRASS).lightLevel(s -> 10).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+
+    // --- L6: the Impossible Sky's wheel window, which is the door the deck chain's beam puzzle opens
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWheelDoorBlock> LABYRINTH_WHEEL_DOOR =
+            BLOCKS.registerBlock("labyrinth_wheel_door", com.pryuan.mcslime.block.LabyrinthWheelDoorBlock::new);
+
+    // --- L6: the Strand court's barred doors and windows, a still cell of the Sky Shadow doors' bronze grille
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock> LABYRINTH_BRONZE_GRILLE =
+            BLOCKS.registerBlock("labyrinth_bronze_grille", com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock::new);
 
     private McSlimeBlocks() {}
 }
