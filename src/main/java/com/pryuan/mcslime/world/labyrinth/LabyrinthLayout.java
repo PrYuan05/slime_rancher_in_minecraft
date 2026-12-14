@@ -167,7 +167,12 @@ public final class LabyrinthLayout {
         COBALT_GRASS, COBALT_LEAVES,
         // L1 Lava plants in the mod's own blocks (user: 改成多用模組內的方塊): the lava plant (brightest), Ember Valley's
         // amber tuft, and the ember grass laid under a clump
-        LAVA_PLANT, AMBER_TUFT, EMBER_TURF;
+        LAVA_PLANT, AMBER_TUFT, EMBER_TURF,
+        // the open half-pipe the spouts', sluices' and statue's fluid runs in (labyrinth_pipe_trough), by part and the
+        // way to the pipe's centre line (N, E, S, W): the 2-wide channel's side, corner and bottom, the 1-wide one's
+        TROUGH_SIDE_N, TROUGH_SIDE_E, TROUGH_SIDE_S, TROUGH_SIDE_W, TROUGH_CORNER_N, TROUGH_CORNER_E, TROUGH_CORNER_S, TROUGH_CORNER_W,
+        TROUGH_BOTTOM_N, TROUGH_BOTTOM_E, TROUGH_BOTTOM_S, TROUGH_BOTTOM_W, TROUGH_NSIDE_N, TROUGH_NSIDE_E, TROUGH_NSIDE_S, TROUGH_NSIDE_W,
+        TROUGH_NCORNER_N, TROUGH_NCORNER_E, TROUGH_NCORNER_S, TROUGH_NCORNER_W, TROUGH_NBOTTOM_N, TROUGH_NBOTTOM_E, TROUGH_NBOTTOM_S, TROUGH_NBOTTOM_W;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -203,7 +208,7 @@ public final class LabyrinthLayout {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
                     && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY && this != AZALEA && this != AZALEA_FLOWERING
-                    && this != EMBER_SHRUB && this != COBALT_LEAVES;
+                    && this != EMBER_SHRUB && this != COBALT_LEAVES && !name().startsWith("TROUGH_");
         }
     }
 
@@ -238,6 +243,12 @@ public final class LabyrinthLayout {
     }
 
     public static Mat paveStair(Dir facing) { return Mat.values()[Mat.PAVE_STAIR_N.ordinal() + facing.ordinal()]; }
+
+    /** Half-pipe parts, in the order of LabyrinthPipeTroughBlock.Part: side, corner, bottom, then the narrow three. */
+    static final int TROUGH_SIDE = 0, TROUGH_CORNER = 1, TROUGH_BOTTOM = 2, TROUGH_NARROW = 3;
+
+    /** A piece of the open half-pipe: {@code part} (TROUGH_*, + TROUGH_NARROW for the 1-wide pipe), {@code toCentre} the way to its centre line. */
+    public static Mat trough(int part, Dir toCentre) { return Mat.values()[Mat.TROUGH_SIDE_N.ordinal() + 4 * part + toCentre.ordinal()]; }
 
     /**
      * Round 10 (SR2's pierced balustrade, user-approved from the footage review): a low stone rail two high, pierced
@@ -360,7 +371,7 @@ public final class LabyrinthLayout {
     }
     /**
      * Boxes {x0, y0, z0, x1, y1, z1} round each spout's trough and the statue's stair that no dressing touches (coordinator
-     * after the curbed-outlet shots): the curbs stay the zone's trim brick (no magma, no warm stone) and nothing grows on
+     * after the curbed-outlet shots): the half-pipes stay clean metal (no magma, no warm stone) and nothing grows on
      * or beside them, so nothing reads as fluid spreading sideways.
      */
     private final List<int[]> channelGuards = new ArrayList<>();
@@ -1354,7 +1365,7 @@ public final class LabyrinthLayout {
      * the statue (STATUE_*), its mouth's lava falling into an upper basin, which spills through a notch in its lip into
      * a lower, wider one on the floor. The cells round the statue's body are kept clear.
      */
-    private static Mat statueBasins(int u, int v, int h, ZonePalette p) {
+    private static Mat statueBasins(Frame f, int u, int v, int h, ZonePalette p) {
         if (u < STATUE_U - 2 || u > STATUE_U + 2 || v < STATUE_V - 1 || v > STATUE_V + 8 || h < 1 || h > STATUE_H + 3) return null;
         final int B = BASIN_H;
         int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
@@ -1367,48 +1378,49 @@ public final class LabyrinthLayout {
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
         if (adu > 1) return null;
-        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流（像是階梯旁加上左右有地板門檔水這樣」 - the lava runs down a
-        // 1-wide stair from the mouth, a curb wall on each side of every step: the mouth's chute (dv 2, curbs up to the
-        // mouth), the upper step (dv 2..4, lava at B), the drop (dv 5) and the lower step (dv 5..7, lava at 2), a rim
+        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流（像是階梯旁加上左右有地板門檔水這樣」, then 「一條圓弧水管」 - the lava
+        // runs down a 1-wide stair from the mouth in open half-pipes (labyrinth_pipe_trough, narrow): a short one at the
+        // mouth (dv 2, its arc walls on the chute's stone cheeks), the upper step's (dv 2..4, lava at B, on a stone
+        // pedestal), the drop (dv 5, open) and the lower step's (dv 5..7, lava at 2, on the floor), a rim at its end
+        Dir toCentre = f.alongU(du < 0 ? 1 : -1);
+        Mat side = trough(TROUGH_NARROW + TROUGH_SIDE, toCentre), corner = trough(TROUGH_NARROW + TROUGH_CORNER, toCentre);
+        Mat bottom = trough(TROUGH_NARROW + TROUGH_BOTTOM, f.alongU(1));
         if (dv == 2 && h > B) {
             if (du == 0) return h == STATUE_H + 1 ? Mat.LAVA : h <= STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
-            return h <= STATUE_H + 1 ? p.wall() : Mat.AIR;
+            return h == STATUE_H + 1 ? side : h <= STATUE_H ? p.wall() : Mat.AIR;
         }
-        if (h == 1) return p.wall();                                                         // the floor under it all
         if (dv >= 2 && dv <= 4) {                                                            // the upper step
-            if (du == 0) return h == B ? Mat.LAVA : h < B ? p.wall() : Mat.AIR;
-            return h <= B + 1 ? p.wall() : Mat.AIR;
+            if (h == B) return du == 0 ? Mat.LAVA : side;
+            if (h == B - 1) return du == 0 ? bottom : corner;
+            return h < B - 1 ? p.wall() : Mat.AIR;
         }
         if (dv >= 5 && dv <= 7) {                                                            // the drop and the lower step
-            if (du == 0) return h == 2 ? Mat.LAVA : dv == 5 && h <= B ? Mat.FALL_LAVA : Mat.AIR;
-            return h <= (dv == 5 ? B + 1 : 3) ? p.wall() : Mat.AIR;
+            if (h == 2) return du == 0 ? Mat.LAVA : side;
+            if (h == 1) return du == 0 ? bottom : corner;
+            return du == 0 && dv == 5 && h <= B ? Mat.FALL_LAVA : Mat.AIR;
         }
+        if (h == 1) return p.wall();                                                         // the floor under the rim
         if (dv == 8) return h == 2 ? p.wall() : Mat.AIR;                                     // the lower step's front rim
         return null;
     }
 
     /**
-     * A spout's channel (user: lava and water only run forward from a mouth, curbs on both sides, like a stair's side
-     * walls): {@code du} is the frame u from the pipe's first column (0 and 1 the channel), {@code dvm} the cells forward
-     * of the mouth (0 the mouth's lower row, 1 a trough beyond it, 2 the sheet), {@code dh} the height over the mouth's
-     * lower row. The source fills the mouth and trough on a floor between two curbs; it spills off the trough's end and
-     * falls {@code drop} cells. Null outside it.
+     * A spout's channel (user: lava and water only run forward from a mouth, in 「一條圓弧水管」, an open half-pipe whose
+     * arc walls hold it in on both sides): {@code du} is the frame u from the pipe's first column (0 and 1 the channel),
+     * {@code dvm} the cells forward of the mouth (0 the mouth's lower row, 1 a trough beyond it, 2 the sheet), {@code dh}
+     * the height over the mouth's lower row. The source fills the mouth and trough in the half-pipe (labyrinth_pipe_trough,
+     * the pipe's own metal); it spills off the trough's end and falls {@code drop} cells. Null outside it.
      */
-    /**
-     * The spouts' curbs (user: 「熔岩管水閘口兩側的擋邊可以不要是完整方塊或者讓他透明嗎?」): clear glass by default, so the
-     * curbs all but vanish and the fluid still runs only forward; {@code MCSLIME_CURB_VARIANT=slab} gives the trim's bottom
-     * slab instead (version B, for the comparison shots: flowing fluid never enters a slab, only a water source could
-     * waterlog one). The statue's stair keeps its brick walls.
-     */
-    static final Mat SPOUT_CURB = "slab".equalsIgnoreCase(System.getenv("MCSLIME_CURB_VARIANT")) ? Mat.SLAB : Mat.GLASS;
-
-    static Mat spoutChannel(int du, int dvm, int dh, int drop, Mat src, Mat fall, Mat floor) {
-        Mat curb = SPOUT_CURB;
+    static Mat spoutChannel(Frame f, int du, int dvm, int dh, int drop, Mat src, Mat fall) {
         boolean in = du == 0 || du == 1, side = du == -1 || du == 2;
         if (dvm == 0 || dvm == 1) {
             if (in && dh == 0) return src;
-            if ((in || side) && dh == -1) return floor;                                      // the trough's floor (the zone's trim)
-            if (side && dh == 0) return curb;                                                // its curbs
+            // the open half-pipe round it (user: 「一條圓弧水管」; the arcs' centre on the fluid's top, on the channel's
+            // centre line): its arc walls beside the fluid and under them, its bottom under the fluid
+            Dir toCentre = f.alongU(du <= 0 ? 1 : -1);
+            if (in && dh == -1) return trough(TROUGH_BOTTOM, toCentre);
+            if (side && dh == 0) return trough(TROUGH_SIDE, toCentre);
+            if (side && dh == -1) return trough(TROUGH_CORNER, toCentre);
             return null;
         }
         if (dvm == 2 && in && dh <= 0 && dh >= -drop) return fall;
@@ -1437,7 +1449,7 @@ public final class LabyrinthLayout {
             sl[1] = Math.min(caveWallV(f, sl[0], 1, F, SLUICE_H, seed), caveWallV(f, sl[0] + 1, 1, F, SLUICE_H, seed));
             pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H));   // 2 out of the wall, 1 in
             for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H);
-            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1] - 2, F + SLUICE_H - 1, F + SLUICE_H + 1);   // no coral on the curbs
+            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1] - 2, F + SLUICE_H - 1, F + SLUICE_H + 1);   // no coral on the half-pipe
         }
         if (!lava) {
             int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
@@ -1467,13 +1479,13 @@ public final class LabyrinthLayout {
                     || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 2), 2) <= 6.25);
             for (int[] sl : sluices) pool |= Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25;
             // the sluices: each source in its ring mouth's lower row (the pipe is drawn only into air, so the mouth
-            // stays open there, the ring's upper half a lip over it) and a trough beyond, curbed both sides (user:
+            // stays open there, the ring's upper half a lip over it) and a trough beyond in its open half-pipe (user:
             // only forward, like a stair's side walls), the 2-wide sheet falling off the trough's end into its pool;
             // the generator ticks them (liveFluids) so the water really pours
             for (int[] sl : sluices) {
                 int vm = sl[1] - 2;
                 if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm || v < vm - 2) continue;
-                Mat sm = spoutChannel(u - sl[0], vm - v, y - F - SLUICE_H, SLUICE_H, Mat.WATER, Mat.FALL_WATER, p.trim());
+                Mat sm = spoutChannel(f, u - sl[0], vm - v, y - F - SLUICE_H, SLUICE_H, Mat.WATER, Mat.FALL_WATER);
                 if (sm != null) return sm;
             }
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
@@ -1481,17 +1493,17 @@ public final class LabyrinthLayout {
             // #93 round 8's lava down the east wall at u 14-15, now a short great pipe out of the wall with a round ring
             // mouth, lava spilling from it as a 2-wide sheet into a round pool (SR2 9:10:40 t=33040, right: a round
             // ring-mouthed pipe shooting lava down)
-            // its source in the mouth's lower row (the ring's upper half over it) and a trough beyond, curbed both sides,
+            // its source in the mouth's lower row (the ring's upper half over it) and a trough beyond in its open half-pipe,
             // the sheet falling off the trough's end
             if (lava && u >= 13 && u <= 16 && v <= ARRIVAL_SPOUT_V && v >= ARRIVAL_SPOUT_V - 2) {
-                Mat sm = spoutChannel(u - 14, ARRIVAL_SPOUT_V - v, y - F - ARRIVAL_SPOUT_H, ARRIVAL_SPOUT_H, Mat.LAVA, Mat.FALL_LAVA, p.trim());
+                Mat sm = spoutChannel(f, u - 14, ARRIVAL_SPOUT_V - v, y - F - ARRIVAL_SPOUT_H, ARRIVAL_SPOUT_H, Mat.LAVA, Mat.FALL_LAVA);
                 if (sm != null) return sm;
             }
             // the slime statue across from it (t=33040, left: a round slime face, ears up, pouring lava from its open
             // mouth into a stepped stone basin): on a plinth against the west wall, its lava falling into an upper
             // basin that spills into a lower one; the statue itself is a gateless plort statue (lava())
             if (lava) {
-                Mat st = statueBasins(u, v, y - F, p);
+                Mat st = statueBasins(f, u, v, y - F, p);
                 if (st != null) return st;
             }
             double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 9);
@@ -4206,9 +4218,9 @@ public final class LabyrinthLayout {
             // right: a round pipe mouth with a thick ring shooting lava; 9:11:34 t=33094, left: a ring-faced outlet
             // pouring lava), lava spilling from it and falling as a 2-wide sheet into the river
             // its source in the mouth's lower row (the pipe is drawn only into air, so the mouth stays open there, the
-            // ring's upper half a lip over it) and a trough beyond, curbed both sides; the sheet falls off its end
+            // ring's upper half a lip over it) and a trough beyond in its open half-pipe; the sheet falls off its end
             if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && v <= SPOUT_V && v >= SPOUT_V - 2) {
-                Mat sm = spoutChannel(u - SPOUT_U, SPOUT_V - v, h - SPOUT_H, SPOUT_H - RIVER_H - 1, Mat.LAVA, Mat.FALL_LAVA, p.trim());
+                Mat sm = spoutChannel(f, u - SPOUT_U, SPOUT_V - v, h - SPOUT_H, SPOUT_H - RIVER_H - 1, Mat.LAVA, Mat.FALL_LAVA);
                 if (sm != null) return sm;
             }
             if (fk == 2) {

@@ -232,6 +232,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         ArchStoneBlock.Part[] parts = {ArchStoneBlock.Part.R1, ArchStoneBlock.Part.R2_SIDE, ArchStoneBlock.Part.R2_TOP};
         for (int pi = 0; pi < 3; pi++) for (int fi = 0; fi < 4; fi++)
             m.put(arches[pi][fi], arch.setValue(ArchStoneBlock.FACING, faces[fi]).setValue(ArchStoneBlock.PART, parts[pi]));
+        // the open half-pipe, by part and the way to its centre line
+        BlockState trough = McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get().defaultBlockState();
+        com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.Part[] troughParts = com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.Part.values();
+        for (int pi = 0; pi < troughParts.length; pi++) for (LabyrinthLayout.Dir d : LabyrinthLayout.Dir.values())
+            m.put(LabyrinthLayout.trough(pi, d), trough.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.FACING, dir(d))
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.PART, troughParts[pi]));
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue

@@ -375,6 +375,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_PIPE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_RING_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_BEND_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_TROUGH_ITEM.get());
                         out.accept(McSlimeItems.GIANT_LILY_PAD_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_ITEM.get());
