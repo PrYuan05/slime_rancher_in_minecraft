@@ -234,7 +234,6 @@
 
 ## 9. 測試
 - **單元測試**：`./gradlew.bat build` 約 4–5 分鐘，目前約 260 個。
-  - 已知失敗：`M5ProgressionAndArchipelagoTest` 的 `allElevenStoryStructureNbts`（conservatory_hub 沒有挖空）。
 - **迷宮主要測試**：`src/test/java/…/world/labyrinth/LabyrinthLayoutTest.java`。
   - 工具：`walk(start, mechsSolid)` 和 `walk(start, Set<Long> closed)` 做步行洪水填充（上 1 格、下 3 格），另有 `cellsOf(Mech)`、`standable`、`reached`。
 - **GameTest**：`./gradlew.bat runGameTestServer`，log 要有 `All 60 required tests passed`。
