@@ -6746,15 +6746,18 @@ public final class StageCaptureHelper {
         l1Shots = new double[][]{
                 lookAt(-139.5, 81.62, 449.5, -152, 82.2, 442.5), lookAt(-157.5, 81.62, 442.5, -193, 84, 442.5),
                 lookAt(-171.5, 81.62, 442.5, -195, 86, 430), lookAt(-158.5, 118, 497.5, -198, 84, 432),
-                lookAt(-193.5, 81.62, 433.5, -193, 88, 462), lookAt(-193.5, 88.62, 447.5, -193, 89.5, 453),
-                lookAt(-169.5, 85.62, 446.5, -195, 92, 424), lookAt(-182.5, 81.62, 450.5, -173, 85, 450.5),
-                lookAt(-177.5, 85.62, 416.5, -191, 82, 404), lookAt(-191.5, 81.62, 398.5, -191, 85.5, 390),
+                lookAt(-193.5, 81.62, 433.5, -193, 88, 462), lookAt(-193.5, 88.62, 446.5, -193, 90, 453),
+                lookAt(-194.5, 84.62, 445.5, -195, 90, 424), lookAt(-182.5, 81.62, 451.5, -173, 86, 451),
+                lookAt(-177.5, 85.62, 416.5, -191, 82, 404), lookAt(-188.5, 84.62, 401.5, -191, 87, 390),
                 lookAt(-236.5, 101.62, 487.5, -210, 83, 476), lookAt(-212.5, 97, 503.5, -222, 90, 481),
-                lookAt(-201.5, 88.62, 411.5, -247, 98, 401), lookAt(-226.5, 100.62, 430.5, -251, 100, 428),
-                lookAt(-145.5, 81.62, 444.5, -170, 82.2, 442.5)};
+                lookAt(-200.5, 95.62, 412.5, -247, 104, 400), lookAt(-222.5, 108.62, 432.5, -251, 106, 428),
+                lookAt(-145.5, 81.62, 444.5, -170, 82.2, 442.5), lookAt(-176.5, 86.62, 446.5, -193, 89, 462),
+                lookAt(-183.5, 81.62, 440.5, -183, 82.5, 433), lookAt(-205.5, 81.62, 413.5, -207, 82.5, 420),
+                lookAt(-203.5, 82.62, 441.5, -257, 78, 428)};
         l1Names = new String[]{"strand_cave_to_tunnel", "strand_tunnel_exit", "strand_bridge", "strand_overview",
                 "strand_temple", "strand_temple_door", "strand_towers", "strand_spout", "strand_plaza", "strand_gem_door",
-                "strand_jump_route", "strand_jump_side", "strand_mills", "strand_mill_close", "strand_tunnel_mouth"};
+                "strand_jump_route", "strand_jump_side", "strand_mills", "strand_mill_close", "strand_tunnel_mouth", "strand_temple_3q",
+                "strand_tower_a_door", "strand_tower_b_door", "strand_mill_tower"};
     }
 
     /**

@@ -167,7 +167,9 @@ public final class LabyrinthLayout {
         COBALT_GRASS, COBALT_LEAVES,
         // L1 Lava plants in the mod's own blocks (user: 改成多用模組內的方塊): the lava plant (brightest), Ember Valley's
         // amber tuft, and the ember grass laid under a clump
-        LAVA_PLANT, AMBER_TUFT, EMBER_TURF;
+        LAVA_PLANT, AMBER_TUFT, EMBER_TURF,
+        // L6 Strand court: the red-brown planter by the plaza (SR2 2064; Ember Valley's red clay)
+        CLAY_RED;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -3735,11 +3737,24 @@ public final class LabyrinthLayout {
     public static final double SC_DISC_R = 3.0, SC_TOP_R = 4.5;
     /** The three windmills (SR2 2080 and 2159-2160: three on stone towers far to the north-west): tower axes {x, z}. */
     public static final int[][] SC_MILLS = {{-247, 400}, {-257, 428}, {-235, 372}};
-    static final double SC_MILL_R = 4.5;
-    /** The tower's foot (on its pillar out of the clouds), its height to the finial's top, the hub's height over the foot. */
-    static final int SC_MILL_BASE = 85, SC_MILL_H = 25, SC_MILL_HUB_H = 15;
-    /** Coordinator: the rotor at scale 3 (17 across, tip radius 8.6); the axle housing 5 in front of the axis, the hub 6. */
-    static final int SC_MILL_SCALE = 3, SC_MILL_HOUSING = 5;
+    /**
+     * The tower's radius at its top (11 across) and at its foot in the clouds (15 across; coordinator, round 2: a stone
+     * tower with some weight to it, wider at its foot, banded, a ledge at its middle - not a column - from the cloud sea
+     * up to about y 105, the rotor over it).
+     */
+    static final double SC_MILL_R = 5.5, SC_MILL_FOOT_R = 7.5;
+    /**
+     * The tower's foot (on its pillar out of the clouds), the top of its axle housing, the hub's height over the foot:
+     * SR2 2080/2159 has the rotor on top of the tower, its axle out over the dome (coordinator, round 2), so a bronze mast
+     * rises from the dome's crown and the axle runs out from it 3 over the dome to the housing.
+     */
+    static final int SC_MILL_BASE = 85, SC_MILL_H = 27, SC_MILL_HUB_H = 26;
+    /**
+     * The rotor's scale: 4, 23 across (tip radius 11.5; coordinator: 17 is the least, the user wants them very big; scale
+     * 3 was 17.25, 1.5 times the tower); the axle housing 6 in front of the axis, the hub 7, clear of the gold rings.
+     * The three towers are 28 apart north to south, so their rotors (23) never overlap.
+     */
+    static final int SC_MILL_SCALE = 4, SC_MILL_HOUSING = 6;
     static final double SC_MILL_REACH = 2.875 * SC_MILL_SCALE;
     /** Building axes {x, z}. */
     public static final int[] SC_TEMPLE = {-193, 462}, SC_TOWER_A = {-183, 428}, SC_TOWER_B = {-207, 424},
@@ -3768,9 +3783,9 @@ public final class LabyrinthLayout {
         add(SC_TEMPLE[0] - 10, SC_F, SC_TEMPLE[1] - 21, SC_TEMPLE[0] + 10, SC_F + 19, SC_TEMPLE[1] + 10, LabyrinthLayout::scTempleCell);
         add(SC_TOWER_A[0] - 7, SC_F, SC_TOWER_A[1] - 7, SC_TOWER_A[0] + 7, SC_F + 30, SC_TOWER_A[1] + 7, LabyrinthLayout::scTowerACell);
         add(SC_TOWER_B[0] - 6, SC_F, SC_TOWER_B[1] - 6, SC_TOWER_B[0] + 6, SC_F + 22, SC_TOWER_B[1] + 6, LabyrinthLayout::scTowerBCell);
-        add(SC_GEM[0] - 6, SC_F, SC_GEM[1] - 6, SC_GEM[0] + 6, SC_F + 18, SC_GEM[1] + 6, LabyrinthLayout::scGemCell);
+        add(SC_GEM[0] - 6, SC_F, SC_GEM[1] - 6, SC_GEM[0] + 6, SC_F + 20, SC_GEM[1] + 6, LabyrinthLayout::scGemCell);
         add(SC_PLAZA[0] - 13, SC_F, SC_PLAZA[1] - 10, SC_PLAZA[0] + 13, SC_F + 16, SC_PLAZA[1] + 10, LabyrinthLayout::scPlazaCell);
-        add(-178, SC_F, 446, SC_EAST, SC_F + 10, 456, LabyrinthLayout::scSpoutCell);
+        add(-178, SC_F, 446, SC_EAST, SC_F + 11, 456, LabyrinthLayout::scSpoutCell);
         add(X0, SC_F - 1, 440, X1, SC_F + 5, 444, (x, y, z) -> {
             Mat[] col = was[x - X0][z - 440];
             boolean floor = col[SC_F] != null, rock = col[SC_F + 2] != null;
@@ -3791,7 +3806,7 @@ public final class LabyrinthLayout {
         // the windmills: a slate pillar out of the clouds, a round banded tower, the hub on its east face
         for (int[] m : SC_MILLS) {
             int cx = m[0], cz = m[1];
-            add(cx - 7, WALL_FOOT, cz - 7, cx + 7, SC_MILL_BASE + SC_MILL_H, cz + 7, (x, y, z) -> scMillCell(x - cx, y, z - cz));
+            add(cx - 9, WALL_FOOT, cz - 9, cx + 9, SC_MILL_BASE + SC_MILL_H, cz + 9, (x, y, z) -> scMillCell(x - cx, y, z - cz));
             windmillHubs.add(new WindmillHub(cx + SC_MILL_HOUSING + 1, SC_MILL_BASE + SC_MILL_HUB_H, cz, Dir.EAST, SC_MILL_SCALE, SC_MILL_REACH));
         }
         // the jump route: the island's bloom, the discs, the top
@@ -3846,9 +3861,10 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * The temple (SR2 2036-2038): a round drum 18 across on a podium 7 high, its walls 11 high over the podium in the
+     * The temple (SR2 2036-2038): a round drum 19 across on a podium 7 high, its walls 11 high over the podium in the
      * pink ashlar, a cornice and a flat roof (its dome is not in the footage); on the north a porch on two columns over
-     * the round door (bronze frame, green copper leaf, 3 across) and 7 steps down to the path; two cypresses east of it.
+     * the round door (round 2: a bronze ring 7 across round a green copper leaf 5 across, so it reads round in blocks;
+     * SR2's is about 3 across) and 7 steps down to the path; two cypresses east of it.
      */
     private static Mat scTempleCell(int x, int y, int z) {
         int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], dx = x - tx, dz = z - tz, h = y - SC_F;
@@ -3864,25 +3880,25 @@ public final class LabyrinthLayout {
             return h < k ? Mat.PALE : h == k ? paveStair(Dir.SOUTH) : h <= k + 3 ? Mat.AIR : null;
         }
         boolean porch = Math.abs(dx) <= 4 && dz >= -13 && dz <= -10;
-        // the door: on the drum's north face, its middle 9.5 up (sill at the porch floor's top)
-        double dd = Math.hypot(dx, h - 9.5);
-        if (dz == -9 && h >= 8 && dd <= 1.6) return Mat.COPPER_ROOF;
-        if ((dz == -9 || dz == -10) && h >= 8 && dd > 1.6 && dd <= 2.6) return Mat.BRONZE;
+        // the round door on the drum's flat north face, its middle 11 up: the ring stands a block proud of the wall
+        double dd = Math.hypot(dx, h - 11);
+        if (dz == -9 && h >= 8 && dd <= 2.3) return Mat.COPPER_ROOF;
+        if ((dz == -9 || dz == -10) && h >= 8 && dd > 2.3 && dd <= 3.3) return Mat.BRONZE;
         if (porch) {
             if (h >= 1 && h <= 6) return Mat.PALE;
             if (h == 7) return Mat.PAVE;
-            if ((dx == -3 || dx == 3) && dz == -12 && h >= 8 && h <= 11) return Mat.SKY_PILASTER;
-            if (h >= 8 && h <= 11) return Mat.AIR;
-            if (h == 12) return Mat.ASHLAR_TRIM;
-            if (h == 13) return dz == -13 || Math.abs(dx) == 4 ? Mat.SKY_CORNICE : Mat.SKY_SLAB_TOP;
+            if ((dx == -3 || dx == 3) && dz == -12 && h >= 8 && h <= 14) return Mat.SKY_PILASTER;
+            if (h >= 8 && h <= 14) return Mat.AIR;
+            if (h == 15) return Mat.ASHLAR_TRIM;
+            if (h == 16) return dz == -13 || Math.abs(dx) == 4 ? Mat.SKY_CORNICE : Mat.SKY_SLAB_TOP;
             return null;
         }
-        if (r > 9.5 || h < 1) return null;
-        if (h == 18) return r <= 9.5 ? (r > 8 ? Mat.SKY_CORNICE : Mat.SKY_SMOOTH) : null;
-        if (r > 9 || h > 18) return null;
-        if (h <= 7) return h == 1 && r > 8 ? Mat.ASHLAR_TRIM : Mat.PALE;   // the podium
-        if (r <= 8) return Mat.PALE;
-        return h == 8 || h == 17 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;            // the drum's face
+        if (r > 10 || h < 1) return null;
+        if (h == 18) return r > 8.5 ? Mat.SKY_CORNICE : Mat.SKY_SMOOTH;
+        if (r > 9.5 || h > 18) return null;
+        if (h <= 7) return h == 1 && r > 8.5 ? Mat.ASHLAR_TRIM : Mat.PALE;   // the podium
+        if (r <= 8.5) return Mat.PALE;
+        return h == 8 || h == 12 || h == 17 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;   // the drum's face, courses that follow its curve
     }
 
     /** A cypress (SR2 2036: blue-green, 1.5-2 doors tall): a short trunk and a narrow spire of leaves, {@code H} high. */
@@ -3893,7 +3909,10 @@ public final class LabyrinthLayout {
         return h >= 3 && h <= H - 2 ? Mat.CYPRESS : null;
     }
 
-    /** A round court tower's shell: a trim course at its foot, bands every 9, a cornice roof and crenels at {@code H}. */
+    /**
+     * A round court tower's shell (round 2: coursed ashlar with a trim course every 6, so the curve reads, SR2 2040/2060
+     * being round): a trim course at its foot, a cornice and crenels at {@code H}.
+     */
     private static Mat scTowerBody(int dx, int h, int dz, double R, int H) {
         double r = Math.hypot(dx, dz);
         if (h < 1 || h > H + 1) return null;
@@ -3905,55 +3924,59 @@ public final class LabyrinthLayout {
             return ((int) Math.floor(a / (Math.PI / 8))) % 2 == 0 ? Mat.PALE : null;
         }
         if (r > R) return null;
-        return h % 9 == 0 && r > R - 1 ? Mat.ASHLAR_TRIM : Mat.PALE;
+        if (r <= R - 1) return Mat.PALE;
+        return h % 6 == 0 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;
     }
 
-    /** Tower A (SR2 2040): 11 across, 28 high, an arched wooden door on the south with a small window each side. */
+    /** Tower A (SR2 2040): 11 across, 28 high, an arched wooden door on the south with a small lit window each side. */
     private static Mat scTowerACell(int x, int y, int z) {
         int dx = x - SC_TOWER_A[0], dz = z - SC_TOWER_A[1], h = y - SC_F;
-        double R = 5.5;
-        boolean door = (dx == -1 || dx == 0) && dz >= 4;
-        if (door && h >= 1 && h <= 3) return dz == 4 ? Mat.LOG : Mat.AIR;
-        if (door && h == 4 && dz == 5) return Mat.KEYSTONE;
-        if ((dx == -4 || dx == 3) && (h == 5 || h == 6) && Math.hypot(dx, dz + 1) > R - 0.5 && Math.hypot(dx, dz) <= R && dz > 0) return Mat.DARK;
-        return scTowerBody(dx, h, dz, R, 28);
+        int adx = Math.abs(dx);
+        boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
+        if (dz == 5 && arch) return Mat.AIR;                                     // the door's reveal
+        if (dz == 4 && arch) return Mat.BRONZE;                                  // the wooden leaf
+        if (dz == 5 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.ASHLAR_TRIM;   // the arch
+        if (dz == 5 && dx == 0 && h == 5) return Mat.KEYSTONE;
+        if (dz == 4 && adx == 3 && (h == 4 || h == 5)) return Mat.LIGHT_WARM;     // the two small windows
+        return scTowerBody(dx, h, dz, 5.5, 28);
     }
 
-    /** Tower B (SR2 2060): 9 across, 20 high, a wooden lattice door on the north. */
+    /** Tower B (SR2 2060): 9 across, 20 high, a latticed door in a wooden arch on the north. */
     private static Mat scTowerBCell(int x, int y, int z) {
         int dx = x - SC_TOWER_B[0], dz = z - SC_TOWER_B[1], h = y - SC_F;
-        boolean door = (dx == -1 || dx == 0) && dz <= -3;
-        if (door && h >= 1 && h <= 3) return dz == -4 ? Mat.BARS_X : Mat.AIR;
-        if (door && h == 4 && dz == -4) return Mat.KEYSTONE;
+        int adx = Math.abs(dx);
+        boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
+        if (dz == -4 && arch) return Mat.BARS_X;                                 // the lattice
+        if (dz == -3 && arch) return Mat.AIR;                                    // dark behind it
+        if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.BRONZE;   // the wooden arch
+        if (dz == -4 && dx == 0 && h == 5) return Mat.KEYSTONE;
         return scTowerBody(dx, h, dz, 4.5, 20);
     }
 
     /**
-     * The gem door (SR2 2066-2074) on a tower 9 across and 16 high north of the plaza: a round stone door 4 across set
-     * back in a bronze ring, a diamond of gem in its middle, three beads on the ring; over it, 12 up, the shell fan
-     * (2070-2080, 6 across, it does not turn).
+     * The gem door (SR2 2066-2074) on a tower 9 across and 18 high north of the plaza: a round stone door 5 across set
+     * back in a bronze ring 7 across, a diamond of gem in its middle, three beads on the ring; over it, 13 up, the shell
+     * fan (2070-2080, 7 across, it does not turn).
      */
     private static Mat scGemCell(int x, int y, int z) {
-        int dx = x - SC_GEM[0], dz = z - SC_GEM[1], h = y - SC_F;
+        int dx = x - SC_GEM[0], dz = z - SC_GEM[1], h = y - SC_F, cy = 4;
+        double d = Math.hypot(dx, h - cy);
         if (dz == 5 && h >= 1) {
-            double d = Math.hypot(dx, h - 3);
-            if ((dx == 0 && h == 6) || (Math.abs(dx) == 2 && h == 5)) return Mat.LIGHT;   // the beads
-            if (d > 2.0 && d <= 3.0) return Mat.BRONZE;
-            if (d <= 2.0) return Mat.AIR;
-            double f = Math.hypot(dx, h - 12);
-            if (h == 12 && Math.abs(dx) <= 3) return Mat.BRONZE;                           // the fan's hinge
-            if (h > 12 && f <= 3.2) {
-                double a = Math.toDegrees(Math.atan2(h - 12, dx));
+            if (d <= 2.5) return Mat.AIR;                                                   // the door is set back
+            if (d <= 3.5) return (dx == 0 && h == cy + 3) || (Math.abs(dx) == 2 && h == cy + 2) ? Mat.LIGHT : Mat.BRONZE;
+            double f = Math.hypot(dx, h - 13);
+            if (h == 13 && Math.abs(dx) <= 3) return Mat.BRONZE;                           // the fan's hinge
+            if (h > 13 && f <= 3.2) {
+                double a = Math.toDegrees(Math.atan2(h - 13, dx));
                 return a % 30 < 9 || a % 30 > 21 ? Mat.GOLD_PALE : Mat.SKY_SMOOTH;          // its ribs
             }
             return null;
         }
-        if (dz == 4 && h >= 1 && h <= 7 && Math.abs(dx) <= 3) {
-            double d = Math.hypot(dx, h - 3);
-            if (d <= 2.0) return Math.abs(dx) + Math.abs(h - 3) <= 1 ? Mat.AMETHYST : Mat.SKY_SMOOTH;
-            return Mat.PALE;
+        if (dz == 4 && h >= 0 && h <= 9 && Math.abs(dx) <= 4) {
+            if (d <= 2.5) return 2 * Math.abs(dx) + Math.abs(h - cy) <= 2 ? Mat.AMETHYST : Mat.SKY_SMOOTH;   // stone, a tall gem
+            return Mat.PALE;                                                                 // the portal wall
         }
-        return scTowerBody(dx, h, dz, 4.5, 16);
+        return scTowerBody(dx, h, dz, 4.5, 18);
     }
 
     /**
@@ -3966,12 +3989,12 @@ public final class LabyrinthLayout {
         if (tree == null) tree = scCypress(x, y, z, -204, 399, 5);
         if (tree == null) tree = scCypress(x, y, z, -202, 409, 5);
         if (tree != null) return tree;
-        // the red planter: 3 x 5, 3 high, moss and flowering azalea in it
+        // the red-brown planter: 3 x 5, 3 high, in Ember Valley's red clay, flowering azaleas in it
         if (dx >= 10 && dx <= 12 && dz >= -2 && dz <= 2) {
             boolean in = dx == 11 && Math.abs(dz) <= 1;
-            if (h >= 1 && h <= 2) return Mat.NETHER_BRICK;
-            if (h == 3) return in ? Mat.MOSS : Mat.NETHER_BRICK;
-            if (h == 4) return in && dz == 0 ? Mat.AZALEA_FLOWERING : in ? Mat.SHORT_GRASS : null;
+            if (h >= 1 && h <= 2) return Mat.CLAY_RED;
+            if (h == 3) return in ? Mat.MOSS : Mat.CLAY_RED;
+            if (h == 4) return in ? Mat.AZALEA_FLOWERING : null;
             return null;
         }
         double r = Math.hypot(dx, dz);
@@ -3987,22 +4010,26 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * The swirl spout (SR2 2044): a wall south of the bridge, the round swirl emblem 2 across on its face 7 up, a pipe
-     * along under it with the water coming out of its middle and falling into a basin at the wall's foot.
+     * The swirl spout (SR2 2044): a wall south of the bridge with a round swirl emblem 5 across on its face (round 2:
+     * a bronze ring round a 3 x 3 swirl of the two golds, SR2's is 2-3 across; round needs 5 in blocks); the water comes
+     * out of a mouth under the emblem and falls into a basin at the wall's foot.
      */
     private static Mat scSpoutCell(int x, int y, int z) {
         int h = y - SC_F;
         if (x >= -172) {
-            if (z < 448 || z > 454 || h < 1 || h > 9) return null;
-            return h == 9 ? Mat.ASHLAR_TRIM : Mat.PALE;
+            if (z < 448 || z > 454 || h < 1 || h > 10) return null;
+            return h == 10 ? Mat.ASHLAR_TRIM : Mat.PALE;
         }
-        if (x == -173 && z >= 448 && z <= 454) {
-            if (h == 5) return z == 450 ? Mat.WATER : Mat.BRONZE;                      // the pipe and its mouth
-            if (z == 450 && h >= 1 && h <= 4) return Mat.FALL_WATER;
-            if ((z == 450 || z == 451) && (h == 7 || h == 8)) return Mat.GOLD_PALE;   // the emblem
-            if (((z == 449 || z == 452) && (h == 7 || h == 8)) || ((z == 450 || z == 451) && (h == 6 || h == 9))) return Mat.BRONZE;
+        int dz = z - 451, dh = h - 8;
+        double d = Math.hypot(dz, dh);
+        if (x == -173 && d <= 2.3) {
+            if (d > 1.5) return Mat.BRONZE;                                                  // the ring
+            boolean swirl = (dz == -1 && dh == 1) || (dz == 0 && dh == 1) || dz == 0 && dh == 0 || (dz == 1 && dh == -1) || (dz == 0 && dh == -1);
+            return swirl ? Mat.GOLD_FLOW : Mat.GOLD_PALE;                                   // an S of the darker gold
         }
-        double r = Math.hypot(x + 175, z - 450);
+        if (x == -173 && z == 451 && h == 5) return Mat.WATER;                              // the mouth under it
+        if (x == -174 && z == 451 && h >= 1 && h <= 5) return Mat.FALL_WATER;
+        double r = Math.hypot(x + 175, z - 451);
         if (r <= 2.2) return h == 0 ? Mat.WATER : h >= 1 && h <= 3 ? Mat.AIR : null;
         if (r <= 3.2 && h == 1) return Mat.PATH_STONE;
         return null;
@@ -4012,22 +4039,29 @@ public final class LabyrinthLayout {
     private static Mat scMillCell(int dx, int y, int dz) {
         double r = Math.hypot(dx, dz), R = SC_MILL_R;
         int h = y - SC_MILL_BASE;
-        if (h < 0) {   // the slate pillar out of the clouds, flaring to a capital under the tower
-            if (h == -1) return r <= 3.4 ? Mat.SLATE_CAP : null;
-            if (h == -2) return r <= 2.9 ? Mat.SLATE_CAP : null;
-            return r <= 2.5 ? (hash(dx, y, dz) < 0.25 ? Mat.SLATE_TEAL : Mat.SLATE_PILLAR) : null;
+        if (h < 0) {   // the tower's lower part, out of the clouds: 15 across at its foot, drawn in to 11 under the ledge
+            double t = (double) (y - WALL_FOOT) / (SC_MILL_BASE - WALL_FOOT);
+            double Rl = SC_MILL_FOOT_R + (R - SC_MILL_FOOT_R) * t;
+            if (y == WALL_FOOT || y == WALL_FOOT + 1) return r <= Rl + 0.8 ? Mat.ASHLAR_TRIM : null;    // its foot
+            if (y == 50 || y == 68) return r <= Rl + 0.9 ? Mat.GOLD_PALE : null;                    // two gold bands
+            if (y == 59 || y == 60) return r <= Rl + (y == 60 ? 1.6 : 0.8) ? Mat.ASHLAR_TRIM : null;  // a ledge at its middle
+            if (r > Rl) return null;
+            if (r <= Rl - 1) return Mat.PALE;
+            return (y - WALL_FOOT) % 8 == 0 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;
         }
         int hh = h - SC_MILL_HUB_H;
         if (dx == SC_MILL_HOUSING && Math.abs(dz) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;   // the axle housing
+        if (hh == 0 && dz == 0 && dx >= 0 && dx < SC_MILL_HOUSING) return Mat.BRONZE;           // the axle over the dome
+        if (dx == 0 && dz == 0 && h >= 24 && hh < 0) return Mat.BRONZE;                         // the mast on its crown
         if (h == 0) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
         if (h == 1) return r <= R + 0.6 ? Mat.ASHLAR_TRIM : null;
-        if (h == 6 || h == 11 || Math.abs(hh) <= 1) return r <= R + 0.9 ? Mat.GOLD_PALE : null;   // gold rings and the hub band
+        if (h == 6 || h == 11 || h == 16) return r <= R + 0.9 ? Mat.GOLD_PALE : null;          // the gold rings
         if (h == 19) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
         if (h >= 20 && h <= 23) {
             double f = (h - 19.5) / 4.5;
             return r <= (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3 ? Mat.PALE : null;   // the dome
         }
-        if (h >= 24) return r <= 0.5 ? Mat.COPPER : null;                                      // the finial
+        if (h >= 24) return null;
         if (r > R) return null;
         if (r > R - 1 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 4)) * r < 0.6) return Mat.SKY_PILASTER;
         return Mat.PALE;

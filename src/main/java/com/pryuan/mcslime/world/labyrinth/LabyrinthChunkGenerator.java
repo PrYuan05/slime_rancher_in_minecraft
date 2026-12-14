@@ -304,6 +304,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
         m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
+        m.put(Mat.CLAY_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());   // L6 Strand court planter
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }

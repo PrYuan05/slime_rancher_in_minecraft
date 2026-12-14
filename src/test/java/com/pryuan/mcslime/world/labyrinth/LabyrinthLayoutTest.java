@@ -635,8 +635,8 @@ class LabyrinthLayoutTest {
     }
 
     /**
-     * The court's three windmills (SR2 2080, 2159-2160; coordinator: scale 3, the rotor in front of the tower's top, its
-     * blades never sweeping the tower or its pillar): each hub cell is left for the hub block in front of a bronze
+     * The court's three windmills (SR2 2080, 2159-2160; coordinator round 2: scale 4, 23 across, over the top of a
+     * stone tower that rises whole from the cloud sea, its blades never sweeping the tower): each hub cell is left for the hub block in front of a bronze
      * housing, and the disc the blades sweep (the hub's plane and the 0.3 of the next one they reach into) is clear.
      */
     @Test
@@ -644,11 +644,12 @@ class LabyrinthLayoutTest {
         var hubs = layout.windmillHubs();
         assertEquals(LabyrinthLayout.SC_MILLS.length, hubs.size(), "the court's three windmills: " + hubs);
         for (var h : hubs) {
-            assertEquals(3, h.scale(), "scale 3: " + h);
+            assertEquals(4, h.scale(), "scale 4, 23 across: " + h);
             assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
             assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
             int cx = h.x() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dx, cz = h.z() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dz;
-            assertNotNull(s.at(cx, LabyrinthLayout.SC_MILL_BASE - 20, cz), "the tower stands on a pillar out of the clouds: " + h);
+            for (int y = LabyrinthLayout.WALL_FOOT; y < h.y(); y++)
+                assertNotNull(s.at(cx, y, cz), "the tower rises whole from the cloud sea to the axle, at y " + y + ": " + h);
             assertTrue(h.y() - h.reach() > LabyrinthLayout.SC_MILL_BASE + 1, "the blades turn over the tower's plinth: " + h);
             int d = (int) Math.ceil(h.reach() + 0.5);
             for (int ahead = 0; ahead <= 1; ahead++)
