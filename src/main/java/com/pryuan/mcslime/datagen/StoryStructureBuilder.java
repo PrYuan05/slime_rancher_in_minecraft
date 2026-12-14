@@ -517,6 +517,8 @@ public final class StoryStructureBuilder implements DataProvider {
      * about 28 wide, 5-6 times the doorway (5.2). Each ring steps the niche's back 2 deeper toward the middle.
      */
     static final double[] EV_WALL_RINGS = {7.0, 10.5, 14.0};
+    /** The cliff's highest level: round 2's template top (21); the hall grew to 30 high, the cliff must not rise out of the hill. */
+    static final int EV_CLIFF_TOP = 21;
     /** How wide each ring's band of the wine stone is. */
     static final double EV_WALL_BAND = 1.5;
 
@@ -536,7 +538,7 @@ public final class StoryStructureBuilder implements DataProvider {
         for (int x = 0; x < n; x++) {
             double ax = Math.abs(x + 0.5 - c);
             if (ax > rOut + 4.5) continue;
-            int top = (int) Math.min(h - 1, cy + rOut + 3 - Math.max(0, ax - rOut) * 1.6 + 1.2 * (GordoHomes.hash(0xE7B0L, x, 0, face) - 0.5));
+            int top = (int) Math.min(EV_CLIFF_TOP, cy + rOut + 3 - Math.max(0, ax - rOut) * 1.6 + 1.2 * (GordoHomes.hash(0xE7B0L, x, 0, face) - 0.5));
             for (int y = base; y <= top; y++) for (int z = face - 6; z <= front; z++) {
                 if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
                 // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
