@@ -24,7 +24,7 @@ class BrassRingMathTest {
 
     @Test
     void cellsMatchGeneratedBlockstates() throws Exception {
-        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
+        for (int d : BrassRingMath.SIZES) {
             String json = Files.readString(STATES.resolve("labyrinth_brass_ring_d" + d + ".json"));
             List<int[]> cells = BrassRingMath.cells(d);
             for (int i = 0; i < cells.size(); i++) {
@@ -32,8 +32,10 @@ class BrassRingMathTest {
                 assertTrue(at >= 0, "d" + d + " cell " + i + " missing from the blockstate");
                 String key = "labyrinth_brass_ring_d" + d + "_c";
                 int m = json.indexOf(key, at) + key.length();
-                assertEquals(cells.get(i)[0], json.charAt(m) - '0', "d" + d + " cell " + i + " x");
-                assertEquals(cells.get(i)[1], json.charAt(m + 1) - '0', "d" + d + " cell " + i + " y");
+                int sep = json.indexOf('_', m);
+                int end = json.indexOf('"', sep);
+                assertEquals(cells.get(i)[0], Integer.parseInt(json.substring(m, sep)), "d" + d + " cell " + i + " x");
+                assertEquals(cells.get(i)[1], Integer.parseInt(json.substring(sep + 1, end)), "d" + d + " cell " + i + " y");
             }
             assertTrue(!json.contains("\"cell=" + cells.size() + ","), "d" + d + " blockstate has extra cells");
         }
@@ -41,7 +43,7 @@ class BrassRingMathTest {
 
     @Test
     void ringIsOpenInTheMiddleAndClosedAround() {
-        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
+        for (int d : BrassRingMath.SIZES) {
             int n = 16 * d;
             assertTrue(!BrassRingMath.inRing(d, n / 2, n / 2), "d" + d + " centre is open");
             for (int a = 0; a < 360; a += 5) {      // every ray from the centre crosses the ring
