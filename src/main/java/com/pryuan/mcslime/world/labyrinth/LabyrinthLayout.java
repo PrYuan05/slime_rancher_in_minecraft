@@ -1340,6 +1340,9 @@ public final class LabyrinthLayout {
         // the statue's body (scale 2.5, ~2.9 high, its face ~1.4 out) on a plinth that lifts it clear of the basins'
         // rims; its mouth is ~1.3 over its foot (PlortStatueRenderer MOUTH_Y), so its lava starts in the cell against
         // the face at STATUE_H + 1 (SR2 t=33040 / t=33094: the lava leaves the open mouth)
+        // the cell behind the mouth's source, inside the statue's model: solid, or the lava ran back over the plinth and
+        // off its sides onto the floor beside the stair (the pool in the oblique shots)
+        if (du == 0 && dv == 1 && h == STATUE_H + 1) return p.trim();
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
         if (adu > 1) return null;
