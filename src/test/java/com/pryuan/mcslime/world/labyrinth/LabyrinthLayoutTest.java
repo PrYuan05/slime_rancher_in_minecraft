@@ -1036,6 +1036,13 @@ class LabyrinthLayoutTest {
             if (wall != null && wall.supports() && !floraLike(wall)) return "wall";
             return above == m ? "vine above" : null;
         }
+        if (n.startsWith("SHELF_FUNGUS_")) {   // the Waterworks' wall-hung fungus (#121): a full block behind it
+            Dir d = Dir.valueOf(switch (n.charAt(n.length() - 1)) { case 'N' -> "NORTH"; case 'E' -> "EAST"; case 'S' -> "SOUTH"; default -> "WEST"; });
+            Mat wall = s.at(x + d.dx, y, z + d.dz);
+            return wall != null && wall.stopsBeam() ? "wall" : null;
+        }
+        if (m == Mat.KELP || m == Mat.KELP_TIP)   // hanging kelp (#124): under a full block or more of itself
+            return above == Mat.KELP || above != null && above.stopsBeam() ? "hangs" : null;
         if (m == Mat.WISTERIA || m == Mat.WISTERIA_TOP || m == Mat.GLOW_C || m == Mat.GLOW_VINE)
             return above != null && (above.supports() || above == Mat.WISTERIA_TOP || above == Mat.WISTERIA || above == Mat.GLOW_VINE) ? "hangs" : null;
         if (n.startsWith("LILY_") || n.startsWith("GLILY_"))
@@ -1913,4 +1920,96 @@ class LabyrinthLayoutTest {
             default -> 0x888888;
         };
     }
+
+    // ------------------------------------------------------------------ the Waterworks' decor (#121, #124, #126)
+
+    static boolean fungusMat(Mat m) { return m != null && m.name().startsWith("SHELF_FUNGUS_"); }
+    static boolean medallionMat(Mat m) { return m != null && m.name().startsWith("MEDALLION_"); }
+    static boolean kelpMat(Mat m) { return m == Mat.KELP || m == Mat.KELP_TIP; }
+    static boolean decorMat(Mat m) { return fungusMat(m) || medallionMat(m) || kelpMat(m); }
+
+    /** Every decor cell in the Waterworks' modules: {x, y, z}, with the module it is in. */
+    static java.util.Map<Long, LabyrinthLayout.Module> decorCells() {
+        java.util.Map<Long, LabyrinthLayout.Module> out = new java.util.HashMap<>();
+        for (LabyrinthLayout.Module m : layout.modules()) {
+            if (m.zone() != LabyrinthZone.WATER) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++)
+                if (decorMat(s.at(x, y, z))) out.putIfAbsent(key(x, y, z), m);
+        }
+        return out;
+    }
+
+    static int[] unkey(long k) { return new int[]{(int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096}; }
+
+    /**
+     * The material session's three Waterworks pieces are in the generated Labyrinth (coordinator, SR2 RPOdy1XP2WI): shelf
+     * fungus on the entry route's walls (7:40:06-7:40:07), hanging kelp under the ledges and arches (7:41:09, 7:48:13),
+     * swirl medallions on the walls by the outlets (7:41:05, 7:41:09); each where it can stay (a wall-hung piece on a
+     * full block, a strand under a full block or more of itself, 1-3 long, its lowest piece the tip), none in the Sky.
+     */
+    @Test
+    void theWaterworksDecorIsPlacedWhereItCanHang() {
+        var cells = decorCells();
+        int fungus = 0, medallion = 0, kelpTips = 0;
+        for (var e : cells.entrySet()) {
+            int[] c = unkey(e.getKey());
+            Mat m = s.at(c[0], c[1], c[2]);
+            String at = m + " at " + c[0] + "," + c[1] + "," + c[2] + " (" + e.getValue().name() + ")";
+            if (fungusMat(m) || medallionMat(m)) {
+                LabyrinthLayout.Dir toWall = LabyrinthLayout.Dir.valueOf(switch (m.name().charAt(m.name().length() - 1)) {
+                    case 'N' -> "NORTH"; case 'E' -> "EAST"; case 'S' -> "SOUTH"; default -> "WEST"; });
+                Mat wall = s.at(c[0] + toWall.dx, c[1], c[2] + toWall.dz);
+                assertTrue(wall != null && wall.stopsBeam(), "no wall behind " + at + ": " + wall);
+                if (fungusMat(m)) {
+                    fungus++;
+                    assertTrue(LabyrinthLayout.FUNGUS_MODULES.contains(e.getValue().name()), "shelf fungus off the entry route: " + at);
+                } else medallion++;
+            } else {
+                Mat up = s.at(c[0], c[1] + 1, c[2]);
+                assertTrue(kelpMat(up) || up != null && up.stopsBeam(), "kelp with nothing to hang from: " + at + " under " + up);
+                boolean lowest = !kelpMat(s.at(c[0], c[1] - 1, c[2]));
+                assertEquals(lowest, m == Mat.KELP_TIP, "a strand's tip is its lowest piece: " + at);
+                if (lowest) {
+                    kelpTips++;
+                    int len = 1;
+                    while (kelpMat(s.at(c[0], c[1] + len, c[2]))) len++;
+                    assertTrue(len <= 3, "a strand 1-3 long: " + at + " is " + len);
+                }
+            }
+            assertFalse(decorMat(m) && m.stopsBeam(), "decor never stops a beam: " + at);
+        }
+        System.out.println("[decor] fungus " + fungus + ", kelp strands " + kelpTips + ", medallions " + medallion);
+        assertTrue(fungus >= 8, "shelf fungus on the entry route: " + fungus);
+        assertTrue(kelpTips >= 10, "kelp strands in the Waterworks: " + kelpTips);
+        assertTrue(medallion >= 4, "medallions by the outlets: " + medallion);
+    }
+
+    /**
+     * The decor stands in no one's way (coordinator: not on a walkway, door, beam or portal): kelp and medallions are
+     * never where a walker stands or puts their head, the walk from the Waterworks arrival with every decor cell
+     * walled off reaches all it did (but the fungus's own cells), and nothing sits within 4 of a mechanism (its door,
+     * projector, receiver) or 7 of a warp pad.
+     */
+    @Test
+    void theWaterworksDecorBlocksNoWay() {
+        var cells = decorCells();
+        Set<Long> closed = new HashSet<>(cells.keySet());
+        Set<Long> walled = walk(LabyrinthLayout.WATER_ENTRY, closed);
+        for (long k : reachWater) {
+            int[] c = unkey(k);
+            Mat here = s.at(c[0], c[1], c[2]), head = s.at(c[0], c[1] + 1, c[2]);
+            assertFalse(kelpMat(here) || kelpMat(head) || medallionMat(here) || medallionMat(head),
+                    "kelp or a medallion in the walk at " + c[0] + "," + c[1] + "," + c[2]);
+            if (fungusMat(here) || fungusMat(head)) continue;
+            assertTrue(walled.contains(k), "the decor cuts the walk off at " + c[0] + "," + c[1] + "," + c[2]);
+        }
+        for (long k : cells.keySet()) {
+            int[] c = unkey(k);
+            for (Mech m : layout.mechs())
+                assertFalse(Math.max(Math.abs(m.x() - c[0]), Math.abs(m.z() - c[2])) <= 4, "decor by " + m.kind() + " at " + c[0] + "," + c[1] + "," + c[2]);
+            for (var w : layout.warps())
+                assertFalse(Math.max(Math.abs(w.x() - c[0]), Math.abs(w.z() - c[2])) <= 7, "decor by a warp at " + c[0] + "," + c[1] + "," + c[2]);
+        }
+    }
 }
+

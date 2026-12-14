@@ -178,7 +178,11 @@ public final class LabyrinthLayout {
         // way to the pipe's centre line (N, E, S, W): the 2-wide channel's side, corner and bottom, the 1-wide one's
         TROUGH_SIDE_N, TROUGH_SIDE_E, TROUGH_SIDE_S, TROUGH_SIDE_W, TROUGH_CORNER_N, TROUGH_CORNER_E, TROUGH_CORNER_S, TROUGH_CORNER_W,
         TROUGH_BOTTOM_N, TROUGH_BOTTOM_E, TROUGH_BOTTOM_S, TROUGH_BOTTOM_W, TROUGH_NSIDE_N, TROUGH_NSIDE_E, TROUGH_NSIDE_S, TROUGH_NSIDE_W,
-        TROUGH_NCORNER_N, TROUGH_NCORNER_E, TROUGH_NCORNER_S, TROUGH_NCORNER_W, TROUGH_NBOTTOM_N, TROUGH_NBOTTOM_E, TROUGH_NBOTTOM_S, TROUGH_NBOTTOM_W;
+        TROUGH_NCORNER_N, TROUGH_NCORNER_E, TROUGH_NCORNER_S, TROUGH_NCORNER_W, TROUGH_NBOTTOM_N, TROUGH_NBOTTOM_E, TROUGH_NBOTTOM_S, TROUGH_NBOTTOM_W,
+        // the 材質 session's Waterworks decor (#121, #124, #126), laid by {@link #waterDecor}: shelf fungus and the swirl
+        // medallion on a wall (the suffix is the way to the wall, as VINE_*), hanging kelp strands (KELP_TIP the lowest)
+        SHELF_FUNGUS_N, SHELF_FUNGUS_E, SHELF_FUNGUS_S, SHELF_FUNGUS_W, MEDALLION_N, MEDALLION_E, MEDALLION_S, MEDALLION_W,
+        KELP, KELP_TIP;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -187,7 +191,8 @@ public final class LabyrinthLayout {
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
                      POTTED_LAVA, BOUNCE, LAMP, WARP_LIGHT, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, FLOWER_YELLOW,
-                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS, LAVA_PLANT, AMBER_TUFT -> true;
+                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS, LAVA_PLANT, AMBER_TUFT,
+                     SHELF_FUNGUS_N, SHELF_FUNGUS_E, SHELF_FUNGUS_S, SHELF_FUNGUS_W, KELP, KELP_TIP -> true;
                 default -> false;
             };
         }
@@ -196,7 +201,7 @@ public final class LabyrinthLayout {
         public boolean supports() {
             return switch (this) {
                 case AIR, CLOUD, WATER, FALL_WATER, LAVA, FALL_LAVA, MOSS_CARPET, SHORT_GRASS, FERN, PETALS,
-                     AMETHYST_CLUSTER, CHAIN, LANTERN, LANTERN_HANG -> false;
+                     AMETHYST_CLUSTER, CHAIN, LANTERN, LANTERN_HANG, MEDALLION_N, MEDALLION_E, MEDALLION_S, MEDALLION_W -> false;
                 default -> !plant();
             };
         }
@@ -5329,6 +5334,129 @@ public final class LabyrinthLayout {
             }
         }
         dressCore(sc);
+        waterDecor(keep);
+    }
+
+    // ------------------------------------------------------------------ the Waterworks' decor (#121, #124, #126)
+
+    /** The entry route's modules that grow shelf fungus (SR2 7:40:06-7:40:07: violet caps on the ledges' sides). */
+    static final java.util.Set<String> FUNGUS_MODULES = java.util.Set.of("water_entry_cave", "water_corridor_entry");
+
+    /** A full opaque block: what a wall-hung piece holds on to and what a kelp strand hangs from (a sturdy face). */
+    private static boolean fullBlock(Mat m) {
+        return m != null && m.stopsBeam() && m != Mat.WATER && m != Mat.LAVA && !m.name().startsWith("FALL_");
+    }
+
+    static Mat onWall(Mat north, Dir toWall) {
+        return Mat.values()[north.ordinal() + toWall.ordinal()];   // N, E, S, W follow Dir's order
+    }
+
+    /**
+     * The material session's Waterworks decor, laid over the dressed zone (first writer wins, so nothing already there
+     * moves), clear of the warps', mechanisms' and statues' keep-clear columns, the spouts' guarded troughs, the live
+     * fluid columns and the pipes (drawn later into air only, so a decor block would hole one):
+     * <ul>
+     * <li>shelf fungus on the entry route's walls and ledge sides, 3-5 over the floor (over a walker's head), in small clusters (SR2 7:40:06 to
+     *     7:40:07, t=27606-27607: two or three violet caps at a time on the ledges' sides along the way in);</li>
+     * <li>hanging kelp, 1-3 long, under the rims of ledges and arches (an open edge, not a flat ceiling's middle) with 5
+     *     clear under it, so it never hangs into a walker's head (SR2 7:41:09 t=27669: strands over the ledge above the
+     *     falls; 7:48:13 t=28093: from an arch top);</li>
+     * <li>swirl medallions on the walls beside the outlets (a fall's top, a pipe's open mouth), at most two by each and
+     *     4 apart, 3-7 over the floor (SR2 7:41:05 t=27665 and 7:41:09 t=27669: a teal rosette beside the pipe outlet).</li>
+     * </ul>
+     */
+    private void waterDecor(Set<Long> keep) {
+        Sampler sc = new Sampler(this);   // a fresh look: the falls just poured are in it
+        Set<Long> piped = new HashSet<>();
+        for (PipeRun r : pipes) for (int i = -1; i <= r.len(); i++) for (int a = -1; a <= 2; a++) for (int b = -1; b <= 2; b++) {
+            int[] c = r.at(i, a, b);
+            piped.add(posKey(c[0], c[1], c[2]));
+        }
+        Dir[] dirs = Dir.values();
+        List<int[]> medallions = new ArrayList<>();
+        for (Module m : modules) {
+            if (m.zone() != LabyrinthZone.WATER || m.kind().equals("gate")) continue;
+            boolean fungus = FUNGUS_MODULES.contains(m.name());
+            List<int[]> outlets = new ArrayList<>();
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0() + 1; y < m.y1(); y++)
+                if (sc.at(x, y, z) == Mat.FALL_WATER && sc.at(x, y + 1, z) != Mat.FALL_WATER) outlets.add(new int[]{x, y, z});
+            for (PipeRun r : pipes) if (r.mouth() >= 0) {
+                int[] c = r.at(r.mouth(), 0, 0);
+                if (c[0] >= m.x0() && c[0] <= m.x1() && c[2] >= m.z0() && c[2] <= m.z1()) outlets.add(c);
+            }
+            for (int x = m.x0() + 1; x < m.x1(); x++) for (int z = m.z0() + 1; z < m.z1(); z++) {
+                if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
+                for (int y = m.y0() + 2; y < m.y1() - 1; y++) {
+                    if (sc.at(x, y, z) != null || piped.contains(posKey(x, y, z)) || live(x, y, z) || guarded(x, y, z)) continue;
+                    // kelp under an open edge: the block over it full, one of that block's sides open, 5 clear below;
+                    // in clumps over the falls and outlets (7:41:09), now and then off an arch's rim elsewhere (7:48:13)
+                    boolean byOutlet = false;
+                    for (int[] o : outlets) byOutlet |= Math.max(Math.abs(o[0] - x), Math.abs(o[2] - z)) <= 8 && Math.abs(o[1] - y) <= 4;
+                    double clump = noise2(x / 5.0, z / 5.0, 811);
+                    if (fullBlock(sc.at(x, y + 1, z)) && (byOutlet ? clump > 0.35 && hash(x, 813 + y, z) < 0.45
+                            : clump > 0.72 && hash(x, 813 + y, z) < 0.06)) {
+                        boolean rim = false, clear = true;
+                        for (Dir d : dirs) rim |= sc.at(x + d.dx, y + 1, z + d.dz) == null;
+                        for (int k = 1; k <= 5 && clear; k++) clear = sc.at(x, y - k, z) == null && !piped.contains(posKey(x, y - k, z));
+                        if (rim && clear) {
+                            int len = 1 + (int) (hash(x, 815 + y, z) * 3);
+                            for (int k = 0; k < len; k++) {
+                                if (!put2(x, y - k, z, k == len - 1 ? Mat.KELP_TIP : Mat.KELP)) {
+                                    if (k > 0) retip(x, y - k + 1, z);
+                                    break;
+                                }
+                            }
+                            continue;
+                        }
+                    }
+                    // a wall beside it: fungus on the entry route, medallions by the outlets
+                    Dir wall = null;
+                    for (Dir d : dirs) if (fullBlock(sc.at(x + d.dx, y, z + d.dz))) { wall = d; break; }
+                    if (wall == null) continue;
+                    int floor = 0;
+                    for (int k = 1; k <= 8; k++) {
+                        Mat b = sc.at(x, y - k, z);
+                        if (b == null) continue;
+                        floor = fullBlock(b) ? k : -1;
+                        break;
+                    }
+                    // over a walker's head (3-5 up), so a cap is never in the way, in a few small clusters
+                    if (fungus && floor >= 3 && floor <= 5 && noise2(x / 4.0, (z + y) / 4.0, 821) > 0.66 && hash(x, 823 + y, z) < 0.35) {
+                        put(x, y, z, onWall(Mat.SHELF_FUNGUS_N, wall));
+                        continue;
+                    }
+                    if (floor >= 3 && floor <= 7 && !outlets.isEmpty()) {
+                        int[] near = null;
+                        for (int[] o : outlets) {
+                            int dh = Math.max(Math.abs(o[0] - x), Math.abs(o[2] - z));
+                            if (dh >= 2 && dh <= 6 && Math.abs(o[1] - y) <= 6) { near = o; break; }
+                        }
+                        if (near == null) continue;
+                        int by = 0;
+                        boolean crowded = false;
+                        for (int[] q : medallions) {
+                            if (q[3] == near[0] && q[4] == near[1] && q[5] == near[2]) by++;
+                            crowded |= Math.max(Math.abs(q[0] - x), Math.max(Math.abs(q[1] - y), Math.abs(q[2] - z))) < 4;
+                        }
+                        if (by >= 2 || crowded) continue;
+                        final int[] o = near;
+                        if (hash(x, 831 + y, z) > 0.35) continue;
+                        if (put2(x, y, z, onWall(Mat.MEDALLION_N, wall))) medallions.add(new int[]{x, y, z, o[0], o[1], o[2]});
+                    }
+                }
+            }
+        }
+    }
+
+    /** Overlay a block, telling whether it went in (first writer wins). */
+    private boolean put2(int x, int y, int z, Mat m) { return plantAt(x, y, z, m); }
+
+    /** A strand cut short by something already there: its last piece becomes its tip. */
+    private void retip(int x, int y, int z) {
+        long k = posKey(x, y, z);
+        if (overlayAt.get(k) != Mat.KELP) return;
+        overlayAt.put(k, Mat.KELP_TIP);
+        for (int[] e : overlay.get(chunkKey(x >> 4, z >> 4))) if (e[0] == x && e[1] == y && e[2] == z) e[3] = Mat.KELP_TIP.ordinal();
     }
 
     private static boolean solidAt(Mat m) {

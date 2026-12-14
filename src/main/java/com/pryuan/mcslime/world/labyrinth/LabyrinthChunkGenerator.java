@@ -312,6 +312,16 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
         m.put(Mat.CLAY_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());   // L6 Strand court planter
         m.put(Mat.BRASS, McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState());   // L6 Strand court door rings (#136)
+        // the Waterworks' decor (#121, #124, #126): the Mat's suffix is the way to the wall, FACING the way out of it
+        Direction[] out = {Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST};   // wall N, E, S, W
+        Mat[] fungus = {Mat.SHELF_FUNGUS_N, Mat.SHELF_FUNGUS_E, Mat.SHELF_FUNGUS_S, Mat.SHELF_FUNGUS_W};
+        Mat[] medallion = {Mat.MEDALLION_N, Mat.MEDALLION_E, Mat.MEDALLION_S, Mat.MEDALLION_W};
+        for (int i = 0; i < 4; i++) {
+            m.put(fungus[i], McSlimeBlocks.LABYRINTH_SHELF_FUNGUS.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthWallMountBlock.FACING, out[i]));
+            m.put(medallion[i], McSlimeBlocks.LABYRINTH_SWIRL_MEDALLION.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthWallMountBlock.FACING, out[i]));
+        }
+        m.put(Mat.KELP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, false));
+        m.put(Mat.KELP_TIP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, true));
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
