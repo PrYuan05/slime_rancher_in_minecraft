@@ -1047,7 +1047,8 @@ class LabyrinthLayoutTest {
     void beamPuzzlesAreUnsolvedAtFirstAndSolvableByTurningTheProjectors() {
         Map<String, List<Mech>> byGate = new HashMap<>();
         for (Mech m : layout.mechs()) {
-            if (m.id().isEmpty()) continue;   // decoration (the Sky's deck chain): no gate, no puzzle
+            if (m.id().isEmpty()) continue;   // decoration: no gate, no puzzle
+            if (m.id().equals(LabyrinthLayout.SKY_WHEEL_GATE)) continue;   // L6's deck chain: its own test (wheel door, beam up)
             if (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)
                 byGate.computeIfAbsent(m.id(), k -> new ArrayList<>()).add(m);
         }
@@ -1392,15 +1393,76 @@ class LabyrinthLayoutTest {
         }
         int u0 = d[0][1];
         for (int dz = -1; dz <= 1; dz++) assertNull(s.at(-14, 81, u0 + dz), "bridge 4's parapet open toward the chain");
-        Mech pr = layout.mechs().stream().filter(m -> m.kind() == MechKind.PROJECTOR && m.id().isEmpty()).findFirst().orElseThrow();
-        assertTrue(s.at(pr.x(), pr.y() - 1, pr.z()).supports(), "the projector stands on its deck");
-        for (int dy = 0; dy <= 2; dy++) assertNull(s.at(pr.x(), pr.y() + dy, pr.z()), "room for the projector's model");
         int face = LabyrinthLayout.WALL_S - 1, wx = LabyrinthLayout.WHEEL_X, wy = LabyrinthLayout.WHEEL_Y;
-        assertEquals(Mat.BRONZE, s.at(wx, wy, face), "the wheel's hub");
-        assertEquals(Mat.BRONZE, s.at(wx + 5, wy, face), "a spoke");
-        assertNull(s.at(wx + 2, wy + 4, face), "a pane open on the face");
-        assertEquals(Mat.GLASS_SKY, s.at(wx + 2, wy + 4, LabyrinthLayout.WALL_S), "sky glass behind the pane");
-        assertEquals(Mat.BRONZE, s.at(wx, wy + 7, face), "the rim");
+        Set<Long> door = new HashSet<>(), glass = new HashSet<>();
+        for (Mech m : layout.mechs())
+            if (m.kind() == MechKind.WHEEL_DOOR) {
+                assertEquals(LabyrinthLayout.SKY_WHEEL_GATE, m.id());
+                door.add(key(m.x(), m.y(), m.z()));
+                if (m.data().equals("glass")) glass.add(key(m.x(), m.y(), m.z()));
+                assertNull(s.at(m.x(), m.y(), m.z()), "a wheel door cell is left for its block " + m);
+            }
+        assertTrue(door.contains(key(wx, wy, face)), "the wheel's hub is the door");
+        assertTrue(door.contains(key(wx + 5, wy, face)), "a spoke is the door");
+        assertFalse(door.contains(key(wx + 2, wy + 4, face)), "a pane open on the face");
+        assertTrue(glass.contains(key(wx + 2, wy + 4, LabyrinthLayout.WALL_S)), "sky glass behind the pane, the door's too");
+        assertEquals(Mat.BRONZE, s.at(wx, wy + 7, face), "the rim stays");
+    }
+
+    /**
+     * The deck chain's beam puzzle (coordinator, from the old video's 29070-29121): every deck at y 90 and the beam level
+     * at y 92 from the light source on bridge 4's parapet, deck to deck through the projectors (turned the wrong way at
+     * first), to the last, aimed up, under the orb over the wheel window; the window is the door the orb's flag opens,
+     * onto a garden in the Sky's light behind the south wall, its floor level with the window's threshold.
+     */
+    @Test
+    void theDeckChainBeamOpensTheWheelWindowOntoAGarden() {
+        List<Mech> ms = layout.mechs().stream().filter(m -> m.id().equals(LabyrinthLayout.SKY_WHEEL_GATE)
+                && (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)).toList();
+        Mech src = ms.stream().filter(m -> m.kind() == MechKind.LIGHT_SOURCE).findFirst().orElseThrow();
+        Mech orb = ms.stream().filter(m -> m.kind() == MechKind.ORB).findFirst().orElseThrow();
+        List<Mech> pr = ms.stream().filter(m -> m.kind() == MechKind.PROJECTOR).toList();
+        assertEquals(LabyrinthLayout.HOP_BEAM.length, pr.size());
+        for (int[] d : LabyrinthLayout.HOP_DECKS) assertEquals(90, d[3], "every deck at y 90");
+        for (Mech m : ms) {
+            if (m.kind() == MechKind.ORB) continue;
+            assertEquals(91, m.y(), "the beam runs at y 92, the devices' upper half: " + m);
+            assertTrue(s.at(m.x(), m.y() - 1, m.z()) != null && s.at(m.x(), m.y() - 1, m.z()).supports(), "a beam device needs a floor " + m);
+            for (int dy = 0; dy <= 2; dy++) assertNull(s.at(m.x(), m.y() + dy, m.z()), "room for the 2-tall model " + m);
+        }
+        for (boolean solved : new boolean[]{false, true}) {
+            int x = src.x(), z = src.z();
+            Dir d = src.facing();
+            Mech up = null;
+            for (int bounce = 0; bounce <= 8 && up == null; bounce++) {
+                Mech hit = null;
+                for (int step = 1; step <= 48 && hit == null; step++) {
+                    int cx = x + d.dx * step, cz = z + d.dz * step;
+                    for (Mech m : pr) if (m.x() == cx && m.z() == cz) hit = m;
+                    if (hit == null) { Mat b = s.at(cx, src.y() + 1, cz); if (b != null && b.stopsBeam()) break; }
+                }
+                if (hit == null) break;
+                if (hit.data().equals("up")) { up = hit; break; }
+                x = hit.x(); z = hit.z(); d = solved ? hit.solution() : hit.facing();
+            }
+            if (!solved) { assertNull(up, "the deck chain must not start solved"); continue; }
+            assertNotNull(up, "solved, the beam reaches the projector aimed up");
+            assertEquals(up.x(), orb.x(), "the orb over the last projector");
+            assertEquals(up.z(), orb.z(), "the orb over the last projector");
+            for (int y = up.y() + 2; y < orb.y(); y++) assertTrue(pass(s.at(up.x(), y, up.z())), "the beam's way up is clear at y " + y);
+        }
+        assertTrue(orb.y() > LabyrinthLayout.WHEEL_Y + LabyrinthLayout.WHEEL_R, "the orb over the window");
+        assertNotNull(s.at(orb.x(), orb.y(), orb.z() + 1), "the orb's bracket on the wall");
+        // the garden: in the Sky's light, past the wall, level with the threshold and walkable from it
+        assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(LabyrinthLayout.GARDEN_X, LabyrinthLayout.GARDEN_Z), "the garden in the Sky's light");
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(-140, 200), "the Waterworks stay the Waterworks");
+        int th = LabyrinthLayout.WHEEL_Y - 7, wx = LabyrinthLayout.WHEEL_X;
+        assertNotNull(s.at(wx, th, LabyrinthLayout.WALL_S), "the threshold");
+        assertEquals(LabyrinthLayout.GARDEN_FLOOR, th, "the garden's floor level with the threshold");
+        for (int z = LabyrinthLayout.WALL_S + 1; z <= LabyrinthLayout.GARDEN_Z - 4; z++) {
+            assertTrue(s.at(wx, th, z) != null && s.at(wx, th, z).supports(), "the walk into the garden at z " + z);
+            assertTrue(pass(s.at(wx, th + 1, z)) && pass(s.at(wx, th + 2, z)), "headroom on the walk at z " + z);
+        }
     }
 
     /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */

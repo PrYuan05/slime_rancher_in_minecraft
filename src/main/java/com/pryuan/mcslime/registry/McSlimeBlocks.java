@@ -963,5 +963,9 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS).lightLevel(s -> 10).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
+    // --- L6: the Impossible Sky's wheel window, which is the door the deck chain's beam puzzle opens
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWheelDoorBlock> LABYRINTH_WHEEL_DOOR =
+            BLOCKS.registerBlock("labyrinth_wheel_door", com.pryuan.mcslime.block.LabyrinthWheelDoorBlock::new);
+
     private McSlimeBlocks() {}
 }

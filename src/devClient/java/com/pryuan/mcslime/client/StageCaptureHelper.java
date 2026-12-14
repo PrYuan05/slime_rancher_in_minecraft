@@ -6743,10 +6743,62 @@ public final class StageCaptureHelper {
         names.add("l6_hop_chain_from_bridge");
         shots.add(lookAt(-46.5, 104.62, 104.5, -62, 94, 140));
         names.add("l6_hop_chain_wheel_window");
-        shots.add(lookAt(-33.5, 89.62, 131.5, -44, 88, 129));
+        shots.add(lookAt(-33.5, 91.62, 132.5, -44, 90, 129));   // the decks all at y 90 now (the beam puzzle)
         names.add("l6_hop_chain_on_deck");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * L6, the deck chain's beam puzzle (MCSLIME_SHOT_SETS=hopbeam): as generated (the projectors turned the wrong way,
+     * the wheel window shut), then with every projector turned to its solution as a player would (the prep before the
+     * "solved" shots), the beam left to run deck to deck, up into the orb, and open the window onto the garden itself;
+     * the flag's state is logged ([HOPBEAM]).
+     */
+    private static void hopBeamShots() {
+        l1Shots = new double[][]{
+                lookAt(-7.5, 94.62, 134.5, -44, 91, 130), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-7.5, 94.62, 134.5, -44, 91, 130), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-62.5, 93.62, 134.5, -70, 104, 146), lookAt(-70.5, 92.62, 136.5, -70, 98, 160),
+                lookAt(-70.5, 99.62, 151.5, -70, 99, 176), lookAt(-54.5, 121, 183.5, -72, 97, 162),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-52.5, 96, 120.5, -62, 92, 132)};
+        l1Names = new String[]{"l6_hop_beam_before_bridge", "l6_hop_beam_before_wheel",
+                "l6_hop_beam_before_side", "l6_hop_beam_before_deck",
+                "l6_hop_beam_solved_bridge", "l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open",
+                "l6_hop_garden", "l6_hop_garden_over", "l6_hop_beam_solved_side", "l6_hop_beam_solved_deck",
+                "l6_hop_beam_solved_turn"};
+        java.util.function.Consumer<ServerLevel> solve = lv -> {
+            var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+            int turned = 0;
+            for (var m : lay.mechs()) {
+                if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PROJECTOR
+                        || !m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE) || m.solution() == null) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                var st = lv.getBlockState(p);
+                if (!st.hasProperty(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING)) { McSlimeMod.LOGGER.info("[HOPBEAM] no projector at {}", p.toShortString()); continue; }
+                var want = net.minecraft.core.Direction.valueOf(m.solution().name());
+                if (st.getValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING) != want) {
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, want), 3);
+                    turned++;
+                }
+            }
+            McSlimeMod.LOGGER.info("[HOPBEAM] projectors turned to their solutions: {}; flag set before: {}", turned,
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE));
+        };
+        java.util.function.Consumer<ServerLevel> report = lv -> {
+            int left = 0;
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.WHEEL_DOOR
+                        && lv.getBlockState(new BlockPos(m.x(), m.y(), m.z())).is(com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get())) left++;
+            McSlimeMod.LOGGER.info("[HOPBEAM] flag set: {}, wheel door blocks still standing: {}",
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE), left);
+        };
+        ZONE_PREP.put("l6_hop_beam_before_bridge", report);
+        ZONE_PREP.put("l6_hop_beam_before_wheel", report);
+        ZONE_PREP.put("l6_hop_beam_solved_bridge", solve);
+        for (String n : new String[]{"l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open", "l6_hop_garden"}) ZONE_PREP.put(n, report);
     }
 
     /**
@@ -6869,6 +6921,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("l6", arg -> l6Shots());
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
+        SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
     }
 
     private static synchronized void l1Extra() {

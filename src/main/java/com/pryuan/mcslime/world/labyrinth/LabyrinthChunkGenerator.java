@@ -793,7 +793,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         BlockState st = switch (m.kind()) {
             case LIGHT_SOURCE -> McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, dir(m.facing()));
             case PROJECTOR -> McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
-                    .setValue(RadiantProjectorBlock.FACING, dir(solved && m.solution() != null ? m.solution() : m.facing()));
+                    .setValue(RadiantProjectorBlock.FACING, dir(solved && m.solution() != null ? m.solution() : m.facing()))
+                    .setValue(RadiantProjectorBlock.AIM_UP, "up".equals(m.data()));   // L6: the deck chain's last throws the beam up
             case ORB -> McSlimeBlocks.LIGHT_ORB.get().defaultBlockState();
             case PLORT_DOOR -> McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.AXIS, dir(m.facing()).getAxis());
             // L6's Sky doors carry their cell of the arched SR2 door picture ("sr2:<part>") and run along their facing
@@ -814,6 +815,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case RETURN_PAD -> McSlimeBlocks.STORY_PORTAL.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
             case GORDO -> throw new IllegalStateException("a Gordo is an entity");
+            // L6: a cell of the Sky's wheel window door, bronze or a pane of the Sky's glass
+            case WHEEL_DOOR -> McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthWheelDoorBlock.GLASS, "glass".equals(m.data()));
         };
         level.setBlock(pos, st, 2);
         // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
@@ -826,6 +830,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
         }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        else if (be instanceof com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity wheel) wheel.setGateId(m.id());   // L6
         else if (be instanceof PlortStatueBlockEntity statue) {
             // data: species|part|part1,part2,...
             String[] d = m.data().split("\\|", -1);

@@ -57,6 +57,8 @@ public final class LabyrinthLayout {
     public static final String[] NICHE_COLORS = {"violet", "blue", "red", "gold", "emerald"};
     /** 5: the 2-projector beam door between the Impossible Sky and Dream Land's central island. */
     public static final String SKY_BEAM_GATE = "labyrinth:sky_beam_gate";
+    /** L6: the deck chain's beam puzzle, which opens the wheel window into the garden behind the south wall. */
+    public static final String SKY_WHEEL_GATE = "labyrinth:sky_wheel_door";
     /** 8: the 3-projector beam door of the four-pipe building on the way to the Terrarium. */
     public static final String TERRARIUM_BEAM_GATE = "labyrinth:terrarium_beam_gate";
     /** Dream Land's 4-projector doors to its north and west sub-zones. */
@@ -266,7 +268,9 @@ public final class LabyrinthLayout {
         TREASURE_POD, HARMONIZER, CONDUIT, CONSOLE, PLORT_STATUE,
         // L6: one cell of a Gordo's hidden 3 x 3 story portal (data "dx,dz|linkId", id its unlock flag), and the
         // Gordo itself (data its species, id its link), spawned with its chunk
-        RETURN_PAD, GORDO
+        RETURN_PAD, GORDO,
+        // L6: one cell of the Sky's wheel window door (data "glass" for a pane, else bronze), id its gate flag
+        WHEEL_DOOR
     }
 
     /**
@@ -3271,15 +3275,30 @@ public final class LabyrinthLayout {
      * the third carries a Radiant Projector, decoration only (user: not a puzzle for now). {cx, cz, R, top}; gaps 3-4
      * blocks, 3 up each hop. Where the chain leads past the last deck no SR2 frame shows yet: it ends there.
      */
-    static final int[][] HOP_DECKS = {{-22, 129, 4, 81}, {-33, 134, 4, 84}, {-44, 129, 5, 87}, {-56, 132, 4, 90},
-            {-66, 127, 4, 93}, {-74, 137, 5, 96}};
-    /** Which of {@link #HOP_DECKS} carries the decorative Radiant Projector. */
-    static final int HOP_PROJECTOR = 2;
+    static final int[][] HOP_DECKS = {{-22, 128, 4, 90}, {-33, 131, 4, 90}, {-44, 128, 5, 90}, {-56, 131, 4, 90},
+            {-68, 128, 4, 90}, {-72, 139, 5, 90}};
+    /**
+     * The deck chain's beam puzzle (coordinator, from the old video's 29070-29121: the projectors' beam carried deck to
+     * deck to the round door, the garden behind it): every deck at y 90 so the beam runs level at y 92 (a projector's
+     * lens is its upper half). The light source stands on a pillar on bridge 4's west parapet; a projector on each deck
+     * passes it on west along z 130 (they start turned the wrong way: the player turns them); the fifth turns it south
+     * to the last deck, where the last, aimed up, throws it into the orb over the wheel window, which opens it.
+     * {x, z, facing it starts at, the facing that solves it}; the last is aimed up.
+     */
+    static final int SKY_BEAM_Z = 130, SKY_BEAM_SRC_X = -14;
+    static final Object[][] HOP_BEAM = {{-22, SKY_BEAM_Z, Dir.NORTH, Dir.WEST}, {-33, SKY_BEAM_Z, Dir.SOUTH, Dir.WEST},
+            {-44, SKY_BEAM_Z, Dir.EAST, Dir.WEST}, {-56, SKY_BEAM_Z, Dir.NORTH, Dir.WEST}, {-70, SKY_BEAM_Z, Dir.WEST, Dir.SOUTH},
+            {-70, 143, Dir.NORTH, Dir.NORTH}};
+    /** The orb over the wheel window, the beam's end: above the window's moulding, in front of the wall's face. */
+    static final int SKY_ORB_Y = 113;
+    /** The garden behind the wheel window (SR2 29122): a round terrace over the clouds, its floor level with the threshold. */
+    static final int GARDEN_X = -70, GARDEN_Z = 166, GARDEN_FLOOR = 97;
+    static final double GARDEN_R = 17;
     /**
      * The wheel window's centre on the south wall (x, y): behind the last deck, between the towers at x -90 and -54,
      * its foot level with the deck's curb (8:04:42: the window stands down among the decks, not over them).
      */
-    static final int WHEEL_X = -74, WHEEL_Y = 104;
+    static final int WHEEL_X = -70, WHEEL_Y = 104;
     /** The wheel window's radius to its bronze rim (8 spokes inside, a hub and an inner ring). */
     static final double WHEEL_R = 7.5;
 
@@ -3294,10 +3313,21 @@ public final class LabyrinthLayout {
             int[] d = HOP_DECKS[i];
             int[] prev = i > 0 ? HOP_DECKS[i - 1] : new int[]{-12, HOP_DECKS[0][1]};
             int[] next = i + 1 < HOP_DECKS.length ? HOP_DECKS[i + 1] : null;
-            hopDeck("sky_hop_deck_" + i, d[0], d[1], d[2], d[3], prev, next, i == HOP_PROJECTOR);
+            hopDeck("sky_hop_deck_" + i, d[0], d[1], d[2], d[3], prev, next, false);
         }
-        int[] p = HOP_DECKS[HOP_PROJECTOR];
-        mechs.add(new Mech(p[0], p[3] + 1, p[1], MechKind.PROJECTOR, Dir.NORTH, "", 0, null));
+        // the beam puzzle: the light source on its pillar on the parapet, a projector on each deck, the orb over the window
+        int top = HOP_DECKS[0][3], foot = b4 != null ? runFloor(b4.f().u(SKY_BEAM_SRC_X, SKY_BEAM_Z), b4.len(), b4.f0(), b4.f1()) + 1 : top - 8;
+        add(SKY_BEAM_SRC_X, foot, SKY_BEAM_Z, SKY_BEAM_SRC_X, top, SKY_BEAM_Z, (x, y, z) -> y == top || y == foot ? Mat.ASHLAR_TRIM : Mat.SKY_PILASTER);
+        mechs.add(new Mech(SKY_BEAM_SRC_X, top + 1, SKY_BEAM_Z, MechKind.LIGHT_SOURCE, Dir.WEST, SKY_WHEEL_GATE));
+        for (int i = 0; i < HOP_BEAM.length; i++) {
+            Object[] b = HOP_BEAM[i];
+            boolean up = i == HOP_BEAM.length - 1;
+            mechs.add(new Mech((int) b[0], top + 1, (int) b[1], MechKind.PROJECTOR, (Dir) b[2], SKY_WHEEL_GATE, 0, (Dir) b[3], up ? "up" : ""));
+        }
+        Object[] last = HOP_BEAM[HOP_BEAM.length - 1];
+        int ox = (int) last[0], oz = (int) last[1];
+        mechs.add(new Mech(ox, SKY_ORB_Y, oz, MechKind.ORB, Dir.NORTH, SKY_WHEEL_GATE));
+        add(ox, SKY_ORB_Y - 1, oz + 1, ox, SKY_ORB_Y + 1, oz + 1, (x, y, z) -> y == SKY_ORB_Y - 1 ? Mat.ASHLAR_TRIM : Mat.BRONZE);   // its bracket
     }
 
     /** Degrees from (cx, cz) toward (x, z), 0..360. */
@@ -3344,22 +3374,99 @@ public final class LabyrinthLayout {
      */
     private void skyWheelWindow() {
         int face = WALL_S - 1, mid = WALL_S;   // the inner face layer and the wall's middle
+        for (int x = WHEEL_X - 7; x <= WHEEL_X + 7; x++)
+            for (int y = WHEEL_Y - 7; y <= WHEEL_Y + 7; y++) {
+                double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
+                if (r > WHEEL_R - 1.0) continue;
+                double off = Math.abs(Math.IEEEremainder(Math.atan2(dy, dx), Math.PI / 4)) * r;
+                boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
+                if (bronze) mechs.add(new Mech(x, y, face, MechKind.WHEEL_DOOR, Dir.NORTH, SKY_WHEEL_GATE, 0, null, ""));
+                mechs.add(new Mech(x, y, mid, MechKind.WHEEL_DOOR, Dir.NORTH, SKY_WHEEL_GATE, 0, null, bronze ? "" : "glass"));
+            }
+        skyGarden();
         int span = 10;   // clear of the towers either side (x -90 and -54, 6.5 round)
         int sill = HOP_DECKS[HOP_DECKS.length - 1][3] + 1;
-        add(WHEEL_X - span, sill - 3, face - 1, WHEEL_X + span, CORNICE - 1, mid, (x, y, z) -> {
+        add(WHEEL_X - span, sill - 3, face - 1, WHEEL_X + span, CORNICE - 1, mid + 1, (x, y, z) -> {
             double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
+            if (z == mid + 1) return r <= WHEEL_R - 1.0 ? Mat.AIR : null;   // the wall's back layer open behind the door
             if (r <= WHEEL_R + 1.2) {
                 if (z == face - 1) return r > WHEEL_R - 1.0 && r <= WHEEL_R + 0.2 ? Mat.BRONZE : r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : null;
                 if (r > WHEEL_R - 1.0) return z == face && r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : Mat.BRONZE;   // rim and moulding
                 double a = Math.atan2(dy, dx), off = Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r;   // across the nearest spoke
                 boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
-                if (bronze) return Mat.BRONZE;
-                return z == face ? Mat.AIR : z == mid ? Mat.GLASS_SKY : null;
+                // the spokes, hub, inner ring and panes are the door (coordinator: the wheel window is the door):
+                // wheel door blocks placed as mechanisms, gone once the beam has charged the orb
+                if (z == face && !bronze) return Mat.AIR;
+                return z == face || z == mid ? Mat.AIR : null;
             }
             // a plain panel round the window: the face layer and the middle back to ashlar, the copper bands kept
             if (z == face - 1) return null;
             for (int b : BANDS) if (y == b) return Mat.COPPER;
             return Mat.ASHLAR;
+        });
+    }
+
+    /**
+     * The garden behind the wheel window (coordinator: the beam opens the round door onto a garden, SR2 29122's garden
+     * room: an arched opening, a teal fountain): a round terrace 35 across over the clouds south of the wall, its floor
+     * level with the window's threshold, reached by a short paved walk from the window; moss and flowers, cypresses,
+     * a round fountain in its middle (its water poured from the column's top) and a ring of slender columns carrying a trim round its south half. It lies in a
+     * Sky box of {@link LabyrinthZone} (otherwise it would take the Waterworks' light), clear of the wall's towers.
+     */
+    private void skyGarden() {
+        int F = GARDEN_FLOOR, back = WALL_S + 1;
+        // the walk from the threshold to the terrace
+        add(WHEEL_X - 3, F - 2, back + 1, WHEEL_X + 3, F + 1, GARDEN_Z - (int) GARDEN_R + 1, (x, y, z) -> {
+            int dx = Math.abs(x - WHEEL_X), h = y - F;
+            if (h == 1) return dx == 3 ? Mat.PATH_CAP : null;
+            if (h == 0) return dx == 3 ? Mat.PATH_STONE : Mat.PAVE;
+            return dx <= 2 ? Mat.SKY_SMOOTH : null;
+        });
+        int R = (int) Math.ceil(GARDEN_R);
+        add(GARDEN_X - R - 1, F - 6, GARDEN_Z - R - 1, GARDEN_X + R + 1, F + 9, GARDEN_Z + R + 1, (x, y, z) -> {
+            int dx = x - GARDEN_X, dz = z - GARDEN_Z, h = y - F;
+            double r = Math.hypot(dx, dz);
+            if (r > GARDEN_R + 0.5) return null;
+            boolean walk = Math.abs(x - WHEEL_X) <= 2 && dz < 0;
+            if (h < 0) {   // a pale plate stepping in under the terrace
+                if (h == -1) return r > GARDEN_R - 0.7 ? Mat.BRONZE : Mat.SKY_SMOOTH;
+                return r <= GARDEN_R - 1.5 * -h ? Mat.SKY_SMOOTH : null;
+            }
+            // the fountain: a round basin 7 across, a column in it with the water falling from its top
+            double f = Math.hypot(dx, dz);
+            if (f <= 3.6) {
+                if (f <= 0.8) return h <= 3 ? (h == 3 ? Mat.WATER : h == 0 ? Mat.SKY_SMOOTH : Mat.SKY_PILASTER) : null;
+                if (f <= 2.8) return h == 0 ? Mat.WATER : null;
+                return h == 0 ? Mat.PATH_STONE : h == 1 ? Mat.PATH_CAP : null;
+            }
+            if (h == 0) return r > GARDEN_R - 0.5 ? Mat.SKY_SMOOTH : walk || Math.floorMod((int) Math.round(f), 5) == 0 ? Mat.PAVE : Mat.MOSS;
+            // the rim: a low curb, open where the walk comes in
+            if (r > GARDEN_R - 0.5) {
+                if (walk) return null;
+                if (h == 1) return Mat.SKY_SMOOTH;
+                // the colonnade round the south half: a column every 30 degrees, a trim course over them
+                if (dz > 2 && h >= 2 && h <= 8) {
+                    double a = Math.toDegrees(Math.atan2(dz, dx));
+                    boolean col = Math.abs(Math.IEEEremainder(a, 30)) * Math.PI / 180 * GARDEN_R < 0.6;
+                    if (h == 8) return Mat.ASHLAR_TRIM;
+                    if (col) return h == 2 ? Mat.ASHLAR_TRIM : Mat.SKY_PILASTER;
+                }
+                return null;
+            }
+            // cypresses round the fountain, flowering bushes and grass on the moss
+            for (int k = 0; k < 6; k++) {
+                double a = Math.PI / 6 + k * Math.PI / 3;
+                int tx = GARDEN_X + (int) Math.round(Math.cos(a) * 9), tz = GARDEN_Z + (int) Math.round(Math.sin(a) * 9);
+                if (Math.abs(tx - WHEEL_X) <= 2 && tz < GARDEN_Z) continue;
+                int m = Math.abs(x - tx) + Math.abs(z - tz), H = 6 + k % 2;
+                if (m == 0 && h >= 1 && h <= H) return h <= 2 ? Mat.LOG : Mat.CYPRESS;
+                if (m == 1 && h >= 3 && h <= H - 2) return Mat.CYPRESS;
+            }
+            if (h == 1 && !walk && Math.floorMod((int) Math.round(f), 5) != 0) {
+                double n = hash(x, y, z);
+                return n < 0.10 ? Mat.FLOWER_LEAVES : n < 0.20 ? Mat.BLUE_FLOWER : n < 0.28 ? Mat.PURPLE_FLOWER : n < 0.55 ? Mat.SHORT_GRASS : null;
+            }
+            return null;
         });
     }
 

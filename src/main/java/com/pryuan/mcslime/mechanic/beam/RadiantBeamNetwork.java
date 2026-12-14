@@ -59,7 +59,7 @@ public final class RadiantBeamNetwork {
                     endPos = cur;
                     if (visitedProjectors.add(devicePos.immutable())) {
                         origin = cur;
-                        dir = device.getValue(RadiantProjectorBlock.FACING);
+                        dir = RadiantProjectorBlock.beamDirection(device);
                         reflected = true;
                     }
                     break;
