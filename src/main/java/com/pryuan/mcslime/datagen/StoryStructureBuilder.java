@@ -487,10 +487,12 @@ public final class StoryStructureBuilder implements DataProvider {
         // tall wide cave); as deep as before, its north wall at the template's edge
         LabyrinthGateway.annex(g, c, base, 6.5, EV_HALL_RX, EV_HALL_HIGH, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
                 "mcslime:ev_cave_plate_rock", (x, y, z) -> z <= 11);
-        LabyrinthGateway.walkway(g, cx, base, 5, cx - 10, cx - 16, cx + 16, "mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock");
+        LabyrinthGateway.walkway(g, cx, base, 5, cx - 10, cx - 16, cx + 16, "mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock",
+                com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
         LabyrinthGateway.arch(g, cx, base + 1, 5, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
-                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:lantern");
+                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:lantern",
+                com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);   // SR2 9:10:14: the wide stepped opening
         LabyrinthGateway.lichen(g, (int) c - 7, base + 2, 0, (int) c + 7, base + 14, 14, 0xA4C5L, 0.2);
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
         for (int up = 4; up >= 2; up--) if (isOpen(g.idAt((int) (c - 3), base + 1 + up, (int) (c - 3)))) {
@@ -995,7 +997,8 @@ public final class StoryStructureBuilder implements DataProvider {
         }
         LabyrinthGateway.beamDoor(g, rx1 + 1, ry0, 26, false, starBeam);
         LabyrinthGateway.arch(g, 27, ry0, 27, -1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
-                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288), "minecraft:soul_lantern");
+                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288), "minecraft:soul_lantern",
+                com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND);   // SR2 7:40:36: the thick lintel over square pillars
         LabyrinthGateway.lichen(g, rx1 + 2, ry0 + 1, wz + 1, 31, ry0 + 12, 31, 0x55A9L, 0.24);
         beamPuzzle(g, ry0, new int[]{rx0 + 1, rz0 + 1}, "east", new int[]{rx1 - 1, rz0 + 1}, "north", new int[]{rx1 - 1, rz1 - 1},
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
