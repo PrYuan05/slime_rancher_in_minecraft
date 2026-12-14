@@ -384,6 +384,13 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("shadow_pot", com.pryuan.mcslime.block.ShadowPotBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthVoidCrackBlock> LABYRINTH_VOID_CRACK =
             BLOCKS.registerBlock("labyrinth_void_crack", com.pryuan.mcslime.block.LabyrinthVoidCrackBlock::new);
+    /** Labyrinth shelf fungus (SR2 entry routes; RPOdy1XP2WI 7:40:06): flat blue-violet caps on short cream stems with
+     *  cyan specks at their foot, hung on a wall face as a cluster of three shelves. A faint glow. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallMountBlock> LABYRINTH_SHELF_FUNGUS = BLOCKS.registerBlock("labyrinth_shelf_fungus",
+            p -> new com.pryuan.mcslime.block.LabyrinthWallMountBlock(p.mapColor(MapColor.COLOR_PURPLE).instabreak().noCollision()
+                    .sound(SoundType.FUNGUS).lightLevel(s -> 6).noOcclusion().replaceable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED),
+                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(3, 8, 8, 11, 12, 16), Block.box(1, 1, 11, 15, 5, 16))));
 
     // M4 Radiant Beams, Stabilizing Gate, Unstable Wall, 5 Harmonizers, Purification & Shadow Sundial Doors
     public static final DeferredBlock<com.pryuan.mcslime.block.LightSourceBlock> LIGHT_SOURCE =

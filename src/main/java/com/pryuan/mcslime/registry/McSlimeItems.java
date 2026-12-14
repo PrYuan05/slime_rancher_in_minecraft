@@ -352,6 +352,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> GILDED_LABYRINTH_BRICK_ITEM = ITEMS.registerSimpleBlockItem("gilded_labyrinth_brick", McSlimeBlocks.GILDED_LABYRINTH_BRICK);
     public static final DeferredItem<BlockItem> SHADOW_POT_ITEM = ITEMS.registerSimpleBlockItem("shadow_pot", McSlimeBlocks.SHADOW_POT);
     public static final DeferredItem<BlockItem> LABYRINTH_VOID_CRACK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_void_crack", McSlimeBlocks.LABYRINTH_VOID_CRACK);
+    public static final DeferredItem<BlockItem> LABYRINTH_SHELF_FUNGUS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_shelf_fungus", McSlimeBlocks.LABYRINTH_SHELF_FUNGUS);
 
     // M4 Prisma Items, Nullifier & Endgame Blocks
     public static final DeferredItem<Item> UNSTABLE_PRISMA_MATTER = ITEMS.registerSimpleItem("unstable_prisma_matter");

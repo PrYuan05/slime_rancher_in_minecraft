@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "mcslime:block/labyrinth_shelf_fungus"},
+    "facing=east": {"model": "mcslime:block/labyrinth_shelf_fungus", "y": 90},
+    "facing=south": {"model": "mcslime:block/labyrinth_shelf_fungus", "y": 180},
+    "facing=west": {"model": "mcslime:block/labyrinth_shelf_fungus", "y": 270}
+  }
+}
