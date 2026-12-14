@@ -11,9 +11,11 @@ public final class BrassRingMath {
     private BrassRingMath() {}
 
     /** Ring width in px by diameter (index = diameter). */
-    public static final int[] RING_WIDTH = {0, 0, 4, 4, 5, 6, 7, 8, 8, 9};
-    /** Largest diameter; from {@link #CREST} up the frame is the crest kind (raised rims, bead band, rivets). */
-    public static final int MAX_DIAMETER = 9;
+    public static final int[] RING_WIDTH = {0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14};
+    /** The diameters that have a block (paint_brass_frame.py {@code RING_W}); from {@link #CREST} up the frame is the
+     * crest kind (raised rims, bead band, rivets). */
+    public static final int[] SIZES = {2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17};
+    public static final int MAX_DIAMETER = 17;
     public static final int CREST = 6;
 
     /** Ring position across its width: 0 = outermost pixel row .. width-1 = innermost. */
@@ -31,11 +33,13 @@ public final class BrassRingMath {
             return 4;
         }
         int w = RING_WIDTH[d];
+        int rim = w >= 12 ? 3 : 2;       // raised outer rim rows (paint_brass_frame.py crest_rows)
+        int lip = w >= 12 ? 2 : 1;       // raised inner lip rows
         int k = band(d, gx, gy);
         if (k == 0 || k == w - 1) {
             return 3;
         }
-        if (k == 1 || k == 2 || k == w - 2) {
+        if (k <= rim || k >= w - 1 - lip) {
             return 5;
         }
         return 4;

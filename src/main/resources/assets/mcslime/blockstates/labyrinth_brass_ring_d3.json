@@ -1,187 +1,187 @@
 {
   "variants": {
     "cell=0,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0"
     },
     "cell=0,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0",
       "y": 90
     },
     "cell=0,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0",
       "y": 180
     },
     "cell=0,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0",
       "y": 270
     },
     "cell=0,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0",
       "x": 270
     },
     "cell=0,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c00",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_0",
       "x": 90
     },
     "cell=1,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0"
     },
     "cell=1,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0",
       "y": 90
     },
     "cell=1,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0",
       "y": 180
     },
     "cell=1,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0",
       "y": 270
     },
     "cell=1,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0",
       "x": 270
     },
     "cell=1,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c10",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_0",
       "x": 90
     },
     "cell=2,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0"
     },
     "cell=2,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0",
       "y": 90
     },
     "cell=2,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0",
       "y": 180
     },
     "cell=2,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0",
       "y": 270
     },
     "cell=2,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0",
       "x": 270
     },
     "cell=2,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c20",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_0",
       "x": 90
     },
     "cell=3,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1"
     },
     "cell=3,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1",
       "y": 90
     },
     "cell=3,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1",
       "y": 180
     },
     "cell=3,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1",
       "y": 270
     },
     "cell=3,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1",
       "x": 270
     },
     "cell=3,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c01",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_1",
       "x": 90
     },
     "cell=4,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1"
     },
     "cell=4,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1",
       "y": 90
     },
     "cell=4,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1",
       "y": 180
     },
     "cell=4,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1",
       "y": 270
     },
     "cell=4,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1",
       "x": 270
     },
     "cell=4,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c21",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_1",
       "x": 90
     },
     "cell=5,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2"
     },
     "cell=5,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2",
       "y": 90
     },
     "cell=5,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2",
       "y": 180
     },
     "cell=5,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2",
       "y": 270
     },
     "cell=5,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2",
       "x": 270
     },
     "cell=5,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c02",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c0_2",
       "x": 90
     },
     "cell=6,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2"
     },
     "cell=6,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2",
       "y": 90
     },
     "cell=6,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2",
       "y": 180
     },
     "cell=6,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2",
       "y": 270
     },
     "cell=6,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2",
       "x": 270
     },
     "cell=6,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c12",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c1_2",
       "x": 90
     },
     "cell=7,facing=north": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22"
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2"
     },
     "cell=7,facing=east": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2",
       "y": 90
     },
     "cell=7,facing=south": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2",
       "y": 180
     },
     "cell=7,facing=west": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2",
       "y": 270
     },
     "cell=7,facing=up": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2",
       "x": 270
     },
     "cell=7,facing=down": {
-      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c22",
+      "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d3_c2_2",
       "x": 90
     }
   }

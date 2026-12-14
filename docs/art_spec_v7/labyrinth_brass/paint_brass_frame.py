@@ -101,7 +101,16 @@ def save_png(im: Image.Image, path: Path):
 def save_json(obj, path: Path):
     backup_then(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    if isinstance(obj, dict) and len(obj.get('elements', ())) > 8:
+        # 圓框格子模型元素多：每個元素一行（d17 的斜角格有上百個元素，indent=2 會變成數千行）
+        head = {k: v for k, v in obj.items() if k != 'elements'}
+        text = json.dumps(head, indent=2, ensure_ascii=False)[:-1].rstrip() + ',\n  "elements": [\n'
+        text += ',\n'.join('    ' + json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in obj['elements'])
+        text += '\n  ]\n}\n'
+        json.loads(text)
+    else:
+        text = json.dumps(obj, indent=2, ensure_ascii=False) + '\n'
+    path.write_text(text, encoding='utf-8')
     written.append(path)
 
 
@@ -208,21 +217,28 @@ def paint_band() -> Image.Image:
 
 
 # ---------------------------------------------------------------- 圓框（Java BrassRingMath.inRing 同一個公式）
-RING_W = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9}
-SIZES = (2, 3, 4, 5, 6, 7, 8, 9)
+RING_W = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9, 11: 10, 13: 11, 15: 12, 17: 14}
+SIZES = tuple(RING_W)   # 要更大的框：在這裡加一個直徑：框寬（Java BrassRingMath.RING_WIDTH 同步），其餘自動
 CREST = 6          # 直徑 ≥ 6：紋章框（三層浮雕＋卷草溝＋鉚釘），配漩渦紋章（labyrinth_swirl_medallion）的層疊浮雕
 
 
+def crest_rows(w):
+    """紋章框的分層（由外往內的列數）：外階 1、凸脊 R、珠串帶 h、內唇 L、內階 1。框寬 ≥ 12 時凸脊 3 列、內唇 2 列。"""
+    R, L = (3, 2) if w >= 12 else (2, 1)
+    return R, L, w - R - L - 2
+
+
 def relief(d, gx, gy):
-    """像素的厚度（px，離牆）。d2～d5 一律 4；紋章框：外階 3、外緣凸脊 5、卷草帶 4、內唇 5、內階 3。
+    """像素的厚度（px，離牆）。d2～d5 一律 4；紋章框：外階 3、外緣凸脊 5、珠串帶 4、內唇 5、內階 3。
     Java BrassRingMath.depth 同一張表。"""
     if d < CREST:
         return 4
     w = RING_W[d]
+    R, L, h = crest_rows(w)
     k = ring_depth(d, gx, gy)
     if k == 0 or k == w - 1:
         return 3
-    if k in (1, 2) or k == w - 2:
+    if 1 <= k <= R or w - 1 - L <= k <= w - 2:
         return 5
     return 4
 
@@ -313,19 +329,21 @@ def paint_ring(d: int) -> Image.Image:
 
 
 def paint_crest(d: int) -> Image.Image:
-    """紋章框（d6～d9）：像漩渦紋章那樣的層疊浮雕。外階（次暗）→ 外緣凸脊（亮脊＋鉚釘）→ 下凹的卷草帶
-    （沿圓周的珠串，下半圈刻痕裡積銅綠，接紋章的綠）→ 內唇凸脊 → 內階（暗）。左上亮、右下暗 ±1 階。"""
+    """紋章框（d ≥ 6）：像漩渦紋章那樣的層疊浮雕。外階（次暗）→ 外緣凸脊（亮脊＋鉚釘）→ 下凹的珠串帶
+    （沿圓周的珠子，下半圈刻痕裡積銅綠，接紋章的綠）→ 內唇凸脊 → 內階（暗）。左上亮、右下暗 ±1 階。
+    分層、珠距、鉚釘數與大小都跟著框寬和圓周放大（d6～d9 與第一版逐像素相同）。"""
     import math
     n = 16 * d
     size = tex_size(d)
     w = RING_W[d]
-    h = w - 5                          # 卷草帶寬
+    R, L, h = crest_rows(w)
     r = 8 * d
-    rmid = r - 3 - h / 2
-    period = 12.0
+    rmid = r - (R + 1) - h / 2
+    P = 5 if h <= 4 else 7                                     # 珠距（含 1 px 刻痕）
+    beads = [B4, B3b, B3, B2] if P == 5 else [B4, B4, B3b, B3, B3, B2]
+    wide = h >= 6                                              # 寬帶：珠子上下各一列收邊，看起來是圓珠不是梯級
     im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     px = im.load()
-    rivets = [math.radians(11.25 + 22.5 * i) for i in range(16)]
     for gy in range(n):
         for gx in range(n):
             if not in_ring(d, gx, gy):
@@ -341,35 +359,50 @@ def paint_crest(d: int) -> Image.Image:
                 c = B5 if lit > -0.6 else B4b
                 if 105 <= ang <= 165:
                     c = B6
-            elif k == 2:
+            elif k < R:
+                c = B5 if lit > -0.6 else B4b
+            elif k == R:
                 c = step(B4, shade) if shade < 1 else B4b
-            elif k == w - 2:
-                c = step(B4, shade)
             elif k == w - 1:
                 c = B1 if lit > -0.3 else B0
+            elif k >= w - 1 - L:
+                c = step(B4, shade) if k == w - 1 - L else step(B3, shade)
             else:
-                # 下凹的珠串帶（bead-and-reel）：最外一列是凸脊下的陰影，其餘每 5 px 一顆珠（亮、中、中、暗）＋1 px 刻痕
-                j = k - 3
+                # 珠串帶：最外一列是凸脊下的陰影，其餘每 P px 一顆珠＋1 px 刻痕
+                j = k - (R + 1)
                 s_arc = (ang_r % (2 * math.pi)) * rmid
                 if j == 0:
                     c = step(B2, shade)
+                elif wide and j == h - 1:
+                    c = step(B3, shade)
                 else:
-                    q = int(s_arc) % 5
-                    if q == 4:
+                    q = int(s_arc) % P
+                    if q == P - 1:
                         c = P0 if 200 <= ang <= 340 else B1
                     else:
-                        c = step([B4, B3b, B3, B2][q], shade)
+                        c = beads[q]
+                        if wide and (j == 1 or j == h - 2):
+                            c = step(c, -1)
+                        c = step(c, shade)
             px[gx, n - 1 - gy] = c
-    # 鉚釘：外緣凸脊上 16 顆 2×2（左上高光、右下陰影）
-    rr = r - 2.0
-    for a in rivets:
+    # 鉚釘：外緣凸脊上，數量照圓周（d ≤ 9 固定 16 顆 2×2；更大的每 4 顆一組按直徑加，凸脊 3 列時 3×3）
+    count = 16 if d <= 9 else 4 * round(16 * d / 7 / 4)
+    rr = r - 1 - R / 2
+    if R == 2:
+        cols = {(0, 1): B6, (1, 1): B4, (0, 0): B2, (1, 0): B1}      # (dx, dy)，dy=1 在上
+        off = 0.5
+    else:
+        cols = {(0, 2): B4, (1, 2): B6, (2, 2): B4, (0, 1): B6, (1, 1): B4, (2, 1): B1,
+                (0, 0): B2, (1, 0): B1, (2, 0): B0}
+        off = 1.0
+    for i in range(count):
+        a = math.radians(360 / count * (i + 0.5))
         cx = r + rr * math.cos(a)
         cy = r + rr * math.sin(a)
-        x0, y0 = int(math.floor(cx - 0.5)), int(math.floor(cy - 0.5))
-        cols = {(0, 1): B6, (1, 1): B4, (0, 0): B2, (1, 0): B1}      # (dx, dy)，dy=1 在上
+        x0, y0 = int(math.floor(cx - off)), int(math.floor(cy - off))
         for (ox, oy), c in cols.items():
             xx, yy = x0 + ox, y0 + oy
-            if in_ring(d, xx, yy) and ring_depth(d, xx, yy) in (1, 2):
+            if in_ring(d, xx, yy) and 1 <= ring_depth(d, xx, yy) <= R:
                 px[xx, n - 1 - yy] = c
     fill_outside(im, n)
     return im
@@ -642,7 +675,7 @@ def write_all():
         cells = ring_cells(d)
         variants = {}
         for i, (cx, cy) in enumerate(cells):
-            name = f'labyrinth_brass_ring_d{d}_c{cx}{cy}'
+            name = f'labyrinth_brass_ring_d{d}_c{cx}_{cy}'
             save_json(ring_cell_model(d, cx, cy), MODELS / 'brass_ring' / f'{name}.json')
             for facing, rot in FACING_ROT.items():
                 variants[f'cell={i},facing={facing}'] = dict({"model": f"{NS}:block/brass_ring/{name}"}, **rot)

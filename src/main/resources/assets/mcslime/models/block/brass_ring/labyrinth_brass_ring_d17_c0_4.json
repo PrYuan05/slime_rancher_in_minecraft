@@ -1,0 +1,367 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/labyrinth_brass_block",
+    "ring": "mcslime:block/labyrinth_brass_ring_d17",
+    "edge": "mcslime:block/labyrinth_brass_band"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        9,
+        13
+      ],
+      "to": [
+        1,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.46875,
+            6.15625,
+            0.5,
+            6.21875
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            8,
+            4,
+            9,
+            6
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            15,
+            4,
+            16,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            13,
+            4,
+            16,
+            6
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        13
+      ],
+      "to": [
+        2,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.4375,
+            6.09375,
+            0.46875,
+            6.15625
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            9,
+            4,
+            10,
+            6
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            13,
+            4,
+            16,
+            6
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13,
+        13
+      ],
+      "to": [
+        3,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.40625,
+            6.03125,
+            0.4375,
+            6.09375
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            10,
+            4,
+            11,
+            6
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            1,
+            4,
+            2,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            13,
+            4,
+            16,
+            6
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        15,
+        13
+      ],
+      "to": [
+        4,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.375,
+            6.0,
+            0.40625,
+            6.03125
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            11,
+            4,
+            12,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            2,
+            4,
+            3,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            3,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        11
+      ],
+      "to": [
+        1,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.46875,
+            6.09375,
+            0.5,
+            6.15625
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            10,
+            4,
+            11,
+            6
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            1,
+            4,
+            2,
+            9
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            11,
+            4,
+            16,
+            6
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        11
+      ],
+      "to": [
+        2,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.4375,
+            6.03125,
+            0.5,
+            6.09375
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            11,
+            4,
+            13,
+            6
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            2,
+            4,
+            4,
+            9
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        11
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.40625,
+            6.0,
+            0.5,
+            6.03125
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            12,
+            4,
+            15,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            3,
+            4,
+            6,
+            9
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            1,
+            4,
+            6,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

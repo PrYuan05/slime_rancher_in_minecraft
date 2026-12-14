@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * One cell of a round brass door frame {@link #diameter} blocks across (SR2 ALl5YeG1MZw t=2037, the temple's round
- * door): d2 for the quarter-round corners of windmill blade edges, d3–d5 plain frames, d6–d9 crest frames (stepped relief
+ * door): d2 for the quarter-round corners of windmill blade edges, d3–d5 plain frames, d6–d9, d11, d13, d15, d17 crest frames (stepped relief
  * like the swirl medallion: raised outer rim with rivets, a recessed bead band, a raised inner lip; the temple door
  * and the gem gate are d7). The ring is a pixel circle at 16 texels a block, {@link #RING_WIDTH} px wide and 4 px deep,
  * lying against the back of its cells; only cells the ring passes through exist, numbered row by row from the
@@ -36,7 +36,7 @@ public class LabyrinthBrassRingBlock extends Block {
     private static final ThreadLocal<Integer> BUILDING = new ThreadLocal<>();
 
     static {
-        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
+        for (int d : BrassRingMath.SIZES) {
             CELL[d] = IntegerProperty.create("cell", 0, cells(d).size() - 1);
         }
     }
@@ -62,7 +62,7 @@ public class LabyrinthBrassRingBlock extends Block {
     }
 
     public static LabyrinthBrassRingBlock create(int diameter, Properties properties) {
-        if (diameter < 2 || diameter > BrassRingMath.MAX_DIAMETER) {
+        if (diameter < 2 || diameter > BrassRingMath.MAX_DIAMETER || CELL[diameter] == null) {
             throw new IllegalArgumentException("brass ring diameter " + diameter);
         }
         BUILDING.set(diameter);

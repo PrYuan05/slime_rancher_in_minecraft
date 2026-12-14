@@ -470,6 +470,14 @@ public final class McSlimeItems {
             p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D8.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D9_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d9",
             p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D9.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D11_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d11",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D11.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D13_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d13",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D13.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D15_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d15",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D15.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LABYRINTH_BRASS_RING_D17_ITEM = ITEMS.registerItem("labyrinth_brass_ring_d17",
+            p -> new com.pryuan.mcslime.item.LabyrinthBrassRingItem(McSlimeBlocks.LABYRINTH_BRASS_RING_D17.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> GIANT_LILY_PAD_ITEM = ITEMS.registerSimpleBlockItem("giant_lily_pad", McSlimeBlocks.GIANT_LILY_PAD);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral_block", McSlimeBlocks.LABYRINTH_CORAL_BLOCK);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral", McSlimeBlocks.LABYRINTH_CORAL);

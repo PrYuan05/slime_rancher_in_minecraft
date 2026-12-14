@@ -879,8 +879,16 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(8, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D9 = BLOCKS.registerBlock("labyrinth_brass_ring_d9",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(9, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D11 = BLOCKS.registerBlock("labyrinth_brass_ring_d11",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(11, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D13 = BLOCKS.registerBlock("labyrinth_brass_ring_d13",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(13, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D15 = BLOCKS.registerBlock("labyrinth_brass_ring_d15",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(15, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D17 = BLOCKS.registerBlock("labyrinth_brass_ring_d17",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(17, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
 
-    /** The brass ring block for a diameter of 2 to 9 blocks (6 and up are crest frames). */
+    /** The brass ring block for a diameter of 2–9, 11, 13, 15 or 17 blocks (6 and up are crest frames). */
     public static com.pryuan.mcslime.block.LabyrinthBrassRingBlock labyrinthBrassRing(int diameter) {
         return switch (diameter) {
             case 2 -> LABYRINTH_BRASS_RING_D2.get();
@@ -891,6 +899,10 @@ public final class McSlimeBlocks {
             case 7 -> LABYRINTH_BRASS_RING_D7.get();
             case 8 -> LABYRINTH_BRASS_RING_D8.get();
             case 9 -> LABYRINTH_BRASS_RING_D9.get();
+            case 11 -> LABYRINTH_BRASS_RING_D11.get();
+            case 13 -> LABYRINTH_BRASS_RING_D13.get();
+            case 15 -> LABYRINTH_BRASS_RING_D15.get();
+            case 17 -> LABYRINTH_BRASS_RING_D17.get();
             default -> throw new IllegalArgumentException("brass ring diameter " + diameter);
         };
     }
