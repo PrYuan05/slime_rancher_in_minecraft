@@ -20,7 +20,8 @@
 
 組成（全部 16 texel／格，元素整數座標，一律「背面貼牆」：零件貼在格子的背面，深 4 px）：
 - labyrinth_brass_block（整格）＋ _slab / _stairs / _wall
-- labyrinth_brass_band：8 px 高、4 px 深的帶（v2：SR2 t=2062 柱箍是寬箍，原本 4 px 太細），facing（6 向，正面朝向）× turn（0 下緣、1 左緣、2 上緣、3 右緣，沿哪一邊貼齊）
+- labyrinth_brass_band：4 px 深的帶，寬度 width 4～14 px（v2）：放置時量出它包住的塔／柱的直徑，取同直徑紋章框的框寬
+  （BrassRingMath.RING_WIDTH，和圓框同一張表），正面剖面也和圓框同一套（< 7 px 用一般框的剖面，≥ 7 px 用紋章框的分層）。，facing（6 向，正面朝向）× turn（0 下緣、1 左緣、2 上緣、3 右緣，沿哪一邊貼齊）
   × shape（straight / inner_left / inner_right / outer_left / outer_right，和樓梯同名，給圓塔箍的內外轉角）
 - labyrinth_brass_ring_d2…d5：直徑 2～5 格的圓框，每格一個 cell（只列有銅的格子），facing 6 向。
   圓用 1 px 格的整數判斷（和 Java 的 BrassRingMath.inRing 同一個公式），所以圓框在遊戲裡就是像素圓。
@@ -28,7 +29,8 @@
 - labyrinth_brass_edge：所有零件側面／頂面共用的橫向拉絲（v2 從 band 貼圖拆出來，band 正面要 8 列）。
 
 v2（2026-12-15，使用者看過 #136 對照圖後「三項都改」）：
-- 銅箍加粗到 8 px，正面剖面＝上緣亮唇、寬的拉絲本體、下方陰影溝、下緣小唇（照 SR2 t=2062 柱箍）。
+- 銅箍加粗，寬度跟著包住的塔／柱直徑走，和同直徑的紋章框一樣寬、一樣的剖面（使用者：「銅箍的寬度與紋章框的寬度要同步，
+  會自己偵測直徑變化」）。照 SR2 t=2062 柱箍：塔越粗箍越寬。
 - 銅方塊拿掉 gold_block 的 45° 斜光條和四邊斜面框：改成橫向拉絲＋上 1/3 一道橫亮帶，左右無框，
   橫向拼接成連續的銅板（SR2 銅件的亮面沿長軸走，不是斜的；原本拼起來像木箱）。
 - 紋章框（d ≥ 6）拿掉珠串：中間的凹槽改成平滑的同心溝，溝中一道細亮圈（SR2 t=2037 神殿門框是 2～3 道平滑圈），
@@ -179,26 +181,62 @@ def paint_block() -> Image.Image:
     return im
 
 
-def paint_band() -> Image.Image:
-    """band 貼圖（v2）：第 0~7 列＝帶子正面的剖面（上緣亮唇、亮部、平滑本體、陰影溝、下緣小唇），
-    拉絲只用同階微差；第 8~15 列不用（填固有色，mipmap 安全）。"""
-    rng = random.Random(9102)
-    prof = [B5, B4, B4b, B3b, B3, B2, B1, B3]
+def band_profile(w: int) -> list:
+    """銅箍正面由上（外）往下（內）的剖面，和同寬的圓框一致：< 7 px 用一般框的 PROFILE（補到 w 列），
+    ≥ 7 px 用紋章框的分層（外階、凸脊、平滑溝＋細亮圈、內唇、內階），即 paint_crest 在正上方（亮面）的那一條。"""
+    if w < 7:
+        return list(PROFILE[max(4, min(6, w))])[:w]
+    R, L, h = crest_rows(w)
+    out = []
+    for k in range(w):
+        if k == 0:
+            c = B2
+        elif k <= R - 1:
+            c = B5
+        elif k == R:
+            c = B4b
+        elif k == w - 1:
+            c = B1
+        elif k >= w - 1 - L:
+            c = B4 if k == w - 1 - L else B3
+        else:
+            j = k - (R + 1)
+            mid = h // 2
+            if j == 0:
+                c = B1 if h >= 5 else B2
+            elif j == mid:
+                c = B5
+            elif j == mid + 1 and h >= 6:
+                c = B4
+            else:
+                c = B3 if j < mid else B3b
+        out.append(c)
+    return out
+
+
+def paint_band(w: int = 8) -> Image.Image:
+    """band 貼圖（v2）：第 0~w-1 列＝帶子正面的剖面（band_profile），亮脊上幾段高光、固有色列上同階微差拉絲，
+    溝底幾點銅綠；其餘列填固有色（mipmap 安全）。"""
+    rng = random.Random(9102 + w)
+    prof = band_profile(w)
     im = canvas(16, 16, B3)
     px = im.load()
     for y, c in enumerate(prof):
         for x in range(16):
             px[x, y] = c
-    for x in (2, 3, 4, 10, 11):
-        px[x, 0] = B6
+    hi = [y for y, c in enumerate(prof) if c is B5]
+    for y in hi[:1]:
+        for x in (2, 3, 4, 10, 11):
+            px[x, y] = B6
     micro = {B4: B4b, B4b: B4, B3: B3b, B3b: B3}
-    for y in (1, 2, 3, 4):
-        x = rng.randrange(16)
-        for i in range(rng.randint(4, 7)):
-            px[(x + i) % 16, y] = micro[prof[y]]
-    px[13, 6] = P0
-    px[14, 6] = P0
-    px[14, 7] = P1
+    for y, c in enumerate(prof):
+        if c in micro:
+            x = rng.randrange(16)
+            for i in range(rng.randint(4, 7)):
+                px[(x + i) % 16, y] = micro[c]
+    low = max((y for y, c in enumerate(prof) if c in (B3, B3b)), default=w - 2)
+    for x in (13, 14):
+        px[x, low] = P0
     return im
 
 
@@ -577,13 +615,12 @@ def ring_cell_model(d, cx, cy):
 
 
 # ---------------------------------------------------------------- band
-BAND_H = 8
+BAND_WIDTHS = tuple(range(4, 15))    # Java LabyrinthBrassBandBlock.WIDTH 的範圍（框寬表的最小～最大）
 
 
-def band_boxes(turn, shape):
+def band_boxes(turn, shape, H):
     """回傳 (u0,u1,v0,v1,d0,d1, front_dir) 的清單。turn 0：沿下緣橫放；1 左緣直放；2 上緣；3 右緣。
     shape：straight／inner_*（同格另一面牆上也貼一條，轉角內側）／outer_*（轉角外側那一格的 4×4 小柱）。"""
-    H = BAND_H
     D = DEPTH
     boxes = []
     if shape == 'straight':
@@ -609,9 +646,9 @@ def band_boxes(turn, shape):
     return out
 
 
-def band_model(turn, shape):
+def band_model(turn, shape, w):
     els = []
-    for i, (kind, u0, u1, v0, v1, d0, d1) in enumerate(band_boxes(turn, shape)):
+    for i, (kind, u0, u1, v0, v1, d0, d1) in enumerate(band_boxes(turn, shape, w)):
         f, t = uvd_box(u0, u1, v0, v1, d0, d1)
         lu, lv = u1 - u0, v1 - v0
         if turn % 2 == 0:                  # 橫條（含轉角小柱）：剖面第 0 列（亮緣）在上
@@ -621,7 +658,7 @@ def band_model(turn, shape):
         els.append({"from": f, "to": t, "faces": box_faces(f, t, dict(front, texture="#band"), 4 * i + u0)})
     return {"parent": "minecraft:block/block",
             "textures": {"particle": f"{NS}:block/labyrinth_brass_block",
-                         "band": f"{NS}:block/labyrinth_brass_band",
+                         "band": f"{NS}:block/labyrinth_brass_band_w{w}",
                          "edge": f"{NS}:block/labyrinth_brass_edge"},
             "elements": els}
 
@@ -635,10 +672,11 @@ SHAPES = ['straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right']
 def write_all():
     # ---- textures
     blk = paint_block()
-    band = paint_band()
+    band = paint_band(8)
     edge = paint_edge()
     save_png(blk, TEX / 'labyrinth_brass_block.png')
-    save_png(band, TEX / 'labyrinth_brass_band.png')
+    for w in BAND_WIDTHS:
+        save_png(paint_band(w), TEX / f'labyrinth_brass_band_w{w}.png')
     save_png(edge, TEX / 'labyrinth_brass_edge.png')
     rings = {}
     for d in SIZES:
@@ -673,14 +711,15 @@ def write_all():
 
     # ---- band
     variants = {}
-    for turn in range(4):
-        for shape in SHAPES:
-            name = f'labyrinth_brass_band_t{turn}_{shape}'
-            save_json(band_model(turn, shape), MODELS / f'{name}.json')
-            for facing, rot in FACING_ROT.items():
-                variants[f'facing={facing},shape={shape},turn={turn}'] = dict({"model": f"{NS}:block/{name}"}, **rot)
+    for w in BAND_WIDTHS:
+        for turn in range(4):
+            for shape in SHAPES:
+                name = f'labyrinth_brass_band_w{w}_t{turn}_{shape}'
+                save_json(band_model(turn, shape, w), MODELS / 'brass_band' / f'{name}.json')
+                for facing, rot in FACING_ROT.items():
+                    variants[f'facing={facing},shape={shape},turn={turn},width={w}'] = dict({"model": f"{NS}:block/brass_band/{name}"}, **rot)
     save_json({"variants": variants}, STATES / 'labyrinth_brass_band.json')
-    save_json({"model": {"type": "minecraft:model", "model": f"{NS}:block/labyrinth_brass_band_t0_straight"}}, ITEMS / 'labyrinth_brass_band.json')
+    save_json({"model": {"type": "minecraft:model", "model": f"{NS}:block/brass_band/labyrinth_brass_band_w8_t0_straight"}}, ITEMS / 'labyrinth_brass_band.json')
 
     # ---- rings
     for d in SIZES:

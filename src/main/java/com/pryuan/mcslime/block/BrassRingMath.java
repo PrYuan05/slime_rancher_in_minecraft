@@ -81,6 +81,55 @@ public final class BrassRingMath {
         return false;
     }
 
+    /** A wall test on a horizontal grid (x, z), for {@link #measureDiameter}. */
+    @FunctionalInterface
+    public interface Cells {
+        boolean wall(int x, int z);
+    }
+
+    /**
+     * The width of a brass hoop round something {@code diameter} blocks across: the frame width of the largest ring
+     * size not wider than it (d2's at least), so a hoop and a crest ring of the same diameter are equally wide
+     * (paint_brass_frame.py band widths).
+     */
+    public static int hoopWidth(int diameter) {
+        int best = SIZES[0];
+        for (int s : SIZES) {
+            if (s <= diameter) {
+                best = s;
+            }
+        }
+        return RING_WIDTH[best];
+    }
+
+    /**
+     * How many blocks across the tower or column through wall cell (x, z) is: walk from (x, z) along (dx, dz) to get a
+     * chord, then measure the line through the chord's middle at right angles to it. For a round or square outline
+     * that line is a diameter. If it runs on past {@link #MAX_DIAMETER} (the tower leans on a wall) the chord is used.
+     */
+    public static int measureDiameter(Cells cells, int x, int z, int dx, int dz) {
+        int n = 0;
+        while (n <= MAX_DIAMETER && cells.wall(x + n * dx, z + n * dz)) {
+            n++;
+        }
+        if (n == 0) {
+            return 0;
+        }
+        int mx = x + (n - 1) / 2 * dx;
+        int mz = z + (n - 1) / 2 * dz;
+        int px = dz, pz = dx;          // at right angles
+        int a = 0;
+        while (a <= MAX_DIAMETER && cells.wall(mx + (a + 1) * px, mz + (a + 1) * pz)) {
+            a++;
+        }
+        int b = 0;
+        while (b <= MAX_DIAMETER && cells.wall(mx - (b + 1) * px, mz - (b + 1) * pz)) {
+            b++;
+        }
+        int across = 1 + a + b;
+        return across > MAX_DIAMETER ? Math.min(n, MAX_DIAMETER) : across;
+    }
+
     /** The cell index of (cx, cy), or -1 if the ring does not pass through that cell. */
     public static int cellIndex(int d, int cx, int cy) {
         List<int[]> cs = cells(d);

@@ -42,6 +42,37 @@ class BrassRingMathTest {
     }
 
     @Test
+    void hoopMeasuresTheDiameterOfARoundTowerFromAnySide() {
+        for (int d = 2; d <= BrassRingMath.MAX_DIAMETER; d++) {
+            final int dd = d;
+            final double r = d / 2.0;
+            BrassRingMath.Cells disc = (x, z) -> x >= 0 && z >= 0 && x < dd && z < dd
+                    && (x + 0.5 - r) * (x + 0.5 - r) + (z + 0.5 - r) * (z + 0.5 - r) <= r * r;
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int x = 0; x < d; x++) {
+                for (int z = 0; z < d; z++) {
+                    if (!disc.wall(x, z)) continue;
+                    for (int[] dir : dirs) {
+                        if (disc.wall(x - dir[0], z - dir[1])) continue;     // only cells on the outline, walking inward
+                        assertEquals(d, BrassRingMath.measureDiameter(disc, x, z, dir[0], dir[1]),
+                                "d" + d + " from (" + x + "," + z + ") going " + dir[0] + "," + dir[1]);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void hoopWidthFollowsTheCrestRingTable() {
+        for (int d : BrassRingMath.SIZES) {
+            assertEquals(BrassRingMath.RING_WIDTH[d], BrassRingMath.hoopWidth(d), "d" + d);
+        }
+        assertEquals(BrassRingMath.RING_WIDTH[9], BrassRingMath.hoopWidth(10));
+        assertEquals(BrassRingMath.RING_WIDTH[2], BrassRingMath.hoopWidth(1));
+        assertEquals(BrassRingMath.RING_WIDTH[17], BrassRingMath.hoopWidth(40));
+    }
+
+    @Test
     void ringIsOpenInTheMiddleAndClosedAround() {
         for (int d : BrassRingMath.SIZES) {
             int n = 16 * d;
