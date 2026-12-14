@@ -491,7 +491,7 @@ public final class StoryStructureBuilder implements DataProvider {
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
         LabyrinthGateway.arch(g, cx, base + 1, 5, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
-                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:soul_lantern",   // no warm light in the violet cave
+                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "mcslime:labyrinth_capsule_lamp",   // #122's capsule wall lamps (user)
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);   // SR2 9:10:14: the wide stepped opening
         LabyrinthGateway.lichen(g, (int) c - 7, base + 2, 0, (int) c + 7, base + 14, 14, 0xA4C5L, 0.2);
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)

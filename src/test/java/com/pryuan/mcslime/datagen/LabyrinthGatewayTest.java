@@ -30,7 +30,7 @@ class LabyrinthGatewayTest {
 
     private static boolean passable(String id) {
         return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
-                || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
+                || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.startsWith("mcslime:labyrinth_capsule_lamp") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
                 || id.startsWith("mcslime:radiant") || id.contains("amethyst") || id.startsWith("minecraft:light") || id.contains("torch") || id.contains("vine") || id.contains("grass");
     }
 
@@ -79,9 +79,22 @@ class LabyrinthGatewayTest {
             assertEquals(0, stairs.size(), gate.story() + ": the old arch's rounded corners are gone (SR2 7:40:36: the corners are cut)");
             // SR2 7:40:36 and 9:10:14: the prism curtain fills only the frame's opening, it does not run on across the hall
             assertEquals(veilCells - 3L * style.openH, veil.size() - opening, gate.story() + ": the curtain past the walk-through is the opening's outer columns only");
-            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 2, gate.story() + ": a lamp either side of the door");
-            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 4, gate.story() + ": the frame's lamps hang under its lintel (the outer ones only where the hall is open)");
-            assertTrue(g.cellsOf("minecraft:iron_chain").size() >= 8, gate.story() + ": the frame's lamps hang on chains");
+            if (ember) {   // #122's capsule wall lamps (user): every one of the 12 on a wall, facing out of it
+                List<int[]> lamps = g.cellsOf("mcslime:labyrinth_capsule_lamp");
+                assertEquals(12, lamps.size(), gate.story() + ": the frame's 8, the hall's 2 and the door's 2 lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
+                assertEquals(0, g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern")).count(), gate.story() + ": no lantern left");
+                assertEquals(0, g.cellsOf("minecraft:iron_chain").size(), gate.story() + ": no chains");
+                for (int[] l : lamps) {
+                    String id = g.idAt(l[0], l[1], l[2]);
+                    int ox = id.contains("facing=east") ? 1 : id.contains("facing=west") ? -1 : 0, oz = id.contains("facing=south") ? 1 : id.contains("facing=north") ? -1 : 0;
+                    String back = g.idAt(l[0] - ox, l[1], l[2] - oz);
+                    assertTrue(back != null && !back.equals("minecraft:cave_air") && !back.equals("minecraft:air"), gate.story() + ": a lamp with no wall behind it at " + l[0] + "," + l[1] + "," + l[2] + " " + id + " (" + back + ")");
+                }
+            } else {
+                assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 2, gate.story() + ": a lamp either side of the door");
+                assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 4, gate.story() + ": the frame's lamps hang under its lintel (the outer ones only where the hall is open)");
+                assertTrue(g.cellsOf("minecraft:iron_chain").size() >= 8, gate.story() + ": the frame's lamps hang on chains");
+            }
             if (!ember) assertTrue(g.cellsOf("mcslime:labyrinth_stone_brick_stairs").size() >= 6, gate.story() + ": the lintel's brackets");
             assertTrue(g.cellsOf("minecraft:glow_lichen").size() >= 4, gate.story() + ": no glow lichen on the chamber's ceiling");
             assertEquals(0, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": no keystone (SR2's frame has none)");
