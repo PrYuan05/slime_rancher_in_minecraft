@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "glass=false": { "model": "mcslime:block/labyrinth_wheel_door" },
+    "glass=true": { "model": "mcslime:block/labyrinth_wheel_door_glass" }
+  }
+}

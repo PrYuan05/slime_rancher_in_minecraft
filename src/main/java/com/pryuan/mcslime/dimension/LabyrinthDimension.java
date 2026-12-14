@@ -28,9 +28,12 @@ public final class LabyrinthDimension {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, McSlimeMod.id("grey_labyrinth"));
     public static final ResourceKey<DimensionType> DIMENSION_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, McSlimeMod.id("grey_labyrinth"));
 
-    /** Ember Valley Boom gate -> Lava Depths arrival hall, on its bridge over the lava river (spec 2, east). */
+    /** Ember Valley Boom gate -> Lava Depths arrival cave, on its bridge over the lava river (spec 2, east). */
     public static final BlockPos LAVA_ENTRY_POS = new BlockPos(300, 72, 240);
-    /** Starlight Strand Flutter rift -> Waterworks arrival hall (spec 2, south). */
+    /**
+     * Starlight Strand Flutter rift -> Waterworks arrival cave (spec 2, south). As in SR2 neither entry lands in the
+     * Impossible Sky: it is walked into from either zone through its plort statue door.
+     */
     public static final BlockPos WATER_ENTRY_POS = new BlockPos(-140, 80, 450);
     /** Prisma Core arena centre, north of the Impossible Sky. */
     public static final BlockPos PRISMACORE_POS = new BlockPos(0, 60, -215);
@@ -93,7 +96,7 @@ public final class LabyrinthDimension {
             McSlimeMod.LOGGER.warn("Grey Labyrinth dimension level not loaded; skipping teleport.");
             return false;
         }
-        // a recorded landing is only trusted near today's entry hall: worlds from before the L1 layout recorded the
+        // a recorded landing is only trusted near today's arrival cave: worlds from before the L1 layout recorded the
         // old halls, which now lie in other zones
         BlockPos entry = entryPosForAnchor(anchorId);
         BlockPos target = ProgressionSavedData.get(labLevel)

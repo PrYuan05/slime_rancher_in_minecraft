@@ -46,6 +46,10 @@ public class PlortStatueBlockEntity extends BlockEntity {
     private String requiredPartsCsv = "pink";
     /** How much bigger than a gate statue this one is drawn (L6's avenue statues): 1 for a gate statue. */
     private float scale = 1.0F;
+    /** How far the statue is drawn forward along its facing, in blocks (the Lava arrival cave's pouring statue). */
+    private float shift = 0.0F;
+    /** Whether lava pours from its mouth: drips of lava there (PlortStatueBlock.animateTick). */
+    private boolean pours = false;
     /** Ticks until the door's completion jingle plays, after the last statue's note (0: none pending). Not saved. */
     private int jingleIn;
     /** How far away a player looking at the statue is told which plort it wants. */
@@ -62,6 +66,10 @@ public class PlortStatueBlockEntity extends BlockEntity {
     public String getPartId() { return partId; }
     public float getScale() { return scale; }
     public void setScale(float scale) { this.scale = Math.max(0.25F, Math.min(scale, 6.0F)); setChanged(); }
+    public float getShift() { return shift; }
+    public void setShift(float shift) { this.shift = Math.max(-1.0F, Math.min(shift, 1.0F)); setChanged(); }
+    public boolean pours() { return pours; }
+    public void setPours(boolean pours) { this.pours = pours; setChanged(); }
 
     public void configure(String requiredSpecies, String gateId, String partId, Set<String> requiredParts) {
         this.requiredSpecies = requiredSpecies == null ? "pink" : requiredSpecies.toLowerCase(Locale.ROOT);
@@ -188,6 +196,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
         out.putString("PartId", partId);
         out.putString("RequiredParts", requiredPartsCsv);
         if (scale != 1.0F) out.putFloat("Scale", scale);
+        if (shift != 0.0F) out.putFloat("Shift", shift);
+        if (pours) out.putBoolean("Pours", true);
     }
 
     @Override
@@ -198,6 +208,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
         partId = in.getStringOr("PartId", requiredSpecies);
         requiredPartsCsv = in.getStringOr("RequiredParts", partId);
         scale = in.getFloatOr("Scale", 1.0F);
+        shift = in.getFloatOr("Shift", 0.0F);
+        pours = in.getBooleanOr("Pours", false);
     }
 
     @Override

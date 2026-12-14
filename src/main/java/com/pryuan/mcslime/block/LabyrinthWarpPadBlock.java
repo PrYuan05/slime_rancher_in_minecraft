@@ -37,10 +37,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * out its place in the 3 x 3 ({@link StoryPortalBlock.Part}) from its neighbours.
  *
  * <p>#93 round 12: it is the floor of an exit gate's empty doorway, and walking through the doorway (see
- * {@link #playerTick}) sends you to its partner: the
- * Impossible Sky's plaza and the Dream Land gate landing or the Waterworks gatehouse both ways, and the far Dream islands
- * one way back to the central island (never past a puzzle door). The links come from {@link LabyrinthLayout#warps()},
- * keyed by the portal's middle block; it reuses the gadget teleporter's sounds and portal particles.
+ * {@link #playerTick}) sends you out of the labyrinth. As in SR2 there are no warps between the labyrinth's own areas
+ * (user #93: 「照SR2做，拿掉內部傳送門」), only its four ways out: the return gates in the Lava Depths and Waterworks
+ * arrival caves, the Twin gordo's portal on the Sky plaza to the Rainbow Fields and the Sloomber gordo's one-way portal
+ * from Dream Land to the ranch. The links come from {@link LabyrinthLayout#warps()}, keyed by the portal's middle
+ * block; it reuses the gadget teleporter's sounds and portal particles.
  */
 public class LabyrinthWarpPadBlock extends Block {
     public static final int COOLDOWN_TICKS = 60;

@@ -55,37 +55,50 @@ class LabyrinthLayoutTest {
         layout = LabyrinthLayout.get();
         s = new LabyrinthLayout.Sampler(layout);
         mechCells = new HashSet<>();
-        for (Mech m : layout.mechs()) {
-            if (m.kind() == MechKind.PLORT_DOOR) {
-                for (int i = -1; i <= 1; i++) for (int j = 0; j < 3; j++)
-                    mechCells.add(key(m.x() + i * m.facing().dx, m.y() + j, m.z() + i * m.facing().dz));
-            } else {
-                mechCells.add(key(m.x(), m.y(), m.z()));
-                if (m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.ORB)
-                    mechCells.add(key(m.x(), m.y() + 1, m.z()));
-            }
-        }
+        for (Mech m : layout.mechs()) mechCells.addAll(cellsOf(m));
         reachLava = walk(LabyrinthLayout.LAVA_ENTRY, false);
         reachWater = walk(LabyrinthLayout.WATER_ENTRY, false);
     }
 
+    /** The cells a mechanism blocks until it is solved: a plort door's 3 x 3, else its own block (and the one above a device). */
+    static Set<Long> cellsOf(Mech m) {
+        Set<Long> cells = new HashSet<>();
+        if (m.kind() == MechKind.PLORT_DOOR) {
+            for (int i = -1; i <= 1; i++) for (int j = 0; j < 3; j++)
+                cells.add(key(m.x() + i * m.facing().dx, m.y() + j, m.z() + i * m.facing().dz));
+        } else {
+            cells.add(key(m.x(), m.y(), m.z()));
+            if (m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.ORB)
+                cells.add(key(m.x(), m.y() + 1, m.z()));
+        }
+        return cells;
+    }
+
     static boolean pass(Mat m) { return m == null || m.passable(); }
 
-    static boolean passAt(int x, int y, int z, boolean mechsSolid) {
-        if (mechsSolid && mechCells.contains(key(x, y, z))) return false;
+    static boolean passAt(int x, int y, int z, boolean mechsSolid) { return passAt(x, y, z, mechsSolid ? mechCells : Set.of()); }
+
+    /** {@code closed}: the mechanism cells still shut. */
+    static boolean passAt(int x, int y, int z, Set<Long> closed) {
+        if (closed.contains(key(x, y, z))) return false;
         return pass(s.at(x, y, z));
     }
 
-    static boolean standable(int x, int y, int z, boolean mechsSolid) {
+    static boolean standable(int x, int y, int z, boolean mechsSolid) { return standable(x, y, z, mechsSolid ? mechCells : Set.of()); }
+
+    static boolean standable(int x, int y, int z, Set<Long> closed) {
         Mat below = s.at(x, y - 1, z);
-        return below != null && below.supports() && passAt(x, y, z, mechsSolid) && passAt(x, y + 1, z, mechsSolid);
+        return below != null && below.supports() && passAt(x, y, z, closed) && passAt(x, y + 1, z, closed);
     }
 
     static long key(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
 
     /** Flood fill of everywhere a player can walk to (step up 1, drop up to 3). Mechs are open doors unless {@code mechsSolid}. */
-    static Set<Long> walk(int[] start, boolean mechsSolid) {
-        assertTrue(standable(start[0], start[1], start[2], mechsSolid), "start must be standable: " + start[0] + "," + start[1] + "," + start[2]);
+    static Set<Long> walk(int[] start, boolean mechsSolid) { return walk(start, mechsSolid ? mechCells : Set.of()); }
+
+    /** The same walk with only the mechanism cells in {@code closed} shut. */
+    static Set<Long> walk(int[] start, Set<Long> closed) {
+        assertTrue(standable(start[0], start[1], start[2], closed), "start must be standable: " + start[0] + "," + start[1] + "," + start[2]);
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(start);
@@ -98,9 +111,9 @@ class LabyrinthLayoutTest {
                 if (nx < X_MIN || nx > X_MAX || nz < Z_MIN || nz > Z_MAX) continue;
                 for (int dy : new int[]{0, 1, -1, -2, -3}) {
                     int ny = c[1] + dy;
-                    if (dy == 1 && !passAt(c[0], c[1] + 2, c[2], mechsSolid)) continue;
-                    if (dy < 0 && !(passAt(nx, c[1], nz, mechsSolid) && passAt(nx, c[1] + 1, nz, mechsSolid))) continue;
-                    if (!standable(nx, ny, nz, mechsSolid)) continue;
+                    if (dy == 1 && !passAt(c[0], c[1] + 2, c[2], closed)) continue;
+                    if (dy < 0 && !(passAt(nx, c[1], nz, closed) && passAt(nx, c[1] + 1, nz, closed))) continue;
+                    if (!standable(nx, ny, nz, closed)) continue;
                     if (seen.add(key(nx, ny, nz))) q.add(new int[]{nx, ny, nz});
                     break;
                 }
@@ -193,6 +206,7 @@ class LabyrinthLayoutTest {
         // every zone's islands, halls and landings are on the network
         for (Module m : layout.modules()) {
             if (m.kind().equals("bridge") || m.kind().equals("corridor") || m.kind().equals("gate")) continue;
+            if (m.kind().equals("deck")) continue;   // the Sky's jetpack deck chain: reached by jetpack, not on foot
             boolean any = layout.spawnAnchors().stream().anyMatch(a -> a.room().equals(m.name()) && reached(reachLava, new int[]{a.x(), a.y(), a.z()}));
             if (m.zone() != LabyrinthZone.CORE && !m.kind().equals("room")) assertTrue(any, "no walkable anchor in " + m.name());
         }
@@ -217,6 +231,47 @@ class LabyrinthLayoutTest {
         Set<Long> west = walk(anchorIn("dream_west"), true);
         assertFalse(reached(west, anchorIn("water_hub")), "the Shadow plort door must hold shortcut 6");
         assertTrue(reached(reachLava, anchorIn("dream_west")) && reached(reachLava, anchorIn("water_hub")));
+    }
+
+    /**
+     * SR2's route (user: 「照 SR2 改」, docs/reference/slime_rancher_wiki/Locations/the_grey_labyrinth_*): the Starlight
+     * Strand's Flutter rift lands in the Waterworks and the Ember Valley's Boom gate in the Lava Depths, never straight
+     * in the Impossible Sky, which is only walked into through each zone's plort statue door (Angler, Puddle, Tabby to
+     * the Waterworks gatehouse and bridge 4; three Rock and a Boom to bridge 3).
+     */
+    @Test
+    void sr2RouteStrandToWaterworksEmberToLavaAndTheSkyOnlyThroughTheStatueDoors() {
+        var water = com.pryuan.mcslime.dimension.LabyrinthDimension.entryPosForAnchor("portal:labyrinth_water_dim");
+        var lava = com.pryuan.mcslime.dimension.LabyrinthDimension.entryPosForAnchor("portal:labyrinth_lava_dim");
+        assertEquals(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS, water, "the Strand's rift lands at WATER_ENTRY_POS");
+        assertEquals(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS, lava, "the Ember Valley gate lands at LAVA_ENTRY_POS");
+        assertTrue(java.util.Arrays.equals(LabyrinthLayout.WATER_ENTRY, new int[]{water.getX(), water.getY(), water.getZ()}),
+                "the dimension's water landing is the layout's arrival cave");
+        assertTrue(java.util.Arrays.equals(LabyrinthLayout.LAVA_ENTRY, new int[]{lava.getX(), lava.getY(), lava.getZ()}),
+                "the dimension's lava landing is the layout's arrival cave");
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(water.getX(), water.getZ()), "the Strand's rift lands in the Waterworks");
+        assertEquals(LabyrinthZone.LAVA, LabyrinthZone.at(lava.getX(), lava.getZ()), "the Ember Valley gate lands in the Lava Depths");
+
+        Set<Long> waterDoor = new HashSet<>(), lavaDoor = new HashSet<>(), shortcut = new HashSet<>();
+        for (Mech m : layout.mechs()) {
+            if (m.id().equals(LabyrinthLayout.WATER_STATUE_GATE)) waterDoor.addAll(cellsOf(m));
+            if (m.id().equals(LabyrinthLayout.LAVA_STATUE_GATE)) lavaDoor.addAll(cellsOf(m));
+            if (m.id().equals(LabyrinthLayout.DREAM_SUNDIAL)) shortcut.addAll(cellsOf(m));
+        }
+        assertFalse(waterDoor.isEmpty() || lavaDoor.isEmpty() || shortcut.isEmpty(), "both statue doors and the Shadow shortcut door are in the layout");
+        // every other door open, only the two statue doors shut, and the Shadow door on Dream Land west's shortcut back
+        // to the Waterworks (SR2 opens it from the Dream side, so only after the Sky): neither arrival walks into the Sky
+        Set<Long> statueDoors = new HashSet<>(waterDoor);
+        statueDoors.addAll(lavaDoor);
+        statueDoors.addAll(shortcut);
+        assertFalse(reached(walk(LabyrinthLayout.WATER_ENTRY, statueDoors), LabyrinthLayout.SKY_PLAZA), "the Waterworks reaches the Sky only through its statue door");
+        assertFalse(reached(walk(LabyrinthLayout.LAVA_ENTRY, statueDoors), LabyrinthLayout.SKY_PLAZA), "the Lava Depths reach the Sky only through their statue door");
+        // every other door shut, only the zone's own statue door open: that door is enough
+        Set<Long> allButWater = new HashSet<>(mechCells), allButLava = new HashSet<>(mechCells);
+        allButWater.removeAll(waterDoor);
+        allButLava.removeAll(lavaDoor);
+        assertTrue(reached(walk(LabyrinthLayout.WATER_ENTRY, allButWater), LabyrinthLayout.SKY_PLAZA), "the Waterworks statue door opens the way to the Sky");
+        assertTrue(reached(walk(LabyrinthLayout.LAVA_ENTRY, allButLava), LabyrinthLayout.SKY_PLAZA), "the Lava statue door opens the way to the Sky");
     }
 
     static int[] anchorIn(String room) {
@@ -259,6 +314,159 @@ class LabyrinthLayoutTest {
 
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
+    private static boolean solid(Mat m) {
+        // a block fluid cannot take: full blocks, glass, slabs (never a plant, which fluid washes away)
+        return m != null && m != Mat.AIR && m != Mat.LAVA && m != Mat.WATER && m != Mat.FALL_LAVA && m != Mat.FALL_WATER && !m.plant();
+    }
+
+    @Test
+    void waterworksSluicesPipeAndSandMounds() {
+        // SR2 t=27669: three round ring-mouthed sluices high in the arrival hall's wall, each pouring a waterfall, and a
+        // thick pipe across it (t=27667); t=28093 / t=28351: pink sand heaped at the walls' feet
+        int F = LabyrinthLayout.WATER_ENTRY[1] - 1, sluices = 0, across = 0, falls = 0, mounds = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.WATER || Math.abs(r.z() - 440) > 15) continue;
+            if (r.y() == F + LabyrinthLayout.SLUICE_H && r.mouth() >= 0) sluices++;
+            if (r.y() == F + LabyrinthLayout.ACROSS_H && r.len() > 15) across++;
+        }
+        for (int x = -140; x <= -120; x++) for (int z = 425; z <= 445; z++) for (int y = F; y <= F + 9; y++)
+            if (s.at(x, y, z) == Mat.FALL_WATER) falls++;
+        for (int x = -260; x <= 20; x++) for (int z = 160; z <= 470; z++) for (int y = 60; y <= 100; y++)
+            if (s.at(x, y, z) == Mat.SAND && s.at(x, y - 1, z) == Mat.SAND && s.at(x, y + 1, z) == null) mounds++;
+        System.out.println("[LabWaterSR2] sluices " + sluices + " across " + across + " falls " + falls + " mound tops " + mounds);
+        assertEquals(3, sluices, "three sluice mouths");
+        assertEquals(1, across, "one pipe across the arrival cave");
+        assertTrue(falls >= 3 * 2 * 6, "a sheet from each sluice: " + falls);
+        assertTrue(mounds >= 20, "sand heaped at the walls: " + mounds);
+    }
+
+    @Test
+        void spoutsPourFromTheirMouthsIntoPools() {
+        // user: 「讓岩漿與水真的會從雕像與水管出來」 - every ring-mouthed spout holds its source in the mouth's lower row
+        // (open: no pipe there), and every live column falls into a pool of its own fluid; the generator ticks them
+        int mouths = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (r.mouth() < 0) continue;
+            int open = 0;
+            for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] q = r.at(r.mouth(), a, b);
+                Mat m = s.at(q[0], q[1], q[2]);
+                if (q[1] == r.y() && (m == Mat.LAVA || m == Mat.WATER)) open++;
+            }
+            assertEquals(2, open, "a source in each lower cell of the mouth of " + r);
+            mouths++;
+        }
+        int cols = 0;
+        for (int[] c : layout.liveFluids()) {
+            int lo = Integer.MAX_VALUE;
+            Mat kind = null;
+            for (int y = c[2]; y <= c[3]; y++) {
+                Mat m = s.at(c[0], y, c[1]);
+                if (m == Mat.FALL_LAVA || m == Mat.FALL_WATER) { lo = Math.min(lo, y); kind = m; }
+            }
+            if (kind == null) continue;
+            Mat under = s.at(c[0], lo - 1, c[1]);
+            assertEquals(kind == Mat.FALL_LAVA ? Mat.LAVA : Mat.WATER, under, "the sheet at " + c[0] + "," + c[1] + " lands in a pool");
+            cols++;
+        }
+        // user: 「岩漿讓他只往雕像與水管前面流 不要左右流」 - every live source standing on a floor (a mouth, a trough, a
+        // step) has solid curbs round it: no open side but the pipe it comes out of, so it only runs forward and down
+        java.util.Set<Long> pipeCells = new java.util.HashSet<>();
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+            int[] q = r.at(i, a, b);
+            pipeCells.add(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL));
+        }
+        int curbed = 0;
+        // a source over its own sheet (the statue's mouth) is open on one side only, the way it pours: in game it flows
+        // to every open side, and one open to the back ran over the statue's plinth onto the floor
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || solid(s.at(c[0], y - 1, c[1]))) continue;
+            int open = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                if (!pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL)) && !solid(s.at(x, y, z))
+                        && s.at(x, y, z) != Mat.LAVA && s.at(x, y, z) != Mat.WATER) open++;
+            }
+            assertTrue(open <= 1, "the source over its sheet at " + c[0] + "," + y + "," + c[1] + " is open on " + open + " sides");
+        }
+        // (a column's lowest cell is the pool it falls into, its plants under water: not an outlet)
+        for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if ((m != Mat.LAVA && m != Mat.WATER) || !solid(s.at(c[0], y - 1, c[1]))) continue;
+            // user: 「一條圓弧水管」 - it runs in an open half-pipe: a trough piece under it and its arc walls both sides
+            assertTrue(s.at(c[0], y - 1, c[1]).name().startsWith("TROUGH_"),
+                    "the live source at " + c[0] + "," + y + "," + c[1] + " runs in the half-pipe: " + s.at(c[0], y - 1, c[1]));
+            int walls = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Mat n = s.at(c[0] + o[0], y, c[1] + o[1]);
+                if (n != null && n.name().startsWith("TROUGH_")) walls++;
+            }
+            assertTrue(walls >= 1, "the half-pipe's arc wall beside the live source at " + c[0] + "," + y + "," + c[1]);
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + o[0], z = c[1] + o[1];
+                Mat n = s.at(x, y, z);
+                boolean pipe = pipeCells.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL));
+                assertTrue(pipe || n == Mat.LAVA || n == Mat.WATER || n == Mat.FALL_LAVA || n == Mat.FALL_WATER || solid(n),
+                        "a live source at " + c[0] + "," + y + "," + c[1] + " is open to the side at " + x + "," + z + ": " + n);
+                assertNotEquals(Mat.MAGMA, n, "the curb beside the live source at " + c[0] + "," + y + "," + c[1] + " stays trim brick");
+                Mat top = s.at(x, y + 1, z);
+                assertTrue(pipe || !solid(n) || top == null || !(top.plant() || top.name().contains("CORAL")),
+                        "nothing grows on the curb beside the live source at " + c[0] + "," + y + "," + c[1] + ": " + top);
+            }
+            curbed++;
+        }
+        System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size() + " curbed sources " + curbed);
+        assertTrue(mouths >= 2 && cols >= 4, "spouts: " + mouths + " sheets: " + cols);
+        // coordinator: nothing but the stair's own lava within 6 of the statue's stair, and no fall within 8 (cave pools there read as a spill)
+        java.util.Set<Long> live = new java.util.HashSet<>();
+        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) live.add(((long) c[0] << 40) ^ ((long) y << 20) ^ (c[1] & 0xFFFFFL));
+        int stray = 0;
+        for (int x = 281; x <= 306; x++) for (int z = 217; z <= 235; z++) for (int y = 66; y <= 82; y++) {
+            Mat m = s.at(x, y, z);
+            // pools keep well off (12; 6 is checked, the arrival spout's own pool stands 7 off), magma 4, falls 8
+            boolean in6 = x >= 283 && x <= 304 && z >= 219 && z <= 233, in4 = x >= 285 && x <= 302 && z >= 221 && z <= 231;
+            if ((m == Mat.FALL_LAVA || (in6 && m == Mat.LAVA) || (in4 && m == Mat.MAGMA)) && !live.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL))) stray++;
+        }
+        assertEquals(0, stray, "lava or magma beside the statue's stair");
+    }
+
+    @Test
+    void lavaArrivalSpoutAndBrokenBridge() {
+        // the user's SR2 Lava Depths description: in the arrival cave a short wall pipe pours lava into a pool; in the
+        // great cave the broken bridge is cool grey-blue slabs
+        int F = LabyrinthLayout.LAVA_ENTRY[1] - 1, falls = 0, pool = 0, mouth = 0, pave = 0;
+        LabyrinthLayout.PipeRun spout = null;
+        for (LabyrinthLayout.PipeRun r : layout.pipes())
+            if (r.y() == F + LabyrinthLayout.ARRIVAL_SPOUT_H && LabyrinthZone.at(r.x(), r.z()) == LabyrinthZone.LAVA) spout = r;
+        assertNotNull(spout, "a spout pipe in the arrival cave");
+        for (int x = 300; x <= 316; x++) for (int z = 220; z <= 232; z++) for (int y = F - 1; y <= F + 10; y++) {
+            Mat m = s.at(x, y, z);
+            if (m == Mat.FALL_LAVA) falls++;
+            if (m == Mat.LAVA && y == F - 1) pool++;
+            if (m == Mat.BRONZE) mouth++;
+        }
+        for (int x = 311; x <= 314; x++) for (int z = -10; z <= 40; z++) for (int y = 50; y <= 63; y++)
+            if (s.at(x, y, z) == Mat.PAVE) pave++;
+        // the statue across the cave (t=33040): a gateless plort statue on its plinth, lava in its two basins
+        LabyrinthLayout.Mech statue = null;
+        for (LabyrinthLayout.Mech m : layout.mechs())
+            if (m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && m.id().isEmpty() && Math.abs(m.z() - 226) < 6 && m.x() < 300) statue = m;
+        assertNotNull(statue, "a lava statue in the arrival cave");
+        int basin = 0;
+        for (int x = statue.x() + 1; x <= statue.x() + 8; x++) for (int z = statue.z() - 2; z <= statue.z() + 2; z++)
+            for (int y = F; y <= statue.y() + 3; y++) if (s.at(x, y, z) == Mat.LAVA || s.at(x, y, z) == Mat.FALL_LAVA) basin++;
+        System.out.println("[LabArrivalSpout] " + spout + " falls " + falls + " pool " + pool + " bronze " + mouth + "; statue " + statue
+                + " basin lava " + basin + "; broken bridge paving " + pave);
+        assertTrue(spout.mouth() >= 0, "the spout pipe ends in a ring mouth");
+        assertTrue(falls >= 14, "a sheet of lava from the spout: " + falls);
+        assertTrue(pool >= 12, "a pool under the spout: " + pool);
+        assertEquals(0, mouth, "round ring mouths now, no bronze square");
+        assertTrue(basin >= 10, "lava from the statue's mouth through its basins: " + basin);
+        assertTrue(s.at(statue.x(), statue.y(), statue.z()) == null || s.at(statue.x(), statue.y(), statue.z()) == Mat.AIR, "the statue's cell is clear");
+        assertTrue(pave > 20, "the broken bridge in grey-blue paving: " + pave);
+    }
+
     @Test
     void lavaDepthsGreatPipes() {
         // the user's SR2 Lava Depths analysis: a great pipe across the river as a bridge, its top at the walk, over lava
@@ -266,7 +474,7 @@ class LabyrinthLayoutTest {
         int fh = LabyrinthZone.LAVA.floor, overLava = 0, walkable = 0, spoutAir = 0, falls = 0;
         LabyrinthLayout.PipeRun bridge = null, spout = null;
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA) continue;
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA || r.z() > 60) continue;   // the great cave's, not the arrival's
             if (r.y() == fh - 1) bridge = r; else if (r.y() > fh) spout = r;
         }
         assertNotNull(bridge, "a pipe bridge in the great cave");
@@ -341,7 +549,8 @@ class LabyrinthLayoutTest {
                 int[] p = r.at(i, a, b);
                 Mat m = s.at(p[0], p[1], p[2]);
                 all++;
-                if (m == null || m == Mat.AIR) air++;
+                // a spout's source in its open mouth counts as the run's (its opening, not rock)
+                if (m == null || m == Mat.AIR || (i == r.mouth() && (m == Mat.WATER || m == Mat.LAVA))) air++;
             }
             System.out.println("[labyrinth] pipe " + r + " open " + air + "/" + all);
             assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);
@@ -595,6 +804,172 @@ class LabyrinthLayoutTest {
         // the query a spawner uses
         assertFalse(layout.spawnAnchorsNear(0, 81, 20, 0, 48).isEmpty());
         assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
+    }
+
+    // ------------------------------------------------------------------ L6: the Strand court
+
+    /**
+     * L6 (video ALl5YeG1MZw 2026-2160, the coordinator's plan): a tunnel out of the Waterworks arrival cave's west wall
+     * leads on foot to the Strand court, and from it to the temple's porch, the plaza, the towers' doors and the jump
+     * route's bloom.
+     */
+    @Test
+    void theStrandCourtIsAWalkFromTheWaterworksArrival() {
+        for (int x = LabyrinthLayout.SC_EXIT[0]; x <= LabyrinthLayout.SC_TUNNEL_X_IN; x++)
+            for (int z = LabyrinthLayout.SC_TUNNEL_Z0; z <= LabyrinthLayout.SC_TUNNEL_Z1; z++)
+                assertTrue(standable(x, LabyrinthLayout.SC_F + 1, z, false), "the tunnel and its bridge at " + x + "," + z);
+        assertTrue(reached(reachWater, LabyrinthLayout.SC_EXIT), "the court's edge is a walk from the Waterworks arrival");
+        int[][] sights = {
+                {LabyrinthLayout.SC_TEMPLE[0], LabyrinthLayout.SC_F + 8, LabyrinthLayout.SC_TEMPLE[1] - 11},   // the temple's porch
+                {LabyrinthLayout.SC_PLAZA[0] + 6, LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_PLAZA[1]},      // the plaza
+                {LabyrinthLayout.SC_GEM[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_GEM[1] + 7},          // before the gem door
+                {LabyrinthLayout.SC_TOWER_A[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_TOWER_A[1] + 7},  // tower A's door
+                {LabyrinthLayout.SC_TOWER_B[0], LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_TOWER_B[1] - 6},  // tower B's door
+                {LabyrinthLayout.SC_ROUTE[0][0] + 1, LabyrinthLayout.SC_F + 1, LabyrinthLayout.SC_ROUTE[0][1] - 3}};   // by the bloom
+        for (int[] p : sights) assertTrue(reached(reachWater, p), "the court's " + p[0] + "," + p[1] + "," + p[2] + " is off the walk");
+    }
+
+    /**
+     * The court is in the Sky's light (coordinator: a Sky box, added at the end of the zone's boxes); the Waterworks
+     * arrival hall's box, its cave included, is still the Waterworks.
+     */
+    @Test
+    void theStrandCourtLiesInASkyBoxAndTheWaterworksHallStaysWaterworks() {
+        for (int[] p : new int[][]{LabyrinthLayout.SC_EXIT, LabyrinthLayout.SC_TEMPLE, LabyrinthLayout.SC_PLAZA, LabyrinthLayout.SC_MILLS[1],
+                LabyrinthLayout.SC_ROUTE[LabyrinthLayout.SC_ROUTE.length - 1]})
+            assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(p[0], p.length == 3 && p == LabyrinthLayout.SC_EXIT ? p[2] : p[1]), "court " + p[0]);
+        for (int x = -170; x <= -110; x++) for (int z = 391; z <= 472; z++)
+            assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(x, z), "the Waterworks arrival hall's box at " + x + "," + z);
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(-200, 300), "the Waterworks' body stays the Waterworks");
+    }
+
+    /**
+     * The court's three windmills (SR2 2080, 2159-2160; coordinator round 2: scale 4, 23 across, over the top of a
+     * stone tower that rises whole from the cloud sea, its blades never sweeping the tower): each hub cell is left for the hub block in front of a bronze
+     * housing, and the disc the blades sweep (the hub's plane and the 0.3 of the next one they reach into) is clear.
+     */
+    /**
+     * Strand court round 4 (user): tower B's door and tower A's side windows are the Sky Shadow doors' bronze grille; the
+     * temple's and the gem tower's round doors sit in crest rings d7 before pale stone, the hole behind rounded with
+     * stairs; each windmill's crown is a dome closed over the axle's root, the axle leaving it from the side.
+     */
+    @Test
+    void theStrandCourtHasBronzeGrillesCrestDoorsAndDomedMills() {
+        var g = layout.strandGrilles();
+        int tb = 0, ta = 0;
+        for (int[] c : g) {
+            assertTrue(c[3] >= 21 && c[3] <= 25, "only the bars' row of the Shadow door picture: " + java.util.Arrays.toString(c));
+            Mat m = s.at(c[0], c[1], c[2]);
+            assertTrue(m == null || m == Mat.AIR, "a grille cell is left for the grille: " + java.util.Arrays.toString(c) + " " + m);
+            if (c[2] == LabyrinthLayout.SC_TOWER_B[1] - 4) tb++; else ta++;
+        }
+        assertEquals(10, tb, "tower B's arched door: 3 x 3 and its head");
+        assertTrue(ta >= 6, "tower A's two side windows: " + ta);
+        java.util.Set<String> rings = new java.util.HashSet<>();
+        for (int[] r : layout.strandRings()) rings.add(r[0] + "," + r[1] + "," + r[2] + ":" + r[4]);
+        int tx = LabyrinthLayout.SC_TEMPLE[0], tz = LabyrinthLayout.SC_TEMPLE[1], F = LabyrinthLayout.SC_F;
+        assertTrue(rings.contains(tx + "," + (F + 8) + "," + (tz - 10) + ":7"), "the temple door's crest ring d7: " + rings);
+        assertTrue(rings.contains(LabyrinthLayout.SC_GEM[0] + "," + (F + 1) + "," + (LabyrinthLayout.SC_GEM[1] + 5) + ":7"), "the gem door's: " + rings);
+        assertNull(s.at(tx, F + 11, tz - 9), "the temple door's hole");
+        assertEquals(Mat.COPPER_ROOF, s.at(tx, F + 11, tz - 8), "its leaf, set back");
+        assertTrue(s.at(tx + 2, F + 13, tz - 9).name().startsWith("PSTAIR_T"), "a top corner of the hole is an upside-down stair");
+        assertTrue(s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_") && !s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_T"),
+                "a bottom corner is an upright stair");
+        assertEquals(Mat.AMETHYST, s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 3), "the gem, set back in the hole");
+        assertNull(s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 4), "the gem door's hole");
+        for (var h : layout.windmillHubs()) {
+            int k = LabyrinthLayout.SC_MILL_HOUSING + 1;
+            int cx = h.x() - k * h.facing().dx, cz = h.z() - k * h.facing().dz;
+            assertEquals(Mat.COPPER_ROOF, s.at(cx, h.y() + 2, cz), "the dome closes over the axle's root: " + h);
+            int ax = cx + 5 * h.facing().dx, az = cz + 5 * h.facing().dz;
+            assertEquals(Mat.BRONZE, s.at(ax, h.y(), az), "the axle leaves the dome's side: " + h);
+            assertNull(s.at(ax, h.y() + 1, az), "out of the dome there: " + h);
+        }
+    }
+
+    @Test
+    void theStrandCourtWindmillsTurnClearOfTheirTowers() {
+        var hubs = layout.windmillHubs();
+        assertEquals(LabyrinthLayout.SC_MILLS.length, hubs.size(), "the court's three windmills: " + hubs);
+        for (var h : hubs) {
+            assertEquals(4, h.scale(), "scale 4, 23 across: " + h);
+            assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
+            assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
+            int cx = h.x() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dx, cz = h.z() - (LabyrinthLayout.SC_MILL_HOUSING + 1) * h.facing().dz;
+            for (int y = LabyrinthLayout.WALL_FOOT; y < h.y(); y++)
+                assertNotNull(s.at(cx, y, cz), "the tower rises whole from the cloud sea to the axle, at y " + y + ": " + h);
+            assertTrue(h.y() - h.reach() > LabyrinthLayout.SC_MILL_BASE + 1, "the blades turn over the tower's plinth: " + h);
+            int d = (int) Math.ceil(h.reach() + 0.5);
+            for (int ahead = 0; ahead <= 1; ahead++)
+                for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
+                    if (Math.hypot(a, y) > h.reach() + 0.5 || (ahead == 0 && a == 0 && y == 0)) continue;
+                    int x = h.x() + ahead * h.facing().dx + a * h.facing().dz, z = h.z() + ahead * h.facing().dz + a * h.facing().dx;
+                    assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z + ": " + h);
+                }
+        }
+    }
+
+    /**
+     * The court's brass (coordinator round 3, #136): every hoop band sits in an open cell against the tower or column it
+     * rings, all three windmill towers and the plaza column have their hoops, and the swirl emblem's ring has its cells
+     * left open in front of the wall.
+     */
+    @Test
+    void theStrandCourtBrassHoopsHugTheirWallsAndTheRingHasRoom() {
+        var bands = layout.strandBands();
+        for (int[] b : bands) {
+            assertNull(s.at(b[0], b[1], b[2]), "a band's cell is open: " + java.util.Arrays.toString(b));
+            boolean touch = false;
+            for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) {
+                Mat m = s.at(b[0] + ax, b[1], b[2] + az);
+                touch |= m != null && m.supports();
+            }
+            assertTrue(touch, "a band touches its wall: " + java.util.Arrays.toString(b));
+        }
+        for (int[] c : LabyrinthLayout.SC_MILLS)
+            assertTrue(bands.stream().filter(b -> Math.abs(b[0] - c[0]) <= 9 && Math.abs(b[2] - c[1]) <= 9).count() >= 5 * 30,
+                    "five hoops round the windmill tower at " + c[0] + "," + c[1]);
+        assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 3 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 3).count() >= 3 * 12,
+                "three hoops round the plaza column");
+        assertEquals(3, layout.strandRings().stream().filter(r -> r[0] < -150).count(), "the swirl emblem's ring, then (round 4) the temple's and the gem door's");
+        int[] r = layout.strandRings().get(0);
+        for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < r[4]; dy++)
+            assertNull(s.at(r[0], r[1] + dy, r[2] + dz), "the ring's cell is open at dz " + dz + " up " + dy);
+        assertNotNull(s.at(r[0] + 1, r[1] + 2, r[2]), "the swirl set in the wall behind it");
+    }
+
+    /**
+     * The jump route (SR2 2109/2133; coordinator: a 2x2 bounce bloom in the middle of each disc, 4-5 up a step, gaps a
+     * bounce clears): each bloom is there on ground with a clear flight over it, each step rises less than the bloom's
+     * lift (velocity 1.2, about 8.2 up) leaves room for, and lands within a bounce's reach as measured in game: the
+     * bloom throws a player from its near edge, 1.3 short of its middle, and they come down at +4 4.0-4.5 on walking
+     * and 5.8 sprinting, so the next disc's near edge is at most 3.8 from the launch and its far edge past 6.8.
+     */
+    @Test
+    void theStrandCourtJumpRouteIsBloomToBloomWithinABounce() {
+        int[][] r = LabyrinthLayout.SC_ROUTE;
+        assertEquals(r.length - 1, layout.strandBlooms().size(), "a bloom on the island and on every disc");
+        double apex = 0, v = 1.2;
+        for (int t = 0; t < 60; t++) { apex += Math.max(0, v); v = (v - 0.08) * 0.98; }
+        for (int i = 0; i + 1 < r.length; i++) {
+            int[] a = r[i], b = r[i + 1];
+            for (int q = 0; q < 4; q++) {
+                int bx = a[0] - 1 + q % 2, bz = a[1] - 1 + q / 2;
+                assertEquals(Mat.BOUNCE, s.at(bx, a[2] + 1, bz), "the bloom on step " + i);
+                Mat under = s.at(bx, a[2], bz);
+                assertTrue(under != null && under.supports(), "the bloom on step " + i + " stands on " + under);
+                for (int y = a[2] + 2; y <= b[2] + 3; y++) assertTrue(pass(s.at(bx, y, bz)), "clear flight up from step " + i + " at y " + y);
+            }
+            int rise = b[2] - a[2];
+            assertTrue(rise >= 4 && rise <= 5 && rise + 2 < apex, "step " + i + " rises " + rise + " (the bloom lifts " + apex + ")");
+            double dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            double rb = i + 1 == r.length - 1 ? LabyrinthLayout.SC_TOP_R : LabyrinthLayout.SC_DISC_R;
+            assertTrue(dist - rb + 1.3 <= 3.8 && dist + rb + 1.3 >= 5.8 + 1.0, "step " + i + ": the next disc from " + (dist - rb + 1.3) + " to " + (dist + rb + 1.3) + " from the launch");
+            if (i > 0) assertTrue(dist - rb - LabyrinthLayout.SC_DISC_R <= 4.0, "the gap after disc " + i + " is over 4");
+            Mat top = s.at(b[0], b[2], b[1]);
+            assertTrue(top != null && top.supports() && standable(b[0], b[2] + 1, b[1], false) || i + 1 < r.length - 1,
+                    "the top is ground with room to stand: " + top);
+        }
     }
 
     // ------------------------------------------------------------------ nothing floats
@@ -919,6 +1294,8 @@ class LabyrinthLayoutTest {
     void beamPuzzlesAreUnsolvedAtFirstAndSolvableByTurningTheProjectors() {
         Map<String, List<Mech>> byGate = new HashMap<>();
         for (Mech m : layout.mechs()) {
+            if (m.id().isEmpty()) continue;   // decoration: no gate, no puzzle
+            if (m.id().equals(LabyrinthLayout.SKY_WHEEL_GATE)) continue;   // L6's deck chain: its own test (wheel door, beam up)
             if (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)
                 byGate.computeIfAbsent(m.id(), k -> new ArrayList<>()).add(m);
         }
@@ -1198,7 +1575,9 @@ class LabyrinthLayoutTest {
 
     @Test
     void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
-        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()).toList();
+        // (the Lava arrival cave's lava statue is gateless too, and not one of the avenue's)
+        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()
+                && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).toList();
         assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
         for (Mech m : deco) {
             assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
@@ -1234,6 +1613,117 @@ class LabyrinthLayoutTest {
         }
         int[] l = LabyrinthLayout.PORTAL_LANDING;
         assertTrue(reached(reachLava, new int[]{l[0], l[1] + 1, l[2]}), "the Grey Labyrinth Portal's landing is not on the network");
+    }
+
+    /**
+     * Routes A3 (SR2 8:04:42): a jetpack chain of round decks off bridge 4, each a jump of 2-5 blocks across and no more
+     * than 4 up from the last, its rim open toward its neighbours, the first one step up from the bridge through a
+     * gap in its parapet; a decorative Radiant Projector with room for its model on one deck; and a wheel window of
+     * bronze spokes over light sky glass in the south wall behind the last decks.
+     */
+    @Test
+    void theSkyHasAJetpackDeckChainUnderAWheelWindow() {
+        int[][] d = LabyrinthLayout.HOP_DECKS;
+        assertTrue(d.length >= 5, "decks " + d.length);
+        for (int i = 0; i < d.length; i++) {
+            int[] k = d[i];
+            assertTrue(s.at(k[0], k[3], k[1]).name().startsWith("PAVE"), "deck " + i + " paving");
+            assertEquals(Mat.BRONZE, s.at(k[0] + k[2], k[3] - 1, k[1]), "deck " + i + " bronze edge band");
+            for (int y = LabyrinthLayout.WALL_FOOT + 3; y < k[3] - 4; y++) assertNotNull(s.at(k[0], y, k[1]), "deck " + i + " shaft at y " + y);
+            if (i == 0) continue;
+            int[] p = d[i - 1];
+            double gap = Math.hypot(k[0] - p[0], k[1] - p[1]) - k[2] - p[2];
+            assertTrue(gap >= 2 && gap <= 5, "gap " + gap + " before deck " + i);
+            assertTrue(k[3] - p[3] >= 0 && k[3] - p[3] <= 4, "rise before deck " + i);
+            // the curb opens toward the deck before: the cell on the rim facing it is clear over the paving
+            double a = Math.atan2(p[1] - k[1], p[0] - k[0]);
+            int rx = k[0] + (int) Math.round(Math.cos(a) * k[2]), rz = k[1] + (int) Math.round(Math.sin(a) * k[2]);
+            assertTrue(pass(s.at(rx, k[3] + 1, rz)), "deck " + i + " curb closed toward deck " + (i - 1));
+        }
+        int u0 = d[0][1];
+        for (int dz = -1; dz <= 1; dz++) assertNull(s.at(-14, 81, u0 + dz), "bridge 4's parapet open toward the chain");
+        int face = LabyrinthLayout.WALL_S - 1, wx = LabyrinthLayout.WHEEL_X, wy = LabyrinthLayout.WHEEL_Y;
+        Set<Long> door = new HashSet<>(), glass = new HashSet<>();
+        for (Mech m : layout.mechs())
+            if (m.kind() == MechKind.WHEEL_DOOR) {
+                assertEquals(LabyrinthLayout.SKY_WHEEL_GATE, m.id());
+                door.add(key(m.x(), m.y(), m.z()));
+                if (m.data().equals("glass")) glass.add(key(m.x(), m.y(), m.z()));
+                assertNull(s.at(m.x(), m.y(), m.z()), "a wheel door cell is left for its block " + m);
+            }
+        assertTrue(door.contains(key(wx, wy, face)), "the wheel's hub is the door");
+        assertTrue(door.contains(key(wx + 5, wy, face)), "a spoke is the door");
+        assertFalse(door.contains(key(wx + 2, wy + 4, face)), "a pane open on the face");
+        assertTrue(glass.contains(key(wx + 2, wy + 4, LabyrinthLayout.WALL_S)), "sky glass behind the pane, the door's too");
+        // its frame: #136's crest ring d17 a block proud of the wall, a round recess inside its lip (coordinator)
+        assertTrue(layout.strandRings().stream().anyMatch(r -> r[0] == wx && r[1] == wy - 8 && r[2] == face - 1 && r[4] == 17),
+                "the wheel window's crest ring d17");
+        var bl = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(
+                new net.minecraft.core.BlockPos(wx, wy - 8, face - 1), net.minecraft.core.Direction.NORTH, 17);
+        for (int[] c : com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cells(17)) {
+            var p = com.pryuan.mcslime.block.BrassFrameGeometry.offset(bl, net.minecraft.core.Direction.NORTH, c[0], c[1]);
+            Mat m = s.at(p.getX(), p.getY(), p.getZ());   // a vine on the wall's face gives way to the ring
+            assertTrue(m == null || m.name().startsWith("VINE_"), "the ring's cell is open at " + p + ": " + m);
+        }
+        assertNull(s.at(wx, wy + 7, face), "the recess inside the ring's lip");
+        assertEquals(Mat.ASHLAR, s.at(wx, wy + 7, LabyrinthLayout.WALL_S), "the recess's back");
+        assertTrue(s.at(wx + 6, wy + 5, face).name().startsWith("PSTAIR_T"), "a top corner of the recess is an upside-down stair");
+    }
+
+    /**
+     * The deck chain's beam puzzle (coordinator, from the old video's 29070-29121): every deck at y 90 and the beam level
+     * at y 92 from the light source on bridge 4's parapet, deck to deck through the projectors (turned the wrong way at
+     * first), to the last, aimed up, under the orb over the wheel window; the window is the door the orb's flag opens,
+     * onto a garden in the Sky's light behind the south wall, its floor level with the window's threshold.
+     */
+    @Test
+    void theDeckChainBeamOpensTheWheelWindowOntoAGarden() {
+        List<Mech> ms = layout.mechs().stream().filter(m -> m.id().equals(LabyrinthLayout.SKY_WHEEL_GATE)
+                && (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)).toList();
+        Mech src = ms.stream().filter(m -> m.kind() == MechKind.LIGHT_SOURCE).findFirst().orElseThrow();
+        Mech orb = ms.stream().filter(m -> m.kind() == MechKind.ORB).findFirst().orElseThrow();
+        List<Mech> pr = ms.stream().filter(m -> m.kind() == MechKind.PROJECTOR).toList();
+        assertEquals(LabyrinthLayout.HOP_BEAM.length, pr.size());
+        for (int[] d : LabyrinthLayout.HOP_DECKS) assertEquals(90, d[3], "every deck at y 90");
+        for (Mech m : ms) {
+            if (m.kind() == MechKind.ORB) continue;
+            assertEquals(91, m.y(), "the beam runs at y 92, the devices' upper half: " + m);
+            assertTrue(s.at(m.x(), m.y() - 1, m.z()) != null && s.at(m.x(), m.y() - 1, m.z()).supports(), "a beam device needs a floor " + m);
+            for (int dy = 0; dy <= 2; dy++) assertNull(s.at(m.x(), m.y() + dy, m.z()), "room for the 2-tall model " + m);
+        }
+        for (boolean solved : new boolean[]{false, true}) {
+            int x = src.x(), z = src.z();
+            Dir d = src.facing();
+            Mech up = null;
+            for (int bounce = 0; bounce <= 8 && up == null; bounce++) {
+                Mech hit = null;
+                for (int step = 1; step <= 48 && hit == null; step++) {
+                    int cx = x + d.dx * step, cz = z + d.dz * step;
+                    for (Mech m : pr) if (m.x() == cx && m.z() == cz) hit = m;
+                    if (hit == null) { Mat b = s.at(cx, src.y() + 1, cz); if (b != null && b.stopsBeam()) break; }
+                }
+                if (hit == null) break;
+                if (hit.data().equals("up")) { up = hit; break; }
+                x = hit.x(); z = hit.z(); d = solved ? hit.solution() : hit.facing();
+            }
+            if (!solved) { assertNull(up, "the deck chain must not start solved"); continue; }
+            assertNotNull(up, "solved, the beam reaches the projector aimed up");
+            assertEquals(up.x(), orb.x(), "the orb over the last projector");
+            assertEquals(up.z(), orb.z(), "the orb over the last projector");
+            for (int y = up.y() + 2; y < orb.y(); y++) assertTrue(pass(s.at(up.x(), y, up.z())), "the beam's way up is clear at y " + y);
+        }
+        assertTrue(orb.y() > LabyrinthLayout.WHEEL_Y + LabyrinthLayout.WHEEL_R, "the orb over the window");
+        assertNotNull(s.at(orb.x(), orb.y(), orb.z() + 1), "the orb's bracket on the wall");
+        // the garden: in the Sky's light, past the wall, level with the threshold and walkable from it
+        assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(LabyrinthLayout.GARDEN_X, LabyrinthLayout.GARDEN_Z), "the garden in the Sky's light");
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(-140, 200), "the Waterworks stay the Waterworks");
+        int th = LabyrinthLayout.WHEEL_Y - 7, wx = LabyrinthLayout.WHEEL_X;
+        assertNotNull(s.at(wx, th, LabyrinthLayout.WALL_S), "the threshold");
+        assertEquals(LabyrinthLayout.GARDEN_FLOOR, th, "the garden's floor level with the threshold");
+        for (int z = LabyrinthLayout.WALL_S + 1; z <= LabyrinthLayout.GARDEN_Z - 4; z++) {
+            assertTrue(s.at(wx, th, z) != null && s.at(wx, th, z).supports(), "the walk into the garden at z " + z);
+            assertTrue(pass(s.at(wx, th + 1, z)) && pass(s.at(wx, th + 2, z)), "headroom on the walk at z " + z);
+        }
     }
 
     /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */

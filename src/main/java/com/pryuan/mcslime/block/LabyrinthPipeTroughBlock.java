@@ -1,0 +1,134 @@
+package com.pryuan.mcslime.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The Grey Labyrinth's open half-pipe (user: the lava pipes', sluices' and statue stair's side walls become 「一條圓弧水管」):
+ * the lower half of a round pipe, cut open along the top, that the fluid runs in. Fluid sits in its own blocks in the
+ * channel; these pieces round it, left, right and below, and hold it in (in 26.3 a fluid only spreads into a block
+ * tagged washed-away or a liquid container, so the arc's open air never fills).
+ * <p>
+ * {@link #FACING} points from the piece toward the pipe's centre line, across the run. {@link #PART} (the circle's
+ * centre sits on the fluid row's top, on the channel's centre line):
+ * <ul>
+ *   <li>{@code side}, {@code corner}, {@code bottom}: a 2-wide channel (the spouts and sluices): beside the fluid, under
+ *       that, and under the fluid (one each side of the centre line).</li>
+ *   <li>{@code narrow_side}, {@code narrow_corner}, {@code narrow_bottom}: a 1-wide channel (the statue's stair).</li>
+ * </ul>
+ * Model space: centre line toward +x (east), run along z. The models are baked by
+ * docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py from the same profile as {@link #solid}.
+ */
+public class LabyrinthPipeTroughBlock extends Block {
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
+
+    public enum Part implements StringRepresentable {
+        SIDE("side", 32, 16, 23.0, 27.0), CORNER("corner", 32, 32, 23.0, 27.0), BOTTOM("bottom", 16, 32, 23.0, 27.0),
+        NARROW_SIDE("narrow_side", 24, 16, 18.5, 22.5), NARROW_CORNER("narrow_corner", 24, 32, 18.5, 22.5),
+        NARROW_BOTTOM("narrow_bottom", 8, 32, 18.5, 22.5);
+
+        private final String name;
+        /** The circle's centre (model px) and the wall's inner and outer radius. */
+        final double cx, cy, ri, ro;
+
+        Part(String name, double cx, double cy, double ri, double ro) {
+            this.name = name;
+            this.cx = cx;
+            this.cy = cy;
+            this.ri = ri;
+            this.ro = ro;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    /** Whether model texel (x, y) of the cross-section is wall. Must match {@code mask()} in build_pipe_trough.py. */
+    public static boolean solid(Part part, int x, int y) {
+        double d = Math.hypot(x + 0.5 - part.cx, y + 0.5 - part.cy);
+        return d >= part.ri && d <= part.ro;
+    }
+
+    private static final Map<Part, Map<Direction, VoxelShape>> SHAPES = new EnumMap<>(Part.class);
+
+    static {
+        for (Part part : Part.values()) {
+            Map<Direction, VoxelShape> byFacing = new EnumMap<>(Direction.class);
+            for (Direction f : Direction.Plane.HORIZONTAL) {
+                VoxelShape s = Shapes.empty();
+                for (int y = 0; y < 16; y++) {
+                    int x = 0;
+                    while (x < 16) {
+                        if (!solid(part, x, y)) { x++; continue; }
+                        int x1 = x + 1;
+                        while (x1 < 16 && solid(part, x1, y)) x1++;
+                        s = Shapes.or(s, box(x, x1, y, f));
+                        x = x1;
+                    }
+                }
+                byFacing.put(f, s.optimize());
+            }
+            SHAPES.put(part, byFacing);
+        }
+    }
+
+    /** Model box x x0..x1, y y..y+1, z 0..16 (centre line east), turned like the blockstate turns the model. */
+    private static VoxelShape box(int x0, int x1, int y, Direction facing) {
+        return switch (facing) {
+            case SOUTH -> Block.box(0, y, x0, 16, y + 1, x1);              // y=90: (x, z) -> (16 - z, x)
+            case WEST -> Block.box(16 - x1, y, 0, 16 - x0, y + 1, 16);     // y=180
+            case NORTH -> Block.box(0, y, 16 - x1, 16, y + 1, 16 - x0);    // y=270: (x, z) -> (z, 16 - x)
+            default -> Block.box(x0, y, 0, x1, y + 1, 16);
+        };
+    }
+
+    public LabyrinthPipeTroughBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, PART);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        // the run goes away from the player, the pipe's centre line to their right
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPES.get(state.getValue(PART)).get(state.getValue(FACING));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+}
