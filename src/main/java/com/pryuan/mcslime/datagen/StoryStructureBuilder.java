@@ -681,6 +681,8 @@ public final class StoryStructureBuilder implements DataProvider {
             EV_ROCK_VIOLET_DARK = "mcslime:ember_boulder_rock_dark_violet";
     /** The hall's hidden lights' level (round 5: full; a little warm, but the violet reads). */
     static final int EV_HALL_LIGHT = 15;
+    /** How far out from the hall's middle the dead trees stand at least. */
+    static final int EV_TREE_OUT = 7;
     /** The glow in the hall's depths: the mod has no blue glowing full block. */
     static final String EV_DEPTH_GLOW = "minecraft:sea_lantern";
 
@@ -697,10 +699,11 @@ public final class StoryStructureBuilder implements DataProvider {
         int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int x = cx - 14; x <= cx + 14; x++) for (int z = 1; z <= z1; z++) {
             if (x < 1 || x >= n - 1 || Math.abs(x - cx) <= 4) continue;   // the walkway's and the doorway's lane
-            // the trees out in the wings, off the sight line from the hall's front middle (10) to the glow in each wing's
-            // depths (5.5, 15 out): coordinator round 6, the glow straight ahead as you come in, the trees beside it
-            double off = Math.abs(x - cx), lineZ = 10 - 4.5 * off / 15.0;
-            boolean aside = off >= 9 && Math.abs(z - lineZ) > 2.5;
+            // the trees clear of the sight line from the beam door (you step out at the hall's front middle, z 10.5)
+            // to the glow in each wing's depths (z 5.5, 17.5 out): their arms reach 3 out, so more than 4.5 off it
+            // (coordinator round 6/7: the glow straight ahead as you come in, the trees beside it)
+            double off = Math.abs(x + 0.5 - (cx + 0.5)), lineZ = 10.5 - 5.0 * off / 17.5;
+            boolean aside = off >= EV_TREE_OUT && Math.abs(z + 0.5 - lineZ) > 4.5;
             int fy = evFloor(g, x, z, base);
             if (fy < 0) continue;
             boolean clear = true;
