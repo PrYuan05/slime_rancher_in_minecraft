@@ -79,6 +79,20 @@ public final class LabyrinthLayout {
     public static final String SKY_SUNDIAL_WEST = "labyrinth:sky_sundial_west";
     /** All four of the Impossible Sky's Shadow doors. */
     public static final List<String> SKY_SUNDIALS = List.of(SKY_SUNDIAL, SKY_SUNDIAL_EAST, SKY_SUNDIAL_SOUTH, SKY_SUNDIAL_WEST);
+    /**
+     * The Strand court's four Shadow doors (user: feed Shadow plorts to open the temple's door, the gem door, and the
+     * plaza tower's door, and inside the tower a second door to a passage on): each opens on a small room with treasure.
+     */
+    public static final String STRAND_TEMPLE_SUNDIAL = "labyrinth:strand_temple_sundial";
+    public static final int STRAND_TEMPLE_SUNDIAL_COUNT = 10;
+    public static final String STRAND_GEM_SUNDIAL = "labyrinth:strand_gem_sundial";
+    public static final int STRAND_GEM_SUNDIAL_COUNT = 15;
+    public static final String STRAND_TOWER_SUNDIAL = "labyrinth:strand_tower_sundial";
+    public static final int STRAND_TOWER_SUNDIAL_COUNT = 10;
+    public static final String STRAND_TOWER_TOP_SUNDIAL = "labyrinth:strand_tower_top_sundial";
+    public static final int STRAND_TOWER_TOP_SUNDIAL_COUNT = 20;
+    /** All four of the Strand court's Shadow doors (the court lies in a Sky box: with these the Sky has eight). */
+    public static final List<String> STRAND_SUNDIALS = List.of(STRAND_TEMPLE_SUNDIAL, STRAND_GEM_SUNDIAL, STRAND_TOWER_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL);
     /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
     public static final int[] TWIN_PAD = {88, 80, 70};
     /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
@@ -4258,6 +4272,53 @@ public final class LabyrinthLayout {
             }
     }
 
+    /** The plaza tower's radius (user: the plaza's column became a tower to climb), its height, its top room's floor. */
+    static final double SC_PLAZA_TOWER_R = 4.5;
+    static final int SC_PLAZA_TOWER_H = 27, SC_PLAZA_TOP = 20;
+    /** The sky bridge from the plaza tower's top door to tower B's roof: its line {x0, z0, x1, z1}, its deck at SC_F + SC_PLAZA_TOP. */
+    static final int[] SC_BRIDGE = {SC_PLAZA[0], SC_PLAZA[1] + 5, SC_TOWER_B[0], SC_TOWER_B[1]};
+
+    /** A cell of the round-topped Shadow door picture, (v, h) from its foot's middle (the Sky doors' rounding, shadowGate's). */
+    static boolean scDoorCell(int v, int h) {
+        return h >= 1 && h <= 6 && Math.abs(v) <= 2 && (h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) <= 2.5;
+    }
+
+    /** A court Shadow door: the SR2 door picture, 5 x 6 round-topped, its foot's middle on (cx, H, cz), in a wall running east-west. */
+    private void scShadowDoor(int cx, int H, int cz, String gate, int count) {
+        for (int v = -2; v <= 2; v++)
+            for (int h = 1; h <= 6; h++)
+                if (scDoorCell(v, h))
+                    mechs.add(new Mech(cx + v, H + h, cz, MechKind.SUNDIAL_DOOR, Dir.EAST, gate, count, null, "sr2:" + ((6 - h) * 5 + v + 2 + 1)));
+    }
+
+    /**
+     * Inside a round court tower (user: the towers behind the Shadow doors are rooms to explore): a stone newel up the
+     * middle with warm lamps in it every 6, a spiral of steps round it, 12 to a turn, rising from the door on the south
+     * (+z) toward the east, and an upper floor at {@code Lh} open over the stair's last three steps, the room over it up
+     * to {@code top}. Null outside radius {@code ri} or below h 2 (the tower's floor).
+     */
+    static Mat scStairwell(int dx, int h, int dz, double ri, int Lh, int top) {
+        if (Math.hypot(dx, dz) > ri || h < 2 || h > top) return null;
+        if (dx == 0 && dz == 0) return h % 6 == 1 ? Mat.LIGHT_WARM : Mat.PALE;
+        int s = (int) Math.floor(((Math.toDegrees(Math.atan2(dx, dz)) + 15 + 360) % 360) / 30);
+        if (h == Lh) return s == (Lh - 4) % 12 || s == (Lh - 3) % 12 || s == (Lh - 2) % 12 ? Mat.AIR : Mat.PAVE;   // room to climb on
+        int n = h - 1;
+        return h < Lh && n <= Lh - 2 && n % 12 == s ? Mat.ASHLAR_TRIM : Mat.AIR;
+    }
+
+    static double scBridgeDist(int x, int z) { return segDist(x, z, SC_BRIDGE[0], SC_BRIDGE[1], SC_BRIDGE[2], SC_BRIDGE[3]); }
+
+    /** The sky bridge: a paved deck 3 wide on a pale course, parapets of the court's path stone, open at both towers. */
+    private static Mat scBridgeCell(int x, int y, int z) {
+        int h = y - SC_F - SC_PLAZA_TOP;
+        double d = scBridgeDist(x, z);
+        double rp = Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]), rb = Math.hypot(x - SC_TOWER_B[0], z - SC_TOWER_B[1]);
+        if (d > 2.3 || rp <= SC_PLAZA_TOWER_R + 0.1 || rb <= 4.6) return null;
+        if (d <= 1.3) return h == -1 ? Mat.PALE : h == 0 ? Mat.PAVE : Mat.AIR;
+        if (rp <= 6 || rb <= 6) return null;
+        return h == 2 ? Mat.PATH_CAP : h >= 0 ? Mat.PATH_STONE : null;
+    }
+
     private void strandCourt() {
         // the tunnel and its bridge, read against the cave as L1 built it: rock stays rock except in the tunnel's lane
         int X0 = SC_EAST + 1, X1 = SC_TUNNEL_X_IN;
@@ -4268,9 +4329,31 @@ public final class LabyrinthLayout {
         add(SC_TOWER_A[0] - 7, SC_F, SC_TOWER_A[1] - 7, SC_TOWER_A[0] + 7, SC_F + 30, SC_TOWER_A[1] + 7, LabyrinthLayout::scTowerACell);
         add(SC_TOWER_B[0] - 6, SC_F, SC_TOWER_B[1] - 6, SC_TOWER_B[0] + 6, SC_F + 22, SC_TOWER_B[1] + 6, LabyrinthLayout::scTowerBCell);
         add(SC_GEM[0] - 6, SC_F, SC_GEM[1] - 6, SC_GEM[0] + 6, SC_F + 20, SC_GEM[1] + 6, LabyrinthLayout::scGemCell);
-        add(SC_PLAZA[0] - 13, SC_F, SC_PLAZA[1] - 10, SC_PLAZA[0] + 13, SC_F + 16, SC_PLAZA[1] + 10, LabyrinthLayout::scPlazaCell);
-        for (int h : new int[]{4, 8, 12})                                          // the plaza column's brass hoops
-            scHoop(SC_PLAZA[0], SC_PLAZA[1], SC_F + h, 3, (x, y, z) -> Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]) <= 1.5 ? Mat.ASHLAR : null);
+        add(SC_PLAZA[0] - 13, SC_F, SC_PLAZA[1] - 10, SC_PLAZA[0] + 13, SC_F + 30, SC_PLAZA[1] + 10, LabyrinthLayout::scPlazaCell);
+        add(Math.min(SC_BRIDGE[0], SC_BRIDGE[2]) - 3, SC_F + 19, Math.min(SC_BRIDGE[1], SC_BRIDGE[3]) - 3,
+                Math.max(SC_BRIDGE[0], SC_BRIDGE[2]) + 3, SC_F + 22, Math.max(SC_BRIDGE[1], SC_BRIDGE[3]) + 3, LabyrinthLayout::scBridgeCell);
+        for (int h : new int[]{10, 14, 18})                                        // the plaza tower's brass hoops
+            scHoop(SC_PLAZA[0], SC_PLAZA[1], SC_F + h, 6, (x, y, z) -> Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]) <= SC_PLAZA_TOWER_R ? Mat.ASHLAR : null);
+        // the court's Shadow doors (user: the temple's, the gem door, the plaza tower's and its top door to the sky
+        // bridge), each in front of a small room with treasure, its high windows the doors' bronze grille
+        int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], px = SC_PLAZA[0], pz = SC_PLAZA[1];
+        scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT);
+        scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT);
+        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT);
+        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT);
+        pod(tx, SC_F + 12, tz, Dir.NORTH);                                         // on the cella's dais, facing the door
+        pod(SC_GEM[0] + 2, SC_F + 14, SC_GEM[1] + 1, Dir.WEST);                    // the gem tower's upper floor
+        pod(px - 3, SC_F + SC_PLAZA_TOP + 1, pz, Dir.EAST);                        // the plaza tower's top room
+        pod(SC_TOWER_B[0] - 2, SC_F + 21, SC_TOWER_B[1] + 1, Dir.EAST);            // tower B's roof, over the bridge
+        pod(SC_TOWER_B[0] + 1, SC_F + 21, SC_TOWER_B[1] + 2, Dir.NORTH);
+        for (int h = 13; h <= 14; h++) {
+            strandGrilles.add(new int[]{tx + 9, SC_F + h, tz, grillePart(2, h), 1});
+            strandGrilles.add(new int[]{tx - 9, SC_F + h, tz, grillePart(2, h), 1});
+            strandGrilles.add(new int[]{tx, SC_F + h, tz + 9, grillePart(2, h), 0});
+        }
+        for (int h = 14; h <= 15; h++) strandGrilles.add(new int[]{SC_GEM[0] + 4, SC_F + h, SC_GEM[1], grillePart(2, h), 1});
+        for (int h = SC_PLAZA_TOP + 2; h <= SC_PLAZA_TOP + 3; h++)
+            for (int side : new int[]{-4, 4}) strandGrilles.add(new int[]{px + side, SC_F + h, pz, grillePart(2, h), 1});
         strandRings.add(new int[]{-173, SC_F + 6, 451, Dir.WEST.ordinal(), 5});      // the swirl emblem's ring
         // round 4 (user: the gem and temple doors' frames looked cheap; frame them like the swirl emblem): crest rings
         // d7 on pale stone, the hole behind each rounded with stairs
@@ -4385,7 +4468,7 @@ public final class LabyrinthLayout {
         // the round door on the drum's flat north face, its middle 11 up (round 4): a crest ring d7 in front of the wall
         // (strandRings), the hole in the wall rounded with stairs, the copper door leaf set back behind it
         if (dz == -9 && h >= 8 && h <= 14) { Mat c = crestHole(7, dx, h - 11, Dir.WEST); if (c != null) return c; }
-        if (dz == -8 && h >= 8 && Math.hypot(dx, h - 11) <= 2.95) return Mat.COPPER_ROOF;
+        if (dz == -8 && scDoorCell(dx, h - 8)) return Mat.AIR;   // the Shadow door (scShadowDoor), where the copper leaf was
         if (porch) {
             if (h >= 1 && h <= 6) return Mat.PALE;
             if (h == 7) return Mat.PAVE;
@@ -4399,8 +4482,29 @@ public final class LabyrinthLayout {
         if (h == 18) return r > 8.5 ? Mat.SKY_CORNICE : Mat.SKY_SMOOTH;
         if (r > 9.5 || h > 18) return null;
         if (h <= 7) return h == 1 && r > 8.5 ? Mat.ASHLAR_TRIM : Mat.PALE;   // the podium
-        if (r <= 8.5) return Mat.PALE;
+        if ((dz == 0 && Math.abs(dx) == 9 || dx == 0 && dz == 9) && (h == 13 || h == 14)) return Mat.AIR;   // the cella's grille windows
+        if (r <= 8.5) return scCellaCell(dx, h, dz, r);
         return h == 8 || h == 12 || h == 17 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;   // the drum's face, courses that follow its curve
+    }
+
+    /**
+     * The temple's cella behind its Shadow door (user: something to explore inside; SR2 has no footage of it): a round
+     * room 15 across on the podium, 8 high, a treasure pod on a dais of three round steps in its middle; five niches in
+     * the wall, moss on their sills and a warm lamp at their heads; grille windows high on the east, west and south.
+     */
+    private static Mat scCellaCell(int dx, int h, int dz, double r) {
+        boolean wall = r > 7.5;
+        if (h == 8) return wall ? Mat.PALE : r <= 3.5 ? Mat.ASHLAR_TRIM : Mat.PAVE;
+        if (h >= 17) return Mat.PALE;
+        if (wall) {
+            double a = (Math.toDegrees(Math.atan2(dx, -dz)) + 360) % 360;   // 0 at the door
+            if (a > 30 && a < 330 && Math.abs((a + 30) % 60 - 30) < 8)
+                return h == 9 ? Mat.MOSS_CARPET : h == 10 ? Mat.AIR : h == 11 ? Mat.LIGHT_WARM : Mat.PALE;
+            boolean win = (dz == 0 && Math.abs(dx) == 8) || (dx == 0 && dz == 8);
+            return win && (h == 13 || h == 14) ? Mat.AIR : Mat.PALE;
+        }
+        if (h == 9 && r <= 3.5 || h == 10 && r <= 2.5 || h == 11 && r <= 1.5) return Mat.ASHLAR_TRIM;   // the dais
+        return Mat.AIR;
     }
 
     /** A cypress (SR2 2036: blue-green, 1.5-2 doors tall): a short trunk and a narrow spire of leaves, {@code H} high. */
@@ -4458,6 +4562,7 @@ public final class LabyrinthLayout {
         if (dz == -3 && arch) return Mat.AIR;                                    // dark behind it
         if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.BRONZE;   // the wooden arch
         if (dz == -4 && dx == 0 && h == 5) return Mat.KEYSTONE;
+        if (h == 21 && scBridgeDist(x, z) <= 1.5) return Mat.AIR;               // the sky bridge comes in over the crenels
         return scTowerBody(dx, h, dz, 4.5, 20);
     }
 
@@ -4481,10 +4586,13 @@ public final class LabyrinthLayout {
         }
         if (dz == 4 && h >= 0 && h <= 9 && Math.abs(dx) <= 4) {
             Mat c = h >= 1 && h <= 7 ? crestHole(7, dx, h - cy, Dir.WEST) : null;
-            return c != null ? c : Mat.PALE;                                                  // the portal wall, its round hole
+            if (c != null) return c;
+            return dx == 0 && h == 8 ? Mat.AMETHYST : Mat.PALE;           // the portal wall, its round hole, the gem over it
         }
-        if (dz == 3 && d <= 2.95) return 2 * Math.abs(dx) + Math.abs(h - cy) <= 2 ? Mat.AMETHYST : Mat.SKY_SMOOTH;   // the stone door, a tall gem
-        return scTowerBody(dx, h, dz, 4.5, 18);
+        if (dz == 3 && scDoorCell(dx, h - 1)) return Mat.AIR;            // the Shadow door (scShadowDoor), where the stone door was
+        if (dz == 0 && (dx == 3 || dx == 4) && (h == 14 || h == 15)) return Mat.AIR;   // the upper floor's grille window
+        Mat in = scStairwell(dx, h, dz, 2.5, 13, 16);
+        return in != null ? in : scTowerBody(dx, h, dz, 4.5, 18);
     }
 
     /**
@@ -4507,10 +4615,15 @@ public final class LabyrinthLayout {
         }
         double r = Math.hypot(dx, dz);
         if (r > 8.5) return null;
-        if (r <= 1.5 && h >= 1) {
-            if (h > 14) return null;
-            if (h == 14) return Mat.ASHLAR_TRIM;
-            return Mat.ASHLAR;   // its hoops are brass bands (strandBands)
+        if (r <= SC_PLAZA_TOWER_R + 0.6 && h >= 1) {
+            // user: the column is a tower now, 9 across, a Shadow door at its foot and one at its top room onto the sky
+            // bridge, a stair inside; its hoops are brass bands (strandBands)
+            if (dz == 4 && (scDoorCell(dx, h - 1) || scDoorCell(dx, h - SC_PLAZA_TOP))) return Mat.AIR;
+            if (dz == 0 && Math.abs(dx) == 4 && (h == SC_PLAZA_TOP + 2 || h == SC_PLAZA_TOP + 3)) return Mat.AIR;   // grille windows
+            Mat in = scStairwell(dx, h, dz, SC_PLAZA_TOWER_R - 1, SC_PLAZA_TOP, SC_PLAZA_TOWER_H - 2);
+            if (in != null) return in;
+            Mat b = scTowerBody(dx, h, dz, SC_PLAZA_TOWER_R, SC_PLAZA_TOWER_H);
+            if (b != null) return b;
         }
         if (h == 0) return r < 4.5 ? Mat.PALE : r < 5.5 ? Mat.GOLD_FLOW : r < 7.5 ? Mat.GOLD_PALE : Mat.GOLD_FLOW;
         if (h == 1) return r < 2.5 ? Mat.GOLD_PALE : r < 3.5 ? Mat.GOLD_FLOW : r < 4.5 ? Mat.GOLD_PALE : Mat.AIR;
