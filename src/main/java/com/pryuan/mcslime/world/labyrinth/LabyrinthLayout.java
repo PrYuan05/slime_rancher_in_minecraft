@@ -3902,7 +3902,7 @@ public final class LabyrinthLayout {
         for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H);
         channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 1);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
-        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 2, FE + STATUE_H + 1);
+        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
         channelGuard(arrival, STATUE_U - 2, STATUE_U + 2, STATUE_V - 1, STATUE_V + 8, FE, FE + STATUE_H + 3);
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
