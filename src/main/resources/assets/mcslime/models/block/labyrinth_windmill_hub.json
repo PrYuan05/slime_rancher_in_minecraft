@@ -1,0 +1,127 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hub": "mcslime:block/labyrinth_windmill_hub",
+    "particle": "mcslime:block/labyrinth_windmill_hub"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        15
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#hub"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ],
+          "texture": "#hub"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ],
+          "texture": "#hub"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            9
+          ],
+          "texture": "#hub"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            9
+          ],
+          "texture": "#hub"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        8
+      ],
+      "to": [
+        10,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            4,
+            16,
+            8
+          ],
+          "texture": "#hub"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            15,
+            4
+          ],
+          "texture": "#hub"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            15,
+            4
+          ],
+          "texture": "#hub"
+        },
+        "up": {
+          "uv": [
+            8,
+            4,
+            12,
+            11
+          ],
+          "texture": "#hub"
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            12,
+            11
+          ],
+          "texture": "#hub"
+        }
+      }
+    }
+  ]
+}

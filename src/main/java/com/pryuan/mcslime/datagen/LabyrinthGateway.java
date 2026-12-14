@@ -89,13 +89,13 @@ final class LabyrinthGateway {
      * already rock gets {@code rock}, so the pit stays closed.
      */
     static void walkway(StoryStructureBuilder.TemplateGrid g, int cx, int floor, int gateZ, int doorZ, int x0, int x1,
-                        String floorBlock, String rock) {
+                        String floorBlock, String rock, RainbowArch.Style style) {
         int plinthNear = gateZ - RainbowArch.REACH_D, plinthFar = gateZ + RainbowArch.REACH_D + 1;
         java.util.List<int[]> sunk = new java.util.ArrayList<>();
         for (int z = 0; z < doorZ; z++) for (int x = x0; x <= x1; x++) {
             if (!floorBlock.equals(g.idAt(x, floor, z)) || !"minecraft:cave_air".equals(g.idAt(x, floor + 1, z))) continue;
             int off = Math.abs(x - cx);
-            boolean plinth = off <= RainbowArch.PLINTH_A && z >= plinthNear && z <= plinthFar;
+            boolean plinth = off <= style.plinthA && z >= plinthNear && z <= plinthFar;
             boolean way = off <= 2 && z > plinthFar;
             if (plinth || way) {
                 if (way) g.set(x, floor, z, off == 2 ? RUIN_WEATHERED : RUIN_DRESSED);
@@ -122,16 +122,20 @@ final class LabyrinthGateway {
             KEY = "mcslime:chiseled_labyrinth_brick";
 
     /**
-     * The rainbow gate ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
-     * pads on level {@code y} in its opening carrying {@code pad}, the rainbow lit by {@code gate}, {@code lamp} (a
-     * lantern block id: warm in Ember, cool in Starlight) hung under the lintel's ends and standing before the
-     * pillars; behind it, the {@link #halo}.
+     * The portal frame ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
+     * pads on level {@code y} in its opening carrying {@code pad}, the curtain lit by {@code gate}, {@code lamp} (a
+     * lantern block id: warm in Ember, cool in Starlight; SR2's capsule lamps, until that block lands) hung on chains
+     * under the lintel; behind it, the {@link #halo}.
      */
-    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp) {
+    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp,
+                     RainbowArch.Style style) {
         String axis = RainbowArch.veilAxis(fx, fz);
-        for (RainbowArch.Cell c : RainbowArch.cells()) {
+        for (RainbowArch.Cell c : RainbowArch.cells(style)) {
             int[] o = RainbowArch.offset(c, fx, fz);
             int px = x + o[0], py = y + o[1], pz = z + o[2];
+            // the outer lamps past the pillars hang only where the hall is open: not in its rock wall
+            if ((c.part() == RainbowArch.Part.HANG || c.part() == RainbowArch.Part.CHAIN) && Math.abs(c.a()) > style.jambA
+                    && g.idAt(px, py, pz) != null && !StoryStructureBuilder.isOpen(g.idAt(px, py, pz))) continue;
             switch (c.part()) {
                 case CLEAR -> g.set(px, py, pz, "minecraft:cave_air");
                 case MAIN -> g.set(px, py, pz, MAIN);
@@ -149,6 +153,9 @@ final class LabyrinthGateway {
                 case PAVE_EDGE -> g.set(px, py, pz, RING);
                 case LAMP -> g.set(px, py, pz, lamp + "[hanging=false,waterlogged=false]");
                 case HANG -> g.set(px, py, pz, lamp + "[hanging=true,waterlogged=false]");
+                case CHAIN -> g.set(px, py, pz, "minecraft:iron_chain[axis=y,waterlogged=false]");
+                case CORBEL -> g.set(px, py, pz, RING + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
+                        + ",half=top,shape=straight,waterlogged=false]");
                 case VEIL -> {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
@@ -156,10 +163,15 @@ final class LabyrinthGateway {
                     g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(c.h())
                             + ",side=" + !RainbowArch.walkThrough(c.a(), c.h()) + "]", v);
                 }
-                case PAD -> g.set(px, py, pz, "mcslime:story_portal", pad.copy());
+                case PAD -> {   // no light shaft out of these pads: SR2's curtain has none (user: 白光柱要拿掉)
+                    CompoundTag p = pad.copy();
+                    p.putBoolean("NoBeam", true);
+                    g.set(px, py, pz, "mcslime:story_portal", p);
+                }
             }
         }
-        curtain(g, x, y, z, fx, fz, gate);
+        // (the old arch's rainbow ran on past its frame across the hall: SR2's prism curtain fills only the frame's
+        // opening, 7:40:36 and 9:10:14, so {@link #curtain} is no longer laid)
         halo(g, x, y, z, fx, fz);
         // two more lamps hung from the room's ceiling, 4 out either side, so the room and the way out are lit
         for (int side : new int[]{-2, 2}) {

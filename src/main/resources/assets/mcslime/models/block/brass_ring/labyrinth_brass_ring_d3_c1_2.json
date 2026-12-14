@@ -1,0 +1,241 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/labyrinth_brass_block",
+    "ring": "mcslime:block/labyrinth_brass_ring_d3",
+    "edge": "mcslime:block/labyrinth_brass_band"
+  },
+  "elements": [
+    {
+      "from": [
+        12,
+        11,
+        12
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            1.0,
+            5.0,
+            1.25
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            11,
+            4,
+            15,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            8,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        12
+      ],
+      "to": [
+        4,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            1.0,
+            8.0,
+            1.25
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            7,
+            4,
+            11,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "down": {
+          "uv": [
+            12,
+            4,
+            16,
+            8
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            12,
+            4,
+            16,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        12
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.25,
+            8.0,
+            1.0
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            8
+          ],
+          "texture": "#edge"
+        },
+        "down": {
+          "uv": [
+            0,
+            4,
+            16,
+            8
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            1,
+            4,
+            5,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            9,
+            7
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        15,
+        12
+      ],
+      "to": [
+        13,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.75,
+            0.0,
+            7.25,
+            0.25
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            2,
+            4,
+            12,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            5,
+            4,
+            15,
+            8
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            7,
+            4,
+            11,
+            5
+          ],
+          "texture": "#edge"
+        },
+        "west": {
+          "uv": [
+            11,
+            4,
+            15,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}
