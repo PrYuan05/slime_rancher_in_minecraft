@@ -641,7 +641,7 @@ public final class StoryStructureBuilder implements DataProvider {
     static final String EV_ROCK_VIOLET = "mcslime:ev_cave_plate_rock_violet", EV_ROCK_VIOLET_LIGHT = "mcslime:ember_boulder_rock_violet",
             EV_ROCK_VIOLET_DARK = "mcslime:ember_boulder_rock_dark_violet";
     /** The hall's hidden lights' level: low, block light being warm. */
-    static final int EV_HALL_LIGHT = 11;
+    static final int EV_HALL_LIGHT = 13;
 
     /**
      * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
