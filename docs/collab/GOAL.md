@@ -1,5 +1,8 @@
 # mcslime 專案目標與協作鐵律（GOAL）
 
+> **⚠ 已過時（2026-12-14）**：這份文件描述舊的 Antigravity／partner 分支協作模式，已經不再使用，只留作歷史紀錄。
+> 現行規則請看 [CLAUDE.md](../../CLAUDE.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[WORKFLOW.md](WORKFLOW.md)、[OPEN_ITEMS.md](OPEN_ITEMS.md)。
+
 > 本文件為雙 AI 協作的最高準則。任何新功能、美術規格、模型或測試開始前，雙方皆須先確認本文件。
 
 ---

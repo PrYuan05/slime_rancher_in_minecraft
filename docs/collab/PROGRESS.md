@@ -1,5 +1,8 @@
 # mcslime 開發進度總覽（PROGRESS — `main`）
 
+> **⚠ 已過時（2026-12-14）**：這份文件描述舊的 Antigravity／partner 分支協作模式，已經不再使用，只留作歷史紀錄。
+> 現行規則請看 [CLAUDE.md](../../CLAUDE.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[WORKFLOW.md](WORKFLOW.md)、[OPEN_ITEMS.md](OPEN_ITEMS.md)。
+
 > 本文件由 **Antigravity** 維護於 `main` 分支。上方為人工維護的里程碑進度與階段摘要；最下方的 `AUTO-SYNC` 區塊由 `.githooks/post-commit` 與 `scripts/collab/update_collab_docs.py` 自動更新，請勿手動破壞標記。
 
 ---

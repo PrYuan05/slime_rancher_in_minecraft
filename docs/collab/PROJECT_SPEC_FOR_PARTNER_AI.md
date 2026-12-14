@@ -1,5 +1,8 @@
 # mcslime 專案規格書與 Partner AI 上手指南（PROJECT_SPEC_FOR_PARTNER_AI）
 
+> **⚠ 已過時（2026-12-14）**：這份文件描述舊的 Antigravity／partner 分支協作模式，已經不再使用，只留作歷史紀錄。
+> 現行規則請看 [CLAUDE.md](../../CLAUDE.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[WORKFLOW.md](WORKFLOW.md)、[OPEN_ITEMS.md](OPEN_ITEMS.md)。
+
 > 歡迎加入 **mcslime（Slime Rancher in Minecraft）** 雙 AI 協作開發！
 > 本文件提供完整的技術堆疊、核心程式碼架構、分支協作協定、必讀清單與交付標準，讓你能在專屬分支高效產出規格、美術參考、資產與測試設計，並由 Antigravity 無縫整合進 `main`。
 
