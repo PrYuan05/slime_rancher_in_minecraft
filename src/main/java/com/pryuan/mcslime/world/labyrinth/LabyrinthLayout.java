@@ -358,6 +358,20 @@ public final class LabyrinthLayout {
         for (int[] c : liveFluids) if (c[0] == x && c[1] == z && y >= c[2] && y <= c[3]) return true;
         return false;
     }
+    /**
+     * Boxes {x0, y0, z0, x1, y1, z1} round each spout's trough and the statue's stair that no dressing touches (coordinator
+     * after the curbed-outlet shots): the curbs stay the zone's trim brick (no magma, no warm stone) and nothing grows on
+     * or beside them, so nothing reads as fluid spreading sideways.
+     */
+    private final List<int[]> channelGuards = new ArrayList<>();
+    private void channelGuard(Frame f, int u0, int u1, int v0, int v1, int y0, int y1) {
+        int xa = f.x(u0, v0), xb = f.x(u1, v1), za = f.z(u0, v0), zb = f.z(u1, v1);
+        channelGuards.add(new int[]{Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb)});
+    }
+    private boolean guarded(int x, int y, int z) {
+        for (int[] g : channelGuards) if (x >= g[0] && x <= g[3] && y >= g[1] && y <= g[4] && z >= g[2] && z <= g[5]) return true;
+        return false;
+    }
     private final List<Mech> mechs = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
     private final List<int[]> fragments = new ArrayList<>();
@@ -1405,6 +1419,7 @@ public final class LabyrinthLayout {
             sl[1] = Math.min(caveWallV(f, sl[0], 1, F, SLUICE_H, seed), caveWallV(f, sl[0] + 1, 1, F, SLUICE_H, seed));
             pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H));   // 2 out of the wall, 1 in
             for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H);
+            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1] - 2, F + SLUICE_H - 1, F + SLUICE_H + 1);   // no coral on the curbs
         }
         if (!lava) {
             int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
@@ -1521,9 +1536,17 @@ public final class LabyrinthLayout {
         return F + (int) Math.round(4 + top * Math.sqrt(Math.max(0, 1 - k * k)) + 1.5 * noise2(x / 3.0, z / 3.0, seed + 3));
     }
 
+    /** Whether (u, v) is within d (square distance) of the rectangle u0..u1, v0..v1. */
+    private static boolean near(int u, int v, int u0, int u1, int v0, int v1, int d) {
+        return Math.max(Math.max(u0 - u, u - u1), Math.max(v0 - v, v - v1)) <= d;
+    }
+
     private static boolean cavePool(int u, int v, int x, int z, double W, boolean lava, int seed) {
         if (u * u + v * v <= 20 || u > 26 || Math.abs(v) > W - 2) return false;
         if (lava && Math.abs(v) < 3) return false;                                // the path stays dry by the lava
+        // no cave pool within 3 of the statue's stair or the spout's trough: it would read as their lava spilling sideways
+        if (lava && (near(u, v, STATUE_U - 1, STATUE_U + 1, STATUE_V - 1, STATUE_V + 8, 3)
+                || near(u, v, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, 3))) return false;
         return noise2(x / 6.0, z / 6.0, seed + 4) > (lava ? 0.5 : 0.56);
     }
 
@@ -3881,6 +3904,7 @@ public final class LabyrinthLayout {
         int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
         pipes.add(mouthRun(hub, su, sv, sv + 6, FH + HubVol.SPOUT_H));
         for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H);
+        channelGuard(hub, su - 1, su + 2, sv - 2, sv, FH + HubVol.SPOUT_H - 1, FH + HubVol.SPOUT_H + 1);
     }
 
     /**
@@ -3915,8 +3939,11 @@ public final class LabyrinthLayout {
         // the arrival spout's pipe: frame columns u 14-15, from its ring mouth at v ARRIVAL_SPOUT_V 4 back into the east wall
         pipes.add(mouthRun(arrival, 14, ARRIVAL_SPOUT_V, ARRIVAL_SPOUT_V + 3, FE + ARRIVAL_SPOUT_H));
         for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H);
+        channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 1);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
         for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 2, FE + STATUE_H + 1);
+        // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
+        channelGuard(arrival, STATUE_U - 2, STATUE_U + 2, STATUE_V - 1, STATUE_V + 8, FE, FE + STATUE_H + 3);
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
                 arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
@@ -5311,7 +5338,7 @@ public final class LabyrinthLayout {
     private static long posKey(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
 
     private boolean plantAt(int x, int y, int z, Mat m) {
-        if (y < 1 || y >= HEIGHT || overlayAt.putIfAbsent(posKey(x, y, z), m) != null) return false;
+        if (y < 1 || y >= HEIGHT || guarded(x, y, z) || overlayAt.putIfAbsent(posKey(x, y, z), m) != null) return false;
         overlay.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
         return true;
     }
