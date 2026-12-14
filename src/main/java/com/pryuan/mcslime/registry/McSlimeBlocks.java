@@ -442,6 +442,11 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_PALE_BRICK_SLAB =
             BLOCKS.registerBlock("labyrinth_pale_brick_slab", p -> new net.minecraft.world.level.block.SlabBlock(
                     p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    /** Entry portal prism curtain: the always-lit iridescent sheet filling a Grey Labyrinth entry portal frame. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock> LABYRINTH_PRISM_CURTAIN =
+            BLOCKS.registerBlock("labyrinth_prism_curtain", p -> new com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock(
+                    p.mapColor(MapColor.DIAMOND).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                            .noCollision().noOcclusion().noLootTable().lightLevel(s -> 15)));
     public static final DeferredBlock<Block> LABYRINTH_BRONZE =
             BLOCKS.registerSimpleBlock("labyrinth_bronze",
                     p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));

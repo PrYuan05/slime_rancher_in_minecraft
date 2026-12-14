@@ -169,6 +169,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_prism_curtain".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth entry portal prism curtain
             } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: violet-blue Ember cave rock
             } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
@@ -336,6 +338,8 @@ public final class StageCaptureHelper {
             tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
+        } else if ("review_prism_curtain".equals(CAPTURE_STAGE)) {
+            tickStagePrismCurtain(mc, server, t);  // material session: the prism curtain in a 5 x 8 stepped portal opening
         } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
             tickStageVioletCave(mc, server, t);  // material session: violet-blue Ember cave rock, after then before
         } else if ("review_brass_frame".equals(CAPTURE_STAGE)) {
@@ -9444,6 +9448,63 @@ public final class StageCaptureHelper {
     private static int ssrGround(ServerLevel level, double x, double z) {
         level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    // 材質 session：迷宮入口傳送門的稜光帷幕（MCSLIME_CAPTURE_STAGE=review_prism_curtain）。一面 11 寬 × 11 高的淡色磚牆
+    // （z=0），中間留 5 寬 × 8 高、上下兩排缺角的開口（和地形 session 的門框一樣），填滿帷幕（COL／ROW 照迷宮閘門的算法）。
+    // 白天正面、斜側、近看、背面，最後蓋上屋頂拍夜裡的發光。
+    private static void tickStagePrismCurtain(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -10; z <= 12; z++) for (int y = g; y <= g + 14; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -12; x <= 12; x++) for (int z = -10; z <= 12; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -5; x <= 5; x++) for (int y = 0; y < 11; y++) lv.setBlock(new BlockPos(x, g + y, 0), b.apply("labyrinth_pale_brick"), 2);
+                var curtain = b.apply("labyrinth_prism_curtain");
+                var COL = com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock.COL;
+                var ROW = com.pryuan.mcslime.block.LabyrinthPrismCurtainBlock.ROW;
+                for (int x = -2; x <= 2; x++) for (int cy = 0; cy < 8; cy++) {
+                    if ((cy == 0 || cy == 7) && Math.abs(x) == 2) continue;   // the stepped corners stay wall
+                    lv.setBlock(new BlockPos(x, g + cy, 0), curtain.setValue(COL, Math.floorMod(-x, 8)).setValue(ROW, cy), 2);
+                }
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 3.0, 12.5, 180.0F, -4.0F);
+        if (t == 90) grab(mc, "pc_1_front.png");
+        if (t == 100) setCamera(server, 7.5, gy + 2.6, 8.0, 140.0F, 2.0F);
+        if (t == 150) grab(mc, "pc_2_angle.png");
+        if (t == 160) setCamera(server, 0.5, gy + 4.6, 3.6, 180.0F, 8.0F);
+        if (t == 210) grab(mc, "pc_3_close.png");
+        if (t == 220) setCamera(server, -3.5, gy + 2.4, -8.5, -20.0F, -4.0F);
+        if (t == 270) grab(mc, "pc_4_back.png");
+        if (t == 280) {
+            setTime(server, 18000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var roof = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("labyrinth_dark_brick")).defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -10; z <= 12; z++) lv.setBlock(new BlockPos(x, g + 13, z), roof, 2);
+                for (int x = -12; x <= 12; x++) for (int y = 0; y < 13; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, 12), roof, 2);
+                    lv.setBlock(new BlockPos(x, g + y, -10), roof, 2);
+                }
+                for (int z = -10; z <= 12; z++) for (int y = 0; y < 13; y++) {
+                    lv.setBlock(new BlockPos(12, g + y, z), roof, 2);
+                    lv.setBlock(new BlockPos(-12, g + y, z), roof, 2);
+                }
+            });
+            setCamera(server, 4.5, gy + 2.6, 9.5, 158.0F, 2.0F);
+        }
+        if (t == 350) grab(mc, "pc_5_night.png");
+        if (t == 390) mc.stop();
     }
 
     // 材質 session：Ember 門後的紫藍色岩洞（MCSLIME_CAPTURE_STAGE=review_violet_cave，參照 SR2 9:09:38 t=32978）。
