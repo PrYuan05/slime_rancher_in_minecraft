@@ -158,10 +158,22 @@ Conservatory ── Rainbow Fields ─┬─(Pink Gordo)──► Ember Valley �
 
 ## 5. Grey Labyrinth 獨立維度 `mcslime:grey_labyrinth`
 
-- 入口：EV 與 SS 的門都通往這個維度，但落在不同入口廳；中後期可製作單向的 Grey Labyrinth Portal 裝置。
+- 入口：EV 與 SS 的門都通往這個維度，但落在不同區域的入口洞穴（不是獨立的入口廳）：EV 的 Boom Gordo 傳送門 → Lava Depths 入口洞穴 (300, 72, 240)，SS 的 Flutter 傳送門 → Waterworks 入口洞穴 (-140, 80, 450)；中後期可製作單向的 Grey Labyrinth Portal 裝置（落點是天空區的 `sky_portal_landing` 平台，道具尚未製作）。
 - 底部是**粉紅雲海**（雲方塊層＋粉紅霧），掉下去送回安全點；固定的夢幻天空。
-- 分區連接（順序固定、排列由種子決定）：
-  入口廳 → Impossible Sky → {Waterworks, Lava Depths, Terrarium} → Dream Land → Prismacore
+- 分區連接照 SR2（wiki `docs/reference/slime_rancher_wiki/Locations/the_grey_labyrinth_*`）；天空區不能直接進入，要先走過 Waterworks 或 Lava Depths，並打開各自的史萊姆雕像門：
+  ```
+  Ember Valley（Boom Gordo 傳送門）──→ Lava Depths ──（Rock×3 + Boom 雕像門，3 號橋）──→ Impossible Sky
+  Starlight Strand（Flutter 傳送門）──→ Waterworks ──（Angler、Puddle、Tabby 雕像門，門房，4 號橋）──→ Impossible Sky
+                                       Waterworks ←─（捷徑：Shadow 門，6 號橋）── Dream Land 西區
+
+  Impossible Sky
+    ├─ Twin Gordo 傳送門 ──→ Rainbow Fields（出口）
+    ├─ Grey Labyrinth Portal 落點平台（sky_portal_landing）
+    ├─ 5 號橋 ──→ Dream Land ──（Sloomber Gordo 傳送門）──→ 回 Conservatory（單向）
+    ├─ 7 號橋 ──→ Prismacore
+    └─ 8 號橋（從 3 號橋分出）──→ Terrarium
+  ```
+- 迷宮內部沒有區域之間的傳送門（#93：「照SR2做，拿掉內部傳送門」），只有四個出口：兩個入口洞穴的回程門、Twin→Rainbow Fields、Sloomber→回牧場。由 `LabyrinthLayoutTest.sr2RouteStrandToWaterworksEmberToLavaAndTheSkyOnlyThroughTheStatueDoors` 鎖住。
 - 每個分區是一個 jigsaw 結構（拆開是因為 jigsaw 有最大半徑限制），用走廊件互接；
   現有 `structure/grey_labyrinth/complex/*.nbt` 可當拼圖件。
 - 每個分區一個 biome，各自有霧色／光線／粒子（見 2.5）。

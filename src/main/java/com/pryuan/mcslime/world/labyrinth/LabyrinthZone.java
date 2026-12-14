@@ -39,6 +39,11 @@ public enum LabyrinthZone {
         return switch (z) {
             case LAVA -> new int[][]{{270, 330, 171, 262}};        // Ember arrival hall at (300, 240) and its corridor
             case WATER -> new int[][]{{-170, -110, 391, 472}};     // Starlight arrival hall at (-140, 450) and its corridor
+            // L6: the Strand court west of the Waterworks arrival cave, its jump route and windmills (LabyrinthLayout
+            // strandCourt), in the Sky's light; it stops one short of the Waterworks hall's box (x -170)
+            // L6: and the garden behind the wheel window on the Sky's south wall (LabyrinthLayout skyGarden), in the Sky's
+            // light though it lies past the wall over the Waterworks' side
+            case SKY -> new int[][]{{-275, -171, 355, 505}, {-89, -51, 147, 185}};
             default -> new int[0][];
         };
     }

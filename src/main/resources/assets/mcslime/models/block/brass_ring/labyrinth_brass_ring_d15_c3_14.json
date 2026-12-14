@@ -1,0 +1,163 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/labyrinth_brass_block",
+    "ring": "mcslime:block/labyrinth_brass_ring_d15",
+    "edge": "mcslime:block/labyrinth_brass_band"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        13
+      ],
+      "to": [
+        3,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.8125,
+            0.9375,
+            3.9375,
+            1.0
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            13,
+            4,
+            15,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            2,
+            4,
+            5,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        13
+      ],
+      "to": [
+        1,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.9375,
+            0.875,
+            4.0,
+            0.9375
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            1,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            4,
+            7
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            8,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        11
+      ],
+      "to": [
+        1,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.9375,
+            0.9375,
+            4.0,
+            1.0
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            15,
+            4,
+            16,
+            5
+          ],
+          "texture": "#edge",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            2,
+            4,
+            3,
+            9
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            9,
+            5
+          ],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

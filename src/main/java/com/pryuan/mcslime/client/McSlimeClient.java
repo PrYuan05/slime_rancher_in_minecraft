@@ -355,6 +355,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.render.ResourceNodeRenderer::new
         );
         // 和諧鐘擺動、Prisma 核心獎盃鑽石（模型材質 session 第三批）
+        // Grey Labyrinth windmill blades (材質 session, entry routes)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_WINDMILL_HUB.get(),
+                com.pryuan.mcslime.client.render.LabyrinthWindmillRenderer::new
+        );
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.HARMONIZER.get(),
                 com.pryuan.mcslime.client.render.HarmonizerRenderer::new

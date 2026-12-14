@@ -17,11 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * Boom Gordo) and the Starlight Strand rift (behind the Flutter Gordo).
  */
 class LabyrinthGatewayTest {
-    private record Gate(String story, String flag) {}
+    private record Gate(String story, String flag, com.pryuan.mcslime.world.gateway.RainbowArch.Style style) {}
 
     private static final List<Gate> GATES = List.of(
-            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH),
-            new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER),
+            new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND));
 
     @BeforeAll
     static void version() {
@@ -30,7 +30,7 @@ class LabyrinthGatewayTest {
 
     private static boolean passable(String id) {
         return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
-                || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
+                || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.startsWith("mcslime:labyrinth_capsule_lamp") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
                 || id.startsWith("mcslime:radiant") || id.contains("amethyst") || id.startsWith("minecraft:light") || id.contains("torch") || id.contains("vine") || id.contains("grass");
     }
 
@@ -67,20 +67,37 @@ class LabyrinthGatewayTest {
             assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
 
             List<int[]> veil = g.cellsOf("mcslime:rainbow_arch_veil");
-            long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells().stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
-            assertEquals(35, veilCells, "the whole opening: 5 x 6, then 3 at the rounded top, and the pads' row beside them");
+            var style = gate.style();
+            boolean ember = style == com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER;
+            long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells(style).stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
+            // Strand (SR2 7:40:36): 5 x 6 and 3 on the foot and top rows; Ember (9:10:14, wide and stepped): 7 x 7 and 5 + 5
+            assertEquals(ember ? 59 : 36, veilCells, gate.story() + ": the whole opening, its corners cut");
             long opening = veil.stream().filter(v -> g.idAt(v[0], v[1], v[2]).contains("side=false")).count();
-            assertEquals(21, opening, gate.story() + ": the walk-through is the pads' 3 columns, 7 high");
+            assertEquals(3L * style.openH, opening, gate.story() + ": the walk-through is the pads' 3 columns, the opening's height");
             assertTrue(veil.size() >= veilCells, gate.story() + ": the rainbow does not fill the gate's opening");
             List<int[]> stairs = g.cellsOf("mcslime:rainbow_labyrinth_stone_brick_stairs");
-            assertEquals(2, stairs.size(), gate.story() + ": the opening's two top corners are rainbow-filled stairs");
-            for (int[] s : stairs) assertEquals(gate.flag(), g.nbtAt(s[0], s[1], s[2]).getStringOr("GateId", ""), gate.story() + ": a stair on another gate");
-            if (gate.story().startsWith("ev_"))   // (the Starlight hall is only as wide as the gate: the giant wall's thickness)
-                assertTrue(veil.size() - opening >= 8, gate.story() + ": the curtain does not run on past the frame");
-            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 3, gate.story() + ": a lamp at each pillar's foot and by the door");
-            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 1, gate.story() + ": no lamp hung in the room");
+            assertEquals(0, stairs.size(), gate.story() + ": the old arch's rounded corners are gone (SR2 7:40:36: the corners are cut)");
+            // SR2 7:40:36 and 9:10:14: the prism curtain fills only the frame's opening, it does not run on across the hall
+            assertEquals(veilCells - 3L * style.openH, veil.size() - opening, gate.story() + ": the curtain past the walk-through is the opening's outer columns only");
+            if (ember) {   // #122's capsule wall lamps (user): every one of the 12 on a wall, facing out of it
+                List<int[]> lamps = g.cellsOf("mcslime:labyrinth_capsule_lamp");
+                assertEquals(12, lamps.size(), gate.story() + ": the frame's 8, the hall's 2 and the door's 2 lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
+                assertEquals(0, g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern")).count(), gate.story() + ": no lantern left");
+                assertEquals(0, g.cellsOf("minecraft:iron_chain").size(), gate.story() + ": no chains");
+                for (int[] l : lamps) {
+                    String id = g.idAt(l[0], l[1], l[2]);
+                    int ox = id.contains("facing=east") ? 1 : id.contains("facing=west") ? -1 : 0, oz = id.contains("facing=south") ? 1 : id.contains("facing=north") ? -1 : 0;
+                    String back = g.idAt(l[0] - ox, l[1], l[2] - oz);
+                    assertTrue(back != null && !back.equals("minecraft:cave_air") && !back.equals("minecraft:air"), gate.story() + ": a lamp with no wall behind it at " + l[0] + "," + l[1] + "," + l[2] + " " + id + " (" + back + ")");
+                }
+            } else {
+                assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 2, gate.story() + ": a lamp either side of the door");
+                assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 4, gate.story() + ": the frame's lamps hang under its lintel (the outer ones only where the hall is open)");
+                assertTrue(g.cellsOf("minecraft:iron_chain").size() >= 8, gate.story() + ": the frame's lamps hang on chains");
+            }
+            if (!ember) assertTrue(g.cellsOf("mcslime:labyrinth_stone_brick_stairs").size() >= 6, gate.story() + ": the lintel's brackets");
             assertTrue(g.cellsOf("minecraft:glow_lichen").size() >= 4, gate.story() + ": no glow lichen on the chamber's ceiling");
-            assertEquals(1, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": one keystone");
+            assertEquals(0, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": no keystone (SR2's frame has none)");
             assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("amethyst")).count() >= 6, gate.story() + ": no glow on the wall behind the gate");
             for (int[] v : veil) assertEquals(gate.flag(), g.nbtAt(v[0], v[1], v[2]).getStringOr("GateId", ""), gate.story() + ": veil on another gate");
             // one 8 x 8 block picture over the plane: the cell above is the next tile row, the cell toward -x (-z) the next column
@@ -102,6 +119,7 @@ class LabyrinthGatewayTest {
             List<int[]> pads = g.cellsOf("mcslime:story_portal");
             assertEquals(9, pads.size(), gate.story() + ": one 3 x 3 portal");
             for (int[] p : pads) assertEquals(gate.flag(), g.nbtAt(p[0], p[1], p[2]).getStringOr("UnlockFlag", ""));
+            for (int[] p : pads) assertTrue(g.nbtAt(p[0], p[1], p[2]).getBooleanOr("NoBeam", false), gate.story() + ": the pads draw no light shaft (SR2's curtain has none)");
             int[] mid = pads.get(4);
 
             boolean alongX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
@@ -120,6 +138,22 @@ class LabyrinthGatewayTest {
             Set<Long> open = reach(g, onPads, Set.of(), size);
             assertTrue(open.size() > shutIn.size() + 20, gate.story() + ": the open door does not lead anywhere");
         }
+    }
+
+    /**
+     * L6 routes B3/B4: the Ember gate's face is SR2's arched wall in the volcanic cliff (9:09:24, t=32964: arches
+     * stepping back into a round-headed niche, salmon-red bands on lavender stone, vines over it, the small doorway at
+     * its foot) and the dark cave past it has charred trees and orange spiky plants (9:09:38, t=32978).
+     */
+    @Test
+    void theEmberGateIsAnArchedWallWithACharredCaveBehindIt() {
+        var g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate", 0);
+        assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_TRIM).size() >= 60, "the arches' trim bands");
+        assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_PANEL).size() >= 100, "the niche's stone panels");
+        assertTrue(g.cellsOf("minecraft:vine").size() >= 3, "vines hang over the arches");
+        assertTrue(g.cellsOf("mcslime:ev_charwood_log").size() >= 6, "two charred trees in the cave");
+        assertTrue(g.cellsOf("mcslime:ember_spike_flower").size() >= 4, "orange spike flowers at the cave's walls");
+        assertEquals(0, g.cellsOf("minecraft:polished_blackstone_bricks").size(), "the old dark rings round the doorway are gone");
     }
 
     /** A tile index ("col" / "row") from a block state string. */
