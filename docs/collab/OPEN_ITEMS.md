@@ -41,5 +41,4 @@
 - **星空 v3 的黃昏**：沒有單獨重拍。
 
 ## 可以清的技術債
-- `StoryStructureBuilder` 的舊備用座標 (−288,72,8)、(8,80,288)：等動那個檔案的 PR 都合了再清。
 - 舊的 partner 協作文件和腳本（`GOAL.md`、`PROGRESS.md`、`PROJECT_SPEC_FOR_PARTNER_AI.md`、`PARTNER_*`、`scripts/collab/`、`.githooks/post-commit`）：已經被 CLAUDE.md 取代，之後可以整批刪除。

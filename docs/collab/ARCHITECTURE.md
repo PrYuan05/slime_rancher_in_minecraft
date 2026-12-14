@@ -45,7 +45,7 @@
   - runData 時把每個結構畫進 `TemplateGrid`，輸出 `src/generated/resources/data/mcslime/structure/story/*.nbt`（30 個）。
   - 洞穴要明寫 `minecraft:air` 或 `cave_air` 才會挖空。
   - 放置規則在 `data/mcslime/worldgen/structure/story_*.json` 和 `structure_set/story_*.json`。
-  - 裡面 (−288,72,8)、(8,80,288) 這兩個舊的備用座標，執行時用不到。
+  - 兩座迷宮閘門的傳送台備用座標取自 `LabyrinthDimension.LAVA_ENTRY_POS`／`WATER_ENTRY_POS`；平常由 `LABYRINTH_TELEPORT_HOOK` 傳送，用不到備用座標。
 - **迷宮入口閘門**：
   - Ember 側是 `ev_labyrinth_gate`（story 7），Strand 側是 `ss_labyrinth_rift`（story 9）。
   - `datagen/LabyrinthGateway.java`：光束門 `beamDoor()`（3×3 板，控制器在底部中央）和兩側岩洞。
