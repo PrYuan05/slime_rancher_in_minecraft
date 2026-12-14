@@ -810,6 +810,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
             // data's fourth field, when there: how big the statue is drawn (L6's avenue)
             if (d.length > 3 && !d[3].isEmpty()) statue.setScale(Float.parseFloat(d[3]));
+            // fifth: drawn this far forward (blocks); sixth "lava": lava pours from its mouth (the Lava arrival cave's)
+            if (d.length > 4 && !d[4].isEmpty()) statue.setShift(Float.parseFloat(d[4]));
+            if (d.length > 5) statue.setPours("lava".equals(d[5]));
         }
         else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
             // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set

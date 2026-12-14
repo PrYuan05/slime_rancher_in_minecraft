@@ -3893,7 +3893,7 @@ public final class LabyrinthLayout {
         for (int dv = 2; dv <= 5; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 2, FE + STATUE_H + 1);
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
-                arrival.alongV(1), "", 0, null, "tabby|tabby||2.5"));
+                arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
