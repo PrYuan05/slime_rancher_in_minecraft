@@ -624,18 +624,47 @@ public final class StoryStructureBuilder implements DataProvider {
             if (!face) continue;
             double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
             boolean roof = "minecraft:cave_air".equals(g.idAt(x, y - 1, z)) && y >= 16;
-            // SR2's blue glow in the depths: an oval patch on each wing's end wall, halfway up
-            double ex = (y - 7) / 3.2, ez = (z - 5.5) / 3.0;
-            if (Math.abs(x - cx) >= 14 && ex * ex + ez * ez <= 1.0 && v < 0.35) {
-                g.set(x, y, z, EV_DEPTH_GLOW);
-                continue;
-            }
             g.set(x, y, z, roof && v > -0.3 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
         }
+        for (int sx : new int[]{-1, 1}) evDepthGlow(g, cx, sx, n);
         // hidden lights (round 5: bright, the colour needs the light): 3 over the floor every 5 blocks in two rows
         // across both wings, and every 10 blocks 7 over the floor, halfway up the walls
         for (int x = 2; x < n; x += 5) for (int z : new int[]{3, 8}) evHallLight(g, x, z, 3, h);
         for (int x = 4; x < n; x += 10) for (int z : new int[]{3, 9}) evHallLight(g, x, z, 7, h);
+    }
+
+    /**
+     * SR2's blue glow in the hall's depths (coordinator round 6: not a flat panel on the wall but light out of a deep
+     * crack): on the end wall of the wing on side {@code sx}, halfway up, an oval of the wall's face is cut back 1-2
+     * blocks with the sea lanterns at its bottom, deepest in the middle; at the oval's rim some of the face stays rock,
+     * irregularly, half closing the crack. The crack's own walls take the violet plate rock.
+     */
+    private static void evDepthGlow(TemplateGrid g, int cx, int sx, int n) {
+        List<int[]> open = new ArrayList<>();
+        for (int x = 0; x < n; x++) for (int y = 3; y <= 12; y++) for (int z = 1; z <= 10; z++) {
+            String id0 = g.idAt(x, y, z);
+            if (sx * (x - cx) < 14 || id0 == null || !id0.contains("violet")) continue;
+            if (!"minecraft:cave_air".equals(g.idAt(x - sx, y, z))) continue;   // the end wall's face, the air in front
+            double ey = (y - 7) / 2.6, ez = (z - 5.5) / 2.2, r = ey * ey + ez * ez;
+            if (r > 1.0) continue;
+            String b1 = g.idAt(x + sx, y, z), b2 = g.idAt(x + 2 * sx, y, z);
+            if (isOpenOrNull(b1) || isOpenOrNull(b2)) continue;   // never through the hill
+            if (r > 0.5 && GordoHomes.hash(0xE7D1L, x, y, z) < 0.5) continue;   // the rim, half closed
+            g.set(x, y, z, "minecraft:cave_air");
+            open.add(new int[]{x, y, z});
+            if (r < 0.3) {
+                g.set(x + sx, y, z, "minecraft:cave_air");
+                open.add(new int[]{x + sx, y, z});
+                g.set(x + 2 * sx, y, z, EV_DEPTH_GLOW);
+            } else g.set(x + sx, y, z, EV_DEPTH_GLOW);
+        }
+        int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int[] o : open) for (int[] d : side) {
+            int x = o[0] + d[0], y = o[1] + d[1], z = o[2] + d[2];
+            String id = g.idAt(x, y, z);
+            if (id == null || isOpen(id) || id.equals(EV_DEPTH_GLOW) || id.contains("violet")) continue;
+            g.set(x, y, z, EV_ROCK_VIOLET);
+        }
     }
 
     /** A hidden light {@code up} over the hall's floor in column (x, z), if that cell is the hall's air. */
@@ -668,6 +697,10 @@ public final class StoryStructureBuilder implements DataProvider {
         int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int x = cx - 14; x <= cx + 14; x++) for (int z = 1; z <= z1; z++) {
             if (x < 1 || x >= n - 1 || Math.abs(x - cx) <= 4) continue;   // the walkway's and the doorway's lane
+            // the trees out in the wings, off the sight line from the hall's front middle (10) to the glow in each wing's
+            // depths (5.5, 15 out): coordinator round 6, the glow straight ahead as you come in, the trees beside it
+            double off = Math.abs(x - cx), lineZ = 10 - 4.5 * off / 15.0;
+            if (off < 9 || Math.abs(z - lineZ) <= 2.5) continue;
             int fy = evFloor(g, x, z, base);
             if (fy < 0) continue;
             boolean clear = true;
