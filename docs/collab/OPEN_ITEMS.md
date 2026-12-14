@@ -3,7 +3,6 @@
 2026-12-14 由六份交接筆記彙整。做完一項就刪掉那一行，新的待辦加在對應的段落。
 
 ## 等使用者決定
-- **#140 大出水管**：已審過，等使用者說「合」。
 - **#136 銅框外觀**：
   - 銅箍 4 px，比 SR2 的柱箍細，要不要加粗？
   - 銅方塊的斜向高光擺在階梯旁邊有點像木箱。
@@ -43,5 +42,4 @@
 
 ## 可以清的技術債
 - `StoryStructureBuilder` 的舊備用座標 (−288,72,8)、(8,80,288)：等動那個檔案的 PR 都合了再清。
-- 已知失敗的測試：`M5…allElevenStoryStructureNbts`，原因是 conservatory_hub 沒有 air carving。
 - 舊的 partner 協作文件和腳本（`GOAL.md`、`PROGRESS.md`、`PROJECT_SPEC_FOR_PARTNER_AI.md`、`PARTNER_*`、`scripts/collab/`、`.githooks/post-commit`）：已經被 CLAUDE.md 取代，之後可以整批刪除。
