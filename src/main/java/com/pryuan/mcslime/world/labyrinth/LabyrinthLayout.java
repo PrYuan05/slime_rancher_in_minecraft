@@ -224,7 +224,7 @@ public final class LabyrinthLayout {
         return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
                 || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
             case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
-                 ASHLAR_TRIM, KEYSTONE, COPPER, BRONZE -> true;
+                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
             default -> false;
         };
     }
@@ -238,7 +238,8 @@ public final class LabyrinthLayout {
         return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
                 || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
             case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES,
-                 FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE -> true;
+                 FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
+                 BRONZE -> true;   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
             default -> false;
         };
     }

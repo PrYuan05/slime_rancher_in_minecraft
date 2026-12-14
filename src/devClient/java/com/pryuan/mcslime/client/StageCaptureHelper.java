@@ -6757,14 +6757,15 @@ public final class StageCaptureHelper {
      */
     private static void hopBeamShots() {
         l1Shots = new double[][]{
-                lookAt(-7.5, 94.62, 134.5, -44, 91, 130), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-52.5, 97.62, 124.5, -70, 105, 145), lookAt(-9.5, 103, 113.5, -44, 91, 132),
                 lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
-                lookAt(-7.5, 94.62, 134.5, -44, 91, 130), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-9.5, 103, 113.5, -44, 91, 132), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
                 lookAt(-62.5, 93.62, 134.5, -70, 104, 146), lookAt(-70.5, 92.62, 136.5, -70, 98, 160),
                 lookAt(-70.5, 99.62, 151.5, -70, 99, 176), lookAt(-54.5, 121, 183.5, -72, 97, 162),
                 lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
                 lookAt(-52.5, 96, 120.5, -62, 92, 132)};
-        l1Names = new String[]{"l6_hop_beam_before_bridge", "l6_hop_beam_before_wheel",
+        // the wheel first: the run's first shot can catch the camera before it settles
+        l1Names = new String[]{"l6_hop_beam_before_wheel", "l6_hop_beam_before_bridge",
                 "l6_hop_beam_before_side", "l6_hop_beam_before_deck",
                 "l6_hop_beam_solved_bridge", "l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open",
                 "l6_hop_garden", "l6_hop_garden_over", "l6_hop_beam_solved_side", "l6_hop_beam_solved_deck",
@@ -6792,6 +6793,9 @@ public final class StageCaptureHelper {
             for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
                 if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.WHEEL_DOOR
                         && lv.getBlockState(new BlockPos(m.x(), m.y(), m.z())).is(com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get())) left++;
+            for (var seg : com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.getAllActiveSegments())
+                if (seg.from().getX() < -10 && seg.from().getX() > -80 && seg.from().getZ() > 120 && seg.from().getZ() < 150)
+                    McSlimeMod.LOGGER.info("[HOPBEAM] segment {} -> {}", seg.from().toShortString(), seg.to().toShortString());
             McSlimeMod.LOGGER.info("[HOPBEAM] flag set: {}, wheel door blocks still standing: {}",
                     com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE), left);
         };

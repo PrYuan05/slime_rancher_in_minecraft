@@ -38,6 +38,8 @@ public final class RadiantBeamNetwork {
         Direction dir = initialDir;
 
         for (int bounce = 0; bounce <= MAX_BOUNCES; bounce++) {
+            // the leg starts here: origin moves on to the projector it hits before the leg is recorded, so keep it
+            BlockPos legStart = origin;
             BlockPos endPos = origin;
             boolean reflected = false;
 
@@ -75,8 +77,8 @@ public final class RadiantBeamNetwork {
                 }
                 endPos = cur;
             }
-            if (!endPos.equals(origin) || segments.isEmpty()) {
-                segments.add(new BeamSegment(origin, endPos));
+            if (!endPos.equals(legStart) || segments.isEmpty()) {
+                segments.add(new BeamSegment(legStart, endPos));
             }
             if (!reflected) break;
         }
