@@ -467,10 +467,10 @@ public final class StoryStructureBuilder implements DataProvider {
         evArchedWall(g, c, base, face, n, h);
         // the doorway: a clean round arch through the face and on into the chamber (no ragged rock in it), a band of
         // the trim round it on the niche's back panel
-        for (int z = face - 5; z <= face + 3; z++) for (int x = 0; x < n; x++) for (int y = base + 1; y < h; y++) {
+        for (int z = face - 6; z <= face + 3; z++) for (int x = 0; x < n; x++) for (int y = base + 1; y < h; y++) {
             double u = (x + 0.5 - c) / 2.6, v = (y + 0.5 - base) / 6.2, e = u * u + v * v;
             if (e < 1) g.set(x, y, z, GordoHomes.AIR);
-            else if (z == face - 2 && e < 1.45 && EV_WALL_PANEL.equals(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_TRIM);
+            else if (z == face - 3 && e < 1.45 && EV_WALL_PANEL.equals(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_TRIM);
         }
         // portal flow type A: past the Boom Gordo, a beam puzzle (the lamp's beam bounced off a Radiant Projector onto
         // the receiver) opens the beam door in the back of the chamber; behind it, in a rough rock chamber bulging out
@@ -495,58 +495,89 @@ public final class StoryStructureBuilder implements DataProvider {
             break;
         }
         g.addGordo(c, base + 1.0, face - 2.0, "boom", "link:ev_boom_gate");
-        gordoWall(g, (int) c - 3, base + 1, face - 3, (int) c + 3, base + 7, face - 1, "link:ev_boom_gate");
+        gordoWall(g, (int) c - 3, base + 1, face - 2, (int) c + 3, base + 7, face, "link:ev_boom_gate");
         evCharredCave(g, c, base, n, h);   // last: only where the chamber's floor is still open
         return g.toNbt();
     }
 
-    /** The Ember gate's arched wall: the stone panels and the trim bands (SR2 9:09:24: lavender stone, salmon-red bands). */
-    static final String EV_WALL_PANEL = "mcslime:labyrinth_pale_brick", EV_WALL_TRIM = "mcslime:labyrinth_sky_copper_band",
-            EV_WALL_LEDGE = "mcslime:labyrinth_stone_brick";
-    /** The arched wall's three arches' radii (about the doorway's foot), innermost first, and how far each steps back. */
-    static final double[] EV_WALL_RINGS = {7.0, 8.6, 10.2};
+    /**
+     * The Ember gate's arched wall (SR2 9:09:24): lilac stone panels, the concentric arch rings in a dark wine-red stone
+     * (coordinator round 2: 深色的紫紅石材), the cliff round the niche in the hill's purple-grey boulder rock.
+     */
+    static final String EV_WALL_PANEL = "mcslime:labyrinth_lilac_brick", EV_WALL_TRIM = "mcslime:labyrinth_wine_brick",
+            EV_WALL_LEDGE = "mcslime:labyrinth_stone_brick", EV_CLIFF = "mcslime:ember_boulder_rock", EV_CLIFF_DARK = "mcslime:ember_boulder_rock_dark";
+    /**
+     * The niche's arch rings' outer radii (about the doorway's foot), innermost first: the outermost 14, so the niche is
+     * about 28 wide, 5-6 times the doorway (5.2). Each ring steps the niche's back 2 deeper toward the middle.
+     */
+    static final double[] EV_WALL_RINGS = {7.0, 10.5, 14.0};
+    /** How wide each ring's band of the wine stone is. */
+    static final double EV_WALL_BAND = 1.5;
 
     /**
-     * SR2 9:09:24 (t=32964): the round-headed niche in the Ember gate's hill face ({@code face}: the hill's surface on
-     * the tunnel line), centred on the doorway ({@code c}, {@code base} + 1). Within each arch's radius the face is set
-     * back one more block (the innermost two back from {@code face}, the outer trim one proud of it); each arch's edge is
-     * a band of the trim, the rest panels; the rock in front of the set-back face is cut away and anything open behind
-     * it is filled with panel, so the niche is closed. A ledge 1 high runs along its foot, open in the doorway's lane;
-     * vines hang over its upper edge.
+     * SR2 9:09:24 (t=32964): a great half-round niche let into the cliff over the Ember gate ({@code face}: the hill's
+     * surface on the tunnel line), centred on the doorway ({@code c}, {@code base} + 1). Coordinator round 2: not a
+     * free-standing dome but a recess in the rock face. A cliff of the hill's boulder rock is raised round it, up to
+     * 3 over its crown and 4 out either side, its front at {@code face} + 2; inside the outermost radius the face is cut
+     * back in three steps, 2 deeper per ring (the innermost at {@code face} - 3), each ring's outer edge a band of the
+     * wine stone (on the step's face too), the rest lilac panels backed with 2 more of them. A ledge 1 high runs along the
+     * niche's foot, open in the doorway's lane; vines hang over the rings' upper edges.
      */
     private static void evArchedWall(TemplateGrid g, double c, int base, int face, int n, int h) {
-        double rOut = EV_WALL_RINGS[2] + 1;
-        int cy = base + 1;
+        double rOut = EV_WALL_RINGS[2];
+        int cy = base + 1, front = Math.min(n - 1, face + 2);
+        // the cliff: rock round the niche, filled only where the hill left it open
+        for (int x = 0; x < n; x++) {
+            double ax = Math.abs(x + 0.5 - c);
+            if (ax > rOut + 4.5) continue;
+            int top = (int) Math.min(h - 1, cy + rOut + 3 - Math.max(0, ax - rOut) * 1.6 + 1.2 * (GordoHomes.hash(0xE7B0L, x, 0, face) - 0.5));
+            for (int y = base; y <= top; y++) for (int z = face - 6; z <= front; z++) {
+                if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
+                // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
+                if (z == front && GordoHomes.hash(0xE7B1L, x, y, z) < 0.25 + 0.08 * Math.max(0, ax - rOut)) continue;
+                if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF);
+            }
+        }
+        // the niche: three steps back, a wine band at each ring's edge, lilac panels
         for (int x = 0; x < n; x++) for (int y = cy; y < h; y++) {
             double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
             if (r >= rOut) continue;
-            int step = r < EV_WALL_RINGS[0] ? 0 : r < EV_WALL_RINGS[1] ? 1 : r < EV_WALL_RINGS[2] ? 2 : 3;
-            int surf = face - 2 + step;
-            double edge = step < 3 ? EV_WALL_RINGS[step] : rOut;
-            String b = edge - r <= 1.0 ? EV_WALL_TRIM : EV_WALL_PANEL;
-            for (int z = surf + 1; z <= Math.min(n - 1, face + 3); z++) g.set(x, y, z, GordoHomes.AIR);
+            int ring = r < EV_WALL_RINGS[0] ? 0 : r < EV_WALL_RINGS[1] ? 1 : 2;
+            int surf = face - 3 + 2 * ring;
+            String b = EV_WALL_RINGS[ring] - r <= EV_WALL_BAND ? EV_WALL_TRIM : EV_WALL_PANEL;
+            for (int z = surf + 1; z <= front; z++) g.set(x, y, z, GordoHomes.AIR);
             g.set(x, y, surf, b);
-            for (int z = surf - 1; z >= surf - 2; z--) if (g.idAt(x, y, z) == null || isOpen(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_PANEL);
+            for (int z = surf - 1; z >= surf - 2; z--) if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, EV_WALL_PANEL);
+        }
+        // the steps' sides: where a ring's surface meets the deeper one inside it, the band runs back along the step
+        for (int x = 0; x < n; x++) for (int y = cy; y < h; y++) {
+            double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
+            for (int k = 0; k < 2; k++) {
+                double rr = EV_WALL_RINGS[k];
+                if (r < rr || r >= rr + 1.0) continue;
+                int outer = face - 3 + 2 * (k + 1);
+                for (int z = outer - 2; z < outer; z++) g.set(x, y, z, EV_WALL_TRIM);
+            }
         }
         // the ledge along its foot (and the ground in front of the cut kept closed)
         for (int x = (int) Math.floor(c - rOut); x <= (int) Math.ceil(c + rOut); x++) {
             if (x < 0 || x >= n || Math.abs(x + 0.5 - c) <= 3.5) continue;   // the doorway's lane
-            for (int z = face; z <= Math.min(n - 1, face + 2); z++) {
+            for (int z = face - 3; z <= front; z++) {
                 if (Math.hypot(x + 0.5 - c, 0.5) >= rOut) continue;
-                if (g.idAt(x, base, z) == null || isOpen(g.idAt(x, base, z))) g.set(x, base, z, EV_WALL_LEDGE);
-                if (z >= face + 1 && isOpenOrNull(g.idAt(x, base + 1, z))) g.set(x, base + 1, z, EV_WALL_LEDGE);
+                if (isOpenOrNull(g.idAt(x, base, z))) g.set(x, base, z, EV_WALL_LEDGE);
+                if (z >= face - 2 && isOpenOrNull(g.idAt(x, base + 1, z))) g.set(x, base + 1, z, EV_WALL_LEDGE);
             }
         }
-        // vines over the outer arches' upper edge, a few strands 3-6 long
+        // vines over the rings' upper edges, strands 3-7 long hanging on the band in front of the panel
         int strands = 0;
-        for (int x = (int) (c - rOut); x <= (int) (c + rOut) && strands < 9; x += 2) {
-            if (x < 0 || x >= n || GordoHomes.hash(0xE7A1L, x, 0, face) < 0.35) continue;
+        for (int x = (int) (c - rOut); x <= (int) (c + rOut) && strands < 8; x += 2) {
+            if (x < 0 || x >= n || GordoHomes.hash(0xE7A1L, x, 0, face) < 0.4) continue;
             for (int y = h - 2; y > cy + 3; y--) {
                 double r = Math.hypot(x + 0.5 - c, y + 0.5 - cy);
-                if (r >= rOut || r < EV_WALL_RINGS[0]) continue;
-                int step = r < EV_WALL_RINGS[1] ? 1 : r < EV_WALL_RINGS[2] ? 2 : 3, z = face - 2 + step + 1;
+                if (r >= rOut || r < EV_WALL_RINGS[0] - EV_WALL_BAND) continue;
+                int ring = r < EV_WALL_RINGS[0] ? 0 : r < EV_WALL_RINGS[1] ? 1 : 2, z = face - 3 + 2 * ring + 1;
                 if (z >= n) break;
-                int len = 3 + (int) (GordoHomes.hash(0xE7A2L, x, y, z) * 4);
+                int len = 3 + (int) (GordoHomes.hash(0xE7A2L, x, y, z) * 5);
                 for (int k = 0; k < len; k++) {
                     String behind = g.idAt(x, y - k, z - 1);
                     if (!isOpenOrNull(g.idAt(x, y - k, z)) || behind == null || isOpen(behind) || y - k <= base + 1) break;
@@ -578,7 +609,7 @@ public final class StoryStructureBuilder implements DataProvider {
             int fy = evFloor(g, x, z, base);
             if (fy < 0) continue;
             boolean clear = true;
-            for (int y = fy + 1; y <= fy + 4 && clear; y++) if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) clear = false;
+            for (int y = fy + 1; y <= fy + 6 && clear; y++) if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) clear = false;
             int around = 0;
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                 if ("minecraft:cave_air".equals(g.idAt(x + dx, fy + 1, z + dz))) around++;
@@ -600,12 +631,31 @@ public final class StoryStructureBuilder implements DataProvider {
             if (d > far) { far = d; best = new int[]{i, j}; }
         }
         if (best == null) return;
+        // SR2 32978's dead trees are tall and thin, about twice a player's height, branching all the way up (coordinator
+        // round 2: make ours bigger): a trunk 5-6 high, arms stepping out and up on alternate sides, a fork at the top
         for (int k = 0; k < 2; k++) {
             int[] t = spots.get(best[k]);
-            int tall = 3 + k, top = t[1] + tall, sx = t[0] < cx ? -1 : 1;
-            for (int y = t[1] + 1; y <= top; y++) g.set(t[0], y, t[2], "mcslime:ev_charwood_log[axis=y]");
-            if ("minecraft:cave_air".equals(g.idAt(t[0] + sx, top, t[2]))) g.set(t[0] + sx, top, t[2], "mcslime:ev_charwood_log[axis=x]");
-            if ("minecraft:cave_air".equals(g.idAt(t[0], top - 1, t[2] + 1))) g.set(t[0], top - 1, t[2] + 1, "mcslime:ev_charwood_log[axis=z]");
+            int x = t[0], z = t[2], top = t[1] + 5 + k, sx = x < cx ? -1 : 1;
+            for (int y = t[1] + 1; y <= top; y++) g.set(x, y, z, "mcslime:ev_charwood_log[axis=y]");
+            // arms: {height above the floor, dx, dz}
+            int[][] arms = {{3, sx, 0}, {4, 0, 1}, {5, -sx, 0}, {top - t[1], sx, 0}, {top - t[1], -sx, 0}};
+            for (int[] a : arms) {
+                int y = t[1] + a[0], ax = x + a[1], az = z + a[2];
+                String axis = a[1] != 0 ? "x" : "z";
+                // out 1-2, then the tip turns up 1-2
+                int len = a[0] >= 5 ? 1 : 2;
+                for (int o = 1; o <= len; o++) {
+                    ax = x + a[1] * o;
+                    az = z + a[2] * o;
+                    if (!"minecraft:cave_air".equals(g.idAt(ax, y, az))) { len = o - 1; break; }
+                    g.set(ax, y, az, "mcslime:ev_charwood_log[axis=" + axis + "]");
+                }
+                if (len == 0) continue;
+                for (int up = 1; up <= 1 + (a[0] & 1); up++) {
+                    if (!"minecraft:cave_air".equals(g.idAt(ax, y + up, az))) break;
+                    g.set(ax, y + up, az, "mcslime:ev_charwood_log[axis=y]");
+                }
+            }
         }
     }
 
