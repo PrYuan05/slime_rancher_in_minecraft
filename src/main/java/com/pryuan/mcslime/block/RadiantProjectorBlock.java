@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,6 +28,17 @@ import org.jspecify.annotations.Nullable;
  */
 public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /**
+     * L6 (the Sky's deck chain, SR2 29116): a projector set to throw the beam straight up instead of along its facing.
+     * False by default, so every projector placed so far, and every one a player places, stays level; only the
+     * Labyrinth's layout sets it. Turning one by hand still turns its facing and leaves it aimed up.
+     */
+    public static final BooleanProperty AIM_UP = BooleanProperty.create("aim_up");
+
+    /** Where a projector in {@code state} sends the beam: up when {@link #AIM_UP}, else along its facing. */
+    public static Direction beamDirection(BlockState state) {
+        return state.hasProperty(AIM_UP) && state.getValue(AIM_UP) ? Direction.UP : state.getValue(FACING);
+    }
 
     public RadiantProjectorBlock(BlockBehaviour.Properties properties) {
         super(properties
@@ -35,12 +47,12 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
                 .sound(SoundType.METAL)
                 .noOcclusion()
                 .lightLevel(s -> 7));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AIM_UP, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, AIM_UP);
     }
 
     @Override

@@ -994,5 +994,13 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS).lightLevel(s -> 10).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
+    // --- L6: the Impossible Sky's wheel window, which is the door the deck chain's beam puzzle opens
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWheelDoorBlock> LABYRINTH_WHEEL_DOOR =
+            BLOCKS.registerBlock("labyrinth_wheel_door", com.pryuan.mcslime.block.LabyrinthWheelDoorBlock::new);
+
+    // --- L6: the Strand court's barred doors and windows, a still cell of the Sky Shadow doors' bronze grille
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock> LABYRINTH_BRONZE_GRILLE =
+            BLOCKS.registerBlock("labyrinth_bronze_grille", com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock::new);
+
     private McSlimeBlocks() {}
 }

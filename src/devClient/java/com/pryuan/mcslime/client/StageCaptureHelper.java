@@ -6744,18 +6744,179 @@ public final class StageCaptureHelper {
         names.add("l6_fins_from_terrarium_hill");
         shots.add(lookAt(161.5, 88.62, -230.5, 116, 58, -186));
         names.add("l6_fins_from_terrarium_rim");
-        // L6 routes A4: the windmill towers on the distant arcades, hub y 223 under a 23-block blade radius (user on #131:
-        // 「燈塔的尺寸要非常大 同時葉片也要轉」); the close shot is also grabbed 1.5 s earlier (_early) to show the blades turn
-        shots.add(lookAt(-62.5, 196.62, -108.5, -74, 220, -186)); names.add("l6_windmill_north_close");
-        shots.add(lookAt(10.5, 110.62, 40.5, -74, 200, -186)); names.add("l6_windmill_skyline");
-        shots.add(lookAt(-3.5, 91.62, 96.5, 190, 175, 160)); names.add("l6_windmill_from_portal");   // the east and south towers (the north ones are past render distance 16)
-        shots.add(lookAt(-46.5, 104.62, 104.5, 90, 190, 216)); names.add("l6_windmill_from_hop_chain");   // from over the decks, past the bridge's overhang
         // round 5: close on the Twin's south ruin wall's upper half (its arcade tier, cornices, pilasters), from the south-west
         shots.add(lookAt(70.5, 74, 121.5, 90, 70, 94));
         names.add("l6_twin_wall_upper_close");
+        // routes A3: the jetpack deck chain off bridge 4 and the wheel window behind it (SR2 8:04:42), from the bridge
+        // and from out over the clouds
+        shots.add(lookAt(-1.5, 90.62, 128.5, -30, 86, 132));
+        names.add("l6_hop_chain_from_bridge");
+        shots.add(lookAt(-46.5, 104.62, 104.5, -62, 94, 140));
+        names.add("l6_hop_chain_wheel_window");
+        shots.add(lookAt(-33.5, 91.62, 132.5, -44, 90, 129));   // the decks all at y 90 now (the beam puzzle)
+        names.add("l6_hop_chain_on_deck");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
+
+    /**
+     * L6, the deck chain's beam puzzle (MCSLIME_SHOT_SETS=hopbeam): as generated (the projectors turned the wrong way,
+     * the wheel window shut), then with every projector turned to its solution as a player would (the prep before the
+     * "solved" shots), the beam left to run deck to deck, up into the orb, and open the window onto the garden itself;
+     * the flag's state is logged ([HOPBEAM]).
+     */
+    private static void hopBeamShots() {
+        l1Shots = new double[][]{
+                lookAt(-52.5, 97.62, 124.5, -70, 105, 145), lookAt(-70.5, 104.62, 130.5, -70, 104, 145),
+                lookAt(-9.5, 103, 113.5, -44, 91, 132),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-9.5, 103, 113.5, -44, 91, 132), lookAt(-52.5, 97.62, 124.5, -70, 105, 145),
+                lookAt(-62.5, 93.62, 134.5, -70, 104, 146), lookAt(-70.5, 92.62, 136.5, -70, 98, 160),
+                lookAt(-70.5, 99.62, 151.5, -70, 99, 176), lookAt(-54.5, 121, 183.5, -72, 97, 162),
+                lookAt(-27.5, 96, 119.5, -28, 92, 130), lookAt(-38.5, 91.62, 132.5, -22, 92.5, 130),
+                lookAt(-52.5, 96, 120.5, -62, 92, 132), lookAt(-64.5, 98.62, 159.5, -70, 104, 146)};
+        // the wheel first: the run's first shot can catch the camera before it settles
+        l1Names = new String[]{"l6_hop_beam_before_wheel", "l6_hop_wheel_ring_front", "l6_hop_beam_before_bridge",
+                "l6_hop_beam_before_side", "l6_hop_beam_before_deck",
+                "l6_hop_beam_solved_bridge", "l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open",
+                "l6_hop_garden", "l6_hop_garden_over", "l6_hop_beam_solved_side", "l6_hop_beam_solved_deck",
+                "l6_hop_beam_solved_turn", "l6_hop_garden_back"};
+        java.util.function.Consumer<ServerLevel> solve = lv -> {
+            var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+            int turned = 0;
+            for (var m : lay.mechs()) {
+                if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PROJECTOR
+                        || !m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE) || m.solution() == null) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                var st = lv.getBlockState(p);
+                if (!st.hasProperty(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING)) { McSlimeMod.LOGGER.info("[HOPBEAM] no projector at {}", p.toShortString()); continue; }
+                var want = net.minecraft.core.Direction.valueOf(m.solution().name());
+                if (st.getValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING) != want) {
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, want), 3);
+                    turned++;
+                }
+            }
+            McSlimeMod.LOGGER.info("[HOPBEAM] projectors turned to their solutions: {}; flag set before: {}", turned,
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE));
+        };
+        java.util.function.Consumer<ServerLevel> report = lv -> {
+            int left = 0;
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.WHEEL_DOOR
+                        && lv.getBlockState(new BlockPos(m.x(), m.y(), m.z())).is(com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get())) left++;
+            for (var seg : com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.getAllActiveSegments())
+                if (seg.from().getX() < -10 && seg.from().getX() > -80 && seg.from().getZ() > 120 && seg.from().getZ() < 150)
+                    McSlimeMod.LOGGER.info("[HOPBEAM] segment {} -> {}", seg.from().toShortString(), seg.to().toShortString());
+            McSlimeMod.LOGGER.info("[HOPBEAM] flag set: {}, wheel door blocks still standing: {}",
+                    com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lv, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_WHEEL_GATE), left);
+        };
+        ZONE_PREP.put("l6_hop_beam_before_bridge", report);
+        ZONE_PREP.put("l6_hop_beam_before_wheel", report);
+        ZONE_PREP.put("l6_hop_beam_solved_bridge", solve);
+        for (String n : new String[]{"l6_hop_beam_solved_wheel", "l6_hop_beam_solved_up", "l6_hop_door_open", "l6_hop_garden"}) ZONE_PREP.put(n, report);
+    }
+
+    /**
+     * L6, the Strand court (MCSLIME_SHOT_SETS=strand): the arrival cave looking at the new tunnel, the view out of the
+     * tunnel, the court from above, the temple and its door, the towers, the swirl spout, the plaza, the gem door, the
+     * jump route along and from the side, and the windmills (grabbed several times, the blades turning).
+     */
+    private static void strandShots() {
+        l1Shots = new double[][]{
+                lookAt(-139.5, 81.62, 449.5, -152, 82.2, 442.5), lookAt(-157.5, 81.62, 442.5, -193, 84, 442.5),
+                lookAt(-171.5, 81.62, 442.5, -195, 86, 430), lookAt(-158.5, 118, 497.5, -198, 84, 432),
+                lookAt(-193.5, 81.62, 433.5, -193, 88, 462), lookAt(-193.5, 88.62, 446.5, -193, 90, 453),
+                lookAt(-194.5, 84.62, 445.5, -195, 90, 424), lookAt(-182.5, 81.62, 451.5, -173, 86, 451),
+                lookAt(-177.5, 85.62, 416.5, -191, 82, 404), lookAt(-188.5, 84.62, 401.5, -191, 87, 390),
+                lookAt(-236.5, 101.62, 487.5, -210, 83, 476), lookAt(-212.5, 97, 503.5, -222, 90, 481),
+                lookAt(-200.5, 95.62, 412.5, -247, 104, 400), lookAt(-222.5, 108.62, 432.5, -251, 106, 428),
+                lookAt(-145.5, 81.62, 444.5, -170, 82.2, 442.5), lookAt(-176.5, 86.62, 446.5, -193, 89, 462),
+                lookAt(-183.5, 81.62, 440.5, -183, 82.5, 433), lookAt(-205.5, 81.62, 413.5, -207, 82.5, 420),
+                lookAt(-203.5, 82.62, 441.5, -257, 78, 428), lookAt(-171.5, 89.62, 431.5, -178, 90.5, 428.5),
+                lookAt(-193.5, 87.62, 444.5, -193, 90.5, 453), lookAt(-191.5, 81.62, 396.5, -191, 83.5, 390)};
+        l1Names = new String[]{"strand_cave_to_tunnel", "strand_tunnel_exit", "strand_bridge", "strand_overview",
+                "strand_temple", "strand_temple_door", "strand_towers", "strand_spout", "strand_plaza", "strand_gem_door",
+                "strand_jump_route", "strand_jump_side", "strand_mills", "strand_mill_close", "strand_tunnel_mouth", "strand_temple_3q",
+                "strand_tower_a_door", "strand_tower_b_door", "strand_mill_tower", "strand_tower_a_window",
+                "strand_temple_door_close", "strand_gem_door_close"};
+    }
+
+    /**
+     * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
+     * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
+     * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
+     * third-person frames are grabbed along the way.
+     */
+    private static void tickStrandJump(Minecraft mc, IntegratedServer server, int t) {
+        String mode = System.getenv("MCSLIME_STRAND_JUMP");
+        boolean[] runs = "walk".equals(mode) ? new boolean[]{false} : "sprint".equals(mode) ? new boolean[]{true} : new boolean[]{true, false};
+        java.util.function.Consumer<String> cmd = c -> server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), c));
+        if (t == 5) {
+            cmd.accept("gamemode survival @a");
+            cmd.accept("time set 6000");
+            cmd.accept("effect give @a minecraft:resistance 900 4 true");
+        }
+        final int RUN = 420;
+        if (t < 60) return;
+        int k = (t - 60) / RUN, local = (t - 60) % RUN;
+        if (k >= runs.length || mc.player == null) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            if (k >= runs.length && local == 0) mc.stop();
+            return;
+        }
+        boolean sprint = runs[k];
+        String tag = sprint ? "sprint" : "walk";
+        int[][] r = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SC_ROUTE;
+        double dx = r[1][0] - r[0][0], dz = r[1][1] - r[0][1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        if (local == 0) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            cmd.accept(String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.2f %d %.2f %.1f 15",
+                    r[0][0] - 4.5 * ux, r[0][2] + 1, r[0][1] - 4.5 * uz, yaw));
+            strandAir = false;
+        }
+        if (local < 100) return;
+        var pl = mc.player;
+        pl.setYRot(yaw);
+        pl.setXRot(15);
+        if (local == 100) McSlimeMod.LOGGER.info("[STRAND] {} run starts at {} {} {}, yaw {}", tag, pl.getX(), pl.getY(), pl.getZ(), yaw);
+        boolean hold = local < RUN - 30;
+        mc.options.keyUp.setDown(hold);
+        mc.options.keySprint.setDown(hold && sprint);
+        if (!sprint) pl.setSprinting(false);
+        if (local % 4 == 0) McSlimeMod.LOGGER.info("[STRAND] {} t{} pos {} {} {} v {} {} {} ground {} sprinting {}", tag, local,
+                String.format(java.util.Locale.ROOT, "%.2f", pl.getX()), String.format(java.util.Locale.ROOT, "%.2f", pl.getY()),
+                String.format(java.util.Locale.ROOT, "%.2f", pl.getZ()), String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().x),
+                String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().y), String.format(java.util.Locale.ROOT, "%.3f", pl.getDeltaMovement().z),
+                pl.onGround(), pl.isSprinting());
+        if (!pl.onGround()) strandAir = true;
+        else if (strandAir) {
+            strandAir = false;
+            BlockPos below = BlockPos.containing(pl.getX(), pl.getY() - 0.2, pl.getZ());
+            double best = 1e9; int step = -1;
+            for (int i = 0; i < r.length; i++) {
+                double d = Math.hypot(pl.getX() - r[i][0], pl.getZ() - r[i][1]);
+                if (Math.abs(pl.getY() - (r[i][2] + 1)) < 1.5 && d < best) { best = d; step = i; }
+            }
+            McSlimeMod.LOGGER.info("[STRAND] {} LANDED t{} at {} {} {} on {} (step {}, {} from its middle)", tag, local,
+                    String.format(java.util.Locale.ROOT, "%.2f", pl.getX()), String.format(java.util.Locale.ROOT, "%.2f", pl.getY()),
+                    String.format(java.util.Locale.ROOT, "%.2f", pl.getZ()), pl.level().getBlockState(below).getBlock().getDescriptionId(),
+                    step, String.format(java.util.Locale.ROOT, "%.2f", best));
+        }
+        if (local >= 110 && local <= 330 && (local - 110) % 12 == 0) grab(mc, "strand_jump_" + tag + "_" + String.format("%02d", (local - 110) / 12) + ".png");
+        if (local == RUN - 10) {
+            int[] top = r[r.length - 1];
+            boolean onTop = Math.abs(pl.getY() - (top[2] + 1)) < 0.6 && Math.hypot(pl.getX() - top[0], pl.getZ() - top[1]) <= com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SC_TOP_R;
+            McSlimeMod.LOGGER.info("[STRAND] {} RESULT {} at {} {} {}", tag, onTop ? "REACHED THE TOP" : "did not reach the top",
+                    pl.getX(), pl.getY(), pl.getZ());
+        }
+    }
+
+    private static boolean strandAir;
 
     /**
      * L1_SHOTS plus close-ups found from the layout (33 on): the Waterworks pipe bend joint, a giant lily pad and coral,
@@ -6776,6 +6937,8 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("main", arg -> l1Main());
         SHOT_SETS.put("l6", arg -> l6Shots());
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
+        SHOT_SETS.put("strand", arg -> strandShots());
+        SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
     }
 
     private static synchronized void l1Extra() {
@@ -7210,6 +7373,7 @@ public final class StageCaptureHelper {
             var src = server.createCommandSourceStack().withSuppressedOutput();
             server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
         });
+        if (System.getenv("MCSLIME_STRAND_JUMP") != null && "labyrinth_l1".equals(CAPTURE_STAGE)) { tickStrandJump(mc, server, t); return; }
         if (t < 20) return;
         String sel = System.getenv("MCSLIME_M4_SHOTS");
         boolean l1 = "labyrinth_l1".equals(CAPTURE_STAGE);
@@ -7300,7 +7464,8 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
         if (local == 360) grab(mc, name + ".png");
-        if (local == 330 && name.contains("_windmill_north_close")) grab(mc, name + "_early.png");   // L6 A4: 1.5 s before, the blades turn
+        // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
+        if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");
     }
 
     // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a

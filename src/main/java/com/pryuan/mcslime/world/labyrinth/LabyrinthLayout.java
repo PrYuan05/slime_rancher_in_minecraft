@@ -57,6 +57,8 @@ public final class LabyrinthLayout {
     public static final String[] NICHE_COLORS = {"violet", "blue", "red", "gold", "emerald"};
     /** 5: the 2-projector beam door between the Impossible Sky and Dream Land's central island. */
     public static final String SKY_BEAM_GATE = "labyrinth:sky_beam_gate";
+    /** L6: the deck chain's beam puzzle, which opens the wheel window into the garden behind the south wall. */
+    public static final String SKY_WHEEL_GATE = "labyrinth:sky_wheel_door";
     /** 8: the 3-projector beam door of the four-pipe building on the way to the Terrarium. */
     public static final String TERRARIUM_BEAM_GATE = "labyrinth:terrarium_beam_gate";
     /** Dream Land's 4-projector doors to its north and west sub-zones. */
@@ -167,7 +169,11 @@ public final class LabyrinthLayout {
         COBALT_GRASS, COBALT_LEAVES,
         // L1 Lava plants in the mod's own blocks (user: 改成多用模組內的方塊): the lava plant (brightest), Ember Valley's
         // amber tuft, and the ember grass laid under a clump
-        LAVA_PLANT, AMBER_TUFT, EMBER_TURF;
+        LAVA_PLANT, AMBER_TUFT, EMBER_TURF,
+        // L6 Strand court: the red-brown planter by the plaza (SR2 2064; Ember Valley's red clay)
+        CLAY_RED,
+        // L6 Strand court: the 材質 session's shared brass (#136) for the round door frames
+        BRASS;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -218,7 +224,7 @@ public final class LabyrinthLayout {
         return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
                 || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
             case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
-                 ASHLAR_TRIM, KEYSTONE, COPPER, BRONZE -> true;
+                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
             default -> false;
         };
     }
@@ -232,7 +238,8 @@ public final class LabyrinthLayout {
         return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
                 || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
             case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES,
-                 FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE -> true;
+                 FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
+                 BRONZE -> true;   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
             default -> false;
         };
     }
@@ -262,7 +269,9 @@ public final class LabyrinthLayout {
         TREASURE_POD, HARMONIZER, CONDUIT, CONSOLE, PLORT_STATUE,
         // L6: one cell of a Gordo's hidden 3 x 3 story portal (data "dx,dz|linkId", id its unlock flag), and the
         // Gordo itself (data its species, id its link), spawned with its chunk
-        RETURN_PAD, GORDO
+        RETURN_PAD, GORDO,
+        // L6: one cell of the Sky's wheel window door (data "glass" for a pane, else bronze), id its gate flag
+        WHEEL_DOOR
     }
 
     /**
@@ -548,10 +557,13 @@ public final class LabyrinthLayout {
         terrarium();
         placeWarps();
         skyLayers();   // L6: P0's layers over the rest of the Sky, clear of everything placed so far
+        skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
+        strandCourt();   // L6: the Strand court west of the Waterworks arrival cave (video ALl5YeG1MZw 2026-2160)
         skyFragments();
         dress();
         vegetation();
         skyWall();
+        skyWheelWindow();
         mossGarden();
         finishZones();
         resolveAnchors();
@@ -2902,7 +2914,6 @@ public final class LabyrinthLayout {
         skyPaths();
         cloudPillars();
         distantArcades();
-        skyWindmills();
         driftingStones();
     }
 
@@ -3250,6 +3261,224 @@ public final class LabyrinthLayout {
             if (y == PLINTH_TOP) return Mat.ASHLAR_TRIM;
             for (int band : BANDS) if (y == band) return Mat.COPPER;
             return Mat.ASHLAR;
+        });
+    }
+
+    // ------------------------------------------------------------------ L6 routes: the jetpack deck chain and the wheel window
+
+    /**
+     * The Starlight route's jetpack hop (SR2 8:04:42, unverified against more footage): a side branch off bridge 4's west parapet.
+     * Free-standing round shafts rise out of the cloud sea along the south wall's inner face, each carrying a wide round
+     * deck like a mushroom cap: grey-blue paving, a low pale curb round its rim (open toward its neighbours), a bronze
+     * band round its edge and a stepped collar under it (a pink copper band, then a bronze ring) down to the shaft.
+     * The decks climb from the bridge to under the {@link #skyWheelWindow wheel window} (8:04:42: vined round decks with
+     * bronze rims over the cloud sea along a tower wall, the round window over them, a projector's beam among them);
+     * the third carries a Radiant Projector, decoration only (user: not a puzzle for now). {cx, cz, R, top}; gaps 3-4
+     * blocks, 3 up each hop. Where the chain leads past the last deck no SR2 frame shows yet: it ends there.
+     */
+    static final int[][] HOP_DECKS = {{-22, 128, 4, 90}, {-33, 131, 4, 90}, {-44, 128, 5, 90}, {-56, 131, 4, 90},
+            {-68, 128, 4, 90}, {-72, 139, 5, 90}};
+    /**
+     * The deck chain's beam puzzle (coordinator, from the old video's 29070-29121: the projectors' beam carried deck to
+     * deck to the round door, the garden behind it): every deck at y 90 so the beam runs level at y 92 (a projector's
+     * lens is its upper half). The light source stands on a pillar on bridge 4's west parapet; a projector on each deck
+     * passes it on west along z 130 (they start turned the wrong way: the player turns them); the fifth turns it south
+     * to the last deck, where the last, aimed up, throws it into the orb over the wheel window, which opens it.
+     * {x, z, facing it starts at, the facing that solves it}; the last is aimed up.
+     */
+    static final int SKY_BEAM_Z = 130, SKY_BEAM_SRC_X = -14;
+    static final Object[][] HOP_BEAM = {{-22, SKY_BEAM_Z, Dir.NORTH, Dir.WEST}, {-33, SKY_BEAM_Z, Dir.SOUTH, Dir.WEST},
+            {-44, SKY_BEAM_Z, Dir.EAST, Dir.WEST}, {-56, SKY_BEAM_Z, Dir.NORTH, Dir.WEST}, {-70, SKY_BEAM_Z, Dir.WEST, Dir.SOUTH},
+            {-70, 143, Dir.NORTH, Dir.NORTH}};
+    /** The orb over the wheel window, the beam's end: above the window's moulding, in front of the wall's face. */
+    static final int SKY_ORB_Y = 113;
+    /** The garden behind the wheel window (SR2 29122): a round terrace over the clouds, its floor level with the threshold. */
+    static final int GARDEN_X = -70, GARDEN_Z = 166, GARDEN_FLOOR = 97;
+    static final double GARDEN_R = 17;
+    /**
+     * The wheel window's centre on the south wall (x, y): behind the last deck, between the towers at x -90 and -54,
+     * its foot level with the deck's curb (8:04:42: the window stands down among the decks, not over them).
+     */
+    static final int WHEEL_X = -70, WHEEL_Y = 104;
+    /** The wheel window's radius to its bronze rim (8 spokes inside, a hub and an inner ring). */
+    static final double WHEEL_R = 7.5;
+
+    private void skyHopChain() {
+        // the branch's mouth: a 3-wide gap in bridge 4's west parapet, opposite the first deck
+        SkyRun b4 = skyRun("bridge_4_water");
+        if (b4 != null) {
+            int u = b4.f().u(HOP_DECKS[0][0], HOP_DECKS[0][1]), H = runFloor(u, b4.len(), b4.f0(), b4.f1());
+            local(b4.f(), u - 1, u + 1, 4, 4, H + 1, H + 4, (uu, v, y) -> Mat.AIR);
+        }
+        for (int i = 0; i < HOP_DECKS.length; i++) {
+            int[] d = HOP_DECKS[i];
+            int[] prev = i > 0 ? HOP_DECKS[i - 1] : new int[]{-12, HOP_DECKS[0][1]};
+            int[] next = i + 1 < HOP_DECKS.length ? HOP_DECKS[i + 1] : null;
+            hopDeck("sky_hop_deck_" + i, d[0], d[1], d[2], d[3], prev, next, false);
+        }
+        // the beam puzzle: the light source on its pillar on the parapet, a projector on each deck, the orb over the window
+        int top = HOP_DECKS[0][3], foot = b4 != null ? runFloor(b4.f().u(SKY_BEAM_SRC_X, SKY_BEAM_Z), b4.len(), b4.f0(), b4.f1()) + 1 : top - 8;
+        add(SKY_BEAM_SRC_X, foot, SKY_BEAM_Z, SKY_BEAM_SRC_X, top, SKY_BEAM_Z, (x, y, z) -> y == top || y == foot ? Mat.ASHLAR_TRIM : Mat.SKY_PILASTER);
+        mechs.add(new Mech(SKY_BEAM_SRC_X, top + 1, SKY_BEAM_Z, MechKind.LIGHT_SOURCE, Dir.WEST, SKY_WHEEL_GATE));
+        for (int i = 0; i < HOP_BEAM.length; i++) {
+            Object[] b = HOP_BEAM[i];
+            boolean up = i == HOP_BEAM.length - 1;
+            mechs.add(new Mech((int) b[0], top + 1, (int) b[1], MechKind.PROJECTOR, (Dir) b[2], SKY_WHEEL_GATE, 0, (Dir) b[3], up ? "up" : ""));
+        }
+        Object[] last = HOP_BEAM[HOP_BEAM.length - 1];
+        int ox = (int) last[0], oz = (int) last[1];
+        mechs.add(new Mech(ox, SKY_ORB_Y, oz, MechKind.ORB, Dir.NORTH, SKY_WHEEL_GATE));
+        add(ox, SKY_ORB_Y - 1, oz + 1, ox, SKY_ORB_Y + 1, oz + 1, (x, y, z) -> y == SKY_ORB_Y - 1 ? Mat.ASHLAR_TRIM : Mat.BRONZE);   // its bracket
+    }
+
+    /** Degrees from (cx, cz) toward (x, z), 0..360. */
+    private static double bearing(int cx, int cz, int x, int z) {
+        return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z - cz, x - cx))), 360);
+    }
+
+    private void hopDeck(String name, int cx, int cz, int R, int top, int[] prev, int[] next, boolean bronzeCurb) {
+        double rs = R >= 5 ? 2.6 : 2.2;   // the shaft
+        double toPrev = bearing(cx, cz, prev[0], prev[1]), toNext = next == null ? -1 : bearing(cx, cz, next[0], next[1]);
+        modules.add(new Module(name, LabyrinthZone.SKY, "deck", cx - R, WALL_FOOT, cz - R, cx + R, top + 2, cz + R));   // jetpack only: off the walking network
+        add(cx - R - 4, WALL_FOOT, cz - R - 4, cx + R + 4, top + 1, cz + R + 4, (x, y, z) -> {
+            double r = Math.hypot(x - cx, z - cz);
+            int h = y - top;
+            if (y <= WALL_FOOT + 2 && r > rs + 0.8)   // a collar of cloud round the shaft's foot
+                return r <= rs + 4 && noise2(x / 2.2, z / 2.2 + y, cx * 7 + cz) > 0.32 + 0.1 * (y - WALL_FOOT) + 0.05 * (r - rs) ? Mat.CLOUD : null;
+            if (h == 1) {   // the curb: one high round the rim, open 3 wide toward each neighbour
+                if (r > R + 0.5 || r <= R - 0.5) return null;
+                double a = bearing(cx, cz, x, z);
+                for (double g : new double[]{toPrev, toNext})
+                    if (g >= 0 && Math.abs(Math.floorMod((int) Math.round(a - g) + 180, 360) - 180) * Math.PI / 180 * R < 2.2) return null;
+                return bronzeCurb ? Mat.BRONZE : Mat.SKY_SMOOTH;
+            }
+            if (h == 0) {   // the deck: paving in rings, a smooth rim
+                if (r > R + 0.5) return null;
+                if (r > R - 0.5) return Mat.SKY_SMOOTH;
+                return Math.floorMod((int) Math.round(r), 3) == 0 ? Mat.PAVE_ALT : Mat.PAVE;
+            }
+            // 8:04:42: a pale disc with one bronze band round its rim, its underside stepping in like a plate
+            if (h == -1) return r <= R + 0.5 ? (r > R - 0.7 ? Mat.BRONZE : Mat.SKY_SMOOTH) : null;   // the bronze edge band
+            if (h == -2) return r <= R - 0.8 ? Mat.SKY_SMOOTH : null;                                  // the plate steps in
+            if (h == -3) return r <= Math.max(rs + 1.0, R - 2.0) ? Mat.SKY_SMOOTH : null;
+            if (r > rs) return null;
+            if (h == -4 || Math.floorMod(top - 4 - y, 12) == 11) return Mat.ASHLAR_TRIM;   // a trim under the collar, rings down the shaft
+            return Mat.SKY_SMOOTH;
+        });
+    }
+
+    /**
+     * The round window behind the deck chain (SR2 8:04:42): set into the south wall's inner face over the last decks, a
+     * bronze rim, an inner ring and a hub joined by 8 spokes, light sky glass between them on the wall's middle layer
+     * (the face layer open: the window sits one deep), a pale moulding round it. Laid after the wall, over a plain
+     * stretch of ashlar it clears of the arcade's windows round it, down to the last deck.
+     */
+    private void skyWheelWindow() {
+        int face = WALL_S - 1, mid = WALL_S;   // the inner face layer and the wall's middle
+        for (int x = WHEEL_X - 7; x <= WHEEL_X + 7; x++)
+            for (int y = WHEEL_Y - 7; y <= WHEEL_Y + 7; y++) {
+                double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
+                if (r > WHEEL_R - 1.0) continue;
+                double off = Math.abs(Math.IEEEremainder(Math.atan2(dy, dx), Math.PI / 4)) * r;
+                boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
+                if (bronze) mechs.add(new Mech(x, y, face, MechKind.WHEEL_DOOR, Dir.NORTH, SKY_WHEEL_GATE, 0, null, ""));
+                mechs.add(new Mech(x, y, mid, MechKind.WHEEL_DOOR, Dir.NORTH, SKY_WHEEL_GATE, 0, null, bronze ? "" : "glass"));
+            }
+        skyGarden();
+        // its frame (coordinator: the brown block rim becomes a crest ring the window's size): #136's d17, a block
+        // proud of the wall on the deck side; inside its lip the wall steps back to the door, the step rounded with stairs
+        strandRings.add(new int[]{WHEEL_X, WHEEL_Y - 8, face - 1, Dir.NORTH.ordinal(), 17});
+        int span = 10;   // clear of the towers either side (x -90 and -54, 6.5 round)
+        int sill = HOP_DECKS[HOP_DECKS.length - 1][3] + 1;
+        add(WHEEL_X - span, sill - 3, face - 1, WHEEL_X + span, CORNICE - 1, mid + 1, (x, y, z) -> {
+            double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
+            if (z == mid + 1) return r <= WHEEL_R - 1.0 ? Mat.AIR : null;   // the wall's back layer open behind the door
+            if (z == face - 1) return r <= WHEEL_R + 1.2 ? Mat.AIR : null;    // the crest ring's layer (strandRings)
+            if (r <= WHEEL_R + 1.2) {
+                if (r > WHEEL_R - 1.0) {   // between the door and the ring's lip: a round recess, the wall's middle its back
+                    if (z == mid) return Mat.ASHLAR;
+                    double rin = (8.0 * 17 - com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[17]) / 16.0;
+                    if (r <= rin - 0.05) return Mat.AIR;
+                    // a wall cell whose inner corner pokes inside the lip: a stair, its high half outward
+                    if (dx != 0 && dy != 0 && r <= rin + 0.75 && Math.hypot(Math.abs(dx) - 0.5, Math.abs(dy) - 0.5) < rin - 0.1)
+                        return stair(true, dx < 0 ? Dir.WEST : Dir.EAST, dy > 0);
+                    return Mat.ASHLAR;
+                }
+                double a = Math.atan2(dy, dx), off = Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r;   // across the nearest spoke
+                boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
+                // the spokes, hub, inner ring and panes are the door (coordinator: the wheel window is the door):
+                // wheel door blocks placed as mechanisms, gone once the beam has charged the orb
+                if (z == face && !bronze) return Mat.AIR;
+                return z == face || z == mid ? Mat.AIR : null;
+            }
+            // a plain panel round the window: the face layer and the middle back to ashlar, the copper bands kept
+            if (z == face - 1) return null;
+            for (int b : BANDS) if (y == b) return Mat.COPPER;
+            return Mat.ASHLAR;
+        });
+    }
+
+    /**
+     * The garden behind the wheel window (coordinator: the beam opens the round door onto a garden, SR2 29122's garden
+     * room: an arched opening, a teal fountain): a round terrace 35 across over the clouds south of the wall, its floor
+     * level with the window's threshold, reached by a short paved walk from the window; moss and flowers, cypresses,
+     * a round fountain in its middle (its water poured from the column's top) and a ring of slender columns carrying a trim round its south half. It lies in a
+     * Sky box of {@link LabyrinthZone} (otherwise it would take the Waterworks' light), clear of the wall's towers.
+     */
+    private void skyGarden() {
+        int F = GARDEN_FLOOR, back = WALL_S + 1;
+        // the walk from the threshold to the terrace
+        add(WHEEL_X - 3, F - 2, back + 1, WHEEL_X + 3, F + 1, GARDEN_Z - (int) GARDEN_R + 1, (x, y, z) -> {
+            int dx = Math.abs(x - WHEEL_X), h = y - F;
+            if (h == 1) return dx == 3 ? Mat.PATH_CAP : null;
+            if (h == 0) return dx == 3 ? Mat.PATH_STONE : Mat.PAVE;
+            return dx <= 2 ? Mat.SKY_SMOOTH : null;
+        });
+        int R = (int) Math.ceil(GARDEN_R);
+        add(GARDEN_X - R - 1, F - 6, GARDEN_Z - R - 1, GARDEN_X + R + 1, F + 9, GARDEN_Z + R + 1, (x, y, z) -> {
+            int dx = x - GARDEN_X, dz = z - GARDEN_Z, h = y - F;
+            double r = Math.hypot(dx, dz);
+            if (r > GARDEN_R + 0.5) return null;
+            boolean walk = Math.abs(x - WHEEL_X) <= 2 && dz < 0;
+            if (h < 0) {   // a pale plate stepping in under the terrace
+                if (h == -1) return r > GARDEN_R - 0.7 ? Mat.BRONZE : Mat.SKY_SMOOTH;
+                return r <= GARDEN_R - 1.5 * -h ? Mat.SKY_SMOOTH : null;
+            }
+            // the fountain: a round basin 7 across, a column in it with the water falling from its top
+            double f = Math.hypot(dx, dz);
+            if (f <= 3.6) {
+                if (f <= 0.8) return h <= 3 ? (h == 3 ? Mat.WATER : h == 0 ? Mat.SKY_SMOOTH : Mat.SKY_PILASTER) : null;
+                if (f <= 2.8) return h == 0 ? Mat.WATER : null;
+                return h == 0 ? Mat.PATH_STONE : h == 1 ? Mat.PATH_CAP : null;
+            }
+            if (h == 0) return r > GARDEN_R - 0.5 ? Mat.SKY_SMOOTH : walk || Math.floorMod((int) Math.round(f), 5) == 0 ? Mat.PAVE : Mat.MOSS;
+            // the rim: a low curb, open where the walk comes in
+            if (r > GARDEN_R - 0.5) {
+                if (walk) return null;
+                if (h == 1) return Mat.SKY_SMOOTH;
+                // the colonnade round the south half: a column every 30 degrees, a trim course over them
+                if (dz > 2 && h >= 2 && h <= 8) {
+                    double a = Math.toDegrees(Math.atan2(dz, dx));
+                    boolean col = Math.abs(Math.IEEEremainder(a, 30)) * Math.PI / 180 * GARDEN_R < 0.6;
+                    if (h == 8) return Mat.ASHLAR_TRIM;
+                    if (col) return h == 2 ? Mat.ASHLAR_TRIM : Mat.SKY_PILASTER;
+                }
+                return null;
+            }
+            // cypresses round the fountain, flowering bushes and grass on the moss
+            for (int k = 0; k < 6; k++) {
+                double a = Math.PI / 6 + k * Math.PI / 3;
+                int tx = GARDEN_X + (int) Math.round(Math.cos(a) * 9), tz = GARDEN_Z + (int) Math.round(Math.sin(a) * 9);
+                if (Math.abs(tx - WHEEL_X) <= 2 && tz < GARDEN_Z) continue;
+                int m = Math.abs(x - tx) + Math.abs(z - tz), H = 6 + k % 2;
+                if (m == 0 && h >= 1 && h <= H) return h <= 2 ? Mat.LOG : Mat.CYPRESS;
+                if (m == 1 && h >= 3 && h <= H - 2) return Mat.CYPRESS;
+            }
+            if (h == 1 && !walk && Math.floorMod((int) Math.round(f), 5) != 0) {
+                double n = hash(x, y, z);
+                return n < 0.10 ? Mat.FLOWER_LEAVES : n < 0.20 ? Mat.BLUE_FLOWER : n < 0.28 ? Mat.PURPLE_FLOWER : n < 0.55 ? Mat.SHORT_GRASS : null;
+            }
+            return null;
         });
     }
 
@@ -3699,76 +3928,459 @@ public final class LabyrinthLayout {
 
     final List<WindmillHub> windmillHubs = new ArrayList<>();
 
-    /** Which distant arcade piers carry a windmill: {side (0 north, 1 south, 3 east), the pier's start along it}. */
-    static final int[][] WINDMILL_PIERS = {{0, -76}, {0, 84}, {1, 64}, {1, 144}, {3, -46}, {3, 94}};
-    /**
-     * The windmill tower's shaft radius and how high it stands over the arcade's top, dome and finial included. User
-     * (on #131): 「燈塔的尺寸要非常大」 - the towers are the skyline's biggest things seen from the entrance and the hop
-     * chain: 2.7 times the first draft's 22 high, 2.5 times its girth.
+    // ------------------------------------------------------------------ L6: the Strand court
+
+    /*
+     * L6 (user: 「strand 進去後有風車、有要跳的高台」; video ALl5YeG1MZw 2026-2160 s, L2's scale table, the plan the
+     * coordinator approved: l6_strand_court_plan.md, every x 9 further west so the whole court sits in its own Sky box):
+     * a tunnel out of the Waterworks arrival cave's west wall (the only cut in L1's cave) and a bridge to a court island
+     * floating on the clouds - the temple (twin-column porch, bronze-framed round door, 7 steps, cypresses), towers A
+     * and B, the swirl spout on a wall, the gold ring plaza and its bronze-banded column, the gem door with the shell fan
+     * over it - three windmills far to the north-west and a route of discs on thin columns, bounce bloom to bounce bloom,
+     * up to a walled grass top.
      */
-    static final double WINDMILL_R = 6.5;
-    static final int WINDMILL_H = 60;
-    /** The hub's height over the tower's foot, the blades' scale and their tip radius (2.875 blocks a scale). */
-    static final int WINDMILL_HUB_H = 46, WINDMILL_BLADE_SCALE = 8;
-    static final double WINDMILL_REACH = 2.875 * WINDMILL_BLADE_SCALE;
-    /** How far in front of the tower's axis the axle housing stands; the hub cell is one further. */
-    static final int WINDMILL_HOUSING = 7;
+
+    /** The court's floor (the block a player stands on, as in the arrival cave). */
+    static final int SC_F = 79;
+    /** The tunnel out of the arrival cave's west wall: z 441-443, 4 high, from the bridge to x -150 inside the cave. */
+    static final int SC_TUNNEL_Z0 = 441, SC_TUNNEL_Z1 = 443, SC_TUNNEL_X_IN = -150;
+    /** The court island's east edge: the Sky box's east side (LabyrinthZone), one west of the Waterworks hall's box. */
+    static final int SC_EAST = -171;
+    /** Where the bridge out of the tunnel meets the court (the cell a player stands in). */
+    public static final int[] SC_EXIT = {-172, SC_F + 1, 442};
+    /**
+     * The jump route (SR2 2109/2133: discs on thin columns over the clouds), corner centres {x, z, floor}: the bloom on
+     * the island, four discs of radius 3 with a 2x2 bounce bloom in the middle of each, and the walled grass top of
+     * radius 4.5. Each step is 5.4 out and 4 up (coordinator: rises 4-5, gaps a bounce clears; the gap between discs is
+     * the 4 up, their edges overlap a little in plan). Measured in game with a survival player holding forward and
+     * nothing else: the bloom throws a player the moment they reach its near edge, 1.3 short of its middle; walking
+     * they come back down to +4 4.0-4.5 on (the next disc's near edge is 3.7 from the launch), sprinting 5.8, so a
+     * sprinting player lands on the next bloom itself, 0.4 further on each time (still on it at the fourth disc). The
+     * first spacing, 7.2, was missed sprinting by 0.2; the second, 5 with discs of 2.5, carried a sprinting player off
+     * the far side of the fourth.
+     */
+    public static final int[][] SC_ROUTE = {{-209, 476, SC_F}, {-214, 478, 83}, {-219, 480, 87}, {-224, 482, 91},
+            {-229, 484, 95}, {-235, 486, 99}};
+    public static final double SC_DISC_R = 3.0, SC_TOP_R = 4.5;
+    /** The three windmills (SR2 2080 and 2159-2160: three on stone towers far to the north-west): tower axes {x, z}. */
+    public static final int[][] SC_MILLS = {{-247, 400}, {-257, 428}, {-235, 372}};
+    /**
+     * The tower's radius at its top (11 across) and at its foot in the clouds (15 across; coordinator, round 2: a stone
+     * tower with some weight to it, wider at its foot, banded, a ledge at its middle - not a column - from the cloud sea
+     * up to about y 105, the rotor over it).
+     */
+    static final double SC_MILL_R = 5.5, SC_MILL_FOOT_R = 7.5;
+    /**
+     * The tower's foot (on its pillar out of the clouds), the top of its axle housing, the hub's height over the foot:
+     * SR2 2080/2159 has the rotor on top of the tower, its axle out over the dome (coordinator, round 2), so a bronze mast
+     * rises from the dome's crown and the axle runs out from it 3 over the dome to the housing.
+     */
+    static final int SC_MILL_BASE = 85, SC_MILL_H = 27, SC_MILL_HUB_H = 26;
+    /**
+     * The rotor's scale: 4, 23 across (tip radius 11.5; coordinator: 17 is the least, the user wants them very big; scale
+     * 3 was 17.25, 1.5 times the tower); the axle housing 6 in front of the axis, the hub 7, clear of the gold rings.
+     * The three towers are 28 apart north to south, so their rotors (23) never overlap.
+     */
+    static final int SC_MILL_SCALE = 4, SC_MILL_HOUSING = 6;
+    static final double SC_MILL_REACH = 2.875 * SC_MILL_SCALE;
+    /** Building axes {x, z}. */
+    public static final int[] SC_TEMPLE = {-193, 462}, SC_TOWER_A = {-183, 428}, SC_TOWER_B = {-207, 424},
+            SC_PLAZA = {-191, 404}, SC_GEM = {-191, 385};
+    /** The court's paved paths {x0, z0, x1, z1}, 3 wide. */
+    static final int[][] SC_PATHS = {
+            {-172, 442, -193, 442},                            // from the bridge west to the temple steps' foot
+            {-183, 442, -183, 434},                            // tower A's door
+            {-192, 442, -191, 413},                            // north to the plaza
+            {-191, 395, -191, 391},                            // the plaza to the gem door
+            {-197, 410, -207, 419},                            // the plaza to tower B's door
+            {-193, 442, -212, 450}, {-212, 450, -209, 473},    // round the temple to the jump route's bloom
+            {-176, 442, -175, 447}};                           // the spout's basin
+
+    /** The court's bounce blooms, their north-west blocks {x, y, z}, for the chunk generator's quarters. */
+    final List<int[]> strandBlooms = new ArrayList<>();
+
+    public List<int[]> strandBlooms() { return Collections.unmodifiableList(strandBlooms); }
+    /** The court's brass hoops (#136 labyrinth_brass_band, coordinator round 3): air cells {x, y, z} beside a tower or column. */
+    final List<int[]> strandBands = new ArrayList<>();
+    public List<int[]> strandBands() { return Collections.unmodifiableList(strandBands); }
+    /** The court's round brass frames (#136 labyrinth_brass_ring_d*): {bottom-middle x, y, z, facing (Dir ordinal), diameter}. */
+    final List<int[]> strandRings = new ArrayList<>();
+    public List<int[]> strandRings() { return Collections.unmodifiableList(strandRings); }
+
+    /** The court's bronze grilles (labyrinth_bronze_grille, the Sky Shadow doors' bars): {x, y, z, part, 0 = along x / 1 = along z}. */
+    final List<int[]> strandGrilles = new ArrayList<>();
+    public List<int[]> strandGrilles() { return Collections.unmodifiableList(strandGrilles); }
+
+    /** A grille cell of the bars only (the picture's row 4: row 3 holds the sun badge's foot), whose bars run on up and down: {@code col} 0..4. */
+    static int grillePart(int col, int h) { return 4 * 5 + col + 1; }
 
     /**
-     * Windmill towers on the distant arcades' crowns (user decision 4; SR2 labyWindmill02 and iconDecorMiniatureWindmill):
-     * a round lilac tower over a pier, on a stepped plinth, a plain shaft, two arcaded tiers (pilasters, recessed bays,
-     * arch heads), gold rings proud of it at the plinth, under each tier and round the hub, a bronze axle housing
-     * facing the Sky, and a dome with a copper finial. The blades are #123's windmill hub block and its renderer, at
-     * {@link #windmillHubs}, scaled to the tower. Only on piers that stand.
+     * A round door hole behind a crest ring {@code d} across (the 材質 session's way, review_brass_crest): a wall cell whose
+     * middle lies inside the ring's inner edge is cut; the four corner cells of the cut take a pale stair, its high half
+     * outward, so the square hole reads round. (ex, ey) is the cell's middle from the ring's middle; {@code left} the
+     * direction of -ex as the wall runs. Null: not in the hole.
      */
-    private void skyWindmills() {
-        int X0 = WALL_W - DISTANT_OFF, X1 = WALL_E + DISTANT_OFF, Z0 = WALL_N - DISTANT_OFF, Z1 = WALL_S + DISTANT_OFF;
-        int e = (int) Math.ceil(WINDMILL_R) + 3;
-        for (int[] wp : WINDMILL_PIERS) {
-            int side = wp[0], t = wp[1];
-            boolean stands = false;
-            for (int[] b : distantBays) if (b[0] == side && (b[1] == t || b[1] + DISTANT_BAY == t)) stands = true;
-            if (!stands) continue;
-            boolean alongX = side <= 1;
-            int fixed = side == 0 ? Z0 : side == 1 ? Z1 : side == 2 ? X0 : X1;
-            int cx = alongX ? t + 2 : fixed, cz = alongX ? fixed : t + 2;
-            Dir facing = side == 0 ? Dir.SOUTH : side == 1 ? Dir.NORTH : side == 2 ? Dir.EAST : Dir.WEST;
-            int base = DISTANT_TOP + 1, hub = base + WINDMILL_HUB_H;
-            add(cx - e, base, cz - e, cx + e, base + WINDMILL_H, cz + e, (x, y, z) -> windmillCell(x - cx, y - base, z - cz, facing));
-            int o = WINDMILL_HOUSING + 1;
-            windmillHubs.add(new WindmillHub(cx + o * facing.dx, hub, cz + o * facing.dz, facing, WINDMILL_BLADE_SCALE, WINDMILL_REACH));
+    static Mat crestHole(int d, double ex, double ey, Dir left) {
+        double rin = (8.0 * d - com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[d]) / 16.0;
+        if (Math.hypot(ex, ey) > rin - 0.05) return null;
+        double fx = Math.abs(ex) + 0.5, fy = Math.abs(ey) + 0.5;
+        boolean corner = ex != 0 && ey != 0 && Math.hypot(fx, fy) > rin + 0.3;
+        return corner ? stair(true, ex < 0 ? left : left.opposite(), ey > 0) : Mat.AIR;
+    }
+
+    /** Every air cell at height {@code y} round a solid outline of {@code f} (its 8 neighbours) gets a brass band. */
+    private void scHoop(int cx, int cz, int y, int reach, Shape f) {
+        for (int x = cx - reach; x <= cx + reach; x++)
+            for (int z = cz - reach; z <= cz + reach; z++) {
+                if (f.at(x, y, z) != null) continue;
+                boolean touch = false;
+                for (int ax = -1; ax <= 1 && !touch; ax++)
+                    for (int az = -1; az <= 1 && !touch; az++) {
+                        Mat m = f.at(x + ax, y, z + az);
+                        touch = m != null && m.supports();
+                    }
+                if (touch) strandBands.add(new int[]{x, y, z});
+            }
+    }
+
+    private void strandCourt() {
+        // the tunnel and its bridge, read against the cave as L1 built it: rock stays rock except in the tunnel's lane
+        int X0 = SC_EAST + 1, X1 = SC_TUNNEL_X_IN;
+        Mat[][][] was = new Mat[X1 - X0 + 1][5][];
+        for (int i = 0; i <= X1 - X0; i++) for (int k = 0; k < 5; k++) was[i][k] = column(X0 + i, 440 + k);
+        add(-220, SC_F - 34, 372, SC_EAST, SC_F + 2, 482, LabyrinthLayout::scIslandCell);
+        add(SC_TEMPLE[0] - 10, SC_F, SC_TEMPLE[1] - 21, SC_TEMPLE[0] + 10, SC_F + 19, SC_TEMPLE[1] + 10, LabyrinthLayout::scTempleCell);
+        add(SC_TOWER_A[0] - 7, SC_F, SC_TOWER_A[1] - 7, SC_TOWER_A[0] + 7, SC_F + 30, SC_TOWER_A[1] + 7, LabyrinthLayout::scTowerACell);
+        add(SC_TOWER_B[0] - 6, SC_F, SC_TOWER_B[1] - 6, SC_TOWER_B[0] + 6, SC_F + 22, SC_TOWER_B[1] + 6, LabyrinthLayout::scTowerBCell);
+        add(SC_GEM[0] - 6, SC_F, SC_GEM[1] - 6, SC_GEM[0] + 6, SC_F + 20, SC_GEM[1] + 6, LabyrinthLayout::scGemCell);
+        add(SC_PLAZA[0] - 13, SC_F, SC_PLAZA[1] - 10, SC_PLAZA[0] + 13, SC_F + 16, SC_PLAZA[1] + 10, LabyrinthLayout::scPlazaCell);
+        for (int h : new int[]{4, 8, 12})                                          // the plaza column's brass hoops
+            scHoop(SC_PLAZA[0], SC_PLAZA[1], SC_F + h, 3, (x, y, z) -> Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]) <= 1.5 ? Mat.ASHLAR : null);
+        strandRings.add(new int[]{-173, SC_F + 6, 451, Dir.WEST.ordinal(), 5});      // the swirl emblem's ring
+        // round 4 (user: the gem and temple doors' frames looked cheap; frame them like the swirl emblem): crest rings
+        // d7 on pale stone, the hole behind each rounded with stairs
+        strandRings.add(new int[]{SC_TEMPLE[0], SC_F + 8, SC_TEMPLE[1] - 10, Dir.NORTH.ordinal(), 7});
+        strandRings.add(new int[]{SC_GEM[0], SC_F + 1, SC_GEM[1] + 5, Dir.SOUTH.ordinal(), 7});
+        // round 4 (user: use our own bronze bars): tower B's door and tower A's side windows are the Shadow doors' grille
+        for (int dx = -1; dx <= 1; dx++)
+            for (int h = 1; h <= 4; h++)
+                if (h <= 3 || dx == 0) strandGrilles.add(new int[]{SC_TOWER_B[0] + dx, SC_F + h, SC_TOWER_B[1] - 4, grillePart(dx + 2, h), 0});
+        for (int side : new int[]{-5, 5})
+            for (int dz = -1; dz <= 1; dz++)
+                for (int h = 9; h <= 13; h++)
+                    if (win(dz, h - 9, 1, 1) == WinPart.OPEN)
+                        strandGrilles.add(new int[]{SC_TOWER_A[0] + side, SC_F + h, SC_TOWER_A[1] + dz, grillePart(dz + 2, h), 1});
+        add(-178, SC_F, 446, SC_EAST, SC_F + 11, 456, LabyrinthLayout::scSpoutCell);
+        add(X0, SC_F - 1, 440, X1, SC_F + 5, 444, (x, y, z) -> {
+            Mat[] col = was[x - X0][z - 440];
+            boolean floor = col[SC_F] != null, rock = col[SC_F + 2] != null;
+            boolean lane = z >= SC_TUNNEL_Z0 && z <= SC_TUNNEL_Z1;
+            int h = y - SC_F;
+            if (lane && h >= 1 && h <= 4) {   // round shoulders in the rock (a plant there loses its footing: air)
+                Mat w = col[y];
+                return h == 4 && z != 442 && w != null && !w.plant() ? null : Mat.AIR;
+            }
+            if (lane && !floor && h == 0) return Mat.PAVE;
+            if (lane && !floor && h == -1) return Mat.PALE;
+            if (floor || rock) return null;                                                     // the cave's own rock
+            // the bridge over the gap between the hill and the court: its parapets
+            if (h == 0 || h == 1) return Mat.PATH_STONE;
+            if (h == 2) return Mat.PATH_CAP;
+            return h == -1 ? Mat.PALE : null;
+        });
+        // the windmills: a slate pillar out of the clouds, a round banded tower, the hub on its east face
+        for (int[] m : SC_MILLS) {
+            int cx = m[0], cz = m[1];
+            add(cx - 9, WALL_FOOT, cz - 9, cx + 9, SC_MILL_BASE + SC_MILL_HUB_H + 4, cz + 9, (x, y, z) -> scMillCell(x - cx, y, z - cz));
+            windmillHubs.add(new WindmillHub(cx + SC_MILL_HOUSING + 1, SC_MILL_BASE + SC_MILL_HUB_H, cz, Dir.EAST, SC_MILL_SCALE, SC_MILL_REACH));
+            for (int y : new int[]{50, 68, SC_MILL_BASE + 6, SC_MILL_BASE + 11, SC_MILL_BASE + 16})   // its brass hoops
+                scHoop(cx, cz, y, 9, (x, yy, z) -> scMillCell(x - cx, yy, z - cz));
+        }
+        // the jump route: the island's bloom, the discs, the top
+        for (int i = 0; i < SC_ROUTE.length; i++) {
+            int[] c = SC_ROUTE[i];
+            boolean top = i == SC_ROUTE.length - 1;
+            if (!top) strandBlooms.add(new int[]{c[0] - 1, c[2] + 1, c[1] - 1});
+            if (i == 0) {
+                add(c[0] - 1, c[2] + 1, c[1] - 1, c[0], c[2] + 1, c[1], (x, y, z) -> Mat.BOUNCE);
+                continue;
+            }
+            double R = top ? SC_TOP_R : SC_DISC_R;
+            int e = (int) Math.ceil(R) + 1;
+            add(c[0] - e, WALL_FOOT, c[1] - e, c[0] + e, c[2] + 3, c[1] + e, (x, y, z) -> scRouteCell(x, y, z, c, R, top));
         }
     }
 
-    /** One cell of a windmill tower, {@code h} up from its foot on the arcade's top, (dx, dz) from its axis. */
-    private static Mat windmillCell(int dx, int h, int dz, Dir facing) {
-        double r = Math.hypot(dx, dz), R = WINDMILL_R;
-        int ahead = dx * facing.dx + dz * facing.dz, aside = Math.abs(dx * facing.dz - dz * facing.dx);
-        int hh = h - WINDMILL_HUB_H;
-        // the axle housing: a bronze boss on the hub band, its face one block proud of the gold ring
-        if (ahead == WINDMILL_HOUSING && aside <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;
-        // the icon (iconDecorMiniatureWindmill): a lilac tower, gold rings proud of it at the plinth, under each tier
-        // and round the hub, so they read from the Sky's far side
-        if (h == 0) return r <= R + 2.5 ? Mat.ASHLAR_TRIM : null;   // the plinth, stepped
-        if (h == 1) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
-        boolean ring = h == 7 || h == 8 || h == 24 || h == 25 || h == 35 || h == 36 || Math.abs(hh) <= 1;
-        if (ring) return r <= R + 0.9 ? Mat.GOLD_PALE : null;
-        if (h == 48) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;   // the cornice under the dome
-        if (h >= 49 && h <= 57) {   // the dome
-            double f = (h - 48.5) / 9.5;
-            return r <= (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3 ? Mat.PALE : null;
+    /** Distance to the nearest of the court's paths. */
+    static double scPathDist(int x, int z) {
+        double d = Double.MAX_VALUE;
+        for (int[] p : SC_PATHS) d = Math.min(d, segDist(x, z, p[0], p[1], p[2], p[3]));
+        return d;
+    }
+
+    /** How far inside the court island (x, z) is, roughly in blocks (> 0 inside). */
+    static double scIsland(int x, int z) {
+        if (x > SC_EAST) return -1;
+        double nx = (x + 0.5 + 194) / 24.0, nz = (z + 0.5 - 429) / 51.0;
+        double q = Math.pow(Math.pow(Math.abs(nx), 4) + Math.pow(Math.abs(nz), 4), 0.25);
+        double body = (1 - q + 0.04 * (noise2(x / 5.0, z / 5.0, 701) - 0.5)) * 22.0;
+        double spur = 3.5 - Math.hypot(x + 0.5 - SC_ROUTE[0][0], z + 0.5 - SC_ROUTE[0][1]);   // out to the route's bloom
+        double apron = Math.min(Math.min(x + 179, SC_EAST + 1 - x), Math.min(z - 437, 447 - z));   // where the bridge lands
+        return Math.max(body, Math.max(spur, apron));
+    }
+
+    private static Mat scIslandCell(int x, int y, int z) {
+        double d = scIsland(x, z);
+        if (d <= 0) return null;
+        int h = y - SC_F;
+        double path = scPathDist(x, z);
+        if (h > 0) {
+            boolean open = (x >= SC_EAST - 3 && z >= 439 && z <= 445)
+                    || Math.hypot(x + 0.5 - SC_ROUTE[0][0], z + 0.5 - SC_ROUTE[0][1]) < 4.6;
+            if (h == 1 && d < 1.0 && path > 2.0 && !open) return Mat.PATH_STONE;   // a low curb round the edge
+            if (h == 1 && path > 1.6 && d >= 1.0 && hash(x, 703, z) < 0.16) return Mat.SHORT_GRASS;
+            return null;
         }
-        if (h >= 58) return r <= (h == WINDMILL_H ? 0.0 : 0.5) ? Mat.COPPER : null;   // the finial
-        if (h <= 6) return r <= R + 0.5 ? Mat.PALE : null;   // the drum over the plinth
+        int depth = 3 + (int) Math.round(24 * Math.sqrt(Math.min(1, d / 14.0)) + 4 * (noise2(x / 6.0, z / 6.0, 705) - 0.5));
+        if (h < -depth) return null;
+        if (h == 0) return path <= 1.5 ? (hash(x, 707, z) < 0.3 ? Mat.PAVE_ALT : Mat.PAVE) : Mat.MOSS;
+        return h >= -2 && d < 2.5 ? Mat.ASHLAR_TRIM : Mat.PALE;
+    }
+
+    /**
+     * The temple (SR2 2036-2038): a round drum 19 across on a podium 7 high, its walls 11 high over the podium in the
+     * pink ashlar, a cornice and a flat roof (its dome is not in the footage); on the north a porch on two columns over
+     * the round door (round 4: a crest ring d7 round a green copper leaf set back in a rounded hole, so it reads round in blocks;
+     * SR2's is about 3 across) and 7 steps down to the path; two cypresses east of it.
+     */
+    private static Mat scTempleCell(int x, int y, int z) {
+        int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], dx = x - tx, dz = z - tz, h = y - SC_F;
+        Mat tree = scCypress(x, y, z, -186, 451, 6);
+        if (tree == null) tree = scCypress(x, y, z, -184, 454, 5);
+        if (tree != null) return tree;
+        double r = Math.hypot(dx, dz);
+        // the steps: z tz-19 (1 up) to tz-14 (6 up), then the porch floor (7 up) at tz-13..tz-10
+        int k = z - (tz - 20);
+        if (k >= 1 && k <= 6 && Math.abs(dx) <= 3) {
+            if (h <= 0) return null;
+            if (Math.abs(dx) == 3) return h <= k ? Mat.PALE : h == k + 1 ? Mat.ASHLAR_TRIM : Mat.AIR;   // the cheeks
+            return h < k ? Mat.PALE : h == k ? paveStair(Dir.SOUTH) : h <= k + 3 ? Mat.AIR : null;
+        }
+        boolean porch = Math.abs(dx) <= 4 && dz >= -13 && dz <= -10;
+        // the round door on the drum's flat north face, its middle 11 up (round 4): a crest ring d7 in front of the wall
+        // (strandRings), the hole in the wall rounded with stairs, the copper door leaf set back behind it
+        if (dz == -9 && h >= 8 && h <= 14) { Mat c = crestHole(7, dx, h - 11, Dir.WEST); if (c != null) return c; }
+        if (dz == -8 && h >= 8 && Math.hypot(dx, h - 11) <= 2.95) return Mat.COPPER_ROOF;
+        if (porch) {
+            if (h >= 1 && h <= 6) return Mat.PALE;
+            if (h == 7) return Mat.PAVE;
+            if ((dx == -3 || dx == 3) && dz == -12 && h >= 8 && h <= 14) return Mat.SKY_PILASTER;
+            if (h >= 8 && h <= 14) return Mat.AIR;
+            if (h == 15) return Mat.ASHLAR_TRIM;
+            if (h == 16) return dz == -13 || Math.abs(dx) == 4 ? Mat.SKY_CORNICE : Mat.SKY_SLAB_TOP;
+            return null;
+        }
+        if (r > 10 || h < 1) return null;
+        if (h == 18) return r > 8.5 ? Mat.SKY_CORNICE : Mat.SKY_SMOOTH;
+        if (r > 9.5 || h > 18) return null;
+        if (h <= 7) return h == 1 && r > 8.5 ? Mat.ASHLAR_TRIM : Mat.PALE;   // the podium
+        if (r <= 8.5) return Mat.PALE;
+        return h == 8 || h == 12 || h == 17 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;   // the drum's face, courses that follow its curve
+    }
+
+    /** A cypress (SR2 2036: blue-green, 1.5-2 doors tall): a short trunk and a narrow spire of leaves, {@code H} high. */
+    private static Mat scCypress(int x, int y, int z, int tx, int tz, int H) {
+        int dx = x - tx, dz = z - tz, h = y - SC_F, m = Math.abs(dx) + Math.abs(dz);
+        if (h < 1 || h > H || m > 1) return null;
+        if (m == 0) return h <= 2 ? Mat.LOG : Mat.CYPRESS;
+        return h >= 3 && h <= H - 2 ? Mat.CYPRESS : null;
+    }
+
+    /**
+     * A round court tower's shell (round 2: coursed ashlar with a trim course every 6, so the curve reads, SR2 2040/2060
+     * being round): a trim course at its foot, a cornice and crenels at {@code H}.
+     */
+    private static Mat scTowerBody(int dx, int h, int dz, double R, int H) {
+        double r = Math.hypot(dx, dz);
+        if (h < 1 || h > H + 1) return null;
+        if (h == 1) return r <= R + 0.6 ? Mat.ASHLAR_TRIM : null;
+        if (h == H) return r <= R + 0.6 ? Mat.SKY_CORNICE : null;
+        if (h == H + 1) {
+            if (r > R || r <= R - 1) return null;
+            double a = Math.atan2(dz, dx) + Math.PI;
+            return ((int) Math.floor(a / (Math.PI / 8))) % 2 == 0 ? Mat.PALE : null;
+        }
         if (r > R) return null;
-        int top = h >= 26 && h <= 33 ? 33 : h >= 37 && h <= 44 ? 44 : -1;   // the two arcaded tiers
-        if (top < 0 || r <= R - 1) return Mat.PALE;   // the shaft, and the tiers' core
-        if (h == top) return Mat.ASHLAR_TRIM;   // the arch heads' course
-        double a = Math.atan2(dz, dx);
-        double d = Math.abs(Math.IEEEremainder(a, Math.PI / 6)) * r;   // how far round from the nearest pilaster
-        if (d < 0.8) return Mat.PALE;   // a pilaster
-        if (h == top - 1 && d < 1.4) return Mat.ASHLAR_TRIM;   // an arch's springing
-        return null;   // the bays, recessed
+        if (r <= R - 1) return Mat.PALE;
+        return h % 6 == 0 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;
+    }
+
+    /**
+     * Tower A (SR2 2040): 11 across, 28 high; on the south a round-headed wooden door (the Sky's curved arch stones over
+     * a 3-wide opening, a wooden leaf set back behind it), on its east and west faces a small round-headed window, dark.
+     */
+    private static Mat scTowerACell(int x, int y, int z) {
+        int dx = x - SC_TOWER_A[0], dz = z - SC_TOWER_A[1], h = y - SC_F;
+        WinPart door = win(dx, h - 1, 1, 3);
+        if (dz == 5 && h >= 1 && door != WinPart.OFF) {
+            if (door == WinPart.SILL) return null;
+            return door == WinPart.OPEN ? Mat.AIR : winStone(door, dx, 1, 0);
+        }
+        if (dz == 4 && h >= 1 && h <= 4 && Math.abs(dx) <= 1) return Mat.BRONZE;          // the wooden leaf
+        int ax = Math.abs(dx);
+        WinPart w = win(dz, h - 9, 1, 1);                                                    // the side windows
+        if (ax == 5 && w != WinPart.OFF) return w == WinPart.OPEN ? Mat.AIR : winStone(w, dz, 0, 1);
+        if (ax == 4 && Math.abs(dz) <= 1 && (w == WinPart.OPEN || w.head())) return Mat.DARK;   // dark inside
+        return scTowerBody(dx, h, dz, 5.5, 28);
+    }
+
+    /** Tower B (SR2 2060): 9 across, 20 high, a latticed door in a wooden arch on the north. */
+    private static Mat scTowerBCell(int x, int y, int z) {
+        int dx = x - SC_TOWER_B[0], dz = z - SC_TOWER_B[1], h = y - SC_F;
+        int adx = Math.abs(dx);
+        boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
+        if (dz == -4 && arch) return Mat.AIR;                                    // the grille (strandGrilles)
+        if (dz == -3 && arch) return Mat.AIR;                                    // dark behind it
+        if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.BRONZE;   // the wooden arch
+        if (dz == -4 && dx == 0 && h == 5) return Mat.KEYSTONE;
+        return scTowerBody(dx, h, dz, 4.5, 20);
+    }
+
+    /**
+     * The gem door (SR2 2066-2074) on a tower 9 across and 18 high north of the plaza: a round stone door 5 across set
+     * back in a brass ring 7 across, a diamond of gem in its middle, three beads on the ring; over it, 13 up, the shell
+     * fan (2070-2080, 7 across, it does not turn).
+     */
+    private static Mat scGemCell(int x, int y, int z) {
+        int dx = x - SC_GEM[0], dz = z - SC_GEM[1], h = y - SC_F, cy = 4;
+        double d = Math.hypot(dx, h - cy);
+        if (dz == 5 && h >= 1) {
+            if (d <= 3.5) return Mat.AIR;          // round 4: the crest ring d7's cells (strandRings), in front of the wall
+            double f = Math.hypot(dx, h - 13);
+            if (h == 13 && Math.abs(dx) <= 3) return Mat.BRONZE;                           // the fan's hinge
+            if (h > 13 && f <= 3.2) {
+                double a = Math.toDegrees(Math.atan2(h - 13, dx));
+                return a % 30 < 9 || a % 30 > 21 ? Mat.GOLD_PALE : Mat.SKY_SMOOTH;          // its ribs
+            }
+            return null;
+        }
+        if (dz == 4 && h >= 0 && h <= 9 && Math.abs(dx) <= 4) {
+            Mat c = h >= 1 && h <= 7 ? crestHole(7, dx, h - cy, Dir.WEST) : null;
+            return c != null ? c : Mat.PALE;                                                  // the portal wall, its round hole
+        }
+        if (dz == 3 && d <= 2.95) return 2 * Math.abs(dx) + Math.abs(h - cy) <= 2 ? Mat.AMETHYST : Mat.SKY_SMOOTH;   // the stone door, a tall gem
+        return scTowerBody(dx, h, dz, 4.5, 18);
+    }
+
+    /**
+     * The gold ring plaza (SR2 2062-2066, 2084): 17 across, rings of the two golds, its middle a block up; a column 3
+     * across and 13 high in the middle with three copper bands; the red planter on its east edge; cypresses west of it.
+     */
+    private static Mat scPlazaCell(int x, int y, int z) {
+        int dx = x - SC_PLAZA[0], dz = z - SC_PLAZA[1], h = y - SC_F;
+        Mat tree = scCypress(x, y, z, -203, 404, 6);
+        if (tree == null) tree = scCypress(x, y, z, -204, 399, 5);
+        if (tree == null) tree = scCypress(x, y, z, -202, 409, 5);
+        if (tree != null) return tree;
+        // the red-brown planter: 3 x 5, 3 high, in Ember Valley's red clay, flowering azaleas in it
+        if (dx >= 10 && dx <= 12 && dz >= -2 && dz <= 2) {
+            boolean in = dx == 11 && Math.abs(dz) <= 1;
+            if (h >= 1 && h <= 2) return Mat.CLAY_RED;
+            if (h == 3) return in ? Mat.MOSS : Mat.CLAY_RED;
+            if (h == 4) return in ? Mat.AZALEA_FLOWERING : null;
+            return null;
+        }
+        double r = Math.hypot(dx, dz);
+        if (r > 8.5) return null;
+        if (r <= 1.5 && h >= 1) {
+            if (h > 14) return null;
+            if (h == 14) return Mat.ASHLAR_TRIM;
+            return Mat.ASHLAR;   // its hoops are brass bands (strandBands)
+        }
+        if (h == 0) return r < 4.5 ? Mat.PALE : r < 5.5 ? Mat.GOLD_FLOW : r < 7.5 ? Mat.GOLD_PALE : Mat.GOLD_FLOW;
+        if (h == 1) return r < 2.5 ? Mat.GOLD_PALE : r < 3.5 ? Mat.GOLD_FLOW : r < 4.5 ? Mat.GOLD_PALE : Mat.AIR;
+        return h <= 3 ? Mat.AIR : null;
+    }
+
+    /**
+     * The swirl spout (SR2 2044): a wall south of the bridge with a round swirl emblem 5 across on its face (round 3:
+     * the 材質 session's brass ring d5 round it, strandRings; inside, set into the wall, an S in a dark gold on pale
+     * stone); the water comes out of a mouth under the emblem and falls into a basin at the wall's foot.
+     */
+    private static Mat scSpoutCell(int x, int y, int z) {
+        int h = y - SC_F, dz = z - 451, dh = h - 8;
+        if (x == -173 && Math.abs(dz) <= 2 && Math.abs(dh) <= 2) return Mat.AIR;            // the ring's cells
+        if (x == -172 && Math.abs(dz) <= 1 && Math.abs(dh) <= 1) {
+            boolean s = dz == 0 || dh == 1 && dz == 1 || dh == -1 && dz == -1;
+            return s ? Mat.GOLD_FLOW : Mat.SKY_SMOOTH;                                       // the swirl
+        }
+        if (x >= -172) {
+            if (z < 448 || z > 454 || h < 1 || h > 10) return null;
+            return h == 10 ? Mat.ASHLAR_TRIM : Mat.PALE;
+        }
+        if (x == -173 && z == 451 && h == 5) return Mat.WATER;                              // the mouth under it
+        if (x == -174 && z == 451 && h >= 1 && h <= 5) return Mat.FALL_WATER;
+        double r = Math.hypot(x + 175, z - 451);
+        if (r <= 2.2) return h == 0 ? Mat.WATER : h >= 1 && h <= 3 ? Mat.AIR : null;
+        if (r <= 3.2 && h == 1) return Mat.PATH_STONE;
+        return null;
+    }
+
+    /** One cell of a court windmill, (dx, dz) from its axis; it faces east. */
+    private static Mat scMillCell(int dx, int y, int dz) {
+        double r = Math.hypot(dx, dz), R = SC_MILL_R;
+        int h = y - SC_MILL_BASE;
+        if (h < 0) {   // the tower's lower part, out of the clouds: 15 across at its foot, drawn in to 11 under the ledge
+            double t = (double) (y - WALL_FOOT) / (SC_MILL_BASE - WALL_FOOT);
+            double Rl = SC_MILL_FOOT_R + (R - SC_MILL_FOOT_R) * t;
+            if (y == WALL_FOOT || y == WALL_FOOT + 1) return r <= Rl + 0.8 ? Mat.ASHLAR_TRIM : null;    // its foot
+            if (y == 59 || y == 60) return r <= Rl + (y == 60 ? 1.6 : 0.8) ? Mat.ASHLAR_TRIM : null;  // a ledge at its middle
+            if (r > Rl) return null;
+            if (r <= Rl - 1) return Mat.PALE;
+            return (y - WALL_FOOT) % 8 == 0 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;
+        }
+        int hh = h - SC_MILL_HUB_H;
+        if (dx == SC_MILL_HOUSING && Math.abs(dz) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;   // the axle housing
+        if (hh == 0 && dz == 0 && dx >= 0 && dx < SC_MILL_HOUSING) return Mat.BRONZE;           // the axle over the dome
+        if (h == 0) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
+        if (h == 1) return r <= R + 0.6 ? Mat.ASHLAR_TRIM : null;
+        if (h == 19) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
+        // round 4 (user: a dome over the axle's root, SR2 2159's round caps): a verdigris dome on eight brass ribs, high
+        // enough to close over the axle, which leaves it from the dome's side for the housing and the rotor; a finial
+        if (h >= 20 && h <= SC_MILL_HUB_H + 3) {
+            double f = (h - 19.5) / (SC_MILL_HUB_H - 19.5 + 2.5), rr = (R + 0.2) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3;
+            if (r > rr) return h == SC_MILL_HUB_H + 3 && r < 0.5 ? Mat.BRASS : null;
+            boolean rib = r > rr - 1.2 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) + Math.PI / 8, Math.PI / 4)) * Math.max(r, 1) < 0.55;
+            return h == 20 ? Mat.ASHLAR_TRIM : rib ? Mat.BRASS : Mat.COPPER_ROOF;
+        }
+        if (h > SC_MILL_HUB_H + 3) return null;
+        if (r > R) return null;
+        if (r > R - 1 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 4)) * r < 0.6) return Mat.SKY_PILASTER;
+        return Mat.PALE;
+    }
+
+    /** One cell of the jump route's disc (or the top) {@code c}: its floor, the bloom on a disc, the column under it. */
+    private static Mat scRouteCell(int x, int y, int z, int[] c, double R, boolean top) {
+        double r = Math.hypot(x + 0.5 - c[0], z + 0.5 - c[1]);
+        int h = y - c[2];
+        boolean core = x >= c[0] - 1 && x <= c[0] && z >= c[1] - 1 && z <= c[1];
+        if (h == 0) return r <= R ? (r > R - 0.9 ? Mat.ASHLAR_TRIM : top ? Mat.MOSS : Mat.PAVE) : null;
+        if (h > 0) {
+            if (!top) return h == 1 && core ? Mat.BOUNCE : null;
+            // the top's low wall (SR2 2143), open toward the last disc
+            if (r <= R && r > R - 1 && h <= 2) {
+                int[] p = SC_ROUTE[SC_ROUTE.length - 2];
+                double toward = angle(p[0] - c[0], p[1] - c[1]), a = angle(x + 0.5 - c[0], z + 0.5 - c[1]);
+                if (Math.abs(angDiff(a, toward)) < 38) return null;
+                return h == 1 ? Mat.PATH_STONE : Mat.PATH_CAP;
+            }
+            return h == 1 && r <= R - 1 && hash(x, 709, z) < 0.35 ? Mat.SHORT_GRASS : null;
+        }
+        // underneath: drawn in to one column down to the clouds
+        int k = -h;
+        double rr = top ? R - 0.9 - 0.9 * (k - 1) : k == 1 ? 1.6 : k == 2 ? 1.0 : 0;
+        if (rr >= 0.7) return r <= rr ? Mat.PALE : null;
+        return x == c[0] - 1 && z == c[1] - 1 ? Mat.SLATE_PILLAR : null;
     }
 
     /** The distant arcade bays that stand: {side (0 north, 1 south, 2 west, 3 east), start}, for the tests. */
@@ -5595,7 +6207,7 @@ public final class LabyrinthLayout {
     }
 
     private void vegetate(LabyrinthZone zn, String kind, ZonePalette.Flora fl, int[] b, Sampler sc, Set<Long> nearMech) {
-        boolean outer = fl.outerVines() && (kind.equals("island") || kind.equals("bridge") || kind.equals("landing") || kind.equals("fragment"));
+        boolean outer = fl.outerVines() && (kind.equals("island") || kind.equals("bridge") || kind.equals("landing") || kind.equals("fragment") || kind.equals("deck"));
         boolean inner = fl.innerVines() && kind.equals("hall");
         Dir[] dirs = Dir.values();
         List<int[]> lilies = new ArrayList<>();
@@ -5700,6 +6312,11 @@ public final class LabyrinthLayout {
                     }
                 }
                 case SKY -> {
+                    // the jetpack decks (8:04:42): pale tops, a few teal clumps at the curb, the vines over the edge
+                    if (kind.equals("deck")) {
+                        if ((rim || corner || solid >= 1) && noise2(x / 2.0, z / 2.0, 44) > 0.62 && hash(x, y, z) < 0.6) plantAt(x, y, z, fl.edge());
+                        break;
+                    }
                     if ((rim || corner) && noise2(x / 3.0, z / 3.0, 45) > 0.42 && hash(x, y, z) < 0.75) plantAt(x, y, z, fl.edge());
                     // moss carpets on the cream ruins' tops (bridges, landings, broken column heads)
                     else if (!ground && (rim || corner) && !kind.equals("hall") && noise2(x / 4.0, z / 4.0, 46) > 0.6) plantAt(x, y, z, Mat.MOSS_CARPET);

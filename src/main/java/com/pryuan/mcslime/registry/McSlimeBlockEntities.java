@@ -202,5 +202,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_WINDMILL_HUB.get()
             ));
 
+    /** L6: the Sky's wheel window door, gone once its gate flag is set. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity>> LABYRINTH_WHEEL_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_wheel_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }
