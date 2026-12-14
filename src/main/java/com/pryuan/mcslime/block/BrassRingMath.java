@@ -103,31 +103,44 @@ public final class BrassRingMath {
     }
 
     /**
-     * How many blocks across the tower or column through wall cell (x, z) is: walk from (x, z) along (dx, dz) to get a
-     * chord, then measure the line through the chord's middle at right angles to it. For a round or square outline
-     * that line is a diameter. If it runs on past {@link #MAX_DIAMETER} (the tower leans on a wall) the chord is used.
+     * How many blocks across the tower or column through wall cell (x, z) is, the same from every cell of its outline
+     * (so a hoop is one width all the way round, with no steps where it turns a corner): walk from (x, z) along (dx, dz)
+     * for a chord; from that chord's middle, walk the line at right angles; from that line's middle, walk along (dx, dz)
+     * again. Both of the last two lines cross the middle of a round, square or pilastered outline, and the wider is the
+     * diameter. A line that runs on past {@link #MAX_DIAMETER} (the tower leans on a wall) does not count.
      */
     public static int measureDiameter(Cells cells, int x, int z, int dx, int dz) {
-        int n = 0;
-        while (n <= MAX_DIAMETER && cells.wall(x + n * dx, z + n * dz)) {
-            n++;
-        }
-        if (n == 0) {
+        int[] c1 = chord(cells, x, z, dx, dz);
+        if (c1[0] == 0) {
             return 0;
         }
-        int mx = x + (n - 1) / 2 * dx;
-        int mz = z + (n - 1) / 2 * dz;
-        int px = dz, pz = dx;          // at right angles
+        int[] c2 = chord(cells, c1[1], c1[2], dz, dx);
+        int[] c3 = chord(cells, c2[1], c2[2], dx, dz);
+        int best = 0;
+        for (int[] c : new int[][] {c1, c2, c3}) {
+            if (c[0] <= MAX_DIAMETER) {
+                best = Math.max(best, c[0]);
+            }
+        }
+        return best == 0 ? MAX_DIAMETER : best;
+    }
+
+    /** The wall line through (x, z) along ±(dx, dz): {length, middle x, middle z}; length 0 if (x, z) is not wall. */
+    private static int[] chord(Cells cells, int x, int z, int dx, int dz) {
+        if (!cells.wall(x, z)) {
+            return new int[] {0, x, z};
+        }
         int a = 0;
-        while (a <= MAX_DIAMETER && cells.wall(mx + (a + 1) * px, mz + (a + 1) * pz)) {
+        while (a <= MAX_DIAMETER && cells.wall(x + (a + 1) * dx, z + (a + 1) * dz)) {
             a++;
         }
         int b = 0;
-        while (b <= MAX_DIAMETER && cells.wall(mx - (b + 1) * px, mz - (b + 1) * pz)) {
+        while (b <= MAX_DIAMETER && cells.wall(x - (b + 1) * dx, z - (b + 1) * dz)) {
             b++;
         }
-        int across = 1 + a + b;
-        return across > MAX_DIAMETER ? Math.min(n, MAX_DIAMETER) : across;
+        int n = 1 + a + b;
+        int off = (a - b) / 2;      // the middle cell (rounded toward x, z)
+        return new int[] {n, x + off * dx, z + off * dz};
     }
 
     /** The cell index of (cx, cy), or -1 if the ring does not pass through that cell. */

@@ -655,7 +655,19 @@ def band_model(turn, shape, w):
             front = {"uv": [16 - u1, 0, 16 - u1 + lu, lv]}
         else:                              # 直條：轉 90°，拉絲沿長軸
             front = {"uv": [v0, 0, v0 + lv, lu], "rotation": 90}
-        els.append({"from": f, "to": t, "faces": box_faces(f, t, dict(front, texture="#band"), 4 * i + u0)})
+        faces = box_faces(f, t, dict(front, texture="#band"), 4 * i + u0)
+        if turn % 2 == 0:
+            # 橫向的箍：轉角小柱、內角第二條、端面這些直立面也畫正面剖面（第 0 列在上），
+            # 轉角接起來是同一條銅箍，不會冒出一塊只有拉絲的方塊（使用者：連接不要有突然突出的方塊）
+            dx, dy, dz = t[0] - f[0], t[1] - f[1], t[2] - f[2]
+            for k, ln in (("east", dz), ("west", dz), ("south", dx)):
+                if k in faces:
+                    sx = (4 * i + u0) % (17 - ln) if ln < 16 else 0
+                    face = {"uv": [sx, 0, sx + ln, dy], "texture": "#band"}
+                    if "cullface" in faces[k]:
+                        face["cullface"] = faces[k]["cullface"]
+                    faces[k] = face
+        els.append({"from": f, "to": t, "faces": faces})
     return {"parent": "minecraft:block/block",
             "textures": {"particle": f"{NS}:block/labyrinth_brass_block",
                          "band": f"{NS}:block/labyrinth_brass_band_w{w}",

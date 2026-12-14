@@ -31,11 +31,10 @@
           "uv": [
             0,
             0,
-            8,
-            4
+            4,
+            8
           ],
-          "rotation": 90,
-          "texture": "#edge",
+          "texture": "#band",
           "cullface": "south"
         },
         "up": {
@@ -58,23 +57,21 @@
         },
         "east": {
           "uv": [
-            5,
             0,
-            13,
-            4
+            0,
+            4,
+            8
           ],
-          "rotation": 90,
-          "texture": "#edge"
+          "texture": "#band"
         },
         "west": {
           "uv": [
-            8,
             0,
-            16,
-            4
+            0,
+            4,
+            8
           ],
-          "rotation": 90,
-          "texture": "#edge"
+          "texture": "#band"
         }
       }
     }

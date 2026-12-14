@@ -34,7 +34,7 @@
             16,
             7
           ],
-          "texture": "#edge",
+          "texture": "#band",
           "cullface": "south"
         },
         "up": {
@@ -57,23 +57,21 @@
         },
         "east": {
           "uv": [
-            5,
             0,
-            12,
-            4
+            0,
+            4,
+            7
           ],
-          "rotation": 90,
-          "texture": "#edge"
+          "texture": "#band"
         },
         "west": {
           "uv": [
-            9,
             0,
-            16,
-            4
+            0,
+            4,
+            7
           ],
-          "rotation": 90,
-          "texture": "#edge"
+          "texture": "#band"
         }
       }
     }

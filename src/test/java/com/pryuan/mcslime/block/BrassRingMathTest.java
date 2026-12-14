@@ -63,6 +63,25 @@ class BrassRingMathTest {
     }
 
     @Test
+    void hoopIsOneWidthRoundAPilasteredTower() {
+        // a 7 x 7 square with a 1-block pilaster in the middle of each side: every outline cell must measure the same
+        BrassRingMath.Cells tower = (x, z) -> (x >= 0 && z >= 0 && x < 7 && z < 7)
+                || (x == 3 && (z == -1 || z == 7)) || (z == 3 && (x == -1 || x == 7));
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        java.util.Set<Integer> seen = new java.util.TreeSet<>();
+        for (int x = -1; x <= 7; x++) {
+            for (int z = -1; z <= 7; z++) {
+                if (!tower.wall(x, z)) continue;
+                for (int[] dir : dirs) {
+                    if (tower.wall(x - dir[0], z - dir[1])) continue;
+                    seen.add(BrassRingMath.measureDiameter(tower, x, z, dir[0], dir[1]));
+                }
+            }
+        }
+        assertEquals(java.util.Set.of(9), seen, "one width all round, across the pilasters");
+    }
+
+    @Test
     void hoopWidthFollowsTheCrestRingTable() {
         for (int d : BrassRingMath.SIZES) {
             assertEquals(BrassRingMath.RING_WIDTH[d], BrassRingMath.hoopWidth(d), "d" + d);

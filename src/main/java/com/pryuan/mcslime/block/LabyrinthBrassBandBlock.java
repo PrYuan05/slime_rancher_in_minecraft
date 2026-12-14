@@ -6,8 +6,12 @@ import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +30,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <ul>
  *   <li>{@link #WIDTH}: how wide the band is, in px. A hoop measures what it wraps ({@link BrassRingMath#measureDiameter})
  *   and takes the frame width of a crest ring that size ({@link BrassRingMath#hoopWidth}), so the hoop on a tower
- *   7 blocks across is as wide as the d7 ring, with the same face.</li>
+ *   7 blocks across is as wide as the d7 ring, with the same face. A band that runs into a ring (a loop of d2 corners
+ *   and bands, a band leading to a crest ring) takes that ring's width instead ({@link #ringWidthAlong}), so the joint
+ *   is flush.</li>
  *   <li>{@link #FACING}: the way the band's front faces (its back is against the block on the opposite side).</li>
  *   <li>{@link #TURN}: which edge of the face it hugs: 0 bottom, 1 left, 2 top, 3 right (left/right as seen from the
  *   front). 0 and 2 run across, 1 and 3 run up and down.</li>
@@ -191,7 +197,59 @@ public class LabyrinthBrassBandBlock extends Block {
             };
             width = widthFor(cells, pos.relative(facing.getOpposite()), facing.getOpposite());
         }
-        return defaultBlockState().setValue(FACING, facing).setValue(TURN, turn).setValue(SHAPE, shape).setValue(WIDTH, width);
+        BlockState placed = defaultBlockState().setValue(FACING, facing).setValue(TURN, turn).setValue(SHAPE, shape).setValue(WIDTH, width);
+        return fitToRing(level, pos, placed);
+    }
+
+    /**
+     * The frame width of the brass ring this band runs into, looking both ways along its length through bands lying
+     * the same way (same facing and edge) and stopping at the first ring facing the same way: the narrower if there is
+     * one at each end. -1 if none.
+     */
+    public static int ringWidthAlong(BlockGetter level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        int turn = state.getValue(TURN);
+        Direction along = turn % 2 == 0 ? BrassFrameGeometry.right(facing) : BrassFrameGeometry.up(facing);
+        int best = -1;
+        for (Direction dir : new Direction[] {along, along.getOpposite()}) {
+            BlockPos p = pos;
+            for (int i = 0; i < 32; i++) {
+                p = p.relative(dir);
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof LabyrinthBrassRingBlock ring) {
+                    if (s.getValue(LabyrinthBrassRingBlock.FACING) == facing) {
+                        int w = BrassRingMath.RING_WIDTH[ring.diameter()];
+                        best = best < 0 ? w : Math.min(best, w);
+                    }
+                    break;
+                }
+                if (!(s.getBlock() instanceof LabyrinthBrassBandBlock) || s.getValue(FACING) != facing || s.getValue(TURN) != turn) {
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** {@code state} with the width of the ring it runs into, if any. */
+    static BlockState fitToRing(BlockGetter level, BlockPos pos, BlockState state) {
+        int w = ringWidthAlong(level, pos, state);
+        return w < 4 || w > 14 ? state : state.setValue(WIDTH, w);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        BlockState fit = fitToRing(level, pos, state);
+        if (fit != state) {
+            level.setBlock(pos, fit, Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState,
+                                     RandomSource random) {
+        return fitToRing(level, pos, state);
     }
 
     @Override
