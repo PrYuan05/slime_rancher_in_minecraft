@@ -53,6 +53,17 @@ public class LabyrinthWindmillRenderer implements BlockEntityRenderer<LabyrinthW
         return new AABB(p).inflate(3.0 * scale + 1.0);   // the rotor disc (tip radius 2.9 blocks a scale) in any facing, with margin
     }
 
+    /**
+     * Only as far as the terrain itself is drawn: past the render distance the tower under the hub is not, and its
+     * blades would hang in the sky on their own (seen from the Sky's portal landing, L6 A4).
+     */
+    @Override
+    public boolean shouldRender(LabyrinthWindmillHubBlockEntity be, Vec3 cameraPos) {
+        double reach = Math.min(getViewDistance(), net.minecraft.client.Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0 - 8.0);
+        var p = be.getBlockPos();
+        return Math.hypot(p.getX() + 0.5 - cameraPos.x, p.getZ() + 0.5 - cameraPos.z) < reach;
+    }
+
     /** A scaled rotor reaches far past its hub's chunk section: draw it whenever its box is in view, like a beacon. */
     @Override
     public boolean shouldRenderOffScreen() {

@@ -6735,7 +6735,7 @@ public final class StageCaptureHelper {
         shots.add(lookAt(-62.5, 196.62, -108.5, -74, 220, -186)); names.add("l6_windmill_north_close");
         shots.add(lookAt(10.5, 110.62, 40.5, -74, 200, -186)); names.add("l6_windmill_skyline");
         shots.add(lookAt(-3.5, 91.62, 96.5, 190, 175, 160)); names.add("l6_windmill_from_portal");   // the east and south towers (the north ones are past render distance 16)
-        shots.add(lookAt(-1.5, 90.62, 128.5, 106, 175, 216)); names.add("l6_windmill_from_hop_chain");
+        shots.add(lookAt(-46.5, 104.62, 104.5, 90, 190, 216)); names.add("l6_windmill_from_hop_chain");   // from over the decks, past the bridge's overhang
         // round 5: close on the Twin's south ruin wall's upper half (its arcade tier, cornices, pilasters), from the south-west
         shots.add(lookAt(70.5, 74, 121.5, 90, 70, 94));
         names.add("l6_twin_wall_upper_close");
