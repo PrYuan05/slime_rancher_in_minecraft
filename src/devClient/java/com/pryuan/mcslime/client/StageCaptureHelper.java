@@ -7028,6 +7028,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
+        SHOT_SETS.put("verify", arg -> verifyShots());   // labyrinth session: Yolky points, sluice pools from above, Waterworks decor overviews
     }
 
     /**
@@ -7039,6 +7040,88 @@ public final class StageCaptureHelper {
      * The Waterworks' great sluice pipes (MCSLIME_SHOT_SETS=sluice): each from 7 ahead of its mouth, a little under it,
      * and from the side; {@link #logSluices} checks the water in the world just before each shot.
      */
+    /**
+     * Labyrinth session's check round (MCSLIME_SHOT_SETS=verify): every fixed Yolky point (a Yolky is summoned on it,
+     * see the M4 tick), the Waterworks sluices' pools from straight above and from the arrival side, and wide views of
+     * the Waterworks rooms for the decor density; the decor count per module goes to the log as [VERIFY].
+     */
+    private static void verifyShots() {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var yolky = new java.util.ArrayList<>(new com.pryuan.mcslime.world.labyrinth.spawn.AnchorPointSource().yolkyPoints());
+        yolky.sort(java.util.Comparator.comparing((com.pryuan.mcslime.world.labyrinth.SpawnAnchor a) -> a.zone().name()).thenComparingInt(a -> a.x()));
+        int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+        for (var a : yolky) {
+            double[] cam = null;
+            for (int dist = 6; dist >= 3 && cam == null; dist--) for (int[] d : dirs) {
+                if (cam != null) break;
+                boolean clear = true;
+                for (int k = 1; k <= dist && clear; k++) for (int dy = 1; dy <= 3 && clear; dy++)
+                    clear = sc.at(a.x() + d[0] * k, a.y() + dy, a.z() + d[1] * k) == null;
+                if (clear) cam = lookAt(a.x() + d[0] * dist + 0.5, a.y() + 3.2, a.z() + d[1] * dist + 0.5, a.x() + 0.5, a.y() + 0.5, a.z() + 0.5);
+            }
+            if (cam == null) cam = lookAt(a.x() + 0.5, a.y() + 8, a.z() + 4.5, a.x() + 0.5, a.y(), a.z() + 0.5);
+            shots.add(cam);
+            names.add("verify_yolky_" + a.zone().name().toLowerCase(java.util.Locale.ROOT) + "_" + a.x() + "_" + a.y() + "_" + a.z());
+            // the wider view, to see the room round it: back along the same line while the air stays open, 5 up
+            double ux = cam[0] - a.x() - 0.5, uz = cam[2] - a.z() - 0.5, ul = Math.max(1, Math.hypot(ux, uz));
+            int back = 0;
+            for (int k = 1; k <= 10; k++) {
+                int qx = (int) Math.floor(cam[0] + ux / ul * k), qz = (int) Math.floor(cam[2] + uz / ul * k);
+                if (sc.at(qx, a.y() + 5, qz) != null || sc.at(qx, a.y() + 6, qz) != null || sc.at(qx, a.y() + 4, qz) != null) break;
+                back = k;
+            }
+            shots.add(lookAt(cam[0] + ux / ul * back, a.y() + 5.5, cam[2] + uz / ul * back, a.x() + 0.5, a.y(), a.z() + 0.5));
+            names.add("verify_yolkywide_" + a.zone().name().toLowerCase(java.util.Locale.ROOT) + "_" + a.x() + "_" + a.y() + "_" + a.z());
+            McSlimeMod.LOGGER.info("[VERIFY] yolky {} {} at {},{},{} room {}", a.zone(), a.subzone(), a.x(), a.y(), a.z(), a.room());
+        }
+        // the sluices' pools: the middle of the three mouths, from above and from the arrival side
+        double sx = 0, sy = 0, sz = 0, fx = 0, fz = 0;
+        int n = 0;
+        for (var r : lay.pipes()) {
+            if (!r.core()) continue;
+            int in = r.mouth() == 0 ? 1 : -1;
+            int[] m0 = r.at(r.mouth(), 0, 0), out = r.at(r.mouth() - in, 0, 0);
+            sx += m0[0] + 1; sy += m0[1]; sz += m0[2] + 1; fx += out[0] - m0[0]; fz += out[2] - m0[2]; n++;
+        }
+        if (n > 0) {
+            sx /= n; sy /= n; sz /= n; fx /= n; fz /= n;
+            double px = sx + fx * 3, pz = sz + fz * 3, floor = sy - 8;   // the pools are 3-4 ahead of the mouths
+            shots.add(lookAt(px + fx * 5, sy + 3, pz + fz * 5, px, floor, pz));   // steep, from under the cave's roof
+            names.add("verify_pools_top");
+            shots.add(lookAt(px + fx * 11, floor + 5, pz + fz * 11, px - fx * 2, floor + 3, pz - fz * 2));
+            names.add("verify_pools_front");
+            McSlimeMod.LOGGER.info("[VERIFY] sluices {} mouth mid {},{},{} out {},{}", n, sx, sy, sz, fx, fz);
+        }
+        // decor: counts per Waterworks module, and wide views of the arrival cave, the entry corridor and the hub
+        String[] kinds = {"SHELF_FUNGUS_", "KELP_", "MEDALLION_"};
+        for (var m : lay.modules()) {
+            if (m.zone() != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER) continue;
+            int[] cnt = new int[kinds.length];
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                var mt = sc.at(x, y, z);
+                if (mt == null) continue;
+                for (int k = 0; k < kinds.length; k++) if (mt.name().startsWith(kinds[k])) cnt[k]++;
+            }
+            McSlimeMod.LOGGER.info("[VERIFY] decor {} ({}) fungus {} kelp {} medallion {}", m.name(), m.kind(), cnt[0], cnt[1], cnt[2]);
+            boolean cave = m.name().equals("water_entry_cave"), corr = m.name().equals("water_corridor_entry"), hub = m.name().equals("water_hub");
+            if (!cave && !corr && !hub) continue;
+            int w = m.x1() - m.x0(), d = m.z1() - m.z0();
+            boolean alongZ = d >= w;
+            double cy = (m.y0() + m.y1()) / 2.0, cx = m.cx() + 0.5, cz = m.cz() + 0.5;
+            double ex = alongZ ? cx : m.x0() + 3.5, ez = alongZ ? m.z1() - 3.5 : cz, tx = alongZ ? cx : m.x1(), tz = alongZ ? m.z0() : cz;
+            shots.add(lookAt(ex, cy, ez, tx, cy - 3, tz));
+            names.add("verify_decorwide_" + m.name() + "_a");
+            ex = alongZ ? cx : m.x1() - 3.5; ez = alongZ ? m.z0() + 3.5 : cz; tx = alongZ ? cx : m.x0(); tz = alongZ ? m.z1() : cz;
+            shots.add(lookAt(ex, cy, ez, tx, cy - 3, tz));
+            names.add("verify_decorwide_" + m.name() + "_b");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void sluiceShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
@@ -7604,6 +7687,12 @@ public final class StageCaptureHelper {
         final int i = order.get(n);
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
+        if (local == 60 && name.contains("_verify_yolky_")) server.execute(() -> {   // labyrinth session: a still Yolky on its fixed point
+            String[] q = name.split("_");
+            int qx = Integer.parseInt(q[q.length - 3]), qy = Integer.parseInt(q[q.length - 2]), qz = Integer.parseInt(q[q.length - 1]);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(java.util.Locale.ROOT,
+                    "execute in mcslime:grey_labyrinth run summon mcslime:yolky_slime %d %d %d {NoAI:1b,PersistenceRequired:1b}", qx, qy, qz));
+        });
         if (local == 0 && name.contains("r8_land_")) server.execute(() -> {
             // what the player sees on arrival (round 10): standing on the landing at eye height, looking south over it
             var land = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(server, name.endsWith("ranch")
