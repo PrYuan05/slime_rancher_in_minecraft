@@ -192,7 +192,8 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("rainbow_arch_veil", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.RainbowArchVeilBlockEntity::new,
                     McSlimeBlocks.RAINBOW_ARCH_VEIL.get(),
-                    McSlimeBlocks.RAINBOW_LABYRINTH_STONE_BRICK_STAIRS.get()
+                    McSlimeBlocks.RAINBOW_LABYRINTH_STONE_BRICK_STAIRS.get(),
+                    McSlimeBlocks.LABYRINTH_PRISM_CURTAIN.get()   // the gateways' curtain, lit by the same gate flag
             ));
 
     /** Grey Labyrinth windmill hub: only gives the turning blades a renderer (LabyrinthWindmillRenderer). */
