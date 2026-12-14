@@ -700,7 +700,7 @@ public final class StoryStructureBuilder implements DataProvider {
             // the trees out in the wings, off the sight line from the hall's front middle (10) to the glow in each wing's
             // depths (5.5, 15 out): coordinator round 6, the glow straight ahead as you come in, the trees beside it
             double off = Math.abs(x - cx), lineZ = 10 - 4.5 * off / 15.0;
-            if (off < 9 || Math.abs(z - lineZ) <= 2.5) continue;
+            boolean aside = off >= 9 && Math.abs(z - lineZ) > 2.5;
             int fy = evFloor(g, x, z, base);
             if (fy < 0) continue;
             boolean clear = true;
@@ -708,7 +708,7 @@ public final class StoryStructureBuilder implements DataProvider {
             int around = 0;
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                 if ("minecraft:cave_air".equals(g.idAt(x + dx, fy + 1, z + dz))) around++;
-            if (clear && around >= 8) spots.add(new int[]{x, fy, z});
+            if (aside && clear && around >= 8) spots.add(new int[]{x, fy, z});
             // a spike flower against the rock
             boolean wall = false;
             for (int[] d : side) {
