@@ -991,6 +991,11 @@ public final class McSlimeBlocks {
     /** Terrarium and Prisma Core moss (SR2 #369798 / #256258): cool teal-green with sunlit emerald sprouts, on a 64 px sheet. */
     public static final DeferredBlock<Block> LABYRINTH_TERRARIUM_MOSS = BLOCKS.registerSimpleBlock("labyrinth_terrarium_moss",
             p -> p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
+    /** Labyrinth waterworks swirl medallion (SR2 7:41:05, 7:41:09): a verdigris relief disc hung on a wall. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallMountBlock> LABYRINTH_SWIRL_MEDALLION = BLOCKS.registerBlock("labyrinth_swirl_medallion",
+            p -> new com.pryuan.mcslime.block.LabyrinthWallMountBlock(p.mapColor(MapColor.WARPED_STEM).strength(1.5F, 6.0F)
+                    .sound(SoundType.COPPER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED),
+                    Block.box(1, 1, 13, 15, 15, 16)));
     public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TERRARIUM_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_terrarium_moss_carpet",
             p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
     /** Cobalt grass ground (SR2 #479BE6 family) and the blue leaves of its trees. */

@@ -489,6 +489,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> TERRARIUM_GLASS_ITEM = ITEMS.registerSimpleBlockItem("terrarium_glass", McSlimeBlocks.TERRARIUM_GLASS);
     public static final DeferredItem<BlockItem> TERRARIUM_DISPLAY_ITEM = ITEMS.registerSimpleBlockItem("terrarium_display", McSlimeBlocks.TERRARIUM_DISPLAY);
     public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
+    public static final DeferredItem<BlockItem> LABYRINTH_SWIRL_MEDALLION_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_swirl_medallion", McSlimeBlocks.LABYRINTH_SWIRL_MEDALLION);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss", McSlimeBlocks.LABYRINTH_LILAC_MOSS);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss_carpet", McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET);
     public static final DeferredItem<BlockItem> LABYRINTH_HANGING_KELP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_hanging_kelp", McSlimeBlocks.LABYRINTH_HANGING_KELP);

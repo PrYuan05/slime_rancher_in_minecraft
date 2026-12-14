@@ -189,6 +189,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tornado".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_swirl_medallion".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth waterworks medallion
             } else if ("review_liquid".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shelf_fungus".equals(CAPTURE_STAGE)) {
@@ -360,6 +362,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_swirl_medallion".equals(CAPTURE_STAGE)) {
+            tickStageSwirlMedallion(mc, server, t);  // material session: verdigris swirl medallions on lilac walls
         } else if ("review_nodes".equals(CAPTURE_STAGE)) {
             tickStageNodes(mc, server, t);
         } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
@@ -10743,6 +10747,45 @@ public final class StageCaptureHelper {
             grab(mc, "lilypads_05_small_close.png");
             mc.stop();
         }
+    }
+
+    // 材質 session：迷宮水道的漩渦圓飾（MCSLIME_CAPTURE_STAGE=review_swirl_medallion）。一面 13 寬 × 6 高的牆
+    // （西半淡色磚、東半暮色磚），南面兩排圓飾；東邊一根柱子西面和南面各掛一個看側面。正面、斜側、從下往上各一張。
+    private static void tickStageSwirlMedallion(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for (int x = -12; x <= 12; x++) for (int z = -8; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -12; x <= 12; x++) for (int z = -8; z <= 10; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -6; x <= 6; x++) for (int y = 0; y < 6; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -2), b.apply(x < 0 ? "labyrinth_pale_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                var med = b.apply("labyrinth_swirl_medallion");
+                for (int x : new int[]{-5, -1, 3}) lv.setBlock(new BlockPos(x, g + 3, -1), med.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int x : new int[]{-3, 1, 5}) lv.setBlock(new BlockPos(x, g + 1, -1), med.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int y = 0; y < 6; y++) lv.setBlock(new BlockPos(9, g + y, 0), b.apply("labyrinth_dark_brick"), 2);
+                lv.setBlock(new BlockPos(8, g + 3, 0), med.setValue(FACING, net.minecraft.core.Direction.WEST), 2);
+                lv.setBlock(new BlockPos(9, g + 2, 1), med.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 1.0, 7.5, 180.0F, 4.0F);
+        if (t == 90) grab(mc, "sm_1_front.png");
+        if (t == 100) setCamera(server, 2.0, gy + 1.6, 2.2, 215.0F, 12.0F);
+        if (t == 150) grab(mc, "sm_2_close.png");
+        if (t == 160) setCamera(server, 5.5, gy + 1.2, 4.0, 135.0F, 6.0F);
+        if (t == 210) grab(mc, "sm_3_angle.png");
+        if (t == 220) setCamera(server, -2.5, gy + 0.0, 1.2, 170.0F, -40.0F);
+        if (t == 270) grab(mc, "sm_4_below.png");
+        if (t == 310) mc.stop();
     }
 
     // 材質 session：灰色迷宮 L3 新方塊（MCSLIME_CAPTURE_STAGE=review_labyrinth_l3），每個都和原版骨架並排。
