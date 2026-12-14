@@ -195,5 +195,19 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.RAINBOW_LABYRINTH_STONE_BRICK_STAIRS.get()
             ));
 
+    /** Grey Labyrinth windmill hub: only gives the turning blades a renderer (LabyrinthWindmillRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthWindmillHubBlockEntity>> LABYRINTH_WINDMILL_HUB =
+            BLOCK_ENTITIES.register("labyrinth_windmill_hub", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthWindmillHubBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_WINDMILL_HUB.get()
+            ));
+
+    /** L6: the Sky's wheel window door, gone once its gate flag is set. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity>> LABYRINTH_WHEEL_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_wheel_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }
