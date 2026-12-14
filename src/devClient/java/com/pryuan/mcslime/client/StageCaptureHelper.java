@@ -169,6 +169,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: violet-blue Ember cave rock
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vachotbar".equals(CAPTURE_STAGE) || "review_pedia".equals(CAPTURE_STAGE)) {
@@ -320,6 +322,8 @@ public final class StageCaptureHelper {
             tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
+        } else if ("review_violet_cave".equals(CAPTURE_STAGE)) {
+            tickStageVioletCave(mc, server, t);  // material session: violet-blue Ember cave rock, after then before
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
@@ -9223,6 +9227,80 @@ public final class StageCaptureHelper {
     private static int ssrGround(ServerLevel level, double x, double z) {
         level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    // 材質 session：Ember 門後的紫藍色岩洞（MCSLIME_CAPTURE_STAGE=review_violet_cave，參照 SR2 9:09:38 t=32978）。
+    // 一條 13 寬 × 9 高、往北 26 格的彎曲隧道：牆以 ev_cave_plate_rock_violet 為主，夾 ember_boulder_rock_violet 的圓塊，
+    // 洞頂 ember_boulder_rock_dark_violet。外殼兩格厚，不透天光，只用看不見的 light 方塊（11 級）照明。
+    // 先拍紫藍版三張，再把三種岩石換回原本的熔岩谷岩石，同一個機位再拍三張（改前／改後）。
+    private static final String[][] VC_SWAP = {
+            {"ev_cave_plate_rock_violet", "ev_cave_plate_rock"},
+            {"ember_boulder_rock_violet", "ember_boulder_rock"},
+            {"ember_boulder_rock_dark_violet", "ember_boulder_rock_dark"}};
+
+    private static void tickStageVioletCave(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var plate = b.apply("ev_cave_plate_rock_violet");
+                var boulder = b.apply("ember_boulder_rock_violet");
+                var dark = b.apply("ember_boulder_rock_dark_violet");
+                var light = net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15);
+                int[][] blobs = {{-6, 2, -3}, {6, 3, -8}, {-5, 5, -13}, {5, 1, -17}, {-6, 3, -21}, {4, 6, -2}, {0, 8, -11}};
+                for (int z = -24; z <= 6; z++) {
+                    double rx = 6.0 + 1.3 * Math.sin(z * 0.37), ry = 4.4 + 0.7 * Math.cos(z * 0.29), cx = 1.2 * Math.sin(z * 0.21);
+                    for (int x = -11; x <= 11; x++) for (int y = -2; y <= 11; y++) {
+                        double ex = (x - cx) / rx, ey = (y - 4.0) / ry;
+                        boolean inside = y >= 0 && z <= 4 && z >= -22 && ex * ex + ey * ey < 1.0;
+                        var pos = new BlockPos(x, g + y, z);
+                        if (inside) { lv.setBlock(pos, air, 2); continue; }
+                        var s = y >= 6 ? dark : plate;
+                        for (int[] bl : blobs) {
+                            double dx = x - bl[0], dy = y - bl[1], dz = z - bl[2];
+                            if (dx * dx + dy * dy * 1.4 + dz * dz < 6.5) s = boulder;
+                        }
+                        lv.setBlock(pos, s, 2);
+                    }
+                }
+                for (int z = -21; z <= 3; z += 3) for (int x : new int[] {-3, 0, 3}) lv.setBlock(new BlockPos(x, g + (x == 0 ? 6 : 2), z), light, 2);
+            });
+        }
+        String[] vcTag = {"", "_before"};
+        for (int k = 0; k < 2; k++) {
+            int o = k * 230;
+            if (t == 50 + o) setCamera(server, 0.5, gy + 2.6, 3.5, 180.0F, 2.0F);
+            if (t == 110 + o) grab(mc, "vc_1_tunnel" + vcTag[k] + ".png");
+            if (t == 120 + o) setCamera(server, 1.5, gy + 2.4, -6.5, 90.0F, 4.0F);
+            if (t == 170 + o) grab(mc, "vc_2_wall" + vcTag[k] + ".png");
+            if (t == 180 + o) {
+                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "effect give @a minecraft:night_vision infinite 0 true"));
+                setCamera(server, 0.5, gy + 2.6, 3.5, 180.0F, 2.0F);
+            }
+            if (t == 230 + o) grab(mc, "vc_3_tunnel_nv" + vcTag[k] + ".png");
+            if (t == 236 + o) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    "effect clear @a minecraft:night_vision"));
+        }
+        if (t == 240) server.execute(() -> {
+            var lv = server.overworld();
+            int g = groundY;
+            for (String[] sw : VC_SWAP) {
+                var from = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(sw[0]));
+                var to = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(sw[1])).defaultBlockState();
+                for (int z = -24; z <= 6; z++) for (int x = -11; x <= 11; x++) for (int y = -2; y <= 11; y++) {
+                    var pos = new BlockPos(x, g + y, z);
+                    if (lv.getBlockState(pos).is(from)) lv.setBlock(pos, to, 2);
+                }
+            }
+        });
+        if (t == 520) mc.stop();
     }
 
     // 材質 session：熔岩深處的暖色洞穴岩（L1 #93 第 12 輪）。每一格：傳送到熔岩區中心，找最近一片朝空氣的目標牆面，

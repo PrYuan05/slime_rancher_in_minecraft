@@ -671,6 +671,12 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> EV_CAVE_PLATE_ROCK = BLOCKS.registerSimpleBlock("ev_cave_plate_rock",
             p -> p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EV_CAVE_PLATE_ROCK_VIOLET = BLOCKS.registerSimpleBlock("ev_cave_plate_rock_violet",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_BOULDER_ROCK_VIOLET = BLOCKS.registerSimpleBlock("ember_boulder_rock_violet",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_BOULDER_ROCK_DARK_VIOLET = BLOCKS.registerSimpleBlock("ember_boulder_rock_dark_violet",
+            p -> p.mapColor(MapColor.TERRACOTTA_BLUE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> PB_CAVE_ICE_ROCK = BLOCKS.registerSimpleBlock("pb_cave_ice_rock",
             p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> PB_CAVE_ICE_FLOOR = BLOCKS.registerSimpleBlock("pb_cave_ice_floor",
