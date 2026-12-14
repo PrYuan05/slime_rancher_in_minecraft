@@ -89,13 +89,13 @@ final class LabyrinthGateway {
      * already rock gets {@code rock}, so the pit stays closed.
      */
     static void walkway(StoryStructureBuilder.TemplateGrid g, int cx, int floor, int gateZ, int doorZ, int x0, int x1,
-                        String floorBlock, String rock) {
+                        String floorBlock, String rock, RainbowArch.Style style) {
         int plinthNear = gateZ - RainbowArch.REACH_D, plinthFar = gateZ + RainbowArch.REACH_D + 1;
         java.util.List<int[]> sunk = new java.util.ArrayList<>();
         for (int z = 0; z < doorZ; z++) for (int x = x0; x <= x1; x++) {
             if (!floorBlock.equals(g.idAt(x, floor, z)) || !"minecraft:cave_air".equals(g.idAt(x, floor + 1, z))) continue;
             int off = Math.abs(x - cx);
-            boolean plinth = off <= RainbowArch.PLINTH_A && z >= plinthNear && z <= plinthFar;
+            boolean plinth = off <= style.plinthA && z >= plinthNear && z <= plinthFar;
             boolean way = off <= 2 && z > plinthFar;
             if (plinth || way) {
                 if (way) g.set(x, floor, z, off == 2 ? RUIN_WEATHERED : RUIN_DRESSED);
@@ -122,16 +122,36 @@ final class LabyrinthGateway {
             KEY = "mcslime:chiseled_labyrinth_brick";
 
     /**
-     * The rainbow gate ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
-     * pads on level {@code y} in its opening carrying {@code pad}, the rainbow lit by {@code gate}, {@code lamp} (a
-     * lantern block id: warm in Ember, cool in Starlight) hung under the lintel's ends and standing before the
-     * pillars; behind it, the {@link #halo}.
+     * The portal frame ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
+     * pads on level {@code y} in its opening carrying {@code pad}, the curtain lit by {@code gate}, {@code lamp} (a
+     * lantern block id: warm in Ember, cool in Starlight; SR2's capsule lamps, until that block lands) hung on chains
+     * under the lintel; behind it, the {@link #halo}.
      */
-    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp) {
+    /** A lamp block that mounts on a wall (FACING out of it) rather than standing or hanging, like #122's capsule lamp. */
+    static boolean isWallLamp(String lamp) {
+        return lamp.contains("capsule_lamp");
+    }
+
+    private static String wallLamp(String lamp, int ox, int oz) {
+        return lamp + "[facing=" + (ox > 0 ? "east" : ox < 0 ? "west" : oz > 0 ? "south" : "north") + "]";
+    }
+
+    private static boolean openOrNull(String id) {
+        return id == null || StoryStructureBuilder.isOpen(id);
+    }
+
+    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp,
+                     RainbowArch.Style style) {
         String axis = RainbowArch.veilAxis(fx, fz);
-        for (RainbowArch.Cell c : RainbowArch.cells()) {
+        // a wall lamp (#122's capsule lamp) cannot hang: each lamp goes on the nearest wall instead, facing out of it
+        boolean wall = isWallLamp(lamp);
+        java.util.List<int[]> hung = new java.util.ArrayList<>();
+        for (RainbowArch.Cell c : RainbowArch.cells(style)) {
             int[] o = RainbowArch.offset(c, fx, fz);
             int px = x + o[0], py = y + o[1], pz = z + o[2];
+            // the outer lamps past the pillars hang only where the hall is open: not in its rock wall
+            if ((c.part() == RainbowArch.Part.HANG || c.part() == RainbowArch.Part.CHAIN) && Math.abs(c.a()) > style.jambA
+                    && g.idAt(px, py, pz) != null && !StoryStructureBuilder.isOpen(g.idAt(px, py, pz))) continue;
             switch (c.part()) {
                 case CLEAR -> g.set(px, py, pz, "minecraft:cave_air");
                 case MAIN -> g.set(px, py, pz, MAIN);
@@ -148,7 +168,13 @@ final class LabyrinthGateway {
                 case PAVE -> g.set(px, py, pz, MAIN);
                 case PAVE_EDGE -> g.set(px, py, pz, RING);
                 case LAMP -> g.set(px, py, pz, lamp + "[hanging=false,waterlogged=false]");
-                case HANG -> g.set(px, py, pz, lamp + "[hanging=true,waterlogged=false]");
+                case HANG -> {
+                    if (wall) hung.add(new int[]{px, py, pz, Integer.signum(c.d()) * fx, Integer.signum(c.d()) * fz});
+                    else g.set(px, py, pz, lamp + "[hanging=true,waterlogged=false]");
+                }
+                case CHAIN -> { if (!wall) g.set(px, py, pz, "minecraft:iron_chain[axis=y,waterlogged=false]"); }
+                case CORBEL -> g.set(px, py, pz, RING + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
+                        + ",half=top,shape=straight,waterlogged=false]");
                 case VEIL -> {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
@@ -156,14 +182,43 @@ final class LabyrinthGateway {
                     g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(c.h())
                             + ",side=" + !RainbowArch.walkThrough(c.a(), c.h()) + "]", v);
                 }
-                case PAD -> g.set(px, py, pz, "mcslime:story_portal", pad.copy());
+                case PAD -> {   // no light shaft out of these pads: SR2's curtain has none (user: 白光柱要拿掉)
+                    CompoundTag p = pad.copy();
+                    p.putBoolean("NoBeam", true);
+                    g.set(px, py, pz, "mcslime:story_portal", p);
+                }
             }
         }
-        curtain(g, x, y, z, fx, fz, gate);
+        // (the old arch's rainbow ran on past its frame across the hall: SR2's prism curtain fills only the frame's
+        // opening, 7:40:36 and 9:10:14, so {@link #curtain} is no longer laid)
         halo(g, x, y, z, fx, fz);
+        // the frame's lamps on its jambs' faces, under the lintel where the chains hung: from the hanging place in
+        // toward the frame until a frame block is behind
+        for (int[] h : hung)
+            for (int k = 0; k <= 2; k++) {
+                int lx = h[0] - k * h[3], lz = h[2] - k * h[4];
+                if (!openOrNull(g.idAt(lx, h[1], lz))) break;
+                if (!openOrNull(g.idAt(lx - h[3], h[1], lz - h[4]))) {
+                    g.set(lx, h[1], lz, wallLamp(lamp, h[3], h[4]));
+                    break;
+                }
+            }
         // two more lamps hung from the room's ceiling, 4 out either side, so the room and the way out are lit
         for (int side : new int[]{-2, 2}) {
             int ax = -fz * side + 4 * fx, az = fx * side + 4 * fz;
+            if (wall) {   // on the hall's side wall instead, out from there across the hall, 3 up
+                int sx = -fz * Integer.signum(side), sz = fx * Integer.signum(side);
+                for (int out = 1; out <= 20; out++) {
+                    int lx = x + ax + sx * out, lz = z + az + sz * out;
+                    String here = g.idAt(lx, y + 3, lz), next = g.idAt(lx + sx, y + 3, lz + sz);
+                    if (!openOrNull(here)) break;
+                    if (next != null && !StoryStructureBuilder.isOpen(next) && !next.contains("lichen") && !next.contains("vine")) {
+                        g.set(lx, y + 3, lz, wallLamp(lamp, -sx, -sz));
+                        break;
+                    }
+                }
+                continue;
+            }
             for (int h = 5; h <= 14; h++) {
                 String above = g.idAt(x + ax, y + h, z + az);
                 if (above == null || StoryStructureBuilder.isOpen(above) || above.contains("lichen")) continue;
@@ -178,6 +233,19 @@ final class LabyrinthGateway {
             int toward = Integer.signum(acrossX ? z - d[2] : x - d[0]);
             if (toward == 0) continue;
             for (int s : new int[]{-1, 1}) {
+                if (wall) {   // on the door's wall beside it, 2 up, facing the arch
+                    int tx = acrossX ? 0 : toward, tz = acrossX ? toward : 0;
+                    wallSearch:
+                    for (int a = 2; a <= 4; a++) for (int h = 2; h >= 1; h--) for (int out = 1; out <= 2; out++) {
+                        int lx = d[0] + (acrossX ? s * a : out * tx), lz = d[2] + (acrossX ? out * tz : s * a), ly = d[1] + h;
+                        String here = g.idAt(lx, ly, lz), behind = g.idAt(lx - tx, ly, lz - tz);   // a lamp takes a lichen's place
+                        if (!(openOrNull(here) || here.contains("glow_lichen")) || behind == null || StoryStructureBuilder.isOpen(behind)
+                                || behind.contains("plort_door") || behind.contains("lichen") || behind.contains("vine")) continue;
+                        g.set(lx, ly, lz, wallLamp(lamp, tx, tz));
+                        break wallSearch;
+                    }
+                    continue;
+                }
                 search:
                 for (int out = 1; out <= 3; out++) for (int a = 2; a <= 3; a++) for (int h = 0; h <= 1; h++) {
                     int lx = d[0] + (acrossX ? s * a : toward * out), lz = d[2] + (acrossX ? toward * out : s * a), ly = d[1] + h;
