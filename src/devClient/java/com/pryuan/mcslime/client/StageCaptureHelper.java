@@ -6966,11 +6966,14 @@ public final class StageCaptureHelper {
                 // the Lava arrival cave's spout from the side (south, below its axis); the great cave's broken grey-blue bridge
                 {306, 76, 236, 310, 78.5, 225.5}, {319, 70, 9.5, 312.5, 60, 9.5},
                 // the arrival cave's lava statue and its basins, three-quarter front
-                {299, 82, 226.5, 290.5, 79.5, 226.5}};
+                {299, 82, 226.5, 290.5, 79.5, 226.5},
+                // side close-ups of the live spouts: the great cave's, the arrival cave's, the statue's mouth
+                {299, 70.5, 9.5, 293.5, 70, 6.5}, {305, 79.5, 230.5, 309.5, 78, 225.5}, {294, 80, 231, 291.5, 79, 226.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
                 "lava_pipe_bridge", "lava_spout_pipe",
-                "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue"};
+                "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue",
+                "lava_spout_close", "lava_arrival_spout_close", "lava_statue_side"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
