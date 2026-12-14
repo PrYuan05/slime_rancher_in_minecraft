@@ -1364,11 +1364,20 @@ public final class LabyrinthLayout {
      * lower row. The source fills the mouth and trough on a floor between two curbs; it spills off the trough's end and
      * falls {@code drop} cells. Null outside it.
      */
-    static Mat spoutChannel(int du, int dvm, int dh, int drop, Mat src, Mat fall, Mat curb) {
+    /**
+     * The spouts' curbs (user: 「熔岩管水閘口兩側的擋邊可以不要是完整方塊或者讓他透明嗎?」): clear glass by default, so the
+     * curbs all but vanish and the fluid still runs only forward; {@code MCSLIME_CURB_VARIANT=slab} gives the trim's bottom
+     * slab instead (version B, for the comparison shots: flowing fluid never enters a slab, only a water source could
+     * waterlog one). The statue's stair keeps its brick walls.
+     */
+    static final Mat SPOUT_CURB = "slab".equalsIgnoreCase(System.getenv("MCSLIME_CURB_VARIANT")) ? Mat.SLAB : Mat.GLASS;
+
+    static Mat spoutChannel(int du, int dvm, int dh, int drop, Mat src, Mat fall, Mat floor) {
+        Mat curb = SPOUT_CURB;
         boolean in = du == 0 || du == 1, side = du == -1 || du == 2;
         if (dvm == 0 || dvm == 1) {
             if (in && dh == 0) return src;
-            if ((in || side) && dh == -1) return curb;                                       // the trough's floor
+            if ((in || side) && dh == -1) return floor;                                      // the trough's floor (the zone's trim)
             if (side && dh == 0) return curb;                                                // its curbs
             return null;
         }
@@ -1495,8 +1504,9 @@ public final class LabyrinthLayout {
     private static boolean cavePool(int u, int v, int x, int z, double W, boolean lava, int seed) {
         if (u * u + v * v <= 20 || u > 26 || Math.abs(v) > W - 2) return false;
         if (lava && Math.abs(v) < 3) return false;                                // the path stays dry by the lava
-        // no cave pool within 3 of the statue's stair or the spout's trough: it would read as their lava spilling sideways
-        if (lava && (near(u, v, STATUE_U - 1, STATUE_U + 1, STATUE_V - 1, STATUE_V + 8, 3)
+        // no cave pool within 5 of the statue's stair or 3 of the spout's trough: it would read as their lava spilling
+        // sideways (at 3 a pool 4 off the stair still looked like it touched in the oblique shot)
+        if (lava && (near(u, v, STATUE_U - 1, STATUE_U + 1, STATUE_V - 1, STATUE_V + 8, 5)
                 || near(u, v, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, 3))) return false;
         return noise2(x / 6.0, z / 6.0, seed + 4) > (lava ? 0.5 : 0.56);
     }
