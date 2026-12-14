@@ -304,6 +304,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
         m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
+        m.put(Mat.CLAY_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());   // L6 Strand court planter
+        m.put(Mat.BRASS, McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState());   // L6 Strand court door rings (#136)
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -514,6 +516,50 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, l.floor() + 1, z), bloom.defaultBlockState()
                         .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
             }
+        // L6 routes A4: the windmill towers' hubs, the blades scaled to the tower. A block entity block set straight into
+        // a proto chunk needs the same DUMMY entry WorldGenRegion.setBlock leaves, or the chunk never makes its entity.
+        BlockState hubBlock = McSlimeBlocks.LABYRINTH_WINDMILL_HUB.get().defaultBlockState();
+        for (LabyrinthLayout.WindmillHub h : layout.windmillHubs()) {
+            if (h.x() - bx < 0 || h.x() - bx > 15 || h.z() - bz < 0 || h.z() - bz > 15) continue;
+            pos.set(h.x(), h.y(), h.z());
+            chunk.setBlockState(pos, hubBlock.setValue(com.pryuan.mcslime.block.LabyrinthWallMountBlock.FACING, dir(h.facing()))
+                    .setValue(com.pryuan.mcslime.block.LabyrinthWindmillHubBlock.SCALE, h.scale()));
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("x", h.x()); tag.putInt("y", h.y()); tag.putInt("z", h.z());
+            tag.putString("id", "DUMMY");
+            chunk.setBlockEntityNbt(tag);
+        }
+        // L6: the Strand court's bounce blooms (its jump route), each block its quarter of the 2 x 2
+        for (int[] b : layout.strandBlooms())
+            for (int i = 0; i < 4; i++) {
+                int x = b[0] + i % 2, z = b[2] + i / 2;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, b[1], z), bloom.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
+            }
+        // L6: the Strand court's brass hoops round its towers and column (#136), each band turned to the wall beside it
+        Block band = McSlimeBlocks.LABYRINTH_BRASS_BAND.get();
+        for (int[] b : layout.strandBands()) {
+            if (b[0] - bx < 0 || b[0] - bx > 15 || b[2] - bz < 0 || b[2] - bz > 15) continue;
+            BlockState st = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.hoopState(band, new BlockPos(b[0], b[1], b[2]), p -> {
+                Mat w = layout.column(p.getX(), p.getZ())[p.getY()];
+                return w != null && w.supports();
+            });
+            if (st != null) chunk.setBlockState(pos.set(b[0], b[1], b[2]), st);
+        }
+        // L6: the Strand court's round brass frames (#136), every cell of the ring that falls in this chunk
+        for (int[] r : layout.strandRings()) {
+            Direction facing = dir(LabyrinthLayout.Dir.values()[r[3]]);
+            com.pryuan.mcslime.block.LabyrinthBrassRingBlock ring = McSlimeBlocks.labyrinthBrassRing(r[4]);
+            BlockPos bl = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(new BlockPos(r[0], r[1], r[2]), facing, r[4]);
+            java.util.List<int[]> cs = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cells(r[4]);
+            for (int i = 0; i < cs.size(); i++) {
+                BlockPos p = com.pryuan.mcslime.block.BrassFrameGeometry.offset(bl, facing, cs.get(i)[0], cs.get(i)[1]);
+                if (p.getX() - bx < 0 || p.getX() - bx > 15 || p.getZ() - bz < 0 || p.getZ() - bz > 15) continue;
+                chunk.setBlockState(p, ring.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, facing)
+                        .setValue(ring.cellProperty(), i));
+            }
+        }
     }
 
     /** In this chunk and air in the layout. */

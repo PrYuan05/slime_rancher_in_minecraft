@@ -301,6 +301,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_CLOUD_WHITE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CLOUD_MIST_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CLOUD_SHADE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WINDMILL_HUB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_WALL_ITEM.get());
@@ -375,6 +376,15 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_PIPE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_RING_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_BEND_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_BLOCK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_BAND_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D2_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D3_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D4_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRASS_RING_D5_ITEM.get());
                         out.accept(McSlimeItems.GIANT_LILY_PAD_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_ITEM.get());
