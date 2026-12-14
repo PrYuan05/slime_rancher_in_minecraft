@@ -3926,7 +3926,7 @@ public final class LabyrinthLayout {
     /**
      * The temple (SR2 2036-2038): a round drum 19 across on a podium 7 high, its walls 11 high over the podium in the
      * pink ashlar, a cornice and a flat roof (its dome is not in the footage); on the north a porch on two columns over
-     * the round door (round 3: a brass ring 7 across round a green copper leaf 5 across, so it reads round in blocks;
+     * the round door (round 4: a crest ring d7 round a green copper leaf set back in a rounded hole, so it reads round in blocks;
      * SR2's is about 3 across) and 7 steps down to the path; two cypresses east of it.
      */
     private static Mat scTempleCell(int x, int y, int z) {
