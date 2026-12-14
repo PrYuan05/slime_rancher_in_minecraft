@@ -6972,13 +6972,15 @@ public final class StageCaptureHelper {
                 // the Waterworks arrival cave's three sluices from across the cave, its portal head-on from the cave
                 // (nothing in front of it), and each sluice close from the side
                 {-149, 85, 434.5, -129, 87, 434.5}, {-140, 84, 432, -140, 82, 450},
-                {-134, 87, 441.5, -129.5, 86, 437.5}, {-134, 87, 438.5, -129.5, 86, 434.5}, {-134, 87, 435.5, -129.5, 86, 431.5}};
+                {-134, 87, 441.5, -129.5, 86, 437.5}, {-134, 87, 438.5, -129.5, 86, 434.5}, {-134, 87, 435.5, -129.5, 86, 431.5},
+                // all three sluices at once, ~8 out and ~45 degrees to the wall: rings, openings and falls in one frame
+                {-135, 88, 441, -129.5, 85.5, 434.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
                 "lava_pipe_bridge", "lava_spout_pipe",
                 "lava_arrival_spout", "lava_broken_bridge", "lava_arrival_statue",
                 "lava_spout_close", "lava_arrival_spout_close", "lava_statue_side",
-                "water_sluices", "water_portal_front", "water_sluice1_side", "water_sluice2_side", "water_sluice3_side"};
+                "water_sluices", "water_portal_front", "water_sluice1_side", "water_sluice2_side", "water_sluice3_side", "water_sluices_45"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
