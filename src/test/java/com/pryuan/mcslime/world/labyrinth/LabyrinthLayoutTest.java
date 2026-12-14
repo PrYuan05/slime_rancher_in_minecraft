@@ -600,8 +600,9 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ windmills
 
     /**
-     * L6 routes A4 (user decision 4): windmill towers on the distant arcades' crowns, only the masonry. Each leaves its
-     * hub cell empty in front of a bronze axle housing, facing into the Sky, for the windmill hub block's renderer.
+     * L6 routes A4 (user decision 4; on #131 「燈塔的尺寸要非常大 同時葉片也要轉」): landmark windmill towers on the distant
+     * arcades' crowns. Each leaves its hub cell empty in front of a bronze axle housing, facing into the Sky, for the
+     * windmill hub block, whose scaled blades sweep a disc clear of masonry.
      */
     @Test
     void theDistantArcadesCarryWindmillTowersWithAnEmptyHubCell() {
@@ -610,10 +611,13 @@ class LabyrinthLayoutTest {
         assertTrue(hubs.size() >= 4, "windmills " + hubs.size());
         for (var h : hubs) {
             facings.add(h.facing());
-            assertTrue(h.y() + 5 < LabyrinthLayout.HEIGHT, "the blades fit under the top: " + h);
+            assertTrue(h.y() + h.reach() < LabyrinthLayout.HEIGHT, "the blades fit under the top: " + h);
+            assertTrue(h.reach() >= 3 * LabyrinthLayout.WINDMILL_R, "the blades span 3-4 times the tower's width: " + h);
+            assertTrue(LabyrinthLayout.WINDMILL_H >= 2 * 22, "the towers are landmarks, 2-3 times the first draft's 22: " + h);
             assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
             assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
-            int cx = h.x() - 4 * h.facing().dx, cz = h.z() - 4 * h.facing().dz;
+            int o = LabyrinthLayout.WINDMILL_HOUSING + 1;
+            int cx = h.x() - o * h.facing().dx, cz = h.z() - o * h.facing().dz;
             assertEquals(Mat.ASHLAR_TRIM, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1, cz), "the plinth on the arcade: " + h);
             assertNotNull(s.at(cx, LabyrinthLayout.DISTANT_TOP, cz), "the tower stands on the arcade's top: " + h);
             assertEquals(Mat.COPPER, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1 + LabyrinthLayout.WINDMILL_H, cz), "the finial: " + h);

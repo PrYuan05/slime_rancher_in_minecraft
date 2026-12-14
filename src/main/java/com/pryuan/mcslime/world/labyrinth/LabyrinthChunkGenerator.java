@@ -514,6 +514,19 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, l.floor() + 1, z), bloom.defaultBlockState()
                         .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
             }
+        // L6 routes A4: the windmill towers' hubs, the blades scaled to the tower. A block entity block set straight into
+        // a proto chunk needs the same DUMMY entry WorldGenRegion.setBlock leaves, or the chunk never makes its entity.
+        BlockState hubBlock = McSlimeBlocks.LABYRINTH_WINDMILL_HUB.get().defaultBlockState();
+        for (LabyrinthLayout.WindmillHub h : layout.windmillHubs()) {
+            if (h.x() - bx < 0 || h.x() - bx > 15 || h.z() - bz < 0 || h.z() - bz > 15) continue;
+            pos.set(h.x(), h.y(), h.z());
+            chunk.setBlockState(pos, hubBlock.setValue(com.pryuan.mcslime.block.LabyrinthWallMountBlock.FACING, dir(h.facing()))
+                    .setValue(com.pryuan.mcslime.block.LabyrinthWindmillHubBlock.SCALE, h.scale()));
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("x", h.x()); tag.putInt("y", h.y()); tag.putInt("z", h.z());
+            tag.putString("id", "DUMMY");
+            chunk.setBlockEntityNbt(tag);
+        }
     }
 
     /** In this chunk and air in the layout. */
