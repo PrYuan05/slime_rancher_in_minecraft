@@ -157,9 +157,7 @@
   },
   "features": [
     [],
-    [
-      "minecraft:lake_lava_underground"
-    ],
+    [],
     [
       "minecraft:amethyst_geode",
       "mcslime:rainbow_calcite_arch"
@@ -204,9 +202,7 @@
       "minecraft:disk_gravel"
     ],
     [],
-    [
-      "minecraft:spring_lava"
-    ],
+    [],
     [
       "minecraft:glow_lichen",
       "minecraft:brown_mushroom_normal",
