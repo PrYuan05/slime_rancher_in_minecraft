@@ -491,7 +491,7 @@ public final class StoryStructureBuilder implements DataProvider {
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
         LabyrinthGateway.arch(g, cx, base + 1, 5, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
-                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:lantern",
+                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:soul_lantern",   // no warm light in the violet cave
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER);   // SR2 9:10:14: the wide stepped opening
         LabyrinthGateway.lichen(g, (int) c - 7, base + 2, 0, (int) c + 7, base + 14, 14, 0xA4C5L, 0.2);
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
@@ -606,12 +606,15 @@ public final class StoryStructureBuilder implements DataProvider {
 
     /**
      * SR2 9:09:38 (t=32978): the cave behind the Ember gate is purple-blue (user: 照 SR2 改成紫藍色, close to Ember
-     * Valley's own). Ember Valley's own stones only: the hall's faces (rock next to its air, z 0-11) stay mostly the
-     * cave plate rock (hue 261) with patches of the dark boulder rock (257) and a few of the light one (274), and the
-     * hall is lit from hidden lights under its roof so the colour reads instead of going black.
+     * Valley's own). The hall's faces (rock next to its air, z 0-11) take #134's violet variants of Ember Valley's
+     * rocks: the violet cave plate rock on most of them (about 80%), the dark violet boulder rock on the roof and in
+     * the deep ends (the back wall and the wing ends), a few patches of the light violet boulder rock. The rest of
+     * Ember Valley keeps its own rocks. Lit only by a few hidden lights low in the hall: block light is warm and turns
+     * the violet into a dull purple, so no lanterns or torches in here and as little light as still shows the colour.
      */
     private static void evPurpleHall(TemplateGrid g, int n, int h) {
         int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        int cx = n / 2;
         for (int x = 0; x < n; x++) for (int y = 0; y < h; y++) for (int z = 0; z <= 11; z++) {
             String id = g.idAt(x, y, z);
             if (!"mcslime:ev_cave_plate_rock".equals(id) && !"mcslime:ember_ash_rock".equals(id)) continue;
@@ -619,26 +622,26 @@ public final class StoryStructureBuilder implements DataProvider {
             for (int[] d : side) if ("minecraft:cave_air".equals(g.idAt(x + d[0], y + d[1], z + d[2]))) face = true;
             if (!face) continue;
             double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
-            g.set(x, y, z, v > 0.18 ? "mcslime:ember_boulder_rock_dark" : v < -0.45 ? "mcslime:ember_boulder_rock" : "mcslime:ev_cave_plate_rock");
+            boolean roof = "minecraft:cave_air".equals(g.idAt(x, y - 1, z)) && y >= 16;
+            boolean deep = z <= 1 || Math.abs(x - cx) >= 13;
+            g.set(x, y, z, roof && v > -0.3 || deep && v > 0.15 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
         }
-        // lights low in the hall too, 3 over its floor every 4 blocks (round 3: the roof lights alone, 15 up, left the
-        // floor, the trees and the flowers black in the shots)
-        for (int x = 1; x < n; x += 4) for (int z = 1; z <= 11; z += 3) {
+        // a few hidden lights 3 over the hall's floor, every 7 blocks in two rows (round 4: fewer and dimmer than
+        // round 3's level 15 every 4 and the roof lights, which washed the violet out)
+        for (int x = 2; x < n; x += 7) for (int z : new int[]{3, 9}) {
             for (int y = 3; y < h - 4; y++) {
                 if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(g.idAt(x, y - 1, z))) continue;
-                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=15]");
-                break;
-            }
-        }
-        // lights: under the roof every 5 blocks, 2 below the highest air in the column
-        for (int x = 2; x < n; x += 5) for (int z = 1; z <= 11; z += 5) {
-            for (int y = h - 1; y > 6; y--) {
-                if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) continue;
-                if ("minecraft:cave_air".equals(g.idAt(x, y - 2, z))) g.set(x, y - 2, z, "minecraft:light[level=12]");
+                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=" + EV_HALL_LIGHT + "]");
                 break;
             }
         }
     }
+
+    /** #134's violet Ember rocks, for the cave behind the Ember gate only. */
+    static final String EV_ROCK_VIOLET = "mcslime:ev_cave_plate_rock_violet", EV_ROCK_VIOLET_LIGHT = "mcslime:ember_boulder_rock_violet",
+            EV_ROCK_VIOLET_DARK = "mcslime:ember_boulder_rock_dark_violet";
+    /** The hall's hidden lights' level: low, block light being warm. */
+    static final int EV_HALL_LIGHT = 11;
 
     /**
      * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
