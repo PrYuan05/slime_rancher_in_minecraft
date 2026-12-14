@@ -7581,6 +7581,14 @@ public final class StageCaptureHelper {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
             server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            // labyrinth_l1 (L6 shots and the rest) at a held Rainbow Island clock, as labyrinth_sky_light: MCSLIME_SL_TIME
+            // (12800 dusk, 18000 midnight); unset, the clock is left as it was (runs from the new world's start)
+            String tm = System.getenv("MCSLIME_SL_TIME");
+            if ("labyrinth_l1".equals(CAPTURE_STAGE) && tm != null && !tm.isBlank()) {
+                server.getCommands().performPrefixedCommand(src, "time set " + tm.trim());
+                server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+                McSlimeMod.LOGGER.info("[L1] clock held at {}", tm.trim());
+            }
         });
         if (System.getenv("MCSLIME_STRAND_JUMP") != null && "labyrinth_l1".equals(CAPTURE_STAGE)) { tickStrandJump(mc, server, t); return; }
         if (t < 20) return;
