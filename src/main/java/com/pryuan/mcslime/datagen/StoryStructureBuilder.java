@@ -609,13 +609,12 @@ public final class StoryStructureBuilder implements DataProvider {
      * Valley's own). The hall's faces (rock next to its air, z 0-11) take #134's violet variants of Ember Valley's
      * rocks: the violet cave plate rock on most of them, the dark violet boulder rock on the roof only, a few patches of
      * the light violet boulder rock. The rest of Ember Valley keeps its own rocks. SR2's cave is a bright blue-violet with
-     * a blue glow in its depths: hidden lights (level 15) every 5 blocks over the whole floor and a few halfway up the
-     * walls, and a glowing patch of sea lanterns on the end wall of each wing (the mod has no blue glowing full block).
-     * No lanterns or torches in here.
+     * a blue glow in its depths, which is SR2's ambient light (user: 不用做): hidden lights (level 15) every 5 blocks over
+     * the whole floor and a few halfway up the walls, and plain violet rock on the wings' end walls. No lanterns or
+     * torches in here.
      */
     private static void evPurpleHall(TemplateGrid g, int n, int h) {
         int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        int cx = n / 2;
         for (int x = 0; x < n; x++) for (int y = 0; y < h; y++) for (int z = 0; z <= 11; z++) {
             String id = g.idAt(x, y, z);
             if (!"mcslime:ev_cave_plate_rock".equals(id) && !"mcslime:ember_ash_rock".equals(id)) continue;
@@ -626,45 +625,10 @@ public final class StoryStructureBuilder implements DataProvider {
             boolean roof = "minecraft:cave_air".equals(g.idAt(x, y - 1, z)) && y >= 16;
             g.set(x, y, z, roof && v > -0.3 ? EV_ROCK_VIOLET_DARK : v < -0.4 ? EV_ROCK_VIOLET_LIGHT : EV_ROCK_VIOLET);
         }
-        for (int sx : new int[]{-1, 1}) evDepthGlow(g, cx, sx, n);
         // hidden lights (round 5: bright, the colour needs the light): 3 over the floor every 5 blocks in two rows
         // across both wings, and every 10 blocks 7 over the floor, halfway up the walls
         for (int x = 2; x < n; x += 5) for (int z : new int[]{3, 8}) evHallLight(g, x, z, 3, h);
         for (int x = 4; x < n; x += 10) for (int z : new int[]{3, 9}) evHallLight(g, x, z, 7, h);
-    }
-
-    /**
-     * SR2's blue glow in the hall's depths (coordinator round 6: not a flat panel on the wall but light out of a deep
-     * crack): on the end wall of the wing on side {@code sx}, halfway up, an oval of the wall's face is cut back 1-2
-     * blocks with the sea lanterns at its bottom, deepest in the middle; at the oval's rim some of the face stays rock,
-     * irregularly, half closing the crack. The crack's own walls take the violet plate rock.
-     */
-    private static void evDepthGlow(TemplateGrid g, int cx, int sx, int n) {
-        List<int[]> open = new ArrayList<>();
-        for (int x = 0; x < n; x++) for (int y = 3; y <= 12; y++) for (int z = 1; z <= 10; z++) {
-            String id0 = g.idAt(x, y, z);
-            if (sx * (x - cx) < 14 || id0 == null || !id0.contains("violet")) continue;
-            if (!"minecraft:cave_air".equals(g.idAt(x - sx, y, z))) continue;   // the end wall's face, the air in front
-            double ey = (y - 7) / 2.6, ez = (z - 5.5) / 2.2, r = ey * ey + ez * ez;
-            if (r > 1.0) continue;
-            String b1 = g.idAt(x + sx, y, z), b2 = g.idAt(x + 2 * sx, y, z);
-            if (isOpenOrNull(b1) || isOpenOrNull(b2)) continue;   // never through the hill
-            if (r > 0.5 && GordoHomes.hash(0xE7D1L, x, y, z) < 0.5) continue;   // the rim, half closed
-            g.set(x, y, z, "minecraft:cave_air");
-            open.add(new int[]{x, y, z});
-            if (r < 0.3) {
-                g.set(x + sx, y, z, "minecraft:cave_air");
-                open.add(new int[]{x + sx, y, z});
-                g.set(x + 2 * sx, y, z, EV_DEPTH_GLOW);
-            } else g.set(x + sx, y, z, EV_DEPTH_GLOW);
-        }
-        int[][] side = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (int[] o : open) for (int[] d : side) {
-            int x = o[0] + d[0], y = o[1] + d[1], z = o[2] + d[2];
-            String id = g.idAt(x, y, z);
-            if (id == null || isOpen(id) || id.equals(EV_DEPTH_GLOW) || id.contains("violet")) continue;
-            g.set(x, y, z, EV_ROCK_VIOLET);
-        }
     }
 
     /** A hidden light {@code up} over the hall's floor in column (x, z), if that cell is the hall's air. */
@@ -683,8 +647,6 @@ public final class StoryStructureBuilder implements DataProvider {
     static final int EV_HALL_LIGHT = 15;
     /** How far out from the hall's middle the dead trees stand at least. */
     static final int EV_TREE_OUT = 7;
-    /** The glow in the hall's depths: the mod has no blue glowing full block. */
-    static final String EV_DEPTH_GLOW = "minecraft:sea_lantern";
 
     /**
      * SR2 9:09:38 (t=32978, the dark cave behind the Ember gate): bare charred trees standing in it and small
