@@ -385,6 +385,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_CLOUD_WHITE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cloud_white", McSlimeBlocks.LABYRINTH_CLOUD_WHITE);
     public static final DeferredItem<BlockItem> LABYRINTH_CLOUD_MIST_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cloud_mist", McSlimeBlocks.LABYRINTH_CLOUD_MIST);
     public static final DeferredItem<BlockItem> LABYRINTH_CLOUD_SHADE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cloud_shade", McSlimeBlocks.LABYRINTH_CLOUD_SHADE);
+    public static final DeferredItem<BlockItem> LABYRINTH_WINDMILL_HUB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_windmill_hub", McSlimeBlocks.LABYRINTH_WINDMILL_HUB);
     public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_stairs", McSlimeBlocks.LABYRINTH_DARK_BRICK_STAIRS);
     public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_slab", McSlimeBlocks.LABYRINTH_DARK_BRICK_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_wall", McSlimeBlocks.LABYRINTH_DARK_BRICK_WALL);
