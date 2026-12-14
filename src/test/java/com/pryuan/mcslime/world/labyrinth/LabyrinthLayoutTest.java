@@ -318,6 +318,15 @@ class LabyrinthLayoutTest {
         for (int[] c : layout.liveFluids()) for (int y = c[2] + 1; y <= c[3]; y++) {
             Mat m = s.at(c[0], y, c[1]);
             if ((m != Mat.LAVA && m != Mat.WATER) || !solid(s.at(c[0], y - 1, c[1]))) continue;
+            // user: 「一條圓弧水管」 - it runs in an open half-pipe: a trough piece under it and its arc walls both sides
+            assertTrue(s.at(c[0], y - 1, c[1]).name().startsWith("TROUGH_"),
+                    "the live source at " + c[0] + "," + y + "," + c[1] + " runs in the half-pipe: " + s.at(c[0], y - 1, c[1]));
+            int walls = 0;
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Mat n = s.at(c[0] + o[0], y, c[1] + o[1]);
+                if (n != null && n.name().startsWith("TROUGH_")) walls++;
+            }
+            assertTrue(walls >= 1, "the half-pipe's arc wall beside the live source at " + c[0] + "," + y + "," + c[1]);
             for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 int x = c[0] + o[0], z = c[1] + o[1];
                 Mat n = s.at(x, y, z);

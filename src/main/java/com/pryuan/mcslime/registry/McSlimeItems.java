@@ -448,6 +448,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe", McSlimeBlocks.LABYRINTH_PIPE);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_ring", McSlimeBlocks.LABYRINTH_PIPE_RING);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_BEND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_bend", McSlimeBlocks.LABYRINTH_PIPE_BEND);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_TROUGH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_trough", McSlimeBlocks.LABYRINTH_PIPE_TROUGH);
     public static final DeferredItem<BlockItem> GIANT_LILY_PAD_ITEM = ITEMS.registerSimpleBlockItem("giant_lily_pad", McSlimeBlocks.GIANT_LILY_PAD);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral_block", McSlimeBlocks.LABYRINTH_CORAL_BLOCK);
     public static final DeferredItem<BlockItem> LABYRINTH_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_coral", McSlimeBlocks.LABYRINTH_CORAL);
