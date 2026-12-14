@@ -619,6 +619,15 @@ public final class StoryStructureBuilder implements DataProvider {
             double v = GordoHomes.rough(0xE7C1L, x, y, z, 3.0);
             g.set(x, y, z, v > 0.18 ? "mcslime:ember_boulder_rock_dark" : v < -0.45 ? "mcslime:ember_boulder_rock" : "mcslime:ev_cave_plate_rock");
         }
+        // lights low in the hall too, 3 over its floor every 4 blocks (round 3: the roof lights alone, 15 up, left the
+        // floor, the trees and the flowers black in the shots)
+        for (int x = 1; x < n; x += 4) for (int z = 1; z <= 11; z += 3) {
+            for (int y = 3; y < h - 4; y++) {
+                if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(g.idAt(x, y - 1, z))) continue;
+                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=15]");
+                break;
+            }
+        }
         // lights: under the roof every 5 blocks, 2 below the highest air in the column
         for (int x = 2; x < n; x += 5) for (int z = 1; z <= 11; z += 5) {
             for (int y = h - 1; y > 6; y--) {
