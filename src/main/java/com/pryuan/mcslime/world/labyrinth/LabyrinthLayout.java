@@ -169,7 +169,9 @@ public final class LabyrinthLayout {
         // amber tuft, and the ember grass laid under a clump
         LAVA_PLANT, AMBER_TUFT, EMBER_TURF,
         // L6 Strand court: the red-brown planter by the plaza (SR2 2064; Ember Valley's red clay)
-        CLAY_RED;
+        CLAY_RED,
+        // L6 Strand court: the 材質 session's shared brass (#136) for the round door frames
+        BRASS;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -3773,6 +3775,27 @@ public final class LabyrinthLayout {
     final List<int[]> strandBlooms = new ArrayList<>();
 
     public List<int[]> strandBlooms() { return Collections.unmodifiableList(strandBlooms); }
+    /** The court's brass hoops (#136 labyrinth_brass_band, coordinator round 3): air cells {x, y, z} beside a tower or column. */
+    final List<int[]> strandBands = new ArrayList<>();
+    public List<int[]> strandBands() { return Collections.unmodifiableList(strandBands); }
+    /** The court's round brass frames (#136 labyrinth_brass_ring_d*): {bottom-middle x, y, z, facing (Dir ordinal), diameter}. */
+    final List<int[]> strandRings = new ArrayList<>();
+    public List<int[]> strandRings() { return Collections.unmodifiableList(strandRings); }
+
+    /** Every air cell at height {@code y} round a solid outline of {@code f} (its 8 neighbours) gets a brass band. */
+    private void scHoop(int cx, int cz, int y, int reach, Shape f) {
+        for (int x = cx - reach; x <= cx + reach; x++)
+            for (int z = cz - reach; z <= cz + reach; z++) {
+                if (f.at(x, y, z) != null) continue;
+                boolean touch = false;
+                for (int ax = -1; ax <= 1 && !touch; ax++)
+                    for (int az = -1; az <= 1 && !touch; az++) {
+                        Mat m = f.at(x + ax, y, z + az);
+                        touch = m != null && m.supports();
+                    }
+                if (touch) strandBands.add(new int[]{x, y, z});
+            }
+    }
 
     private void strandCourt() {
         // the tunnel and its bridge, read against the cave as L1 built it: rock stays rock except in the tunnel's lane
@@ -3785,6 +3808,9 @@ public final class LabyrinthLayout {
         add(SC_TOWER_B[0] - 6, SC_F, SC_TOWER_B[1] - 6, SC_TOWER_B[0] + 6, SC_F + 22, SC_TOWER_B[1] + 6, LabyrinthLayout::scTowerBCell);
         add(SC_GEM[0] - 6, SC_F, SC_GEM[1] - 6, SC_GEM[0] + 6, SC_F + 20, SC_GEM[1] + 6, LabyrinthLayout::scGemCell);
         add(SC_PLAZA[0] - 13, SC_F, SC_PLAZA[1] - 10, SC_PLAZA[0] + 13, SC_F + 16, SC_PLAZA[1] + 10, LabyrinthLayout::scPlazaCell);
+        for (int h : new int[]{4, 8, 12})                                          // the plaza column's brass hoops
+            scHoop(SC_PLAZA[0], SC_PLAZA[1], SC_F + h, 3, (x, y, z) -> Math.hypot(x - SC_PLAZA[0], z - SC_PLAZA[1]) <= 1.5 ? Mat.ASHLAR : null);
+        strandRings.add(new int[]{-173, SC_F + 6, 451, Dir.WEST.ordinal(), 5});      // the swirl emblem's ring
         add(-178, SC_F, 446, SC_EAST, SC_F + 11, 456, LabyrinthLayout::scSpoutCell);
         add(X0, SC_F - 1, 440, X1, SC_F + 5, 444, (x, y, z) -> {
             Mat[] col = was[x - X0][z - 440];
@@ -3808,6 +3834,8 @@ public final class LabyrinthLayout {
             int cx = m[0], cz = m[1];
             add(cx - 9, WALL_FOOT, cz - 9, cx + 9, SC_MILL_BASE + SC_MILL_H, cz + 9, (x, y, z) -> scMillCell(x - cx, y, z - cz));
             windmillHubs.add(new WindmillHub(cx + SC_MILL_HOUSING + 1, SC_MILL_BASE + SC_MILL_HUB_H, cz, Dir.EAST, SC_MILL_SCALE, SC_MILL_REACH));
+            for (int y : new int[]{50, 68, SC_MILL_BASE + 6, SC_MILL_BASE + 11, SC_MILL_BASE + 16})   // its brass hoops
+                scHoop(cx, cz, y, 9, (x, yy, z) -> scMillCell(x - cx, yy, z - cz));
         }
         // the jump route: the island's bloom, the discs, the top
         for (int i = 0; i < SC_ROUTE.length; i++) {
@@ -3863,7 +3891,7 @@ public final class LabyrinthLayout {
     /**
      * The temple (SR2 2036-2038): a round drum 19 across on a podium 7 high, its walls 11 high over the podium in the
      * pink ashlar, a cornice and a flat roof (its dome is not in the footage); on the north a porch on two columns over
-     * the round door (round 2: a bronze ring 7 across round a green copper leaf 5 across, so it reads round in blocks;
+     * the round door (round 3: a brass ring 7 across round a green copper leaf 5 across, so it reads round in blocks;
      * SR2's is about 3 across) and 7 steps down to the path; two cypresses east of it.
      */
     private static Mat scTempleCell(int x, int y, int z) {
@@ -3883,7 +3911,7 @@ public final class LabyrinthLayout {
         // the round door on the drum's flat north face, its middle 11 up: the ring stands a block proud of the wall
         double dd = Math.hypot(dx, h - 11);
         if (dz == -9 && h >= 8 && dd <= 2.3) return Mat.COPPER_ROOF;
-        if ((dz == -9 || dz == -10) && h >= 8 && dd > 2.3 && dd <= 3.3) return Mat.BRONZE;
+        if ((dz == -9 || dz == -10) && h >= 8 && dd > 2.3 && dd <= 3.3) return Mat.BRASS;
         if (porch) {
             if (h >= 1 && h <= 6) return Mat.PALE;
             if (h == 7) return Mat.PAVE;
@@ -3928,16 +3956,22 @@ public final class LabyrinthLayout {
         return h % 6 == 0 ? Mat.ASHLAR_TRIM : Mat.ASHLAR;
     }
 
-    /** Tower A (SR2 2040): 11 across, 28 high, an arched wooden door on the south with a small lit window each side. */
+    /**
+     * Tower A (SR2 2040): 11 across, 28 high; on the south a round-headed wooden door (the Sky's curved arch stones over
+     * a 3-wide opening, a wooden leaf set back behind it), on its east and west faces a small round-headed window, dark.
+     */
     private static Mat scTowerACell(int x, int y, int z) {
         int dx = x - SC_TOWER_A[0], dz = z - SC_TOWER_A[1], h = y - SC_F;
-        int adx = Math.abs(dx);
-        boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
-        if (dz == 5 && arch) return Mat.AIR;                                     // the door's reveal
-        if (dz == 4 && arch) return Mat.BRONZE;                                  // the wooden leaf
-        if (dz == 5 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.ASHLAR_TRIM;   // the arch
-        if (dz == 5 && dx == 0 && h == 5) return Mat.KEYSTONE;
-        if (dz == 4 && adx == 3 && (h == 4 || h == 5)) return Mat.LIGHT_WARM;     // the two small windows
+        WinPart door = win(dx, h - 1, 1, 3);
+        if (dz == 5 && h >= 1 && door != WinPart.OFF) {
+            if (door == WinPart.SILL) return null;
+            return door == WinPart.OPEN ? Mat.AIR : winStone(door, dx, 1, 0);
+        }
+        if (dz == 4 && h >= 1 && h <= 4 && Math.abs(dx) <= 1) return Mat.BRONZE;          // the wooden leaf
+        int ax = Math.abs(dx);
+        WinPart w = win(dz, h - 9, 1, 1);                                                    // the side windows
+        if (ax == 5 && w != WinPart.OFF) return w == WinPart.OPEN ? Mat.AIR : winStone(w, dz, 0, 1);
+        if (ax == 4 && Math.abs(dz) <= 1 && (w == WinPart.OPEN || w.head())) return Mat.DARK;   // dark inside
         return scTowerBody(dx, h, dz, 5.5, 28);
     }
 
@@ -3955,7 +3989,7 @@ public final class LabyrinthLayout {
 
     /**
      * The gem door (SR2 2066-2074) on a tower 9 across and 18 high north of the plaza: a round stone door 5 across set
-     * back in a bronze ring 7 across, a diamond of gem in its middle, three beads on the ring; over it, 13 up, the shell
+     * back in a brass ring 7 across, a diamond of gem in its middle, three beads on the ring; over it, 13 up, the shell
      * fan (2070-2080, 7 across, it does not turn).
      */
     private static Mat scGemCell(int x, int y, int z) {
@@ -3963,7 +3997,7 @@ public final class LabyrinthLayout {
         double d = Math.hypot(dx, h - cy);
         if (dz == 5 && h >= 1) {
             if (d <= 2.5) return Mat.AIR;                                                   // the door is set back
-            if (d <= 3.5) return (dx == 0 && h == cy + 3) || (Math.abs(dx) == 2 && h == cy + 2) ? Mat.LIGHT : Mat.BRONZE;
+            if (d <= 3.5) return (dx == 0 && h == cy + 3) || (Math.abs(dx) == 2 && h == cy + 2) ? Mat.LIGHT : Mat.BRASS;
             double f = Math.hypot(dx, h - 13);
             if (h == 13 && Math.abs(dx) <= 3) return Mat.BRONZE;                           // the fan's hinge
             if (h > 13 && f <= 3.2) {
@@ -4002,7 +4036,7 @@ public final class LabyrinthLayout {
         if (r <= 1.5 && h >= 1) {
             if (h > 14) return null;
             if (h == 14) return Mat.ASHLAR_TRIM;
-            return h == 4 || h == 8 || h == 12 ? Mat.COPPER : Mat.ASHLAR;
+            return Mat.ASHLAR;   // its hoops are brass bands (strandBands)
         }
         if (h == 0) return r < 4.5 ? Mat.PALE : r < 5.5 ? Mat.GOLD_FLOW : r < 7.5 ? Mat.GOLD_PALE : Mat.GOLD_FLOW;
         if (h == 1) return r < 2.5 ? Mat.GOLD_PALE : r < 3.5 ? Mat.GOLD_FLOW : r < 4.5 ? Mat.GOLD_PALE : Mat.AIR;
@@ -4010,22 +4044,20 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * The swirl spout (SR2 2044): a wall south of the bridge with a round swirl emblem 5 across on its face (round 2:
-     * a bronze ring round a 3 x 3 swirl of the two golds, SR2's is 2-3 across; round needs 5 in blocks); the water comes
-     * out of a mouth under the emblem and falls into a basin at the wall's foot.
+     * The swirl spout (SR2 2044): a wall south of the bridge with a round swirl emblem 5 across on its face (round 3:
+     * the 材質 session's brass ring d5 round it, strandRings; inside, set into the wall, an S in a dark gold on pale
+     * stone); the water comes out of a mouth under the emblem and falls into a basin at the wall's foot.
      */
     private static Mat scSpoutCell(int x, int y, int z) {
-        int h = y - SC_F;
+        int h = y - SC_F, dz = z - 451, dh = h - 8;
+        if (x == -173 && Math.abs(dz) <= 2 && Math.abs(dh) <= 2) return Mat.AIR;            // the ring's cells
+        if (x == -172 && Math.abs(dz) <= 1 && Math.abs(dh) <= 1) {
+            boolean s = dz == 0 || dh == 1 && dz == 1 || dh == -1 && dz == -1;
+            return s ? Mat.GOLD_FLOW : Mat.SKY_SMOOTH;                                       // the swirl
+        }
         if (x >= -172) {
             if (z < 448 || z > 454 || h < 1 || h > 10) return null;
             return h == 10 ? Mat.ASHLAR_TRIM : Mat.PALE;
-        }
-        int dz = z - 451, dh = h - 8;
-        double d = Math.hypot(dz, dh);
-        if (x == -173 && d <= 2.3) {
-            if (d > 1.5) return Mat.BRONZE;                                                  // the ring
-            boolean swirl = (dz == -1 && dh == 1) || (dz == 0 && dh == 1) || dz == 0 && dh == 0 || (dz == 1 && dh == -1) || (dz == 0 && dh == -1);
-            return swirl ? Mat.GOLD_FLOW : Mat.GOLD_PALE;                                   // an S of the darker gold
         }
         if (x == -173 && z == 451 && h == 5) return Mat.WATER;                              // the mouth under it
         if (x == -174 && z == 451 && h >= 1 && h <= 5) return Mat.FALL_WATER;
@@ -4043,7 +4075,6 @@ public final class LabyrinthLayout {
             double t = (double) (y - WALL_FOOT) / (SC_MILL_BASE - WALL_FOOT);
             double Rl = SC_MILL_FOOT_R + (R - SC_MILL_FOOT_R) * t;
             if (y == WALL_FOOT || y == WALL_FOOT + 1) return r <= Rl + 0.8 ? Mat.ASHLAR_TRIM : null;    // its foot
-            if (y == 50 || y == 68) return r <= Rl + 0.9 ? Mat.GOLD_PALE : null;                    // two gold bands
             if (y == 59 || y == 60) return r <= Rl + (y == 60 ? 1.6 : 0.8) ? Mat.ASHLAR_TRIM : null;  // a ledge at its middle
             if (r > Rl) return null;
             if (r <= Rl - 1) return Mat.PALE;
@@ -4055,7 +4086,6 @@ public final class LabyrinthLayout {
         if (dx == 0 && dz == 0 && h >= 24 && hh < 0) return Mat.BRONZE;                         // the mast on its crown
         if (h == 0) return r <= R + 1.5 ? Mat.ASHLAR_TRIM : null;
         if (h == 1) return r <= R + 0.6 ? Mat.ASHLAR_TRIM : null;
-        if (h == 6 || h == 11 || h == 16) return r <= R + 0.9 ? Mat.GOLD_PALE : null;          // the gold rings
         if (h == 19) return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
         if (h >= 20 && h <= 23) {
             double f = (h - 19.5) / 4.5;

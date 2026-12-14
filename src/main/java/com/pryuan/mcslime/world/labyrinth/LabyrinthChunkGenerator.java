@@ -305,6 +305,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
         m.put(Mat.CLAY_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());   // L6 Strand court planter
+        m.put(Mat.BRASS, McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState());   // L6 Strand court door rings (#136)
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -536,6 +537,29 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, b[1], z), bloom.defaultBlockState()
                         .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
             }
+        // L6: the Strand court's brass hoops round its towers and column (#136), each band turned to the wall beside it
+        Block band = McSlimeBlocks.LABYRINTH_BRASS_BAND.get();
+        for (int[] b : layout.strandBands()) {
+            if (b[0] - bx < 0 || b[0] - bx > 15 || b[2] - bz < 0 || b[2] - bz > 15) continue;
+            BlockState st = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.hoopState(band, new BlockPos(b[0], b[1], b[2]), p -> {
+                Mat w = layout.column(p.getX(), p.getZ())[p.getY()];
+                return w != null && w.supports();
+            });
+            if (st != null) chunk.setBlockState(pos.set(b[0], b[1], b[2]), st);
+        }
+        // L6: the Strand court's round brass frames (#136), every cell of the ring that falls in this chunk
+        for (int[] r : layout.strandRings()) {
+            Direction facing = dir(LabyrinthLayout.Dir.values()[r[3]]);
+            com.pryuan.mcslime.block.LabyrinthBrassRingBlock ring = McSlimeBlocks.labyrinthBrassRing(r[4]);
+            BlockPos bl = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(new BlockPos(r[0], r[1], r[2]), facing, r[4]);
+            java.util.List<int[]> cs = com.pryuan.mcslime.block.LabyrinthBrassRingBlock.cells(r[4]);
+            for (int i = 0; i < cs.size(); i++) {
+                BlockPos p = com.pryuan.mcslime.block.BrassFrameGeometry.offset(bl, facing, cs.get(i)[0], cs.get(i)[1]);
+                if (p.getX() - bx < 0 || p.getX() - bx > 15 || p.getZ() - bz < 0 || p.getZ() - bz > 15) continue;
+                chunk.setBlockState(p, ring.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.FACING, facing)
+                        .setValue(ring.cellProperty(), i));
+            }
+        }
     }
 
     /** In this chunk and air in the layout. */

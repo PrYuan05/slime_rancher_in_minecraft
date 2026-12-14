@@ -662,6 +662,35 @@ class LabyrinthLayoutTest {
     }
 
     /**
+     * The court's brass (coordinator round 3, #136): every hoop band sits in an open cell against the tower or column it
+     * rings, all three windmill towers and the plaza column have their hoops, and the swirl emblem's ring has its cells
+     * left open in front of the wall.
+     */
+    @Test
+    void theStrandCourtBrassHoopsHugTheirWallsAndTheRingHasRoom() {
+        var bands = layout.strandBands();
+        for (int[] b : bands) {
+            assertNull(s.at(b[0], b[1], b[2]), "a band's cell is open: " + java.util.Arrays.toString(b));
+            boolean touch = false;
+            for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) {
+                Mat m = s.at(b[0] + ax, b[1], b[2] + az);
+                touch |= m != null && m.supports();
+            }
+            assertTrue(touch, "a band touches its wall: " + java.util.Arrays.toString(b));
+        }
+        for (int[] c : LabyrinthLayout.SC_MILLS)
+            assertTrue(bands.stream().filter(b -> Math.abs(b[0] - c[0]) <= 9 && Math.abs(b[2] - c[1]) <= 9).count() >= 5 * 30,
+                    "five hoops round the windmill tower at " + c[0] + "," + c[1]);
+        assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 3 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 3).count() >= 3 * 12,
+                "three hoops round the plaza column");
+        assertEquals(1, layout.strandRings().size(), "the swirl emblem's ring");
+        int[] r = layout.strandRings().get(0);
+        for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < r[4]; dy++)
+            assertNull(s.at(r[0], r[1] + dy, r[2] + dz), "the ring's cell is open at dz " + dz + " up " + dy);
+        assertNotNull(s.at(r[0] + 1, r[1] + 2, r[2]), "the swirl set in the wall behind it");
+    }
+
+    /**
      * The jump route (SR2 2109/2133; coordinator: a 2x2 bounce bloom in the middle of each disc, 4-5 up a step, gaps a
      * bounce clears): each bloom is there on ground with a clear flight over it, each step rises less than the bloom's
      * lift (velocity 1.2, about 8.2 up) leaves room for, and lands within a bounce's reach as measured in game: the
