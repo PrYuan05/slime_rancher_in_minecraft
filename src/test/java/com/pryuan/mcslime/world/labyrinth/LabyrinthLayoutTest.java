@@ -341,13 +341,15 @@ class LabyrinthLayoutTest {
         }
         System.out.println("[LabLiveFluid] mouths " + mouths + " sheets " + cols + " columns " + layout.liveFluids().size() + " curbed sources " + curbed);
         assertTrue(mouths >= 2 && cols >= 4, "spouts: " + mouths + " sheets: " + cols);
-        // coordinator: nothing but the stair's own lava within 4 of the statue's stair (a wall fall stands 5 off) (cave pools there read as a spill)
+        // coordinator: nothing but the stair's own lava within 5 of the statue's stair, and no fall within 8 (cave pools there read as a spill)
         java.util.Set<Long> live = new java.util.HashSet<>();
         for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) live.add(((long) c[0] << 40) ^ ((long) y << 20) ^ (c[1] & 0xFFFFFL));
         int stray = 0;
-        for (int x = 286; x <= 302; x++) for (int z = 221; z <= 231; z++) for (int y = 66; y <= 82; y++) {
+        for (int x = 281; x <= 306; x++) for (int z = 217; z <= 235; z++) for (int y = 66; y <= 82; y++) {
             Mat m = s.at(x, y, z);
-            if ((m == Mat.LAVA || m == Mat.FALL_LAVA || m == Mat.MAGMA) && !live.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL))) stray++;
+            // pools keep 5 off (magma, which rims them, 4), falls 8
+            boolean in5 = x >= 284 && x <= 303 && z >= 220 && z <= 232, in4 = x >= 285 && x <= 302 && z >= 221 && z <= 231;
+            if ((m == Mat.FALL_LAVA || (in5 && m == Mat.LAVA) || (in4 && m == Mat.MAGMA)) && !live.contains(((long) x << 40) ^ ((long) y << 20) ^ (z & 0xFFFFFL))) stray++;
         }
         assertEquals(0, stray, "lava or magma beside the statue's stair");
     }

@@ -368,6 +368,12 @@ public final class LabyrinthLayout {
         int xa = f.x(u0, v0), xb = f.x(u1, v1), za = f.z(u0, v0), zb = f.z(u1, v1);
         channelGuards.add(new int[]{Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb)});
     }
+    /** World rectangles {x0, z0, x1, z1} that dressed lava and water falls keep 8 away from (the statue's stair). */
+    private final List<int[]> fallKeepOff = new ArrayList<>();
+    private boolean nearKeepOff(int x, int z, int d) {
+        for (int[] r : fallKeepOff) if (Math.max(Math.max(r[0] - x, x - r[2]), Math.max(r[1] - z, z - r[3])) <= d) return true;
+        return false;
+    }
     private boolean guarded(int x, int y, int z) {
         for (int[] g : channelGuards) if (x >= g[0] && x <= g[3] && y >= g[1] && y <= g[4] && z >= g[2] && z <= g[5]) return true;
         return false;
@@ -3954,6 +3960,9 @@ public final class LabyrinthLayout {
         for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
         channelGuard(arrival, STATUE_U - 2, STATUE_U + 2, STATUE_V - 1, STATUE_V + 8, FE, FE + STATUE_H + 3);
+        // coordinator: no wall or roof fall within 8 of the stair either (one 5 off still looked like it touched it)
+        int[] g = channelGuards.get(channelGuards.size() - 1);
+        fallKeepOff.add(new int[]{g[0], g[2], g[3], g[5]});
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
                 arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
@@ -4632,7 +4641,7 @@ public final class LabyrinthLayout {
         int[][] D = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         Map<String, List<Cand>> lines = new HashMap<>();
         for (int x = m.x0() + 1; x < m.x1(); x++) for (int z = m.z0() + 1; z < m.z1(); z++) {
-            if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
+            if (keepClear(keep, x, z) || offZone(m, x, z) || nearKeepOff(x, z, 8)) continue;
             for (int d = 0; d < 4; d++) {
                 int wx = x + D[d][0], wz = z + D[d][1];
                 for (int y = m.y0() + 1; y < m.y1() - minH; y++) {
@@ -4712,7 +4721,7 @@ public final class LabyrinthLayout {
         List<int[]> placed = new ArrayList<>();
         for (int x = m.x0() + 3; x <= m.x1() - 3 && placed.size() < want; x += 2) for (int z = m.z0() + 3; z <= m.z1() - 3 && placed.size() < want; z += 2) {
             final int fx = x, fz = z;
-            if (keepClear(keep, x, z) || placed.stream().anyMatch(q -> Math.hypot(q[0] - fx, q[1] - fz) < 16)) continue;
+            if (keepClear(keep, x, z) || nearKeepOff(x, z, 12) || placed.stream().anyMatch(q -> Math.hypot(q[0] - fx, q[1] - fz) < 16)) continue;   // a sheet up to 7 wide
             int fy = floorAt(m, sc, x, z, 3);
             if (fy == Integer.MIN_VALUE) continue;
             // the wall's side: the nearest direction with rock 2..3 away at chest height
