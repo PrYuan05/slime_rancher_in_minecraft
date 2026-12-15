@@ -405,6 +405,47 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /**
+     * Every great pipe goes into its wall through a thick round frame (SR2 7:41:09; user: 「加牆上大圓框」): stone round
+     * its 4 x 4 shell in the wall's slice, green in the Waterworks; the brass collar a slice out stays, the covered cell
+     * and the fall ahead of the mouth stay fluid, and no frame cell is a collar's or a fluid's.
+     */
+    @Test
+    void greatPipesGoIntoTheirWallsThroughRoundFrames() {
+        java.util.Set<Long> collars = new java.util.HashSet<>();
+        for (int[] c : layout.pipeCollars()) collars.add(((long) c[0] << 40) ^ ((long) c[1] << 20) ^ (c[2] & 0xFFFFFL));
+        int pipes = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (!r.core()) continue;
+            pipes++;
+            int in = r.mouth() == 0 ? 1 : -1;
+            int[] c0 = r.at(r.mouth(), 0, 0);
+            boolean lava = s.at(c0[0], c0[1], c0[2]) == Mat.LAVA;
+            Mat want = lava ? Mat.BRICK : Mat.PRISMARINE;
+            int frame = 0, collar = 0;
+            for (int a = -5; a <= 6; a++) for (int b = -5; b <= 6; b++) {
+                boolean shell = a >= -1 && a <= 2 && b >= -1 && b <= 2;
+                int[] q = r.at(r.mouth() + 2 * in, a, b);
+                Mat m = s.at(q[0], q[1], q[2]);
+                if (!shell && m == want) {
+                    frame++;
+                    assertFalse(collars.contains(((long) q[0] << 40) ^ ((long) q[1] << 20) ^ (q[2] & 0xFFFFFL)), "a frame cell on a collar: " + r);
+                }
+                int[] k = r.at(r.mouth() + in, a, b);
+                if (shell && !(a >= 0 && a <= 1 && b >= 0 && b <= 1) && collars.contains(((long) k[0] << 40) ^ ((long) k[1] << 20) ^ (k[2] & 0xFFFFFL))) collar++;
+                if (a >= 0 && a <= 1 && b >= 0 && b <= 1) {
+                    int[] w = r.at(r.mouth() - in, a, b);
+                    Mat cw = s.at(w[0], w[1], w[2]);
+                    assertTrue(cw == Mat.LAVA || cw == Mat.WATER, "the covered cell ahead of the mouth still holds its fluid: " + r + " " + cw);
+                }
+            }
+            System.out.println("[labyrinth] wall frame " + r + ": " + frame + " frame cells, " + collar + " collar cells");
+            assertTrue(frame >= 8, "a round frame in the wall round " + r + ": " + frame);
+            assertEquals(12, collar, "the brass collar a slice out of the wall stays: " + r);
+        }
+        assertEquals(5, pipes, "the Waterworks' three sluices and the Lava Depths' two spouts");
+    }
+
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     private static boolean solid(Mat m) {
