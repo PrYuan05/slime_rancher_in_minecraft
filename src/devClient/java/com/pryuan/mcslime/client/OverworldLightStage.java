@@ -34,35 +34,9 @@ final class OverworldLightStage {
     private static final List<Shot> SHOTS = new ArrayList<>();
     private static volatile boolean planned;
     private static int start = -1;
-    private static int fpsSum, fpsN;
-    private static Object[] saved;
-
-    private static void restore(Minecraft mc) {
-        if (saved == null) return;
-        mc.options.inactivityFpsLimit().set((net.minecraft.client.InactivityFpsLimit) saved[0]);
-        mc.options.framerateLimit().set((Integer) saved[1]);
-        mc.options.enableVsync().set((Boolean) saved[2]);
-        mc.options.cloudStatus().set((net.minecraft.client.CloudStatus) saved[3]);
-        mc.options.renderDistance().set((Integer) saved[4]);
-        saved = null;
-    }
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         String time = System.getenv().getOrDefault("MCSLIME_OWL_TIME", "6000").trim();
-        if (t == 5) {   // the player's own settings, put back before the game closes (they must not reach options.txt)
-            saved = new Object[]{mc.options.inactivityFpsLimit().get(), mc.options.framerateLimit().get(),
-                    mc.options.enableVsync().get(), mc.options.cloudStatus().get(), mc.options.renderDistance().get()};
-        }
-        if (t == 5 && "1".equals(System.getenv("MCSLIME_OWL_LOW"))) {
-            // low settings check: fast clouds, short view
-            mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FAST);
-            mc.options.renderDistance().set(6);
-        }
-        if (t == 6) {   // FPS is logged with each shot: no AFK frame cap, no frame limit
-            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
-            mc.options.framerateLimit().set(260);
-            mc.options.enableVsync().set(false);
-        }
         if (t == 5) server.execute(() -> {
             run(server, "gamemode spectator @a");
             run(server, "weather " + System.getenv().getOrDefault("MCSLIME_OWL_WEATHER", "clear").trim());   // rain: the sky checks
@@ -82,10 +56,7 @@ final class OverworldLightStage {
         if (start < 0) start = t;
         int i = (t - start) / STEP, local = (t - start) % STEP;
         if (i >= SHOTS.size()) {
-            if (local == 0) {
-                restore(mc);
-                mc.stop();
-            }
+            if (local == 0) mc.stop();
             return;
         }
         Shot s = SHOTS.get(i);
@@ -98,15 +69,10 @@ final class OverworldLightStage {
             server.execute(() -> run(server, String.format(Locale.ROOT, "execute in %s run tp @a %.2f %.2f %.2f %.1f %.1f",
                     s.dim, s.x, s.y, s.z, yaw, pitch)));
         }
-        if (local == STEP - 120) fpsSum = fpsN = 0;
-        if (local > STEP - 120 && local < STEP - 20 && local % 5 == 0) {
-            fpsSum += mc.getFps();
-            fpsN++;
-        }
         if (local == STEP - 20) {
             String tag = System.getenv().getOrDefault("MCSLIME_OWL_TAG", "on");
             String file = "owl_" + tag + "_" + time + "_" + String.format("%02d", i + 1) + "_" + s.name + ".png";
-            McSlimeMod.LOGGER.info("[OWL] shot {} in {} at {} {} {} ({} fps)", file, s.dim, (int) s.x, (int) s.y, (int) s.z, fpsN == 0 ? mc.getFps() : fpsSum / fpsN);
+            McSlimeMod.LOGGER.info("[OWL] shot {} in {} at {} {} {}", file, s.dim, (int) s.x, (int) s.y, (int) s.z);
             Screenshot.grab(mc.gameDirectory, file, mc.gameRenderer.mainRenderTarget(), 1, msg -> { });
         }
     }
