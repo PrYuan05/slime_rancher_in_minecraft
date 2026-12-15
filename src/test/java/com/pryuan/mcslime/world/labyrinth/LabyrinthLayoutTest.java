@@ -330,14 +330,17 @@ class LabyrinthLayoutTest {
         int stone = n.getOrDefault(Mat.PALE, 0) + n.getOrDefault(Mat.BRICK, 0);
         assertTrue(stone > 4000, "the hall is built stone: " + stone);
         assertTrue(n.getOrDefault(Mat.CAVE_ROCK, 0) > 1000, "the landing is in a rock antechamber");
-        assertTrue(n.getOrDefault(Mat.BRONZE, 0) > 40, "the bronze doorway and pool rim: " + n.getOrDefault(Mat.BRONZE, 0));
+        assertTrue(n.getOrDefault(Mat.BRASS, 0) > 40, "the brass doorway: " + n.getOrDefault(Mat.BRASS, 0));
+        assertTrue(n.getOrDefault(Mat.BRONZE, 0) > 12, "the pool's bronze rim: " + n.getOrDefault(Mat.BRONZE, 0));
         assertTrue(n.getOrDefault(Mat.LAMP, 0) >= 8, "lit niches: " + n.getOrDefault(Mat.LAMP, 0));
         assertTrue(n.getOrDefault(Mat.PRISMARINE, 0) >= 8, "green diamonds between the niches");
         assertTrue(n.getOrDefault(Mat.WATER, 0) > 60, "the round pool and the sluice pools");
-        // the doorway: open and walkable 5 wide, its head framed in bronze, from the antechamber into the hall
+        // the doorway (user: 「圓框也要在大一點」): open 9 wide and a half circle high, its broad ring bright brass
         int dz = e[2] - LabyrinthLayout.DOOR_U;
-        for (int dx = -2; dx <= 2; dx++) for (int y = F + 1; y <= F + 3; y++) assertTrue(pass(s.at(e[0] + dx, y, dz)), "the doorway is open at " + dx + "," + y);
-        assertEquals(Mat.BRONZE, s.at(e[0], F + 8, dz), "the doorway's bronze head");
+        for (int dx = -4; dx <= 4; dx++) for (int y = F + 1; y <= F + 5; y++) assertTrue(pass(s.at(e[0] + dx, y, dz)), "the doorway is open at " + dx + "," + y);
+        assertTrue(pass(s.at(e[0], F + 9, dz)), "the doorway's round head is open");
+        assertEquals(Mat.BRASS, s.at(e[0], F + 11, dz), "the doorway's brass ring");
+        assertEquals(Mat.BRASS, s.at(e[0] + 5, F + 3, dz), "the doorway's brass jamb");
         // the pool: water one below the floor, a bronze ring flush with it, nothing over it to bump into
         int pz = (int) Math.round(e[2] - LabyrinthLayout.HALL_POOL_U), px = (int) Math.round(e[0] + LabyrinthLayout.HALL_POOL_V);
         assertEquals(Mat.WATER, s.at(px, F - 1, pz), "the pool's water");

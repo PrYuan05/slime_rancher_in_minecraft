@@ -1666,6 +1666,9 @@ public final class LabyrinthLayout {
      */
     /** The Waterworks arrival hall's walls (frame |v|, first cell of the wall), its height, its antechamber and arch door. */
     static final int HALL_WALL_V = 15, HALL_H = 20, HALL_U0 = 6, ANTE_U1 = 3, DOOR_U = 4;
+    /** The doorway's springing height over F and its opening's radius (the brass ring 1.5 wider). */
+    static final int DOOR_SPRING = 5;
+    static final double DOOR_R = 4.6;
     /** The hall's sunken round pool: centre frame (u, v), radius, its bronze rim one wider. */
     static final double HALL_POOL_U = 27, HALL_POOL_V = -4, HALL_POOL_R = 4.5;
     /** The hall's pilasters (frame u, both long walls) and its niche bays between them. */
@@ -1725,6 +1728,9 @@ public final class LabyrinthLayout {
                 double half = 9.5 + noise2(x / 3.0, y / 3.0, seed + 3), back = -14 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
                 int roof = F + 14 + (int) Math.round(2 * noise2(x / 4.0, z / 4.0, seed + 15));
                 if (u > back && av < half && y > F && y < roof) {
+                    // a rough floor (user: 「地形增加一點變化」), level round the landing, the door and the gate
+                    boolean kept = (u >= -12 && u <= -2 && av <= 9) || (u >= -2 && av <= 3);
+                    if (y == F + 1 && !kept && noise2(x / 2.5, z / 2.5, seed + 41) > 0.68) return caveRock(u, x, y, z, seed);
                     double lh = hash(x, y, z + 5);
                     if (y == F + 1 && av > half - 2 && lh < 0.06) return Mat.GLOW_F;
                     if (y == roof - 1 && lh < 0.05) return Mat.GLOW_C;
@@ -1732,13 +1738,14 @@ public final class LabyrinthLayout {
                 }
                 return caveRock(u, x, y, z, seed);
             }
-            // the wall between them, its round-headed doorway framed in bronze (11:28)
+            // the wall between them, its round-headed doorway in a broad bright brass frame (11:28; user: 「圓框也要在大一點」,
+            // brighter and rounder than the dark bronze block): 9 across, its head a half circle, the ring 1.5 thick
             if (u <= DOOR_U + 1) {
                 if (av > HALL_WALL_V + 1 || h < 0 || h > HALL_H + 1) return caveRock(u, x, y, z, seed);
                 if (h == 0) return p.floor();
-                double r = Math.sqrt(v * v + Math.max(0, h - 5) * Math.max(0, h - 5));
-                if (av <= 2 && (h <= 5 || r < 2.6)) return Mat.AIR;
-                if (av <= 3 && (h <= 5 || r < 3.7)) return Mat.BRONZE;
+                double r = Math.sqrt(v * v + Math.max(0, h - DOOR_SPRING) * Math.max(0, h - DOOR_SPRING));
+                if (av <= 4 && (h <= DOOR_SPRING || r < DOOR_R)) return Mat.AIR;
+                if ((h <= DOOR_SPRING && av <= 6) || r < DOOR_R + 1.5) return Mat.BRASS;
                 return p.wall();
             }
             // the hall
@@ -1755,10 +1762,22 @@ public final class LabyrinthLayout {
                     if (Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25) return Mat.WATER;
                 if (h < 0) return p.wall();
                 if (av == HALL_WALL_V - 1) return p.floorAlt();
-                return hash(x, 3, z) < 0.06 ? Mat.MOSS : p.floor();
+                // worn flagstones: patches of the darker stone and of moss (user: 「地形增加一點變化」)
+                double fn = noise2(x / 5.0, z / 5.0, seed + 21);
+                return fn > 0.72 || hash(x, 3, z) < 0.04 ? Mat.MOSS : fn < 0.28 ? p.floorAlt() : p.floor();
             }
             if (h >= HALL_H + 1) return p.wall();                                         // the stone ceiling
             boolean eastBay = v > 0 && u >= 9 && u <= 22;                                  // the sluices' stretch of wall
+            // the rock the hall was built into pushes in at its corners and under its ceiling
+            if (av >= 11 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 4 || h >= HALL_H - 3)
+                    && noise2(u / 3.0, y / 3.0 + (v > 0 ? 50 : 0), seed + 31) + (av - 11) * 0.12 + Math.max(0, h - 14) * 0.05 > 0.95)   // grows from the wall: never loose
+                return caveRock(u, x, y, z, seed);
+            // a raised walk one step up along both long walls (not before the sluices' pools), its edge in trim
+            if (h == 1 && av >= 11 && av <= HALL_WALL_V - 1 && !eastBay && u > HALL_U0 && u < CAVE_MOUTH - 1)
+                return av == 11 ? p.trim() : p.floorAlt();
+            // fallen stones here and there, never on the way through, by the pool or under the sluices
+            if (h == 1 && av <= 9 && hash(x, 11, z) < 0.015 && !(av <= 5 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 3))
+                    && pr > HALL_POOL_R + 2 && !(v > 4 && u >= 8 && u <= 23)) return p.wall();
             if (av <= HALL_WALL_V - 2) return Mat.AIR;
             if (av == HALL_WALL_V - 1) {
                 // pilasters standing out of the wall, a cornice under the ceiling
@@ -1768,20 +1787,20 @@ public final class LabyrinthLayout {
             }
             // the wall itself (av HALL_WALL_V and HALL_WALL_V + 1): two tiers of arched niches, a diamond between them
             if (av == HALL_WALL_V + 1 && !eastBay) {
-                for (int bu : HALL_BAYS) if (u == bu && (h == 4 || h == 14)) return Mat.LAMP;    // a light at each niche's back
+                for (int bu : HALL_BAYS) if (u == bu && (h == 5 || h == 15)) return Mat.LAMP;    // a light at each niche's back
                 return p.wall();
             }
             if (av == HALL_WALL_V + 1) return p.wall();
-            if (h == 11) return p.band();
+            if (h == 12) return p.band();
             if (!eastBay) for (int bu : HALL_BAYS) {
                 int du = Math.abs(u - bu);
                 if (du > 2) continue;
-                for (int base : new int[]{3, 13}) {   // sills 2 up: no one steps into a niche
+                for (int base : new int[]{4, 14}) {   // sills 3 up (2 over the raised walk): no one steps into a niche
                     int hh = h - base;
                     if (du <= 1 && hh >= 0 && (hh <= 3 || Math.hypot(du, hh - 3) < 1.6)) return Mat.AIR;
                     if (du <= 1 && hh == -1) return p.trim();
                 }
-                if (du + Math.abs(h - 9) <= 1) return Mat.PRISMARINE;                    // the green diamond (11:34)
+                if (du + Math.abs(h - 10) <= 1) return Mat.PRISMARINE;                    // the green diamond (11:34)
             }
             return p.wall();
         });
