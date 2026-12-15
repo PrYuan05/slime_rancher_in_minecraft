@@ -1466,9 +1466,9 @@ public final class SlimeTraitMeshes {
     // SR2 hunter_ears：大片杯狀貓耳。正面＝深藍紫粗外框＋往內凹的棕色內耳，背面＝身體色；
     // 外緣下段幾根毛刺，耳尖一撮往頭頂內側捲的長毛（對照 hunter_ears_LOD0.glb 與 hunter_slime_sr2.png）。
     private static final float[][] HUNT_EAR_CTRL = {   // 局部座標（x＝往外、y＝往上，px）：內側底 → 耳尖 → 外側底
-            {-2.0f, -0.5f}, {-1.85f, 1.4f}, {-1.25f, 3.2f}, {-0.3f, 4.8f}, {0.6f, 5.8f},
-            {1.45f, 5.0f}, {2.2f, 3.3f}, {2.6f, 1.5f}, {2.45f, -0.5f}};
-    private static final int HUNT_EAR_N = 30;
+            {-1.8f, -2.6f}, {-2.0f, -0.4f}, {-1.85f, 1.4f}, {-1.25f, 3.2f}, {-0.3f, 4.8f}, {0.6f, 5.8f},
+            {1.45f, 5.0f}, {2.2f, 3.3f}, {2.6f, 1.5f}, {2.5f, -0.4f}, {2.2f, -2.6f}};   // 使用者：耳根往下延伸、插進身體裡
+    private static final int HUNT_EAR_N = 36;
     private static final float[][] HUNT_EAR = huntEarOutline();
 
     /** Catmull-Rom 取樣耳朵輪廓，外緣下段每隔幾點往外推一根毛刺（第 3 欄＝是否毛刺）。 */
@@ -1509,6 +1509,8 @@ public final class SlimeTraitMeshes {
         int n = HUNT_EAR.length;
         for (int side : new int[]{-1, 1}) {
             float[] anchor = surfaceAnchor(side * azDeg, 0.85f, shellP, shape);
+            float ah = (float) Math.hypot(anchor[0], anchor[2]);
+            if (ah > 1e-3f) { anchor[0] -= anchor[0] / ah * 0.45f; anchor[2] -= anchor[2] / ah * 0.45f; }   // 耳根往身體裡面收
             anchor[1] -= 0.25f;
             float[][] B = eulerBasis((float) Math.toRadians(-side * 16f), (float) Math.toRadians(4f),
                     (float) Math.toRadians(-side * (22f + extraTiltDeg)));
@@ -1582,8 +1584,8 @@ public final class SlimeTraitMeshes {
         cur[2] -= 0.3f;
         float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 0.8) * 14f;
         float[] root = darken(colMain, 0.80f);
-        float[] segLen   = {1.7f, 1.7f, 1.6f};
-        float[] segRad   = {0.75f, 0.92f, 1.08f, 1.22f};
+        float[] segLen   = {2.3f, 2.3f, 2.2f};             // 使用者：尾巴大一點
+        float[] segRad   = {1.0f, 1.25f, 1.48f, 1.68f};
         float[] segPitch = {84f, 76f, 66f};
         float[][] b = null;
         for (int i = 0; i < segLen.length; i++) {
@@ -1595,27 +1597,27 @@ public final class SlimeTraitMeshes {
         }
         // 毛刷：中央一根粗刺＋一圈往外斜的刺（深藍紫）
         float[] axis = b[1];
-        float[] tipEnd = addScaled(cur, axis, 3.1f);
-        emitStrand(pose, vc, cur, tipEnd, 1.35f, 0.14f, colMask, light, overlay);
+        float[] tipEnd = addScaled(cur, axis, 4.3f);
+        emitStrand(pose, vc, cur, tipEnd, 1.85f, 0.18f, colMask, light, overlay);
         float[] up = {0, 1, 0};
         float[] sideV = SlimeBodyMesh.norm(axis[1] * up[2] - axis[2] * up[1], axis[2] * up[0] - axis[0] * up[2], axis[0] * up[1] - axis[1] * up[0]);
         float[] upV = {sideV[1] * axis[2] - sideV[2] * axis[1], sideV[2] * axis[0] - sideV[0] * axis[2], sideV[0] * axis[1] - sideV[1] * axis[0]};
         for (int k = 0; k < 11; k++) {
             double a = 2 * Math.PI * k / 11 + 0.3;
-            float along = 0.2f + 0.8f * ((k * 5) % 3) / 2f;
+            float along = 0.3f + 1.1f * ((k * 5) % 3) / 2f;
             float spread = 0.40f + 0.12f * (k % 2);   // 往後掃的毛刷，不是四面八方的刺球
-            float len = 1.6f + 0.5f * ((k * 7) % 3) / 2f;
+            float len = 2.2f + 0.7f * ((k * 7) % 3) / 2f;
             float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
             if (sn < -0.55f) continue;                  // 貼地那一側不長刺
             float[] base = addScaled(cur, axis, along);
             float[] dir = new float[3];
             for (int c = 0; c < 3; c++) dir[c] = axis[c] + spread * (cs * sideV[c] + sn * upV[c]) + 0.25f * upV[c];
             float[] p0 = new float[3];
-            for (int c = 0; c < 3; c++) p0[c] = base[c] + 0.6f * (cs * sideV[c] + sn * upV[c]);
+            for (int c = 0; c < 3; c++) p0[c] = base[c] + 0.85f * (cs * sideV[c] + sn * upV[c]);
             float dl = (float) Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
             float[] p1 = new float[3];
             for (int c = 0; c < 3; c++) p1[c] = p0[c] + dir[c] / dl * len;
-            emitStrand(pose, vc, p0, p1, 0.55f, 0.05f, k % 3 == 0 ? lighten(colMask, 0.08f) : colMask, light, overlay);
+            emitStrand(pose, vc, p0, p1, 0.75f, 0.06f, k % 3 == 0 ? lighten(colMask, 0.08f) : colMask, light, overlay);
         }
     }
 
