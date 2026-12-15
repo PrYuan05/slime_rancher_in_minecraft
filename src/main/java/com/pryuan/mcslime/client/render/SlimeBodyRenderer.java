@@ -331,18 +331,23 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.pushPose();
                 poseStack.rotateDegrees(Axis.YP, rotDeg);
                 poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
-                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.STONE_TEX),
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, state.lightCoords, overlay));
+                // 耳朵、尾巴用同一套特徵網格畫成石頭（尾巴捲到頭頂上，SR2 石像姿勢）；Largo 另一半的特徵一起刻成石頭
+                SlimeTraitMeshes.nextStoneCoat = 1.0F;
+                if (state.secondarySpecies != null && state.secondarySpecies != state.species) SlimeTraitMeshes.nextStatue = 1.0F;
+                SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
+                        false, state.isNight, state.shellParams, 0.0F, 0.0F, state.lightCoords, overlay, null);
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
                     final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, state.lightCoords, faceQuads, SlimeFace.L_LINE, SlimeFace.L_EYE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
+                                    SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
                 }
                 poseStack.popPose();
-                SlimeSkillVisuals.submitStoneStatueExtras(collector, poseStack, scale, rotDeg, state.lightCoords, overlay);
                 super.submit(state, poseStack, collector, camera);
                 return;
             }
@@ -453,9 +458,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
             if (state.petrifyProg > 0.02F) {
                 final float coat = state.petrifyProg;
-                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
-                                0F, 0F, 0F, 1.012F, 0.86F, 0.88F, 0.92F, Math.min(1.0F, coat * coat * 1.15F)));
+                                0F, 0F, 0F, 1.012F, 1F, 1F, 1F, Math.min(1.0F, coat * coat * 1.15F)));
             }
 
             // 2b. Quantum Slime: same-mesh translucent ghost afterimages (order 3)

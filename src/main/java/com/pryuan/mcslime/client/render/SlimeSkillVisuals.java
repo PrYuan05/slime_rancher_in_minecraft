@@ -19,38 +19,14 @@ import net.minecraft.util.Mth;
  */
 public final class SlimeSkillVisuals {
     public static final Identifier STONE_TEX = Identifier.withDefaultNamespace("textures/block/stone.png");
+    /** 石化的 Ringtail：SR2 淡紫灰石像，眼罩刻成淺凹槽（paint_ringtail_3d.py 畫，和身體同一套 UV）。 */
+    public static final Identifier RINGTAIL_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_statue.png");
     private static final Identifier TANGLE_VINE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tangle_vine.png");
 
     private SlimeSkillVisuals() {}
 
     private static boolean has(CubeSlimeRenderState st, SlimeSpecies sp) {
         return st.species == sp || st.secondarySpecies == sp;
-    }
-
-    /** Carved Minecraft-stone Ringtail statue extras: chamfered stone pedestal, stone ears, and stone curled tail. */
-    public static void submitStoneStatueExtras(
-            SubmitNodeCollector collector,
-            PoseStack poseStack,
-            float scale,
-            float rotDeg,
-            int light,
-            int overlay
-    ) {
-        poseStack.pushPose();
-        poseStack.rotateDegrees(com.mojang.math.Axis.YP, rotDeg);
-        collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(STONE_TEX), (pose, vc) -> {
-            // Stone Ringtail ears (opaque carved stone)
-            emitBox(pose, vc, -0.34F * scale, 0.68F * scale, -0.10F * scale, -0.14F * scale, 0.94F * scale, 0.10F * scale,
-                    0.88F, 0.89F, 0.91F, light, overlay);
-            emitBox(pose, vc, 0.14F * scale, 0.68F * scale, -0.10F * scale, 0.34F * scale, 0.94F * scale, 0.10F * scale,
-                    0.88F, 0.89F, 0.91F, light, overlay);
-            // Stone curled bushy Ringtail tail behind the statue (+Z is back)
-            emitBox(pose, vc, -0.16F * scale, 0.14F * scale, 0.36F * scale, 0.16F * scale, 0.42F * scale, 0.66F * scale,
-                    0.76F, 0.78F, 0.80F, light, overlay);
-            emitBox(pose, vc, -0.12F * scale, 0.38F * scale, 0.50F * scale, 0.12F * scale, 0.64F * scale, 0.76F * scale,
-                    0.84F, 0.86F, 0.88F, light, overlay);
-        });
-        poseStack.popPose();
     }
 
     public static void submitAll(
