@@ -67,6 +67,7 @@ public final class SlimeTraitMeshes {
     private static final float[] RT_STONE_LT   = rgb(0xB8A9B1);
     private static final float[] RT_STONE_DK   = rgb(0x8A8497);
     /** Ringtail 耳朵和尾巴的手繪貼圖（64×32：左半尾巴、右上耳朵正面／背面；paint_ringtail_3d.py 畫）。 */
+    private static final net.minecraft.resources.Identifier TAB_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts_stone.png");
     private static final float[] WHITE_RGB = {1f, 1f, 1f};
@@ -237,8 +238,10 @@ public final class SlimeTraitMeshes {
                         float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
                         emitHunterEars(pose, vc, shellP, huntShape, Math.max(50f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
                     } else if (hasTabby) {
-                        float[] earMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
-                        emitTabbyEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, TABBY_INNER, bodyLight, overlay);
+                        if (isLargo) {   // 純 Tabby（和 Gordo）的耳朵用手繪貼圖另外畫（下面 1c）
+                            float[] earMain = speciesMainRgb(primary, TABBY_MAIN);
+                            emitTabbyEarsCup(pose, vc, shellP, Math.max(40f, earMinAz), earExtraTilt, earMain, darken(earMain, 0.70f), bodyLight, overlay, false);
+                        }
                     } else if (hasRingtail) {
                         if (isLargo) {   // 純 Ringtail（和 Gordo）的耳朵用手繪貼圖另外畫（下面 rtTex）
                             float[] earMain = mix(speciesMainRgb(primary, RING_MAIN), RT_STONE, stone);
@@ -323,10 +326,11 @@ public final class SlimeTraitMeshes {
                                     mix(darken(tMain, 0.62f), RT_STONE_DK, stone), bodyLight, overlay, 0f, 1f, false);
                         }
                     } else if (hasTabby) {
-                        float tailH = hasCotton ? 0.34f : 0.25f;
-                        float[] tailMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
-                        float[] tailStripe = darken(tailMain, 0.64f);
-                        emitTabbyTail(pose, vc, shellP, tailH, animSec, tailMain, tailStripe, bodyLight, overlay);
+                        if (isLargo) {
+                            float tailH = hasCotton ? 0.34f : 0.25f;
+                            float[] tailMain = darken(speciesMainRgb(primary, TABBY_MAIN), 0.84f);
+                            emitTabbyTailRound(pose, vc, shellP, tailH, animSec, tailMain, darken(tailMain, 0.74f), bodyLight, overlay, false);
+                        }
                     } else if (hasHunter) {
                         float tailH = hasCotton ? 0.34f : 0.25f;
                         float[] tailMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
@@ -336,6 +340,17 @@ public final class SlimeTraitMeshes {
                         emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay);
                     }
                 });
+
+        // 1c. 純 Tabby（含 Gordo）：耳朵和尾巴用手繪貼圖（內耳深灰帶細毛、尾巴環紋）
+        if (hasTabby && !isLargo) {
+            final boolean tabEars = !hasCotton && !hasBatty && !hasHunter;
+            final float tabAz = Math.max(40f, earMinAz);
+            final float tabTailH = hasCotton ? 0.34f : 0.25f;
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
+                if (tabEars) emitTabbyEarsCup(pose, vc, shellP, tabAz, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
+                if (!hasRingtail) emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
+            });
+        }
 
         // 1b. 純 Ringtail（含 Gordo）：耳朵和尾巴用手繪貼圖；變石頭時石頭貼圖一層層蓋上去，石像時只剩石頭
         if (hasRingtail && !isLargo) {
@@ -566,29 +581,116 @@ public final class SlimeTraitMeshes {
         }
     }
 
-    private static void emitTabbyTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                      float anchorH, float animSec, float[] colMain, float[] colStripe,
-                                      int light, int overlay) {
-        float[] cur = surfaceAnchor(180f, anchorH, shellP);
-        cur[2] -= 0.40f; // 埋入背部確保穩固
+    // SR2 圖示的 Tabby 耳朵：尖尖的杯狀貓耳，耳尖微圓、稍微往外張；正面一圈身體色的邊，裡面深灰。
+    private static final float[][] TAB_EAR = earOutline(new float[][]{
+            {-1.9f, -2.2f}, {-2.1f, -0.4f}, {-1.8f, 1.4f}, {-1.2f, 3.0f}, {-0.5f, 4.3f}, {0.3f, 3.6f},
+            {1.1f, 2.3f}, {1.8f, 0.9f}, {2.2f, -0.6f}, {2.0f, -2.2f}}, 30);
 
-        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 1.2) * 22f + 16f; // 微微側擺讓正面也看得到一點尾巴！
-        // 6 節蓬鬆上翹條紋貓尾（加粗讓剪影更接近 SR2 原作！）
-        float[] segLen = {1.70f, 1.75f, 1.70f, 1.65f, 1.55f, 1.45f};
-        float[] segRad = {1.12f, 1.18f, 1.16f, 1.08f, 0.96f, 0.78f};
-        float[] segPitch = {66f, 44f, 20f, -2f, -18f, -12f};
+    // 貼圖座標（tabby_parts.png 64×32）：耳朵正面 (32..48, 0..16)、背面 (48..64, 0..16)；局部 x∈[-2.4,2.6]、y∈[-2.5,4.9]
+    private static float tabEarU(float x, boolean back) { return ((back ? 48f : 32f) + (x + 2.4f) / 5.0f * 16f) / 64f; }
+    private static float tabEarV(float y) { return ((4.9f - y) / 7.4f * 16f) / 32f; }
 
-        for (int i = 0; i < segLen.length; i++) {
-            float segWag = wag * (0.35f + 0.16f * i);
-            float yaw = (float) Math.toRadians(segWag);
-            float pitch = (float) Math.toRadians(segPitch[i]);
-            float[][] basis = eulerBasis(yaw, pitch, 0f);
-            float r0 = segRad[i];
-            float r1 = (i + 1 < segRad.length) ? segRad[i + 1] : 0.48f;
-            float[] col = (i == 1 || i == 3 || i == 5) ? colStripe : colMain;
-            emitTaperedBox(pose, vc, cur, basis, r0, r0, r1, r1, segLen[i],
-                    col, lighten(col, 0.14f), darken(col, 0.76f), light, overlay);
-            cur = addScaled(cur, basis[1], segLen[i] - 0.22f);
+    private static void emitTabbyEarsCup(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                         float azDeg, float extraTiltDeg, float[] colMain, float[] colInner,
+                                         int light, int overlay, boolean tex) {
+        final float[] rimSide = darken(colMain, 0.84f), backDark = darken(colMain, 0.80f), innerDeep = darken(colInner, 0.88f);
+        final float T = 0.42f;                 // 耳朵半厚
+        final float cxE = -0.1f, cyE = 0.9f;   // 正面內凹的中心（x 已左右翻過；等於 paint_tabby_3d.py 的 EAR_C）
+        int n = TAB_EAR.length;
+        for (int side : new int[]{-1, 1}) {
+            float[] anchor = surfaceAnchor(side * azDeg, 0.87f, shellP);
+            float ah = (float) Math.hypot(anchor[0], anchor[2]);
+            if (ah > 1e-3f) { anchor[0] -= anchor[0] / ah * 0.4f; anchor[2] -= anchor[2] / ah * 0.4f; }
+            anchor[1] -= 0.2f;
+            float[][] B = eulerBasis((float) Math.toRadians(-side * 12f), (float) Math.toRadians(4f),
+                    (float) Math.toRadians(-side * (20f + extraTiltDeg)));
+            float[][] F = new float[n][], K = new float[n][], I1 = new float[n][];
+            float[][] uF = new float[n][], uK = new float[n][], uI = new float[n][];
+            for (int k = 0; k < n; k++) {
+                // 輪廓的 x 以「往外」為正：耳尖（x<0 那側）朝身體中間還是外側由 side 決定——SR2 耳尖稍微往外
+                float x = -TAB_EAR[k][0], y = TAB_EAR[k][1];
+                float bend = 0.025f * y * y;
+                float x1 = cxE + (x - cxE) * 0.66f, y1 = cyE + (y - cyE) * 0.66f - 0.2f;
+                F[k]  = offsetLocal(anchor, B, side * x, y, -T + bend);
+                K[k]  = offsetLocal(anchor, B, side * x, y, T + bend);
+                I1[k] = offsetLocal(anchor, B, side * x1, y1, -T * 0.2f + 0.025f * y1 * y1);
+                uF[k] = new float[]{tabEarU(-x, false), tabEarV(y)};
+                uK[k] = new float[]{tabEarU(-x, true), tabEarV(y)};
+                uI[k] = new float[]{tabEarU(-x1, false), tabEarV(y1)};
+            }
+            float[] cF = offsetLocal(anchor, B, side * cxE, cyE - 0.3f, 0.18f + 0.025f * cyE * cyE);
+            float[] cK = offsetLocal(anchor, B, side * cxE, cyE, T + 0.35f + 0.025f * cyE * cyE);
+            float[] ucF = {tabEarU(-cxE, false), tabEarV(cyE - 0.3f)}, ucK = {tabEarU(-cxE, true), tabEarV(cyE)};
+            for (int k = 0; k < n; k++) {
+                int k2 = (k + 1) % n;
+                if (tex) {
+                    emitDoubleQuadUV(pose, vc, F[k], F[k2], I1[k2], I1[k], uF[k], uF[k2], uI[k2], uI[k], 1f, light, overlay);
+                    emitDoubleQuadUV(pose, vc, I1[k], I1[k2], cF, cF, uI[k], uI[k2], ucF, ucF, 1f, light, overlay);
+                    emitDoubleQuadUV(pose, vc, K[k], K[k2], cK, cK, uK[k], uK[k2], ucK, ucK, 1f, light, overlay);
+                    emitDoubleQuadUV(pose, vc, F[k], F[k2], K[k2], K[k], uF[k], uF[k2], uK[k2], uK[k], 1f, light, overlay);
+                    continue;
+                }
+                emitDoubleQuad(pose, vc, F[k], F[k2], I1[k2], I1[k], colMain, 1f, light, overlay);
+                emitDoubleQuad(pose, vc, I1[k], I1[k2], cF, cF, k % 2 == 0 ? colInner : innerDeep, 1f, light, overlay);
+                emitDoubleQuad(pose, vc, K[k], K[k2], cK, cK, colMain, 1f, light, overlay);
+                emitDoubleQuad(pose, vc, F[k], F[k2], K[k2], K[k], k == n - 1 ? backDark : rimSide, 1f, light, overlay);
+            }
+        }
+    }
+
+    // SR2 圖示的 Tabby 尾巴：粗胖圓滾的毛尾巴，從背後下方伸出、往一側彎上來（正面也看得到），有幾圈深色環紋。
+    private static final float[][] TAB_TAIL_PROF = {{0f, 1.5f}, {0.15f, 2.3f}, {0.40f, 2.9f}, {0.70f, 3.0f}, {0.88f, 2.5f}, {0.96f, 1.6f}, {1.0f, 0.0f}};
+    private static final float[][] TAB_TAIL_BANDS = {{0.16f, 0.25f}, {0.36f, 0.45f}, {0.56f, 0.65f}, {0.76f, 0.84f}, {0.93f, 1.01f}};
+
+    private static void emitTabbyTailRound(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                           float anchorH, float animSec, float[] colMain, float[] colBand,
+                                           int light, int overlay, boolean tex) {
+        final int N = 22, SIDES = 10;
+        final float L = 13.5f;
+        float[] root = surfaceAnchor(180f, anchorH, shellP);
+        root[2] -= 1.3f;                                   // 尾根埋進身體
+        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 0.6) * 10f;
+        float[][] ring = new float[(N + 1) * SIDES][];
+        float x = root[0], y = root[1], z = root[2];
+        float[] sAt = new float[N + 1];
+        float[][] p = TAB_TAIL_PROF;
+        for (int i = 0; i <= N; i++) {
+            float s = i / (float) N;
+            double pitch = Math.toRadians(14f + 62f * smooth01(0.1f, 0.95f, s));          // 先往後，再翹起來
+            double yaw = Math.toRadians(30f + 66f * smooth01(0f, 1f, s) + wag * (0.3f + 0.7f * s));   // 往 +x 那側彎
+            float cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch);
+            float cy = (float) Math.cos(yaw), sy = (float) Math.sin(yaw);
+            float[] T = {sy * cp, sp, cy * cp};
+            float[] X = {cy, 0f, -sy};
+            float[] Nn = {T[1] * X[2] - T[2] * X[1], T[2] * X[0] - T[0] * X[2], T[0] * X[1] - T[1] * X[0]};
+            float r = 0f;
+            for (int q = 1; q < p.length; q++)
+                if (s <= p[q][0]) { r = p[q - 1][1] + (p[q][1] - p[q - 1][1]) * (s - p[q - 1][0]) / (p[q][0] - p[q - 1][0]); break; }
+            for (int k = 0; k < SIDES; k++) {
+                double a = 2 * Math.PI * k / SIDES;
+                float ca = (float) Math.cos(a) * r, sa = (float) Math.sin(a) * r;
+                ring[i * SIDES + k] = new float[]{x + X[0] * ca + Nn[0] * sa, y + X[1] * ca + Nn[1] * sa, z + X[2] * ca + Nn[2] * sa};
+            }
+            sAt[i] = s;
+            float ds = L / N;
+            x += T[0] * ds; y += T[1] * ds; z += T[2] * ds;
+        }
+        for (int i = 0; i < N; i++) {
+            float sm = (sAt[i] + sAt[i + 1]) * 0.5f;
+            boolean band = false;
+            for (float[] b : TAB_TAIL_BANDS) if (sm >= b[0] && sm < b[1]) band = true;
+            float[] c = band ? colBand : colMain;
+            for (int k = 0; k < SIDES; k++) {
+                int k2 = (k + 1) % SIDES;
+                float[] a0 = ring[i * SIDES + k], a1 = ring[i * SIDES + k2], b1 = ring[(i + 1) * SIDES + k2], b0 = ring[(i + 1) * SIDES + k];
+                if (tex) {   // 貼圖左半 32×32：u＝繞尾巴一圈、v＝從尾根到尾尖
+                    float u0 = k * 0.5f / SIDES, u1 = (k + 1) * 0.5f / SIDES;
+                    emitDoubleQuadUV(pose, vc, a0, a1, b1, b0, new float[]{u0, sAt[i]}, new float[]{u1, sAt[i]},
+                            new float[]{u1, sAt[i + 1]}, new float[]{u0, sAt[i + 1]}, 1f, light, overlay);
+                } else {
+                    emitDoubleQuad(pose, vc, a0, a1, b1, b0, c, 1f, light, overlay);
+                }
+            }
         }
     }
 
