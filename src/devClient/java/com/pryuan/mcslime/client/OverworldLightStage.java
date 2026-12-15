@@ -37,9 +37,14 @@ final class OverworldLightStage {
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         String time = System.getenv().getOrDefault("MCSLIME_OWL_TIME", "6000").trim();
+        if (t == 5 && "1".equals(System.getenv("MCSLIME_OWL_LOW"))) {
+            // low settings check: fast clouds, short view
+            mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FAST);
+            mc.options.renderDistance().set(6);
+        }
         if (t == 5) server.execute(() -> {
             run(server, "gamemode spectator @a");
-            run(server, "weather clear");
+            run(server, "weather " + System.getenv().getOrDefault("MCSLIME_OWL_WEATHER", "clear").trim());   // rain: the sky checks
             run(server, "time set " + time);
             run(server, "gamerule advance_time false");
             run(server, "gamerule advance_weather false");
@@ -72,7 +77,7 @@ final class OverworldLightStage {
         if (local == STEP - 20) {
             String tag = System.getenv().getOrDefault("MCSLIME_OWL_TAG", "on");
             String file = "owl_" + tag + "_" + time + "_" + String.format("%02d", i + 1) + "_" + s.name + ".png";
-            McSlimeMod.LOGGER.info("[OWL] shot {} in {} at {} {} {}", file, s.dim, (int) s.x, (int) s.y, (int) s.z);
+            McSlimeMod.LOGGER.info("[OWL] shot {} in {} at {} {} {} ({} fps)", file, s.dim, (int) s.x, (int) s.y, (int) s.z, mc.getFps());
             Screenshot.grab(mc.gameDirectory, file, mc.gameRenderer.mainRenderTarget(), 1, msg -> { });
         }
     }

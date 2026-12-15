@@ -164,6 +164,10 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSoftLightRenderer::onRenderFramePre);
         // 光影 session: the overworld's soft light and god rays (overworld only; MCSLIME_OW_LIGHT=0 turns it off)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.overworld.OverworldLightRenderer::onRenderFramePre);
+        // 光影 session: the overworld sky (SR2's blue night, pink-peach sunsets; MCSLIME_OW_SKY=0 turns it off). The fog colour
+        // runs before WeatherSkyClient's (HIGH), so its pollen / aurora tints still blend over it.
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.overworld.OverworldSkyRenderer::onRenderFramePre);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.pryuan.mcslime.client.overworld.OverworldSkyRenderer::onComputeFogColor);
         // Rainbow Fields GPU grass blades (scan on chunk build, upload before the frame, draw in the solid pass)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
         // the Impossible Sky's gradient sky dome (Grey Labyrinth custom skybox; draws nothing in the other zones)
