@@ -1690,6 +1690,147 @@ public final class LabyrinthLayout {
      * them apart. Toward the mouth the rock lightens and old masonry shows through, so the corridor's arch grows out
      * of the cave instead of sitting on it.
      */
+    /** The Waterworks arrival hall's walls (frame |v|, first cell of the wall), its height, its antechamber and arch door. */
+    static final int HALL_WALL_V = 15, HALL_H = 20, HALL_U0 = 6, ANTE_U1 = 3, DOOR_U = 4;
+    /** The doorway's springing height over F and its opening's radius (the brass ring 1.5 wider). */
+    static final int DOOR_SPRING = 5;
+    static final double DOOR_R = 4.6;
+    /** The hall's sunken round pool: centre frame (u, v), radius, its bronze rim one wider. */
+    static final double HALL_POOL_U = 27, HALL_POOL_V = -4, HALL_POOL_R = 4.5;
+    /** The hall's pilasters (frame u, both long walls) and its niche bays between them. */
+    private static final int[] HALL_PILASTERS = {8, 14, 20, 26, 32}, HALL_BAYS = {11, 17, 23, 29};
+
+    /**
+     * The Waterworks arrival (user chose option B, docs/collab/labyrinth_a1/a1_options.jpg; SR2 11:28-11:56, t=27648-27676):
+     * the portal sets you down in a small rock chamber, a bronze round-headed doorway ahead (11:28); through it a built
+     * hall of the labyrinth's lilac-grey stone, pilasters and two tiers of arched niches on its long walls, green diamond
+     * reliefs between them, a sunken round pool with a bronze rim in the middle (11:32-11:34), the three great sluices
+     * pouring from its east wall (#154, 11:39) and the thick pipe across it. Its far end is the corridor's arch. Same
+     * frame and module box as the cave it replaces, so nothing around it moves; the decor pass adds the swirl medallions
+     * round the sluices.
+     */
+    private void waterHall(String name, LabyrinthZone zn, Frame f, int F) {
+        ZonePalette p = ZonePalette.of(zn);
+        final int U0 = -16, VW = 17, seed = 67;
+        module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
+        // the sluices on the hall's east wall (+v), each its first wall cell at HALL_WALL_V
+        final int[][] sluices = {{11, HALL_WALL_V}, {15, HALL_WALL_V}, {19, HALL_WALL_V}};
+        for (int[] sl : sluices) {
+            pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H).cored());   // 2 out of the wall, 1 in; see sluicePipe
+            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F, F + SLUICE_H + 1);   // its pool is the thin water at F
+            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
+            // its brass collar (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): the shell's slice just out of the wall
+            for (int du = -1; du <= 2; du++)
+                for (int dh = -1; dh <= 2; dh++)
+                    if (du < 0 || du > 1 || dh < 0 || dh > 1)
+                        pipeCollars.add(new int[]{f.x(sl[0] + du, sl[1] - 1), F + SLUICE_H + dh, f.z(sl[0] + du, sl[1] - 1)});
+        }
+        // the pipe across the hall, wall to wall
+        int[] p0 = {f.x(ACROSS_U, -HALL_WALL_V), f.z(ACROSS_U, -HALL_WALL_V)}, p1 = {f.x(ACROSS_U + 1, HALL_WALL_V), f.z(ACROSS_U + 1, HALL_WALL_V)};
+        boolean alongX = f.x(0, 1) != f.x(0, 0);
+        pipes.add(new PipeRun(Math.min(p0[0], p1[0]), F + ACROSS_H, Math.min(p0[1], p1[1]), alongX ? 0 : 2,
+                Math.abs(alongX ? p1[0] - p0[0] : p1[1] - p0[1]) + 1));
+        // spawn anchors in the hall, clear of the pool
+        anchor(name, f.x(12, 3), F, f.z(12, 3), 6);
+        anchor(name, f.x(20, -3), F, f.z(20, -3), 6);
+        local(f, U0 - 3, CAVE_MOUTH + 2, -VW, VW, F - 12, F + 26, (u, v, y) -> {
+            int x = f.x(u, v), z = f.z(u, v), av = Math.abs(v), h = y - F;
+            // the far end: the corridor's arch in a stone wall
+            if (u >= CAVE_MOUTH) {
+                if (galleryOpening(v, h) || h < -1 || h > 23 || av > 13) return null;
+                return h == 0 ? p.floor() : p.wall();
+            }
+            for (int[] sl : sluices) {
+                int vm = sl[1] - 2;
+                if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm + 2 || v < vm - 2) continue;
+                Mat sm = sluicePipe(f, u - sl[0], vm - v, h - SLUICE_H, SLUICE_H - 1);   // the sheet ends on its pool's thin water at F
+                if (sm != null) return sm;
+            }
+            // the rock everything is cut into
+            if (y < F - 10 || y > F + 24) return null;
+            // the antechamber: a small rough rock room round the landing and the return gate
+            if (u <= ANTE_U1) {
+                // room for the return gate's ring (13 wide, 11 tall, cleared 8 each side and 12 up, u -11..-3)
+                double half = 9.5 + noise2(x / 3.0, y / 3.0, seed + 3), back = -14 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
+                int roof = F + 14 + (int) Math.round(2 * noise2(x / 4.0, z / 4.0, seed + 15));
+                if (u > back && av < half && y > F && y < roof) {
+                    // a rough floor (user: 「地形增加一點變化」), level round the landing, the door and the gate
+                    boolean kept = (u >= -12 && u <= -2 && av <= 9) || (u >= -2 && av <= 3);
+                    if (y == F + 1 && !kept && noise2(x / 2.5, z / 2.5, seed + 41) > 0.68) return caveRock(u, x, y, z, seed);
+                    double lh = hash(x, y, z + 5);
+                    if (y == F + 1 && av > half - 2 && lh < 0.06) return Mat.GLOW_F;
+                    if (y == roof - 1 && lh < 0.05) return Mat.GLOW_C;
+                    return Mat.AIR;
+                }
+                return caveRock(u, x, y, z, seed);
+            }
+            // the wall between them, its round-headed doorway in a broad bright brass frame (11:28; user: 「圓框也要在大一點」,
+            // brighter and rounder than the dark bronze block): 9 across, its head a half circle, the ring 1.5 thick
+            if (u <= DOOR_U + 1) {
+                if (av > HALL_WALL_V + 1 || h < 0 || h > HALL_H + 1) return caveRock(u, x, y, z, seed);
+                if (h == 0) return p.floor();
+                double r = Math.sqrt(v * v + Math.max(0, h - DOOR_SPRING) * Math.max(0, h - DOOR_SPRING));
+                if (av <= 4 && (h <= DOOR_SPRING || r < DOOR_R)) return Mat.AIR;
+                if ((h <= DOOR_SPRING && av <= 6) || r < DOOR_R + 1.5) return Mat.BRASS;
+                return p.wall();
+            }
+            // the hall
+            if (av > HALL_WALL_V + 1 || h < -3 || h > HALL_H + 2) return caveRock(u, x, y, z, seed);
+            double pr = Math.hypot(u - HALL_POOL_U, v - HALL_POOL_V);
+            if (h <= 0) {
+                // the round pool, its rim a bronze ring in the floor (11:32): one thin layer of water level with the
+                // floor, stone under it (user: 「一層薄水就好」, not a deep pit no one climbs out of)
+                if (pr < HALL_POOL_R) return h == 0 ? Mat.WATER : p.wall();
+                if (pr < HALL_POOL_R + 1) return h == 0 ? Mat.BRONZE : p.wall();
+                // each sluice's own small pool under its sheet, as thin
+                if (h == 0) for (int[] sl : sluices)
+                    if (Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25) return Mat.WATER;
+                if (h < 0) return p.wall();
+                if (av == HALL_WALL_V - 1) return p.floorAlt();
+                // worn flagstones: patches of the darker stone and of moss (user: 「地形增加一點變化」)
+                double fn = noise2(x / 5.0, z / 5.0, seed + 21);
+                return fn > 0.72 || hash(x, 3, z) < 0.04 ? Mat.MOSS : fn < 0.28 ? p.floorAlt() : p.floor();
+            }
+            if (h >= HALL_H + 1) return p.wall();                                         // the stone ceiling
+            boolean eastBay = v > 0 && u >= 9 && u <= 22;                                  // the sluices' stretch of wall
+            // the rock the hall was built into pushes in at its corners and under its ceiling
+            if (av >= 11 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 4 || h >= HALL_H - 3)
+                    && noise2(u / 3.0, y / 3.0 + (v > 0 ? 50 : 0), seed + 31) + (av - 11) * 0.12 + Math.max(0, h - 14) * 0.05 > 0.95)   // grows from the wall: never loose
+                return caveRock(u, x, y, z, seed);
+            // a raised walk one step up along both long walls (not before the sluices' pools), its edge in trim
+            if (h == 1 && av >= 11 && av <= HALL_WALL_V - 1 && !eastBay && u > HALL_U0 && u < CAVE_MOUTH - 1)
+                return av == 11 ? p.trim() : p.floorAlt();
+            // fallen stones here and there, never on the way through, by the pool or under the sluices
+            if (h == 1 && av <= 9 && hash(x, 11, z) < 0.015 && !(av <= 5 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 3))
+                    && pr > HALL_POOL_R + 2 && !(v > 4 && u >= 8 && u <= 23)) return p.wall();
+            if (av <= HALL_WALL_V - 2) return Mat.AIR;
+            if (av == HALL_WALL_V - 1) {
+                // pilasters standing out of the wall, a cornice under the ceiling
+                if (h == HALL_H) return p.trim();
+                for (int pu : HALL_PILASTERS) if (u == pu && !(eastBay && v > 0)) return p.trim();
+                return Mat.AIR;
+            }
+            // the wall itself (av HALL_WALL_V and HALL_WALL_V + 1): two tiers of arched niches, a diamond between them
+            if (av == HALL_WALL_V + 1 && !eastBay) {
+                for (int bu : HALL_BAYS) if (u == bu && (h == 5 || h == 15)) return Mat.LAMP;    // a light at each niche's back
+                return p.wall();
+            }
+            if (av == HALL_WALL_V + 1) return p.wall();
+            if (h == 12) return p.band();
+            if (!eastBay) for (int bu : HALL_BAYS) {
+                int du = Math.abs(u - bu);
+                if (du > 2) continue;
+                for (int base : new int[]{4, 14}) {   // sills 3 up (2 over the raised walk): no one steps into a niche
+                    int hh = h - base;
+                    if (du <= 1 && hh >= 0 && (hh <= 3 || Math.hypot(du, hh - 3) < 1.6)) return Mat.AIR;
+                    if (du <= 1 && hh == -1) return p.trim();
+                }
+                if (du + Math.abs(h - 10) <= 1) return Mat.PRISMARINE;                    // the green diamond (11:34)
+            }
+            return p.wall();
+        });
+    }
+
     private static Mat caveRock(int u, int x, int y, int z, int seed) {
         double n = noise2((x + y) / 4.0, (z - y) / 4.0, seed + 6);
         int toMouth = CAVE_MOUTH - u;
@@ -5218,7 +5359,7 @@ public final class LabyrinthLayout {
         // the route alternates (SR2 footage review P0): the low wet grotto, then a glass tube with water all round it and
         // overhead, then the tall domed pool hall
         glassTube(W, ce, 40, 76, FE);
-        cave("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE, false);
+        waterHall("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
         // Angler, Puddle and Tabby statues by the east door open the way to the Impossible Sky
