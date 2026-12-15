@@ -2493,6 +2493,21 @@ public final class StageCaptureHelper {
                     lv.addFreshEntity(g2);
                     lv.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(-12.0, groundY + 16.0, -14.0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                 }
+                // 石化的 Ringtail Largo（x=-20..-26）：Ringtail＋Pink、Pink＋Ringtail、Ringtail＋Rock
+                com.pryuan.mcslime.slime.SlimeSpecies R = com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL;
+                com.pryuan.mcslime.slime.SlimeSpecies[][] lp = {{R, com.pryuan.mcslime.slime.SlimeSpecies.PINK},
+                        {com.pryuan.mcslime.slime.SlimeSpecies.PINK, R}, {R, com.pryuan.mcslime.slime.SlimeSpecies.ROCK}};
+                for (int i = 0; i < lp.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(lp[i][0]);
+                    lg.setSecondarySpecies(lp[i][1]);
+                    lg.setPos(-20.0 - i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                    lg.setPetrified(true);
+                }
             });
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (t == 40) {
@@ -2545,7 +2560,10 @@ public final class StageCaptureHelper {
             setCamera(server, -6.7, gy + 0.6, -8.7, 135.0F, 10.0F);
         } else if (t == 203) {
             grab(mc, "stone_ringtail_gordoliveq34.png");
-        } else if (t == 207) {
+            setCamera(server, -21.5, gy + 0.4, 6.5, 167.0F, 10.0F);
+        } else if (t == 210) {
+            grab(mc, "stone_ringtail_largos.png");
+        } else if (t == 214) {
             mc.stop();
         }
     }
