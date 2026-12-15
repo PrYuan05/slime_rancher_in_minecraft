@@ -93,7 +93,13 @@ final class OverworldLightStage {
             int ground = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x + 24, z), level.getSeaLevel());
             int far = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), level.getSeaLevel());
             // from 24 east of the biome's spot, eye 6 over the ground, looking west and a little up over it
-            SHOTS.add(new Shot(b, "minecraft:overworld", x + 24.5, ground + 6, z + 0.5, x - 40.5, Math.max(ground, far) + 16, z + 0.5, null));
+            if (b.equals("slime_sea")) {
+                // out on the sea: look toward the Rainbow Fields island at spawn (the setting sun stays in view, to the left)
+                double d = Math.hypot(x, z);
+                SHOTS.add(new Shot(b, "minecraft:overworld", x + 0.5, level.getSeaLevel() + 5, z + 0.5, x - x / d * 80, level.getSeaLevel() + 6, z - z / d * 80, null));
+            } else {
+                SHOTS.add(new Shot(b, "minecraft:overworld", x + 24.5, ground + 6, z + 0.5, x - 40.5, Math.max(ground, far) + 9, z + 0.5, null));
+            }
             if (b.equals("slime_sea")) sea = new BlockPos(x, level.getSeaLevel(), z);
             McSlimeMod.LOGGER.info("[OWL] {} at {} ground {} far {}", b, p, ground, far);
         }

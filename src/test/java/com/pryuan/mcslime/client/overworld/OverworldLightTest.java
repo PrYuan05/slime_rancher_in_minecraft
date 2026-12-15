@@ -90,8 +90,8 @@ class OverworldLightTest {
         for (var e : OverworldSoftLight.PROFILES.entrySet()) {
             assertTrue(island.contains(e.getKey()), "profile for a biome that is gone: " + e.getKey());
             Profile p = e.getValue();
-            assertTrue(p.highlightAmount() <= 0.10F && p.shadowAmount() <= 0.15F, e.getKey());
-            assertTrue(p.saturation() >= 1.0F && p.saturation() <= 1.1F, e.getKey());
+            assertTrue(p.highlightAmount() <= 0.12F && p.shadowAmount() <= 0.15F, e.getKey());
+            assertTrue(p.saturation() >= 1.0F && p.saturation() <= 1.12F, e.getKey());
             assertTrue(p.vignette() <= 0.12F && p.bloom() <= 0.3F, e.getKey());
         }
         assertEquals(OverworldSoftLight.DEFAULT, OverworldSoftLight.profile("minecraft:plains"));

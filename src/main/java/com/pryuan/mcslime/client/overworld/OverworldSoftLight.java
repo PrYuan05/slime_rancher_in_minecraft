@@ -15,20 +15,20 @@ import java.util.Map;
  */
 public final class OverworldSoftLight {
 
-    // SR2's paint light, kept light-handed: highlight amount <= 0.10 and shadow amount <= 0.15 by day
+    // SR2's paint light, kept light-handed: highlight amount <= 0.12 and shadow amount <= 0.15 by day
     static final Map<String, Profile> PROFILES = Map.of(
             // Rainbow Fields: warm sun on the grass, clear blue-teal shade, saturated
-            "mcslime:rainbow_fields", new Profile(0x5A86C8, 0.12F, 0xFFE2B0, 0.08F, 0.06F, 1.08F, 0.18F, 0.82F, 0.08F, 0.0F),
+            "mcslime:rainbow_fields", new Profile(0x5A86C8, 0.12F, 0xFFE2B0, 0.10F, 0.06F, 1.10F, 0.18F, 0.82F, 0.08F, 0.0F),
             // the Slime Sea: cool aqua shade, white-gold glints, a glow on the bright water
-            "mcslime:slime_sea", new Profile(0x4C9CB8, 0.12F, 0xFFF0D0, 0.06F, 0.06F, 1.06F, 0.20F, 0.80F, 0.08F, 0.0F),
+            "mcslime:slime_sea", new Profile(0x4C9CB8, 0.12F, 0xFFF0D0, 0.08F, 0.06F, 1.08F, 0.20F, 0.80F, 0.08F, 0.0F),
             // Ember Valley: orange light, purple shade (the dark red rock reads cool on its shadow side), more glow
-            "mcslime:ember_valley_basin", new Profile(0x7060A8, 0.14F, 0xFFC27A, 0.10F, 0.08F, 1.04F, 0.24F, 0.76F, 0.10F, 0.15F),
-            "mcslime:ember_valley_volcano", new Profile(0x7060A8, 0.14F, 0xFFC27A, 0.10F, 0.08F, 1.04F, 0.26F, 0.74F, 0.10F, 0.15F),
+            "mcslime:ember_valley_basin", new Profile(0x7060A8, 0.14F, 0xFFC27A, 0.12F, 0.08F, 1.06F, 0.24F, 0.76F, 0.10F, 0.15F),
+            "mcslime:ember_valley_volcano", new Profile(0x7060A8, 0.14F, 0xFFC27A, 0.12F, 0.08F, 1.06F, 0.26F, 0.74F, 0.10F, 0.15F),
             // Powderfall Bluffs: lavender shade on the snow, pale gold light, the snow's glow kept soft
-            "mcslime:powderfall_bluffs", new Profile(0x7480D0, 0.14F, 0xFFE6C8, 0.06F, 0.06F, 1.02F, 0.20F, 0.84F, 0.08F, 0.0F),
+            "mcslime:powderfall_bluffs", new Profile(0x7480D0, 0.14F, 0xFFE6C8, 0.08F, 0.06F, 1.04F, 0.20F, 0.84F, 0.08F, 0.0F),
             // Starlight Strand: dreamy violet shade, a pink-warm light
-            "mcslime:starlight_strand_blue", new Profile(0x6A60C8, 0.14F, 0xFFC8D8, 0.08F, 0.06F, 1.06F, 0.24F, 0.78F, 0.10F, 0.0F),
-            "mcslime:starlight_strand_pink", new Profile(0x6A60C8, 0.14F, 0xFFC8D8, 0.08F, 0.06F, 1.06F, 0.24F, 0.78F, 0.10F, 0.0F));
+            "mcslime:starlight_strand_blue", new Profile(0x6A60C8, 0.14F, 0xFFC8D8, 0.10F, 0.06F, 1.08F, 0.24F, 0.78F, 0.10F, 0.0F),
+            "mcslime:starlight_strand_pink", new Profile(0x6A60C8, 0.14F, 0xFFC8D8, 0.10F, 0.06F, 1.08F, 0.24F, 0.78F, 0.10F, 0.0F));
 
     /** Any other overworld biome: the mildest grading. */
     static final Profile DEFAULT = new Profile(0x6680C0, 0.10F, 0xFFE8C8, 0.06F, 0.05F, 1.04F, 0.16F, 0.82F, 0.08F, 0.0F);

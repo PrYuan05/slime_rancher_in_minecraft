@@ -29,7 +29,7 @@ public final class OverworldGodRays {
     static final float UV_MIN = -1.0F, UV_RANGE = 3.0F;
 
     /** The composite's amount with the sun up, in view, in clear weather. */
-    static final float STRENGTH = 0.6F;
+    static final float STRENGTH = 0.7F;
     static final float[] DAY_TINT = {1.0F, 0.96F, 0.86F}, GOLD_TINT = {1.0F, 0.72F, 0.42F};
     /** Same layout as the labyrinth's parameter texture ({@link LabyrinthGodRays#encode}). */
     public static final int PIXELS = LabyrinthGodRays.PIXELS;
