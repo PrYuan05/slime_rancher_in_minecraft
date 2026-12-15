@@ -1694,7 +1694,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
-        setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
+        setSpecies(SlimeSpecies.byId(in.getStringOr("Species", getSpecies().getId())));   // no Species (a summon's or a spawn egg's NBT): keep the type's own
         setTwinBlue(in.getBooleanOr("TwinBlue", isTwinBlue()));
         fireHomelessTicks = in.getIntOr("FireHomeless", 0);
         setRadiant(in.getBooleanOr("IsRadiant", false));
