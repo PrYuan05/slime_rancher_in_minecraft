@@ -497,6 +497,13 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, y, z), com.pryuan.mcslime.block.LabyrinthPipeBendBlock.state(bend, dx, dy, dz));
             }
         }
+        // the sluices' brass collars: the shell piece already laid there takes its collar (no Mat of its own)
+        for (int[] c : layout.pipeCollars()) {
+            if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
+            BlockState st = chunk.getBlockState(pos.set(c[0], c[1], c[2]));
+            if (st.is(McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get()))
+                chunk.setBlockState(pos, st.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.COLLAR, true));
+        }
     }
 
     /**

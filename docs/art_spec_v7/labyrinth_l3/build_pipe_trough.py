@@ -20,7 +20,17 @@ blockstate 依 FACING 轉 y。圓心在流體那一列的頂面、管槽中線�
 體素（texel 中心）距圓心在 [內, 外] 之間就是實心；java 端 LabyrinthPipeTroughBlock.solid 用同一條公式算碰撞箱。
 
 輸出：models/block/labyrinth_pipe_trough_<part>.json 與 textures/block/labyrinth_pipe_trough_<part>.png。
-用法（worktree 根目錄）：python -I docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py [--dry-run]
+用法（worktree 根目錄）：python -I docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py [--dry-run] [--collar]
+
+--collar（2026-12-15，使用者：「做一個環貼管的變體模型」「環要更貼管」，SR2 7:41:09 管子穿牆處的一圈銅箍）：
+只輸出寬管三種部件的 collar 版（labyrinth_pipe_trough_<part>_collar），原本的模型和材質不重寫。
+材質設定卡（Material Brief）
+1 是什麼：箍在大水管穿牆那一段外壁的一圈黃銅箍，把管子固定在牆上。
+2 特性：鑄造黃銅，比管身亮、偏暖；圓柱明暗跟管身同一個光向；兩側邊緣是凸起的箍緣，亮一階；
+  箍面中段微暗，看得出是一條帶子不是一整塊。
+3 現實參照：鑄鐵水管的黃銅管箍（pipe clamp / flange collar）、老式蒸汽管的銅法蘭。
+4 原版：色盤照外庭銅框 labyrinth_brass（主色 #a36c41，亮 #e6c081，暗 #5e2d20），明度窄，像 block/copper_block 的金屬感。
+幾何：管外壁半徑 27 px 外再加 4 px（27～31 px），只在 z 5～11（和 labyrinth_pipe 的環同一段，RING_Z），不超出原本的格子。
 """
 from __future__ import annotations
 
@@ -123,6 +133,76 @@ def design(part):
     return run
 
 
+COLLAR = ('side', 'corner', 'bottom')
+COLLAR_W = 4.0
+COLLAR_Z = (5, 11)
+l3.MATS['brass'] = l3.vp.Mat('#a36c41', 0.08, rim=False, up=0.12, down=0.12, ground=False, n=7)
+
+
+def collar_mask(part):
+    cx, cy, ri, ro = PARTS[part]
+    c = np.arange(16) + 0.5
+    X, Y = np.meshgrid(c, c, indexing='ij')
+    d = np.hypot(X - cx, Y - cy)
+    return (d > ro) & (d <= ro + COLLAR_W)
+
+
+def collar_elements(part):
+    els = elements(part)
+    m = collar_mask(part)
+    z0, z1 = COLLAR_Z
+    for x0, y0, x1, y1 in rects(m):
+        faces = ['north', 'south']
+        if x0 == 0 or not m[x0 - 1, y0:y1].all():
+            faces.append('west')
+        if x1 == 16 or not m[x1, y0:y1].all():
+            faces.append('east')
+        if y0 == 0 or not m[x0:x1, y0 - 1].all():
+            faces.append('down')
+        if y1 == 16 or not m[x0:x1, y1].all():
+            faces.append('up')
+        els.append(((x0, y0, z0, x1, y1, z1), 'brass', faces))
+    return els
+
+
+def collar_design(part):
+    cx, cy, ri, ro = PARTS[part]
+    base = design(part)
+
+    def run(cv, keymap):
+        keymap, extra = base(cv, keymap)
+        p, n = cv.pos, cv.nrm
+        x, y = p[..., 0], p[..., 1]
+        steps = np.zeros(keymap.shape, np.int32)
+        body = cv.mask & (keymap == 'brass')
+        out_dir = np.stack([x - cx, y - cy, np.zeros_like(x)], -1)
+        endf = np.abs(n[..., 2]) > 0.5
+        side = body & ~endf
+        # the band's face as a cylinder lit like the pipe; its two raised edges a step lighter, its middle a step darker
+        steps[side] += vp.form_steps(cv, out_dir, levels=2, face_weight=0.25)[side]
+        z = p[..., 2]
+        edge = side & ((np.abs(z - COLLAR_Z[0]) < 1.0) | (np.abs(z - COLLAR_Z[1]) < 1.0))
+        mid = side & (np.abs(z - (COLLAR_Z[0] + COLLAR_Z[1]) / 2) < 1.0)
+        steps[edge] += 1
+        steps[mid] -= 1
+        # the band's end faces show its section: lighter outward
+        r = np.hypot(x - cx, y - cy)
+        steps[body & endf] += np.where(r[body & endf] > ro + COLLAR_W / 2, 0, -1)
+        extra = dict(extra)
+        extra['brass'] = steps
+        return keymap, extra
+    return run
+
+
+def main_collar():
+    sys.stdout.reconfigure(encoding='utf-8')
+    for i, part in enumerate(COLLAR):
+        name = f'labyrinth_pipe_trough_{part}_collar'
+        model, img = l3.bake(name, collar_elements(part), collar_design(part), 771 + i, preview_center=(8, 8, 8), span=20)
+        l3.write(l3.RES / f'models/block/{name}.json', model)
+        l3.write(l3.RES / f'textures/block/{name}.png', img)
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     for i, part in enumerate(PARTS):
@@ -134,4 +214,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main_collar() if '--collar' in sys.argv else main()

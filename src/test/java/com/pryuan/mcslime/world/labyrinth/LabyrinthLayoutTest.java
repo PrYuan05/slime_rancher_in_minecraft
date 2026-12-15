@@ -2063,6 +2063,29 @@ class LabyrinthLayoutTest {
      * half-pipes (the lower half upright, the upper upside down). Its water leaves only forward of the mouth, over the
      * trough into the sheet; the mouth's upper row is live so it really spills; no decor sits in or on it.
      */
+    /**
+     * The sluices' brass collars (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): each sluice's 12 shell cells
+     * at the slice just out of the wall are listed, every one a half-pipe piece the generator puts the collar on.
+     */
+    @Test
+    void theSluicesWearBrassCollarsAtTheWall() {
+        var c = layout.pipeCollars();
+        long great = layout.pipes().stream().filter(LabyrinthLayout.PipeRun::core).count();
+        assertEquals(12 * great, c.size(), "a collar round each sluice's 4 x 4 shell");
+        Set<Long> seen = new HashSet<>();
+        for (int[] q : c) {
+            Mat m = s.at(q[0], q[1], q[2]);
+            assertTrue(m != null && m.name().startsWith("TROUGH_"), "a collar cell is a shell piece: " + java.util.Arrays.toString(q) + " " + m);
+            assertTrue(seen.add(key(q[0], q[1], q[2])), "a collar cell twice");
+        }
+    }
+
+    /** The Sampler packs a Mat in one byte, 255 meaning empty (coordinator: no Mat may push it there). */
+    @Test
+    void matsFitTheSamplersByte() {
+        assertTrue(Mat.values().length <= 254, "Mat count " + Mat.values().length);
+    }
+
     @Test
     void theSluicesAreGreatPipesFullOfWater() {
         int great = 0, water = 0, shell = 0;

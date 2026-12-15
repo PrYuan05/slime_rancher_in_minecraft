@@ -396,6 +396,10 @@ public final class LabyrinthLayout {
     public List<PipeJoint> pipeJoints() { return pipeJoints; }
     public List<PipeRun> pipes() { return pipes; }
 
+    /** Cells {x, y, z} whose pipe shell piece wears its brass collar (the sluices' slice at the wall): the generator sets it. */
+    private final List<int[]> pipeCollars = new ArrayList<>();
+    public List<int[]> pipeCollars() { return Collections.unmodifiableList(pipeCollars); }
+
     /**
      * A column of live fluid {x, z, yLo, yHi}: a spout's source in its pipe's mouth (or a statue's mouth) and the sheet
      * it pours, with what it pours into. The chunk generator schedules a fluid tick on every fluid cell in it, so the
@@ -1517,6 +1521,11 @@ public final class LabyrinthLayout {
             // live from the pool to the core's upper row, which spills out of the mouth over the trough
             for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H + 1);
             channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
+            // its brass collar (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): the shell's slice just out of the wall
+            for (int du = -1; du <= 2; du++)
+                for (int dh = -1; dh <= 2; dh++)
+                    if (du < 0 || du > 1 || dh < 0 || dh > 1)
+                        pipeCollars.add(new int[]{f.x(sl[0] + du, sl[1] - 1), F + SLUICE_H + dh, f.z(sl[0] + du, sl[1] - 1)});
         }
         if (!lava) {
             int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
