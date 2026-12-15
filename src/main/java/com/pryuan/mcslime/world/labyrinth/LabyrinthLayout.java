@@ -4283,12 +4283,16 @@ public final class LabyrinthLayout {
         return h >= 1 && h <= 6 && Math.abs(v) <= 2 && (h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) <= 2.5;
     }
 
-    /** A court Shadow door: the SR2 door picture, 5 x 6 round-topped, its foot's middle on (cx, H, cz), in a wall running east-west. */
-    private void scShadowDoor(int cx, int H, int cz, String gate, int count) {
+    /**
+     * A court Shadow door: a door picture, 5 x 6 round-topped, its foot's middle on (cx, H, cz), in a wall running
+     * east-west. {@code picture} is the data prefix: "sr2" the shared Sky door, "temple" / "gem" the temple's and the
+     * gem tower's own (ShadowSundialDoorBlock.Style).
+     */
+    private void scShadowDoor(int cx, int H, int cz, String gate, int count, String picture) {
         for (int v = -2; v <= 2; v++)
             for (int h = 1; h <= 6; h++)
                 if (scDoorCell(v, h))
-                    mechs.add(new Mech(cx + v, H + h, cz, MechKind.SUNDIAL_DOOR, Dir.EAST, gate, count, null, "sr2:" + ((6 - h) * 5 + v + 2 + 1)));
+                    mechs.add(new Mech(cx + v, H + h, cz, MechKind.SUNDIAL_DOOR, Dir.EAST, gate, count, null, picture + ":" + ((6 - h) * 5 + v + 2 + 1)));
     }
 
     /**
@@ -4337,10 +4341,10 @@ public final class LabyrinthLayout {
         // the court's Shadow doors (user: the temple's, the gem door, the plaza tower's and its top door to the sky
         // bridge), each in front of a small room with treasure, its high windows the doors' bronze grille
         int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], px = SC_PLAZA[0], pz = SC_PLAZA[1];
-        scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT);
-        scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT);
-        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT);
-        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT);
+        scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT, "temple");
+        scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT, "gem");
+        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT, "sr2");
+        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT, "sr2");
         pod(tx, SC_F + 12, tz, Dir.NORTH);                                         // on the cella's dais, facing the door
         pod(SC_GEM[0] + 2, SC_F + 14, SC_GEM[1] + 1, Dir.WEST);                    // the gem tower's upper floor
         pod(px - 3, SC_F + SC_PLAZA_TOP + 1, pz, Dir.EAST);                        // the plaza tower's top room

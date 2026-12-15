@@ -877,7 +877,7 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
     public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_BRASS_WALL = BLOCKS.registerBlock("labyrinth_brass_wall",
             p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).forceSolidOn()));
-    /** 4 px band against a face: tower and pillar hoops, blade edges ({@link com.pryuan.mcslime.block.LabyrinthBrassBandBlock#hoopState}). */
+    /** Brass band against a face, 4-14 px wide by what it wraps (collision at most 8 px): tower and pillar hoops, blade edges ({@link com.pryuan.mcslime.block.LabyrinthBrassBandBlock#hoopState}). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassBandBlock> LABYRINTH_BRASS_BAND = BLOCKS.registerBlock("labyrinth_brass_band",
             p -> new com.pryuan.mcslime.block.LabyrinthBrassBandBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     /** Round frames 2–9 blocks across (6–9: crest frames), one block per cell ({@link com.pryuan.mcslime.block.LabyrinthBrassRingBlock#place}). */
