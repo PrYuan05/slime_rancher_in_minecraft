@@ -218,6 +218,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("faces_all".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session：每種史萊姆的 10 個表情
             } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
@@ -422,6 +424,8 @@ public final class StageCaptureHelper {
             tickStageStatueFeedback(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
+        } else if ("faces_all".equals(CAPTURE_STAGE)) {
+            tickStageFacesAll(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
             tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
@@ -2337,6 +2341,40 @@ public final class StageCaptureHelper {
             grab(mc, "newslimes_side.png");
         } else if (t == 78) {
             mc.stop();
+        }
+    }
+
+    // 材質 session：每種史萊姆的 10 個表情（MCSLIME_CAPTURE_STAGE=faces_all；MCSLIME_AUDIT_ONLY=pink,tabby 只拍部分；
+    // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種一排 10 隻，拍兩張：faces_<id>_a（平常／開心／興奮／餓／進食）、
+    // faces_<id>_b（驚訝／害羞／生氣／睡覺／野化）。
+    private static void tickStageFacesAll(Minecraft mc, IntegratedServer server, int t) {
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");
+        String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
+        final int STEP = 30, T0 = 20;
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        double gy = groundY;
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                SlimeExpression[] ex = SlimeExpression.values();
+                for (int k = 0; k < ex.length; k++)
+                    spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), (k < 5 ? -3.2 : 7.2) + (k % 5) * 1.6, groundY, 0.0, ex[k]);
+            });
+            setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 14) {
+            grab(mc, "faces_" + sp.getId() + tag + "_a.png");
+            setCamera(server, 10.4, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 24) {
+            grab(mc, "faces_" + sp.getId() + tag + "_b.png");
         }
     }
 
