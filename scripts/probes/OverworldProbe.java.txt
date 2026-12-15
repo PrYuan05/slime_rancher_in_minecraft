@@ -1,0 +1,147 @@
+package com.pryuan.mcslime.client;
+
+import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * 主世界地形 session：兩個待確認問題的探測（掛在 archipelago_terrain stage，MCSLIME_CAPTURE_SEED=777）。
+ * <ol>
+ *   <li>高度圖：每個鏡頭點周圍 97×97 格，比對 MOTION_BLOCKING_NO_LEAVES／WORLD_SURFACE 和由上往下實際掃到的方塊。</li>
+ *   <li>生態系：地表方塊所在的 biome 統計，另在開局時用 biome source 掃整個群島（半徑 2600，每 32 格）。</li>
+ * </ol>
+ * 只寫 log（{@code [OwProbe]}），不改世界。
+ */
+final class OverworldProbe {
+    private OverworldProbe() {}
+
+    private static String biome(ServerLevel lv, BlockPos p) {
+        return lv.getBiome(p).unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+    }
+
+    /** First y from the top whose block fits the heightmap's rule, plus one (what a correct heightmap would hold). */
+    private static int scan(ServerLevel lv, int x, int z, boolean noLeaves) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = lv.getMaxY(); y >= lv.getMinY(); y--) {
+            p.set(x, y, z);
+            BlockState st = lv.getBlockState(p);
+            boolean hit = noLeaves ? Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(st)
+                    : !st.isAir();
+            if (hit) return y + 1;
+        }
+        return lv.getMinY();
+    }
+
+    /** Heightmaps vs the real blocks, and the biomes the surface stands in, round one shot spot. */
+    static void spot(ServerLevel lv, String name, int cx, int cz) {
+        int cols = 0, badNl = 0, badWs = 0, maxNl = 0, maxWs = 0, low = 0;
+        List<String> samples = new ArrayList<>();
+        Map<String, Integer> biomes = new TreeMap<>();
+        for (int dx = -48; dx <= 48; dx += 2) {
+            for (int dz = -48; dz <= 48; dz += 2) {
+                int x = cx + dx, z = cz + dz;
+                cols++;
+                int hmNl = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                int hmWs = lv.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                int realNl = scan(lv, x, z, true), realWs = scan(lv, x, z, false);
+                if (hmNl != realNl) {
+                    badNl++;
+                    maxNl = Math.max(maxNl, Math.abs(hmNl - realNl));
+                    if (hmNl < realNl) low++;
+                    if (samples.size() < 8) samples.add(x + "," + z + " NL hm=" + hmNl + " real=" + realNl
+                            + " top=" + lv.getBlockState(new BlockPos(x, realNl - 1, z)).getBlock().builtInRegistryHolder().key().identifier().getPath());
+                }
+                if (hmWs != realWs) {
+                    badWs++;
+                    maxWs = Math.max(maxWs, Math.abs(hmWs - realWs));
+                }
+                biomes.merge(biome(lv, new BlockPos(x, realWs, z)), 1, Integer::sum);
+            }
+        }
+        McSlimeMod.LOGGER.info("[OwProbe] {} heightmap: {} cols, NO_LEAVES wrong {} (hm below real {}, max off {}), WORLD_SURFACE wrong {} (max off {}) samples {}",
+                name, cols, badNl, low, maxNl, badWs, maxWs, samples);
+        McSlimeMod.LOGGER.info("[OwProbe] {} surface biomes {}", name, biomes);
+    }
+
+    /** Biome source over the whole archipelago (no chunks generated): counts and where any vanilla biome sits. */
+    static void biomeSource(ServerLevel lv) {
+        var gen = lv.getChunkSource().getGenerator();
+        var resolver = gen.getBiomeSource().createUncachedResolver(lv.getChunkSource().randomState());
+        for (int y : new int[]{64, 80, 100}) {
+            Map<String, Integer> counts = new TreeMap<>();
+            Map<String, List<String>> where = new TreeMap<>();
+            for (int x = -2600; x <= 2600; x += 32) {
+                for (int z = -2600; z <= 2600; z += 32) {
+                    if ((long) x * x + (long) z * z > 2600L * 2600L) continue;
+                    String id = resolver.getNoiseBiome(x >> 2, y >> 2, z >> 2)
+                            .unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+                    counts.merge(id, 1, Integer::sum);
+                    if (id.startsWith("minecraft:")) {
+                        List<String> l = where.computeIfAbsent(id, k -> new ArrayList<>());
+                        if (l.size() < 6) l.add(x + "," + z);
+                    }
+                }
+            }
+            McSlimeMod.LOGGER.info("[OwProbe] biome source y={} counts {}", y, counts);
+            McSlimeMod.LOGGER.info("[OwProbe] biome source y={} vanilla at {}", y, where);
+        }
+    }
+
+    /** Every fluid that is not water (and any lava / magma block) within r of a point, grouped into pools, with the structures there. */
+    static void fluids(ServerLevel lv, String name, int cx, int cz, int r) {
+        Map<String, Integer> kinds = new TreeMap<>();
+        List<BlockPos> hits = new ArrayList<>();
+        for (int x = cx - r; x <= cx + r; x++) {
+            for (int z = cz - r; z <= cz + r; z++) {
+                int top = lv.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = top; y >= top - 12; y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState st = lv.getBlockState(p);
+                    String id = st.getBlock().builtInRegistryHolder().key().identifier().toString();
+                    boolean odd = (!st.getFluidState().isEmpty() && !st.getFluidState().is(net.minecraft.tags.FluidTags.WATER))
+                            || id.contains("lava") || id.contains("magma");
+                    if (!odd) continue;
+                    kinds.merge(id + (st.getFluidState().isEmpty() ? "" : "/" + st.getFluidState().getType().builtInRegistryHolder().key().identifier()), 1, Integer::sum);
+                    hits.add(p);
+                }
+            }
+        }
+        McSlimeMod.LOGGER.info("[OwProbe] {} odd fluids within {}: {} blocks {}", name, r, hits.size(), kinds);
+        // group into pools (8-neighbour flood on x/z)
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.Set<Long> all = new java.util.HashSet<>();
+        for (BlockPos h : hits) all.add(BlockPos.asLong(h.getX(), 0, h.getZ()));
+        int pools = 0;
+        for (BlockPos h : hits) {
+            long k0 = BlockPos.asLong(h.getX(), 0, h.getZ());
+            if (!seen.add(k0) || pools >= 12) continue;
+            java.util.ArrayDeque<Long> q = new java.util.ArrayDeque<>(List.of(k0));
+            int n = 0, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+            while (!q.isEmpty()) {
+                long k = q.poll();
+                int x = BlockPos.getX(k), z = BlockPos.getZ(k);
+                n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                    long nk = BlockPos.asLong(x + dx, 0, z + dz);
+                    if (all.contains(nk) && seen.add(nk)) q.add(nk);
+                }
+            }
+            pools++;
+            BlockPos c = new BlockPos((x0 + x1) / 2, h.getY(), (z0 + z1) / 2);
+            StringBuilder col = new StringBuilder();
+            for (int y = h.getY() + 2; y >= h.getY() - 4; y--) col.append(y).append('=').append(lv.getBlockState(new BlockPos(h.getX(), y, h.getZ())).getBlock().builtInRegistryHolder().key().identifier().getPath()).append(' ');
+            List<String> structs = new ArrayList<>();
+            lv.structureManager().getAllStructuresAt(h).forEach((st, refs) -> structs.add(String.valueOf(lv.registryAccess()
+                    .lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(st))));
+            McSlimeMod.LOGGER.info("[OwProbe] {} pool {}: {} cols x {}..{} z {}..{} first {} landform {} structures {} column {}", name, pools, n, x0, x1, z0, z1,
+                    h.toShortString(), com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.landformAt(h.getX(), h.getZ()), structs, col);
+        }
+    }
+}
