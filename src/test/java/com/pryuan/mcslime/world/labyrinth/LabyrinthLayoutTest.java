@@ -325,11 +325,11 @@ class LabyrinthLayoutTest {
         // thick pipe across it (t=27667); t=28093 / t=28351: pink sand heaped at the walls' feet
         int F = LabyrinthLayout.WATER_ENTRY[1] - 1, sluices = 0, across = 0, falls = 0, mounds = 0;
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.WATER || Math.abs(r.z() - 440) > 15) continue;
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.WATER || Math.abs(r.z() - 436) > 20) continue;   // the cave's hall, z 416-456
             if (r.y() == F + LabyrinthLayout.SLUICE_H && r.mouth() >= 0) sluices++;
             if (r.y() == F + LabyrinthLayout.ACROSS_H && r.len() > 15) across++;
         }
-        for (int x = -140; x <= -120; x++) for (int z = 425; z <= 445; z++) for (int y = F; y <= F + 9; y++)
+        for (int x = -140; x <= -120; x++) for (int z = 420; z <= 450; z++) for (int y = F; y <= F + 9; y++)
             if (s.at(x, y, z) == Mat.FALL_WATER) falls++;
         for (int x = -260; x <= 20; x++) for (int z = 160; z <= 470; z++) for (int y = 60; y <= 100; y++)
             if (s.at(x, y, z) == Mat.SAND && s.at(x, y - 1, z) == Mat.SAND && s.at(x, y + 1, z) == null) mounds++;
@@ -2063,6 +2063,35 @@ class LabyrinthLayoutTest {
      * half-pipes (the lower half upright, the upper upside down). Its water leaves only forward of the mouth, over the
      * trough into the sheet; the mouth's upper row is live so it really spills; no decor sits in or on it.
      */
+    /**
+     * The sluices' brass rings (user: spread the sluices, a ring round each; SR2 7:41:09): one d8 ring per sluice on
+     * the wall's face round its 4 x 4 shell, no ring cell on the shell, the pipe across the hall or another ring.
+     */
+    @Test
+    void theSluicesWearBrassRings() {
+        List<LabyrinthLayout.PipeRun> great = layout.pipes().stream().filter(LabyrinthLayout.PipeRun::core).toList();
+        List<int[]> rings = layout.strandRings().stream().filter(r -> r[4] == LabyrinthLayout.SLUICE_RING
+                && LabyrinthZone.at(r[0], r[2]) == LabyrinthZone.WATER).toList();
+        assertEquals(great.size(), rings.size(), "a ring per sluice");
+        assertEquals(3, rings.size());
+        Set<Long> pipeCells = new HashSet<>();
+        for (LabyrinthLayout.PipeRun r : layout.pipes())
+            for (int i = 0; i < r.len(); i++) for (int a = r.core() ? -1 : 0; a <= (r.core() ? 2 : 1); a++) for (int b = r.core() ? -1 : 0; b <= (r.core() ? 2 : 1); b++) {
+                int[] q = r.at(i, a, b);
+                pipeCells.add(key(q[0], q[1], q[2]));
+            }
+        Set<Long> ringCells = new HashSet<>();
+        for (int[] r : rings) {
+            Dir face = Dir.values()[r[3]], right = face.clockwise().opposite();
+            int x0 = r[0] - 3 * right.dx, z0 = r[2] - 3 * right.dz;
+            for (int[] c : com.pryuan.mcslime.block.BrassRingMath.cells(r[4])) {
+                int x = x0 + c[0] * right.dx, y = r[1] + c[1], z = z0 + c[0] * right.dz;
+                assertFalse(pipeCells.contains(key(x, y, z)), "a ring cell on a pipe at " + x + "," + y + "," + z);
+                assertTrue(ringCells.add(key(x, y, z)), "two rings share " + x + "," + y + "," + z);
+            }
+        }
+    }
+
     @Test
     void theSluicesAreGreatPipesFullOfWater() {
         int great = 0, water = 0, shell = 0;
