@@ -1692,6 +1692,10 @@ public final class LabyrinthLayout {
      */
     /** The Waterworks arrival hall's walls (frame |v|, first cell of the wall), its height, its antechamber and arch door. */
     static final int HALL_WALL_V = 15, HALL_H = 20, HALL_U0 = 6, ANTE_U1 = 3, DOOR_U = 4;
+    /** The outer radius of the Waterworks hall's sluice wall frames (their pipes 4 apart: neighbours' frames join). */
+    static final double WW_RING_R = 3.6;
+    /** The outer radius of a lone great pipe's wall frame: about 7 across (SR2 7:41:09). */
+    static final double RING_R = 3.6;
     /** The doorway's springing height over F and its opening's radius (the brass ring 1.5 wider). */
     static final int DOOR_SPRING = 5;
     static final double DOOR_R = 4.6;
@@ -1829,6 +1833,8 @@ public final class LabyrinthLayout {
             }
             return p.wall();
         });
+        // the thick round frames in the wall round the three sluices where they go in (SR2 7:41:09; user: 「加牆上大圓框」)
+        wallRing(f, java.util.Arrays.stream(sluices).mapToInt(a -> a[0]).toArray(), HALL_WALL_V, F + SLUICE_H, WW_RING_R, Mat.PRISMARINE, p.trim());
     }
 
     private static Mat caveRock(int u, int x, int y, int z, int seed) {
@@ -4948,6 +4954,24 @@ public final class LabyrinthLayout {
      * over the river, its mouth spilling lava (HubVol's spout). Pipes are drawn into air only, so they stop at the rock.
      */
     /** A 2 x 2 pipe over frame columns u and u + 1 from its open mouth at v = vMouth to v = vEnd, its mouth a ring. */
+    /**
+     * The thick round frame set in the wall where great pipes go in (SR2 7:41:09 t=27668-27669: a teal ring round the
+     * pipe, a size bigger than it, with a narrow upright slot either side; user: 「加牆上大圓框」, the brass collar kept):
+     * in the wall's slice {@code v}, every cell within {@code r} of a pipe's centre that is not a pipe's 4 x 4 shell, so
+     * pipes side by side share theirs; and a strip of {@code slot} either side. {@code cores}: each pipe's first core
+     * column u, left to right; {@code y} the cores' lower row. A piece of its own, laid after the room's: it wins there.
+     */
+    private void wallRing(Frame f, int[] cores, int v, int y, double r, Mat ring, Mat slot) {
+        int ri = (int) Math.ceil(r), lo = cores[0], hi = cores[cores.length - 1];
+        local(f, lo - ri - 3, hi + ri + 4, v, v, y - ri - 1, y + ri + 2, (u, vv, yy) -> {
+            int dh = yy - y;
+            for (int c : cores) if (u - c >= -1 && u - c <= 2 && dh >= -1 && dh <= 2) return null;   // the shells
+            for (int c : cores) if (Math.hypot(u - c - 0.5, dh - 0.5) <= r) return ring;
+            if (slot != null && (u == lo - ri - 2 || u == hi + ri + 3) && dh >= -2 && dh <= 3) return slot;
+            return null;
+        });
+    }
+
     /** A great pipe's brass collar: the ring of its 4 x 4 shell at slice {@code v} (core columns u, u+1, lower row y). */
     private void greatPipeCollar(Frame f, int u, int v, int y) {
         for (int du = -1; du <= 2; du++)
@@ -4976,6 +5000,8 @@ public final class LabyrinthLayout {
         for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H + 1);
         channelGuard(hub, su - 1, su + 2, sv - 2, sv + HubVol.SPOUT_BACK + 1, FH + HubVol.SPOUT_H - 1, FH + HubVol.SPOUT_H + 2);
         greatPipeCollar(hub, su, sv + 1, FH + HubVol.SPOUT_H);
+        ZonePalette lp = ZonePalette.of(LabyrinthZone.LAVA);
+        wallRing(hub, new int[]{su}, sv + 2, FH + HubVol.SPOUT_H, RING_R, lp.trim(), null);   // no slots: the rock stands back there
     }
 
     /**
@@ -5012,6 +5038,7 @@ public final class LabyrinthLayout {
         for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H + 1);
         channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 2);
         greatPipeCollar(arrival, 14, ARRIVAL_SPOUT_V + 1, FE + ARRIVAL_SPOUT_H);
+        wallRing(arrival, new int[]{14}, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H, RING_R, ZonePalette.of(L).trim(), ZonePalette.of(L).trim());
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
         for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
