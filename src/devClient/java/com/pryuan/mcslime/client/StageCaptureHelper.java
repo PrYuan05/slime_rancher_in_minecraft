@@ -7462,6 +7462,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
         SHOT_SETS.put("verify", arg -> verifyShots());   // labyrinth session: Yolky points, sluice pools from above, Waterworks decor overviews
+        SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
     }
 
@@ -7561,6 +7562,19 @@ public final class StageCaptureHelper {
         l1Shots = new double[][]{lookAt(-149.5, 89.5, 436.5, -129, 86, 436.5), lookAt(-137.5, 88.62, 414.5, -130, 86, 446),
                 lookAt(-137.5, 88.62, 458.5, -130, 86, 428)};
         l1Names = new String[]{"pr_wall_wide", "pr_wall_from_north", "pr_wall_from_south"};
+    }
+
+    /** The Lava Depths' two spouts (great pipes), the arrival's landing, the great cave wide (its light and god rays). */
+    private static void lavaPipeShots() {
+        l1Shots = new double[][]{
+                lookAt(306, 76, 236, 310, 78.5, 225.5), lookAt(303, 80, 230, 308.5, 77.5, 225.5),
+                lookAt(305.5, 77, 221.5, 309, 78, 225.5),
+                lookAt(300.5, 73.62, 240.5, 308.5, 77, 226),
+                lookAt(306, 67.5, 9, 293.5, 69.5, 4.5), lookAt(298.5, 72, 14, 293.5, 69.5, 8),
+                lookAt(297.5, 68, 3.5, 293.5, 70, 7),
+                lookAt(318, 80, 32, 296, 64, 4)};
+        l1Names = new String[]{"lp_arrival_side", "lp_arrival_front", "lp_arrival_mouth", "lp_landing", "lp_hub_side", "lp_hub_front",
+                "lp_hub_mouth", "lp_hub_wide"};
     }
 
     /** The Waterworks arrival hall (A1 option B): the doorway from the landing, the hall, its pool, walls and sluices. */
