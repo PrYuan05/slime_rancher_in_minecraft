@@ -2442,13 +2442,13 @@ public final class StageCaptureHelper {
             setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
         } else if (ph == 26) {
             grab(mc, "trait_" + id + "_q34.png");
-            setCamera(server, 2.1, gy - 0.9, 0.0, 90.0F, 8.0F);
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
         } else if (ph == 36) {
             grab(mc, "trait_" + id + "_side.png");
-            setCamera(server, 0.0, gy - 0.9, -2.1, 0.0F, 8.0F);
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
         } else if (ph == 46) {
             grab(mc, "trait_" + id + "_back.png");
-            setCamera(server, 0.0, gy + 0.6, 0.9, 180.0F, 62.0F);
+            setCamera(server, 0.0, gy + 1.4, 1.3, 180.0F, 60.0F);
         } else if (ph == 56) {
             grab(mc, "trait_" + id + "_top.png");
             setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);

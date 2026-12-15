@@ -1584,8 +1584,9 @@ public final class SlimeTraitMeshes {
         cur[2] -= 0.3f;
         float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 0.8) * 14f;
         float[] root = darken(colMain, 0.80f);
-        float[] segLen   = {2.3f, 2.3f, 2.2f};             // 使用者：尾巴大一點
-        float[] segRad   = {1.0f, 1.25f, 1.48f, 1.68f};
+        final float TS = 1.5f;                             // 使用者：尾巴加大（2 倍太大，取中間值）
+        float[] segLen   = {2.3f * TS, 2.3f * TS, 2.2f * TS};
+        float[] segRad   = {1.0f * TS, 1.25f * TS, 1.48f * TS, 1.68f * TS};
         float[] segPitch = {84f, 76f, 66f};
         float[][] b = null;
         for (int i = 0; i < segLen.length; i++) {
@@ -1593,31 +1594,31 @@ public final class SlimeTraitMeshes {
             b = eulerBasis(yaw, (float) Math.toRadians(segPitch[i]), 0f);
             emitTaperedBox(pose, vc, cur, b, segRad[i], segRad[i], segRad[i + 1], segRad[i + 1], segLen[i],
                     root, lighten(root, 0.12f), darken(root, 0.78f), light, overlay);
-            cur = addScaled(cur, b[1], segLen[i] - 0.15f);
+            cur = addScaled(cur, b[1], segLen[i] - 0.15f * TS);
         }
         // 毛刷：中央一根粗刺＋一圈往外斜的刺（深藍紫）
         float[] axis = b[1];
-        float[] tipEnd = addScaled(cur, axis, 4.3f);
-        emitStrand(pose, vc, cur, tipEnd, 1.85f, 0.18f, colMask, light, overlay);
+        float[] tipEnd = addScaled(cur, axis, 4.3f * TS);
+        emitStrand(pose, vc, cur, tipEnd, 1.85f * TS, 0.18f * TS, colMask, light, overlay);
         float[] up = {0, 1, 0};
         float[] sideV = SlimeBodyMesh.norm(axis[1] * up[2] - axis[2] * up[1], axis[2] * up[0] - axis[0] * up[2], axis[0] * up[1] - axis[1] * up[0]);
         float[] upV = {sideV[1] * axis[2] - sideV[2] * axis[1], sideV[2] * axis[0] - sideV[0] * axis[2], sideV[0] * axis[1] - sideV[1] * axis[0]};
         for (int k = 0; k < 11; k++) {
             double a = 2 * Math.PI * k / 11 + 0.3;
-            float along = 0.3f + 1.1f * ((k * 5) % 3) / 2f;
+            float along = (0.3f + 1.1f * ((k * 5) % 3) / 2f) * TS;
             float spread = 0.40f + 0.12f * (k % 2);   // 往後掃的毛刷，不是四面八方的刺球
-            float len = 2.2f + 0.7f * ((k * 7) % 3) / 2f;
+            float len = (2.2f + 0.7f * ((k * 7) % 3) / 2f) * TS;
             float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
             if (sn < -0.55f) continue;                  // 貼地那一側不長刺
             float[] base = addScaled(cur, axis, along);
             float[] dir = new float[3];
             for (int c = 0; c < 3; c++) dir[c] = axis[c] + spread * (cs * sideV[c] + sn * upV[c]) + 0.25f * upV[c];
             float[] p0 = new float[3];
-            for (int c = 0; c < 3; c++) p0[c] = base[c] + 0.85f * (cs * sideV[c] + sn * upV[c]);
+            for (int c = 0; c < 3; c++) p0[c] = base[c] + 0.85f * TS * (cs * sideV[c] + sn * upV[c]);
             float dl = (float) Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
             float[] p1 = new float[3];
             for (int c = 0; c < 3; c++) p1[c] = p0[c] + dir[c] / dl * len;
-            emitStrand(pose, vc, p0, p1, 0.75f, 0.06f, k % 3 == 0 ? lighten(colMask, 0.08f) : colMask, light, overlay);
+            emitStrand(pose, vc, p0, p1, 0.75f * TS, 0.06f * TS, k % 3 == 0 ? lighten(colMask, 0.08f) : colMask, light, overlay);
         }
     }
 

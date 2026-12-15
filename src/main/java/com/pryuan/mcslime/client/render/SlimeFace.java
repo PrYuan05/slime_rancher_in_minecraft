@@ -29,7 +29,7 @@ public final class SlimeFace {
     static final float[] QUANTUM_EYE_RIM = rgb(0xE88A12);
     // SR2 Hunter：杏仁形貓眼（外眼角上揚、上緣較平、下緣較圓）＋直立的深棕細長瞳孔
     static final float[] HUNTER_PUPIL = rgb(0x3E1E10);
-    static final float CAT_TILT = 0.26f, CAT_TOP_POW = 1.0f, CAT_BOT_POW = 0.7f, CAT_RX = 1.14f;   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
+    static final float CAT_TILT = 0.24f, CAT_TOP_POW = 1.0f, CAT_BOT_POW = 0.7f, CAT_RX = 1.45f;   // 使用者：眼睛拉長一點   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
     // SR2 害羞：鼻樑上一條紅色斜線腮紅（所有物種共用）
     static final float[] BLUSH_BASE = rgb(0xFF6E8A), BLUSH_HATCH = rgb(0xF0304A);
     // 凹進去的嘴（使用者：「比較像是史萊姆下凹下去所以有一點深度，舌頭並沒有很明顯」）：
