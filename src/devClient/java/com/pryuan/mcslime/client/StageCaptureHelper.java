@@ -216,7 +216,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth windmill blades
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("mosaic_look".equals(CAPTURE_STAGE)) {
+            } else if ("mosaic_look".equals(CAPTURE_STAGE) || "mosaic_largos".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -426,6 +426,8 @@ public final class StageCaptureHelper {
             tickStageNewSlimes(mc, server, t);
         } else if ("mosaic_look".equals(CAPTURE_STAGE)) {
             tickStageMosaicLook(mc, server, t);
+        } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
+            tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
             tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
@@ -2426,6 +2428,72 @@ public final class StageCaptureHelper {
         } else if (t == 160) {
             grab(mc, "mosaic_lineup_night.png");
         } else if (t == 166) {
+            mc.stop();
+        }
+    }
+
+    // 材質 session：別的史萊姆套用 Mosaic 特徵（MCSLIME_CAPTURE_STAGE=mosaic_largos）。
+    // 第一排 x -6.5..6.5：Mosaic 當副種族（Tabby、Hunter、Boom、Honey、Rock、Phosphor）；
+    // 第二排 x 21..31：Mosaic 當主種族（×Tabby、×Batty、×Rock、×Flutter、×Cotton）；x 46：Mosaic Gordo。
+    private static void tickStageMosaicLargos(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        com.pryuan.mcslime.slime.SlimeSpecies M = com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                com.pryuan.mcslime.slime.SlimeSpecies[] a = {com.pryuan.mcslime.slime.SlimeSpecies.TABBY, com.pryuan.mcslime.slime.SlimeSpecies.HUNTER,
+                        com.pryuan.mcslime.slime.SlimeSpecies.BOOM, com.pryuan.mcslime.slime.SlimeSpecies.HONEY,
+                        com.pryuan.mcslime.slime.SlimeSpecies.ROCK, com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR};
+                com.pryuan.mcslime.slime.SlimeSpecies[] b = {com.pryuan.mcslime.slime.SlimeSpecies.TABBY, com.pryuan.mcslime.slime.SlimeSpecies.BATTY,
+                        com.pryuan.mcslime.slime.SlimeSpecies.ROCK, com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER,
+                        com.pryuan.mcslime.slime.SlimeSpecies.COTTON};
+                for (int i = 0; i < a.length + b.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    boolean first = i < a.length;
+                    lg.setSpecies(first ? a[i] : M);
+                    lg.setSecondarySpecies(first ? M : b[i - a.length]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(first ? -6.5 + i * 2.6 : 21.0 + (i - a.length) * 2.6, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(M); g.setFedCount(0);
+                    g.setPos(46.0, groundY, 0.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy + 0.4, 8.6, 180.0F, 10.0F);
+        } else if (t == 50) {
+            grab(mc, "mosaic_largo_sec_all.png");
+            setCamera(server, -3.9, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 60) {
+            grab(mc, "mosaic_largo_sec_left.png");
+            setCamera(server, 3.9, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 70) {
+            grab(mc, "mosaic_largo_sec_right.png");
+            setCamera(server, 5.0, gy + 1.6, 6.4, 145.0F, 20.0F);
+        } else if (t == 80) {
+            grab(mc, "mosaic_largo_sec_q34.png");
+            setCamera(server, 26.2, gy + 0.4, 8.0, 180.0F, 10.0F);
+        } else if (t == 90) {
+            grab(mc, "mosaic_largo_pri_all.png");
+            setCamera(server, 23.6, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 100) {
+            grab(mc, "mosaic_largo_pri_left.png");
+            setCamera(server, 29.7, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 110) {
+            grab(mc, "mosaic_largo_pri_right.png");
+            setCamera(server, 46.0, gy + 0.6, 8.5, 180.0F, 6.0F);
+        } else if (t == 120) {
+            grab(mc, "mosaic_largo_gordo.png");
+        } else if (t == 126) {
             mc.stop();
         }
     }
