@@ -220,6 +220,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("trait_twin".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Twin pink + blue side by side
             } else if ("trait_stone".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -436,6 +438,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("trait_twin".equals(CAPTURE_STAGE)) {
+            tickStageTraitTwin(mc, server, t);
         } else if ("trait_stone".equals(CAPTURE_STAGE)) {
             tickStageTraitStone(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
@@ -2461,6 +2465,69 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
         } else if (ph == 78) {
             grab(mc, "trait_" + id + "_gordo.png");
+        }
+    }
+
+    // 材質 session：Twin（MCSLIME_CAPTURE_STAGE=trait_twin）。粉紅版（x=-1.6）和藍版（x=+1.6）並排，NoAI：
+    // 白天正面、斜前、兩側、背面、上方，再換成晚上（灰色迷宮是暗的）拍正面和背面；最後 Twin Gordo。
+    private static void tickStageTraitTwin(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) setTime(server, 6000);
+        if (t == 20) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var type = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TWIN);
+                for (int i = 0; i < 2; i++) {
+                    BaseSlimeEntity s = type.create(lv, EntitySpawnReason.COMMAND);
+                    if (s == null) continue;
+                    s.setPos(i == 0 ? -1.6 : 1.6, groundY, 0.0);
+                    s.setNoAi(true);
+                    s.setTwinBlue(i == 1);
+                    s.setExpression(SlimeExpression.NEUTRAL);
+                    s.setYRot(0.0F); s.setYBodyRot(0.0F); s.setYHeadRot(0.0F);
+                    lv.addFreshEntity(s);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.TWIN); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -16.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.5, 4.2, 180.0F, 6.0F);
+        } else if (t == 40) {
+            grab(mc, "twin_look_front.png");
+            setCamera(server, 3.6, gy - 0.4, 3.2, 135.0F, 12.0F);
+        } else if (t == 48) {
+            grab(mc, "twin_look_q34.png");
+            setCamera(server, 4.4, gy - 0.6, -0.4, 90.0F, 6.0F);
+        } else if (t == 56) {
+            grab(mc, "twin_look_side.png");    // 藍版的左側（粉紅版在後面）
+            setCamera(server, -4.4, gy - 0.6, -0.4, 270.0F, 6.0F);
+        } else if (t == 64) {
+            grab(mc, "twin_look_side2.png");   // 粉紅版的右側
+            setCamera(server, 0.0, gy - 0.4, -4.4, 0.0F, 8.0F);
+        } else if (t == 72) {
+            grab(mc, "twin_look_back.png");
+            setCamera(server, 0.0, gy + 1.6, 1.4, 180.0F, 62.0F);
+        } else if (t == 80) {
+            grab(mc, "twin_look_top.png");
+            setTime(server, 18000);
+            setCamera(server, 0.0, gy - 0.5, 4.2, 180.0F, 6.0F);
+        } else if (t == 92) {
+            grab(mc, "twin_look_night.png");
+            setCamera(server, 0.0, gy - 0.4, -4.4, 0.0F, 8.0F);
+        } else if (t == 100) {
+            grab(mc, "twin_look_nightback.png");
+            setTime(server, 6000);
+            setCamera(server, 0.0, gy + 0.9, -8.5, 180.0F, 8.0F);
+        } else if (t == 112) {
+            grab(mc, "twin_look_gordo.png");
+        } else if (t == 116) {
+            mc.stop();
         }
     }
 
