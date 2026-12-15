@@ -220,6 +220,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("faces_all".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session：每種史萊姆的 10 個表情
             } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
@@ -424,6 +426,8 @@ public final class StageCaptureHelper {
             tickStageStatueFeedback(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
+        } else if ("faces_all".equals(CAPTURE_STAGE)) {
+            tickStageFacesAll(mc, server, t);
         } else if ("mosaic_look".equals(CAPTURE_STAGE)) {
             tickStageMosaicLook(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
@@ -2343,6 +2347,40 @@ public final class StageCaptureHelper {
             grab(mc, "newslimes_side.png");
         } else if (t == 78) {
             mc.stop();
+        }
+    }
+
+    // 材質 session：每種史萊姆的 10 個表情（MCSLIME_CAPTURE_STAGE=faces_all；MCSLIME_AUDIT_ONLY=pink,tabby 只拍部分；
+    // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種一排 10 隻，拍兩張：faces_<id>_a（平常／開心／興奮／餓／進食）、
+    // faces_<id>_b（驚訝／害羞／生氣／睡覺／野化）。
+    private static void tickStageFacesAll(Minecraft mc, IntegratedServer server, int t) {
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");
+        String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
+        final int STEP = 30, T0 = 20;
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        double gy = groundY;
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                SlimeExpression[] ex = SlimeExpression.values();
+                for (int k = 0; k < ex.length; k++)
+                    spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), (k < 5 ? -3.2 : 7.2) + (k % 5) * 1.6, groundY, 0.0, ex[k]);
+            });
+            setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 14) {
+            grab(mc, "faces_" + sp.getId() + tag + "_a.png");
+            setCamera(server, 10.4, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 24) {
+            grab(mc, "faces_" + sp.getId() + tag + "_b.png");
         }
     }
 
@@ -9825,7 +9863,9 @@ public final class StageCaptureHelper {
 
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
-    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room"};
+    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room",
+            /* the walk-through: the beam door open, the climbing passage, the gate's hall, onto the pads, the landing */
+            "passage_tunnel", "stair_upper", "stair_lower", "gate_hall", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -9884,11 +9924,66 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(16, 19, seed), p = ssfWorld(16.5, 27.5, seed);
                     rfrAim(server, cam[0], fy + 8.5, cam[1], p[0], fy + 6.5, p[1]);
                 }
+                case 5 -> {   // the beam puzzle solved: its flag opens the beam door and lights the gate
+                    server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
+                            .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+                    // (the template reaches SS_RIFT_DEPTH under the garden: a template y Y stands at fy + Y - depth)
+                    double[] cam = ssfWorld(21.5, 26.5, seed), p = ssfWorld(28.5, 26.5, seed);
+                    rfrAim(server, cam[0], fy + 7.6, cam[1], p[0], fy + 0.5, p[1]);
+                }
+                case 6 -> {
+                    // standing on the stair (StoryStructureBuilder.SS_STAIR's turns), looking down the next stretches
+                    double[] cam = ssfWorld(6, 27, seed), p = ssfWorld(22, 20, seed);   // high in the cave's north-west corner, over it all
+                    rfrAim(server, cam[0], fy - 3, cam[1], p[0], fy - 11, p[1]);
+                }
+                case 7 -> {
+                    double[] cam = ssfWorld(18.5, 22.5, seed), p = ssfWorld(13, 20.5, seed);
+                    rfrAim(server, cam[0], fy - 8.4, cam[1], p[0], fy - 16, p[1]);
+                }
+                case 8 -> {
+                    double[] cam = ssfWorld(17.5, 10.5, seed), p = ssfWorld(7.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 18.4, cam[1], p[0], fy - 14, p[1]);
+                }
+                case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
+                    double[] pad = ssfWorld(7.5, 10.5, seed), out = ssfWorld(22, 10.5, seed);   // facing back out over the cave
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
+                    server.execute(() -> {
+                        var src = server.createCommandSourceStack().withSuppressedOutput();
+                        server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
+                        server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 18.0, pad[1], yaw));   // on top of the pad
+                    });
+                }
                 default -> { }
             }
         }
         if (i == 3 && local == 30) grab(mc, "ss_flutter_04a_wall_burst_flash.png");
-        if (local == SSR_STEP - 20) grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
+        if (i == 8 && local == 10) server.execute(() -> {   // nothing flows into the cave: fluids and open sky under the garden
+            ServerLevel level = server.overworld();
+            int fluid = 0, sky = 0, cave = 0;
+            for (int tx = 0; tx < 32; tx++) for (int tz = 0; tz < 32; tz++) {
+                double[] w = ssfWorld(tx + 0.5, tz + 0.5, seed);
+                BlockPos col = BlockPos.containing(w[0], fy, w[1]);
+                level.getChunk(col.getX() >> 4, col.getZ() >> 4);
+                for (int y = (int) fy - 27; y < (int) fy; y++) {
+                    var st = level.getBlockState(col.atY(y));
+                    if (!st.getFluidState().isEmpty()) fluid++;
+                    if (st.isAir()) { cave++; if (level.canSeeSky(col.atY(y))) sky++; }
+                }
+            }
+            McSlimeMod.LOGGER.info("[SsFlutter] under the garden: open={} fluid={} seeSky={}", cave, fluid, sky);
+        });
+        if (i == 9 && local == 6) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
+                    pl.getFirst().level().getBlockState(pl.getFirst().blockPosition()));
+        });
+        if (i == 10 && local == SSR_STEP - 22) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] landing dim={} pos={}", pl.getFirst().level().dimension(), pl.getFirst().blockPosition());
+        });
+        if (local == (i == 9 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
+            grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
     }
 
     /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */

@@ -925,6 +925,137 @@ public final class StoryStructureBuilder implements DataProvider {
      * the room facing its own z+ toward the giant wall however the jigsaw turns it (FixedFacingProcessor); cave air
      * carves the hidden room out of the terrain's wall.
      */
+    /** How far the Strand rift's template reaches below its garden's ground (the underground cave). */
+    public static final int SS_RIFT_DEPTH = 26;
+
+    /** The rift's underground cave (template cells, after the shift): a rough box under the garden and the wall. */
+    static final int SS_CAVE_X0 = 2, SS_CAVE_X1 = 30, SS_CAVE_Z0 = 2, SS_CAVE_Z1 = 29, SS_CAVE_FLOOR = 3;
+
+    /**
+     * The way down (user: a naturally eroded stair, long and winding): a spur of rock from the beam door, east along
+     * the inside of the wall, then switching back and forth down the cave's north half to its floor. Each point
+     * {x, z, floor top}; under 0.75 down a block along it, so it is walked in single steps.
+     */
+    static final double[][] SS_STAIR = {{21, 26, 31.5}, {28.5, 26, 25.5}, {29, 20.5, 21.5}, {24, 18.5, 18.5}, {19, 22, 15.5},
+            {14, 25.5, 12.5}, {12.5, 20.5, 9.5}, {17, 17.5, 7}, {22, 15, 4.5}, {26, 12, 3}};
+
+    /** The cave's roof: under the garden 4 blocks of rock below its ground; under the wall higher, under its stones. */
+    private static int ssCaveCeil(int z) {
+        return z <= RIFT_WALL_Z + 1 ? SS_RIFT_DEPTH - 4 : SS_RIFT_DEPTH + 1;
+    }
+
+    /** The cave's own floor: level in the north, climbing westward in terraces to the gate in the south hall. */
+    private static int ssCaveFloor(int x, int z) {
+        if (z <= 17) return SS_CAVE_FLOOR + Math.clamp((19 - x) / 2, 0, 3);
+        return SS_CAVE_FLOOR + (GordoHomes.rough(0x55ADL, x, 0, z, 4.0) > 0.45 ? 1 : 0);
+    }
+
+    /** {distance from the stair's line, the floor top there (its height along the line), the line's half width there}. */
+    static double[] ssStairAt(double x, double z) {
+        double best = Double.MAX_VALUE, h = 0, run = 0, at = 0;
+        for (int i = 0; i + 1 < SS_STAIR.length; i++) {
+            double[] a = SS_STAIR[i], b = SS_STAIR[i + 1];
+            double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+            double t = Math.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (len * len), 0, 1);
+            double d = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+            if (d < best) { best = d; h = a[2] + (b[2] - a[2]) * t; at = run + t * len; }
+            run += len;
+        }
+        // narrow where it runs inside the wall, then wider and uneven: worn away more in some places than others
+        double hw = at < 7.5 ? 1.5 : 1.9 + 0.55 * Math.sin(at * 0.7) + 0.35 * Math.sin(at * 1.9 + 1.3);
+        return new double[]{best, h, hw};
+    }
+
+    /**
+     * Carves the Strand rift's way down (template cells, after the shift) from the beam door at {@code doorX} (its
+     * floor {@code y - 1}): the eroded stair, the cave round it up to its rough roof; lines it all in dark cave rock
+     * and returns where the gate stands {x, y, z}.
+     */
+    private static int[] ssRiftPassage(TemplateGrid g, int doorX, int y, int n) {
+        java.util.List<int[]> open = new java.util.ArrayList<>();
+        java.util.Set<Long> floors = new java.util.HashSet<>();
+        for (int x = 1; x < n - 1; x++) for (int z = 1; z < n - 1; z++) {
+            double[] st = ssStairAt(x + 0.5, z + 0.5);
+            double d = st[0], hw = st[2];
+            boolean stair = d <= hw && (x > doorX || st[1] < y - 6);   // (not back through the puzzle room)
+            int e = Math.min(Math.min(x - SS_CAVE_X0, SS_CAVE_X1 - x), Math.min(z - SS_CAVE_Z0, SS_CAVE_Z1 - z));
+            double rough = GordoHomes.rough(0x55ABL, x, 0, z, 3.0);
+            boolean cave = e >= 0 && e >= 2 * (rough + 0.5) - 0.6;   // ragged walls
+            if (!stair && !cave) continue;
+            int ceil = ssCaveCeil(z) - Math.max(0, 3 - e) - (rough > 0.3 ? 1 : 0);
+            int f, top;
+            if (stair) {
+                f = (int) Math.floor(st[1]);
+                double worn = GordoHomes.rough(0x55AEL, x, f, z, 2.0);
+                if (d > hw - 0.9 && worn > 0.15) f--;   // its edges crumbled a block lower
+                top = cave ? Math.max(f + 4, ceil) : f + 4;
+            } else {
+                f = ssCaveFloor(x, z);
+                if (d < hw + 3.5) f = Math.max(f, (int) Math.floor(st[1] - 2.3 * (d - hw)));   // the spur's flanks, sloping out like scree
+                f = Math.min(f, ceil);   // (a flank higher than the roof is just rock: nothing of the wall or the room above is touched)
+                top = ceil;
+            }
+            boolean pale = stair && x > doorX && GordoHomes.rough(0x55AFL, x, f, z, 1.5) > 0.35;   // here and there an old worn step
+            boolean path = !stair && z <= 17 && Math.abs(z - 10) <= 2 && x <= 26;   // the old way up to the gate
+            g.set(x, f, z, pale || path ? ((x + z) % 4 == 0 ? "mcslime:ss_ruin_stone" : "mcslime:ss_ruin_stone_pale") : "mcslime:ss_cave_rock");
+            floors.add(((long) x << 32) | ((long) f << 16) | z);
+            if (cave || stair && f < SS_RIFT_DEPTH) for (int v = f - 1; v >= SS_CAVE_FLOOR; v--) g.set(x, v, z, "mcslime:ss_cave_rock");   // solid beneath
+            for (int v = f + 1; v <= top; v++) {
+                g.set(x, v, z, "minecraft:cave_air");
+                open.add(new int[]{x, v, z});
+            }
+        }
+        // the lining: a shell two blocks thick of dark cave rock round the way, laid by the template itself (not left
+        // to the terrain: an underground cave or water there stays out); steps stay pale. Every other cell of the
+        // template's underground part is left unset, so the terrain there is untouched (as structure_void)
+        int[][] six = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        java.util.List<int[]> shell = new java.util.ArrayList<>();
+        for (int[] c : open) for (int[] d : six) {
+            int x = c[0] + d[0], v = c[1] + d[1], z = c[2] + d[2];
+            String id = g.idAt(x, v, z);
+            if (id != null && isOpen(id)) continue;
+            if (floors.contains(((long) x << 32) | ((long) v << 16) | z)) { shell.add(new int[]{x, v, z}); continue; }
+            if (id != null && (id.startsWith("mcslime:plort_door") || id.startsWith("mcslime:ss_rift_seal"))) continue;
+            g.set(x, v, z, "mcslime:ss_cave_rock");
+            shell.add(new int[]{x, v, z});
+        }
+        for (int[] c : shell) for (int[] d : six) {   // the second layer: only where nothing is set yet (terrain)
+            int x = c[0] + d[0], v = c[1] + d[1], z = c[2] + d[2];
+            if (v < SS_RIFT_DEPTH && g.idAt(x, v, z) == null) g.set(x, v, z, "mcslime:ss_cave_rock");
+        }
+        int gx = 7, gz = 10;
+        return new int[]{gx, ssCaveFloor(gx, gz) + 1, gz};
+    }
+
+    /**
+     * Glow shrooms along the way's edges, and a big mushroom either side of the gate (SR2 7:40:36: mushrooms by the
+     * frame): a pale stem, a blue cap, glow shrooms on top.
+     */
+    private static void ssRiftShrooms(TemplateGrid g, int[] gate) {
+        int k = 0;
+        for (int x = 1; x < g.sx() - 1; x++) for (int z = 1; z < g.sz() - 1; z++) for (int y = 1; y < g.sy() - 1; y++) {
+            if (y >= SS_RIFT_DEPTH && z <= RIFT_WALL_Z) continue;   // not out in the garden
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) continue;
+            String below = g.idAt(x, y - 1, z);
+            if (below == null || !(below.startsWith("mcslime:ss_ruin_stone") || below.equals("mcslime:ss_cave_rock"))) continue;
+            boolean edge = false;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if ("mcslime:ss_cave_rock".equals(g.idAt(x + d[0], y, z + d[1]))) edge = true;
+            if (!edge || Math.floorMod(x * 7 + z * 3 + y, 9) != 0) continue;
+            g.set(x, y, z, (k++ & 1) == 0 ? "mcslime:starlight_glow_shroom_blue" : "mcslime:starlight_glow_shroom_pink");
+        }
+        for (int side : new int[]{-1, 1}) {
+            int mx = gate[0] + 4, mz = gate[2] + side * 5, base = gate[1];
+            if (!"minecraft:cave_air".equals(g.idAt(mx, base, mz))) continue;
+            for (int y = base; y < base + 4; y++) g.set(mx, y, mz, "minecraft:mushroom_stem");
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue;
+                int cy = base + 4 - (Math.abs(dx) == 2 || Math.abs(dz) == 2 ? 1 : 0);
+                if ("minecraft:cave_air".equals(g.idAt(mx + dx, cy, mz + dz))) g.set(mx + dx, cy, mz + dz, "mcslime:starlight_blue_leaves");
+            }
+            if ("minecraft:cave_air".equals(g.idAt(mx, base + 5, mz))) g.set(mx, base + 5, mz, "mcslime:starlight_glow_shroom_blue");
+        }
+    }
+
     private static CompoundTag buildSsLabyrinthRift() {
         final int n = RIFT_SIZE, h = 44, wz = RIFT_WALL_Z;
         TemplateGrid g = new TemplateGrid(n, h, n);
@@ -1012,18 +1143,6 @@ public final class StoryStructureBuilder implements DataProvider {
         // ...which opens the beam door in the room's east wall; behind it, carved rough into the ruin wall, the rainbow
         // arch with the 3 x 3 portal to the Grey Labyrinth (LabyrinthGateway)
         String starBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH;
-        LabyrinthGateway.annex(g, 26.0, ry0 - 1, 27.0, 5.5, 12.0, 4.6, 0x55A7L, "mcslime:ss_cave_rock", "mcslime:ss_cave_rock",
-                "mcslime:ss_ruin_stone_pale", (x, y, z) -> x >= rx1 + 2 && z >= wz + 1);
-        // the giant wall's back is the template's edge: its last row stays rock, so the hall never opens out there
-        for (int y = ry0 - 1; y < h; y++) for (int i = rx1 + 2; i < n; i++) {
-            if (isOpen(g.idAt(i, y, n - 1))) g.set(i, y, n - 1, "mcslime:ss_cave_rock");
-            if (i > wz && isOpen(g.idAt(n - 1, y, i))) g.set(n - 1, y, i, "mcslime:ss_cave_rock");
-        }
-        LabyrinthGateway.beamDoor(g, rx1 + 1, ry0, 26, false, starBeam);
-        LabyrinthGateway.arch(g, 27, ry0, 27, -1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
-                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS), "minecraft:soul_lantern",
-                com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND);   // SR2 7:40:36: the thick lintel over square pillars
-        LabyrinthGateway.lichen(g, rx1 + 2, ry0 + 1, wz + 1, 31, ry0 + 12, 31, 0x55A9L, 0.24);
         beamPuzzle(g, ry0, new int[]{rx0 + 1, rz0 + 1}, "east", new int[]{rx1 - 1, rz0 + 1}, "north", new int[]{rx1 - 1, rz1 - 1},
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
         for (int[] d : new int[][]{{rx0 + 1, rz0 + 1}, {rx1 - 1, rz0 + 1}, {rx1 - 1, rz1 - 1}}) g.set(d[0], ry0 - 1, d[1], "mcslime:ss_ruin_stone_pale");
@@ -1122,8 +1241,26 @@ public final class StoryStructureBuilder implements DataProvider {
         }
 
         nodeRuin(g, 4, 1, 11, "node:starlight_south");
-        g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
-        return g.toNbt();
+        // user: the passage goes underground, a big cave. The template reaches SS_RIFT_DEPTH below the garden (its
+        // ground stays at RIFT_FLOOR_Y: the structure's start_height is that much lower); past the beam door a
+        // tunnel steps down inside the wall, then a ledge down the cave's east side, then the cave floor climbs in
+        // terraces to the square frame (SR2 7:40, t=27605-27636: the dark blue cave, the portal frame at its end)
+        final int D = SS_RIFT_DEPTH;
+        TemplateGrid big = g.shiftedUp(D);
+        int[] gateAt = ssRiftPassage(big, rx1 + 1, ry0 + D, n);
+        // the giant wall's back is the template's edge: its last row stays rock, so the passage never opens out there
+        for (int y = 0; y < big.sy(); y++) for (int i = 0; i < n; i++) {
+            if (isOpen(big.idAt(i, y, n - 1))) big.set(i, y, n - 1, "mcslime:ss_cave_rock");
+            if (i > wz && isOpen(big.idAt(n - 1, y, i))) big.set(n - 1, y, i, "mcslime:ss_cave_rock");
+        }
+        LabyrinthGateway.beamDoor(big, rx1 + 1, ry0 + D, 26, false, starBeam);
+        LabyrinthGateway.arch(big, gateAt[0], gateAt[1], gateAt[2], 1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
+                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS), "minecraft:soul_lantern",
+                com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND);   // SR2 7:40:36: the thick lintel over square pillars
+        LabyrinthGateway.lichen(big, 2, 4, 2, 30, ry0 + D + 4, 30, 0x55AAL, 0.2);
+        ssRiftShrooms(big, gateAt);
+        big.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y + D, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
+        return big.toNbt();
     }
 
     // --- 10b. SS Flutter Ledge (63, 108): SR2's blue-side Flutter door, away from the Flutter Gordo ---
@@ -1879,6 +2016,17 @@ public final class StoryStructureBuilder implements DataProvider {
 
         /** The template's entities (Gordos), as written: {pos, blockPos, nbt}. */
         public java.util.List<CompoundTag> entities() { return java.util.Collections.unmodifiableList(entities); }
+
+        /** A copy {@code d} taller, every block and entity {@code d} higher (room below for an underground part). */
+        public TemplateGrid shiftedUp(int d) {
+            TemplateGrid out = new TemplateGrid(sx, sy + d, sz);
+            for (BlockCell c : cells.values()) out.set(c.x(), c.y() + d, c.z(), paletteList.get(c.state()), c.nbt());
+            for (CompoundTag e : entities) {
+                ListTag p = e.getListOrEmpty("pos");
+                out.addEntity(p.getDoubleOr(0, 0), p.getDoubleOr(1, 0) + d, p.getDoubleOr(2, 0), e.getCompoundOrEmpty("nbt"));
+            }
+            return out;
+        }
 
         public CompoundTag toNbt() {
             lastBuilt = this;

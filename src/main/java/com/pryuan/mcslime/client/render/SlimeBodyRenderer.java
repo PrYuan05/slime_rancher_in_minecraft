@@ -523,7 +523,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || hasRad
-                        || hasFire;
+                        || hasFire
+                        || hasQuantum;   // SR2：量子史萊姆是發光的黃眼睛
                 int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY

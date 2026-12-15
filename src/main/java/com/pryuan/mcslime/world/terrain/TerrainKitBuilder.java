@@ -300,6 +300,8 @@ public final class TerrainKitBuilder {
         m.put(Mat.SNOW_LAYER, Blocks.SNOW.defaultBlockState());
         m.put(Mat.SNOW_DRIFT, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4));
         m.put(Mat.SNOW_DRIFT_HIGH, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 6));
+        m.put(Mat.SS_RED_VINE, Blocks.WEEPING_VINES_PLANT.defaultBlockState());
+        m.put(Mat.SS_RED_VINE_TIP, Blocks.WEEPING_VINES.defaultBlockState());
         m.put(Mat.ASH_LAYER, McSlimeBlocks.ASH_LAYER.get().defaultBlockState());
         m.put(Mat.EMBER_SPIKE, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
         m.put(Mat.STAR_BLOOM, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());
