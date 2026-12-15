@@ -2432,25 +2432,25 @@ public final class StageCaptureHelper {
                     lv.addFreshEntity(g);
                 }
             });
-            setCamera(server, 0.0, gy + 0.75, 2.3, 180.0F, 18.0F);
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);   // 座標是腳的位置，眼睛高 1.62
         } else if (ph == 16) {
             grab(mc, "trait_" + id + "_front.png");
-            setCamera(server, 1.65, gy + 0.95, 1.65, 135.0F, 24.0F);
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
         } else if (ph == 26) {
             grab(mc, "trait_" + id + "_q34.png");
-            setCamera(server, 2.3, gy + 0.75, 0.0, 90.0F, 18.0F);
+            setCamera(server, 2.1, gy - 0.9, 0.0, 90.0F, 8.0F);
         } else if (ph == 36) {
             grab(mc, "trait_" + id + "_side.png");
-            setCamera(server, 0.0, gy + 0.75, -2.3, 0.0F, 18.0F);
+            setCamera(server, 0.0, gy - 0.9, -2.1, 0.0F, 8.0F);
         } else if (ph == 46) {
             grab(mc, "trait_" + id + "_back.png");
-            setCamera(server, 0.0, gy + 2.4, 0.95, 180.0F, 66.0F);
+            setCamera(server, 0.0, gy + 0.6, 0.9, 180.0F, 62.0F);
         } else if (ph == 56) {
             grab(mc, "trait_" + id + "_top.png");
-            setCamera(server, 7.5, gy + 1.1, 4.6, 180.0F, 16.0F);
+            setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
         } else if (ph == 66) {
             grab(mc, "trait_" + id + "_largo.png");
-            setCamera(server, 0.0, gy + 1.6, -7.2, 180.0F, 14.0F);
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
         } else if (ph == 78) {
             grab(mc, "trait_" + id + "_gordo.png");
         }

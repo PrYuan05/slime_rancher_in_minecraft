@@ -72,8 +72,8 @@ public final class SlimeTraitMeshes {
     private static final float[] CRYS_DEEP     = rgb(0x1672D0);
     private static final float[] CRYS_GLINT    = rgb(0xFFA038);
     private static final float[] HUNT_MAIN     = rgb(0x946459);
-    private static final float[] HUNT_MASK     = rgb(0x2E3148);
-    private static final float[] HUNT_DARK     = rgb(0x1F2233);
+    private static final float[] HUNT_MASK     = rgb(0x2C2238);   // SR2 眼罩深藍紫（#281D33 一帶）
+    private static final float[] HUNT_DARK     = rgb(0x1E1829);
 
     // Batch 4 基準色盤
     private static final float[] FIRE_RED      = rgb(0xF61E21);
@@ -223,7 +223,7 @@ public final class SlimeTraitMeshes {
                         emitBattyEars(pose, vc, shellP, Math.max(34f, earMinAz), earExtraTilt, earMain, earInner, bodyLight, overlay);
                     } else if (hasHunter) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
-                        emitHunterEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
+                        emitHunterEars(pose, vc, shellP, Math.max(50f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
                     } else if (hasTabby) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
                         emitTabbyEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, TABBY_INNER, bodyLight, overlay);
@@ -1459,65 +1459,160 @@ public final class SlimeTraitMeshes {
     //  12. HUNTER — 非對稱山貓耳（深藍黑外框＋耳尖黑毛簇）＋ 短粗環紋貓尾
     // =========================================================================
 
+    // SR2 hunter_ears：大片杯狀貓耳。正面＝深藍紫粗外框＋往內凹的棕色內耳，背面＝身體色；
+    // 外緣下段幾根毛刺，耳尖一撮往頭頂內側捲的長毛（對照 hunter_ears_LOD0.glb 與 hunter_slime_sr2.png）。
+    private static final float[][] HUNT_EAR_CTRL = {   // 局部座標（x＝往外、y＝往上，px）：內側底 → 耳尖 → 外側底
+            {-2.0f, -0.5f}, {-1.85f, 1.4f}, {-1.25f, 3.2f}, {-0.3f, 4.8f}, {0.6f, 5.8f},
+            {1.45f, 5.0f}, {2.2f, 3.3f}, {2.6f, 1.5f}, {2.45f, -0.5f}};
+    private static final int HUNT_EAR_N = 30;
+    private static final float[][] HUNT_EAR = huntEarOutline();
+
+    /** Catmull-Rom 取樣耳朵輪廓，外緣下段每隔幾點往外推一根毛刺（第 3 欄＝是否毛刺）。 */
+    private static float[][] huntEarOutline() {
+        float[][] c = HUNT_EAR_CTRL;
+        int segs = c.length - 1;
+        float[][] out = new float[HUNT_EAR_N + 1][];
+        for (int k = 0; k <= HUNT_EAR_N; k++) {
+            float g = k * segs / (float) HUNT_EAR_N;
+            int i = Math.min((int) g, segs - 1);
+            float t = g - i;
+            float[] p0 = c[Math.max(i - 1, 0)], p1 = c[i], p2 = c[i + 1], p3 = c[Math.min(i + 2, segs)];
+            float[] q = new float[3];
+            for (int a = 0; a < 2; a++)
+                q[a] = 0.5f * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t * t
+                        + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t * t * t);
+            out[k] = q;
+        }
+        // 毛刺：外緣 y 0.5~3.4 之間，每 3 點推出一根（沿外法線＋往下一點）
+        for (int k = 2; k < HUNT_EAR_N - 1; k++) {
+            float[] q = out[k];
+            if (q[0] < 1.2f || q[1] < 0.7f || q[1] > 3.0f || k % 4 != 0) continue;
+            float[] a = out[k - 1], b = out[k + 1];
+            float tx = b[0] - a[0], ty = b[1] - a[1], l = (float) Math.hypot(tx, ty);
+            float nx = -ty / l, ny = tx / l;          // 輪廓順時針走（內→尖→外），外法線＝(-ty,tx)
+            q[0] += nx * 0.7f; q[1] += ny * 0.7f - 0.3f; q[2] = 1f;
+        }
+        return out;
+    }
+
     private static void emitHunterEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float azDeg, float extraTiltDeg, float[] colMain, float[] colMask,
                                        float[] colDark, int light, int overlay) {
-        float[] colLight = lighten(colMain, 0.14f);
-        // 非對稱山貓耳（與 Tabby 相同自然貼合身側的內平外弧輪廓，但更高挑且帶深藍黑外緣＋尖頂毛簇！）
-        float[][] slices = {
-                {-0.20f, 3.60f, -1.90f, 0.70f},
-                { 0.25f, 3.45f,  0.65f, 0.62f},
-                { 0.78f, 2.65f,  2.85f, 0.46f},
-                { 1.25f, 1.80f,  4.35f, 0.26f},
-        };
-        float[][] innerSlices = {
-                { 0.35f, 2.70f, -0.45f, 0.14f},
-                { 0.62f, 2.60f,  0.95f, 0.12f},
-                { 0.92f, 2.10f,  2.55f, 0.10f},
-                { 1.30f, 1.65f,  3.65f, 0.08f},
-        };
-
+        final float[] inner = rgb(0x7A4438), innerDeep = rgb(0x6C3A30);
+        final float[] rim = colMask, rimSide = darken(colMask, 0.82f), back = colMain, backDark = darken(colMain, 0.82f);
+        final float T = 0.42f;                 // 耳朵半厚
+        final float cxE = 0.35f, cyE = 2.1f;   // 正面內凹的中心
+        int n = HUNT_EAR.length;
         for (int side : new int[]{-1, 1}) {
-            float[] anchor = surfaceAnchor(side * Math.min(azDeg, 36f), 0.88f, shellP);
-            anchor[1] -= 0.18f;
-            float[][] basis = eulerBasis((float) Math.toRadians(-side * 10f), (float) Math.toRadians(-6f),
-                    (float) Math.toRadians(-side * (7f + extraTiltDeg)));
-
-            // 外耳深藍黑強盜耳緣（colMask）＋ 內耳棕毛（colMain）
-            emitAsymmetricProfile(pose, vc, anchor, basis, side, 0f, slices,
-                    colMask, colDark, darken(colMask, 0.78f), light, overlay);
-            emitAsymmetricProfile(pose, vc, anchor, basis, side, -0.54f, innerSlices,
-                    colMain, colLight, darken(colMain, 0.78f), light, overlay);
-
-            // 山貓耳尖招牌黑毛簇（0.45 × 1.65 px）
-            float[] tip = offsetLocal(anchor, basis, side * 1.52f, 4.20f, 0f);
-            float[][] tuftB = eulerBasis(0f, (float) Math.toRadians(-8f), (float) Math.toRadians(-side * 16f));
-            emitTaperedBox(pose, vc, tip, tuftB, 0.34f, 0.28f, 0.10f, 0.10f, 1.65f,
-                    colDark, colMask, colDark, light, overlay);
+            float[] anchor = surfaceAnchor(side * azDeg, 0.85f, shellP);
+            anchor[0] *= 0.95f; anchor[2] *= 0.95f;   // 兜帽圓頂比標準身體窄一點，耳根往內收免得浮空
+            anchor[1] -= 0.25f;
+            float[][] B = eulerBasis((float) Math.toRadians(-side * 16f), (float) Math.toRadians(4f),
+                    (float) Math.toRadians(-side * (22f + extraTiltDeg)));
+            // 耳朵往後彎：越上面越往 +z（後）
+            float[][] F = new float[n][], K = new float[n][], I1 = new float[n][], I2 = new float[n][];
+            for (int k = 0; k < n; k++) {
+                float x = HUNT_EAR[k][0], y = HUNT_EAR[k][1];
+                float bend = 0.035f * y * y;
+                float x1 = cxE + (x - cxE) * 0.64f, y1 = cyE + (y - cyE) * 0.64f - 0.30f;
+                float x2 = cxE + (x - cxE) * 0.32f, y2 = cyE + (y - cyE) * 0.32f - 0.40f;
+                F[k]  = offsetLocal(anchor, B, side * x, y, -T + bend);
+                K[k]  = offsetLocal(anchor, B, side * x, y, T + bend);
+                I1[k] = offsetLocal(anchor, B, side * x1, y1, -T * 0.25f + 0.035f * y1 * y1);
+                I2[k] = offsetLocal(anchor, B, side * x2, y2, 0.02f + 0.035f * y2 * y2);
+            }
+            float[] cF = offsetLocal(anchor, B, side * cxE, cyE - 0.45f, 0.12f + 0.035f * cyE * cyE);
+            float[] cK = offsetLocal(anchor, B, side * cxE, cyE, T + 0.38f + 0.035f * cyE * cyE);
+            for (int k = 0; k < n; k++) {
+                int k2 = (k + 1) % n;
+                boolean bottom = k == n - 1;                                   // 最後一點接回第一點＝埋在身體裡的底邊
+                emitDoubleQuad(pose, vc, F[k], F[k2], I1[k2], I1[k], rim, 1f, light, overlay);          // 正面外框
+                emitDoubleQuad(pose, vc, I1[k], I1[k2], I2[k2], I2[k], inner, 1f, light, overlay);      // 內耳
+                emitDoubleQuad(pose, vc, I2[k], I2[k2], cF, cF, innerDeep, 1f, light, overlay);         // 內耳最深處
+                emitDoubleQuad(pose, vc, K[k], K[k2], cK, cK, back, 1f, light, overlay);                // 背面（身體色）
+                emitDoubleQuad(pose, vc, F[k], F[k2], K[k2], K[k], bottom ? backDark : rimSide, 1f, light, overlay);   // 側壁
+            }
+            // 耳尖往內捲的一撮長毛（3 節漸細）
+            int tipK = 0; for (int k = 1; k < n; k++) if (HUNT_EAR[k][1] > HUNT_EAR[tipK][1]) tipK = k;
+            float[] tl = {HUNT_EAR[tipK][0], HUNT_EAR[tipK][1], 0.035f * HUNT_EAR[tipK][1] * HUNT_EAR[tipK][1]};
+            float[][] dirs = {{0.10f, 1f, 0.10f}, {-0.45f, 0.85f, 0.15f}, {-0.95f, 0.30f, 0.10f}};
+            float[] lens = {0.70f, 0.55f, 0.40f}, rads = {0.34f, 0.25f, 0.16f, 0.05f};
+            float[] cur = offsetLocal(anchor, B, side * tl[0], tl[1] - 0.25f, tl[2]);
+            for (int s2 = 0; s2 < dirs.length; s2++) {
+                float[] d = dirs[s2];
+                float[] nxt = offsetLocal(cur, B, side * d[0] * lens[s2], d[1] * lens[s2], d[2] * lens[s2]);
+                emitStrand(pose, vc, cur, nxt, rads[s2], rads[s2 + 1], s2 == 0 ? rim : colDark, light, overlay);
+                cur = nxt;
+            }
         }
     }
 
+    /** 兩點之間的四角漸細毛束（雙面，方向任意）。 */
+    private static void emitStrand(PoseStack.Pose pose, VertexConsumer vc, float[] p0, float[] p1, float r0, float r1,
+                                   float[] col, int light, int overlay) {
+        float dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        float l = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (l < 1e-4f) return;
+        float[] ry = {dx / l, dy / l, dz / l};
+        float[] a = Math.abs(ry[1]) < 0.9f ? new float[]{0, 1, 0} : new float[]{1, 0, 0};
+        float[] rx = SlimeBodyMesh.norm(ry[1] * a[2] - ry[2] * a[1], ry[2] * a[0] - ry[0] * a[2], ry[0] * a[1] - ry[1] * a[0]);
+        float[] rz = {rx[1] * ry[2] - rx[2] * ry[1], rx[2] * ry[0] - rx[0] * ry[2], rx[0] * ry[1] - rx[1] * ry[0]};
+        float[][] b = {rx, ry, rz};
+        float[][] q0 = new float[4][], q1 = new float[4][];
+        float[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+        for (int i = 0; i < 4; i++) {
+            q0[i] = offsetLocal(p0, b, corners[i][0] * r0, 0, corners[i][1] * r0);
+            q1[i] = offsetLocal(p0, b, corners[i][0] * r1, l, corners[i][1] * r1);
+        }
+        for (int i = 0; i < 4; i++) {
+            int j = (i + 1) % 4;
+            emitDoubleQuad(pose, vc, q0[i], q0[j], q1[j], q1[i], i % 2 == 0 ? col : lighten(col, 0.10f), 1f, light, overlay);
+        }
+        emitDoubleQuad(pose, vc, q1[0], q1[1], q1[2], q1[3], lighten(col, 0.10f), 1f, light, overlay);
+    }
+
+    // SR2 hunter_tail：細尾根從背後下方伸出，往後幾乎貼地延伸，越往後越粗，末端一大撮深藍紫刺狀毛刷。
     private static void emitHunterTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float anchorH, float animSec, float[] colMain, float[] colMask,
                                        int light, int overlay) {
-        // 短粗蓬鬆 4 節山貓尾，末端深藍黑蓬鬆尾尖（對照 hunter_slime_sr2.png）
         float[] cur = surfaceAnchor(180f, anchorH, shellP);
-        cur[2] -= 0.35f;
-        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 1.0) * 18f + 12f;
-        float[] segLen   = {1.55f, 1.60f, 1.60f, 1.55f};
-        float[] segRad   = {1.15f, 1.40f, 1.50f, 1.05f};
-        float[] segPitch = {60f, 42f, 24f, 12f};
-        float[][] cols   = {colMain, colMain, colMain, colMask};   // Partner：只有尾尖是深色（原本一半是黑色，看起來像背上一塊黑方塊）
-
+        cur[2] -= 0.3f;
+        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 0.8) * 14f;
+        float[] root = darken(colMain, 0.80f);
+        float[] segLen   = {1.7f, 1.7f, 1.6f};
+        float[] segRad   = {0.75f, 0.92f, 1.08f, 1.22f};
+        float[] segPitch = {84f, 76f, 66f};
+        float[][] b = null;
         for (int i = 0; i < segLen.length; i++) {
-            float yaw = (float) Math.toRadians(wag * (0.35f + 0.18f * i));
-            float[][] b = eulerBasis(yaw, (float) Math.toRadians(segPitch[i]), 0f);
-            float r0 = segRad[i];
-            float r1 = (i + 1 < segRad.length) ? segRad[i + 1] : 0.78f;
-            float[] c = cols[i];
-            emitTaperedBox(pose, vc, cur, b, r0, r0, r1, r1, segLen[i],
-                    c, lighten(c, 0.14f), darken(c, 0.76f), light, overlay);
-            cur = addScaled(cur, b[1], segLen[i] - 0.20f);
+            float yaw = (float) Math.toRadians(wag * (0.35f + 0.25f * i));
+            b = eulerBasis(yaw, (float) Math.toRadians(segPitch[i]), 0f);
+            emitTaperedBox(pose, vc, cur, b, segRad[i], segRad[i], segRad[i + 1], segRad[i + 1], segLen[i],
+                    root, lighten(root, 0.12f), darken(root, 0.78f), light, overlay);
+            cur = addScaled(cur, b[1], segLen[i] - 0.15f);
+        }
+        // 毛刷：中央一根粗刺＋一圈往外斜的刺（深藍紫）
+        float[] axis = b[1];
+        float[] tipEnd = addScaled(cur, axis, 3.1f);
+        emitStrand(pose, vc, cur, tipEnd, 1.35f, 0.14f, colMask, light, overlay);
+        float[] up = {0, 1, 0};
+        float[] sideV = SlimeBodyMesh.norm(axis[1] * up[2] - axis[2] * up[1], axis[2] * up[0] - axis[0] * up[2], axis[0] * up[1] - axis[1] * up[0]);
+        float[] upV = {sideV[1] * axis[2] - sideV[2] * axis[1], sideV[2] * axis[0] - sideV[0] * axis[2], sideV[0] * axis[1] - sideV[1] * axis[0]};
+        for (int k = 0; k < 11; k++) {
+            double a = 2 * Math.PI * k / 11 + 0.3;
+            float along = 0.2f + 0.8f * ((k * 5) % 3) / 2f;
+            float spread = 0.40f + 0.12f * (k % 2);   // 往後掃的毛刷，不是四面八方的刺球
+            float len = 1.6f + 0.5f * ((k * 7) % 3) / 2f;
+            float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
+            if (sn < -0.55f) continue;                  // 貼地那一側不長刺
+            float[] base = addScaled(cur, axis, along);
+            float[] dir = new float[3];
+            for (int c = 0; c < 3; c++) dir[c] = axis[c] + spread * (cs * sideV[c] + sn * upV[c]) + 0.25f * upV[c];
+            float[] p0 = new float[3];
+            for (int c = 0; c < 3; c++) p0[c] = base[c] + 0.6f * (cs * sideV[c] + sn * upV[c]);
+            float dl = (float) Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+            float[] p1 = new float[3];
+            for (int c = 0; c < 3; c++) p1[c] = p0[c] + dir[c] / dl * len;
+            emitStrand(pose, vc, p0, p1, 0.55f, 0.05f, k % 3 == 0 ? lighten(colMask, 0.08f) : colMask, light, overlay);
         }
     }
 
