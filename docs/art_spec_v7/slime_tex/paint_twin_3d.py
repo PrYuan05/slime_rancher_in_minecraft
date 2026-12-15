@@ -42,30 +42,28 @@ def cell_noise(p, size, s):
     return h(int(math.floor(p[0] / size)), int(math.floor(p[1] / size)), int(math.floor(p[2] / size)), s)
 
 
-SW_CY, SW_CZ = 5.6, -0.4     # 漩渦中心（側面中間）
-SW_R0, SW_R1 = 5.0, 0.5      # 從外圈繞進中心：外圈佔滿整個側面
-SW_SPAN = math.radians(520)  # 約 1.4 圈
-SW_W = 0.80                  # 線半寬（淺色那條）
-SW_SOFT = 0.8                # 軟邊寬度（半淺色）
+# 側面那一面在貼圖上只有 10×10 格（+x：u 25..34、v 13..22；-x：u 37..46、v 13..22；v 13＝上）。
+# 用 3D 距離算出來的螺旋在 10 格裡會糊成斑塊，所以直接手畫一條像素螺旋：1 格線、1 格間隔，從外圈繞將近兩圈收進中心。
+SPIRAL = [(6, 9), (5, 9), (4, 9), (3, 9), (2, 8), (1, 7), (0, 6), (0, 5), (0, 4), (0, 3), (1, 2), (2, 1), (3, 0), (4, 0),
+          (5, 0), (6, 0), (7, 1), (8, 2), (9, 3), (9, 4), (9, 5), (8, 6), (7, 7), (6, 7), (5, 7), (4, 7), (3, 6), (2, 5),
+          (2, 4), (3, 3), (4, 2), (5, 2), (6, 3), (7, 4), (6, 5), (5, 5), (4, 4)]   # (row, col)
+SIDE_FACES = [(25, 13, 1), (46, 13, -1)]   # (左上角 u, v, 欄方向)：兩側左右鏡射
 
 
-def swirl_dist(p, n):
-    """側面的大漩渦：從外圈繞 1.5 圈收進中心。回傳離線的距離減半寬（<0＝在線上），身體正中間的臉部區域回傳 None。"""
-    x, y, z = p
-    if abs(n[0]) < 0.55:                                    # 只畫在朝側面的地方，不跨到臉、頭頂、背面（不會出現直的一條）
-        return None
-    dz, dy = (z - SW_CZ) * (1 if x > 0 else -1), (y - SW_CY) * 1.05
-    best = 9.0
-    for k in range(0, 121):
-        t = k / 120.0
-        a = math.radians(80) - SW_SPAN * t
-        r = SW_R0 + (SW_R1 - SW_R0) * t
-        best = min(best, math.hypot(dz - r * math.cos(a), dy - r * math.sin(a)) - SW_W)
-    return best
-
-
-def mix(a, b, t):
-    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+def paint_spiral(tex, pal):
+    """兩個側面：線＝淺色（更實），其餘＝主色中間一階，對比清楚。"""
+    line = set(SPIRAL)
+    for u0, v0, du in SIDE_FACES:
+        for r in range(10):
+            for c in range(10):
+                u, v = u0 + du * c, v0 + r
+                if tex[v, u, 3] == 0:
+                    continue
+                if (r, c) in line:
+                    tex[v, u, :3] = pal['swirl'][0]
+                    tex[v, u, 3] = max(int(tex[v, u, 3]), 236)
+                else:
+                    tex[v, u, :3] = pal['main'][1]
 
 
 def core_colour(p, n, pal, mirror):
@@ -76,14 +74,7 @@ def colour(p, n, pal, mirror):
     grain = cell_noise(p, 1.4, 3)
     t = max(0.0, min(1.0, p[1] / 12.0))
     k = 2 - min(2, int(t * 2.6 + (grain - 0.5) * 0.5 + 0.2))
-    base = pal['main'][k]
-    d = swirl_dist(p, n)
-    if d is None or d > SW_SOFT:
-        return base, None
-    sw = pal['swirl'][0 if grain > 0.5 else 1]
-    if d < 0.0:
-        return sw, 226                                      # 漩渦線：淺色、比外殼（182）實一點，遊戲裡才看得到
-    return mix(base, sw, 0.5), 204                          # 軟邊：一半
+    return pal['main'][k], None
 
 
 def paint(out, pal, mirror):
@@ -99,6 +90,7 @@ def paint(out, pal, mirror):
                     rgb, a = core_colour(q, n, pal, mirror), None
                 tex[v, u, :3] = rgb
                 tex[v, u, 3] = old[v, u, 3] if a is None or old[v, u, 3] == 0 else max(int(old[v, u, 3]), a)
+    paint_spiral(tex, pal)
     Image.fromarray(tex, "RGBA").save(out)
 
 
