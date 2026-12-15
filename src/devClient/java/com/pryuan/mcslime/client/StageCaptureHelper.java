@@ -9653,7 +9653,9 @@ public final class StageCaptureHelper {
 
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
-    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room"};
+    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room",
+            /* the walk-through: the beam door open, the climbing passage, the gate's hall, onto the pads, the landing */
+            "passage_tunnel", "passage_ledge", "cave_view", "gate_hall", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -9712,11 +9714,65 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(16, 19, seed), p = ssfWorld(16.5, 27.5, seed);
                     rfrAim(server, cam[0], fy + 8.5, cam[1], p[0], fy + 6.5, p[1]);
                 }
+                case 5 -> {   // the beam puzzle solved: its flag opens the beam door and lights the gate
+                    server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
+                            .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+                    // (the template reaches SS_RIFT_DEPTH under the garden: a template y Y stands at fy + Y - depth)
+                    double[] cam = ssfWorld(21.5, 26.5, seed), p = ssfWorld(28.5, 26.5, seed);
+                    rfrAim(server, cam[0], fy + 7.6, cam[1], p[0], fy + 0.5, p[1]);
+                }
+                case 6 -> {
+                    double[] cam = ssfWorld(29.5, 24.5, seed), p = ssfWorld(29.5, 11, seed);
+                    rfrAim(server, cam[0], fy - 1.2, cam[1], p[0], fy - 15, p[1]);
+                }
+                case 7 -> {
+                    double[] cam = ssfWorld(27.5, 15.5, seed), p = ssfWorld(7.5, 10.5, seed);   // from the ledge's foot, over the cave
+                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 15, p[1]);
+                }
+                case 8 -> {
+                    double[] cam = ssfWorld(17.5, 10.5, seed), p = ssfWorld(7.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 18.4, cam[1], p[0], fy - 14, p[1]);
+                }
+                case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
+                    double[] pad = ssfWorld(7.5, 10.5, seed), out = ssfWorld(22, 10.5, seed);   // facing back out over the cave
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
+                    server.execute(() -> {
+                        var src = server.createCommandSourceStack().withSuppressedOutput();
+                        server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
+                        server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 18.0, pad[1], yaw));   // on top of the pad
+                    });
+                }
                 default -> { }
             }
         }
         if (i == 3 && local == 30) grab(mc, "ss_flutter_04a_wall_burst_flash.png");
-        if (local == SSR_STEP - 20) grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
+        if (i == 8 && local == 10) server.execute(() -> {   // nothing flows into the cave: fluids and open sky under the garden
+            ServerLevel level = server.overworld();
+            int fluid = 0, sky = 0, cave = 0;
+            for (int tx = 0; tx < 32; tx++) for (int tz = 0; tz < 32; tz++) {
+                double[] w = ssfWorld(tx + 0.5, tz + 0.5, seed);
+                BlockPos col = BlockPos.containing(w[0], fy, w[1]);
+                level.getChunk(col.getX() >> 4, col.getZ() >> 4);
+                for (int y = (int) fy - 27; y < (int) fy; y++) {
+                    var st = level.getBlockState(col.atY(y));
+                    if (!st.getFluidState().isEmpty()) fluid++;
+                    if (st.isAir()) { cave++; if (level.canSeeSky(col.atY(y))) sky++; }
+                }
+            }
+            McSlimeMod.LOGGER.info("[SsFlutter] under the garden: open={} fluid={} seeSky={}", cave, fluid, sky);
+        });
+        if (i == 9 && local == 6) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
+                    pl.getFirst().level().getBlockState(pl.getFirst().blockPosition()));
+        });
+        if (i == 10 && local == SSR_STEP - 22) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] landing dim={} pos={}", pl.getFirst().level().dimension(), pl.getFirst().blockPosition());
+        });
+        if (local == (i == 9 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
+            grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
     }
 
     /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */
