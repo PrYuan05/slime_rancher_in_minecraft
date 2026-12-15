@@ -95,8 +95,6 @@ public final class SlimeTraitMeshes {
     private static final float[] TANG_STALK       = rgb(0x4E9A4A);
     private static final float[] TANG_BUD         = rgb(0xB5D44E);
     private static final float[] TANG_BUD_LT      = rgb(0xDDF07A);
-    private static final float[] MOSAIC_GLINT  = rgb(0xC0F1F2);
-    private static final float[] MOSAIC_MINT   = rgb(0x65E58A);
     private static final float[] SABER_TAN     = rgb(0xD2A26D);
     private static final float[] SABER_BROW    = rgb(0x9C6F44);
     private static final float[] SABER_TUSK    = rgb(0xF4E6CC);
@@ -207,11 +205,7 @@ public final class SlimeTraitMeshes {
         float batWingFreq  = isLargo ? 4.2f : 6.0f;
         float flutWingFreq = isLargo ? 2.8f : 4.0f;
 
-        // 0. 內部多彩多面體核心（order 0，位於 order 1 半透明玻璃外殼內部）
-        if (hasMosaic) {
-            geo(collector.order(0), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitMosaicInnerPolyhedron(pose, vc, shellP, animSec, LightCoordsUtil.FULL_BRIGHT, overlay));
-        }
+        // 0. （Mosaic 的身體改由 MosaicGlass 畫：玻璃磁磚殼＋暖色果凍；舊的彩虹多面體核心已拿掉）
 
         // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）
         geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
@@ -1897,70 +1891,6 @@ public final class SlimeTraitMeshes {
             orig[1] += 1.55f;
             emitTaperedBox(pose, vc, orig, b, 4.1f, 0.62f, 1.05f, 0.30f, 5.0f,
                     TANG_PETAL_OR_LT, lighten(TANG_PETAL_OR_LT, 0.12f), TANG_PETAL_OR, light, overlay);
-        }
-    }
-
-    // =========================================================================
-    //  17. MOSAIC — 玻璃外殼內部的多彩多面體核心 ＋ 折射四角星閃爍
-    // =========================================================================
-
-    private static void emitMosaicInnerPolyhedron(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                                  float animSec, int light, int overlay) {
-        float[] center = new float[3];
-        SlimeBodyMesh.deform(new float[]{0f, 5.2f, 0f}, shellP, center);
-        // 與外殼六色彩繪玻璃磚（MOSAIC_TINTS）完全對應的彩虹多面體核心
-        float[][] cols = {
-                rgb(0x5AE8A0), // mint
-                rgb(0xFAAB38), // amber/gold
-                rgb(0xF55E9E), // magenta/rose
-                rgb(0x4ED8F5), // cyan
-                rgb(0xFAEB46), // warm yellow
-                rgb(0x8862F0)  // violet
-        };
-        float spin = animSec * 0.65f;
-        int segs = 6;
-        float rMid = 4.35f;
-        float yTop = center[1] + 4.0f;
-        float yBot = center[1] - 3.6f;
-        float[] apexTop = {center[0], yTop, center[2]};
-        float[] apexBot = {center[0], yBot, center[2]};
-        float[] prev = null;
-        float[] first = null;
-        for (int i = 0; i <= segs; i++) {
-            float ang = spin + i * (float) (2.0 * Math.PI / segs);
-            float[] cur = {
-                    center[0] + (float) Math.cos(ang) * rMid,
-                    center[1] + 0.45f * (float) Math.sin(ang * 2.0f),
-                    center[2] + (float) Math.sin(ang) * rMid
-            };
-            if (i == 0) {
-                first = cur;
-            } else {
-                float[] p = (i == segs) ? first : cur;
-                float[] cTop = cols[i % cols.length];
-                float[] cBot = cols[(i + 2) % cols.length];
-                putQuadAutoNormal(pose, vc, prev, p, apexTop, apexTop, cTop, 1f, light, overlay);
-                putQuadAutoNormal(pose, vc, p, prev, apexBot, apexBot, cBot, 1f, light, overlay);
-            }
-            prev = cur;
-        }
-    }
-
-    private static void emitMosaicSparkles(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                           float animSec, float alpha) {
-        int full = LightCoordsUtil.FULL_BRIGHT;
-        float[][] pts = {
-                {-32f, 0.68f, 0f}, {38f, 0.72f, 1.2f}, {-72f, 0.44f, 2.4f},
-                {85f, 0.48f, 3.6f}, {145f, 0.62f, 4.8f}, {-140f, 0.56f, 5.7f}
-        };
-        for (int i = 0; i < pts.length; i++) {
-            float[] p = surfaceAnchor(pts[i][0], pts[i][1], shellP);
-            p[0] *= 1.14f;
-            p[1] += 0.25f;
-            p[2] *= 1.14f;
-            float tw = 0.45f + 0.55f * Math.max(0f, (float) Math.sin(animSec * 4.5f + pts[i][2]));
-            float[] col = (i % 2 == 0) ? MOSAIC_GLINT : MOSAIC_MINT;
-            emitFourPointSparkle(pose, vc, p, 0.92f * tw, col, alpha * tw, full);
         }
     }
 
