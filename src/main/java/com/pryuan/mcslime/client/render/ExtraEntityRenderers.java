@@ -134,8 +134,6 @@ public final class ExtraEntityRenderers {
                 final boolean twinG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
                 SlimeBodyMesh.Style bodyStyle = twinG
                         ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeBodyMesh.TWIN_PINK_TEX)
-                        : state.species == com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL
-                        ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeSkillVisuals.RINGTAIL_GORDO_TEX)
                         : SlimeBodyMesh.Style.forSpecies(state.species, false);
                 // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
                 SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
@@ -234,7 +232,7 @@ public final class ExtraEntityRenderers {
                 }
                 if (state.petrifyProg > 0.02F) {
                     final float coat = state.petrifyProg;
-                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_GORDO_STONE_TEX),
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                             (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
                                     0F, 0F, 0F, 1.012F, 1F, 1F, 1F, Math.min(1.0F, coat * coat * 1.15F)));
                 }

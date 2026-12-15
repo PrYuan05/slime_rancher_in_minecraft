@@ -21,9 +21,6 @@ public final class SlimeSkillVisuals {
     public static final Identifier STONE_TEX = Identifier.withDefaultNamespace("textures/block/stone.png");
     /** 石化的 Ringtail：SR2 淡紫灰石像，眼罩刻成淺凹槽（paint_ringtail_3d.py 畫，和身體同一套 UV）。 */
     public static final Identifier RINGTAIL_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_statue.png");
-    /** Ringtail Gordo：臉比小史萊姆低，眼罩畫低一點的版本（身體和石頭各一張）。 */
-    public static final Identifier RINGTAIL_GORDO_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_gordo.png");
-    public static final Identifier RINGTAIL_GORDO_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_gordo_statue.png");
     private static final Identifier TANGLE_VINE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tangle_vine.png");
 
     private SlimeSkillVisuals() {}
