@@ -831,6 +831,42 @@ class LabyrinthLayoutTest {
     }
 
     /**
+     * The court's Shadow doors (user: the temple's, the gem door, the plaza tower's foot and its top room's door onto
+     * the sky bridge): every pod behind one stands before an open cell a player walks up to from the Waterworks with
+     * the doors open, and not with that door shut; the tower's top pods need its foot door too.
+     */
+    @Test
+    void strandCourtDoorsGuardTheirTreasure() {
+        int F = LabyrinthLayout.SC_F;
+        int[] t = LabyrinthLayout.SC_TEMPLE, g = LabyrinthLayout.SC_GEM, p = LabyrinthLayout.SC_PLAZA, b = LabyrinthLayout.SC_TOWER_B;
+        Map<String, int[][]> boxes = Map.of(   // {x0, z0, x1, z1} round each door's treasure, its lowest y
+                LabyrinthLayout.STRAND_TEMPLE_SUNDIAL, new int[][]{{t[0] - 8, t[1] - 8, t[0] + 8, t[1] + 8}},
+                LabyrinthLayout.STRAND_GEM_SUNDIAL, new int[][]{{g[0] - 3, g[1] - 3, g[0] + 3, g[1] + 3}},
+                LabyrinthLayout.STRAND_TOWER_SUNDIAL, new int[][]{{p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4}, {b[0] - 4, b[1] - 4, b[0] + 4, b[1] + 4}},
+                LabyrinthLayout.STRAND_TOWER_TOP_SUNDIAL, new int[][]{{b[0] - 4, b[1] - 4, b[0] + 4, b[1] + 4}});
+        for (var e : boxes.entrySet()) {
+            Set<Long> shut = new HashSet<>();
+            List<Mech> door = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(e.getKey())).toList();
+            assertEquals(28, door.size(), e.getKey());
+            for (Mech m : door) shut.addAll(cellsOf(m));
+            Set<Long> closed = walk(LabyrinthLayout.WATER_ENTRY, shut);
+            int n = 0;
+            for (int[] box : e.getValue())
+                for (Mech pod : layout.mechs()) {
+                    if (pod.kind() != MechKind.TREASURE_POD || pod.y() <= F || pod.x() < box[0] || pod.x() > box[2] || pod.z() < box[1] || pod.z() > box[3]) continue;
+                    int[] front = {pod.x() + pod.facing().dx, pod.y(), pod.z() + pod.facing().dz};
+                    assertTrue(reached(reachWater, front), "cannot reach the court's pod " + pod);
+                    assertFalse(reached(closed, front), e.getKey() + " does not guard " + pod);
+                    n++;
+                }
+            assertTrue(n >= 1, "no treasure behind " + e.getKey());
+        }
+        // the tower's foot door leaves the plaza's walks round it as they were
+        for (int[] q : new int[][]{{p[0] + 6, p[1]}, {p[0] - 6, p[1]}, {p[0], p[1] + 6}, {p[0], p[1] - 6}})
+            assertTrue(reached(reachWater, new int[]{q[0], F + 1, q[1]}), "the plaza round the tower at " + q[0] + "," + q[1]);
+    }
+
+    /**
      * The court is in the Sky's light (coordinator: a Sky box, added at the end of the zone's boxes); the Waterworks
      * arrival hall's box, its cave included, is still the Waterworks.
      */
@@ -872,11 +908,14 @@ class LabyrinthLayoutTest {
         assertTrue(rings.contains(tx + "," + (F + 8) + "," + (tz - 10) + ":7"), "the temple door's crest ring d7: " + rings);
         assertTrue(rings.contains(LabyrinthLayout.SC_GEM[0] + "," + (F + 1) + "," + (LabyrinthLayout.SC_GEM[1] + 5) + ":7"), "the gem door's: " + rings);
         assertNull(s.at(tx, F + 11, tz - 9), "the temple door's hole");
-        assertEquals(Mat.COPPER_ROOF, s.at(tx, F + 11, tz - 8), "its leaf, set back");
+        assertTrue(layout.mechs().stream().anyMatch(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.x() == tx && m.y() == F + 11 && m.z() == tz - 8),
+                "its Shadow door, set back where the copper leaf was");
         assertTrue(s.at(tx + 2, F + 13, tz - 9).name().startsWith("PSTAIR_T"), "a top corner of the hole is an upside-down stair");
         assertTrue(s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_") && !s.at(tx - 2, F + 9, tz - 9).name().startsWith("PSTAIR_T"),
                 "a bottom corner is an upright stair");
-        assertEquals(Mat.AMETHYST, s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 3), "the gem, set back in the hole");
+        assertEquals(Mat.AMETHYST, s.at(LabyrinthLayout.SC_GEM[0], F + 8, LabyrinthLayout.SC_GEM[1] + 4), "the gem, over the ring");
+        assertTrue(layout.mechs().stream().anyMatch(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.x() == LabyrinthLayout.SC_GEM[0]
+                && m.y() == F + 4 && m.z() == LabyrinthLayout.SC_GEM[1] + 3), "the gem door's Shadow door, set back in the hole");
         assertNull(s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 4), "the gem door's hole");
         for (var h : layout.windmillHubs()) {
             int k = LabyrinthLayout.SC_MILL_HOUSING + 1;
@@ -930,8 +969,8 @@ class LabyrinthLayoutTest {
         for (int[] c : LabyrinthLayout.SC_MILLS)
             assertTrue(bands.stream().filter(b -> Math.abs(b[0] - c[0]) <= 9 && Math.abs(b[2] - c[1]) <= 9).count() >= 5 * 30,
                     "five hoops round the windmill tower at " + c[0] + "," + c[1]);
-        assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 3 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 3).count() >= 3 * 12,
-                "three hoops round the plaza column");
+        assertTrue(bands.stream().filter(b -> Math.abs(b[0] - LabyrinthLayout.SC_PLAZA[0]) <= 6 && Math.abs(b[2] - LabyrinthLayout.SC_PLAZA[1]) <= 6).count() >= 3 * 28,
+                "three hoops round the plaza tower");
         assertEquals(3, layout.strandRings().stream().filter(r -> r[0] < -150).count(), "the swirl emblem's ring, then (round 4) the temple's and the gem door's");
         int[] r = layout.strandRings().get(0);
         for (int dz = -2; dz <= 2; dz++) for (int dy = 0; dy < r[4]; dy++)
@@ -1373,7 +1412,8 @@ class LabyrinthLayoutTest {
         List<Mech> sundial = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR).toList();
         assertTrue(sundial.size() >= 13, "shadow door cells: " + sundial.size());
         for (Mech m : sundial) {
-            assertTrue(m.id().equals(LabyrinthLayout.DREAM_SUNDIAL) || LabyrinthLayout.SKY_SUNDIALS.contains(m.id()), "shadow door " + m.id());
+            assertTrue(m.id().equals(LabyrinthLayout.DREAM_SUNDIAL) || LabyrinthLayout.SKY_SUNDIALS.contains(m.id())
+                    || LabyrinthLayout.STRAND_SUNDIALS.contains(m.id()), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
             assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
@@ -1598,14 +1638,18 @@ class LabyrinthLayoutTest {
         List<Mech> sky = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(LabyrinthLayout.SKY_SUNDIAL)).toList();
         assertEquals(28, sky.size(), "the sun-and-moon door fills a 5 x 6 round-topped doorway");
         // every Sky door shows the SR2 door picture: one cell each, no part twice in a door
-        for (String id : LabyrinthLayout.SKY_SUNDIALS) {
+        for (String id : java.util.stream.Stream.concat(LabyrinthLayout.SKY_SUNDIALS.stream(), LabyrinthLayout.STRAND_SUNDIALS.stream()).toList()) {
             List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
             assertEquals(28, parts.size(), id);
             assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
             assertTrue(parts.stream().allMatch(d -> d.startsWith("sr2:")), id);
         }
-        // spec 3: four Shadow doors in the Sky, 10-60 plorts each, every one guarding treasure reached only through it
-        assertEquals(Set.copyOf(LabyrinthLayout.SKY_SUNDIALS), layout.mechs().stream()
+        // spec 3: eight Shadow doors in the Sky (its four vaults and the Strand court's four, the court lying in a Sky
+        // box), 10-60 plorts each, every one guarding treasure reached only through it (the court's: strandCourtDoors...)
+        Set<String> skyDoors = new HashSet<>(LabyrinthLayout.SKY_SUNDIALS);
+        skyDoors.addAll(LabyrinthLayout.STRAND_SUNDIALS);
+        assertEquals(8, skyDoors.size());
+        assertEquals(skyDoors, layout.mechs().stream()
                 .filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).map(Mech::id).collect(java.util.stream.Collectors.toSet()));
         Set<Long> closed = walk(LabyrinthLayout.SKY_PLAZA, true);
         for (String vault : List.of("sky_shadow_vault", "sky_vault_east", "sky_vault_south", "sky_vault_west")) {
