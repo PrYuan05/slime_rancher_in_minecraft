@@ -69,7 +69,9 @@ public enum Mat {
     // Powderfall's two SR2 tree species: the crimson spruce (icetree) and the magma palm with its crimson frond tips
     CRIMSON_SPRUCE_LOG, CRIMSON_SPRUCE_LEAVES, MAGMA_PALM_LOG, MAGMA_PALM_LEAVES, MAGMA_PALM_FROND_TIP,
     // Starlight's 2×2 big lily pad, one entry per quarter (north-west, north-east, south-west, south-east)
-    LILY_PAD_BIG_NW(false), LILY_PAD_BIG_NE(false), LILY_PAD_BIG_SW(false), LILY_PAD_BIG_SE(false);
+    LILY_PAD_BIG_NW(false), LILY_PAD_BIG_NE(false), LILY_PAD_BIG_SW(false), LILY_PAD_BIG_SE(false),
+    // Powderfall's snow drifts: snow layers 4 and 6 high banked against a one-block step, so the stairs read as a slope
+    SNOW_DRIFT(false), SNOW_DRIFT_HIGH(false);
 
     private final boolean solid;
 

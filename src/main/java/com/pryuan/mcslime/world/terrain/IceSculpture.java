@@ -238,14 +238,15 @@ public final class IceSculpture {
                 case ICICLE, NEEDLE -> m = Mat.GLACIER_ICICLE;
                 case SNOW -> m = Mat.GLACIER_SNOW_CAP;
                 default -> {
-                    int capDepth = p.role == Role.ICE ? 2 : 1;
+                    // ice: snow lies three deep on anything gentler than about 72 degrees, so stepped slopes read as one snow cover
+                    int capDepth = p.role == Role.ICE ? 3 : 1;
                     boolean cap = false;
                     if (depth <= capDepth) {
                         if (nb == null) {
                             nb = neighbourParts(x, z);
                             nh = neighbourHoles(x, z);
                         }
-                        cap = normalY(nb, nh, parts, hs, x, py, z) > (p.role == Role.ICE ? 0.4 : 0.6);
+                        cap = normalY(nb, nh, parts, hs, x, py, z) > (p.role == Role.ICE ? 0.3 : 0.6);
                     }
                     // ice: a translucent shell about SHELL blocks thick over an opaque deep-ice core
                     m = cap ? Mat.GLACIER_SNOW_CAP : p.role != Role.ICE ? Mat.MONOLITH_ICE
