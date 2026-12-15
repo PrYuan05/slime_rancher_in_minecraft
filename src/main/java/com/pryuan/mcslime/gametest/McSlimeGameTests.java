@@ -1182,6 +1182,11 @@ public final class McSlimeGameTests {
         // the gateways' prism curtain (#128): dark, and its pad shut, until the beam opens the gate; then lit with the pad open
         event.registerTest(McSlimeMod.id("prism_curtain_lights_with_gate"), new FunctionGameTestInstance(FN_PRISM_CURTAIN_LIGHTS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // a summon's NBT without Species keeps the type's own (OPEN_ITEMS: the verify round's Yolkies came out Pink)
+        event.registerTest(McSlimeMod.id("summon_nbt_keeps_species"), new FunctionGameTestInstance(FN_SUMMON_NBT_KEEPS_SPECIES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("gordo_nbt_keeps_species"), new FunctionGameTestInstance(FN_GORDO_NBT_KEEPS_SPECIES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2738,5 +2743,52 @@ public final class McSlimeGameTests {
             if (!level.getBlockState(loneAbs).getValue(LIT)) { helper.fail("a hand-placed curtain went dark"); return; }
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SUMMON_NBT_KEEPS_SPECIES =
+            TEST_FUNCTIONS.register("summon_nbt_keeps_species", () -> McSlimeGameTests::testSummonNbtKeepsSpecies);
+
+    /**
+     * {@code /summon mcslime:yolky_slime ~ ~ ~ {NoAI:1b}} loads NBT with no Species: it stays a Yolky (it came out Pink,
+     * the default, so the verify round's fixed Yolky points showed Pink slimes). A Species in the NBT still wins, and
+     * the plain Pink type with none stays Pink.
+     */
+    private static void testSummonNbtKeepsSpecies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Object[][] cases = {
+                {McSlimeEntities.YOLKY_SLIME.get(), "{NoAI:1b,PersistenceRequired:1b}", SlimeSpecies.YOLKY},
+                {McSlimeEntities.YOLKY_SLIME.get(), "{NoAI:1b,Species:\"rad\"}", SlimeSpecies.RAD},
+                {McSlimeEntities.PINK_SLIME.get(), "{NoAI:1b}", SlimeSpecies.PINK}};
+        for (Object[] c : cases) {
+            net.minecraft.nbt.CompoundTag tag;
+            try { tag = net.minecraft.nbt.TagParser.parseCompoundFully((String) c[1]); }
+            catch (Exception e) { helper.fail("bad test NBT " + c[1]); return; }
+            var e = net.minecraft.world.entity.EntityType.loadEntityRecursive((net.minecraft.world.entity.EntityType<?>) c[0], tag, level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND, net.minecraft.world.entity.EntityProcessor.NOP);
+            if (!(e instanceof BaseSlimeEntity s)) { helper.fail("no slime loaded for " + c[0] + " " + c[1]); return; }
+            if (s.getSpecies() != c[2]) { helper.fail(c[0] + " " + c[1] + " loaded as " + s.getSpecies() + ", want " + c[2]); return; }
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_NBT_KEEPS_SPECIES =
+            TEST_FUNCTIONS.register("gordo_nbt_keeps_species", () -> McSlimeGameTests::testGordoNbtKeepsSpecies);
+
+    /** A Gordo given its species, then NBT with none (as {@code /data merge} or a summon's {NoAI:1b}), keeps it. */
+    private static void testGordoNbtKeepsSpecies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var g = McSlimeEntities.GORDO_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (g == null) { helper.fail("no Gordo"); return; }
+        g.setSpecies(SlimeSpecies.YOLKY);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putBoolean("NoAI", true);
+        g.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        if (g.getSpecies() != SlimeSpecies.YOLKY) { helper.fail("the Gordo became " + g.getSpecies() + " after NBT with no Species"); return; }
+        var plain = net.minecraft.world.entity.EntityType.loadEntityRecursive(McSlimeEntities.GORDO_SLIME.get(), new net.minecraft.nbt.CompoundTag(), level,
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND, net.minecraft.world.entity.EntityProcessor.NOP);
+        if (!(plain instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity pg) || pg.getSpecies() != SlimeSpecies.PINK) {
+            helper.fail("a plain summoned Gordo is not Pink"); return;
+        }
+        helper.succeed();
     }
 }
