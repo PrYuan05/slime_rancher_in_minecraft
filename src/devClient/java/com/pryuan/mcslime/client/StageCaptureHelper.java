@@ -6948,6 +6948,41 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The Strand court's temple and gem Shadow doors with their own pictures (MCSLIME_SHOT_SETS=strand_door_styles):
+     * each door shut, near and nearer, then opened (every cell's OPEN set before the shot) from the same places.
+     */
+    private static void strandDoorStyleShots() {
+        double[] temple = {-193.5, 87.62, 447.5, -193, 90.5, 453}, gem = {-191.5, 84.12, 398.5, -191, 83.5, 388};
+        l1Shots = new double[][]{
+                lookAt(temple[0], temple[1], temple[2], temple[3], temple[4], temple[5]),
+                lookAt(-193.5, 89.62, 449.5, -193, 91, 453),
+                lookAt(gem[0], gem[1], gem[2], gem[3], gem[4], gem[5]),
+                lookAt(-191.5, 84.12, 394.5, -191, 83.8, 388),
+                lookAt(temple[0], temple[1], temple[2], temple[3], temple[4], temple[5]),
+                lookAt(gem[0], gem[1], gem[2], gem[3], gem[4], gem[5])};
+        l1Names = new String[]{"dst_temple_shut", "dst_temple_shut_close", "dst_gem_shut", "dst_gem_shut_close",
+                "dst_temple_open", "dst_gem_open"};
+        java.util.function.BiFunction<String, Boolean, java.util.function.Consumer<ServerLevel>> setOpen = (id, open) -> lv -> {
+            int n = 0;
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
+                if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR || !m.id().equals(id)) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                var st = lv.getBlockState(p);
+                if (st.hasProperty(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN)) {
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, open), 2);
+                    n++;
+                }
+            }
+            McSlimeMod.LOGGER.info("[DST] {} open={} cells={}", id, open, n);
+        };
+        String t = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL, g = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL;
+        ZONE_PREP.put("dst_temple_shut", setOpen.apply(t, false));
+        ZONE_PREP.put("dst_gem_shut", setOpen.apply(g, false));
+        ZONE_PREP.put("dst_temple_open", setOpen.apply(t, true));
+        ZONE_PREP.put("dst_gem_open", setOpen.apply(g, true));
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -7045,6 +7080,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
         SHOT_SETS.put("strand_doors", arg -> strandDoorShots());
+        SHOT_SETS.put("strand_door_styles", arg -> strandDoorStyleShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell

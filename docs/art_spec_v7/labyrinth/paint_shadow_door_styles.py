@@ -269,7 +269,7 @@ def paint(style, opened, variant):
     return img
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--write" not in sys.argv:
     out = sys.argv[1] if len(sys.argv) > 1 else "build/shadow_door_styles"
     os.makedirs(out, exist_ok=True)
     for style in ("temple", "gem"):
@@ -277,3 +277,292 @@ if __name__ == "__main__":
             for opened in (False, True):
                 paint(style, opened, variant).save(os.path.join(out, f"{style}_v{variant}_{'open' if opened else 'closed'}.png"))
     print("ok", out)
+
+
+# ---------------------------------------------------------------------------------------------------- v2: U frame
+# User (on the first proposal): 「寶石門在修我要她是直接一個U字門型 中間圓框鑲嵌寶石」「神殿門也差不多中間改銅同心圓」.
+# The whole door is one upside-down U of brass following the doorway's outline (round top r 40 about (40, 40), the
+# sides straight down to the floor, no crossbar and no lunette), the grille fills it, and a round brass frame sits in
+# the door's middle: a faceted amethyst set in it (gem), or brass concentric rings round a lilac disc (temple).
+# Open: the grille is gone and the round frame rides up into the arch's crown, glowing.
+UR, UW = 40.0, 7.0            # the U's outer radius (the doorway) and its band width
+MX, MY, MR = 40.0, 50.0, 19.0  # the round frame, closed
+OX, OY, OR = 40.0, 24.0, 13.0  # ... and open, up in the crown
+
+
+def u_frame(fx, fy):
+    """'frame' outside the doorway, a brass colour on the U, None inside."""
+    if fy < 40:
+        r = math.hypot(fx - 40, fy - 40)
+        if r > UR:
+            return "frame"
+        if r > UR - UW:
+            return brass_ring_px(r, UR - UW, UR, math.atan2(fy - 40, fx - 40))
+        return None
+    d = min(fx, 80 - fx)          # distance in from the side
+    if d < UW:
+        t = d / UW
+        left = fx < 40
+        # the posts lit on the left of each, the inner seam dark
+        if t > 0.82:
+            return B1
+        if t < 0.18:
+            return B2
+        if 0.35 < t < 0.6:
+            return B5 if left else B4
+        return B4 if left else B3
+    return None
+
+
+def medallion(fx, fy, cx, cy, R, style, opened):
+    r = math.hypot(fx - cx, fy - cy)
+    if r > R:
+        return None
+    a = math.atan2(fy - cy, fx - cx)
+    if r > R - 4.0:
+        return brass_ring_px(r, R - 4.0, R, a)
+    if r > R - 5.0:
+        return B0
+    if style == "temple":
+        # concentric brass rings round a lilac disc (SR2 t=2037)
+        for r0, r1 in ((R - 9.0, R - 6.6), (R - 13.0, R - 11.0)):
+            if r0 < r <= r1:
+                c = brass_ring_px(r, r0, r1, a)
+                return (B6 if c in (B4, B5) else B5) if opened and c in (B3, B4, B5) else c
+        l = lit_of(a)
+        if opened:
+            return GLASS_GLOW[2] if r < 2.5 else LILAC[2]
+        if r < 2.2:
+            return LILAC[3]
+        return LILAC[2] if l > 0.5 and r > 3 else LILAC[1] if l > -0.3 else LILAC[0]
+    # gem: lilac stone face with the faceted amethyst set in it (SR2 t=2073's diamond in its disc)
+    g = facet(fx, fy, cx, cy, R - 7.0, opened)
+    if g is not None:
+        return g
+    if r > R - 6.2:
+        return STONE[0]
+    return STONE[3] if (fx - cx) + (fy - cy) < 0 else STONE[1]
+
+
+def sockets(fx, fy):
+    """SR2 t=2073's gems on the arch: a pink opal at the crown, teal stones either side."""
+    for a, col in ((-math.pi / 2, "opal"), (-math.pi * 0.80, "teal"), (-math.pi * 0.20, "teal")):
+        sx, sy = 40 + (UR - UW / 2) * math.cos(a), 40 + (UR - UW / 2) * math.sin(a)
+        rs = math.hypot(fx - sx, fy - sy)
+        if rs <= 5.0:
+            if rs > 3.4:
+                return brass_ring_px(rs, 3.4, 5.0, math.atan2(fy - sy, fx - sx))
+            if col == "opal":
+                return OPAL[0] if fx - sx < -0.5 else OPAL[2] if fy - sy > 0.5 else OPAL[1]
+            return TEAL[1] if fx - sx + fy - sy < 0 else TEAL[0]
+    return None
+
+
+def grille_v2(fx, fy, style, variant):
+    if style == "temple" and variant == 0 or style == "gem" and variant == 1:
+        for bx in (12, 26, 40, 54, 68):
+            if abs(fx - bx) <= 2.5:
+                if style == "gem":
+                    g = facet(fx, fy, bx, 74, 4.5, False)
+                    if g is not None:
+                        return g
+                return brass_bar(fx - bx, 2.5)
+        # one rail low down so the bars read as a gate
+        if 73.5 <= fy <= 76.5 and style == "temple":
+            return B5 if fy < 74.5 else B2 if fy > 75.5 else B4
+        return None
+    if style == "temple":
+        # interlocking brass rings
+        for (cx, cy) in [(12 + 14 * i, 14 + 14 * j) for i in range(5) for j in range(6)] + [(19 + 14 * i, 21 + 14 * j) for i in range(4) for j in range(6)]:
+            rr = math.hypot(fx - cx, fy - cy)
+            if 5.2 <= rr <= 7.4:
+                return brass_ring_px(rr, 5.2, 7.4, math.atan2(fy - cy, fx - cx))
+        return None
+    # gem: diagonal lattice with amethyst studs at the crossings
+    p = 14.0
+    u, v = (fx + fy - 50) % p, (fx - fy + 1000 - 50) % p
+    uu, vv = min(u, p - u), min(v, p - v)
+    if uu + vv < 3.0:
+        return AME["light"] if (u < p / 2) == (v < p / 2) else AME["mid"]
+    if uu < 1.5:
+        return B5 if u < 0.75 else B3
+    if vv < 1.5:
+        return B4 if v < 0.75 else B2
+    return None
+
+
+def paint_v2(style, opened, variant):
+    pale = Image.open(os.path.join(TEX, "labyrinth_pale_brick.png")).convert("RGBA")
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(H):
+        for x in range(W):
+            fx, fy = x + 0.5, y + 0.5
+            c = u_frame(fx, fy)
+            if c == "frame":
+                c = frame_fill(x, y, pale)
+            elif style == "gem" and sockets(fx, fy) is not None and fy < 40:
+                c = sockets(fx, fy)
+            elif c is None:
+                c = medallion(fx, fy, OX, OY, OR, style, True) if opened else medallion(fx, fy, MX, MY, MR, style, False)
+                if c is None and not opened:
+                    c = grille_v2(fx, fy, style, variant)
+            if c is not None:
+                px[x, y] = (*c[:3], 255)
+    return img
+
+
+def main_v2(out):
+    os.makedirs(out, exist_ok=True)
+    for style in ("temple", "gem"):
+        for variant in (0, 1):
+            for opened in (False, True):
+                paint_v2(style, opened, variant).save(os.path.join(out, f"u_{style}_v{variant}_{'open' if opened else 'closed'}.png"))
+
+
+# ---------------------------------------------------------------------------------------------------- v3: more stone
+# User (on v2): 「石頭部分都多一點」. The U becomes carved stone with a brass bead inside and out (like SR2 t=2073's
+# arch: brass edges round stone), the round frame sits in a stone ring (SR2's stone disc), and a stone kick panel
+# closes the grille's foot.
+SW = 11.0          # the stone U's width
+KICK = 82          # the kick panel's top row
+
+
+def stone_px(x, y, lit):
+    base = STONE[3] if lit > 0.4 else STONE[1] if lit < -0.4 else (STONE[2] if hh(x // 3, y // 2, 9) > 0.3 else STONE[1])
+    return base
+
+
+def u_stone(fx, fy):
+    x, y = int(fx), int(fy)
+    if fy < 40:
+        r = math.hypot(fx - 40, fy - 40)
+        if r > UR:
+            return "frame"
+        d = UR - r
+        a = math.atan2(fy - 40, fx - 40)
+    else:
+        d = min(fx, 80 - fx)
+        a = math.pi if fx < 40 else 0.0
+    if d >= SW:
+        return None
+    if d < 2.0:
+        return B4 if d < 1.0 and lit_of(a) > 0 else B3 if d < 1.0 else B2      # outer brass bead
+    if d > SW - 2.2:
+        return B5 if d < SW - 1.1 else B1                                         # inner brass bead
+    if abs(d - 6.0) < 0.6:
+        return STONE[4]                                                           # a carved groove
+    return stone_px(x, y, lit_of(a) if fy < 40 else (0.6 if fx < 40 else -0.6))
+
+
+def medallion_v3(fx, fy, cx, cy, R, style, opened):
+    r = math.hypot(fx - cx, fy - cy)
+    if R < r <= R + 4.5:
+        a = math.atan2(fy - cy, fx - cx)
+        if r > R + 3.6:
+            return STONE[4]
+        return stone_px(int(fx), int(fy), lit_of(a))
+    return medallion(fx, fy, cx, cy, R, style, opened)
+
+
+def paint_v3(style, opened, variant):
+    pale = Image.open(os.path.join(TEX, "labyrinth_pale_brick.png")).convert("RGBA")
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(H):
+        for x in range(W):
+            fx, fy = x + 0.5, y + 0.5
+            c = u_stone(fx, fy)
+            if c == "frame":
+                c = frame_fill(x, y, pale)
+            elif style == "gem" and fy < 40 and sockets_v3(fx, fy) is not None:
+                c = sockets_v3(fx, fy)
+            elif c is None:
+                c = medallion_v3(fx, fy, OX, OY, OR, style, True) if opened else medallion_v3(fx, fy, MX, MY, MR, style, False)
+                if c is None and not opened:
+                    if y >= KICK:
+                        c = B5 if y == KICK else B2 if y == KICK + 1 else STONE[4] if y == 95 else stone_px(x, y, 0)
+                    else:
+                        c = grille_v2(fx, fy, style, variant)
+            if c is not None:
+                px[x, y] = (*c[:3], 255)
+    return img
+
+
+def sockets_v3(fx, fy):
+    for a, col in ((-math.pi / 2, "opal"), (-math.pi * 0.78, "teal"), (-math.pi * 0.22, "teal")):
+        sx, sy = 40 + (UR - SW / 2) * math.cos(a), 40 + (UR - SW / 2) * math.sin(a)
+        rs = math.hypot(fx - sx, fy - sy)
+        if rs <= 5.0:
+            if rs > 3.4:
+                return brass_ring_px(rs, 3.4, 5.0, math.atan2(fy - sy, fx - sx))
+            if col == "opal":
+                return OPAL[0] if fx - sx < -0.5 else OPAL[2] if fy - sy > 0.5 else OPAL[1]
+            return TEAL[1] if fx - sx + fy - sy < 0 else TEAL[0]
+    return None
+
+
+def main_v3(out):
+    os.makedirs(out, exist_ok=True)
+    for style in ("temple", "gem"):
+        for variant in (0, 1):
+            for opened in (False, True):
+                paint_v3(style, opened, variant).save(os.path.join(out, f"s_{style}_v{variant}_{'open' if opened else 'closed'}.png"))
+
+
+# ---------------------------------------------------------------------------------------------------- write
+# User's picks (on v3): 「寶石用A 神殿用B」: the gem door's diagonal lattice, the temple's ring lattice.
+CHOSEN = {"temple": 1, "gem": 0}
+MODELS = os.path.join(ROOT, "src/main/resources/assets/mcslime/models/block")
+STATES = os.path.join(ROOT, "src/main/resources/assets/mcslime/blockstates")
+
+
+def dump_crlf(path, obj):
+    import json
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write((json.dumps(obj, indent=2) + "\n").replace("\n", "\r\n"))
+
+
+def write_assets():
+    for style, variant in CHOSEN.items():
+        for opened in (False, True):
+            name = f"shadow_sundial_door_{style}" + ("_open" if opened else "")
+            sheet = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+            sheet.paste(paint_v3(style, opened, variant), (0, 0))
+            sheet.save(os.path.join(TEX, name + ".png"))
+            for part in range(1, 31):
+                c, r = (part - 1) % 5, (part - 1) // 5
+                uv = lambda col: [col * 2, r * 2, col * 2 + 2, r * 2 + 2]
+                dump_crlf(os.path.join(MODELS, f"{name}_{part}.json"), {
+                    "parent": "minecraft:block/block",
+                    "render_type": "minecraft:cutout",
+                    "textures": {"door": f"mcslime:block/{name}", "particle": f"mcslime:block/{name}"},
+                    "elements": [{"from": [0, 0, 7], "to": [16, 16, 9], "faces": {
+                        "south": {"uv": uv(c), "texture": "#door"},
+                        "north": {"uv": uv(4 - c), "texture": "#door"}}}]})
+    variants = {}
+    for axis in ("x", "z"):
+        for opened in ("false", "true"):
+            for part in range(31):
+                for style in ("sky", "temple", "gem"):
+                    key = f"axis={axis},open={opened},part={part},style={style}"
+                    if part == 0:
+                        variants[key] = {"model": f"mcslime:block/shadow_sundial_door_{'on' if opened == 'true' else 'off'}"}
+                        continue
+                    if style == "sky":
+                        if opened == "true":
+                            variants[key] = {"model": "mcslime:block/shadow_sundial_door_sr2_open"}
+                            continue
+                        model = f"mcslime:block/shadow_sundial_door_sr2_{part}"
+                    else:
+                        model = f"mcslime:block/shadow_sundial_door_{style}{'_open' if opened == 'true' else ''}_{part}"
+                    v = {"model": model}
+                    if axis == "z":
+                        v["y"] = 90
+                    variants[key] = v
+    dump_crlf(os.path.join(STATES, "shadow_sundial_door.json"), {"variants": variants})
+    print("variants", len(variants))
+
+
+if __name__ == "__main__" and "--write" in sys.argv:
+    write_assets()
