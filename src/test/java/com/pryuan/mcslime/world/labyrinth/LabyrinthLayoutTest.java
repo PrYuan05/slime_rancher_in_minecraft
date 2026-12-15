@@ -285,9 +285,9 @@ class LabyrinthLayoutTest {
             assertTrue(standable(p[0], p[1], p[2], false), "no landing at " + p[0] + "," + p[1] + "," + p[2]);
             assertTrue(pass(s.at(p[0], p[1] + 2, p[2])), "landing lacks a third block of headroom");
         }
-        // both arrivals are natural caves (video 7:41): rock, pools, a little glow, old arches in the walls, and the
-        // corridor's facade at the mouth
-        for (int[] e : new int[][]{LabyrinthLayout.LAVA_ENTRY, LabyrinthLayout.WATER_ENTRY}) {
+        // the Lava arrival is a natural cave (video 7:41): rock, pools, a little glow, old arches in the walls, and the
+        // corridor's facade at the mouth; the Waterworks' is a built hall now (waterArrivalIsABuiltHall)
+        for (int[] e : new int[][]{LabyrinthLayout.LAVA_ENTRY}) {
             boolean lavaCave = e == LabyrinthLayout.LAVA_ENTRY;
             Map<Mat, Integer> n = new EnumMap<>(Mat.class);
             for (int dx = -16; dx <= 16; dx++) for (int dz = -LabyrinthLayout.CAVE_MOUTH; dz <= 16; dz++) for (int y = e[1] - 8; y < e[1] + 24; y++) {
@@ -309,6 +309,99 @@ class LabyrinthLayoutTest {
             assertTrue(pool > 20, "arrival cave needs its pools: " + pool);
             assertTrue(glow > 10 && glow < 200, "arrival cave: a little glow to find the way: " + glow);
             assertTrue(n.getOrDefault(Mat.PALE, 0) + n.getOrDefault(Mat.BRICK, 0) > 60, "old stone arches and the corridor facade");
+        }
+    }
+
+    /**
+     * The Lava Depths' spouts are great pipes (user: 「溶岩噴口改大水管」): a 4 x 4 shell of half-pipes round a 2 x 2 of
+     * lava, a brass collar at the wall; and nothing that burns lies within 4 of any live lava (coordinator: no ruby
+     * grass, ember fungus, wood, leaves or wool-like decor where it could catch).
+     */
+    @Test
+    void lavaSpoutsAreGreatPipesAndNothingBurnsNearThem() {
+        int lavaCored = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (!r.core()) continue;
+            int[] q = r.at(r.mouth(), 0, 0);
+            if (s.at(q[0], q[1], q[2]) == Mat.LAVA) lavaCored++;
+        }
+        assertEquals(2, lavaCored, "the arrival's and the hub's lava spouts are cored great pipes");
+        java.util.Set<String> burns = java.util.Set.of("LOG", "LEAVES", "FLOWER_LEAVES", "WISTERIA", "WISTERIA_TOP", "AZALEA_FLOWERING",
+                "SHORT_GRASS", "FERN", "MOSS", "MOSS_CARPET", "FLAME_GRASS", "EMBER_FUNGUS", "WART", "RAINBOW_GRASS");
+        java.util.function.Predicate<Mat> burnable = m -> m != null && (burns.contains(m.name()) || m.name().startsWith("VINE_")
+                || m.name().endsWith("_FLOWER") || m.name().startsWith("FLOWER_") || m.name().startsWith("SHELF_FUNGUS"));
+        java.util.List<String> near = new java.util.ArrayList<>();
+        int cells = 0;
+        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if (m != Mat.LAVA && m != Mat.FALL_LAVA) continue;
+            cells++;
+            for (int dx = -4; dx <= 4; dx++) for (int dy = -4; dy <= 4; dy++) for (int dz = -4; dz <= 4; dz++) {
+                Mat b = s.at(c[0] + dx, y + dy, c[1] + dz);
+                if (burnable.test(b)) near.add(b + "@" + (c[0] + dx) + "," + (y + dy) + "," + (c[1] + dz));
+            }
+        }
+        assertTrue(cells > 40, "live lava cells checked: " + cells);
+        assertTrue(near.isEmpty(), "burnable blocks within 4 of live lava: " + near.stream().distinct().limit(20).toList());
+    }
+
+    /**
+     * The Waterworks arrival (user chose option B; SR2 11:28-11:39): a rock antechamber round the landing, a bronze
+     * round-headed doorway, then a hall of the labyrinth's stone with lit niches, green diamonds and a bronze-rimmed
+     * sunken pool; the three sluices still pour from its east wall into their pools.
+     */
+    @Test
+    void waterArrivalIsABuiltHall() {
+        int[] e = LabyrinthLayout.WATER_ENTRY;
+        int F = e[1] - 1;
+        Map<Mat, Integer> n = new EnumMap<>(Mat.class);
+        for (int dx = -17; dx <= 17; dx++) for (int dz = -LabyrinthLayout.CAVE_MOUTH; dz <= 16; dz++) for (int y = F - 4; y <= F + 22; y++) {
+            Mat m = s.at(e[0] + dx, y, e[2] + dz);
+            if (m != null) n.merge(m, 1, Integer::sum);
+        }
+        System.out.println("[labyrinth] water arrival hall: " + n);
+        int stone = n.getOrDefault(Mat.PALE, 0) + n.getOrDefault(Mat.BRICK, 0);
+        assertTrue(stone > 4000, "the hall is built stone: " + stone);
+        assertTrue(n.getOrDefault(Mat.CAVE_ROCK, 0) > 1000, "the landing is in a rock antechamber");
+        assertTrue(n.getOrDefault(Mat.BRASS, 0) > 40, "the brass doorway: " + n.getOrDefault(Mat.BRASS, 0));
+        assertTrue(n.getOrDefault(Mat.BRONZE, 0) > 12, "the pool's bronze rim: " + n.getOrDefault(Mat.BRONZE, 0));
+        assertTrue(n.getOrDefault(Mat.LAMP, 0) >= 8, "lit niches: " + n.getOrDefault(Mat.LAMP, 0));
+        assertTrue(n.getOrDefault(Mat.PRISMARINE, 0) >= 8, "green diamonds between the niches");
+        assertTrue(n.getOrDefault(Mat.WATER, 0) > 60, "the round pool and the sluice pools");
+        // the doorway (user: 「圓框也要在大一點」): open 9 wide and a half circle high, its broad ring bright brass
+        int dz = e[2] - LabyrinthLayout.DOOR_U;
+        for (int dx = -4; dx <= 4; dx++) for (int y = F + 1; y <= F + 5; y++) assertTrue(pass(s.at(e[0] + dx, y, dz)), "the doorway is open at " + dx + "," + y);
+        assertTrue(pass(s.at(e[0], F + 9, dz)), "the doorway's round head is open");
+        assertEquals(Mat.BRASS, s.at(e[0], F + 11, dz), "the doorway's brass ring");
+        assertEquals(Mat.BRASS, s.at(e[0] + 5, F + 3, dz), "the doorway's brass jamb");
+        // the pool (user: 「一層薄水就好」): one layer of water level with the floor on stone, a bronze ring flush with
+        // it, nothing over it; every pool cell is one step out
+        int pz = (int) Math.round(e[2] - LabyrinthLayout.HALL_POOL_U), px = (int) Math.round(e[0] + LabyrinthLayout.HALL_POOL_V);
+        for (int dx = -4; dx <= 4; dx++) for (int dzz = -4; dzz <= 4; dzz++) {
+            Mat w = s.at(px + dx, F, pz + dzz);
+            if (w != Mat.WATER && !(w != null && w.name().startsWith("CORAL"))) continue;   // coral grows in it
+            assertNotEquals(Mat.WATER, s.at(px + dx, F - 1, pz + dzz), "the pool is one layer thin at " + dx + "," + dzz);
+            assertTrue(pass(s.at(px + dx, F + 1, pz + dzz)), "nothing over the pool");
+        }
+        Mat mid = s.at(px, F, pz);
+        assertTrue(mid == Mat.WATER || (mid != null && mid.name().startsWith("CORAL")), "the pool's water: " + mid);
+        assertEquals(Mat.BRONZE, s.at(px + 5, F, pz), "the pool's bronze rim");
+        assertTrue(standable(e[0] + 6, F + 1, pz, false), "the floor beside the pool can be walked");
+    }
+
+    /** The hall stays inside its own module's box, and no other module's box reaches into it (coordinator). */
+    @Test
+    void waterArrivalHallOverlapsNoOtherModule() {
+        LabyrinthLayout.Module hall = layout.modules().stream().filter(m -> m.name().equals("water_entry_cave")).findFirst().orElseThrow();
+        int[] e = LabyrinthLayout.WATER_ENTRY;
+        int W = LabyrinthLayout.HALL_WALL_V + 1, F = e[1] - 1;
+        int x0 = e[0] - W, x1 = e[0] + W, z0 = e[2] - (LabyrinthLayout.CAVE_MOUTH - 1), z1 = e[2] + 16;
+        assertTrue(hall.x0() <= x0 && hall.x1() >= x1 && hall.z0() <= z0 && hall.z1() >= z1 && hall.y1() >= F + LabyrinthLayout.HALL_H + 2,
+                "the hall's walls inside its module: " + hall);
+        for (LabyrinthLayout.Module m : layout.modules()) {
+            if (m == hall) continue;
+            boolean over = m.x0() <= x1 && m.x1() >= x0 && m.z0() <= z1 && m.z1() >= z0 && m.y0() <= F + 22 && m.y1() >= F - 3;
+            assertFalse(over, "module " + m.name() + " reaches into the water arrival hall: " + m);
         }
     }
 
@@ -488,8 +581,9 @@ class LabyrinthLayoutTest {
             if (over) overLava++;
             if (pass(s.at(top[0], top[1] + 1, top[2])) && pass(s.at(top[0], top[1] + 2, top[2]))) walkable++;
         }
+        // a great pipe now (user: 「溶岩噴口改大水管」): count the slices with open air over the shell's top
         for (int i = 0; i < spout.len(); i++) {
-            int[] p = spout.at(i, 0, 1);
+            int[] p = spout.at(i, 0, 3);
             Mat here = s.at(p[0], p[1], p[2]);
             if (here == null || here == Mat.AIR) spoutAir++;
         }
@@ -1642,8 +1736,22 @@ class LabyrinthLayoutTest {
             List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
             assertEquals(28, parts.size(), id);
             assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
-            assertTrue(parts.stream().allMatch(d -> d.startsWith("sr2:")), id);
+            // the temple's and the gem tower's doors have pictures of their own, every other door the shared Sky picture
+            String picture = id.equals(LabyrinthLayout.STRAND_TEMPLE_SUNDIAL) ? "temple"
+                    : id.equals(LabyrinthLayout.STRAND_GEM_SUNDIAL) ? "gem" : "sr2";
+            assertTrue(parts.stream().allMatch(d -> d.startsWith(picture + ":")), id + " should show the " + picture + " picture");
+            com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style style = switch (picture) {
+                case "temple" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.TEMPLE;
+                case "gem" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.GEM;
+                default -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.SKY;
+            };
+            for (String d : parts) {
+                assertEquals(style, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.ofData(d), id + " " + d);
+                int part = com.pryuan.mcslime.block.ShadowSundialDoorBlock.partOfData(d);
+                assertTrue(part >= 1 && part <= 30, id + " " + d);
+            }
         }
+        assertEquals(4, LabyrinthLayout.SKY_SUNDIALS.size(), "the Sky's four vault doors keep the shared picture");
         // spec 3: eight Shadow doors in the Sky (its four vaults and the Strand court's four, the court lying in a Sky
         // box), 10-60 plorts each, every one guarding treasure reached only through it (the court's: strandCourtDoors...)
         Set<String> skyDoors = new HashSet<>(LabyrinthLayout.SKY_SUNDIALS);
@@ -2091,7 +2199,7 @@ class LabyrinthLayoutTest {
         int great = 0, water = 0, shell = 0;
         Map<Long, Module> decor = decorCells();
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (!r.core()) continue;
+            if (!r.core() || LabyrinthZone.at(r.x(), r.z()) == LabyrinthZone.LAVA) continue;   // the Lava Depths' great pipes: their own test
             great++;
             assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(r.x(), r.z()), "a sluice in the Waterworks: " + r);
             assertTrue(r.mouth() == 0 || r.mouth() == r.len() - 1, "the mouth at an end: " + r);

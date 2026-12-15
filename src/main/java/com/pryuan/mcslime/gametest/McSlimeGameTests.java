@@ -1182,6 +1182,15 @@ public final class McSlimeGameTests {
         // the gateways' prism curtain (#128): dark, and its pad shut, until the beam opens the gate; then lit with the pad open
         event.registerTest(McSlimeMod.id("prism_curtain_lights_with_gate"), new FunctionGameTestInstance(FN_PRISM_CURTAIN_LIGHTS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // a summon's NBT without Species keeps the type's own (OPEN_ITEMS: the verify round's Yolkies came out Pink)
+        event.registerTest(McSlimeMod.id("summon_nbt_keeps_species"), new FunctionGameTestInstance(FN_SUMMON_NBT_KEEPS_SPECIES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("gordo_nbt_keeps_species"), new FunctionGameTestInstance(FN_GORDO_NBT_KEEPS_SPECIES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // a player standing on a home portal is sent to their other one without a crash (the tick iterated the
+        // level's player list; across dimensions the teleport took the player out of it mid-loop: checked in game)
+        event.registerTest(McSlimeMod.id("home_portal_teleport"), new FunctionGameTestInstance(FN_HOME_PORTAL_TELEPORT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2040,7 +2049,54 @@ public final class McSlimeGameTests {
             helper.fail("ShadowSundialDoorBlock must open permanently after receiving required Shadow Plorts!");
             return;
         }
-        helper.succeed();
+        // the Strand court's temple and gem doors: generated with their own pictures, and walkable once open
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.Map<BlockPos, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style> opened = new java.util.LinkedHashMap<>();
+        int slot = 0;
+        for (String id : java.util.List.of(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL)) {
+            var cells = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR
+                    && m.id().equals(id)).toList();
+            var want = id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL)
+                    ? com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.TEMPLE : com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.GEM;
+            var c0 = cells.getFirst();
+            BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 8 + 3 * slot++));
+            java.util.List<BlockPos> placed = new java.util.ArrayList<>();
+            for (var m : cells) {
+                BlockPos at = origin.offset(m.x() - c0.x(), m.y() - c0.y(), m.z() - c0.z());
+                com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, at, m, false);
+                placed.add(at);
+            }
+            for (BlockPos at : placed) {
+                var st = level.getBlockState(at);
+                if (!st.is(McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get()) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) != want
+                        || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) == 0) {
+                    helper.fail(id + " cell at " + at + " is not a " + want + " picture cell: " + st); return;
+                }
+                if (st.getCollisionShape(level, at).isEmpty()) {
+                    helper.fail(id + " cell at " + at + " lets you through while shut"); return;
+                }
+            }
+            if (!(level.getBlockEntity(placed.getFirst()) instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity door)) {
+                helper.fail(id + " has no door block entity"); return;
+            }
+            door.depositShadowPlorts(level, door.getRequiredCount());
+            for (BlockPos at : placed) opened.put(at, want);
+        }
+        // the other cells follow the first within a few ticks (ShadowSundialDoorBlockEntity.serverTick polls the flag)
+        helper.runAfterDelay(12, () -> {
+            for (var e : opened.entrySet()) {
+                BlockPos at = e.getKey();
+                var st = level.getBlockState(at);
+                if (!st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) != e.getValue()) {
+                    helper.fail("court door cell at " + at + " did not open as " + e.getValue() + ": " + st); return;
+                }
+                if (!st.getCollisionShape(level, at).isEmpty()) {
+                    helper.fail("court door cell at " + at + " still blocks the way once open"); return;
+                }
+            }
+            helper.succeed();
+        });
     }
 
     private static void testTarrCapAnd90sDespawn(GameTestHelper helper) {
@@ -2690,6 +2746,83 @@ public final class McSlimeGameTests {
             }
             if (!level.getBlockState(loneAbs).getValue(LIT)) { helper.fail("a hand-placed curtain went dark"); return; }
             helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SUMMON_NBT_KEEPS_SPECIES =
+            TEST_FUNCTIONS.register("summon_nbt_keeps_species", () -> McSlimeGameTests::testSummonNbtKeepsSpecies);
+
+    /**
+     * {@code /summon mcslime:yolky_slime ~ ~ ~ {NoAI:1b}} loads NBT with no Species: it stays a Yolky (it came out Pink,
+     * the default, so the verify round's fixed Yolky points showed Pink slimes). A Species in the NBT still wins, and
+     * the plain Pink type with none stays Pink.
+     */
+    private static void testSummonNbtKeepsSpecies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Object[][] cases = {
+                {McSlimeEntities.YOLKY_SLIME.get(), "{NoAI:1b,PersistenceRequired:1b}", SlimeSpecies.YOLKY},
+                {McSlimeEntities.YOLKY_SLIME.get(), "{NoAI:1b,Species:\"rad\"}", SlimeSpecies.RAD},
+                {McSlimeEntities.PINK_SLIME.get(), "{NoAI:1b}", SlimeSpecies.PINK}};
+        for (Object[] c : cases) {
+            net.minecraft.nbt.CompoundTag tag;
+            try { tag = net.minecraft.nbt.TagParser.parseCompoundFully((String) c[1]); }
+            catch (Exception e) { helper.fail("bad test NBT " + c[1]); return; }
+            var e = net.minecraft.world.entity.EntityType.loadEntityRecursive((net.minecraft.world.entity.EntityType<?>) c[0], tag, level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND, net.minecraft.world.entity.EntityProcessor.NOP);
+            if (!(e instanceof BaseSlimeEntity s)) { helper.fail("no slime loaded for " + c[0] + " " + c[1]); return; }
+            if (s.getSpecies() != c[2]) { helper.fail(c[0] + " " + c[1] + " loaded as " + s.getSpecies() + ", want " + c[2]); return; }
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_NBT_KEEPS_SPECIES =
+            TEST_FUNCTIONS.register("gordo_nbt_keeps_species", () -> McSlimeGameTests::testGordoNbtKeepsSpecies);
+
+    /** A Gordo given its species, then NBT with none (as {@code /data merge} or a summon's {NoAI:1b}), keeps it. */
+    private static void testGordoNbtKeepsSpecies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var g = McSlimeEntities.GORDO_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (g == null) { helper.fail("no Gordo"); return; }
+        g.setSpecies(SlimeSpecies.YOLKY);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putBoolean("NoAI", true);
+        g.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        if (g.getSpecies() != SlimeSpecies.YOLKY) { helper.fail("the Gordo became " + g.getSpecies() + " after NBT with no Species"); return; }
+        var plain = net.minecraft.world.entity.EntityType.loadEntityRecursive(McSlimeEntities.GORDO_SLIME.get(), new net.minecraft.nbt.CompoundTag(), level,
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND, net.minecraft.world.entity.EntityProcessor.NOP);
+        if (!(plain instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity pg) || pg.getSpecies() != SlimeSpecies.PINK) {
+            helper.fail("a plain summoned Gordo is not Pink"); return;
+        }
+        helper.succeed();
+    }
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HOME_PORTAL_TELEPORT =
+            TEST_FUNCTIONS.register("home_portal_teleport", () -> McSlimeGameTests::testHomePortalTeleport);
+
+    /**
+     * Two home portals of one player: standing on one for the dwell sends them to the other, the tick going on over
+     * the level's player list without a crash. (A connected mock player cannot log in here, the mod's sync payloads
+     * refuse its unconfigured channel; a fake player is only moved, never across dimensions, so this is the same
+     * dimension; the cross-dimension send was walked in game.)
+     */
+    private static void testHomePortalTeleport(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestHomePortal"));
+        level.addNewPlayer(sp);
+        var block = McSlimeBlocks.HOME_PORTAL.get();
+        var state = block.defaultBlockState();
+        BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2)), b = helper.absolutePos(new BlockPos(9, 1, 9));
+        for (BlockPos p : new BlockPos[]{a, b}) {
+            level.setBlock(p, state, 3);
+            block.setPlacedBy(level, p, state, sp, ItemStack.EMPTY);
+        }
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        sp.setPos(a.getX() + 0.5, a.getY() + 1.0, a.getZ() + 0.5);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(sp.blockPosition().equals(b.above()), "the player was not sent to the other home portal (at " + sp.blockPosition() + ")");
+            level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
         });
     }
 }

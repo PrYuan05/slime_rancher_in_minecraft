@@ -567,6 +567,12 @@ public final class SlimeBodyMesh {
                 float dx = p0[i] + 0.7f, dy = p0[i + 1] - 5.0f;
                 float g = (float) Math.exp(-(dx * dx) / (2f * 2.6f * 2.6f) - (dy * dy) / (2f * 1.7f * 1.7f));
                 z -= 0.95f * front * g;
+                // SR2 獵手：下半身略寬，眼罩以上收成一個微微隆起的兜帽圓頂
+                float hood = smoothstep(0.62f, 1.0f, h);
+                float sc = (1.05f - 0.05f * smoothstep(0.35f, 0.60f, h)) * (1f - 0.05f * hood);
+                x *= sc; z *= sc;
+                float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
+                y = y * 0.96f + 0.45f * hood * (1f - rr);
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;

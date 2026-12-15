@@ -12,9 +12,18 @@ public final class StoneTintConsumer implements VertexConsumer {
     private final VertexConsumer d;
     private final float keep;
 
+    private int carved = -1;
+
     public StoneTintConsumer(VertexConsumer delegate, float keep) {
         this.d = delegate;
         this.keep = Math.max(0, Math.min(1, keep));
+    }
+
+    /** Every vertex gets one carved-groove colour (e.g. a face drawn on a stone statue: closed eyes and mouth cut into the stone). */
+    public static StoneTintConsumer carved(VertexConsumer delegate, int rgb) {
+        StoneTintConsumer c = new StoneTintConsumer(delegate, 0F);
+        c.carved = rgb;
+        return c;
     }
 
     @Override
@@ -25,6 +34,10 @@ public final class StoneTintConsumer implements VertexConsumer {
 
     @Override
     public VertexConsumer setColor(int r, int g, int b, int a) {
+        if (carved >= 0) {
+            d.setColor((carved >> 16) & 0xFF, (carved >> 8) & 0xFF, carved & 0xFF, a);
+            return this;
+        }
         float fr = r / 255F, fg = g / 255F, fb = b / 255F;
         float lum = 0.299F * fr + 0.587F * fg + 0.114F * fb;
         float stone = 0.30F + 0.62F * lum;

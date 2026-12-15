@@ -216,8 +216,16 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth windmill blades
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("mosaic_look".equals(CAPTURE_STAGE) || "mosaic_largos".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
+            } else if ("trait_look".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("trait_stone".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("faces_all".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session：每種史萊姆的 10 個表情
             } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
@@ -422,6 +430,16 @@ public final class StageCaptureHelper {
             tickStageStatueFeedback(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
+        } else if ("faces_all".equals(CAPTURE_STAGE)) {
+            tickStageFacesAll(mc, server, t);
+        } else if ("mosaic_look".equals(CAPTURE_STAGE)) {
+            tickStageMosaicLook(mc, server, t);
+        } else if ("trait_look".equals(CAPTURE_STAGE)) {
+            tickStageTraitLook(mc, server, t);
+        } else if ("trait_stone".equals(CAPTURE_STAGE)) {
+            tickStageTraitStone(mc, server, t);
+        } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
+            tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
             tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
@@ -2336,6 +2354,368 @@ public final class StageCaptureHelper {
         } else if (t == 72) {
             grab(mc, "newslimes_side.png");
         } else if (t == 78) {
+            mc.stop();
+        }
+    }
+
+    // 材質 session：每種史萊姆的 10 個表情（MCSLIME_CAPTURE_STAGE=faces_all；MCSLIME_AUDIT_ONLY=pink,tabby 只拍部分；
+    // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種一排 10 隻，拍兩張：faces_<id>_a（平常／開心／興奮／餓／進食）、
+    // faces_<id>_b（驚訝／害羞／生氣／睡覺／野化）。
+    private static void tickStageFacesAll(Minecraft mc, IntegratedServer server, int t) {
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");
+        String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
+        final int STEP = 30, T0 = 20;
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        double gy = groundY;
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                SlimeExpression[] ex = SlimeExpression.values();
+                for (int k = 0; k < ex.length; k++)
+                    spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), (k < 5 ? -3.2 : 7.2) + (k % 5) * 1.6, groundY, 0.0, ex[k]);
+            });
+            setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 14) {
+            grab(mc, "faces_" + sp.getId() + tag + "_a.png");
+            setCamera(server, 10.4, gy + 0.2, 4.2, 180.0F, 6.0F);
+        } else if (ph == 24) {
+            grab(mc, "faces_" + sp.getId() + tag + "_b.png");
+        }
+    }
+
+    // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
+    // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
+    private static void tickStageTraitLook(Minecraft mc, IntegratedServer server, int t) {
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");
+        String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
+        final int STEP = 90, T0 = 20;
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        String id = sp.getId() + tag;
+        double gy = groundY;
+        if (ph > 2) server.execute(() -> {   // 表情固定成平常，拍出來才能逐版比較
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
+        });
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                com.pryuan.mcslime.slime.SlimeSpecies P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{sp, P}, {P, sp}};
+                for (int i = 0; i < pairs.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null || pairs[i][0] == pairs[i][1]) continue;
+                    lg.setSpecies(pairs[i][0]);
+                    lg.setSecondarySpecies(pairs[i][1]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);   // 座標是腳的位置，眼睛高 1.62
+        } else if (ph == 16) {
+            grab(mc, "trait_" + id + "_front.png");
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (ph == 26) {
+            grab(mc, "trait_" + id + "_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (ph == 36) {
+            grab(mc, "trait_" + id + "_side.png");
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (ph == 46) {
+            grab(mc, "trait_" + id + "_back.png");
+            setCamera(server, 0.0, gy + 1.4, 1.3, 180.0F, 60.0F);
+        } else if (ph == 56) {
+            grab(mc, "trait_" + id + "_top.png");
+            setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+        } else if (ph == 66) {
+            grab(mc, "trait_" + id + "_largo.png");
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (ph == 78) {
+            grab(mc, "trait_" + id + "_gordo.png");
+        }
+    }
+
+    // 材質 session：Ringtail 石化（MCSLIME_CAPTURE_STAGE=trait_stone）。正午太陽下：
+    // 中間一隻直接設成石像（拍正面、斜前、側面、背面、上方）；x=5 一隻有 AI 的在太陽下慢慢變石頭（拍 3 個階段）；
+    // z=-14 一隻 Ringtail Gordo（有 AI 才會石化）。
+    private static void tickStageTraitStone(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) setTime(server, 6000);
+        if (t == 20) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var type = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
+                spawnStudioSlime(lv, type, 0.0, groundY, 0.0, SlimeExpression.SLEEPING);
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 1, -1, 1, gy + 2, 1))) e.setPetrified(true);
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+                // 對照：x=-12 一隻頭上有石頭擋太陽的 Ringtail Gordo（不會石化）
+                var g2 = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g2 != null) {
+                    g2.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL); g2.setFedCount(0);
+                    g2.setPos(-12.0, groundY, -14.0);
+                    g2.setYRot(0.0F); g2.setYBodyRot(0.0F); g2.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g2);
+                    lv.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(-12.0, groundY + 16.0, -14.0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                }
+                // 石化的 Ringtail Largo（x=-20..-26）：Ringtail＋Pink、Pink＋Ringtail、Ringtail＋Rock
+                com.pryuan.mcslime.slime.SlimeSpecies R = com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL;
+                com.pryuan.mcslime.slime.SlimeSpecies[][] lp = {{R, com.pryuan.mcslime.slime.SlimeSpecies.PINK},
+                        {com.pryuan.mcslime.slime.SlimeSpecies.PINK, R}, {R, com.pryuan.mcslime.slime.SlimeSpecies.ROCK}};
+                for (int i = 0; i < lp.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(lp[i][0]);
+                    lg.setSecondarySpecies(lp[i][1]);
+                    lg.setPos(-20.0 - i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                    lg.setPetrified(true);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (t == 40) {
+            grab(mc, "stone_ringtail_front.png");
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (t == 50) {
+            grab(mc, "stone_ringtail_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 60) {
+            grab(mc, "stone_ringtail_side.png");
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 70) {
+            grab(mc, "stone_ringtail_back.png");
+            setCamera(server, 0.0, gy + 1.4, 1.3, 180.0F, 60.0F);
+        } else if (t == 80) {
+            grab(mc, "stone_ringtail_top.png");
+            server.execute(() -> {   // 變石頭的過程：有 AI 的一隻放在 x=5，鏡頭從斜前方看
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 1, -1, 1, gy + 2, 1))) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL).create(lv, EntitySpawnReason.COMMAND);
+                if (s != null) {
+                    s.setPos(5.0, groundY, 0.0);
+                    s.setYRot(0.0F); s.setYBodyRot(0.0F); s.setYHeadRot(0.0F);
+                    var spd = s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    if (spd != null) spd.setBaseValue(0.0);   // 留在鏡頭裡
+                    lv.addFreshEntity(s);
+                }
+            });
+            setCamera(server, 6.4, gy - 0.6, 1.9, 145.0F, 12.0F);
+        } else if (t == 82 || t == 102 || t == 122 || t == 158) {   // 鏡頭跟著那隻會跳的史萊姆
+            var ents = server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 2, -12, 16, gy + 4, 12));
+            if (!ents.isEmpty()) {
+                var e = ents.get(0);
+                setCamera(server, e.getX() + 1.4, gy - 0.6, e.getZ() + 1.9, 145.0F, 12.0F);
+            }
+        } else if (t == 84 || t == 104 || t == 124 || t == 160) {
+            grab(mc, "stone_ringtail_turn" + (t - 80) + ".png");
+            if (t == 160) setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (t == 175) {
+            grab(mc, "stone_ringtail_gordo.png");
+            setCamera(server, 5.3, gy + 0.6, -8.7, 135.0F, 10.0F);
+        } else if (t == 182) {
+            grab(mc, "stone_ringtail_gordoq34.png");
+            setCamera(server, 7.5, gy + 0.6, -15.0, 90.0F, 8.0F);
+        } else if (t == 189) {
+            grab(mc, "stone_ringtail_gordoside.png");
+            setCamera(server, -12.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (t == 196) {
+            grab(mc, "stone_ringtail_gordolive.png");
+            setCamera(server, -6.7, gy + 0.6, -8.7, 135.0F, 10.0F);
+        } else if (t == 203) {
+            grab(mc, "stone_ringtail_gordoliveq34.png");
+            setCamera(server, -21.5, gy + 0.4, 6.5, 167.0F, 10.0F);
+        } else if (t == 210) {
+            grab(mc, "stone_ringtail_largos.png");
+        } else if (t == 214) {
+            mc.stop();
+        }
+    }
+
+    // 材質 session：Mosaic 玻璃磁磚身體（MCSLIME_CAPTURE_STAGE=mosaic_look）。
+    // 和 Pink／Tabby 並排比大小；Largo（Mosaic 主、Mosaic 副、無 Mosaic 對照）；Mosaic 特寫四個角度；
+    // 水裡、水池前、玻璃牆後；最後一張夜景。
+    private static void tickStageMosaicLook(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                int g = groundY;
+                // 水池 x 8..12、z -2..2：兩格深（地面那層也挖成水），上面一圈玻璃擋水
+                for (int x = 7; x <= 13; x++) for (int z = -3; z <= 3; z++) {
+                    boolean rim = x == 7 || x == 13 || z == -3 || z == 3;
+                    if (rim) lv.setBlock(new net.minecraft.core.BlockPos(x, g, z), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
+                    else {
+                        lv.setBlock(new net.minecraft.core.BlockPos(x, g - 1, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+                        lv.setBlock(new net.minecraft.core.BlockPos(x, g, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+                    }
+                }
+                // 玻璃牆 x 15..21、z 1，兩格高
+                for (int x = 15; x <= 21; x++) for (int y = 0; y < 2; y++)
+                    lv.setBlock(new net.minecraft.core.BlockPos(x, g + y, 1), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
+            });
+        } else if (t == 18) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                spawnStudioSlime(lv, McSlimeEntities.PINK_SLIME.get(), -2.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                spawnStudioSlime(lv, McSlimeEntities.TABBY_SLIME.get(), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                spawnStudioSlime(lv, McSlimeEntities.MOSAIC_SLIME.get(), 2.0, groundY, 0.0, SlimeExpression.HAPPY);
+                com.pryuan.mcslime.slime.SlimeSpecies P = com.pryuan.mcslime.slime.SlimeSpecies.PINK, M = com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+                com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{M, P}, {P, M}, {com.pryuan.mcslime.slime.SlimeSpecies.HUNTER, P}};
+                for (int i = 0; i < pairs.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(pairs[i][0]);
+                    lg.setSecondarySpecies(pairs[i][1]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(-2.6 + i * 2.6, groundY, -3.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                spawnStudioSlime(lv, McSlimeEntities.MOSAIC_SLIME.get(), 10.0, groundY - 1, 0.0, SlimeExpression.NEUTRAL);   // 水裡
+                spawnStudioSlime(lv, McSlimeEntities.MOSAIC_SLIME.get(), 10.0, groundY, 4.4, SlimeExpression.NEUTRAL);      // 水池前
+                spawnStudioSlime(lv, McSlimeEntities.MOSAIC_SLIME.get(), 17.5, groundY, 0.0, SlimeExpression.NEUTRAL);      // 玻璃牆後
+                spawnStudioSlime(lv, McSlimeEntities.PINK_SLIME.get(), 19.5, groundY, 0.0, SlimeExpression.NEUTRAL);
+            });
+            setCamera(server, 0.0, gy - 0.3, 4.6, 180.0F, 8.0F);
+        } else if (t == 50) {
+            grab(mc, "mosaic_lineup_front.png");
+            setCamera(server, 4.6, gy + 0.6, 3.6, 135.0F, 18.0F);
+        } else if (t == 60) {
+            grab(mc, "mosaic_lineup_q34.png");
+            setCamera(server, 0.0, gy + 0.2, -8.0, 0.0F, 10.0F);
+        } else if (t == 70) {
+            grab(mc, "mosaic_lineup_back.png");
+            setCamera(server, 2.0, gy - 0.9, 1.7, 180.0F, 8.0F);
+        } else if (t == 80) {
+            grab(mc, "mosaic_close_front.png");
+            setCamera(server, 3.8, gy - 0.9, 0.0, 90.0F, 8.0F);
+        } else if (t == 90) {
+            grab(mc, "mosaic_close_side.png");
+            setCamera(server, 2.0, gy + 0.6, 0.9, 180.0F, 62.0F);
+        } else if (t == 100) {
+            grab(mc, "mosaic_close_top.png");
+            setCamera(server, 2.0, gy - 0.9, -1.7, 0.0F, 8.0F);
+        } else if (t == 110) {
+            grab(mc, "mosaic_close_back.png");
+            setCamera(server, 10.0, gy - 0.2, 7.2, 180.0F, 14.0F);
+        } else if (t == 120) {
+            grab(mc, "mosaic_water.png");
+            setCamera(server, 10.0, gy + 0.9, 3.4, 180.0F, 48.0F);
+        } else if (t == 130) {
+            grab(mc, "mosaic_in_water.png");
+            setCamera(server, 18.5, gy - 0.3, 4.0, 180.0F, 8.0F);
+        } else if (t == 140) {
+            grab(mc, "mosaic_glass.png");
+            setTime(server, 18000);
+            setCamera(server, 0.0, gy - 0.3, 4.6, 180.0F, 8.0F);
+        } else if (t == 160) {
+            grab(mc, "mosaic_lineup_night.png");
+        } else if (t == 166) {
+            mc.stop();
+        }
+    }
+
+    // 材質 session：別的史萊姆套用 Mosaic 特徵（MCSLIME_CAPTURE_STAGE=mosaic_largos）。
+    // 第一排 x -6.5..6.5：Mosaic 當副種族（Tabby、Hunter、Boom、Honey、Rock、Phosphor）；
+    // 第二排 x 21..31：Mosaic 當主種族（×Tabby、×Batty、×Rock、×Flutter、×Cotton）；x 46：Mosaic Gordo。
+    private static void tickStageMosaicLargos(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        com.pryuan.mcslime.slime.SlimeSpecies M = com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                com.pryuan.mcslime.slime.SlimeSpecies[] a = {com.pryuan.mcslime.slime.SlimeSpecies.TABBY, com.pryuan.mcslime.slime.SlimeSpecies.HUNTER,
+                        com.pryuan.mcslime.slime.SlimeSpecies.BOOM, com.pryuan.mcslime.slime.SlimeSpecies.HONEY,
+                        com.pryuan.mcslime.slime.SlimeSpecies.ROCK, com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR};
+                com.pryuan.mcslime.slime.SlimeSpecies[] b = {com.pryuan.mcslime.slime.SlimeSpecies.TABBY, com.pryuan.mcslime.slime.SlimeSpecies.BATTY,
+                        com.pryuan.mcslime.slime.SlimeSpecies.ROCK, com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER,
+                        com.pryuan.mcslime.slime.SlimeSpecies.COTTON};
+                for (int i = 0; i < a.length + b.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    boolean first = i < a.length;
+                    lg.setSpecies(first ? a[i] : M);
+                    lg.setSecondarySpecies(first ? M : b[i - a.length]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(first ? -6.5 + i * 2.6 : 21.0 + (i - a.length) * 2.6, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(M); g.setFedCount(0);
+                    g.setPos(46.0, groundY, 0.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy + 0.4, 8.6, 180.0F, 10.0F);
+        } else if (t == 50) {
+            grab(mc, "mosaic_largo_sec_all.png");
+            setCamera(server, -3.9, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 60) {
+            grab(mc, "mosaic_largo_sec_left.png");
+            setCamera(server, 3.9, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 70) {
+            grab(mc, "mosaic_largo_sec_right.png");
+            setCamera(server, 5.0, gy + 1.6, 6.4, 145.0F, 20.0F);
+        } else if (t == 80) {
+            grab(mc, "mosaic_largo_sec_q34.png");
+            setCamera(server, 26.2, gy + 0.4, 8.0, 180.0F, 10.0F);
+        } else if (t == 90) {
+            grab(mc, "mosaic_largo_pri_all.png");
+            setCamera(server, 23.6, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 100) {
+            grab(mc, "mosaic_largo_pri_left.png");
+            setCamera(server, 29.7, gy - 0.1, 4.4, 180.0F, 8.0F);
+        } else if (t == 110) {
+            grab(mc, "mosaic_largo_pri_right.png");
+            setCamera(server, 46.0, gy + 0.6, 8.5, 180.0F, 6.0F);
+        } else if (t == 120) {
+            grab(mc, "mosaic_largo_gordo.png");
+        } else if (t == 126) {
             mc.stop();
         }
     }
@@ -6962,6 +7342,41 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The Strand court's temple and gem Shadow doors with their own pictures (MCSLIME_SHOT_SETS=strand_door_styles):
+     * each door shut, near and nearer, then opened (every cell's OPEN set before the shot) from the same places.
+     */
+    private static void strandDoorStyleShots() {
+        double[] temple = {-193.5, 87.62, 447.5, -193, 90.5, 453}, gem = {-191.5, 84.12, 398.5, -191, 83.5, 388};
+        l1Shots = new double[][]{
+                lookAt(temple[0], temple[1], temple[2], temple[3], temple[4], temple[5]),
+                lookAt(-193.5, 89.62, 449.5, -193, 91, 453),
+                lookAt(gem[0], gem[1], gem[2], gem[3], gem[4], gem[5]),
+                lookAt(-191.5, 84.12, 394.5, -191, 83.8, 388),
+                lookAt(temple[0], temple[1], temple[2], temple[3], temple[4], temple[5]),
+                lookAt(gem[0], gem[1], gem[2], gem[3], gem[4], gem[5])};
+        l1Names = new String[]{"dst_temple_shut", "dst_temple_shut_close", "dst_gem_shut", "dst_gem_shut_close",
+                "dst_temple_open", "dst_gem_open"};
+        java.util.function.BiFunction<String, Boolean, java.util.function.Consumer<ServerLevel>> setOpen = (id, open) -> lv -> {
+            int n = 0;
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
+                if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR || !m.id().equals(id)) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                var st = lv.getBlockState(p);
+                if (st.hasProperty(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN)) {
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, open), 2);
+                    n++;
+                }
+            }
+            McSlimeMod.LOGGER.info("[DST] {} open={} cells={}", id, open, n);
+        };
+        String t = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL, g = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL;
+        ZONE_PREP.put("dst_temple_shut", setOpen.apply(t, false));
+        ZONE_PREP.put("dst_gem_shut", setOpen.apply(g, false));
+        ZONE_PREP.put("dst_temple_open", setOpen.apply(t, true));
+        ZONE_PREP.put("dst_gem_open", setOpen.apply(g, true));
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -7059,11 +7474,14 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
         SHOT_SETS.put("strand_doors", arg -> strandDoorShots());
+        SHOT_SETS.put("strand_door_styles", arg -> strandDoorStyleShots());
         SHOT_SETS.put("pipe_rings", arg -> pipeRingShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
         SHOT_SETS.put("verify", arg -> verifyShots());   // labyrinth session: Yolky points, sluice pools from above, Waterworks decor overviews
+        SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
+        SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
     }
 
     /**
@@ -7162,6 +7580,33 @@ public final class StageCaptureHelper {
         l1Shots = new double[][]{lookAt(-149.5, 89.5, 436.5, -129, 86, 436.5), lookAt(-137.5, 88.62, 414.5, -130, 86, 446),
                 lookAt(-137.5, 88.62, 458.5, -130, 86, 428)};
         l1Names = new String[]{"pr_wall_wide", "pr_wall_from_north", "pr_wall_from_south"};
+    }
+
+    /** The Lava Depths' two spouts (great pipes), the arrival's landing, the great cave wide (its light and god rays). */
+    private static void lavaPipeShots() {
+        l1Shots = new double[][]{
+                lookAt(306, 76, 236, 310, 78.5, 225.5), lookAt(303, 80, 230, 308.5, 77.5, 225.5),
+                lookAt(305.5, 77, 221.5, 309, 78, 225.5),
+                lookAt(300.5, 73.62, 240.5, 308.5, 77, 226),
+                lookAt(306, 67.5, 9, 293.5, 69.5, 4.5), lookAt(298.5, 72, 14, 293.5, 69.5, 8),
+                lookAt(297.5, 68, 3.5, 293.5, 70, 7),
+                lookAt(318, 80, 32, 296, 64, 4)};
+        l1Names = new String[]{"lp_arrival_side", "lp_arrival_front", "lp_arrival_mouth", "lp_landing", "lp_hub_side", "lp_hub_front",
+                "lp_hub_mouth", "lp_hub_wide"};
+    }
+
+    /** The Waterworks arrival hall (A1 option B): the doorway from the landing, the hall, its pool, walls and sluices. */
+    private static void waterHallShots() {
+        l1Shots = new double[][]{
+                lookAt(-139.5, 81.62, 450.5, -139.5, 83.5, 440.5),     // from the landing: the bronze doorway
+                lookAt(-139.5, 81.62, 447.5, -139.5, 84, 420.5),       // through it into the hall
+                lookAt(-151.5, 93, 443.5, -135.5, 82, 424.5),          // the hall from high by the door
+                lookAt(-150.5, 84, 431.5, -143.5, 79, 423.5),          // the sunken pool and its bronze rim
+                lookAt(-151.5, 86, 435.5, -125.5, 86, 435.5),          // the east wall: the three sluices
+                lookAt(-131.5, 84, 430.5, -155.5, 86, 430.5),          // the west wall: niches and diamonds
+                lookAt(-139.5, 86, 417.5, -139.5, 83, 446.5)};         // from the far end back to the doorway
+        l1Names = new String[]{"wh_door_from_landing", "wh_through_door", "wh_hall_high", "wh_pool", "wh_east_wall",
+                "wh_west_wall", "wh_back_to_door"};
     }
 
     private static void sluiceShots() {
@@ -9617,7 +10062,9 @@ public final class StageCaptureHelper {
 
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
-    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room"};
+    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room",
+            /* the walk-through: the beam door open, the climbing passage, the gate's hall, onto the pads, the landing */
+            "passage_tunnel", "stair_upper", "stair_lower", "gate_hall", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -9676,11 +10123,66 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(16, 19, seed), p = ssfWorld(16.5, 27.5, seed);
                     rfrAim(server, cam[0], fy + 8.5, cam[1], p[0], fy + 6.5, p[1]);
                 }
+                case 5 -> {   // the beam puzzle solved: its flag opens the beam door and lights the gate
+                    server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
+                            .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+                    // (the template reaches SS_RIFT_DEPTH under the garden: a template y Y stands at fy + Y - depth)
+                    double[] cam = ssfWorld(21.5, 26.5, seed), p = ssfWorld(28.5, 26.5, seed);
+                    rfrAim(server, cam[0], fy + 7.6, cam[1], p[0], fy + 0.5, p[1]);
+                }
+                case 6 -> {
+                    // standing on the stair (StoryStructureBuilder.SS_STAIR's turns), looking down the next stretches
+                    double[] cam = ssfWorld(6, 27, seed), p = ssfWorld(22, 20, seed);   // high in the cave's north-west corner, over it all
+                    rfrAim(server, cam[0], fy - 3, cam[1], p[0], fy - 11, p[1]);
+                }
+                case 7 -> {
+                    double[] cam = ssfWorld(18.5, 22.5, seed), p = ssfWorld(13, 20.5, seed);
+                    rfrAim(server, cam[0], fy - 8.4, cam[1], p[0], fy - 16, p[1]);
+                }
+                case 8 -> {
+                    double[] cam = ssfWorld(17.5, 10.5, seed), p = ssfWorld(7.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 18.4, cam[1], p[0], fy - 14, p[1]);
+                }
+                case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
+                    double[] pad = ssfWorld(7.5, 10.5, seed), out = ssfWorld(22, 10.5, seed);   // facing back out over the cave
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
+                    server.execute(() -> {
+                        var src = server.createCommandSourceStack().withSuppressedOutput();
+                        server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
+                        server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 18.0, pad[1], yaw));   // on top of the pad
+                    });
+                }
                 default -> { }
             }
         }
         if (i == 3 && local == 30) grab(mc, "ss_flutter_04a_wall_burst_flash.png");
-        if (local == SSR_STEP - 20) grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
+        if (i == 8 && local == 10) server.execute(() -> {   // nothing flows into the cave: fluids and open sky under the garden
+            ServerLevel level = server.overworld();
+            int fluid = 0, sky = 0, cave = 0;
+            for (int tx = 0; tx < 32; tx++) for (int tz = 0; tz < 32; tz++) {
+                double[] w = ssfWorld(tx + 0.5, tz + 0.5, seed);
+                BlockPos col = BlockPos.containing(w[0], fy, w[1]);
+                level.getChunk(col.getX() >> 4, col.getZ() >> 4);
+                for (int y = (int) fy - 27; y < (int) fy; y++) {
+                    var st = level.getBlockState(col.atY(y));
+                    if (!st.getFluidState().isEmpty()) fluid++;
+                    if (st.isAir()) { cave++; if (level.canSeeSky(col.atY(y))) sky++; }
+                }
+            }
+            McSlimeMod.LOGGER.info("[SsFlutter] under the garden: open={} fluid={} seeSky={}", cave, fluid, sky);
+        });
+        if (i == 9 && local == 6) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
+                    pl.getFirst().level().getBlockState(pl.getFirst().blockPosition()));
+        });
+        if (i == 10 && local == SSR_STEP - 22) server.execute(() -> {
+            var pl = server.getPlayerList().getPlayers();
+            if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] landing dim={} pos={}", pl.getFirst().level().dimension(), pl.getFirst().blockPosition());
+        });
+        if (local == (i == 9 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
+            grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
     }
 
     /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */

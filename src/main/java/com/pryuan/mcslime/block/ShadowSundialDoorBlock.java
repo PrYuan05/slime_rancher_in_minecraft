@@ -31,6 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,6 +47,50 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 30);
     /** The axis a picture door runs along. */
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    /**
+     * Which door picture a picture door shows (user: the Strand court's temple and gem doors get grille doors of their
+     * own): {@link Style#SKY} the shared SR2 sky door, {@link Style#TEMPLE} brass and green glass, {@link Style#GEM}
+     * brass lattice and amethyst. The plain cube door (part 0) ignores it.
+     */
+    public static final EnumProperty<Style> STYLE = EnumProperty.create("style", Style.class);
+
+    /** A door picture, named by the prefix of its layout data ({@code "<prefix>:<part>"}). */
+    public enum Style implements StringRepresentable {
+        SKY("sky", "sr2"), TEMPLE("temple", "temple"), GEM("gem", "gem");
+
+        private final String name;
+        private final String prefix;
+
+        Style(String name, String prefix) {
+            this.name = name;
+            this.prefix = prefix;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+
+        /** The layout data prefix for this picture ("sr2", "temple", "gem"). */
+        public String prefix() {
+            return prefix;
+        }
+
+        /** The picture a layout data string names, or null if it names none (a plain cube door). */
+        public static @Nullable Style ofData(@Nullable String data) {
+            if (data == null) return null;
+            int colon = data.indexOf(':');
+            if (colon < 0) return null;
+            String p = data.substring(0, colon);
+            for (Style s : values()) if (s.prefix.equals(p)) return s;
+            return null;
+        }
+    }
+
+    /** The picture cell a layout data string names ({@code "<prefix>:<part>"}), 0 if it names no picture. */
+    public static int partOfData(@Nullable String data) {
+        return Style.ofData(data) == null ? 0 : Integer.parseInt(data.substring(data.indexOf(':') + 1));
+    }
     private static final VoxelShape OPEN_FRAME = Block.box(0, 13, 0, 16, 16, 16);   // 打開後只剩上方拱楣
 
     public ShadowSundialDoorBlock(BlockBehaviour.Properties properties) {
@@ -55,12 +100,12 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
                 .sound(SoundType.DEEPSLATE_BRICKS)
                 .noOcclusion()
                 .lightLevel(s -> s.getValue(OPEN) ? 10 : 4));
-        registerDefaultState(stateDefinition.any().setValue(OPEN, false).setValue(PART, 0).setValue(AXIS, Direction.Axis.X));
+        registerDefaultState(stateDefinition.any().setValue(OPEN, false).setValue(PART, 0).setValue(AXIS, Direction.Axis.X).setValue(STYLE, Style.SKY));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OPEN, PART, AXIS);
+        builder.add(OPEN, PART, AXIS, STYLE);
     }
 
     @Override

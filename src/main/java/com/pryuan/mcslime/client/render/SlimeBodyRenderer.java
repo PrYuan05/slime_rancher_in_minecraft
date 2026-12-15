@@ -331,18 +331,23 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.pushPose();
                 poseStack.rotateDegrees(Axis.YP, rotDeg);
                 poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
-                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.STONE_TEX),
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, state.lightCoords, overlay));
+                // 耳朵、尾巴用同一套特徵網格畫成石頭（尾巴捲到頭頂上，SR2 石像姿勢）；Largo 另一半的特徵一起刻成石頭
+                SlimeTraitMeshes.nextStoneCoat = 1.0F;
+                if (state.secondarySpecies != null && state.secondarySpecies != state.species) SlimeTraitMeshes.nextStatue = 1.0F;
+                SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
+                        false, state.isNight, state.shellParams, 0.0F, 0.0F, state.lightCoords, overlay, null);
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
                     final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, state.lightCoords, faceQuads, SlimeFace.L_LINE, SlimeFace.L_EYE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
+                                    SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
                 }
                 poseStack.popPose();
-                SlimeSkillVisuals.submitStoneStatueExtras(collector, poseStack, scale, rotDeg, state.lightCoords, overlay);
                 super.submit(state, poseStack, collector, camera);
                 return;
             }
@@ -389,6 +394,22 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.scale(1.0F - 0.10F * gl, 1.0F - 0.16F * gl - wave * 0.5F, 1.0F + 0.28F * gl + wave);
             }
 
+            // Mosaic（主或副種族）：透明虹彩玻璃磁磚殼＋裡面的暖色果凍（MosaicGlass；其他種族完全不走這裡）
+            final boolean mosaicBody = state.species == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+            final boolean mosaicCoat = !mosaicBody && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+            final float[] mosaicCam = (mosaicBody || mosaicCoat) ? MosaicGlass.toCamLocal(cx, cy, cz, rotDeg) : null;
+
+            if (mosaicBody) {
+                // 1+2. Mosaic：不透明發光果凍（order 0）＋ 玻璃磁磚殼（order 1）
+                final SlimeBodyMesh.Params mosaicP = state.shellParams;
+                final float[] jellyTint = secStyle != null ? secStyle.bounceRgb() : null;
+                final int jellyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // 果凍會微微發光
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> MosaicGlass.emitJelly(pose, vc, mosaicP, jellyLight, overlay, jellyTint));
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
+                                bodyLight, overlay, 1.0F, 1.0F));
+            } else {
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
                     ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
@@ -398,6 +419,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+            }
+            if (mosaicCoat) {
+                // Mosaic 當 Largo 副種族：主種族身體表面貼一層虹彩磁磚花紋（貼著圓滑外殼，主體大小不變）
+                final SlimeBodyMesh.Params mosaicP = state.shellParams;
+                final float[] coatRgb = bodyStyle.bounceRgb();
+                // order 2：一定要在主種族的半透明外殼（order 1）之後畫，否則花紋先寫入深度，外殼會整片被擋掉、只剩內核
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> MosaicGlass.emitCoat(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
+                                bodyLight, overlay, coatRgb));
+            }
 
             // 2-twin. pink <-> blue crossfade (Twin primary: blue layer over pink; Twin as Largo's 2nd species: soft tint)
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.01F) {
@@ -427,9 +458,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
             if (state.petrifyProg > 0.02F) {
                 final float coat = state.petrifyProg;
-                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
-                                0F, 0F, 0F, 1.012F, 0.86F, 0.88F, 0.92F, Math.min(1.0F, coat * coat * 1.15F)));
+                                0F, 0F, 0F, 1.012F, 1F, 1F, 1F, Math.min(1.0F, coat * coat * 1.15F)));
             }
 
             // 2b. Quantum Slime: same-mesh translucent ghost afterimages (order 3)
@@ -466,6 +497,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             SlimeTraitMeshes.nextFireOut = state.fireOut;
             SlimeTraitMeshes.nextTangleBud = state.tangleBud;
             SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
+            SlimeTraitMeshes.nextBodyShape = bodyShape;
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);
@@ -485,8 +517,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 }
             }
             final float finalSheenBoost = sheenBoost;
+            if (!mosaicBody) {   // Mosaic 的光澤由每片玻璃磁磚自己的高光負責（平滑反光會蓋掉刻面）
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));
+            }
 
             // 4. Parametric vector face (art_spec_v6) wrapped onto deformed front surface in strict layer order (orders 3..13)
             if (state.faceParams != null && !state.isTarr) {
@@ -495,7 +529,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || hasRad
-                        || hasFire;
+                        || hasFire
+                        || hasQuantum;   // SR2：量子史萊姆是發光的黃眼睛
                 int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
@@ -529,7 +564,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                 collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
+                                facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗
                 for (int r = 0; r < 5; r++) {
                     final int ringLayer = SlimeFace.L_RING0 + r;
                     collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),

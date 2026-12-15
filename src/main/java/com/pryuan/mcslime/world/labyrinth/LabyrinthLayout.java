@@ -429,6 +429,22 @@ public final class LabyrinthLayout {
         for (int[] r : fallKeepOff) if (Math.max(Math.max(r[0] - x, x - r[2]), Math.max(r[1] - z, z - r[3])) <= d) return true;
         return false;
     }
+    /** What catches fire: plants, wood, leaves, moss (coordinator: none of it within 4 of live lava). */
+    static boolean burns(Mat m) {
+        String n = m.name();
+        return switch (m) {
+            case LOG, LEAVES, FLOWER_LEAVES, WISTERIA, WISTERIA_TOP, AZALEA_FLOWERING, SHORT_GRASS, FERN, MOSS, MOSS_CARPET,
+                 FLAME_GRASS, EMBER_FUNGUS, WART, RAINBOW_GRASS -> true;
+            default -> n.startsWith("VINE_") || n.endsWith("_FLOWER") || n.startsWith("FLOWER_") || n.startsWith("SHELF_FUNGUS");
+        };
+    }
+    /** Whether (x, y, z) is within {@code d} of a live lava column (the Lava Depths' spouts, sheets and the statue's mouth). */
+    private boolean nearLiveLava(int x, int y, int z, int d) {
+        for (int[] c : liveFluids)
+            if (Math.abs(c[0] - x) <= d && Math.abs(c[1] - z) <= d && y >= c[2] - d && y <= c[3] + d
+                    && LabyrinthZone.at(c[0], c[1]) == LabyrinthZone.LAVA) return true;
+        return false;
+    }
     private boolean guarded(int x, int y, int z) {
         for (int[] g : channelGuards) if (x >= g[0] && x <= g[3] && y >= g[1] && y <= g[4] && z >= g[2] && z <= g[5]) return true;
         return false;
@@ -1469,13 +1485,21 @@ public final class LabyrinthLayout {
      * {@code dh} over the core's lower row; 2 the 2 x 2 sheet falling {@code drop} cells. Null outside it.
      */
     static Mat sluicePipe(Frame f, int du, int dvm, int dh, int drop) {
+        return greatPipe(f, du, dvm, dh, drop, 1, Mat.WATER, Mat.FALL_WATER);
+    }
+
+    /**
+     * {@link #sluicePipe} for any fluid, its shell running {@code back} slices behind the mouth (dvm -1 .. -back) before
+     * the rock plug: the Lava Depths' spouts are great pipes too (user: 「溶岩噴口改大水管」).
+     */
+    static Mat greatPipe(Frame f, int du, int dvm, int dh, int drop, int back, Mat src, Mat fall) {
         // the cell forward of the mouth is covered too (user: 「水管出水那上方也可以給他蓋起來嗎? 記得還是要維持2*2」): the
         // shell runs one more slice, and the 2 x 2 core pours off its end as a 2-wide, 2-tall sheet
-        if (dvm >= 2) return dvm == 2 && (du == 0 || du == 1) && dh <= 1 && dh >= -drop ? Mat.FALL_WATER : null;
+        if (dvm >= 2) return dvm == 2 && (du == 0 || du == 1) && dh <= 1 && dh >= -drop ? fall : null;
         if (du < -1 || du > 2 || dh < -1 || dh > 2) return null;
-        if (dvm <= -2) return Mat.CAVE_ROCK;                                 // sunk in the wall: a rock plug seals its end
+        if (dvm < -back) return dvm == -back - 1 ? Mat.CAVE_ROCK : null;     // sunk in the wall: a rock plug seals its end
         boolean in = du == 0 || du == 1, low = dh <= 0;
-        if (in && (dh == 0 || dh == 1)) return Mat.WATER;                    // the 2 x 2 core, sources all through
+        if (in && (dh == 0 || dh == 1)) return src;                          // the 2 x 2 core, sources all through
         Dir toCentre = f.alongU(du <= 0 ? 1 : -1);
         int part = in ? TROUGH_BOTTOM : (dh == -1 || dh == 2) ? TROUGH_CORNER : TROUGH_SIDE;
         return low ? trough(part, toCentre) : troughUp(part, toCentre);
@@ -1573,8 +1597,10 @@ public final class LabyrinthLayout {
             // ring-mouthed pipe shooting lava down)
             // its source in the mouth's lower row (the ring's upper half over it) and a trough beyond in its open half-pipe,
             // the sheet falling off the trough's end
-            if (lava && u >= 13 && u <= 16 && v <= ARRIVAL_SPOUT_V && v >= ARRIVAL_SPOUT_V - 2) {
-                Mat sm = spoutChannel(f, u - 14, ARRIVAL_SPOUT_V - v, y - F - ARRIVAL_SPOUT_H, ARRIVAL_SPOUT_H, Mat.LAVA, Mat.FALL_LAVA);
+            // (user: 「溶岩噴口改大水管」) now a great pipe like the Waterworks' sluices: a 4 x 4 shell round a 2 x 2 of lava,
+            // covered a cell past the mouth, a brass collar at the wall
+            if (lava && u >= 13 && u <= 16 && v <= ARRIVAL_SPOUT_V + 2 && v >= ARRIVAL_SPOUT_V - 2) {
+                Mat sm = greatPipe(f, u - 14, ARRIVAL_SPOUT_V - v, y - F - ARRIVAL_SPOUT_H, ARRIVAL_SPOUT_H, 1, Mat.LAVA, Mat.FALL_LAVA);
                 if (sm != null) return sm;
             }
             // the slime statue across from it (t=33040, left: a round slime face, ears up, pouring lava from its open
@@ -1664,6 +1690,147 @@ public final class LabyrinthLayout {
      * them apart. Toward the mouth the rock lightens and old masonry shows through, so the corridor's arch grows out
      * of the cave instead of sitting on it.
      */
+    /** The Waterworks arrival hall's walls (frame |v|, first cell of the wall), its height, its antechamber and arch door. */
+    static final int HALL_WALL_V = 15, HALL_H = 20, HALL_U0 = 6, ANTE_U1 = 3, DOOR_U = 4;
+    /** The doorway's springing height over F and its opening's radius (the brass ring 1.5 wider). */
+    static final int DOOR_SPRING = 5;
+    static final double DOOR_R = 4.6;
+    /** The hall's sunken round pool: centre frame (u, v), radius, its bronze rim one wider. */
+    static final double HALL_POOL_U = 27, HALL_POOL_V = -4, HALL_POOL_R = 4.5;
+    /** The hall's pilasters (frame u, both long walls) and its niche bays between them. */
+    private static final int[] HALL_PILASTERS = {8, 14, 20, 26, 32}, HALL_BAYS = {11, 17, 23, 29};
+
+    /**
+     * The Waterworks arrival (user chose option B, docs/collab/labyrinth_a1/a1_options.jpg; SR2 11:28-11:56, t=27648-27676):
+     * the portal sets you down in a small rock chamber, a bronze round-headed doorway ahead (11:28); through it a built
+     * hall of the labyrinth's lilac-grey stone, pilasters and two tiers of arched niches on its long walls, green diamond
+     * reliefs between them, a sunken round pool with a bronze rim in the middle (11:32-11:34), the three great sluices
+     * pouring from its east wall (#154, 11:39) and the thick pipe across it. Its far end is the corridor's arch. Same
+     * frame and module box as the cave it replaces, so nothing around it moves; the decor pass adds the swirl medallions
+     * round the sluices.
+     */
+    private void waterHall(String name, LabyrinthZone zn, Frame f, int F) {
+        ZonePalette p = ZonePalette.of(zn);
+        final int U0 = -16, VW = 17, seed = 67;
+        module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
+        // the sluices on the hall's east wall (+v), each its first wall cell at HALL_WALL_V
+        final int[][] sluices = {{11, HALL_WALL_V}, {15, HALL_WALL_V}, {19, HALL_WALL_V}};
+        for (int[] sl : sluices) {
+            pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H).cored());   // 2 out of the wall, 1 in; see sluicePipe
+            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F, F + SLUICE_H + 1);   // its pool is the thin water at F
+            channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
+            // its brass collar (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): the shell's slice just out of the wall
+            for (int du = -1; du <= 2; du++)
+                for (int dh = -1; dh <= 2; dh++)
+                    if (du < 0 || du > 1 || dh < 0 || dh > 1)
+                        pipeCollars.add(new int[]{f.x(sl[0] + du, sl[1] - 1), F + SLUICE_H + dh, f.z(sl[0] + du, sl[1] - 1)});
+        }
+        // the pipe across the hall, wall to wall
+        int[] p0 = {f.x(ACROSS_U, -HALL_WALL_V), f.z(ACROSS_U, -HALL_WALL_V)}, p1 = {f.x(ACROSS_U + 1, HALL_WALL_V), f.z(ACROSS_U + 1, HALL_WALL_V)};
+        boolean alongX = f.x(0, 1) != f.x(0, 0);
+        pipes.add(new PipeRun(Math.min(p0[0], p1[0]), F + ACROSS_H, Math.min(p0[1], p1[1]), alongX ? 0 : 2,
+                Math.abs(alongX ? p1[0] - p0[0] : p1[1] - p0[1]) + 1));
+        // spawn anchors in the hall, clear of the pool
+        anchor(name, f.x(12, 3), F, f.z(12, 3), 6);
+        anchor(name, f.x(20, -3), F, f.z(20, -3), 6);
+        local(f, U0 - 3, CAVE_MOUTH + 2, -VW, VW, F - 12, F + 26, (u, v, y) -> {
+            int x = f.x(u, v), z = f.z(u, v), av = Math.abs(v), h = y - F;
+            // the far end: the corridor's arch in a stone wall
+            if (u >= CAVE_MOUTH) {
+                if (galleryOpening(v, h) || h < -1 || h > 23 || av > 13) return null;
+                return h == 0 ? p.floor() : p.wall();
+            }
+            for (int[] sl : sluices) {
+                int vm = sl[1] - 2;
+                if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm + 2 || v < vm - 2) continue;
+                Mat sm = sluicePipe(f, u - sl[0], vm - v, h - SLUICE_H, SLUICE_H - 1);   // the sheet ends on its pool's thin water at F
+                if (sm != null) return sm;
+            }
+            // the rock everything is cut into
+            if (y < F - 10 || y > F + 24) return null;
+            // the antechamber: a small rough rock room round the landing and the return gate
+            if (u <= ANTE_U1) {
+                // room for the return gate's ring (13 wide, 11 tall, cleared 8 each side and 12 up, u -11..-3)
+                double half = 9.5 + noise2(x / 3.0, y / 3.0, seed + 3), back = -14 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
+                int roof = F + 14 + (int) Math.round(2 * noise2(x / 4.0, z / 4.0, seed + 15));
+                if (u > back && av < half && y > F && y < roof) {
+                    // a rough floor (user: 「地形增加一點變化」), level round the landing, the door and the gate
+                    boolean kept = (u >= -12 && u <= -2 && av <= 9) || (u >= -2 && av <= 3);
+                    if (y == F + 1 && !kept && noise2(x / 2.5, z / 2.5, seed + 41) > 0.68) return caveRock(u, x, y, z, seed);
+                    double lh = hash(x, y, z + 5);
+                    if (y == F + 1 && av > half - 2 && lh < 0.06) return Mat.GLOW_F;
+                    if (y == roof - 1 && lh < 0.05) return Mat.GLOW_C;
+                    return Mat.AIR;
+                }
+                return caveRock(u, x, y, z, seed);
+            }
+            // the wall between them, its round-headed doorway in a broad bright brass frame (11:28; user: 「圓框也要在大一點」,
+            // brighter and rounder than the dark bronze block): 9 across, its head a half circle, the ring 1.5 thick
+            if (u <= DOOR_U + 1) {
+                if (av > HALL_WALL_V + 1 || h < 0 || h > HALL_H + 1) return caveRock(u, x, y, z, seed);
+                if (h == 0) return p.floor();
+                double r = Math.sqrt(v * v + Math.max(0, h - DOOR_SPRING) * Math.max(0, h - DOOR_SPRING));
+                if (av <= 4 && (h <= DOOR_SPRING || r < DOOR_R)) return Mat.AIR;
+                if ((h <= DOOR_SPRING && av <= 6) || r < DOOR_R + 1.5) return Mat.BRASS;
+                return p.wall();
+            }
+            // the hall
+            if (av > HALL_WALL_V + 1 || h < -3 || h > HALL_H + 2) return caveRock(u, x, y, z, seed);
+            double pr = Math.hypot(u - HALL_POOL_U, v - HALL_POOL_V);
+            if (h <= 0) {
+                // the round pool, its rim a bronze ring in the floor (11:32): one thin layer of water level with the
+                // floor, stone under it (user: 「一層薄水就好」, not a deep pit no one climbs out of)
+                if (pr < HALL_POOL_R) return h == 0 ? Mat.WATER : p.wall();
+                if (pr < HALL_POOL_R + 1) return h == 0 ? Mat.BRONZE : p.wall();
+                // each sluice's own small pool under its sheet, as thin
+                if (h == 0) for (int[] sl : sluices)
+                    if (Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25) return Mat.WATER;
+                if (h < 0) return p.wall();
+                if (av == HALL_WALL_V - 1) return p.floorAlt();
+                // worn flagstones: patches of the darker stone and of moss (user: 「地形增加一點變化」)
+                double fn = noise2(x / 5.0, z / 5.0, seed + 21);
+                return fn > 0.72 || hash(x, 3, z) < 0.04 ? Mat.MOSS : fn < 0.28 ? p.floorAlt() : p.floor();
+            }
+            if (h >= HALL_H + 1) return p.wall();                                         // the stone ceiling
+            boolean eastBay = v > 0 && u >= 9 && u <= 22;                                  // the sluices' stretch of wall
+            // the rock the hall was built into pushes in at its corners and under its ceiling
+            if (av >= 11 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 4 || h >= HALL_H - 3)
+                    && noise2(u / 3.0, y / 3.0 + (v > 0 ? 50 : 0), seed + 31) + (av - 11) * 0.12 + Math.max(0, h - 14) * 0.05 > 0.95)   // grows from the wall: never loose
+                return caveRock(u, x, y, z, seed);
+            // a raised walk one step up along both long walls (not before the sluices' pools), its edge in trim
+            if (h == 1 && av >= 11 && av <= HALL_WALL_V - 1 && !eastBay && u > HALL_U0 && u < CAVE_MOUTH - 1)
+                return av == 11 ? p.trim() : p.floorAlt();
+            // fallen stones here and there, never on the way through, by the pool or under the sluices
+            if (h == 1 && av <= 9 && hash(x, 11, z) < 0.015 && !(av <= 5 && (u <= HALL_U0 + 3 || u >= CAVE_MOUTH - 3))
+                    && pr > HALL_POOL_R + 2 && !(v > 4 && u >= 8 && u <= 23)) return p.wall();
+            if (av <= HALL_WALL_V - 2) return Mat.AIR;
+            if (av == HALL_WALL_V - 1) {
+                // pilasters standing out of the wall, a cornice under the ceiling
+                if (h == HALL_H) return p.trim();
+                for (int pu : HALL_PILASTERS) if (u == pu && !(eastBay && v > 0)) return p.trim();
+                return Mat.AIR;
+            }
+            // the wall itself (av HALL_WALL_V and HALL_WALL_V + 1): two tiers of arched niches, a diamond between them
+            if (av == HALL_WALL_V + 1 && !eastBay) {
+                for (int bu : HALL_BAYS) if (u == bu && (h == 5 || h == 15)) return Mat.LAMP;    // a light at each niche's back
+                return p.wall();
+            }
+            if (av == HALL_WALL_V + 1) return p.wall();
+            if (h == 12) return p.band();
+            if (!eastBay) for (int bu : HALL_BAYS) {
+                int du = Math.abs(u - bu);
+                if (du > 2) continue;
+                for (int base : new int[]{4, 14}) {   // sills 3 up (2 over the raised walk): no one steps into a niche
+                    int hh = h - base;
+                    if (du <= 1 && hh >= 0 && (hh <= 3 || Math.hypot(du, hh - 3) < 1.6)) return Mat.AIR;
+                    if (du <= 1 && hh == -1) return p.trim();
+                }
+                if (du + Math.abs(h - 10) <= 1) return Mat.PRISMARINE;                    // the green diamond (11:34)
+            }
+            return p.wall();
+        });
+    }
+
     private static Mat caveRock(int u, int x, int y, int z, int seed) {
         double n = noise2((x + y) / 4.0, (z - y) / 4.0, seed + 6);
         int toMouth = CAVE_MOUTH - u;
@@ -4294,12 +4461,16 @@ public final class LabyrinthLayout {
         return h >= 1 && h <= 6 && Math.abs(v) <= 2 && (h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) <= 2.5;
     }
 
-    /** A court Shadow door: the SR2 door picture, 5 x 6 round-topped, its foot's middle on (cx, H, cz), in a wall running east-west. */
-    private void scShadowDoor(int cx, int H, int cz, String gate, int count) {
+    /**
+     * A court Shadow door: a door picture, 5 x 6 round-topped, its foot's middle on (cx, H, cz), in a wall running
+     * east-west. {@code picture} is the data prefix: "sr2" the shared Sky door, "temple" / "gem" the temple's and the
+     * gem tower's own (ShadowSundialDoorBlock.Style).
+     */
+    private void scShadowDoor(int cx, int H, int cz, String gate, int count, String picture) {
         for (int v = -2; v <= 2; v++)
             for (int h = 1; h <= 6; h++)
                 if (scDoorCell(v, h))
-                    mechs.add(new Mech(cx + v, H + h, cz, MechKind.SUNDIAL_DOOR, Dir.EAST, gate, count, null, "sr2:" + ((6 - h) * 5 + v + 2 + 1)));
+                    mechs.add(new Mech(cx + v, H + h, cz, MechKind.SUNDIAL_DOOR, Dir.EAST, gate, count, null, picture + ":" + ((6 - h) * 5 + v + 2 + 1)));
     }
 
     /**
@@ -4348,10 +4519,10 @@ public final class LabyrinthLayout {
         // the court's Shadow doors (user: the temple's, the gem door, the plaza tower's and its top door to the sky
         // bridge), each in front of a small room with treasure, its high windows the doors' bronze grille
         int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], px = SC_PLAZA[0], pz = SC_PLAZA[1];
-        scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT);
-        scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT);
-        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT);
-        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT);
+        scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT, "temple");
+        scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT, "gem");
+        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT, "sr2");
+        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT, "sr2");
         pod(tx, SC_F + 12, tz, Dir.NORTH);                                         // on the cella's dais, facing the door
         pod(SC_GEM[0] + 2, SC_F + 14, SC_GEM[1] + 1, Dir.WEST);                    // the gem tower's upper floor
         pod(px - 3, SC_F + SC_PLAZA_TOP + 1, pz, Dir.EAST);                        // the plaza tower's top room
@@ -4777,6 +4948,13 @@ public final class LabyrinthLayout {
      * over the river, its mouth spilling lava (HubVol's spout). Pipes are drawn into air only, so they stop at the rock.
      */
     /** A 2 x 2 pipe over frame columns u and u + 1 from its open mouth at v = vMouth to v = vEnd, its mouth a ring. */
+    /** A great pipe's brass collar: the ring of its 4 x 4 shell at slice {@code v} (core columns u, u+1, lower row y). */
+    private void greatPipeCollar(Frame f, int u, int v, int y) {
+        for (int du = -1; du <= 2; du++)
+            for (int dh = -1; dh <= 2; dh++)
+                if (du < 0 || du > 1 || dh < 0 || dh > 1) pipeCollars.add(new int[]{f.x(u + du, v), y + dh, f.z(u + du, v)});
+    }
+
     private static PipeRun mouthRun(Frame f, int u, int vMouth, int vEnd, int y) {
         int[] a = {f.x(u, vMouth), f.z(u, vMouth)}, b = {f.x(u + 1, vEnd), f.z(u + 1, vEnd)};
         boolean alongX = f.x(0, 1) != f.x(0, 0);
@@ -4794,9 +4972,10 @@ public final class LabyrinthLayout {
                 : new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 0, Math.abs(b[0] - a[0]) + 1));
         // the spout: two columns from u = SPOUT_U, from its ring mouth at v = SPOUT_V back 7, its end sunk in the wall
         int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
-        pipes.add(mouthRun(hub, su, sv, sv + 6, FH + HubVol.SPOUT_H));
-        for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H);
-        channelGuard(hub, su - 1, su + 2, sv - 2, sv, FH + HubVol.SPOUT_H - 1, FH + HubVol.SPOUT_H + 1);
+        pipes.add(mouthRun(hub, su, sv, sv + HubVol.SPOUT_BACK + 1, FH + HubVol.SPOUT_H).cored());   // a great pipe (greatPipe)
+        for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H + 1);
+        channelGuard(hub, su - 1, su + 2, sv - 2, sv + HubVol.SPOUT_BACK + 1, FH + HubVol.SPOUT_H - 1, FH + HubVol.SPOUT_H + 2);
+        greatPipeCollar(hub, su, sv + 1, FH + HubVol.SPOUT_H);
     }
 
     /**
@@ -4829,9 +5008,10 @@ public final class LabyrinthLayout {
         Frame arrival = new Frame(300, 240, Dir.NORTH);
         cave("lava_entry_cave", L, arrival, FE, true);
         // the arrival spout's pipe: frame columns u 14-15, from its ring mouth at v ARRIVAL_SPOUT_V 4 back into the east wall
-        pipes.add(mouthRun(arrival, 14, ARRIVAL_SPOUT_V, ARRIVAL_SPOUT_V + 3, FE + ARRIVAL_SPOUT_H));
-        for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H);
-        channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 1);
+        pipes.add(mouthRun(arrival, 14, ARRIVAL_SPOUT_V, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H).cored());   // a great pipe (greatPipe)
+        for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H + 1);
+        channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 2);
+        greatPipeCollar(arrival, 14, ARRIVAL_SPOUT_V + 1, FE + ARRIVAL_SPOUT_H);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
         for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
@@ -5067,6 +5247,8 @@ public final class LabyrinthLayout {
         static final int RIVER_H = -7;
         /** The spout's pipe: its two columns from u = SPOUT_U, its lower row at height SPOUT_H, its bronze mouth at v = SPOUT_V. */
         static final int SPOUT_U = 6, SPOUT_V = 13, SPOUT_H = 9;
+        /** How many slices the hub spout's great pipe runs behind its mouth before its rock plug (as the old run, 7 long). */
+        static final int SPOUT_BACK = 5;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
@@ -5080,8 +5262,9 @@ public final class LabyrinthLayout {
             // pouring lava), lava spilling from it and falling as a 2-wide sheet into the river
             // its source in the mouth's lower row (the pipe is drawn only into air, so the mouth stays open there, the
             // ring's upper half a lip over it) and a trough beyond in its open half-pipe; the sheet falls off its end
-            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && v <= SPOUT_V && v >= SPOUT_V - 2) {
-                Mat sm = spoutChannel(f, u - SPOUT_U, SPOUT_V - v, h - SPOUT_H, SPOUT_H - RIVER_H - 1, Mat.LAVA, Mat.FALL_LAVA);
+            // (user: 「溶岩噴口改大水管」) a great pipe: a 4 x 4 shell round a 2 x 2 of lava, its run back to the wall
+            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && v <= SPOUT_V + SPOUT_BACK + 1 && v >= SPOUT_V - 2) {
+                Mat sm = greatPipe(f, u - SPOUT_U, SPOUT_V - v, h - SPOUT_H, SPOUT_H - RIVER_H - 1, SPOUT_BACK, Mat.LAVA, Mat.FALL_LAVA);
                 if (sm != null) return sm;
             }
             if (fk == 2) {
@@ -5176,7 +5359,7 @@ public final class LabyrinthLayout {
         // the route alternates (SR2 footage review P0): the low wet grotto, then a glass tube with water all round it and
         // overhead, then the tall domed pool hall
         glassTube(W, ce, 40, 76, FE);
-        cave("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE, false);
+        waterHall("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
         // Angler, Puddle and Tabby statues by the east door open the way to the Impossible Sky
@@ -6358,7 +6541,8 @@ public final class LabyrinthLayout {
     private static long posKey(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
 
     private boolean plantAt(int x, int y, int z, Mat m) {
-        if (y < 1 || y >= HEIGHT || guarded(x, y, z) || overlayAt.putIfAbsent(posKey(x, y, z), m) != null) return false;
+        if (y < 1 || y >= HEIGHT || guarded(x, y, z) || (burns(m) && nearLiveLava(x, y, z, 4))) return false;
+        if (overlayAt.putIfAbsent(posKey(x, y, z), m) != null) return false;
         overlay.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
         return true;
     }
