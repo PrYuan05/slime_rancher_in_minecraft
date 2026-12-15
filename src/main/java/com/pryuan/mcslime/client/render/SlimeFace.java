@@ -26,6 +26,13 @@ public final class SlimeFace {
     static final float FACE_Z = 0.06f, LAYER_DZ = 0.012f;     // 每層拉開間距並配合 SubmitNodeCollector.order，確保不穿插
     static final int SEG_EYE = 12, SEG_MOUTH = 16, SEG_CAP = 6;
     static final float[] GLINT = rgb(0xFFFFFF), TOOTH = rgb(0xFFF3F6);
+    static final float[] QUANTUM_EYE_RIM = rgb(0xE88A12);   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
+    // SR2 害羞：鼻樑上一條紅色斜線腮紅（所有物種共用）
+    static final float[] BLUSH_BASE = rgb(0xFF6E8A), BLUSH_HATCH = rgb(0xF0304A);
+    // 凹進去的嘴（使用者：「比較像是史萊姆下凹下去所以有一點深度，舌頭並沒有很明顯」）：
+    // 整個嘴先填一層較淺的「內壁」色，再把嘴內（下緣往上收 WALL_K × 嘴高）疊上去 → 下緣露出一圈淺紅內壁；
+    // 嘴內上緣 DEEP_K 的高度由更暗漸到嘴內色（上唇的陰影），下緣中間微亮（看不太出來的舌頭）
+    static final float WALL_K = 0.24f, DEEP_K = 0.45f;
 
     // 野化（art_spec_v6 §2.6.1 的 feral／shade）：小圓點連續變成怒眉眼瞼斜切的發光半月眼
     static final float FERAL_RX = 1.6f, FERAL_RY = 1.35f;     // 發光眼橢圓 = eyeR × 這兩個
@@ -99,56 +106,78 @@ public final class SlimeFace {
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
         public static final Palette PINK = create(
-                PINK_BODY, rgb(0x480A26), rgb(0x6E1234), rgb(0x480A26), rgb(0xFF6698), rgb(0xFF8FB8));
+                PINK_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x480A26), rgb(0xFF6698), rgb(0xFF8FB8))
+                .withLine(rgb(0x5A0A16));
         public static final Palette HONEY = create(
-                HONEY_BODY, rgb(0x4D2006), rgb(0x74330B), rgb(0x4D2006), rgb(0xF58B42), rgb(0xFF9C66));
+                HONEY_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x4D2006), rgb(0xF58B42), rgb(0xFF9C66))
+                .withLine(rgb(0x5A0A16));
         public static final Palette PUDDLE = create(
-                PUDDLE_BODY, rgb(0x0C3052), rgb(0x164672), rgb(0x0C3052), rgb(0xFF7CA8), rgb(0xFF88B4));
+                PUDDLE_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0C3052), rgb(0xFF7CA8), rgb(0xFF88B4))
+                .withLine(rgb(0x5A0A16));
         public static final Palette TARR = create(
                 TARR_BODY, rgb(0x1E0A2E), rgb(0x2E1044), rgb(0x1E0A2E), rgb(0x8848C8), rgb(0x9868D8));
         public static final Palette TABBY = create(
-                TABBY_BODY, rgb(0x324547), rgb(0x4B3B49), rgb(0x324547), rgb(0xF08CA4), rgb(0xF4A4B8));
+                TABBY_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x324547), rgb(0xF08CA4), rgb(0xF4A4B8))
+                .withLine(rgb(0xB01828));
         public static final Palette ROCK = create(
-                ROCK_BODY, rgb(0x0A1B47), rgb(0x351D49), rgb(0x0A1B47), rgb(0xD85E84), rgb(0x7FA4EE));
+                ROCK_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0A1B47), rgb(0xD85E84), rgb(0x7FA4EE))
+                .withLine(rgb(0x5A0A16));
         public static final Palette PHOSPHOR = create(
-                PHOSPHOR_BODY, rgb(0x141547), rgb(0x3E1A49), rgb(0x141547), rgb(0xE87CB4), rgb(0xC6C8FF));
+                PHOSPHOR_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x141547), rgb(0xE87CB4), rgb(0xC6C8FF))
+                .withLine(rgb(0x5A0A16));
         public static final Palette COTTON = create(
-                COTTON_BODY, rgb(0x4A3410), rgb(0x7A4B2E), rgb(0x4A3410), rgb(0xF7967A), rgb(0xFFE296));
+                COTTON_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x4A3410), rgb(0xF7967A), rgb(0xFFE296))
+                .withLine(rgb(0xB01828));
         public static final Palette ANGLER = create(
-                ANGLER_BODY, rgb(0x0A2E47), rgb(0xC3243A), rgb(0x0A2E47), rgb(0xFF6E88), rgb(0x7EE4FF));
+                ANGLER_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0A2E47), rgb(0xFF6E88), rgb(0x7EE4FF))
+                .withLine(rgb(0x5A0A16));
         public static final Palette BATTY = create(
                 BATTY_BODY, rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF7B8C), rgb(0xD87AFF));
         public static final Palette FLUTTER = create(
-                FLUTTER_BODY, rgb(0x302B49), rgb(0x64161A), rgb(0x302B49), rgb(0xFF8468), rgb(0xFFC278));
+                FLUTTER_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x302B49), rgb(0xFF8468), rgb(0xFFC278))
+                .withLine(rgb(0x5A0A16));
         public static final Palette RINGTAIL = create(
-                RINGTAIL_BODY, rgb(0x2E1C14), rgb(0x642F30), rgb(0x2E1C14), rgb(0xE87C78), rgb(0xD8A886));
+                RINGTAIL_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x2E1C14), rgb(0xE87C78), rgb(0xD8A886))
+                .withLine(rgb(0x5A0A16));
         public static final Palette BOOM = create(
-                BOOM_BODY, rgb(0x3A0A0E), rgb(0x640F1A), rgb(0x3A0A0E), rgb(0xFF9844), rgb(0xFFDF5C));
+                BOOM_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x3A0A0E), rgb(0xFF9844), rgb(0xFFDF5C))
+                .withLine(rgb(0x5A0A16));
         public static final Palette RAD = create(
                 RAD_BODY, rgb(0x9CFF2E), rgb(0x52FF48), rgb(0x104A14), rgb(0xB8FF44), rgb(0x5AFF9C));
         public static final Palette CRYSTAL = create(
-                CRYSTAL_BODY, rgb(0x0F0A47), rgb(0x390F49), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF));
+                CRYSTAL_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF))
+                .withLine(rgb(0x5A0A16));
         public static final Palette HUNTER = create(
-                HUNTER_BODY, rgb(0xF6E462), rgb(0x642B30), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462));
+                HUNTER_BODY, rgb(0xF6E462), rgb(0x6E0812), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462))
+                .withLine(rgb(0xC81828));   // 使用者：Hunter 是紅色 w 貓嘴（SR2）
         public static final Palette FIRE = create(
-                FIRE_BODY, rgb(0x3A1408), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
+                FIRE_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38))
+                .withLine(rgb(0x5A0A16));
         public static final Palette QUANTUM = create(
-                QUANTUM_BODY, rgb(0x472808), rgb(0x6B3B10), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
+                QUANTUM_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772))
+                .withLine(rgb(0x5A0A16))
+                .withEyes(rgb(0xFFF8B0), rgb(0xFFF8B0));   // SR2：量子史萊姆是發光的黃眼睛（發光見 build 的 glowEyes）
         public static final Palette DERVISH = create(
-                DERVISH_BODY, rgb(0x2C113A), rgb(0x573C5D), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0));
+                DERVISH_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0))
+                .withLine(rgb(0x5A0A16));
         public static final Palette TANGLE = create(
-                TANGLE_BODY, rgb(0x0D3D24), rgb(0x52212E), rgb(0x0D3D24), rgb(0xF3889C), rgb(0x6CF0A8));
+                TANGLE_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0D3D24), rgb(0xF3889C), rgb(0x6CF0A8))
+                .withLine(rgb(0x5A0A16));
         public static final Palette MOSAIC = create(
-                MOSAIC_BODY, rgb(0x0C1E4E), rgb(0x2F308C), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A));
+                MOSAIC_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A))
+                .withLine(rgb(0x5A0A16));
         public static final Palette SABER = create(
-                SABER_BODY, rgb(0x2A160C), rgb(0x8A2A3A), rgb(0x2A160C), rgb(0xE8788C), rgb(0xD8A886));   // 眼、嘴線深褐；張嘴是粉紅（SR2 遊戲內）
+                SABER_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x2A160C), rgb(0xE8788C), rgb(0xD8A886))
+                .withLine(rgb(0xB01828));   // 眼、嘴線深褐；張嘴是粉紅（SR2 遊戲內）
         public static final Palette YOLKY = create(
-                YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
+                YOLKY_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680))
+                .withLine(rgb(0x5A0A16));
         public static final Palette TWIN = create(
                 TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7))
                 .withEyes(rgb(0xE8283C), rgb(0x1B4FD8));   // 左眼在藍色底上→紅；右眼在紅色底上→藍（SR2 圖示）
         public static final Palette SLOOMBER = create(
-                SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
+                SLOOMBER_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF))
+                .withLine(rgb(0x5A0A16));
 
         /** Shadow: white eyes on a near-black body (SR2 wiki), tiny pale mouth. */
         public static final Palette SHADOW = create(
@@ -157,10 +186,12 @@ public final class SlimeFace {
                 HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
         /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
         public static final Palette GOLD = create(
-                GOLD_BODY, rgb(0x34302F), rgb(0x6A3A10), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A));
+                GOLD_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A))
+                .withLine(rgb(0x5A0A16));
         /** Lucky: navy eyes, red-brown cat mouth on pale grey fur. */
         public static final Palette LUCKY = create(
-                LUCKY_BODY, rgb(0x2E3447), rgb(0x5A2424), rgb(0x8E3A3A), rgb(0xF08CA4), rgb(0xF4B4C0));
+                LUCKY_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x8E3A3A), rgb(0xF08CA4), rgb(0xF4B4C0))
+                .withLine(rgb(0xB01828));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -168,6 +199,11 @@ public final class SlimeFace {
         float[] eyeLeft, eyeRight;
 
         Palette withEyes(float[] left, float[] right) { this.eyeLeft = left; this.eyeRight = right; return this; }
+
+        /** 閉嘴時那條嘴線（w 貓嘴、笑線、生氣線）的顏色；null＝和眼睛同色（ink）。SR2：眼睛深褐、嘴線暗紅。 */
+        float[] mouthLine;
+        Palette withLine(float[] c) { this.mouthLine = c; return this; }
+        float[] line() { return mouthLine != null ? mouthLine : ink; }
 
         private Palette(float[][] feralColors, float[] ink, float[] mouthIn, float[] mouthRim, float[] tongue, float[] blush) {
             System.arraycopy(feralColors, 0, this.feralColors, 0, feralColors.length);
@@ -295,13 +331,16 @@ public final class SlimeFace {
     public enum Expr {
         //                       eyeR  open  arc   gap   eyeY glint lookX lookY mX    mY    mW    curve tilt  open  aspect tongue teeth blush lineW  feral shade wave
         NEUTRAL  (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.4f, 0.6f, 0.35f, 0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
-        HAPPY    (new FaceParams(0.5f, 0.15f,0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.8f, 0.9f, 0.4f,  0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
+        // 開心（SR2 沒有對應圖，使用者核可設計稿）：^ ^ 閉眼＋小張嘴
+        HAPPY    (new FaceParams(0.5f, 0.15f,0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    0,    -0.6f, 1.5f, 0.9f, 0.0f,  0.45f,0.85f, 0,    0, 0,    0.22f, 0,    0,    0)),
         EXCITED  (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    0,    -0.6f, 3.2f, 0.6f, 0.35f, 0.9f,1.0f,  0.6f, 0, 0,    0.22f, 0,    0,    0)),
-        HUNGRY   (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,  -0.5f, 0.4f, -0.6f, 1.8f, 0.6f, 0.35f, 0.35f,1.0f, 0.8f, 0, 0,    0.22f, 0,    0,    0)),
+        // 餓（SR2 Hungry）：歪扭的一團小嘴（上下緣起伏）＋中間偏右垂一滴口水；眼睛反光大
+        HUNGRY   (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.6f, 0,  -0.3f, 0.1f, -0.6f, 1.3f, 0.1f, 0.08f, 0.8f,1.1f,   0,    0, 0,    0.22f, 0,    0,    1)),
         FEEDING  (new FaceParams(0.5f, 0.2f, 0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    0,    -0.6f, 3.8f, 0.6f, 0.35f, 1.0f,1.0f,  0.4f, 0, 0,    0.22f, 0,    0,    0)),
         // 驚訝：長軸直立的橢圓 O 嘴
-        SURPRISED(new FaceParams(0.6f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    0.2f, -0.6f, 1.25f,0.6f, 0.35f, 0.95f,1.50f,0,    0, 0,    0.22f, 0,    0,    0)),
-        SHY      (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0.6f,-0.3f, 1.3f, -0.6f, 1.0f, 0.5f, 0.35f, 0,  1.0f,  0,    0, 0.8f, 0.22f, 0,    0,    0)),
+        SURPRISED(new FaceParams(0.6f, 1,    0,    5.6f, 0.8f, 0.6f, 0,   0,    0.1f, -0.7f, 1.05f,0.6f, 0.0f,  0.95f,1.85f,0,    0, 0,    0.22f, 0,    0,    0)),
+        // 害羞（SR2 Blush）：直立的小 O 嘴＋只有中間一條斜線腮紅
+        SHY      (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.4f, 0,  -0.2f, 0.1f, -0.75f,0.85f,0.6f, 0.0f,  0.8f,1.75f,  0,    0, 0.8f, 0.22f, 0,    0,    0)),
         AGITATED (new FaceParams(0.45f,1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.6f,-0.6f,-0.3f,  0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
         SLEEPING (new FaceParams(0.5f, 0,   -0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.0f, 0.2f, 0.35f, 0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
         // 野化 = v6 發光半月眼＋煙霧暗框＋細睫毛、對稱生氣倒弧嘴（∧）、臉中下方壓暗
@@ -512,17 +551,6 @@ public final class SlimeFace {
             }
             return FaceParams.of(a);
         }
-        if (pal == Palette.QUANTUM) {        // 量子招牌：深褐大張嘴
-            float[] a = p.arr();
-            a[8] = 0f;
-            a[9] = -1.45f;
-            a[10] = Math.max(a[10], 3.45f);
-            a[12] = 0f;
-            a[13] = Math.max(a[13], 0.86f);
-            a[14] = 0.95f;
-            a[15] = Math.max(a[15], 0.65f);
-            return FaceParams.of(a);
-        }
         if (pal == Palette.FIRE) {           // 火焰：眼距窄、小點眼、小嘴／小 o 嘴
             float[] a = p.arr();
             a[0] *= 0.76f;
@@ -618,19 +646,15 @@ public final class SlimeFace {
         // 腮紅（只有害羞）：水窪史萊姆為 SR2 標誌性的「鼻樑橫向粉紅底＋斜線腮紅 /////」（對照 IMG_4609.png）
         if (p.blush() > 0.01f) {
             float ba = clamp(p.blush());
-            if (pal == Palette.PUDDLE) {
+            {
                 float by = p.eyeY() - 0.18f;
-                ellipse(m, L_BLUSH, P(0, by), 1.65f, 0.42f, rgb(0xFF9EC4), ba * 0.65f, lod ? 12 : 20, BLUSH_FEATHER);
-                float[] hatchCol = rgb(0xFF6B9E);
+                ellipse(m, L_BLUSH, P(0, by), 1.65f, 0.42f, BLUSH_BASE, ba * 0.30f, lod ? 12 : 20, BLUSH_FEATHER);
+                float[] hatchCol = BLUSH_HATCH;
                 for (int k = -2; k <= 2; k++) {
                     float hx = k * 0.56f;
                     stroke(m, L_BLUSH, new float[][]{P(hx - 0.18f, by - 0.30f), P(hx + 0.18f, by + 0.30f)},
                             0.14f, hatchCol, ba * 0.90f);
                 }
-            } else {
-                for (int s = -1; s <= 1; s += 2)
-                    ellipse(m, L_BLUSH, P(s * (p.eyeGap() / 2 + 0.2f), p.eyeY() - 0.85f), 0.75f, 0.32f,
-                            pal.blush, ba * 0.6f, lod ? 12 : 20, BLUSH_FEATHER);
             }
         }
 
@@ -666,6 +690,7 @@ public final class SlimeFace {
             float openK = clamp(op / 0.3f);          // 張嘴／開心時 w 的起伏加深，上緣的 w 才看得清楚
             float depth = (sab ? 0.40f : 0.34f) * (1f + 0.9f * openK);   // 每段弧向下鼓的深度
             float peak = (sab ? 0.30f : 0.26f) * (1f + 0.5f * openK);    // 中心尖點高出嘴角的量
+            if (curve < -0.2f && op <= 0.005f) { depth = -depth; peak = -peak; }   // 生氣：倒過來的 w（SR2 Tabby Angry）
             float yc = cy + 0.08f + 0.22f * curve;  // 開心時嘴角上揚
             float yL = yc - tilt * w * 0.15f, yR = yc + tilt * w * 0.15f, yM = (yL + yR) / 2 + peak;
             for (int i = 0; i <= segMouth; i++) {
@@ -694,8 +719,7 @@ public final class SlimeFace {
             if (wave > 0)
                 for (int i = 0; i <= segMouth; i++) base[i] = P(base[i][0], base[i][1] + wave * Math.sin(2 * Math.PI * ts[i]));
         }
-        float[] rim = lerp3(lerp3(pal.ink, pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
-        if (pal == Palette.HUNTER) rim = pal.mouthRim;   // 獵手眼睛是黃色，嘴線用深色（原作）
+        float[] rim = lerp3(lerp3(pal.line(), pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
         float[][] upper = base;
         if (op > 0.005f) {
             float H = 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
@@ -704,15 +728,50 @@ public final class SlimeFace {
             if (isCatMouth) {
                 upper = base;
                 lower = catLow;
-            } else
+            }
+            float waveO = isCatMouth ? 0f : clamp(p.mouthWave());
+            if (!isCatMouth)
             for (int i = 0; i <= segMouth; i++) {
                 float k = 2 * (float) Math.sqrt(Math.max(0, ts[i] * (1 - ts[i])));
                 // 對照使用者參考圖（Phosphor 張嘴）：上緣是小而淺的弧、下緣是較大的圓弧，兩邊嘴角圓順收起
                 float kk = (float) Math.pow(k, 0.75);
-                upper[i] = P(base[i][0], base[i][1] + 0.20f * H * kk);
+                // SR2 大張嘴（Elated／Chomp）：上唇中間往下垂一點（兩側嘴角較高）；直立 O 嘴不垂
+                float dip = 0.22f * H * clamp((w0 - 1.6f) / 1.2f) * (float) Math.pow(Math.sin(Math.PI * ts[i]), 3);
+                upper[i] = P(base[i][0], base[i][1] + 0.20f * H * kk - dip);
                 lower[i] = P(base[i][0], base[i][1] - 0.80f * H * kk);
+                if (waveO > 0) {   // 餓：上下緣都起伏、左邊比較厚
+                    double ph = 2 * Math.PI * ts[i];
+                    upper[i] = P(upper[i][0], upper[i][1] + waveO * 0.035f * w * (float) Math.sin(2 * ph + 0.6) * k);
+                    lower[i] = P(lower[i][0], lower[i][1] - waveO * H * 0.2f * (1 - ts[i]) * k + waveO * 0.03f * w * (float) Math.sin(3 * ph) * k);
+                }
             }
-            fillBetween(m, L_MOUTH, upper, lower, pal.mouthIn, 1);
+            if (!isCatMouth && waveO > 0.5f) {
+                // 餓：照使用者核可的設計稿（design_faces.py 的 HUNG 外形）——上緣兩個小鼓包像愛心、左邊較厚，
+                // 下緣中間偏右垂一滴口水。設計稿座標：眼距 80 px＝eyeGap，y 向下為正
+                float sc = p.eyeGap() / 80f * 1.05f;
+                int n = HUNG_UP.length;
+                float[][] hu = new float[n][], hl = new float[n][];
+                for (int i = 0; i < n; i++) {
+                    hu[i] = P(cx + HUNG_UP[i][0] * sc, cy - HUNG_UP[i][1] * sc);
+                    hl[i] = P(cx + HUNG_LO[i][0] * sc, cy - HUNG_LO[i][1] * sc);
+                }
+                upper = hu; lower = hl;
+                float[][] dr = new float[HUNG_DRIP_R.length][], dl = new float[HUNG_DRIP_L.length][];
+                for (int i = 0; i < dr.length; i++) {
+                    dr[i] = P(cx + HUNG_DRIP_R[i][0] * sc, cy - HUNG_DRIP_R[i][1] * sc);
+                    dl[i] = P(cx + HUNG_DRIP_L[i][0] * sc, cy - HUNG_DRIP_L[i][1] * sc);
+                }
+                fillBetween(m, L_MOUTH, dr, dl, wallOf(pal.mouthIn), 1);   // 口水：外圈是內壁的亮紅
+                float[][] ir = new float[dr.length][], il = new float[dl.length][];
+                for (int i = 0; i < dr.length; i++) {   // 內芯：往中線收 40%、底端提高一點
+                    float mx = (dr[i][0] + dl[i][0]) / 2, k = i == dr.length - 1 ? 0.75f : 0.6f;
+                    ir[i] = P(mx + (dr[i][0] - mx) * 0.45f, dr[i][1] + (cy - dr[i][1]) * (1 - k) * 0.25f);
+                    il[i] = P(mx + (dl[i][0] - mx) * 0.45f, dl[i][1] + (cy - dl[i][1]) * (1 - k) * 0.25f);
+                }
+                fillBetween(m, L_TONGUE, ir, il, pal.mouthIn, 1);
+                emitRecessedMouth(m, upper, lower, pal.mouthIn, 12 * sc);
+            } else
+            emitRecessedMouth(m, upper, lower, pal.mouthIn, H);
             float tg = 0f;   // 使用者要求：嘴裡不畫舌頭
             if (tg > 0.01f) {
                 int i0 = Math.round(segMouth * 0.2f), i1 = Math.round(segMouth * 0.8f), mid = segMouth / 2;
@@ -779,15 +838,23 @@ public final class SlimeFace {
         // 眼睛：小圓點＋極小反光；野化時變成怒眉斜切的發光半月眼（煙霧暗框＋睫毛＋5 層同心光環）
         float eo = clamp(p.eyeOpen());
         for (int side = -1; side <= 1; side += 2) {
-            Eye e = new Eye(p, side);
+            // 沒有嘴的史萊姆餓了（SR2 Starving）：一眼睜、一眼 ^ 閉
+            FaceParams pe = p;
+            if (noMouth && clamp(p.mouthWave()) > 0.5f && side > 0) { float[] wa = p.arr(); wa[1] = 0f; wa[2] = 0.8f; pe = FaceParams.of(wa); }
+            Eye e = new Eye(pe, side);
             float fe = e.fe;
             float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
             float[] frame = lerp3(eyeInk, pal.get(Palette.FRAME), fe);
             float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, (fe > 0 || e.angry > 0) ? e.lidW : 0, side, segEye);
             // 沒有嘴的史萊姆（Puddle／Fire／Yolky）驚訝、害怕：深色瞳孔外一圈白眼（維基 Fire 害怕圖）
-            if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && eo > 0.5f)
+            if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && p.blush() < 0.1f && eo > 0.5f)
                 ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.75f, e.ry * 1.55f, rgb(0xFFFFFF), 1f, lod ? 12 : 20, FEATHER * 0.5f);
             float[][] top = tb[0], bot = tb[1];
+            // 量子：黃色發光眼（整張臉由 SlimeBodyRenderer 用全亮光照畫，見 hasGlowEyes），外圈一圈柔和黃光；野化時照常用野化眼
+            final boolean glowEyes = pal == Palette.QUANTUM && fe < 0.5f;
+            final int eyeLayer = L_EYE;
+            if (glowEyes && eo > 0.05f && !(e.angry > 0.5f && eo > 0.35f))
+                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
             if (fe > 0.001f) {
                 float ry0 = p.eyeR() * 1.15f;
                 float[] sc = P(e.cx + side * SMOKE_DX * e.rx * fe, e.cy + SMOKE_DY * fe);
@@ -802,7 +869,12 @@ public final class SlimeFace {
                 }
                 blob(m, L_SMOKE, sc, pts, pal.get(Palette.FRAME), SMOKE_A * fe, SMOKE_EDGE_A * fe, SMOKE_FEATHER);
             }
-            fillBetween(m, L_EYE, top, bot, frame, 1);
+            if (e.angry > 0.5f && fe < 0.05f && eo > 0.35f) {   // 生氣：斜的短眉線（SR2 Angry 沒有眼珠）；外側高、內側低
+                float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
+                float[][] dash = {P(ox, e.cy + 0.42f), P((ox + ix) / 2, e.cy + 0.12f), P(ix, e.cy - 0.18f)};
+                stroke(m, eyeLayer, dash, p.lineW() * 1.55f, eyeInk, 1);
+            } else
+            fillBetween(m, eyeLayer, top, bot, frame, 1);
             if (fe > 0.02f) {
                 float la = 0.8f * clamp(fe / 0.3f);
                 int nl = lod ? 3 : 5;
@@ -831,11 +903,42 @@ public final class SlimeFace {
                     }
                 }
             }
-            float r = p.glint() > 0 ? (0.04f + 0.08f * clamp(p.glint())) * clamp((eo - 0.5f) / 0.4f) * (1 - fe) : 0;
+            float r = p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
             if (r > 0.005f)
                 ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);
         }
         return m.quads;
+    }
+
+    // 餓的嘴（設計稿 v3，使用者核可）：上緣／下緣取樣點（同樣的 x），單位＝設計稿像素，y 向下為正
+    static final float[][] HUNG_UP = {{-19,-3},{-17,-9},{-11,-12},{-5,-11},{-1,-9},{3,-11},{9,-12},{15,-10},{19,-5}};
+    static final float[][] HUNG_LO = {{-19,-3},{-17,4},{-11,7},{-5,8},{-1,8},{3,8},{9,8},{15,5.3f},{19,1}};
+    // 口水：右緣、左緣（由上往下，最後一點相同＝尖端圓底）
+    static final float[][] HUNG_DRIP_R = {{9,7},{8,13},{7,17},{5,19}};
+    static final float[][] HUNG_DRIP_L = {{1,7},{2.5f,12},{3,17},{5,19}};
+
+    static float[] wallOf(float[] in) { return new float[]{Math.min(1, in[0] * 1.6f + 0.04f), Math.min(1, in[1] * 1.6f + 0.06f), Math.min(1, in[2] * 1.6f + 0.06f)}; }
+
+    /** 凹進去的嘴：L_MOUTH 填整個嘴的內壁色，L_TONGUE 疊嘴內（下緣往上收）＋上緣陰影漸層＋下緣中間微亮。 */
+    static void emitRecessedMouth(Mesh m, float[][] upper, float[][] lower, float[] in, float H) {
+        int n = upper.length;
+        float[] wall = wallOf(in), deep = new float[]{in[0] * 0.66f, in[1] * 0.6f, in[2] * 0.66f};
+        float[] glow = new float[]{Math.min(1, in[0] * 1.22f), Math.min(1, in[1] * 1.3f + 0.01f), Math.min(1, in[2] * 1.3f + 0.01f)};
+        fillBetween(m, L_MOUTH, upper, lower, wall, 1);
+        float d = Math.max(0.07f, Math.min(0.32f, WALL_K * H));
+        float[][] lo = new float[n][], mid = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float yl = Math.min(lower[i][1] + d, upper[i][1]);
+            lo[i] = P(lower[i][0], yl);
+            mid[i] = P(upper[i][0], upper[i][1] + (yl - upper[i][1]) * DEEP_K);
+        }
+        for (int i = 0; i < n - 1; i++) {   // 上段：上緣最暗 → 嘴內色
+            m.quad(L_TONGUE, V(upper[i], deep, 1), V(upper[i + 1], deep, 1), V(mid[i + 1], in, 1), V(mid[i], in, 1));
+        }
+        for (int i = 0; i < n - 1; i++) {   // 下段：嘴內色 → 下緣中間微亮
+            float c0 = (float) Math.sin(Math.PI * i / (n - 1)), c1 = (float) Math.sin(Math.PI * (i + 1) / (n - 1));
+            m.quad(L_TONGUE, V(mid[i], in, 1), V(mid[i + 1], in, 1), V(lo[i + 1], lerp3(in, glow, c1 * c1), 1), V(lo[i], lerp3(in, glow, c0 * c0), 1));
+        }
     }
 
     static final class Eye {
