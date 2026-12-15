@@ -7296,6 +7296,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
         SHOT_SETS.put("verify", arg -> verifyShots());   // labyrinth session: Yolky points, sluice pools from above, Waterworks decor overviews
+        SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
     }
 
     /**
@@ -7394,6 +7395,20 @@ public final class StageCaptureHelper {
         l1Shots = new double[][]{lookAt(-149.5, 89.5, 436.5, -129, 86, 436.5), lookAt(-137.5, 88.62, 414.5, -130, 86, 446),
                 lookAt(-137.5, 88.62, 458.5, -130, 86, 428)};
         l1Names = new String[]{"pr_wall_wide", "pr_wall_from_north", "pr_wall_from_south"};
+    }
+
+    /** The Waterworks arrival hall (A1 option B): the doorway from the landing, the hall, its pool, walls and sluices. */
+    private static void waterHallShots() {
+        l1Shots = new double[][]{
+                lookAt(-139.5, 81.62, 450.5, -139.5, 83.5, 440.5),     // from the landing: the bronze doorway
+                lookAt(-139.5, 81.62, 447.5, -139.5, 84, 420.5),       // through it into the hall
+                lookAt(-151.5, 93, 443.5, -135.5, 82, 424.5),          // the hall from high by the door
+                lookAt(-150.5, 84, 431.5, -143.5, 79, 423.5),          // the sunken pool and its bronze rim
+                lookAt(-151.5, 86, 435.5, -125.5, 86, 435.5),          // the east wall: the three sluices
+                lookAt(-131.5, 84, 430.5, -155.5, 86, 430.5),          // the west wall: niches and diamonds
+                lookAt(-139.5, 86, 417.5, -139.5, 83, 446.5)};         // from the far end back to the doorway
+        l1Names = new String[]{"wh_door_from_landing", "wh_through_door", "wh_hall_high", "wh_pool", "wh_east_wall",
+                "wh_west_wall", "wh_back_to_door"};
     }
 
     private static void sluiceShots() {

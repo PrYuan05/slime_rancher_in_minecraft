@@ -21,7 +21,6 @@
 - **Powderfall wave_arch 冰台階**：方案 B 和雪層平滑後，大冰浪（`TerrainKits.waveArch`，IceSculpture）的一格冰台階還在。要平滑得新增冰的半磚或樓梯方塊，要不要做等使用者決定。
 - **4×4 管口的環**：SR2 7:41:09 的管口有一圈環，大水管還沒有這個模型。
 - **Grey Labyrinth Portal 道具**：從 Conservatory 直接傳到天空平台 `PORTAL_LANDING`（−21,80,108）。還沒排。
-- **Waterworks 入口洞穴改成大廳（A1）**：原本排在最後，還沒做。
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。
 - **拍照的時鐘開關**：`labyrinth_l1` 的 L6 鏡頭不吃 `MCSLIME_SL_TIME`；要加的話在 L6_SHOTS 路徑讀它。
 - **其他玩家的跳躍和落地聲**：沒有實作，只有本人聽得到。
