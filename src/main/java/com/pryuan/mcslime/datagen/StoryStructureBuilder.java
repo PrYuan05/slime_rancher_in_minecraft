@@ -928,57 +928,79 @@ public final class StoryStructureBuilder implements DataProvider {
     /** How far the Strand rift's template reaches below its garden's ground (the underground cave). */
     public static final int SS_RIFT_DEPTH = 26;
 
-    /** The rift's underground cave (template cells, after the shift): a rough box, the gate at its west end. */
-    static final int SS_CAVE_X0 = 2, SS_CAVE_X1 = 30, SS_CAVE_Z0 = 2, SS_CAVE_Z1 = 17, SS_CAVE_FLOOR = 3, SS_CAVE_TOP = 22;
+    /** The rift's underground cave (template cells, after the shift): a rough box under the garden and the wall. */
+    static final int SS_CAVE_X0 = 2, SS_CAVE_X1 = 30, SS_CAVE_Z0 = 2, SS_CAVE_Z1 = 29, SS_CAVE_FLOOR = 3;
 
     /**
-     * Floor top of the Strand rift's way to the gate at a template cell (after the shift), or Integer.MIN_VALUE off
-     * it: the tunnel east from the beam door down a block a step (z 25-27), the ledge south down the cave's east wall
-     * (x 28-30), the cave floor climbing a block every 2 westward to the gate's level.
+     * The way down (user: a naturally eroded stair, long and winding): a spur of rock from the beam door, east along
+     * the inside of the wall, then switching back and forth down the cave's north half to its floor. Each point
+     * {x, z, floor top}; under 0.75 down a block along it, so it is walked in single steps.
      */
-    static int ssRiftFloor(int x, int z, int doorX, int floor0) {
-        int corner = floor0 - (SS_PASSAGE_TURN_X - doorX - 1);   // the tunnel's turn
-        if (x > doorX && x <= 30 && z >= 25 && z <= 27) return floor0 - (Math.min(x, SS_PASSAGE_TURN_X) - doorX - 1);
-        if (x >= SS_PASSAGE_TURN_X && x <= 30 && z < 25 && z >= SS_CAVE_Z0 + 2)
-            return Math.max(SS_CAVE_FLOOR, corner - (25 - z));
-        if (x >= SS_CAVE_X0 && x < SS_PASSAGE_TURN_X && z >= SS_CAVE_Z0 && z <= SS_CAVE_Z1)
-            return SS_CAVE_FLOOR + Math.clamp((19 - x) / 2, 0, 3);
-        return Integer.MIN_VALUE;
+    static final double[][] SS_STAIR = {{21, 26, 31.5}, {28.5, 26, 25.5}, {29, 20.5, 21.5}, {24, 18.5, 18.5}, {19, 22, 15.5},
+            {14, 25.5, 12.5}, {12.5, 20.5, 9.5}, {17, 17.5, 7}, {22, 15, 4.5}, {26, 12, 3}};
+
+    /** The cave's roof: under the garden 4 blocks of rock below its ground; under the wall higher, under its stones. */
+    private static int ssCaveCeil(int z) {
+        return z <= RIFT_WALL_Z + 1 ? SS_RIFT_DEPTH - 4 : SS_RIFT_DEPTH + 1;
     }
 
-    static final int SS_PASSAGE_TURN_X = 28;
+    /** The cave's own floor: level in the north, climbing westward in terraces to the gate in the south hall. */
+    private static int ssCaveFloor(int x, int z) {
+        if (z <= 17) return SS_CAVE_FLOOR + Math.clamp((19 - x) / 2, 0, 3);
+        return SS_CAVE_FLOOR + (GordoHomes.rough(0x55ADL, x, 0, z, 4.0) > 0.45 ? 1 : 0);
+    }
+
+    /** {distance from the stair's line, the floor top there (its height along the line), the line's half width there}. */
+    static double[] ssStairAt(double x, double z) {
+        double best = Double.MAX_VALUE, h = 0, run = 0, at = 0;
+        for (int i = 0; i + 1 < SS_STAIR.length; i++) {
+            double[] a = SS_STAIR[i], b = SS_STAIR[i + 1];
+            double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+            double t = Math.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (len * len), 0, 1);
+            double d = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+            if (d < best) { best = d; h = a[2] + (b[2] - a[2]) * t; at = run + t * len; }
+            run += len;
+        }
+        // narrow where it runs inside the wall, then wider and uneven: worn away more in some places than others
+        double hw = at < 7.5 ? 1.5 : 1.9 + 0.55 * Math.sin(at * 0.7) + 0.35 * Math.sin(at * 1.9 + 1.3);
+        return new double[]{best, h, hw};
+    }
 
     /**
      * Carves the Strand rift's way down (template cells, after the shift) from the beam door at {@code doorX} (its
-     * floor {@code y - 1}): the tunnel and ledge 4 high, the cave up to its rough ceiling; lines it all in dark cave
-     * rock with pale ruin steps and a pale path underfoot, and returns where the gate stands {x, y, z}.
+     * floor {@code y - 1}): the eroded stair, the cave round it up to its rough roof; lines it all in dark cave rock
+     * and returns where the gate stands {x, y, z}.
      */
     private static int[] ssRiftPassage(TemplateGrid g, int doorX, int y, int n) {
-        int floor0 = y - 1;
         java.util.List<int[]> open = new java.util.ArrayList<>();
         java.util.Set<Long> floors = new java.util.HashSet<>();
         for (int x = 1; x < n - 1; x++) for (int z = 1; z < n - 1; z++) {
-            int f = ssRiftFloor(x, z, doorX, floor0);
-            if (f == Integer.MIN_VALUE) continue;
-            boolean cave = z <= SS_CAVE_Z1 && x >= SS_CAVE_X0;
-            int top = f + 4;
-            if (cave) {
-                int e = Math.min(Math.min(x - SS_CAVE_X0, SS_CAVE_X1 - x), Math.min(z - SS_CAVE_Z0, SS_CAVE_Z1 - z));
-                double rough = GordoHomes.rough(0x55ABL, x, 0, z, 3.0);
-                if (x < SS_PASSAGE_TURN_X - 1 && e < 2 * (rough + 0.5) - 0.6) continue;   // ragged walls (not over the ledge)
-                top = Math.max(top, SS_CAVE_TOP - Math.max(0, 3 - e) - (rough > 0.3 ? 1 : 0));
-            } else if (GordoHomes.rough(0x55ACL, x, f, z, 3.0) > 0.35) {
-                top--;   // the tunnel's roof dips a block here and there
+            double[] st = ssStairAt(x + 0.5, z + 0.5);
+            double d = st[0], hw = st[2];
+            boolean stair = d <= hw && (x > doorX || st[1] < y - 6);   // (not back through the puzzle room)
+            int e = Math.min(Math.min(x - SS_CAVE_X0, SS_CAVE_X1 - x), Math.min(z - SS_CAVE_Z0, SS_CAVE_Z1 - z));
+            double rough = GordoHomes.rough(0x55ABL, x, 0, z, 3.0);
+            boolean cave = e >= 0 && e >= 2 * (rough + 0.5) - 0.6;   // ragged walls
+            if (!stair && !cave) continue;
+            int ceil = ssCaveCeil(z) - Math.max(0, 3 - e) - (rough > 0.3 ? 1 : 0);
+            int f, top;
+            if (stair) {
+                f = (int) Math.floor(st[1]);
+                double worn = GordoHomes.rough(0x55AEL, x, f, z, 2.0);
+                if (d > hw - 0.9 && worn > 0.15) f--;   // its edges crumbled a block lower
+                top = cave ? Math.max(f + 4, ceil) : f + 4;
+            } else {
+                f = ssCaveFloor(x, z);
+                if (d < hw + 3.5) f = Math.max(f, (int) Math.floor(st[1] - 2.3 * (d - hw)));   // the spur's flanks, sloping out like scree
+                f = Math.min(f, ceil);   // (a flank higher than the roof is just rock: nothing of the wall or the room above is touched)
+                top = ceil;
             }
-            boolean path = !cave || x >= SS_PASSAGE_TURN_X || Math.abs(z - 10) <= 2;
-            g.set(x, f, z, path ? ((x + z) % 5 == 0 ? "mcslime:ss_ruin_stone" : "mcslime:ss_ruin_stone_pale") : "mcslime:ss_cave_rock");
+            boolean pale = stair && x > doorX && GordoHomes.rough(0x55AFL, x, f, z, 1.5) > 0.35;   // here and there an old worn step
+            boolean path = !stair && z <= 17 && Math.abs(z - 10) <= 2 && x <= 26;   // the old way up to the gate
+            g.set(x, f, z, pale || path ? ((x + z) % 4 == 0 ? "mcslime:ss_ruin_stone" : "mcslime:ss_ruin_stone_pale") : "mcslime:ss_cave_rock");
             floors.add(((long) x << 32) | ((long) f << 16) | z);
-            for (int v = f - 1; v >= SS_CAVE_FLOOR && cave; v--) {   // the ledge and terraces stand on rock
-                if (isOpen(g.idAt(x, v, z))) break;
-                g.set(x, v, z, "mcslime:ss_cave_rock");
-            }
+            if (cave || stair && f < SS_RIFT_DEPTH) for (int v = f - 1; v >= SS_CAVE_FLOOR; v--) g.set(x, v, z, "mcslime:ss_cave_rock");   // solid beneath
             for (int v = f + 1; v <= top; v++) {
-                if (floors.contains(((long) x << 32) | ((long) v << 16) | z)) break;
                 g.set(x, v, z, "minecraft:cave_air");
                 open.add(new int[]{x, v, z});
             }
@@ -1002,7 +1024,7 @@ public final class StoryStructureBuilder implements DataProvider {
             if (v < SS_RIFT_DEPTH && g.idAt(x, v, z) == null) g.set(x, v, z, "mcslime:ss_cave_rock");
         }
         int gx = 7, gz = 10;
-        return new int[]{gx, ssRiftFloor(gx, gz, doorX, floor0) + 1, gz};
+        return new int[]{gx, ssCaveFloor(gx, gz) + 1, gz};
     }
 
     /**
@@ -1235,8 +1257,7 @@ public final class StoryStructureBuilder implements DataProvider {
         LabyrinthGateway.arch(big, gateAt[0], gateAt[1], gateAt[2], 1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS), "minecraft:soul_lantern",
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND);   // SR2 7:40:36: the thick lintel over square pillars
-        LabyrinthGateway.lichen(big, rx1 + 2, D, 18, 30, ry0 + D + 6, 30, 0x55A9L, 0.24);
-        LabyrinthGateway.lichen(big, 2, 4, 2, 30, D - 3, 17, 0x55AAL, 0.2);
+        LabyrinthGateway.lichen(big, 2, 4, 2, 30, ry0 + D + 4, 30, 0x55AAL, 0.2);
         ssRiftShrooms(big, gateAt);
         big.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y + D, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
         return big.toNbt();

@@ -9655,7 +9655,7 @@ public final class StageCaptureHelper {
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
     private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room",
             /* the walk-through: the beam door open, the climbing passage, the gate's hall, onto the pads, the landing */
-            "passage_tunnel", "passage_ledge", "cave_view", "gate_hall", "on_pad", "lab_landing"};
+            "passage_tunnel", "stair_upper", "stair_lower", "gate_hall", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -9722,12 +9722,13 @@ public final class StageCaptureHelper {
                     rfrAim(server, cam[0], fy + 7.6, cam[1], p[0], fy + 0.5, p[1]);
                 }
                 case 6 -> {
-                    double[] cam = ssfWorld(29.5, 24.5, seed), p = ssfWorld(29.5, 11, seed);
-                    rfrAim(server, cam[0], fy - 1.2, cam[1], p[0], fy - 15, p[1]);
+                    // standing on the stair (StoryStructureBuilder.SS_STAIR's turns), looking down the next stretches
+                    double[] cam = ssfWorld(6, 27, seed), p = ssfWorld(22, 20, seed);   // high in the cave's north-west corner, over it all
+                    rfrAim(server, cam[0], fy - 3, cam[1], p[0], fy - 11, p[1]);
                 }
                 case 7 -> {
-                    double[] cam = ssfWorld(27.5, 15.5, seed), p = ssfWorld(7.5, 10.5, seed);   // from the ledge's foot, over the cave
-                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 15, p[1]);
+                    double[] cam = ssfWorld(18.5, 22.5, seed), p = ssfWorld(13, 20.5, seed);
+                    rfrAim(server, cam[0], fy - 8.4, cam[1], p[0], fy - 16, p[1]);
                 }
                 case 8 -> {
                     double[] cam = ssfWorld(17.5, 10.5, seed), p = ssfWorld(7.5, 10.5, seed);
