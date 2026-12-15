@@ -1691,7 +1691,7 @@ public final class LabyrinthLayout {
         final int[][] sluices = {{11, HALL_WALL_V}, {15, HALL_WALL_V}, {19, HALL_WALL_V}};
         for (int[] sl : sluices) {
             pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H).cored());   // 2 out of the wall, 1 in; see sluicePipe
-            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H + 1);
+            for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F, F + SLUICE_H + 1);   // its pool is the thin water at F
             channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
             // its brass collar (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): the shell's slice just out of the wall
             for (int du = -1; du <= 2; du++)
@@ -1717,7 +1717,7 @@ public final class LabyrinthLayout {
             for (int[] sl : sluices) {
                 int vm = sl[1] - 2;
                 if (u < sl[0] - 1 || u > sl[0] + 2 || v > vm + 2 || v < vm - 2) continue;
-                Mat sm = sluicePipe(f, u - sl[0], vm - v, h - SLUICE_H, SLUICE_H);
+                Mat sm = sluicePipe(f, u - sl[0], vm - v, h - SLUICE_H, SLUICE_H - 1);   // the sheet ends on its pool's thin water at F
                 if (sm != null) return sm;
             }
             // the rock everything is cut into
@@ -1752,13 +1752,12 @@ public final class LabyrinthLayout {
             if (av > HALL_WALL_V + 1 || h < -3 || h > HALL_H + 2) return caveRock(u, x, y, z, seed);
             double pr = Math.hypot(u - HALL_POOL_U, v - HALL_POOL_V);
             if (h <= 0) {
-                // the sunken round pool, its rim a bronze ring in the floor (11:32)
-                if (pr < HALL_POOL_R) return h == 0 ? Mat.AIR : h >= -2 ? Mat.WATER : p.wall();
+                // the round pool, its rim a bronze ring in the floor (11:32): one thin layer of water level with the
+                // floor, stone under it (user: 「一層薄水就好」, not a deep pit no one climbs out of)
+                if (pr < HALL_POOL_R) return h == 0 ? Mat.WATER : p.wall();
                 if (pr < HALL_POOL_R + 1) return h == 0 ? Mat.BRONZE : p.wall();
-                // each sluice's own small pool under its sheet
+                // each sluice's own small pool under its sheet, as thin
                 if (h == 0) for (int[] sl : sluices)
-                    if (Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25) return Mat.AIR;
-                if (h == -1) for (int[] sl : sluices)
                     if (Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 4), 2) <= 6.25) return Mat.WATER;
                 if (h < 0) return p.wall();
                 if (av == HALL_WALL_V - 1) return p.floorAlt();

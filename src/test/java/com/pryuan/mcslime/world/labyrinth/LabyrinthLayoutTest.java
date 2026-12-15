@@ -341,10 +341,17 @@ class LabyrinthLayoutTest {
         assertTrue(pass(s.at(e[0], F + 9, dz)), "the doorway's round head is open");
         assertEquals(Mat.BRASS, s.at(e[0], F + 11, dz), "the doorway's brass ring");
         assertEquals(Mat.BRASS, s.at(e[0] + 5, F + 3, dz), "the doorway's brass jamb");
-        // the pool: water one below the floor, a bronze ring flush with it, nothing over it to bump into
+        // the pool (user: 「一層薄水就好」): one layer of water level with the floor on stone, a bronze ring flush with
+        // it, nothing over it; every pool cell is one step out
         int pz = (int) Math.round(e[2] - LabyrinthLayout.HALL_POOL_U), px = (int) Math.round(e[0] + LabyrinthLayout.HALL_POOL_V);
-        assertEquals(Mat.WATER, s.at(px, F - 1, pz), "the pool's water");
-        assertTrue(pass(s.at(px, F, pz)), "the pool is sunken");
+        for (int dx = -4; dx <= 4; dx++) for (int dzz = -4; dzz <= 4; dzz++) {
+            Mat w = s.at(px + dx, F, pz + dzz);
+            if (w != Mat.WATER && !(w != null && w.name().startsWith("CORAL"))) continue;   // coral grows in it
+            assertNotEquals(Mat.WATER, s.at(px + dx, F - 1, pz + dzz), "the pool is one layer thin at " + dx + "," + dzz);
+            assertTrue(pass(s.at(px + dx, F + 1, pz + dzz)), "nothing over the pool");
+        }
+        Mat mid = s.at(px, F, pz);
+        assertTrue(mid == Mat.WATER || (mid != null && mid.name().startsWith("CORAL")), "the pool's water: " + mid);
         assertEquals(Mat.BRONZE, s.at(px + 5, F, pz), "the pool's bronze rim");
         assertTrue(standable(e[0] + 6, F + 1, pz, false), "the floor beside the pool can be walked");
     }
