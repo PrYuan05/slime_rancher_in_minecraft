@@ -39,7 +39,7 @@ final class OverworldLightStage {
         String time = System.getenv().getOrDefault("MCSLIME_OWL_TIME", "6000").trim();
         if (t == 5) server.execute(() -> {
             run(server, "gamemode spectator @a");
-            run(server, "weather clear");
+            run(server, "weather " + System.getenv().getOrDefault("MCSLIME_OWL_WEATHER", "clear").trim());   // rain: the sky checks
             run(server, "time set " + time);
             run(server, "gamerule advance_time false");
             run(server, "gamerule advance_weather false");
