@@ -6842,6 +6842,16 @@ public final class StageCaptureHelper {
         names.add("l6_hop_chain_wheel_window");
         shots.add(lookAt(-33.5, 91.62, 132.5, -44, 90, 129));   // the decks all at y 90 now (the beam puzzle)
         names.add("l6_hop_chain_on_deck");
+        // 光影 session, god rays: toward the sun (LabyrinthCloudLight.SUN_DIR, west-north-west, 25 degrees up), so the
+        // shafts through the towers, arches and cloud mounds show; MCSLIME_GOD_RAYS=0 for the same shots without them
+        shots.add(lookAt(40.5, 82.62, 30.5, -3, 91, 15.5));
+        names.add("l6_rays_plaza");
+        shots.add(lookAt(130.5, 48, 60.5, 87, 53, 45.5));
+        names.add("l6_rays_cloud_sea");
+        shots.add(lookAt(135.5, 120, 100.5, 49, 128, 71));
+        names.add("l6_rays_overview");
+        shots.add(lookAt(0.5, 90, 40.5, -86, 100, 11));
+        names.add("l6_rays_west_wall");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
