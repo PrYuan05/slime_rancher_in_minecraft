@@ -19,10 +19,10 @@ layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
 const int SAMPLES = 64;
-const float DENSITY = 0.9;
-const float DECAY = 0.962;
-const float WEIGHT = 0.055;
-const float EXPOSURE = 1.0;
+const float DENSITY = 1.0;
+const float DECAY = 0.976;
+const float WEIGHT = 0.04;
+const float EXPOSURE = 2.2;
 const float UV_MIN = -1.0;
 const float UV_RANGE = 3.0;
 

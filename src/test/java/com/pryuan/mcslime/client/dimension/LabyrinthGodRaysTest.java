@@ -79,10 +79,12 @@ class LabyrinthGodRaysTest {
     @Test
     void aShaftStaysInRange() {
         float full = LabyrinthGodRays.fullShaft();
-        assertTrue(full > 0.8F && full < 2.0F, "one long gap's sum: " + full);
+        assertTrue(full > 0.8F && full < 3.5F, "one long gap's sum: " + full);
         assertEquals(1.0F, LabyrinthGodRays.glow(0.0F), 1e-6F);
-        assertTrue(LabyrinthGodRays.shaftCurve(0.2F) < 0.2F * 0.6F, "faint haze drops");
-        assertTrue(LabyrinthGodRays.shaftCurve(0.9F) > 0.9F * 0.95F, "bright shafts stay");
+        assertTrue(LabyrinthGodRays.shaftCurve(0.2F) < 0.2F * 0.7F, "faint haze drops");
+        assertTrue(LabyrinthGodRays.shaftCurve(0.9F) > 0.9F * 0.85F, "bright shafts stay");
+        assertEquals(1.0F, LabyrinthGodRays.onLuma(0.3F), 1e-6F, "all of it on the walls and shade");
+        assertEquals(LabyrinthGodRays.BRIGHT_KEEP, LabyrinthGodRays.onLuma(0.95F), 1e-6F, "a little on the pale sky and cloud tops");
         assertTrue(LabyrinthGodRays.glow(1.0F) < LabyrinthGodRays.GLOW_FLOOR + 0.01F, "faint far from the sun");
     }
 
@@ -99,6 +101,9 @@ class LabyrinthGodRaysTest {
         String comp = read("labyrinth_rays_composite.fsh");
         assertEquals(LabyrinthGodRays.SHAFT_GAMMA, constant(comp, "SHAFT_GAMMA"), 1e-6F);
         assertEquals(LabyrinthGodRays.SHAFT_GAIN, constant(comp, "SHAFT_GAIN"), 1e-6F);
+        assertEquals(LabyrinthGodRays.BRIGHT_LO, constant(comp, "BRIGHT_LO"), 1e-6F);
+        assertEquals(LabyrinthGodRays.BRIGHT_HI, constant(comp, "BRIGHT_HI"), 1e-6F);
+        assertEquals(LabyrinthGodRays.BRIGHT_KEEP, constant(comp, "BRIGHT_KEEP"), 1e-6F);
         Matcher n = Pattern.compile("const int SAMPLES = (\\d+);").matcher(blur);
         assertTrue(n.find());
         assertEquals(LabyrinthGodRays.SAMPLES, Integer.parseInt(n.group(1)));

@@ -23,20 +23,29 @@ public final class LabyrinthGodRays {
     // ---- mirrored in the shaders (checked by LabyrinthGodRaysTest)
     /** Reverse-Z: the depth buffer is cleared to 0, so the open sky reads (about) 0 and anything drawn more. */
     static final float SKY_DEPTH = 0.0000001F;
-    /** The source's halo round the sun, in screen heights, and the faint light the rest of the open sky gives. */
-    static final float GLOW_RADIUS = 0.2F, GLOW_FLOOR = 0.04F;
+    /**
+     * v2 (user: 加強光束): the source is a tight white sun (the open sky only, within {@link #GLOW_RADIUS} screen
+     * heights of it; {@link #GLOW_FLOOR} elsewhere), not the whole pale sky, so the shafts are the gaps it shines through.
+     */
+    static final float GLOW_RADIUS = 0.13F, GLOW_FLOOR = 0.0F;
     static final int SAMPLES = 64;
-    static final float DENSITY = 0.9F, DECAY = 0.962F, WEIGHT = 0.055F, EXPOSURE = 1.0F;
+    static final float DENSITY = 1.0F, DECAY = 0.976F, WEIGHT = 0.04F, EXPOSURE = 2.2F;
     /** The composite's contrast curve on the shafts ({@code pow(s, GAMMA) * GAIN}): the faint haze between them drops, the shafts stay. */
-    static final float SHAFT_GAMMA = 1.6F, SHAFT_GAIN = 1.4F;
+    static final float SHAFT_GAMMA = 1.3F, SHAFT_GAIN = 1.0F;
+    /**
+     * The shafts brighten the darker parts of the picture (walls, shade) and only {@link #BRIGHT_KEEP} of them goes on
+     * the bright ones (the pale sky, the white cloud tops), between luma {@link #BRIGHT_LO} and {@link #BRIGHT_HI}: the
+     * beams read, the cloud tones and the sky's colour stay.
+     */
+    static final float BRIGHT_LO = 0.55F, BRIGHT_HI = 0.9F, BRIGHT_KEEP = 0.3F;
 
     // ---- Java only: what goes into the parameter texture
     /** The rays' strength by day in the heart of the Sky. */
-    static final float STRENGTH = 0.6F;
+    static final float STRENGTH = 0.7F;
     /** Night factors over which the rays go (late dusk), so they are gone before the stars are full. */
-    static final float NIGHT_FROM = 0.3F, NIGHT_GONE = 0.9F;
+    static final float NIGHT_FROM = 0.45F, NIGHT_GONE = 0.95F;
     /** Warm white by day, a peach-gold at dusk. */
-    static final float[] DAY_TINT = {1.0F, 0.95F, 0.84F}, DUSK_TINT = {1.0F, 0.76F, 0.58F};
+    static final float[] DAY_TINT = {1.0F, 0.95F, 0.84F}, DUSK_TINT = {1.0F, 0.7F, 0.45F};
     /** How far (in screen widths) past the edge the sun can be and still cast rays, fading to none. */
     static final float EDGE_MARGIN = 0.55F;
     /** The sun's screen place is stored as 16 bits over {@code UV_MIN .. UV_MIN + UV_RANGE}. */
@@ -115,6 +124,11 @@ public final class LabyrinthGodRays {
     /** The composite's curve on one channel of the shafts. */
     static float shaftCurve(float s) {
         return (float) Math.pow(Math.max(0.0F, s), SHAFT_GAMMA) * SHAFT_GAIN;
+    }
+
+    /** How much of the shafts a pixel of this luma takes: all on the dark ones, {@link #BRIGHT_KEEP} on the brightest. */
+    static float onLuma(float luma) {
+        return 1.0F - (1.0F - BRIGHT_KEEP) * smoothstep(BRIGHT_LO, BRIGHT_HI, luma);
     }
 
     /** The source's strength {@code d} screen heights from the sun (aspect-corrected distance). */
