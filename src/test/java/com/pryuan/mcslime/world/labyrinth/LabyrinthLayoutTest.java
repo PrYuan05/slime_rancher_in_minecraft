@@ -2077,6 +2077,29 @@ class LabyrinthLayoutTest {
      * half-pipes (the lower half upright, the upper upside down). Its water leaves only forward of the mouth, over the
      * trough into the sheet; the mouth's upper row is live so it really spills; no decor sits in or on it.
      */
+    /**
+     * The sluices' brass collars (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): each sluice's 12 shell cells
+     * at the slice just out of the wall are listed, every one a half-pipe piece the generator puts the collar on.
+     */
+    @Test
+    void theSluicesWearBrassCollarsAtTheWall() {
+        var c = layout.pipeCollars();
+        long great = layout.pipes().stream().filter(LabyrinthLayout.PipeRun::core).count();
+        assertEquals(12 * great, c.size(), "a collar round each sluice's 4 x 4 shell");
+        Set<Long> seen = new HashSet<>();
+        for (int[] q : c) {
+            Mat m = s.at(q[0], q[1], q[2]);
+            assertTrue(m != null && m.name().startsWith("TROUGH_"), "a collar cell is a shell piece: " + java.util.Arrays.toString(q) + " " + m);
+            assertTrue(seen.add(key(q[0], q[1], q[2])), "a collar cell twice");
+        }
+    }
+
+    /** The Sampler packs a Mat in one byte, 255 meaning empty (coordinator: no Mat may push it there). */
+    @Test
+    void matsFitTheSamplersByte() {
+        assertTrue(Mat.values().length <= 254, "Mat count " + Mat.values().length);
+    }
+
     @Test
     void theSluicesAreGreatPipesFullOfWater() {
         int great = 0, water = 0, shell = 0;
@@ -2087,12 +2110,13 @@ class LabyrinthLayoutTest {
             assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(r.x(), r.z()), "a sluice in the Waterworks: " + r);
             assertTrue(r.mouth() == 0 || r.mouth() == r.len() - 1, "the mouth at an end: " + r);
             int in = r.mouth() == 0 ? 1 : -1, m0 = r.mouth();   // from the mouth toward the wall
+            // slice -1: the covered cell ahead of the mouth (user: 「水管出水那上方也可以給他蓋起來嗎? 記得還是要維持2*2」)
             for (int k = -2; k <= 2; k++) for (int a = -1; a <= 2; a++) for (int b = -1; b <= 2; b++) {
                 int[] q = r.at(m0 + k * in, a, b);
                 Mat m = s.at(q[0], q[1], q[2]);
                 boolean core = a >= 0 && a <= 1 && b >= 0 && b <= 1;
                 assertFalse(decor.containsKey(key(q[0], q[1], q[2])), "decor on the sluice at " + q[0] + "," + q[1] + "," + q[2]);
-                if (k < 0) continue;
+                if (k < -1) continue;
                 String at = r + " slice " + k + " (" + a + "," + b + ") " + m;
                 if (k == 2) { assertEquals(Mat.CAVE_ROCK, m, "the end's rock plug: " + at); continue; }
                 if (core) { assertEquals(Mat.WATER, m, "the 2 x 2 core is water: " + at); water++; continue; }
@@ -2102,22 +2126,22 @@ class LabyrinthLayoutTest {
                 // the water leaves only forward of the mouth
             }
             int[][] six = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-            for (int k = 0; k <= 1; k++) for (int a = 0; a <= 1; a++) for (int b = 0; b <= 1; b++) {
+            for (int k = -1; k <= 1; k++) for (int a = 0; a <= 1; a++) for (int b = 0; b <= 1; b++) {
                 int[] q = r.at(m0 + k * in, a, b);
                 for (int[] d : six) {
                     Mat n = s.at(q[0] + d[0], q[1] + d[1], q[2] + d[2]);
-                    if (n != null && n != Mat.AIR) continue;
-                    int[] ahead = r.at(m0 - in, a, b);
-                    boolean forward = k == 0 && q[0] + d[0] == ahead[0] && q[1] + d[1] == ahead[1] && q[2] + d[2] == ahead[2];
+                    if (n != null && n != Mat.AIR && n != Mat.FALL_WATER) continue;
+                    int[] ahead = r.at(m0 - 2 * in, a, b);
+                    boolean forward = k == -1 && q[0] + d[0] == ahead[0] && q[1] + d[1] == ahead[1] && q[2] + d[2] == ahead[2];
                     assertTrue(forward, "water at " + q[0] + "," + q[1] + "," + q[2] + " open to " + d[0] + "," + d[1] + "," + d[2] + " in " + r);
                 }
             }
-            // out of the mouth: the trough's source under it, the sheet beyond; the mouth's upper row is live
+            // out of the covered cell: a 2 x 2 sheet (both rows), nothing over it; the mouth's upper row is live
             for (int a = 0; a <= 1; a++) for (int b = 0; b <= 1; b++) {
-                int[] q = r.at(m0 - in, a, b), f = r.at(m0 - 2 * in, a, b), up = r.at(m0, a, b);
-                if (q[1] != r.y()) continue;
-                assertEquals(Mat.WATER, s.at(q[0], q[1], q[2]), "the trough's source ahead of " + r);
-                assertEquals(Mat.FALL_WATER, s.at(f[0], f[1], f[2]), "the sheet beyond the trough of " + r);
+                int[] f = r.at(m0 - 2 * in, a, b), up = r.at(m0, a, b);
+                assertEquals(Mat.FALL_WATER, s.at(f[0], f[1], f[2]), "the 2 x 2 sheet beyond the covered cell of " + r);
+                if (f[1] == r.y() + 1) assertTrue(s.at(f[0], f[1] + 1, f[2]) != Mat.WATER, "no water over the sheet of " + r);
+                if (up[1] != r.y() + 1) continue;
                 boolean live = false;
                 for (int[] c : layout.liveFluids()) live |= c[0] == up[0] && c[1] == up[2] && c[2] <= r.y() + 1 && c[3] >= r.y() + 1;
                 assertTrue(live, "the mouth's upper row is ticked: " + r);
@@ -2132,7 +2156,7 @@ class LabyrinthLayoutTest {
         }
         System.out.println("[sluice] great pipes " + great + ", core water " + water + ", shell " + shell);
         assertEquals(3, great, "the three sluices are great pipes");
-        assertEquals(3 * 2 * 4, water);
-        assertEquals(3 * 2 * 12, shell);
+        assertEquals(3 * 3 * 4, water);   // 3 sluices, 3 slices (covered cell, mouth, run)
+        assertEquals(3 * 3 * 12, shell);
     }
 }
