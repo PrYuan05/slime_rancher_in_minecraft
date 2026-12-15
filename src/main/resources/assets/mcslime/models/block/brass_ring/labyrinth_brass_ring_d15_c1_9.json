@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mcslime:block/labyrinth_brass_block",
     "ring": "mcslime:block/labyrinth_brass_ring_d15",
-    "edge": "mcslime:block/labyrinth_brass_band"
+    "edge": "mcslime:block/labyrinth_brass_edge"
   },
   "elements": [
     {
@@ -30,28 +30,30 @@
         "south": {
           "uv": [
             7,
-            4,
-            8,
-            7
+            0,
+            10,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "down": {
           "uv": [
-            14,
-            4,
-            15,
-            7
+            13,
+            0,
+            16,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "west": {
           "uv": [
             0,
-            4,
+            0,
             3,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -81,28 +83,30 @@
         "south": {
           "uv": [
             11,
-            4,
-            12,
-            7
+            0,
+            14,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "down": {
           "uv": [
             2,
-            4,
-            3,
-            7
+            0,
+            5,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "west": {
           "uv": [
             4,
-            4,
+            0,
             7,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -131,29 +135,31 @@
         },
         "south": {
           "uv": [
-            15,
-            4,
+            13,
+            0,
             16,
-            7
+            1
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "down": {
           "uv": [
             6,
-            4,
-            7,
-            7
+            0,
+            9,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "west": {
           "uv": [
             8,
-            4,
+            0,
             11,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -183,28 +189,30 @@
         "south": {
           "uv": [
             10,
-            4,
-            11,
-            7
+            0,
+            13,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "down": {
           "uv": [
             1,
-            4,
-            2,
-            9
+            0,
+            6,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "west": {
           "uv": [
             3,
-            4,
+            0,
             8,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -234,46 +242,49 @@
         "south": {
           "uv": [
             13,
-            4,
-            15,
-            7
+            0,
+            16,
+            2
           ],
+          "rotation": 90,
           "texture": "#edge",
           "cullface": "south"
         },
         "up": {
           "uv": [
             0,
-            4,
-            2,
-            9
+            0,
+            5,
+            2
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "down": {
           "uv": [
             4,
-            4,
-            6,
-            9
+            0,
+            9,
+            2
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             2,
-            4,
+            0,
             7,
-            7
+            3
           ],
           "texture": "#edge"
         },
         "west": {
           "uv": [
             6,
-            4,
+            0,
             11,
-            7
+            3
           ],
           "texture": "#edge"
         }

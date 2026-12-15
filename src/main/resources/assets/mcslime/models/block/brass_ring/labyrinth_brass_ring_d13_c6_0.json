@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mcslime:block/labyrinth_brass_block",
     "ring": "mcslime:block/labyrinth_brass_ring_d13",
-    "edge": "mcslime:block/labyrinth_brass_band"
+    "edge": "mcslime:block/labyrinth_brass_edge"
   },
   "elements": [
     {
@@ -30,9 +30,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -40,9 +40,9 @@
         "down": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -72,9 +72,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -82,9 +82,9 @@
         "up": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            7
+            3
           ],
           "texture": "#edge"
         }
@@ -114,9 +114,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            10
+            6
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -147,9 +147,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            6
+            2
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -157,18 +157,18 @@
         "up": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "texture": "#edge"
         },
         "down": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "texture": "#edge"
         }
@@ -198,9 +198,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -208,18 +208,18 @@
         "up": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "texture": "#edge"
         },
         "down": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "texture": "#edge"
         }

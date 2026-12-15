@@ -6939,6 +6939,25 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The Strand court's Shadow doors (MCSLIME_SHOT_SETS=strand_doors): the plaza tower and its sky bridge, its foot
+     * door, the stair and top room inside, the bridge deck and tower B's roof; the temple's door and its cella; the
+     * gem door and the gem tower's stair and upper floor.
+     */
+    private static void strandDoorShots() {
+        l1Shots = new double[][]{
+                lookAt(-166.5, 92.62, 397.5, -197, 95, 413), lookAt(-190.5, 81.62, 414.5, -191, 84, 408),
+                lookAt(-189.5, 82.62, 406.5, -191, 93, 403), lookAt(-190.5, 101.62, 401.5, -191, 102.5, 408),
+                lookAt(-193.5, 101.62, 411.5, -207, 101, 424), lookAt(-200.5, 103.62, 417.5, -208, 100, 425),
+                lookAt(-193.5, 87.62, 444.5, -193, 90.5, 453), lookAt(-192.5, 90.62, 455.5, -193, 90, 462),
+                lookAt(-193.5, 91.62, 468.5, -193, 90, 455), lookAt(-191.5, 81.62, 396.5, -191, 84.5, 390),
+                lookAt(-190.5, 82.62, 386.5, -191, 90, 385), lookAt(-191.5, 94.62, 386.5, -189, 93.5, 385.5),
+                lookAt(-178.5, 81.62, 391.5, -192, 91, 407)};
+        l1Names = new String[]{"sd_tower_bridge", "sd_tower_door", "sd_tower_stair", "sd_tower_top_room",
+                "sd_bridge_deck", "sd_tower_b_roof", "sd_temple_door", "sd_temple_cella", "sd_temple_cella_back",
+                "sd_gem_door", "sd_gem_stair", "sd_gem_upper", "sd_court_high"};
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -7035,6 +7054,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("l6", arg -> l6Shots());
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
+        SHOT_SETS.put("strand_doors", arg -> strandDoorShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell

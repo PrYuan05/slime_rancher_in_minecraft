@@ -6,8 +6,12 @@ import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,9 +25,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A brass band, 4 px tall and 4 px deep, lying against the back of its cell: the hoops on the Strand court's towers
- * and pillars (SR2 ALl5YeG1MZw t=2040, 2062) and the straight edges of windmill blades (t=2159).
+ * A brass band, 4 px deep, lying against the back of its cell: the hoops on the Strand court's towers and pillars
+ * (SR2 ALl5YeG1MZw t=2040, 2062) and the straight edges of windmill blades (t=2159).
  * <ul>
+ *   <li>{@link #WIDTH}: how wide the band is, in px. A hoop measures what it wraps ({@link BrassRingMath#measureDiameter})
+ *   and takes the frame width of a crest ring that size ({@link BrassRingMath#hoopWidth}), so the hoop on a tower
+ *   7 blocks across is as wide as the d7 ring, with the same face. A band that runs into a ring (a loop of d2 corners
+ *   and bands, a band leading to a crest ring) takes that ring's width instead ({@link #ringWidthAlong}), so the joint
+ *   is flush.</li>
  *   <li>{@link #FACING}: the way the band's front faces (its back is against the block on the opposite side).</li>
  *   <li>{@link #TURN}: which edge of the face it hugs: 0 bottom, 1 left, 2 top, 3 right (left/right as seen from the
  *   front). 0 and 2 run across, 1 and 3 run up and down.</li>
@@ -37,27 +46,34 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class LabyrinthBrassBandBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
+    /** Band width in px: the crest ring widths, d2's 4 up to d17's 14 (paint_brass_frame.py BAND_WIDTHS). */
+    public static final IntegerProperty WIDTH = IntegerProperty.create("width", 4, 14);
+    public static final int DEFAULT_WIDTH = 8;
+    /** Collision stops at 8 px however wide the band is drawn (the Strand court was checked for passage at 8 px). */
+    public static final int MAX_COLLISION = 8;
     public static final EnumProperty<StairsShape> SHAPE = BlockStateProperties.STAIRS_SHAPE;
-    public static final int HEIGHT = 4;
     public static final int DEPTH = 4;
 
-    private final VoxelShape[][][] shapes = new VoxelShape[6][4][StairsShape.values().length];
+    private final VoxelShape[][][][] shapes = new VoxelShape[6][4][StairsShape.values().length][15];
 
     public LabyrinthBrassBandBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TURN, 0)
-                .setValue(SHAPE, StairsShape.STRAIGHT));
+                .setValue(SHAPE, StairsShape.STRAIGHT).setValue(WIDTH, DEFAULT_WIDTH));
         for (Direction f : Direction.values()) {
             for (int t = 0; t < 4; t++) {
                 for (StairsShape s : StairsShape.values()) {
-                    shapes[f.ordinal()][t][s.ordinal()] = BrassFrameGeometry.union(f, boxes(t, s));
+                    for (int w = 4; w <= 14; w++) {
+                        shapes[f.ordinal()][t][s.ordinal()][w] = BrassFrameGeometry.union(f, boxes(t, s, Math.min(w, MAX_COLLISION)));
+                    }
                 }
             }
         }
     }
 
-    /** The band's boxes in frame coordinates {u0, u1, v0, v1, d0, d1}; the same table the model generator uses. */
-    static List<int[]> boxes(int turn, StairsShape shape) {
+    /** The band's boxes in frame coordinates {u0, u1, v0, v1, d0, d1}, {@code height} px wide; the same table the model generator uses. */
+    static List<int[]> boxes(int turn, StairsShape shape, int height) {
+        final int HEIGHT = height;      // across the band (up the wall for turn 0)
         List<int[]> base = new ArrayList<>();
         switch (shape) {
             case STRAIGHT -> base.add(new int[] {0, 16, 0, HEIGHT, 0, DEPTH});
@@ -102,6 +118,7 @@ public class LabyrinthBrassBandBlock extends Block {
      * Returns null when no wall touches the cell, not even at a corner.
      */
     public static BlockState hoopState(Block band, BlockPos pos, Predicate<BlockPos> isWall) {
+        BrassRingMath.Cells cells = (x, z) -> isWall.test(new BlockPos(x, pos.getY(), z));
         List<Direction> sides = new ArrayList<>();
         for (Direction d : Direction.Plane.HORIZONTAL) {
             if (isWall.test(pos.relative(d))) {
@@ -120,22 +137,31 @@ public class LabyrinthBrassBandBlock extends Block {
                     shape = StairsShape.INNER_RIGHT;
                 }
             }
-            return base.setValue(FACING, facing).setValue(SHAPE, shape);
+            BlockPos w = pos.relative(back);
+            return base.setValue(FACING, facing).setValue(SHAPE, shape)
+                    .setValue(WIDTH, widthFor(cells, w, back));
         }
         for (Direction a : Direction.Plane.HORIZONTAL) {
             Direction b = a.getClockWise();
             if (isWall.test(pos.relative(a).relative(b))) {
                 Direction facing = a.getOpposite();
                 StairsShape shape = b == leftSide(facing, 0) ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
-                return base.setValue(FACING, facing).setValue(SHAPE, shape);
+                BlockPos w = pos.relative(a).relative(b);
+                return base.setValue(FACING, facing).setValue(SHAPE, shape).setValue(WIDTH, widthFor(cells, w, a));
             }
         }
         return null;
     }
 
+    /** The band width for a hoop touching wall cell {@code wall}, walking into the wall along {@code in}. */
+    static int widthFor(BrassRingMath.Cells cells, BlockPos wall, Direction in) {
+        int d = BrassRingMath.measureDiameter(cells, wall.getX(), wall.getZ(), in.getStepX(), in.getStepZ());
+        return d <= 0 ? DEFAULT_WIDTH : BrassRingMath.hoopWidth(d);
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, TURN, SHAPE);
+        builder.add(FACING, TURN, SHAPE, WIDTH);
     }
 
     @Override
@@ -162,12 +188,73 @@ public class LabyrinthBrassBandBlock extends Block {
         } else if (level.getBlockState(pos.relative(left.getOpposite())).isFaceSturdy(level, pos.relative(left.getOpposite()), left)) {
             shape = StairsShape.INNER_RIGHT;
         }
-        return defaultBlockState().setValue(FACING, facing).setValue(TURN, turn).setValue(SHAPE, shape);
+        int width = DEFAULT_WIDTH;
+        if (facing.getAxis().isHorizontal()) {      // measure the tower or column the band is put against
+            int y = pos.getY();
+            BrassRingMath.Cells cells = (x, z) -> {
+                BlockPos q = new BlockPos(x, y, z);
+                return level.getBlockState(q).isCollisionShapeFullBlock(level, q);
+            };
+            width = widthFor(cells, pos.relative(facing.getOpposite()), facing.getOpposite());
+        }
+        BlockState placed = defaultBlockState().setValue(FACING, facing).setValue(TURN, turn).setValue(SHAPE, shape).setValue(WIDTH, width);
+        return fitToRing(level, pos, placed);
+    }
+
+    /**
+     * The frame width of the brass ring this band runs into, looking both ways along its length through bands lying
+     * the same way (same facing and edge) and stopping at the first ring facing the same way: the narrower if there is
+     * one at each end. -1 if none.
+     */
+    public static int ringWidthAlong(BlockGetter level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        int turn = state.getValue(TURN);
+        Direction along = turn % 2 == 0 ? BrassFrameGeometry.right(facing) : BrassFrameGeometry.up(facing);
+        int best = -1;
+        for (Direction dir : new Direction[] {along, along.getOpposite()}) {
+            BlockPos p = pos;
+            for (int i = 0; i < 32; i++) {
+                p = p.relative(dir);
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof LabyrinthBrassRingBlock ring) {
+                    if (s.getValue(LabyrinthBrassRingBlock.FACING) == facing) {
+                        int w = BrassRingMath.RING_WIDTH[ring.diameter()];
+                        best = best < 0 ? w : Math.min(best, w);
+                    }
+                    break;
+                }
+                if (!(s.getBlock() instanceof LabyrinthBrassBandBlock) || s.getValue(FACING) != facing || s.getValue(TURN) != turn) {
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** {@code state} with the width of the ring it runs into, if any. */
+    static BlockState fitToRing(BlockGetter level, BlockPos pos, BlockState state) {
+        int w = ringWidthAlong(level, pos, state);
+        return w < 4 || w > 14 ? state : state.setValue(WIDTH, w);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        BlockState fit = fitToRing(level, pos, state);
+        if (fit != state) {
+            level.setBlock(pos, fit, Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState,
+                                     RandomSource random) {
+        return fitToRing(level, pos, state);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapes[state.getValue(FACING).ordinal()][state.getValue(TURN)][state.getValue(SHAPE).ordinal()];
+        return shapes[state.getValue(FACING).ordinal()][state.getValue(TURN)][state.getValue(SHAPE).ordinal()][state.getValue(WIDTH)];
     }
 
     @Override

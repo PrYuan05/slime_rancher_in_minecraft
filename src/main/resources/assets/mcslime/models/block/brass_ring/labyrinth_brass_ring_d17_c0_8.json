@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mcslime:block/labyrinth_brass_block",
     "ring": "mcslime:block/labyrinth_brass_ring_d17",
-    "edge": "mcslime:block/labyrinth_brass_band"
+    "edge": "mcslime:block/labyrinth_brass_edge"
   },
   "elements": [
     {
@@ -30,9 +30,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            5
+            1
           ],
           "rotation": 90,
           "texture": "#edge",
@@ -41,9 +41,9 @@
         "east": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            7
+            3
           ],
           "rotation": 90,
           "texture": "#edge"
@@ -74,9 +74,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            5
+            1
           ],
           "rotation": 90,
           "texture": "#edge",
@@ -85,9 +85,9 @@
         "west": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            7
+            3
           ],
           "rotation": 90,
           "texture": "#edge"
@@ -118,9 +118,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            11
+            7
           ],
           "rotation": 90,
           "texture": "#edge",
@@ -152,9 +152,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            7
+            3
           ],
           "rotation": 90,
           "texture": "#edge",
@@ -163,9 +163,9 @@
         "east": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "rotation": 90,
           "texture": "#edge"
@@ -173,9 +173,9 @@
         "west": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "rotation": 90,
           "texture": "#edge"
@@ -206,9 +206,9 @@
         "south": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            6
+            2
           ],
           "rotation": 90,
           "texture": "#edge",
@@ -217,9 +217,9 @@
         "east": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "rotation": 90,
           "texture": "#edge"
@@ -227,9 +227,9 @@
         "west": {
           "uv": [
             0,
-            4,
+            0,
             16,
-            9
+            5
           ],
           "rotation": 90,
           "texture": "#edge"

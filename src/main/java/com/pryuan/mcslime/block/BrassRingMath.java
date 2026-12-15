@@ -81,6 +81,68 @@ public final class BrassRingMath {
         return false;
     }
 
+    /** A wall test on a horizontal grid (x, z), for {@link #measureDiameter}. */
+    @FunctionalInterface
+    public interface Cells {
+        boolean wall(int x, int z);
+    }
+
+    /**
+     * The width of a brass hoop round something {@code diameter} blocks across: the frame width of the largest ring
+     * size not wider than it (d2's at least), so a hoop and a crest ring of the same diameter are equally wide
+     * (paint_brass_frame.py band widths).
+     */
+    public static int hoopWidth(int diameter) {
+        int best = SIZES[0];
+        for (int s : SIZES) {
+            if (s <= diameter) {
+                best = s;
+            }
+        }
+        return RING_WIDTH[best];
+    }
+
+    /**
+     * How many blocks across the tower or column through wall cell (x, z) is, the same from every cell of its outline
+     * (so a hoop is one width all the way round, with no steps where it turns a corner): walk from (x, z) along (dx, dz)
+     * for a chord; from that chord's middle, walk the line at right angles; from that line's middle, walk along (dx, dz)
+     * again. Both of the last two lines cross the middle of a round, square or pilastered outline, and the wider is the
+     * diameter. A line that runs on past {@link #MAX_DIAMETER} (the tower leans on a wall) does not count.
+     */
+    public static int measureDiameter(Cells cells, int x, int z, int dx, int dz) {
+        int[] c1 = chord(cells, x, z, dx, dz);
+        if (c1[0] == 0) {
+            return 0;
+        }
+        int[] c2 = chord(cells, c1[1], c1[2], dz, dx);
+        int[] c3 = chord(cells, c2[1], c2[2], dx, dz);
+        int best = 0;
+        for (int[] c : new int[][] {c1, c2, c3}) {
+            if (c[0] <= MAX_DIAMETER) {
+                best = Math.max(best, c[0]);
+            }
+        }
+        return best == 0 ? MAX_DIAMETER : best;
+    }
+
+    /** The wall line through (x, z) along ±(dx, dz): {length, middle x, middle z}; length 0 if (x, z) is not wall. */
+    private static int[] chord(Cells cells, int x, int z, int dx, int dz) {
+        if (!cells.wall(x, z)) {
+            return new int[] {0, x, z};
+        }
+        int a = 0;
+        while (a <= MAX_DIAMETER && cells.wall(x + (a + 1) * dx, z + (a + 1) * dz)) {
+            a++;
+        }
+        int b = 0;
+        while (b <= MAX_DIAMETER && cells.wall(x - (b + 1) * dx, z - (b + 1) * dz)) {
+            b++;
+        }
+        int n = 1 + a + b;
+        int off = (a - b) / 2;      // the middle cell (rounded toward x, z)
+        return new int[] {n, x + off * dx, z + off * dz};
+    }
+
     /** The cell index of (cx, cy), or -1 if the ring does not pass through that cell. */
     public static int cellIndex(int d, int cx, int cy) {
         List<int[]> cs = cells(d);
