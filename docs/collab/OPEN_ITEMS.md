@@ -3,7 +3,6 @@
 2026-12-14 由六份交接筆記彙整。做完一項就刪掉那一行，新的待辦加在對應的段落。
 
 ## 等使用者決定
-- **Powderfall 冰丘表面**：現在是同心圓冰階，表面一致。三個方案（A 緩坡蓋雪、B 再加斜切冰岩露頭和冰簷、C 再加深藍裸岩帶）在 `docs/collab/overworld_recheck/powderfall_mound_options.jpg`，等使用者選。會用到共用的雪、冰、石方塊，動手前要先問協調 session。
 - **熔岩噴口**：還是 2×2（`lavaPipes()`、`mouthRun(arrival, 14, …)`）。要不要也改成大水管？
 - **音效試聽**：#51、#52 已經合了，但使用者還沒聽過。
   - #51：腳步、跳躍和落地、瀑布、岩漿瀑布、滴水、岩漿冒泡。
@@ -19,6 +18,7 @@
   - 要不要清，由使用者決定。
 
 ## 沒做完的功能
+- **Powderfall wave_arch 冰台階**：方案 B 和雪層平滑後，大冰浪（`TerrainKits.waveArch`，IceSculpture）的一格冰台階還在。要平滑得新增冰的半磚或樓梯方塊，要不要做等使用者決定。
 - **4×4 管口的環**：SR2 7:41:09 的管口有一圈環，大水管還沒有這個模型。
 - **Grey Labyrinth Portal 道具**：從 Conservatory 直接傳到天空平台 `PORTAL_LANDING`（−21,80,108）。還沒排。
 - **Waterworks 入口洞穴改成大廳（A1）**：原本排在最後，還沒做。
