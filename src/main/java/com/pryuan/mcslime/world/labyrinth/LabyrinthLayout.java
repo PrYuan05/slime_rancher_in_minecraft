@@ -638,7 +638,6 @@ public final class LabyrinthLayout {
         skyLayers();   // L6: P0's layers over the rest of the Sky, clear of everything placed so far
         skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
         strandCourt();   // L6: the Strand court west of the Waterworks arrival cave (video ALl5YeG1MZw 2026-2160)
-        strandRings.addAll(sluiceRings);   // the Waterworks sluices' rings, after the court's
         skyFragments();
         dress();
         vegetation();
@@ -1386,9 +1385,7 @@ public final class LabyrinthLayout {
     /** The Lava arrival cave's spout: its ring mouth at frame v (east of the path), its lower row at F + this. */
     static final int ARRIVAL_SPOUT_V = 9, ARRIVAL_SPOUT_H = 7;
     /** The Waterworks arrival cave's sluice mouths' lower row, and the pipe across it: its frame u and lower row, over F. */
-    static final int SLUICE_H = 7, ACROSS_U = 28, ACROSS_H = 10;
-    /** The brass ring round each sluice's 4 x 4 shell on the wall (SR2 7:41:09): d8, its hole 7 across, clear of the shell. */
-    static final int SLUICE_RING = 8;   // u 22: deep in the cave, never before the portal (user: 「水管不要擋住傳送門」)
+    static final int SLUICE_H = 7, ACROSS_U = 22, ACROSS_H = 10;   // u 22: deep in the cave, never before the portal (user: 「水管不要擋住傳送門」)
 
     /**
      * The first frame cell v out from the path (side {@code s}, +1 or -1) at frame u where an arrival cave's rock stands
@@ -1507,23 +1504,15 @@ public final class LabyrinthLayout {
         int seed = lava ? 61 : 67;
         module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
         // ancient arches sunk into the side walls: {u, side}
-        // the east wall's two clear of the sluices' brass rings (user: spread the sluices, a ring round each): u -5 and 32 (its pillars at 29 and 35, short of the mouth's facade at 36)
-        int[][] reliefs = {{-5, 1}, {17, -1}, {32, 1}};
+        int[][] reliefs = {{6, 1}, {17, -1}, {25, 1}};   // u 6 (was 7): its frame clear of the first sluice's shell
         // the Waterworks' sluices (SR2 7:41:09 t=27669: round teal-ringed openings high in the hall's wall, each
         // pouring a waterfall): three short ring-mouthed pipes out of the east wall, {u, the first wall cell v}; and one
         // pipe across the cave from wall to wall (t=27667 / t=27669: a thick dark teal pipe across the hall)
         // 4 apart (user, of the 3-apart great pipes: 「中間得那個有縫」): each 4 x 4 shell whole, touching the next; clear of the
         // east wall's sunk arches (u 6, 25)
-        // 8 apart (user, of the brass ring round each mouth, SR2 7:41:09: spread them, a ring each): a ring d8 round each
-        // 4 x 4 shell, 4 of wall between the shells, the rings edge to edge; the pipe across the hall at u 28, clear of
-        // the third ring
-        final int[][] sluices = lava ? new int[0][] : new int[][]{{6, 0}, {14, 0}, {22, 0}};
+        final int[][] sluices = lava ? new int[0][] : new int[][]{{11, 0}, {15, 0}, {19, 0}};
         for (int[] sl : sluices) {
             sl[1] = Math.min(caveWallV(f, sl[0], 1, F, SLUICE_H, seed), caveWallV(f, sl[0] + 1, 1, F, SLUICE_H, seed));
-            // its brass ring d8 on the wall's face, round the shell where the pipe leaves the rock (strandRings' blocks)
-            Dir face = f.alongV(-1), right = face.clockwise().opposite();
-            int bu = right == f.alongU(1) ? sl[0] : sl[0] + 1;
-            sluiceRings.add(new int[]{f.x(bu, sl[1] - 1), F + SLUICE_H - 3, f.z(bu, sl[1] - 1), face.ordinal(), SLUICE_RING});
             pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H).cored());   // 2 out of the wall, 1 in; see sluicePipe
             // live from the pool to the core's upper row, which spills out of the mouth over the trough
             for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H + 1);
@@ -4243,13 +4232,8 @@ public final class LabyrinthLayout {
     /** The court's brass hoops (#136 labyrinth_brass_band, coordinator round 3): air cells {x, y, z} beside a tower or column. */
     final List<int[]> strandBands = new ArrayList<>();
     public List<int[]> strandBands() { return Collections.unmodifiableList(strandBands); }
-    /**
-     * The court's round brass frames (#136 labyrinth_brass_ring_d*): {bottom-middle x, y, z, facing (Dir ordinal), diameter}.
-     * Not the court's alone: the Waterworks sluices' rings (SLUICE_RING) follow the court's at its end.
-     */
+    /** The court's round brass frames (#136 labyrinth_brass_ring_d*): {bottom-middle x, y, z, facing (Dir ordinal), diameter}. */
     final List<int[]> strandRings = new ArrayList<>();
-    /** The Waterworks sluices' brass rings, laid while the cave is built and added to {@link #strandRings} after the court's. */
-    private final List<int[]> sluiceRings = new ArrayList<>();
     public List<int[]> strandRings() { return Collections.unmodifiableList(strandRings); }
 
     /** The court's bronze grilles (labyrinth_bronze_grille, the Sky Shadow doors' bars): {x, y, z, part, 0 = along x / 1 = along z}. */
