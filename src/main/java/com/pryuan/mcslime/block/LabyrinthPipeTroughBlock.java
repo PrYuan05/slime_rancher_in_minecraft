@@ -43,6 +43,14 @@ public class LabyrinthPipeTroughBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     public static final BooleanProperty UPPER = BooleanProperty.create("upper");
+    /**
+     * A brass collar round the pipe's outside (user: 「環貼管的變體模型」; SR2 7:41:09: a ring hugging the pipe where it
+     * leaves the wall): the 2-wide pieces' wall {@code ro} out to {@code ro + COLLAR_W}, over model z
+     * {@code COLLAR_Z0..COLLAR_Z1}. The 1-wide pieces have no collar model and look the same either way.
+     */
+    public static final BooleanProperty COLLAR = BooleanProperty.create("collar");
+    static final double COLLAR_W = 4.0;
+    static final int COLLAR_Z0 = 5, COLLAR_Z1 = 11;
 
     public enum Part implements StringRepresentable {
         SIDE("side", 32, 16, 23.0, 27.0), CORNER("corner", 32, 32, 23.0, 27.0), BOTTOM("bottom", 16, 32, 23.0, 27.0),
@@ -73,8 +81,17 @@ public class LabyrinthPipeTroughBlock extends Block {
         return d >= part.ri && d <= part.ro;
     }
 
+    /** Whether model texel (x, y) is the collar's brass (2-wide pieces only). Must match {@code collar_mask()} in build_pipe_trough.py. */
+    public static boolean collar(Part part, int x, int y) {
+        if (part.ordinal() > Part.BOTTOM.ordinal()) return false;
+        double d = Math.hypot(x + 0.5 - part.cx, y + 0.5 - part.cy);
+        return d > part.ro && d <= part.ro + COLLAR_W;
+    }
+
     private static final Map<Part, Map<Direction, VoxelShape>> SHAPES = new EnumMap<>(Part.class);
     private static final Map<Part, Map<Direction, VoxelShape>> SHAPES_UP = new EnumMap<>(Part.class);
+    private static final Map<Part, Map<Direction, VoxelShape>> SHAPES_C = new EnumMap<>(Part.class);
+    private static final Map<Part, Map<Direction, VoxelShape>> SHAPES_UP_C = new EnumMap<>(Part.class);
 
     static {
         for (Part part : Part.values()) {
@@ -94,6 +111,15 @@ public class LabyrinthPipeTroughBlock extends Block {
                 }
                 byFacing.put(f, s.optimize());
                 up.put(f, su.optimize());
+                VoxelShape c = s, cu = su;
+                for (int y = 0; y < 16; y++)
+                    for (int x = 0; x < 16; x++) {
+                        if (!collar(part, x, y)) continue;
+                        c = Shapes.or(c, box(x, x + 1, y, COLLAR_Z0, COLLAR_Z1, f));
+                        cu = Shapes.or(cu, box(x, x + 1, 15 - y, COLLAR_Z0, COLLAR_Z1, f));
+                    }
+                SHAPES_C.computeIfAbsent(part, k -> new EnumMap<>(Direction.class)).put(f, c.optimize());
+                SHAPES_UP_C.computeIfAbsent(part, k -> new EnumMap<>(Direction.class)).put(f, cu.optimize());
             }
             SHAPES.put(part, byFacing);
             SHAPES_UP.put(part, up);
@@ -101,23 +127,28 @@ public class LabyrinthPipeTroughBlock extends Block {
     }
 
     /** Model box x x0..x1, y y..y+1, z 0..16 (centre line east), turned like the blockstate turns the model. */
-    private static VoxelShape box(int x0, int x1, int y, Direction facing) {
+    private static VoxelShape box(int x0, int x1, int y, Direction facing) { return box(x0, x1, y, 0, 16, facing); }
+
+    /** Model box x x0..x1, y y..y+1, z z0..z1, turned like the blockstate turns the model. */
+    private static VoxelShape box(int x0, int x1, int y, int z0, int z1, Direction facing) {
         return switch (facing) {
-            case SOUTH -> Block.box(0, y, x0, 16, y + 1, x1);              // y=90: (x, z) -> (16 - z, x)
-            case WEST -> Block.box(16 - x1, y, 0, 16 - x0, y + 1, 16);     // y=180
-            case NORTH -> Block.box(0, y, 16 - x1, 16, y + 1, 16 - x0);    // y=270: (x, z) -> (z, 16 - x)
-            default -> Block.box(x0, y, 0, x1, y + 1, 16);
+            case SOUTH -> Block.box(16 - z1, y, x0, 16 - z0, y + 1, x1);
+            case WEST -> Block.box(16 - x1, y, 16 - z1, 16 - x0, y + 1, 16 - z0);
+            case NORTH -> Block.box(z0, y, 16 - x1, z1, y + 1, 16 - x0);
+            default -> Block.box(x0, y, z0, x1, y + 1, z1);
         };
     }
 
+
     public LabyrinthPipeTroughBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE).setValue(UPPER, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE).setValue(UPPER, false)
+                .setValue(COLLAR, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART, UPPER);
+        builder.add(FACING, PART, UPPER, COLLAR);
     }
 
     @Override
@@ -128,7 +159,8 @@ public class LabyrinthPipeTroughBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return (state.getValue(UPPER) ? SHAPES_UP : SHAPES).get(state.getValue(PART)).get(state.getValue(FACING));
+        boolean c = state.getValue(COLLAR);
+        return (state.getValue(UPPER) ? c ? SHAPES_UP_C : SHAPES_UP : c ? SHAPES_C : SHAPES).get(state.getValue(PART)).get(state.getValue(FACING));
     }
 
     @Override

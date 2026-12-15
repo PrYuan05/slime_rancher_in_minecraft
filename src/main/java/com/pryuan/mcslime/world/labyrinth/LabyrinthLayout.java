@@ -396,6 +396,10 @@ public final class LabyrinthLayout {
     public List<PipeJoint> pipeJoints() { return pipeJoints; }
     public List<PipeRun> pipes() { return pipes; }
 
+    /** Cells {x, y, z} whose pipe shell piece wears its brass collar (the sluices' slice at the wall): the generator sets it. */
+    private final List<int[]> pipeCollars = new ArrayList<>();
+    public List<int[]> pipeCollars() { return Collections.unmodifiableList(pipeCollars); }
+
     /**
      * A column of live fluid {x, z, yLo, yHi}: a spout's source in its pipe's mouth (or a statue's mouth) and the sheet
      * it pours, with what it pours into. The chunk generator schedules a fluid tick on every fluid cell in it, so the
@@ -1461,11 +1465,13 @@ public final class LabyrinthLayout {
      * wall, each pouring a waterfall; user: 「可以容下2*2的water的水管讓他外面可以直接包起水」): a great pipe whose 2 x 2
      * core is water and whose 4 x 4 shell is the pipe metal's half-pipe below and the same upside down above, so the
      * shell holds the water in and it runs out only at the mouth. {@code du} across from the core's first column,
-     * {@code dvm} forward of the mouth (0 the mouth, -1 the run, -2 its end in the wall), {@code dh} over the core's
-     * lower row. Forward of the mouth it is {@link #spoutChannel}'s trough and sheet. Null outside it.
+     * {@code dvm} forward of the mouth (1 the covered cell ahead of it, 0 the mouth, -1 the run, -2 its end in the wall),
+     * {@code dh} over the core's lower row; 2 the 2 x 2 sheet falling {@code drop} cells. Null outside it.
      */
     static Mat sluicePipe(Frame f, int du, int dvm, int dh, int drop) {
-        if (dvm >= 1) return spoutChannel(f, du, dvm, dh, drop, Mat.WATER, Mat.FALL_WATER);
+        // the cell forward of the mouth is covered too (user: 「水管出水那上方也可以給他蓋起來嗎? 記得還是要維持2*2」): the
+        // shell runs one more slice, and the 2 x 2 core pours off its end as a 2-wide, 2-tall sheet
+        if (dvm >= 2) return dvm == 2 && (du == 0 || du == 1) && dh <= 1 && dh >= -drop ? Mat.FALL_WATER : null;
         if (du < -1 || du > 2 || dh < -1 || dh > 2) return null;
         if (dvm <= -2) return Mat.CAVE_ROCK;                                 // sunk in the wall: a rock plug seals its end
         boolean in = du == 0 || du == 1, low = dh <= 0;
@@ -1517,6 +1523,11 @@ public final class LabyrinthLayout {
             // live from the pool to the core's upper row, which spills out of the mouth over the trough
             for (int u = sl[0]; u <= sl[0] + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(f, u, sl[1] - 2 - dv, F - 1, F + SLUICE_H + 1);
             channelGuard(f, sl[0] - 1, sl[0] + 2, sl[1] - 4, sl[1], F + SLUICE_H - 1, F + SLUICE_H + 2);   // no coral or decor on the pipe
+            // its brass collar (user: 「環貼管的變體模型」「環要更貼管」; SR2 7:41:09): the shell's slice just out of the wall
+            for (int du = -1; du <= 2; du++)
+                for (int dh = -1; dh <= 2; dh++)
+                    if (du < 0 || du > 1 || dh < 0 || dh > 1)
+                        pipeCollars.add(new int[]{f.x(sl[0] + du, sl[1] - 1), F + SLUICE_H + dh, f.z(sl[0] + du, sl[1] - 1)});
         }
         if (!lava) {
             int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
