@@ -26,6 +26,7 @@ public final class SlimeFace {
     static final float FACE_Z = 0.06f, LAYER_DZ = 0.012f;     // 每層拉開間距並配合 SubmitNodeCollector.order，確保不穿插
     static final int SEG_EYE = 12, SEG_MOUTH = 16, SEG_CAP = 6;
     static final float[] GLINT = rgb(0xFFFFFF), TOOTH = rgb(0xFFF3F6);
+    static final float[] QUANTUM_EYE_RIM = rgb(0xE88A12);   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
     // SR2 害羞：鼻樑上一條紅色斜線腮紅（所有物種共用）
     static final float[] BLUSH_BASE = rgb(0xFF6E8A), BLUSH_HATCH = rgb(0xF0304A);
     // 凹進去的嘴（使用者：「比較像是史萊姆下凹下去所以有一點深度，舌頭並沒有很明顯」）：
@@ -154,7 +155,8 @@ public final class SlimeFace {
                 .withLine(rgb(0x5A0A16));
         public static final Palette QUANTUM = create(
                 QUANTUM_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772))
-                .withLine(rgb(0x5A0A16));
+                .withLine(rgb(0x5A0A16))
+                .withEyes(rgb(0xFFF8B0), rgb(0xFFF8B0));   // SR2：量子史萊姆是發光的黃眼睛（發光見 build 的 glowEyes）
         public static final Palette DERVISH = create(
                 DERVISH_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0))
                 .withLine(rgb(0x5A0A16));
@@ -549,17 +551,6 @@ public final class SlimeFace {
             }
             return FaceParams.of(a);
         }
-        if (pal == Palette.QUANTUM) {        // 量子招牌：深褐大張嘴
-            float[] a = p.arr();
-            a[8] = 0f;
-            a[9] = -1.45f;
-            a[10] = Math.max(a[10], 3.45f);
-            a[12] = 0f;
-            a[13] = Math.max(a[13], 0.86f);
-            a[14] = 0.95f;
-            a[15] = Math.max(a[15], 0.65f);
-            return FaceParams.of(a);
-        }
         if (pal == Palette.FIRE) {           // 火焰：眼距窄、小點眼、小嘴／小 o 嘴
             float[] a = p.arr();
             a[0] *= 0.76f;
@@ -754,15 +745,33 @@ public final class SlimeFace {
                     lower[i] = P(lower[i][0], lower[i][1] - waveO * H * 0.2f * (1 - ts[i]) * k + waveO * 0.03f * w * (float) Math.sin(3 * ph) * k);
                 }
             }
+            if (!isCatMouth && waveO > 0.5f) {
+                // 餓：照使用者核可的設計稿（design_faces.py 的 HUNG 外形）——上緣兩個小鼓包像愛心、左邊較厚，
+                // 下緣中間偏右垂一滴口水。設計稿座標：眼距 80 px＝eyeGap，y 向下為正
+                float sc = p.eyeGap() / 80f * 1.05f;
+                int n = HUNG_UP.length;
+                float[][] hu = new float[n][], hl = new float[n][];
+                for (int i = 0; i < n; i++) {
+                    hu[i] = P(cx + HUNG_UP[i][0] * sc, cy - HUNG_UP[i][1] * sc);
+                    hl[i] = P(cx + HUNG_LO[i][0] * sc, cy - HUNG_LO[i][1] * sc);
+                }
+                upper = hu; lower = hl;
+                float[][] dr = new float[HUNG_DRIP_R.length][], dl = new float[HUNG_DRIP_L.length][];
+                for (int i = 0; i < dr.length; i++) {
+                    dr[i] = P(cx + HUNG_DRIP_R[i][0] * sc, cy - HUNG_DRIP_R[i][1] * sc);
+                    dl[i] = P(cx + HUNG_DRIP_L[i][0] * sc, cy - HUNG_DRIP_L[i][1] * sc);
+                }
+                fillBetween(m, L_MOUTH, dr, dl, wallOf(pal.mouthIn), 1);   // 口水：外圈是內壁的亮紅
+                float[][] ir = new float[dr.length][], il = new float[dl.length][];
+                for (int i = 0; i < dr.length; i++) {   // 內芯：往中線收 40%、底端提高一點
+                    float mx = (dr[i][0] + dl[i][0]) / 2, k = i == dr.length - 1 ? 0.75f : 0.6f;
+                    ir[i] = P(mx + (dr[i][0] - mx) * 0.45f, dr[i][1] + (cy - dr[i][1]) * (1 - k) * 0.25f);
+                    il[i] = P(mx + (dl[i][0] - mx) * 0.45f, dl[i][1] + (cy - dl[i][1]) * (1 - k) * 0.25f);
+                }
+                fillBetween(m, L_TONGUE, ir, il, pal.mouthIn, 1);
+                emitRecessedMouth(m, upper, lower, pal.mouthIn, 12 * sc);
+            } else
             emitRecessedMouth(m, upper, lower, pal.mouthIn, H);
-            if (clamp(p.mouthWave()) > 0.5f) {   // 餓：中間偏右垂一滴口水（連在嘴的下緣）
-                int di = Math.round(segMouth * 0.62f);
-                float dx = lower[di][0], dy = lower[di][1] + 0.08f;
-                float len = 0.55f + 0.35f * H;
-                float[][] drip = {P(dx, dy), P(dx + 0.02f, dy - len * 0.55f), P(dx + 0.04f, dy - len)};
-                stroke(m, L_MOUTH, drip, 0.30f, wallOf(pal.mouthIn), 1);
-                stroke(m, L_TONGUE, drip, 0.20f, pal.mouthIn, 1);
-            }
             float tg = 0f;   // 使用者要求：嘴裡不畫舌頭
             if (tg > 0.01f) {
                 int i0 = Math.round(segMouth * 0.2f), i1 = Math.round(segMouth * 0.8f), mid = segMouth / 2;
@@ -841,6 +850,11 @@ public final class SlimeFace {
             if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && p.blush() < 0.1f && eo > 0.5f)
                 ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.75f, e.ry * 1.55f, rgb(0xFFFFFF), 1f, lod ? 12 : 20, FEATHER * 0.5f);
             float[][] top = tb[0], bot = tb[1];
+            // 量子：黃色發光眼（整張臉由 SlimeBodyRenderer 用全亮光照畫，見 hasGlowEyes），外圈一圈柔和黃光；野化時照常用野化眼
+            final boolean glowEyes = pal == Palette.QUANTUM && fe < 0.5f;
+            final int eyeLayer = L_EYE;
+            if (glowEyes && eo > 0.05f && !(e.angry > 0.5f && eo > 0.35f))
+                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
             if (fe > 0.001f) {
                 float ry0 = p.eyeR() * 1.15f;
                 float[] sc = P(e.cx + side * SMOKE_DX * e.rx * fe, e.cy + SMOKE_DY * fe);
@@ -858,9 +872,9 @@ public final class SlimeFace {
             if (e.angry > 0.5f && fe < 0.05f && eo > 0.35f) {   // 生氣：斜的短眉線（SR2 Angry 沒有眼珠）；外側高、內側低
                 float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
                 float[][] dash = {P(ox, e.cy + 0.42f), P((ox + ix) / 2, e.cy + 0.12f), P(ix, e.cy - 0.18f)};
-                stroke(m, L_EYE, dash, p.lineW() * 1.55f, eyeInk, 1);
+                stroke(m, eyeLayer, dash, p.lineW() * 1.55f, eyeInk, 1);
             } else
-            fillBetween(m, L_EYE, top, bot, frame, 1);
+            fillBetween(m, eyeLayer, top, bot, frame, 1);
             if (fe > 0.02f) {
                 float la = 0.8f * clamp(fe / 0.3f);
                 int nl = lod ? 3 : 5;
@@ -895,6 +909,13 @@ public final class SlimeFace {
         }
         return m.quads;
     }
+
+    // 餓的嘴（設計稿 v3，使用者核可）：上緣／下緣取樣點（同樣的 x），單位＝設計稿像素，y 向下為正
+    static final float[][] HUNG_UP = {{-19,-3},{-17,-9},{-11,-12},{-5,-11},{-1,-9},{3,-11},{9,-12},{15,-10},{19,-5}};
+    static final float[][] HUNG_LO = {{-19,-3},{-17,4},{-11,7},{-5,8},{-1,8},{3,8},{9,8},{15,5.3f},{19,1}};
+    // 口水：右緣、左緣（由上往下，最後一點相同＝尖端圓底）
+    static final float[][] HUNG_DRIP_R = {{9,7},{8,13},{7,17},{5,19}};
+    static final float[][] HUNG_DRIP_L = {{1,7},{2.5f,12},{3,17},{5,19}};
 
     static float[] wallOf(float[] in) { return new float[]{Math.min(1, in[0] * 1.6f + 0.04f), Math.min(1, in[1] * 1.6f + 0.06f), Math.min(1, in[2] * 1.6f + 0.06f)}; }
 
