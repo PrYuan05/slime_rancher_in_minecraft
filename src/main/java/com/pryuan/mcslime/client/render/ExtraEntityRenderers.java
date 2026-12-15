@@ -207,10 +207,23 @@ public final class ExtraEntityRenderers {
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.ROCK) { spY = 1.05F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
+                final boolean mosaicG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+                if (mosaicG) {
+                    // Mosaic Gordo：和小 Mosaic 同一套玻璃磁磚殼＋暖色果凍（MosaicGlass）
+                    final SlimeBodyMesh.Params mosaicP = state.shellParams;
+                    final float[] mosaicCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                    final int jellyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);
+                    collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> MosaicGlass.emitJelly(pose, vc, mosaicP, jellyLight, overlay, null));
+                    collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
+                                    bodyLight, overlay, 1.0F, 1.0F));
+                } else {
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+                }
                 if (twinG && state.twinBlend > 0.01F) {
                     final float tb = state.twinBlend;
                     collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
@@ -233,8 +246,10 @@ public final class ExtraEntityRenderers {
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
+                if (!mosaicG) {   // Mosaic：光澤由玻璃磁磚自己的高光負責
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
+                }
 
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
