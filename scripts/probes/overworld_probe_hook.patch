@@ -1,0 +1,15 @@
+diff --git a/src/devClient/java/com/pryuan/mcslime/client/StageCaptureHelper.java b/src/devClient/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+index e29aac13..cfb6c24d 100644
+--- a/src/devClient/java/com/pryuan/mcslime/client/StageCaptureHelper.java
++++ b/src/devClient/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+@@ -8452,6 +8452,10 @@ public final class StageCaptureHelper {
+         // 2. low oblique over the spot
+         if (local == 410) setCamera(server, x + 0.5, 125.0, z + 70.5, 180.0F, 28.0F);
+         if (local == 600) grab(mc, name + "_oblique.png");
++        // 主世界地形 session：高度圖和生態系探測（[OwProbe]）
++        if (local == 604) server.execute(() -> OverworldProbe.spot(server.overworld(), name, x, z));
++        if (t == 20 && System.getenv("MCSLIME_OW_PROBE") != null) server.execute(() -> OverworldProbe.biomeSource(server.overworld()));
++        if (local == 805 && System.getenv("MCSLIME_OW_FLUIDS") != null) server.execute(() -> OverworldProbe.fluids(server.overworld(), name, x, z + 40, 96));
+         // diagnostic: what does vegetation stand on? logs plant-on-plant / plant-on-leaves stacks and surface mix
+         if (local == 605) server.execute(() -> {
+             ServerLevel level = server.overworld();
