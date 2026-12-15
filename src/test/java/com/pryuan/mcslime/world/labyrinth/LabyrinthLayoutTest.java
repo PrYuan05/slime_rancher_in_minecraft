@@ -312,6 +312,39 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /**
+     * The Lava Depths' spouts are great pipes (user: 「溶岩噴口改大水管」): a 4 x 4 shell of half-pipes round a 2 x 2 of
+     * lava, a brass collar at the wall; and nothing that burns lies within 4 of any live lava (coordinator: no ruby
+     * grass, ember fungus, wood, leaves or wool-like decor where it could catch).
+     */
+    @Test
+    void lavaSpoutsAreGreatPipesAndNothingBurnsNearThem() {
+        int lavaCored = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (!r.core()) continue;
+            int[] q = r.at(r.mouth(), 0, 0);
+            if (s.at(q[0], q[1], q[2]) == Mat.LAVA) lavaCored++;
+        }
+        assertEquals(2, lavaCored, "the arrival's and the hub's lava spouts are cored great pipes");
+        java.util.Set<String> burns = java.util.Set.of("LOG", "LEAVES", "FLOWER_LEAVES", "WISTERIA", "WISTERIA_TOP", "AZALEA_FLOWERING",
+                "SHORT_GRASS", "FERN", "MOSS", "MOSS_CARPET", "FLAME_GRASS", "EMBER_FUNGUS", "WART", "RAINBOW_GRASS");
+        java.util.function.Predicate<Mat> burnable = m -> m != null && (burns.contains(m.name()) || m.name().startsWith("VINE_")
+                || m.name().endsWith("_FLOWER") || m.name().startsWith("FLOWER_") || m.name().startsWith("SHELF_FUNGUS"));
+        java.util.List<String> near = new java.util.ArrayList<>();
+        int cells = 0;
+        for (int[] c : layout.liveFluids()) for (int y = c[2]; y <= c[3]; y++) {
+            Mat m = s.at(c[0], y, c[1]);
+            if (m != Mat.LAVA && m != Mat.FALL_LAVA) continue;
+            cells++;
+            for (int dx = -4; dx <= 4; dx++) for (int dy = -4; dy <= 4; dy++) for (int dz = -4; dz <= 4; dz++) {
+                Mat b = s.at(c[0] + dx, y + dy, c[1] + dz);
+                if (burnable.test(b)) near.add(b + "@" + (c[0] + dx) + "," + (y + dy) + "," + (c[1] + dz));
+            }
+        }
+        assertTrue(cells > 40, "live lava cells checked: " + cells);
+        assertTrue(near.isEmpty(), "burnable blocks within 4 of live lava: " + near.stream().distinct().limit(20).toList());
+    }
+
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     private static boolean solid(Mat m) {
@@ -488,8 +521,9 @@ class LabyrinthLayoutTest {
             if (over) overLava++;
             if (pass(s.at(top[0], top[1] + 1, top[2])) && pass(s.at(top[0], top[1] + 2, top[2]))) walkable++;
         }
+        // a great pipe now (user: 「溶岩噴口改大水管」): count the slices with open air over the shell's top
         for (int i = 0; i < spout.len(); i++) {
-            int[] p = spout.at(i, 0, 1);
+            int[] p = spout.at(i, 0, 3);
             Mat here = s.at(p[0], p[1], p[2]);
             if (here == null || here == Mat.AIR) spoutAir++;
         }
@@ -2105,7 +2139,7 @@ class LabyrinthLayoutTest {
         int great = 0, water = 0, shell = 0;
         Map<Long, Module> decor = decorCells();
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (!r.core()) continue;
+            if (!r.core() || LabyrinthZone.at(r.x(), r.z()) == LabyrinthZone.LAVA) continue;   // the Lava Depths' great pipes: their own test
             great++;
             assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(r.x(), r.z()), "a sluice in the Waterworks: " + r);
             assertTrue(r.mouth() == 0 || r.mouth() == r.len() - 1, "the mouth at an end: " + r);
