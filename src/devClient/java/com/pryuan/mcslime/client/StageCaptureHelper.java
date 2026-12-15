@@ -7045,6 +7045,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("zone", arg -> zoneShots(arg));
         SHOT_SETS.put("strand", arg -> strandShots());
         SHOT_SETS.put("strand_doors", arg -> strandDoorShots());
+        SHOT_SETS.put("pipe_rings", arg -> pipeRingShots());
         SHOT_SETS.put("hopbeam", arg -> hopBeamShots());   // L6: the deck chain's beam puzzle, before and solved
         SHOT_SETS.put("decor", arg -> decorShots());   // the Waterworks' shelf fungus, hanging kelp and swirl medallions
         SHOT_SETS.put("sluice", arg -> sluiceShots());   // the Waterworks' great sluice pipes, water in a 4 x 4 shell
@@ -7140,6 +7141,13 @@ public final class StageCaptureHelper {
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /** The Waterworks arrival cave's east wall and its sluices, the same angles before and after their brass rings (MCSLIME_SHOT_SETS=pipe_rings). */
+    private static void pipeRingShots() {
+        l1Shots = new double[][]{lookAt(-149.5, 89.5, 436.5, -129, 86, 436.5), lookAt(-137.5, 88.62, 414.5, -130, 86, 446),
+                lookAt(-137.5, 88.62, 458.5, -130, 86, 428)};
+        l1Names = new String[]{"pr_wall_wide", "pr_wall_from_north", "pr_wall_from_south"};
     }
 
     private static void sluiceShots() {
