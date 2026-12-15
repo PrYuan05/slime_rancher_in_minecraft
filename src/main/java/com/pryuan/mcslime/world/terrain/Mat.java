@@ -71,7 +71,9 @@ public enum Mat {
     // Starlight's 2×2 big lily pad, one entry per quarter (north-west, north-east, south-west, south-east)
     LILY_PAD_BIG_NW(false), LILY_PAD_BIG_NE(false), LILY_PAD_BIG_SW(false), LILY_PAD_BIG_SE(false),
     // Powderfall's snow drifts: snow layers 4 and 6 high banked against a one-block step, so the stairs read as a slope
-    SNOW_DRIFT(false), SNOW_DRIFT_HIGH(false);
+    SNOW_DRIFT(false), SNOW_DRIFT_HIGH(false),
+    // Starlight's red vines on the giant wall (vanilla weeping vines: the hanging stem, and its tip at the bottom)
+    SS_RED_VINE(false), SS_RED_VINE_TIP(false);
 
     private final boolean solid;
 

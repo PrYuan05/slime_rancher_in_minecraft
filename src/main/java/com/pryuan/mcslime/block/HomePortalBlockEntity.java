@@ -45,7 +45,8 @@ public class HomePortalBlockEntity extends BlockEntity {
 
     static void serverTick(ServerLevel sl, BlockPos pos, HomePortalBlockEntity be) {
         long now = sl.getGameTime();
-        for (ServerPlayer sp : sl.players()) {
+        // a copy: sending a player to another dimension takes them out of this level's list mid-loop
+        for (ServerPlayer sp : java.util.List.copyOf(sl.players())) {
             if (sp.isSpectator() || sp.getBlockX() != pos.getX() || sp.getBlockZ() != pos.getZ()
                     || Math.abs(sp.getY() - (pos.getY() + 1)) > 0.6) continue;
             int t = PortalNetwork.step(sp, "home:" + pos.toShortString(), now);

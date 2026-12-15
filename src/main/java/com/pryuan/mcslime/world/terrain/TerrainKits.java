@@ -2876,11 +2876,16 @@ public final class TerrainKits {
                     if (hasRift() && riftEdge(fx, fz) < 4) continue;
                     long id = cell * 2 + axis;
                     for (int row = 0; row < rows; row++) {
-                        if (hash(0x5701L, (int) id, row) > 0.3) continue;   // about one stone in three stands proud
+                        double ph = hash(0x5701L, (int) id, row);
+                        if (ph > 0.45) continue;   // about one stone in two stands proud, by 1 to 3 blocks (SR2's jumbled blocks)
                         Mat tone = stoneTone(id, row);
-                        double cy = base + row * STONE_H + STONE_H / 2.0, al = STONE_LEN / 2 - 0.45, ac = 1.6;
+                        double cy = base + row * STONE_H + STONE_H / 2.0, al = STONE_LEN / 2 - 0.45, ac = 1.2 + 4 * ph;
                         s.add(Shape.superquadric(runX ? cu : fx - 0.2, cy, runX ? fz - 0.2 : cu, runX ? al : ac, STONE_H / 2.0 - 0.35,
                                 runX ? ac : al, 5, 5, 0, 0), c -> tone, 0);
+                        if (row > 0 && hash(0x5705L, (int) id, row) < 0.18) {   // a few carry a round hole in their face
+                            double off = hash(0x5706L, (int) id, row) * 6 - 3, out = ac + 0.2;
+                            s.carve(Shape.sphere(runX ? cu + off : fx - 0.2 - out, cy, runX ? fz - 0.2 - out : cu + off, 1.7));
+                        }
                     }
                     if (rows > 0) {   // the crown: a round-topped slab on every section, of uneven height
                         double worn = crownDecay(cx, cz), hh = hash(0x5702L, (int) id, rows);
@@ -2923,8 +2928,9 @@ public final class TerrainKits {
          * sunk in the platform; inside the smallest ring the wall is cut back 4 blocks into a round recess.
          */
         void ringGate(Sculpt s, double fx, double fz, double nx, double nz, double yaw, long id) {
-            double base = wallBase(), cy = base + 4;
-            double[][] rings = {{16, 3.2, 3}, {12.6, 2.8, 1.5}, {9.6, 2.4, 0}};   // radius, thickness, how far in front of the face
+            double base = wallBase(), cy = base + 6;
+            // SR2's gate rings are the wall's boldest shape: big, each ring standing well proud of the one inside it
+            double[][] rings = {{21, 3.6, 4.5}, {16.5, 3.2, 2.2}, {12.4, 2.6, 0}};   // radius, thickness, how far in front of the face
             double ca = Math.cos(yaw), sa = Math.sin(yaw);
             for (int i = 0; i < rings.length; i++) {
                 double R = rings[i][0], t = rings[i][1], off = rings[i][2];
@@ -2945,10 +2951,10 @@ public final class TerrainKits {
                 }, 0);
             }
             double rx = fx + nx, rz = fz + nz, floorY = Math.floor(base) + 1;
-            s.carve(new Shape(rx, cy, rz, yaw, 0, 10, 9, 10) {
+            s.carve(new Shape(rx, cy, rz, yaw, 0, 12, 11, 12) {
                 @Override
                 protected double local(double lx, double ly, double lz) {
-                    return Math.max(Math.max(Math.hypot(lz, ly) - 8.2, Math.abs(lx) - 3), floorY - (cy + ly));
+                    return Math.max(Math.max(Math.hypot(lz, ly) - 10.6, Math.abs(lx) - 3), floorY - (cy + ly));
                 }
             });
         }
@@ -3101,12 +3107,14 @@ public final class TerrainKits {
                 WallCell w = wallCell(c.x + 0.5, c.z + 0.5);
                 int row = stoneRow(c.y);
                 double fy = c.y - wallBase() - row * STONE_H, fa = (w.runX() ? c.x : c.z) - w.start();
-                if (fy < 1) return Mat.SS_RUIN_SEAM;   // each section a stack of stones, seams between
+                long id = w.cell() * 2 + (w.runX() ? 0 : 1);
+                // SR2's stones meet in soft pale joints; only about one stone in four keeps a dark seam
+                Mat seam = hash(0x5EA1L, (int) id, row) < 0.25 ? Mat.SS_RUIN_SEAM : Mat.SS_RUIN_PALE;
+                if (fy < 1) return seam;   // each section a stack of stones, seams between
                 if (fa < 1) {   // the joint with the section before, unless this end stands out on its own past a step
                     double bx = c.x + 0.5 - (w.runX() ? 1 : 0), bz = c.z + 0.5 - (w.runX() ? 0 : 1);
-                    if (Math.abs(wallCell(bx, bz).d()) <= WALL_HALF) return Mat.SS_RUIN_SEAM;
+                    if (Math.abs(wallCell(bx, bz).d()) <= WALL_HALF) return seam;
                 }
-                long id = w.cell() * 2 + (w.runX() ? 0 : 1);
                 if (Math.abs(w.d()) > WALL_HALF - 1.2 && carvedCell(id, row, fa, fy)) return Mat.SS_RUIN_CARVING;   // on the faces only
                 Mat tone = stoneTone(id, row);
                 return fy >= STONE_H - 1 ? Mat.SS_RUIN_PALE : tone;   // the lit, bevelled top edge of every stone
@@ -3131,6 +3139,8 @@ public final class TerrainKits {
         }
 
         Mat grass(Sculpt.Cell c) {
+            // SR2: the walk up to the giant wall runs on blue-violet grass through the pink
+            if (ROUTE_A && laid && Math.hypot(c.x, c.z) > wallR - 170 && routeDist(c.x + 0.5, c.z + 0.5) < ROUTE_HALF_WIDTH + 2) return Mat.SS_BLUE_GRASS;
             return pink(c.x, c.z) ? Mat.SS_PINK_GRASS : Mat.SS_BLUE_GRASS;
         }
 
@@ -3552,6 +3562,7 @@ public final class TerrainKits {
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
             CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)) - 1.5;
             if (ROUTE_A) skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, this::sr2Cave);
+            if (ROUTE_A) redVines(s);
 
             if (!Double.isNaN(heartX)) {
                 if (Math.abs(heartX - (s.x0 + s.x1) * 0.5) < 60 && Math.abs(heartZ - (s.z0 + s.z1) * 0.5) < 60) {
@@ -3737,6 +3748,36 @@ public final class TerrainKits {
                 double rad = range(r, 2.6, 3.6);
                 sc.stamp(Shape.wobble(Shape.sphere(tip[0], tip[1] + rad * 0.7, tip[2], rad), n2, 4, 0.5), leaves(tip[0], tip[2]), false);
             });
+        }
+
+        /**
+         * SR2's red vines draped over the giant wall's blocks: from the underside of a proud stone or the crown, 3-9
+         * blocks down the face, ending in a tip. Only from a solid ruin block, never into anything solid, never over
+         * the routes, the rift's garden or room, and always ending 3 clear blocks above the ground below.
+         */
+        void redVines(Sculpt s) {
+            double cxw = (s.x0 + s.x1) * 0.5, czw = (s.z0 + s.z1) * 0.5;
+            if (Math.abs(Math.hypot(cxw, czw) - wallR) > Math.hypot(s.x1 - s.x0, s.z1 - s.z0) * 0.5 + 40) return;
+            int base = (int) Math.floor(wallBase());
+            for (int x = s.x0; x <= s.x1; x++) for (int z = s.z0; z <= s.z1; z++) {
+                if (rimArc(x, z) < 0.05 || Math.abs(wallCell(x + 0.5, z + 0.5).d()) > WALL_HALF + 6) continue;
+                if (keepClear(x, z) || (hasRift() && riftEdge(x + 0.5, z + 0.5) < 6)) continue;
+                int floor = (int) Math.floor(plain(x, z));
+                for (int y = base + 8; y < s.height - 1; y++) {
+                    Mat m = s.get(x, y, z);
+                    if (m != Mat.SS_RUIN && m != Mat.SS_RUIN_PALE && m != Mat.SS_RUIN_ROSE) continue;
+                    if (s.get(x, y - 1, z) != Mat.AIR || hash(0x7E1AL, x * 31 + y, z) > 0.14) continue;
+                    int len = 3 + (int) Math.floor(hash(0x7E1BL, x, z * 31 + y) * 7);
+                    int bottom = y - len;
+                    if (bottom - floor < 4) bottom = floor + 4;   // three clear blocks under the tip
+                    if (bottom >= y) continue;
+                    boolean clear = true;
+                    for (int v = y - 1; v >= bottom - 1 && clear; v--) clear = s.get(x, v, z) == Mat.AIR;
+                    if (!clear) continue;
+                    for (int v = y - 1; v > bottom; v--) s.set(x, v, z, Mat.SS_RED_VINE);
+                    s.set(x, bottom, z, Mat.SS_RED_VINE_TIP);
+                }
+            }
         }
 
         /** Curved trunk with antler-like branches ending in flat fan crowns, each coloured by its side of the line. */

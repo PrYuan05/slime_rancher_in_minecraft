@@ -221,7 +221,8 @@ public class StoryPortalBlockEntity extends BlockEntity {
     /** Route A dwell: players standing on this pad for 1.5 s are sent; the particles thicken as the time runs. */
     private void dwellTick(ServerLevel sl, BlockPos pos) {
         long now = sl.getGameTime();
-        for (net.minecraft.server.level.ServerPlayer sp : sl.players()) {
+        // a copy: sending a player to another dimension takes them out of this level's list mid-loop
+        for (net.minecraft.server.level.ServerPlayer sp : java.util.List.copyOf(sl.players())) {
             if (sp.isSpectator() || sp.getBlockX() != pos.getX() || sp.getBlockZ() != pos.getZ()
                     || Math.abs(sp.getY() - (pos.getY() + 1)) > 0.6) continue;
             if (!com.pryuan.mcslime.world.archipelago.PortalNetwork.unlockedFor(sp, unlockFlag, true)) {

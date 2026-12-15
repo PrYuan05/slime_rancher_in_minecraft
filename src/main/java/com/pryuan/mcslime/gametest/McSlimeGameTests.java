@@ -1187,6 +1187,10 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         event.registerTest(McSlimeMod.id("gordo_nbt_keeps_species"), new FunctionGameTestInstance(FN_GORDO_NBT_KEEPS_SPECIES.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // a player standing on a home portal is sent to their other one without a crash (the tick iterated the
+        // level's player list; across dimensions the teleport took the player out of it mid-loop: checked in game)
+        event.registerTest(McSlimeMod.id("home_portal_teleport"), new FunctionGameTestInstance(FN_HOME_PORTAL_TELEPORT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2790,5 +2794,35 @@ public final class McSlimeGameTests {
             helper.fail("a plain summoned Gordo is not Pink"); return;
         }
         helper.succeed();
+    }
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HOME_PORTAL_TELEPORT =
+            TEST_FUNCTIONS.register("home_portal_teleport", () -> McSlimeGameTests::testHomePortalTeleport);
+
+    /**
+     * Two home portals of one player: standing on one for the dwell sends them to the other, the tick going on over
+     * the level's player list without a crash. (A connected mock player cannot log in here, the mod's sync payloads
+     * refuse its unconfigured channel; a fake player is only moved, never across dimensions, so this is the same
+     * dimension; the cross-dimension send was walked in game.)
+     */
+    private static void testHomePortalTeleport(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestHomePortal"));
+        level.addNewPlayer(sp);
+        var block = McSlimeBlocks.HOME_PORTAL.get();
+        var state = block.defaultBlockState();
+        BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2)), b = helper.absolutePos(new BlockPos(9, 1, 9));
+        for (BlockPos p : new BlockPos[]{a, b}) {
+            level.setBlock(p, state, 3);
+            block.setPlacedBy(level, p, state, sp, ItemStack.EMPTY);
+        }
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        sp.setPos(a.getX() + 0.5, a.getY() + 1.0, a.getZ() + 0.5);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(sp.blockPosition().equals(b.above()), "the player was not sent to the other home portal (at " + sp.blockPosition() + ")");
+            level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        });
     }
 }
