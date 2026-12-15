@@ -220,6 +220,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("trait_stone".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -434,6 +436,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("trait_stone".equals(CAPTURE_STAGE)) {
+            tickStageTraitStone(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -2457,6 +2461,71 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
         } else if (ph == 78) {
             grab(mc, "trait_" + id + "_gordo.png");
+        }
+    }
+
+    // 材質 session：Ringtail 石化（MCSLIME_CAPTURE_STAGE=trait_stone）。正午太陽下：
+    // 中間一隻直接設成石像（拍正面、斜前、側面、背面、上方）；x=5 一隻有 AI 的在太陽下慢慢變石頭（拍 3 個階段）；
+    // z=-14 一隻 Ringtail Gordo（有 AI 才會石化）。
+    private static void tickStageTraitStone(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) setTime(server, 6000);
+        if (t == 20) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var type = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
+                spawnStudioSlime(lv, type, 0.0, groundY, 0.0, SlimeExpression.SLEEPING);
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 1, -1, 1, gy + 2, 1))) e.setPetrified(true);
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (t == 40) {
+            grab(mc, "stone_ringtail_front.png");
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (t == 50) {
+            grab(mc, "stone_ringtail_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 60) {
+            grab(mc, "stone_ringtail_side.png");
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 70) {
+            grab(mc, "stone_ringtail_back.png");
+            setCamera(server, 0.0, gy + 1.4, 1.3, 180.0F, 60.0F);
+        } else if (t == 80) {
+            grab(mc, "stone_ringtail_top.png");
+            server.execute(() -> {   // 變石頭的過程：有 AI 的一隻放在 x=5，鏡頭從斜前方看
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 1, -1, 1, gy + 2, 1))) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL).create(lv, EntitySpawnReason.COMMAND);
+                if (s != null) {
+                    s.setPos(5.0, groundY, 0.0);
+                    s.setYRot(0.0F); s.setYBodyRot(0.0F); s.setYHeadRot(0.0F);
+                    var spd = s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    if (spd != null) spd.setBaseValue(0.0);   // 留在鏡頭裡
+                    lv.addFreshEntity(s);
+                }
+            });
+            setCamera(server, 6.4, gy - 0.6, 1.9, 145.0F, 12.0F);
+        } else if (t == 82 || t == 102 || t == 122 || t == 158) {   // 鏡頭跟著那隻會跳的史萊姆
+            var ents = server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-1, gy - 2, -12, 16, gy + 4, 12));
+            if (!ents.isEmpty()) {
+                var e = ents.get(0);
+                setCamera(server, e.getX() + 1.4, gy - 0.6, e.getZ() + 1.9, 145.0F, 12.0F);
+            }
+        } else if (t == 84 || t == 104 || t == 124 || t == 160) {
+            grab(mc, "stone_ringtail_turn" + (t - 80) + ".png");
+            if (t == 160) setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (t == 175) {
+            grab(mc, "stone_ringtail_gordo.png");
+        } else if (t == 180) {
+            mc.stop();
         }
     }
 

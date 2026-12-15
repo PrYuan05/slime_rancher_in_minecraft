@@ -232,9 +232,9 @@ public final class ExtraEntityRenderers {
                 }
                 if (state.petrifyProg > 0.02F) {
                     final float coat = state.petrifyProg;
-                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
                             (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
-                                    0F, 0F, 0F, 1.012F, 0.86F, 0.88F, 0.92F, Math.min(1.0F, coat * coat * 1.15F)));
+                                    0F, 0F, 0F, 1.012F, 1F, 1F, 1F, Math.min(1.0F, coat * coat * 1.15F)));
                 }
                 if (bodyStyle.hasHoneycombCrown()) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
