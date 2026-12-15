@@ -218,6 +218,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("mosaic_look".equals(CAPTURE_STAGE) || "mosaic_largos".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
+            } else if ("trait_look".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -430,6 +432,8 @@ public final class StageCaptureHelper {
             tickStageFacesAll(mc, server, t);
         } else if ("mosaic_look".equals(CAPTURE_STAGE)) {
             tickStageMosaicLook(mc, server, t);
+        } else if ("trait_look".equals(CAPTURE_STAGE)) {
+            tickStageTraitLook(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -2381,6 +2385,78 @@ public final class StageCaptureHelper {
             setCamera(server, 10.4, gy + 0.2, 4.2, 180.0F, 6.0F);
         } else if (ph == 24) {
             grab(mc, "faces_" + sp.getId() + tag + "_b.png");
+        }
+    }
+
+    // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
+    // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
+    private static void tickStageTraitLook(Minecraft mc, IntegratedServer server, int t) {
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");
+        String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
+        final int STEP = 90, T0 = 20;
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        String id = sp.getId() + tag;
+        double gy = groundY;
+        if (ph > 2) server.execute(() -> {   // 表情固定成平常，拍出來才能逐版比較
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
+        });
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                com.pryuan.mcslime.slime.SlimeSpecies P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{sp, P}, {P, sp}};
+                for (int i = 0; i < pairs.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null || pairs[i][0] == pairs[i][1]) continue;
+                    lg.setSpecies(pairs[i][0]);
+                    lg.setSecondarySpecies(pairs[i][1]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);   // 座標是腳的位置，眼睛高 1.62
+        } else if (ph == 16) {
+            grab(mc, "trait_" + id + "_front.png");
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (ph == 26) {
+            grab(mc, "trait_" + id + "_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (ph == 36) {
+            grab(mc, "trait_" + id + "_side.png");
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (ph == 46) {
+            grab(mc, "trait_" + id + "_back.png");
+            setCamera(server, 0.0, gy + 1.4, 1.3, 180.0F, 60.0F);
+        } else if (ph == 56) {
+            grab(mc, "trait_" + id + "_top.png");
+            setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+        } else if (ph == 66) {
+            grab(mc, "trait_" + id + "_largo.png");
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (ph == 78) {
+            grab(mc, "trait_" + id + "_gordo.png");
         }
     }
 

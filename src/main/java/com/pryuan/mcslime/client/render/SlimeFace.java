@@ -26,7 +26,10 @@ public final class SlimeFace {
     static final float FACE_Z = 0.06f, LAYER_DZ = 0.012f;     // 每層拉開間距並配合 SubmitNodeCollector.order，確保不穿插
     static final int SEG_EYE = 12, SEG_MOUTH = 16, SEG_CAP = 6;
     static final float[] GLINT = rgb(0xFFFFFF), TOOTH = rgb(0xFFF3F6);
-    static final float[] QUANTUM_EYE_RIM = rgb(0xE88A12);   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
+    static final float[] QUANTUM_EYE_RIM = rgb(0xE88A12);
+    // SR2 Hunter：杏仁形貓眼（外眼角上揚、上緣較平、下緣較圓）＋直立的深棕細長瞳孔
+    static final float[] HUNTER_PUPIL = rgb(0x3E1E10);
+    static final float CAT_TILT = 0.24f, CAT_TOP_POW = 1.0f, CAT_BOT_POW = 0.7f, CAT_RX = 1.45f;   // 使用者：眼睛拉長一點   // SR2 量子：淡檸檬黃眼睛外一圈金橘色
     // SR2 害羞：鼻樑上一條紅色斜線腮紅（所有物種共用）
     static final float[] BLUSH_BASE = rgb(0xFF6E8A), BLUSH_HATCH = rgb(0xF0304A);
     // 凹進去的嘴（使用者：「比較像是史萊姆下凹下去所以有一點深度，舌頭並沒有很明顯」）：
@@ -60,6 +63,9 @@ public final class SlimeFace {
     public static final int L_RING0 = 7, L_RING4 = L_RING0 + 4, L_GLINT = L_RING0 + 5;
 
     /** 全亮（FULL_BRIGHT）的層：野化光環與反光點，晚上也會亮。 */
+    /** 模型空間裡「朝上」的 y 方向（身體是倒著畫再翻正的話這裡是 -1）。 */
+    static final float LIT_UP_Y = -1f;
+
     public static boolean emissive(int layer) { return layer >= L_RING0 && layer <= L_GLINT; }
 
     /** 1×1 白色貼圖；顏色全部放在頂點色。 */
@@ -148,7 +154,7 @@ public final class SlimeFace {
                 CRYSTAL_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF))
                 .withLine(rgb(0x5A0A16));
         public static final Palette HUNTER = create(
-                HUNTER_BODY, rgb(0xF6E462), rgb(0x6E0812), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462))
+                HUNTER_BODY, rgb(0xFFEC52), rgb(0x6E0812), rgb(0x212438), rgb(0xE87C78), rgb(0xFFEC52))
                 .withLine(rgb(0xC81828));   // 使用者：Hunter 是紅色 w 貓嘴（SR2）
         public static final Palette FIRE = create(
                 FIRE_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38))
@@ -416,6 +422,13 @@ public final class SlimeFace {
 
     public static void emitLayers(PoseStack.Pose pose, VertexConsumer vc, int light, List<float[]> quads,
                                   int minLayer, int maxLayer, Surface surface, boolean twoSided) {
+        emitLayers(pose, vc, light, quads, minLayer, maxLayer, surface, twoSided, false);
+    }
+
+    /** litUp：這幾層用朝上的法線（遊戲的方向光照最亮），給要「發光」的眼睛用（Hunter 的亮黃貓眼）。 */
+    public static void emitLayers(PoseStack.Pose pose, VertexConsumer vc, int light, List<float[]> quads,
+                                  int minLayer, int maxLayer, Surface surface, boolean twoSided, boolean litUp) {
+        final float upY = LIT_UP_Y;
         float[] m = new float[3];
         for (float[] q : quads) {
             int layer = (int) q[0];
@@ -423,6 +436,10 @@ public final class SlimeFace {
             float z = FACE_Z + layer * LAYER_DZ;
             boolean glint = emissive(layer);
             int lt = glint ? LightCoordsUtil.FULL_BRIGHT : light;
+            // litUp：遊戲的光照會隨四邊形繞向翻轉法線，所以依每塊的繞向挑「朝上」的那一邊（左右眼繞向相反）
+            float area = 0f;
+            if (litUp) for (int v = 0; v < 4; v++) { int a0 = 1 + v * 6, a1 = 1 + ((v + 1) % 4) * 6; area += q[a0] * q[a1 + 1] - q[a1] * q[a0 + 1]; }
+            float ny = glint ? 1 : (litUp ? (area < 0 ? upY : -upY) : 0);
             // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖
             float ext = 0f;
             for (int v = 1; v < 4; v++) {
@@ -440,7 +457,7 @@ public final class SlimeFace {
                       .setUv(0.5f, 0.5f)
                       .setOverlay(OverlayTexture.NO_OVERLAY)
                       .setLight(lt)
-                      .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+                      .setNormal(pose, 0, ny, glint || litUp ? 0 : -1);
                 }
                 continue;
             }
@@ -465,7 +482,7 @@ public final class SlimeFace {
                               .setUv(0.5f, 0.5f)
                               .setOverlay(OverlayTexture.NO_OVERLAY)
                               .setLight(lt)
-                              .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+                              .setNormal(pose, 0, ny, glint || litUp ? 0 : -1);
                         }
                     }
                 }
@@ -841,7 +858,8 @@ public final class SlimeFace {
             // 沒有嘴的史萊姆餓了（SR2 Starving）：一眼睜、一眼 ^ 閉
             FaceParams pe = p;
             if (noMouth && clamp(p.mouthWave()) > 0.5f && side > 0) { float[] wa = p.arr(); wa[1] = 0f; wa[2] = 0.8f; pe = FaceParams.of(wa); }
-            Eye e = new Eye(pe, side);
+            final boolean catEye = pal == Palette.HUNTER;
+            Eye e = new Eye(pe, side, catEye);
             float fe = e.fe;
             float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
             float[] frame = lerp3(eyeInk, pal.get(Palette.FRAME), fe);
@@ -873,8 +891,26 @@ public final class SlimeFace {
                 float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
                 float[][] dash = {P(ox, e.cy + 0.42f), P((ox + ix) / 2, e.cy + 0.12f), P(ix, e.cy - 0.18f)};
                 stroke(m, eyeLayer, dash, p.lineW() * 1.55f, eyeInk, 1);
-            } else
+            } else {
             fillBetween(m, eyeLayer, top, bot, frame, 1);
+            // Hunter 貓眼：直立的細長瞳孔（兩端尖的橄欖形）；閉眼、野化、生氣時不畫
+            if (catEye && fe < 0.05f && e.close < 0.35f && eo > 0.3f) {
+                float ph = e.ry * 0.88f, pw = e.rx * 0.30f;
+                float y0 = e.cy - ph, y1 = e.cy + ph;
+                if (e.angry > 0) y1 = Math.min(y1, e.lid(e.cx) - 0.05f);
+                if (y1 - y0 > 0.12f) {
+                    int n = lod ? 5 : 10;
+                    float ym = (y0 + y1) / 2, hh = (y1 - y0) / 2;
+                    float[][] pts = new float[2 * n][];
+                    for (int i = 0; i < n; i++) {
+                        float t = -1 + 2f * i / (n - 1), w2 = pw * (1 - t * t);
+                        pts[i] = P(e.cx + w2, ym + hh * t);
+                        pts[2 * n - 1 - i] = P(e.cx - w2, ym + hh * t);
+                    }
+                    blob(m, L_RING0, P(e.cx, ym), pts, HUNTER_PUPIL, 1f, 1f, FEATHER * 0.5f);
+                }
+            }
+            }
             if (fe > 0.02f) {
                 float la = 0.8f * clamp(fe / 0.3f);
                 int nl = lod ? 3 : 5;
@@ -904,6 +940,7 @@ public final class SlimeFace {
                 }
             }
             float r = p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
+            if (catEye) r *= 1.5f;
             if (r > 0.005f)
                 ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);
         }
@@ -945,12 +982,15 @@ public final class SlimeFace {
         final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidW;
         float lidD, angry;
         final int side;
-        Eye(FaceParams p, int side) {
+        final boolean cat;
+        Eye(FaceParams p, int side) { this(p, side, false); }
+        Eye(FaceParams p, int side, boolean cat) {
+            this.cat = cat;
             float op = clamp(p.eyeOpen()), c = clamp((0.6f - op) / 0.6f);
             close = c * c * (3 - 2 * c);
             fe = smooth01(p.feral());
             this.side = side;
-            rx = p.eyeR() * (1 + (FERAL_RX - 1) * fe);
+            rx = p.eyeR() * (1 + (FERAL_RX - 1) * fe) * (cat ? 1 + (CAT_RX - 1) * (1 - fe) : 1);
             float ry0 = p.eyeR() * (1.15f + (FERAL_RY - 1.15f) * fe);
             ry = ry0 * op;
             aw = rx * (1 + 0.7f * close);
@@ -976,8 +1016,11 @@ public final class SlimeFace {
             float mid = cy + arc * 0.8f * rx * ((1 - u * u) - 0.5f);
             return new float[]{e, mid, hl * (0.45f + 0.55f * (float) Math.sqrt(e))};
         }
-        float top(float u) { float[] b = band(u); float t = cy + ry * b[0]; return t + (b[1] + b[2] - t) * close; }
-        float bottom(float u) { float[] b = band(u); float v = cy - ry * b[0]; return v + (b[1] - b[2] - v) * close; }
+        /** 貓眼：上下緣用不同次方（上緣平、下緣圓、兩端尖），外眼角上揚；閉眼時照常收成弧線。 */
+        float catShape(float u, float pw) { return (float) Math.pow(Math.max(0, 1 - u * u), pw); }
+        float catTilt(float u) { return cat ? CAT_TILT * side * u * rx * (1 - close) * (1 - fe) : 0; }
+        float top(float u) { float[] b = band(u); float t = cy + ry * (cat ? catShape(u, CAT_TOP_POW) * 1.08f : b[0]) + catTilt(u); return t + (b[1] + b[2] - t) * close; }
+        float bottom(float u) { float[] b = band(u); float v = cy - ry * (cat ? catShape(u, CAT_BOT_POW) : b[0]) + catTilt(u); return v + (b[1] - b[2] - v) * close; }
     }
 
     interface Fn { float f(float v); }

@@ -243,6 +243,7 @@ public final class ExtraEntityRenderers {
                 }
                 // Render ALL species 3D traits (ears, tails, wings, spikes, crystals, lures, halos, tusks, etc.) at Gordo scale!
                 SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
+                SlimeTraitMeshes.nextBodyShape = bodyShape;   // Hunter Gordo：耳朵、尾巴跟著兜帽體型掛（和小 Hunter 一致）
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
@@ -278,7 +279,8 @@ public final class ExtraEntityRenderers {
                     collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                     collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
+                                    facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗（和小 Hunter 一致）
                     for (int r = 0; r < 5; r++) {
                         final int ringLayer = SlimeFace.L_RING0 + r;
                         collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
