@@ -2405,6 +2405,10 @@ public final class StageCaptureHelper {
         var sp = all[idx];
         String id = sp.getId() + tag;
         double gy = groundY;
+        if (ph > 2) server.execute(() -> {   // 表情固定成平常，拍出來才能逐版比較
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
+        });
         if (ph == 0) {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();

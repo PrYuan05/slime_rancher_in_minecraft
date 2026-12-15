@@ -123,6 +123,8 @@ public final class SlimeTraitMeshes {
     public static float nextStoneCoat = 0.0F;
     /** Set right before {@link #submitAll} to draw the traits as a carved stone statue (render thread only): 1 = all stone. */
     public static float nextStatue = 0.0F;
+    /** 身體的體型（由 SlimeBodyRenderer 設定；目前只有 Hunter 的耳朵、尾巴跟著球形身體掛）。 */
+    public static SlimeBodyMesh.Shape nextBodyShape = SlimeBodyMesh.Shape.STANDARD;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -159,6 +161,8 @@ public final class SlimeTraitMeshes {
         nextStoneCoat = 0.0F;
         final float statue = nextStatue;
         nextStatue = 0.0F;
+        final SlimeBodyMesh.Shape huntShape = nextBodyShape == SlimeBodyMesh.Shape.HUNTER ? SlimeBodyMesh.Shape.HUNTER : SlimeBodyMesh.Shape.STANDARD;
+        nextBodyShape = SlimeBodyMesh.Shape.STANDARD;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -223,7 +227,7 @@ public final class SlimeTraitMeshes {
                         emitBattyEars(pose, vc, shellP, Math.max(34f, earMinAz), earExtraTilt, earMain, earInner, bodyLight, overlay);
                     } else if (hasHunter) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
-                        emitHunterEars(pose, vc, shellP, Math.max(50f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
+                        emitHunterEars(pose, vc, shellP, huntShape, Math.max(50f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
                     } else if (hasTabby) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
                         emitTabbyEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, TABBY_INNER, bodyLight, overlay);
@@ -315,7 +319,7 @@ public final class SlimeTraitMeshes {
                     } else if (hasHunter) {
                         float tailH = hasCotton ? 0.34f : 0.25f;
                         float[] tailMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
-                        emitHunterTail(pose, vc, shellP, tailH, animSec, tailMain, HUNT_MASK, bodyLight, overlay);
+                        emitHunterTail(pose, vc, shellP, huntShape, tailH, animSec, tailMain, HUNT_MASK, bodyLight, overlay);
                     } else if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
                         emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay);
@@ -1495,7 +1499,7 @@ public final class SlimeTraitMeshes {
         return out;
     }
 
-    private static void emitHunterEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+    private static void emitHunterEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape,
                                        float azDeg, float extraTiltDeg, float[] colMain, float[] colMask,
                                        float[] colDark, int light, int overlay) {
         final float[] inner = rgb(0x7A4438), innerDeep = rgb(0x6C3A30);
@@ -1504,8 +1508,7 @@ public final class SlimeTraitMeshes {
         final float cxE = 0.35f, cyE = 2.1f;   // 正面內凹的中心
         int n = HUNT_EAR.length;
         for (int side : new int[]{-1, 1}) {
-            float[] anchor = surfaceAnchor(side * azDeg, 0.85f, shellP);
-            anchor[0] *= 0.95f; anchor[2] *= 0.95f;   // 兜帽圓頂比標準身體窄一點，耳根往內收免得浮空
+            float[] anchor = surfaceAnchor(side * azDeg, 0.85f, shellP, shape);
             anchor[1] -= 0.25f;
             float[][] B = eulerBasis((float) Math.toRadians(-side * 16f), (float) Math.toRadians(4f),
                     (float) Math.toRadians(-side * (22f + extraTiltDeg)));
@@ -1572,10 +1575,10 @@ public final class SlimeTraitMeshes {
     }
 
     // SR2 hunter_tail：細尾根從背後下方伸出，往後幾乎貼地延伸，越往後越粗，末端一大撮深藍紫刺狀毛刷。
-    private static void emitHunterTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+    private static void emitHunterTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape,
                                        float anchorH, float animSec, float[] colMain, float[] colMask,
                                        int light, int overlay) {
-        float[] cur = surfaceAnchor(180f, anchorH, shellP);
+        float[] cur = surfaceAnchor(180f, anchorH, shellP, shape);
         cur[2] -= 0.3f;
         float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 0.8) * 14f;
         float[] root = darken(colMain, 0.80f);
@@ -2438,6 +2441,10 @@ public final class SlimeTraitMeshes {
      * azimuthDeg = 0° 為正前方 (-Z)，+90° 為 +X，180° 為正後方 (+Z)；h ∈ [0, 1]。
      */
     static float[] surfaceAnchor(float azimuthDeg, float h, SlimeBodyMesh.Params shellP) {
+        return surfaceAnchor(azimuthDeg, h, shellP, SlimeBodyMesh.Shape.STANDARD);
+    }
+
+    static float[] surfaceAnchor(float azimuthDeg, float h, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape) {
         double rad = Math.toRadians(azimuthDeg);
         float dx = (float) Math.sin(rad);
         float dz = (float) -Math.cos(rad);
@@ -2460,7 +2467,7 @@ public final class SlimeTraitMeshes {
         float[] base = new float[3];
         float[] out = new float[3];
         SlimeBodyMesh.roundPoint(px, py, pz, LO, HI, SlimeBodyMesh.RADII_SHELL, base);
-        SlimeBodyMesh.deform(base, shellP, out);
+        SlimeBodyMesh.deform(base, shellP, shape, out);
         return out;
     }
 

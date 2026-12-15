@@ -512,13 +512,49 @@ public final class SlimeBodyMesh {
         deform(p0, bp, Shape.STANDARD, out);
     }
 
+    static final float SPHERE_CY = 6f, SPHERE_R = 6f;
+
+    /** 殼上的點（圓角方塊）沿著從身體中心 (0,6,0) 出發的方向推到半徑 6 的球面上。 */
+    static float[] spherize(float[] p0) {
+        float[] q = new float[p0.length];
+        for (int i = 0; i < p0.length; i += 3) {
+            float dx = p0[i], dy = p0[i + 1] - SPHERE_CY, dz = p0[i + 2];
+            float l = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+            float s = l > 1e-4f ? SPHERE_R / l : 1f;
+            q[i] = dx * s; q[i + 1] = SPHERE_CY + dy * s; q[i + 2] = dz * s;
+        }
+        return q;
+    }
+
+    /** 內核（較小的圓角方塊）：每點離中心的距離改成它的「方塊距離」（最大分量），整顆變成球且留在殼裡面。 */
+    private static float[] coreSphere;
+    static float[] coreSphere() {
+        if (coreSphere != null) return coreSphere;
+        float[] p0 = CORE.pos, q = new float[p0.length];
+        for (int i = 0; i < p0.length; i += 3) {
+            float dx = p0[i], dy = p0[i + 1] - SPHERE_CY, dz = p0[i + 2];
+            float l = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+            float c = Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)));
+            float s = l > 1e-4f ? 0.9f * c / l : 1f;
+            q[i] = dx * s; q[i + 1] = SPHERE_CY + dy * s; q[i + 2] = dz * s;
+        }
+        return coreSphere = q;
+    }
+
     /** 依體型變形：STANDARD 為標準果凍圓頂，PUDDLE 為寬裙擺液態水窪＋圓潤水滴頭（對照 IMG_4609 / IMG_4610）。 */
     public static void deform(float[] p0, Params bp, Shape shape, float[] out) {
         if (shape == Shape.PUDDLE) {
             deformPuddle(p0, bp, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
+        if (shape == Shape.HUNTER) {
+            // 使用者：照 SR2 用球體再模擬物理。殼的圓角方塊先推成半徑 6 的球，再跑同一套果凍變形（下垂、貼地、晃動）
+            float[] q = spherize(p0);
+            deform(q, bp, Shape.STANDARD, out);
+            reshape(q, shape, out);
+            return;
+        }
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -567,12 +603,13 @@ public final class SlimeBodyMesh {
                 float dx = p0[i] + 0.7f, dy = p0[i + 1] - 5.0f;
                 float g = (float) Math.exp(-(dx * dx) / (2f * 2.6f * 2.6f) - (dy * dy) / (2f * 1.7f * 1.7f));
                 z -= 0.95f * front * g;
-                // SR2 獵手：下半身略寬，眼罩以上收成一個微微隆起的兜帽圓頂
-                float hood = smoothstep(0.62f, 1.0f, h);
-                float sc = (1.05f - 0.05f * smoothstep(0.35f, 0.60f, h)) * (1f - 0.05f * hood);
+                // SR2 獵手（球體）：整顆稍微扁一點、下半身攤開，底部壓成貼地的面（不是踮著一個點）
+                float foot = 1f - smoothstep(0f, 0.34f, h);
+                float sc = 1.0f + 0.18f * foot + 0.05f * (1f - smoothstep(0.30f, 0.62f, h))
+                        + 0.10f * smoothstep(0.55f, 1.0f, h);              // 抵消標準變形的頂部內收，頂端保持圓
                 x *= sc; z *= sc;
-                float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
-                y = y * 0.96f + 0.45f * hood * (1f - rr);
+                y *= 0.86f;
+                y -= y * 0.70f * (1f - smoothstep(0f, 2.2f, y));
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;
@@ -749,7 +786,8 @@ public final class SlimeBodyMesh {
         public Frame compute(Params shell, Params core, Shape shape) {
             deform(SHELL.pos, shell, shape, spos);
             normals(spos, SHELL.quads, snrm);
-            deform(CORE.pos, core, shape, cpos);
+            if (shape == Shape.HUNTER) deform(coreSphere(), core, Shape.STANDARD, cpos);
+            else deform(CORE.pos, core, shape, cpos);
             if (shape == Shape.PUDDLE) {
                 // 水窪內核隨水滴圓頭一併放大，飽滿融入圓頂同時保持外圈裙擺清澈透明
                 for (int i = 0; i < cpos.length; i += 3) {

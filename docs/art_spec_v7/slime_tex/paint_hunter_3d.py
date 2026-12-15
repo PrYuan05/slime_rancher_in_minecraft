@@ -27,7 +27,7 @@ RIM = [(0x80, 0x48, 0x3A), (0x72, 0x3E, 0x33)]
 BAND = [(0x31, 0x23, 0x3B), (0x29, 0x1D, 0x33), (0x22, 0x18, 0x2B)]
 LOW = [(0x5C, 0x2F, 0x27), (0x4F, 0x28, 0x23), (0x44, 0x22, 0x20)]
 
-BAND_LO, BAND_HI = 6.05, 8.75     # 眼睛在 y≈6.8 附近（臉貼在 z=-6，y＝6＋fy）；嘴在 5.4 以下，留在帶子外
+BAND_LO, BAND_HI = 5.95, 8.35     # 眼睛在 y≈6.8 附近（臉貼在 z=-6，y＝6＋fy）；嘴在 5.4 以下，留在帶子外
 RIM_W = 0.55
 
 
@@ -76,12 +76,19 @@ def colour(p, n):
     return LOW[idx]
 
 
+def sphere(p):
+    """遊戲裡 Hunter 的殼會被推成以 (0,6,0) 為中心、半徑 6 的球（SlimeBodyMesh.spherize），照球面位置上色。"""
+    d = np.array([p[0], p[1] - 6.0, p[2]])
+    l = float(np.linalg.norm(d))
+    return d * (6.0 / l) + np.array([0, 6.0, 0]) if l > 1e-4 else np.array(p)
+
+
 def paint(out):
     tex = np.zeros((64, 64, 4), np.uint8)
     for shell in (True, False):
         for (u, v), (p, n) in sb.texel_positions(shell).items():
             if 0 <= u < 64 and 0 <= v < 64:
-                q = p if shell else np.array([p[0] * 1.5, (p[1] - 1) * 1.5, p[2] * 1.5])   # 核心換算到殼的比例
+                q = sphere(p) if shell else np.array([p[0] * 1.5, (p[1] - 1) * 1.5, p[2] * 1.5])   # 核心換算到殼的比例
                 tex[v, u, :3] = colour(q, n)
                 tex[v, u, 3] = 255
     Image.fromarray(tex, "RGBA").save(out)
