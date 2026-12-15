@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mcslime:block/labyrinth_brass_block",
     "ring": "mcslime:block/labyrinth_brass_ring_d17",
-    "edge": "mcslime:block/labyrinth_brass_band"
+    "edge": "mcslime:block/labyrinth_brass_edge"
   },
   "elements": [
     {
@@ -30,9 +30,9 @@
         "south": {
           "uv": [
             12,
-            4,
+            0,
             13,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -40,18 +40,19 @@
         "down": {
           "uv": [
             3,
-            4,
-            4,
-            7
+            0,
+            6,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             1,
+            0,
             4,
-            4,
-            5
+            1
           ],
           "texture": "#edge"
         }
@@ -81,9 +82,9 @@
         "south": {
           "uv": [
             12,
-            4,
+            0,
             13,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -91,18 +92,19 @@
         "down": {
           "uv": [
             3,
-            4,
-            4,
-            7
+            0,
+            6,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             1,
+            0,
             4,
-            4,
-            5
+            1
           ],
           "texture": "#edge"
         }
@@ -132,9 +134,9 @@
         "south": {
           "uv": [
             12,
-            4,
+            0,
             13,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -142,18 +144,19 @@
         "down": {
           "uv": [
             3,
-            4,
-            4,
-            7
+            0,
+            6,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             1,
+            0,
             4,
-            4,
-            5
+            1
           ],
           "texture": "#edge"
         }
@@ -183,9 +186,9 @@
         "south": {
           "uv": [
             13,
-            4,
+            0,
             14,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -193,18 +196,19 @@
         "down": {
           "uv": [
             4,
-            4,
-            5,
-            9
+            0,
+            9,
+            1
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             2,
-            4,
+            0,
             7,
-            5
+            1
           ],
           "texture": "#edge"
         }
@@ -234,9 +238,9 @@
         "south": {
           "uv": [
             13,
-            4,
+            0,
             15,
-            5
+            1
           ],
           "texture": "#edge",
           "cullface": "south"
@@ -244,18 +248,19 @@
         "down": {
           "uv": [
             4,
-            4,
-            6,
-            9
+            0,
+            9,
+            2
           ],
+          "rotation": 90,
           "texture": "#edge"
         },
         "east": {
           "uv": [
             2,
-            4,
+            0,
             7,
-            5
+            1
           ],
           "texture": "#edge"
         }
