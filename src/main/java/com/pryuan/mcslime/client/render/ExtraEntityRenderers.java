@@ -134,6 +134,8 @@ public final class ExtraEntityRenderers {
                 final boolean twinG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
                 SlimeBodyMesh.Style bodyStyle = twinG
                         ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeBodyMesh.TWIN_PINK_TEX)
+                        : state.species == com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL
+                        ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeSkillVisuals.RINGTAIL_GORDO_TEX)
                         : SlimeBodyMesh.Style.forSpecies(state.species, false);
                 // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
                 SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
@@ -232,7 +234,7 @@ public final class ExtraEntityRenderers {
                 }
                 if (state.petrifyProg > 0.02F) {
                     final float coat = state.petrifyProg;
-                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.RINGTAIL_GORDO_STONE_TEX),
                             (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
                                     0F, 0F, 0F, 1.012F, 1F, 1F, 1F, Math.min(1.0F, coat * coat * 1.15F)));
                 }
@@ -247,7 +249,8 @@ public final class ExtraEntityRenderers {
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
-                if (!mosaicG) {   // Mosaic：光澤由玻璃磁磚自己的高光負責
+                final boolean stoneG = state.petrifyProg > 0.5F;   // 石化的 Gordo：沒有果凍光澤，臉刻進石頭
+                if (!mosaicG && state.petrifyProg < 0.9F) {   // Mosaic：光澤由玻璃磁磚自己的高光負責
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
                 }
@@ -261,11 +264,11 @@ public final class ExtraEntityRenderers {
                     final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                     collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE, surface)); // 口腔獨立一層，不和底色混排
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE, surface)); // 口腔獨立一層，不和底色混排
                     collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
                     // 嘴做成貼在捏出口吻上的薄片（Saber 稍微突出、Hunter W 形薄片）：把嘴的圖層往外疊出厚度
                     if (SlimeTraitMeshes.hasHunterSheetMouth(state.species, null)) {
                         float thick = 0.24F;
@@ -273,21 +276,21 @@ public final class ExtraEntityRenderers {
                             final float off = thick * k / 5.0F;
                             SlimeFace.Surface sheet = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + off, shellP, bodyShape, out);
                             collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                                    (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
+                                    (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
                         }
                     }
                     collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                     collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
                                     facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗（和小 Hunter 一致）
                     for (int r = 0; r < 5; r++) {
                         final int ringLayer = SlimeFace.L_RING0 + r;
                         collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                                (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, ringLayer, ringLayer, surface));
+                                (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, ringLayer, ringLayer, surface));
                     }
                     collector.order(13).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
                 }
 
                 if (state.isNight) {

@@ -2484,6 +2484,15 @@ public final class StageCaptureHelper {
                     g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
                     lv.addFreshEntity(g);
                 }
+                // 對照：x=-12 一隻頭上有石頭擋太陽的 Ringtail Gordo（不會石化）
+                var g2 = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g2 != null) {
+                    g2.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL); g2.setFedCount(0);
+                    g2.setPos(-12.0, groundY, -14.0);
+                    g2.setYRot(0.0F); g2.setYBodyRot(0.0F); g2.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g2);
+                    lv.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(-12.0, groundY + 16.0, -14.0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                }
             });
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (t == 40) {
@@ -2524,7 +2533,19 @@ public final class StageCaptureHelper {
             if (t == 160) setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
         } else if (t == 175) {
             grab(mc, "stone_ringtail_gordo.png");
-        } else if (t == 180) {
+            setCamera(server, 5.3, gy + 0.6, -8.7, 135.0F, 10.0F);
+        } else if (t == 182) {
+            grab(mc, "stone_ringtail_gordoq34.png");
+            setCamera(server, 7.5, gy + 0.6, -15.0, 90.0F, 8.0F);
+        } else if (t == 189) {
+            grab(mc, "stone_ringtail_gordoside.png");
+            setCamera(server, -12.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (t == 196) {
+            grab(mc, "stone_ringtail_gordolive.png");
+            setCamera(server, -6.7, gy + 0.6, -8.7, 135.0F, 10.0F);
+        } else if (t == 203) {
+            grab(mc, "stone_ringtail_gordoliveq34.png");
+        } else if (t == 207) {
             mc.stop();
         }
     }

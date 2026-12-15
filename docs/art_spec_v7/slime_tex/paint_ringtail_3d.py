@@ -34,6 +34,7 @@ STONE_GROOVE = [(0x7E, 0x7C, 0x93), (0x70, 0x70, 0x88)]
 STONE_MASK = [(0x96, 0x8D, 0x9A), (0x8C, 0x84, 0x93)]
 
 EYE_X, EYE_Y = 2.8, 6.8
+MASK_SHIFT = 0.0   # Gordo 的臉比小史萊姆低（眼睛落在 y≈6.0），Gordo 版眼罩整條往下移
 
 
 def h(ix, iy, iz, s=0):
@@ -59,8 +60,8 @@ def mask_edges(x, y, z, theta):
     front = max(0.0, math.cos(theta)) ** 1.5
     eye = math.exp(-((abs(x) - EYE_X) ** 2) / (2 * 1.1 ** 2))
     bridge = math.exp(-(x ** 2) / (2 * 0.8 ** 2))
-    lo = 6.0 - front * (0.9 * eye - 0.7 * bridge) + jag(theta, 1, 0.35)
-    hi = 8.7 + front * 0.2 * eye - front * 0.2 * bridge + jag(theta, 2, 0.30)
+    lo = 6.0 - MASK_SHIFT - front * (0.9 * eye - 0.7 * bridge) + jag(theta, 1, 0.18)
+    hi = 8.7 - MASK_SHIFT + front * 0.2 * eye - front * 0.2 * bridge + jag(theta, 2, 0.30)
     return lo, hi
 
 
@@ -215,3 +216,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 4:
         paint_parts(sys.argv[3], False)
         paint_parts(sys.argv[4], True)
+    if len(sys.argv) > 6:          # Ringtail Gordo：眼罩往下移 0.8
+        MASK_SHIFT = 0.8
+        paint(sys.argv[5], colour)
+        paint(sys.argv[6], stone_colour)
