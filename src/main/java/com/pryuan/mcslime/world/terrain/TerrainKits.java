@@ -3898,6 +3898,7 @@ public final class TerrainKits {
             ribArch(pieceRandom(3), fx - 58, fz - 14);
             peaks(pieceRandom(4));
             terraces(pieceRandom(5));
+            outcrops(pieceRandom(6));
             snowfieldBlocks();
             near.clear();
             for (IceSculpture q : skyline) {
@@ -4001,6 +4002,77 @@ public final class TerrainKits {
                     skyline.add(s.finish());
                 }
             }
+        }
+
+        /**
+         * SR2's chiseled glacier faces: slanted outcrops of blue ice (4-10 across, tipped 10-30 degrees, the upward
+         * faces snowed over) breaking out of the glacier cliffs, and at the cliff tops an overhanging ice cornice
+         * with icicles hanging from its lip.
+         */
+        private void outcrops(SplittableRandom rnd) {
+            if (!laid) return;
+            int k = 0;
+            List<double[]> placed = new ArrayList<>();
+            for (double z = oasisZ - oasisRz * 1.2; z >= northZ + 30; z -= 9) {
+                for (double x = -460; x <= 460; x += 9) {
+                    double px = x + range(rnd, -4, 4), pz = z + range(rnd, -4, 4);
+                    boolean go = rnd.nextDouble() < 0.3;
+                    double t = plateauT(px, pz);
+                    if (!go || t < 0.15 || t > 0.75 || glacierSteps(px, pz)) continue;
+                    if (summitDist(px, pz) < summitR + 50 || auroraLane(px, pz) < 26 || oasisE(px, pz) < 1.35) continue;
+                    if (nearSkyline(px, pz, 10)) continue;
+                    boolean crowded = false;
+                    for (double[] o : placed) if (Math.hypot(o[0] - px, o[1] - pz) < 30) crowded = true;
+                    if (crowded) continue;
+                    placed.add(new double[]{px, pz});
+                    // uphill direction across the cliff
+                    double gx = plateauT(px + 3, pz) - plateauT(px - 3, pz), gz = plateauT(px, pz + 3) - plateauT(px, pz - 3);
+                    double gl = Math.hypot(gx, gz);
+                    if (gl < 1e-6) continue;
+                    gx /= gl;
+                    gz /= gl;
+                    double along = Math.atan2(gz, gx) + Math.PI / 2;
+                    IceSculpture s = new IceSculpture("outcrop_" + (++k));
+                    // two to four slanted blocks stacked into the face, leaning out downhill
+                    int blocks = 2 + rnd.nextInt(3);
+                    for (int i = 0; i < blocks; i++) {
+                        double off = range(rnd, -7, 7), up = range(rnd, -4, 3);
+                        double bx = px + Math.cos(along) * off + gx * up, bz = pz + Math.sin(along) * off + gz * up;
+                        double hx = range(rnd, 2.5, 5), hz = hx * range(rnd, 0.6, 1.0), hy = range(rnd, 2.5, 5.5);
+                        double g = Math.floor(plain(bx, bz));
+                        double tilt = Math.toRadians(range(rnd, 10, 30)) * (rnd.nextBoolean() ? 1 : -1);
+                        s.add(Shape.superquadric(bx, g - 2 + hy, bz, hx, hy, hz, 6, 6, along + range(rnd, -0.5, 0.5), tilt), IceSculpture.Role.ICE, 0);
+                    }
+                    // the cornice: walk uphill to the cliff's top, then hang a slab out over the drop
+                    double cx = px, cz = pz;
+                    for (int i = 0; i < 40 && plateauT(cx, cz) < 0.93; i++) {
+                        cx += gx;
+                        cz += gz;
+                    }
+                    if (rnd.nextDouble() < 0.7 && plateauT(cx, cz) >= 0.93 && !nearSkyline(cx, cz, 6)
+                            && summitDist(cx, cz) > summitR + 50 && auroraLane(cx, cz) > 26) {
+                        double top = Math.floor(plain(cx, cz));
+                        double len = range(rnd, 6, 10), deep = range(rnd, 3.2, 4.5), thick = range(rnd, 1.6, 2.3);
+                        double ox = cx - gx * deep * 0.7, oz = cz - gz * deep * 0.7;
+                        s.add(Shape.superquadric(ox, top - thick + 1.2, oz, len, thick, deep, 5, 4, along, 0), IceSculpture.Role.ICE, 0);
+                        // icicles from the lip, wherever the ground has dropped away under it
+                        for (double w = -len + 1.5; w <= len - 1.5; w += range(rnd, 1.6, 2.8)) {
+                            double ix = ox + Math.cos(along) * w - gx * (deep - 1.2), iz = oz + Math.sin(along) * w - gz * (deep - 1.2);
+                            double lip = top - 2 * thick + 1.6;
+                            if (plain(ix, iz) > lip - 5) continue;
+                            s.icicle(ix, lip, iz, range(rnd, 2.5, Math.min(7, lip - plain(ix, iz) - 2)), range(rnd, 0.7, 1.3));
+                        }
+                    }
+                    skyline.add(s.finish());
+                }
+            }
+        }
+
+        /** True when a skyline piece already planned this bind comes within {@code margin} of the column. */
+        private boolean nearSkyline(double x, double z, double margin) {
+            for (IceSculpture o : skyline)
+                if (x > o.minX - margin && x < o.maxX + margin && z > o.minZ - margin && z < o.maxZ + margin) return true;
+            return false;
         }
 
         /** A point of a wave profile: u inward (east), v up from the basin floor, w along the rim, r the radius. */
@@ -4301,6 +4373,17 @@ public final class TerrainKits {
             return auroraCorridor(x, z, h);
         }
 
+        /**
+         * Bare glacier face: big slanted facets of clear ice, deep blue ice and dark glacier rock (SR2's chiseled ice
+         * cliffs), each cell 6-8 across on a grid turned and tipped by the region so the seams run on the diagonal.
+         */
+        Mat iceFacet(int x, int y, int z) {
+            double a = 1.3 * n2.fbm(x + 401, z - 211, 220, 1), ca = Math.cos(a), sa = Math.sin(a);
+            double u = x * ca + z * sa + 0.45 * y, v = -x * sa + z * ca - 0.3 * y, w = y - 0.4 * u;
+            double r = Noise.hash01(seed ^ 0x1CEFACEL, (int) Math.floor(u / 7), (int) Math.floor(v / 8), (int) Math.floor(w / 6));
+            return r < 0.42 ? Mat.GLACIER_ICE_CORE : r < 0.8 ? Mat.GLACIER_DEEP_ICE : Mat.GLACIER_STONE;
+        }
+
         /** Height the aurora bridges climb from their foot to the summit's landing (blueprint 3.1 asks 26-32). */
         static final int AURORA_GAIN = 28;
 
@@ -4355,10 +4438,17 @@ public final class TerrainKits {
                     if (c.depth == 0) return Mat.BIOME_GRASS;
                     if (c.depth <= 3) return Mat.DIRT;
                 }
+                // SR2's snowfields are smooth: on slopes gentler than about 50 degrees the snow runs deep enough to dress
+                // each step's whole face, so a mound reads as one snow cover instead of rings of ice; bare ice shows
+                // only where the ground drops two or more blocks a column, cut into big slanted facets
                 boolean wall = c.y > snow(c.x, c.z) + 5;
-                if (c.depth == 0) return Mat.SNOW_BLOCK;
-                if (wall) return c.depth == 1 ? Mat.SNOW_BLOCK : band(n, c, 4, Mat.PACKED_ICE, Mat.BLUE_ICE, Mat.PACKED_ICE, Mat.GLACIER_STONE);
-                if (c.depth <= 2) return c.depth == 1 ? Mat.SNOW_BLOCK : Mat.PACKED_ICE;
+                if (c.slope < 1.3) {
+                    if (c.depth <= (int) Math.ceil(c.slope) + 1) return Mat.SNOW_BLOCK;
+                } else if (c.depth == 0 && c.slope < 2.2) {
+                    return Mat.SNOW_BLOCK;
+                }
+                if (wall || c.slope >= 1.3) return c.depth <= 6 ? iceFacet(c.x, c.y, c.z) : Mat.BLUE_ICE;
+                if (c.depth <= 3) return Mat.PACKED_ICE;
                 return c.hash() < 0.15 ? Mat.GLACIER_STONE : Mat.FROZEN_STONE;
             });
             // ice caves inside the glacier plateaus; they break out where the cliff face cuts through them
@@ -4467,7 +4557,10 @@ public final class TerrainKits {
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int top = s.top(x, z);
-                    if (top >= 0 && s.get(x, top, z) == Mat.SNOW_BLOCK && s.get(x, top + 1, z) == Mat.AIR) {
+                    if (top >= 0 && s.get(x, top, z) == Mat.SNOW_BLOCK && s.get(x, top + 1, z) == Mat.AIR && top + 1 < s.height
+                            && snowDrift(s, x, top, z)) {
+                        // a drift banked against the step: done (no flower or loose layer on it)
+                    } else if (top >= 0 && s.get(x, top, z) == Mat.SNOW_BLOCK && s.get(x, top + 1, z) == Mat.AIR) {
                         double roll = hash(63, x, z);
                         if (roll < 0.03) s.set(x, top + 1, z, Mat.AURORA_FLOWER);
                         else if (roll < 0.45) s.set(x, top + 1, z, Mat.SNOW_LAYER);
@@ -4483,6 +4576,33 @@ public final class TerrainKits {
                     }
                 }
             }
+        }
+
+        /**
+         * Banks a snow drift (snow layers 4 high, 6 where two sides or a taller step rise) in front of a one-block step
+         * up, on bare snow terrain only: the column must stand at the kit's own ground height (no tree, ruin or ice
+         * piece on it) and keep clear of the glowing skyline ice, whose light would melt it, and of the walkways.
+         * Neighbour heights come from the ground function, so overlapping windows agree. True when one was placed.
+         */
+        private boolean snowDrift(Sculpt s, int x, int top, int z) {
+            if (groundTop(s, x, z) != top) return false;
+            int up = 0;
+            boolean tall = false;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int t = groundTop(s, x + d[0], z + d[1]);
+                if (t == top + 1) up++;
+                else if (t >= top + 2) tall = true;
+            }
+            if (up == 0 && !tall) return false;
+            if (underSkyline(x, z, 5) || auroraLane(x, z) < 14 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return false;
+            s.set(x, top + 1, z, up >= 2 || tall ? Mat.SNOW_DRIFT_HIGH : Mat.SNOW_DRIFT);
+            return true;
+        }
+
+        /** Top solid block of the bare ground at a column (inside the window or not), or -1. */
+        private static int groundTop(Sculpt s, int x, int z) {
+            double g = s.blendedGround(x, z);
+            return Double.isNaN(g) ? -1 : (int) Math.ceil(g - 0.5) - 1;
         }
 
         /**
