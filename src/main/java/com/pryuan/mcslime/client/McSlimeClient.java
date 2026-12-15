@@ -162,6 +162,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
         // Grey Labyrinth soft light: per-zone grading, soft bloom and vignette as a post effect (MCSLIME_SOFT_LIGHT=0 turns it off)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSoftLightRenderer::onRenderFramePre);
+        // 光影 session: the overworld's soft light and god rays (overworld only; MCSLIME_OW_LIGHT=0 turns it off)
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.overworld.OverworldLightRenderer::onRenderFramePre);
         // Rainbow Fields GPU grass blades (scan on chunk build, upload before the frame, draw in the solid pass)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
         // the Impossible Sky's gradient sky dome (Grey Labyrinth custom skybox; draws nothing in the other zones)
