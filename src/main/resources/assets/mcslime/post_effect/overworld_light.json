@@ -1,0 +1,247 @@
+{
+  "targets": {
+    "bloom_a": {
+      "width": 480,
+      "height": 270
+    },
+    "bloom_b": {
+      "width": 480,
+      "height": 270
+    },
+    "swap": {},
+    "rays_a": {
+      "width": 480,
+      "height": 270
+    },
+    "rays_b": {
+      "width": 480,
+      "height": 270
+    }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "mcslime:post/overworld_bright",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Grade",
+          "location": "mcslime:overworld_soft_light",
+          "width": 4,
+          "height": 1,
+          "bilinear": false
+        }
+      ],
+      "output": "bloom_a"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/box_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bloom_a",
+          "bilinear": true
+        }
+      ],
+      "output": "bloom_b",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 7.0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/box_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bloom_b",
+          "bilinear": true
+        }
+      ],
+      "output": "bloom_a",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 7.0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/box_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bloom_a",
+          "bilinear": true
+        }
+      ],
+      "output": "bloom_b",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 7.0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/box_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bloom_b",
+          "bilinear": true
+        }
+      ],
+      "output": "bloom_a",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 7.0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "mcslime:post/overworld_grade",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Bloom",
+          "target": "bloom_a",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Grade",
+          "location": "mcslime:overworld_soft_light",
+          "width": 4,
+          "height": 1,
+          "bilinear": false
+        }
+      ],
+      "output": "swap"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "mcslime:post/overworld_rays_mask",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Rays",
+          "location": "mcslime:overworld_god_rays",
+          "width": 3,
+          "height": 1,
+          "bilinear": false
+        }
+      ],
+      "output": "rays_a"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "mcslime:post/overworld_rays_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "rays_a",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Rays",
+          "location": "mcslime:overworld_god_rays",
+          "width": 3,
+          "height": 1,
+          "bilinear": false
+        }
+      ],
+      "output": "rays_b"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "mcslime:post/overworld_rays_composite",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "Shafts",
+          "target": "rays_b",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Rays",
+          "location": "mcslime:overworld_god_rays",
+          "width": 3,
+          "height": 1,
+          "bilinear": false
+        }
+      ],
+      "output": "minecraft:main"
+    }
+  ]
+}
