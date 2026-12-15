@@ -391,7 +391,7 @@ public class GordoSlimeEntity extends Mob {
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
-        setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
+        setSpecies(SlimeSpecies.byId(in.getStringOr("Species", getSpecies().getId())));   // no Species (a summon's or a spawn egg's NBT): keep the type's own
         setFedCount(in.getIntOr("Fed", 0));
         // Saves written before per-species goals stored a flat 30: migrate those to the species value.
         if (in.getBooleanOr("GoalV2", false)) setFedGoal(in.getIntOr("Goal", goalFor(getSpecies())));
