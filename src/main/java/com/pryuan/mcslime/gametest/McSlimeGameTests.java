@@ -2040,7 +2040,54 @@ public final class McSlimeGameTests {
             helper.fail("ShadowSundialDoorBlock must open permanently after receiving required Shadow Plorts!");
             return;
         }
-        helper.succeed();
+        // the Strand court's temple and gem doors: generated with their own pictures, and walkable once open
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.Map<BlockPos, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style> opened = new java.util.LinkedHashMap<>();
+        int slot = 0;
+        for (String id : java.util.List.of(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL)) {
+            var cells = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR
+                    && m.id().equals(id)).toList();
+            var want = id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL)
+                    ? com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.TEMPLE : com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.GEM;
+            var c0 = cells.getFirst();
+            BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 8 + 3 * slot++));
+            java.util.List<BlockPos> placed = new java.util.ArrayList<>();
+            for (var m : cells) {
+                BlockPos at = origin.offset(m.x() - c0.x(), m.y() - c0.y(), m.z() - c0.z());
+                com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, at, m, false);
+                placed.add(at);
+            }
+            for (BlockPos at : placed) {
+                var st = level.getBlockState(at);
+                if (!st.is(McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get()) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) != want
+                        || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) == 0) {
+                    helper.fail(id + " cell at " + at + " is not a " + want + " picture cell: " + st); return;
+                }
+                if (st.getCollisionShape(level, at).isEmpty()) {
+                    helper.fail(id + " cell at " + at + " lets you through while shut"); return;
+                }
+            }
+            if (!(level.getBlockEntity(placed.getFirst()) instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity door)) {
+                helper.fail(id + " has no door block entity"); return;
+            }
+            door.depositShadowPlorts(level, door.getRequiredCount());
+            for (BlockPos at : placed) opened.put(at, want);
+        }
+        // the other cells follow the first within a few ticks (ShadowSundialDoorBlockEntity.serverTick polls the flag)
+        helper.runAfterDelay(12, () -> {
+            for (var e : opened.entrySet()) {
+                BlockPos at = e.getKey();
+                var st = level.getBlockState(at);
+                if (!st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) != e.getValue()) {
+                    helper.fail("court door cell at " + at + " did not open as " + e.getValue() + ": " + st); return;
+                }
+                if (!st.getCollisionShape(level, at).isEmpty()) {
+                    helper.fail("court door cell at " + at + " still blocks the way once open"); return;
+                }
+            }
+            helper.succeed();
+        });
     }
 
     private static void testTarrCapAnd90sDespawn(GameTestHelper helper) {

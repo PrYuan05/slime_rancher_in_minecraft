@@ -1642,8 +1642,22 @@ class LabyrinthLayoutTest {
             List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
             assertEquals(28, parts.size(), id);
             assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
-            assertTrue(parts.stream().allMatch(d -> d.startsWith("sr2:")), id);
+            // the temple's and the gem tower's doors have pictures of their own, every other door the shared Sky picture
+            String picture = id.equals(LabyrinthLayout.STRAND_TEMPLE_SUNDIAL) ? "temple"
+                    : id.equals(LabyrinthLayout.STRAND_GEM_SUNDIAL) ? "gem" : "sr2";
+            assertTrue(parts.stream().allMatch(d -> d.startsWith(picture + ":")), id + " should show the " + picture + " picture");
+            com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style style = switch (picture) {
+                case "temple" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.TEMPLE;
+                case "gem" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.GEM;
+                default -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.SKY;
+            };
+            for (String d : parts) {
+                assertEquals(style, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.ofData(d), id + " " + d);
+                int part = com.pryuan.mcslime.block.ShadowSundialDoorBlock.partOfData(d);
+                assertTrue(part >= 1 && part <= 30, id + " " + d);
+            }
         }
+        assertEquals(4, LabyrinthLayout.SKY_SUNDIALS.size(), "the Sky's four vault doors keep the shared picture");
         // spec 3: eight Shadow doors in the Sky (its four vaults and the Strand court's four, the court lying in a Sky
         // box), 10-60 plorts each, every one guarding treasure reached only through it (the court's: strandCourtDoors...)
         Set<String> skyDoors = new HashSet<>(LabyrinthLayout.SKY_SUNDIALS);

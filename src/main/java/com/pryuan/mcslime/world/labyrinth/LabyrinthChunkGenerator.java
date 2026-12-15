@@ -856,10 +856,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     .setValue(RadiantProjectorBlock.AIM_UP, "up".equals(m.data()));   // L6: the deck chain's last throws the beam up
             case ORB -> McSlimeBlocks.LIGHT_ORB.get().defaultBlockState();
             case PLORT_DOOR -> McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.AXIS, dir(m.facing()).getAxis());
-            // L6's Sky doors carry their cell of the arched SR2 door picture ("sr2:<part>") and run along their facing
-            case SUNDIAL_DOOR -> m.data() != null && m.data().startsWith("sr2:")
+            // L6's Sky doors carry their cell of an arched door picture ("<sr2|temple|gem>:<part>", the prefix picks the
+            // picture: the Strand court's temple and gem doors have their own) and run along their facing
+            case SUNDIAL_DOOR -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.ofData(m.data()) != null
                     ? McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState()
-                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, Integer.parseInt(m.data().substring(4)))
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, com.pryuan.mcslime.block.ShadowSundialDoorBlock.partOfData(m.data()))
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.ofData(m.data()))
                         .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.AXIS, dir(m.facing()).getAxis())
                     : McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
             case UNSTABLE_WALL -> McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState();
