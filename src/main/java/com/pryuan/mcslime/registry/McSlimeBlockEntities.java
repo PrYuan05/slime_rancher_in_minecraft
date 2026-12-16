@@ -88,6 +88,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.HOME_PORTAL.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.TeleporterBlockEntity>> TELEPORTER =
+            BLOCK_ENTITIES.register("teleporter", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.TeleporterBlockEntity::new,
+                    McSlimeBlocks.TELEPORTER.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.IncineratorBlockEntity>> INCINERATOR =
             BLOCK_ENTITIES.register("incinerator", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.IncineratorBlockEntity::new,

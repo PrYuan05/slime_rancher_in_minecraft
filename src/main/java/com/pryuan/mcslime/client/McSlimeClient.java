@@ -404,6 +404,15 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),
                 com.pryuan.mcslime.client.render.PlortStatueRenderer::new
         );
+        // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get(),
+                com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forTeleporter
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.HOME_PORTAL.get(),
+                com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forHomePortal
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
