@@ -15,7 +15,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * SR2 Linked Teleporter gadget: pairs two Teleporters on the same color channel (0..7)
  * across chunks or dimensions. Sneak + right-click cycles channel; right-click warps!
  */
-public class TeleporterBlock extends Block {
+public class TeleporterBlock extends Block implements EntityBlock {
     public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 0, 7);
     public static final String[] CHANNEL_NAMES = {"Pink", "Blue", "Amber", "Grey", "Violet", "Red", "Gold", "Green"};
     private static final Map<UUID, Long> COOLDOWN_UNTIL = new ConcurrentHashMap<>();
@@ -42,6 +45,11 @@ public class TeleporterBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(CHANNEL);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TeleporterBlockEntity(pos, state);
     }
 
     @Override
