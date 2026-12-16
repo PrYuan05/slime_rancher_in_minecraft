@@ -310,7 +310,9 @@ public final class LabyrinthLayout {
         // Gordo itself (data its species, id its link), spawned with its chunk
         RETURN_PAD, GORDO,
         // L6: one cell of the Sky's wheel window door (data "glass" for a pane, else bronze), id its gate flag
-        WHEEL_DOOR
+        WHEEL_DOOR,
+        // Prisma Core holographic guardian NPC (spawned with her chunk beside the console dais)
+        GIGI
     }
 
     /**
@@ -873,6 +875,8 @@ public final class LabyrinthLayout {
         block(CX - 1, CORE_FLOOR + 1, CZ - 14, stair(true, Dir.EAST, false));
         block(CX + 1, CORE_FLOOR + 1, CZ - 14, stair(true, Dir.WEST, false));
         mech(CX, CORE_FLOOR + 2, CZ - 14, MechKind.CONSOLE, Dir.SOUTH, "");
+        // Gigi hovers beside the console dais (west side, clear of conduits and the tarr spawn square)
+        mech(CX - 3, CORE_FLOOR + 1, CZ - 14, MechKind.GIGI, Dir.SOUTH, "");
     }
 
 

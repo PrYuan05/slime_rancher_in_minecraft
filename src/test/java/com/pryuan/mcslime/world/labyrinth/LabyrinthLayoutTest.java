@@ -1774,6 +1774,20 @@ class LabyrinthLayoutTest {
     }
 
     @Test
+    void gigiStandsInPrismaCoreBesideConsole() {
+        List<Mech> gigis = layout.mechs().stream().filter(m -> m.kind() == MechKind.GIGI).toList();
+        assertEquals(1, gigis.size(), "one natural Gigi NPC in the Prisma Core");
+        Mech g = gigis.get(0);
+        assertEquals(LabyrinthZone.CORE, LabyrinthZone.at(g.x(), g.z()));
+        assertNotNull(s.at(g.x(), g.y() - 1, g.z()), "solid floor under Gigi");
+        assertTrue(pass(s.at(g.x(), g.y(), g.z())), "Gigi lower body is clear");
+        assertTrue(pass(s.at(g.x(), g.y() + 1, g.z())), "Gigi upper body is clear");
+        assertEquals(1, layout.mechs().stream().filter(m -> m.x() == g.x() && m.y() == g.y() && m.z() == g.z()).count(),
+                "no other mechanism overlaps Gigi");
+        assertTrue(reached(reachLava, new int[]{g.x(), g.y(), g.z()}), "player must be able to reach Gigi in Prisma Core");
+    }
+
+    @Test
     void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
         // (the Lava arrival cave's lava statue is gateless too, and not one of the avenue's)
         List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()

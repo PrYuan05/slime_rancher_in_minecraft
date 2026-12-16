@@ -47,9 +47,15 @@ public class GigiRenderer extends EntityRenderer<GigiEntity, EntityRenderState> 
 
     private static void emitPlane(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose,
                                   float x0, float y0, float z0, float x1, float y1, float z1) {
+        // Front face
         vc.addVertex(pose, x0, y0, z0).setColor(0.32F, 0.88F, 1.0F, 0.78F).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         vc.addVertex(pose, x0, y1, z0).setColor(0.75F, 0.52F, 1.0F, 0.72F).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         vc.addVertex(pose, x1, y1, z1).setColor(0.75F, 0.52F, 1.0F, 0.72F).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         vc.addVertex(pose, x1, y0, z1).setColor(0.32F, 0.88F, 1.0F, 0.78F).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        // Back face (ensures 360-degree visibility under backface-culled entityTranslucent)
+        vc.addVertex(pose, x1, y0, z1).setColor(0.32F, 0.88F, 1.0F, 0.78F).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(0.75F, 0.52F, 1.0F, 0.72F).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x0, y1, z0).setColor(0.75F, 0.52F, 1.0F, 0.72F).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x0, y0, z0).setColor(0.32F, 0.88F, 1.0F, 0.78F).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
     }
 }

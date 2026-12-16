@@ -49,6 +49,11 @@ public class GigiEntity extends PathfinderMob {
     }
 
     @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level() instanceof ServerLevel sl && this.tickCount % 15 == 0) {
