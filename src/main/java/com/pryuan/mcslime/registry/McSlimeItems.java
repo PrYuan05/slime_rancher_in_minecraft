@@ -360,6 +360,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> NULLIFIER_MATRIX = ITEMS.registerSimpleItem("nullifier_matrix");
     public static final DeferredItem<com.pryuan.mcslime.item.NullifierItem> NULLIFIER =
             ITEMS.registerItem("nullifier", com.pryuan.mcslime.item.NullifierItem::new);
+    public static final DeferredItem<com.pryuan.mcslime.item.GreyLabyrinthPortalItem> GREY_LABYRINTH_PORTAL =
+            ITEMS.registerItem("grey_labyrinth_portal", com.pryuan.mcslime.item.GreyLabyrinthPortalItem::new);
 
     public static final DeferredItem<BlockItem> LIGHT_SOURCE_ITEM = ITEMS.registerSimpleBlockItem("light_source", McSlimeBlocks.LIGHT_SOURCE);
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);
