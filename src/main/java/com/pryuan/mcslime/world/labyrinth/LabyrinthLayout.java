@@ -93,6 +93,9 @@ public final class LabyrinthLayout {
     public static final int STRAND_TOWER_TOP_SUNDIAL_COUNT = 20;
     /** All four of the Strand court's Shadow doors (the court lies in a Sky box: with these the Sky has eight). */
     public static final List<String> STRAND_SUNDIALS = List.of(STRAND_TEMPLE_SUNDIAL, STRAND_GEM_SUNDIAL, STRAND_TOWER_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL);
+    /** Story Gordo flags for Dream Land's Sloomber Gordo and the Terrarium's Hyper Gordo. */
+    public static final String SLOOMBER_GORDO_FLAG = "flag:sloomber_gordo_burst";
+    public static final String HYPER_GORDO_FLAG = "flag:hyper_gordo_burst";
     /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
     public static final int[] TWIN_PAD = {88, 80, 70};
     /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
@@ -5000,8 +5003,7 @@ public final class LabyrinthLayout {
         for (int u = su; u <= su + 1; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(hub, u, sv - dv, FH + HubVol.RIVER_H, FH + HubVol.SPOUT_H + 1);
         channelGuard(hub, su - 1, su + 2, sv - 2, sv + HubVol.SPOUT_BACK + 1, FH + HubVol.SPOUT_H - 1, FH + HubVol.SPOUT_H + 2);
         greatPipeCollar(hub, su, sv + 1, FH + HubVol.SPOUT_H);
-        ZonePalette lp = ZonePalette.of(LabyrinthZone.LAVA);
-        wallRing(hub, new int[]{su}, sv + 2, FH + HubVol.SPOUT_H, RING_R, lp.trim(), null);   // no slots: the rock stands back there
+        wallRing(hub, new int[]{su}, sv + 2, FH + HubVol.SPOUT_H, RING_R, Mat.BRASS, null);   // brass wall frame stands out from lava rock
     }
 
     /**
@@ -5038,7 +5040,7 @@ public final class LabyrinthLayout {
         for (int u = 14; u <= 15; u++) for (int dv = 0; dv <= 2; dv++) liveColumn(arrival, u, ARRIVAL_SPOUT_V - dv, FE - 1, FE + ARRIVAL_SPOUT_H + 1);
         channelGuard(arrival, 13, 16, ARRIVAL_SPOUT_V - 2, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H - 1, FE + ARRIVAL_SPOUT_H + 2);
         greatPipeCollar(arrival, 14, ARRIVAL_SPOUT_V + 1, FE + ARRIVAL_SPOUT_H);
-        wallRing(arrival, new int[]{14}, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H, RING_R, ZonePalette.of(L).trim(), ZonePalette.of(L).trim());
+        wallRing(arrival, new int[]{14}, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H, RING_R, Mat.BRASS, Mat.BRASS);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
         for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
@@ -5440,6 +5442,7 @@ public final class LabyrinthLayout {
         island("dream_central", D, -240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         dreamBasin(-240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         pod(-234, F + 1, 4, Dir.EAST);
+        mechs.add(new Mech(-237, F + 1, 10, MechKind.GORDO, Dir.EAST, SLOOMBER_GORDO_FLAG, 0, null, "sloomber"));
         // north sub-zone
         Frame bn = new Frame(-270, -13, Dir.NORTH);
         bridge("bridge_dream_north_1", D, bn, 88, F, 96);
@@ -5520,6 +5523,7 @@ public final class LabyrinthLayout {
         bridge("bridge_8_dome", T, new Frame(154, -190, Dir.EAST), 17, F, F);
         dome("terrarium_dome", T, new Frame(205, -190, Dir.EAST), F);
         pod(211, F + 1, -184, Dir.WEST);
+        mechs.add(new Mech(219, F + 1, -190, MechKind.GORDO, Dir.WEST, HYPER_GORDO_FLAG, 0, null, "hyper"));
     }
 
     // ------------------------------------------------------------------ warp pads
