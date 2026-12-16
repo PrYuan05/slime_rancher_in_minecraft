@@ -40,15 +40,15 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
      * Index 8 is the SR2 Home Portal cyan-emerald palette.
      */
     private static final float[][] PALETTES = {
-            {1.00F, 0.36F, 0.72F, 1.00F, 0.78F, 0.92F, 0.96F, 0.22F, 0.60F}, // 0: Pink
-            {0.20F, 0.66F, 1.00F, 0.72F, 0.94F, 1.00F, 0.14F, 0.46F, 0.98F}, // 1: Blue
-            {1.00F, 0.60F, 0.16F, 1.00F, 0.88F, 0.60F, 0.96F, 0.44F, 0.08F}, // 2: Amber
-            {0.72F, 0.78F, 0.88F, 0.95F, 0.98F, 1.00F, 0.56F, 0.64F, 0.76F}, // 3: Grey
-            {0.68F, 0.34F, 1.00F, 0.90F, 0.76F, 1.00F, 0.54F, 0.20F, 0.96F}, // 4: Violet
-            {1.00F, 0.26F, 0.32F, 1.00F, 0.74F, 0.76F, 0.92F, 0.14F, 0.20F}, // 5: Red
-            {1.00F, 0.82F, 0.18F, 1.00F, 0.96F, 0.70F, 0.96F, 0.68F, 0.08F}, // 6: Gold
-            {0.16F, 0.92F, 0.60F, 0.66F, 1.00F, 0.88F, 0.10F, 0.82F, 0.76F}, // 7: Green
-            {0.14F, 0.90F, 0.78F, 0.64F, 1.00F, 0.94F, 0.20F, 0.96F, 0.54F}, // 8: Home Portal (Cyan-Emerald)
+            {1.00F, 0.58F, 0.84F, 1.00F, 0.88F, 0.96F, 1.00F, 0.48F, 0.78F}, // 0: Pink
+            {0.42F, 0.80F, 1.00F, 0.82F, 0.96F, 1.00F, 0.34F, 0.70F, 1.00F}, // 1: Blue
+            {1.00F, 0.74F, 0.38F, 1.00F, 0.93F, 0.76F, 1.00F, 0.64F, 0.28F}, // 2: Amber
+            {0.82F, 0.87F, 0.94F, 0.96F, 0.99F, 1.00F, 0.72F, 0.78F, 0.86F}, // 3: Grey
+            {0.80F, 0.56F, 1.00F, 0.94F, 0.86F, 1.00F, 0.70F, 0.46F, 1.00F}, // 4: Violet
+            {1.00F, 0.48F, 0.54F, 1.00F, 0.84F, 0.86F, 1.00F, 0.38F, 0.44F}, // 5: Red
+            {1.00F, 0.90F, 0.44F, 1.00F, 0.98F, 0.82F, 1.00F, 0.82F, 0.32F}, // 6: Gold
+            {0.34F, 0.96F, 0.78F, 0.78F, 1.00F, 0.94F, 0.28F, 0.92F, 0.88F}, // 7: Green
+            {0.32F, 0.96F, 0.88F, 0.78F, 1.00F, 0.96F, 0.38F, 1.00F, 0.74F}, // 8: Home Portal (Cyan-Emerald)
     };
 
     private static final int LAT_SEGS = 16;
@@ -155,13 +155,13 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
             // Base glowing core disc & rising vertical energy wisps
             drawRisingWisps(pose, vc, -1.04F - bob, t, pr, pg, pb, rr, rg, rb, fullBright, overlay);
-            // Inner counter-warping translucent plasma shell
-            drawWarpedSphere(pose, vc, 0.74F, 0.050F, t * 1.15F, -1.0F,
-                    ar, ag, ab, rr, rg, rb, 0.07F, 0.42F,
+            // Inner counter-warping translucent plasma shell (very light, airy refraction)
+            drawWarpedSphere(pose, vc, 0.76F, 0.055F, t * 1.15F, -1.0F,
+                    ar, ag, ab, rr, rg, rb, 0.015F, 0.24F,
                     s.viewX, s.viewY, s.viewZ, fullBright, overlay);
-            // Outer primary warped teleport sphere with vivid Fresnel rim contour
-            drawWarpedSphere(pose, vc, 0.86F, 0.075F, t, 1.0F,
-                    pr, pg, pb, rr, rg, rb, 0.11F, 0.76F,
+            // Outer primary warped teleport sphere: crystal-clear center + bright wavy Fresnel rim
+            drawWarpedSphere(pose, vc, 0.86F, 0.080F, t, 1.0F,
+                    pr, pg, pb, rr, rg, rb, 0.030F, 0.48F,
                     s.viewX, s.viewY, s.viewZ, fullBright, overlay);
             // Twinkling star diamonds & plus motes floating inside the sphere
             drawSparkleMotes(pose, vc, t, pr, pg, pb, rr, rg, rb, s.viewX, s.viewY, s.viewZ, fullBright, overlay);
@@ -289,17 +289,18 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
                 py[idx] = ny * rad;
                 pz[idx] = nz * rad;
 
-                // Fresnel rim factor: 0 at center facing camera, 1 at grazing silhouette
+                // Sharp Fresnel rim: crystal-clear center, bright luminous wavy silhouette edge
                 float ndotv = Math.abs(nx * vx + ny * vy + nz * vz);
                 float rim = 1.0F - Mth.clamp(ndotv, 0.0F, 1.0F);
-                float fresnel = rim * rim * (0.45F + 0.55F * rim);
+                float r2 = rim * rim;
+                float fresnel = r2 * r2;
                 float crest = Mth.clamp((w1 + w2) * 0.5F + 0.5F, 0.0F, 1.0F);
-                float blend = Mth.clamp(fresnel * 0.75F + crest * 0.25F, 0.0F, 1.0F);
+                float blend = Mth.clamp(fresnel * 0.70F + crest * 0.30F, 0.0F, 1.0F);
 
                 cr[idx] = Mth.lerp(blend, pr, rr);
                 cg[idx] = Mth.lerp(blend, pg, rg);
                 cb[idx] = Mth.lerp(blend, pb, rb);
-                ca[idx] = Mth.lerp(fresnel, centerAlpha, rimAlpha) * (0.85F + 0.15F * crest);
+                ca[idx] = Mth.lerp(fresnel, centerAlpha, rimAlpha) * (0.80F + 0.20F * crest);
             }
         }
 
@@ -309,12 +310,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
                 int b = (i + 1) * cols + j;
                 int c = (i + 1) * cols + (j + 1);
                 int d = i * cols + (j + 1);
-                // Front + back winding so interior refraction and exterior silhouette both render
-                vtx(vc, pose, px[a], py[a], pz[a], cr[a], cg[a], cb[a], ca[a], light, overlay);
-                vtx(vc, pose, px[b], py[b], pz[b], cr[b], cg[b], cb[b], ca[b], light, overlay);
-                vtx(vc, pose, px[c], py[c], pz[c], cr[c], cg[c], cb[c], ca[c], light, overlay);
-                vtx(vc, pose, px[d], py[d], pz[d], cr[d], cg[d], cb[d], ca[d], light, overlay);
-
+                // Outward-facing winding only: avoids double-stacking interior alpha so the orb stays crystal-clear
                 vtx(vc, pose, px[d], py[d], pz[d], cr[d], cg[d], cb[d], ca[d], light, overlay);
                 vtx(vc, pose, px[c], py[c], pz[c], cr[c], cg[c], cb[c], ca[c], light, overlay);
                 vtx(vc, pose, px[b], py[b], pz[b], cr[b], cg[b], cb[b], ca[b], light, overlay);
