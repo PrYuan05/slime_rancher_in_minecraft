@@ -1214,6 +1214,10 @@ public final class McSlimeGameTests {
         // level's player list; across dimensions the teleport took the player out of it mid-loop: checked in game)
         event.registerTest(McSlimeMod.id("home_portal_teleport"), new FunctionGameTestInstance(FN_HOME_PORTAL_TELEPORT.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the Grey Labyrinth's forage spots, as world generation lays them: charged nodes of the area's own resource
+        // (both halves), a fruit tree with Sun Sap on its trunk, a patch of ripe veggies on soil, a flock that stays
+        event.registerTest(McSlimeMod.id("labyrinth_forage_place"), new FunctionGameTestInstance(FN_LABYRINTH_FORAGE_PLACE.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2846,6 +2850,60 @@ public final class McSlimeGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(sp.blockPosition().equals(b.above()), "the player was not sent to the other home portal (at " + sp.blockPosition() + ")");
             level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_FORAGE_PLACE =
+            TEST_FUNCTIONS.register("labyrinth_forage_place", () -> McSlimeGameTests::testLabyrinthForagePlace);
+
+    /** {@link com.pryuan.mcslime.world.labyrinth.LabyrinthForagePlacer#place}: what each kind of spot leaves in the world. */
+    private static void testLabyrinthForagePlace(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos hive = new BlockPos(2, 2, 2), tree = new BlockPos(8, 2, 3), crop = new BlockPos(3, 2, 9), flock = new BlockPos(10, 2, 10);
+        for (int x = 0; x < 14; x++) for (int z = 0; z < 14; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        for (int y = 2; y <= 4; y++) for (int z = 1; z <= 5; z++)   // the wall the tree's spot hugs (forage spots stand against one)
+            helper.setBlock(new BlockPos(11, y, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var rng = net.minecraft.util.RandomSource.create(7);
+        java.util.function.BiConsumer<BlockPos, com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot> lay = (p, s) ->
+                com.pryuan.mcslime.world.labyrinth.LabyrinthForagePlacer.place(level, helper.absolutePos(p), s, rng);
+        lay.accept(hive, new com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.HIVE, "magma_comb", com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA, false));
+        lay.accept(tree, new com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.TREE, "cuberry_sapling", com.pryuan.mcslime.world.labyrinth.LabyrinthZone.TERRARIUM, true));
+        lay.accept(crop, new com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.CROP, "heart_beet_crop,odd_onion", com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA, false));
+        lay.accept(flock, new com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.CHICKENS, "sea", com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER, false));
+        helper.runAtTickTime(20, () -> {
+            var lower = level.getBlockState(helper.absolutePos(hive));
+            var upper = level.getBlockState(helper.absolutePos(hive.above()));
+            helper.assertTrue(lower.getBlock() == McSlimeBlocks.RESOURCE_NODE_HIVE.get()
+                    && lower.getValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED)
+                    && lower.getValue(com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE) == com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.MAGMA_COMB,
+                    "the Lava hive should be a charged Magma Comb hive, was " + lower);
+            helper.assertTrue(upper.getBlock() == McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "the hive has no upper half: " + upper);
+            boolean log = false, sap = false;
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(tree.offset(-3, 0, -3)), helper.absolutePos(tree.offset(3, 8, 3)))) {
+                var st = level.getBlockState(p);
+                log |= st.is(net.minecraft.tags.BlockTags.LOGS);
+                sap |= st.getBlock() == McSlimeBlocks.RESOURCE_NODE_SUN_SAP.get();
+            }
+            helper.assertTrue(log, "the Cuberry sapling spot grew no tree");
+            helper.assertTrue(sap, "the Terrarium tree has no Sun Sap beside it");
+            int ripe = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                var st = level.getBlockState(helper.absolutePos(crop.offset(dx, 0, dz)));
+                if (st.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock
+                        && st.getValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE) == com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE) ripe++;
+            }
+            helper.assertTrue(ripe >= 5, "the veggie patch has " + ripe + " ripe plants (5 or more)");
+            var box = new net.minecraft.world.phys.AABB(helper.absolutePos(flock)).inflate(4);
+            var hens = level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, box, e -> true);
+            helper.assertTrue(hens.size() == 3 && hens.stream().allMatch(net.minecraft.world.entity.Mob::isPersistenceRequired),
+                    "the Sea Hen flock should be 3 chickens that stay, was " + hens.size());
+            hens.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
         });
     }
 }

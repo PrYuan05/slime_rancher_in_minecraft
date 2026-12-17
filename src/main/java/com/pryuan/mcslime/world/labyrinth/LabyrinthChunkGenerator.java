@@ -504,6 +504,23 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             if (st.is(McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get()))
                 chunk.setBlockState(pos, st.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.COLLAR, true));
         }
+        // the brass fittings on the 2 x 2 pipes (caps, grates, wall flanges): into air, or over the pipe's own block for
+        // a flange's sleeve
+        for (LabyrinthLayout.PipeFitting f : layout.pipeFittings()) {
+            if (f.x() - bx < 0 || f.x() - bx > 15 || f.z() - bz < 0 || f.z() - bz > 15) continue;
+            BlockState here = chunk.getBlockState(pos.set(f.x(), f.y(), f.z()));
+            if (!openAir(mats, f.x() - bx, f.y(), f.z() - bz) && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
+            if (!here.isAir() && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
+            Block b = switch (f.kind()) {
+                case CAP -> McSlimeBlocks.LABYRINTH_PIPE_CAP.get();
+                case GRATE -> McSlimeBlocks.LABYRINTH_PIPE_GRATE.get();
+                case FLANGE -> McSlimeBlocks.LABYRINTH_PIPE_FLANGE.get();
+            };
+            chunk.setBlockState(pos, b.defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.AXIS, Direction.Axis.values()[f.axis()])
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.POSITIVE, f.positive())
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.PART, f.part()));
+        }
     }
 
     /**
@@ -841,6 +858,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             if (m.x() < x0 || m.x() > x0 + 15 || m.z() < z0 || m.z() > z0 + 15) continue;
             placeMech(level, new BlockPos(m.x(), m.y(), m.z()), m, false);
         }
+        // resource nodes, food and chickens (LabyrinthForage: against the walls, clear of doors, rooms and anchors)
+        LabyrinthForagePlacer.decorate(level, cp.x(), cp.z());
     }
 
     /**
