@@ -985,6 +985,72 @@ class LabyrinthLayoutTest {
     /** The share of walkable spots (per zone) that may have no spawn anchor 16-48 blocks off (bridges, stairs). */
     static final int MAX_UNCOVERED_PERCENT = 8;
 
+    /**
+     * The 2 x 2 pipes' brass fittings (SR2 labyPipeDecoCap / labyPipeGrate / labyPipeConnectorWall): each kind is
+     * somewhere; every block of one is open air in the layout, on no other fitting's block; a cap or grate stands
+     * on the end of a pipe; a flange's ring lies flat on solid wall and its sleeve on the pipe; and every block's
+     * state has a real model (not the empty one) in its blockstate file.
+     */
+    @Test
+    void pipeFittingsSitOnThePipesAndWalls() throws Exception {
+        LabyrinthLayout l = LabyrinthLayout.get();
+        LabyrinthLayout.Sampler sm = new LabyrinthLayout.Sampler(l);
+        Set<Long> pipeCells = new HashSet<>();
+        for (LabyrinthLayout.PipeRun r : l.pipes()) {
+            if (r.core()) continue;
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] c = r.at(i, a, b);
+                pipeCells.add(key(c[0], c[1], c[2]));
+            }
+        }
+        Map<LabyrinthLayout.FittingKind, Integer> centres = new EnumMap<>(LabyrinthLayout.FittingKind.class);
+        Set<Long> seen = new HashSet<>();
+        Map<String, com.google.gson.JsonObject> states = new HashMap<>();
+        for (LabyrinthLayout.PipeFitting f : l.pipeFittings()) {
+            assertTrue(seen.add(key(f.x(), f.y(), f.z())), "two fittings on one block: " + f);
+            int a = f.part() % 4, b = f.part() / 4;
+            boolean inner = a >= 1 && a <= 2 && b >= 1 && b <= 2;
+            Mat here = sm.at(f.x(), f.y(), f.z());
+            assertTrue(here == null || here == Mat.AIR, "a fitting in the layout's solid: " + f + " " + here);
+            int[] back = {f.x(), f.y(), f.z()};
+            back[f.axis()] += f.positive() ? -1 : 1;   // across the fitting's plane
+            long behind = key(back[0], back[1], back[2]);
+            if (f.kind() == LabyrinthLayout.FittingKind.FLANGE) {
+                if (inner) assertTrue(pipeCells.contains(key(f.x(), f.y(), f.z())), "a flange's sleeve off its pipe: " + f);
+                else {
+                    Mat w = sm.at(back[0], back[1], back[2]);
+                    assertTrue(w != null && w.supports(), "a flange's ring not on a wall: " + f + " " + w);
+                }
+            } else {
+                assertTrue(inner, "a cap or grate outside the pipe's 2 x 2: " + f);
+                assertTrue(pipeCells.contains(behind), "a cap or grate not on a pipe's end: " + f);
+            }
+            if (inner) centres.merge(f.kind(), 1, Integer::sum);
+            String name = "labyrinth_pipe_" + f.kind().name().toLowerCase();
+            com.google.gson.JsonObject bs = states.computeIfAbsent(name, n -> {
+                try (var in = LabyrinthLayoutTest.class.getResourceAsStream("/assets/mcslime/blockstates/" + n + ".json")) {
+                    return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject();
+                } catch (Exception e) { throw new RuntimeException(n, e); }
+            });
+            String v = "axis=" + "xyz".charAt(f.axis()) + ",part=" + f.part() + ",positive=" + f.positive();
+            String model = bs.getAsJsonObject("variants").getAsJsonObject(v).get("model").getAsString();
+            assertNotEquals("mcslime:block/pipe_fitting/empty", model, "a fitting block with nothing to draw: " + f);
+        }
+        System.out.println("[PipeFittings] pipe-side blocks by kind " + centres);
+        for (LabyrinthLayout.FittingKind k : LabyrinthLayout.FittingKind.values())
+            assertTrue(centres.getOrDefault(k, 0) > 0, "no " + k + " anywhere");
+        assertTrue(centres.get(LabyrinthLayout.FittingKind.FLANGE) >= 16, "too few wall flanges: " + centres);
+        // and no forage spot (#179's resource nodes, trees, crops, chickens) stands on or under a fitting
+        int clashes = 0;
+        for (LabyrinthForage.Spot sp : LabyrinthForage.get()) {
+            int r = sp.kind().r, top = sp.kind() == LabyrinthForage.Kind.TREE ? 8 : 3;
+            for (int x = sp.x() - r; x <= sp.x() + r; x++) for (int z = sp.z() - r; z <= sp.z() + r; z++)
+                for (int y = sp.y() - 1; y <= sp.y() + top; y++)
+                    if (seen.contains(key(x, y, z))) { clashes++; System.out.println("[PipeFittings] forage clash " + sp); }
+        }
+        assertEquals(0, clashes, "forage spots on pipe fittings");
+    }
+
     // ------------------------------------------------------------------ L6: the Strand court
 
     /**
