@@ -395,11 +395,11 @@ public final class SlimeTraitMeshes {
         }
         if (hasFlutter) {
             SlimeSpecies other = (primary == SlimeSpecies.FLUTTER) ? secondary : primary;
-            float[] wingOuter = (isLargo && other != null) ? speciesMainRgb(other, FLUT_OUTER) : FLUT_OUTER;
-            float[] wingInner = (isLargo && other != null) ? lighten(wingOuter, 0.35f) : FLUT_INNER;
-            final float freq = flutWingFreq;
-            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitFlutterWings(pose, vc, shellP, animSec, freq, wingOuter, wingInner, FLUT_VEIN, bodyLight, overlay));
+            // Largo：翅室染成另一種史萊姆的顏色（翅脈本來就深，乘上去仍是深色）
+            float[] wingTint = (isLargo && other != null) ? mix(WHITE_RGB, lighten(speciesMainRgb(other, FLUT_OUTER), 0.25f), 0.8f) : WHITE_RGB;
+            final float freq = flutWingFreq * 0.4f;
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(FLUT_WING_TEX),
+                    (pose, vc) -> emitFlutterWings(pose, vc, shellP, animSec, freq, wingTint, bodyLight, overlay));
         } else if (hasBatty) {
             float[] wingCol = isLargo ? darken(speciesMainRgb(primary, BATTY_MAIN), 0.72f) : BATTY_WING;
             final float freq = batWingFreq;
@@ -1225,81 +1225,69 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    // SR2 模型（LF_flutterfly_wing_L/R、prefab 的 bone_wing）：翅膀根在背上肩膀（方位 135°、高 0.79），
+    // 一片往上 17 格、往後 12 格，比身體還大；靜止時兩片直立貼在背上，飛的時候繞前後軸往外張開。
+    // 形狀交給貼圖 flutter_wing.png（32×48，往後 back -0.75～11.5、往上 up -4～14.4；由 paint_flutter_wing.py 照 SR2 遮罩畫），
+    // 幾何是一張 6×9 格的彎曲薄片：往上越高越往內收（SR2 模型的杯形）。
+    private static final net.minecraft.resources.Identifier FLUT_WING_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/flutter_wing.png");
+    private static final float FW_B0 = -0.75f, FW_B1 = 11.5f, FW_U0 = -4.0f, FW_U1 = 14.38f;
+    private static final float FW_U_MAX = 32f / 64f, FW_V_MAX = 48f / 64f;
+
     private static void emitFlutterWings(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                         float animSec, float freqHz, float[] outerCol, float[] innerCol,
-                                         float[] veinCol, int light, int overlay) {
-        float flap = (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) * 44f;
-        int wingLight = LightCoordsUtil.lightCoordsWithEmission(light, 7);
-        float[] dotCol = {1.0f, 0.97f, 0.92f};
-
+                                         float animSec, float freqHz, float[] tint, int light, int overlay) {
+        // 拍動：慢慢張合（張開 30°～68°，從正面也看得到翅面），落地壓扁時往外甩、跳起來時收攏
+        float beat = 0.5f + 0.5f * (float) Math.sin(animSec * 2.0 * Math.PI * freqHz);
+        float open = 30f + 38f * beat - shellP.stretch() * 60f;
+        int wingLight = LightCoordsUtil.lightCoordsWithEmission(light, 6);   // 薄膜透光，背光面也不會整片發黑
+        final int NB = 6, NU = 9;
         for (int side : new int[]{-1, 1}) {
-            float[] root = surfaceAnchor(side * 108f, 0.64f, shellP);
-            // 翼根向身體內側微埋 0.95 px，讓蝶翼上半部緊密貼合史萊姆肩膀，完全零懸空！
-            root[0] -= side * 0.95f;
-            root[2] -= 0.35f;
-            float yaw = (float) Math.toRadians(side * (20f + flap * 0.55f));
-            float roll = (float) Math.toRadians(-side * (12f + flap * 0.50f));
-            float[][] b = eulerBasis(yaw, (float) Math.toRadians(5f), roll);
-
-            float sx = side;
-            // 1. 圓潤飽滿的上蝶瓣（拉近中心 cx=2.65 讓上緣緊貼肩膀弧線！）
-            emitDoubleEllipse(pose, vc, root, b, sx * 2.65f, 1.85f, 0.25f, 3.60f, 2.65f, 10, veinCol, 0.96f, wingLight, overlay);
-            // 2. 圓潤的下蝶瓣（拉近中心 cx=2.00）
-            emitDoubleEllipse(pose, vc, root, b, sx * 2.00f, -1.55f, 0.20f, 2.50f, 1.95f, 10, veinCol, 0.96f, wingLight, overlay);
-
-            // 3. 正反雙面：圓潤彩膜 ＋ 內圈亮漸層 ＋ 深靛藍翅脈花紋 ＋ 3 顆白色帝王蝶斑點
-            for (float zSign : new float[]{-1f, 1f}) {
-                float z1 = zSign * 0.06f;
-                float z2 = zSign * 0.12f;
-                float z3 = zSign * 0.18f;
-
-                emitDoubleEllipse(pose, vc, root, b, sx * 2.45f,  1.75f, 0.25f + z1, 2.75f, 2.00f, 10, outerCol, 0.95f, wingLight, overlay);
-                emitDoubleEllipse(pose, vc, root, b, sx * 1.85f, -1.45f, 0.20f + z1, 1.85f, 1.40f, 10, outerCol, 0.95f, wingLight, overlay);
-
-                emitDoubleEllipse(pose, vc, root, b, sx * 1.75f,  1.60f, 0.25f + z2, 1.60f, 1.18f, 8, innerCol, 0.94f, wingLight, overlay);
-                emitDoubleEllipse(pose, vc, root, b, sx * 1.55f, -1.30f, 0.20f + z2, 1.02f, 0.78f, 8, innerCol, 0.94f, wingLight, overlay);
-
-                emitWingRibbon(pose, vc, root, b, sx * 0.2f, 0.8f, sx * 5.1f, 2.7f, 0.25f + z3, 0.22f, veinCol, wingLight, overlay);
-                emitWingRibbon(pose, vc, root, b, sx * 0.3f, 0.4f, sx * 5.3f, 0.9f, 0.25f + z3, 0.22f, veinCol, wingLight, overlay);
-                emitWingRibbon(pose, vc, root, b, sx * 0.3f, -0.8f, sx * 3.8f, -2.0f, 0.20f + z3, 0.20f, veinCol, wingLight, overlay);
-
-                emitDoubleEllipse(pose, vc, root, b, sx * 5.30f, 2.95f, 0.25f + z3, 0.42f, 0.42f, 6, dotCol, 0.98f, wingLight, overlay);
-                emitDoubleEllipse(pose, vc, root, b, sx * 5.70f, 1.85f, 0.25f + z3, 0.38f, 0.38f, 6, dotCol, 0.98f, wingLight, overlay);
-                emitDoubleEllipse(pose, vc, root, b, sx * 5.30f, 0.75f, 0.25f + z3, 0.35f, 0.35f, 6, dotCol, 0.98f, wingLight, overlay);
+            float[] root = restAnchor(side * 135f, 0.79f);
+            root[0] -= side * 0.35f;   // 翼根埋進身體一點，張開時不會露縫
+            double th = Math.toRadians(open);
+            float ct = (float) Math.cos(th), st = (float) Math.sin(th);
+            float[][] g = new float[(NB + 1) * (NU + 1)][];
+            for (int j = 0; j <= NU; j++) {
+                float up = FW_U0 + (FW_U1 - FW_U0) * j / NU;
+                float cup = -0.9f - 0.6f * (float) Math.sin(Math.PI * net.minecraft.util.Mth.clamp(up / 13f, 0f, 1f));   // 往內收的杯形
+                for (int i = 0; i <= NB; i++) {
+                    float back = FW_B0 + (FW_B1 - FW_B0) * i / NB;
+                    float out = cup * (0.6f + 0.4f * net.minecraft.util.Mth.clamp(back / 10f, 0f, 1f));
+                    // 繞前後軸（z）往外轉 open 度：out 朝外、up 朝上
+                    float ox = out * ct + up * st, oy = -out * st + up * ct;
+                    float[] p = {root[0] + side * ox, root[1] + oy, root[2] + back};
+                    float e01 = net.minecraft.util.Mth.clamp((float) Math.sqrt(back * back + up * up) / 17f, 0f, 1f);
+                    flex(p, e01, side, shellP, 4.0f, 0.25f);
+                    g[j * (NB + 1) + i] = jelly(p, shellP);
+                }
+            }
+            for (int j = 0; j < NU; j++) {
+                for (int i = 0; i < NB; i++) {
+                    float[] a = g[j * (NB + 1) + i], b = g[j * (NB + 1) + i + 1], c = g[(j + 1) * (NB + 1) + i + 1], d = g[(j + 1) * (NB + 1) + i];
+                    float u0 = FW_U_MAX * i / NB, u1 = FW_U_MAX * (i + 1) / NB;
+                    float v0 = FW_V_MAX * (1f - (float) j / NU), v1 = FW_V_MAX * (1f - (float) (j + 1) / NU);
+                    float[] ua = {u0, v0}, ub = {u1, v0}, uc = {u1, v1}, ud = {u0, v1};
+                    putQuadUVTint(pose, vc, a, b, c, d, ua, ub, uc, ud, tint, wingLight, overlay);
+                    putQuadUVTint(pose, vc, d, c, b, a, ud, uc, ub, ua, tint, wingLight, overlay);
+                }
             }
         }
     }
 
-    /** 在翅膀局部平面繪製平滑圓潤的雙面橢圓花瓣（n 段扇形，無尖角）。 */
-    private static void emitDoubleEllipse(PoseStack.Pose pose, VertexConsumer vc, float[] root, float[][] b,
-                                          float cx, float cy, float cz, float rx, float ry, int segs,
-                                          float[] col, float alpha, int light, int overlay) {
-        float[] center = offsetLocal(root, b, cx, cy, cz);
-        float[][] ring = new float[segs][3];
-        for (int i = 0; i < segs; i++) {
-            double ang = (2.0 * Math.PI * i) / segs;
-            ring[i] = offsetLocal(root, b, cx + (float) Math.cos(ang) * rx, cy + (float) Math.sin(ang) * ry, cz);
+    private static void putQuadUVTint(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
+                                      float[] ua, float[] ub, float[] uc, float[] ud, float[] tint, int light, int overlay) {
+        float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        float vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+        float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+        float[][] pts = {a, b, c, d};
+        float[][] uvs = {ua, ub, uc, ud};
+        for (int i = 0; i < 4; i++) {
+            vc.addVertex(pose, pts[i][0], pts[i][1], pts[i][2])
+              .setColor(tint[0], tint[1], tint[2], 1f)
+              .setUv(uvs[i][0], uvs[i][1])
+              .setOverlay(overlay)
+              .setLight(light)
+              .setNormal(pose, n[0], n[1], n[2]);
         }
-        for (int i = 0; i < segs; i++) {
-            int j = (i + 1) % segs;
-            emitDoubleQuad(pose, vc, center, ring[i], ring[j], ring[j], col, alpha, light, overlay);
-        }
-    }
-
-    /** 在翅膀平面繪製細長雙面翅脈條紋。 */
-    private static void emitWingRibbon(PoseStack.Pose pose, VertexConsumer vc, float[] root, float[][] b,
-                                       float x0, float y0, float x1, float y1, float z, float halfW,
-                                       float[] col, int light, int overlay) {
-        float dx = x1 - x0, dy = y1 - y0;
-        float len = (float) Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-4f) return;
-        float px = -dy / len * halfW;
-        float py =  dx / len * halfW;
-        float[] a = offsetLocal(root, b, x0 - px, y0 - py, z);
-        float[] p = offsetLocal(root, b, x0 + px, y0 + py, z);
-        float[] c = offsetLocal(root, b, x1 + px, y1 + py, z);
-        float[] d = offsetLocal(root, b, x1 - px, y1 - py, z);
-        emitDoubleQuad(pose, vc, a, p, c, d, col, 0.96f, light, overlay);
     }
 
     // =========================================================================
