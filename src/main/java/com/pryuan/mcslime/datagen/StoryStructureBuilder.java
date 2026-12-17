@@ -275,6 +275,7 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(tabby[0], base, tabby[1], "mcslime:sr2_cave_floor");
         // portal flow type C: the Phosphor Gordo plugs a treasure alcove at the back of the crevice
         gordoStash(g, (int) c, base + 1, (int) (c - 6), -1, 4, "link:rf_phosphor_stash", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
+        mantle(g, skin, 0xF05F0L, (int) c - 2, (int) (c - 6) - 4, (int) c + 2, (int) (c - 6), base + 4, base);
         g.addGordo(c, base + 1.0, c - 4.6, "phosphor", "link:rf_phosphor_stash");
         return g.toNbt();
     }
@@ -790,6 +791,7 @@ public final class StoryStructureBuilder implements DataProvider {
         phosphorTunnel(g, skin, base, n, h);
         // portal flow type C: the Honey Gordo, up on its mound, plugs a treasure alcove at the back of the cave
         gordoStash(g, (int) c, base + 1, (int) (c - 8), -1, 4, "link:ss_honey_cave", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
+        mantle(g, skin, 0x40E1L, (int) c - 2, (int) (c - 8) - 4, (int) c + 2, (int) (c - 8), base + 4, base);
         g.addGordo(c, base + 3.0, c - 5.5, "honey", "link:ss_honey_cave");
         return g.toNbt();
     }
@@ -843,6 +845,11 @@ public final class StoryStructureBuilder implements DataProvider {
                 {tx + 5, outer - 1}, {tx + 3, outer - 3}}, tx + 0.5, outer + 0.5, true,
                 statueNbt("phosphor", "gate:ss_honey_phosphor_outer", "phosphor", "phosphor")).getFirst();
         for (int y = base - 2; y <= base; y++) g.set(out[0], y, out[1], GordoHomes.rockAt(0x40E1L, skin, out[0], y, out[1]));
+        // the ridge's sides stood as flat walls (it is square in plan): bury them in a mound. Last, so the doors' frames,
+        // the statues and the ways in are all set already (mantle only fills what the template leaves to the world);
+        // the outer door's way in is kept clear
+        mantle(g, skin, 0x40E1L, tx - 7, outer, tx + 7, inner, fy + 7, base,
+                (x, z) -> z < outer + 1 && x >= tx - 4 && x <= tx + 6);
     }
 
     // --- 9c. SS Angler Cave (50, 78): the blue side ---
@@ -869,6 +876,8 @@ public final class StoryStructureBuilder implements DataProvider {
         // portal flow type C: the Angler Gordo plugs a geyser alcove at the tunnel's end; the geyser throws you up a
         // shaft into a sealed grotto with a treasure pod
         gordoGeyser(g, (int) c, base + 1, (int) (c - 10), -1, 6, "link:ss_angler_cave", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
+        // the geyser's shaft and grotto stood out of the hill's back as a 5 x 4 x 11 block of flat-faced rock: bury it
+        mantle(g, skin, 0xA4C1EL, (int) c - 2, (int) (c - 10) - 3, (int) c + 2, (int) (c - 10), base + 1 + 6 + 3, base);
         g.addGordo(c, base + 1.0, c - 8, "angler", "link:ss_angler_cave");
         return g.toNbt();
     }
@@ -895,13 +904,27 @@ public final class StoryStructureBuilder implements DataProvider {
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.32, 19, hunterKeep);
         // portal flow type C: the Hunter Gordo plugs a shortcut tunnel out through the back of the hill
         int tx = (int) c;
-        for (int z = (int) (c - 8); z >= (int) (c - 18); z--) for (int dx = -2; dx <= 2; dx++) for (int y = base; y <= base + 4; y++) {
-            boolean in = Math.abs(dx) <= 1 && y > base && y < base + 4;
-            if (in) g.set(tx + dx, y, z, "minecraft:cave_air");
-            else if (hill.rock(tx + dx, y, z)) g.set(tx + dx, y, z, y == base ? "mcslime:sr2_cave_floor" : "mcslime:sr2_cave_wall");
+        // a round, gently wandering bore (it was a square 3 x 3 box, flat walls and roof; review "a wall too flat"): an
+        // arch off a flat floor, its width and height breathing along it, always at least 3 wide and 3 high to walk
+        for (int z = (int) (c - 8); z >= (int) (c - 18); z--) {
+            double off = 0.7 * GordoHomes.noise(0x4B7E8L + 71, z / 5.0, 0.5, 0.5);
+            for (int dx = -4; dx <= 4; dx++) for (int y = base; y <= base + 6; y++) {
+                int x = tx + dx;
+                double w = 2.5 + 0.6 * GordoHomes.rough(0x4B7E8L + 73, x, y, z, 3), hh = 3.7 + 0.8 * GordoHomes.rough(0x4B7E8L + 75, x, 0, z, 4);
+                double u = (x + 0.5 - (tx + 0.5) - off) / w, v = (y + 0.5 - (base + 1)) / hh;
+                boolean core = Math.abs(dx) <= 1 && y > base && y <= base + 3;
+                boolean in = y > base && (core || u * u + v * v < 1);
+                if (!hill.rock(x, y, z) && g.idAt(x, y, z) == null) {   // past the hill: just the way out, no walls
+                    if (in) g.set(x, y, z, "minecraft:cave_air");
+                    continue;
+                }
+                if (in) g.set(x, y, z, "minecraft:cave_air");
+                else if (u * u + v * v < 1.7 || y == base && Math.abs(dx) <= 2)
+                    g.set(x, y, z, y == base ? "mcslime:sr2_cave_floor" : "mcslime:sr2_cave_wall");
+            }
         }
         g.addGordo(c, base + 1.0, c - 6.8, "hunter", "link:ss_hunter_cave");
-        gordoWall(g, tx - 2, base + 1, (int) (c - 9), tx + 2, base + 4, (int) (c - 8), "link:ss_hunter_cave");
+        gordoWall(g, tx - 4, base + 1, (int) (c - 9), tx + 4, base + 6, (int) (c - 8), "link:ss_hunter_cave");   // the whole bore
         return g.toNbt();
     }
 
@@ -1550,6 +1573,43 @@ public final class StoryStructureBuilder implements DataProvider {
             }
             pieces--;
         }
+    }
+
+    /**
+     * Buries a box the template built out of hard planes (a Gordo's stash or geyser shell, the Phosphor tunnel's
+     * outcrop) where it stands out of its hill. Every cell the template leaves to the world round the box's footprint
+     * ({@code x0..x1}, {@code z0..z1}) is raised into a lumpy mound of the hill's own rock with its grass on top, the
+     * mound a block over the box's top ({@code topY}) and falling away from it by about a block and a third per block
+     * out, down to {@code fromY}. So the shell's flat faces and square top end up inside the hill instead of standing
+     * out of it (review: "some Gordo caves have one wall that is too flat"). Only cells the template leaves to the world
+     * are filled: the cave, the hill and the pieces keep what they are. Columns {@code keep} accepts are left alone
+     * (a door's way in).
+     */
+    static void mantle(TemplateGrid g, GordoHomes.Skin skin, long seed, int x0, int z0, int x1, int z1, int topY, int fromY,
+                       java.util.function.BiPredicate<Integer, Integer> keep) {
+        final double fall = 1.35;
+        int reach = (int) Math.ceil((topY + 2 - fromY) / fall) + 2;
+        for (int x = x0 - reach; x <= x1 + reach; x++) for (int z = z0 - reach; z <= z1 + reach; z++) {
+            if (x < 0 || z < 0 || x >= g.sx() || z >= g.sz() || keep.test(x, z)) continue;
+            double dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
+            double d = Math.hypot(dx, dz);
+            int top = (int) Math.floor(topY + 1.6 - fall * d + 1.8 * GordoHomes.rough(seed + 61, x, 0, z, 4.5));
+            if (d == 0) top = Math.max(top, topY + 1);   // at least a block of cover over the box
+            // down to the ground by the template's edge, so the mound never ends in a cut face there
+            int edge = Math.min(Math.min(x, z), Math.min(g.sx() - 1 - x, g.sz() - 1 - z));
+            top = Math.min(top, fromY - 1 + (int) Math.floor(edge * fall));
+            int highest = -1;
+            for (int y = fromY; y <= top && y < g.sy(); y++) {
+                if (g.idAt(x, y, z) != null) continue;
+                g.set(x, y, z, GordoHomes.rockAt(seed, skin, x, y, z));
+                highest = y;
+            }
+            if (highest >= 0 && g.idAt(x, highest + 1, z) == null) g.set(x, highest, z, skin.top());
+        }
+    }
+
+    static void mantle(TemplateGrid g, GordoHomes.Skin skin, long seed, int x0, int z0, int x1, int z1, int topY, int fromY) {
+        mantle(g, skin, seed, x0, z0, x1, z1, topY, fromY, (x, z) -> false);
     }
 
     /**

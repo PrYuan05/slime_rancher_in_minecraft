@@ -179,6 +179,11 @@ public final class RefineryRecipeRegistry {
             new RefineryRecipe("sol_mate", "Sol Mate (Tangle Fav)", 24,
                     mapOf("mcslime:tangle_plort", 5),
                     RewardType.ITEM, "mcslime:sol_mate", 1),
+            // SR2 sells it for 1000 Newbucks: our SR2-1000 toys cost 14-30 emeralds (emeraldCost, median about 20)
+            // plus 5 of their favourite slime's plort; it has no favourite, so 5 + 5 of the two earliest plorts
+            new RefineryRecipe("resource_detector", "Resource Detector", 20,
+                    mapOf("mcslime:pink_plort", 5, "mcslime:rock_plort", 5),
+                    RewardType.ITEM, "mcslime:resource_detector", 1),
             new RefineryRecipe("disco_ball", "Disco Ball (Mosaic Fav)", 26,
                     mapOf("mcslime:mosaic_plort", 5),
                     RewardType.ITEM, "mcslime:disco_ball", 1),
