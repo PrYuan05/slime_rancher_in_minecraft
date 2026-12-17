@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_candied_hen",
+  "features": "mcslime:chicken_nest_candied_hen",
+  "step": "vegetal_decoration"
+}

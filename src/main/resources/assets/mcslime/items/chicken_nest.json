@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "style",
+    "cases": [
+      {
+        "when": "grass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_grass"
+        }
+      },
+      {
+        "when": "branch",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_branch"
+        }
+      },
+      {
+        "when": "candied",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_candied"
+        }
+      },
+      {
+        "when": "rock",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_rock"
+        }
+      },
+      {
+        "when": "seaweed",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_seaweed"
+        }
+      },
+      {
+        "when": "shell",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/chicken_nest_shell"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mcslime:item/chicken_nest_grass"
+    }
+  }
+}

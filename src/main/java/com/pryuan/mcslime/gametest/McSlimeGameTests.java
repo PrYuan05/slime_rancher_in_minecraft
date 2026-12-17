@@ -1199,6 +1199,10 @@ public final class McSlimeGameTests {
         // (both halves), a fruit tree with Sun Sap on its trunk, a patch of ripe veggies on soil, a flock that stays
         event.registerTest(McSlimeMod.id("labyrinth_forage_place"), new FunctionGameTestInstance(FN_LABYRINTH_FORAGE_PLACE.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // chicken nest + wild tilled soil: the soil never dries or gets trampled and keeps its crop; its edges follow the
+        // field; a nest breaks whole, dropping one nest item that keeps its style
+        event.registerTest(McSlimeMod.id("nest_and_tilled_soil"), new FunctionGameTestInstance(FN_NEST_AND_TILLED_SOIL.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2879,6 +2883,12 @@ public final class McSlimeGameTests {
                         && st.getValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE) == com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE) ripe++;
             }
             helper.assertTrue(ripe >= 5, "the veggie patch has " + ripe + " ripe plants (5 or more)");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(crop.below())).is(McSlimeBlocks.WILD_TILLED_SOIL.get()),
+                    "the veggie patch should stand on wild tilled soil");
+            boolean nest = false;
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(flock.offset(-1, 0, -1)), helper.absolutePos(flock.offset(1, 0, 1))))
+                nest |= level.getBlockState(p).is(McSlimeBlocks.CHICKEN_NEST.get());
+            helper.assertTrue(nest, "the flock has no nest");
             var box = new net.minecraft.world.phys.AABB(helper.absolutePos(flock)).inflate(4);
             var hens = level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, box, e -> true);
             helper.assertTrue(hens.size() == 3 && hens.stream().allMatch(net.minecraft.world.entity.Mob::isPersistenceRequired),
@@ -2886,5 +2896,53 @@ public final class McSlimeGameTests {
             hens.forEach(net.minecraft.world.entity.Entity::discard);
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NEST_AND_TILLED_SOIL =
+            TEST_FUNCTIONS.register("nest_and_tilled_soil", () -> McSlimeGameTests::testNestAndTilledSoil);
+
+    private static void testNestAndTilledSoil(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 10; x++) for (int z = 0; z < 10; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var soilBlock = McSlimeBlocks.WILD_TILLED_SOIL.get();
+        // a 2 x 1 field laid live: the shared side is no edge, the others are
+        helper.setBlock(new BlockPos(2, 1, 2), soilBlock.defaultBlockState());
+        helper.setBlock(new BlockPos(3, 1, 2), soilBlock.defaultBlockState());
+        var a = level.getBlockState(helper.absolutePos(new BlockPos(2, 1, 2)));
+        helper.assertTrue(!a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.EAST) && a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.WEST)
+                && a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.NORTH), "the field's edges are wrong: " + a);
+        var crop = McSlimeBlocks.HEART_BEET_CROP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 1);
+        helper.setBlock(new BlockPos(2, 2, 2), crop);
+        BlockPos soilAbs = helper.absolutePos(new BlockPos(2, 1, 2));
+        // never dries: random ticks leave it as it is
+        var rnd = net.minecraft.util.RandomSource.create(3);
+        for (int i = 0; i < 200; i++) level.getBlockState(soilAbs).randomTick(level, soilAbs, rnd);
+        // never trampled: a hen and a zombie fall on it from high up
+        var hen = helper.spawn(McSlimeEntities.HEN_HEN.get(), new BlockPos(2, 2, 2));
+        var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+        level.getBlockState(soilAbs).getBlock().fallOn(level, level.getBlockState(soilAbs), soilAbs, hen, 6.0);
+        level.getBlockState(soilAbs).getBlock().fallOn(level, level.getBlockState(soilAbs), soilAbs, zombie, 6.0);
+        helper.assertTrue(level.getBlockState(soilAbs).is(soilBlock), "wild tilled soil changed to " + level.getBlockState(soilAbs));
+        helper.assertTrue(level.getBlockState(soilAbs.above()).getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock,
+                "the crop on wild tilled soil did not survive");
+        hen.discard();
+        zombie.discard();
+        // a rock nest: four parts; breaking the south-east one takes the whole nest and drops one rock nest
+        BlockPos nw = helper.absolutePos(new BlockPos(5, 2, 5));
+        McSlimeBlocks.CHICKEN_NEST.get().placeNest(level, nw, com.pryuan.mcslime.block.ChickenNestBlock.Style.ROCK);
+        for (int i = 0; i < 4; i++)
+            helper.assertTrue(level.getBlockState(nw.offset(i % 2, 0, i / 2)).is(McSlimeBlocks.CHICKEN_NEST.get()), "nest part " + i + " missing");
+        level.destroyBlock(nw.offset(1, 0, 1), true);
+        for (int i = 0; i < 4; i++)
+            helper.assertTrue(level.getBlockState(nw.offset(i % 2, 0, i / 2)).isAir(), "nest part " + i + " stayed after the nest was broken");
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(nw).inflate(3),
+                e -> e.getItem().is(McSlimeItems.CHICKEN_NEST_ITEM.get()));
+        helper.assertTrue(drops.size() == 1 && drops.get(0).getItem().getCount() == 1, "breaking the nest should drop one nest, dropped " + drops.size());
+        var bs = drops.get(0).getItem().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        helper.assertTrue(bs != null && bs.get(com.pryuan.mcslime.block.ChickenNestBlock.STYLE) == com.pryuan.mcslime.block.ChickenNestBlock.Style.ROCK,
+                "the dropped nest lost its style: " + bs);
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
     }
 }
