@@ -2,8 +2,6 @@ package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity;
 import com.pryuan.mcslime.block.RefineryBlockEntity;
-import com.pryuan.mcslime.block.TreasurePodBlock;
-import com.pryuan.mcslime.block.TreasurePodBlockEntity;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.economy.RefineryBlueprints;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
@@ -19,11 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -135,19 +131,13 @@ final class GreyLabyrinthPortalGameTests {
         helper.succeed();
     }
 
-    /** A vault pod with a fixed reward gives that item only (the labyrinth's blueprint pod). */
-    static void fixedRewardPod(GameTestHelper helper) {
-        BlockPos rel = new BlockPos(2, 1, 2);
-        BlockPos abs = helper.absolutePos(rel);
-        helper.setBlock(rel, McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.OPENING, true));
-        TreasurePodBlockEntity pod = helper.getBlockEntity(rel, TreasurePodBlockEntity.class);
-        pod.setFixedReward("mcslime:grey_labyrinth_portal_blueprint");
-        helper.succeedWhen(() -> {
-            helper.assertTrue(helper.getLevel().getBlockState(abs).isAir(), "the pod has not burst yet");
-            var items = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(4));
-            helper.assertTrue(items.size() == 1, "expected only the blueprint, got " + items.stream().map(i -> i.getItem().toString()).toList());
-            helper.assertTrue(items.getFirst().getItem().is(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get()), "not the blueprint: " + items.getFirst().getItem());
-        });
+    /** The Shadow plort collector's hand-out: the blueprint item lands in the player's inventory. */
+    static void collectorGivesTheBlueprint(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestGreyPortalGive");
+        RefineryBlueprints.giveGreyLabyrinthPortal(sp);
+        helper.assertTrue(sp.getInventory().countItem(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get()) == 1, "no blueprint handed out");
+        helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        helper.succeed();
     }
 
     /**

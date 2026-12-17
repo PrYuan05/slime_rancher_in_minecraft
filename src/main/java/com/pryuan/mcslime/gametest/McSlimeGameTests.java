@@ -151,8 +151,8 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("grey_labyrinth_portal_not_in_labyrinth", () -> GreyLabyrinthPortalGameTests::refusedInsideTheLabyrinth);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_BLUEPRINT =
             TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint", () -> GreyLabyrinthPortalGameTests::blueprintUnlocksTheRecipe);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_POD_FIXED_REWARD =
-            TEST_FUNCTIONS.register("treasure_pod_fixed_reward", () -> GreyLabyrinthPortalGameTests::fixedRewardPod);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_BLUEPRINT_GIVE =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint_give", () -> GreyLabyrinthPortalGameTests::collectorGivesTheBlueprint);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_OLD_ITEM =
             TEST_FUNCTIONS.register("grey_labyrinth_portal_old_item", () -> GreyLabyrinthPortalGameTests::oldItemStacksLoadAsThePortal);
 
@@ -1127,7 +1127,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "grey_labyrinth_portal_one_per_player", FN_GLP_ONE.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_not_in_labyrinth", FN_GLP_PLACE.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint", FN_GLP_BLUEPRINT.key());
-        register(event, env, emptyStructure, "treasure_pod_fixed_reward", FN_POD_FIXED_REWARD.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint_give", FN_GLP_BLUEPRINT_GIVE.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
