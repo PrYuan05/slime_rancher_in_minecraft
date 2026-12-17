@@ -7886,6 +7886,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
+        SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
     }
 
     /**
@@ -8062,6 +8063,23 @@ public final class StageCaptureHelper {
                 names.add("pf_cap_" + ofKind + "_side");
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] {} at {} from {}", names.getLast(), java.util.Arrays.toString(c), java.util.Arrays.toString(eye));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** SR2's Shadow Plort collectors (MCSLIME_SHOT_SETS=shadow_collectors): each from in front and from 45 degrees aside. */
+    private static void shadowCollectorShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5;
+            int fx = c.facing().dx, fz = c.facing().dz;
+            shots.add(lookAt(cx + fx * 4.2, cy + 0.9, cz + fz * 4.2, cx, cy - 0.2, cz));
+            names.add("sc_" + c.name());
+            shots.add(lookAt(cx + fx * 4.5 - fz * 4.0, cy + 1.2, cz + fz * 4.5 + fx * 4.0, cx, cy - 0.3, cz));
+            names.add("sc_" + c.name() + "_side");
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{}", c.name(), c.x(), c.floor(), c.z());
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
