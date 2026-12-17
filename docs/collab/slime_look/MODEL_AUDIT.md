@@ -28,7 +28,7 @@
 | 11 | Hyper | 墨鏡 | SR2_hyper_shades | 照圖示 |
 | 12 | Dervish | 旋轉環 | dervishRing | 照圖示 |
 | 13 | Mosaic | 身體磁磚 | mosaic_LOD0、mosaicGordo | 照圖示 |
-| 14 | Puddle | 身體 | slime_puddle | 照圖示 |
+| 14 | Puddle | 身體 | slime_puddle | 照模型重做中（Fire 共用體型） |
 | 15 | Tangle | 頭頂花 | tangleFlower、tangle_bud_small/large | 照圖示 |
 | 16 | 所有 Gordo | 身體、各物種飾件 | slime_gordo、LF_gordo_*、mosaicGordo、slime_gordo_saber | 照圖示 |
 
@@ -44,6 +44,9 @@ Crystal、Rock 由審核 session 做（PR #178）；Gold 的水滴尖會動到�
 
 ## 待辦（#182 留下的）
 
+- 順序（協調 session，#187 後）：Puddle → Yolky → Angler 誘餌 → Batty（翅膀＋耳朵矮 2.6～3.6 格，LF_bat_body 自帶耳朵）→ Gold、Saber、Tangle、Dervish、Hyper；另排 Hunter（耳朵低 1～2 格、尾巴短約 3 格）。
+- 小修（審核 session v2，#187）：Tabby 耳朵比 SR2 小一圈（上 −1.3～−2.7 格）；Cotton 鬍鬚每邊短 1.2 格；Flutter 側面上緣低 1.5、後緣短 3.2 格（可選）。
+- 比例：本檔寫 1 SR2 單位 ≈ 12.3 格（對身體直徑 12），審核圖用 13.1 格（對實機靜止身體寬，下垂後寬約 1.067 倍）；照模型做零件時要乘 1.067（Puddle 的 PUDDLE_K 就是這個）。
 - Flutter 觸角：SR2 是先往前彎再往上（LF_flutter_antennae，頂端離地 22.1 格），我們還是舊的直立 5 節。
 - Cotton 長耳朵：在 2 格高天花板下跳躍時，耳尖會穿進天花板（身體不會）。要嘛耳朵碰到天花板就往後折，要嘛接受。
 - 審圖數字：make_review 的背景板是用同一批截圖的中位數，混用不同次拍的截圖會讓背面、側面多出幾十格的假偏差；要比數字時 28 隻要同一次拍（`MCSLIME_TRAIT_REST_POSE=1` 讓特徵擺成 SR2 靜止姿勢）。
