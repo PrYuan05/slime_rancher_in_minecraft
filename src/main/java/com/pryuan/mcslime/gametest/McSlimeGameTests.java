@@ -1207,6 +1207,10 @@ public final class McSlimeGameTests {
         // its reward once; every placed collector's reward is an item the game has
         event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // every mcslime loot table loads, and the ones with conditions and counts behave (26.3 format): a double slab drops 2,
+        // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
+        event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2992,6 +2996,85 @@ public final class McSlimeGameTests {
                 e -> e.getItem().is(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get()));
         helper.assertTrue(drops.size() == 1, "the collector should give one potted lava plant, gave " + drops.size());
         drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LOOT_TABLES_26_3 =
+            TEST_FUNCTIONS.register("loot_tables_26_3", () -> McSlimeGameTests::testLootTables26_3);
+
+    /** Rolls the block's loot table as if broken with {@code tool} (no player), summed by item. */
+    private static java.util.Map<net.minecraft.world.item.Item, Integer> rollDrops(GameTestHelper helper,
+            net.minecraft.world.level.block.state.BlockState state, ItemStack tool) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        java.util.Map<net.minecraft.world.item.Item, Integer> out = new java.util.HashMap<>();
+        for (ItemStack st : net.minecraft.world.level.block.Block.getDrops(state, level, pos, null, null, tool))
+            out.merge(st.getItem(), st.getCount(), Integer::sum);
+        return out;
+    }
+
+    private static void testLootTables26_3(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        // 1) every loot table file of the mod is a loaded table (a table that fails to parse is dropped and reads as EMPTY)
+        var files = server.getResourceManager().listResources("loot_table",
+                id -> id.getNamespace().equals(McSlimeMod.MODID) && id.getPath().endsWith(".json"));
+        helper.assertTrue(files.size() > 150, "expected the mod's loot tables, found " + files.size());
+        List<String> missing = new java.util.ArrayList<>();
+        for (Identifier file : files.keySet()) {
+            String path = file.getPath().substring("loot_table/".length(), file.getPath().length() - ".json".length());
+            var key = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(file.getNamespace(), path));
+            if (server.reloadableRegistries().getLootTable(key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) missing.add(path);
+        }
+        helper.assertTrue(missing.isEmpty(), "loot tables that did not load: " + missing);
+
+        ItemStack hand = ItemStack.EMPTY, shears = new ItemStack(Items.SHEARS);
+        // 2) slab (oak_slab): one slab per half, two for a double slab
+        var slab = McSlimeBlocks.GLACIER_SNOW_CAP_SLAB.get();
+        var slabItem = slab.asItem();
+        int single = rollDrops(helper, slab.defaultBlockState(), hand).getOrDefault(slabItem, 0);
+        int dbl = rollDrops(helper, slab.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), hand).getOrDefault(slabItem, 0);
+        helper.assertTrue(single == 1 && dbl == 2, "slab should drop 1, double slab 2: got " + single + " / " + dbl);
+
+        // 3) crop (carrots): unripe drops exactly one veggie, ripe two or three
+        var crop = McSlimeBlocks.HEART_BEET_CROP.get();
+        var beet = McSlimeItems.HEART_BEET.get();
+        var age = com.pryuan.mcslime.block.SlimeCropBlock.AGE;
+        for (int i = 0; i < 20; i++) {
+            int young = rollDrops(helper, crop.defaultBlockState().setValue(age, 0), hand).getOrDefault(beet, 0);
+            int ripe = rollDrops(helper, crop.defaultBlockState().setValue(age, 3), hand).getOrDefault(beet, 0);
+            helper.assertTrue(young == 1, "an unripe crop should drop 1, dropped " + young);
+            helper.assertTrue(ripe >= 2 && ripe <= 3, "a ripe crop should drop 2-3, dropped " + ripe);
+        }
+
+        // 4) fruit-tree leaves (oak_leaves): fruit only when ripe (1-2, any tool); a sapling sometimes by hand, never under shears
+        var leaves = McSlimeBlocks.CUBERRY_LEAVES.get();
+        var fruit = McSlimeItems.CUBERRY.get();
+        var sapling = McSlimeBlocks.CUBERRY_SAPLING.get().asItem();
+        var leafAge = com.pryuan.mcslime.block.FruitingLeavesBlock.AGE;
+        int handSaplings = 0, shearSaplings = 0;
+        for (int i = 0; i < 200; i++) {
+            var unripe = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 0), hand);
+            helper.assertTrue(unripe.getOrDefault(fruit, 0) == 0, "unripe leaves dropped fruit: " + unripe);
+            var ripeHand = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 3), hand);
+            var ripeShears = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 3), shears);
+            int fh = ripeHand.getOrDefault(fruit, 0), fs = ripeShears.getOrDefault(fruit, 0);
+            helper.assertTrue(fh >= 1 && fh <= 2 && fs >= 1 && fs <= 2, "ripe leaves should drop 1-2 fruit by hand and with shears: " + fh + " / " + fs);
+            handSaplings += unripe.getOrDefault(sapling, 0);
+            shearSaplings += ripeShears.getOrDefault(sapling, 0);
+        }
+        // 15 % over 200 rolls: about 30, and the chance of none at all is far below one in a billion
+        helper.assertTrue(handSaplings > 5 && handSaplings < 80, "saplings by hand should be about 15 %: " + handSaplings + " / 200");
+        helper.assertTrue(shearSaplings == 0, "shears should never drop a sapling: " + shearSaplings);
+
+        // 5) tool conditions (seagrass / glass): the tuft only with shears, ash by layer count
+        var tuft = McSlimeBlocks.EMBER_TEAL_TUFT.get();
+        helper.assertTrue(rollDrops(helper, tuft.defaultBlockState(), hand).isEmpty(), "the tuft should drop nothing by hand");
+        helper.assertTrue(rollDrops(helper, tuft.defaultBlockState(), shears).getOrDefault(tuft.asItem(), 0) == 1, "the tuft should drop itself with shears");
+        var ash = McSlimeBlocks.ASH_LAYER.get();
+        int ash5 = rollDrops(helper, ash.defaultBlockState().setValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS, 5), hand)
+                .getOrDefault(McSlimeItems.ASH.get(), 0);
+        helper.assertTrue(ash5 == 5, "five ash layers should drop 5 ash, dropped " + ash5);
         helper.succeed();
     }
 }
