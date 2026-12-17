@@ -137,6 +137,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioToys(server));
             } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {   /* 光影 session: Resource Detector toy */
                 server.execute(() -> setupStudioResourceDetector(server));
+            } else if ("review_grey_portal".equals(CAPTURE_STAGE)) {   /* 光影 session: Grey Labyrinth Portal */
+                server.execute(() -> setupStudioGreyPortal(server));
+            } else if ("review_tp_palettes".equals(CAPTURE_STAGE)) {   /* 光影 session: teleporter palettes, frozen */
+                server.execute(() -> setupStudioTpPalettes(server));
             } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioWhiskers(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -320,6 +324,10 @@ public final class StageCaptureHelper {
             tickStageToys(mc, server, t);
         } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {
             tickStageResourceDetector(mc, server, t);
+        } else if ("review_grey_portal".equals(CAPTURE_STAGE)) {
+            tickStageGreyPortal(mc, server, t);
+        } else if ("review_tp_palettes".equals(CAPTURE_STAGE)) {
+            tickStageTpPalettes(mc, server, t);
         } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
             tickStageWhiskers(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -4738,6 +4746,151 @@ public final class StageCaptureHelper {
             player.getInventory().setSelectedSlot(0);
         }
         sceneBuilt = true;
+    }
+
+    // 光影 session: the 8 teleporter colours and the home portal on one quartz floor, frozen at one game time, for a
+    // pixel-for-pixel check of PlayerTeleporterRenderer before / after a change (MCSLIME_CAPTURE_STAGE=review_tp_palettes).
+    // /tick freeze holds the partial tick at 1.0 (DeltaTracker), and the game time is pinned on server and client, so
+    // the rings' phase is the same on every run.
+    private static void setupStudioTpPalettes(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int g = groundY;
+        for (int bx = -15; bx <= 15; bx++) {
+            for (int bz = -15; bz <= 15; bz++) {
+                level.setBlock(new BlockPos(bx, g - 1, bz), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+                for (int by = 0; by < 10; by++) {
+                    level.setBlock(new BlockPos(bx, g + by, bz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            BlockPos p = new BlockPos((i % 3 - 1) * 3, g, (i / 3 - 1) * 3);
+            level.setBlock(p, i < 8
+                    ? com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState()
+                            .setValue(com.pryuan.mcslime.block.TeleporterBlock.CHANNEL, i)
+                    : com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void pinTpTime(Minecraft mc, IntegratedServer server) {
+        server.execute(() -> ((net.minecraft.world.level.storage.ServerLevelData) server.overworld().getLevelData()).setGameTime(1000L));
+        if (mc.level != null && mc.level.getLevelData() instanceof net.minecraft.client.multiplayer.ClientLevel.ClientLevelData d) {
+            d.setGameTime(1000L);
+        }
+        mc.particleEngine.clearParticles();
+    }
+
+    /** Holds the client camera still (position, look and the last tick's values the frame interpolates from). */
+    private static void pinTpCamera(Minecraft mc, double x, double y, double z, float yRot, float xRot) {
+        var p = mc.player;
+        if (p == null) return;
+        p.getAbilities().flying = true;
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        p.setPos(x, y, z);
+        p.xo = x; p.yo = y; p.zo = z;
+        p.xOld = x; p.yOld = y; p.zOld = z;
+        p.setYRot(yRot); p.setXRot(xRot); p.yRotO = yRot; p.xRotO = xRot;
+        p.setYHeadRot(yRot); p.yHeadRotO = yRot;
+    }
+
+    private static void tickStageTpPalettes(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t > 40 && t <= 100) pinTpCamera(mc, 0.5, gy + 7.0, 9.5, 180.0F, 40.0F);
+        else if (t > 100 && t <= 140) pinTpCamera(mc, 0.5, gy + 2.2, 8.5, 180.0F, 12.0F);
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear"));
+            setCamera(server, 0.5, gy + 7.0, 9.5, 180.0F, 40.0F);
+        } else if (t == 40) {
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tick freeze"));
+        } else if (t == 60 || t == 90 || t == 125) {
+            pinTpTime(mc, server);
+        } else if (t == 70) {
+            grab(mc, "tp_palettes_a.png");
+        } else if (t == 100) {
+            grab(mc, "tp_palettes_b.png");
+            setCamera(server, 0.5, gy + 2.2, 8.5, 180.0F, 12.0F);
+        } else if (t == 135) {
+            grab(mc, "tp_palettes_side.png");
+        } else if (t == 145) {
+            mc.stop();
+        }
+    }
+
+    // 光影 session: SR2's Grey Labyrinth Portal (MCSLIME_CAPTURE_STAGE=review_grey_portal). On grass, facing south,
+    // a home portal and a pink teleporter beside it for scale; the item and the blueprint in the hotbar; then the player
+    // stands on the pad for the dwell and is sent to the Impossible Sky landing.
+    private static void setupStudioGreyPortal(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int g = groundY;
+        for (int bx = -12; bx <= 12; bx++) {
+            for (int bz = -12; bz <= 12; bz++) {
+                level.setBlock(new BlockPos(bx, g - 1, bz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                for (int by = 0; by < 6; by++) {
+                    level.setBlock(new BlockPos(bx, g + by, bz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        level.setBlock(new BlockPos(0, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.GREY_LABYRINTH_PORTAL.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        level.setBlock(new BlockPos(5, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(-5, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+        if (!server.getPlayerList().getPlayers().isEmpty()) {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.GREY_LABYRINTH_PORTAL.get()));
+            player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get()));
+            player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.HOME_PORTAL_ITEM.get()));
+            player.getInventory().setSelectedSlot(0);
+        }
+        sceneBuilt = true;
+    }
+
+    private static int glpLanded = -1;
+
+    private static void tickStageGreyPortal(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear"));
+            setCamera(server, 0.5, gy + 1.3, 5.2, 180.0F, 20.0F);
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tick unfreeze"));
+        } else if (t == 60) {
+            grab(mc, "glp_front.png");
+            setCamera(server, 4.2, gy + 2.6, 4.2, 135.0F, 32.0F);
+        } else if (t == 85) {
+            grab(mc, "glp_iso.png");
+            setCamera(server, 0.5, gy + 4.6, 0.6, 180.0F, 89.0F);
+        } else if (t == 110) {
+            grab(mc, "glp_top.png");
+            setCamera(server, 0.5, gy + 2.0, 11.0, 180.0F, 10.0F);
+        } else if (t == 135) {
+            grab(mc, "glp_scale.png");
+            setCamera(server, 0.0, gy + 1.4, 4.0, 160.0F, 8.0F);
+            mc.gui.hud.toggle();
+        } else if (t == 165) {
+            grab(mc, "glp_hotbar.png");
+            mc.gui.hud.toggle();
+            setCamera(server, 0.5, gy + 0.32, 0.5, 180.0F, 0.0F);   // onto the pad for the dwell (30 ticks)
+        } else if (t > 200 && glpLanded < 0 && mc.level != null
+                && com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL.equals(mc.level.dimension())) {
+            glpLanded = t;   // the labyrinth's landing chunks can take a while to generate on the first send
+            McSlimeMod.LOGGER.info("[GreyPortal] t={} arrived in {} at {}", t, mc.level.dimension().identifier(),
+                    mc.player == null ? "?" : mc.player.blockPosition());
+        } else if (glpLanded > 0 && t == glpLanded + 80) {
+            grab(mc, "glp_landing.png");
+        } else if ((glpLanded > 0 && t == glpLanded + 90) || t == 2400) {
+            if (glpLanded < 0) McSlimeMod.LOGGER.info("[GreyPortal] never left {}", mc.level == null ? "?" : mc.level.dimension().identifier());
+            mc.stop();
+        }
     }
 
     private static void tickStageResourceDetector(Minecraft mc, IntegratedServer server, int t) {

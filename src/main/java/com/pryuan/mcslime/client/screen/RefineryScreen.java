@@ -59,6 +59,12 @@ public class RefineryScreen extends Screen {
         return p == null ? 0 : p.getData(McSlimeAttachments.EMERALD_POUCH).getBalance();
     }
 
+    /** SR2 blueprints: the recipe stays locked until this player has learned its blueprint. */
+    private static boolean blueprintLocked(RefineryRecipe r) {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        return p != null && com.pryuan.mcslime.economy.RefineryBlueprints.locked(p, r.id());
+    }
+
     private static boolean owned(RefineryRecipe r) {
         var p = Minecraft.getInstance().player;
         return p != null && RefineryBlockEntity.alreadyOwned(r, p.getData(McSlimeAttachments.VACPACK_DATA));
@@ -110,6 +116,7 @@ public class RefineryScreen extends Screen {
             flash(Component.translatable("gui.mcslime.refinery.locked_nullifier"), RED);
             return;
         }
+        if (blueprintLocked(r)) { flash(Component.translatable("gui.mcslime.refinery.locked_blueprint"), RED); return; }
         if (owned(r)) { flash(Component.translatable("gui.mcslime.refinery.owned"), RED); return; }
         Map<String, Integer> st = stored();
         for (var e : r.requiredMaterials().entrySet()) {
@@ -289,6 +296,9 @@ public class RefineryScreen extends Screen {
         // status line (why it failed / what was made)
         if (status != null) {
             g.text(font, status, cx - font.width(status) / 2, t + 216, statusColor, false);
+        } else if (blueprintLocked(sel)) {
+            Component lock = Component.translatable("gui.mcslime.refinery.locked_blueprint");
+            g.text(font, lock, cx - font.width(lock) / 2, t + 216, RED, false);
         }
 
         boolean hoverBuy = mouseX >= cx - 34 && mouseX <= cx + 34 && mouseY >= t + 186 && mouseY <= t + 204;

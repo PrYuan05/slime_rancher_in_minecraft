@@ -123,4 +123,39 @@ public final class LabyrinthDimension {
         labLevel.sendParticles(ParticleTypes.END_ROD, destVec.x, destVec.y + 1.0, destVec.z, 24, 0.5, 0.7, 0.5, 0.06);
         return true;
     }
+
+    // ------------------------------------------------------------------ 光影 session: the Grey Labyrinth Portal gadget
+
+    /** Where the player-built Grey Labyrinth Portal sets you down: over the Sky's portal landing (its floor block + 1). */
+    public static BlockPos skyLandingPos() {
+        int[] l = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PORTAL_LANDING;
+        return new BlockPos(l[0], l[1] + 1, l[2]);
+    }
+
+    /**
+     * SR2's Grey Labyrinth Portal (one-way, player only): to the platform beside bridge 4 in the Impossible Sky
+     * ({@link com.pryuan.mcslime.world.labyrinth.LabyrinthLayout#PORTAL_LANDING}). The way back is the labyrinth's
+     * own exits, as in SR2.
+     */
+    public static boolean teleportToSkyLanding(ServerPlayer player) {
+        if (player == null || player.level().getServer() == null) return false;
+        ServerLevel labLevel = player.level().getServer().getLevel(LEVEL);
+        if (labLevel == null) {
+            McSlimeMod.LOGGER.warn("Grey Labyrinth dimension level not loaded; skipping portal teleport.");
+            return false;
+        }
+        BlockPos safePos = ensureHubLoaded(labLevel, skyLandingPos());
+        Vec3 destVec = new Vec3(safePos.getX() + 0.5, safePos.getY() + 0.1, safePos.getZ() + 0.5);
+        player.getData(McSlimeAttachments.SAFE_ANCHOR).setLabyrinthAnchor(destVec);
+        player.fallDistance = 0.0F;
+        player.setDeltaMovement(Vec3.ZERO);
+        if (player.connection != null && !player.isFakePlayer()) {
+            player.teleportTo(labLevel, destVec.x, destVec.y, destVec.z, Set.of(), player.getYRot(), player.getXRot(), false);
+        } else {
+            player.setPos(destVec.x, destVec.y, destVec.z);
+        }
+        labLevel.playSound(null, safePos, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 0.95F);
+        labLevel.sendParticles(ParticleTypes.END_ROD, destVec.x, destVec.y + 1.0, destVec.z, 24, 0.5, 0.7, 0.5, 0.06);
+        return true;
+    }
 }

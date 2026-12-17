@@ -1043,6 +1043,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock> LABYRINTH_BRONZE_GRILLE =
             BLOCKS.registerBlock("labyrinth_bronze_grille", com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock::new);
 
+    // --- 光影 session: SR2's Grey Labyrinth Portal, a player-built one-way teleporter to the Impossible Sky
+    public static final DeferredBlock<com.pryuan.mcslime.block.GreyLabyrinthPortalBlock> GREY_LABYRINTH_PORTAL =
+            BLOCKS.registerBlock("grey_labyrinth_portal", com.pryuan.mcslime.block.GreyLabyrinthPortalBlock::new);
+
     // --- chicken nests + wild tilled soil (2026-12-18): every wild flock has a nest; about half the wild veggie patches are tilled
     public static final DeferredBlock<com.pryuan.mcslime.block.ChickenNestBlock> CHICKEN_NEST = BLOCKS.registerBlock("chicken_nest",
             p -> new com.pryuan.mcslime.block.ChickenNestBlock(p.mapColor(MapColor.COLOR_YELLOW).strength(0.5F)
