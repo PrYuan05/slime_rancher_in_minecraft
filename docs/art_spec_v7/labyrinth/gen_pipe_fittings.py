@@ -9,6 +9,7 @@ import json, math, os
 
 ROOT = 'src/main/resources/assets/mcslime'
 TEX = 'mcslime:block/labyrinth_pipe_fitting'
+TEXS = {'t': TEX, 'l': TEX + '_light', 'd': TEX + '_dark'}   # 本體、亮帶（外緣、凸緣、螺栓、套環）、暗面
 
 
 def rows(r_out, r_in=None):
@@ -30,31 +31,32 @@ def rows(r_out, r_in=None):
 
 def cap():
     L = []
-    for r, d0, d1 in [(15, 0, 3), (14, 3, 6), (11, 6, 8), (8, 8, 10)]:
-        L += [(b, d0, d1) for b in rows(r)]
-    L.append(((-3, 3, -3, 3), 10, 13))   # 頂上的小方凸（SR2 蓋頂的方塊）
+    # 寬邊亮帶、本體、階梯的亮緣、頂面，各一圈；圓周上一圈一種亮度
+    for r, d0, d1, t in [(15, 0, 3, 'l'), (14, 3, 6, 't'), (11, 6, 8, 'l'), (8, 8, 10, 't')]:
+        L += [(b, d0, d1, t) for b in rows(r)]
+    L.append(((-3, 3, -3, 3), 10, 13, 'l'))   # 頂上的小方凸（SR2 蓋頂的方塊）
     return L
 
 
 def grate(bars_along_a):
-    L = [(b, 0, 3) for b in rows(16, 12.5)]
+    L = [(b, 0, 3, 'l') for b in rows(16, 12.5)]
     for x in (-10, -6, -2, 2, 6, 10):           # 直柵：寬 2，長到圓框內
         h = int(math.sqrt(13 * 13 - (x + 1) ** 2))
         r = (-h, h, x - 1, x + 1)
-        L.append((r if bars_along_a else (r[2], r[3], r[0], r[1]), 1, 3))
+        L.append((r if bars_along_a else (r[2], r[3], r[0], r[1]), 1, 3, 't'))
     r = (-1, 1, -13, 13)                         # 橫檔
-    L.append((r if bars_along_a else (r[2], r[3], r[0], r[1]), 0, 2))
+    L.append((r if bars_along_a else (r[2], r[3], r[0], r[1]), 0, 2, 'd'))
     return L
 
 
 def flange():
-    L = [(b, 0, 16) for b in rows(16, 13)]           # 包住管子的套環（這一格整層）
-    L += [(b, 0, 2) for b in rows(26, 16)]           # 貼牆的大圓盤
-    L += [(b, 2, 4) for b in rows(26, 22.5)]         # 外圈凸緣
+    L = [(b, 0, 15, 'l') for b in rows(16, 13)]      # 包住管子的套環（這一格 15 深）
+    L += [(b, 0, 2, 't') for b in rows(26, 16)]      # 貼牆的大圓盤
+    L += [(b, 2, 4, 'l') for b in rows(26, 22.5)]    # 外圈凸緣（亮帶）
     for k in range(6):                               # 六顆螺栓
         t = math.radians(30 + 60 * k)
         cx, cy = round(19 * math.cos(t)), round(19 * math.sin(t))
-        L.append(((cx - 2, cx + 2, cy - 2, cy + 2), 2, 5))
+        L.append(((cx - 2, cx + 2, cy - 2, cy + 2), 2, 5, 'l'))
     return L
 
 
@@ -64,7 +66,7 @@ CROSS = {'x': ('y', 'z'), 'y': ('x', 'z'), 'z': ('x', 'y')}
 def cell_model(boxes, axis, positive, a, b):
     lo_a, lo_b = (a - 2) * 16, (b - 2) * 16
     els = []
-    for (pa0, pa1, pb0, pb1), d0, d1 in boxes:
+    for (pa0, pa1, pb0, pb1), d0, d1, tex in boxes:
         x0, x1 = max(pa0 - lo_a, 0), min(pa1 - lo_a, 16)
         y0, y1 = max(pb0 - lo_b, 0), min(pb1 - lo_b, 16)
         if x0 >= x1 or y0 >= y1 or d0 >= d1: continue
@@ -75,7 +77,7 @@ def cell_model(boxes, axis, positive, a, b):
         lo[axis], hi[axis] = (d0, d1) if positive else (16 - d1, 16 - d0)
         f = [lo['x'], lo['y'], lo['z']]
         t = [hi['x'], hi['y'], hi['z']]
-        els.append({'from': f, 'to': t, 'faces': {s: {'texture': '#t'} for s in ('north', 'south', 'east', 'west', 'up', 'down')}})
+        els.append({'from': f, 'to': t, 'faces': {s: {'texture': '#' + tex} for s in ('north', 'south', 'east', 'west', 'up', 'down')}})
     return els
 
 
@@ -98,7 +100,7 @@ def main():
                         variants[key] = {'model': empty}
                         continue
                     name = f'{kind}_{axis}{"p" if positive else "n"}_{part}'
-                    json.dump({'parent': 'minecraft:block/block', 'textures': {'t': TEX, 'particle': TEX}, 'elements': els},
+                    json.dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX), 'elements': els},
                               open(f'{ROOT}/models/block/pipe_fitting/{name}.json', 'w'), indent=1)
                     variants[key] = {'model': f'mcslime:block/pipe_fitting/{name}'}
         json.dump({'variants': variants}, open(f'{ROOT}/blockstates/labyrinth_pipe_{kind}.json', 'w'), indent=1)

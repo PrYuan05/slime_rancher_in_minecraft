@@ -2,6 +2,8 @@
  "parent": "minecraft:block/block",
  "textures": {
   "t": "mcslime:block/labyrinth_pipe_fitting",
+  "l": "mcslime:block/labyrinth_pipe_fitting_light",
+  "d": "mcslime:block/labyrinth_pipe_fitting_dark",
   "particle": "mcslime:block/labyrinth_pipe_fitting"
  },
  "elements": [
@@ -178,22 +180,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   },
@@ -210,22 +212,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   },
@@ -242,22 +244,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   },
@@ -274,22 +276,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   },
@@ -306,22 +308,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   },
@@ -338,22 +340,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "south": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "east": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "west": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "up": {
-     "texture": "#t"
+     "texture": "#l"
     },
     "down": {
-     "texture": "#t"
+     "texture": "#l"
     }
    }
   }

@@ -1040,6 +1040,15 @@ class LabyrinthLayoutTest {
         for (LabyrinthLayout.FittingKind k : LabyrinthLayout.FittingKind.values())
             assertTrue(centres.getOrDefault(k, 0) > 0, "no " + k + " anywhere");
         assertTrue(centres.get(LabyrinthLayout.FittingKind.FLANGE) >= 16, "too few wall flanges: " + centres);
+        // and no forage spot (#179's resource nodes, trees, crops, chickens) stands on or under a fitting
+        int clashes = 0;
+        for (LabyrinthForage.Spot sp : LabyrinthForage.get()) {
+            int r = sp.kind().r, top = sp.kind() == LabyrinthForage.Kind.TREE ? 8 : 3;
+            for (int x = sp.x() - r; x <= sp.x() + r; x++) for (int z = sp.z() - r; z <= sp.z() + r; z++)
+                for (int y = sp.y() - 1; y <= sp.y() + top; y++)
+                    if (seen.contains(key(x, y, z))) { clashes++; System.out.println("[PipeFittings] forage clash " + sp); }
+        }
+        assertEquals(0, clashes, "forage spots on pipe fittings");
     }
 
     // ------------------------------------------------------------------ L6: the Strand court

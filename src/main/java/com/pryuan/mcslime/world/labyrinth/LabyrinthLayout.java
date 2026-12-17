@@ -435,10 +435,38 @@ public final class LabyrinthLayout {
     public List<PipeFitting> pipeFittings() {
         List<PipeFitting> f = pipeFittings;
         if (f == null) synchronized (this) {
-            if (pipeFittings == null) pipeFittings = Collections.unmodifiableList(buildPipeFittings(new Sampler(this)));
+            if (pipeFittings == null) pipeFittings = Collections.unmodifiableList(clearOfForage(buildPipeFittings(new Sampler(this))));
             f = pipeFittings;
         }
         return f;
+    }
+
+    /**
+     * The fittings less any whose blocks a forage spot's footprint (LabyrinthForage: nodes, trees, crops) covers, the
+     * whole fitting at once: the forage is planned from the same layout and does not know the fittings.
+     */
+    private static List<PipeFitting> clearOfForage(List<PipeFitting> all) {
+        java.util.Set<Long> foot = new java.util.HashSet<>();
+        for (LabyrinthForage.Spot sp : LabyrinthForage.get()) {
+            int r = sp.kind().r, top = sp.kind() == LabyrinthForage.Kind.TREE ? 8 : 3;
+            for (int x = sp.x() - r; x <= sp.x() + r; x++) for (int z = sp.z() - r; z <= sp.z() + r; z++)
+                for (int y = sp.y() - 1; y <= sp.y() + top; y++) foot.add(posKey(x, y, z));
+        }
+        // a fitting is the run of its blocks with one kind, axis and plane: group them by that and the pipe's centre
+        Map<String, List<PipeFitting>> groups = new java.util.LinkedHashMap<>();
+        for (PipeFitting f : all) {
+            int a = f.part() % 4, b = f.part() / 4;
+            int[] c = {f.x(), f.y(), f.z()};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] -= a - 1;
+            c[cross[1]] -= b - 1;
+            groups.computeIfAbsent(f.kind() + ":" + f.axis() + ":" + f.positive() + ":" + c[0] + "," + c[1] + "," + c[2],
+                    k -> new ArrayList<>()).add(f);
+        }
+        List<PipeFitting> out = new ArrayList<>();
+        for (List<PipeFitting> g : groups.values())
+            if (g.stream().noneMatch(f -> foot.contains(posKey(f.x(), f.y(), f.z())))) out.addAll(g);
+        return out;
     }
 
     private List<PipeFitting> buildPipeFittings(Sampler s) {

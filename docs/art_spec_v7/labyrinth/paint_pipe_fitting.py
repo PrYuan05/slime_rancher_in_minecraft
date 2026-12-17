@@ -1,42 +1,54 @@
-"""labyrinth_pipe_fitting.png：迷宮 2x2 水管的銅配件（管口銅蓋、管口圓格柵、牆面管座圓盤）共用的 16x16 舊黃銅。
-設定卡：鑄造黃銅管件（法蘭、閥蓋）＋拉絲痕＋角落銅綠；色盤接 labyrinth_brass_block，整體暗一階（舊化）。
-模型用原版自動 UV（16 texel/格），所以貼圖要環面無縫。"""
-import random, sys
+"""迷宮 2x2 水管銅配件（管口銅蓋、管口圓格柵、牆面管座圓盤）的三階黃銅，16x16、環面無縫。
+設定卡：鑄造黃銅管件（法蘭、閥蓋），亮面拋光、沿長邊的拉絲光澤；色盤就是迷宮黃銅方塊（labyrinth_brass_block）那一套，
+不另調色。三張分給配件的不同圈（gen_pipe_fittings.py）：
+  labyrinth_pipe_fitting_light  外緣、凸緣、螺栓、套環、頂凸（受光的亮帶和高光）
+  labyrinth_pipe_fitting        本體圓盤、柵條
+  labyrinth_pipe_fitting_dark   內凹的階面（目前沒用到時也留著做陰影帶）
+所以亮帶沿著圓周走（每一圈一種亮度），貼圖本身只用 2~6 px 的橫向像素簇，不加隨機雜點。"""
+import sys
 from PIL import Image
 
-PAL = {  # 亮→暗：暖黃高光 → 固有色 → 往紅紫褐的暗部；另有銅綠兩階
-    'spec': (239, 215, 154), 'lite': (214, 174, 108), 'base': (184, 134, 80), 'base2': (172, 122, 72), 'base3': (197, 148, 90),
-    'shad': (138, 90, 54), 'deep': (100, 60, 42), 'verd': (94, 143, 130), 'verd2': (68, 112, 106),
-}
-rnd = random.Random(7)
-W = 16
-g = [['base'] * W for _ in range(W)]
-# 微紋理：base2 的橫向拉絲簇（長 3~6，環面）
-for k in range(26):
-    x, y, n = rnd.randrange(W), rnd.randrange(W), rnd.randint(2, 4)
-    for i in range(n): g[y][(x + i) % W] = 'base2' if k % 2 else 'base3'
-# 結構：暗部凹痕（橫向 2~4），下方補次暗緩衝，上方補亮邊
-for _ in range(7):
-    x, y, n = rnd.randrange(W), rnd.randrange(W), rnd.randint(2, 3)
-    for i in range(n):
-        xx = (x + i) % W
-        g[y][xx] = 'deep'
-        if g[(y + 1) % W][xx] not in ('deep',): g[(y + 1) % W][xx] = 'shad'
-        if g[(y - 1) % W][xx] in ('base', 'base2'): g[(y - 1) % W][xx] = 'shad' if i == n - 1 else 'base2'
-# 受光拉絲：lite 長條（3~5），中間托一格 spec
-for _ in range(14):
-    x, y, n = rnd.randrange(W), rnd.randrange(W), rnd.randint(3, 4)
-    if any(g[y][(x + i) % W] in ('deep', 'shad') for i in range(n)): continue
-    for i in range(n): g[y][(x + i) % W] = 'lite'
-    if n >= 4: g[y][(x + 1) % W] = 'spec'
-# 銅綠：兩小塊 2x2（暗格上方）
-for _ in range(2):
-    x, y = rnd.randrange(W), rnd.randrange(W)
-    for dx in range(2):
-        for dy in range(2): g[(y + dy) % W][(x + dx) % W] = 'verd2' if dy else 'verd'
-im = Image.new('RGBA', (W, W))
-for y in range(W):
-    for x in range(W): im.putpixel((x, y), PAL[g[y][x]] + (255,))
-out = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/assets/mcslime/textures/block/labyrinth_pipe_fitting.png'
-im.save(out)
-print('wrote', out)
+C = {'S': (247, 230, 178), 'L': (230, 192, 129), 'B': (209, 162, 100), 'b': (199, 148, 90),
+     'M': (173, 120, 73), 'm': (163, 108, 65), 'D': (128, 73, 48),
+     # 微差副色（ΔLum ≈ 0.03，打散大面積同色）：亮面、本體、暗面各一
+     'l': (221, 180, 117), 'c': (216, 171, 109), 'n': (168, 114, 69)}
+
+MICRO = {'L': 'l', 'B': 'c', 'M': 'n'}
+
+# 每張 16 列，每列用 (長度, 色) 的游程寫，長度合計 16；相鄰列的接縫錯開，讓簇是 2~6 px 的橫條
+LIGHT = [
+    'L4 B2 L5 S3 L2', 'L6 S4 L3 B3', 'B3 L5 B2 L6', 'L2 S3 L6 B3 L2', 'L5 B3 L4 S2 L2', 'L3 B4 L6 B3',
+    'S2 L5 B3 L4 S2', 'L6 B2 L3 B5', 'B4 L4 S3 L5', 'L3 S2 L5 B4 L2', 'L5 B4 L3 S2 L2', 'B2 L6 B3 L5',
+    'L4 S4 L4 B4', 'L2 B5 L6 B3', 'S3 L5 B2 L6', 'L6 B4 L2 S2 L2']
+BASE = [
+    'B5 L3 B4 b4', 'b3 B6 L3 B4', 'B4 b4 B5 M3', 'L2 B5 b3 B6', 'B3 b5 B4 L4', 'b4 B4 M2 B6',
+    'B6 L4 B3 b3', 'M3 B5 b4 B4', 'B4 b3 L4 B5', 'b2 B6 b4 B4', 'B5 M2 B5 L4', 'L3 B4 b5 B4',
+    'B4 L2 B6 b4', 'b5 B4 L3 B4', 'B3 b4 B5 M2 B2', 'B6 b3 L3 B4']
+DARK = [
+    'M5 m3 M4 b4', 'm4 M6 m3 M3', 'M3 D2 M5 m6', 'b3 M5 m4 M4', 'M4 m5 M3 D2 M2', 'm3 M4 b3 M6',
+    'M6 m4 D3 M3', 'D2 M5 m5 M4', 'M4 b3 M5 m4', 'm5 M4 m3 M4', 'M3 D3 M6 m4', 'b2 M5 m5 M4',
+    'M5 m4 M3 b4', 'm4 M3 D2 M7', 'M4 m5 M4 b3', 'D3 M5 m4 M4']
+
+
+def paint(rows, path, main):
+    im = Image.new('RGBA', (16, 16))
+    for y, row in enumerate(rows):
+        x = 0
+        k = 0
+        for tok in row.split():
+            if tok[0] == main:   # 主色的游程，每列交替一段換成微差副色（列與列錯開）
+                k += 1
+                if (k + y) % 2 == 0: tok = MICRO[main] + tok[1:]
+            n = int(tok[1:])
+            for _ in range(n):
+                im.putpixel((x, y), C[tok[0]] + (255,)); x += 1
+        assert x == 16, (path, y, x)
+    im.save(path)
+    print('wrote', path)
+
+
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/assets/mcslime/textures/block/'
+    paint(LIGHT, out + 'labyrinth_pipe_fitting_light.png', 'L')
+    paint(BASE, out + 'labyrinth_pipe_fitting.png', 'B')
+    paint(DARK, out + 'labyrinth_pipe_fitting_dark.png', 'M')
