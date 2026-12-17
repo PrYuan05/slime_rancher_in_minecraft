@@ -1199,6 +1199,10 @@ public final class McSlimeGameTests {
         // (both halves), a fruit tree with Sun Sap on its trunk, a patch of ripe veggies on soil, a flock that stays
         event.registerTest(McSlimeMod.id("labyrinth_forage_place"), new FunctionGameTestInstance(FN_LABYRINTH_FORAGE_PLACE.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // SR2's Shadow Plort collector, as the labyrinth's generator lays it: fed, it lights its dial, opens and gives
+        // its reward once; every placed collector's reward is an item the game has
+        event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2886,5 +2890,50 @@ public final class McSlimeGameTests {
             hens.forEach(net.minecraft.world.entity.Entity::discard);
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PLORT_COLLECTOR =
+            TEST_FUNCTIONS.register("shadow_plort_collector", () -> McSlimeGameTests::testShadowPlortCollector);
+
+    /** {@link com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity}: part-fed lights part of the dial; full gives the reward once. */
+    private static void testShadowPlortCollector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            int parts = c.reward().isEmpty() ? 0 : c.reward().split(";").length;
+            var stacks = com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity.rewardStacks(c.reward());
+            helper.assertTrue(stacks.size() == parts, "collector " + c.name() + "'s reward names an item the game lacks: " + c.reward());
+        }
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos rel = new BlockPos(4, 3, 4);
+        BlockPos abs = helper.absolutePos(rel);
+        var m = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SHADOW_COLLECTOR,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.EAST, "labyrinth:collector_gametest", 4, null,
+                "item:mcslime:potted_lava_plant*1");
+        com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, abs, m, false);
+        var st = level.getBlockState(abs);
+        helper.assertTrue(st.getBlock() == McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get()
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING) == net.minecraft.core.Direction.EAST,
+                "the generator should lay the collector facing east, was " + st);
+        var be = (com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity) level.getBlockEntity(abs);
+        helper.assertTrue(be != null && be.getRequiredCount() == 4, "the collector was not configured");
+        be.deposit(level, 2);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FILL) == 4
+                && !st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED), "half fed should light half the dial, was " + st);
+        int took = be.deposit(level, 5);
+        helper.assertTrue(took == 2, "the collector should take only the 2 it still needs, took " + took);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED)
+                && com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, "labyrinth:collector_gametest"),
+                "fed, the collector should be claimed, was " + st);
+        helper.assertTrue(be.deposit(level, 3) == 0, "a claimed collector takes nothing more");
+        var box = new net.minecraft.world.phys.AABB(abs).inflate(3);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
+                e -> e.getItem().is(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get()));
+        helper.assertTrue(drops.size() == 1, "the collector should give one potted lava plant, gave " + drops.size());
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
     }
 }
