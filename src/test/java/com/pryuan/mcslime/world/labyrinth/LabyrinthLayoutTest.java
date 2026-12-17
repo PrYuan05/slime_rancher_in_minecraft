@@ -1109,6 +1109,62 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /**
+     * SR2's other two big Shadow doors: each a sundial door 3 wide and 5 high (its top corners stone) on the vault's
+     * gate id, a clear way from the forecourt through the doorway into the room, the room 9 x 9 x 7 open with two pods
+     * at its far end, the room walled and floored.
+     */
+    @Test
+    void shadowVaultsOpenFromTheirForecourt() {
+        LabyrinthLayout l = LabyrinthLayout.get();
+        LabyrinthLayout.Sampler sm = new LabyrinthLayout.Sampler(l);
+        assertEquals(2, LabyrinthLayout.SHADOW_VAULTS.size());
+        for (LabyrinthLayout.ShadowVault v : LabyrinthLayout.SHADOW_VAULTS) {
+            int fx = -v.facing().dx, fz = -v.facing().dz, px = -fz, pz = fx, F = v.floor(), a0 = 3 + v.wall(), a1 = a0 + 10;
+            java.util.function.BiFunction<Integer, Integer, int[]> at = (u, w) -> new int[]{v.x() + u * fx + w * px, v.z() + u * fz + w * pz};
+            int doors = 0;
+            for (int w = -1; w <= 1; w++) for (int h = 1; h <= 5; h++) {
+                if (h == 5 && w != 0) continue;
+                int[] c = at.apply(1, w);
+                int hh = h;
+                assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.x() == c[0] && m.z() == c[1]
+                        && m.y() == F + hh && m.id().equals(v.gate()) && m.count() == v.count()), v.name() + ": no sundial cell at " + w + "," + h);
+                doors++;
+            }
+            assertEquals(13, doors);
+            for (int u = 0; u >= -3; u--) for (int h = 1; h <= 4; h++) {
+                int[] c = at.apply(u, 0);
+                Mat m = sm.at(c[0], F + h, c[1]);
+                assertTrue(m == null || m.passable(), v.name() + ": the forecourt is blocked at " + u + "," + h + " " + m);
+            }
+            for (int u = 2; u <= a0; u++) for (int h = 1; h <= 4; h++) {
+                int[] c = at.apply(u, 0);
+                Mat m = sm.at(c[0], F + h, c[1]);
+                assertTrue(m == null || m.passable(), v.name() + ": the doorway is shut at " + u + "," + h + " " + m);
+            }
+            for (int u = a0 + 1; u <= a1 - 1; u++) for (int w = -4; w <= 4; w++) {
+                int[] c = at.apply(u, w);
+                Mat fl = sm.at(c[0], F, c[1]);
+                assertTrue(fl != null && fl.supports(), v.name() + ": no floor in the room at " + u + "," + w);
+                for (int h = 2; h <= 7; h++) {
+                    Mat m = sm.at(c[0], F + h, c[1]);
+                    assertTrue(m == null || m.passable(), v.name() + ": the room is not open at " + u + "," + w + "," + h + " " + m);
+                }
+            }
+            for (int w = -5; w <= 5; w++) for (int h = 1; h <= 7; h++) {
+                int[] c = at.apply(a1, w);
+                Mat m = sm.at(c[0], F + h, c[1]);
+                assertTrue(m != null && m.supports(), v.name() + ": the back wall is open at " + w + "," + h);
+            }
+            for (int w : new int[]{-3, 3}) {
+                int[] c = at.apply(a1 - 1, w);
+                assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.TREASURE_POD && m.x() == c[0] && m.z() == c[1]),
+                        v.name() + ": no pod at " + w);
+            }
+            System.out.println("[Vaults] " + v.name() + " in " + LabyrinthZone.at(v.x(), v.z()) + " gate at " + at.apply(1, 0)[0] + "," + (F + 1) + "," + at.apply(1, 0)[1]);
+        }
+    }
+
     // ------------------------------------------------------------------ L6: the Strand court
 
     /**
@@ -1715,7 +1771,8 @@ class LabyrinthLayoutTest {
         assertTrue(sundial.size() >= 13, "shadow door cells: " + sundial.size());
         for (Mech m : sundial) {
             assertTrue(m.id().equals(LabyrinthLayout.DREAM_SUNDIAL) || LabyrinthLayout.SKY_SUNDIALS.contains(m.id())
-                    || LabyrinthLayout.STRAND_SUNDIALS.contains(m.id()), "shadow door " + m.id());
+                    || LabyrinthLayout.STRAND_SUNDIALS.contains(m.id())
+                    || LabyrinthLayout.SHADOW_VAULTS.stream().anyMatch(v -> v.gate().equals(m.id())), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
             assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }

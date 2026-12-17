@@ -413,6 +413,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.HOME_PORTAL.get(),
                 com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forHomePortal
         );
+        // 光影 session: the Grey Labyrinth Portal (palette 9)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GREY_LABYRINTH_PORTAL.get(),
+                com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forGreyLabyrinthPortal
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -362,8 +362,13 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> NULLIFIER_MATRIX = ITEMS.registerSimpleItem("nullifier_matrix");
     public static final DeferredItem<com.pryuan.mcslime.item.NullifierItem> NULLIFIER =
             ITEMS.registerItem("nullifier", com.pryuan.mcslime.item.NullifierItem::new);
-    public static final DeferredItem<com.pryuan.mcslime.item.GreyLabyrinthPortalItem> GREY_LABYRINTH_PORTAL =
-            ITEMS.registerItem("grey_labyrinth_portal", com.pryuan.mcslime.item.GreyLabyrinthPortalItem::new);
+    // 光影 session: the placeable SR2 gadget (same id as #171's right-click item, so stacks already held become it)
+    public static final DeferredItem<BlockItem> GREY_LABYRINTH_PORTAL =
+            ITEMS.registerSimpleBlockItem("grey_labyrinth_portal", McSlimeBlocks.GREY_LABYRINTH_PORTAL);
+    /** SR2: the Grey Labyrinth Portal's blueprint, behind a Shadow Plort Door in the labyrinth. */
+    public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> GREY_LABYRINTH_PORTAL_BLUEPRINT =
+            ITEMS.registerItem("grey_labyrinth_portal_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
+                    com.pryuan.mcslime.economy.RefineryBlueprints.GREY_LABYRINTH_PORTAL));
 
     public static final DeferredItem<BlockItem> LIGHT_SOURCE_ITEM = ITEMS.registerSimpleBlockItem("light_source", McSlimeBlocks.LIGHT_SOURCE);
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);

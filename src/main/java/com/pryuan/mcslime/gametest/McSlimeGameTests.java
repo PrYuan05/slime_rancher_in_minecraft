@@ -142,6 +142,19 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RESOURCE_DETECTOR_LOCK =
             TEST_FUNCTIONS.register("resource_detector_lock", () -> ResourceDetectorGameTests::lockNearestCharged);
+    // 光影 session: the Grey Labyrinth Portal gadget
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_DWELL =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_dwell", () -> GreyLabyrinthPortalGameTests::dwellSendsToTheSkyLanding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_ONE =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_one_per_player", () -> GreyLabyrinthPortalGameTests::onlyOnePerPlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_PLACE =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_not_in_labyrinth", () -> GreyLabyrinthPortalGameTests::refusedInsideTheLabyrinth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_BLUEPRINT =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint", () -> GreyLabyrinthPortalGameTests::blueprintUnlocksTheRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_BLUEPRINT_GIVE =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint_give", () -> GreyLabyrinthPortalGameTests::collectorGivesTheBlueprint);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_OLD_ITEM =
+            TEST_FUNCTIONS.register("grey_labyrinth_portal_old_item", () -> GreyLabyrinthPortalGameTests::oldItemStacksLoadAsThePortal);
 
     /**
      * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
@@ -1110,6 +1123,12 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
         register(event, env, emptyStructure, "arch_ruins_grounded", FN_ARCH_RUINS_GROUNDED.key());
         register(event, env, emptyStructure, "resource_detector_lock", FN_RESOURCE_DETECTOR_LOCK.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_dwell", FN_GLP_DWELL.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_one_per_player", FN_GLP_ONE.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_not_in_labyrinth", FN_GLP_PLACE.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint", FN_GLP_BLUEPRINT.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint_give", FN_GLP_BLUEPRINT_GIVE.key());
+        register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
