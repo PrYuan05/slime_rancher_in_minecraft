@@ -7,8 +7,9 @@
 
 | 物種 | 特徵 | 模型 | 狀態 |
 |---|---|---|---|
-| Cotton | 耳朵、鬍鬚、尾巴 | LF_cotton_ears / whiskers / tail | 本輪做好，等使用者看對照圖 |
-| Tabby | 耳朵、尾巴 | tabby_ears / tabby_tail | 本輪重修，等使用者看對照圖 |
+| Cotton | 耳朵、鬍鬚、尾巴 | LF_cotton_ears / whiskers / tail | PR #182 |
+| Tabby | 耳朵、尾巴 | tabby_ears / tabby_tail | PR #182 |
+| Flutter | 翅膀 | LF_flutterfly_wing_L,R ＋ mask_flutterfly | PR #182（觸角還沒改，見下方待辦） |
 
 ## 二、有模型、但目前是照圖示或部分照模型 → 要重修（建議順序）
 
@@ -18,7 +19,7 @@
 | 2 | Ringtail | 耳朵、尾巴、石像 | LF_ringtail_ears / tail / stone、LF_ringtail_gordo_stone | 照實機截圖 |
 | 3 | Angler | 誘餌、背鰭、胸鰭、尾鰭、身體 | LF_angler_bait / topfin / sidefins / tail、LF_slime_angler_body | 照圖示 |
 | 4 | Batty | 耳朵、翅膀、身體 | LF_bat_ears / LF_bat_wing_L,R / LF_bat_body | 照圖示 |
-| 5 | Flutter | 觸角、翅膀 | LF_flutter_antennae / LF_flutterfly_wing_L,R | 照圖示 |
+| 5 | Flutter | 觸角 | LF_flutter_antennae | 照圖示（翅膀已在 #182 照模型） |
 | 6 | Phosphor | 翅膀（一般、Exotic） | LF_phosphor_normal_wing_l,r / exotic_wing | 照圖示；觸角沒找到模型（不確定） |
 | 7 | Saber | 身體、劍齒 | slime_saber、LF_bat_saber_body | 照圖示 |
 | 8 | Sloomber | 雲朵 | SR2_sloomber_cloud | 照圖示 |
@@ -40,6 +41,12 @@ Pink（只有 slime_default 身體）、Boom、Rad、Fire、Honey（只找到 Ba
 Crystal、Rock 由審核 session 做（PR #178）；Gold 的水滴尖會動到身體形狀，由材質 session 做。
 
 逐隻的差距與尺寸以 `docs/collab/slime_look/review/REVIEW.md` 為準；建議順序：Flutter → Puddle → Yolky → Angler → Batty → 其餘。
+
+## 待辦（#182 留下的）
+
+- Flutter 觸角：SR2 是先往前彎再往上（LF_flutter_antennae，頂端離地 22.1 格），我們還是舊的直立 5 節。
+- Cotton 長耳朵：在 2 格高天花板下跳躍時，耳尖會穿進天花板（身體不會）。要嘛耳朵碰到天花板就往後折，要嘛接受。
+- 審圖數字：make_review 的背景板是用同一批截圖的中位數，混用不同次拍的截圖會讓背面、側面多出幾十格的假偏差；要比數字時 28 隻要同一次拍（`MCSLIME_TRAIT_REST_POSE=1` 讓特徵擺成 SR2 靜止姿勢）。
 
 ## 四、身體
 

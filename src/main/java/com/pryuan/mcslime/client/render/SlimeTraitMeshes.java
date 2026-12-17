@@ -1232,12 +1232,16 @@ public final class SlimeTraitMeshes {
     private static final net.minecraft.resources.Identifier FLUT_WING_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/flutter_wing.png");
     private static final float FW_B0 = -0.75f, FW_B1 = 11.5f, FW_U0 = -4.0f, FW_U1 = 14.38f;
     private static final float FW_U_MAX = 32f / 64f, FW_V_MAX = 48f / 64f;
+    private static final float FW_PITCH_C = (float) Math.cos(Math.toRadians(14)), FW_PITCH_S = (float) Math.sin(Math.toRadians(14));
+    /** 審圖拍照用（環境變數 MCSLIME_TRAIT_REST_POSE=1）：特徵擺成 SR2 模型的靜止姿勢，才能和 SR2 四視圖同姿勢疊圖。 */
+    private static final boolean TRAIT_REST_POSE = System.getenv("MCSLIME_TRAIT_REST_POSE") != null;
 
     private static void emitFlutterWings(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                          float animSec, float freqHz, float[] tint, int light, int overlay) {
         // 拍動：慢慢張合（張開 30°～68°，從正面也看得到翅面），落地壓扁時往外甩、跳起來時收攏
         float beat = 0.5f + 0.5f * (float) Math.sin(animSec * 2.0 * Math.PI * freqHz);
         float open = 30f + 38f * beat - shellP.stretch() * 60f;
+        if (TRAIT_REST_POSE) open = 4f;   // 審圖用：和 SR2 模型同姿勢（翅膀直立收合）
         int wingLight = LightCoordsUtil.lightCoordsWithEmission(light, 6);   // 薄膜透光，背光面也不會整片發黑
         final int NB = 6, NU = 9;
         for (int side : new int[]{-1, 1}) {
@@ -1252,9 +1256,12 @@ public final class SlimeTraitMeshes {
                 for (int i = 0; i <= NB; i++) {
                     float back = FW_B0 + (FW_B1 - FW_B0) * i / NB;
                     float out = cup * (0.6f + 0.4f * net.minecraft.util.Mth.clamp(back / 10f, 0f, 1f));
+                    // 整片往前立起 14°（對齊 SR2 側面疊圖：翅尖比我們高約 6 格、翅膀比較直立）
+                    // 再放大 1.12 倍：靜止時身體往下壓（sag），翼根跟著變低，SR2 側面疊圖翅尖仍高約 4 格
+                    float bk = (back * FW_PITCH_C - up * FW_PITCH_S) * 1.12f, upp = (up * FW_PITCH_C + back * FW_PITCH_S) * 1.12f;
                     // 繞前後軸（z）往外轉 open 度：out 朝外、up 朝上
-                    float ox = out * ct + up * st, oy = -out * st + up * ct;
-                    float[] p = {root[0] + side * ox, root[1] + oy, root[2] + back};
+                    float ox = out * ct + upp * st, oy = -out * st + upp * ct;
+                    float[] p = {root[0] + side * ox, root[1] + oy, root[2] + bk};
                     float e01 = net.minecraft.util.Mth.clamp((float) Math.sqrt(back * back + up * up) / 17f, 0f, 1f);
                     flex(p, e01, side, shellP, 4.0f, 0.25f);
                     g[j * (NB + 1) + i] = jelly(p, shellP);
