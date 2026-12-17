@@ -695,54 +695,80 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
-    //  2. ROCK — 7 根多面體岩刺冠 ＋ 左右下側岩塊
+    //  2. ROCK — SR2 rocks_spine：頭頂到背後一整片岩塊，兩側和前下方散幾顆小石
     // =========================================================================
+
+    /**
+     * SR2 rocks_spine_LOD0 拆出來的 19 顆岩塊（審核 session 用 docs/collab/slime_look/review 的工具量的）。
+     * 每列：底座方位°、底座仰角°、岩塊往外長的方位°、離垂直的傾角°、露出身體的長度 px、底部半寬 px。
+     * 方位 0＝正前方（-Z）、+90＝+X、180＝正後方；仰角從身體中心 (0,6,0) 看。
+     * 仰角 ≥ 0 的是頭頂到背後那一片（emitRockCrown），< 0 的是前下方兩顆小石（emitRockBaseStuds）。
+     */
+    private static final float[][] ROCK_SPINE = {
+            {   176f,   80f,    160f,   30f,  1.9f,  2.1f},
+            {  -130f,   61f,   -144f,   38f,  1.4f,  1.2f},
+            {   128f,   58f,    139f,   30f,  0.8f,  1.2f},
+            {  -167f,   57f,   -165f,   33f,  2.6f,  1.4f},
+            {   -96f,   57f,   -121f,   34f,  3.0f,  2.4f},
+            {    79f,   55f,    102f,   32f,  3.4f,  2.3f},
+            {    17f,   52f,     17f,   35f,  1.6f,  1.2f},
+            {   124f,   38f,    131f,   48f,  1.7f,  1.6f},
+            {  -131f,   38f,   -148f,   53f,  2.8f,  1.8f},
+            {   136f,   37f,    131f,   42f,  2.3f,  1.5f},
+            {  -162f,   36f,   -165f,   51f,  1.7f,  1.7f},
+            {   160f,   34f,    169f,   59f,  2.2f,  2.0f},
+            {   139f,   19f,    152f,   80f,  0.8f,  0.9f},
+            {    90f,   18f,     89f,   80f,  1.0f,  1.3f},
+            {   -91f,   18f,    -89f,   75f,  1.0f,  0.9f},
+            {   143f,   12f,    147f,   83f,  0.6f,  1.0f},
+            {  -145f,    7f,   -147f,   76f,  1.4f,  1.6f},
+            {   -41f,  -18f,    -40f,  112f,  1.6f,  1.2f},
+            {    45f,  -29f,     49f,  121f,  1.1f,  1.0f},
+    };
+    /** 岩塊、晶刺的底座往身體裡埋多深（px），不會浮在表面上。 */
+    private static final float SPINE_SINK = 0.6f;
 
     private static void emitRockCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                       boolean widenForCenterCrown, int light, int overlay) {
-        // 中央主岩刺（若與 Honey 蜂巢冠融合，主岩刺微後移以禮讓額頭蜂巢）
-        float[] centerAnchor = surfaceAnchor(widenForCenterCrown ? 180f : 0f, widenForCenterCrown ? 0.94f : 0.99f, shellP);
-        centerAnchor[1] -= 0.75f;
-        if (widenForCenterCrown) {
-            centerAnchor[2] += 1.4f;
-        }
-        float[][] upBasis = eulerBasis((float) Math.toRadians(22f), 0f, 0f);
-        emitRockSpike(pose, vc, centerAnchor, upBasis, 1.45f, 0.36f, 4.4f, light, overlay);
-
-        // 周圍 6 根斜向多面體岩刺
-        float ringH = widenForCenterCrown ? 0.86f : 0.91f;
-        float[] azList = {35f, 95f, 150f, -150f, -95f, -35f};
-        float[] hList  = {3.1f, 3.6f, 3.3f, 3.4f, 3.5f, 3.0f};
-        float[] rList  = {1.20f, 1.30f, 1.25f, 1.25f, 1.28f, 1.18f};
-        float[] tiltList = {26f, 30f, 28f, 28f, 30f, 26f};
-
-        for (int i = 0; i < azList.length; i++) {
-            float az = azList[i];
-            float[] a = surfaceAnchor(az, ringH, shellP);
-            float azRad = (float) Math.toRadians(az);
-            float outX = (float) Math.sin(azRad);
-            float outZ = (float) -Math.cos(azRad);
-            a[0] -= outX * 0.55f;
-            a[1] -= 0.60f;
-            a[2] -= outZ * 0.55f;
-
-            float tilt = (float) Math.toRadians(tiltList[i] + (widenForCenterCrown ? 8f : 0f));
-            float[][] b = radialTiltBasis(azRad, tilt, i * 0.55f);
-            emitRockSpike(pose, vc, a, b, rList[i], 0.30f, hList[i], light, overlay);
+        for (int i = 0; i < ROCK_SPINE.length; i++) {
+            float[] s = ROCK_SPINE[i];
+            if (s[1] < 0f) continue;
+            // 和 Honey／Angler／Crystal／Tangle 融合時，頭頂正中和額頭上方讓給它們的頭頂飾件
+            if (widenForCenterCrown && spineOnCenterCrown(s)) continue;
+            emitRockSpineRock(pose, vc, shellP, s, i, light, overlay);
         }
     }
 
     private static void emitRockBaseStuds(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                           int light, int overlay) {
-        for (int side : new int[]{-1, 1}) {
-            float az = side * 106f;
-            float[] a = surfaceAnchor(az, 0.16f, shellP);
-            float azRad = (float) Math.toRadians(az);
-            a[0] -= (float) Math.sin(azRad) * 0.65f;
-            a[2] += (float) Math.cos(azRad) * 0.65f;
-            float[][] b = radialTiltBasis(azRad, (float) Math.toRadians(68f), side * 0.35f);
-            emitRockSpike(pose, vc, a, b, 1.15f, 0.55f, 2.15f, light, overlay);
+        for (int i = 0; i < ROCK_SPINE.length; i++) {
+            if (ROCK_SPINE[i][1] < 0f) emitRockSpineRock(pose, vc, shellP, ROCK_SPINE[i], i, light, overlay);
         }
+    }
+
+    /** 一顆岩塊：底座貼在外殼上（埋進去 SPINE_SINK），往外長成上窄下寬的多面體。 */
+    private static void emitRockSpineRock(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                          float[] s, int i, int light, int overlay) {
+        float[][] b = radialTiltBasis((float) Math.toRadians(s[2]), (float) Math.toRadians(s[3]), i * 0.6f);
+        float[] a = addScaled(spineAnchor(s[0], s[1], shellP), b[1], -SPINE_SINK);
+        emitRockSpike(pose, vc, a, b, s[5] * 0.85f, s[5] * 0.32f, s[4] + SPINE_SINK, light, overlay);
+    }
+
+    /** 頭頂正中（仰角 ≥ 70°）或額頭上方（前方 ±60°、仰角 ≥ 40°）：融合時讓給別的種族的頭頂飾件。 */
+    private static boolean spineOnCenterCrown(float[] s) {
+        return s[1] >= 70f || (Math.abs(s[0]) <= 60f && s[1] >= 40f);
+    }
+
+    /** 從身體中心 (0,6,0) 往（方位°, 仰角°）射出去、打到圓角外殼的點，再跟著身體一起變形（Rock 岩塊、Crystal 晶刺用）。 */
+    private static float[] spineAnchor(float azDeg, float elDeg, SlimeBodyMesh.Params shellP) {
+        double az = Math.toRadians(azDeg), el = Math.toRadians(elDeg);
+        float dx = (float) (Math.sin(az) * Math.cos(el)), dy = (float) Math.sin(el), dz = (float) (-Math.cos(az) * Math.cos(el));
+        float t = 6f / Math.max(Math.max(Math.abs(dx), Math.abs(dy)), Math.max(Math.abs(dz), 1e-4f));
+        float[] base = new float[3];
+        float[] out = new float[3];
+        SlimeBodyMesh.roundPoint(dx * t, 6f + dy * t, dz * t, LO, HI, SlimeBodyMesh.RADII_SHELL, base);
+        SlimeBodyMesh.deform(base, shellP, out);
+        return out;
     }
 
     private static void emitRockSpike(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
@@ -1555,56 +1581,70 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
-    //  11. CRYSTAL — 半透明稜鏡水晶簇（冰青＋紫羅蘭折射面＋金黃棱光＋四角星閃爍）
+    //  11. CRYSTAL — SR2 crystals_spine：晶刺布滿頭頂、兩側、背面，底部一圈（半透明稜鏡）
     // =========================================================================
+
+    /**
+     * SR2 crystals_spine_LOD0 拆出來的 26 根晶刺（欄位同 ROCK_SPINE：底座方位°、底座仰角°、往外長的方位°、
+     * 離垂直的傾角°、露出長 px、底部半寬 px）。仰角 ≥ 0 在頭頂、兩側、背面（emitCrystalCrown），< 0 是底部一圈（emitCrystalBaseShards）。
+     */
+    private static final float[][] CRYSTAL_SPINE = {
+            {  -148f,   79f,   -128f,   12f,  3.1f,  1.8f},
+            {   100f,   60f,     83f,   24f,  1.5f,  1.0f},
+            {   -97f,   57f,   -103f,   36f,  2.0f,  1.0f},
+            {   144f,   44f,    144f,   42f,  5.3f,  2.2f},
+            {  -168f,   39f,   -132f,   40f,  1.4f,  1.8f},
+            {  -147f,   37f,   -142f,   51f,  5.0f,  1.9f},
+            {    99f,   27f,    101f,   59f,  3.0f,  1.9f},
+            {  -157f,   23f,   -143f,   51f,  1.1f,  1.8f},
+            {   133f,   21f,    142f,   74f,  1.8f,  1.9f},
+            {  -101f,   17f,    -98f,   69f,  2.6f,  1.6f},
+            {   170f,   17f,    167f,   70f,  1.9f,  2.0f},
+            {  -161f,    8f,   -156f,   79f,  1.6f,  1.3f},
+            {  -134f,    7f,   -106f,   63f,  1.3f,  1.1f},
+            {  -169f,    7f,   -168f,   74f,  1.4f,  1.4f},
+            {  -136f,   -1f,   -129f,   82f,  1.0f,  1.2f},
+            {   112f,   -3f,     98f,  101f,  1.5f,  1.1f},
+            {    87f,  -14f,     68f,   99f,  0.9f,  0.8f},
+            {  -102f,  -17f,    -96f,  104f,  2.0f,  1.4f},
+            {  -173f,  -21f,   -160f,  116f,  3.0f,  2.0f},
+            {  -158f,  -22f,   -141f,  120f,  1.5f,  1.1f},
+            {  -137f,  -25f,   -129f,  115f,  1.4f,  1.3f},
+            {     0f,  -33f,      3f,  114f,  2.0f,  1.1f},
+            {   112f,  -43f,    107f,  133f,  1.9f,  1.7f},
+            {   167f,  -49f,    179f,  132f,  1.7f,  1.4f},
+            {   -53f,  -51f,    -54f,  139f,  1.6f,  1.1f},
+            {  -125f,  -64f,   -101f,  159f,  0.7f,  0.9f},
+    };
 
     private static void emitCrystalCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                          boolean widenForCenterCrown, boolean interleaveWithRock,
                                          int light, int overlay) {
-        int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
-        float scale = interleaveWithRock ? 0.88f : 1.0f;
-
-        if (!interleaveWithRock) {
-            float[] cAnchor = surfaceAnchor(widenForCenterCrown ? 180f : 0f, widenForCenterCrown ? 0.94f : 0.97f, shellP);
-            cAnchor[1] -= 0.75f;
-            if (widenForCenterCrown) cAnchor[2] += 1.5f;
-            float[][] upB = eulerBasis((float) Math.toRadians(18f), 0f, 0f);
-            emitTranslucentCrystalPrism(pose, vc, cAnchor, upB, 1.55f * scale, 5.8f * scale, 0.68f, crysLight, overlay);
-        }
-
-        // 若與 Rock 融合（CROWN_INTERLEAVE），方位偏移 30° 與岩刺交錯
-        float azShift = interleaveWithRock ? 30f : 0f;
-        float ringH = (widenForCenterCrown || interleaveWithRock) ? 0.84f : 0.87f;
-        float[] azList = {32f + azShift, 90f + azShift, 148f + azShift, -148f + azShift, -90f + azShift, -32f + azShift};
-        float[] hList  = {4.6f, 5.1f, 4.3f, 4.4f, 5.0f, 4.5f};
-        float[] rList  = {1.35f, 1.45f, 1.30f, 1.30f, 1.42f, 1.32f};
-
-        for (int i = 0; i < azList.length; i++) {
-            float az = azList[i];
-            float[] a = surfaceAnchor(az, ringH, shellP);
-            float azRad = (float) Math.toRadians(az);
-            a[0] -= (float) Math.sin(azRad) * 0.65f;
-            a[1] -= 0.65f;
-            a[2] += (float) Math.cos(azRad) * 0.65f;
-            float tilt = (float) Math.toRadians(34f + (widenForCenterCrown ? 8f : 0f));
-            float[][] b = radialTiltBasis(azRad, tilt, i * 0.65f);
-            emitTranslucentCrystalPrism(pose, vc, a, b, rList[i] * scale, hList[i] * scale, 0.66f, crysLight, overlay);
+        for (int i = 0; i < CRYSTAL_SPINE.length; i++) {
+            float[] s = CRYSTAL_SPINE[i];
+            if (s[1] < 0f) continue;
+            // 和 Honey／Angler 融合時，頭頂正中和額頭上方讓給它們的頭頂飾件
+            if (widenForCenterCrown && spineOnCenterCrown(s)) continue;
+            emitCrystalSpineShard(pose, vc, shellP, s, i, interleaveWithRock, light, overlay);
         }
     }
 
     private static void emitCrystalBaseShards(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                               int light, int overlay) {
-        int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
-        float[] azList = {-132f, -72f, 72f, 132f};
-        for (int i = 0; i < azList.length; i++) {
-            float az = azList[i];
-            float[] a = surfaceAnchor(az, 0.18f, shellP);
-            float azRad = (float) Math.toRadians(az);
-            a[0] -= (float) Math.sin(azRad) * 0.65f;
-            a[2] += (float) Math.cos(azRad) * 0.65f;
-            float[][] b = radialTiltBasis(azRad, (float) Math.toRadians(74f), i * 0.45f);
-            emitTranslucentCrystalPrism(pose, vc, a, b, 1.05f, 3.05f, 0.66f, crysLight, overlay);
+        for (int i = 0; i < CRYSTAL_SPINE.length; i++) {
+            if (CRYSTAL_SPINE[i][1] < 0f) emitCrystalSpineShard(pose, vc, shellP, CRYSTAL_SPINE[i], i, false, light, overlay);
         }
+    }
+
+    /** 一根晶刺：底座貼在外殼上（埋進去 SPINE_SINK），往外長成尖錐。和 Rock 融合時轉開 25°、縮成 0.85 倍，跟岩塊交錯。 */
+    private static void emitCrystalSpineShard(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                              float[] s, int i, boolean interleaveWithRock, int light, int overlay) {
+        int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
+        float shift = interleaveWithRock ? 25f : 0f;
+        float scale = interleaveWithRock ? 0.85f : 1.0f;
+        float[][] b = radialTiltBasis((float) Math.toRadians(s[2] + shift), (float) Math.toRadians(s[3]), i * 0.6f);
+        float[] a = addScaled(spineAnchor(s[0] + shift, s[1], shellP), b[1], -SPINE_SINK);
+        emitTranslucentCrystalPrism(pose, vc, a, b, s[5] * scale, s[4] * scale + SPINE_SINK, 0.66f, crysLight, overlay);
     }
 
     /**
