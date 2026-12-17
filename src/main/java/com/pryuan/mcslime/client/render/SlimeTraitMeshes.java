@@ -108,8 +108,8 @@ public final class SlimeTraitMeshes {
     private static final float[] SABER_BROW    = rgb(0x9C6F44);
     private static final float[] SABER_TUSK    = rgb(0xF4E6CC);
     private static final float[] SABER_TUSK_DK = rgb(0xC9B48F);
-    private static final float[] YOLKY_WHITE   = rgb(0xFFF3CB);
-    private static final float[] YOLKY_CREAM   = rgb(0xF6DD89);
+    private static final float[] YOLKY_WHITE   = rgb(0xFFFAEE);   // 蛋白頂面：接近白、微暖（不用純白）
+    private static final float[] YOLKY_CREAM   = rgb(0xE9DFCF);   // 蛋白外緣、底面：暖灰陰影
     private static final float[] YOLKY_CORE    = rgb(0xFFE680);
     private static final float[] TWIN_RED      = rgb(0xFF7CA8);
     private static final float[] TWIN_CYAN     = rgb(0x74ECFF);
@@ -480,7 +480,7 @@ public final class SlimeTraitMeshes {
         return switch (sp) {
             case PHOSPHOR, BATTY -> 0.92f;
             case FLUTTER -> 0.90f;
-            case COTTON, YOLKY -> 0.95f;
+            case COTTON -> 0.95f;
             case ANGLER, HUNTER -> 1.05f;
             case SABER -> 1.08f;
             default -> 1.0f;
@@ -490,7 +490,6 @@ public final class SlimeTraitMeshes {
     public static float speciesScaleY(SlimeSpecies sp) {
         if (sp == null) return 1.0f;
         return switch (sp) {
-            case YOLKY -> 0.85f;
             case PHOSPHOR, BATTY -> 0.92f;
             case FLUTTER -> 0.90f;
             case COTTON, ROCK, ANGLER -> 0.95f;
@@ -2384,70 +2383,52 @@ public final class SlimeTraitMeshes {
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
 
     // =========================================================================
-    //  19. YOLKY — 1.9× 不規則荷包蛋蛋白底盤 ＋ 暖金蛋黃內光
+    //  19. YOLKY — SR2 扁帽形：置中蛋白圓盤 ＋ 暖金蛋黃內光
     // =========================================================================
 
     /**
-     * Yolky egg white as a liquid pool: one smooth surface (radial grid with smooth normals) — thick around
-     * the yolk, thinning outward and ending in a rounded, wobbling meniscus edge; slow ripples run outward
-     * and a wet highlight follows the surface curvature.
+     * Yolky 蛋白：照 SR2 SR2_yolky_body（跟 Puddle 同一個扁帽形，頂點色 R 通道＝蛋黃）的裙擺部分，
+     * 置中的圓盤：寬 20、厚約 2，外緣圓潤，最後收進蛋黃底下。動態跟身體共用 SlimeBodyMesh.puddleLathe
+     * （下垂時往外攤、外緣水波紋、晃動），蛋黃和蛋白才會一起動、不會分開。
      */
     private static void emitYolkyEggWhiteSkirt(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float animSec, int light, int overlay) {
-        final int RU = 10, SEG = 44;
-        float[][][] P = new float[RU + 1][SEG + 1][];
-        float[][][] N = new float[RU + 1][SEG + 1][];
-        for (int j = 0; j <= SEG; j++) {
-            float th = j * (float) (2.0 * Math.PI / SEG);
-            float rEdge = 12.6f * (1.0f + 0.10f * (float) Math.sin(th * 3.0f + 0.4f) + 0.06f * (float) Math.cos(th * 5.0f - 0.8f)
-                    + 0.035f * (float) Math.sin(th * 2.0f + animSec * 0.9f) + 0.02f * (float) Math.sin(th * 7.0f - animSec * 1.7f));
-            for (int i = 0; i <= RU; i++) {
-                float u = i / (float) RU;
-                float r = 4.0f + (rEdge - 4.0f) * u;
-                float h;
-                if (u < 0.82f) {
-                    h = 1.45f - 0.55f * u;
-                } else {
-                    float k = (u - 0.82f) / 0.18f;
-                    h = (1.45f - 0.55f * 0.82f) * (float) Math.sqrt(Math.max(0.0f, 1.0f - k * k)) + 0.03f;
-                }
-                h += 0.10f * (float) Math.sin(u * 13.0f - animSec * 2.2f) * (1.0f - u) * (u < 0.82f ? 1f : 0f);
-                P[i][j] = new float[]{r * (float) Math.cos(th), h, r * (float) Math.sin(th)};
-            }
+        final float[][] prof = SlimeBodyMesh.YOLK_WHITE_PROFILE;
+        final int NP = prof.length, SEG = 40;
+        float[][][] P = new float[NP][SEG + 1][];
+        float[][] nProf = new float[NP][];
+        for (int i = 0; i < NP; i++) {   // 輪廓平面上的外法線：切線 (dR, dY) 順時針轉 90°
+            float[] pa = prof[Math.max(0, i - 1)], pb = prof[Math.min(NP - 1, i + 1)];
+            float dR = pb[0] - pa[0], dY = pb[1] - pa[1];
+            float l = (float) Math.sqrt(dR * dR + dY * dY) + 1e-6f;
+            nProf[i] = new float[]{dY / l, -dR / l};
         }
-        for (int i = 0; i <= RU; i++) {
-            for (int j = 0; j <= SEG; j++) {
-                float[] a0 = P[Math.max(0, i - 1)][j], a1 = P[Math.min(RU, i + 1)][j];
-                float[] b0 = P[i][(j + SEG - 1) % SEG], b1 = P[i][(j + 1) % SEG];
-                float ux = a1[0] - a0[0], uy = a1[1] - a0[1], uz = a1[2] - a0[2];
-                float vx = b1[0] - b0[0], vy = b1[1] - b0[1], vz = b1[2] - b0[2];
-                float[] n = SlimeBodyMesh.norm(vy * uz - vz * uy, vz * ux - vx * uz, vx * uy - vy * ux);
-                if (n[1] < 0) n = new float[]{-n[0], -n[1], -n[2]};
-                N[i][j] = n;
+        for (int j = 0; j <= SEG; j++) {
+            float ang = j * (float) (2.0 * Math.PI / SEG);
+            for (int i = 0; i < NP; i++) {
+                float[] o = new float[3];
+                SlimeBodyMesh.puddleLathe(prof[i][0], prof[i][1], ang, prof[i][2], shellP, o);
+                P[i][j] = o;
             }
         }
         float[] shine = SlimeBodyMesh.norm(-0.35f, 0.85f, -0.4f);
-        for (int i = 0; i < RU; i++) {
+        for (int i = 0; i < NP - 1; i++) {
             for (int j = 0; j < SEG; j++) {
-                int[][] idx = {{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}};
+                int[][] idx = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
                 for (int[] q : idx) {
-                    float[] p = P[q[0]][q[1]], n = N[q[0]][q[1]];
-                    float u = q[0] / (float) RU;
-                    float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, Math.min(1f, u * 1.1f));
+                    float[] p = P[q[0]][q[1]];
+                    float ang = q[1] * (float) (2.0 * Math.PI / SEG);
+                    float[] np = nProf[q[0]];
+                    float[] n = {np[0] * (float) Math.cos(ang), np[1], np[0] * (float) Math.sin(ang)};
+                    // 上面白、外緣和底面帶一點奶油色；頂面一條濕亮高光
+                    float rim = Math.min(1f, prof[q[0]][0] / 10f);
+                    float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, n[1] < -0.3f ? 1f : 0.55f * rim * rim * rim);
                     float spec = Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]);
-                    spec = (float) Math.pow(spec, 18.0);
-                    col = lerp3(col, new float[]{1f, 1f, 0.98f}, Math.min(0.8f, spec));
+                    col = lerp3(col, new float[]{1f, 1f, 0.98f}, Math.min(0.7f, (float) Math.pow(spec, 14.0)));
                     vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
                       .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
                 }
             }
-        }
-        // underside (flat, rarely seen)
-        float[] cBot = darken(YOLKY_CREAM, 0.85f);
-        for (int j = 0; j < SEG; j++) {
-            float[] o0 = P[RU][j], o1 = P[RU][j + 1];
-            putQuadAutoNormal(pose, vc, new float[]{0f, 0.02f, 0f}, new float[]{o1[0], 0.02f, o1[2]},
-                    new float[]{o0[0], 0.02f, o0[2]}, new float[]{0f, 0.02f, 0f}, cBot, 1f, light, overlay);
         }
     }
 
@@ -2458,10 +2439,10 @@ public final class SlimeTraitMeshes {
     private static void emitYolkyCoreGlow(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                           float animSec, float alpha) {
         float[] center = new float[3];
-        SlimeBodyMesh.deform(new float[]{0f, 4.8f, 0f}, shellP, center);
+        SlimeBodyMesh.puddleLathe(0f, 4.6f, 0f, 0f, shellP, center);   // 蛋黃圓頂中心（扁帽形，中心軸上）
         float pulse = 0.94f + 0.08f * (float) Math.sin(animSec * 2.2f);
         float[][] b = eulerBasis(0f, 0f, 0f);
-        float r = 4.0f * pulse;
+        float r = 3.4f * pulse;
         emitTranslucentBox(pose, vc, new float[]{center[0], center[1] - r * 0.7f, center[2]}, b,
                 r, r, r * 0.85f, r * 0.85f, r * 1.4f, YOLKY_CORE, alpha * 0.55f, LightCoordsUtil.FULL_BRIGHT);
     }
