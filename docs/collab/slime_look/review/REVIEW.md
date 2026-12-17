@@ -26,7 +26,7 @@ Cotton、Tabby 材質 session 正在 `claude/slime-traits-cotton` 重修，body 
   3. Puddle、Yolky 的身體在靜止姿勢底部離地 0.34，已整組下移貼地。
   4. 粒子和光環會被算成「黃＝多」（Sloomber、Rad、Fire、Quantum、Shadow、Hyper、Mosaic）。這幾隻的數字只參考輪廓主體。
   5. Rad、Quantum、Mosaic 是 SR1 物種，SR2 沒有圖示；Mosaic 有 `mosaic_LOD0.glb`，另外兩隻只有身體可比。
-- 重跑：`python -I docs/collab/slime_look/review/tools/make_review.py <trait_look 截圖資料夾> <輸出資料夾> [物種,...]`。
+- 重跑：`python -I -X utf8 docs/collab/slime_look/review/tools/make_review.py <trait_look 截圖資料夾> <輸出資料夾> [物種,...]`。
   - 截圖用 `bash scripts/capture/capture.sh trait_look '^trait_'` 拍。
 
 ## 共通：身體比例（全部物種）
