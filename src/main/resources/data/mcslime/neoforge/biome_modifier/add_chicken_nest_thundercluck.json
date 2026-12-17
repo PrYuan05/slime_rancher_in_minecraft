@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_thundercluck",
+  "features": "mcslime:chicken_nest_thundercluck",
+  "step": "vegetal_decoration"
+}

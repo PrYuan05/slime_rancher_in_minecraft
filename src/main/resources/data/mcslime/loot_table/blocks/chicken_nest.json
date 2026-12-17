@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "mcslime:chicken_nest",
+            "state": {
+              "part": "0"
+            }
+          },
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "mcslime:chicken_nest",
+              "properties": [
+                "style"
+              ]
+            }
+          ],
+          "name": "mcslime:chicken_nest"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcslime:blocks/chicken_nest"
+}

@@ -1,0 +1,58 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "part=0,style=grass": {
+      "model": "mcslime:block/chicken_nest_grass"
+    },
+    "part=1,style=grass": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=grass": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=grass": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=0,style=branch": {
+      "model": "mcslime:block/chicken_nest_branch"
+    },
+    "part=1,style=branch": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=branch": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=branch": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=0,style=candied": {
+      "model": "mcslime:block/chicken_nest_candied"
+    },
+    "part=1,style=candied": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=candied": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=candied": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=0,style=rock": {
+      "model": "mcslime:block/chicken_nest_rock"
+    },
+    "part=1,style=rock": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=rock": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=rock": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=0,style=seaweed": {
+      "model": "mcslime:block/chicken_nest_seaweed"
+    },
+    "part=1,style=seaweed": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=seaweed": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=seaweed": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=0,style=shell": {
+      "model": "mcslime:block/chicken_nest_shell"
+    },
+    "part=1,style=shell": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=2,style=shell": {
+      "model": "mcslime:block/chicken_nest_part"
+    },
+    "part=3,style=shell": {
+      "model": "mcslime:block/chicken_nest_part"
+    }
+  }
+}
