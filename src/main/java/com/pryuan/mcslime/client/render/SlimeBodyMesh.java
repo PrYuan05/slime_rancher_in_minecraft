@@ -588,43 +588,62 @@ public final class SlimeBodyMesh {
     }
 
     /**
-     * 水窪史萊姆專用液態變形：
-     * - 下緣（h < 0.44）向外大幅攤開成薄而平的寬水窪裙擺（~1.55×），並帶有緩慢有機水波紋；
-     * - 上半部（h >= 0.40）柔順收攏成圓潤飽滿的水滴小圓頭（整體更低、更液態流體感）。
+     * 水窪史萊姆專用液態變形，照 SR2 模型 slime_puddle_LOD0 的輪廓：
+     * 寬 20 格、厚約 2 格的扁平裙擺，上面坐一顆底寬約 13 格的圓頂，頂端離地 7.9 格（模組單位，身體直徑 12 ＝ SR2 0.976）。
+     * 做法：圓身體上每個頂點依「緯度」u（底極 0、赤道 0.5、頂極 1）對應到 SR2 輪廓上的同一個位置，方位角不變；
+     * 再疊上下垂、拉伸、裙擺水波紋和晃動。Fire 共用這個形狀（使用者確認：Fire 跟 Puddle 一樣是液態水窪）。
      */
+    // u → (半徑, 高)：外殼照 SR2 slime_puddle 量（u 的分段讓裙擺外緣分到足夠的頂點）
+    static final float[][] PUDDLE_SHELL_PROFILE = {
+            {0.00f, 0.0f, 0.00f}, {0.22f, 7.3f, 0.00f}, {0.30f, 9.6f, 0.50f}, {0.36f, 10.0f, 1.10f},
+            {0.42f, 9.7f, 1.70f}, {0.47f, 9.0f, 2.15f}, {0.52f, 7.0f, 2.50f}, {0.57f, 6.4f, 3.00f},
+            {0.63f, 5.8f, 3.60f}, {0.70f, 5.35f, 4.50f}, {0.77f, 4.8f, 5.50f}, {0.84f, 4.1f, 6.40f},
+            {0.90f, 3.3f, 7.00f}, {0.95f, 2.0f, 7.55f}, {1.00f, 0.0f, 7.90f}};
+    // 內核：撐滿圓頂（離外殼約 1.3 格），圓頂才有 SR2 那種深藍；Fire 的紅核也靠它
+    static final float[][] PUDDLE_CORE_PROFILE = {
+            {0.00f, 0.0f, 0.70f}, {0.20f, 3.2f, 0.80f}, {0.35f, 4.6f, 1.40f}, {0.50f, 5.1f, 2.50f},
+            {0.62f, 4.9f, 3.60f}, {0.78f, 4.0f, 4.90f}, {0.90f, 2.6f, 5.90f}, {1.00f, 0.0f, 6.40f}};
+    /** 我們靜止時的 Pink 比 SR2 身體寬 1.067 倍（SAG0 下垂），水窪跟著同一個比例，疊圖才對得上。 */
+    static final float PUDDLE_K = 1.067f;
+
     static void deformPuddle(float[] p0, Params bp, float[] out) {
-        float hm = (1 + bp.stretch()) / (1 + VOL * bp.sag());
+        boolean core = p0 == CORE.pos;
+        float[][] prof = core ? PUDDLE_CORE_PROFILE : PUDDLE_SHELL_PROFILE;
+        // 未變形圓身體的幾何（= buildBase）：下半橢圓中心、上半橢圓中心、側／頂／底半徑
+        float yLo = core ? 3.6f : 4.2f, yHi = core ? 5.0f : 6.0f;
+        float rSide = core ? 4.0f : 6.0f, rTop = core ? 4.0f : 6.0f, rBot = core ? 2.6f : 4.2f;
+        float hmRest = 1f / (1f + VOL * SAG0);
+        float hm = (1 + bp.stretch()) / (1 + VOL * bp.sag()) / hmRest;
         float vol = 1 / (float) Math.sqrt(1 + Math.max(bp.stretch(), 0));
         for (int i = 0; i < p0.length; i += 3) {
             float x = p0[i], y = p0[i + 1], z = p0[i + 2];
-            float h = clamp(y / BODY_H, 0, 1);
-            float rr = clamp((x * x + z * z) / 36f, 0, 1);
-            // 1. 飽滿水滴圓頭（0.95× 寬）＋ 底部寬水窪裙擺（外攤至 ~1.53×）
-            float skirt = 1f - smoothstep(0.02f, 0.42f, h);
-            float skirt2 = skirt * skirt;
-            float dome = smoothstep(0.36f, 0.96f, h);
-            float s = 0.95f + 0.58f * skirt2;
-            s *= 1f - 0.08f * dome;
-            // 2. 重力下垂與貼地擴散
-            s *= 1f + bp.sag() * sagProfile(h) * 0.85f;
-            float foot = (1f - smoothstep(0f, FOOT_H * 2.5f, h)) * bp.ground();
-            s *= 1f + 0.08f * foot;
-            // 3. 液態水波紋（裙擺外緣緩慢起伏）＋較柔軟的液體晃動
+            float rho = (float) Math.sqrt(x * x + z * z);
+            float u;
+            if (y < yLo) u = 0.5f * (float) (Math.atan2(rho / rSide, (yLo - y) / rBot) / (Math.PI / 2));
+            else if (y > yHi) u = 0.5f + 0.5f * (float) (Math.atan2((y - yHi) / rTop, rho / rSide) / (Math.PI / 2));
+            else u = 0.5f;
+            u = clamp(u, 0f, 1f);
+            int k = 0;
+            while (k < prof.length - 2 && u > prof[k + 1][0]) k++;
+            float t = clamp((u - prof[k][0]) / (prof[k + 1][0] - prof[k][0]), 0f, 1f);
+            float R = (prof[k][1] + (prof[k + 1][1] - prof[k][1]) * t) * PUDDLE_K;
+            float Y = (prof[k][2] + (prof[k + 1][2] - prof[k][2]) * t) * PUDDLE_K;
+
+            float skirt = 1f - smoothstep(0.30f, 0.52f, u);   // 裙擺外緣（含平台）
+            // 下垂：裙擺往外攤，圓頂少一點；落地壓扁時更明顯
+            R *= 1f + (bp.sag() - SAG0) * (0.45f + 0.55f * skirt);
             float ang = (float) Math.atan2(z, x);
-            float ripple = 1f + skirt * (0.050f * (float) Math.sin(4f * ang + bp.t() * 2.2f)
-                                       + 0.028f * (float) Math.cos(3f * ang - bp.t() * 1.6f));
-            s *= ripple;
-            s *= 1f + bp.wobble() * 1.45f * (float) Math.sin(bp.t() * (WOB_W * 1.15f) + y * WOB_K);
-            s *= vol;
+            R *= 1f + skirt * (0.040f * (float) Math.sin(4f * ang + bp.t() * 2.2f)
+                             + 0.022f * (float) Math.cos(3f * ang - bp.t() * 1.6f));
+            R *= 1f + bp.wobble() * 1.45f * (float) Math.sin(bp.t() * (WOB_W * 1.15f) + Y * WOB_K);
+            R *= vol;
+            // 高度：圓頂跟著拉伸／壓扁，裙擺貼地只跟一半
+            float ny = Y * (1f + (hm - 1f) * (1f - 0.5f * skirt));
 
-            // 4. 高度：飽滿水滴圓頂（0.82× 高度），裙擺外圈緊貼水面／地面
-            float skirtFlatten = 1f - 0.54f * skirt * smoothstep(0.30f, 0.92f, rr);
-            float topLift = 1.35f * smoothstep(0.45f, 1.0f, h) * (1f - rr);
-            float ny = (y * 0.82f * skirtFlatten * (1f - 0.42f * foot) + topLift) * hm;
-
-            out[i] = x * s;
+            float dx = rho > 1e-4f ? x / rho : 0f, dz = rho > 1e-4f ? z / rho : 0f;
+            out[i] = dx * R;
             out[i + 1] = Math.max(0.05f, ny);
-            out[i + 2] = z * s;
+            out[i + 2] = dz * R;
         }
     }
 
@@ -750,14 +769,6 @@ public final class SlimeBodyMesh {
             deform(SHELL.pos, shell, shape, spos);
             normals(spos, SHELL.quads, snrm);
             deform(CORE.pos, core, shape, cpos);
-            if (shape == Shape.PUDDLE) {
-                // 水窪內核隨水滴圓頭一併放大，飽滿融入圓頂同時保持外圈裙擺清澈透明
-                for (int i = 0; i < cpos.length; i += 3) {
-                    cpos[i] *= 0.84f;
-                    cpos[i + 1] = cpos[i + 1] * 0.86f + 0.25f;
-                    cpos[i + 2] *= 0.84f;
-                }
-            }
             containCore(cpos, spos);
             normals(cpos, CORE.quads, cnrm);
             return this;
@@ -1389,8 +1400,9 @@ public final class SlimeBodyMesh {
 
     public static void facePoint(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
-        float cx = shape == Shape.PUDDLE ? clamp(-fx * 1.06f, -5.8f, 5.8f) : clamp(-fx, -6, 6);
-        float cy = shape == Shape.PUDDLE ? clamp(6.6f + fy * 0.88f, 3.2f, 11.4f) : clamp(6 + fy, 0, 12);
+        // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
+        float cx = shape == Shape.PUDDLE ? clamp(-fx, -5.6f, 5.6f) : clamp(-fx, -6, 6);
+        float cy = shape == Shape.PUDDLE ? clamp(10.0f + fy * 0.85f, 7.0f, 11.7f) : clamp(6 + fy, 0, 12);
         float e = 0.05f;
         float[] p = new float[9], r = new float[3], d = new float[9];
         roundPoint(cx, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
