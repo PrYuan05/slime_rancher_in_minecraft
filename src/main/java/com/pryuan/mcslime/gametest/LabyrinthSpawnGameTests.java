@@ -126,6 +126,9 @@ final class LabyrinthSpawnGameTests {
         helper.runAfterDelay(5, () -> {
             if (LabyrinthSlimeSpawner.isDark(level, lit)) { helper.fail("lit pad reads as dark"); return; }
             if (!LabyrinthSlimeSpawner.isDark(level, dark)) { helper.fail("sealed cell reads as lit: " + level.getMaxLocalRawBrightness(dark)); return; }
+            // spawn audit A: the labyrinth has no sky light, so an unlit open-air floor reads light 0; only a roof makes a dark corner
+            if (LabyrinthSlimeSpawner.underRoof(level, lit)) { helper.fail("the open pad reads as under a roof"); return; }
+            if (!LabyrinthSlimeSpawner.underRoof(level, dark)) { helper.fail("the sealed cell reads as open sky"); return; }
             var shadowOnly = Set.of(SlimeSpecies.SHADOW);
             int litMade = 0, darkMade = 0;
             for (int i = 0; i < 40; i++) {

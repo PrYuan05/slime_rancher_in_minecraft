@@ -1040,7 +1040,7 @@ public final class McSlimeGameTests {
         want.put("exit_lava_entry", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_ENTRY_LAVA);
         want.put("exit_water_entry", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_ENTRY_WATER);
         want.put("exit_twin_rainbow", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW);
-        want.put("exit_sloomber_ranch", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH);
+        // (the Sloomber gordo's way home is no gate: its hidden pad rises in Dream Land north once it bursts, as in SR2)
         var warps = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().warps();
         for (var e : want.entrySet()) {
             var w = warps.stream().filter(x -> x.name().equals(e.getKey())).findFirst().orElse(null);
