@@ -421,7 +421,7 @@ class LabyrinthLayoutTest {
             int in = r.mouth() == 0 ? 1 : -1;
             int[] c0 = r.at(r.mouth(), 0, 0);
             boolean lava = s.at(c0[0], c0[1], c0[2]) == Mat.LAVA;
-            Mat want = lava ? Mat.BRICK : Mat.PRISMARINE;
+            Mat want = lava ? Mat.BRASS : Mat.PRISMARINE;
             int frame = 0, collar = 0;
             for (int a = -5; a <= 6; a++) for (int b = -5; b <= 6; b++) {
                 boolean shell = a >= -1 && a <= 2 && b >= -1 && b <= 2;
@@ -1744,7 +1744,8 @@ class LabyrinthLayoutTest {
             cells.add(m.x() + "," + m.z());
         }
         assertEquals(9, cells.size());
-        List<Mech> gordo = layout.mechs().stream().filter(m -> m.kind() == MechKind.GORDO).toList();
+        List<Mech> gordo = layout.mechs().stream()
+                .filter(m -> m.kind() == MechKind.GORDO && "twin".equals(m.data())).toList();
         assertEquals(1, gordo.size());
         Mech g = gordo.get(0);
         assertEquals("twin", g.data());
@@ -1754,6 +1755,36 @@ class LabyrinthLayoutTest {
             assertTrue(pass(s.at(c[0] + dx, c[1] + dy, c[2] + dz)), "room for the Gordo and the risen pad");
         assertTrue(reached(reachLava, new int[]{c[0], c[1] + 1, c[2] - 4}), "the Twin island is not on the network");
         assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(c[0], c[2]));
+    }
+
+    @Test
+    void sloomberAndHyperGordosStandInDreamAndTerrarium() {
+        List<Mech> gordos = layout.mechs().stream().filter(m -> m.kind() == MechKind.GORDO).toList();
+        assertEquals(List.of("hyper", "sloomber", "twin"), gordos.stream().map(Mech::data).sorted().toList(),
+                "Grey Labyrinth must spawn all three SR2 Story Gordos");
+        Mech sloomber = gordos.stream().filter(m -> "sloomber".equals(m.data())).findFirst().orElseThrow();
+        Mech hyper = gordos.stream().filter(m -> "hyper".equals(m.data())).findFirst().orElseThrow();
+        assertEquals(LabyrinthZone.DREAM, LabyrinthZone.at(sloomber.x(), sloomber.z()));
+        assertEquals(LabyrinthZone.TERRARIUM, LabyrinthZone.at(hyper.x(), hyper.z()));
+        for (Mech g : List.of(sloomber, hyper)) {
+            assertTrue(solid(s.at(g.x(), g.y() - 1, g.z())), g.data() + " Gordo needs solid floor");
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 3; dy++)
+                assertTrue(pass(s.at(g.x() + dx, g.y() + dy, g.z() + dz)), g.data() + " Gordo needs clear headroom at " + dx + "," + dy + "," + dz);
+        }
+    }
+
+    @Test
+    void gigiStandsInPrismaCoreBesideConsole() {
+        List<Mech> gigis = layout.mechs().stream().filter(m -> m.kind() == MechKind.GIGI).toList();
+        assertEquals(1, gigis.size(), "one natural Gigi NPC in the Prisma Core");
+        Mech g = gigis.get(0);
+        assertEquals(LabyrinthZone.CORE, LabyrinthZone.at(g.x(), g.z()));
+        assertNotNull(s.at(g.x(), g.y() - 1, g.z()), "solid floor under Gigi");
+        assertTrue(pass(s.at(g.x(), g.y(), g.z())), "Gigi lower body is clear");
+        assertTrue(pass(s.at(g.x(), g.y() + 1, g.z())), "Gigi upper body is clear");
+        assertEquals(1, layout.mechs().stream().filter(m -> m.x() == g.x() && m.y() == g.y() && m.z() == g.z()).count(),
+                "no other mechanism overlaps Gigi");
+        assertTrue(reached(reachLava, new int[]{g.x(), g.y(), g.z()}), "player must be able to reach Gigi in Prisma Core");
     }
 
     @Test

@@ -849,6 +849,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
      */
     public static void placeMech(LevelAccessor level, BlockPos pos, Mech m, boolean solved) {
         if (m.kind() == LabyrinthLayout.MechKind.GORDO) { spawnGordo(level, pos, m); return; }
+        if (m.kind() == LabyrinthLayout.MechKind.GIGI) { spawnGigi(level, pos, m); return; }
         BlockState st = switch (m.kind()) {
             case LIGHT_SOURCE -> McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, dir(m.facing()));
             case PROJECTOR -> McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
@@ -876,6 +877,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case RETURN_PAD -> McSlimeBlocks.STORY_PORTAL.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
             case GORDO -> throw new IllegalStateException("a Gordo is an entity");
+            case GIGI -> throw new IllegalStateException("Gigi is an entity");
             // L6: a cell of the Sky's wheel window door, bronze or a pane of the Sky's glass
             case WHEEL_DOOR -> McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.LabyrinthWheelDoorBlock.GLASS, "glass".equals(m.data()));
@@ -926,6 +928,20 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         if (g == null) return;
         g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.byId(m.data()));
         g.setLinkId(m.id());
+        float yaw = dir(m.facing()).toYRot();
+        g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        g.setYRot(yaw);
+        g.setYBodyRot(yaw);
+        g.setYHeadRot(yaw);
+        level.addFreshEntity(g);
+    }
+
+    /** Gigi, the holographic guardian in the Prisma Core: spawned with her chunk beside the console dais. */
+    private static void spawnGigi(LevelAccessor level, BlockPos pos, Mech m) {
+        if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor sla)) return;
+        var g = com.pryuan.mcslime.registry.McSlimeEntities.GIGI.get().create(sla.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if (g == null) return;
+        g.setPersistenceRequired();
         float yaw = dir(m.facing()).toYRot();
         g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         g.setYRot(yaw);

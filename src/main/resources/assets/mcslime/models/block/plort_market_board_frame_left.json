@@ -1,5 +1,6 @@
 {
   "textures": {
+    "particle": "mcslime:block/market_frame",
     "frame": "mcslime:block/market_frame"
   },
   "elements": [

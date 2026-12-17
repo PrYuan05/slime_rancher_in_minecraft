@@ -14,26 +14,27 @@ import java.util.Map;
 final class PrismaShapes {
     private PrismaShapes() {}
 
-    /** 光源下格：八角底座、石柱、鏡箱下緣（立式發射器，鏡片朝 FACING）。 */
+    /** 光源下格：深紫八角台座、三角形頭的底（SR2 energyBeam_emitter，build_sr2_projector_source.py）。 */
     static final Map<Direction, VoxelShape> LIGHT_SOURCE = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(1, 0, 1, 15, 4, 15), Block.box(4, 4, 4, 12, 14, 12), Block.box(3, 14, 4, 13, 16, 14)));
-    /** 光源上格：鏡箱、前方的鏡片框（中心在上格 y=8，對準光束）、頂蓋。 */
+            Block.box(1, 0, 1, 15, 13, 15), Block.box(1, 13, 3, 15, 16, 13)));
+    /** 光源上格：青色三角形頭、前後鏡片（中心在上格 y=7，對準光束）。 */
     static final Map<Direction, VoxelShape> LIGHT_SOURCE_UPPER = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(3, 0, 3, 13, 13, 14), Block.box(5, 13, 5, 11, 16, 12)));
+            Block.box(2, 0, 2, 14, 9, 14), Block.box(5, 9, 3, 11, 16, 13)));
 
     // 兩格高的機關（docs/art_spec_v7/models/build_tall_prisma.py）：*_UPPER 是上半格自己的座標（模型 y−16）
 
-    /** 輻射投射器下格：底座、石柱、鏡筒下緣。 */
+    /** 輻射投射器下格：圓底座、灰柱、U 形支架的底（SR2 energyBeam_gadget，build_sr2_projector_source.py）。 */
     static final Map<Direction, VoxelShape> RADIANT_PROJECTOR = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(2, 0, 2, 14, 3, 14), Block.box(5, 3, 5, 11, 14, 11), Block.box(4, 14, 5, 12, 16, 15)));
-    /** 輻射投射器上格：鏡筒＋直徑 14 的鏡盤（中心在上格 y=8，對準光束）。 */
+            Block.box(1, 0, 1, 15, 4, 15), Block.box(5, 4, 5, 11, 13, 11), Block.box(3, 13, 6, 13, 16, 11)));
+    /** 輻射投射器上格：支架與橫軸、北邊的玻璃球（中心在上格 y=8，對準光束）、南邊的碟盤。 */
     static final Map<Direction, VoxelShape> RADIANT_PROJECTOR_UPPER = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(4, 0, 5, 12, 4, 15), Block.box(1, 1, 5, 15, 15, 7)));
+            Block.box(2, 0, 5, 14, 13, 12), Block.box(4, 4, 0, 12, 12, 5), Block.box(1, 1, 12, 15, 15, 15)));
 
-    /** 光球下格：底座、細柱。 */
-    static final VoxelShape LIGHT_ORB = Shapes.or(Block.box(3, 0, 3, 13, 3, 13), Block.box(6, 3, 6, 10, 16, 10));
-    /** 光球上格：柱頂＋靶心球。 */
-    static final VoxelShape LIGHT_ORB_UPPER = Shapes.or(Block.box(6, 0, 6, 10, 4, 10), Block.box(3, 3, 3, 13, 15, 13));
+    /** 光球下格：往上收的深紫台座（四面三角形面板）、青色頸環（SR2 energyBeam_receiver，build_sr2_projector_source.py）。 */
+    static final VoxelShape LIGHT_ORB = Shapes.or(Block.box(2, 0, 2, 14, 4, 14), Block.box(2, 4, 2, 14, 10, 14),
+            Block.box(3, 10, 3, 13, 16, 13));
+    /** 光球上格：直徑 14 的玻璃球（中心在上格 y=8）。 */
+    static final VoxelShape LIGHT_ORB_UPPER = Shapes.or(Block.box(1, 1, 1, 15, 15, 15), Block.box(4, 15, 4, 12, 16, 12));
 
     /** 和諧鐘下格：三腳底座、短柱、C 形環的底部（環會轉，所以用整圈的範圍）。 */
     static final VoxelShape HARMONIZER = Shapes.or(

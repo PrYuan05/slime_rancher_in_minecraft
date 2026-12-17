@@ -103,6 +103,8 @@ public class LabyrinthWindmillRenderer implements BlockEntityRenderer<LabyrinthW
         for (int i = 0; i < 3; i++) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.ZP, 120.0F * i);
+            // blade model coordinates are authored at 0.5x so every element stays inside Minecraft's [-16, 32] ModelManager bounds
+            poseStack.scale(2.0F, 2.0F, 2.0F);
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE), (pose, vc) -> blade.render(pose, vc, light, 0xFFFFFFFF));
             poseStack.popPose();
         }
