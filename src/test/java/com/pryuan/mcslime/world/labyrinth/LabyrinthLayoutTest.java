@@ -770,13 +770,14 @@ class LabyrinthLayoutTest {
     /**
      * #93 round 8 (user 「拱門要做SR2出入口」): four ways out, each a full gate over its pad, centred where it stands,
      * with a clear way through and floor on both sides: a return gate in each arrival cave behind the arrival point,
-     * the Twin gordo's gate in the Sky plaza and the Sloomber gordo's on Dream Land's central island.
+     * the Twin gordo's gate in the Sky plaza. (The Sloomber gordo's way home is no gate: SR2 has its portal rise in
+     * Dream Land north once it bursts, a hidden return pad like the Twin's: user 「照 SR2 搬」.)
      */
     @Test
     void sr2ExitGatesStandInTheArrivalCavesTheSkyPlazaAndDreamLand() {
         Map<String, String> want = Map.of("exit_lava_entry", LabyrinthLayout.Warp.EXIT_ENTRY_LAVA, "exit_water_entry", LabyrinthLayout.Warp.EXIT_ENTRY_WATER,
-                "exit_twin_rainbow", LabyrinthLayout.Warp.EXIT_RAINBOW, "exit_sloomber_ranch", LabyrinthLayout.Warp.EXIT_RANCH);
-        assertEquals(want.size(), layout.warps().size(), "exactly the four SR2 exits: " + layout.warps());
+                "exit_twin_rainbow", LabyrinthLayout.Warp.EXIT_RAINBOW);
+        assertEquals(want.size(), layout.warps().size(), "exactly the three SR2 exit gates: " + layout.warps());
         for (LabyrinthLayout.Warp w : layout.warps()) {
             assertEquals(want.get(w.name()), w.exit(), w.name());
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
@@ -941,6 +942,48 @@ class LabyrinthLayoutTest {
         assertFalse(layout.spawnAnchorsNear(0, 81, 20, 0, 48).isEmpty());
         assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
     }
+
+    @Test
+    void spawnAnchorsStayOffLedgesAndAwayFromPodsAndDevices() {
+        // spawn audit D, E: no anchor on a ledge's lip (slimes fell off), none by a treasure pod or a puzzle device
+        // (slimes crowded them), none in a vault behind its shut door
+        for (SpawnAnchor a : layout.spawnAnchors()) {
+            int foot = 0;
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (standable(a.x() + dx, a.y(), a.z() + dz, false)) foot++;
+            assertTrue(foot >= LabyrinthLayout.ANCHOR_MIN_FOOTING, "anchor on a ledge (" + foot + " cells to stand on) " + a);
+            for (Mech m : layout.mechs())
+                if (LabyrinthLayout.anchorShy(m.kind()) && Math.abs(m.y() - a.y()) <= LabyrinthLayout.ANCHOR_DEVICE_CLEAR)
+                    assertTrue(Math.hypot(m.x() - a.x(), m.z() - a.z()) > LabyrinthLayout.ANCHOR_DEVICE_CLEAR, "anchor by a " + m.kind() + " " + a);
+            assertTrue(!a.room().startsWith("room_") || a.room().equals("room_beam"), "anchor inside a vault " + a);
+        }
+    }
+
+    @Test
+    void everyZoneTopsUpWhereverYouWalkAndFireLivesByTheLava() {
+        // spawn audit B, C: the spawner fills from anchors 16-48 blocks off; walk the network and count the places a
+        // player stands with none in that ring (the Waterworks arrival hall, the Strand court and the lava corridors
+        // had none at all)
+        java.util.Map<LabyrinthZone, int[]> cov = new java.util.EnumMap<>(LabyrinthZone.class);
+        for (long k : reachLava) {
+            int x = (int) ((k >> 40) - 4096), z = (int) (((k >> 16) & 0xFFFFFF) - 4096), y = (int) (k & 0xFFFF);
+            if (Math.floorMod(x, 4) != 0 || Math.floorMod(z, 4) != 0) continue;
+            LabyrinthZone zn = LabyrinthZone.at(x, z);
+            if (zn == LabyrinthZone.CORE) continue;
+            int[] c = cov.computeIfAbsent(zn, q -> new int[2]);
+            c[0]++;
+            if (layout.spawnAnchorsNear(x + 0.5, y, z + 0.5, 16, 48).isEmpty()) c[1]++;
+        }
+        System.out.println("[LabSpawnCover] " + cov.entrySet().stream().map(e -> e.getKey() + " " + e.getValue()[1] + "/" + e.getValue()[0]).toList());
+        for (var e : cov.entrySet())
+            assertTrue(e.getValue()[1] * 100 <= e.getValue()[0] * MAX_UNCOVERED_PERCENT, e.getKey() + " has no spawn anchor in reach at "
+                    + e.getValue()[1] + " of " + e.getValue()[0] + " walkable spots");
+        List<SpawnAnchor> lava = layout.spawnAnchors(LabyrinthZone.LAVA);
+        assertTrue(lava.size() >= 12, "Lava Depths anchors: " + lava.size());
+        assertTrue(lava.stream().filter(SpawnAnchor::nearLava).count() >= 4, "Fire needs anchors by the lava: " + lava.stream().filter(SpawnAnchor::nearLava).count());
+    }
+
+    /** The share of walkable spots (per zone) that may have no spawn anchor 16-48 blocks off (bridges, stairs). */
+    static final int MAX_UNCOVERED_PERCENT = 8;
 
     // ------------------------------------------------------------------ L6: the Strand court
 
@@ -1731,7 +1774,7 @@ class LabyrinthLayoutTest {
     @Test
     void theTwinGordoSitsOnItsHiddenReturnPad() {
         int[] c = LabyrinthLayout.TWIN_PAD;
-        List<Mech> pads = layout.mechs().stream().filter(m -> m.kind() == MechKind.RETURN_PAD).toList();
+        List<Mech> pads = layout.mechs().stream().filter(m -> m.kind() == MechKind.RETURN_PAD && m.id().equals(LabyrinthLayout.TWIN_RETURN_FLAG)).toList();
         assertEquals(9, pads.size(), "one 3 x 3 return pad");
         Set<String> cells = new HashSet<>();
         for (Mech m : pads) {
@@ -1770,6 +1813,36 @@ class LabyrinthLayoutTest {
             assertTrue(solid(s.at(g.x(), g.y() - 1, g.z())), g.data() + " Gordo needs solid floor");
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 3; dy++)
                 assertTrue(pass(s.at(g.x() + dx, g.y() + dy, g.z() + dz)), g.data() + " Gordo needs clear headroom at " + dx + "," + dy + "," + dz);
+        }
+        // user 「照 SR2 搬」: the Sloomber Gordo sits in Dream Land north on a hidden 3 x 3 return pad its burst raises
+        int[] c = LabyrinthLayout.SLOOMBER_PAD;
+        assertEquals(LabyrinthZone.Subzone.DREAM_NORTH, LabyrinthZone.subzoneAt(sloomber.x(), sloomber.z()), "SR2: the Sloomber Gordo is in Dream Land north");
+        assertTrue(sloomber.x() == c[0] && sloomber.y() == c[1] + 1 && sloomber.z() == c[2], "the Gordo sits on the middle of its dais");
+        assertEquals(LabyrinthLayout.SLOOMBER_GORDO_FLAG, sloomber.id(), "its burst sets the pad's flag");
+        List<Mech> pads = layout.mechs().stream().filter(m -> m.kind() == MechKind.RETURN_PAD && m.id().equals(LabyrinthLayout.SLOOMBER_GORDO_FLAG)).toList();
+        assertEquals(9, pads.size(), "one 3 x 3 return pad under the Sloomber Gordo");
+        for (Mech m : pads) {
+            assertEquals(c[1] - 1, m.y(), "the pad lies hidden one under the floor");
+            assertEquals((m.x() - c[0]) + "," + (m.z() - c[2]) + "|" + LabyrinthLayout.SLOOMBER_RETURN_PAD, m.data());
+            assertNotNull(s.at(m.x(), m.y() + 1, m.z()), "dais stone over the pad");
+            assertTrue(m.x() >> 4 == c[0] >> 4 && m.z() >> 4 == c[2] >> 4, "the 3 x 3 stays in one chunk");
+        }
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 1; dy <= 4; dy++)
+            assertTrue(pass(s.at(c[0] + dx, c[1] + dy, c[2] + dz)), "room for the Gordo and the risen pad");
+        assertTrue(reached(reachLava, new int[]{c[0], c[1] + 1, c[2] - 4}), "the Sloomber dais is not on the network");
+        assertTrue(layout.warps().stream().noneMatch(w -> w.name().equals("exit_sloomber_ranch")), "no always-open gate home in Dream Land central");
+        // (no slime spawn anchor crowds the Gordo: spawnAnchorsStayOffLedgesAndAwayFromPodsAndDevices)
+    }
+
+    @Test
+    void dreamLandIsLeftOnFootWithoutTheSloomberGate() {
+        // the central gate home is gone: from each of Dream Land's sub-zones a player still walks (doors solved) to the
+        // Sky plaza's Twin gate and the two arrival caves' return gates, so nobody is shut in before the Gordo bursts
+        for (String room : List.of("dream_central", "dream_north", "dream_west")) {
+            Set<Long> from = walk(anchorIn(room), false);
+            for (LabyrinthLayout.Warp w : layout.warps())
+                assertTrue(reached(from, new int[]{w.x(), w.y() + 1, w.z() + (w.opensNorthSouth() ? 2 : 0)})
+                        || reached(from, new int[]{w.x() + (w.opensNorthSouth() ? 0 : 2), w.y() + 1, w.z()}), room + " cannot walk to " + w.name());
         }
     }
 
