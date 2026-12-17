@@ -65,6 +65,7 @@ public final class StageCaptureHelper {
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
@@ -166,6 +167,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -538,6 +540,8 @@ public final class StageCaptureHelper {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("nest_soil".equals(CAPTURE_STAGE)) {
+            tickStageNestSoil(mc, server, t);   // chicken nests + wild tilled soil in the overworld, and the chicken count (MCSLIME_CAPTURE_STAGE=nest_soil)
         } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -7014,9 +7018,86 @@ public final class StageCaptureHelper {
     private static final String[] LAB_NAMES = {"prismacore", "impossible_sky", "waterworks", "lava_depths", "dream_land", "terrarium"};
     private static volatile double[] labEye = null;
 
+    // 雞窩＋耕地 session：找出生點附近的雞窩和野生耕地各拍幾張，並數雞：在窩旁邊的（窩帶來的）和其他的（生怪表生的）。
+    private static java.util.List<BlockPos> nsNests, nsFields;
+    private static final int NS_STEP = 240;
+
+    private static void tickStageNestSoil(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "gamemode spectator @a"));
+        if (t == 400) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            var pl = server.getPlayerList().getPlayers().get(0);
+            int pcx = pl.blockPosition().getX() >> 4, pcz = pl.blockPosition().getZ() >> 4, chunks = 0;
+            java.util.List<BlockPos> nests = new java.util.ArrayList<>(), fields = new java.util.ArrayList<>();
+            int soil = 0;
+            for (int cx = pcx - 10; cx <= pcx + 10; cx++) for (int cz = pcz - 10; cz <= pcz + 10; cz++) {
+                if (!lv.hasChunk(cx, cz)) continue;
+                chunks++;
+                var ch = lv.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                    int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                    for (int y = top - 4; y <= top + 1; y++) {
+                        BlockPos q = new BlockPos((cx << 4) + x, y, (cz << 4) + z);
+                        var st = ch.getBlockState(q);
+                        if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.CHICKEN_NEST.get()) && st.getValue(com.pryuan.mcslime.block.ChickenNestBlock.PART) == 0) nests.add(q);
+                        if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.WILD_TILLED_SOIL.get())) {
+                            soil++;
+                            if (st.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.NORTH) && st.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.WEST)) fields.add(q);
+                        }
+                    }
+                }
+            }
+            var hens = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, new net.minecraft.world.phys.AABB(pl.blockPosition()).inflate(176), e -> true);
+            int atNest = 0;
+            for (var h : hens) for (BlockPos n : nests) if (h.distanceToSqr(n.getX() + 1.0, n.getY(), n.getZ() + 1.0) < 36) { atNest++; break; }
+            McSlimeMod.LOGGER.info("[NestSoil] {} chunks: {} nests, {} tilled fields ({} soil blocks); chickens {} (at a nest {}, from the spawn tables {})",
+                    chunks, nests.size(), fields.size(), soil, hens.size(), atNest, hens.size() - atNest);
+            java.util.Map<String, Integer> styles = new java.util.TreeMap<>();
+            for (BlockPos n : nests) styles.merge(lv.getBlockState(n).getValue(com.pryuan.mcslime.block.ChickenNestBlock.STYLE).getSerializedName(), 1, Integer::sum);
+            McSlimeMod.LOGGER.info("[NestSoil] nest styles {}", styles);
+            java.util.Comparator<BlockPos> near = java.util.Comparator.comparingDouble(b -> b.distSqr(pl.blockPosition()));
+            nests.sort(near);
+            fields.sort(near);
+            nsNests = new java.util.ArrayList<>(nests.subList(0, Math.min(4, nests.size())));
+            nsFields = new java.util.ArrayList<>(fields.subList(0, Math.min(4, fields.size())));
+        });
+        if (t < 440 || nsNests == null) return;
+        int i = (t - 440) / NS_STEP, local = (t - 440) % NS_STEP;
+        int n = nsNests.size() + nsFields.size();
+        if (i >= n) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        boolean isNest = i < nsNests.size();
+        BlockPos at = isNest ? nsNests.get(i) : nsFields.get(i - nsNests.size());
+        String name = String.format("nest_soil_%02d_%s", i + 1, isNest ? "nest" : "field");
+        double tx = at.getX() + (isNest ? 1.0 : 2.0), tz = at.getZ() + (isNest ? 1.0 : 2.0), ty = at.getY() + (isNest ? 0.3 : 1.2);
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "tp @a " + tx + " " + (ty + 6) + " " + tz));
+        if (local == 100) {
+            ServerLevel lv = server.overworld();
+            // from the side whose line of sight is clear (no leaves, logs or hill in between)
+            double ex = tx - 3.2, ez = tz - 3.6, ey = ty + (isNest ? 2.3 : 3.4), dist = isNest ? 3.4 : 4.8;
+            for (int k = 0; k < 8; k++) {
+                double a = Math.PI / 4 * k + Math.PI / 8, cx = tx + Math.cos(a) * dist, cz = tz + Math.sin(a) * dist;
+                boolean clear = true;
+                for (double f = 0.45; f <= 1.0 && clear; f += 0.1)
+                    clear = lv.getBlockState(BlockPos.containing(tx + (cx - tx) * f, ty + (ey - ty) * f, tz + (cz - tz) * f)).getCollisionShape(lv, BlockPos.ZERO).isEmpty()
+                            && !lv.getBlockState(BlockPos.containing(tx + (cx - tx) * f, ty + (ey - ty) * f, tz + (cz - tz) * f)).is(net.minecraft.tags.BlockTags.LEAVES);
+                if (clear) { ex = cx; ez = cz; break; }
+            }
+            rfrAim(server, ex, ey, ez, tx, ty, tz);
+            McSlimeMod.LOGGER.info("[NestSoil] {} at {}: {}, biome {}", name, at.toShortString(), lv.getBlockState(at),
+                    lv.getBiome(at).unwrapKey().map(k -> k.identifier().toString()).orElse("?"));
+        }
+        if (local == 220) grab(mc, name + ".png");
+    }
+
     // 迷宮資源 session：每區挑幾個資源點／食物／雞群拍近景（MCSLIME_CAPTURE_STAGE=labyrinth_forage），並記下該點實際放了什麼。
     private static java.util.List<com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot> lfShots;
     private static final int LF_STEP = 260;
+    private static int lfSideFrom = Integer.MAX_VALUE;
 
     private static void tickStageLabyrinthForage(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -7029,6 +7110,9 @@ public final class StageCaptureHelper {
             java.util.Set<String> seen = new java.util.HashSet<>();
             for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
                 if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+            lfSideFrom = lfShots.size();   // then every area's fruit tree again, side on at eye level from farther off
+            for (var sp : new java.util.ArrayList<>(lfShots))
+                if (sp.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.TREE) lfShots.add(sp);
             McSlimeMod.LOGGER.info("[LabForage] {} shots of {} spots", lfShots.size(), com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get().size());
         }
         if (t < 20) return;
@@ -7038,7 +7122,9 @@ public final class StageCaptureHelper {
             return;
         }
         var sp = lfShots.get(i);
-        String name = String.format("lab_forage_%02d_%s_%s", i + 1, sp.zone().name().toLowerCase(java.util.Locale.ROOT), sp.what().split(",")[0]);
+        boolean sideOn = i >= lfSideFrom;
+        String name = String.format("lab_forage_%02d_%s_%s%s", i + 1, sp.zone().name().toLowerCase(java.util.Locale.ROOT), sp.what().split(",")[0],
+                sideOn ? "_side" : "");
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 "execute in mcslime:grey_labyrinth run tp @a " + sp.x() + " " + (sp.y() + 3) + " " + sp.z()));
         if (local == 120) {
@@ -7049,7 +7135,7 @@ public final class StageCaptureHelper {
             for (int k = 0; k < 8; k++) {
                 double a = k * Math.PI / 4, dx = Math.cos(a), dz = Math.sin(a);
                 int run = 0;
-                for (int r = 1; r <= 7; r++) {
+                for (int r = 1; r <= (sideOn ? 10 : 7); r++) {
                     BlockPos p = BlockPos.containing(sp.x() + 0.5 + dx * r, sp.y() + 1.5, sp.z() + 0.5 + dz * r);
                     if (!lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir()) break;
                     run = r;
@@ -7057,12 +7143,19 @@ public final class StageCaptureHelper {
                 if (run > best) { best = run; bx = dx; bz = dz; }
             }
             double d = Math.max(3.0, Math.min(6.0, best)) - 0.5;
+            if (sideOn) {
+                d = Math.max(4.0, Math.min(9.0, best)) - 0.5;
+                rfrAim(server, sp.x() + 0.5 + bx * d, sp.y() + 1.6, sp.z() + 0.5 + bz * d, sp.x() + 0.5, sp.y() + 2.4, sp.z() + 0.5);
+            } else
             rfrAim(server, sp.x() + 0.5 + bx * d, sp.y() + 2.6, sp.z() + 0.5 + bz * d, sp.x() + 0.5, sp.y() + 0.7, sp.z() + 0.5);
             var at = lv.getBlockState(new BlockPos(sp.x(), sp.y(), sp.z()));
             var under = lv.getBlockState(new BlockPos(sp.x(), sp.y() - 1, sp.z()));
             int hens = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class,
                     new net.minecraft.world.phys.AABB(new BlockPos(sp.x(), sp.y(), sp.z())).inflate(6), e -> true).size();
-            McSlimeMod.LOGGER.info("[LabForage] {} at {} {} {}: {} on {}, chickens near {}", name, sp.x(), sp.y(), sp.z(), at, under, hens);
+            boolean nest = false;
+            for (BlockPos q : BlockPos.betweenClosed(sp.x() - 3, sp.y() - 1, sp.z() - 3, sp.x() + 3, sp.y() + 1, sp.z() + 3))
+                nest |= lv.getBlockState(q).is(com.pryuan.mcslime.registry.McSlimeBlocks.CHICKEN_NEST.get());
+            McSlimeMod.LOGGER.info("[LabForage] {} at {} {} {}: {} on {}, chickens near {}, nest {}", name, sp.x(), sp.y(), sp.z(), at, under, hens, nest);
         }
         if (local == 240) grab(mc, name + ".png");
     }
@@ -8039,6 +8132,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
+        SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
     }
 
     /**
@@ -8215,6 +8309,23 @@ public final class StageCaptureHelper {
                 names.add("pf_cap_" + ofKind + "_side");
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] {} at {} from {}", names.getLast(), java.util.Arrays.toString(c), java.util.Arrays.toString(eye));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** SR2's Shadow Plort collectors (MCSLIME_SHOT_SETS=shadow_collectors): each from in front and from 45 degrees aside. */
+    private static void shadowCollectorShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5;
+            int fx = c.facing().dx, fz = c.facing().dz;
+            shots.add(lookAt(cx + fx * 4.2, cy + 0.9, cz + fz * 4.2, cx, cy - 0.2, cz));
+            names.add("sc_" + c.name());
+            shots.add(lookAt(cx + fx * 4.5 - fz * 4.0, cy + 1.2, cz + fz * 4.5 + fx * 4.0, cx, cy - 0.3, cz));
+            names.add("sc_" + c.name() + "_side");
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{}", c.name(), c.x(), c.floor(), c.z());
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);

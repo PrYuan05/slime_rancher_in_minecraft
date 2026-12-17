@@ -139,6 +139,13 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_SUN_SAP_ITEM.get());
+                        for (com.pryuan.mcslime.block.ChickenNestBlock.Style st : com.pryuan.mcslime.block.ChickenNestBlock.Style.values()) {
+                            net.minecraft.world.item.ItemStack nest = new net.minecraft.world.item.ItemStack(McSlimeItems.CHICKEN_NEST_ITEM.get());
+                            nest.set(net.minecraft.core.component.DataComponents.BLOCK_STATE, net.minecraft.world.item.component.BlockItemStateProperties.EMPTY
+                                    .with(com.pryuan.mcslime.block.ChickenNestBlock.STYLE, st));
+                            out.accept(nest);
+                        }
+                        out.accept(McSlimeItems.WILD_TILLED_SOIL_ITEM.get());
                         // SR2 Rainbow Island Terrain & Foliage Blocks
                         out.accept(McSlimeItems.STARLIGHT_PINK_GRASS_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_BLUE_GRASS_ITEM.get());

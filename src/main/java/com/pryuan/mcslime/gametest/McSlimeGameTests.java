@@ -1218,6 +1218,18 @@ public final class McSlimeGameTests {
         // (both halves), a fruit tree with Sun Sap on its trunk, a patch of ripe veggies on soil, a flock that stays
         event.registerTest(McSlimeMod.id("labyrinth_forage_place"), new FunctionGameTestInstance(FN_LABYRINTH_FORAGE_PLACE.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // chicken nest + wild tilled soil: the soil never dries or gets trampled and keeps its crop; its edges follow the
+        // field; a nest breaks whole, dropping one nest item that keeps its style
+        event.registerTest(McSlimeMod.id("nest_and_tilled_soil"), new FunctionGameTestInstance(FN_NEST_AND_TILLED_SOIL.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // SR2's Shadow Plort collector, as the labyrinth's generator lays it: fed, it lights its dial, opens and gives
+        // its reward once; every placed collector's reward is an item the game has
+        event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // every mcslime loot table loads, and the ones with conditions and counts behave (26.3 format): a double slab drops 2,
+        // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
+        event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2898,6 +2910,12 @@ public final class McSlimeGameTests {
                         && st.getValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE) == com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE) ripe++;
             }
             helper.assertTrue(ripe >= 5, "the veggie patch has " + ripe + " ripe plants (5 or more)");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(crop.below())).is(McSlimeBlocks.WILD_TILLED_SOIL.get()),
+                    "the veggie patch should stand on wild tilled soil");
+            boolean nest = false;
+            for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(flock.offset(-1, 0, -1)), helper.absolutePos(flock.offset(1, 0, 1))))
+                nest |= level.getBlockState(p).is(McSlimeBlocks.CHICKEN_NEST.get());
+            helper.assertTrue(nest, "the flock has no nest");
             var box = new net.minecraft.world.phys.AABB(helper.absolutePos(flock)).inflate(4);
             var hens = level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, box, e -> true);
             helper.assertTrue(hens.size() == 3 && hens.stream().allMatch(net.minecraft.world.entity.Mob::isPersistenceRequired),
@@ -2905,5 +2923,177 @@ public final class McSlimeGameTests {
             hens.forEach(net.minecraft.world.entity.Entity::discard);
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NEST_AND_TILLED_SOIL =
+            TEST_FUNCTIONS.register("nest_and_tilled_soil", () -> McSlimeGameTests::testNestAndTilledSoil);
+
+    private static void testNestAndTilledSoil(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 10; x++) for (int z = 0; z < 10; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var soilBlock = McSlimeBlocks.WILD_TILLED_SOIL.get();
+        // a 2 x 1 field laid live: the shared side is no edge, the others are
+        helper.setBlock(new BlockPos(2, 1, 2), soilBlock.defaultBlockState());
+        helper.setBlock(new BlockPos(3, 1, 2), soilBlock.defaultBlockState());
+        var a = level.getBlockState(helper.absolutePos(new BlockPos(2, 1, 2)));
+        helper.assertTrue(!a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.EAST) && a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.WEST)
+                && a.getValue(com.pryuan.mcslime.block.WildTilledSoilBlock.NORTH), "the field's edges are wrong: " + a);
+        var crop = McSlimeBlocks.HEART_BEET_CROP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 1);
+        helper.setBlock(new BlockPos(2, 2, 2), crop);
+        BlockPos soilAbs = helper.absolutePos(new BlockPos(2, 1, 2));
+        // never dries: random ticks leave it as it is
+        var rnd = net.minecraft.util.RandomSource.create(3);
+        for (int i = 0; i < 200; i++) level.getBlockState(soilAbs).randomTick(level, soilAbs, rnd);
+        // never trampled: a hen and a zombie fall on it from high up
+        var hen = helper.spawn(McSlimeEntities.HEN_HEN.get(), new BlockPos(2, 2, 2));
+        var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+        level.getBlockState(soilAbs).getBlock().fallOn(level, level.getBlockState(soilAbs), soilAbs, hen, 6.0);
+        level.getBlockState(soilAbs).getBlock().fallOn(level, level.getBlockState(soilAbs), soilAbs, zombie, 6.0);
+        helper.assertTrue(level.getBlockState(soilAbs).is(soilBlock), "wild tilled soil changed to " + level.getBlockState(soilAbs));
+        helper.assertTrue(level.getBlockState(soilAbs.above()).getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock,
+                "the crop on wild tilled soil did not survive");
+        hen.discard();
+        zombie.discard();
+        // a rock nest: four parts; breaking the south-east one takes the whole nest and drops one rock nest
+        BlockPos nw = helper.absolutePos(new BlockPos(5, 2, 5));
+        McSlimeBlocks.CHICKEN_NEST.get().placeNest(level, nw, com.pryuan.mcslime.block.ChickenNestBlock.Style.ROCK);
+        for (int i = 0; i < 4; i++)
+            helper.assertTrue(level.getBlockState(nw.offset(i % 2, 0, i / 2)).is(McSlimeBlocks.CHICKEN_NEST.get()), "nest part " + i + " missing");
+        level.destroyBlock(nw.offset(1, 0, 1), true);
+        for (int i = 0; i < 4; i++)
+            helper.assertTrue(level.getBlockState(nw.offset(i % 2, 0, i / 2)).isAir(), "nest part " + i + " stayed after the nest was broken");
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(nw).inflate(3),
+                e -> e.getItem().is(McSlimeItems.CHICKEN_NEST_ITEM.get()));
+        helper.assertTrue(drops.size() == 1 && drops.get(0).getItem().getCount() == 1, "breaking the nest should drop one nest, dropped " + drops.size());
+        var bs = drops.get(0).getItem().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        helper.assertTrue(bs != null && bs.get(com.pryuan.mcslime.block.ChickenNestBlock.STYLE) == com.pryuan.mcslime.block.ChickenNestBlock.Style.ROCK,
+                "the dropped nest lost its style: " + bs);
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PLORT_COLLECTOR =
+            TEST_FUNCTIONS.register("shadow_plort_collector", () -> McSlimeGameTests::testShadowPlortCollector);
+
+    /** {@link com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity}: part-fed lights part of the dial; full gives the reward once. */
+    private static void testShadowPlortCollector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            int parts = c.reward().isEmpty() ? 0 : c.reward().split(";").length;
+            var stacks = com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity.rewardStacks(c.reward());
+            helper.assertTrue(stacks.size() == parts, "collector " + c.name() + "'s reward names an item the game lacks: " + c.reward());
+        }
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos rel = new BlockPos(4, 3, 4);
+        BlockPos abs = helper.absolutePos(rel);
+        var m = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech(0, 0, 0,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SHADOW_COLLECTOR,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.EAST, "labyrinth:collector_gametest", 4, null,
+                "item:mcslime:potted_lava_plant*1");
+        com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, abs, m, false);
+        var st = level.getBlockState(abs);
+        helper.assertTrue(st.getBlock() == McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get()
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING) == net.minecraft.core.Direction.EAST,
+                "the generator should lay the collector facing east, was " + st);
+        var be = (com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity) level.getBlockEntity(abs);
+        helper.assertTrue(be != null && be.getRequiredCount() == 4, "the collector was not configured");
+        be.deposit(level, 2);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FILL) == 4
+                && !st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED), "half fed should light half the dial, was " + st);
+        int took = be.deposit(level, 5);
+        helper.assertTrue(took == 2, "the collector should take only the 2 it still needs, took " + took);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED)
+                && com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, "labyrinth:collector_gametest"),
+                "fed, the collector should be claimed, was " + st);
+        helper.assertTrue(be.deposit(level, 3) == 0, "a claimed collector takes nothing more");
+        var box = new net.minecraft.world.phys.AABB(abs).inflate(3);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
+                e -> e.getItem().is(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get()));
+        helper.assertTrue(drops.size() == 1, "the collector should give one potted lava plant, gave " + drops.size());
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LOOT_TABLES_26_3 =
+            TEST_FUNCTIONS.register("loot_tables_26_3", () -> McSlimeGameTests::testLootTables26_3);
+
+    /** Rolls the block's loot table as if broken with {@code tool} (no player), summed by item. */
+    private static java.util.Map<net.minecraft.world.item.Item, Integer> rollDrops(GameTestHelper helper,
+            net.minecraft.world.level.block.state.BlockState state, ItemStack tool) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        java.util.Map<net.minecraft.world.item.Item, Integer> out = new java.util.HashMap<>();
+        for (ItemStack st : net.minecraft.world.level.block.Block.getDrops(state, level, pos, null, null, tool))
+            out.merge(st.getItem(), st.getCount(), Integer::sum);
+        return out;
+    }
+
+    private static void testLootTables26_3(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        // 1) every loot table file of the mod is a loaded table (a table that fails to parse is dropped and reads as EMPTY)
+        var files = server.getResourceManager().listResources("loot_table",
+                id -> id.getNamespace().equals(McSlimeMod.MODID) && id.getPath().endsWith(".json"));
+        helper.assertTrue(files.size() > 150, "expected the mod's loot tables, found " + files.size());
+        List<String> missing = new java.util.ArrayList<>();
+        for (Identifier file : files.keySet()) {
+            String path = file.getPath().substring("loot_table/".length(), file.getPath().length() - ".json".length());
+            var key = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(file.getNamespace(), path));
+            if (server.reloadableRegistries().getLootTable(key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) missing.add(path);
+        }
+        helper.assertTrue(missing.isEmpty(), "loot tables that did not load: " + missing);
+
+        ItemStack hand = ItemStack.EMPTY, shears = new ItemStack(Items.SHEARS);
+        // 2) slab (oak_slab): one slab per half, two for a double slab
+        var slab = McSlimeBlocks.GLACIER_SNOW_CAP_SLAB.get();
+        var slabItem = slab.asItem();
+        int single = rollDrops(helper, slab.defaultBlockState(), hand).getOrDefault(slabItem, 0);
+        int dbl = rollDrops(helper, slab.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), hand).getOrDefault(slabItem, 0);
+        helper.assertTrue(single == 1 && dbl == 2, "slab should drop 1, double slab 2: got " + single + " / " + dbl);
+
+        // 3) crop (carrots): unripe drops exactly one veggie, ripe two or three
+        var crop = McSlimeBlocks.HEART_BEET_CROP.get();
+        var beet = McSlimeItems.HEART_BEET.get();
+        var age = com.pryuan.mcslime.block.SlimeCropBlock.AGE;
+        for (int i = 0; i < 20; i++) {
+            int young = rollDrops(helper, crop.defaultBlockState().setValue(age, 0), hand).getOrDefault(beet, 0);
+            int ripe = rollDrops(helper, crop.defaultBlockState().setValue(age, 3), hand).getOrDefault(beet, 0);
+            helper.assertTrue(young == 1, "an unripe crop should drop 1, dropped " + young);
+            helper.assertTrue(ripe >= 2 && ripe <= 3, "a ripe crop should drop 2-3, dropped " + ripe);
+        }
+
+        // 4) fruit-tree leaves (oak_leaves): fruit only when ripe (1-2, any tool); a sapling sometimes by hand, never under shears
+        var leaves = McSlimeBlocks.CUBERRY_LEAVES.get();
+        var fruit = McSlimeItems.CUBERRY.get();
+        var sapling = McSlimeBlocks.CUBERRY_SAPLING.get().asItem();
+        var leafAge = com.pryuan.mcslime.block.FruitingLeavesBlock.AGE;
+        int handSaplings = 0, shearSaplings = 0;
+        for (int i = 0; i < 200; i++) {
+            var unripe = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 0), hand);
+            helper.assertTrue(unripe.getOrDefault(fruit, 0) == 0, "unripe leaves dropped fruit: " + unripe);
+            var ripeHand = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 3), hand);
+            var ripeShears = rollDrops(helper, leaves.defaultBlockState().setValue(leafAge, 3), shears);
+            int fh = ripeHand.getOrDefault(fruit, 0), fs = ripeShears.getOrDefault(fruit, 0);
+            helper.assertTrue(fh >= 1 && fh <= 2 && fs >= 1 && fs <= 2, "ripe leaves should drop 1-2 fruit by hand and with shears: " + fh + " / " + fs);
+            handSaplings += unripe.getOrDefault(sapling, 0);
+            shearSaplings += ripeShears.getOrDefault(sapling, 0);
+        }
+        // 15 % over 200 rolls: about 30, and the chance of none at all is far below one in a billion
+        helper.assertTrue(handSaplings > 5 && handSaplings < 80, "saplings by hand should be about 15 %: " + handSaplings + " / 200");
+        helper.assertTrue(shearSaplings == 0, "shears should never drop a sapling: " + shearSaplings);
+
+        // 5) tool conditions (seagrass / glass): the tuft only with shears, ash by layer count
+        var tuft = McSlimeBlocks.EMBER_TEAL_TUFT.get();
+        helper.assertTrue(rollDrops(helper, tuft.defaultBlockState(), hand).isEmpty(), "the tuft should drop nothing by hand");
+        helper.assertTrue(rollDrops(helper, tuft.defaultBlockState(), shears).getOrDefault(tuft.asItem(), 0) == 1, "the tuft should drop itself with shears");
+        var ash = McSlimeBlocks.ASH_LAYER.get();
+        int ash5 = rollDrops(helper, ash.defaultBlockState().setValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS, 5), hand)
+                .getOrDefault(McSlimeItems.ASH.get(), 0);
+        helper.assertTrue(ash5 == 5, "five ash layers should drop 5 ash, dropped " + ash5);
+        helper.succeed();
     }
 }

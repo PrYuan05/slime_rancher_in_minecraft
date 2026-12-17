@@ -934,6 +934,9 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 3, 0));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_FLANGE = BLOCKS.registerBlock("labyrinth_pipe_flange",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 15, 4));   // the sleeve 15 deep: never a full-collision block
+    // SR2's Shadow Plort collector (objLabyShadowPlortCollector): fed Shadow Plorts, it gives its reward once
+    public static final DeferredBlock<com.pryuan.mcslime.block.ShadowPlortCollectorBlock> SHADOW_PLORT_COLLECTOR = BLOCKS.registerBlock("shadow_plort_collector",
+            p -> new com.pryuan.mcslime.block.ShadowPlortCollectorBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
     public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilyPadBlock> GIANT_LILY_PAD = BLOCKS.registerBlock("giant_lily_pad",
             p -> new com.pryuan.mcslime.block.GiantLilyPadBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.LILY_PAD).noOcclusion()));
     public static final DeferredBlock<Block> LABYRINTH_CORAL_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_coral_block",
@@ -1043,6 +1046,13 @@ public final class McSlimeBlocks {
     // --- 光影 session: SR2's Grey Labyrinth Portal, a player-built one-way teleporter to the Impossible Sky
     public static final DeferredBlock<com.pryuan.mcslime.block.GreyLabyrinthPortalBlock> GREY_LABYRINTH_PORTAL =
             BLOCKS.registerBlock("grey_labyrinth_portal", com.pryuan.mcslime.block.GreyLabyrinthPortalBlock::new);
+
+    // --- chicken nests + wild tilled soil (2026-12-18): every wild flock has a nest; about half the wild veggie patches are tilled
+    public static final DeferredBlock<com.pryuan.mcslime.block.ChickenNestBlock> CHICKEN_NEST = BLOCKS.registerBlock("chicken_nest",
+            p -> new com.pryuan.mcslime.block.ChickenNestBlock(p.mapColor(MapColor.COLOR_YELLOW).strength(0.5F)
+                    .sound(SoundType.GRASS).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.WildTilledSoilBlock> WILD_TILLED_SOIL = BLOCKS.registerBlock("wild_tilled_soil",
+            p -> new com.pryuan.mcslime.block.WildTilledSoilBlock(p.mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL)));
 
     private McSlimeBlocks() {}
 }

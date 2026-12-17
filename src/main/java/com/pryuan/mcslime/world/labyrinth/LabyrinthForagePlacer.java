@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import com.pryuan.mcslime.block.ChickenNestBlock;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -107,16 +108,17 @@ public final class LabyrinthForagePlacer {
                     .setValue(SunSapNodeBlock.FACING, bestFacing).setValue(ResourceNodeBlock.CHARGED, true), 2);
     }
 
-    /** A 3 x 3 patch of the zone's soil with five to seven ripe plants ("…,odd_onion": a few Odd Onions among them). */
+    /** A 3 x 3 field of wild tilled soil with five to seven ripe plants ("…,odd_onion": a few Odd Onions among them). */
     private static void crops(WorldGenLevel level, BlockPos pos, Spot sp, RandomSource rng) {
         String[] parts = sp.what().split(",");
         Block main = block(parts[0]), odd = parts.length > 1 ? block(parts[1] + "_crop") : null;
         if (!(main instanceof SlimeCropBlock)) return;
-        BlockState ground = soil(sp.zone());
+        List<BlockPos> field = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) field.add(pos.offset(dx, -1, dz));
+        McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, field, rng.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z);
         int n = 0;
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             BlockPos p = pos.offset(dx, 0, dz);
-            level.setBlock(p.below(), ground, 2);
             if ((dx != 0 || dz != 0) && rng.nextInt(4) == 0 && n >= 4) continue;
             Block pick = odd instanceof SlimeCropBlock && rng.nextInt(4) == 0 ? odd : main;
             level.setBlock(p, pick.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE), 2);
@@ -126,6 +128,23 @@ public final class LabyrinthForagePlacer {
 
     private static void chickens(WorldGenLevel level, BlockPos pos, String group, RandomSource rng) {
         if (!(level instanceof ServerLevelAccessor sla)) return;
+        // the flock's nest (user 2026-12-18: 「生成雞時要有雞窩」): 2 x 2 around the spot, where the floor is level
+        ChickenNestBlock.Style style = switch (group) {
+            case "sea" -> ChickenNestBlock.Style.SEAWEED;
+            case "candied" -> ChickenNestBlock.Style.CANDIED;
+            default -> ChickenNestBlock.Style.GRASS;
+        };
+        // the nearest north-west corner (within three blocks, a step up or down; moss carpet makes way) where a 2 x 2 nest sits on level floor
+        List<BlockPos> tries = new java.util.ArrayList<>();
+        for (int dy : new int[]{0, -1, 1}) for (int dx = -3; dx <= 2; dx++) for (int dz = -3; dz <= 2; dz++) tries.add(pos.offset(dx, dy, dz));
+        tries.sort(java.util.Comparator.comparingDouble(q -> Math.abs(q.getX() + 0.5 - pos.getX()) + Math.abs(q.getZ() + 0.5 - pos.getZ())
+                + 2 * Math.abs(q.getY() - pos.getY())));
+        for (BlockPos nw : tries) {
+            if (ChickenNestBlock.fits(level, nw)) {
+                McSlimeBlocks.CHICKEN_NEST.get().placeNest(level, nw, style);
+                break;
+            }
+        }
         List<EntityType<SRChickenEntity>> flock = switch (group) {
             case "sea" -> List.of(extra("sea_hen"), extra("sea_hen"), extra("sea_chick"));
             case "candied" -> List.of(extra("candied_hen"), extra("candied_hen"), extra("candied_chick"));
@@ -136,7 +155,7 @@ public final class LabyrinthForagePlacer {
             SRChickenEntity c = t.create(sla.getLevel(), EntitySpawnReason.STRUCTURE);
             if (c == null) continue;
             c.setPersistenceRequired();
-            c.setPos(pos.getX() + 0.5 + (rng.nextDouble() - 0.5) * 0.8, pos.getY(), pos.getZ() + 0.5 + (rng.nextDouble() - 0.5) * 0.8);
+            c.setPos(pos.getX() + 0.5 + (rng.nextDouble() - 0.5) * 0.8, pos.getY() + 0.3, pos.getZ() + 0.5 + (rng.nextDouble() - 0.5) * 0.8);
             c.setYRot(rng.nextFloat() * 360.0F);
             level.addFreshEntity(c);
         }

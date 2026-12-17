@@ -343,8 +343,9 @@ def json_files():
 
 def loot_files():
     """兩種植物都直接掉自己（和原版緋紅菌索、緋紅菌一樣，不用剪刀）。"""
-    return {f'loot_table/blocks/{n}.json': {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [
-        {'type': 'minecraft:item', 'name': 'mcslime:' + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
+    # 26.3 格式：條件寫 "condition": {"type": ...}（舊的 "conditions" 清單會被默默忽略）
+    return {f'loot_table/blocks/{n}.json': {'type': 'minecraft:block', 'pools': [{'condition': {'type': 'minecraft:survives_explosion'},
+        'entries': [{'type': 'minecraft:item', 'name': 'mcslime:' + n}], 'rolls': 1}], 'random_sequence': 'mcslime:blocks/' + n}
         for n in ('labyrinth_ruby_grass', 'labyrinth_ember_fungus')}
 
 

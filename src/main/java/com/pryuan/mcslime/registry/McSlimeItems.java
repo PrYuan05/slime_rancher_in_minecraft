@@ -674,5 +674,9 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> CHISELED_LABYRINTH_BRICK_ITEM = ITEMS.registerSimpleBlockItem("chiseled_labyrinth_brick", McSlimeBlocks.CHISELED_LABYRINTH_BRICK);
 
+    public static final DeferredItem<BlockItem> CHICKEN_NEST_ITEM = ITEMS.registerSimpleBlockItem("chicken_nest", McSlimeBlocks.CHICKEN_NEST);
+
+    public static final DeferredItem<BlockItem> WILD_TILLED_SOIL_ITEM = ITEMS.registerSimpleBlockItem("wild_tilled_soil", McSlimeBlocks.WILD_TILLED_SOIL);
+
     private McSlimeItems() {}
 }

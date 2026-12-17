@@ -1051,6 +1051,64 @@ class LabyrinthLayoutTest {
         assertEquals(0, clashes, "forage spots on pipe fittings");
     }
 
+    /**
+     * SR2's Shadow Plort collectors: each a mech in the middle of its own 3 x 3 x 3 of open air, standing on 3 x 3 of
+     * floor with a wall behind its back and room in front of its dial; its reward "item:<id>*<n>"; no forage spot,
+     * spawn anchor or pipe fitting in its 3 x 3 x 3; ids unique.
+     */
+    @Test
+    void shadowCollectorsStandOnFloorAgainstAWall() {
+        LabyrinthLayout l = LabyrinthLayout.get();
+        LabyrinthLayout.Sampler sm = new LabyrinthLayout.Sampler(l);
+        Set<String> ids = new HashSet<>();
+        assertFalse(LabyrinthLayout.SHADOW_COLLECTORS.isEmpty(), "no collectors");
+        for (LabyrinthLayout.ShadowCollector c : LabyrinthLayout.SHADOW_COLLECTORS) {
+            assertTrue(ids.add(c.id()), "two collectors share " + c.id());
+            if (c.door() == 0) assertTrue(c.reward().matches("(item:[a-z0-9_]+:[a-z0-9_/]+\\*[0-9]+)(;item:[a-z0-9_]+:[a-z0-9_/]+\\*[0-9]+)*"), "reward " + c.reward());
+            assertTrue(c.count() > 0, "count");
+            assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.SHADOW_COLLECTOR && m.x() == c.x()
+                    && m.y() == c.floor() + 2 && m.z() == c.z() && m.id().equals(c.id()) && m.data().equals(c.reward())), "no mech for " + c.name());
+            int fx = c.facing().dx, fz = c.facing().dz;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                Mat f = sm.at(c.x() + dx, c.floor(), c.z() + dz);
+                assertTrue(f != null && f.supports(), c.name() + ": no floor at " + dx + "," + dz + " " + f);
+                for (int h = 1; h <= 3; h++)
+                    assertNull(sm.at(c.x() + dx, c.floor() + h, c.z() + dz), c.name() + ": not open at " + dx + "," + h + "," + dz);
+            }
+            for (int k = -1; k <= 1; k++) for (int h = 1; h <= 3; h++) {
+                int bx = c.x() - 2 * fx + k * Math.abs(fz), bz = c.z() - 2 * fz + k * Math.abs(fx);
+                Mat w = sm.at(bx, c.floor() + h, bz);
+                assertTrue(w != null && w.supports(), c.name() + ": no wall behind at " + k + "," + h + " " + w);
+                int ax = c.x() + 2 * fx + k * Math.abs(fz), az = c.z() + 2 * fz + k * Math.abs(fx);
+                Mat front = sm.at(ax, c.floor() + h, az);
+                if (h <= 2) assertTrue(front == null || front.passable(), c.name() + ": blocked in front at " + k + "," + h + " " + front);
+            }
+            for (LabyrinthForage.Spot sp : LabyrinthForage.get())
+                assertFalse(Math.abs(sp.x() - c.x()) <= 2 + sp.kind().r && Math.abs(sp.z() - c.z()) <= 2 + sp.kind().r
+                        && Math.abs(sp.y() - c.floor() - 1) <= 3, c.name() + ": forage spot on it " + sp);
+            for (SpawnAnchor a : l.spawnAnchors())
+                assertFalse(Math.abs(a.x() - c.x()) <= 2 && Math.abs(a.z() - c.z()) <= 2 && Math.abs(a.y() - c.floor() - 1) <= 3,
+                        c.name() + ": spawn anchor on it " + a);
+            for (LabyrinthLayout.PipeFitting pf : l.pipeFittings())
+                assertFalse(Math.abs(pf.x() - c.x()) <= 1 && Math.abs(pf.z() - c.z()) <= 1 && pf.y() > c.floor() && pf.y() <= c.floor() + 3,
+                        c.name() + ": a pipe fitting in it " + pf);
+            if (c.door() != 0) {
+                // its secret gate: the plort door on the collector's flag in the wall 4 along, the room open behind, the pod
+                int lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+                int dx = c.x() + 4 * lx - 2 * fx, dz = c.z() + 4 * lz - 2 * fz;
+                assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.PLORT_DOOR && m.x() == dx && m.z() == dz
+                        && m.y() == c.floor() + 1 && m.id().equals(c.id())), c.name() + ": no plort door at " + dx + "," + dz);
+                for (int h = 1; h <= 3; h++) assertNull(sm.at(dx, c.floor() + h, dz), c.name() + ": the doorway is not open");
+                int px = c.x() + 4 * lx - 7 * fx, pz = c.z() + 4 * lz - 7 * fz;
+                assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.TREASURE_POD && m.x() == px && m.z() == pz),
+                        c.name() + ": no pod in the secret room");
+                Mat back = sm.at(c.x() + 4 * lx - 8 * fx, c.floor() + 2, c.z() + 4 * lz - 8 * fz);
+                assertTrue(back != null && back.supports(), c.name() + ": the secret room's back wall is open");
+            }
+            System.out.println("[Collectors] " + c.name() + " in " + LabyrinthZone.at(c.x(), c.z()) + " at " + c.x() + "," + c.floor() + "," + c.z());
+        }
+    }
+
     // ------------------------------------------------------------------ L6: the Strand court
 
     /**

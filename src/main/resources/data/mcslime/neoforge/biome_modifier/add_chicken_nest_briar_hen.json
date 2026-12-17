@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_briar_hen",
+  "features": "mcslime:chicken_nest_briar_hen",
+  "step": "vegetal_decoration"
+}
