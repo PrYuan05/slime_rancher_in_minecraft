@@ -132,6 +132,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioChicks(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
+            } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {   /* 光影 session: Resource Detector toy */
+                server.execute(() -> setupStudioResourceDetector(server));
             } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioWhiskers(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -308,6 +310,8 @@ public final class StageCaptureHelper {
             tickStageChicks(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
+        } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {
+            tickStageResourceDetector(mc, server, t);
         } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
             tickStageWhiskers(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -4598,6 +4602,83 @@ public final class StageCaptureHelper {
             } else if (r == 24) {
                 grab(mc, "adult_close_" + i + ".png");
             }
+        }
+    }
+
+    // 光影 session: Resource Detector toy (MCSLIME_CAPTURE_STAGE=review_resource_detector). Grass floor, three nodes
+    // north of the player (charged Jellystone 14 blocks away, a harvested one nearer, a charged hive further), the
+    // detector in the main hand (HUD + trail) and one lying on the ground for the model close-ups.
+    private static void setupStudioResourceDetector(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int g = groundY;
+        for (int bx = -12; bx <= 12; bx++) {
+            for (int bz = -26; bz <= 8; bz++) {
+                level.setBlock(new BlockPos(bx, g - 1, bz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                for (int by = 0; by < 4; by++) {
+                    level.setBlock(new BlockPos(bx, g + by, bz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+        var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+        var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+        level.setBlock(new BlockPos(-3, g, -12), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "JELLYSTONE")).setValue(C, true), 3);
+        level.setBlock(new BlockPos(3, g, -6), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "JELLYSTONE")).setValue(C, false), 3);
+        level.setBlock(new BlockPos(6, g, -22), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "WILD_HONEY")).setValue(C, true), 3);
+        com.pryuan.mcslime.entity.toy.SlimeToyEntity ent = McSlimeEntities.SLIME_TOY.get().create(level, EntitySpawnReason.COMMAND);
+        if (ent != null) {
+            ent.setToyId("resource_detector");
+            ent.setPos(6.5, g, 4.5);
+            ent.setNoAi(true);
+            ent.setYRot(0.0F);
+            ent.setYBodyRot(0.0F);
+            ent.setYHeadRot(0.0F);
+            level.addFreshEntity(ent);
+        }
+        if (!server.getPlayerList().getPlayers().isEmpty()) {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.RESOURCE_DETECTOR.get()));
+            player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POWER_CELL.get()));
+            player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.TRASH_CAN.get()));
+            player.getInventory().setSelectedSlot(0);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageResourceDetector(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(0);
+            mc.gui.hud.toggle();                                  // HUD back on for the held shots
+            setCamera(server, 0.5, gy, 4.5, 180.0F, 6.0F);
+        } else if (t == 70) {
+            grab(mc, "rd_held_hud.png");
+            setCamera(server, -1.0, gy, -3.0, 200.0F, 10.0F);    // closer, the node off to the side
+        } else if (t == 110) {
+            grab(mc, "rd_held_near.png");
+            mc.gui.hud.toggle();
+            setCamera(server, 6.5, gy - 1.1, 7.4, 180.0F, 14.0F);
+        } else if (t == 140) {
+            grab(mc, "rd_ground_front.png");
+            setCamera(server, 8.6, gy - 0.9, 6.6, 135.0F, 18.0F);
+        } else if (t == 165) {
+            grab(mc, "rd_ground_iso.png");
+            setCamera(server, 6.5, gy - 1.1, 1.6, 0.0F, 14.0F);
+        } else if (t == 190) {
+            grab(mc, "rd_ground_back.png");
+            setCamera(server, 3.8, gy - 1.1, 4.5, -90.0F, 12.0F);
+        } else if (t == 215) {
+            grab(mc, "rd_ground_side.png");
+        } else if (t == 225) {
+            mc.stop();
         }
     }
 

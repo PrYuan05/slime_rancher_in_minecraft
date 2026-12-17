@@ -433,6 +433,7 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("stat_bars"), StatBarsHud::render);
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
         event.registerAboveAll(McSlimeMod.id("exploration_hud"), com.pryuan.mcslime.client.exploration.ExplorationHudOverlay::render);
+        event.registerAboveAll(McSlimeMod.id("resource_detector"), com.pryuan.mcslime.client.toy.ResourceDetectorClient::render);
         // the SR2 teleport swirl covers everything, so it is registered last
         event.registerAboveAll(McSlimeMod.id("teleport_transition"), com.pryuan.mcslime.client.fx.TeleportTransition::render);
     }
@@ -475,6 +476,7 @@ public class McSlimeClient {
         Minecraft mc = Minecraft.getInstance();
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
+        com.pryuan.mcslime.client.toy.ResourceDetectorClient.onClientTick(mc);
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
         WeatherSkyClient.onClientTick();
         WeatherAudioClient.onClientTick();
