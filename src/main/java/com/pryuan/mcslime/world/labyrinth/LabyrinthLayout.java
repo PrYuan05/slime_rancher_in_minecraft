@@ -882,6 +882,9 @@ public final class LabyrinthLayout {
             // our teleporters come as a linked pair (the Refinery's recipe gives two)
             new ShadowCollector("water_gold_teleporter", "Hub_C / GoldTeleporter", -139, 91, 290, Dir.SOUTH, 20,
                     "item:mcslime:teleporter*2"),
+            // Waterworks (SR2 zoneLabyrinthHub_C, GreyLabyrinthPortal): the portal's blueprint (learnt by using it)
+            new ShadowCollector("water_grey_labyrinth_portal", "Hub_C / GreyLabyrinthPortal", -115, 91, 264, Dir.EAST, 25,
+                    "item:mcslime:grey_labyrinth_portal_blueprint*1"),
             // SR2's unnamed collectors under Constructs, which open a secret gate: Lava Depths (zoneLabValleyEntrance) and
             // the Terrarium (zoneLabyrinthTerrarium_FoyerGazebo)
             new ShadowCollector("lava_secret_gate", "ValleyEntrance / (unnamed)", 309, 56, 65, Dir.EAST, 15, "", -1),
