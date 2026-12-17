@@ -216,6 +216,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get()
             ));
 
+    /** 光影 session: the Grey Labyrinth Portal's owner and dwell tick. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity>> GREY_LABYRINTH_PORTAL =
+            BLOCK_ENTITIES.register("grey_labyrinth_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity::new,
+                    McSlimeBlocks.GREY_LABYRINTH_PORTAL.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity>> SHADOW_PLORT_COLLECTOR =
             BLOCK_ENTITIES.register("shadow_plort_collector", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity::new,

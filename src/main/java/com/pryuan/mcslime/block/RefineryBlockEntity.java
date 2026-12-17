@@ -105,6 +105,10 @@ public class RefineryBlockEntity extends BlockEntity {
         if (recipe == null) return false;
 
         EmeraldPouchModel pouch = player.getData(McSlimeAttachments.EMERALD_POUCH);
+        if (com.pryuan.mcslime.economy.RefineryBlueprints.locked(player, recipe.id())) {
+            player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.locked_blueprint"));
+            return false;
+        }
         if (alreadyOwned(recipe, player.getData(McSlimeAttachments.VACPACK_DATA))) {
             player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.owned"));
             return false;

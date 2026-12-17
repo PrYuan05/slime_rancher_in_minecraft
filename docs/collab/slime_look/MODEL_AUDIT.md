@@ -23,7 +23,7 @@
 | 6 | Phosphor | 翅膀（一般、Exotic） | LF_phosphor_normal_wing_l,r / exotic_wing | 照圖示；觸角沒找到模型（不確定） |
 | 7 | Saber | 身體、劍齒 | slime_saber、LF_bat_saber_body | 照圖示 |
 | 8 | Sloomber | 雲朵 | SR2_sloomber_cloud | 照圖示 |
-| 9 | Yolky | 身體（蛋白、蛋黃）、臉 | SR2_yolky_body / face | 照圖示 |
+| 9 | Yolky | 身體（蛋白、蛋黃）、臉 | SR2_yolky_body / face | 照模型重做（跟 Puddle 同扁帽形） |
 | 10 | Lucky | 金幣 | luckycat_coin | 照圖示；貓耳沿用舊的 Tabby 耳朵 |
 | 11 | Hyper | 墨鏡 | SR2_hyper_shades | 照圖示 |
 | 12 | Dervish | 旋轉環 | dervishRing | 照圖示 |

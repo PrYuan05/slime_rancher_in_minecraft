@@ -49,6 +49,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             {1.00F, 0.90F, 0.44F, 1.00F, 0.98F, 0.82F, 1.00F, 0.82F, 0.32F}, // 6: Gold
             {0.34F, 0.96F, 0.78F, 0.78F, 1.00F, 0.94F, 0.28F, 0.92F, 0.88F}, // 7: Green
             {0.32F, 0.96F, 0.88F, 0.78F, 1.00F, 0.96F, 0.38F, 1.00F, 0.74F}, // 8: Home Portal (Cyan-Emerald)
+            {0.78F, 0.66F, 1.00F, 0.96F, 0.90F, 1.00F, 0.50F, 0.94F, 0.96F}, // 9: Grey Labyrinth Portal (lilac, cyan clasps)
     };
 
     private static final int LAT_SEGS = 16;
@@ -57,6 +58,10 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
 
     private final float baseY;
     private final boolean isHomePortal;
+    /** A fixed palette index for gadgets other than the teleporter and home portal, or -1. */
+    private int fixedIndex = -1;
+    /** Widens the spinning ring (x and z only) for a bigger pad; 1 for the teleporter and home portal. */
+    private float ringScale = 1.0F;
 
     public PlayerTeleporterRenderer(BlockEntityRendererProvider.Context ctx, float baseY, boolean isHomePortal) {
         this.baseY = baseY;
@@ -71,10 +76,20 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         return new PlayerTeleporterRenderer<>(ctx, 1.00F, true);
     }
 
+    /** 光影 session: SR2's Grey Labyrinth Portal, palette 9, its ring widened over the 3-block telepad (dome 5 px). */
+    public static PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> forGreyLabyrinthPortal(
+            BlockEntityRendererProvider.Context ctx) {
+        PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> r = new PlayerTeleporterRenderer<>(ctx, 0.32F, false);
+        r.fixedIndex = 9;
+        r.ringScale = 1.6F;
+        return r;
+    }
+
     public static class RenderState extends BlockEntityRenderState {
         public float time;
         public int colorIndex;
         public float baseY;
+        public float ringScale = 1.0F;
         /** Unit vector from sphere center toward camera (for Fresnel rim glow). */
         public float viewX = 0.0F, viewY = 0.0F, viewZ = 1.0F;
     }
@@ -103,7 +118,10 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         Level level = be.getLevel();
         state.time = level == null ? 0.0F : (level.getGameTime() % 24000L) + partialTick;
         state.baseY = this.baseY;
-        if (isHomePortal) {
+        state.ringScale = this.ringScale;
+        if (fixedIndex >= 0) {
+            state.colorIndex = fixedIndex;
+        } else if (isHomePortal) {
             state.colorIndex = 8;
         } else {
             var bs = be.getBlockState();
@@ -143,6 +161,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         poseStack.pushPose();
         poseStack.translate(0.5, s.baseY + 0.035, 0.5);
         poseStack.rotateDegrees(Axis.YP, t * 2.6F);
+        if (s.ringScale != 1.0F) poseStack.scale(s.ringScale, 1.0F, s.ringScale);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
             drawSpinningBaseRing(pose, vc, pr, pg, pb, rr, rg, rb, fullBright, s.lightCoords, overlay);
         });

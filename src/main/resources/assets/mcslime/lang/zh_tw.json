@@ -1859,5 +1859,15 @@
   "hud.mcslime.resource_detector.distance": "%s 格",
   "subtitles.mcslime.resource_detector.lock": "資源偵測器：鎖定",
   "subtitles.mcslime.resource_detector.display_target": "資源偵測器：顯示目標",
-  "subtitles.mcslime.resource_detector.ping": "資源偵測器：嗶"
+  "subtitles.mcslime.resource_detector.ping": "資源偵測器：嗶",
+  "block.mcslime.grey_labyrinth_portal": "灰色迷宮傳送門",
+  "item.mcslime.grey_labyrinth_portal_blueprint": "藍圖：灰色迷宮傳送門",
+  "gui.mcslime.refinery.recipe.grey_labyrinth_portal": "灰色迷宮傳送門",
+  "gui.mcslime.refinery.locked_blueprint": "要先學會這個配方的藍圖",
+  "message.mcslime.blueprint.learned": "學會藍圖：%s。到精煉廠製作。",
+  "message.mcslime.blueprint.known": "你已經學會這張藍圖了",
+  "message.mcslime.grey_labyrinth_portal.not_here": "灰色迷宮傳送門不能放在灰色迷宮裡",
+  "message.mcslime.grey_labyrinth_portal.arrived": "抵達灰色迷宮：不可能天空",
+  "message.mcslime.grey_labyrinth_portal.moved": "灰色迷宮傳送門一次只能有一座，舊的已經收回",
+  "message.mcslime.grey_labyrinth_portal.no_room": "灰色迷宮傳送門需要 3×3 的空地（後方還要放得下螢幕）"
 }

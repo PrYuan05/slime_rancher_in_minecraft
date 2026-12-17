@@ -1859,5 +1859,15 @@
   "hud.mcslime.resource_detector.distance": "%sm",
   "subtitles.mcslime.resource_detector.lock": "Resource Detector locks on",
   "subtitles.mcslime.resource_detector.display_target": "Resource Detector shows a target",
-  "subtitles.mcslime.resource_detector.ping": "Resource Detector pings"
+  "subtitles.mcslime.resource_detector.ping": "Resource Detector pings",
+  "block.mcslime.grey_labyrinth_portal": "Grey Labyrinth Portal",
+  "item.mcslime.grey_labyrinth_portal_blueprint": "Blueprint: Grey Labyrinth Portal",
+  "gui.mcslime.refinery.recipe.grey_labyrinth_portal": "Grey Labyrinth Portal",
+  "gui.mcslime.refinery.locked_blueprint": "Learn this recipe's blueprint first",
+  "message.mcslime.blueprint.learned": "Blueprint learned: %s. Craft it at the Refinery.",
+  "message.mcslime.blueprint.known": "You already know this blueprint",
+  "message.mcslime.grey_labyrinth_portal.not_here": "The Grey Labyrinth Portal can't be placed inside the Grey Labyrinth",
+  "message.mcslime.grey_labyrinth_portal.arrived": "Arrived in the Grey Labyrinth: Impossible Sky",
+  "message.mcslime.grey_labyrinth_portal.moved": "Only one Grey Labyrinth Portal at a time: the old one was picked up",
+  "message.mcslime.grey_labyrinth_portal.no_room": "The Grey Labyrinth Portal needs a clear 3 x 3 space (and room for its screen behind)"
 }
