@@ -1,6 +1,9 @@
 # 史萊姆外觀審核圖：左 SR2（模型正交四視圖＋16 texel 格線＋圖示＋金像），右我們（trait_look 截圖上疊 SR2 同機位輪廓）。
 # 用法：python -I make_review.py <截圖資料夾> <輸出資料夾> [物種,...]
-# 量測：SR2 用同一台相機（fov 48、腳位置＋1.62 眼高）、比例 s＝0.74 格/SR2 單位（用 Pink 身體寬校正）。
+# 量測：SR2 用同一台相機（fov 48×1.1 飛行、腳位置＋1.62 眼高）、比例 s＝0.82 方塊/SR2 單位 × 身體倍率（Pink 正面身體寬校正，#181 身體）。
+#       舊版（#174）相機少算飛行的 ×1.1、比例 0.74：SR2 零件尺寸（格）少約 11%，疊圖上下偏約 0.8 格。
+#       我們身體靜止時寬比高多約 10%（#181 微扁），改用身體高校正會得 ≈0.74；所以「格」數有 ±5% 的定義差。
+#       身體倍率：環境變數 MCSLIME_REVIEW_BODY_SCALE，預設 1.25（BaseSlimeEntity.BODY_SCALE，#181 起）；#181 以前的截圖設 1。
 #       我們的輪廓＝截圖減掉「28 隻同角度截圖的逐像素中位數」（＝空背景）。
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,8 +22,10 @@ f14 = ImageFont.truetype(FONT, 14); f16 = ImageFont.truetype(FONT, 16); f20 = Im
 f12 = ImageFont.truetype(FONT, 12)
 
 W, H = 854, 480
-FOV, SCALE = 48.0, 0.74            # 方塊 / SR2 單位
-TEX = 1 / 16                        # 1 格（texel）＝1/16 方塊
+BODY = float(os.environ.get('MCSLIME_REVIEW_BODY_SCALE', '1.25'))   # 史萊姆整體倍率：SR2 跟著放大，「格」仍是身體的 1 texel
+# 相機：trait_look 設 fov 48，但拍照的玩家在飛，Minecraft 飛行時 FOV ×1.1 → 實際 52.8°（用固定位置的標記方塊驗證過，殘差 < 1 px）。
+FOV, SCALE = 48.0 * 1.1, 0.82 * BODY     # 方塊 / SR2 單位
+TEX = BODY / 16                     # 1 格（身體的 1 texel）＝倍率/16 方塊
 CAMS = {'front': ((0, -0.9, 2.1), 180, 8), 'q34': ((1.5, -0.55, 1.5), 135, 20), 'side': ((3.0, -0.75, -0.7), 90, 8),
         'back': ((0, -0.5, -3.9), 0, 10), 'top': ((0, 1.4, 1.3), 180, 60)}
 VNAME = {'front': '正面', 'q34': '斜前', 'side': '側面（臉朝左）', 'back': '背面', 'top': '上方'}
@@ -94,7 +99,7 @@ def world(T):   # SR2 → 世界（方塊）；臉朝 +z（正面相機那側）
 
 def px_per_tex(v):
     p = R.mc_camera(*CAMS[v], FOV, W, H)
-    c = np.array([[0, 0.45, 0]]); a = p(c)[0]; b = p(c + [[TEX, 0, 0]])[0]; b2 = p(c + [[0, TEX, 0]])[0]
+    c = np.array([[0, 0.45 * BODY, 0]]); a = p(c)[0]; b = p(c + [[TEX, 0, 0]])[0]; b2 = p(c + [[0, TEX, 0]])[0]
     return float(np.hypot(*(b2[:2] - a[:2])))
 
 
@@ -166,7 +171,7 @@ def part_dims(parts):
     """每個零件的世界尺寸（格）：寬 x、高 y、長 z，和頂點最高處離地。"""
     rows = []
     for lab, T, col in parts:
-        P = T.reshape(-1, 3) * SCALE * 16
+        P = T.reshape(-1, 3) * SCALE / TEX
         lo, hi = P.min(0), P.max(0)
         rows.append((lab, col, hi - lo, lo, hi))
     return rows
@@ -256,7 +261,7 @@ def build(sp):
         sheet.paste(ortho_tile(parts, v), (ox + i * 296, y + 22))
     # 零件尺寸表
     tx = ox + 4 * 296 + 10
-    d.text((tx, y), 'SR2 零件尺寸（格，1 格＝1/16 方塊）', font=f16, fill=(255, 220, 120))
+    d.text((tx, y), 'SR2 零件尺寸（格，1 格＝身體 1 texel）', font=f16, fill=(255, 220, 120))
     yy = y + 26
     d.text((tx, yy), '零件　　　寬 x　高 y　長 z　頂端離地', font=f14, fill=(220, 220, 220)); yy += 22
     for lab, col, sz, lo, hi in part_dims(parts):
