@@ -319,7 +319,10 @@ public final class LabyrinthLayout {
         // L6: one cell of the Sky's wheel window door (data "glass" for a pane, else bronze), id its gate flag
         WHEEL_DOOR,
         // Prisma Core holographic guardian NPC (spawned with her chunk beside the console dais)
-        GIGI
+        GIGI,
+        // SR2's Shadow Plort collector, the middle block of its 3 x 3 x 3 (id its claim flag, count the plorts it
+        // takes, data its reward "item:<id>*<n>")
+        SHADOW_COLLECTOR
     }
 
     /**
@@ -844,6 +847,81 @@ public final class LabyrinthLayout {
         anchorCandidates.add(new Object[]{room, x, floorY, z, search});
     }
 
+    // ------------------------------------------------------------------ SR2's Shadow Plort collectors
+
+    /**
+     * One of SR2's Shadow Plort collectors (sr2_resource SceneHierarchyObject/zoneLab*.glb: 25 ShadowPlortDial, 3 on
+     * the big Shadow doors and 22 on objLabyShadowPlortCollector_steel/bronze-<reward>). {@code sr2}: its scene and
+     * reward name there; {@code (x, floor, z)}: the floor block under its middle, {@code facing} the way its dial
+     * looks, {@code count} the Shadow Plorts it takes (SR2's numbers are not in the scene files: ours), {@code reward}
+     * what it gives ("item:<id>*<n>"). Only the ones whose reward the mod already has are placed; the rest wait in
+     * docs/collab/OPEN_ITEMS.md. {@code door} -1 / 1: SR2's unnamed collectors open a secret gate instead (SecretGateA
+     * in zoneLabStrandEntrance): a 3 x 3 plort door in the same wall 4 to that side (left / right as you face the
+     * dial... seen from the wall: {@link #doorLateral}), a small room cut into the rock behind it with a treasure pod.
+     */
+    public record ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door) {
+        public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward) {
+            this(name, sr2, x, floor, z, facing, count, reward, 0);
+        }
+        public String id() { return "labyrinth:collector_" + name; }
+        /** The way along the wall to its secret door. */
+        public Dir doorLateral() { return Dir.of(-facing.dz * door, facing.dx * door); }
+    }
+
+    public static final List<ShadowCollector> SHADOW_COLLECTORS = List.of(
+            // Lava Depths (SR2 zoneLabValleyEntrance_B, PottedLavaPlants): in the treasure room's forecourt, back to its wall
+            new ShadowCollector("lava_potted_lava_plants", "ValleyEntrance_B / PottedLavaPlants", 301, 69, 60, Dir.WEST, 15,
+                    "item:mcslime:potted_lava_plant*1"),
+            // Waterworks (SR2 zoneLabyrinthHub_C, GoldTeleporter; SR2's Hub is the Waterworks' middle, under Dreamland_B):
+            // our teleporters come as a linked pair (the Refinery's recipe gives two)
+            new ShadowCollector("water_gold_teleporter", "Hub_C / GoldTeleporter", -139, 91, 290, Dir.SOUTH, 20,
+                    "item:mcslime:teleporter*2"),
+            // SR2's unnamed collectors under Constructs, which open a secret gate: Lava Depths (zoneLabValleyEntrance) and
+            // the Terrarium (zoneLabyrinthTerrarium_FoyerGazebo)
+            new ShadowCollector("lava_secret_gate", "ValleyEntrance / (unnamed)", 309, 56, 65, Dir.EAST, 15, "", -1),
+            new ShadowCollector("terrarium_secret_gate", "Terrarium_FoyerGazebo / (unnamed)", 201, 91, -230, Dir.SOUTH, 15, "", -1));
+
+    /** The collectors: each the middle block of a 3 x 3 x 3 standing on its floor, its dial facing out of its wall. */
+    private void shadowCollectorMechs() {
+        for (ShadowCollector c : SHADOW_COLLECTORS) {
+            mechs.add(new Mech(c.x(), c.floor() + 2, c.z(), MechKind.SHADOW_COLLECTOR, c.facing(), c.id(), c.count(), null, c.reward()));
+            if (c.door() != 0) secretGateMechs(c);
+        }
+    }
+
+    /** Once everything stands: each collector's 3 x 3 x 3 cleared of plants, and its secret room cut. */
+    private void shadowCollectors() {
+        for (ShadowCollector c : SHADOW_COLLECTORS) {
+            add(c.x() - 1, c.floor() + 1, c.z() - 1, c.x() + 1, c.floor() + 3, c.z() + 1, (x, y, z) -> Mat.AIR);
+            if (c.door() != 0) secretGate(c);
+        }
+    }
+
+    /**
+     * A collector's secret gate: a 3 x 3 plort door (opened by the collector's flag) in the wall it backs onto, its
+     * middle 4 along the wall, and behind it a room 5 wide, 5 deep and 4 high cut into the rock, a lamp in its ceiling
+     * and a treasure pod at its far wall facing the door.
+     */
+    private void secretGate(ShadowCollector c) {
+        int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz, F = c.floor();
+        ZonePalette p = ZonePalette.of(LabyrinthZone.at(c.x(), c.z()));
+        // (lateral, row) -> world: row 0 the collector's middle, -2 the wall's face, more negative into the rock
+        java.util.function.BiFunction<Integer, Integer, int[]> at = (lat, row) -> new int[]{c.x() + lat * lx + row * fx, c.z() + lat * lz + row * fz};
+        int[] d0 = at.apply(3, -2), d1 = at.apply(5, -2), r0 = at.apply(2, -3), r1 = at.apply(6, -7);
+        add(d0[0], F + 1, d0[1], d1[0], F + 3, d1[1], (x, y, z) -> Mat.AIR);
+        add(r0[0], F + 1, r0[1], r1[0], F + 4, r1[1], (x, y, z) -> Mat.AIR);
+        int[] lamp = at.apply(4, -5);
+        block(lamp[0], F + 5, lamp[1], p.light());
+    }
+
+    /** A secret gate's plort door and its room's treasure pod (shadowCollectorMechs). */
+    private void secretGateMechs(ShadowCollector c) {
+        int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz, F = c.floor();
+        mechs.add(new Mech(c.x() + 4 * lx - 2 * fx, F + 1, c.z() + 4 * lz - 2 * fz, MechKind.PLORT_DOOR, c.doorLateral(), c.id(), 0, null));
+        pod(c.x() + 4 * lx - 7 * fx, F + 1, c.z() + 4 * lz - 7 * fz, c.facing());
+    }
+
+
     // ------------------------------------------------------------------ the plan
 
     private LabyrinthLayout() {
@@ -860,12 +938,14 @@ public final class LabyrinthLayout {
         skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
         strandCourt();   // L6: the Strand court west of the Waterworks arrival cave (video ALl5YeG1MZw 2026-2160)
         skyFragments();
+        shadowCollectorMechs();   // before the dressing, which keeps its decor clear of every mechanism
         dress();
         vegetation();
         skyWall();
         skyWheelWindow();
         mossGarden();
         finishZones();
+        shadowCollectors();
         gapAnchors();
         resolveAnchors();
     }
@@ -6747,7 +6827,7 @@ public final class LabyrinthLayout {
     /** Mechanisms a spawn anchor keeps {@value #ANCHOR_DEVICE_CLEAR} blocks from: the player works them, slimes would crowd them. */
     static boolean anchorShy(MechKind k) {
         return switch (k) {
-            case TREASURE_POD, LIGHT_SOURCE, ORB, PROJECTOR, HARMONIZER, CONDUIT, CONSOLE, GORDO, RETURN_PAD, GIGI -> true;
+            case TREASURE_POD, LIGHT_SOURCE, ORB, PROJECTOR, HARMONIZER, CONDUIT, CONSOLE, GORDO, RETURN_PAD, GIGI, SHADOW_COLLECTOR -> true;
             default -> false;
         };
     }

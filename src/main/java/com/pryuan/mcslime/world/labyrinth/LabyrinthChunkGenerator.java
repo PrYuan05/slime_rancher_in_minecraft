@@ -897,6 +897,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
             case GORDO -> throw new IllegalStateException("a Gordo is an entity");
             case GIGI -> throw new IllegalStateException("Gigi is an entity");
+            // SR2's Shadow Plort collector: the middle of its 3 x 3 x 3, its dial along its facing
+            case SHADOW_COLLECTOR -> McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING, dir(m.facing()));
             // L6: a cell of the Sky's wheel window door, bronze or a pane of the Sky's glass
             case WHEEL_DOOR -> McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.LabyrinthWheelDoorBlock.GLASS, "glass".equals(m.data()));
@@ -912,6 +915,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
         }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        else if (be instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity collector) collector.configure(m.id(), m.count(), m.data());
         else if (be instanceof com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity wheel) wheel.setGateId(m.id());   // L6
         else if (be instanceof PlortStatueBlockEntity statue) {
             // data: species|part|part1,part2,...
