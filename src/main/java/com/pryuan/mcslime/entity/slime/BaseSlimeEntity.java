@@ -387,8 +387,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.28D)
-                .add(Attributes.FOLLOW_RANGE, 16.0D);
+                .add(Attributes.FOLLOW_RANGE, 16.0D)
+                .add(Attributes.SCALE, BODY_SCALE);   // 整體放大（畫面和碰撞箱一起；使用者：大小可以變大、碰撞箱也跟著變大）
     }
+
+    /** 一般史萊姆的大小倍率；Largo、Gordo 的 SCALE 也乘上它。 */
+    public static final double BODY_SCALE = 1.25D;
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

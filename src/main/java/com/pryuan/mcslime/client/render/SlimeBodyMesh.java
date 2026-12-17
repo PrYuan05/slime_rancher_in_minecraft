@@ -369,18 +369,18 @@ public final class SlimeBodyMesh {
     static final float BODY_H = 12f;                       // h = y / BODY_H（外殼與內核共用同一個果凍場）
     static final float[] GRID_SHELL = {0, 1, 2.5f, 4, 6, 8, 9.5f, 11, 12};   // 每面 8 格，外圈 1 px 自成一格
     static final float[] GRID_CORE = {0, 1, 2, 3, 4, 5, 6, 7, 8};
-    static final float[] RADII_SHELL = {3.5f, 5.0f, 2.5f}; // 側、頂、底：圓頂、貼地處收得緊
-    static final float[] RADII_CORE = {3.0f, 3.5f, 2.0f};
+    static final float[] RADII_SHELL = {5.9f, 6.0f, 4.2f}; // 側、頂、底：接近球體（SR2 史萊姆是圓球），貼地處仍略平（使用者：本體不夠球體）
+    static final float[] RADII_CORE = {3.8f, 4.0f, 2.6f};   // 內核跟著外殼一起變圓
 
-    static final float SAG0 = 0.18f, SAG_K = 1.2f;         // 水平 × (1 + sag·SAG_K·(1 − smoothstep(h)))
+    static final float SAG0 = 0.10f, SAG_K = 1.2f;   // 靜止時下垂少一點，才不會變成下寬上尖的蛋形；水平 × (1 + sag·SAG_K·(1 − smoothstep(h)))
     static final float FOOT_H = 0.08f, FOOT_W = 0.04f, FOOT_PRESS = 0.6f;
-    static final float DOME_H = 0.65f, DOME_IN = 0.07f, DOME_UP = 0.9f;
+    static final float DOME_H = 0.65f, DOME_IN = 0.0f, DOME_UP = 0.3f;   // 頭頂不再往內收、只微微拱起（圓頂交給圓角半徑）
     static final float VOL = 0.5f;
     static final float BREATH_AMP = 0.03f, BREATH_T = 2.4f;
     static final float WOB_AMP = 0.02f, WOB_W = 3f, WOB_K = 0.6f;
-    static final float ANTIC_SAG = 0.15f, AIR_SAG = -0.12f, AIR_STRETCH = 0.12f;
-    static final float LAND_SAG = 0.20f, LAND_STRETCH = -0.20f;
-    static final float SPRING_K = 180f, SPRING_C = 14f, SUB = 1 / 120f;
+    static final float ANTIC_SAG = 0.18f, AIR_SAG = -0.18f, AIR_STRETCH = 0.20f;   // 起跳前蹲、空中拉長都加大（使用者：不夠彈）
+    static final float LAND_SAG = 0.28f, LAND_STRETCH = -0.28f;   // 落地壓扁加大
+    static final float SPRING_K = 180f, SPRING_C = 9f, SUB = 1 / 120f;   // 阻尼變小：回彈多晃 1～2 下
     static final int CORE_LAG_TICKS = 2;
     static final float CORE_AMP = 0.6f, CORE_TOP_GAP = 1.5f, CORE_SIDE_GAP = 1.5f;
     static final float FACE_WIDEN = 0.08f, HALO_OUT = 0.5f;

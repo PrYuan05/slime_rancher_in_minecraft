@@ -139,8 +139,27 @@ public final class LabyrinthSlimeSpawner {
         return level.getServer().overworld().isDarkOutside();
     }
 
+    /**
+     * A dark corner: block light {@value LabyrinthSpawnTable.Condition#DARK_MAX_LIGHT} or less, under a roof. The labyrinth
+     * has no sky light, so without the roof every open-air ruin and the Terrarium's lawns read as dark and Shadows came
+     * out in the open (SR2: dark corners only).
+     */
     public static boolean isDark(ServerLevel level, BlockPos pos) {
-        return level.getMaxLocalRawBrightness(pos) <= LabyrinthSpawnTable.Condition.DARK_MAX_LIGHT;
+        return level.getMaxLocalRawBrightness(pos) <= LabyrinthSpawnTable.Condition.DARK_MAX_LIGHT && underRoof(level, pos);
+    }
+
+    /** How far up {@link #underRoof} looks for a ceiling. */
+    public static final int ROOF_SCAN = 24;
+
+    /** Something solid within {@value #ROOF_SCAN} blocks above the spot (a cave, hall or room, not the open sky). */
+    public static boolean underRoof(ServerLevel level, BlockPos pos) {
+        BlockPos.MutableBlockPos p = pos.mutable();
+        for (int k = 2; k <= ROOF_SCAN; k++) {
+            p.setY(pos.getY() + k);
+            if (p.getY() >= level.getMaxY()) return false;
+            if (level.getBlockState(p).isSolidRender()) return true;
+        }
+        return false;
     }
 
     /** Nearest water surface block (water with air above) or lava block within 4 blocks, or null. */
