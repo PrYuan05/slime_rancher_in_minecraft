@@ -379,10 +379,11 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
         boolean snow = b.contains("powderfall") || b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.contains("peaks");
         boolean labyrinth = b.contains("labyrinth") || b.contains("deep_dark");
         boolean starlight = b.contains("starlight") || b.contains("ocean") || b.contains("beach") || b.contains("cherry");
+        if (b.contains("labyrinth") && kind != NodeKind.SAP) return labyrinthContents(kind, b, rng);
 
         return switch (kind) {
             case MINERAL -> {
-                if (labyrinth) yield pick(rng, NodeResource.BLACK_INDIGONIUM, NodeResource.AQUA_GLASS, NodeResource.TIN_PETAL);
+                if (labyrinth) yield pick(rng, NodeResource.BLACK_INDIGONIUM, NodeResource.TIN_PETAL);   // deep_dark
                 if (ember) yield pick(rng, NodeResource.RADIANT_ORE, NodeResource.LAVA_DUST, NodeResource.STRANGE_DIAMOND);
                 if (snow) yield pick(rng, NodeResource.SLIME_FOSSIL, NodeResource.PERFECT_SNOWFLAKE, NodeResource.STRANGE_DIAMOND);
                 if (starlight) yield pick(rng, NodeResource.DRIFT_CRYSTAL, NodeResource.SILKY_SAND, NodeResource.RADIANT_ORE);
@@ -395,11 +396,45 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
                 yield pick(rng, NodeResource.DEEP_BRINE, NodeResource.PRIMORDY_OIL, NodeResource.SILKY_SAND);
             }
             case HIVE -> {
-                if (labyrinth) yield pick(rng, NodeResource.TIN_PETAL, NodeResource.DREAM_BUBBLE);
+                if (labyrinth) yield NodeResource.ROYAL_JELLY;   // deep_dark
                 if (ember) yield pick(rng, NodeResource.MAGMA_COMB, NodeResource.BUZZ_WAX);
                 // 陽光樹液改由樹幹上的 SunSapNodeBlock 產出（SR2：長在雪崖區、迷宮溫室的樹幹上，不是蜂巢）
                 if (snow) yield pick(rng, NodeResource.ROYAL_JELLY, NodeResource.WILD_HONEY);
                 yield pick(rng, NodeResource.WILD_HONEY, NodeResource.BUZZ_WAX, NodeResource.ROYAL_JELLY);
+            }
+            case SAP -> NodeResource.SUN_SAP;
+        };
+    }
+
+    /**
+     * The Grey Labyrinth's nodes, by area (wiki location pages; SR2's node models in sr2_resource tell the node kind:
+     * Magma Comb and Royal Jelly are hives, Aqua Glass and Dream Bubble spouts, Black Indigonium, Tin Petal and
+     * Strange Diamond ores). Each area's own resource: Lava Depths Magma Comb, Waterworks Aqua Glass, Dream Land Dream
+     * Bubble; Black Indigonium in the Impossible Sky and the Terrarium; Royal Jelly in the Impossible Sky and Dream Land;
+     * the Terrarium keeps a little of every area (a seed bank). A node re-rolls on recharge, so it stays in its area.
+     * Kinds an area has no node of in SR2 fall back to the nearest fit (they are not placed there).
+     */
+    static NodeResource labyrinthContents(NodeKind kind, String b, RandomSource rng) {
+        boolean lava = b.contains("lava"), water = b.contains("waterworks"), dream = b.contains("dream"),
+                sky = b.contains("impossible_sky"), terrarium = b.contains("terrarium");
+        return switch (kind) {
+            case MINERAL -> {
+                if (rng.nextInt(10) == 0 && (lava || sky)) yield NodeResource.STRANGE_DIAMOND;   // a few, in caves and the sky
+                if (lava) yield pick(rng, NodeResource.BLACK_INDIGONIUM, NodeResource.LAVA_DUST);
+                if (dream) yield NodeResource.TIN_PETAL;
+                if (terrarium) yield NodeResource.BLACK_INDIGONIUM;
+                yield pick(rng, NodeResource.BLACK_INDIGONIUM, NodeResource.TIN_PETAL);
+            }
+            case GEYSER -> {
+                if (dream) yield NodeResource.DREAM_BUBBLE;
+                if (lava) yield NodeResource.LAVA_DUST;
+                if (water || sky) yield NodeResource.AQUA_GLASS;
+                yield pick(rng, NodeResource.AQUA_GLASS, NodeResource.DREAM_BUBBLE);
+            }
+            case HIVE -> {
+                if (lava) yield NodeResource.MAGMA_COMB;
+                if (sky || dream || water) yield NodeResource.ROYAL_JELLY;
+                yield pick(rng, NodeResource.MAGMA_COMB, NodeResource.ROYAL_JELLY);
             }
             case SAP -> NodeResource.SUN_SAP;
         };

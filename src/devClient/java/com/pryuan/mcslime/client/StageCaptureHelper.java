@@ -64,6 +64,7 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
@@ -160,6 +161,7 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -524,6 +526,8 @@ public final class StageCaptureHelper {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
@@ -6780,6 +6784,59 @@ public final class StageCaptureHelper {
     private static final int[][] LAB_SPOTS = {{8, 8}, {8 * 16 + 8, 8 * 16 + 8}, {8, 22 * 16 + 8}, {-22 * 16 + 8, 8}, {22 * 16 + 8, 8}, {8, -22 * 16 + 8}};
     private static final String[] LAB_NAMES = {"prismacore", "impossible_sky", "waterworks", "lava_depths", "dream_land", "terrarium"};
     private static volatile double[] labEye = null;
+
+    // 迷宮資源 session：每區挑幾個資源點／食物／雞群拍近景（MCSLIME_CAPTURE_STAGE=labyrinth_forage），並記下該點實際放了什麼。
+    private static java.util.List<com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot> lfShots;
+    private static final int LF_STEP = 260;
+
+    private static void tickStageLabyrinthForage(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+        });
+        if (lfShots == null) {
+            // per area: the first of each kind, so every kind of spot of every area is seen once
+            lfShots = new java.util.ArrayList<>();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
+                if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+            McSlimeMod.LOGGER.info("[LabForage] {} shots of {} spots", lfShots.size(), com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get().size());
+        }
+        if (t < 20) return;
+        int i = (t - 20) / LF_STEP, local = (t - 20) % LF_STEP;
+        if (i >= lfShots.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        var sp = lfShots.get(i);
+        String name = String.format("lab_forage_%02d_%s_%s", i + 1, sp.zone().name().toLowerCase(java.util.Locale.ROOT), sp.what().split(",")[0]);
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run tp @a " + sp.x() + " " + (sp.y() + 3) + " " + sp.z()));
+        if (local == 120) {
+            // stand off from the spot on its most open side, a little above, looking at it
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            double best = -1, bx = 1, bz = 0;
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4, dx = Math.cos(a), dz = Math.sin(a);
+                int run = 0;
+                for (int r = 1; r <= 7; r++) {
+                    BlockPos p = BlockPos.containing(sp.x() + 0.5 + dx * r, sp.y() + 1.5, sp.z() + 0.5 + dz * r);
+                    if (!lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir()) break;
+                    run = r;
+                }
+                if (run > best) { best = run; bx = dx; bz = dz; }
+            }
+            double d = Math.max(3.0, Math.min(6.0, best)) - 0.5;
+            rfrAim(server, sp.x() + 0.5 + bx * d, sp.y() + 2.6, sp.z() + 0.5 + bz * d, sp.x() + 0.5, sp.y() + 0.7, sp.z() + 0.5);
+            var at = lv.getBlockState(new BlockPos(sp.x(), sp.y(), sp.z()));
+            var under = lv.getBlockState(new BlockPos(sp.x(), sp.y() - 1, sp.z()));
+            int hens = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class,
+                    new net.minecraft.world.phys.AABB(new BlockPos(sp.x(), sp.y(), sp.z())).inflate(6), e -> true).size();
+            McSlimeMod.LOGGER.info("[LabForage] {} at {} {} {}: {} on {}, chickens near {}", name, sp.x(), sp.y(), sp.z(), at, under, hens);
+        }
+        if (local == 240) grab(mc, name + ".png");
+    }
 
     private static void tickStageLabyrinthDim(Minecraft mc, IntegratedServer server, int t) {
         logHitches(mc, server, t);
