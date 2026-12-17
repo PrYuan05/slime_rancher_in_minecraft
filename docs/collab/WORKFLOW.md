@@ -34,6 +34,28 @@
 - **API 名稱查證**：
   - 解開 `build/moddev/artifacts/minecraft-patched-26.3.0.118-sources.jar` 再 grep。
   - 例：26.3 沒有 `Blocks.WHITE_WOOL`，要用 `Blocks.WOOL.pick(DyeColor.WHITE)`；豬是 `EntityTypes.PIG`。
+- **26.3 格式陷阱（#184、#185 踩過）**：
+  - **掉落表（loot table）**：只認 `modifier`、`condition`，條件物件用 `"type"`。
+    - 舊的 `functions`／`function`／`conditions`／`"condition": "<id>"` **不會報錯，會被默默忽略**。表照樣載入，但只剩「掉什麼」，數量、工具、機率、方塊狀態全失效。
+    - 所以「表有載入」不代表寫對。`LootTableFormatTest` 會擋舊鍵，GameTest `loot_tables_26_3` 會實際擲掉落。
+    - 舊 `block_state_property` 改成 `{"type":"minecraft:match_block","blocks":…,"state":{…}}`。
+    - 剪刀、絲綢之觸直接寫原版 predicate 參照：`"condition": "minecraft:tool/can_shear"`、`"minecraft:tool/can_silk_touch"`。
+    - 寫新表先照原版同類表：解開 `minecraft-patched-26.3.0.118-merged.jar` 的 `data/minecraft/loot_table/blocks/<名>.json`。半磚看 `oak_slab`，作物看 `carrots`，樹葉看 `oak_leaves`，多格方塊只掉一次看 `red_bed`。
+    - 舊表可以用 `docs/collab/loot/convert_loot_26_3.py --check` 檢查。
+  - **方塊物品保留狀態**：
+    - 掉落用 `{"type":"minecraft:copy_state","block":…,"properties":[…]}`。
+    - 創造分頁的物品要設 `DataComponents.BLOCK_STATE`（`BlockItemStateProperties.EMPTY.with(prop, value)`）。
+    - 物品模型用 `minecraft:select`，`property: minecraft:block_state`、`block_state_property: <名>`。
+  - **多格方塊**：
+    - 一格被挖掉、其他格經 `updateShape` 變空氣時，**每一格都會跑一次掉落**。
+    - 要在掉落表加狀態條件（只有主格掉），並在 Block 覆寫 `getDrops`。
+    - 創造模式在 `playerWillDestroy` 用 `UPDATE_SUPPRESS_DROPS` 拆其他格。
+  - **API 名稱**：
+    - `PushReaction` 沒有 `DESTROY`，要用 `POPPED`。
+    - 生物類型在 `EntityTypes`（`EntityTypes.ZOMBIE`），不在 `EntityType`。
+    - `updateShape` 的參數是 `(state, LevelReader, ScheduledTickAccess, pos, dir, neighborPos, neighborState, RandomSource)`。
+    - 擲掉落用 `Block.getDrops(state, level, pos, blockEntity, breaker, tool)`。
+  - **git-bash 的 `sed -i` 會吃掉 CR**：改完 Java、json 後要用 Python 轉回 CRLF。
 
 ## 3. 測試
 - 都要先拿遊戲鎖。腳本會處理：`bash scripts/capture/build_then_capture.sh`、`bash scripts/capture/gametest.sh`。
