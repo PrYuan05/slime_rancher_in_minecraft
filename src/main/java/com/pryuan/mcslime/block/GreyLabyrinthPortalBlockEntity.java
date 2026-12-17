@@ -57,7 +57,7 @@ public class GreyLabyrinthPortalBlockEntity extends BlockEntity {
         // a copy: sending a player to another dimension takes them out of this level's list mid-loop
         for (ServerPlayer sp : List.copyOf(sl.players())) {
             if (sp.isSpectator() || sp.getBlockX() != pos.getX() || sp.getBlockZ() != pos.getZ()
-                    || Math.abs(sp.getY() - (pos.getY() + 3 / 16.0)) > 0.6) continue;
+                    || Math.abs(sp.getY() - (pos.getY() + GreyLabyrinthPortalBlock.STAND_Y)) > 0.6) continue;
             int t = PortalNetwork.step(sp, "grey_labyrinth:" + pos.toShortString(), now);
             if (t <= 0) continue;
             if (t < PortalNetwork.DWELL_TICKS) {

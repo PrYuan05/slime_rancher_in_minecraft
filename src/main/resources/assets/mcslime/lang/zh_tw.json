@@ -1863,5 +1863,6 @@
   "message.mcslime.blueprint.known": "你已經學會這張藍圖了",
   "message.mcslime.grey_labyrinth_portal.not_here": "灰色迷宮傳送門不能放在灰色迷宮裡",
   "message.mcslime.grey_labyrinth_portal.arrived": "抵達灰色迷宮：不可能天空",
-  "message.mcslime.grey_labyrinth_portal.moved": "灰色迷宮傳送門一次只能有一座，舊的已經收回"
+  "message.mcslime.grey_labyrinth_portal.moved": "灰色迷宮傳送門一次只能有一座，舊的已經收回",
+  "message.mcslime.grey_labyrinth_portal.no_room": "灰色迷宮傳送門需要 3×3 的空地（後方還要放得下螢幕）"
 }

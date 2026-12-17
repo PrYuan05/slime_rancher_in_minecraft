@@ -45,7 +45,10 @@ import org.jspecify.annotations.Nullable;
 public class GreyLabyrinthPortalBlock extends Block implements EntityBlock {
     /** The side the pad's open front faces (toward whoever placed it); the screen stands on the opposite side. */
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 3, 16));
+    /** The hub (the block itself): base 3 px, dome to 5 px. The plates and the screen are only drawn over the 3 x 3. */
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(2, 3, 2, 14, 5, 14));
+    /** Where a player stands on it: the dome's top. */
+    public static final double STAND_Y = 5 / 16.0;
 
     public GreyLabyrinthPortalBlock(BlockBehaviour.Properties properties) {
         super(properties
@@ -62,10 +65,23 @@ public class GreyLabyrinthPortalBlock extends Block implements EntityBlock {
         builder.add(FACING);
     }
 
-    /** Refused inside the Grey Labyrinth (SR2: it can be placed anywhere that is not inside it). */
     /** SR2: anywhere but inside the Grey Labyrinth. */
     public static boolean placeableIn(net.minecraft.resources.ResourceKey<Level> dimension) {
         return !LabyrinthDimension.LEVEL.equals(dimension);
+    }
+
+    /**
+     * SR2's pad is about 2.8 m across: the model's plates cover the 3 x 3 around the block and the screen stands one
+     * block up behind it. Those spaces must be free (air, grass, flowers: anything a block can replace).
+     */
+    public static boolean roomFor(Level level, BlockPos pos, Direction front) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx != 0 || dz != 0) && !level.getBlockState(pos.offset(dx, 0, dz)).canBeReplaced()) return false;
+            }
+        }
+        BlockPos back = pos.relative(front.getOpposite());
+        return level.getBlockState(back.above()).canBeReplaced();
     }
 
     @Override
@@ -76,7 +92,14 @@ public class GreyLabyrinthPortalBlock extends Block implements EntityBlock {
             }
             return null;
         }
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        Direction front = ctx.getHorizontalDirection().getOpposite();
+        if (!roomFor(ctx.getLevel(), ctx.getClickedPos(), front)) {
+            if (ctx.getPlayer() instanceof ServerPlayer sp) {
+                sp.sendOverlayMessage(Component.translatable("message.mcslime.grey_labyrinth_portal.no_room"));
+            }
+            return null;
+        }
+        return defaultBlockState().setValue(FACING, front);
     }
 
     @Override

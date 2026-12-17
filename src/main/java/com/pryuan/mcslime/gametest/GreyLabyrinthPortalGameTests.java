@@ -56,7 +56,7 @@ final class GreyLabyrinthPortalGameTests {
         BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2));
         place(helper, a, sp);
         com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
-        sp.setPos(a.getX() + 0.5, a.getY() + 3 / 16.0, a.getZ() + 0.5);
+        sp.setPos(a.getX() + 0.5, a.getY() + com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.STAND_Y, a.getZ() + 0.5);
         sp.setNoGravity(true);
         boolean hasLab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL) != null;
         var real = GreyLabyrinthPortalBlockEntity.send;
@@ -106,6 +106,13 @@ final class GreyLabyrinthPortalGameTests {
         helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) != null,
                 "refused outside the labyrinth");
         helper.assertFalse(com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.placeableIn(LabyrinthDimension.LEVEL), "placeable inside the labyrinth");
+        // the pad's plates cover the 3 x 3 around it: a block beside it, or where the screen stands, refuses it
+        helper.setBlock(new BlockPos(3, 1, 3), net.minecraft.world.level.block.Blocks.STONE);
+        helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) == null,
+                "placed with a block on its plates");
+        helper.setBlock(new BlockPos(3, 1, 3), net.minecraft.world.level.block.Blocks.SHORT_GRASS);
+        helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) != null,
+                "refused over grass, which a block replaces");
         ServerLevel lab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
         if (lab != null) {   // in game; the GameTest server has no labyrinth level
             helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(lab, sp, InteractionHand.MAIN_HAND, stack, hit)) == null,

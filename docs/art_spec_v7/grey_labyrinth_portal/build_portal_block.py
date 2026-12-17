@@ -55,17 +55,18 @@ MATS = {
     'frame': mat('#474b60', 0.07),
 }
 
-# (x1, y1, z1, x2, y2, z2, rotation or None)
+# (x1, y1, z1, x2, y2, z2, rotation or None). SR2's pad is about 2.8 m across (mesh_telepadOneWay, +-0.8 x 1.75), so the
+# plates reach about 22 px from the centre (8, 8): the block itself is the hub, the plates and the screen hang over the
+# 3 x 3 around it (GreyLabyrinthPortalBlock checks that space is clear on placement).
 PARTS = [
-    (5, 0, 5, 11, 2, 11, None),                                                # 0 hub
-    (6, 2, 6, 10, 3, 10, None),                                                # 1 hub dome
-    (3, 0, 0, 13, 1, 3, None),                                                 # 2 back plate, outer
-    (5, 0, 3, 11, 1, 5, None),                                                 # 3 back plate, toward the hub
-    (0, 0, 8, 5, 1, 15, {'angle': 22.5, 'axis': 'y', 'origin': [3, 0.5, 11]}),     # 4 front-left plate
-    (11, 0, 8, 16, 1, 15, {'angle': -22.5, 'axis': 'y', 'origin': [13, 0.5, 11]}),  # 5 front-right plate
-    (7, 0, 11, 9, 2, 15, None),                                                # 6 projector rod
-    (4, 1, 1, 12, 10, 2, {'angle': -22.5, 'axis': 'x', 'origin': [8, 1, 1.5]}),     # 7 destination screen
-    (7, 0, 2, 9, 2, 3, None),                                                  # 8 screen foot
+    (0, 0, 0, 16, 3, 16, None),                                                     # 0 hub
+    (2, 3, 2, 14, 5, 14, None),                                                     # 1 hub dome (hole in the middle)
+    (-2, 0, -13, 18, 2, -1, None),                                                  # 2 back plate (north)
+    (6, 2, -12, 10, 4, -10, None),                                                  # 3 screen foot
+    (-11, 0, 6, 1, 2, 26, {'angle': 30, 'axis': 'y', 'origin': [-5, 1, 16]}),       # 4 front-left plate (south-west)
+    (15, 0, 6, 27, 2, 26, {'angle': -30, 'axis': 'y', 'origin': [21, 1, 16]}),      # 5 front-right plate (south-east)
+    (7, 0, 16, 9, 3, 28, None),                                                     # 6 projector rod (south)
+    (1, 2, -12, 15, 18, -11, {'angle': -15, 'axis': 'x', 'origin': [8, 2, -11.5]}),  # 7 destination screen
 ]
 
 # the screen's picture, 6 x 7 inside a 1 px frame (row 0 = top): lilac sky, pink cloud, blue arch
@@ -91,7 +92,7 @@ def paint_keys(cv):
     key = np.full(idx.shape, 'plate', dtype=object)
     key[(idx == 0) | (idx == 1)] = 'hub'
     key[idx == 6] = 'rod'
-    key[(idx == 7) | (idx == 8)] = 'frame'
+    key[(idx == 7) | (idx == 3)] = 'frame'
     return key
 
 
@@ -110,14 +111,20 @@ def details(cv, key):
     lattice, dark = tuple(vp.rgb('#59607e')), tuple(pr[0])
     rr, cc, hh, ww = cv.face_rc()
     # plate tops: a lighter rim and a zig-zag of triangles (SR2's welded lattice)
-    plates = up & np.isin(idx, [2, 3, 4, 5])
+    plates = up & np.isin(idx, [2, 4, 5])
     rim = plates & ((rr == 0) | (cc == 0) | (rr == hh - 1) | (cc == ww - 1))
     cv.fill(lattice, where=rim)
-    # one strut down each plate's long middle, as the lattice's spine (a finer zig-zag reads as noise at 16 px)
-    cv.fill(lattice, where=plates & ~rim & np.where(hh >= ww, cc == ww // 2, rr == hh // 2))
+    # SR2's welded truss: a zig-zag of triangles between the rim's long sides
+    along = np.where(hh >= ww, rr, cc)
+    across = np.where(hh >= ww, cc, rr)
+    k = np.maximum(np.minimum(hh, ww) - 3, 1).astype(float)          # the truss spans the plate's width
+    P = np.maximum((np.maximum(hh, ww) - 2) // 3, 2).astype(float)    # three triangles along its length
+    pos = (along - 1) % (2 * P)
+    tri = np.where(pos < P, pos, 2 * P - pos) * k / P
+    cv.fill(lattice, where=plates & ~rim & (np.abs(across - 1 - tri) <= np.maximum(0.5, k / P / 2)))
     # hub: a cyan ring round a dark hole on the dome, a lighter rim on the base's top
     dome = up & (idx == 1)
-    hole = dome & (fx >= 7) & (fx <= 8) & (fz >= 7) & (fz <= 8)
+    hole = dome & (fx >= 5) & (fx <= 10) & (fz >= 5) & (fz <= 10)
     cv.fill(tuple(vp.rgb('#7ff0f0')), where=dome & ~hole)
     cv.fill(tuple(vp.rgb('#23263a')), where=hole)
     # rod: cyan lens at its front end
@@ -127,7 +134,7 @@ def details(cv, key):
     scr = (idx == 7) & (cv.nrm[..., 2] > 0.3)
     for r, row in enumerate(PIC):
         for c, ch in enumerate(row):
-            cv.fill(tuple(vp.rgb(PIC_COL[ch])), where=scr & (cc == 1 + c) & (rr == 1 + r))
+            cv.fill(tuple(vp.rgb(PIC_COL[ch])), where=scr & ((cc - 1) // 2 == c) & ((rr - 1) // 2 == r) & (cc >= 1) & (rr >= 1))
     cv.fill(dark, where=(idx == 7) & (cv.nrm[..., 2] < -0.3))
 
 
@@ -158,7 +165,7 @@ def main():
     tex = cv.to_image()
     print('texture', tex.size)
     PREVIEW.mkdir(parents=True, exist_ok=True)
-    sb.render_preview(cv, PREVIEW / 'portal_views.png', title='grey labyrinth portal')
+    sb.render_preview(cv, PREVIEW / 'portal_views.png', title='grey labyrinth portal', center=(8.0, 6.0, 8.0), span=52.0, px_per_unit=5)
     if not WRITE:
         return
     tag = datetime.date.today().isoformat() + '_grey_labyrinth_portal'

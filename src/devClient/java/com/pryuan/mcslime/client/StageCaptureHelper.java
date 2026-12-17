@@ -4838,8 +4838,8 @@ public final class StageCaptureHelper {
         }
         level.setBlock(new BlockPos(0, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.GREY_LABYRINTH_PORTAL.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
-        level.setBlock(new BlockPos(4, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
-        level.setBlock(new BlockPos(-4, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(5, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(-5, g, 0), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
         if (!server.getPlayerList().getPlayers().isEmpty()) {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.GREY_LABYRINTH_PORTAL.get()));
@@ -4857,25 +4857,25 @@ public final class StageCaptureHelper {
         if (t == 18) {
             setTime(server, 6000);
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear"));
-            setCamera(server, 0.5, gy + 0.6, 3.2, 180.0F, 18.0F);
+            setCamera(server, 0.5, gy + 1.3, 5.2, 180.0F, 20.0F);
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tick unfreeze"));
         } else if (t == 60) {
             grab(mc, "glp_front.png");
-            setCamera(server, 2.6, gy + 1.4, 2.6, 135.0F, 32.0F);
+            setCamera(server, 4.2, gy + 2.6, 4.2, 135.0F, 32.0F);
         } else if (t == 85) {
             grab(mc, "glp_iso.png");
-            setCamera(server, 0.5, gy + 3.2, 0.6, 180.0F, 89.0F);
+            setCamera(server, 0.5, gy + 4.6, 0.6, 180.0F, 89.0F);
         } else if (t == 110) {
             grab(mc, "glp_top.png");
-            setCamera(server, 0.5, gy + 1.6, 9.0, 180.0F, 10.0F);
+            setCamera(server, 0.5, gy + 2.0, 11.0, 180.0F, 10.0F);
         } else if (t == 135) {
             grab(mc, "glp_scale.png");
-            setCamera(server, 0.0, gy + 1.0, 2.6, 160.0F, 8.0F);
+            setCamera(server, 0.0, gy + 1.4, 4.0, 160.0F, 8.0F);
             mc.gui.hud.toggle();
         } else if (t == 165) {
             grab(mc, "glp_hotbar.png");
             mc.gui.hud.toggle();
-            setCamera(server, 0.5, gy + 0.2, 0.5, 180.0F, 0.0F);   // onto the pad for the dwell (30 ticks)
+            setCamera(server, 0.5, gy + 0.32, 0.5, 180.0F, 0.0F);   // onto the pad for the dwell (30 ticks)
         } else if (t > 200 && glpLanded < 0 && mc.level != null
                 && com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL.equals(mc.level.dimension())) {
             glpLanded = t;   // the labyrinth's landing chunks can take a while to generate on the first send

@@ -60,6 +60,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
     private final boolean isHomePortal;
     /** A fixed palette index for gadgets other than the teleporter and home portal, or -1. */
     private int fixedIndex = -1;
+    /** Widens the spinning ring (x and z only) for a bigger pad; 1 for the teleporter and home portal. */
+    private float ringScale = 1.0F;
 
     public PlayerTeleporterRenderer(BlockEntityRendererProvider.Context ctx, float baseY, boolean isHomePortal) {
         this.baseY = baseY;
@@ -74,11 +76,12 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         return new PlayerTeleporterRenderer<>(ctx, 1.00F, true);
     }
 
-    /** 光影 session: SR2's Grey Labyrinth Portal, palette 9, its ring resting on the 3 px telepad. */
+    /** 光影 session: SR2's Grey Labyrinth Portal, palette 9, its ring widened over the 3-block telepad (dome 5 px). */
     public static PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> forGreyLabyrinthPortal(
             BlockEntityRendererProvider.Context ctx) {
-        PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> r = new PlayerTeleporterRenderer<>(ctx, 0.19F, false);
+        PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> r = new PlayerTeleporterRenderer<>(ctx, 0.32F, false);
         r.fixedIndex = 9;
+        r.ringScale = 1.6F;
         return r;
     }
 
@@ -86,6 +89,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         public float time;
         public int colorIndex;
         public float baseY;
+        public float ringScale = 1.0F;
         /** Unit vector from sphere center toward camera (for Fresnel rim glow). */
         public float viewX = 0.0F, viewY = 0.0F, viewZ = 1.0F;
     }
@@ -114,6 +118,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         Level level = be.getLevel();
         state.time = level == null ? 0.0F : (level.getGameTime() % 24000L) + partialTick;
         state.baseY = this.baseY;
+        state.ringScale = this.ringScale;
         if (fixedIndex >= 0) {
             state.colorIndex = fixedIndex;
         } else if (isHomePortal) {
@@ -156,6 +161,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         poseStack.pushPose();
         poseStack.translate(0.5, s.baseY + 0.035, 0.5);
         poseStack.rotateDegrees(Axis.YP, t * 2.6F);
+        if (s.ringScale != 1.0F) poseStack.scale(s.ringScale, 1.0F, s.ringScale);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
             drawSpinningBaseRing(pose, vc, pr, pg, pb, rr, rg, rb, fullBright, s.lightCoords, overlay);
         });
