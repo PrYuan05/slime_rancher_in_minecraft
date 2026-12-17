@@ -727,6 +727,8 @@ public final class SlimeTraitMeshes {
     };
     /** 岩塊、晶刺的底座往身體裡埋多深（px），不會浮在表面上。 */
     private static final float SPINE_SINK = 0.6f;
+    /** 表格裡的長度、底寬是用 11.84 px／SR2 單位換算的；SR2 身體寬對齊我們的身體時是 13.1 px／單位，所以全部乘這個倍率。 */
+    private static final float SPINE_SIZE = 1.108f;
 
     private static void emitRockCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                       boolean widenForCenterCrown, int light, int overlay) {
@@ -751,7 +753,8 @@ public final class SlimeTraitMeshes {
                                           float[] s, int i, int light, int overlay) {
         float[][] b = radialTiltBasis((float) Math.toRadians(s[2]), (float) Math.toRadians(s[3]), i * 0.6f);
         float[] a = addScaled(spineAnchor(s[0], s[1], shellP), b[1], -SPINE_SINK);
-        emitRockSpike(pose, vc, a, b, s[5] * 0.85f, s[5] * 0.32f, s[4] + SPINE_SINK, light, overlay);
+        float r = s[5] * SPINE_SIZE;
+        emitRockSpike(pose, vc, a, b, r * 0.85f, r * 0.32f, s[4] * SPINE_SIZE + SPINE_SINK, light, overlay);
     }
 
     /** 頭頂正中（仰角 ≥ 70°）或額頭上方（前方 ±60°、仰角 ≥ 40°）：融合時讓給別的種族的頭頂飾件。 */
@@ -1641,7 +1644,7 @@ public final class SlimeTraitMeshes {
                                               float[] s, int i, boolean interleaveWithRock, int light, int overlay) {
         int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
         float shift = interleaveWithRock ? 25f : 0f;
-        float scale = interleaveWithRock ? 0.85f : 1.0f;
+        float scale = (interleaveWithRock ? 0.85f : 1.0f) * SPINE_SIZE;
         float[][] b = radialTiltBasis((float) Math.toRadians(s[2] + shift), (float) Math.toRadians(s[3]), i * 0.6f);
         float[] a = addScaled(spineAnchor(s[0] + shift, s[1], shellP), b[1], -SPINE_SINK);
         emitTranslucentCrystalPrism(pose, vc, a, b, s[5] * scale, s[4] * scale + SPINE_SINK, 0.66f, crysLight, overlay);
