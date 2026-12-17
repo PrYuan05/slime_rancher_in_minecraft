@@ -140,6 +140,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ARCH_RUINS_GROUNDED =
             TEST_FUNCTIONS.register("arch_ruins_grounded", () -> McSlimeGameTests::testArchRuinsGrounded);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RESOURCE_DETECTOR_LOCK =
+            TEST_FUNCTIONS.register("resource_detector_lock", () -> ResourceDetectorGameTests::lockNearestCharged);
+
     /**
      * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
      * broken pillars must leave no stone hanging (every block reaches the ground through face-touching blocks), and
@@ -1106,6 +1109,7 @@ public final class McSlimeGameTests {
 
         register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
         register(event, env, emptyStructure, "arch_ruins_grounded", FN_ARCH_RUINS_GROUNDED.key());
+        register(event, env, emptyStructure, "resource_detector_lock", FN_RESOURCE_DETECTOR_LOCK.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());

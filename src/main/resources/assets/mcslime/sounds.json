@@ -2876,5 +2876,37 @@
     "sounds": [
       "mcslime:world/puzzle_plortswitch_song_complete"
     ]
+  },
+  "item.mcslime.resource_detector.lock": {
+    "subtitle": "subtitles.mcslime.resource_detector.lock",
+    "sounds": [
+      "mcslime:toy/resourcedetector_lock_01"
+    ]
+  },
+  "item.mcslime.resource_detector.display_target": {
+    "subtitle": "subtitles.mcslime.resource_detector.display_target",
+    "sounds": [
+      "mcslime:toy/resourcedetector_displaytarget_01",
+      "mcslime:toy/resourcedetector_displaytarget_02",
+      "mcslime:toy/resourcedetector_displaytarget_03"
+    ]
+  },
+  "item.mcslime.resource_detector.ping_far": {
+    "subtitle": "subtitles.mcslime.resource_detector.ping",
+    "sounds": [
+      "mcslime:toy/resourcedetector_ping_far_01"
+    ]
+  },
+  "item.mcslime.resource_detector.ping_medium": {
+    "subtitle": "subtitles.mcslime.resource_detector.ping",
+    "sounds": [
+      "mcslime:toy/resourcedetector_ping_medium_01"
+    ]
+  },
+  "item.mcslime.resource_detector.ping_close": {
+    "subtitle": "subtitles.mcslime.resource_detector.ping",
+    "sounds": [
+      "mcslime:toy/resourcedetector_ping_close_01"
+    ]
   }
 }
