@@ -8133,6 +8133,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
+        SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
     }
 
     /**
@@ -8326,6 +8327,29 @@ public final class StageCaptureHelper {
             shots.add(lookAt(cx + fx * 4.5 - fz * 4.0, cy + 1.2, cz + fz * 4.5 + fx * 4.0, cx, cy - 0.3, cz));
             names.add("sc_" + c.name() + "_side");
             com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{}", c.name(), c.x(), c.floor(), c.z());
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** SR2's Hub and Terrarium Shadow doors (MCSLIME_SHOT_SETS=shadow_vaults): the gate, the vault from outside, its room. */
+    private static void shadowVaultShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var v : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_VAULTS) {
+            int fx = -v.facing().dx, fz = -v.facing().dz, px = -fz, pz = fx, a0 = 3 + v.wall();
+            double ox = v.x() + 0.5, oz = v.z() + 0.5, F = v.floor() + 1;
+            java.util.function.BiFunction<Double, Double, double[]> at = (u, w) -> new double[]{ox + u * fx + w * px, oz + u * fz + w * pz};
+            double[] gate = at.apply(1.0, 0.0), eye = at.apply(-7.0, 1.5);
+            shots.add(lookAt(eye[0], F + 3.0, eye[1], gate[0], F + 3.5, gate[1]));
+            names.add("sv_" + v.name());
+            double[] mid = at.apply(a0 + 5.0, 0.0), out = at.apply(a0 + 2.0, 17.0);
+            shots.add(lookAt(out[0], F + 6.0, out[1], mid[0], F + 2.0, mid[1]));
+            names.add("sv_" + v.name() + "_outside");
+            double[] in = at.apply(a0 + 1.5, -3.5), back = at.apply(a0 + 9.0, 0.0);
+            shots.add(lookAt(in[0], F + 4.5, in[1], back[0], F + 1.0, back[1]));
+            names.add("sv_" + v.name() + "_room");
+            com.mojang.logging.LogUtils.getLogger().info("[VAULT] {} gate at {},{}", v.name(), gate[0], gate[1]);
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);

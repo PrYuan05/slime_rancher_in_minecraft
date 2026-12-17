@@ -858,10 +858,16 @@ public final class LabyrinthLayout {
      * docs/collab/OPEN_ITEMS.md. {@code door} -1 / 1: SR2's unnamed collectors open a secret gate instead (SecretGateA
      * in zoneLabStrandEntrance): a 3 x 3 plort door in the same wall 4 to that side (left / right as you face the
      * dial... seen from the wall: {@link #doorLateral}), a small room cut into the rock behind it with a treasure pod.
+     * {@code annex}: there is no rock behind (the Terrarium's floating hill: its rim walk over the void), so the room
+     * is a stone annex built out over the edge on a stepped keel, which is also the collector's back wall.
      */
-    public record ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door) {
+    public record ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door,
+                                  boolean annex) {
+        public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door) {
+            this(name, sr2, x, floor, z, facing, count, reward, door, false);
+        }
         public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward) {
-            this(name, sr2, x, floor, z, facing, count, reward, 0);
+            this(name, sr2, x, floor, z, facing, count, reward, 0, false);
         }
         public String id() { return "labyrinth:collector_" + name; }
         /** The way along the wall to its secret door. */
@@ -879,14 +885,122 @@ public final class LabyrinthLayout {
             // SR2's unnamed collectors under Constructs, which open a secret gate: Lava Depths (zoneLabValleyEntrance) and
             // the Terrarium (zoneLabyrinthTerrarium_FoyerGazebo)
             new ShadowCollector("lava_secret_gate", "ValleyEntrance / (unnamed)", 309, 56, 65, Dir.EAST, 15, "", -1),
-            new ShadowCollector("terrarium_secret_gate", "Terrarium_FoyerGazebo / (unnamed)", 201, 91, -230, Dir.SOUTH, 15, "", -1));
+            new ShadowCollector("terrarium_secret_gate", "Terrarium_FoyerGazebo / (unnamed)", 201, 91, -230, Dir.SOUTH, 15, "", -1),
+            // the Terrarium's other three (SR2: FoyerGazebo's second, JungleGlacier's two): on the hill's rim walk, their
+            // rooms annexes out over the edge
+            new ShadowCollector("terrarium_secret_gate_2", "Terrarium_FoyerGazebo / (unnamed)", 173, 86, -184, Dir.EAST, 15, "", 1, true),
+            new ShadowCollector("terrarium_secret_gate_3", "Terrarium_JungleGlacier / (unnamed)", 196, 86, -156, Dir.EAST, 20, "", 1, true),
+            new ShadowCollector("terrarium_secret_gate_4", "Terrarium_JungleGlacier / (unnamed)", 200, 86, -132, Dir.NORTH, 20, "", 1, true));
+
+    /**
+     * SR2's other two big Shadow doors (labyDoorShadow_bronze; the third is Dreamland_B's, our {@link #DREAM_SUNDIAL}):
+     * a sundial door {@code count} plorts big in a gilded gate in the wall at (x, floor, z)'s back ({@code facing} the
+     * way out of it), through {@code wall} blocks of the wall that is there, into a vault built out behind it: a stone
+     * room 9 wide, 9 deep and 7 high on a stepped keel, a lamp in its ceiling and two treasure pods at its far end.
+     */
+    public record ShadowVault(String name, String sr2, int x, int floor, int z, Dir facing, int wall, int count) {
+        public String gate() { return "labyrinth:shadow_vault_" + name; }
+    }
+
+    public static final List<ShadowVault> SHADOW_VAULTS = List.of(
+            // SR2's Hub (under Dreamland_B, the Waterworks' middle): the hub hall's blind west wall, through its pilaster
+            new ShadowVault("water_hub", "Hub / labyDoorShadow_bronze", -160, 75, 265, Dir.EAST, 2, 30),
+            // SR2's Terrarium_JungleGlacier door: the hill's east rim
+            new ShadowVault("terrarium", "Terrarium_JungleGlacier / labyDoorShadow_bronze", 258, 86, -167, Dir.WEST, 0, 30));
 
     /** The collectors: each the middle block of a 3 x 3 x 3 standing on its floor, its dial facing out of its wall. */
     private void shadowCollectorMechs() {
         for (ShadowCollector c : SHADOW_COLLECTORS) {
             mechs.add(new Mech(c.x(), c.floor() + 2, c.z(), MechKind.SHADOW_COLLECTOR, c.facing(), c.id(), c.count(), null, c.reward()));
             if (c.door() != 0) secretGateMechs(c);
+            if (c.annex()) collectorAnnex(c);
         }
+        for (ShadowVault v : SHADOW_VAULTS) shadowVaultAnnex(v);
+    }
+
+    /**
+     * A rim collector's annex, still solid (its room is cut once everything stands): lateral -1..7 and rows -2..-8 of
+     * the collector (row -2 its back wall), dressed like the halls outside ({@link #annexShell}).
+     */
+    private void collectorAnnex(ShadowCollector c) {
+        int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+        Frame g = new Frame(c.x() - 2 * fx + 3 * lx, c.z() - 2 * fz + 3 * lz, c.facing().opposite());   // u: rows in; v: along
+        annexShell(g, 0, 6, 4, c.floor(), 5, ZonePalette.of(LabyrinthZone.at(c.x(), c.z())), false);
+    }
+
+    /**
+     * A stone annex over the void, dressed in the halls' outside idiom: the box u0..u1 x -w..w on frame {@code g}
+     * (u0 its front, against the walk, left plain), walls {@code H} high banded at the foot and head; round it, one
+     * out, pilasters every 4 on a plinth of stairs with a cornice of upside-down stairs over them and a corbel course
+     * under the floor; a two-step roof; a keel stepping in under it 5 deep with a band; {@code room}: the inside open,
+     * barred windows in the side walls between the pilasters; else solid.
+     */
+    private void annexShell(Frame g, int u0, int u1, int w, int F, int H, ZonePalette p, boolean room) {
+        local(g, u0, u1 + 1, -w - 1, w + 1, F - 6, F + H + 2, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            int ou = Math.max(0, u - u1), ov = Math.max(0, av - w);
+            boolean in = ou == 0 && ov == 0;
+            int inset = Math.min(Math.min(u - u0, u1 - u), w - av);
+            if (in) {
+                if (h < 0) {
+                    int step = -h - 1;
+                    if (inset < step) return null;
+                    return h == -2 && inset == step ? p.band() : inset == step ? p.wall() : p.wallBack();
+                }
+                if (h == H + 2) return inset >= 1 ? p.band() : null;
+                if (h == H + 1) return p.trim();
+                if (inset >= 1) return h == 0 ? (room ? p.floor() : p.wall()) : room ? Mat.AIR : p.wall();
+                if (h <= 1 || h == H) return h == H ? p.band() : p.trim();
+                boolean side = av == w && u > u0 && u < u1;
+                if (room && side && Math.floorMod(u - u0, 4) == 2 && (h == 3 || h == 4)) return g.barsU();
+                return p.wall();
+            }
+            // the ring one out: not in front (u < u0 is the walk) nor past the corners on the front's line
+            if (ou + ov != 1 && !(ou == 1 && ov == 1)) return null;
+            if (u <= u0 && ov > 0) return null;
+            Dir out = ou > 0 && ov == 0 ? g.alongU(1) : g.alongV(v > 0 ? 1 : -1);
+            boolean corner = ou == 1 && ov == 1;
+            int lat = ou > 0 ? v : u - u0;
+            if (h == -1) return corner ? p.trim() : stair(true, out.opposite(), true);
+            if (h == 0) return p.trim();
+            if (h == H + 1) return corner ? p.band() : stair(true, out.opposite(), true);
+            boolean pil = corner || Math.floorMod(lat, 4) == 0;
+            if (pil && h >= 1 && h <= H) return h == H ? p.band() : h == 1 ? p.wallBack() : p.trim();
+            if (h == 1) return stair(false, out.opposite(), false);
+            return null;
+        });
+    }
+
+    /** A Shadow vault: its keel, floor, walls and roof, the doorway through the old wall, the gate and the pods. */
+    private void shadowVaultAnnex(ShadowVault sv) {
+        LabyrinthZone zn = LabyrinthZone.at(sv.x(), sv.z());
+        ZonePalette p = ZonePalette.of(zn);
+        int F = sv.floor(), a0 = 3 + sv.wall(), a1 = a0 + 10;
+        Frame g = new Frame(sv.x(), sv.z(), sv.facing().opposite());   // u = 1 the gate's face, growing into the vault
+        // the shell: u a0..a1, v -5..5, floor h0, room h1..7, roof h8, dressed like the halls outside
+        annexShell(g, a0, a1, 5, F, 7, p, true);
+        // the floor under the gate and doorway, and the doorway through the old wall and the vault's front
+        local(g, 1, a0, -4, 4, F - 1, F, (u, v, y) -> y == F ? p.floor() : u <= 2 && sv.wall() == 0 ? p.wallBack() : null);
+        local(g, 3, a0, -1, 1, F + 1, F + 5, (u, v, y) -> y == F + 5 && v != 0 ? null : Mat.AIR);
+        block(g.x(a0 + 5, 0), F + 8, g.z(a0 + 5, 0), p.light());
+        gateWall(sv.name() + "_shadow_door", zn, g, 1, F, false, 5, MechKind.SUNDIAL_DOOR, sv.gate(), sv.count());
+        // in front of the gate, as the halls' gallery openings: a pilaster each side on a plinth, a round arch of
+        // voussoirs over the doorway springing from them with a keystone, a cornice of upside-down stairs across the
+        // top and a stepped crown over the keystone
+        Dir out = sv.facing();
+        local(g, 0, 0, -4, 4, F + 1, F + 12, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            Dir side = g.alongV(v > 0 ? 1 : -1);
+            if (av == 4 && h <= 8) return h == 1 ? p.wallBack() : h == 8 ? p.band() : p.trim();
+            if (av == 3 && h == 1) return stair(false, side, false);
+            double r = Math.hypot(v, h - 4);
+            if (h >= 4 && h <= 8 && r >= 2.5 && r < 3.6) return v == 0 ? p.band() : p.trim();
+            if (h == 9) return stair(true, out.opposite(), true);
+            if (h == 10 && av <= 2) return av == 2 ? stair(false, side.opposite(), false) : p.trim();
+            if (h == 11 && av == 0) return p.band();
+            return null;
+        });
+        for (int v : new int[]{-3, 3}) pod(g.x(a1 - 1, v), F + 1, g.z(a1 - 1, v), sv.facing());
     }
 
     /** Once everything stands: each collector's 3 x 3 x 3 cleared of plants, and its secret room cut. */
@@ -894,6 +1008,12 @@ public final class LabyrinthLayout {
         for (ShadowCollector c : SHADOW_COLLECTORS) {
             add(c.x() - 1, c.floor() + 1, c.z() - 1, c.x() + 1, c.floor() + 3, c.z() + 1, (x, y, z) -> Mat.AIR);
             if (c.door() != 0) secretGate(c);
+        }
+        // the vaults' doorways, gate to room, kept clear of the plants grown over everything
+        for (ShadowVault v : SHADOW_VAULTS) {
+            Frame g = new Frame(v.x(), v.z(), v.facing().opposite());
+            for (int u = 1; u <= 3 + v.wall(); u++) for (int w = -1; w <= 1; w++) for (int h = 1; h <= 5; h++)
+                if (h < 5 || w == 0) force(g.x(u, w), v.floor() + h, g.z(u, w), Mat.AIR);
         }
     }
 
