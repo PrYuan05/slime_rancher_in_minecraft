@@ -603,7 +603,7 @@ public final class SlimeTraitMeshes {
             float[] anchor = {side * 4.6f, 9.8f, 1.5f};
             float[][] B = eulerBasis((float) Math.toRadians(-side * 33f), 0f,
                     (float) Math.toRadians(-side * (6f + extraTiltDeg)));
-            final float FLOP = 2.5f, WAVE = 0.12f;   // 貓耳短硬：甩得小
+            final float FLOP = 4.5f, WAVE = 0.18f;   // 貓耳短硬：甩得比兔耳小
             float[][] F = new float[n][], K = new float[n][], I1 = new float[n][];
             float[][] uF = new float[n][], uK = new float[n][], uI = new float[n][];
             for (int k = 0; k < n; k++) {
@@ -661,7 +661,7 @@ public final class SlimeTraitMeshes {
         float[][] p = TAB_TAIL_PROF;
         for (int i = 0; i <= N; i++) {
             float s = i / (float) N;
-            double pitch = Math.toRadians(26f - 18f * smooth01(0f, 1f, s) - st * 90f * s);   // 先往後上，再放平；跳躍時跟著甩
+            double pitch = Math.toRadians(26f - 18f * smooth01(0f, 1f, s) - st * 140f * s);   // 先往後上，再放平；跳躍時跟著甩
             double yaw = Math.toRadians(wag * (0.25f + 0.75f * s) * s);                      // 越靠尾尖搖越多（像鞭子）
             float cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch);
             float cy = (float) Math.cos(yaw), sy = (float) Math.sin(yaw);
@@ -955,7 +955,7 @@ public final class SlimeTraitMeshes {
         final float[] backCol = {colMain[0] * 0.98f, colMain[1] * 0.96f, colMain[2] * 0.93f};
         final float[] whiskDark = {colMain[0] * 0.97f, colMain[1] * 0.94f, colMain[2] * 0.89f};
         final float H = 9.78f;                       // 耳長（擺動用）
-        final float FLOP = 9f, WAVE = 0.45f;         // 長耳朵：甩得比較大
+        final float FLOP = 15f, WAVE = 0.6f;         // 長耳朵：甩得比較大（使用者：不夠彈）
         float spread = azDeg > 32f ? 1.1f : 0f;      // 和其他頭飾（王冠等）共用頭頂時兩耳稍微分開
         final float ZF = -0.37f, ZB = 0.86f;         // 耳朵正面、背面（SR2：z +0.03 ~ -0.07）
         final float icx = 1.95f, icy = 4.6f;         // 內耳往這個中心縮
@@ -996,7 +996,7 @@ public final class SlimeTraitMeshes {
                     float cy = cheek[1] + w[1] + (w[4] - w[1]) * t;
                     float cz = cheek[2] + w[2] + (w[5] - w[2]) * t;
                     cy += t * t * 0.35f * (float) Math.sin(bp.t() * 3.1f - t * 2.0f + side);     // 鬍鬚尖輕輕抖
-                    cy -= t * t * bp.stretch() * 3f;                                               // 跳起來往下拖、落地往上彈
+                    cy -= t * t * bp.stretch() * 5f;                                               // 跳起來往下拖、落地往上彈
                     for (int k = 0; k < SD; k++) {
                         double a = 2 * Math.PI * k / SD;
                         ring[i * SD + k] = jelly(new float[]{cx, cy + (float) Math.sin(a) * w[6] * r, cz + (float) Math.cos(a) * w[7] * r}, bp);
@@ -1019,8 +1019,8 @@ public final class SlimeTraitMeshes {
         float[] anchor = restAnchor(180f, 0.20f);
         float st = shellP.stretch();
         // 跟著身體變形；跳起來往下拖、球拉長，落地往上彈、球壓扁
-        float[] center = jelly(new float[]{anchor[0], anchor[1] - st * 2.5f, anchor[2] - 0.2f}, shellP);
-        float rh = 2.4f * (1f - st * 0.35f), rv = 2.4f * (1f + st * 0.7f);
+        float[] center = jelly(new float[]{anchor[0], anchor[1] - st * 4f, anchor[2] - 0.2f}, shellP);
+        float rh = 2.4f * (1f - st * 0.5f), rv = 2.4f * (1f + st * 1.0f);
         emitBlob(pose, vc, center, rh, rv, rh,
                 new float[]{1.0f, 0.99f, 0.94f}, COTTON_PUFF, new float[]{0.98f, 0.93f, 0.80f}, 1f, light, overlay);
     }
@@ -2733,7 +2733,7 @@ public final class SlimeTraitMeshes {
 
     /**
      * 把在「沒變形的身體」上建好的飾件頂點，照身體同一套果凍變形搬過去，整個飾件跟身體一起壓扁、拉長、晃動。
-     * 身體高度以內直接套 deform；頭頂以上（耳朵）貼著頭頂一起動，多出來的高度跟著伸縮 70%（耳朵比身體硬一點）。
+     * 身體高度以內直接套 deform；頭頂以上（耳朵）貼著頭頂一起動，多出來的高度跟著伸縮 85%（耳朵比身體硬一點）。
      */
     static float[] jelly(float[] p, SlimeBodyMesh.Params bp) {
         float[] out = new float[3];
@@ -2741,7 +2741,7 @@ public final class SlimeTraitMeshes {
         if (p[1] <= top) { SlimeBodyMesh.deform(p, bp, out); return out; }
         SlimeBodyMesh.deform(new float[]{p[0], top, p[2]}, bp, out);
         float hm = (1 + bp.stretch()) / (1 + SlimeBodyMesh.VOL * bp.sag());
-        out[1] += (p[1] - top) * (1 + (hm - 1) * 0.7f);
+        out[1] += (p[1] - top) * (1 + (hm - 1) * 0.85f);
         return out;
     }
 
