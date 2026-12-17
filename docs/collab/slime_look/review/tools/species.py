@@ -51,7 +51,9 @@ SPECIES = {
     'rad': [body(col=(120, 255, 90))],
     'crystal': [body(col=(240, 240, 250)), ('晶刺', 'crystals_spine_LOD0.glb', C['spike'], I)],
     'hunter': [body(col=(150, 150, 160)), ('耳朵', 'hunter_ears_LOD0.glb', C['ear'], I), ('尾巴', 'hunter_tail_LOD0.glb', C['tail'], I)],
-    'fire': [body(col=(255, 120, 40))],
+    # Fire：SR2 沒有 Fire 專屬的身體模型。使用者確認過 Fire 跟 Puddle 一樣是液態水窪（#188），
+    # SR2 金像也是 Puddle 的扁帽形＋頭頂一撮火，所以用 Puddle 的身體比。火焰沒有模型，不比。
+    'fire': [('身體', 'slime_puddle_LOD0.glb', (255, 120, 40), trs((0, -0.34, 0)))],
     'quantum': [body(col=(130, 220, 230))],
     'dervish': [body(col=(160, 120, 230)), ('旋轉環', 'dervishRing_LOD0.glb', C['ring'], trs((0, 0.5, 0), rx=20))],
     'tangle': [body(col=(110, 200, 110)), ('頭頂花', 'tangleFlower_LOD0.glb', C['flower'], trs((0, 0.94, 0)))],
@@ -66,6 +68,10 @@ SPECIES = {
     'lucky': [body(col=(240, 240, 245)), ('耳朵(Tabby)', 'tabby_ears_LOD0.glb', C['ear'], I),
               ('金幣', 'luckycat_coin_LOD0.glb', C['coin'], trs((0, 1.0, 0.08), rx=70))],   # 照圖示：立在頭頂、略往前傾
 }
+
+# 審核圖「檔案」那行的附註（沒寫的照預設：有變換的寫「位置照骨架推測」）
+FILE_NOTE = {'puddle': '（整組下移貼地）', 'yolky': '（整組下移貼地）',
+             'fire': '（SR2 沒有 Fire 專屬模型，用 Puddle 的；整組下移貼地）'}
 
 # 有 SR2 金色雕像的（姿勢不同，只當第二參考）
 STATUE = {
