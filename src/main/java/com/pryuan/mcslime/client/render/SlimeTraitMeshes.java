@@ -1205,37 +1205,70 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    // SR2 LF_angler_topfin／sidefins：每片鰭是一片彎的葉子（根埋進身體）。
+    // {根 xyz, 彎曲控制點 xyz, 尖 xyz, 最大半寬, 最大半厚, 寬方向 xyz}（沒變形的身體單位，前方 −z，已除以橫向縮放 1.05）
+    private static final float[][] ANGLER_TOPFIN = {
+            {0f, 10.6f, -2.7f,   0f, 13.62f, -1.75f,   0f, 13.75f, 1.40f,   1.20f, 0.64f,   0f, -0.77f, 0.64f},   // 前片
+            {0f, 11.6f, -0.75f,  0f, 12.10f,  2.15f,   0f, 13.40f, 4.45f,   1.68f, 0.90f,   0f, -0.95f, 0.31f}};  // 後片（較大）
+    private static final float[][] ANGLER_SIDEFIN = {   // 左邊（−x）；右邊鏡射
+            {-3.46f, 3.34f, -2.27f,  -5.4f, 3.25f, -0.2f,   -6.90f, 3.55f, 2.14f,   1.12f, 0.62f,   0.33f, 0.93f, 0.18f},
+            {-4.87f, 3.93f, -0.84f,  -5.7f, 4.25f,  0.6f,   -6.23f, 4.53f, 2.01f,   0.77f, 0.50f,  -0.55f, -0.83f, -0.08f}};
+    // 葉形半徑（相對最大值），沿鰭長 0 → 1
+    private static final float[][] ANGLER_LEAF_PROFILE = {
+            {0.00f, 0.25f}, {0.10f, 0.55f}, {0.25f, 0.85f}, {0.45f, 1.00f}, {0.65f, 0.92f},
+            {0.82f, 0.68f}, {0.93f, 0.40f}, {1.00f, 0.00f}};
+
     private static void emitAnglerDorsalFin(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                             boolean shiftBack, float[] finCol, int light, int overlay) {
-        // 沿頭頂中線從前到後的 3 瓣圓弧背鰭（顏色隨主體底色調和！）
-        float[] colHi = lighten(finCol, 0.16f);
-        float[] colDk = darken(finCol, 0.72f);
-        float zOff = shiftBack ? 1.8f : 0.2f;
-        float[][] lobes = {
-                {zOff - 1.1f, 3.65f, 1.55f, -14f}, // 前主瓣（最高）
-                {zOff + 1.1f, 3.20f, 1.45f,  12f}, // 中瓣
-                {zOff + 2.9f, 2.35f, 1.15f,  34f}, // 後小瓣
-        };
-        float[] topAnchor = surfaceAnchor(180f, 0.97f, shellP);
-        for (float[] l : lobes) {
-            float[] orig = {topAnchor[0], topAnchor[1] - 0.85f, topAnchor[2] + l[0]};
-            float[][] b = eulerBasis(0f, (float) Math.toRadians(l[3]), 0f);
-            emitTaperedBox(pose, vc, orig, b, 0.44f, l[2], 0.24f, l[2] * 0.52f, l[1],
-                    finCol, colHi, colDk, light, overlay);
-        }
+        float zOff = shiftBack ? 1.6f : 0f;   // 和頭頂飾件（Honey 等）融合時往後讓
+        for (float[] f : ANGLER_TOPFIN) emitAnglerLeaf(pose, vc, shellP, f, 1, zOff, 0.7f, finCol, 0.6f, 0.2f, light, overlay);   // +0.7：我們的身體靜止時比 SR2 矮
     }
 
     private static void emitAnglerPectoralFins(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float[] finCol, int light, int overlay) {
-        float[] colHi = lighten(finCol, 0.16f);
-        float[] colDk = darken(finCol, 0.72f);
-        for (int side : new int[]{-1, 1}) {
-            float[] a = surfaceAnchor(side * 104f, 0.18f, shellP);
-            a[0] -= side * 0.45f;
-            float[][] b = eulerBasis((float) Math.toRadians(side * 22f), 0f, (float) Math.toRadians(-side * 74f));
-            emitTaperedBox(pose, vc, a, b, 0.40f, 1.15f, 0.24f, 0.72f, 2.55f,
-                    finCol, colHi, colDk, light, overlay);
+        for (int side : new int[]{-1, 1})
+            for (float[] f : ANGLER_SIDEFIN) emitAnglerLeaf(pose, vc, shellP, f, side, 0f, 0f, finCol, 0.8f, 0.35f, light, overlay);
+    }
+
+    /** 一片彎葉形鰭：沿二次 Bézier 中心線，橫切面是橢圓（寬方向＝f 的寬方向、厚方向＝切線×寬方向），根暗尖亮。 */
+    private static void emitAnglerLeaf(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, float[] f,
+                                       int side, float zOff, float yOff, float[] finCol, float flop, float wave, int light, int overlay) {
+        final int NJ = 10;
+        float sx = side < 0 ? 1f : -1f;   // 資料是左邊（−x）；side=+1 鏡射到右邊。頂鰭 x≈0，side 傳 1 時鏡射也一樣
+        if (f[0] == 0f && f[6] == 0f) sx = 1f;
+        int ni = ANGLER_LEAF_PROFILE.length;
+        float[][][] P = new float[ni][NJ][];
+        float[][] C = new float[ni][];
+        float[][] col = new float[ni][];
+        float[] cRoot = darken(finCol, 0.80f), cTip = lighten(finCol, 0.22f);
+        float[] wd = {f[11] * sx, f[12], f[13]};
+        for (int i = 0; i < ni; i++) {
+            float t = ANGLER_LEAF_PROFILE[i][0], k = ANGLER_LEAF_PROFILE[i][1];
+            float u = 1 - t;
+            float[] c = new float[3], d = new float[3];
+            for (int a = 0; a < 3; a++) {
+                c[a] = u * u * f[a] + 2 * u * t * f[3 + a] + t * t * f[6 + a];
+                d[a] = 2 * u * (f[3 + a] - f[a]) + 2 * t * (f[6 + a] - f[3 + a]);
+            }
+            c[0] *= sx; d[0] *= sx; c[2] += zOff; c[1] += yOff * t;
+            float[] tg = SlimeBodyMesh.norm(d[0], d[1], d[2]);
+            float dw = wd[0] * tg[0] + wd[1] * tg[1] + wd[2] * tg[2];
+            float[] w = SlimeBodyMesh.norm(wd[0] - dw * tg[0], wd[1] - dw * tg[1], wd[2] - dw * tg[2]);
+            float[] th = {tg[1] * w[2] - tg[2] * w[1], tg[2] * w[0] - tg[0] * w[2], tg[0] * w[1] - tg[1] * w[0]};
+            float hw = f[9] * k, ht = f[10] * k;
+            for (int j = 0; j < NJ; j++) {
+                float ang = j * (float) (2.0 * Math.PI / NJ);
+                float cw = (float) Math.cos(ang) * hw, st = (float) Math.sin(ang) * ht;
+                float[] p = {c[0] + cw * w[0] + st * th[0], c[1] + cw * w[1] + st * th[1], c[2] + cw * w[2] + st * th[2]};
+                flex(p, t, side, shellP, flop, wave);
+                P[i][j] = jelly(p, shellP);
+            }
+            float[] cp = c.clone();
+            flex(cp, t, side, shellP, flop, wave);
+            C[i] = jelly(cp, shellP);
+            col[i] = t < 0.5f ? mix(cRoot, finCol, t / 0.5f) : mix(finCol, cTip, (t - 0.5f) / 0.5f);
         }
+        emitRingGrid(pose, vc, P, C, col, light, overlay);
     }
 
     // SR2 LF_angler_tail：三片水滴形長鰭從身體後下方同一點往後散開（(前方距離, 高)；根 → 尖）
