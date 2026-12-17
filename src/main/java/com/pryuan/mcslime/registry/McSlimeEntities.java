@@ -218,11 +218,11 @@ public final class McSlimeEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
             ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
-                    b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
+                    b -> b.sized(0.75F, 0.75F).clientTrackingRange(10));   // 碰撞箱＝身體 0.75 格 × Attributes.SCALE（getDimensions 會再乘 getScale，這裡不要先放大）
 
     public static final DeferredHolder<EntityType<?>, EntityType<GordoSlimeEntity>> GORDO_SLIME =
             ENTITIES.registerEntityType("gordo_slime", GordoSlimeEntity::new, MobCategory.CREATURE,
-                    b -> b.sized(2.4F, 2.4F).clientTrackingRange(10));
+                    b -> b.sized(0.75F, 0.75F).clientTrackingRange(10));   // 碰撞箱＝身體 0.75 格 × Attributes.SCALE（getDimensions 會再乘 getScale，這裡不要先放大）
 
     public static final DeferredHolder<EntityType<?>, EntityType<TarrSlimeEntity>> TARR_SLIME =
             ENTITIES.registerEntityType("tarr_slime", TarrSlimeEntity::new, MobCategory.MONSTER,

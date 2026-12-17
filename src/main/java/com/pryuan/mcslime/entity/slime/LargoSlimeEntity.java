@@ -45,7 +45,7 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
     public static AttributeSupplier.Builder createLargoAttributes() {
         return BaseSlimeEntity.createSlimeAttributes()
                 .add(Attributes.MAX_HEALTH, 36.0D)
-                .add(Attributes.SCALE, 1.85D);
+                .add(Attributes.SCALE, 1.85D * BaseSlimeEntity.BODY_SCALE);
     }
 
     @Override
