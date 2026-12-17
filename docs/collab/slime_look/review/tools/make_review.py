@@ -4,7 +4,11 @@
 #       舊版（#174）相機少算飛行的 ×1.1、比例 0.74：SR2 零件尺寸（格）少約 11%，疊圖上下偏約 0.8 格。
 #       我們身體靜止時寬比高多約 10%（#181 微扁），改用身體高校正會得 ≈0.74；所以「格」數有 ±5% 的定義差。
 #       身體倍率：環境變數 MCSLIME_REVIEW_BODY_SCALE，預設 1.25（BaseSlimeEntity.BODY_SCALE，#181 起）；#181 以前的截圖設 1。
-#       我們的輪廓＝截圖減掉「28 隻同角度截圖的逐像素中位數」（＝空背景）。
+#       我們的輪廓＝截圖減掉空背景。空背景從同角度 28 張截圖裡「沒被史萊姆蓋到」的像素拼出來（見下面「背景板」）。
+#       #187 以前用 28 張的逐像素中位數，再把「其他每隻都蓋住」的像素直接算前景：比別隻矮的物種（Puddle、Fire）
+#       頭頂上方整片被算成「我們多出來」（上 +3.4～+4.0 是假的，#188 發現）。
+#       限制：trait_look 把同種的 Gordo 放在身後 14 格，正面相機看得到它從頭頂後面冒出來（一般高度約 +0.5 格，
+#       比 Gordo 頂矮的 Puddle、Fire、Yolky、Saber 整個露出來），所以正面的「上」偏高。要在拍照那邊改（Gordo 晚點生）。
 #       身體內部的補洞（顏色和背景太像時）只補在我們自己輪廓的凸包裡；#174 版整塊補，SR2 身體比我們大的地方
 #       （Puddle、Yolky 的裙擺，Batty 身體自帶的耳朵，Gold 的水滴尖）會被當成我們也有。
 import sys, os, json
@@ -45,26 +49,102 @@ def shot(sp, v):
     return np.asarray(Image.open(p).convert('RGB')).astype(np.int16) if os.path.exists(p) else None
 
 
-# ---- 背景板：同角度所有物種截圖的逐像素中位數 ----
-# 背景：雲會飄，所以每隻用「拍攝時間最近、而且那個像素不是前景」的別隻截圖（物種照列舉順序拍，每隻隔 4.5 秒）。
-# 先用中位數粗抓每張的前景（放大 6 像素），再逐像素往前後找最近的乾淨截圖。全被蓋住的像素（身體中心）直接算前景。
-BG, COVER = {}, {}
+# ---- 背景板 ----
+# 同一個角度的 28 張截圖，沒被史萊姆蓋到的像素幾乎一模一樣（沙地、天空不動，最多差 3～6；雲會慢慢飄，拍攝時間相近的幾張一樣），
+# 被蓋到的是各物種不同的顏色。做法：
+# 1. 兩兩比 3×3 小塊（RGB 最大差 ≤ 8）。一半以上的張數都一致、和畫面外圍連通的像素＝一定是背景（含大家共有的影子），
+#    每列（±1 列）收集它們的顏色＝這一列的背景顏色表。
+# 2. 某張的某個像素「跟另一張一致、顏色在那一列的背景顏色表裡、和畫面外圍連通」＝那張在那裡是背景（EST）。
+#    顏色表擋掉顏色相近的兩隻（Honey 和 Gold、Phosphor 和 Quantum）身體互相一致；連通擋掉身體裡碰巧同色的眼睛、反光。
+# 3. 每隻的背景：拍攝時間最近（物種照列舉順序拍，每隻隔 4.5 秒）、那個像素是背景的別張。
+# 4. 沒有任何別張是背景的像素（UNKNOWN：身體中心，或只有一隻沒被蓋到的地方，例如 Puddle 正面頭頂上、
+#    Fire 的火焰和 Yolky 的蛋黃都擋住的那塊）沒辦法逐像素比，改查同一列的背景顏色表（這張只取各像素最亮的背景值，不含影子）：
+#    查得到＝背景。BG 在這些像素只是周圍模糊內插，給畫圖用。
+# MAJ：別張一半以上在這裡不是背景（多半被身體蓋住）。our_mask 用來補顏色和背景太像的身體。
+AGREE = 8   # 兩張算「一樣」的門檻（RGB 最大差）
+PQ, PB = 6, 43   # 背景顏色表：RGB 每 6 一格（43 格），查的時候含相鄰格（容差 6～12）
+BG, UNKNOWN, EST, MAJ, PAL = {}, {}, {}, {}, {}
+
+
+def color_key(c):
+    c = np.asarray(c).astype(np.int64) // PQ
+    return (c[..., 0] * PB + c[..., 1]) * PB + c[..., 2]
+
+
+def with_neighbors(keys):
+    r, g, b = keys // (PB * PB), keys // PB % PB, keys % PB
+    out = [((np.clip(r + i, 0, PB - 1) * PB + np.clip(g + j, 0, PB - 1)) * PB + np.clip(b + k, 0, PB - 1))
+           for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
+    return np.unique(np.concatenate(out))
+
+
+def row_palettes(keys, mask):
+    """keys、mask：(..., H, W)。每列收集 ±1 列裡 mask 像素的顏色（含相鄰格）。"""
+    return [with_neighbors(np.unique(keys[..., max(y - 1, 0):y + 2, :][mask[..., max(y - 1, 0):y + 2, :]]))
+            for y in range(keys.shape[-2])]
+
+
+def in_palette(keys, pal):
+    return np.stack([np.isin(keys[y], pal[y]) for y in range(keys.shape[0])])
+
+
+def keep_border(m):
+    lab, _ = ndimage.label(m)
+    e = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    return np.isin(lab, e[e > 0])
+
+
+def inpaint(img, known):
+    """known 以外的像素用周圍已知像素模糊內插（高斯由小到大，小的填得到就用小的）。"""
+    out = img.astype(float); todo = ~known
+    for s in (2, 4, 8, 16, 32, 64, 128):
+        if not todo.any():
+            break
+        kw = ndimage.gaussian_filter(known.astype(float), s)
+        ok = todo & (kw > 0.02)
+        for c in range(3):
+            kv = ndimage.gaussian_filter(np.where(known, out[..., c], 0.0), s)
+            out[..., c][ok] = kv[ok] / kw[ok]
+        todo &= ~ok
+    if todo.any():
+        out[todo] = out[known].mean(0) if known.any() else 0
+    return out
+
+
 for v in CAMS:
     sps = [sp for sp in ALL if shot(sp, v) is not None]
-    stack = np.stack([shot(sp, v) for sp in sps]).astype(np.int16)
-    med = np.median(stack, 0)
-    fg = np.stack([ndimage.binary_dilation(ndimage.binary_fill_holes(np.abs(stack[i] - med).max(-1) > 40), iterations=8) for i in range(len(sps))])
-    cnt = fg.sum(0)
+    stack = np.stack([shot(sp, v) for sp in sps])
+    n = len(sps)
+    keys = color_key(stack)
+    agree = np.zeros(stack.shape[:3], bool)
+    for i in range(n):
+        for j in range(i + 1, n):
+            a = ndimage.maximum_filter(np.abs(stack[i] - stack[j]).max(-1), size=3) <= AGREE
+            agree[i] |= a; agree[j] |= a
+    sure = keep_border(agree.sum(0) * 2 >= n)
+    pal_sure = row_palettes(keys, agree & sure)
+    est = np.stack([keep_border(agree[i] & in_palette(keys[i], pal_sure)) for i in range(n)])
+    nest = est.sum(0)
+    bright = np.where(est, stack.sum(-1), -1)
+    clean = np.take_along_axis(stack, bright.argmax(0)[None, ..., None], 0)[0]
+    PAL[v] = row_palettes(color_key(clean), est.any(0))
+    del bright, agree, keys
     for i, sp in enumerate(sps):
-        COVER[(sp, v)] = (cnt - fg[i]) >= len(sps) - 1   # 其他每一隻都蓋住的像素（身體中心）→ 這隻也算前景
-        bg = np.zeros_like(stack[i]); done = np.zeros(fg.shape[1:], bool)
-        for k in range(1, len(sps)):
+        bg = np.zeros_like(stack[i]); done = np.zeros(est.shape[1:], bool)
+        for k in range(1, n):
             for j in (i - k, i + k):
-                if 0 <= j < len(sps):
-                    ok = ~fg[j] & ~done
+                if 0 <= j < n:
+                    ok = est[j] & ~done
                     bg[ok] = stack[j][ok]; done |= ok
-        bg[~done] = med[~done].astype(np.int16)
-        BG[(sp, v)] = bg
+        BG[(sp, v)] = inpaint(bg, done)
+        UNKNOWN[(sp, v)] = ~done
+        EST[(sp, v)] = est[i]
+        MAJ[(sp, v)] = (nest - est[i]) * 2 <= n - 1
+
+
+def horizon_row(v):
+    """地平線在畫面第幾列（相機往下看 pitch 度；上方視角看不到地平線，是負的）。"""
+    return H / 2 - (H / 2) / np.tan(np.radians(FOV) / 2) * np.tan(np.radians(CAMS[v][2]))
 
 
 def our_mask(sp, v, near):
@@ -75,9 +155,24 @@ def our_mask(sp, v, near):
     cs_i = im / (im.sum(-1, keepdims=True) + 1); cs_b = bg / (bg.sum(-1, keepdims=True) + 1)
     ratio = (im.sum(-1) + 1) / (bg.sum(-1) + 1)
     shadow = (np.abs(cs_i - cs_b).max(-1) < 0.03) & (ratio < 0.97) & (ratio > 0.3)
-    m = ((d > 28) & ~shadow) | COVER[(sp, v)]
+    # 影子只會落在地面：地平線以上（天空、雲）不套，不然灰色的耳朵擋在白雲前會被當成影子（Tabby 的耳朵尖）
+    shadow[:max(0, int(np.ceil(horizon_row(v))) + 2)] = False
+    unk = UNKNOWN[(sp, v)]
+    m = (d > 28) & ~shadow
+    # 別隻多半都蓋住、這張又不跟任何一張一樣（不是背景）的像素：跟背景差一點（模糊後 > 12）就算我們的。
+    # 補白身體對白雲、深色底部對影子這種顏色太像的地方；比別隻矮的物種頭頂上方是沙地／天空，會跟別張一樣（EST），不受影響。
+    db = np.abs(ndimage.gaussian_filter(im, (1.5, 1.5, 0)) - ndimage.gaussian_filter(bg, (1.5, 1.5, 0))).max(-1)
+    m |= MAJ[(sp, v)] & ~EST[(sp, v)] & (db > 12)
+    # 沒有別張可比的像素：查同一列的背景顏色表，查不到才算我們的
+    m &= ~unk
+    ys, xs = np.nonzero(unk & ~EST[(sp, v)])
+    kq = color_key(im[ys, xs]); hit = np.zeros(len(ys), bool)
+    for y in np.unique(ys):
+        sel = ys == y
+        hit[sel] = np.isin(kq[sel], PAL[v][y])
+    m[ys[~hit], xs[~hit]] = True
     m = ndimage.binary_opening(m, iterations=1)
-    m = ndimage.binary_opening(m, structure=np.ones((7, 1), bool)) | COVER[(sp, v)]   # 去掉地平線那種很扁的橫條
+    m = ndimage.binary_opening(m, structure=np.ones((7, 1), bool))   # 去掉地平線那種很扁的橫條
     lab, n = ndimage.label(m)
     if n == 0:
         return m
@@ -289,7 +384,7 @@ def build(sp):
         d.text((tx + 90, yy), f'{sz[0]:5.1f}  {sz[1]:5.1f}  {sz[2]:5.1f}   {hi[1]:5.1f}', font=f14, fill=(230, 230, 230)); yy += 20
     d.text((tx, yy + 6), f'檔案：', font=f12, fill=(160, 160, 160)); yy += 22
     for lab, fn, col, M in S.SPECIES[sp]:
-        note = '' if M is None else ('（整組下移貼地）' if sp in ('puddle', 'yolky') else '（位置照骨架推測）')
+        note = S.FILE_NOTE.get(sp) or ('' if M is None else '（位置照骨架推測）')
         d.text((tx, yy), f'{lab}: {fn}' + note, font=f12, fill=(160, 160, 160)); yy += 16
     # 右：我們 5 個角度
     y2 = 440
