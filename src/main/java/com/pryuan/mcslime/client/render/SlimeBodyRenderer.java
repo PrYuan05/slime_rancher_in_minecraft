@@ -41,6 +41,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     private static boolean debugHoldLand = false;
     private static boolean debugSnapFace = false;
 
+    /**
+     * 客戶端的 onGround 只在收到移動封包時更新：靜止不動（NoAI、展示用、站著發呆）的史萊姆會一直被當成在空中，
+     * 身體就一直是空中拉長的樣子。所以垂直沒在動、腳下 0.06 格內有碰撞時，也算在地面。
+     */
+    static boolean isGrounded(BaseSlimeEntity entity) {
+        if (entity.onGround()) return true;
+        if (Math.abs(entity.getY() - entity.yo) > 1.0E-3) return false;
+        return !entity.level().noCollision(entity, entity.getBoundingBox().move(0.0D, -0.06D, 0.0D));
+    }
+
     public static void debugSetHoldLand(BaseSlimeEntity entity, boolean hold) {
         debugHoldLand = hold;
         if (hold) {
@@ -158,10 +168,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             if (debugHoldLand) {
                 holder.anim.land();
             } else {
-                holder.anim.update(dt, entity.onGround());
+                holder.anim.update(dt, isGrounded(entity));
             }
             state.shellParams = holder.anim.shell();
             state.coreParams = holder.anim.core();
+            if (state.shellParams.stretch() > 0 && !entity.level().noCollision(entity, entity.getBoundingBox().expandTowards(0.0D, 0.25D * entity.getBbHeight(), 0.0D))) {
+                // 頭頂貼著天花板時不往上拉長（不然會穿進天花板），改成被頂住的扁一點
+                SlimeBodyMesh.Params sp = state.shellParams, cp = state.coreParams;
+                state.shellParams = new SlimeBodyMesh.Params(sp.sag() + 0.5F * sp.stretch(), 0.0F, sp.ground(), sp.t(), sp.wobble());
+                state.coreParams = new SlimeBodyMesh.Params(cp.sag() + 0.5F * Math.max(cp.stretch(), 0.0F), Math.min(cp.stretch(), 0.0F), cp.ground(), cp.t(), cp.wobble());
+            }
             state.bodySquash01 = holder.anim.squash01();
         }
         state.bodyFrame = holder.frame;

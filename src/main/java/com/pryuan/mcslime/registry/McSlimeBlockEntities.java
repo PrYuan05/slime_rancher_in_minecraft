@@ -216,5 +216,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity>> SHADOW_PLORT_COLLECTOR =
+            BLOCK_ENTITIES.register("shadow_plort_collector", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity::new,
+                    McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

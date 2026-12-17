@@ -74,7 +74,7 @@ public class GordoSlimeEntity extends Mob {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 200.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
-                .add(Attributes.SCALE, 3.2D);
+                .add(Attributes.SCALE, 3.2D * BaseSlimeEntity.BODY_SCALE);
     }
 
     @Override

@@ -504,6 +504,23 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             if (st.is(McSlimeBlocks.LABYRINTH_PIPE_TROUGH.get()))
                 chunk.setBlockState(pos, st.setValue(com.pryuan.mcslime.block.LabyrinthPipeTroughBlock.COLLAR, true));
         }
+        // the brass fittings on the 2 x 2 pipes (caps, grates, wall flanges): into air, or over the pipe's own block for
+        // a flange's sleeve
+        for (LabyrinthLayout.PipeFitting f : layout.pipeFittings()) {
+            if (f.x() - bx < 0 || f.x() - bx > 15 || f.z() - bz < 0 || f.z() - bz > 15) continue;
+            BlockState here = chunk.getBlockState(pos.set(f.x(), f.y(), f.z()));
+            if (!openAir(mats, f.x() - bx, f.y(), f.z() - bz) && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
+            if (!here.isAir() && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
+            Block b = switch (f.kind()) {
+                case CAP -> McSlimeBlocks.LABYRINTH_PIPE_CAP.get();
+                case GRATE -> McSlimeBlocks.LABYRINTH_PIPE_GRATE.get();
+                case FLANGE -> McSlimeBlocks.LABYRINTH_PIPE_FLANGE.get();
+            };
+            chunk.setBlockState(pos, b.defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.AXIS, Direction.Axis.values()[f.axis()])
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.POSITIVE, f.positive())
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.PART, f.part()));
+        }
     }
 
     /**
@@ -880,6 +897,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
             case GORDO -> throw new IllegalStateException("a Gordo is an entity");
             case GIGI -> throw new IllegalStateException("Gigi is an entity");
+            // SR2's Shadow Plort collector: the middle of its 3 x 3 x 3, its dial along its facing
+            case SHADOW_COLLECTOR -> McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING, dir(m.facing()));
             // L6: a cell of the Sky's wheel window door, bronze or a pane of the Sky's glass
             case WHEEL_DOOR -> McSlimeBlocks.LABYRINTH_WHEEL_DOOR.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.LabyrinthWheelDoorBlock.GLASS, "glass".equals(m.data()));
@@ -895,6 +915,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
         }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        else if (be instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity collector) collector.configure(m.id(), m.count(), m.data());
         else if (be instanceof com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity wheel) wheel.setGateId(m.id());   // L6
         else if (be instanceof PlortStatueBlockEntity statue) {
             // data: species|part|part1,part2,...

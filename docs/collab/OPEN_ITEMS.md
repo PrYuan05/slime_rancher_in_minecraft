@@ -23,6 +23,25 @@
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。
 - **拍照的時鐘開關**：`labyrinth_l1` 的 L6 鏡頭不吃 `MCSLIME_SL_TIME`；要加的話在 L6_SHOTS 路徑讀它。
 - **其他玩家的跳躍和落地聲**：沒有實作，只有本人聽得到。
+- **迷宮 Shadow plort 收集器（還沒放的 18 個）**：SR2 場景檔有 25 個 `ShadowPlortDial`，其中 3 扇是門、22 個是收集器。已放 4 個：熔岩 PottedLavaPlants、水道 GoldTeleporter、熔岩和溫室的暗門各 1。下面這些等條件滿足再補（座標是 SR2 場景座標）：
+  - 等使用者決定要不要做通用藍圖系統（SR2 給的是藍圖，我們的升級是在精煉廠直接做）：
+    - TankBooster：StrandEntrance（132,47,−907，SecretGateA 底下）、ValleyEntrance_B（−1076,67,−1081）。
+    - HeartModule：ValleyEntrance（−275,49,−1367）。
+    - Regenerator：Dreamland_C（−102,201,−552）。
+  - 等物品做出來（我們還沒有）：
+    - WallLighting：StrandEntrance（375,54,−788）。
+    - PowerCore：StrandEntranceMain_B（−579,37,−1538）。
+    - Aquarium：StrandEntranceMain_B（−693,80,−1572）。
+    - LavaFountain：ValleyEntrance（−271,87,−1310）。
+    - AncientPurpleOak：Dreamland（−556,155,−696）。
+    - GoldTwistedTree：Dreamland_B（−147,186,−924）。
+    - PowerInjector：Dreamland_B（−162,150,−1115）。
+    - StabilizerFlag：Dreamland_B（−346,155,−1079）。
+    - AnglerFountain：Hub_B（−483,104,−1130）。
+    - YoungCedaroak：Hub_C（−756,99,−1182）。
+  - 等光影 session 的藍圖物品 `mcslime:grey_labyrinth_portal_blueprint` 合進 main：GreyLabyrinthPortal，Hub_C（−955,121,−1223），放水道。
+  - 溫室還差 3 個暗門收集器（Terrarium_FoyerGazebo 1、JungleGlacier 2）：目前的溫室布局找不到夠厚的牆可以挖暗房，下一個 PR 一起處理。
+- **迷宮 Shadow 門還差 2 扇（SR2 3 扇門裡的另外兩扇）**：溫室 JungleGlacier 那扇（−431,136,−1481）、Hub 那扇（−301,64,−941，Hub 對應我們的水道中央）。下一個 PR 做。
 
 ## 沒驗證到
 - **泥土類腳步聲**：在遊戲裡沒實際播到。
