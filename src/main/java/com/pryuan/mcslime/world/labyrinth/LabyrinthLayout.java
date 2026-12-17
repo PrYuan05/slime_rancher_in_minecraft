@@ -413,6 +413,195 @@ public final class LabyrinthLayout {
     public List<int[]> pipeCollars() { return Collections.unmodifiableList(pipeCollars); }
 
     /**
+     * The brass fittings on the 2 x 2 pipes (SR2's three commonest round pipe fittings in the labyrinth's scenes, counted
+     * from sr2_resource zoneLab*: labyPipeDecoCap_01 324, labyPipeGrate_01/02 138, labyPipeConnectorWall_01/02 143;
+     * user: 「加入更多裝飾性方塊 ... 古銅圓水閘這類的裝飾」): a domed cap on a pipe's blind end, a round grate on its
+     * open mouth, and a round flange on the wall where it goes in.
+     */
+    public enum FittingKind { CAP, GRATE, FLANGE }
+
+    /**
+     * One block of a pipe fitting at (x, y, z): the pipe runs along {@code axis} (0 x, 1 y, 2 z) and the fitting stands
+     * on the plane between this block and its neighbour on the far side of {@code positive} (it reaches into this block
+     * from that plane, toward + if {@code positive}). {@code part} is the block's place in the fitting's grid round the
+     * pipe's centre line: a + 4 * b with a, b in 0..3 the block's cross-axis offsets from one below the pipe's low corner
+     * (so the pipe's own 2 x 2 is a, b in 1..2).
+     */
+    public record PipeFitting(int x, int y, int z, FittingKind kind, int axis, boolean positive, int part) {}
+
+    private volatile List<PipeFitting> pipeFittings;
+
+    /** The pipe fittings, worked out from the finished layout the first time they are asked for. */
+    public List<PipeFitting> pipeFittings() {
+        List<PipeFitting> f = pipeFittings;
+        if (f == null) synchronized (this) {
+            if (pipeFittings == null) pipeFittings = Collections.unmodifiableList(clearOfForage(buildPipeFittings(new Sampler(this))));
+            f = pipeFittings;
+        }
+        return f;
+    }
+
+    /**
+     * The fittings less any whose blocks a forage spot's footprint (LabyrinthForage: nodes, trees, crops) covers, the
+     * whole fitting at once: the forage is planned from the same layout and does not know the fittings.
+     */
+    private static List<PipeFitting> clearOfForage(List<PipeFitting> all) {
+        java.util.Set<Long> foot = new java.util.HashSet<>();
+        for (LabyrinthForage.Spot sp : LabyrinthForage.get()) {
+            int r = sp.kind().r, top = sp.kind() == LabyrinthForage.Kind.TREE ? 8 : 3;
+            for (int x = sp.x() - r; x <= sp.x() + r; x++) for (int z = sp.z() - r; z <= sp.z() + r; z++)
+                for (int y = sp.y() - 1; y <= sp.y() + top; y++) foot.add(posKey(x, y, z));
+        }
+        // a fitting is the run of its blocks with one kind, axis and plane: group them by that and the pipe's centre
+        Map<String, List<PipeFitting>> groups = new java.util.LinkedHashMap<>();
+        for (PipeFitting f : all) {
+            int a = f.part() % 4, b = f.part() / 4;
+            int[] c = {f.x(), f.y(), f.z()};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] -= a - 1;
+            c[cross[1]] -= b - 1;
+            groups.computeIfAbsent(f.kind() + ":" + f.axis() + ":" + f.positive() + ":" + c[0] + "," + c[1] + "," + c[2],
+                    k -> new ArrayList<>()).add(f);
+        }
+        List<PipeFitting> out = new ArrayList<>();
+        for (List<PipeFitting> g : groups.values())
+            if (g.stream().noneMatch(f -> foot.contains(posKey(f.x(), f.y(), f.z())))) out.addAll(g);
+        return out;
+    }
+
+    private List<PipeFitting> buildPipeFittings(Sampler s) {
+        java.util.Set<Long> taken = new java.util.HashSet<>();
+        for (PipeRun r : pipes) {
+            if (r.core()) continue;
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] c = r.at(i, a, b);
+                taken.add(posKey(c[0], c[1], c[2]));
+            }
+        }
+        for (PipeJoint j : pipeJoints)
+            for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++)
+                taken.add(posKey(j.x() + dx, j.y() + dy, j.z() + dz));
+        List<PipeFitting> out = new ArrayList<>();
+        for (PipeRun r : pipes) {
+            if (r.core()) continue;
+            // the ends: a cap on a blind end standing in the open, a grate on an open mouth
+            for (int e = 0; e < 2; e++) {
+                int end = e == 0 ? 0 : r.len() - 1, beyond = e == 0 ? -1 : r.len();
+                if (pipeOpen(s, r, end) < 2) continue;
+                // every block before a showing part of the pipe's end is open (a half-sunk pipe's cap is half sunk too)
+                boolean clear = true;
+                for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                    if (!pipeCellOpen(s, r, end, a, b)) continue;
+                    int[] c = r.at(beyond, a, b);
+                    Mat m = s.at(c[0], c[1], c[2]);
+                    if ((m != null && m != Mat.AIR) || taken.contains(posKey(c[0], c[1], c[2]))) clear = false;
+                }
+                if (!clear) continue;
+                // an open mouth, or a level pipe's end over water (an outlet, as SR2's grated pipe ends over the
+                // Waterworks' channels), takes a grate; any other blind end a cap
+                FittingKind k = r.mouth() == end || (r.axis() != 1 && overWater(s, r.at(beyond, 0, 0), GRATE_DROP))
+                        ? FittingKind.GRATE : FittingKind.CAP;
+                for (int a = 1; a <= 2; a++) for (int b = 1; b <= 2; b++) {
+                    int[] c = r.at(beyond, a - 1, b - 1);
+                    if (!pipeCellOpen(s, r, end, a - 1, b - 1)) continue;   // the half of a half-sunk pipe that shows
+                    out.add(new PipeFitting(c[0], c[1], c[2], k, r.axis(), e == 1, a + 4 * b));
+                    taken.add(posKey(c[0], c[1], c[2]));
+                }
+            }
+            // the walls it goes into: a flange on the wall's face round it, its sleeve taking the pipe's last slice there
+            // (its ends included: most runs end on a wall's face)
+            for (int i = -1; i < r.len(); i++) {
+                for (int e = 0; e < 2; e++) {
+                    int open = e == 0 ? i : i + 1, wall = e == 0 ? i + 1 : i;
+                    if (open < 0 || open >= r.len()) continue;
+                    if (pipeOpen(s, r, open) < 2 || !sliceSolid(s, r, wall)) continue;
+                    if (!flangeFits(s, r, open, wall, taken)) continue;
+                    for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
+                        int[] c = r.at(open, a - 1, b - 1);
+                        boolean sleeve = a >= 1 && a <= 2 && b >= 1 && b <= 2;
+                        if (sleeve && !pipeCellOpen(s, r, open, a - 1, b - 1)) continue;
+                        if (!sleeve && !flangeCell(s, r, open, wall, a, b, taken)) continue;   // half sunk in a wall beside it
+                        out.add(new PipeFitting(c[0], c[1], c[2], FittingKind.FLANGE, r.axis(), e == 0 ? false : true, a + 4 * b));
+                        taken.add(posKey(c[0], c[1], c[2]));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Every block of the run's slice {@code i} over cross offsets lo..hi (from one below the low corner) is open air and not taken. */
+    private static boolean sliceOpen(Sampler s, PipeRun r, int i, int lo, int hi, java.util.Set<Long> taken) {
+        for (int a = lo; a <= hi; a++) for (int b = lo; b <= hi; b++) {
+            int[] c = r.at(i, a - 1, b - 1);
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m != null && m != Mat.AIR) return false;
+            if (taken != null && taken.contains(posKey(c[0], c[1], c[2]))) return false;
+        }
+        return true;
+    }
+
+    static final int GRATE_DROP = 12;
+
+    /** Water within {@code drop} blocks straight under {@code c} (2 x 2 from it), with only air between. */
+    private static boolean overWater(Sampler s, int[] c, int drop) {
+        for (int dx = 0; dx < 2; dx++) for (int dz = 0; dz < 2; dz++)
+            for (int y = c[1] - 1; y >= c[1] - drop; y--) {
+                Mat m = s.at(c[0] + dx, y, c[2] + dz);
+                if (m == null || m == Mat.AIR) continue;
+                if (m == Mat.WATER || m == Mat.FALL_WATER) return true;
+                break;
+            }
+        return false;
+    }
+
+    /** Whether the pipe's own block (a, b in 0..1) in slice {@code i} is open air, so the pipe shows there. */
+    private static boolean pipeCellOpen(Sampler s, PipeRun r, int i, int a, int b) {
+        int[] c = r.at(i, a, b);
+        Mat m = s.at(c[0], c[1], c[2]);
+        return m == null || m == Mat.AIR;
+    }
+
+    /** How many of the pipe's own four blocks in slice {@code i} show (a pipe hugging a wall is half sunk in it). */
+    private static int pipeOpen(Sampler s, PipeRun r, int i) {
+        int n = 0;
+        for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) if (pipeCellOpen(s, r, i, a, b)) n++;
+        return n;
+    }
+
+    /** The pipe's own 2 x 2 in slice {@code i} is all wall. */
+    private static boolean sliceSolid(Sampler s, PipeRun r, int i) {
+        for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+            int[] c = r.at(i, a, b);
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m == null || !m.supports()) return false;
+        }
+        return true;
+    }
+
+    /** One of a flange's twelve blocks round the pipe can be laid: open and free, the wall behind it solid. */
+    private static boolean flangeCell(Sampler s, PipeRun r, int open, int wall, int a, int b, java.util.Set<Long> taken) {
+        int[] c = r.at(open, a - 1, b - 1), w = r.at(wall, a - 1, b - 1);
+        Mat m = s.at(c[0], c[1], c[2]), mw = s.at(w[0], w[1], w[2]);
+        return (m == null || m == Mat.AIR) && !taken.contains(posKey(c[0], c[1], c[2])) && mw != null && mw.supports();
+    }
+
+    /**
+     * A flange fits: at least {@link #FLANGE_MIN} of its twelve blocks round the pipe can be laid (a pipe that hugs a
+     * wall or a floor has its flange half sunk in it, as SR2's are where a pipe runs into a corner).
+     */
+    private static boolean flangeFits(Sampler s, PipeRun r, int open, int wall, java.util.Set<Long> taken) {
+        int n = 0;
+        for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
+            if (a >= 1 && a <= 2 && b >= 1 && b <= 2) continue;
+            if (flangeCell(s, r, open, wall, a, b, taken)) n++;
+        }
+        return n >= FLANGE_MIN;
+    }
+
+    static final int FLANGE_MIN = 4;
+
+    /**
      * A column of live fluid {x, z, yLo, yHi}: a spout's source in its pipe's mouth (or a statue's mouth) and the sheet
      * it pours, with what it pours into. The chunk generator schedules a fluid tick on every fluid cell in it, so the
      * fluid really flows once the chunk loads (user: 「讓岩漿與水真的會從雕像與水管出來」).

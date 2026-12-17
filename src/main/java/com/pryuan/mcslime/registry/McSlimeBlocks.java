@@ -927,6 +927,13 @@ public final class McSlimeBlocks {
     /** The open half-pipe the spouts', sluices' and statue's fluid runs in (user: 「一條圓弧水管」). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeTroughBlock> LABYRINTH_PIPE_TROUGH = BLOCKS.registerBlock("labyrinth_pipe_trough",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeTroughBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The brass fittings on the 2 x 2 pipes: a cap on a blind end, a grate on a mouth, a flange on the wall (SR2 labyPipeDecoCap / Grate / ConnectorWall). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_CAP = BLOCKS.registerBlock("labyrinth_pipe_cap",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 13, 0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_GRATE = BLOCKS.registerBlock("labyrinth_pipe_grate",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 3, 0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_FLANGE = BLOCKS.registerBlock("labyrinth_pipe_flange",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 15, 4));   // the sleeve 15 deep: never a full-collision block
     public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilyPadBlock> GIANT_LILY_PAD = BLOCKS.registerBlock("giant_lily_pad",
             p -> new com.pryuan.mcslime.block.GiantLilyPadBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.LILY_PAD).noOcclusion()));
     public static final DeferredBlock<Block> LABYRINTH_CORAL_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_coral_block",
