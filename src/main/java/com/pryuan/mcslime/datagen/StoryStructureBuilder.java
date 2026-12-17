@@ -814,9 +814,6 @@ public final class StoryStructureBuilder implements DataProvider {
                 g.set(x, y, z, y == top ? skin.top() : GordoHomes.rockAt(0x40E1L, skin, x, y, z));
             }
         }
-        // its sides stood as flat walls (the ridge is square in plan): bury them in a mound, the outer door's way in kept clear
-        mantle(g, skin, 0x40E1L, tx - 7, outer, tx + 7, inner, fy + 7, base,
-                (x, z) -> z < outer + 1 && x >= tx - 4 && x <= tx + 6);
         // the faces the doors stand in (solid round each opening, up past the tunnel's roof)
         for (int x = tx - 6; x <= tx + 6; x++) for (int y = fy; y <= fy + 7; y++) {
             g.set(x, y, inner, "mcslime:sr2_cave_wall");
@@ -848,6 +845,11 @@ public final class StoryStructureBuilder implements DataProvider {
                 {tx + 5, outer - 1}, {tx + 3, outer - 3}}, tx + 0.5, outer + 0.5, true,
                 statueNbt("phosphor", "gate:ss_honey_phosphor_outer", "phosphor", "phosphor")).getFirst();
         for (int y = base - 2; y <= base; y++) g.set(out[0], y, out[1], GordoHomes.rockAt(0x40E1L, skin, out[0], y, out[1]));
+        // the ridge's sides stood as flat walls (it is square in plan): bury them in a mound. Last, so the doors' frames,
+        // the statues and the ways in are all set already (mantle only fills what the template leaves to the world);
+        // the outer door's way in is kept clear
+        mantle(g, skin, 0x40E1L, tx - 7, outer, tx + 7, inner, fy + 7, base,
+                (x, z) -> z < outer + 1 && x >= tx - 4 && x <= tx + 6);
     }
 
     // --- 9c. SS Angler Cave (50, 78): the blue side ---
