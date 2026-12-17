@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mcslime:block/wild_tilled_soil_top",
+    "side": "mcslime:block/wild_tilled_soil_side",
+    "bottom": "minecraft:block/dirt",
+    "particle": "mcslime:block/wild_tilled_soil_side"
+  }
+}

@@ -34,6 +34,9 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WildCropPatchFeature>> WILD_CROP_PATCH =
             FEATURE_TYPES.register("wild_crop_patch", () -> WildCropPatchFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<ChickenNestFeature>> CHICKEN_NEST =
+            FEATURE_TYPES.register("chicken_nest", () -> ChickenNestFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WildFruitTreeFeature>> WILD_FRUIT_TREE =
             FEATURE_TYPES.register("wild_fruit_tree", () -> WildFruitTreeFeature.CODEC);
 
@@ -407,7 +410,12 @@ public final class McSlimeWorldgen {
         return new BlockPos(c.getX(), topY + 1, c.getZ());
     }
 
-    /** Places a small natural cluster (3-6 mature plants) of a SlimeCropBlock. */
+    /**
+     * Places a small natural cluster of a SlimeCropBlock. About half the patches are a tilled field instead (user
+     * 2026-12-18: 「地面生成蔬果時某些部分也可以做耕地」): a rectangle of {@code wild_tilled_soil}, ridges along one axis
+     * (SR2 patchCarrot01's raised rows), with ripe plants on most of it. Only on flat ground: if any cell of the rectangle
+     * is not level natural soil with room above, the patch falls back to the loose cluster.
+     */
     public record WildCropPatchFeature(Block block) implements Feature {
         public static final MapCodec<WildCropPatchFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(WildCropPatchFeature::block)
@@ -420,6 +428,7 @@ public final class McSlimeWorldgen {
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof SlimeCropBlock)) return false;
             BlockState mature = block.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE);
+            if (random.nextBoolean() && tilledField(level, random, origin, mature)) return true;
             int placed = 0;
             for (int i = 0; i < 20 && placed < 8; i++) {
                 BlockPos base = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
@@ -434,6 +443,98 @@ public final class McSlimeWorldgen {
                 }
             }
             return placed > 0;
+        }
+    }
+
+    /** A 3-5 x 3-4 tilled field at {@code origin}'s ground level with ripe plants on it; false (nothing placed) if it does not fit. */
+    static boolean tilledField(WorldGenLevel level, RandomSource random, BlockPos origin, BlockState mature) {
+        int gy = -1;
+        for (int dy = 2; dy >= -2 && gy < 0; dy--) {
+            BlockPos p = origin.above(dy);
+            if (isReplaceableAir(level, p) && isWildSoil(level.getBlockState(p.below()))) gy = p.getY() - 1;
+        }
+        if (gy < 0) return false;
+        int w = 3 + random.nextInt(3), d = 3 + random.nextInt(2);
+        if (random.nextBoolean()) { int t = w; w = d; d = t; }
+        int x0 = origin.getX() - w / 2, z0 = origin.getZ() - d / 2;
+        java.util.List<BlockPos> ground = new java.util.ArrayList<>();
+        for (int i = 0; i < w; i++) for (int k = 0; k < d; k++) {
+            BlockPos g = new BlockPos(x0 + i, gy, z0 + k);
+            BlockState st = level.getBlockState(g);
+            if (!isWildSoil(st) || st.is(Blocks.SAND) || st.is(Blocks.RED_SAND) || st.is(McSlimeBlocks.FROZEN_STONE.get())) return false;
+            if (!isReplaceableAir(level, g.above()) || !isReplaceableAir(level, g.above(2)) || isOnLandmark(level, g.above())) return false;
+            ground.add(g);
+        }
+        // ridges run along the field's long side
+        net.minecraft.core.Direction.Axis axis = w >= d ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z;
+        McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, ground, axis);
+        for (BlockPos g : ground) {
+            if (random.nextInt(5) == 0) {
+                level.setBlock(g.above(), Blocks.AIR.defaultBlockState(), 2);   // a gap here and there
+                continue;
+            }
+            level.setBlock(g.above(), mature, 2);
+            if (level.getBlockState(g.above(2)).canBeReplaced() && !level.getBlockState(g.above(2)).isAir())
+                level.setBlock(g.above(2), Blocks.AIR.defaultBlockState(), 2);    // the top of a tall-grass tuft we just cut
+        }
+        return true;
+    }
+
+    /**
+     * A wild chicken flock's nest (user 2026-12-18: 「生成雞時要有雞窩」): a 2 x 2 {@code chicken_nest} of the biome's style on
+     * flat ground, and the flock that lives at it (two or three hens of the biome's breed, sometimes a Roostro or a chick).
+     */
+    public record ChickenNestFeature(String hen, String rooster, String chick, String style) implements Feature {
+        public static final MapCodec<ChickenNestFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+                com.mojang.serialization.Codec.STRING.fieldOf("hen").forGetter(ChickenNestFeature::hen),
+                com.mojang.serialization.Codec.STRING.fieldOf("rooster").forGetter(ChickenNestFeature::rooster),
+                com.mojang.serialization.Codec.STRING.fieldOf("chick").forGetter(ChickenNestFeature::chick),
+                com.mojang.serialization.Codec.STRING.fieldOf("style").forGetter(ChickenNestFeature::style)
+        ).apply(inst, ChickenNestFeature::new));
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            com.pryuan.mcslime.block.ChickenNestBlock nest = McSlimeBlocks.CHICKEN_NEST.get();
+            BlockPos nw = null;
+            for (int t = 0; t < 6 && nw == null; t++) {
+                BlockPos c = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+                for (int dy = 2; dy >= -2; dy--) {
+                    BlockPos p = c.above(dy);
+                    if (com.pryuan.mcslime.block.ChickenNestBlock.fits(level, p) && isWildSoil(level.getBlockState(p.below()))
+                            && !isOnLandmark(level, p)) { nw = p; break; }
+                }
+            }
+            if (nw == null) return false;
+            com.pryuan.mcslime.block.ChickenNestBlock.Style st = com.pryuan.mcslime.block.ChickenNestBlock.Style.valueOf(style.toUpperCase(java.util.Locale.ROOT));
+            for (int i = 0; i < 4; i++) {   // the tall grass the nest sat in goes too
+                BlockPos up = nw.offset(i % 2, 1, i / 2);
+                if (level.getBlockState(up).canBeReplaced() && !level.getBlockState(up).isAir()) level.setBlock(up, Blocks.AIR.defaultBlockState(), 2);
+            }
+            nest.placeNest(level, nw, st);
+            spawnFlock(level, random, nw, hen, rooster, chick);
+            return true;
+        }
+    }
+
+    /** The flock at a nest whose north-west block is {@code nw}: 2-3 hens, a rooster one time in three, a chick one time in two. */
+    public static void spawnFlock(WorldGenLevel level, RandomSource random, BlockPos nw, String hen, String rooster, String chick) {
+        if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor sla)) return;
+        java.util.List<String> who = new java.util.ArrayList<>();
+        int hens = 2 + random.nextInt(2);
+        for (int i = 0; i < hens; i++) who.add(hen);
+        if (!rooster.isEmpty() && random.nextInt(3) == 0) who.add(rooster);
+        if (!chick.isEmpty() && random.nextInt(2) == 0) who.add(chick);
+        for (String id : who) {
+            var type = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse(id));
+            var e = type.create(sla.getLevel(), net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION);
+            if (!(e instanceof net.minecraft.world.entity.Mob mob)) continue;
+            mob.setPersistenceRequired();
+            mob.setPos(nw.getX() + 1.0 + (random.nextDouble() - 0.5) * 1.4, nw.getY() + 0.3, nw.getZ() + 1.0 + (random.nextDouble() - 0.5) * 1.4);
+            mob.setYRot(random.nextFloat() * 360.0F);
+            level.addFreshEntity(mob);
         }
     }
 
