@@ -64,6 +64,8 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
@@ -132,6 +134,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioChicks(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
+            } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {   /* 光影 session: Resource Detector toy */
+                server.execute(() -> setupStudioResourceDetector(server));
             } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioWhiskers(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -157,6 +161,8 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
@@ -225,7 +231,7 @@ public final class StageCaptureHelper {
             } else if ("trait_stone".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
-                server.execute(() -> setupStudioVacuum(server));   // 材質 session: ears/tail follow the jelly body (jump, land, rebound)
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: jelly body + attachments (jump, land, rebound; low ceiling + wall)
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -310,6 +316,8 @@ public final class StageCaptureHelper {
             tickStageChicks(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
+        } else if ("review_resource_detector".equals(CAPTURE_STAGE)) {
+            tickStageResourceDetector(mc, server, t);
         } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
             tickStageWhiskers(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
@@ -516,10 +524,14 @@ public final class StageCaptureHelper {
             tickStagePbTrees(mc, server, t);         // 材質 session: Powderfall SR2 trees + sun sap on them
         } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
             tickStagePbCtm(mc, server, t);           // terrain session: Powderfall connected textures (MCSLIME_CAPTURE_STAGE=pb_ctm)       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
+        } else if ("gordo_walls".equals(CAPTURE_STAGE)) {
+            tickStageGordoWalls(mc, server, t);      // terrain session: the Gordo caves' flat walls (MCSLIME_CAPTURE_STAGE=gordo_walls)
         } else if ("review_gordo_homes".equals(CAPTURE_STAGE)) {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
@@ -2472,48 +2484,57 @@ public final class StageCaptureHelper {
         }
     }
 
-    // 材質 session：飾件跟著果凍身體變形（MCSLIME_CAPTURE_STAGE=trait_jelly；MCSLIME_AUDIT_ONLY=cotton,tabby 指定物種，最多 2 種）。
-    // 兩隻並排（NoAI），先側身、再斜前各拍一輪：靜止 → 抬到空中（拉長）→ 放回地面（壓扁）→ 回彈 3 格。
+    // 材質 session：果凍身體和飾件的彈跳（MCSLIME_CAPTURE_STAGE=trait_jelly；MCSLIME_AUDIT_ONLY=cotton,tabby 指定物種，最多 2 種）。
+    // 兩隻並排（NoAI）拍三輪：側身、斜前、矮處（頭上 2 格高有石頭天花板、左邊貼牆，抬到碰天花板）。
+    // 每輪：靜止 → 抬到空中（拉長）→ 放回地面 → 落地壓扁、回彈 → 穩定。
     private static void tickStageTraitJelly(Minecraft mc, IntegratedServer server, int t) {
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
-        String[] ids = (only == null || only.isBlank()) ? new String[]{"cotton", "tabby"} : only.split(",");
+        String[] ids = (only == null || only.isBlank()) ? new String[]{"pink", "cotton"} : only.split(",");
         double gy = groundY;
         final int T0 = 20, SEQ = 60;
-        float[] yaws = {-90.0F, -35.0F};
-        String[] views = {"side", "q34"};
+        float[] yaws = {-90.0F, -35.0F, -90.0F};
+        String[] views = {"side", "q34", "lowroom"};
         if (t == 18) setTime(server, 6000);
         if (t < T0) return;
         int idx = (t - T0) / SEQ, ph = (t - T0) % SEQ;
         if (idx >= yaws.length) { if (idx == yaws.length && ph == 0) mc.stop(); return; }
         final float yaw = yaws[idx];
         final String v = views[idx];
+        final boolean low = "lowroom".equals(v);
         if (ph == 0) {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                if (low) {   // 2 格高的矮處：天花板在地面上 2 格，左邊一道牆
+                    for (int x = -4; x <= 4; x++) for (int z = -2; z <= 1; z++)
+                        lv.setBlock(new BlockPos(x, groundY + 2, z), Blocks.STONE.defaultBlockState(), 3);
+                    for (int y = 0; y <= 2; y++) for (int z = -2; z <= 1; z++)
+                        lv.setBlock(new BlockPos(-4, groundY + y, z), Blocks.STONE.defaultBlockState(), 3);
+                }
                 for (int i = 0; i < Math.min(2, ids.length); i++) {
                     com.pryuan.mcslime.slime.SlimeSpecies sp = null;
                     for (var x : com.pryuan.mcslime.slime.SlimeSpecies.values()) if (x.getId().equals(ids[i].trim())) sp = x;
                     if (sp == null) continue;
                     BaseSlimeEntity s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
                     if (s == null) continue;
-                    s.setPos(i == 0 ? -1.7 : 1.7, gy, 0.0);
+                    s.setPos(low ? (i == 0 ? -2.45 : 1.7) : (i == 0 ? -1.7 : 1.7), gy, 0.0);
                     s.setNoAi(true);
                     s.setExpression(SlimeExpression.NEUTRAL);
                     s.setYRot(yaw); s.setYBodyRot(yaw); s.setYHeadRot(yaw);
                     lv.addFreshEntity(s);
                 }
             });
-            setCamera(server, 0.0, gy - 0.3, 4.6, 180.0F, 6.0F);
+            setCamera(server, 0.0, gy - (low ? 0.6 : 0.3), 4.6, 180.0F, low ? 0.0F : 6.0F);
         } else if (ph == 14) {
             grab(mc, "jelly_" + v + "_0rest.png");
         } else if (ph == 16 || ph == 24) {
             final boolean up = ph == 16;
             server.execute(() -> {
                 for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) {
+                    double top = low ? gy + 2 - e.getBbHeight() : gy + 0.9;   // 矮處：碰撞箱剛好頂到天花板
                     e.setOnGround(!up);
                     e.setDeltaMovement(0, 0, 0);
-                    e.teleportTo(e.getX(), up ? gy + 0.9 : gy, e.getZ());
+                    e.teleportTo(e.getX(), up ? top : gy, e.getZ());
                 }
             });
         } else if (ph == 22) {
@@ -2521,11 +2542,17 @@ public final class StageCaptureHelper {
         } else if (ph == 25) {
             grab(mc, "jelly_" + v + "_2land.png");
         } else if (ph == 27) {
-            grab(mc, "jelly_" + v + "_3rebound.png");
+            grab(mc, "jelly_" + v + "_3land.png");
         } else if (ph == 30) {
             grab(mc, "jelly_" + v + "_4rebound.png");
         } else if (ph == 36) {
             grab(mc, "jelly_" + v + "_5settle.png");
+        } else if (ph == 58 && low) {
+            server.execute(() -> {   // 拆掉矮處
+                ServerLevel lv = server.overworld();
+                for (int x = -4; x <= 4; x++) for (int z = -2; z <= 1; z++) for (int y = 0; y <= 2; y++)
+                    lv.setBlock(new BlockPos(x, groundY + y, z), Blocks.AIR.defaultBlockState(), 3);
+            });
         }
     }
 
@@ -4662,6 +4689,83 @@ public final class StageCaptureHelper {
         }
     }
 
+    // 光影 session: Resource Detector toy (MCSLIME_CAPTURE_STAGE=review_resource_detector). Grass floor, three nodes
+    // north of the player (charged Jellystone 14 blocks away, a harvested one nearer, a charged hive further), the
+    // detector in the main hand (HUD + trail) and one lying on the ground for the model close-ups.
+    private static void setupStudioResourceDetector(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int g = groundY;
+        for (int bx = -12; bx <= 12; bx++) {
+            for (int bz = -26; bz <= 8; bz++) {
+                level.setBlock(new BlockPos(bx, g - 1, bz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                for (int by = 0; by < 4; by++) {
+                    level.setBlock(new BlockPos(bx, g + by, bz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+        var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+        var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+        level.setBlock(new BlockPos(-3, g, -12), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "JELLYSTONE")).setValue(C, true), 3);
+        level.setBlock(new BlockPos(3, g, -6), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "JELLYSTONE")).setValue(C, false), 3);
+        level.setBlock(new BlockPos(6, g, -22), com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get()
+                .defaultBlockState().setValue(R, Enum.valueOf(N, "WILD_HONEY")).setValue(C, true), 3);
+        com.pryuan.mcslime.entity.toy.SlimeToyEntity ent = McSlimeEntities.SLIME_TOY.get().create(level, EntitySpawnReason.COMMAND);
+        if (ent != null) {
+            ent.setToyId("resource_detector");
+            ent.setPos(6.5, g, 4.5);
+            ent.setNoAi(true);
+            ent.setYRot(0.0F);
+            ent.setYBodyRot(0.0F);
+            ent.setYHeadRot(0.0F);
+            level.addFreshEntity(ent);
+        }
+        if (!server.getPlayerList().getPlayers().isEmpty()) {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.RESOURCE_DETECTOR.get()));
+            player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POWER_CELL.get()));
+            player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.TRASH_CAN.get()));
+            player.getInventory().setSelectedSlot(0);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageResourceDetector(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(0);
+            mc.gui.hud.toggle();                                  // HUD back on for the held shots
+            setCamera(server, 0.5, gy, 4.5, 180.0F, 6.0F);
+        } else if (t == 70) {
+            grab(mc, "rd_held_hud.png");
+            setCamera(server, -1.0, gy, -3.0, 200.0F, 10.0F);    // closer, the node off to the side
+        } else if (t == 110) {
+            grab(mc, "rd_held_near.png");
+            mc.gui.hud.toggle();
+            setCamera(server, 6.5, gy - 1.1, 7.4, 180.0F, 14.0F);
+        } else if (t == 140) {
+            grab(mc, "rd_ground_front.png");
+            setCamera(server, 8.6, gy - 0.9, 6.6, 135.0F, 18.0F);
+        } else if (t == 165) {
+            grab(mc, "rd_ground_iso.png");
+            setCamera(server, 6.5, gy - 1.1, 1.6, 0.0F, 14.0F);
+        } else if (t == 190) {
+            grab(mc, "rd_ground_back.png");
+            setCamera(server, 3.8, gy - 1.1, 4.5, -90.0F, 12.0F);
+        } else if (t == 215) {
+            grab(mc, "rd_ground_side.png");
+        } else if (t == 225) {
+            mc.stop();
+        }
+    }
+
     // 25 3D Slime Toys Showcase (-Dmcslime.captureStage=review_toys)
     private static void setupStudioToys(IntegratedServer server) {
         ServerLevel level = server.overworld();
@@ -5983,6 +6087,123 @@ public final class StageCaptureHelper {
         if (local == 690 && ghGordo != null) grab(mc, name + "_close.png");
     }
 
+    // 地形 session：Gordo 洞穴「有一面太平的牆」（MCSLIME_CAPTURE_STAGE=gordo_walls）。洞穴型的家各拍外面四方向、洞內四方向，
+    // 並量出洞內最大的平面牆（同一平面上的牆面數）和外面筆直的斷崖。MCSLIME_GH_ONLY=honey,angler 只拍那幾個。
+    private static final int[] GW_HOMES = {0, 1, 2, 4, 5, 6, 8, 10, 11, 12};
+    private static final int GW_STEP = 1500;
+
+    private static void tickStageGordoWalls(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t < 40) return;
+        String only = System.getenv("MCSLIME_GH_ONLY");
+        int[] order = only == null || only.isBlank() ? GW_HOMES
+                : java.util.Arrays.stream(only.split(",")).mapToInt(n -> java.util.Arrays.asList(GH_NAMES).indexOf(n.trim())).filter(n -> n >= 0).toArray();
+        int k = (t - 40) / GW_STEP, local = (t - 40) % GW_STEP;
+        if (k >= order.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        int i = order[k];
+        double sx = GH_CHUNKS[i][0] * 16 + 8, sz = GH_CHUNKS[i][1] * 16 + 8;
+        String name = String.format("gordo_walls_%02d_%s", i + 1, GH_NAMES[i]);
+        if (local == 0) {
+            ghGordo = null;
+            rfrAim(server, sx, 150, sz + 45, sx, 80, sz);
+        }
+        if (local == 260) server.execute(() -> {
+            ghFind(server.overworld(), GH_NAMES[i], sx, sz);
+            if (ghGordo != null) gwScan(server.overworld(), GH_NAMES[i], BlockPos.containing(ghGordo[0], ghGordo[1], ghGordo[2]));
+        });
+        String[] side = {"n", "e", "s", "w"};
+        double[][] dir = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+        for (int v = 0; v < 4; v++) {
+            int at = 300 + v * 200;
+            if (local == at && ghGordo != null) {
+                double[] g = ghGordo, d = dir[v];
+                rfrAim(server, g[0] + d[0] * 30, g[1] + 12, g[2] + d[1] * 30, g[0], g[1] + 2, g[2]);
+            }
+            if (local == at + 180 && ghGordo != null) grab(mc, name + "_out_" + side[v] + ".png");
+        }
+        for (int v = 0; v < 4; v++) {
+            int at = 1100 + v * 100;
+            if (local == at && ghGordo != null) {
+                double[] g = ghGordo, d = dir[v];
+                rfrAim(server, g[0] - d[0] * 0.5, g[1] + 1.7, g[2] - d[1] * 0.5, g[0] + d[0] * 10, g[1] + 1.6, g[2] + d[1] * 10);   // eye level: higher, low roofs put the camera in the rock
+            }
+            if (local == at + 90 && ghGordo != null) grab(mc, name + "_in_" + side[v] + ".png");
+        }
+    }
+
+    /**
+     * Flat walls round a Gordo: walks the cave's air from the Gordo (16 out, 10 up or down) and counts the wall faces on
+     * each plane (a face: air next to a solid block); a plane with many faces filling most of its box is a flat wall.
+     * Outside, finds straight cliffs: the ground's height stepping 4 or more along one line of x or z for 8 or more.
+     */
+    private static void gwScan(ServerLevel lv, String name, BlockPos g) {
+        java.util.Map<String, int[]> planes = new java.util.HashMap<>();   // key dir:coord -> {count, a0, a1, b0, b1}
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+        BlockPos start = g.above();
+        q.add(start);
+        seen.add(start.asLong());
+        net.minecraft.core.Direction[] dirs = net.minecraft.core.Direction.values();
+        while (!q.isEmpty() && seen.size() < 30000) {
+            BlockPos c = q.poll();
+            for (net.minecraft.core.Direction d : dirs) {
+                BlockPos n = c.relative(d);
+                if (Math.abs(n.getX() - g.getX()) > 16 || Math.abs(n.getZ() - g.getZ()) > 16 || Math.abs(n.getY() - g.getY()) > 10) continue;
+                var st = lv.getBlockState(n);
+                if (st.isSolidRender()) {
+                    if (d == net.minecraft.core.Direction.DOWN) continue;   // floors are meant to be flat
+                    int coord = d.getAxis().choose(n.getX(), n.getY(), n.getZ());
+                    int a = d.getAxis() == net.minecraft.core.Direction.Axis.X ? n.getZ() : n.getX();
+                    int b = d.getAxis() == net.minecraft.core.Direction.Axis.Y ? n.getZ() : n.getY();
+                    int[] e = planes.computeIfAbsent(d.getSerializedName() + ":" + coord, kk -> new int[]{0, a, a, b, b});
+                    e[0]++;
+                    e[1] = Math.min(e[1], a); e[2] = Math.max(e[2], a); e[3] = Math.min(e[3], b); e[4] = Math.max(e[4], b);
+                } else if (st.getCollisionShape(lv, n).isEmpty() && seen.add(n.asLong())) {
+                    q.add(n);
+                }
+            }
+        }
+        McSlimeMod.LOGGER.info("[GordoWalls] {} cave air {} cells", name, seen.size());
+        planes.entrySet().stream().filter(e -> e.getValue()[0] >= 24)
+                .sorted((x, y) -> y.getValue()[0] - x.getValue()[0]).limit(6).forEach(e -> {
+                    int[] v = e.getValue();
+                    int area = (v[2] - v[1] + 1) * (v[4] - v[3] + 1);
+                    McSlimeMod.LOGGER.info("[GordoWalls] {} plane {} faces {} span {}..{} x {}..{} fill {}%", name, e.getKey(), v[0],
+                            v[1], v[2], v[3], v[4], 100 * v[0] / Math.max(1, area));
+                });
+        // straight cliffs outside: surface steps of 4+ along one line for 8+ blocks
+        int r = 30;
+        int[][] h = new int[2 * r + 1][2 * r + 1];
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+            h[dx + r][dz + r] = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, g.getX() + dx, g.getZ() + dz);
+        for (int axis = 0; axis < 2; axis++) {
+            for (int line = -r; line < r; line++) {
+                int run = 0, runStart = 0, best = 0, bestStart = 0, bestStep = 0;
+                for (int u = -r; u <= r; u++) {
+                    int a = axis == 0 ? h[line + r][u + r] : h[u + r][line + r];
+                    int b = axis == 0 ? h[line + r + 1][u + r] : h[u + r][line + r + 1];
+                    if (Math.abs(a - b) >= 4) {
+                        if (run == 0) runStart = u;
+                        run++;
+                        if (run > best) { best = run; bestStart = runStart; bestStep = Math.abs(a - b); }
+                    } else run = 0;
+                }
+                if (best >= 8) McSlimeMod.LOGGER.info("[GordoWalls] {} cliff between {}={} and {}, along {} {}..{} ({} long, step {})", name,
+                        axis == 0 ? "x" : "z", (axis == 0 ? g.getX() : g.getZ()) + line, (axis == 0 ? g.getX() : g.getZ()) + line + 1,
+                        axis == 0 ? "z" : "x", (axis == 0 ? g.getZ() : g.getX()) + bestStart, (axis == 0 ? g.getZ() : g.getX()) + bestStart + best - 1, best, bestStep);
+            }
+        }
+    }
+
     /** Finds the Gordo near a home, logs where it stands, and picks the most open of 16 directions round it. */
     private static void ghFind(ServerLevel lv, String name, double sx, double sz) {
         var box = new net.minecraft.world.phys.AABB(sx - 56, 30, sz - 56, sx + 56, 160, sz + 56);
@@ -6639,6 +6860,59 @@ public final class StageCaptureHelper {
     private static final int[][] LAB_SPOTS = {{8, 8}, {8 * 16 + 8, 8 * 16 + 8}, {8, 22 * 16 + 8}, {-22 * 16 + 8, 8}, {22 * 16 + 8, 8}, {8, -22 * 16 + 8}};
     private static final String[] LAB_NAMES = {"prismacore", "impossible_sky", "waterworks", "lava_depths", "dream_land", "terrarium"};
     private static volatile double[] labEye = null;
+
+    // 迷宮資源 session：每區挑幾個資源點／食物／雞群拍近景（MCSLIME_CAPTURE_STAGE=labyrinth_forage），並記下該點實際放了什麼。
+    private static java.util.List<com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Spot> lfShots;
+    private static final int LF_STEP = 260;
+
+    private static void tickStageLabyrinthForage(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+        });
+        if (lfShots == null) {
+            // per area: the first of each kind, so every kind of spot of every area is seen once
+            lfShots = new java.util.ArrayList<>();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
+                if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+            McSlimeMod.LOGGER.info("[LabForage] {} shots of {} spots", lfShots.size(), com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get().size());
+        }
+        if (t < 20) return;
+        int i = (t - 20) / LF_STEP, local = (t - 20) % LF_STEP;
+        if (i >= lfShots.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        var sp = lfShots.get(i);
+        String name = String.format("lab_forage_%02d_%s_%s", i + 1, sp.zone().name().toLowerCase(java.util.Locale.ROOT), sp.what().split(",")[0]);
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run tp @a " + sp.x() + " " + (sp.y() + 3) + " " + sp.z()));
+        if (local == 120) {
+            // stand off from the spot on its most open side, a little above, looking at it
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            double best = -1, bx = 1, bz = 0;
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4, dx = Math.cos(a), dz = Math.sin(a);
+                int run = 0;
+                for (int r = 1; r <= 7; r++) {
+                    BlockPos p = BlockPos.containing(sp.x() + 0.5 + dx * r, sp.y() + 1.5, sp.z() + 0.5 + dz * r);
+                    if (!lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir()) break;
+                    run = r;
+                }
+                if (run > best) { best = run; bx = dx; bz = dz; }
+            }
+            double d = Math.max(3.0, Math.min(6.0, best)) - 0.5;
+            rfrAim(server, sp.x() + 0.5 + bx * d, sp.y() + 2.6, sp.z() + 0.5 + bz * d, sp.x() + 0.5, sp.y() + 0.7, sp.z() + 0.5);
+            var at = lv.getBlockState(new BlockPos(sp.x(), sp.y(), sp.z()));
+            var under = lv.getBlockState(new BlockPos(sp.x(), sp.y() - 1, sp.z()));
+            int hens = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class,
+                    new net.minecraft.world.phys.AABB(new BlockPos(sp.x(), sp.y(), sp.z())).inflate(6), e -> true).size();
+            McSlimeMod.LOGGER.info("[LabForage] {} at {} {} {}: {} on {}, chickens near {}", name, sp.x(), sp.y(), sp.z(), at, under, hens);
+        }
+        if (local == 240) grab(mc, name + ".png");
+    }
 
     private static void tickStageLabyrinthDim(Minecraft mc, IntegratedServer server, int t) {
         logHitches(mc, server, t);
@@ -7610,6 +7884,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("verify", arg -> verifyShots());   // labyrinth session: Yolky points, sluice pools from above, Waterworks decor overviews
         SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
+        SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
     }
 
     /**
@@ -7735,6 +8010,16 @@ public final class StageCaptureHelper {
                 lookAt(-139.5, 86, 417.5, -139.5, 83, 446.5)};         // from the far end back to the doorway
         l1Names = new String[]{"wh_door_from_landing", "wh_through_door", "wh_hall_high", "wh_pool", "wh_east_wall",
                 "wh_west_wall", "wh_back_to_door"};
+    }
+
+    /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
+    private static void sloomberDaisShots() {
+        l1Shots = new double[][]{
+                lookAt(-280.5, 107, -203.5, -300.5, 102, -212.5),     // walking in from the north door's bridge
+                lookAt(-300.5, 118, -188.5, -300.5, 101, -213.5),     // from above: the dais rings on the island
+                lookAt(-291.5, 103.62, -213.5, -300.5, 103, -212.5),  // close: the Gordo over its hidden pad
+                lookAt(-240.5, 104, 32.5, -240.5, 95, 10.5)};         // Dream Land central, where the gate stood
+        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
     }
 
     private static void sluiceShots() {

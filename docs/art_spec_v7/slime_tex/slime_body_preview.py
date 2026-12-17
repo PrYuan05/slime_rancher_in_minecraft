@@ -19,8 +19,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 GRID_SHELL = [0, 1, 2.5, 4, 6, 8, 9.5, 11, 12]
 GRID_CORE = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-RADII_SHELL = (3.5, 5.0, 2.5)   # side, top, bottom
-RADII_CORE = (3.0, 3.5, 2.0)
+RADII_SHELL = (5.9, 6.0, 4.2)   # side, top, bottom (= SlimeBodyMesh, rounder since 2026-12)
+RADII_CORE = (3.8, 4.0, 2.6)
 SHELL_FRAME = [(0, 0), (12, 0), (24, 0), (36, 0), (48, 0), (0, 24)]
 SHELL_FULL = [(1, 13), (13, 13), (25, 13), (37, 13), (49, 13), (13, 25)]
 CORE_FRAME = [(0, 40), (8, 40), (16, 40), (24, 40), (32, 40), (40, 40)]

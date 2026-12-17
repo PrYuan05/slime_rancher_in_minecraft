@@ -140,6 +140,8 @@ public final class McSlimeItems {
     public static final DeferredItem<SlimeToyItem> POWER_CELL = registerToy("power_cell");
     public static final DeferredItem<SlimeToyItem> PUZZLE_CUBE = registerToy("puzzle_cube");
     public static final DeferredItem<SlimeToyItem> DISCO_BALL = registerToy("disco_ball");
+    /** SR2 v1.2: not a slime's favourite, it points the holder at the nearest unharvested resource ({@link com.pryuan.mcslime.toy.ResourceDetector}). */
+    public static final DeferredItem<SlimeToyItem> RESOURCE_DETECTOR = registerToy("resource_detector");
 
     // Block Items
     public static final DeferredItem<BlockItem> REFINERY_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY);
