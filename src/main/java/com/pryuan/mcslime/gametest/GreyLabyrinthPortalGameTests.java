@@ -47,16 +47,29 @@ final class GreyLabyrinthPortalGameTests {
         block.setPlacedBy(helper.getLevel(), abs, state, sp, ItemStack.EMPTY);
     }
 
-    /** Standing on it for the dwell sets the player down on the Sky's portal landing (LabyrinthLayout.PORTAL_LANDING). */
+    /**
+     * Standing on it for the dwell sends the player. With a labyrinth level (in game) they are set down on the Sky's
+     * portal landing (LabyrinthLayout.PORTAL_LANDING); the GameTest server has none, so there the send is recorded.
+     */
     static void dwellSendsToTheSkyLanding(GameTestHelper helper) {
         FakePlayer sp = player(helper, "TestGreyPortal");
         BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2));
         place(helper, a, sp);
         com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
         sp.setPos(a.getX() + 0.5, a.getY() + 3 / 16.0, a.getZ() + 0.5);
+        sp.setNoGravity(true);
+        boolean hasLab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL) != null;
+        var real = GreyLabyrinthPortalBlockEntity.send;
+        java.util.concurrent.atomic.AtomicInteger sent = new java.util.concurrent.atomic.AtomicInteger();
+        if (!hasLab) GreyLabyrinthPortalBlockEntity.send = p -> p == sp ? sent.incrementAndGet() > 0 : real.test(p);
         BlockPos want = LabyrinthDimension.skyLandingPos();
         helper.succeedWhen(() -> {
-            helper.assertTrue(sp.blockPosition().equals(want), "not set down on the Sky landing " + want + " (at " + sp.blockPosition() + ")");
+            if (hasLab) {
+                helper.assertTrue(sp.blockPosition().equals(want), "not set down on the Sky landing " + want + " (at " + sp.blockPosition() + ")");
+            } else {
+                helper.assertTrue(sent.get() == 1, "sent " + sent.get() + " times");
+            }
+            GreyLabyrinthPortalBlockEntity.send = real;
             helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
         });
     }
@@ -86,16 +99,18 @@ final class GreyLabyrinthPortalGameTests {
     /** SR2: anywhere but inside the Grey Labyrinth. */
     static void refusedInsideTheLabyrinth(GameTestHelper helper) {
         FakePlayer sp = player(helper, "TestGreyPortalPlace");
-        ServerLevel lab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
-        helper.assertTrue(lab != null, "no labyrinth level");
         ItemStack stack = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL.get());
         BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at.below(), false);
         var block = McSlimeBlocks.GREY_LABYRINTH_PORTAL.get();
         helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) != null,
                 "refused outside the labyrinth");
-        helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(lab, sp, InteractionHand.MAIN_HAND, stack, hit)) == null,
-                "placed inside the labyrinth");
+        helper.assertFalse(com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.placeableIn(LabyrinthDimension.LEVEL), "placeable inside the labyrinth");
+        ServerLevel lab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
+        if (lab != null) {   // in game; the GameTest server has no labyrinth level
+            helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(lab, sp, InteractionHand.MAIN_HAND, stack, hit)) == null,
+                    "placed inside the labyrinth");
+        }
         helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
         helper.succeed();
     }
@@ -155,7 +170,8 @@ final class GreyLabyrinthPortalGameTests {
                 "the old item loaded as " + loaded.getItem());
         FakePlayer sp = player(helper, "TestGreyPortalOld");
         sp.setItemInHand(InteractionHand.MAIN_HAND, loaded);
-        BlockPos floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        helper.setBlock(new BlockPos(3, 1, 3), net.minecraft.world.level.block.Blocks.STONE);
+        BlockPos floor = helper.absolutePos(new BlockPos(3, 1, 3));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
         loaded.useOn(new net.minecraft.world.item.context.UseOnContext(sp, InteractionHand.MAIN_HAND, hit));
         helper.assertTrue(level.getBlockState(floor.above()).is(McSlimeBlocks.GREY_LABYRINTH_PORTAL.get()), "placing the old stack put no portal down");

@@ -63,9 +63,14 @@ public class GreyLabyrinthPortalBlock extends Block implements EntityBlock {
     }
 
     /** Refused inside the Grey Labyrinth (SR2: it can be placed anywhere that is not inside it). */
+    /** SR2: anywhere but inside the Grey Labyrinth. */
+    public static boolean placeableIn(net.minecraft.resources.ResourceKey<Level> dimension) {
+        return !LabyrinthDimension.LEVEL.equals(dimension);
+    }
+
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        if (LabyrinthDimension.isLabyrinth(ctx.getLevel())) {
+        if (!placeableIn(ctx.getLevel().dimension())) {
             if (ctx.getPlayer() instanceof ServerPlayer sp) {
                 sp.sendOverlayMessage(Component.translatable("message.mcslime.grey_labyrinth_portal.not_here"));
             }

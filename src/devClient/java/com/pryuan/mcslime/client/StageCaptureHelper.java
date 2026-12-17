@@ -4781,8 +4781,23 @@ public final class StageCaptureHelper {
         mc.particleEngine.clearParticles();
     }
 
+    /** Holds the client camera still (position, look and the last tick's values the frame interpolates from). */
+    private static void pinTpCamera(Minecraft mc, double x, double y, double z, float yRot, float xRot) {
+        var p = mc.player;
+        if (p == null) return;
+        p.getAbilities().flying = true;
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        p.setPos(x, y, z);
+        p.xo = x; p.yo = y; p.zo = z;
+        p.xOld = x; p.yOld = y; p.zOld = z;
+        p.setYRot(yRot); p.setXRot(xRot); p.yRotO = yRot; p.xRotO = xRot;
+        p.setYHeadRot(yRot); p.yHeadRotO = yRot;
+    }
+
     private static void tickStageTpPalettes(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;
+        if (t > 40 && t <= 100) pinTpCamera(mc, 0.5, gy + 7.0, 9.5, 180.0F, 40.0F);
+        else if (t > 100 && t <= 140) pinTpCamera(mc, 0.5, gy + 2.2, 8.5, 180.0F, 12.0F);
         if (t == 18) {
             setTime(server, 6000);
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear"));
@@ -4835,12 +4850,15 @@ public final class StageCaptureHelper {
         sceneBuilt = true;
     }
 
+    private static int glpLanded = -1;
+
     private static void tickStageGreyPortal(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;
         if (t == 18) {
             setTime(server, 6000);
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear"));
             setCamera(server, 0.5, gy + 0.6, 3.2, 180.0F, 18.0F);
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tick unfreeze"));
         } else if (t == 60) {
             grab(mc, "glp_front.png");
             setCamera(server, 2.6, gy + 1.4, 2.6, 135.0F, 32.0F);
@@ -4858,11 +4876,15 @@ public final class StageCaptureHelper {
             grab(mc, "glp_hotbar.png");
             mc.gui.hud.toggle();
             setCamera(server, 0.5, gy + 0.2, 0.5, 180.0F, 0.0F);   // onto the pad for the dwell (30 ticks)
-        } else if (t == 300) {
-            McSlimeMod.LOGGER.info("[GreyPortal] t={} now in {} at {}", t, mc.level == null ? "?" : mc.level.dimension().identifier(),
+        } else if (t > 200 && glpLanded < 0 && mc.level != null
+                && com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL.equals(mc.level.dimension())) {
+            glpLanded = t;   // the labyrinth's landing chunks can take a while to generate on the first send
+            McSlimeMod.LOGGER.info("[GreyPortal] t={} arrived in {} at {}", t, mc.level.dimension().identifier(),
                     mc.player == null ? "?" : mc.player.blockPosition());
+        } else if (glpLanded > 0 && t == glpLanded + 80) {
             grab(mc, "glp_landing.png");
-        } else if (t == 310) {
+        } else if ((glpLanded > 0 && t == glpLanded + 90) || t == 2400) {
+            if (glpLanded < 0) McSlimeMod.LOGGER.info("[GreyPortal] never left {}", mc.level == null ? "?" : mc.level.dimension().identifier());
             mc.stop();
         }
     }

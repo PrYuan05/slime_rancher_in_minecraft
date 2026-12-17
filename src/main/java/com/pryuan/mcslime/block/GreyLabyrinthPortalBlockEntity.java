@@ -45,6 +45,12 @@ public class GreyLabyrinthPortalBlockEntity extends BlockEntity {
         return owner;
     }
 
+    /**
+     * Sends a player whose dwell is done; true if they went. The GameTest server has no labyrinth level, so the tests
+     * swap this for a recorder (and put it back).
+     */
+    public static java.util.function.Predicate<ServerPlayer> send = LabyrinthDimension::teleportToSkyLanding;
+
     static void serverTick(ServerLevel sl, BlockPos pos, GreyLabyrinthPortalBlockEntity be) {
         if (LabyrinthDimension.isLabyrinth(sl)) return;   // carried in some other way: it does nothing in there
         long now = sl.getGameTime();
@@ -59,7 +65,7 @@ public class GreyLabyrinthPortalBlockEntity extends BlockEntity {
                 continue;
             }
             sl.playSound(null, pos.above(), McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
-            if (LabyrinthDimension.teleportToSkyLanding(sp)) {
+            if (send.test(sp)) {
                 PortalNetwork.arrived(sp, now);
                 sp.sendOverlayMessage(Component.translatable("message.mcslime.grey_labyrinth_portal.arrived"));
             }
