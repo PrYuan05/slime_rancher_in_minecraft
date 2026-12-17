@@ -64,6 +64,7 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
@@ -159,6 +160,7 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
@@ -516,6 +518,8 @@ public final class StageCaptureHelper {
             tickStagePbTrees(mc, server, t);         // 材質 session: Powderfall SR2 trees + sun sap on them
         } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
             tickStagePbCtm(mc, server, t);           // terrain session: Powderfall connected textures (MCSLIME_CAPTURE_STAGE=pb_ctm)       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
+        } else if ("gordo_walls".equals(CAPTURE_STAGE)) {
+            tickStageGordoWalls(mc, server, t);      // terrain session: the Gordo caves' flat walls (MCSLIME_CAPTURE_STAGE=gordo_walls)
         } else if ("review_gordo_homes".equals(CAPTURE_STAGE)) {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
@@ -6001,6 +6005,123 @@ public final class StageCaptureHelper {
             rfrAim(server, ghGordo[0] + ghDir[0] * d, ghGordo[1] + 1.7, ghGordo[2] + ghDir[1] * d, ghGordo[0], ghGordo[1] + 1.2, ghGordo[2]);
         }
         if (local == 690 && ghGordo != null) grab(mc, name + "_close.png");
+    }
+
+    // 地形 session：Gordo 洞穴「有一面太平的牆」（MCSLIME_CAPTURE_STAGE=gordo_walls）。洞穴型的家各拍外面四方向、洞內四方向，
+    // 並量出洞內最大的平面牆（同一平面上的牆面數）和外面筆直的斷崖。MCSLIME_GH_ONLY=honey,angler 只拍那幾個。
+    private static final int[] GW_HOMES = {0, 1, 2, 4, 5, 6, 8, 10, 11, 12};
+    private static final int GW_STEP = 1500;
+
+    private static void tickStageGordoWalls(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t < 40) return;
+        String only = System.getenv("MCSLIME_GH_ONLY");
+        int[] order = only == null || only.isBlank() ? GW_HOMES
+                : java.util.Arrays.stream(only.split(",")).mapToInt(n -> java.util.Arrays.asList(GH_NAMES).indexOf(n.trim())).filter(n -> n >= 0).toArray();
+        int k = (t - 40) / GW_STEP, local = (t - 40) % GW_STEP;
+        if (k >= order.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        int i = order[k];
+        double sx = GH_CHUNKS[i][0] * 16 + 8, sz = GH_CHUNKS[i][1] * 16 + 8;
+        String name = String.format("gordo_walls_%02d_%s", i + 1, GH_NAMES[i]);
+        if (local == 0) {
+            ghGordo = null;
+            rfrAim(server, sx, 150, sz + 45, sx, 80, sz);
+        }
+        if (local == 260) server.execute(() -> {
+            ghFind(server.overworld(), GH_NAMES[i], sx, sz);
+            if (ghGordo != null) gwScan(server.overworld(), GH_NAMES[i], BlockPos.containing(ghGordo[0], ghGordo[1], ghGordo[2]));
+        });
+        String[] side = {"n", "e", "s", "w"};
+        double[][] dir = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+        for (int v = 0; v < 4; v++) {
+            int at = 300 + v * 200;
+            if (local == at && ghGordo != null) {
+                double[] g = ghGordo, d = dir[v];
+                rfrAim(server, g[0] + d[0] * 30, g[1] + 12, g[2] + d[1] * 30, g[0], g[1] + 2, g[2]);
+            }
+            if (local == at + 180 && ghGordo != null) grab(mc, name + "_out_" + side[v] + ".png");
+        }
+        for (int v = 0; v < 4; v++) {
+            int at = 1100 + v * 100;
+            if (local == at && ghGordo != null) {
+                double[] g = ghGordo, d = dir[v];
+                rfrAim(server, g[0] - d[0] * 0.5, g[1] + 1.7, g[2] - d[1] * 0.5, g[0] + d[0] * 10, g[1] + 1.6, g[2] + d[1] * 10);   // eye level: higher, low roofs put the camera in the rock
+            }
+            if (local == at + 90 && ghGordo != null) grab(mc, name + "_in_" + side[v] + ".png");
+        }
+    }
+
+    /**
+     * Flat walls round a Gordo: walks the cave's air from the Gordo (16 out, 10 up or down) and counts the wall faces on
+     * each plane (a face: air next to a solid block); a plane with many faces filling most of its box is a flat wall.
+     * Outside, finds straight cliffs: the ground's height stepping 4 or more along one line of x or z for 8 or more.
+     */
+    private static void gwScan(ServerLevel lv, String name, BlockPos g) {
+        java.util.Map<String, int[]> planes = new java.util.HashMap<>();   // key dir:coord -> {count, a0, a1, b0, b1}
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+        BlockPos start = g.above();
+        q.add(start);
+        seen.add(start.asLong());
+        net.minecraft.core.Direction[] dirs = net.minecraft.core.Direction.values();
+        while (!q.isEmpty() && seen.size() < 30000) {
+            BlockPos c = q.poll();
+            for (net.minecraft.core.Direction d : dirs) {
+                BlockPos n = c.relative(d);
+                if (Math.abs(n.getX() - g.getX()) > 16 || Math.abs(n.getZ() - g.getZ()) > 16 || Math.abs(n.getY() - g.getY()) > 10) continue;
+                var st = lv.getBlockState(n);
+                if (st.isSolidRender()) {
+                    if (d == net.minecraft.core.Direction.DOWN) continue;   // floors are meant to be flat
+                    int coord = d.getAxis().choose(n.getX(), n.getY(), n.getZ());
+                    int a = d.getAxis() == net.minecraft.core.Direction.Axis.X ? n.getZ() : n.getX();
+                    int b = d.getAxis() == net.minecraft.core.Direction.Axis.Y ? n.getZ() : n.getY();
+                    int[] e = planes.computeIfAbsent(d.getSerializedName() + ":" + coord, kk -> new int[]{0, a, a, b, b});
+                    e[0]++;
+                    e[1] = Math.min(e[1], a); e[2] = Math.max(e[2], a); e[3] = Math.min(e[3], b); e[4] = Math.max(e[4], b);
+                } else if (st.getCollisionShape(lv, n).isEmpty() && seen.add(n.asLong())) {
+                    q.add(n);
+                }
+            }
+        }
+        McSlimeMod.LOGGER.info("[GordoWalls] {} cave air {} cells", name, seen.size());
+        planes.entrySet().stream().filter(e -> e.getValue()[0] >= 24)
+                .sorted((x, y) -> y.getValue()[0] - x.getValue()[0]).limit(6).forEach(e -> {
+                    int[] v = e.getValue();
+                    int area = (v[2] - v[1] + 1) * (v[4] - v[3] + 1);
+                    McSlimeMod.LOGGER.info("[GordoWalls] {} plane {} faces {} span {}..{} x {}..{} fill {}%", name, e.getKey(), v[0],
+                            v[1], v[2], v[3], v[4], 100 * v[0] / Math.max(1, area));
+                });
+        // straight cliffs outside: surface steps of 4+ along one line for 8+ blocks
+        int r = 30;
+        int[][] h = new int[2 * r + 1][2 * r + 1];
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+            h[dx + r][dz + r] = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, g.getX() + dx, g.getZ() + dz);
+        for (int axis = 0; axis < 2; axis++) {
+            for (int line = -r; line < r; line++) {
+                int run = 0, runStart = 0, best = 0, bestStart = 0, bestStep = 0;
+                for (int u = -r; u <= r; u++) {
+                    int a = axis == 0 ? h[line + r][u + r] : h[u + r][line + r];
+                    int b = axis == 0 ? h[line + r + 1][u + r] : h[u + r][line + r + 1];
+                    if (Math.abs(a - b) >= 4) {
+                        if (run == 0) runStart = u;
+                        run++;
+                        if (run > best) { best = run; bestStart = runStart; bestStep = Math.abs(a - b); }
+                    } else run = 0;
+                }
+                if (best >= 8) McSlimeMod.LOGGER.info("[GordoWalls] {} cliff between {}={} and {}, along {} {}..{} ({} long, step {})", name,
+                        axis == 0 ? "x" : "z", (axis == 0 ? g.getX() : g.getZ()) + line, (axis == 0 ? g.getX() : g.getZ()) + line + 1,
+                        axis == 0 ? "z" : "x", (axis == 0 ? g.getZ() : g.getX()) + bestStart, (axis == 0 ? g.getZ() : g.getX()) + bestStart + best - 1, best, bestStep);
+            }
+        }
     }
 
     /** Finds the Gordo near a home, logs where it stands, and picks the most open of 16 directions round it. */
