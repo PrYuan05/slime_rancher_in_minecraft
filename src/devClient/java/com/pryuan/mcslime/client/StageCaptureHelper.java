@@ -7631,6 +7631,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
+        SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
     }
 
     /**
@@ -7766,6 +7767,50 @@ public final class StageCaptureHelper {
                 lookAt(-291.5, 103.62, -213.5, -300.5, 103, -212.5),  // close: the Gordo over its hidden pad
                 lookAt(-240.5, 104, 32.5, -240.5, 95, 10.5)};         // Dream Land central, where the gate stood
         l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
+    }
+
+    /**
+     * The 2 x 2 pipes' brass fittings (MCSLIME_SHOT_SETS=pipe_fittings): up to three of each kind, each from 6 out on
+     * its open side, a little up and aside, at the pipe's centre line, plus one wide view per flanged wall.
+     */
+    private static void pipeFittingShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5 && f.part() != 6 && f.part() != 9 && f.part() != 10) continue;
+            int a = f.part() % 4, b = f.part() / 4;
+            // the pipe's centre line: the cell's corner toward the 2 x 2's middle, on the two cross axes
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] += a == 1 ? 0.5 : -0.5;
+            c[cross[1]] += b == 1 ? 0.5 : -0.5;
+            String key = f.kind() + " " + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]);
+            if (seen.containsKey(key)) continue;
+            seen.put(key, 0);
+            long ofKind = seen.keySet().stream().filter(x -> x.startsWith(f.kind() + " ")).count();
+            if (ofKind > 3) continue;
+            double[] eye = c.clone();
+            // a cap sits on a pipe's end in a tight corner: closer in, a little more aside
+            boolean cap = f.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.FittingKind.CAP;
+            double out = (cap ? 3.2 : 6) * (f.positive() ? 1 : -1);
+            eye[f.axis()] += out;
+            if (f.axis() == 1) { eye[0] += 1.6; eye[2] += 1.2; }
+            else { eye[1] += cap ? 0.6 : 1.2; eye[cross[0] == 1 ? cross[1] : cross[0]] += cap ? 1.6 : 2.5; }
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add("pf_" + f.kind().name().toLowerCase() + "_" + ofKind);
+            if (cap && f.axis() != 1) {   // and from beside it, for the dome's profile
+                double[] side = c.clone();
+                side[f.axis()] += (f.positive() ? 1.5 : -1.5);
+                side[cross[0] == 1 ? cross[1] : cross[0]] += 3.5;
+                side[1] += 0.4;
+                shots.add(lookAt(side[0], side[1], side[2], c[0], c[1], c[2]));
+                names.add("pf_cap_" + ofKind + "_side");
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] {} at {} from {}", names.getLast(), java.util.Arrays.toString(c), java.util.Arrays.toString(eye));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
     }
 
     private static void sluiceShots() {
