@@ -60,7 +60,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER, YOLK }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -268,7 +268,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
                 false,
                 1.14f,
-                Shape.STANDARD);
+                Shape.YOLK);   // SR2 SR2_yolky_body：跟 Puddle 同一個扁帽形，圓頂是蛋黃（蛋白裙擺另由 SlimeTraitMeshes 畫）
         public static final Style TWIN = new Style(
                 TWIN_TEX,
                 new float[]{0xFF / 255f, 0xEA / 255f, 0xF4 / 255f},
@@ -514,8 +514,8 @@ public final class SlimeBodyMesh {
 
     /** 依體型變形：STANDARD 為標準果凍圓頂，PUDDLE 為寬裙擺液態水窪＋圓潤水滴頭（對照 IMG_4609 / IMG_4610）。 */
     public static void deform(float[] p0, Params bp, Shape shape, float[] out) {
-        if (shape == Shape.PUDDLE) {
-            deformPuddle(p0, bp, out);
+        if (shape == Shape.PUDDLE || shape == Shape.YOLK) {
+            deformPuddle(p0, bp, shape == Shape.YOLK ? YOLK_SHELL_PROFILE : PUDDLE_SHELL_PROFILE, out);
             return;
         }
         if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
@@ -606,15 +606,41 @@ public final class SlimeBodyMesh {
     /** 我們靜止時的 Pink 比 SR2 身體寬 1.067 倍（SAG0 下垂），水窪跟著同一個比例，疊圖才對得上。 */
     static final float PUDDLE_K = 1.067f;
 
-    static void deformPuddle(float[] p0, Params bp, float[] out) {
-        boolean core = p0 == CORE.pos;
-        float[][] prof = core ? PUDDLE_CORE_PROFILE : PUDDLE_SHELL_PROFILE;
-        // 未變形圓身體的幾何（= buildBase）：下半橢圓中心、上半橢圓中心、側／頂／底半徑
-        float yLo = core ? 3.6f : 4.2f, yHi = core ? 5.0f : 6.0f;
-        float rSide = core ? 4.0f : 6.0f, rTop = core ? 4.0f : 6.0f, rBot = core ? 2.6f : 4.2f;
+    // Yolky 的蛋黃：u ≥ 0.57 跟 Puddle 圓頂一樣；下半收進蛋白裡（SR2 頂點色 R 通道：y 1.5～3.5 由白轉黃）
+    static final float[][] YOLK_SHELL_PROFILE = {
+            {0.00f, 0.0f, 1.00f}, {0.22f, 5.6f, 1.00f}, {0.30f, 6.2f, 1.20f}, {0.36f, 6.6f, 1.50f},
+            {0.42f, 6.9f, 1.90f}, {0.47f, 7.0f, 2.25f}, {0.52f, 6.9f, 2.60f}, {0.57f, 6.4f, 3.00f},
+            {0.63f, 5.8f, 3.60f}, {0.70f, 5.35f, 4.50f}, {0.77f, 4.8f, 5.50f}, {0.84f, 4.1f, 6.40f},
+            {0.90f, 3.3f, 7.00f}, {0.95f, 2.0f, 7.55f}, {1.00f, 0.0f, 7.90f}};
+    // Yolky 的蛋白裙擺輪廓（從底面中心往外、往上，最後收進蛋黃底下）：(半徑, 高, 裙擺權重)
+    static final float[][] YOLK_WHITE_PROFILE = {
+            {0.0f, 0.02f, 1f}, {7.3f, 0.0f, 1f}, {9.6f, 0.5f, 1f}, {10.0f, 1.1f, 1f}, {9.7f, 1.7f, 1f},
+            {9.0f, 2.15f, 0.8f}, {7.6f, 2.45f, 0.3f}, {6.2f, 2.6f, 0f}};
+
+    /** 水窪族（Puddle、Fire、Yolky 蛋黃與蛋白）共用的動態：輪廓點 (R, Y) 在方位 ang 的位置。skirt＝裙擺權重（0 圓頂～1 外緣）。 */
+    public static void puddleLathe(float R, float Y, float ang, float skirt, Params bp, float[] out) {
         float hmRest = 1f / (1f + VOL * SAG0);
         float hm = (1 + bp.stretch()) / (1 + VOL * bp.sag()) / hmRest;
         float vol = 1 / (float) Math.sqrt(1 + Math.max(bp.stretch(), 0));
+        R *= PUDDLE_K; Y *= PUDDLE_K;
+        R *= 1f + (bp.sag() - SAG0) * (0.45f + 0.55f * skirt);
+        R *= 1f + skirt * (0.040f * (float) Math.sin(4f * ang + bp.t() * 2.2f)
+                         + 0.022f * (float) Math.cos(3f * ang - bp.t() * 1.6f));
+        R *= 1f + bp.wobble() * 1.45f * (float) Math.sin(bp.t() * (WOB_W * 1.15f) + Y * WOB_K);
+        R *= vol;
+        float ny = Y * (1f + (hm - 1f) * (1f - 0.5f * skirt));
+        out[0] = (float) Math.cos(ang) * R;
+        out[1] = Math.max(0.05f, ny);
+        out[2] = (float) Math.sin(ang) * R;
+    }
+
+    static void deformPuddle(float[] p0, Params bp, float[][] shellProf, float[] out) {
+        boolean core = p0 == CORE.pos;
+        float[][] prof = core ? PUDDLE_CORE_PROFILE : shellProf;
+        // 未變形圓身體的幾何（= buildBase）：下半橢圓中心、上半橢圓中心、側／頂／底半徑
+        float yLo = core ? 3.6f : 4.2f, yHi = core ? 5.0f : 6.0f;
+        float rSide = core ? 4.0f : 6.0f, rTop = core ? 4.0f : 6.0f, rBot = core ? 2.6f : 4.2f;
+        float[] tmp3 = new float[3];
         for (int i = 0; i < p0.length; i += 3) {
             float x = p0[i], y = p0[i + 1], z = p0[i + 2];
             float rho = (float) Math.sqrt(x * x + z * z);
@@ -626,24 +652,11 @@ public final class SlimeBodyMesh {
             int k = 0;
             while (k < prof.length - 2 && u > prof[k + 1][0]) k++;
             float t = clamp((u - prof[k][0]) / (prof[k + 1][0] - prof[k][0]), 0f, 1f);
-            float R = (prof[k][1] + (prof[k + 1][1] - prof[k][1]) * t) * PUDDLE_K;
-            float Y = (prof[k][2] + (prof[k + 1][2] - prof[k][2]) * t) * PUDDLE_K;
-
+            float R = prof[k][1] + (prof[k + 1][1] - prof[k][1]) * t;
+            float Y = prof[k][2] + (prof[k + 1][2] - prof[k][2]) * t;
             float skirt = 1f - smoothstep(0.30f, 0.52f, u);   // 裙擺外緣（含平台）
-            // 下垂：裙擺往外攤，圓頂少一點；落地壓扁時更明顯
-            R *= 1f + (bp.sag() - SAG0) * (0.45f + 0.55f * skirt);
-            float ang = (float) Math.atan2(z, x);
-            R *= 1f + skirt * (0.040f * (float) Math.sin(4f * ang + bp.t() * 2.2f)
-                             + 0.022f * (float) Math.cos(3f * ang - bp.t() * 1.6f));
-            R *= 1f + bp.wobble() * 1.45f * (float) Math.sin(bp.t() * (WOB_W * 1.15f) + Y * WOB_K);
-            R *= vol;
-            // 高度：圓頂跟著拉伸／壓扁，裙擺貼地只跟一半
-            float ny = Y * (1f + (hm - 1f) * (1f - 0.5f * skirt));
-
-            float dx = rho > 1e-4f ? x / rho : 0f, dz = rho > 1e-4f ? z / rho : 0f;
-            out[i] = dx * R;
-            out[i + 1] = Math.max(0.05f, ny);
-            out[i + 2] = dz * R;
+            puddleLathe(R, Y, (float) Math.atan2(z, x), skirt, bp, tmp3);
+            out[i] = tmp3[0]; out[i + 1] = tmp3[1]; out[i + 2] = tmp3[2];
         }
     }
 
@@ -1401,8 +1414,9 @@ public final class SlimeBodyMesh {
     public static void facePoint(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
         // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
-        float cx = shape == Shape.PUDDLE ? clamp(-fx, -5.6f, 5.6f) : clamp(-fx, -6, 6);
-        float cy = shape == Shape.PUDDLE ? clamp(10.0f + fy * 0.85f, 7.0f, 11.7f) : clamp(6 + fy, 0, 12);
+        boolean flat = shape == Shape.PUDDLE || shape == Shape.YOLK;
+        float cx = flat ? clamp(-fx, -5.6f, 5.6f) : clamp(-fx, -6, 6);
+        float cy = flat ? clamp(10.0f + fy * 0.85f, 7.0f, 11.7f) : clamp(6 + fy, 0, 12);
         float e = 0.05f;
         float[] p = new float[9], r = new float[3], d = new float[9];
         roundPoint(cx, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
