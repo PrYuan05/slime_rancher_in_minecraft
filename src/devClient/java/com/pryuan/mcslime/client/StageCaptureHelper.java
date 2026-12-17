@@ -224,6 +224,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Twin pink + blue side by side
             } else if ("trait_stone".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
+            } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: ears/tail follow the jelly body (jump, land, rebound)
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -442,6 +444,8 @@ public final class StageCaptureHelper {
             tickStageTraitTwin(mc, server, t);
         } else if ("trait_stone".equals(CAPTURE_STAGE)) {
             tickStageTraitStone(mc, server, t);
+        } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
+            tickStageTraitJelly(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -2465,6 +2469,63 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
         } else if (ph == 78) {
             grab(mc, "trait_" + id + "_gordo.png");
+        }
+    }
+
+    // 材質 session：飾件跟著果凍身體變形（MCSLIME_CAPTURE_STAGE=trait_jelly；MCSLIME_AUDIT_ONLY=cotton,tabby 指定物種，最多 2 種）。
+    // 兩隻並排（NoAI），先側身、再斜前各拍一輪：靜止 → 抬到空中（拉長）→ 放回地面（壓扁）→ 回彈 3 格。
+    private static void tickStageTraitJelly(Minecraft mc, IntegratedServer server, int t) {
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        String[] ids = (only == null || only.isBlank()) ? new String[]{"cotton", "tabby"} : only.split(",");
+        double gy = groundY;
+        final int T0 = 20, SEQ = 60;
+        float[] yaws = {-90.0F, -35.0F};
+        String[] views = {"side", "q34"};
+        if (t == 18) setTime(server, 6000);
+        if (t < T0) return;
+        int idx = (t - T0) / SEQ, ph = (t - T0) % SEQ;
+        if (idx >= yaws.length) { if (idx == yaws.length && ph == 0) mc.stop(); return; }
+        final float yaw = yaws[idx];
+        final String v = views[idx];
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                for (int i = 0; i < Math.min(2, ids.length); i++) {
+                    com.pryuan.mcslime.slime.SlimeSpecies sp = null;
+                    for (var x : com.pryuan.mcslime.slime.SlimeSpecies.values()) if (x.getId().equals(ids[i].trim())) sp = x;
+                    if (sp == null) continue;
+                    BaseSlimeEntity s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
+                    if (s == null) continue;
+                    s.setPos(i == 0 ? -1.7 : 1.7, gy, 0.0);
+                    s.setNoAi(true);
+                    s.setExpression(SlimeExpression.NEUTRAL);
+                    s.setYRot(yaw); s.setYBodyRot(yaw); s.setYHeadRot(yaw);
+                    lv.addFreshEntity(s);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.3, 4.6, 180.0F, 6.0F);
+        } else if (ph == 14) {
+            grab(mc, "jelly_" + v + "_0rest.png");
+        } else if (ph == 16 || ph == 24) {
+            final boolean up = ph == 16;
+            server.execute(() -> {
+                for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) {
+                    e.setOnGround(!up);
+                    e.setDeltaMovement(0, 0, 0);
+                    e.teleportTo(e.getX(), up ? gy + 0.9 : gy, e.getZ());
+                }
+            });
+        } else if (ph == 22) {
+            grab(mc, "jelly_" + v + "_1air.png");
+        } else if (ph == 25) {
+            grab(mc, "jelly_" + v + "_2land.png");
+        } else if (ph == 27) {
+            grab(mc, "jelly_" + v + "_3rebound.png");
+        } else if (ph == 30) {
+            grab(mc, "jelly_" + v + "_4rebound.png");
+        } else if (ph == 36) {
+            grab(mc, "jelly_" + v + "_5settle.png");
         }
     }
 
