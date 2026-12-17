@@ -116,7 +116,7 @@ public class GreyLabyrinthPortalBlockEntity extends BlockEntity {
             lv.sendParticles(ParticleTypes.REVERSE_PORTAL, old.pos().getX() + 0.5, old.pos().getY() + 0.5, old.pos().getZ() + 0.5,
                     20, 0.4, 0.3, 0.4, 0.05);
             ItemStack back = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL.get());
-            if (!owner.getInventory().add(back)) owner.drop(back, false);
+            if (!owner.getInventory().add(back)) net.minecraft.world.level.block.Block.popResource(owner.level(), owner.blockPosition(), back);
             owner.sendOverlayMessage(Component.translatable("message.mcslime.grey_labyrinth_portal.moved"));
         }
     }

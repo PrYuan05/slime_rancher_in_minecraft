@@ -4749,7 +4749,7 @@ public final class StageCaptureHelper {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.GREY_LABYRINTH_PORTAL.get()));
             player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get()));
-            player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.HOME_PORTAL.get()));
+            player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.HOME_PORTAL_ITEM.get()));
             player.getInventory().setSelectedSlot(0);
         }
         sceneBuilt = true;
