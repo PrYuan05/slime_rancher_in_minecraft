@@ -858,6 +858,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             if (m.x() < x0 || m.x() > x0 + 15 || m.z() < z0 || m.z() > z0 + 15) continue;
             placeMech(level, new BlockPos(m.x(), m.y(), m.z()), m, false);
         }
+        // resource nodes, food and chickens (LabyrinthForage: against the walls, clear of doors, rooms and anchors)
+        LabyrinthForagePlacer.decorate(level, cp.x(), cp.z());
     }
 
     /**
