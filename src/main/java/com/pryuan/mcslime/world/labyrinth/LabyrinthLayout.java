@@ -96,6 +96,13 @@ public final class LabyrinthLayout {
     /** Story Gordo flags for Dream Land's Sloomber Gordo and the Terrarium's Hyper Gordo. */
     public static final String SLOOMBER_GORDO_FLAG = "flag:sloomber_gordo_burst";
     public static final String HYPER_GORDO_FLAG = "flag:hyper_gordo_burst";
+    /**
+     * SR2 (skelhammer's guide ch. 10, user 「照 SR2 搬」): the Sloomber Gordo sits in Dream Land's north sub-zone and,
+     * burst, opens a portal home to the Conservatory. The floor block at the middle of its hidden 3 x 3 return pad.
+     */
+    public static final int[] SLOOMBER_PAD = {-300, 100, -213};
+    /** The Sloomber return pad's own link id; like the Twin's it sends you home to the Conservatory plateau. */
+    public static final String SLOOMBER_RETURN_PAD = "portal:labyrinth_sloomber_return";
     /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
     public static final int[] TWIN_PAD = {88, 80, 70};
     /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
@@ -670,6 +677,7 @@ public final class LabyrinthLayout {
         skyWheelWindow();
         mossGarden();
         finishZones();
+        gapAnchors();
         resolveAnchors();
     }
 
@@ -2355,7 +2363,7 @@ public final class LabyrinthLayout {
         pool(tx + 10, F, tz + 1);
         bridge("bridge_3_twin", S, new Frame(tx, 25, Dir.SOUTH), tz - TR - 25 + 3, F, F, 0, 99);
         add(tx - 3, F + 1, 24, tx + 3, F + 1, 24, (x, y, z) -> Mat.AIR);
-        twinDais(tx, F, tz);
+        gordoDais(tx, F, tz, TWIN_RETURN_FLAG, TWIN_RETURN_PAD, "twin");
         // the avenue: Twin, Sloomber and Hyper on balconies along bridge 7, alternating sides (spec 4.3 landmarks)
         Frame b7 = new Frame(0, -6, Dir.NORTH);
         String[] species = {"twin", "sloomber", "hyper"};
@@ -3031,7 +3039,11 @@ public final class LabyrinthLayout {
      * rings, the nine story-portal cells hidden one block under it (they rise when the Gordo bursts, as #79's B pads
      * do), and the Gordo on top.
      */
-    private void twinDais(int cx, int F, int cz) {
+    /**
+     * A story Gordo on its round dais (white rings in the floor) over a hidden 3 x 3 return pad that rises once
+     * {@code flag} is set, which the Gordo sets as it bursts; the pad is {@code padLink} and sends you home.
+     */
+    private void gordoDais(int cx, int F, int cz, String flag, String padLink, String species) {
         add(cx - 7, F, cz - 7, cx + 7, F, cz + 7, (x, y, z) -> {
             int dx = x - cx, dz = z - cz;
             double r = Math.sqrt(dx * dx + dz * dz);
@@ -3039,8 +3051,8 @@ public final class LabyrinthLayout {
             return (r >= 2.6 && r < 3.5) || (r >= 5.6 && r < 6.5) ? Mat.CALCITE : null;
         });
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            mechs.add(new Mech(cx + dx, F - 1, cz + dz, MechKind.RETURN_PAD, Dir.NORTH, TWIN_RETURN_FLAG, 0, null, dx + "," + dz + "|" + TWIN_RETURN_PAD));
-        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.NORTH, TWIN_RETURN_FLAG, 0, null, "twin"));
+            mechs.add(new Mech(cx + dx, F - 1, cz + dz, MechKind.RETURN_PAD, Dir.NORTH, flag, 0, null, dx + "," + dz + "|" + padLink));
+        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.NORTH, flag, 0, null, species));
     }
 
     /**
@@ -5446,7 +5458,6 @@ public final class LabyrinthLayout {
         island("dream_central", D, -240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         dreamBasin(-240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         pod(-234, F + 1, 4, Dir.EAST);
-        mechs.add(new Mech(-237, F + 1, 10, MechKind.GORDO, Dir.EAST, SLOOMBER_GORDO_FLAG, 0, null, "sloomber"));
         // north sub-zone
         Frame bn = new Frame(-270, -13, Dir.NORTH);
         bridge("bridge_dream_north_1", D, bn, 88, F, 96);
@@ -5456,8 +5467,14 @@ public final class LabyrinthLayout {
         Frame bn2 = new Frame(-270, -119, Dir.NORTH);
         bridge("bridge_dream_north_2", D, bn2, 84, 96, 100);
         gateWall("dream_north_door", D, bn2, 3, 96, false, 3, MechKind.PLORT_DOOR, DREAM_NORTH_GATE, 0);
+        islandKeep.add(new int[]{SLOOMBER_PAD[0], SLOOMBER_PAD[2], 8});   // no terrace or pond on the Gordo's dais
         island("dream_north", D, -300, -230, 42, 100, new int[][]{{-270, -201}});
         pod(-306, 101, -236, Dir.SOUTH);
+        // the Sloomber Gordo on its dais (SR2: north, its burst opens the portal home), clear of the way in from the door:
+        // the island's mounds levelled off round it first
+        add(SLOOMBER_PAD[0] - 7, SLOOMBER_PAD[1] + 1, SLOOMBER_PAD[2] - 7, SLOOMBER_PAD[0] + 7, SLOOMBER_PAD[1] + 7, SLOOMBER_PAD[2] + 7,
+                (x, y, z) -> Math.hypot(x - SLOOMBER_PAD[0], z - SLOOMBER_PAD[2]) <= 7.5 ? Mat.AIR : null);
+        gordoDais(SLOOMBER_PAD[0], SLOOMBER_PAD[1], SLOOMBER_PAD[2], SLOOMBER_GORDO_FLAG, SLOOMBER_RETURN_PAD, "sloomber");
         // west sub-zone
         Frame bw = new Frame(-272, 30, Dir.WEST);
         bridge("bridge_dream_west_1", D, bw, 30, F, F);
@@ -5677,8 +5694,8 @@ public final class LabyrinthLayout {
         // the Twin gordo's portal to the Rainbow Fields, in the middle of the Impossible Sky's plaza; its door opens
         // east-west, along bridges 3 and 5
         exitGate("exit_twin_rainbow", "sky_plaza", 0, 80, 20, false, Warp.EXIT_RAINBOW);
-        // the Sloomber gordo's one-way portal home, in the middle of Dream Land's central island, door along the way in
-        exitGate("exit_sloomber_ranch", "dream_central", -240, LabyrinthZone.DREAM.floor, 10, false, Warp.EXIT_RANCH);
+        // (the Sloomber gordo's portal home is no gate here: SR2 has it rise in Dream Land north once the Gordo bursts,
+        // see gordoDais; Dream Land is left on foot over bridge 5 to the Sky plaza's Twin gate)
     }
 
 
@@ -6538,6 +6555,66 @@ public final class LabyrinthLayout {
         return false;
     }
 
+    /** Mechanisms a spawn anchor keeps {@value #ANCHOR_DEVICE_CLEAR} blocks from: the player works them, slimes would crowd them. */
+    static boolean anchorShy(MechKind k) {
+        return switch (k) {
+            case TREASURE_POD, LIGHT_SOURCE, ORB, PROJECTOR, HARMONIZER, CONDUIT, CONSOLE, GORDO, RETURN_PAD, GIGI -> true;
+            default -> false;
+        };
+    }
+
+    /** Horizontal distance (and height) a spawn anchor keeps from an {@link #anchorShy} mechanism. */
+    public static final int ANCHOR_DEVICE_CLEAR = 4;
+    /** Of the 5 x 5 round a spawn anchor, at least this many cells a slime can stand on (no anchor on a ledge's lip). */
+    public static final int ANCHOR_MIN_FOOTING = 12;
+
+    /** Standable cells in the 5 x 5 round (x, y, z), at its own height. */
+    private int footing(int x, int y, int z) {
+        int n = 0;
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (standable(x + dx, y, z + dz)) n++;
+        return n;
+    }
+
+    private boolean nearShyMech(int x, int y, int z) {
+        for (Mech m : mechs)
+            if (anchorShy(m.kind()) && Math.abs(m.y() - y) <= ANCHOR_DEVICE_CLEAR
+                    && Math.hypot(m.x() - x, m.z() - z) <= ANCHOR_DEVICE_CLEAR) return true;
+        return false;
+    }
+
+    /**
+     * Spawn audit B, C (2026-12): anchors where a player walked with none 16-48 blocks off, so the spawner never
+     * topped up there (the Waterworks arrival hall, the Strand court, the lava corridors), and more by the lava so the
+     * Lava Depths' Fire slimes come out. Each is the floor under a walkable spot with room round it (found in the
+     * finished layout); {@link #resolveAnchors} still checks it.
+     */
+    private void gapAnchors() {
+        // Lava Depths: the corridor to the Sky along its lava channel, the corridor from the arrival cave, the arrival
+        // cave's lava banks, the hub's river bank
+        anchor("lava_corridor_sky", 180, 80, 18, 2);
+        anchor("lava_corridor_sky", 204, 80, 18, 2);
+        anchor("lava_corridor_entry", 297, 71, 90, 2);
+        anchor("lava_entry_cave", 297, 71, 249, 2);
+        anchor("lava_entry_cave", 306, 71, 207, 2);
+        anchor("lava_hub", 300, 61, 45, 2);
+        // Waterworks: out of the arrival hall (its own two are too near to fill it), along the east corridor, by the
+        // gatehouse, up the shortcut corridor from Dream Land
+        anchor("water_corridor_entry", -138, 79, 405, 2);
+        anchor("water_corridor_east", -100, 75, 265, 2);
+        anchor("water_corridor_east", -35, 75, 263, 2);
+        anchor("water_corridor_north", -8, 79, 195, 2);
+        anchor("corridor_6_waterworks", -142, 96, 185, 2);
+        // the Strand court (none at all before), on its floor and up on the plaza
+        anchor("strand_court", -208, 79, 392, 2);
+        anchor("strand_court", -200, 79, 432, 2);
+        anchor("strand_court", -192, 79, 472, 2);
+        anchor("strand_court", -202, 99, 418, 2);
+        // Dream Land: the west island's far end, the west landing's far side, the north landing
+        anchor("dream_west", -408, 96, 25, 2);
+        anchor("dream_west_landing", -331, 96, 28, 2);
+        anchor("dream_north_landing", -273, 96, -95, 2);
+    }
+
     private void resolveAnchors() {
         java.util.Set<Long> mechAt = new java.util.HashSet<>();
         for (Mech m : mechs) mechAt.add(((long) m.x() << 32) ^ (m.z() & 0xffffffffL));
@@ -6550,7 +6627,9 @@ public final class LabyrinthLayout {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     int x = x0 + dx, z = z0 + dz;
                     if (mechAt.contains(((long) x << 32) ^ (z & 0xffffffffL))) continue;
-                    for (int y = f + 1; y >= f; y--) if (standable(x, y + 1, z)) { found = new int[]{x, y + 1, z}; break; }
+                    // (not by a pod or a puzzle device, not on a ledge's lip: spawn-audit D and E)
+                    for (int y = f + 1; y >= f; y--) if (standable(x, y + 1, z) && footing(x, y + 1, z) >= ANCHOR_MIN_FOOTING
+                            && !nearShyMech(x, y + 1, z)) { found = new int[]{x, y + 1, z}; break; }
                 }
             }
             if (found == null) continue;
@@ -7220,7 +7299,8 @@ public final class LabyrinthLayout {
         int[] c = at.apply(0, 0), front = at.apply(0, -11);
         rooms.add(new Room(zn, kind, new int[]{c[0], F + 1, c[1]}, new int[]{front[0], F + 1, front[1]}));
         module("room_" + kind.name().toLowerCase(java.util.Locale.ROOT) + "_" + c[0] + "_" + c[1], zn, "room", f, uc - 9, uc + 9, vMin, vMax, F - 4, F + 12);
-        anchor("room_" + kind.name().toLowerCase(java.util.Locale.ROOT), c[0], F, c[1] - 0, 4);
+        // spawn-audit D: a vault's floor lies behind its shut door with the pods: no slimes waiting in there
+        if (kind == RoomKind.BEAM) anchor("room_" + kind.name().toLowerCase(java.util.Locale.ROOT), c[0], F, c[1] - 0, 4);
         switch (kind) {
             case BEAM -> {
                 String gate = "labyrinth:beam_room_" + c[0] + "_" + c[1];
