@@ -21,10 +21,10 @@ def cell(im, w=W, h=H, nearest=False):
     c = Image.new('RGB', (w, h), (40, 42, 52)); c.paste(im, ((w - im.width) // 2, (h - im.height) // 2)); return c
 
 rows = [
-    ('外形（正面）', cell(pad.crop((0, 470, 360, 600))), 'SR2 mesh_telepadOneWay 正面（只有形狀，沒有材質）', cell(Image.open(SHOTS / 'glp_front.png')), '遊戲：正面，後方螢幕顯示迷宮圖'),
+    ('外形（正面）', cell(pad.crop((0, 470, 360, 600))), 'SR2 mesh_telepadOneWay 正面（只有形狀，沒有材質）', cell(Image.open(SHOTS / 'glp_front.png')), '遊戲：正面，中央 1 格是方塊，三片格板蓋在周圍 3×3 上'),
     ('外形（斜上）', cell(pad.crop((1440, 360, 1800, 720))), 'SR2 斜上：三片三角格板、中央圓頂、浮環', cell(Image.open(SHOTS / 'glp_iso.png')), '遊戲：三片格板＋圓頂，環與光球沿用傳送器渲染（第 9 色）'),
     ('外形（正上）', cell(pad.crop((1080, 360, 1440, 720))), 'SR2 正上', cell(Image.open(SHOTS / 'glp_top.png')), '遊戲：正上'),
-    ('大小', cell(Image.open(SR2 / 'UI/Textures/iconGadget/iconGadgetTeleportGreyLabyrinth.png')), 'SR2 圖示（顏色來源：深石板、灰環、青色節點）', cell(Image.open(SHOTS / 'glp_scale.png')), '遊戲：左 粉紅傳送器、中 本傳送門、右 home portal'),
+    ('大小', cell(Image.open(SR2 / 'UI/Textures/iconGadget/iconGadgetTeleportGreyLabyrinth.png')), 'SR2 圖示（顏色來源：深石板、灰環、青色節點）', cell(Image.open(SHOTS / 'glp_scale.png')), '遊戲：左 粉紅傳送器、中 本傳送門（約 3 格寬，SR2 約 2.8 m）、右 home portal'),
     ('物品圖示', cell(Image.open(SR2 / 'Texture2D/iconPediaHomeBlueprint.png')), 'SR2 藍圖圖示', cell(Image.open(SHOTS / 'glp_hotbar.png').crop((240, 428, 372, 476)), nearest=True), '遊戲快捷欄：傳送門（沿用 SR2 圖示）、藍圖（新畫 16 px）、home portal'),
     ('抵達', cell(Image.new('RGB', (16, 9), (40, 42, 52))), '（SR2 落點：灰色迷宮 Impossible Sky）', cell(Image.open(SHOTS / 'glp_landing.png')), '遊戲：站 1.5 秒後傳到不可能天空落點 (-21, 81, 108)'),
 ]

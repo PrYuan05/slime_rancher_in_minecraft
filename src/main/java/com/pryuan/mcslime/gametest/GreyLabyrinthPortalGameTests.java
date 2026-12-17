@@ -99,12 +99,18 @@ final class GreyLabyrinthPortalGameTests {
     /** SR2: anywhere but inside the Grey Labyrinth. */
     static void refusedInsideTheLabyrinth(GameTestHelper helper) {
         FakePlayer sp = player(helper, "TestGreyPortalPlace");
+        for (int x = 0; x <= 4; x++) {   // solid ground under the 3 x 3, so the click lands on top of it
+            for (int z = 0; z <= 4; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+                for (int y = 1; y <= 2; y++) helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+            }
+        }
         ItemStack stack = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL.get());
         BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at.below(), false);
         var block = McSlimeBlocks.GREY_LABYRINTH_PORTAL.get();
         helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) != null,
-                "refused outside the labyrinth");
+                "refused outside the labyrinth: " + around(helper.getLevel(), at));
         helper.assertFalse(com.pryuan.mcslime.block.GreyLabyrinthPortalBlock.placeableIn(LabyrinthDimension.LEVEL), "placeable inside the labyrinth");
         // the pad's plates cover the 3 x 3 around it: a block beside it, or where the screen stands, refuses it
         helper.setBlock(new BlockPos(3, 1, 3), net.minecraft.world.level.block.Blocks.STONE);
@@ -120,6 +126,19 @@ final class GreyLabyrinthPortalGameTests {
         }
         helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
         helper.succeed();
+    }
+
+    private static String around(ServerLevel level, BlockPos at) {
+        StringBuilder b = new StringBuilder();
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    var st = level.getBlockState(at.offset(dx, dy, dz));
+                    if (!st.isAir()) b.append(dx).append(',').append(dy).append(',').append(dz).append('=').append(st.getBlock().getDescriptionId()).append(' ');
+                }
+            }
+        }
+        return b.toString();
     }
 
     /** The Refinery recipe stays locked until the blueprint is learned; learning uses it up; a second one is kept. */
