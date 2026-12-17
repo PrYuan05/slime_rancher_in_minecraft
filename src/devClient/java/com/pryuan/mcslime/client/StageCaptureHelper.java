@@ -2426,6 +2426,7 @@ public final class StageCaptureHelper {
 
     // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
     // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
+    // Gordo 等五個角度拍完才生（放在身後 14 格，早生的話正面看得到它從頭頂後面冒出來）。
     private static void tickStageTraitLook(Minecraft mc, IntegratedServer server, int t) {
         var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
@@ -2433,8 +2434,17 @@ public final class StageCaptureHelper {
                 : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
         String at = System.getenv("MCSLIME_AUDIT_TIME");
         String tag = at == null || at.isBlank() ? "" : "_t" + at.trim();
-        final int STEP = 90, T0 = 20;
-        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+        // 第一隻之前先暖機約 5 秒，鏡頭轉過側面、背面、斜前，等遠處地形載完。
+        // 不然第一隻（Pink）這三個角度的地平線下還是灰藍色，審核工具會把側面那條算成身體（「左 +18」）。
+        final int STEP = 90, T0 = 120;
+        if (t == 18) {
+            setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
+            setCamera(server, 3.0, groundY - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 50) {
+            setCamera(server, 0.0, groundY - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 80) {
+            setCamera(server, 1.5, groundY - 0.55, 1.5, 135.0F, 20.0F);
+        }
         if (t < T0) return;
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
         if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
@@ -2463,14 +2473,6 @@ public final class StageCaptureHelper {
                     lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
                     lv.addFreshEntity(lg);
                 }
-                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
-                if (g != null) {
-                    g.setSpecies(sp); g.setFedCount(0);
-                    g.setPos(0.0, groundY, -14.0);
-                    g.setNoAi(true);
-                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
-                    lv.addFreshEntity(g);
-                }
             });
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);   // 座標是腳的位置，眼睛高 1.62
         } else if (ph == 16) {
@@ -2488,6 +2490,18 @@ public final class StageCaptureHelper {
         } else if (ph == 56) {
             grab(mc, "trait_" + id + "_top.png");
             setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+        } else if (ph == 58) {
+            server.execute(() -> {   // Gordo：五個角度都拍完了才生，Largo、Gordo 那兩張照舊看得到它
+                ServerLevel lv = server.overworld();
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
         } else if (ph == 66) {
             grab(mc, "trait_" + id + "_largo.png");
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
