@@ -22,8 +22,43 @@ public class TreasurePodBlockEntity extends BlockEntity {
     /** Ticks since the pod started opening (-1 = not opening). */
     public int openTicks = -1;
 
+    /**
+     * A fixed reward instead of the tier's loot (SR2: a vault's blueprint pod), as an item id; empty = the usual loot.
+     * Worldgen sets it from a {@code reward:<item id>} mech id (see {@link #REWARD_PREFIX}).
+     */
+    private String fixedReward = "";
+    public static final String REWARD_PREFIX = "reward:";
+
     public TreasurePodBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.TREASURE_POD.get(), pos, state);
+    }
+
+    public String getFixedReward() { return fixedReward; }
+
+    public void setFixedReward(String itemId) {
+        this.fixedReward = itemId == null ? "" : itemId;
+        setChanged();
+    }
+
+    /** The fixed reward as a stack, or empty when the pod gives its tier's loot (or the id names no item). */
+    public net.minecraft.world.item.ItemStack fixedRewardStack() {
+        if (fixedReward.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(fixedReward);
+        if (id == null) return net.minecraft.world.item.ItemStack.EMPTY;
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id)
+                .map(net.minecraft.world.item.ItemStack::new).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput out) {
+        super.saveAdditional(out);
+        if (!fixedReward.isEmpty()) out.putString("FixedReward", fixedReward);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput in) {
+        super.loadAdditional(in);
+        fixedReward = in.getStringOr("FixedReward", "");
     }
 
     public void clientTick() {

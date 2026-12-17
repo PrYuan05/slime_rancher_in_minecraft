@@ -1,0 +1,175 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity;
+import com.pryuan.mcslime.block.RefineryBlockEntity;
+import com.pryuan.mcslime.block.TreasurePodBlock;
+import com.pryuan.mcslime.block.TreasurePodBlockEntity;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.economy.RefineryBlueprints;
+import com.pryuan.mcslime.registry.McSlimeAttachments;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+
+import java.util.UUID;
+
+/**
+ * 光影 session: SR2's Grey Labyrinth Portal gadget. A fake player is only moved, never across dimensions (see
+ * McSlimeGameTests#testHomePortalTeleport), so the dwell test checks it was set down at the Sky landing's coordinates.
+ */
+final class GreyLabyrinthPortalGameTests {
+    private GreyLabyrinthPortalGameTests() {}
+
+    private static FakePlayer player(GameTestHelper helper, String name) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer sp = new FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), name));
+        level.addNewPlayer(sp);
+        return sp;
+    }
+
+    private static void place(GameTestHelper helper, BlockPos abs, FakePlayer sp) {
+        var block = McSlimeBlocks.GREY_LABYRINTH_PORTAL.get();
+        var state = block.defaultBlockState();
+        helper.getLevel().setBlock(abs, state, 3);
+        block.setPlacedBy(helper.getLevel(), abs, state, sp, ItemStack.EMPTY);
+    }
+
+    /** Standing on it for the dwell sets the player down on the Sky's portal landing (LabyrinthLayout.PORTAL_LANDING). */
+    static void dwellSendsToTheSkyLanding(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestGreyPortal");
+        BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2));
+        place(helper, a, sp);
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        sp.setPos(a.getX() + 0.5, a.getY() + 3 / 16.0, a.getZ() + 0.5);
+        BlockPos want = LabyrinthDimension.skyLandingPos();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(sp.blockPosition().equals(want), "not set down on the Sky landing " + want + " (at " + sp.blockPosition() + ")");
+            helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        });
+    }
+
+    /** SR2: one per player. Placing a second takes the first up and hands it back. */
+    static void onlyOnePerPlayer(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestGreyPortalOne");
+        ServerLevel level = helper.getLevel();
+        BlockPos a = helper.absolutePos(new BlockPos(1, 1, 1)), b = helper.absolutePos(new BlockPos(5, 1, 5));
+        place(helper, a, sp);
+        place(helper, b, sp);
+        helper.assertTrue(level.getBlockState(a).isAir(), "the first portal still stands");
+        helper.assertTrue(level.getBlockState(b).is(McSlimeBlocks.GREY_LABYRINTH_PORTAL.get()), "the second portal is gone");
+        helper.assertTrue(sp.getInventory().countItem(McSlimeItems.GREY_LABYRINTH_PORTAL.get()) == 1, "the first portal was not handed back");
+        helper.assertTrue(GlobalPos.of(level.dimension(), b).equals(GreyLabyrinthPortalBlockEntity.Placed.get(level).of(sp.getUUID())),
+                "the record does not point at the second portal");
+        // another player's portal is theirs: placing it leaves this player's alone
+        FakePlayer other = player(helper, "TestGreyPortalTwo");
+        BlockPos c = helper.absolutePos(new BlockPos(1, 1, 5));
+        place(helper, c, other);
+        helper.assertTrue(level.getBlockState(b).is(McSlimeBlocks.GREY_LABYRINTH_PORTAL.get()), "another player's portal took this one up");
+        level.removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        level.removePlayerImmediately(other, Entity.RemovalReason.DISCARDED);
+        helper.succeed();
+    }
+
+    /** SR2: anywhere but inside the Grey Labyrinth. */
+    static void refusedInsideTheLabyrinth(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestGreyPortalPlace");
+        ServerLevel lab = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
+        helper.assertTrue(lab != null, "no labyrinth level");
+        ItemStack stack = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL.get());
+        BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at.below(), false);
+        var block = McSlimeBlocks.GREY_LABYRINTH_PORTAL.get();
+        helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(helper.getLevel(), sp, InteractionHand.MAIN_HAND, stack, hit)) != null,
+                "refused outside the labyrinth");
+        helper.assertTrue(block.getStateForPlacement(new BlockPlaceContext(lab, sp, InteractionHand.MAIN_HAND, stack, hit)) == null,
+                "placed inside the labyrinth");
+        helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        helper.succeed();
+    }
+
+    /** The Refinery recipe stays locked until the blueprint is learned; learning uses it up; a second one is kept. */
+    static void blueprintUnlocksTheRecipe(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestGreyPortalBlueprint");
+        BlockPos refPos = new BlockPos(4, 2, 2);
+        helper.setBlock(refPos, McSlimeBlocks.REFINERY.get());
+        RefineryBlockEntity ref = helper.getBlockEntity(refPos, RefineryBlockEntity.class);
+        for (String m : new String[]{"mcslime:sloomber_plort", "mcslime:tangle_plort", "mcslime:magma_comb", "mcslime:black_indigonium"}) {
+            ref.depositMaterial(m, 20);
+        }
+        sp.getData(McSlimeAttachments.EMERALD_POUCH).deposit(200);
+        helper.assertTrue(RefineryBlueprints.locked(sp, "grey_labyrinth_portal"), "unlocked before the blueprint");
+        helper.assertFalse(ref.craftRecipe(sp, "grey_labyrinth_portal"), "crafted without the blueprint");
+        helper.assertTrue(!RefineryBlueprints.locked(sp, "resource_detector"), "a recipe with no blueprint is locked");
+
+        ItemStack bp = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get(), 1);
+        sp.setItemInHand(InteractionHand.MAIN_HAND, bp);
+        InteractionResult r = bp.use(helper.getLevel(), sp, InteractionHand.MAIN_HAND);
+        helper.assertTrue(r.consumesAction(), "learning failed: " + r);
+        helper.assertTrue(sp.getMainHandItem().isEmpty(), "the blueprint was not used up");
+        helper.assertFalse(RefineryBlueprints.locked(sp, "grey_labyrinth_portal"), "still locked after learning");
+        ItemStack again = new ItemStack(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get(), 1);
+        sp.setItemInHand(InteractionHand.MAIN_HAND, again);
+        again.use(helper.getLevel(), sp, InteractionHand.MAIN_HAND);
+        helper.assertTrue(sp.getMainHandItem().getCount() == 1, "a blueprint already known was used up");
+
+        helper.assertTrue(ref.craftRecipe(sp, "grey_labyrinth_portal"), "could not craft after learning");
+        helper.assertTrue(sp.getInventory().countItem(McSlimeItems.GREY_LABYRINTH_PORTAL.get()) >= 1, "no portal from the Refinery");
+        helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        helper.succeed();
+    }
+
+    /** A vault pod with a fixed reward gives that item only (the labyrinth's blueprint pod). */
+    static void fixedRewardPod(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        BlockPos abs = helper.absolutePos(rel);
+        helper.setBlock(rel, McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.OPENING, true));
+        TreasurePodBlockEntity pod = helper.getBlockEntity(rel, TreasurePodBlockEntity.class);
+        pod.setFixedReward("mcslime:grey_labyrinth_portal_blueprint");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getLevel().getBlockState(abs).isAir(), "the pod has not burst yet");
+            var items = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(4));
+            helper.assertTrue(items.size() == 1, "expected only the blueprint, got " + items.stream().map(i -> i.getItem().toString()).toList());
+            helper.assertTrue(items.getFirst().getItem().is(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get()), "not the blueprint: " + items.getFirst().getItem());
+        });
+    }
+
+    /**
+     * #171's right-click item had the same id: a stack saved in a player's inventory or a chest before this change
+     * loads as the placeable portal, and placing it puts the block down.
+     */
+    static void oldItemStacksLoadAsThePortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        CompoundTag saved = new CompoundTag();
+        saved.putString("id", "mcslime:grey_labyrinth_portal");
+        saved.putInt("count", 1);
+        ItemStack loaded = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), saved)
+                .getOrThrow(e -> new IllegalStateException("old stack did not load: " + e));
+        helper.assertTrue(loaded.getItem() instanceof BlockItem bi && bi.getBlock() == McSlimeBlocks.GREY_LABYRINTH_PORTAL.get(),
+                "the old item loaded as " + loaded.getItem());
+        FakePlayer sp = player(helper, "TestGreyPortalOld");
+        sp.setItemInHand(InteractionHand.MAIN_HAND, loaded);
+        BlockPos floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+        loaded.useOn(new net.minecraft.world.item.context.UseOnContext(sp, InteractionHand.MAIN_HAND, hit));
+        helper.assertTrue(level.getBlockState(floor.above()).is(McSlimeBlocks.GREY_LABYRINTH_PORTAL.get()), "placing the old stack put no portal down");
+        level.removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        helper.succeed();
+    }
+}

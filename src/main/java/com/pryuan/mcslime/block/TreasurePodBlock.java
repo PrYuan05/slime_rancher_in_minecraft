@@ -166,6 +166,7 @@ public class TreasurePodBlock extends Block implements net.minecraft.world.level
         String biomePath = serverLevel.getBiome(pos).unwrapKey()
                 .map(k -> k.identifier().getPath()).orElse("plains");
         PodTier tier = tierForBiome(biomePath);
+        ItemStack fixedDrop = serverLevel.getBlockEntity(pos) instanceof TreasurePodBlockEntity tpe ? tpe.fixedRewardStack() : ItemStack.EMPTY;
 
         serverLevel.removeBlock(pos, false);
 
@@ -185,6 +186,7 @@ public class TreasurePodBlock extends Block implements net.minecraft.world.level
             };
             drops.add(new ItemStack(plort, 2 + tier.ordinal() + rng.nextInt(3)));
         }
+        if (!fixedDrop.isEmpty()) drops = new ArrayList<>(List.of(fixedDrop));   // a blueprint pod gives its blueprint only
         for (ItemStack drop : drops) {
             net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(serverLevel,
                     pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, drop);

@@ -218,7 +218,15 @@ public final class RefineryRecipeRegistry {
                     RewardType.ITEM, "mcslime:sea_fog_lamp", 1),
             new RefineryRecipe("jetpack_booster", "Jetpack Booster (24-block climb)", 45,
                     mapOf("mcslime:lava_dust", 8, "mcslime:primordy_oil", 4, "mcslime:sun_sap", 4, "mcslime:boom_plort", 6),
-                    RewardType.ITEM, "mcslime:jetpack_booster", 1)
+                    RewardType.ITEM, "mcslime:jetpack_booster", 1),
+
+            // 光影 session: SR2's Grey Labyrinth Portal, locked until its blueprint is learned (RefineryBlueprints).
+            // SR2 asks 5000 Newbucks + 20 Sloomber plorts, 10 Tangle plorts, 10 Magma Comb, 10 Black Indigonium; at
+            // the toys' rate (SR2's 1000-Newbuck toys cost about 20 emeralds here) 5000 Newbucks is 100 emeralds
+            new RefineryRecipe("grey_labyrinth_portal", "Grey Labyrinth Portal", 100,
+                    mapOf("mcslime:sloomber_plort", 20, "mcslime:tangle_plort", 10, "mcslime:magma_comb", 10,
+                            "mcslime:black_indigonium", 10),
+                    RewardType.ITEM, "mcslime:grey_labyrinth_portal", 1)
     );
 
     private static Map<String, Integer> mapOf(Object... kv) {

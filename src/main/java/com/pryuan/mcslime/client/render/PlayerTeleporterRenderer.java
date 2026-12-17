@@ -49,6 +49,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             {1.00F, 0.90F, 0.44F, 1.00F, 0.98F, 0.82F, 1.00F, 0.82F, 0.32F}, // 6: Gold
             {0.34F, 0.96F, 0.78F, 0.78F, 1.00F, 0.94F, 0.28F, 0.92F, 0.88F}, // 7: Green
             {0.32F, 0.96F, 0.88F, 0.78F, 1.00F, 0.96F, 0.38F, 1.00F, 0.74F}, // 8: Home Portal (Cyan-Emerald)
+            {0.78F, 0.66F, 1.00F, 0.96F, 0.90F, 1.00F, 0.50F, 0.94F, 0.96F}, // 9: Grey Labyrinth Portal (lilac, cyan clasps)
     };
 
     private static final int LAT_SEGS = 16;
@@ -57,6 +58,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
 
     private final float baseY;
     private final boolean isHomePortal;
+    /** A fixed palette index for gadgets other than the teleporter and home portal, or -1. */
+    private int fixedIndex = -1;
 
     public PlayerTeleporterRenderer(BlockEntityRendererProvider.Context ctx, float baseY, boolean isHomePortal) {
         this.baseY = baseY;
@@ -69,6 +72,14 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
 
     public static PlayerTeleporterRenderer<HomePortalBlockEntity> forHomePortal(BlockEntityRendererProvider.Context ctx) {
         return new PlayerTeleporterRenderer<>(ctx, 1.00F, true);
+    }
+
+    /** 光影 session: SR2's Grey Labyrinth Portal, palette 9, its ring resting on the 3 px telepad. */
+    public static PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> forGreyLabyrinthPortal(
+            BlockEntityRendererProvider.Context ctx) {
+        PlayerTeleporterRenderer<com.pryuan.mcslime.block.GreyLabyrinthPortalBlockEntity> r = new PlayerTeleporterRenderer<>(ctx, 0.19F, false);
+        r.fixedIndex = 9;
+        return r;
     }
 
     public static class RenderState extends BlockEntityRenderState {
@@ -103,7 +114,9 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         Level level = be.getLevel();
         state.time = level == null ? 0.0F : (level.getGameTime() % 24000L) + partialTick;
         state.baseY = this.baseY;
-        if (isHomePortal) {
+        if (fixedIndex >= 0) {
+            state.colorIndex = fixedIndex;
+        } else if (isHomePortal) {
             state.colorIndex = 8;
         } else {
             var bs = be.getBlockState();

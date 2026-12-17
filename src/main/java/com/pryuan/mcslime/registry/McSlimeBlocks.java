@@ -1033,5 +1033,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock> LABYRINTH_BRONZE_GRILLE =
             BLOCKS.registerBlock("labyrinth_bronze_grille", com.pryuan.mcslime.block.LabyrinthBronzeGrilleBlock::new);
 
+    // --- 光影 session: SR2's Grey Labyrinth Portal, a player-built one-way teleporter to the Impossible Sky
+    public static final DeferredBlock<com.pryuan.mcslime.block.GreyLabyrinthPortalBlock> GREY_LABYRINTH_PORTAL =
+            BLOCKS.registerBlock("grey_labyrinth_portal", com.pryuan.mcslime.block.GreyLabyrinthPortalBlock::new);
+
     private McSlimeBlocks() {}
 }
