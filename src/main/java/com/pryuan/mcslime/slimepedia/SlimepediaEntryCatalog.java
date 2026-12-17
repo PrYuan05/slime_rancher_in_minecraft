@@ -158,11 +158,13 @@ public final class SlimepediaEntryCatalog {
         // Toys (in species order, each once)
         LinkedHashSet<String> toys = new LinkedHashSet<>();
         for (SlimeSpecies sp : SlimeSpecies.values()) if (sp.getFavoriteToyId() != null) toys.add(sp.getFavoriteToyId());
+        toys.add("resource_detector");   // SR2 v1.2: a toy for the rancher, no slime's favourite
         for (String toy : toys) {
             String id = "toy_" + toy;
             List<SlimeSpecies> fans = new ArrayList<>();
             for (SlimeSpecies sp : SlimeSpecies.values()) if (toy.equals(sp.getFavoriteToyId())) fans.add(sp);
-            List<Section> s = List.of(new Section(tr("tpl.toy.1.t"), tr("tpl.toy.1")), new Section(tr("tpl.toy.2.t"), tr("tpl.toy.2")));
+            List<Section> s = fans.isEmpty() ? List.of()
+                    : List.of(new Section(tr("tpl.toy.1.t"), tr("tpl.toy.1")), new Section(tr("tpl.toy.2.t"), tr("tpl.toy.2")));
             out.get(Tab.TOYS).add(new Entry(id, Tab.TOYS, "item:mcslime:" + toy, tr("e." + id + ".name"), tr("e." + id + ".intro"),
                     List.of(fact("toy_of", join(fans))), sections(lang, id, s),
                     fans.isEmpty() ? Tab.TOYS.accent : 0xFF000000 | fans.get(0).getOuterColor()));
