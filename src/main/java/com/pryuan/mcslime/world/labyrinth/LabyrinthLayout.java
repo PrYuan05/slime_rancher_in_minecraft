@@ -920,20 +920,54 @@ public final class LabyrinthLayout {
 
     /**
      * A rim collector's annex, still solid (its room is cut once everything stands): lateral -1..7 and rows -2..-8 of
-     * the collector (row -2 its back wall), floor block up to a roof 6 over it, banded like the zone's walls, on a keel
-     * stepping in 1 a block for 3 below.
+     * the collector (row -2 its back wall), dressed like the halls outside ({@link #annexShell}).
      */
     private void collectorAnnex(ShadowCollector c) {
-        int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz, F = c.floor();
-        ZonePalette p = ZonePalette.of(LabyrinthZone.at(c.x(), c.z()));
-        Frame g = new Frame(c.x() - 2 * fx - lx, c.z() - 2 * fz - lz, c.facing().opposite());   // u: rows into it; v: along it
-        int sv = g.v(c.x() + lx, c.z() + lz) - g.v(c.x(), c.z());   // +1 or -1: the way v runs toward the door
-        local(g, 0, 6, Math.min(0, 8 * sv), Math.max(0, 8 * sv), F - 3, F + 6, (u, v, y) -> {
-            int h = y - F, lat = v * sv, in = Math.min(Math.min(u, 6 - u), Math.min(lat, 8 - lat));
-            if (h < 0) return in >= -h ? (h == -1 ? p.wallBack() : p.wall()) : null;
-            if (h == 0) return in >= 1 ? p.floor() : p.trim();
-            if (h == 6) return p.trim();
-            return h == 1 ? p.trim() : h == 5 ? p.band() : p.wall();
+        int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+        Frame g = new Frame(c.x() - 2 * fx + 3 * lx, c.z() - 2 * fz + 3 * lz, c.facing().opposite());   // u: rows in; v: along
+        annexShell(g, 0, 6, 4, c.floor(), 5, ZonePalette.of(LabyrinthZone.at(c.x(), c.z())), false);
+    }
+
+    /**
+     * A stone annex over the void, dressed in the halls' outside idiom: the box u0..u1 x -w..w on frame {@code g}
+     * (u0 its front, against the walk, left plain), walls {@code H} high banded at the foot and head; round it, one
+     * out, pilasters every 4 on a plinth of stairs with a cornice of upside-down stairs over them and a corbel course
+     * under the floor; a two-step roof; a keel stepping in under it 5 deep with a band; {@code room}: the inside open,
+     * barred windows in the side walls between the pilasters; else solid.
+     */
+    private void annexShell(Frame g, int u0, int u1, int w, int F, int H, ZonePalette p, boolean room) {
+        local(g, u0, u1 + 1, -w - 1, w + 1, F - 6, F + H + 2, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            int ou = Math.max(0, u - u1), ov = Math.max(0, av - w);
+            boolean in = ou == 0 && ov == 0;
+            int inset = Math.min(Math.min(u - u0, u1 - u), w - av);
+            if (in) {
+                if (h < 0) {
+                    int step = -h - 1;
+                    if (inset < step) return null;
+                    return h == -2 && inset == step ? p.band() : inset == step ? p.wall() : p.wallBack();
+                }
+                if (h == H + 2) return inset >= 1 ? p.band() : null;
+                if (h == H + 1) return p.trim();
+                if (inset >= 1) return h == 0 ? (room ? p.floor() : p.wall()) : room ? Mat.AIR : p.wall();
+                if (h <= 1 || h == H) return h == H ? p.band() : p.trim();
+                boolean side = av == w && u > u0 && u < u1;
+                if (room && side && Math.floorMod(u - u0, 4) == 2 && (h == 3 || h == 4)) return g.barsU();
+                return p.wall();
+            }
+            // the ring one out: not in front (u < u0 is the walk) nor past the corners on the front's line
+            if (ou + ov != 1 && !(ou == 1 && ov == 1)) return null;
+            if (u <= u0 && ov > 0) return null;
+            Dir out = ou > 0 && ov == 0 ? g.alongU(1) : g.alongV(v > 0 ? 1 : -1);
+            boolean corner = ou == 1 && ov == 1;
+            int lat = ou > 0 ? v : u - u0;
+            if (h == -1) return corner ? p.trim() : stair(true, out.opposite(), true);
+            if (h == 0) return p.trim();
+            if (h == H + 1) return corner ? p.band() : stair(true, out.opposite(), true);
+            boolean pil = corner || Math.floorMod(lat, 4) == 0;
+            if (pil && h >= 1 && h <= H) return h == H ? p.band() : h == 1 ? p.wallBack() : p.trim();
+            if (h == 1) return stair(false, out.opposite(), false);
+            return null;
         });
     }
 
@@ -943,20 +977,29 @@ public final class LabyrinthLayout {
         ZonePalette p = ZonePalette.of(zn);
         int F = sv.floor(), a0 = 3 + sv.wall(), a1 = a0 + 10;
         Frame g = new Frame(sv.x(), sv.z(), sv.facing().opposite());   // u = 1 the gate's face, growing into the vault
-        // the shell: u a0..a1, v -5..5, floor h0, room h1..7 (cut below), roof h8, keel stepping in below
-        local(g, a0, a1, -5, 5, F - 4, F + 8, (u, v, y) -> {
-            int h = y - F, in = Math.min(Math.min(u - a0, a1 - u), 5 - Math.abs(v));
-            if (h < 0) return in >= -h ? (h == -1 ? p.wallBack() : p.wall()) : null;
-            if (h == 0) return in >= 1 ? p.floor() : p.trim();
-            if (h == 8) return p.trim();
-            if (in >= 1) return Mat.AIR;
-            return h == 1 ? p.trim() : h == 7 ? p.band() : p.wall();
-        });
+        // the shell: u a0..a1, v -5..5, floor h0, room h1..7, roof h8, dressed like the halls outside
+        annexShell(g, a0, a1, 5, F, 7, p, true);
         // the floor under the gate and doorway, and the doorway through the old wall and the vault's front
         local(g, 1, a0, -4, 4, F - 1, F, (u, v, y) -> y == F ? p.floor() : u <= 2 && sv.wall() == 0 ? p.wallBack() : null);
         local(g, 3, a0, -1, 1, F + 1, F + 5, (u, v, y) -> y == F + 5 && v != 0 ? null : Mat.AIR);
         block(g.x(a0 + 5, 0), F + 8, g.z(a0 + 5, 0), p.light());
         gateWall(sv.name() + "_shadow_door", zn, g, 1, F, false, 5, MechKind.SUNDIAL_DOOR, sv.gate(), sv.count());
+        // in front of the gate, as the halls' gallery openings: a pilaster each side on a plinth, a round arch of
+        // voussoirs over the doorway springing from them with a keystone, a cornice of upside-down stairs across the
+        // top and a stepped crown over the keystone
+        Dir out = sv.facing();
+        local(g, 0, 0, -4, 4, F + 1, F + 12, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            Dir side = g.alongV(v > 0 ? 1 : -1);
+            if (av == 4 && h <= 8) return h == 1 ? p.wallBack() : h == 8 ? p.band() : p.trim();
+            if (av == 3 && h == 1) return stair(false, side, false);
+            double r = Math.hypot(v, h - 4);
+            if (h >= 4 && h <= 8 && r >= 2.5 && r < 3.6) return v == 0 ? p.band() : p.trim();
+            if (h == 9) return stair(true, out.opposite(), true);
+            if (h == 10 && av <= 2) return av == 2 ? stair(false, side.opposite(), false) : p.trim();
+            if (h == 11 && av == 0) return p.band();
+            return null;
+        });
         for (int v : new int[]{-3, 3}) pod(g.x(a1 - 1, v), F + 1, g.z(a1 - 1, v), sv.facing());
     }
 
