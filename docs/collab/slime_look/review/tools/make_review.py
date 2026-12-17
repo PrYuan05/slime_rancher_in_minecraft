@@ -5,6 +5,8 @@
 #       我們身體靜止時寬比高多約 10%（#181 微扁），改用身體高校正會得 ≈0.74；所以「格」數有 ±5% 的定義差。
 #       身體倍率：環境變數 MCSLIME_REVIEW_BODY_SCALE，預設 1.25（BaseSlimeEntity.BODY_SCALE，#181 起）；#181 以前的截圖設 1。
 #       我們的輪廓＝截圖減掉「28 隻同角度截圖的逐像素中位數」（＝空背景）。
+#       身體內部的補洞（顏色和背景太像時）只補在我們自己輪廓的凸包裡；#174 版整塊補，SR2 身體比我們大的地方
+#       （Puddle、Yolky 的裙擺，Batty 身體自帶的耳朵，Gold 的水滴尖）會被當成我們也有。
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -22,6 +24,7 @@ f14 = ImageFont.truetype(FONT, 14); f16 = ImageFont.truetype(FONT, 16); f20 = Im
 f12 = ImageFont.truetype(FONT, 12)
 
 W, H = 854, 480
+LABEL = os.environ.get('MCSLIME_REVIEW_LABEL', 'main e8809af5')   # 標題上註明截圖是哪個版本
 BODY = float(os.environ.get('MCSLIME_REVIEW_BODY_SCALE', '1.25'))   # 史萊姆整體倍率：SR2 跟著放大，「格」仍是身體的 1 texel
 # 相機：trait_look 設 fov 48，但拍照的玩家在飛，Minecraft 飛行時 FOV ×1.1 → 實際 52.8°（用固定位置的標記方塊驗證過，殘差 < 1 px）。
 FOV, SCALE = 48.0 * 1.1, 0.82 * BODY     # 方塊 / SR2 單位
@@ -178,6 +181,22 @@ def part_dims(parts):
 
 
 # ---------- 透視疊圖 ----------
+def hull_fill(m):
+    """遮罩的凸包（填滿）。"""
+    ys, xs = np.nonzero(m)
+    if len(xs) < 3:
+        return m
+    from scipy.spatial import ConvexHull
+    pts = np.c_[xs, ys]
+    try:
+        h = ConvexHull(pts)
+    except Exception:
+        return m
+    img = Image.new('1', (m.shape[1], m.shape[0]), 0)
+    ImageDraw.Draw(img).polygon([(float(pts[i][0]), float(pts[i][1])) for i in h.vertices], fill=1)
+    return np.array(img, bool) | m
+
+
 def persp_tile(sp, v, parts, out_w=400, out_h=300):
     im = shot(sp, v)
     p = R.mc_camera(*CAMS[v], FOV, W, H)
@@ -186,8 +205,9 @@ def persp_tile(sp, v, parts, out_w=400, out_h=300):
     sr2 = ids >= 0
     e = extents(sr2)
     ours = our_mask(sp, v, ndimage.binary_erosion(sr2, iterations=2) if sr2.sum() > 400 else sr2)
-    # 身體內部一定有我們的身體（顏色和背景太像時會被誤判成洞），只在邊緣比
-    ours |= ndimage.binary_erosion(ids == 0, iterations=6)
+    # 身體內部一定有我們的身體（顏色和背景太像時會被誤判成洞），只在邊緣比。
+    # 但只補在我們自己輪廓的凸包裡：SR2 身體比我們大的地方（Puddle、Yolky 的寬裙擺，Saber 的洋蔥腰）不能算我們也有。
+    ours |= ndimage.binary_erosion(ids == 0, iterations=6) & hull_fill(ours)
     ours = ndimage.binary_fill_holes(ours)
     eo = extents(ours) or e
     # 疊圖：缺（SR2 有、我們沒有）紅；多（我們有、SR2 沒有）黃
@@ -231,7 +251,7 @@ def build(sp):
     parts = sr2_parts(sp)
     Wd = 2080
     sheet = Image.new('RGB', (Wd, 1080), (18, 18, 20)); d = ImageDraw.Draw(sheet)
-    d.text((16, 10), f'{ZH[sp]}　SR2 vs 我們（main e8809af5）', font=f30, fill=(255, 255, 255))
+    d.text((16, 10), f'{ZH[sp]}　SR2 vs 我們（{LABEL}）', font=f30, fill=(255, 255, 255))
     d.text((16, 52), '左：SR2 原檔模型正交圖（16 格/方塊，粗線 4 格）＋遊戲圖示＋金像。右：我們實機截圖，疊上 SR2 在同一機位、同一比例的位置（白＝SR2 身體輪廓，彩色＝SR2 各特徵輪廓；紅＝SR2 有我們沒有，黃＝我們多出來）。數字：我們的輪廓比 SR2 多出去幾格（負＝少）。',
            font=f14, fill=(200, 200, 200))
     # 左上：圖示
