@@ -2,35 +2,32 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
-      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mcslime:chicken_nest",
-          "functions": [
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "mcslime:chicken_nest",
+            "state": {
+              "part": "0"
+            }
+          },
+          "modifier": [
             {
-              "function": "minecraft:copy_state",
+              "type": "minecraft:copy_state",
               "block": "mcslime:chicken_nest",
               "properties": [
                 "style"
               ]
             }
-          ]
+          ],
+          "name": "mcslime:chicken_nest"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "mcslime:chicken_nest",
-          "properties": {
-            "part": "0"
-          }
-        }
-      ]
+      "rolls": 1
     }
   ],
   "random_sequence": "mcslime:blocks/chicken_nest"

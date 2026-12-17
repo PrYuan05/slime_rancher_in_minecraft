@@ -134,7 +134,12 @@ public final class LabyrinthForagePlacer {
             case "candied" -> ChickenNestBlock.Style.CANDIED;
             default -> ChickenNestBlock.Style.GRASS;
         };
-        for (BlockPos nw : List.of(pos.offset(-1, 0, -1), pos, pos.offset(-1, 0, 0), pos.offset(0, 0, -1))) {
+        // the nearest north-west corner (within three blocks, a step up or down; moss carpet makes way) where a 2 x 2 nest sits on level floor
+        List<BlockPos> tries = new java.util.ArrayList<>();
+        for (int dy : new int[]{0, -1, 1}) for (int dx = -3; dx <= 2; dx++) for (int dz = -3; dz <= 2; dz++) tries.add(pos.offset(dx, dy, dz));
+        tries.sort(java.util.Comparator.comparingDouble(q -> Math.abs(q.getX() + 0.5 - pos.getX()) + Math.abs(q.getZ() + 0.5 - pos.getZ())
+                + 2 * Math.abs(q.getY() - pos.getY())));
+        for (BlockPos nw : tries) {
             if (ChickenNestBlock.fits(level, nw)) {
                 McSlimeBlocks.CHICKEN_NEST.get().placeNest(level, nw, style);
                 break;

@@ -93,6 +93,11 @@ public class ChickenNestBlock extends Block {
      * 總共剛好一個。創造模式挖的話先把四格安靜地拆掉（不掉落），同原版床、門的做法。
      */
     @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        return state.getValue(PART) == 0 ? super.getDrops(state, params) : java.util.List.of();
+    }
+
+    @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
         if (!level.isClientSide() && player.preventsBlockDrops()) {
             BlockPos nw = pos.offset(-(state.getValue(PART) % 2), 0, -(state.getValue(PART) / 2));
@@ -133,12 +138,13 @@ public class ChickenNestBlock extends Block {
             level.setBlock(nw.offset(i % 2, 0, i / 2), defaultBlockState().setValue(PART, i).setValue(STYLE, style), Block.UPDATE_CLIENTS);
     }
 
-    /** 以 {@code nw} 為西北格放得下一個窩嗎：四格是空氣或可取代的植物，下面是實心地面且同一個高度。 */
+    /** 以 {@code nw} 為西北格放得下一個窩嗎：四格是空氣、可取代的植物或地毯（苔蘚地毯），下面是實心地面且同一個高度。 */
     public static boolean fits(LevelReader level, BlockPos nw) {
         for (int i = 0; i < 4; i++) {
             BlockPos q = nw.offset(i % 2, 0, i / 2);
             BlockState here = level.getBlockState(q);
-            if (!(here.isAir() || here.canBeReplaced()) || !level.getFluidState(q).isEmpty()) return false;
+            if (!(here.isAir() || here.canBeReplaced() || here.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock)
+                    || !level.getFluidState(q).isEmpty()) return false;
             if (!level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP)) return false;
             if (!level.getBlockState(q.above()).isAir() && !level.getBlockState(q.above()).canBeReplaced()) return false;
         }

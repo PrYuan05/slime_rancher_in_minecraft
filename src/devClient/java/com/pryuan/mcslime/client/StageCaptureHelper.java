@@ -6924,7 +6924,7 @@ public final class StageCaptureHelper {
             int hens = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class,
                     new net.minecraft.world.phys.AABB(new BlockPos(sp.x(), sp.y(), sp.z())).inflate(6), e -> true).size();
             boolean nest = false;
-            for (BlockPos q : BlockPos.betweenClosed(sp.x() - 1, sp.y(), sp.z() - 1, sp.x() + 1, sp.y(), sp.z() + 1))
+            for (BlockPos q : BlockPos.betweenClosed(sp.x() - 3, sp.y() - 1, sp.z() - 3, sp.x() + 3, sp.y() + 1, sp.z() + 3))
                 nest |= lv.getBlockState(q).is(com.pryuan.mcslime.registry.McSlimeBlocks.CHICKEN_NEST.get());
             McSlimeMod.LOGGER.info("[LabForage] {} at {} {} {}: {} on {}, chickens near {}, nest {}", name, sp.x(), sp.y(), sp.z(), at, under, hens, nest);
         }
