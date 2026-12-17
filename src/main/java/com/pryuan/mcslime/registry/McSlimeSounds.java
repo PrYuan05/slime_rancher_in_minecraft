@@ -485,6 +485,13 @@ public final class McSlimeSounds {
         }
     }
 
+    // Resource Detector toy (SR2 v1.2): lock-on, the ping by distance, the screen showing the target
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_DETECTOR_LOCK = register("item.mcslime.resource_detector.lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_DETECTOR_DISPLAY_TARGET = register("item.mcslime.resource_detector.display_target");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_DETECTOR_PING_FAR = register("item.mcslime.resource_detector.ping_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_DETECTOR_PING_MEDIUM = register("item.mcslime.resource_detector.ping_medium");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_DETECTOR_PING_CLOSE = register("item.mcslime.resource_detector.ping_close");
+
     public static SoundEvent toyHit(String toyId) {
         DeferredHolder<SoundEvent, SoundEvent> h = TOY_HITS.get(toyId);
         return h != null ? h.get() : VAC_HIT_SOFT.get();
