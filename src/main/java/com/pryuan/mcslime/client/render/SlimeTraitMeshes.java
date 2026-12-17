@@ -108,8 +108,8 @@ public final class SlimeTraitMeshes {
     private static final float[] SABER_BROW    = rgb(0x9C6F44);
     private static final float[] SABER_TUSK    = rgb(0xF4E6CC);
     private static final float[] SABER_TUSK_DK = rgb(0xC9B48F);
-    private static final float[] YOLKY_WHITE   = rgb(0xFFF3CB);
-    private static final float[] YOLKY_CREAM   = rgb(0xF6DD89);
+    private static final float[] YOLKY_WHITE   = rgb(0xFFFAEE);   // 蛋白頂面：接近白、微暖（不用純白）
+    private static final float[] YOLKY_CREAM   = rgb(0xE9DFCF);   // 蛋白外緣、底面：暖灰陰影
     private static final float[] YOLKY_CORE    = rgb(0xFFE680);
     private static final float[] TWIN_RED      = rgb(0xFF7CA8);
     private static final float[] TWIN_CYAN     = rgb(0x74ECFF);
@@ -2383,7 +2383,7 @@ public final class SlimeTraitMeshes {
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
 
     // =========================================================================
-    //  19. YOLKY — 1.9× 不規則荷包蛋蛋白底盤 ＋ 暖金蛋黃內光
+    //  19. YOLKY — SR2 扁帽形：置中蛋白圓盤 ＋ 暖金蛋黃內光
     // =========================================================================
 
     /**
@@ -2422,7 +2422,7 @@ public final class SlimeTraitMeshes {
                     float[] n = {np[0] * (float) Math.cos(ang), np[1], np[0] * (float) Math.sin(ang)};
                     // 上面白、外緣和底面帶一點奶油色；頂面一條濕亮高光
                     float rim = Math.min(1f, prof[q[0]][0] / 10f);
-                    float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, n[1] < -0.3f ? 0.9f : 0.15f + 0.45f * rim * rim);
+                    float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, n[1] < -0.3f ? 1f : 0.55f * rim * rim * rim);
                     float spec = Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]);
                     col = lerp3(col, new float[]{1f, 1f, 0.98f}, Math.min(0.7f, (float) Math.pow(spec, 14.0)));
                     vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
@@ -2439,10 +2439,10 @@ public final class SlimeTraitMeshes {
     private static void emitYolkyCoreGlow(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                           float animSec, float alpha) {
         float[] center = new float[3];
-        SlimeBodyMesh.deform(new float[]{0f, 4.8f, 0f}, shellP, center);
+        SlimeBodyMesh.puddleLathe(0f, 4.6f, 0f, 0f, shellP, center);   // 蛋黃圓頂中心（扁帽形，中心軸上）
         float pulse = 0.94f + 0.08f * (float) Math.sin(animSec * 2.2f);
         float[][] b = eulerBasis(0f, 0f, 0f);
-        float r = 4.0f * pulse;
+        float r = 3.4f * pulse;
         emitTranslucentBox(pose, vc, new float[]{center[0], center[1] - r * 0.7f, center[2]}, b,
                 r, r, r * 0.85f, r * 0.85f, r * 1.4f, YOLKY_CORE, alpha * 0.55f, LightCoordsUtil.FULL_BRIGHT);
     }

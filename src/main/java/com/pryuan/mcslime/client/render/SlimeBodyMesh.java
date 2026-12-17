@@ -263,7 +263,7 @@ public final class SlimeBodyMesh {
                 Shape.SABER);
         public static final Style YOLKY = new Style(
                 YOLKY_TEX,
-                new float[]{0xFF / 255f, 0xF9 / 255f, 0xDC / 255f},
+                new float[]{0xF2 / 255f, 0xB2 / 255f, 0x30 / 255f},   // 深金黃的柔光：扁圓頂整片朝上，白色柔光會把蛋黃洗淡
                 new float[]{0xFF / 255f, 0xE6 / 255f, 0x80 / 255f},
                 new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
                 false,
@@ -515,7 +515,8 @@ public final class SlimeBodyMesh {
     /** 依體型變形：STANDARD 為標準果凍圓頂，PUDDLE 為寬裙擺液態水窪＋圓潤水滴頭（對照 IMG_4609 / IMG_4610）。 */
     public static void deform(float[] p0, Params bp, Shape shape, float[] out) {
         if (shape == Shape.PUDDLE || shape == Shape.YOLK) {
-            deformPuddle(p0, bp, shape == Shape.YOLK ? YOLK_SHELL_PROFILE : PUDDLE_SHELL_PROFILE, out);
+            deformPuddle(p0, bp, shape == Shape.YOLK ? YOLK_SHELL_PROFILE : PUDDLE_SHELL_PROFILE,
+                    shape == Shape.YOLK ? YOLK_CORE_PROFILE : PUDDLE_CORE_PROFILE, out);
             return;
         }
         if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
@@ -612,6 +613,11 @@ public final class SlimeBodyMesh {
             {0.42f, 6.9f, 1.90f}, {0.47f, 7.0f, 2.25f}, {0.52f, 6.9f, 2.60f}, {0.57f, 6.4f, 3.00f},
             {0.63f, 5.8f, 3.60f}, {0.70f, 5.35f, 4.50f}, {0.77f, 4.8f, 5.50f}, {0.84f, 4.1f, 6.40f},
             {0.90f, 3.3f, 7.00f}, {0.95f, 2.0f, 7.55f}, {1.00f, 0.0f, 7.90f}};
+    // Yolky 的不透明蛋黃核心：貼著蛋黃圓頂內側約 0.4 格，讓整顆蛋黃是飽和的金黃（Puddle 的小核心會讓圓頂只剩一層半透明殼，看起來很淡）
+    static final float[][] YOLK_CORE_PROFILE = {
+            {0.00f, 0.0f, 1.20f}, {0.20f, 4.5f, 1.30f}, {0.35f, 5.8f, 1.80f}, {0.50f, 6.1f, 2.60f},
+            {0.62f, 5.4f, 3.60f}, {0.72f, 4.9f, 4.60f}, {0.82f, 4.3f, 5.60f}, {0.90f, 3.3f, 6.60f},
+            {0.96f, 1.9f, 7.20f}, {1.00f, 0.0f, 7.40f}};
     // Yolky 的蛋白裙擺輪廓（從底面中心往外、往上，最後收進蛋黃底下）：(半徑, 高, 裙擺權重)
     static final float[][] YOLK_WHITE_PROFILE = {
             {0.0f, 0.02f, 1f}, {7.3f, 0.0f, 1f}, {9.6f, 0.5f, 1f}, {10.0f, 1.1f, 1f}, {9.7f, 1.7f, 1f},
@@ -634,9 +640,9 @@ public final class SlimeBodyMesh {
         out[2] = (float) Math.sin(ang) * R;
     }
 
-    static void deformPuddle(float[] p0, Params bp, float[][] shellProf, float[] out) {
+    static void deformPuddle(float[] p0, Params bp, float[][] shellProf, float[][] coreProf, float[] out) {
         boolean core = p0 == CORE.pos;
-        float[][] prof = core ? PUDDLE_CORE_PROFILE : shellProf;
+        float[][] prof = core ? coreProf : shellProf;
         // 未變形圓身體的幾何（= buildBase）：下半橢圓中心、上半橢圓中心、側／頂／底半徑
         float yLo = core ? 3.6f : 4.2f, yHi = core ? 5.0f : 6.0f;
         float rSide = core ? 4.0f : 6.0f, rTop = core ? 4.0f : 6.0f, rBot = core ? 2.6f : 4.2f;
