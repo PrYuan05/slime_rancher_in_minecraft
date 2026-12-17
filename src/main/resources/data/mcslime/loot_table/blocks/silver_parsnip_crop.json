@@ -1,42 +1,44 @@
 {
   "type": "minecraft:block",
+  "modifier": {
+    "type": "minecraft:explosion_decay"
+  },
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "mcslime:silver_parsnip"
         }
-      ]
+      ],
+      "rolls": 1
     },
     {
-      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mcslime:silver_parsnip_crop",
+        "state": {
+          "age": "3"
+        }
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mcslime:silver_parsnip",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
                 "max": 2
               }
             }
-          ]
+          ],
+          "name": "mcslime:silver_parsnip"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "mcslime:silver_parsnip_crop",
-          "properties": {
-            "age": "3"
-          }
-        }
-      ]
+      "rolls": 1
     }
-  ]
+  ],
+  "random_sequence": "mcslime:blocks/silver_parsnip_crop"
 }

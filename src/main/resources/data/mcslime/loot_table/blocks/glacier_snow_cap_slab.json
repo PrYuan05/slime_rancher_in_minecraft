@@ -2,33 +2,30 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mcslime:glacier_snow_cap_slab",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 2,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "mcslime:glacier_snow_cap_slab",
-                  "properties": {
-                    "type": "double"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mcslime:glacier_snow_cap_slab",
+                "state": {
+                  "type": "double"
                 }
-              ]
+              },
+              "count": 2
             },
             {
-              "function": "minecraft:explosion_decay"
+              "type": "minecraft:explosion_decay"
             }
-          ]
+          ],
+          "name": "mcslime:glacier_snow_cap_slab"
         }
       ],
-      "conditions": []
+      "rolls": 1
     }
-  ]
+  ],
+  "random_sequence": "mcslime:blocks/glacier_snow_cap_slab"
 }
