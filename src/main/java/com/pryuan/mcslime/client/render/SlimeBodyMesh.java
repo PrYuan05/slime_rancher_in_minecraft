@@ -549,13 +549,55 @@ public final class SlimeBodyMesh {
      * - SABER（SR2 slime_saber，洋蔥形）：和一般身體一樣高、前後一樣長，只有左右兩側在高 2～9 往外鼓，
      *   高 5 最寬（一般身體的 1.30 倍，SR2 寬 15.3）；斜 45° 只鼓一點（1.08 倍）。
      *   正面下半（嘴巴一帶）往前鼓出最多 1.4 px 的口吻，劍齒掛在口吻上。
-     * - GOLD（SR2 slime_gold）：頭頂後方拉出一條往後的水滴尖，尖端在往後 9.3、高 12.6，最高點 13.4。
+     * - GOLD（SR2 slime_gold，整隻水滴形）：先照 GOLD_K 放射比例表把頭頂、後上半顆頭撐出去（頭頂從正面看變尖），
+     *   再從頭頂後方（仰角 62°）拉出往後的細尖，尖端在往後 9.3、高 13.2。
      * - SLOOMBER（SR2 夢境，鐘形水母圓頂）：上半拉高 1.12×、頂部圓潤微收（0.90×）、下緣略張（1.06×）。
      * - TWIN（SR2 雙子，蛋形／淚滴）：高 1.12×、上半收窄到 0.80×，頭頂往觀看者左邊（+x）歪 1.2 px。
      */
-    /** Gold 水滴尖：拉的中心（靜止身體表面、頭頂後方仰角 75°）和尖端（往後 = +z）。 */
-    static final float[] GOLD_DRIP_A = {0f, 6f + 6f * (float) Math.sin(Math.toRadians(75)), 6f * (float) Math.cos(Math.toRadians(75))};
+    /** Gold 水滴尖：拉的中心（靜止身體表面、頭頂後方仰角 62°）和尖端（往後 = +z）。 */
+    static final float[] GOLD_DRIP_A = {0f, 6f + 6f * (float) Math.sin(Math.toRadians(62)), 6f * (float) Math.cos(Math.toRadians(62))};
     static final float[] GOLD_DRIP_T = {0f, 13.2f, 9.3f};
+    static final float GOLD_DRIP_SIGMA = 1.6f;
+    /**
+     * Gold 對一般身體的放射比例：從身體中心 (0,6,0) 往各方向，SR2 slime_gold 的半徑 ÷ SR2 slime_default 的半徑
+     * （從 SR2 模型量的，只存比例）。列＝仰角 20°..90°（每 5°，20° 以下都是 1），行＝方位 0°（臉前）..180°（正後方），每 10°。
+     * 正後方那一行在仰角 ≤45° 是細尖本身（SR2 1.83），這裡改用旁邊那行，細尖交給 GOLD_DRIP 拉。
+     */
+    static final float[][] GOLD_K = {
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f},   // 20°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f},   // 25°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.02f, 1.03f, 1.02f, 1.02f, 1.02f},   // 30°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.03f, 1.04f, 1.06f, 1.07f, 1.07f},   // 35°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.02f, 1.03f, 1.05f, 1.07f, 1.09f, 1.09f},   // 40°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.02f, 1.03f, 1.05f, 1.07f, 1.11f, 1.15f, 1.15f},   // 45°
+            {0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.02f, 1.02f, 1.03f, 1.04f, 1.06f, 1.10f, 1.16f, 1.42f, 1.53f},   // 50°
+            {0.99f, 0.99f, 0.99f, 0.99f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.03f, 1.03f, 1.04f, 1.06f, 1.08f, 1.11f, 1.21f, 1.37f, 1.46f},   // 55°
+            {0.99f, 0.99f, 0.99f, 1.00f, 0.99f, 0.99f, 1.00f, 1.02f, 1.02f, 1.02f, 1.04f, 1.05f, 1.06f, 1.09f, 1.12f, 1.16f, 1.25f, 1.32f, 1.39f},   // 60°
+            {1.00f, 1.00f, 1.00f, 1.00f, 0.99f, 0.99f, 1.01f, 1.02f, 1.03f, 1.02f, 1.04f, 1.06f, 1.08f, 1.10f, 1.13f, 1.18f, 1.23f, 1.28f, 1.32f},   // 65°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.02f, 1.02f, 1.03f, 1.05f, 1.07f, 1.08f, 1.10f, 1.12f, 1.15f, 1.19f, 1.22f, 1.25f},   // 70°
+            {1.01f, 1.01f, 1.01f, 1.02f, 1.02f, 1.02f, 1.03f, 1.03f, 1.03f, 1.03f, 1.05f, 1.07f, 1.09f, 1.11f, 1.13f, 1.14f, 1.16f, 1.18f, 1.20f},   // 75°
+            {1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.05f, 1.05f, 1.05f, 1.06f, 1.07f, 1.09f, 1.10f, 1.11f, 1.13f, 1.14f, 1.15f, 1.16f},   // 80°
+            {1.07f, 1.07f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.07f, 1.07f, 1.08f, 1.09f, 1.09f, 1.10f, 1.11f, 1.11f, 1.12f, 1.12f},   // 85°
+            {1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f},   // 90°
+    };
+    /** 靜止身體上的拉伸中心被 GOLD_K 撐出去之後的位置（拉伸量從這裡算，尖端才會剛好落在 GOLD_DRIP_T）。 */
+    static final float[] GOLD_DRIP_AS;
+    static {
+        float k = goldK(GOLD_DRIP_A[0], GOLD_DRIP_A[1] - 6f, GOLD_DRIP_A[2]), hm = 1f / (1f + VOL * SAG0);
+        GOLD_DRIP_AS = new float[]{0f, 6f * hm + (GOLD_DRIP_A[1] - 6f) * hm * k, GOLD_DRIP_A[2] * k};
+    }
+
+    /** GOLD_K 雙線性內插；(dx,dy,dz) 是靜止頂點相對身體中心 (0,6,0) 的方向（臉朝 −z）。 */
+    static float goldK(float dx, float dy, float dz) {
+        float el = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        if (el <= 20f) return 1f;
+        float az = (float) Math.toDegrees(Math.atan2(Math.abs(dx), -dz));
+        float fi = (el - 20f) / 5f, fj = az / 10f;
+        int i0 = Math.min((int) fi, GOLD_K.length - 2), j0 = Math.min((int) fj, GOLD_K[0].length - 2);
+        float ti = Math.min(1f, fi - i0), tj = Math.min(1f, fj - j0);
+        return GOLD_K[i0][j0] * (1 - ti) * (1 - tj) + GOLD_K[i0 + 1][j0] * ti * (1 - tj)
+                + GOLD_K[i0][j0 + 1] * (1 - ti) * tj + GOLD_K[i0 + 1][j0 + 1] * ti * tj;
+    }
 
     static void reshape(float[] p0, Shape shape, float[] out) {
         for (int i = 0; i < p0.length; i += 3) {
@@ -582,12 +624,18 @@ public final class SlimeBodyMesh {
                 float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
                 y = y * 0.96f + 0.45f * hood * (1f - rr);
             } else if (shape == Shape.GOLD) {
-                // 水滴尖：靜止身體上以頭頂後方（仰角 75°）為中心的一塊，照高斯權重拉到尖端 (0, 13.2, 9.3)
+                // 1. 整隻水滴形：照 SR2 量的放射比例，從身體中心把頭頂、後上半顆頭撐出去
+                float k = goldK(p0[i], p0[i + 1] - 6f, p0[i + 2]);
+                if (k != 1f) {
+                    float cy = 6f * y / Math.max(p0[i + 1], 1e-3f);   // 這個頂點所在高度縮放後的身體中心
+                    x *= k; z *= k; y = cy + (y - cy) * k;
+                }
+                // 2. 細尖：以頭頂後方（仰角 62°）為中心的一塊，照高斯權重拉到尖端 (0, 13.2, 9.3)
                 float ax = p0[i], ay = p0[i + 1] - GOLD_DRIP_A[1], az = p0[i + 2] - GOLD_DRIP_A[2];
                 float d2 = ax * ax + (ay / 0.8f) * (ay / 0.8f) + az * az;
-                float w = (float) Math.exp(-d2 / (2f * 1.5f * 1.5f));
-                y += w * (GOLD_DRIP_T[1] - GOLD_DRIP_A[1]);
-                z += w * (GOLD_DRIP_T[2] - GOLD_DRIP_A[2]);
+                float w = (float) Math.exp(-d2 / (2f * GOLD_DRIP_SIGMA * GOLD_DRIP_SIGMA));
+                y += w * (GOLD_DRIP_T[1] - GOLD_DRIP_AS[1]);
+                z += w * (GOLD_DRIP_T[2] - GOLD_DRIP_AS[2]);
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;
@@ -835,6 +883,49 @@ public final class SlimeBodyMesh {
     /** 外殼：RenderTypes.entityTranslucent(TEX)（不剔除，背面也畫）。 */
     public static void emitShell(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
         emit(pose, vc, SHELL, f.spos, f.snrm, light, overlay, 1f);
+    }
+
+    /** Gold 金屬色（SR2 圖示主色 (246,162,18)、暗部 (210,126,18)）：背光暗金、正面金、朝上亮金、高光淡金白。 */
+    static final float[] GOLD_DEEP = {0x9A / 255f, 0x58 / 255f, 0x08 / 255f}, GOLD_MID = {0xF2 / 255f, 0xA0 / 255f, 0x14 / 255f},
+            GOLD_LIGHT = {0xFF / 255f, 0xCA / 255f, 0x48 / 255f}, GOLD_SPEC = {0xFF / 255f, 0xF2 / 255f, 0xCC / 255f};
+
+    /**
+     * Gold 的身體（使用者：「GOLD要做成不透明的金屬金」）：RenderTypes.entityCutout(WHITE)，不透明，不畫內核和果凍光澤。
+     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖）：越朝鏡頭越亮、邊緣暗金，朝上的面反射天空偏亮，
+     * 鏡頭左上方一個主光的高光（SR2 圖示的亮點在左上）。法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
+     * @param cam 身體座標裡指向鏡頭的單位向量（MosaicGlass.toCamLocal）
+     */
+    public static void emitGoldMetal(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float[] cam) {
+        float vx = cam[0], vy = cam[1], vz = cam[2];
+        float[] L = norm(vx - 0.55f * vz, vy + 1.0f, vz + 0.55f * vx);      // 鏡頭 + 上 + 左（左 = V × 上 = (−vz, 0, vx)）
+        float[] H = norm(L[0] + vx, L[1] + vy, L[2] + vz);
+        int n = SHELL.vertexCount();
+        float[] col = new float[n * 3];
+        for (int k = 0; k < n; k++) {
+            float nx = f.snrm[k * 3], ny = f.snrm[k * 3 + 1], nz = f.snrm[k * 3 + 2];
+            float ndv = Math.max(0f, nx * vx + ny * vy + nz * vz);
+            float t = smoothstep(0.05f, 0.75f, ndv);
+            float up = Math.max(0f, ny);
+            float sky = 0.40f * up * up;
+            float spec = (float) Math.pow(Math.max(0f, nx * H[0] + ny * H[1] + nz * H[2]), 16);
+            spec = Math.min(1f, 0.9f * spec);
+            for (int c = 0; c < 3; c++) {
+                float v = GOLD_DEEP[c] + (GOLD_MID[c] - GOLD_DEEP[c]) * t;
+                v += (GOLD_LIGHT[c] - v) * sky;
+                v += (GOLD_SPEC[c] - v) * spec;
+                col[k * 3 + c] = v;
+            }
+        }
+        for (int q = 0; q < SHELL.quadCount(); q++)
+            for (int v = 0; v < 4; v++) {
+                int k = SHELL.quads[q * 4 + v], i = k * 3;
+                vc.addVertex(pose, f.spos[i], f.spos[i + 1], f.spos[i + 2])
+                  .setColor(col[i], col[i + 1], col[i + 2], 1f)
+                  .setUv(0.5f, 0.5f)
+                  .setOverlay(overlay)
+                  .setLight(light)
+                  .setNormal(pose, 0f, 1f, 0f);
+            }
     }
 
     /** 量子史萊姆專用：平移縮放的同網格半透明殘影複製（取代舊版方塊殘影）。 */

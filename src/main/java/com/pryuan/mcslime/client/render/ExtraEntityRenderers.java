@@ -136,7 +136,10 @@ public final class ExtraEntityRenderers {
                         ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeBodyMesh.TWIN_PINK_TEX)
                         : SlimeBodyMesh.Style.forSpecies(state.species, false);
                 // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
-                SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
+                // SR2 的 Gold Gordo 用通用的 LF_gordo_v4（圓頂），iconGordoGold 也是圓頂：不套小 Gold 的水滴尖
+                final boolean goldG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.GOLD;
+                SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER || goldG
+                        ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
                 SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
                 int overlay = state.hasRedOverlay
                         ? net.minecraft.client.renderer.texture.OverlayTexture.pack(
@@ -218,6 +221,11 @@ public final class ExtraEntityRenderers {
                     collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                             (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
                                     bodyLight, overlay, 1.0F, 1.0F));
+                } else if (goldG) {
+                    // Gold Gordo：和小 Gold 一樣是不透明的金屬金
+                    final float[] goldCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                    collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, bodyLight, overlay, goldCam));
                 } else {
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
@@ -248,7 +256,7 @@ public final class ExtraEntityRenderers {
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
                 final boolean stoneG = state.petrifyProg > 0.5F;   // 石化的 Gordo：沒有果凍光澤，臉刻進石頭
-                if (!mosaicG && state.petrifyProg < 0.9F) {   // Mosaic：光澤由玻璃磁磚自己的高光負責
+                if (!mosaicG && !goldG && state.petrifyProg < 0.9F) {   // Mosaic：光澤由玻璃磁磚自己的高光負責；Gold：金屬反光算在殼上
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
                 }

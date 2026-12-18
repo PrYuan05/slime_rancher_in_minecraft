@@ -228,6 +228,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             final com.pryuan.mcslime.slime.SlimeSpecies colorSp = saberLargo && state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                     ? state.secondarySpecies : state.species;
             SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(colorSp, state.isRadiant);
+            final boolean goldMetal = colorSp == com.pryuan.mcslime.slime.SlimeSpecies.GOLD;   // 使用者：Gold 是不透明的金屬金
             if (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
                 bodyStyle = bodyStyle.withTex(SlimeBodyMesh.TWIN_PINK_TEX);
             }
@@ -436,6 +437,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                         (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
                                 bodyLight, overlay, 1.0F, 1.0F));
+            } else if (goldMetal) {
+                // Gold：不透明金屬殼（顏色依鏡頭方向算），沒有內核
+                final float[] goldCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, bodyLight, overlay, goldCam));
             } else {
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
@@ -544,7 +550,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 }
             }
             final float finalSheenBoost = sheenBoost;
-            if (!mosaicBody) {   // Mosaic 的光澤由每片玻璃磁磚自己的高光負責（平滑反光會蓋掉刻面）
+            if (!mosaicBody && !goldMetal) {   // Mosaic 的光澤由每片玻璃磁磚自己的高光負責；Gold 的金屬反光已經算在殼上
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));
             }
