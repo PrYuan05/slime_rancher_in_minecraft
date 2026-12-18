@@ -860,14 +860,20 @@ public final class LabyrinthLayout {
      * dial... seen from the wall: {@link #doorLateral}), a small room cut into the rock behind it with a treasure pod.
      * {@code annex}: there is no rock behind (the Terrarium's floating hill: its rim walk over the void), so the room
      * is a stone annex built out over the edge on a stepped keel, which is also the collector's back wall.
+     * {@code stele}: it stands out on an open floor, so it gets its own back wall, a 5-wide stone stele
+     * ({@link #collectorStele}).
      */
     public record ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door,
-                                  boolean annex) {
+                                  boolean annex, boolean stele) {
+        public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door,
+                               boolean annex) {
+            this(name, sr2, x, floor, z, facing, count, reward, door, annex, false);
+        }
         public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward, int door) {
-            this(name, sr2, x, floor, z, facing, count, reward, door, false);
+            this(name, sr2, x, floor, z, facing, count, reward, door, false, false);
         }
         public ShadowCollector(String name, String sr2, int x, int floor, int z, Dir facing, int count, String reward) {
-            this(name, sr2, x, floor, z, facing, count, reward, 0, false);
+            this(name, sr2, x, floor, z, facing, count, reward, 0, false, false);
         }
         public String id() { return "labyrinth:collector_" + name; }
         /** The way along the wall to its secret door. */
@@ -893,7 +899,21 @@ public final class LabyrinthLayout {
             // rooms annexes out over the edge
             new ShadowCollector("terrarium_secret_gate_2", "Terrarium_FoyerGazebo / (unnamed)", 173, 86, -184, Dir.EAST, 15, "", 1, true),
             new ShadowCollector("terrarium_secret_gate_3", "Terrarium_JungleGlacier / (unnamed)", 196, 86, -156, Dir.EAST, 20, "", 1, true),
-            new ShadowCollector("terrarium_secret_gate_4", "Terrarium_JungleGlacier / (unnamed)", 200, 86, -132, Dir.NORTH, 20, "", 1, true));
+            new ShadowCollector("terrarium_secret_gate_4", "Terrarium_JungleGlacier / (unnamed)", 200, 86, -132, Dir.NORTH, 20, "", 1, true),
+            // SR2's upgrade parts (RefineryBlueprints): each a blueprint for one tier, on an open floor before its own stele.
+            // StrandEntrance's Storage Cell (Tank Booster V): the Waterworks' arrival cave, where the Strand comes in
+            new ShadowCollector("water_tank_booster", "StrandEntrance / TankBooster", -148, 79, 433, Dir.EAST, 20,
+                    "item:mcslime:tank_booster_2_blueprint*1", 0, false, true),
+            // ValleyEntrance_B's Storage Cell (Tank Booster VI): the Lava Depths' hub, below the potted lava plants' room
+            new ShadowCollector("lava_tank_booster", "ValleyEntrance_B / TankBooster", 314, 61, 24, Dir.WEST, 25,
+                    "item:mcslime:tank_booster_3_blueprint*1", 0, false, true),
+            // ValleyEntrance's Heart Cell (Heart Module IV; SR2 wiki: "in an underground lava cave"): the Lava Depths'
+            // arrival cave by its lava
+            new ShadowCollector("lava_heart_module", "ValleyEntrance / HeartModule", 304, 71, 210, Dir.WEST, 25,
+                    "item:mcslime:heart_module_4_blueprint*1", 0, false, true),
+            // Dreamland_C's Regen Module (Regenerator I; wiki: "at the very end of Dreamland"): Dream Land's north end
+            new ShadowCollector("dream_regenerator", "Dreamland_C / Regenerator", -277, 100, -243, Dir.SOUTH, 30,
+                    "item:mcslime:regenerator_1_blueprint*1", 0, false, true));
 
     /**
      * SR2's other two big Shadow doors (labyDoorShadow_bronze; the third is Dreamland_B's, our {@link #DREAM_SUNDIAL}):
@@ -917,8 +937,34 @@ public final class LabyrinthLayout {
             mechs.add(new Mech(c.x(), c.floor() + 2, c.z(), MechKind.SHADOW_COLLECTOR, c.facing(), c.id(), c.count(), null, c.reward()));
             if (c.door() != 0) secretGateMechs(c);
             if (c.annex()) collectorAnnex(c);
+            if (c.stele()) collectorStele(c);
         }
         for (ShadowVault v : SHADOW_VAULTS) shadowVaultAnnex(v);
+    }
+
+    /**
+     * The back wall of a collector out on an open floor (SR2's stand in front of a labyrinth wall): 5 wide in the row
+     * behind it (row -2), a plinth course, pilasters at its ends under a band, a band over the middle with a stepped
+     * crown, and a plinth of stairs leaning on its back.
+     */
+    private void collectorStele(ShadowCollector c) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.at(c.x(), c.z()));
+        int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx, F = c.floor();
+        for (int lat = -2; lat <= 2; lat++) {
+            int al = Math.abs(lat), x = c.x() - 2 * fx + lat * lx, z = c.z() - 2 * fz + lat * lz;
+            for (int h = 1; h <= 7; h++) {
+                Mat m;
+                if (h == 1) m = p.wallBack();
+                else if (al == 2) m = h <= 5 ? p.trim() : h == 6 ? p.band() : null;
+                else if (h <= 4) m = p.wall();
+                else if (h == 5) m = p.band();
+                else if (h == 6) m = al == 0 ? p.trim() : stair(false, Dir.of(-Integer.signum(lat) * lx, -Integer.signum(lat) * lz), false);
+                else m = al == 0 ? p.band() : null;
+                if (m != null) block(x, F + h, z, m);
+            }
+            int bx = x - fx, bz = z - fz;
+            if (solidAt(sample(bx, F, bz)) && sample(bx, F + 1, bz) == null) block(bx, F + 1, bz, stair(false, c.facing(), false));
+        }
     }
 
     /**
@@ -1018,6 +1064,99 @@ public final class LabyrinthLayout {
             for (int u = 1; u <= 3 + v.wall(); u++) for (int w = -1; w <= 1; w++) for (int h = 1; h <= 5; h++)
                 if (h < 5 || w == 0) force(g.x(u, w), v.floor() + h, g.z(u, w), Mat.AIR);
         }
+        for (ShadowVault v : SHADOW_VAULTS) shadowVaultDecor(v);
+    }
+
+    /**
+     * SR2's dressing round its big Shadow doors (zoneLabyrinthHub, Terrarium_JungleGlacier, Dreamland_B: labyPillar on
+     * stacked labyPillar_Base tiers either side, labyHangingChain with labyHanging rings, ruinBlockPile rubble and
+     * decoFieldsVines): a free-standing pillar each side of the gate on a stepped base under a capital and a lamp, a
+     * lantern on a chain from a corbel either side of the doorway, a heap of fallen stones past each pillar and vines
+     * down the vault's sides and the gate's pilasters. Laid last, and only into air over a floor, so the hall it stands
+     * in keeps everything it already has.
+     */
+    private void shadowVaultDecor(ShadowVault sv) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.at(sv.x(), sv.z()));
+        int F = sv.floor(), a0 = 3 + sv.wall(), a1 = a0 + 10;
+        Frame g = new Frame(sv.x(), sv.z(), sv.facing().opposite());
+        Dir in = g.alongU(1);
+        for (int s : new int[]{-1, 1}) {
+            Dir toMid = g.alongV(-s), outV = g.alongV(s);
+            // the pillar at (-1, 6s) on its floor, its base and capital stairs leaning on it wherever there is floor
+            // (over the void, as on the Terrarium's rim: the shaft goes on down into a short keel, as the vault's)
+            boolean onFloor = vaultFloorAt(g, -1, 6 * s, F);
+            if ((onFloor || vaultClearAt(g, -1, 6 * s, F - 3, F)) && vaultClearAt(g, -1, 6 * s, F + 1, F + 9)) {
+                for (int h = 1; h <= 8; h++) vaultPut(g, -1, 6 * s, F + h, h == 1 ? p.wallBack() : h == 8 ? p.band() : p.trim());
+                if (!onFloor) {
+                    vaultPut(g, -1, 6 * s, F, p.wallBack());
+                    vaultPut(g, -1, 6 * s, F - 1, p.band());
+                    vaultPut(g, -1, 6 * s, F - 2, p.trim());
+                    vaultPut(g, -1, 6 * s, F - 3, stair(false, in, true));
+                }
+                vaultPut(g, -1, 6 * s, F + 9, Mat.LANTERN);
+                int[][] ring = {{-2, 6 * s}, {-1, 7 * s}, {-1, 5 * s}};
+                Dir[] lean = {in, toMid, outV};
+                for (int i = 0; i < ring.length; i++) {
+                    int u = ring[i][0], v = ring[i][1];
+                    if (vaultFloorAt(g, u, v, F) && vaultClearAt(g, u, v, F + 1, F + 1)) vaultPut(g, u, v, F + 1, stair(false, lean[i], false));
+                    if (vaultClearAt(g, u, v, F + 7, F + 7)) vaultPut(g, u, v, F + 7, stair(false, lean[i], true));
+                }
+            }
+            // SR2's round barred windows (laby_grateLava01) in the wall past the pillars: a ring of trim with upright
+            // bars in it, centred 10 out and 4 up, set on the face of the wall it stands against, only where all of it
+            // has that wall behind it and air in front
+            boolean grate = true;
+            for (int v = 6; v <= 14 && grate; v++) for (int h = 1; h <= 8 && grate; h++) {
+                double r = Math.hypot(v - 10, h - 4.5);
+                if (r >= 3.6) continue;
+                grate = solidAt(sample(g.x(1, v * s), F + h, g.z(1, v * s))) && vaultClearAt(g, 0, v * s, F + h, F + h);
+            }
+            if (grate) for (int v = 6; v <= 14; v++) for (int h = 1; h <= 8; h++) {
+                double r = Math.hypot(v - 10, h - 4.5);
+                if (r < 2.5) vaultPut(g, 0, v * s, F + h, g.dx != 0 ? Mat.BARS_Z : Mat.BARS_X);
+                else if (r < 3.6) vaultPut(g, 0, v * s, F + h, h == 8 && v == 10 ? p.band() : p.trim());
+            }
+            // a lantern on two links of chain under a corbel off the cornice, over the gate's plinth stair
+            if (vaultClearAt(g, -1, 3 * s, F + 6, F + 9)) {
+                vaultPut(g, -1, 3 * s, F + 9, stair(false, in, true));
+                vaultPut(g, -1, 3 * s, F + 8, Mat.CHAIN);
+                vaultPut(g, -1, 3 * s, F + 7, Mat.CHAIN);
+                vaultPut(g, -1, 3 * s, F + 6, Mat.LANTERN_HANG);
+            }
+            // fallen stones past the pillar: a block with a stair on it, a stair at its foot and one beside it
+            if (vaultFloorAt(g, -1, 9 * s, F) && vaultClearAt(g, -1, 9 * s, F + 1, F + 2)) {
+                vaultPut(g, -1, 9 * s, F + 1, p.wallBack());
+                vaultPut(g, -1, 9 * s, F + 2, stair(false, outV, false));
+                if (vaultFloorAt(g, -2, 9 * s, F) && vaultClearAt(g, -2, 9 * s, F + 1, F + 1)) vaultPut(g, -2, 9 * s, F + 1, stair(false, in, false));
+                if (vaultFloorAt(g, -1, 10 * s, F) && vaultClearAt(g, -1, 10 * s, F + 1, F + 1)) vaultPut(g, -1, 10 * s, F + 1, stair(false, toMid, false));
+            }
+            // vines: down the gate's pilaster faces and the vault's sides between its pilasters, lengths by a hash
+            int len = 2 + Math.floorMod(sv.x() * 7 + s * 3, 3);
+            for (int h = 8; h > 8 - len; h--) if (vaultClearAt(g, -1, 4 * s, F + h, F + h)) vaultPut(g, -1, 4 * s, F + h, vine(in));
+            for (int u = a0 + 1; u < a1; u++) {
+                if (Math.floorMod(u - a0, 4) == 0) continue;
+                int n = Math.floorMod(u * 31 + s * 17 + sv.z(), 5);
+                for (int h = 7; h > 7 - n; h--) if (vaultClearAt(g, u, 6 * s, F + h, F + h)) vaultPut(g, u, 6 * s, F + h, vine(toMid));
+            }
+        }
+    }
+
+    /** Air, or a plant the dressing may take the place of (not water). */
+    private boolean vaultClearAt(Frame g, int u, int v, int y0, int y1) {
+        for (int y = y0; y <= y1; y++) {
+            Mat m = sample(g.x(u, v), y, g.z(u, v));
+            if (m != null && (!m.passable() || m == Mat.WATER || m == Mat.FALL_WATER || m == Mat.CLOUD)) return false;
+        }
+        return true;
+    }
+
+    private boolean vaultFloorAt(Frame g, int u, int v, int F) {
+        return solidAt(sample(g.x(u, v), F, g.z(u, v)));
+    }
+
+    /** Forced, so it also takes the place of a plant the vegetation grew there. */
+    private void vaultPut(Frame g, int u, int v, int y, Mat m) {
+        force(g.x(u, v), y, g.z(u, v), m);
     }
 
     /**

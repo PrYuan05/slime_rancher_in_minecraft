@@ -1161,6 +1161,18 @@ class LabyrinthLayoutTest {
                 assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.TREASURE_POD && m.x() == c[0] && m.z() == c[1]),
                         v.name() + ": no pod at " + w);
             }
+            // SR2's dressing round the gate (shadowVaultDecor): a lantern on a chain either side, at least one pillar's lamp
+            int hang = 0, lamp = 0, vines = 0;
+            for (int u = -2; u <= 0; u++) for (int w = -10; w <= 10; w++) for (int h = 1; h <= 10; h++) {
+                int[] c = at.apply(u, w);
+                Mat m = sm.at(c[0], F + h, c[1]);
+                if (m == Mat.LANTERN_HANG) hang++;
+                if (m == Mat.LANTERN) lamp++;
+                if (m != null && m.name().startsWith("VINE_")) vines++;
+            }
+            assertEquals(2, hang, v.name() + ": hanging lanterns");
+            assertTrue(lamp >= 1, v.name() + ": no pillar by the gate");
+            assertTrue(vines >= 2, v.name() + ": no vines on the gate");
             System.out.println("[Vaults] " + v.name() + " in " + LabyrinthZone.at(v.x(), v.z()) + " gate at " + at.apply(1, 0)[0] + "," + (F + 1) + "," + at.apply(1, 0)[1]);
         }
     }

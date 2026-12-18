@@ -8438,6 +8438,9 @@ public final class StageCaptureHelper {
             double[] gate = at.apply(1.0, 0.0), eye = at.apply(-7.0, 1.5);
             shots.add(lookAt(eye[0], F + 3.0, eye[1], gate[0], F + 3.5, gate[1]));
             names.add("sv_" + v.name());
+            double[] wide = at.apply(-12.0, 0.0);   // the gate's dressing: pillars, hanging lanterns, rubble, vines
+            shots.add(lookAt(wide[0], F + 4.0, wide[1], gate[0], F + 4.0, gate[1]));
+            names.add("sv_" + v.name() + "_wide");
             double[] mid = at.apply(a0 + 5.0, 0.0), out = at.apply(a0 + 2.0, 17.0);
             shots.add(lookAt(out[0], F + 6.0, out[1], mid[0], F + 2.0, mid[1]));
             names.add("sv_" + v.name() + "_outside");
