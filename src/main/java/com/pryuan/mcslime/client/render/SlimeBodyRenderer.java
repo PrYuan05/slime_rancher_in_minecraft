@@ -440,8 +440,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             } else if (goldMetal) {
                 // Gold：不透明金屬殼（顏色依鏡頭方向算），沒有內核
                 final float[] goldCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                final int goldLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // SR2 的金史萊姆自己會發光
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, bodyLight, overlay, goldCam));
+                        (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam));
             } else {
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)

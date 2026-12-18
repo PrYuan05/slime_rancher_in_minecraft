@@ -885,35 +885,48 @@ public final class SlimeBodyMesh {
         emit(pose, vc, SHELL, f.spos, f.snrm, light, overlay, 1f);
     }
 
-    /** Gold 金屬色（SR2 圖示主色 (246,162,18)、暗部 (210,126,18)）：背光暗金、正面金、朝上亮金、高光淡金白。 */
-    static final float[] GOLD_DEEP = {0x9A / 255f, 0x58 / 255f, 0x08 / 255f}, GOLD_MID = {0xF2 / 255f, 0xA0 / 255f, 0x14 / 255f},
-            GOLD_LIGHT = {0xFF / 255f, 0xCA / 255f, 0x48 / 255f}, GOLD_SPEC = {0xFF / 255f, 0xF2 / 255f, 0xCC / 255f};
+    /**
+     * Gold 金屬色：像 SR2 的液態金（使用者給的 SR2 圖、實機）——上半和邊緣亮黃近白，地平線下面反射成深琥珀褐，
+     * 最底部又被地面反光照成橘，左上一個很亮的白色高光。主色 (246,162,18) 照 SR2 圖示。
+     */
+    static final float[] GOLD_SKY = {0xFF / 255f, 0xF6 / 255f, 0xC8 / 255f}, GOLD_BRIGHT = {0xFF / 255f, 0xD6 / 255f, 0x54 / 255f},
+            GOLD_MID = {0xF6 / 255f, 0xA2 / 255f, 0x12 / 255f}, GOLD_DEEP = {0x6E / 255f, 0x2A / 255f, 0x08 / 255f},
+            GOLD_BOUNCE = {0xE8 / 255f, 0x86 / 255f, 0x1A / 255f}, GOLD_RIM = {0xFF / 255f, 0xCE / 255f, 0x46 / 255f},
+            GOLD_SPEC = {0xFF / 255f, 0xFD / 255f, 0xF0 / 255f};
 
     /**
      * Gold 的身體（使用者：「GOLD要做成不透明的金屬金」）：RenderTypes.entityCutout(WHITE)，不透明，不畫內核和果凍光澤。
-     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖）：越朝鏡頭越亮、邊緣暗金，朝上的面反射天空偏亮，
-     * 鏡頭左上方一個主光的高光（SR2 圖示的亮點在左上）。法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
+     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖），像一顆反射天空和地面的金屬球：
+     * 依法線在「鏡頭畫面」裡朝上或朝下取環境色（天空亮黃白 → 主色 → 地平線下深琥珀 → 底部地面反光橘），
+     * 邊緣（側對鏡頭）再往亮黃推，鏡頭左上方一個白色高光。法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
      * @param cam 身體座標裡指向鏡頭的單位向量（MosaicGlass.toCamLocal）
      */
     public static void emitGoldMetal(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float[] cam) {
         float vx = cam[0], vy = cam[1], vz = cam[2];
-        float[] L = norm(vx - 0.55f * vz, vy + 1.0f, vz + 0.55f * vx);      // 鏡頭 + 上 + 左（左 = V × 上 = (−vz, 0, vx)）
+        float upx = -vx * vy, upy = 1f - vy * vy, upz = -vz * vy;            // 鏡頭畫面的「上」
+        float ul = (float) Math.sqrt(upx * upx + upy * upy + upz * upz);
+        if (ul < 1e-4f) { upx = 0f; upy = 0f; upz = 1f; } else { upx /= ul; upy /= ul; upz /= ul; }
+        float[] L = norm(vx - 0.55f * vz + 0.9f * upx, vy + 0.9f * upy, vz + 0.55f * vx + 0.9f * upz);   // 鏡頭的左上方
         float[] H = norm(L[0] + vx, L[1] + vy, L[2] + vz);
         int n = SHELL.vertexCount();
         float[] col = new float[n * 3];
+        float[] c = new float[3];
         for (int k = 0; k < n; k++) {
             float nx = f.snrm[k * 3], ny = f.snrm[k * 3 + 1], nz = f.snrm[k * 3 + 2];
             float ndv = Math.max(0f, nx * vx + ny * vy + nz * vz);
-            float t = smoothstep(0.05f, 0.75f, ndv);
-            float up = Math.max(0f, ny);
-            float sky = 0.40f * up * up;
-            float spec = (float) Math.pow(Math.max(0f, nx * H[0] + ny * H[1] + nz * H[2]), 16);
-            spec = Math.min(1f, 0.9f * spec);
-            for (int c = 0; c < 3; c++) {
-                float v = GOLD_DEEP[c] + (GOLD_MID[c] - GOLD_DEEP[c]) * t;
-                v += (GOLD_LIGHT[c] - v) * sky;
-                v += (GOLD_SPEC[c] - v) * spec;
-                col[k * 3 + c] = v;
+            float uy = nx * upx + ny * upy + nz * upz;
+            if (uy >= 0.15f) mix3(GOLD_BRIGHT, GOLD_SKY, smoothstep(0.15f, 0.9f, uy), c);
+            else if (uy >= 0f) mix3(GOLD_MID, GOLD_BRIGHT, uy / 0.15f, c);
+            else if (uy >= -0.35f) mix3(GOLD_MID, GOLD_DEEP, smoothstep(0f, -0.35f, uy), c);
+            else mix3(GOLD_DEEP, GOLD_BOUNCE, smoothstep(-0.35f, -0.95f, uy), c);
+            float fr = 1f - ndv; fr = fr * fr * fr;
+            float hd = Math.max(0f, nx * H[0] + ny * H[1] + nz * H[2]);
+            float spec = Math.min(1f, (float) Math.pow(hd, 28) + 0.25f * (float) Math.pow(hd, 6));
+            for (int j = 0; j < 3; j++) {
+                float v = c[j];
+                v += (GOLD_RIM[j] - v) * 0.55f * fr;
+                v += (GOLD_SPEC[j] - v) * spec;
+                col[k * 3 + j] = v;
             }
         }
         for (int q = 0; q < SHELL.quadCount(); q++)
@@ -926,6 +939,10 @@ public final class SlimeBodyMesh {
                   .setLight(light)
                   .setNormal(pose, 0f, 1f, 0f);
             }
+    }
+
+    static void mix3(float[] a, float[] b, float t, float[] out) {
+        for (int j = 0; j < 3; j++) out[j] = a[j] + (b[j] - a[j]) * t;
     }
 
     /** 量子史萊姆專用：平移縮放的同網格半透明殘影複製（取代舊版方塊殘影）。 */
