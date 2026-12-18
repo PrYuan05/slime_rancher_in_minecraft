@@ -896,6 +896,8 @@ public final class SlimeBodyMesh {
             {249 / 255f, 200 / 255f, 29 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f},
             {232 / 255f, 196 / 255f, 69 / 255f}};
     static final float[] GOLD_SPEC = {0xFF / 255f, 0xFE / 255f, 0xEC / 255f};
+    /** 下半流動條紋：深琥珀（SR2 圖嘴巴以下的深色紋）和夾在中間的亮黃反光。 */
+    static final float[] GOLD_STREAK_DARK = {0x8C / 255f, 0x34 / 255f, 0x08 / 255f}, GOLD_STREAK_LIT = {0xFF / 255f, 0xD8 / 255f, 0x52 / 255f};
 
     /** 依 GOLD_UY／GOLD_RAMP 內插。 */
     static void goldRamp(float uy, float[] out) {
@@ -924,37 +926,74 @@ public final class SlimeBodyMesh {
         float ll = (float) Math.sqrt(lx * lx + lz * lz);
         if (ll > 1e-4f) { lx /= ll; lz /= ll; }
         float[] H = norm(vx + 0.75f * upx + 0.35f * lx, vy + 0.75f * upy, vz + 0.75f * upz + 0.35f * lz);   // 高光的法線：頭頂左上
-        int n = SHELL.vertexCount();
-        float[] col = new float[n * 3];
+        float[] H2 = norm(vx - 0.55f * upx - 0.6f * lx, vy - 0.55f * upy, vz - 0.55f * upz - 0.6f * lz);    // 第二個反光：右下（SR2 圖下半右邊的亮點）
+        float[] ctx = {vx, vy, vz, upx, upy, upz, H[0], H[1], H[2], H2[0], H2[1], H2[2], time};
+        // 身體網格每格約 11°，條紋和高光在這麼粗的格子上會變成鋸齒三角形：每格切成 GOLD_SUB×GOLD_SUB 小格，每個小格點各算一次顏色
+        final int S = GOLD_SUB;
+        float[] gp = new float[(S + 1) * (S + 1) * 6];
         float[] c = new float[3];
-        for (int k = 0; k < n; k++) {
-            float nx = f.snrm[k * 3], ny = f.snrm[k * 3 + 1], nz = f.snrm[k * 3 + 2];
-            float uy = nx * upx + ny * upy + nz * upz;
-            // 水滴尖：頭頂後上方那一塊（往後 z>1、高 y>7）整條當上半身
-            float py = f.spos[k * 3 + 1], pz = f.spos[k * 3 + 2];
-            float tip = smoothstep(7.0f, 9.0f, py) * smoothstep(1.0f, 3.5f, pz);   // 連尖根下面朝下的那一片也算
-            uy = uy + (Math.max(uy, 0.35f) - uy) * tip;
-            // 流動：沿身體往下慢慢流的彎曲條紋，把顏色帶上下推（下半推得多）
-            float px = f.spos[k * 3];
-            float warp = 0.55f * (float) Math.sin(0.9f * px + 0.7f * pz + 0.6f * time) + 0.45f * (float) Math.sin(1.3f * pz - 0.8f * px - 0.45f * time);
-            float flow = (float) Math.sin(1.15f * py + 1.6f * warp + 1.1f * time);
-            float lower = 1f - smoothstep(-0.1f, 0.5f, uy);
-            uy += (0.05f + 0.15f * lower) * flow * (1f - tip);
-            goldRamp(uy, c);
-            float hd = Math.max(0f, nx * H[0] + ny * H[1] + nz * H[2]);
-            float spec = Math.min(1f, 0.9f * (float) Math.pow(hd, 90));
-            for (int j = 0; j < 3; j++) col[k * 3 + j] = c[j] + (GOLD_SPEC[j] - c[j]) * spec;
-        }
-        for (int q = 0; q < SHELL.quadCount(); q++)
-            for (int v = 0; v < 4; v++) {
-                int k = SHELL.quads[q * 4 + v], i = k * 3;
-                vc.addVertex(pose, f.spos[i], f.spos[i + 1], f.spos[i + 2])
-                  .setColor(col[i], col[i + 1], col[i + 2], 1f)
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, 0f, 1f, 0f);
+        for (int q = 0; q < SHELL.quadCount(); q++) {
+            int i0 = SHELL.quads[q * 4] * 3, i1 = SHELL.quads[q * 4 + 1] * 3, i2 = SHELL.quads[q * 4 + 2] * 3, i3 = SHELL.quads[q * 4 + 3] * 3;
+            for (int b = 0; b <= S; b++)
+                for (int a = 0; a <= S; a++) {
+                    float s0 = (float) a / S, t0 = (float) b / S;
+                    float w0 = (1 - s0) * (1 - t0), w1 = s0 * (1 - t0), w2 = s0 * t0, w3 = (1 - s0) * t0;
+                    int o = (b * (S + 1) + a) * 6;
+                    for (int j = 0; j < 3; j++) {
+                        gp[o + j] = w0 * f.spos[i0 + j] + w1 * f.spos[i1 + j] + w2 * f.spos[i2 + j] + w3 * f.spos[i3 + j];
+                        gp[o + 3 + j] = w0 * f.snrm[i0 + j] + w1 * f.snrm[i1 + j] + w2 * f.snrm[i2 + j] + w3 * f.snrm[i3 + j];
+                    }
+                    float nl = (float) Math.sqrt(gp[o + 3] * gp[o + 3] + gp[o + 4] * gp[o + 4] + gp[o + 5] * gp[o + 5]);
+                    if (nl > 1e-5f) { gp[o + 3] /= nl; gp[o + 4] /= nl; gp[o + 5] /= nl; }
+                }
+            float[] gc = new float[(S + 1) * (S + 1) * 3];
+            for (int g = 0; g < (S + 1) * (S + 1); g++) {
+                goldColor(gp, g * 6, ctx, c);
+                gc[g * 3] = c[0]; gc[g * 3 + 1] = c[1]; gc[g * 3 + 2] = c[2];
             }
+            for (int b = 0; b < S; b++)
+                for (int a = 0; a < S; a++) {
+                    int[] corner = {b * (S + 1) + a, b * (S + 1) + a + 1, (b + 1) * (S + 1) + a + 1, (b + 1) * (S + 1) + a};
+                    for (int g : corner)
+                        vc.addVertex(pose, gp[g * 6], gp[g * 6 + 1], gp[g * 6 + 2])
+                          .setColor(gc[g * 3], gc[g * 3 + 1], gc[g * 3 + 2], 1f)
+                          .setUv(0.5f, 0.5f)
+                          .setOverlay(overlay)
+                          .setLight(light)
+                          .setNormal(pose, 0f, 1f, 0f);
+                }
+        }
+    }
+
+    /** Gold 身體每一格切幾份（顏色在小格點上算，條紋、高光才不會被粗網格切成鋸齒）。 */
+    static final int GOLD_SUB = 4;
+
+    /** 一個表面點的 Gold 顏色。g[o..o+2] 位置、g[o+3..o+5] 法線；ctx = 鏡頭方向、鏡頭畫面的上、兩個高光法線、時間。 */
+    static void goldColor(float[] g, int o, float[] ctx, float[] c) {
+        float px = g[o], py = g[o + 1], pz = g[o + 2], nx = g[o + 3], ny = g[o + 4], nz = g[o + 5];
+        float vx = ctx[0], vy = ctx[1], vz = ctx[2], upx = ctx[3], upy = ctx[4], upz = ctx[5], time = ctx[12];
+        float uy0 = nx * upx + ny * upy + nz * upz;
+        // 水滴尖：頭頂後上方那一塊（往後 z>1、高 y>7）整條當上半身，連尖根下面朝下的那一片也算
+        float tip = smoothstep(7.0f, 9.0f, py) * smoothstep(1.0f, 3.5f, pz);
+        float uy = uy0 + (Math.max(uy0, 0.35f) - uy0) * tip;
+        // 流動（使用者：「讓黃金稍微流動」）：沿身體往下慢慢流的彎曲條紋，把顏色帶上下推（下半推得多）
+        float warp = 0.55f * (float) Math.sin(0.9f * px + 0.7f * pz + 0.6f * time) + 0.45f * (float) Math.sin(1.3f * pz - 0.8f * px - 0.45f * time);
+        float flow = (float) Math.sin(1.15f * py + 1.6f * warp + 1.1f * time);
+        float lower = 1f - smoothstep(-0.1f, 0.5f, uy);
+        uy += (0.05f + 0.15f * lower) * flow * (1f - tip);
+        goldRamp(uy, c);
+        // 使用者：「還是缺漏一點深色部分 光澤感不夠」——SR2 圖嘴巴以下有跟著流的深琥珀條紋，旁邊夾亮黃反光
+        float low = smoothstep(-0.02f, -0.32f, uy0) * (1f - tip);
+        mix3(c, GOLD_STREAK_DARK, 0.82f * low * smoothstep(-0.35f, -0.85f, flow), c);
+        mix3(c, GOLD_STREAK_LIT, 0.55f * low * smoothstep(0.55f, 0.95f, flow), c);
+        // 下緣輪廓那一圈是地面反光 (232,196,69)（SR2 圖最下面那一圈偏黃）：側對鏡頭、又在下半的地方
+        float ndv = Math.max(0f, nx * vx + ny * vy + nz * vz);
+        mix3(c, GOLD_RAMP[GOLD_RAMP.length - 1], 0.85f * smoothstep(0.35f, 0.8f, 1f - ndv) * smoothstep(0.05f, -0.35f, uy0), c);
+        // 光澤：頭頂左上一個銳利白點＋外圍一圈柔光，右下一個小反光
+        float hd = Math.max(0f, nx * ctx[6] + ny * ctx[7] + nz * ctx[8]);
+        float hd2 = Math.max(0f, nx * ctx[9] + ny * ctx[10] + nz * ctx[11]);
+        float spec = Math.min(1f, (float) Math.pow(hd, 160) + 0.38f * (float) Math.pow(hd, 14) + 0.55f * (float) Math.pow(hd2, 90));
+        mix3(c, GOLD_SPEC, spec, c);
     }
 
     static void mix3(float[] a, float[] b, float t, float[] out) {
