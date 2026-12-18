@@ -101,12 +101,13 @@ public final class LabyrinthValvePlacer {
                 for (int v = 1; v < 20; v++) {
                     int x = e[0] + v;
                     if (s.at(x, probe, z) == null) continue;
-                    // the first rock going east: the valve hangs on it, in the air west of it, two over the ground there
+                    // the first rock going east: the valve stands a block out from it (a short pipe and a brass plate
+                    // behind, in the model), two over the ground there
                     int g = probe;
-                    while (g > floor - 4 && s.at(x - 1, g, z) == null) g--;
+                    while (g > floor - 4 && s.at(x - 2, g, z) == null) g--;
                     int y = g + 2;
-                    if (s.at(x - 1, g, z) != null && s.at(x, y, z) != null
-                            && add(s, taken, out, new Valve(x - 1, y, z, Direction.WEST, LabyrinthPipeValveBlock.Offset.NONE))) return;
+                    if (s.at(x - 2, g, z) != null && s.at(x, y, z) != null
+                            && add(s, taken, out, new Valve(x - 2, y, z, Direction.WEST, LabyrinthPipeValveBlock.Offset.NONE))) return;
                     break;
                 }
             }
@@ -131,8 +132,10 @@ public final class LabyrinthValvePlacer {
                     if (d == 0 && Math.abs(a) + Math.abs(b) > 1) continue;    // the drum is round: its corners may touch rock
                     if (s.at(x, y, z) != null && s.at(x, y, z) != LabyrinthLayout.Mat.WATER) return false;
                 }
-        if (s.at(v.x() - f.getStepX(), v.y() - f.getStepY(), v.z() - f.getStepZ()) == null && v.offset() == LabyrinthPipeValveBlock.Offset.NONE)
-            return false;   // a wall valve needs its wall (a pipe valve's pipe is drawn by the generator, not in the layout)
+        if (v.offset() == LabyrinthPipeValveBlock.Offset.NONE
+                && (s.at(v.x() - f.getStepX(), v.y() - f.getStepY(), v.z() - f.getStepZ()) != null
+                    || s.at(v.x() - 2 * f.getStepX(), v.y() - 2 * f.getStepY(), v.z() - 2 * f.getStepZ()) == null))
+            return false;   // a wall valve: its short pipe's cell open, its wall behind that (a pipe valve's pipe is drawn by the generator, not in the layout)
         for (int dx = -FITTING_CLEAR; dx <= FITTING_CLEAR; dx++)
             for (int dy = -FITTING_CLEAR; dy <= FITTING_CLEAR; dy++)
                 for (int dz = -FITTING_CLEAR; dz <= FITTING_CLEAR; dz++)

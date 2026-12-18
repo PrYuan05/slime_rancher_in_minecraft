@@ -6,12 +6,14 @@ SR2 原檔（公尺，軸向 y）：底座圓鼓半徑 2.1、高 1.45（y -0.45.
 圓鼓直徑約 28 px、全長約 24 px（1.5 格），手輪半徑約 11 px。
 
 寫在「軸向 +y、底面貼著 y=0」的本地座標（像素，方塊中心 x=z=8），再依 facing 轉到世界座標：
-  - 方塊模型 models/block/pipe_valve/<facing>_<offset>.json：靜態的底座（圓鼓、圓頂、頂蓋、軸），
-    offset 是 none／x／y／z：整個閥往世界 +x、+y 或 +z 移半格（8 px），讓它坐在 2x2 水管側面的中線上
-    （中線落在兩格之間）。沿著閥自己軸向的偏移沒有意義，當成 none（渲染器也一樣）。
+  - 方塊模型 models/block/pipe_valve/<本地偏移>.json：靜態的底座（圓鼓、圓頂、頂蓋、軸），只寫朝上（+y）的。
+    blockstate 的 offset 是 none／x／y／z：整個閥往世界 +x、+y 或 +z 移半格（8 px），讓它坐在 2x2 水管側面的
+    中線上（中線落在兩格之間）。沿著閥自己軸向的偏移沒有意義，當成 none（渲染器也一樣）。
+    六個 facing 用 blockstate 的 x／y 旋轉（和原版避雷針一樣）共用模型；世界偏移轉回本地後只會是
+    無、本地 ±x、±z 其中之一，所以最多 5 個模型（none、xp、xn、zp、zn），不是 6 x 4 個。
   - 零件模型 models/part/labyrinth_valve_wheel_*.json：會轉的手輪（輪轂、一根輻條），本地座標，
     由 LabyrinthValveRenderer 轉到 facing、繞軸轉，輻條畫三次（120 度）。
-圓用 2 px 一列切成長方形（和 gen_pipe_fittings.py 一樣），三張既有的銅配件貼圖（本體、亮帶、暗面），
+圓用八個斜放（0／22.5／45／-22.5 度，各兩個方向）的長條拼成 16 邊形，三張既有的銅配件貼圖（本體、亮帶、暗面），
 每面的 UV 照原版自動 UV（16 texel/格，工法 G），座標超出 0..16 的面把 UV 平移回貼圖內。
 用法：python -I docs/art_spec_v7/labyrinth/gen_valve_models.py
 """
@@ -43,14 +45,37 @@ def disc(r, y0, y1, t):
     return [((8 + a0, y0, 8 + b0), (8 + a1, y1, 8 + b1), t) for a0, a1, b0, b1 in rows(r)]
 
 
-def base():
-    """靜態底座：圓鼓（本體＋上緣亮帶）、圓頂兩階、頂蓋、軸。"""
-    L = disc(14, 0, 8, 't')          # 圓鼓 r 2.1 m
-    L += disc(14, 8, 9, 'l')         # 圓鼓上緣的倒角亮帶
-    L += disc(8, 9, 11, 'l')         # 圓頂 r 1.25 m
-    L += disc(6, 11, 13, 't')
-    L += disc(4, 13, 14, 'l')        # 頂蓋 r 0.65 m
-    L.append(((6, 14, 6), (10, 19, 10), 'd'))   # 軸 r 0.21 m（4 px 見方），到手輪底
+ANGLES = (0.0, 22.5, 45.0, -22.5)
+
+
+def gon(a, side, y0, y1, t, top=True, bottom=True, c=(8, 8)):
+    """斜的圓：正 16 邊形柱（內切半徑 a），用八個長條拼成：長 2a（直徑）、寬一個邊長 side，
+    沿 0／22.5／45／-22.5 度各一條、再轉 90 度各一條。每條的兩端就是 16 邊形的兩條對邊。
+    side 取最接近 2a·tan(11.25°) 的偶數 px（置中才對齊格線）。頂面、底面八片疊在同一平面上，
+    改用單一 texel 取樣（同色），疊在一起不會閃。"""
+    x, z = c
+    L = []
+    for ang in ANGLES:
+        L.append(((x - a, y0, z - side // 2), (x + a, y1, z + side // 2), t, ang, top, bottom))
+        L.append(((x - side // 2, y0, z - a), (x + side // 2, y1, z + a), t, ang, top, bottom))
+    return L
+
+
+def base(wall=False):
+    """靜態底座：法蘭、圓鼓（本體＋上緣亮帶）、圓頂兩階、頂蓋、軸。每一層是斜放長條拼成的 16 邊形
+    （使用者：多用斜的）。被上一層蓋住的頂面、壓住的底面不畫。
+    wall：裝在岩壁上的那種（offset none）。閥本身離牆一格，後面是一塊黃銅底板貼牆、一段短管接到閥
+    （使用者：背後要有底座和短管，看起來像真的接在管線上）。"""
+    L = gon(16, 6, 0, 1, 'd')                         # 接合處的法蘭 r 16 px
+    L += gon(14, 6, 1, 8, 't', top=False, bottom=False)   # 圓鼓 r 2.1 m（被亮帶整個蓋住）
+    L += gon(14, 6, 8, 9, 'l', bottom=False)          # 圓鼓上緣的倒角亮帶
+    L += gon(8, 4, 9, 11, 'l', bottom=False)          # 圓頂 r 1.25 m
+    L += gon(6, 2, 11, 13, 't', bottom=False)
+    L += gon(4, 2, 13, 14, 'l', bottom=False)         # 頂蓋 r 0.65 m
+    L.append(((6, 14, 6), (10, 19, 10), 'd', 0.0, True, False))   # 軸 r 0.21 m（4 px 見方），到手輪底
+    if wall:
+        L.append(((-2, -16, -2), (18, -15, 18), 'd', 0.0, True, True))   # 貼牆的黃銅底板 20 x 20
+        L += gon(4, 2, -15, 0, 't', top=False, bottom=False)          # 短管 r 4 px，從底板接到法蘭
     return L
 
 
@@ -61,9 +86,10 @@ def wheel_hub():
 
 def wheel_arm():
     """一根輻條（沿本地 +x），渲染器轉 0/120/240 度各畫一次。"""
-    # SR2 的輻條細（約 0.25 m = 2 px），末端握把粗一點（約 0.45 m = 3 px）、長約 0.6 m = 4 px
-    return [((10, 20, 7), (15, 22, 9), 'l'),            # 輻桿：r 2..7、2 x 2
-            ((15, 19.5, 6.5), (19, 22.5, 9.5), 'l')]   # 末端握把：r 7..11、3 x 3（中心對齊輻桿，半格邊界）
+    # SR2 的輻條細（約 0.25 m = 2 px），末端握把粗一點（約 0.45 m = 3 px）、長約 0.6 m = 4 px。
+    # 握把取 4 x 4、長 3 px：2 px 輻桿上要置中又對齊 1 px 格線，截面只能是偶數（3 px 會落在半像素上）
+    return [((10, 20, 7), (16, 22, 9), 'l'),            # 輻桿：r 2..8、2 x 2
+            ((16, 19, 6), (19, 23, 10), 'l')]          # 末端握把：r 8..11、4 x 4
 
 
 # 本地 -> 世界（像素）：每個 facing 一個 90 度倍數的正旋轉（行列式 +1），把本地 +y 轉到 facing
@@ -99,18 +125,47 @@ def face_uvs(f, t):
     }
 
 
-def elements(p0, p1, tex, mapf=None, off=(0, 0, 0)):
-    """一個盒子在 16 px 格線上切開（每塊 UV 才能留在一張 16x16 貼圖裡），每塊一個元素。"""
-    if mapf:
-        a, b = mapf(*p0), mapf(*p1)
-        p0 = [min(a[i], b[i]) + off[i] for i in range(3)]
-        p1 = [max(a[i], b[i]) + off[i] for i in range(3)]
+FLAT_UV = [7, 7, 8, 8]   # 頂／底面的單一 texel 取樣（16 邊形四片疊在一起要同色）
+
+
+def elements(p0, p1, tex, mapf=None, off=(0, 0, 0), angle=0.0, top=True, bottom=True, flat=False):
+    """一個盒子在 16 px 格線上切開（每塊 UV 才能留在一張 16x16 貼圖裡），每塊一個元素；切開處的內面不畫。
+    angle 不為 0 時整個盒子繞自己的中心軸（y）轉，切開的每塊用同一個轉軸。"""
+    p0 = [p0[i] + off[i] for i in range(3)]
+    p1 = [p1[i] + off[i] for i in range(3)]
     cuts = []
     for i in range(3):
         c = [p0[i]] + [g for g in (-16, 0, 16, 32) if p0[i] < g < p1[i]] + [p1[i]]
         cuts.append(list(zip(c, c[1:])))
-    return [element((cx[0], cy[0], cz[0]), (cx[1], cy[1], cz[1]), tex)
-            for cx in cuts[0] for cy in cuts[1] for cz in cuts[2]]
+    out = []
+    for cx in cuts[0]:
+        for cy in cuts[1]:
+            for cz in cuts[2]:
+                e = element((cx[0], cy[0], cz[0]), (cx[1], cy[1], cz[1]), tex)
+                f = e['faces']
+                if cx[0] != p0[0]: f.pop('west')
+                if cx[1] != p1[0]: f.pop('east')
+                if cz[0] != p0[2]: f.pop('north')
+                if cz[1] != p1[2]: f.pop('south')
+                if cy[0] != p0[1] or not bottom: f.pop('down')
+                if cy[1] != p1[1] or not top: f.pop('up')
+                if flat:
+                    for k in ('up', 'down'):
+                        if k in f: f[k]['uv'] = list(FLAT_UV)
+                if angle:
+                    e['rotation'] = {'angle': angle, 'axis': 'y', 'origin': [(p0[0] + p1[0]) / 2, 8, (p0[2] + p1[2]) / 2]}
+                out.append(e)
+    return out
+
+
+def boxes(L, off=(0, 0, 0)):
+    """base()／wheel_*() 的盒子 -> 元素。"""
+    out = []
+    for b in L:
+        p0, p1, t = b[:3]
+        a, top, bottom = (b[3], b[4], b[5]) if len(b) > 3 else (0.0, True, True)
+        out += elements(p0, p1, t, None, off, a, top, bottom, flat=len(b) > 3 and (a != 0.0 or p1[0] - p0[0] > 4))
+    return out
 
 
 def element(p0, p1, tex):
@@ -122,21 +177,63 @@ def element(p0, p1, tex):
     return {'from': list(p0), 'to': list(p1), 'faces': {s: {'uv': uvs[s], 'texture': '#' + tex} for s in FACES}}
 
 
+# blockstate 旋轉（原版避雷針的寫法）：先繞 x 轉 rx，再繞 y 轉 ry，把朝上的模型轉到 facing
+ROT = {'up': (0, 0), 'down': (180, 0), 'north': (90, 0), 'south': (90, 180), 'east': (90, 90), 'west': (90, 270)}
+
+
+def rot_world(v, rx, ry):
+    """本地向量 -> 世界向量：blockstate x=90 把 +y 轉到北（-z），y=90 把北轉到東（順時針俯視）。"""
+    x, y, z = v
+    for _ in range(rx // 90): x, y, z = x, z, -y
+    for _ in range(ry // 90): x, y, z = -z, y, x
+    return (x, y, z)
+
+
+def local_offset(facing, world):
+    """世界偏移（8 px 沿某軸）轉成本地偏移的名字：none／xp／xn／zp／zn。"""
+    rx, ry = ROT[facing]
+    for name, v in (('xp', (8, 0, 0)), ('xn', (-8, 0, 0)), ('zp', (0, 0, 8)), ('zn', (0, 0, -8)), ('none', (0, 8, 0))):
+        if rot_world(v, rx, ry) == world: return name
+    for v in ((0, 8, 0), (0, -8, 0)):
+        if rot_world(v, rx, ry) == world: return 'none'
+    raise AssertionError((facing, world))
+
+
+def dump(obj, path):
+    """一個元素一行（原本 indent=1 每個模型 6500 行，難審）。"""
+    if 'elements' in obj:
+        head = {k: v for k, v in obj.items() if k != 'elements'}
+        txt = json.dumps(head, separators=(', ', ': '))[:-1] + ', "elements": [\n' + \
+              ',\n'.join('  ' + json.dumps(e, separators=(',', ':')) for e in obj['elements']) + '\n]}\n'
+        json.loads(txt)
+    else:
+        txt = json.dumps(obj, indent=1) + '\n'
+    with open(path, 'w', encoding='utf-8', newline='\r\n') as f: f.write(txt)
+
+
+LOCAL = {'none': (0, 0, 0), 'xp': (8, 0, 0), 'xn': (-8, 0, 0), 'zp': (0, 0, 8), 'zn': (0, 0, -8)}
+
+
 def main():
-    os.makedirs(f'{ROOT}/models/block/pipe_valve', exist_ok=True)
-    variants = {}
-    for facing, mapf in MAPS.items():
-        axis = {'up': 1, 'down': 1, 'north': 2, 'south': 2, 'east': 0, 'west': 0}[facing]
-        for offset, off in (('none', (0, 0, 0)), ('x', (8, 0, 0)), ('y', (0, 8, 0)), ('z', (0, 0, 8))):
-            if off[axis]: off = (0, 0, 0)
-            els = [e for p0, p1, t in base() for e in elements(p0, p1, t, mapf, off)]
-            name = f'{facing}_{offset}'
-            json.dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX), 'elements': els},
-                      open(f'{ROOT}/models/block/pipe_valve/{name}.json', 'w'), indent=1)
-            variants[f'facing={facing},offset={offset}'] = {'model': f'mcslime:block/pipe_valve/{name}'}
-    json.dump({'variants': variants}, open(f'{ROOT}/blockstates/labyrinth_pipe_valve.json', 'w'), indent=1)
+    d = f'{ROOT}/models/block/pipe_valve'
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d): os.remove(os.path.join(d, f))     # 舊的 <facing>_<offset> 24 個
+    variants, used, counts = {}, set(), {}
+    for facing, (rx, ry) in ROT.items():
+        for offset, world in (('none', None), ('x', (8, 0, 0)), ('y', (0, 8, 0)), ('z', (0, 0, 8))):
+            name = 'none' if world is None else local_offset(facing, world)
+            used.add(name)
+            v = {'model': f'mcslime:block/pipe_valve/{name}'}
+            if rx: v['x'] = rx
+            if ry: v['y'] = ry
+            variants[f'facing={facing},offset={offset}'] = v
+    for name in sorted(used):
+        els = boxes(base(wall=(name == 'none')), LOCAL[name])
+        counts[name] = len(els)
+        dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX), 'elements': els}, f'{d}/{name}.json')
+    dump({'variants': variants}, f'{ROOT}/blockstates/labyrinth_pipe_valve.json')
     # 物品：直立、不偏移的底座加上靜止的手輪，在物品欄裡看得出是手輪閥
-    item_els = [e for p0, p1, t in base() + wheel_hub() for e in elements(p0, p1, t)]
+    item_els = boxes(base() + wheel_hub())
     # 三根輻條：一根沿 +x；另外兩根是沿 -x 的鏡像各轉 +60／-60 度（= 120、240 度）
     for k in range(3):
         for p0, p1, t in wheel_arm():
@@ -144,21 +241,22 @@ def main():
             for e in elements(p0, p1, t):
                 if k: e['rotation'] = {'angle': 60.0 if k == 1 else -60.0, 'axis': 'y', 'origin': [8, 8, 8]}
                 item_els.append(e)
+    counts['item'] = len(item_els)
     # 物品模型比一格大：display 縮小
-    json.dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX), 'elements': item_els,
-               'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.45, 0.45, 0.45]},
-                           'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
-                           'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
-                           'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
-                           'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.35, 0.35, 0.35]}}},
-              open(f'{ROOT}/models/item/labyrinth_pipe_valve.json', 'w'), indent=1)
-    json.dump({'model': {'type': 'minecraft:model', 'model': 'mcslime:item/labyrinth_pipe_valve'}},
-              open(f'{ROOT}/items/labyrinth_pipe_valve.json', 'w'), indent=2)
+    dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX),
+          'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.45, 0.45, 0.45]},
+                      'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
+                      'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
+                      'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
+                      'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.35, 0.35, 0.35]}},
+          'elements': item_els}, f'{ROOT}/models/item/labyrinth_pipe_valve.json')
+    dump({'model': {'type': 'minecraft:model', 'model': 'mcslime:item/labyrinth_pipe_valve'}}, f'{ROOT}/items/labyrinth_pipe_valve.json')
     # 會轉的零件：本地座標（軸向 +y），貼圖都用亮帶
-    for name, boxes in (('labyrinth_valve_wheel_hub', wheel_hub()), ('labyrinth_valve_wheel_arm', wheel_arm())):
-        json.dump({'textures': {'l': TEXS['l'], 't': TEXS['t']}, 'elements': [e for p0, p1, t in boxes for e in elements(p0, p1, t)]},
-                  open(f'{ROOT}/models/part/{name}.json', 'w'), indent=1)
-    print('ok', len(variants), 'variants')
+    for name, bx in (('labyrinth_valve_wheel_hub', wheel_hub()), ('labyrinth_valve_wheel_arm', wheel_arm())):
+        els = boxes(bx)
+        counts[name] = len(els)
+        dump({'textures': {'l': TEXS['l'], 't': TEXS['t']}, 'elements': els}, f'{ROOT}/models/part/{name}.json')
+    print('ok', len(variants), 'variants, models', counts)
 
 
 if __name__ == '__main__':
