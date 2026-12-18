@@ -60,7 +60,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER, YOLK }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER, YOLK, GOLD }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -308,7 +308,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xFF / 255f, 0xE0 / 255f, 0x70 / 255f},
                 false,
                 1.35f,
-                Shape.STANDARD);
+                Shape.GOLD);
         public static final Style LUCKY = new Style(
                 LUCKY_TEX,
                 new float[]{0xFF / 255f, 0xFF / 255f, 0xFF / 255f},
@@ -519,7 +519,7 @@ public final class SlimeBodyMesh {
                     shape == Shape.YOLK ? YOLK_CORE_PROFILE : PUDDLE_CORE_PROFILE, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER || shape == Shape.GOLD) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -546,18 +546,28 @@ public final class SlimeBodyMesh {
 
     /**
      * Partner 新增：在標準果凍變形之後再套體型輪廓（h 用變形前的高度算，動畫照常）。
-     * - SABER（SR2 劍齒，海象般的圓頂）：底部外攤到 1.22×、往上收窄到 0.92×（頂部保持圓），整體矮 12%；
+     * - SABER（SR2 slime_saber，洋蔥形）：和一般身體一樣高、前後一樣長，只有左右兩側在高 2～9 往外鼓，
+     *   高 5 最寬（一般身體的 1.30 倍，SR2 寬 15.3）；斜 45° 只鼓一點（1.08 倍）。
      *   正面下半（嘴巴一帶）往前鼓出最多 1.4 px 的口吻，劍齒掛在口吻上。
+     * - GOLD（SR2 slime_gold）：頭頂後方拉出一條往後的水滴尖，尖端在往後 9.3、高 12.6，最高點 13.4。
      * - SLOOMBER（SR2 夢境，鐘形水母圓頂）：上半拉高 1.12×、頂部圓潤微收（0.90×）、下緣略張（1.06×）。
      * - TWIN（SR2 雙子，蛋形／淚滴）：高 1.12×、上半收窄到 0.80×，頭頂往觀看者左邊（+x）歪 1.2 px。
      */
+    /** Gold 水滴尖：拉的中心（靜止身體表面、頭頂後方仰角 75°）和尖端（往後 = +z）。 */
+    static final float[] GOLD_DRIP_A = {0f, 6f + 6f * (float) Math.sin(Math.toRadians(75)), 6f * (float) Math.cos(Math.toRadians(75))};
+    static final float[] GOLD_DRIP_T = {0f, 13.2f, 9.3f};
+
     static void reshape(float[] p0, Shape shape, float[] out) {
         for (int i = 0; i < p0.length; i += 3) {
             float h = clamp(p0[i + 1] / BODY_H, 0, 1);
             float x = out[i], y = out[i + 1], z = out[i + 2];
             if (shape == Shape.SABER) {
-                float s = 1.22f - 0.30f * smoothstep(0.05f, 0.75f, h);    // 下寬上窄，但頂部保持圓頂（不要尖成飯糰）
-                x *= s; z *= s; y *= 0.88f;
+                // 側邊鼓起：以高 5（h≈0.42）為中心，越朝正側面鼓越多
+                float dh = h - 0.42f;
+                float g = 0.30f * (float) Math.exp(-dh * dh / (2f * 0.14f * 0.14f));
+                float rx2 = p0[i] * p0[i], rz2 = p0[i + 2] * p0[i + 2];
+                float side = rx2 + rz2 > 1e-4f ? rx2 / (rx2 + rz2) : 0f;
+                x *= 1f + g * side * (float) Math.sqrt(side);
                 float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
                 float band = smoothstep(0.0f, 0.34f, h) * (1f - smoothstep(0.50f, 0.70f, h)); // 下緣坡度放緩，嘴不會落到凸起底下
                 float mid = 1f - smoothstep(2.0f, 5.4f, Math.abs(p0[i]));
@@ -574,6 +584,13 @@ public final class SlimeBodyMesh {
                 x *= sc; z *= sc;
                 float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
                 y = y * 0.96f + 0.45f * hood * (1f - rr);
+            } else if (shape == Shape.GOLD) {
+                // 水滴尖：靜止身體上以頭頂後方（仰角 75°）為中心的一塊，照高斯權重拉到尖端 (0, 13.2, 9.3)
+                float ax = p0[i], ay = p0[i + 1] - GOLD_DRIP_A[1], az = p0[i + 2] - GOLD_DRIP_A[2];
+                float d2 = ax * ax + (ay / 0.8f) * (ay / 0.8f) + az * az;
+                float w = (float) Math.exp(-d2 / (2f * 1.5f * 1.5f));
+                y += w * (GOLD_DRIP_T[1] - GOLD_DRIP_A[1]);
+                z += w * (GOLD_DRIP_T[2] - GOLD_DRIP_A[2]);
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;

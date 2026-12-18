@@ -203,7 +203,7 @@ public final class ExtraEntityRenderers {
                 float spXZ = SlimeTraitMeshes.speciesScaleXZ(state.species);
                 float spY = SlimeTraitMeshes.speciesScaleY(state.species);
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.2F; spY = 0.86F; }
-                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER) { spXZ = 1.0F; spY = 1.32F; }
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER) { spXZ = 1.0F; spY = 1.16F; }   // 身體不再整體壓矮 0.88（Saber 改洋蔥形），Gordo 維持原本高度
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.ROCK) { spY = 1.05F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
