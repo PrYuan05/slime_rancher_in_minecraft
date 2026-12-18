@@ -68,7 +68,7 @@ public class CoplanarFacesTest {
             for (Path f : walk.filter(q -> q.toString().endsWith(".json")).sorted().toList()) {
                 String m = MODELS.relativize(f).toString().replace('\\', '/').replaceAll("\\.json$", "");
                 List<String> bad;
-                try { bad = find(m); } catch (RuntimeException e) { continue; }
+                try { bad = find(m); } catch (RuntimeException e) { continue; } finally { READ.clear(); }   // 4500 models: keep only one's chain
                 if (bad.isEmpty()) continue;
                 if (FIXED.stream().anyMatch(m::startsWith)) failed.add(m + " " + bad.size() + " e.g. " + bad.get(0));
                 else hits.add(m + " " + bad.size());
