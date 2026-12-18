@@ -336,7 +336,8 @@ def write(name, m, z0, z1, tex, cx, y_base, cell=None):
     cell = cell or CELL
     boxes = [(i0 * cell - cx, j0 * cell + y_base, z0, i1 * cell - cx, j1 * cell + y_base, z1) for i0, j0, i1, j1 in rects(m)]
     els = elements(boxes, tex)
-    json.dump({'ambientocclusion': False, 'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
+    json.dump({'ambientocclusion': False, 'render_type': 'minecraft:translucent',
+               'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
                'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
     return len(els)
 

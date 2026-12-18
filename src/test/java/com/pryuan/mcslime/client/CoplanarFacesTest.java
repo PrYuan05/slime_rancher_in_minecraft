@@ -24,8 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code "ambientocclusion": false}. Second (vanilla tint layer, as grass_block's sides): the same four corners exactly
  * (two elements with the same from/to/rotation), facing the same way, one face with a {@code tintindex}, the other
  * opaque without one; one at exactly the depth of the other does not flicker. Any shift or other size still fails.
- * Translucent faces (a model whose name ends in {@code _glass}) never share a plane
- * with anything. Opaque faces back to back (opposite ways) are the hidden inner faces of touching boxes, culled.
+ * Translucent faces never share a plane with anything: a face is translucent when its model (or an mcslime parent) has
+ * {@code "render_type": "minecraft:translucent"}, or its texture has a pixel with 0 < alpha < 255 (vanilla textures are
+ * read from the Minecraft jar). Cutout (alpha 0 or 255 only) and solid follow the rules above; a model's name says
+ * nothing (the aqua glass resource node is solid). Opaque faces back to back (opposite ways) are the hidden inner faces
+ * of touching boxes, culled.
  * <p>For any model: {@link #find(String...)} with the models drawn together (paths under {@code models/}, no
  * {@code .json}), e.g. {@code find("block/my_block")}.
  * <p>Two stages (until every old model is fixed): {@link #everyModel} fails on a model in a fixed area,
@@ -186,7 +189,7 @@ public class CoplanarFacesTest {
     private static List<Face> faces(String model) throws IOException {
         JsonObject root = read(model);
         List<Face> out = new ArrayList<>();
-        boolean glass = model.endsWith("_glass");
+        boolean clearModel = translucentType(model);
         boolean noAo = root.has("ambientocclusion") && !root.get("ambientocclusion").getAsBoolean();
         JsonArray els = root.getAsJsonArray("elements");
         if (els == null) return out;
@@ -216,6 +219,7 @@ public class CoplanarFacesTest {
                 for (double[] q : p) for (int i = 0; i < 3; i++) q[i] /= 16.0;
                 JsonObject fo = fe.getValue().getAsJsonObject();
                 String tex = resolve(model, fo.has("texture") ? fo.get("texture").getAsString() : "");
+                boolean glass = clearModel || partAlpha(tex);
                 out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo, fo.has("tintindex"), !glass && opaque(tex)));
             }
         }
@@ -272,20 +276,86 @@ public class CoplanarFacesTest {
 
     private static final java.util.Map<String, Boolean> OPAQUE = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Whether a texture has no see-through pixel: this mod's are read; vanilla ones are taken as opaque. */
+    /** Whether a texture has no see-through pixel (one that cannot be read, e.g. no Minecraft jar found: taken as opaque). */
     private static boolean opaque(String id) {
         return OPAQUE.computeIfAbsent(id, k -> {
-            if (!k.startsWith("mcslime:")) return true;
-            Path png = ASSETS.resolve("textures/" + k.substring(8) + ".png");
-            try {
-                java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(png.toFile());
-                if (img == null) return false;
-                for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) if ((img.getRGB(x, y) >>> 24) != 0xFF) return false;
-                return true;
-            } catch (IOException ex) {
-                return false;
-            }
+            java.awt.image.BufferedImage img = image(k);
+            if (img == null) return true;
+            for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) if ((img.getRGB(x, y) >>> 24) != 0xFF) return false;
+            return true;
         });
+    }
+
+    private static final java.util.Map<String, Boolean> PART_ALPHA = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether a texture has a half see-through pixel (0 < alpha < 255): drawn translucent. Cutout has 0 and 255 only. */
+    private static boolean partAlpha(String id) {
+        return PART_ALPHA.computeIfAbsent(id, k -> {
+            java.awt.image.BufferedImage img = image(k);
+            if (img == null) return false;
+            for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
+                int a = img.getRGB(x, y) >>> 24;
+                if (a > 0 && a < 0xFF) return true;
+            }
+            return false;
+        });
+    }
+
+    /** Whether the model, or an mcslime parent, says {@code "render_type": "minecraft:translucent"}. */
+    private static boolean translucentType(String model) throws IOException {
+        for (String cur = model; cur != null; ) {
+            JsonObject r = read(cur);
+            if (r.has("render_type")) return r.get("render_type").getAsString().endsWith("translucent");
+            cur = r.has("parent") ? mcslimeModel(r.get("parent").getAsString()) : null;
+        }
+        return false;
+    }
+
+    /** A texture id ({@code ns:path}) as an image: this mod's from the assets folder, vanilla's from the classpath or the
+     *  Minecraft jar ModDevGradle leaves in build/moddev/artifacts (here or in a folder above, for worktrees); else null. */
+    private static java.awt.image.BufferedImage image(String id) {
+        int c = id.indexOf(':');
+        if (c < 0) return null;
+        String ns = id.substring(0, c), path = "assets/" + ns + "/textures/" + id.substring(c + 1) + ".png";
+        try {
+            if (ns.equals("mcslime")) {
+                Path png = ROOT.resolve("src/main/resources").resolve(path);
+                return Files.exists(png) ? javax.imageio.ImageIO.read(png.toFile()) : null;
+            }
+            try (java.io.InputStream in = CoplanarFacesTest.class.getClassLoader().getResourceAsStream(path)) {
+                if (in != null) return javax.imageio.ImageIO.read(in);
+            }
+            java.util.zip.ZipFile jar = jar();
+            if (jar == null || jar.getEntry(path) == null) return null;
+            try (java.io.InputStream in = jar.getInputStream(jar.getEntry(path))) {
+                return javax.imageio.ImageIO.read(in);
+            }
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+
+    private static java.util.zip.ZipFile JAR;
+    private static boolean jarLooked;
+
+    private static synchronized java.util.zip.ZipFile jar() {
+        if (jarLooked) return JAR;
+        jarLooked = true;
+        for (Path cur = ROOT; cur != null && JAR == null; cur = cur.getParent()) {
+            Path dir = cur.resolve("build/moddev/artifacts");
+            if (!Files.isDirectory(dir)) continue;
+            try (var ls = Files.list(dir)) {
+                for (Path f : ls.sorted().toList()) {
+                    String n = f.getFileName().toString();
+                    if (!n.startsWith("minecraft-patched-") || !n.endsWith(".jar") || n.contains("sources")) continue;
+                    java.util.zip.ZipFile z = new java.util.zip.ZipFile(f.toFile());
+                    if (z.getEntry("assets/minecraft/textures/block/stone.png") != null) { JAR = z; break; }
+                    z.close();
+                }
+            } catch (IOException ignored) {
+            }
+        }
+        return JAR;
     }
 
     private static double[][] corners(String d, double[] f, double[] t) {
