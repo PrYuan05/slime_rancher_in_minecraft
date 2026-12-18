@@ -26,7 +26,7 @@ class PipeFittingModelsTest {
 
     /** (kind, ring radius in px from the pipe's centre line, depth in px from the pipe end) that must be solid all round. */
     private static final Object[][] RINGS = {
-            {"cap", 13.5, 1.5}, {"cap", 11.0, 4.0}, {"cap", 3.5, 8.5},
+            {"cap", 14.0, 3.0}, {"cap", 9.0, 7.0}, {"cap", 4.0, 9.0},
             {"grate", 13.5, 1.5},
             {"flange", 13.5, 8.0}, {"flange", 23.5, 1.5}, {"flange", 23.5, 4.0},
     };
@@ -84,46 +84,21 @@ class PipeFittingModelsTest {
         }
     }
 
-    /** (kind, face texture, half its width in px, depth of the face in px): each round face drawn on a plate in front of its ring of bars. */
-    private static final Object[][] PLATES = {
-            {"cap", "cap_rim", 16, 3}, {"cap", "cap_body", 16, 7}, {"cap", "cap_boss", 16, 10},
-            {"grate", "grate_rim", 16, 3},
-            {"flange", "flange_collar", 16, 15}, {"flange", "flange_disc", 32, 3}, {"flange", "flange_rim", 32, 5},
-    };
-
     /**
-     * The face plate must reach at least as far out as the ring of bars behind it, in every direction: a ring poking out
-     * past its face shows its open front from aside, a crack between face and side (user 2026-12-18).
+     * The round parts are drawn by their slanted bars' own sides (round16, user 2026-12-18): no two faces of a fitting
+     * that face the same way lie in one plane and overlap on pixels both draw, except the one flat single-colour front
+     * every bar of a layer shares (same colour, same light: nothing to flicker). See {@link NoCoplanarFacesTest}.
      */
     @Test
-    void everyFaceCoversItsSide() throws Exception {
+    void noFittingFaceFlickers() throws Exception {
         List<String> bad = new ArrayList<>();
-        for (Object[] pl : PLATES) {
-            String kind = (String) pl[0], name = (String) pl[1];
-            int s = (Integer) pl[2], d = (Integer) pl[3];
-            java.awt.image.BufferedImage img;
-            try (InputStream in = PipeFittingModelsTest.class.getResourceAsStream("/assets/mcslime/textures/block/labyrinth_pipe_face_" + name + ".png")) {
-                img = javax.imageio.ImageIO.read(in);
+        for (String kind : new String[]{"cap", "grate", "flange", "support", "burst"}) {
+            for (int part = 0; part < 16; part++) {
+                JsonObject m = model("pipe_fitting/" + kind + "_zn_" + part);
+                if (m != null) for (String pair : NoCoplanarFacesTest.overlaps(m)) bad.add(kind + "_zn_" + part + ": " + pair);
             }
-            List<Placed> els = elements(kind, "zn");
-            double worst = 0;
-            for (int k = 0; k < 64; k++) {
-                double th = 2 * Math.PI * (k + 0.5) / 64, plate = 0, side = 0;
-                for (int i = 0; i < s * 30; i++) {
-                    double r = i / 20.0, h = r * Math.cos(th), u = r * Math.sin(th);
-                    int px = (int) Math.floor(h + s), py = (int) Math.floor(s - u);
-                    if (px >= 0 && py >= 0 && px < 2 * s && py < 2 * s && (img.getRGB(px, py) >>> 24) != 0) plate = r;
-                    double[] w = {h, u, 16 - (d - 0.5)};                       // the north model: x across, y up, the face toward -z
-                    for (Placed p : els) {
-                        if (isPlate(p.element())) continue;
-                        if (inside(p.element(), new double[]{w[0] - p.offset()[0], w[1] - p.offset()[1], w[2] - p.offset()[2]})) { side = r; break; }
-                    }
-                }
-                worst = Math.max(worst, side - plate);
-            }
-            if (worst > 1e-9) bad.add(kind + "/" + name + ": the side sticks out " + worst + " px");
         }
-        assertTrue(bad.isEmpty(), "faces smaller than their sides: " + bad);
+        assertTrue(bad.isEmpty(), "coplanar overlapping faces:\n" + String.join("\n", bad));
     }
 
     // ------------------------------------------------------------------ helpers

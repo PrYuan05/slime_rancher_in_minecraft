@@ -8,13 +8,8 @@
   "p": "mcslime:block/labyrinth_pipe",
   "w": "mcslime:block/labyrinth_pipe_port_water",
   "g": "mcslime:block/labyrinth_pipe_port_glass",
-  "f_cap_rim": "mcslime:block/labyrinth_pipe_face_cap_rim",
-  "f_cap_body": "mcslime:block/labyrinth_pipe_face_cap_body",
-  "f_cap_boss": "mcslime:block/labyrinth_pipe_face_cap_boss",
-  "f_grate_rim": "mcslime:block/labyrinth_pipe_face_grate_rim",
-  "f_flange_collar": "mcslime:block/labyrinth_pipe_face_flange_collar",
-  "f_flange_disc": "mcslime:block/labyrinth_pipe_face_flange_disc",
-  "f_flange_rim": "mcslime:block/labyrinth_pipe_face_flange_rim",
+  "F": "mcslime:block/labyrinth_pipe_fitting_flat",
+  "Fd": "mcslime:block/labyrinth_pipe_fitting_flat_dark",
   "particle": "mcslime:block/labyrinth_pipe_fitting"
  },
  "elements": [
@@ -31,15 +26,6 @@
    ],
    "faces": {
     "north": {
-     "uv": [
-      0,
-      0,
-      0.75,
-      1.5
-     ],
-     "texture": "#p"
-    },
-    "south": {
      "uv": [
       0,
       0,
@@ -116,15 +102,6 @@
      ],
      "texture": "#p"
     },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.5,
-      0.5
-     ],
-     "texture": "#p"
-    },
     "east": {
      "uv": [
       0,
@@ -193,15 +170,6 @@
      ],
      "texture": "#p"
     },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.5,
-      0.75
-     ],
-     "texture": "#p"
-    },
     "east": {
      "uv": [
       0,
@@ -249,5 +217,6 @@
     ]
    }
   }
- ]
+ ],
+ "ambientocclusion": false
 }
