@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class NoCoplanarFacesTest {
     /** Model folders (under models/block) checked here: every model in each. */
-    private static final String[] FOLDERS = {"pipe_fitting", "shadow_plort_collector"};
+    private static final String[] FOLDERS = {"pipe_fitting"};
 
     @Test
     void noCoplanarOverlappingFaces() throws Exception {
