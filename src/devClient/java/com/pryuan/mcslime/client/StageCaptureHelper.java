@@ -238,6 +238,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: jelly body + attachments (jump, land, rebound; low ceiling + wall)
+            } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Tangle vine grabs a far chicken, then a far plort
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -466,6 +468,8 @@ public final class StageCaptureHelper {
             tickStageTraitStone(mc, server, t);
         } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
             tickStageTraitJelly(mc, server, t);
+        } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
+            tickStageTraitTangle(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -2603,6 +2607,70 @@ public final class StageCaptureHelper {
     // 材質 session：果凍身體和飾件的彈跳（MCSLIME_CAPTURE_STAGE=trait_jelly；MCSLIME_AUDIT_ONLY=cotton,tabby 指定物種，最多 2 種）。
     // 兩隻並排（NoAI）拍三輪：側身、斜前、矮處（頭上 2 格高有石頭天花板、左邊貼牆，抬到碰天花板）。
     // 每輪：靜止 → 抬到空中（拉長）→ 放回地面 → 落地壓扁、回彈 → 穩定。
+    // 材質 session：Tangle 藤蔓抓取（MCSLIME_CAPTURE_STAGE=trait_tangle）。側面看：
+    // A 餓的 Tangle（x=-3.5）和 7.5 格外不動的雞（x=4）；B 不餓的 Tangle 和 7.5 格外的 Pink plort（可以變 Largo，不餓也抓）。
+    // 每 3 tick 拍一張 tangle_<a|b>_<tick>.png。
+    private static void tickStageTraitTangle(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) setTime(server, 6000);
+        if (t == 20 || t == 120) {
+            final boolean chick = t == 20;
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var box = new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40);
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) e.discard();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
+                if (s == null) return;
+                s.setPos(-3.5, gy, 0.0);
+                s.setYRot(-90.0F); s.setYBodyRot(-90.0F); s.setYHeadRot(-90.0F);
+                s.setHunger(chick ? 100 : 0);
+                lv.addFreshEntity(s);
+                if (chick) {
+                    var ch = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN).create(lv, EntitySpawnReason.COMMAND);
+                    if (ch != null) {
+                        ch.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN);
+                        ch.setNoAi(true);
+                        ch.setPos(4.0, gy, 0.0); ch.setYRot(90.0F); ch.setYBodyRot(90.0F); ch.setYHeadRot(90.0F);
+                        lv.addFreshEntity(ch);
+                    }
+                } else {
+                    var st = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id("pink_plort")));
+                    var it = new net.minecraft.world.entity.item.ItemEntity(lv, 4.0, gy, 0.0, st);
+                    it.setDeltaMovement(0, 0, 0);
+                    it.setPickUpDelay(400);
+                    lv.addFreshEntity(it);
+                }
+            });
+            setCamera(server, 0.3, gy + 0.6, 8.2, 180.0F, 6.0F);
+        } else if ((t > 20 && t <= 110 || t > 120 && t <= 210) && t % 3 == 0) {
+            grab(mc, String.format("tangle_%s_%03d.png", t < 120 ? "a" : "b", t < 120 ? t - 20 : t - 120));
+        } else if (t == 220) {
+            // 閃爍檢查：一隻靜止的 Tangle，相機繞一圈（近 2.6 格、遠 8 格），每個角度連拍 3 張
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var box = new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40);
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) e.discard();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
+                if (s == null) return;
+                s.setNoAi(true);
+                s.setHunger(0);
+                s.setPos(0.0, gy, 0.0);
+                lv.addFreshEntity(s);
+            });
+        } else if (t >= 230 && t < 326) {
+            int k = (t - 230) / 8, ph = (t - 230) % 8;
+            boolean far = k >= 6;
+            float yaw = (k % 6) * 60.0F + 15.0F;
+            double d = far ? 8.0 : 2.4, eye = far ? 2.6 : 1.9;   // setCamera 放的是腳，眼睛再高 1.62
+            if (ph == 0) setCamera(server, Math.sin(Math.toRadians(yaw)) * d, gy + eye - 1.62, -Math.cos(Math.toRadians(yaw)) * d, yaw, far ? 12.0F : 24.0F);
+            else if (ph >= 4 && ph <= 6) grab(mc, String.format("tangle_spin_%s_%03d_%d.png", far ? "far" : "near", (int) yaw, ph - 4));
+        } else if (t == 330) {
+            mc.stop();
+        }
+    }
+
     private static void tickStageTraitJelly(Minecraft mc, IntegratedServer server, int t) {
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
         String[] ids = (only == null || only.isBlank()) ? new String[]{"pink", "cotton"} : only.split(",");

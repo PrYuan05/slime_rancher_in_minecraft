@@ -146,15 +146,15 @@ public final class SlimeSkillVisuals {
             poseStack.popPose();
         }
 
-        // 9. Tangle Vine Pull: textured 3D twisted jungle vines + alpha-cutout veined tropical leaves
-        if (st.skillTangleVine > 0.01F) {
-            float t = 1.0F - Mth.clamp(st.skillTangleVine / 18.0F, 0.0F, 1.0F);
-            float reach = Mth.sin(t * Mth.PI);
-            poseStack.pushPose();
-            poseStack.rotateDegrees(com.mojang.math.Axis.YP, rotDeg);
-            collector.order(16).submitCustomGeometry(poseStack, RenderTypes.entityCutout(TANGLE_VINE_TEX),
-                    (pose, vc) -> emitTangleVines(pose, vc, scale, reach, animSec, fullBright, overlay));
-            poseStack.popPose();
+        // 9. Tangle 藤蔓抓取（SR2 tangle_vine_grab：三股扭在一起的藤、沿途小葉子）：從目標腳下的地面長出來、纏住目標，
+        //    目標被舉高、送到 Tangle 嘴邊時藤蔓跟著彎過去；吃完縮回地面。
+        if (st.tangleGrow > 0.01F) {
+            final float[] r0 = st.tangleRoot.clone(), tp = st.tangleTip.clone();
+            final float grow = st.tangleGrow, wrapR = st.tangleWrapR;
+            final boolean wrap = st.tangleWrap;
+            final int vineLight = st.lightCoords;
+            collector.order(16).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitTangleGrabVine(pose, vc, r0, tp, grow, wrap, wrapR, animSec, vineLight, overlay));
         }
 
         // 10. Saber Sonic Roar: 2 expanding amber-gold shock rings projecting forward
@@ -415,6 +415,152 @@ public final class SlimeSkillVisuals {
                 float r = (f % 2 == 0) ? r1 : r2, g = (f % 2 == 0) ? g1 : g2, b = (f % 2 == 0) ? b1 : b2;
                 quad(pose, vc, eq[f][0], cy, eq[f][2], cx, cy + h, cz, cx, cy + h, cz, eq[fn][0], cy, eq[fn][2], r, g, b, 0.82F, light, overlay);
                 quad(pose, vc, eq[fn][0], cy, eq[fn][2], cx, cy - h, cz, cx, cy - h, cz, eq[f][0], cy, eq[f][2], r * 0.85F, g * 0.85F, b * 0.85F, 0.72F, light, overlay);
+            }
+        }
+    }
+
+    private static final float[] VINE_DK = {0.20F, 0.40F, 0.15F}, VINE_LT = {0.38F, 0.62F, 0.24F},
+            VINE_LEAF = {0.52F, 0.80F, 0.30F}, VINE_SOIL = {0.34F, 0.25F, 0.16F};
+
+    /**
+     * Tangle 抓取的藤蔓：中心線是從地面下 0.3 格出發、往上再彎到目標的三次曲線，只畫前 grow 那一段；
+     * 三股細藤繞著中心線扭（SR2 tangle_vine_grab 是三股扭在一起），沿途交錯長小葉子；
+     * 抓著的時候在目標身上繞一圈半（wrap）；根部地面一圈翻起來的土。
+     */
+    private static void emitTangleGrabVine(PoseStack.Pose pose, VertexConsumer vc, float[] root, float[] tip, float grow,
+                                           boolean wrap, float wrapR, float animSec, int light, int overlay) {
+        float dx = tip[0] - root[0], dy = tip[1] - root[1], dz = tip[2] - root[2];
+        float d = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        float[] P0 = {root[0], root[1] - 0.3F, root[2]};
+        float[] P1 = {root[0], root[1] + Math.min(1.2F, 0.3F + 0.5F * d), root[2]};
+        // 纏繞時藤蔓接到目標靠根那一側的身側，再繞目標一圈半
+        float hl = (float) Math.sqrt(dx * dx + dz * dz);
+        float hx = hl > 0.05F ? -dx / hl : 0F, hz = hl > 0.05F ? -dz / hl : 1F;
+        float[] P3 = wrap ? new float[]{tip[0] + hx * wrapR, tip[1] - 0.12F, tip[2] + hz * wrapR} : tip;
+        float[] P2 = {P3[0] - dx * 0.15F, P3[1] - Math.min(0.9F, 0.15F + 0.4F * d), P3[2] - dz * 0.15F};
+        final int N = 28;
+        int n = Math.max(2, Math.round(N * grow));
+        float[][] c = new float[n + 1][];
+        for (int i = 0; i <= n; i++) c[i] = bez3(P0, P1, P2, P3, grow * i / (float) n);
+        // 抓著目標：接著在目標身上繞一圈半
+        java.util.List<float[]> path = new java.util.ArrayList<>(java.util.Arrays.asList(c));
+        if (wrap && grow >= 0.999F) {
+            float a0 = (float) Math.atan2(hz, hx);
+            for (int k = 1; k <= 18; k++) {
+                float a = a0 + k / 18.0F * 3.0F * Mth.PI;
+                path.add(new float[]{tip[0] + Mth.cos(a) * wrapR, tip[1] - 0.12F + 0.30F * k / 18.0F, tip[2] + Mth.sin(a) * wrapR});
+            }
+        }
+        float[][] cl = path.toArray(new float[0][]);
+        // 三股細藤繞中心線扭
+        for (int sIdx = 0; sIdx < 3; sIdx++) {
+            float ph = sIdx * Mth.TWO_PI / 3.0F;
+            float[][] strand = new float[cl.length][];
+            float[] rad = new float[cl.length];
+            for (int i = 0; i < cl.length; i++) {
+                float[] a = cl[Math.max(i - 1, 0)], b = cl[Math.min(i + 1, cl.length - 1)];
+                float[] T = nrm3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+                float[] U = Math.abs(T[1]) > 0.9F ? new float[]{1, 0, 0} : new float[]{0, 1, 0};
+                float[] Nn = nrm3(T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]);
+                float[] Bn = {T[1] * Nn[2] - T[2] * Nn[1], T[2] * Nn[0] - T[0] * Nn[2], T[0] * Nn[1] - T[1] * Nn[0]};
+                float tw = ph + i * 0.55F;
+                float off = 0.075F;
+                strand[i] = new float[]{cl[i][0] + (Nn[0] * Mth.cos(tw) + Bn[0] * Mth.sin(tw)) * off,
+                        cl[i][1] + (Nn[1] * Mth.cos(tw) + Bn[1] * Mth.sin(tw)) * off,
+                        cl[i][2] + (Nn[2] * Mth.cos(tw) + Bn[2] * Mth.sin(tw)) * off};
+                float f = i / (float) Math.max(1, cl.length - 1);
+                rad[i] = 0.068F * (1.0F - 0.45F * f);
+            }
+            vineTube(pose, vc, strand, rad, sIdx == 0 ? VINE_LT : VINE_DK, sIdx == 0 ? VINE_DK : VINE_LT, light, overlay);
+        }
+        // 小葉子：中心線上每隔幾點交錯長一片
+        for (int i = 4; i < c.length - 2; i += 4) {
+            float[] a = c[i - 1], b = c[i + 1];
+            float[] T = nrm3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            float side = (i / 4) % 2 == 0 ? 1F : -1F;
+            float[] S = nrm3(-T[2] * side, 0, T[0] * side);
+            if (S[0] == 0 && S[2] == 0) S = new float[]{side, 0, 0};
+            float L = 0.20F, W = 0.08F;
+            float[] base = c[i];
+            float[] tipL = {base[0] + S[0] * L + T[0] * 0.08F, base[1] + 0.07F + T[1] * 0.08F, base[2] + S[2] * L + T[2] * 0.08F};
+            float[] mid = {(base[0] + tipL[0]) / 2, (base[1] + tipL[1]) / 2 + 0.02F, (base[2] + tipL[2]) / 2};
+            float[] e1 = {mid[0] + T[0] * W, mid[1] + T[1] * W, mid[2] + T[2] * W};
+            float[] e2 = {mid[0] - T[0] * W, mid[1] - T[1] * W, mid[2] - T[2] * W};
+            for (int face = 0; face < 2; face++) {
+                float[][] q = face == 0 ? new float[][]{base, e1, tipL, e2} : new float[][]{base, e2, tipL, e1};
+                for (float[] v : q)
+                    vc.addVertex(pose, v[0], v[1], v[2]).setColor(VINE_LEAF[0], VINE_LEAF[1], VINE_LEAF[2], 1.0F)
+                      .setUv(0.5F, 0.5F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+            }
+        }
+        // 根部翻起來的一圈土（貼地小土丘）
+        float rr = 0.32F + 0.08F * grow;
+        for (int k = 0; k < 10; k++) {
+            float a0 = k * Mth.TWO_PI / 10, a1 = (k + 1) * Mth.TWO_PI / 10;
+            // 土丘邊緣離地 0.04 格（> 0.5 px），不和地面同平面閃爍
+            float[] top = {root[0], root[1] + 0.12F, root[2]};
+            float[] p0 = {root[0] + Mth.cos(a0) * rr, root[1] + 0.04F, root[2] + Mth.sin(a0) * rr};
+            float[] p1 = {root[0] + Mth.cos(a1) * rr, root[1] + 0.04F, root[2] + Mth.sin(a1) * rr};
+            float sh = 0.85F + 0.15F * Mth.cos(a0 * 3.0F);
+            for (float[][] q : new float[][][]{{top, p1, p0, top}, {top, p0, p1, top}}) {
+                for (float[] v : q)
+                    vc.addVertex(pose, v[0], v[1], v[2]).setColor(VINE_SOIL[0] * sh, VINE_SOIL[1] * sh, VINE_SOIL[2] * sh, 1.0F)
+                      .setUv(0.5F, 0.5F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+            }
+        }
+    }
+
+    private static float[] bez3(float[] a, float[] b, float[] c, float[] d, float t) {
+        float u = 1 - t, w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
+        return new float[]{a[0] * w0 + b[0] * w1 + c[0] * w2 + d[0] * w3, a[1] * w0 + b[1] * w1 + c[1] * w2 + d[1] * w3,
+                a[2] * w0 + b[2] * w1 + c[2] * w2 + d[2] * w3};
+    }
+
+    private static float[] nrm3(float x, float y, float z) {
+        float l = (float) Math.sqrt(x * x + y * y + z * z);
+        return l < 1e-6F ? new float[]{0, 1, 0} : new float[]{x / l, y / l, z / l};
+    }
+
+    /** 一條細藤（6 邊形截面），每格依外側法線決定繞向（從外面看逆時針，打光和背面剔除才對），顏色在兩色之間沿長度交錯成條紋。 */
+    private static void vineTube(PoseStack.Pose pose, VertexConsumer vc, float[][] pts, float[] rad, float[] cA, float[] cB,
+                                 int light, int overlay) {
+        final int S = 6;
+        int n = pts.length;
+        float[][][] ring = new float[n][S][];
+        float[][][] nr = new float[n][S][];
+        for (int i = 0; i < n; i++) {
+            float[] a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+            float[] T = nrm3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            float[] U = Math.abs(T[1]) > 0.9F ? new float[]{1, 0, 0} : new float[]{0, 1, 0};
+            float[] Nn = nrm3(T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]);
+            float[] Bn = {T[1] * Nn[2] - T[2] * Nn[1], T[2] * Nn[0] - T[0] * Nn[2], T[0] * Nn[1] - T[1] * Nn[0]};
+            for (int j = 0; j < S; j++) {
+                float a2 = j * Mth.TWO_PI / S;
+                float[] o = {Nn[0] * Mth.cos(a2) + Bn[0] * Mth.sin(a2), Nn[1] * Mth.cos(a2) + Bn[1] * Mth.sin(a2), Nn[2] * Mth.cos(a2) + Bn[2] * Mth.sin(a2)};
+                nr[i][j] = o;
+                ring[i][j] = new float[]{pts[i][0] + o[0] * rad[i], pts[i][1] + o[1] * rad[i], pts[i][2] + o[2] * rad[i]};
+            }
+        }
+        for (int i = 0; i < n - 1; i++) {
+            float[] col = (i / 2) % 2 == 0 ? cA : cB;
+            for (int j = 0; j < S; j++) {
+                int j1 = (j + 1) % S;
+                float[][] q = {ring[i][j], ring[i][j1], ring[i + 1][j1], ring[i + 1][j]};
+                float[][] qn = {nr[i][j], nr[i][j1], nr[i + 1][j1], nr[i + 1][j]};
+                float[] e1 = {q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]};
+                float[] e2 = {q[3][0] - q[0][0], q[3][1] - q[0][1], q[3][2] - q[0][2]};
+                float cx = e1[1] * e2[2] - e1[2] * e2[1], cy = e1[2] * e2[0] - e1[0] * e2[2], cz = e1[0] * e2[1] - e1[1] * e2[0];
+                float on = qn[0][0] + qn[1][0] + qn[2][0] + qn[3][0], onY = qn[0][1] + qn[1][1] + qn[2][1] + qn[3][1], onZ = qn[0][2] + qn[1][2] + qn[2][2] + qn[3][2];
+                int[] ord = cx * on + cy * onY + cz * onZ >= 0 ? new int[]{0, 1, 2, 3} : new int[]{3, 2, 1, 0};
+                for (int k : ord) {
+                    // 烘焙明暗：朝上的一面亮、朝下暗；靠地面那一段（剛從土裡鑽出來）再暗一點
+                    int ii = k == 2 || k == 3 ? i + 1 : i;
+                    float up = 0.5F + 0.5F * qn[k][1];
+                    float low = Math.min(1.0F, ii / Math.max(1.0F, 0.22F * n));
+                    float sh = (0.70F + 0.30F * up) * (0.72F + 0.28F * low);
+                    vc.addVertex(pose, q[k][0], q[k][1], q[k][2]).setColor(col[0] * sh, col[1] * sh, col[2] * sh, 1.0F).setUv(0.5F, 0.5F)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, qn[k][0], qn[k][1], qn[k][2]);
+                }
             }
         }
     }

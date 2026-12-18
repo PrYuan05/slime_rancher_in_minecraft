@@ -146,6 +146,29 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.skillRockRoll = entity.clientRockRollTicks > 0 ? Math.max(0.0F, entity.clientRockRollTicks - partialTick) : 0.0F;
         state.skillAnglerFlash = entity.clientAnglerFlashTicks > 0 ? Math.max(0.0F, entity.clientAnglerFlashTicks - partialTick) : 0.0F;
         state.skillTangleVine = entity.clientTangleVineTicks > 0 ? Math.max(0.0F, entity.clientTangleVineTicks - partialTick) : 0.0F;
+        state.tangleGrow = 0.0F;
+        state.tangleWrap = false;
+        if (entity.clientTangleRoot != null && (entity.clientTangleGrabId >= 0 || entity.clientTangleRetract > 0)) {
+            net.minecraft.world.phys.Vec3 tip = entity.clientTangleLastTip;
+            if (entity.clientTangleGrabId >= 0) {
+                net.minecraft.world.entity.Entity tg = entity.level().getEntity(entity.clientTangleGrabId);
+                if (tg != null) {
+                    tip = tg.getPosition(partialTick).add(0.0D, tg.getBbHeight() * 0.35D, 0.0D);
+                    entity.clientTangleLastTip = tip;
+                    state.tangleWrapR = Math.max(0.16F, tg.getBbWidth() * 0.62F);
+                }
+                state.tangleGrow = Mth.clamp((entity.clientTangleGrabTicks + partialTick)
+                        / (float) com.pryuan.mcslime.entity.slime.SlimeAbilities.TANGLE_RISE, 0.0F, 1.0F);
+                state.tangleWrap = true;
+            } else {
+                state.tangleGrow = Mth.clamp((entity.clientTangleRetract - partialTick)
+                        / (float) com.pryuan.mcslime.entity.slime.SlimeAbilities.TANGLE_RETRACT, 0.0F, 1.0F);
+            }
+            if (tip == null) tip = entity.clientTangleRoot;
+            net.minecraft.world.phys.Vec3 r0 = entity.clientTangleRoot;
+            state.tangleRoot[0] = (float) (r0.x - state.x); state.tangleRoot[1] = (float) (r0.y - state.y); state.tangleRoot[2] = (float) (r0.z - state.z);
+            state.tangleTip[0] = (float) (tip.x - state.x); state.tangleTip[1] = (float) (tip.y - state.y); state.tangleTip[2] = (float) (tip.z - state.z);
+        }
         state.skillTabbyWiggle = entity.clientTabbyWiggleTicks > 0 ? Math.max(0.0F, entity.clientTabbyWiggleTicks - partialTick) : 0.0F;
         state.skillSaberRoar = entity.clientSaberRoarTicks > 0 ? Math.max(0.0F, entity.clientSaberRoarTicks - partialTick) : 0.0F;
         state.skillTwinHop = entity.clientTwinHopTicks > 0 ? Math.max(0.0F, entity.clientTwinHopTicks - partialTick) : 0.0F;

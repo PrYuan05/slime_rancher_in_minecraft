@@ -1216,6 +1216,14 @@ public final class SlimeTraitMeshes {
      */
     private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
                                      int light, int overlay, boolean outwardCcw) {
+        emitRingGrid(pose, vc, P, C, col, light, overlay, outwardCcw, 0f);
+    }
+
+    /**
+     * upBias > 0：送給遊戲打光的法線往上偏（薄片透光，例如花瓣：從側面、下面看也不會整片變暗）；繞向仍照真正的法線決定。
+     */
+    private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
+                                     int light, int overlay, boolean outwardCcw, float upBias) {
         int ni = P.length, nj = P[0].length;
         float[][][] N = new float[ni][nj][];
         for (int i = 0; i < ni; i++) {
@@ -1247,6 +1255,7 @@ public final class SlimeTraitMeshes {
                 if ((qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) != outwardCcw) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
                 for (int[] k : q) {
                     float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]][k[1]];
+                    if (upBias > 0f) nn = SlimeBodyMesh.norm(nn[0], Math.abs(nn[1]) + upBias, nn[2]);
                     vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
                       .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
                 }
@@ -2488,16 +2497,18 @@ public final class SlimeTraitMeshes {
         return new float[]{c[0], c[1] - 0.15f + TANGLE_POD_BASE, c[2]};
     }
 
-    // SR2 tangleFlower（放在頭頂）：一朵攤平的大花，寬 13～14，三層花瓣都是 6 片：
-    // 外層 6 片最大（伸到離中心 7.0、幾乎水平，高 12.7）、第二層 6 片錯開 30°（伸到 5.8、高 13.0）、
-    // 中間 6 片小花瓣往上立（頂端高 15.3），花心高 14.1。圖示：黃色花瓣、頭頂一圈深綠花萼。
-    // 每一層：{方位起點°, 根離中心, 根高(離頭頂), 長, 最大半寬, 仰角°, 尖端上翹}
+    // SR2 tangleFlower（放在頭頂）：一朵攤平的大花，寬 13～14。從上面看是兩層各 6 片寬大的尖花瓣疊成六角星
+    // （外層伸到離中心 7.0、幾乎水平；第二層錯開 30°、伸到 5.8、稍微仰起），中間一個立起來的花冠杯
+    // （像水仙的副花冠：杯緣一圈小尖齒，杯底是花心）。圖示：黃色花瓣、頭頂一圈深綠花萼。
+    // 每一層：{方位起點°, 根離中心, 根高(離頭頂), 長, 最大半寬, 仰角°, 尖端上翹, 兩側下垂}
+    // 兩層在重疊處上下至少隔 0.5 px（根高差 0.75 − 兩片厚度 0.3），往外仰角差讓距離越拉越開，不會閃。
     private static final float[][] TANGLE_PETALS = {
-            {30f, 0.9f, 0.45f, 7.2f, 2.10f, 4f, 0.25f},
-            {0f, 0.7f, 0.80f, 5.2f, 1.70f, 9f, 0.30f},
-            {30f, 0.5f, 1.05f, 3.4f, 0.95f, 60f, 0.10f}};
+            {30f, 0.9f, 0.35f, 7.0f, 2.70f, 4f, 0.30f, 0.14f},
+            {0f, 0.8f, 1.10f, 5.6f, 2.30f, 11f, 0.30f, 0.06f}};
     /** 我們的身體靜止時比 SR2 矮約 0.8，整朵花往上補（跟 Batty 耳朵、翅膀一樣）。 */
-    private static final float TANGLE_LIFT = 0.9f;
+    private static final float TANGLE_LIFT = 0.6f;
+    /** 花冠杯：杯底半徑、杯口半徑、杯高（從第二層花瓣根往上）、杯緣尖齒高。 */
+    private static final float TANG_CUP_R0 = 1.35f, TANG_CUP_R1 = 2.05f, TANG_CUP_H = 1.35f, TANG_CUP_TOOTH = 0.30f;
 
     private static void emitTangleFlowerCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                               boolean splitBack, float animSec, int light, int overlay, int bud) {
@@ -2505,26 +2516,25 @@ public final class SlimeTraitMeshes {
         base = new float[]{base[0], base[1] + TANGLE_LIFT, base[2]};
         float sway = TRAIT_REST_POSE ? 0f : (float) Math.sin(animSec * 1.8f);
         // 花萼：頭頂一圈扁扁的深綠圓帽
-        float[] cap = jelly(new float[]{base[0], base[1] - TANGLE_LIFT * 0.5f, base[2]}, shellP);   // 從頭頂一路墊到花瓣根，中間不留縫
-        emitBlob(pose, vc, cap, 3.3f, 0.9f + TANGLE_LIFT * 0.6f, 3.3f, lighten(TANG_STALK, 0.10f), TANG_STALK, darken(TANG_STALK, 0.75f), 1f, light, overlay);
-        float[][] layerCol = {
-                {TANG_PETAL_OR_DK[0], TANG_PETAL_OR_DK[1], TANG_PETAL_OR_DK[2]}, TANG_PETAL, TANG_PETAL_LT};
+        float[] cap = jelly(new float[]{base[0], base[1] - TANGLE_LIFT * 0.6f, base[2]}, shellP);   // 從頭頂墊到花瓣根，中間不留縫
+        emitBlob(pose, vc, cap, 3.0f, 0.75f + TANGLE_LIFT * 0.6f, 3.0f, lighten(TANG_STALK, 0.10f), TANG_STALK, darken(TANG_STALK, 0.75f), 1f, light, overlay);
         for (int L = 0; L < TANGLE_PETALS.length; L++) {
             float[] f = TANGLE_PETALS[L];
-            float[] cRoot = mix(layerCol[0], TANG_PETAL, L == 2 ? 0.6f : 0.25f);
-            float[] cMid = L == 1 ? lighten(TANG_PETAL, 0.08f) : TANG_PETAL;
-            float[] cTip = L == 0 ? TANG_PETAL_LT : lighten(TANG_PETAL_LT, 0.10f);
+            float[] cRoot = mix(TANG_PETAL_OR_DK, TANG_PETAL, L == 0 ? 0.35f : 0.55f);
+            float[] cMid = L == 1 ? lighten(TANG_PETAL, 0.06f) : TANG_PETAL;
+            float[] cTip = L == 0 ? TANG_PETAL_LT : lighten(TANG_PETAL_LT, 0.08f);
             for (int k = 0; k < 6; k++) {
                 float az = (float) Math.toRadians(f[0] + k * 60f);
                 float dx = (float) Math.sin(az), dz = -(float) Math.cos(az);
-                float el = (float) Math.toRadians(f[5] + sway * (L == 2 ? 4f : 2.5f));
-                emitTanglePetal(pose, vc, shellP, base, dx, dz, f[1], f[2] + 0.02f * L, f[3], f[4], el, f[6],
+                float el = (float) Math.toRadians(f[5] + sway * 2.5f);
+                emitTanglePetal(pose, vc, shellP, base, dx, dz, f[1], f[2], f[3], f[4], el, f[6], f[7],
                         cRoot, cMid, cTip, light, overlay);
             }
         }
-        // 花心
-        float[] heart = jelly(new float[]{base[0], base[1] + 2.3f, base[2]}, shellP);
-        emitBlob(pose, vc, heart, 0.95f, 0.75f, 0.95f, TANG_BUD_LT, TANG_BUD, darken(TANG_BUD, 0.75f), 1f, light, overlay);
+        emitTangleCup(pose, vc, shellP, base, light, overlay);
+        // 花心：坐在杯底
+        float[] heart = jelly(new float[]{base[0], base[1] + TANGLE_PETALS[1][2] + 0.45f, base[2]}, shellP);
+        emitBlob(pose, vc, heart, TANG_CUP_R0 + 0.05f, 0.55f, TANG_CUP_R0 + 0.05f, TANG_BUD_LT, TANG_BUD, darken(TANG_BUD, 0.75f), 1f, light, overlay);
         if (bud == 3) {   // chick pod: a round egg-white pod (fruit and veggie pods show the real item, drawn by SlimeBodyRenderer)
             float[] pc = TANG_POD_MEAT;
             float[] pod = jelly(new float[]{base[0], base[1] + TANGLE_POD_BASE + 1.3f, base[2]}, shellP);
@@ -2532,10 +2542,46 @@ public final class SlimeTraitMeshes {
         }
     }
 
-    /** 一片花瓣：葉形（根窄、中段最寬、尖端收尖），厚 0.3，從根往外沿 (dx,dz)、仰角 el，尖端再往上翹 curl。 */
+    /**
+     * 花冠杯（SR2 花中間立起來的那圈）：外壁從第二層花瓣根往上微微外擴，杯緣一圈 12 個小尖齒，內壁往下到花心。
+     * 外壁 outwardCcw（亮），內壁繞向反過來從杯裡看得到、法線朝外所以自然比較暗（杯裡的陰影）。外壁和內壁隔 0.35 以上，不重疊。
+     */
+    private static void emitTangleCup(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, float[] base,
+                                      int light, int overlay) {
+        final int NJ = 36;
+        float y0 = base[1] + TANGLE_PETALS[1][2] - 0.2f;
+        // 外壁：{半徑, 高}；杯緣兩圈加上尖齒
+        float[][] outer = {{TANG_CUP_R0, 0f}, {TANG_CUP_R0 + 0.45f, 0.35f}, {TANG_CUP_R1 - 0.05f, TANG_CUP_H * 0.75f},
+                {TANG_CUP_R1, TANG_CUP_H}, {TANG_CUP_R1 - 0.18f, TANG_CUP_H + 0.12f}};
+        float[][] inner = {{TANG_CUP_R1 - 0.18f, TANG_CUP_H + 0.12f}, {TANG_CUP_R1 - 0.40f, TANG_CUP_H - 0.05f},
+                {TANG_CUP_R0 - 0.05f, 0.65f}, {TANG_CUP_R0 - 0.30f, 0.40f}};
+        for (int pass = 0; pass < 2; pass++) {
+            float[][] prof = pass == 0 ? outer : inner;
+            float[][][] P = new float[prof.length][NJ][];
+            float[][] C = new float[prof.length][];
+            float[][][] col = new float[prof.length][NJ][];
+            for (int i = 0; i < prof.length; i++) {
+                float rimK = pass == 0 ? Math.max(0f, (prof[i][1] - TANG_CUP_H * 0.75f) / (TANG_CUP_H * 0.25f + 0.12f))
+                        : Math.max(0f, 1f - i);   // 尖齒只長在杯緣
+                for (int j = 0; j < NJ; j++) {
+                    double a = 2 * Math.PI * j / NJ;
+                    float tooth = TANG_CUP_TOOTH * rimK * (float) Math.pow(Math.abs(Math.cos(a * 6.0)), 3.0);
+                    float r = prof[i][0], y = y0 + prof[i][1] + tooth;
+                    P[i][j] = jelly(new float[]{base[0] + (float) Math.sin(a) * r, y, base[2] - (float) Math.cos(a) * r}, shellP);
+                    float k = prof[i][1] / (TANG_CUP_H + 0.12f);
+                    col[i][j] = pass == 0 ? mix(mix(TANG_PETAL_OR_DK, TANG_PETAL, 0.55f), TANG_PETAL_LT, Math.min(1f, k))
+                            : mix(mix(TANG_PETAL_OR_DK, TANG_PETAL, 0.35f), TANG_PETAL, Math.min(1f, k));
+                }
+                C[i] = jelly(new float[]{base[0], y0 + prof[i][1], base[2]}, shellP);
+            }
+            emitRingGrid(pose, vc, P, C, col, light, overlay, pass == 0, pass == 0 ? 0.5f : 0f);
+        }
+    }
+
+    /** 一片花瓣：葉形（根窄、中段最寬、尖端收尖），厚 0.3，從根往外沿 (dx,dz)、仰角 el，尖端再往上翹 curl，兩側往下垂 droop。 */
     private static void emitTanglePetal(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, float[] base,
                                         float dx, float dz, float rootR, float rootY, float len, float halfW,
-                                        float el, float curl, float[] cRoot, float[] cMid, float[] cTip,
+                                        float el, float curl, float droop, float[] cRoot, float[] cMid, float[] cTip,
                                         int light, int overlay) {
         final int NI = 9, NJ = 8;
         float ce = (float) Math.cos(el), se = (float) Math.sin(el);
@@ -2546,8 +2592,9 @@ public final class SlimeTraitMeshes {
         float[][] col = new float[NI][];
         for (int i = 0; i < NI; i++) {
             float t = i / (NI - 1f);
-            float w = halfW * (t < 0.45f ? 0.30f + 0.70f * (float) Math.sin(t / 0.45f * Math.PI / 2)
-                    : (float) Math.cos((t - 0.45f) / 0.55f * Math.PI / 2));
+            // SR2 花瓣：根部就寬、中段最寬，最後三成收成尖角
+            float w = halfW * (t < 0.40f ? 0.45f + 0.55f * (float) Math.sin(t / 0.40f * Math.PI / 2)
+                    : 1f - (float) Math.pow((t - 0.40f) / 0.60f, 1.4f));
             float th = 0.15f * (1f - 0.6f * t);
             float along = len * t;
             float cx = base[0] + dx * (rootR + along * ce), cz = base[2] + dz * (rootR + along * ce);
@@ -2555,13 +2602,16 @@ public final class SlimeTraitMeshes {
             for (int j = 0; j < NJ; j++) {
                 double a = 2 * Math.PI * j / NJ;
                 float cw = (float) Math.cos(a) * w, cu = (float) Math.sin(a) * th
-                        - 0.18f * w * (float) Math.cos(a) * (float) Math.cos(a);   // 兩側邊緣略往下垂，花瓣有弧度
+                        - droop * w * (float) Math.cos(a) * (float) Math.cos(a);   // 兩側邊緣略往下垂，花瓣有弧度
                 P[i][j] = jelly(new float[]{cx + wdir[0] * cw + up[0] * cu, cy + up[1] * cu, cz + wdir[2] * cw + up[2] * cu}, shellP);
             }
             C[i] = jelly(new float[]{cx, cy, cz}, shellP);
             col[i] = t < 0.5f ? mix(cRoot, cMid, t / 0.5f) : mix(cMid, cTip, (t - 0.5f) / 0.5f);
         }
-        emitRingGrid(pose, vc, P, C, col, light, overlay);
+        float[][][] cij = new float[NI][NJ][];
+        for (int i = 0; i < NI; i++) java.util.Arrays.fill(cij[i], col[i]);
+        // 從外面看逆時針（舊繞向整片偏暗）；花瓣薄、會透光，法線往上偏，從側面看下面也是金黃色
+        emitRingGrid(pose, vc, P, C, cij, light, overlay, true, 1.2f);
     }
 
     // =========================================================================

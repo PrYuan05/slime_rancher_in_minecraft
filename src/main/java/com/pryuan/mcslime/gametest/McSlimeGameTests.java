@@ -1237,6 +1237,10 @@ public final class McSlimeGameTests {
         // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
         event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // Tangle vine grab (SR2): a far plort and a far chicken are lifted from below and eaten; a target that vanishes
+        // or is pulled away mid-grab ends the grab cleanly
+        event.registerTest(McSlimeMod.id("tangle_vine_grab"), new FunctionGameTestInstance(FN_TANGLE_VINE_GRAB.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 60, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -3178,4 +3182,85 @@ public final class McSlimeGameTests {
         helper.succeedWhen(() -> helper.assertTrue(level.getBlockState(aAbs).getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN),
                 "every cell of the door should open with it"));
     }
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TANGLE_VINE_GRAB =
+            TEST_FUNCTIONS.register("tangle_vine_grab", () -> McSlimeGameTests::testTangleVineGrab);
+
+    /**
+     * Tangle vine grab (user: 「藤蔓是從目標底下伸上來把他舉起來吃掉」): (1) a full Tangle still grabs a Largo-forming plort
+     * 7 blocks away: it is held at its spot, lifted, carried and eaten; (2) a hungry Tangle grabs a chicken 7 blocks away,
+     * the chicken rises above where it stood, then is eaten; (3) a chicken that vanishes mid-grab, and a plort pulled away
+     * (a vacpack), end the grab: no target id left and a cooldown before the next grab.
+     * The ability is driven by hand, tick by tick.
+     */
+    private static void testTangleVineGrab(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // a stone floor with open air above it (the empty test structure leaves barrier blocks that would block the vine's line of sight)
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 6; z++) {
+            helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE);
+            for (int y = 1; y < 5; y++) helper.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        var tangleType = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE);
+        var henType = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN);
+        var plortItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id("pink_plort"));
+        // (1) far plort, full Tangle
+        var t1 = helper.spawnWithNoFreeWill(tangleType, 1.5F, 1.0F, 1.5F);
+        t1.setHunger(0);
+        var plort = helper.spawnItem(plortItem, 8.5F, 1.0F, 1.5F);
+        plort.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        net.minecraft.world.phys.Vec3 plortStart = plort.position();
+        boolean grabbed = false, lifted = false;
+        for (int i = 0; i < 90 && !plort.isRemoved(); i++) {
+            t1.tickCount++;
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t1, level);
+            if (t1.getTangleGrab() == plort.getId()) grabbed = true;
+            if (plort.getY() > plortStart.y + 1.2D && Math.abs(plort.getX() - plortStart.x) < 0.3D) lifted = true;
+        }
+        helper.assertTrue(grabbed, "a full Tangle should grab a Largo-forming plort 7 blocks away (canEat=" + t1.canEatItem(plort.getItem())
+                + " los=" + t1.hasLineOfSight(plort) + " dist=" + t1.distanceTo(plort) + " v=" + plort.getDeltaMovement() + " cd=" + t1.tangleGrabCooldown
+                + " removed=" + t1.isRemoved() + " petrified=" + t1.isPetrified() + " grab=" + t1.getTangleGrab() + ")");
+        helper.assertTrue(lifted, "the plort should be lifted straight up from where it lay before it is carried");
+        helper.assertTrue(plort.isRemoved() || plort.getItem().isEmpty(), "the carried plort should be eaten");
+        // (2) far chicken, hungry Tangle
+        var t2 = helper.spawnWithNoFreeWill(tangleType, 1.5F, 1.0F, 4.5F);
+        t2.setHunger(100);
+        var hen = helper.spawnWithNoFreeWill(henType, 8.5F, 1.0F, 4.5F);
+        double henY = hen.getY(), henX0 = hen.getX();
+        boolean henLifted = false;
+        int carried = 0;
+        for (int i = 0; i < 90 && !hen.isRemoved(); i++) {
+            t2.tickCount++;
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t2, level);
+            if (hen.getY() > henY + 1.2D) henLifted = true;
+            if (!hen.isRemoved() && henX0 - hen.getX() > 0.5D && henX0 - hen.getX() < 6.0D) carried++;
+        }
+        helper.assertTrue(henLifted, "the chicken should be lifted above where it stood");
+        helper.assertTrue(carried >= 8, "the vine should carry the chicken over to the Tangle for a while, saw " + carried + " ticks");
+        helper.assertTrue(hen.isRemoved(), "the carried chicken should be eaten");
+        helper.assertTrue(t2.getHunger() < 100, "eating the chicken should feed the Tangle: hunger " + t2.getHunger());
+        helper.assertTrue(t2.getTangleGrab() == -1, "after eating, the Tangle should hold nothing");
+        // (3a) the chicken vanishes mid-grab
+        var t3 = helper.spawnWithNoFreeWill(tangleType, 12.5F, 1.0F, 1.5F);
+        t3.setHunger(100);
+        var hen2 = helper.spawnWithNoFreeWill(henType, 12.5F, 1.0F, 4.5F);
+        for (int i = 0; i < 12 && t3.getTangleGrab() < 0; i++) { t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level); }
+        helper.assertTrue(t3.getTangleGrab() == hen2.getId(), "the Tangle should grab the chicken 3 blocks away");
+        t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level);
+        hen2.discard();
+        t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level);
+        helper.assertTrue(t3.getTangleGrab() == -1 && t3.tangleGrabRoot == null, "a vanished target should end the grab");
+        helper.assertTrue(t3.tangleGrabCooldown > 0, "an ended grab should wait before the next one");
+        // (3b) a plort pulled away mid-grab (a vacpack) is let go with gravity back on
+        var t4 = helper.spawnWithNoFreeWill(tangleType, 14.5F, 1.0F, 4.5F);
+        t4.setHunger(0);
+        var plort2 = helper.spawnItem(plortItem, 14.5F, 1.0F, 0.5F);
+        plort2.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        for (int i = 0; i < 12 && t4.getTangleGrab() < 0; i++) { t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level); }
+        helper.assertTrue(t4.getTangleGrab() == plort2.getId(), "the second plort should be grabbed");
+        t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level);
+        plort2.setPos(plort2.getX(), plort2.getY() + 2.0D, plort2.getZ() + 1.5D);
+        t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level);
+        helper.assertTrue(t4.getTangleGrab() == -1 && t4.tangleGrabCooldown > 0, "a plort pulled away should be let go");
+        helper.succeed();
+    }
+
 }
