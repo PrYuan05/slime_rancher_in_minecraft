@@ -8465,6 +8465,11 @@ public final class StageCaptureHelper {
                 shots.add(lookAt(cx + fx * back, cy - 1.62, cz + fz * back, cx, cy - 1.62, cz));
                 names.add("wg_" + n + (g.disc() ? "_disc_" : g.flip() ? "_flip_" : "_") + st);
             }
+            if (!g.disc())   // from behind, down the passage it shuts: shut, and open with the way through
+                for (String st : new String[]{"shut", "open"}) {
+                    shots.add(lookAt(cx - fx * 9.0, g.y(), cz - fz * 9.0, cx, g.y() + 1.0, cz));
+                    names.add("wg_" + n + "_back_" + st);
+                }
             {   // from aside (every gate, the round one too): the furthest open standing spot along a 40 degree line,
                 // then a close-up 4-7 blocks out on a 50 degree line aimed at the carving's edge (jaggies, the frame, the slot)
                 var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get());
@@ -8488,8 +8493,9 @@ public final class StageCaptureHelper {
             }
             com.mojang.logging.LogUtils.getLogger().info("[WGATE] {} {}", n, g);
         }
-        // SR2's pair at the entrance together, from down the hall
-        if (gates.size() >= 2 && !gates.get(0).disc() && !gates.get(1).disc()) {
+        // SR2's pair at the entrance together, from down the hall (when two stand side by side in one wall)
+        if (gates.size() >= 2 && !gates.get(0).disc() && !gates.get(1).disc() && gates.get(0).facing() == gates.get(1).facing()
+                && (gates.get(0).facing().getStepX() != 0 ? gates.get(0).x() == gates.get(1).x() : gates.get(0).z() == gates.get(1).z())) {
             var g1 = gates.get(0); var g2 = gates.get(1);
             double mx = (g1.x() + g2.x()) / 2.0 + 0.5, mz = (g1.z() + g2.z()) / 2.0 + 0.5, my = g1.y() + 8.0;
             int fx = g1.facing().getStepX(), fz = g1.facing().getStepZ();
@@ -8498,6 +8504,13 @@ public final class StageCaptureHelper {
                 names.add("wg_pair_" + st);
             }
         }
+        // what the arrival hall's old pair stood in the way of: the landing's round-headed doorway (the return gate
+        // beyond it) from the hall, and the Tank Booster's Shadow collector under the valves on the pipe
+        int[] e = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY;
+        shots.add(lookAt(e[0] + 0.5, e[1], e[2] - 20.0, e[0] + 0.5, e[1] + 2.0, e[2] - 4.0));
+        names.add("wg_story_landing_door");
+        shots.add(lookAt(-139.5, 80.0, 437.5, -147.5, 82.0, 433.5));
+        names.add("wg_story_collector_valves");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

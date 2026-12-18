@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.world.labyrinth;
 
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,13 +20,16 @@ import java.util.Set;
  * first time they are asked for; the chunk generator sets their anchors with {@link #place}.
  * <ul>
  *   <li>SR2's rectangular gate (labyWater_gate01), where SR2's scene files have it: the Waterworks entrance (two side
- *       by side, 22 m apart in SR2 = 13 blocks: here on the arrival hall's south end wall), the Hub (here the
- *       Waterworks hub hall) and Main_B (one upright and one upside down: our Waterworks has no hall like it with room,
- *       so the hub hall's gate gets an upside-down one beside it). Which of our halls stands for SR2's is our reading.</li>
- *   <li>Our round gate (not in SR2): one on a wall of the Waterworks hub hall, the Waterworks' main hall.</li>
+ *       by side, 22 m apart in SR2 = 13 blocks: here in the arrival hall, one when it has no two passages side by side),
+ *       the Hub (here the Waterworks hub hall) and Main_B (one upright and one upside down: our Waterworks has no hall
+ *       like it with room, so the hub hall's gate gets an upside-down one beside it). Which of our halls stands for
+ *       SR2's is our reading. Each shuts a passage the labyrinth already has, as SR2's do ({@link #passage}).</li>
+ *   <li>Our round gate (not in SR2): one on a wall of the Waterworks hub hall, the Waterworks' main hall, or another
+ *       Waterworks hall, where a wall has room for it clear of the story, the great pipes and the ways through; at
+ *       present none has, and it is not placed (it stays in the creative tab).</li>
  * </ul>
- * Each stands in a wall's front layer that is open over its whole face, with the wall within two blocks behind it,
- * clear of every other gate, the pipe fittings, the valves and the forage.
+ * Each stands in a wall's front layer that is open over its whole face, clear of every other gate, the pipe
+ * fittings, the valves, the forage and the story ({@link #story}).
  */
 public final class LabyrinthWaterGatePlacer {
     /** A gate's anchor: the middle of its foot (rectangular) or its centre (round), the way its face looks. */
@@ -50,6 +54,25 @@ public final class LabyrinthWaterGatePlacer {
     }
 
     static List<Gate> build(LabyrinthLayout layout) {
+        // the round gate first gets the hub hall's best wall; when that leaves no room for the Hub and Main_B pair (the
+        // Shadow door's dressing on the west wall can take its old place), SR2's pair go first and the round one after
+        List<Gate> roundFirst = build(layout, true), roundLast = build(layout, false);
+        return roundLast.size() > roundFirst.size() ? roundLast : roundFirst;
+    }
+
+    /** The great pipes' cells, while {@link #build} runs. */
+    private static Set<Long> pipes = Set.of();
+
+    /** Whether a great pipe runs across the round gate's face or the four cells in front of it. */
+    private static boolean piped(Gate g) {
+        int fx = g.facing().getStepX(), fz = g.facing().getStepZ();
+        for (int[] c : face(g))
+            for (int d = 0; d <= 4; d++)
+                if (pipes.contains(BlockPos.asLong(c[0] + fx * d, c[1], c[2] + fz * d))) return true;
+        return false;
+    }
+
+    private static List<Gate> build(LabyrinthLayout layout, boolean roundFirst) {
         LabyrinthLayout.Sampler s = new LabyrinthLayout.Sampler(layout);
         Set<Long> taken = new HashSet<>();
         for (LabyrinthLayout.PipeFitting f : layout.pipeFittings()) taken.add(BlockPos.asLong(f.x(), f.y(), f.z()));
@@ -59,42 +82,209 @@ public final class LabyrinthWaterGatePlacer {
         for (LabyrinthForage.Spot sp : LabyrinthForage.get())
             for (int d = -sp.kind().r - 1; d <= sp.kind().r + 1; d++) for (int e = -sp.kind().r - 1; e <= sp.kind().r + 1; e++)
                 for (int h = -1; h <= 8; h++) taken.add(BlockPos.asLong(sp.x() + d, sp.y() + h, sp.z() + e));
+        Set<Long> story = story(layout);
+        // the great pipes (drawn by their renderer, not in the block grid): the round gate stands clear of them, none
+        // across its face (the rectangular gates' passages may have a pipe overhead, as the gatehouse's do)
+        Set<Long> pipeCells = new HashSet<>();
+        for (LabyrinthLayout.PipeRun r : layout.pipes())
+            for (int i = 0; i < r.len(); i++) for (int a = -2; a <= 3; a++) for (int b = -2; b <= 3; b++) {
+                int[] c = r.at(i, a, b);
+                pipeCells.add(BlockPos.asLong(c[0], c[1], c[2]));
+            }
+        pipes = pipeCells;
         List<Gate> out = new ArrayList<>();
-        entryHall(s, taken, out);
-        find(layout, s, taken, out, new String[]{"water_hub"}, true, false);
-        // the hub hall's upright gate is SR2's Hub one, and with an upside-down one beside it SR2's Main_B pair: our
-        // Waterworks has no hall like Main_B with room (the gatehouse and the junction are 9-13 wide, with pillars)
-        find(layout, s, taken, out, new String[]{"water_hub"}, false, false);
-        find(layout, s, taken, out, new String[]{"water_hub", "corridor_6_waterworks"}, false, true);
+        entryHall(layout, s, taken, story, out);
+        if (roundFirst) find(layout, s, taken, story, out, new String[]{"water_hub"}, true, false, 0.06);
+        // SR2's Hub gate, in the hub hall, and its Main_B pair, one upright and one upside down: each in a passage, and
+        // the hub and arrival halls' ways out are wide open ends with no wall round them to shut, so where they have no
+        // passage the pair go to the gatehouse, the Waterworks' walled way on to bridge 4, one at each of its ends
+        find(layout, s, taken, story, out, new String[]{"water_hub"}, false, false, 0.06);
+        find(layout, s, taken, story, out, new String[]{"water_gatehouse", "water_junction"}, false, false, 0.06);
+        find(layout, s, taken, story, out, new String[]{"water_gatehouse", "water_junction", "water_hub"}, false, true, 0.06);
+        // then the round one: the hub hall if it still has room, else the arrival hall (the big domed pool hall), with a
+        // little more rock and dressing in front of it let by (the recess round it is dug out anyway)
+        if (!roundFirst && out.stream().noneMatch(Gate::disc))
+            find(layout, s, taken, story, out, new String[]{"water_hub", "water_entry_cave", "water_junction", "water_gatehouse", "water_corridor_entry"}, true, false, 0.12);
         return out;
     }
 
     /**
-     * The Waterworks arrival hall (LabyrinthLayout.waterHall, frame (-140, 450) north, floor = arrival - 1): SR2's pair
-     * stand side by side, centres 13 apart, on its south end wall (frame u 6, z 444), looking north down the hall. Its
-     * west wall has the aqua glass geyser in the way of a pair. The pair nearest the hall's middle (x -140) that fits:
-     * the faces may run into the rock under the ceiling and the coral at the foot a little (12 %).
+     * The cells no gate, doorway or the room in front of one may touch (the user: the arrival hall's pair 「已經完全擋住後面
+     * 故事線的東西了」): the ways out (each warp's gate and the room round it), the mechs (doors, consoles, pods, Gigi...),
+     * the Shadow collectors and the Shadow doors with their dressing, each with a block or two of margin.
      */
-    private static void entryHall(LabyrinthLayout.Sampler s, Set<Long> taken, List<Gate> out) {
+    static Set<Long> story(LabyrinthLayout layout) {
+        Set<Long> c = new HashSet<>();
+        for (LabyrinthLayout.Warp w : layout.warps()) {
+            int ru = w.opensNorthSouth() ? 8 : 4, rf = w.opensNorthSouth() ? 4 : 8;
+            box(c, w.x() - ru - 2, w.y() - 1, w.z() - rf - 2, w.x() + ru + 2, w.y() + 13, w.z() + rf + 2);
+        }
+        for (LabyrinthLayout.Mech m : layout.mechs()) box(c, m.x() - 3, m.y() - 1, m.z() - 3, m.x() + 3, m.y() + 5, m.z() + 3);
+        for (LabyrinthLayout.ShadowCollector sc : LabyrinthLayout.SHADOW_COLLECTORS)
+            box(c, sc.x() - 4, sc.floor(), sc.z() - 4, sc.x() + 4, sc.floor() + 8, sc.z() + 4);
+        for (LabyrinthLayout.ShadowVault sv : LabyrinthLayout.SHADOW_VAULTS)
+            box(c, sv.x() - 12, sv.floor() - 1, sv.z() - 12, sv.x() + 12, sv.floor() + 14, sv.z() + 12);
+        // the Waterworks landing's round-headed brass doorway (SR2 11:28), the arrival's own way into the hall
+        int[] e = LabyrinthLayout.WATER_ENTRY;
+        box(c, e[0] - 8, e[1] - 2, e[2] - 8, e[0] + 8, e[1] + 12, e[2] - 2);
+        return c;
+    }
+
+    private static void box(Set<Long> c, int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) c.add(BlockPos.asLong(x, y, z));
+    }
+
+    /**
+     * Whether a gate leaves the story alone: its doorway (what its setting changes) and the three cells in front of its
+     * face touch none of {@link #story}. The round gate's recess also stays inside the wall: where its dark lining
+     * would go, at most 12 % was open before, and no room or corridor behind it (at most 50 cells to stand on in the
+     * open space it reaches: wall niches and the hollow between the modules have few; the landing the arrival hall's
+     * pair once walled in, with the return gate, had 300). The rectangular gate stands in a passage
+     * instead ({@link #passage}).
+     */
+    static boolean clear(LabyrinthLayout.Sampler s, Set<Long> story, Gate g) {
+        java.util.Map<Long, Edit> set = setting(s, g);
+        int lining = 0, open = 0;
+        List<Long> openLining = new ArrayList<>();
+        for (var e : set.entrySet()) {
+            long p = e.getKey();
+            if (story.contains(p)) return false;
+            if (g.disc() && e.getValue() == Edit.LINING) {
+                lining++;
+                int x = BlockPos.getX(p), y = BlockPos.getY(p), z = BlockPos.getZ(p);
+                if (open(s, x, y, z)) { open++; openLining.add(p); }
+            }
+        }
+        if (open > lining * 0.12) return false;
+        // what the lining would shut must not be a room or a corridor: in the open space it reaches behind the wall (the
+        // first 3000 cells: wall niches, the hollow between the modules), at most 50 cells one could stand on (the
+        // landing behind the arrival hall's pair had 300)
+        Set<Long> seen = new HashSet<>(set.keySet());
+        java.util.ArrayDeque<Long> todo = new java.util.ArrayDeque<>();
+        for (long p : openLining) for (Direction d : Direction.values()) todo.add(BlockPos.offset(p, d));
+        int reached = 0, standing = 0;
+        while (!todo.isEmpty() && reached < 3000) {
+            long p = todo.poll();
+            if (!seen.add(p)) continue;
+            int x = BlockPos.getX(p), y = BlockPos.getY(p), z = BlockPos.getZ(p);
+            if (!open(s, x, y, z)) continue;
+            if (-((x - g.x()) * g.facing().getStepX() + (z - g.z()) * g.facing().getStepZ()) < 1) continue;   // behind the wall's face only
+            reached++;
+            if (!open(s, x, y - 1, z) && open(s, x, y + 1, z) && ++standing > 50) return false;   // a floor one stands on
+            for (Direction d : Direction.values()) todo.add(BlockPos.offset(p, d));
+        }
+        int fx = g.facing().getStepX(), fz = g.facing().getStepZ();
+        Direction side = g.facing().getClockWise();
+        for (int[] c : face(g))
+            for (int d = 1; d <= 3; d++)
+                for (int a = -1; a <= 1; a++)
+                    if (story.contains(BlockPos.asLong(c[0] + fx * d + side.getStepX() * a, c[1], c[2] + fz * d + side.getStepZ() * a))) return false;
+        return true;
+    }
+
+    /** A gate that fits: its face open, nothing taken, the story left alone, and a wall (round) or a passage (rectangular) behind. */
+    private static boolean ok(LabyrinthLayout.Sampler s, Set<Long> taken, Set<Long> story, Gate g, double blockedShare) {
+        return (g.disc() ? backing(s, g) >= 0.8 : passage(s, g) > 0) && fits(s, taken, g, blockedShare) && clear(s, story, g);
+    }
+
+    private static boolean open(LabyrinthLayout.Sampler s, int x, int y, int z) {
+        LabyrinthLayout.Mat m = s.at(x, y, z);
+        return m == null || m.passable();
+    }
+
+    /** The cell a across, b up, k behind the face (k < 0: in front). */
+    static int[] cell(Gate g, int a, int b, int k) {
+        Direction side = g.facing().getClockWise();
+        return new int[]{g.x() + side.getStepX() * a - g.facing().getStepX() * k, g.y() + b, g.z() + side.getStepZ() * a - g.facing().getStepZ() * k};
+    }
+
+    /** Whether the way behind face cell (a, b) is already open, through the wall and on (k 1 .. PASSAGE + 2). */
+    static boolean through(LabyrinthLayout.Sampler s, Gate g, int a, int b) {
+        for (int k = 1; k <= PASSAGE + 2; k++) {
+            int[] c = cell(g, a, b, k);
+            if (!open(s, c[0], c[1], c[2])) return false;
+        }
+        return true;
+    }
+
+    /**
+     * How good a passage the rectangular gate stands in (0: none). SR2's gate shuts a way through (the user:
+     * 「照 SR2 放在真正的通道上」): an opening the labyrinth already has (a corridor's mouth, a doorway), so the gate
+     * makes no new way. At least two of the face's columns the open gate leaves clear at the foot
+     * ({@link LabyrinthWaterGateBlockEntity#clearAt}) lead on, over a floor, at least 20 of its cells lead on, and
+     * the rest of the face has the wall behind it, as do 80 % of the cells beside it and over it (the opening is one in
+     * a wall, and the gate's: not a stretch of open floor).
+     */
+    static int passage(LabyrinthLayout.Sampler s, Gate g) {
+        int walk = 0, thru = 0, rest = 0, backed = 0;
+        for (int a = -GATE_HALF; a <= GATE_HALF; a++) {
+            if (LabyrinthWaterGateBlockEntity.clearAt(g.flip(), a, 0, LabyrinthWaterGateBlockEntity.STEPS) && LabyrinthWaterGateBlockEntity.clearAt(g.flip(), a, 1, LabyrinthWaterGateBlockEntity.STEPS)
+                    && through(s, g, a, 0) && through(s, g, a, 1)) {
+                int[] f = cell(g, a, -1, PASSAGE + 1);
+                if (!open(s, f[0], f[1], f[2])) walk++;
+            }
+            for (int b = 0; b < GATE_H; b++) {
+                if (through(s, g, a, b)) { thru++; continue; }
+                rest++;
+                int[] c1 = cell(g, a, b, 1), c2 = cell(g, a, b, 2);
+                if (!open(s, c1[0], c1[1], c1[2]) || !open(s, c2[0], c2[1], c2[2])) backed++;
+            }
+        }
+        // and the wall goes on round it: beside the face and over it, the wall is there behind (the gate shuts an
+        // opening in a wall, not a stretch of open floor)
+        int ring = 0, ringWall = 0;
+        for (int b = 0; b <= GATE_H + 1; b++)
+            for (int a : new int[]{-GATE_HALF - 1, GATE_HALF + 1, -GATE_HALF - 2, GATE_HALF + 2}) {
+                ring++;
+                int[] c = cell(g, a, b, 1);
+                if (!open(s, c[0], c[1], c[2])) ringWall++;
+            }
+        for (int a = -GATE_HALF; a <= GATE_HALF; a++)
+            for (int b = GATE_H; b <= GATE_H + 1; b++) {
+                ring++;
+                int[] c = cell(g, a, b, 1);
+                if (!open(s, c[0], c[1], c[2])) ringWall++;
+            }
+        if (walk < 2 || thru < 20 || backed < rest * 0.85 || ringWall < ring * 0.8) return 0;
+        return walk * 10 + thru;
+    }
+
+    /**
+     * The Waterworks arrival hall (LabyrinthLayout.waterHall): SR2's pair stand side by side, centres 13 apart, each in
+     * a passage. Not in the landing's round-headed doorway (the arrival's way in: the pair once covered it and shut the
+     * landing and the return gate off); the pair nearest the arrival that leaves the story alone, or one gate when the
+     * hall has no two passages side by side. The faces may run into the rock under the ceiling and the dressing at the
+     * foot a little (12 %).
+     */
+    private static void entryHall(LabyrinthLayout layout, LabyrinthLayout.Sampler s, Set<Long> taken, Set<Long> story, List<Gate> out) {
+        LabyrinthLayout.Module m = null;
+        for (LabyrinthLayout.Module mm : layout.modules()) if (mm.name().equals("water_entry_cave")) m = mm;
+        if (m == null) return;
         int[] e = LabyrinthLayout.WATER_ENTRY;
         Gate[] best = null;
-        double bestOff = 1e9;
-        for (int z = e[2] - 8; z <= e[2] - 5; z++)
-            for (int y = e[1] - 1; y <= e[1] + 1; y++)
-                for (int a = e[0] - 15; a + 13 <= e[0] + 15; a++) {
-                    Gate g1 = new Gate(a, y, z, Direction.NORTH, false, false), g2 = new Gate(a + 13, y, z, Direction.NORTH, false, false);
-                    double off = Math.abs(a + 6.5 - e[0]) + (y - e[1] + 1) * 0.5;
-                    if (off >= bestOff || backing(s, g1) < 0.8 || backing(s, g2) < 0.8
-                            || !fits(s, taken, g1, 0.12) || !fits(s, taken, g2, 0.12)) continue;
-                    best = new Gate[]{g1, g2};
-                    bestOff = off;
+        Gate one = null;
+        double bestScore = -1e9, oneScore = -1e9;
+        for (int x = m.x0() + 1; x < m.x1(); x++)
+            for (int z = m.z0() + 1; z < m.z1(); z++)
+                for (int y = m.y0() + 1; y < m.y1() - 4; y++) {
+                    if (s.at(x, y, z) != null || s.at(x, y - 1, z) == null) continue;
+                    for (Direction f : Direction.Plane.HORIZONTAL) {
+                        Gate g1 = new Gate(x, y, z, f, false, false);
+                        if (!ok(s, taken, story, g1, 0.12)) continue;
+                        double score = passage(s, g1) * 0.2 - Math.hypot(x - e[0], z - e[2]) * 0.3 - Math.abs(y - e[1]) * 0.5;
+                        if (score > oneScore) { oneScore = score; one = g1; }
+                        Direction side = f.getClockWise();
+                        Gate g2 = new Gate(x + side.getStepX() * 13, y, z + side.getStepZ() * 13, f, false, false);
+                        if (score > bestScore && ok(s, taken, story, g2, 0.12)) { bestScore = score; best = new Gate[]{g1, g2}; }
+                    }
                 }
         if (best != null) for (Gate g : best) claim(taken, g, out);
+        else if (one != null) claim(taken, one, out);
     }
 
     /** The best wall in the first of {@code modules} that has room, for one gate. */
-    private static void find(LabyrinthLayout layout, LabyrinthLayout.Sampler s, Set<Long> taken, List<Gate> out,
-                             String[] modules, boolean disc, boolean flip) {
+    private static void find(LabyrinthLayout layout, LabyrinthLayout.Sampler s, Set<Long> taken, Set<Long> story, List<Gate> out,
+                             String[] modules, boolean disc, boolean flip, double blockedShare) {
         for (String name : modules) {
             LabyrinthLayout.Module m = null;
             for (LabyrinthLayout.Module mm : layout.modules()) if (mm.name().equals(name)) m = mm;
@@ -108,10 +298,10 @@ public final class LabyrinthWaterGatePlacer {
                         if (s.at(x, y, z) != null || s.at(x, y - 1, z) == null) continue;
                         for (Direction f : Direction.Plane.HORIZONTAL) {
                             Gate g = new Gate(x, disc ? y + DISC_HALF : y, z, f, disc, flip);
-                            double back = backing(s, g);
-                            if (back < 0.8 || !fits(s, taken, g, 0.06)) continue;
-                            double score = back * 100 - Math.hypot(x - m.cx(), z - m.cz()) * 0.3 - (y - m.y0()) * 0.2;
-                            if (score > bestScore) { bestScore = score; best = g; }
+                            double back = disc ? backing(s, g) * 100 : passage(s, g);
+                            if (back < (disc ? (blockedShare > 0.1 ? 75 : 80) : 1) || !fits(s, taken, g, blockedShare)) continue;   // the round one's fallback: a little less wall behind
+                            double score = back - Math.hypot(x - m.cx(), z - m.cz()) * 0.3 - (y - m.y0()) * 0.2;
+                            if (score > bestScore && (!disc || !piped(g)) && clear(s, story, g)) { bestScore = score; best = g; }
                         }
                     }
             if (best != null) { claim(taken, best, out); return; }
@@ -161,7 +351,7 @@ public final class LabyrinthWaterGatePlacer {
         int fx = g.facing().getStepX(), fz = g.facing().getStepZ();
         Direction side = g.facing().getClockWise();
         for (int[] c : face(g))
-            for (int d = 0; d <= 2; d++)
+            for (int d = g.disc() ? 0 : -PASSAGE - 2; d <= 2; d++)   // and the passage behind a rectangular one: no second gate shuts it
                 for (int a = -1; a <= 1; a++)   // a block of margin round it, so two gates never touch
                     taken.add(BlockPos.asLong(c[0] + fx * d + side.getStepX() * a, c[1], c[2] + fz * d + side.getStepZ() * a));
         out.add(g);
@@ -198,13 +388,14 @@ public final class LabyrinthWaterGatePlacer {
     /**
      * A gate's doorway, so it sits in the wall instead of on it (the user: the building behind it has to go with it):
      * <ul>
-     *   <li>a dark passage {@link #PASSAGE} deep behind the face, cut into the wall and seen through the glass; its
-     *       back, sides, floor and roof lined with the labyrinth's dark brick (the halls' walls are thin, with rooms or
-     *       open air behind: the lining keeps it shut);</li>
-     *   <li>a brass frame in front of the wall: a post each side and a lintel three high over the face, which the upper
-     *       piece rises into (SR2's gate has a recess the lower piece sinks into: here a slot one deep in the floor along
-     *       its foot); the round gate gets a brass ring instead;</li>
-     *   <li>an invisible wall in the face itself, so the gate stops the player like a shut gate.</li>
+     *   <li>the round gate: a recess {@link #PASSAGE} deep behind the face, lined with the labyrinth's dark brick (the
+     *       halls' walls are thin: the lining keeps it shut), its stepped rim covered by the renderer's brass collar;</li>
+     *   <li>the rectangular gate, in a passage ({@link #passage}): round the passage's mouth the doorway is dug out
+     *       {@link #PASSAGE} deep to the face's size and lined, the passage left as it is; a brass frame in front of
+     *       the wall (a post each side, a lintel three high), and over it and under the floor the wall made solid
+     *       where it is not, for the pieces to go into as they part (their whole height, 17 blocks each way) out of sight;</li>
+     *   <li>an invisible wall in the face itself, so the gate stops the player while it is shut (the rectangular one's
+     *       block entity opens the cells its pieces leave as it parts).</li>
      * </ul>
      */
     static java.util.Map<Long, Edit> setting(LabyrinthLayout.Sampler s, Gate g) {
@@ -233,11 +424,19 @@ public final class LabyrinthWaterGatePlacer {
                 }
             return out;
         }
+        // the rectangular gate, in a passage: the doorway round the passage's mouth dug out to the face's size and lined
+        // (the passage itself left as it is, so no new way is made), a brass frame, and the wall the pieces go into
+        // as they part (up TRAVEL 17 over the face, down as deep under the floor) made solid so they are hidden
         int top = GATE_H - 1;                                              // face rows 0..16
         for (int a = -GATE_HALF - 1; a <= GATE_HALF + 1; a++)
             for (int b = -1; b <= top + 1; b++) {
                 int[] ab = {a, b};
                 boolean edge = Math.abs(a) == GATE_HALF + 1 || b == -1 || b == top + 1;
+                boolean thru = !edge && through(s, g, a, b);
+                if (thru) {
+                    if (a != 0 || b != 0) out.put(at.apply(ab, 0), Edit.WALL);
+                    continue;
+                }
                 for (int k = 1; k <= PASSAGE; k++) out.put(at.apply(ab, k), edge ? Edit.LINING : Edit.AIR);
                 out.put(at.apply(ab, PASSAGE + 1), Edit.LINING);
                 if (!edge && (a != 0 || b != 0)) out.put(at.apply(ab, 0), Edit.WALL);
@@ -246,7 +445,14 @@ public final class LabyrinthWaterGatePlacer {
             for (int a : new int[]{-GATE_HALF - 1, GATE_HALF + 1}) out.put(at.apply(new int[]{a, b}, 0), Edit.FRAME);
         for (int a = -GATE_HALF; a <= GATE_HALF; a++) {
             for (int b = top + 1; b <= top + 3; b++) out.put(at.apply(new int[]{a, b}, 0), Edit.FRAME);
-            out.put(at.apply(new int[]{a, -1}, 0), Edit.AIR);              // the slot in the floor
+            for (int b = top + 4; b <= top + 3 + (int) LabyrinthWaterGateBlockEntity.TRAVEL; b++) {
+                int[] c = cell(g, a, b, 0);
+                if (open(s, c[0], c[1], c[2])) out.put(at.apply(new int[]{a, b}, 0), Edit.LINING);
+            }
+            for (int b = -(int) LabyrinthWaterGateBlockEntity.TRAVEL; b <= -1; b++) {
+                int[] c = cell(g, a, b, 0);
+                if (open(s, c[0], c[1], c[2])) out.put(at.apply(new int[]{a, b}, 0), Edit.LINING);
+            }
         }
         return out;
     }

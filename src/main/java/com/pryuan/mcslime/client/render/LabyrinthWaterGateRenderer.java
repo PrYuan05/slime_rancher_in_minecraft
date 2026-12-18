@@ -24,15 +24,15 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  *   <li>SR2's rectangular gate: brass upper and lower pieces and their teal glass. SR2's gate does not move here (it
  *       opens on a switch); the user asked for ours to open and close by itself: every {@link #CYCLE} ticks it stays
- *       shut 20 s, parts over 10 s (the upper up, the lower down, {@link #TRAVEL} blocks each), stays open 20 s and
- *       closes over 10 s.</li>
+ *       shut 14 s, parts over 10 s (the upper up, the lower down, {@link #TRAVEL} blocks each, into the wall and the
+ *       floor), stays open 24 s and closes over 10 s (LabyrinthWaterGateBlock).</li>
  *   <li>Our round gate (not in SR2): turns once every 40 s ({@link #DISC_DEGREES_PER_TICK}).</li>
  * </ul>
  * Each gate starts at its own point in the cycle.
  */
 public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<LabyrinthWaterGateBlockEntity, LabyrinthWaterGateRenderer.RenderState> {
-    public static final int CYCLE = 1200;
-    public static final float TRAVEL = 3.0F;
+    public static final int CYCLE = LabyrinthWaterGateBlock.CYCLE;
+    public static final float TRAVEL = LabyrinthWaterGateBlockEntity.TRAVEL;
     public static final float DISC_DEGREES_PER_TICK = 360.0F / 800.0F;
     /** For the dev captures only: when 0..1, every SR2 gate stands this far open (-1: they move by themselves). */
     public static volatile float captureOpen = -1.0F;
@@ -55,7 +55,7 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
 
     @Override
     public AABB getRenderBoundingBox(LabyrinthWaterGateBlockEntity be) {
-        return new AABB(be.getBlockPos()).inflate(9.0).expandTowards(0, 13.0, 0).expandTowards(0, -13.0, 0);
+        return new AABB(be.getBlockPos()).inflate(9.0).expandTowards(0, 36.0, 0).expandTowards(0, -18.0, 0);   // open: 17 up and down
     }
 
     @Override
@@ -63,16 +63,6 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
 
     @Override
     public int getViewDistance() { return 256; }
-
-    /** How far open the rectangular gate is (0 shut, 1 open) at tick {@code t} of its cycle, eased. */
-    public static float openness(float t) {
-        float f;
-        if (t < 400) f = 0;
-        else if (t < 600) f = (t - 400) / 200.0F;
-        else if (t < 1000) f = 1;
-        else f = 1 - (t - 1000) / 200.0F;
-        return f * f * (3 - 2 * f);
-    }
 
     @Override
     public void extractRenderState(LabyrinthWaterGateBlockEntity be, RenderState state, float partialTick, Vec3 cameraPos,
@@ -83,9 +73,9 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
         state.flip = bs.hasProperty(LabyrinthWaterGateBlock.FLIP) && bs.getValue(LabyrinthWaterGateBlock.FLIP);
         state.disc = bs.getBlock() instanceof LabyrinthWaterGateBlock g && g.isDisc();
         long now = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
-        long phase = Math.floorMod(be.getBlockPos().asLong() * 2654435761L, (long) CYCLE);
+        long phase = LabyrinthWaterGateBlock.phase(be.getBlockPos());
         float t = ((now + phase) % CYCLE) + partialTick;
-        state.open = captureOpen >= 0.0F ? captureOpen : openness(t);
+        state.open = captureOpen >= 0.0F ? captureOpen : LabyrinthWaterGateBlock.openness(t);
         state.angle = (((now + phase) % 800L) + partialTick) * DISC_DEGREES_PER_TICK;
         if (be.getLevel() != null) state.lightCoords = faceLight(be.getLevel(), be.getBlockPos().relative(state.facing), state.disc);
     }

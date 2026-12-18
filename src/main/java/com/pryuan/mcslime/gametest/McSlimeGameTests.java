@@ -1233,6 +1233,8 @@ public final class McSlimeGameTests {
         // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
         event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("water_gate_passage"), new FunctionGameTestInstance(FN_WATER_GATE_PASSAGE.key(),   // 光影 session
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
 
     /**
@@ -3097,6 +3099,56 @@ public final class McSlimeGameTests {
         int ash5 = rollDrops(helper, ash.defaultBlockState().setValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS, 5), hand)
                 .getOrDefault(McSlimeItems.ASH.get(), 0);
         helper.assertTrue(ash5 == 5, "five ash layers should drop 5 ash, dropped " + ash5);
+        helper.succeed();
+    }
+
+    // 光影 session: the Grey Labyrinth's rectangular water gate in its passage
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_PASSAGE =
+            TEST_FUNCTIONS.register("water_gate_passage", () -> McSlimeGameTests::testWaterGatePassage);
+
+    /**
+     * The water gate's face (LabyrinthWaterGateBlockEntity.setFace): shut, an invisible wall over all of it; open, the
+     * way through at its foot is air; shutting on a pig standing in the way pushes it out in front, not into the wall.
+     */
+    private static void testWaterGatePassage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 17; x++) for (int z = 0; z < 17; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos rel = new BlockPos(8, 2, 8);
+        BlockPos anchor = helper.absolutePos(rel);
+        var dir = net.minecraft.core.Direction.NORTH;
+        var side = dir.getClockWise();
+        helper.setBlock(rel, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.LabyrinthWaterGateBlock.FACING, dir));
+        var barrier = net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState();
+        int H = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HALF, S = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.STEPS;
+        helper.assertTrue(com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0), "face not set (shut)");
+        for (int a = -H; a <= H; a++) for (int b = 0; b < com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT; b++)
+            if (a != 0 || b != 0)
+                helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == barrier, "shut gate open at " + a + "," + b);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
+        int way = 0;
+        for (int a = -H; a <= H; a++)
+            if (level.getBlockState(anchor.relative(side, a)).isAir() && level.getBlockState(anchor.relative(side, a).above()).isAir()) way++;
+        helper.assertTrue(way >= 2, "the open gate leaves no way through at its foot (" + way + " columns)");
+        // a slime and a dropped item in foot cells that shut: pushed out in front (north), not left in the wall
+        BlockPos cell = anchor.relative(side, 5), cell2 = anchor.relative(side, 4);
+        helper.assertTrue(level.getBlockState(cell).isAir() && level.getBlockState(cell2).isAir(), "foot cells 4, 5 not open");
+        BlockPos relCell = helper.relativePos(cell);
+        var slime = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), relCell.getX() + 0.5F, relCell.getY(), relCell.getZ() + 0.5F);
+        slime.setNoAi(true);
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, cell2.getX() + 0.5, cell2.getY(), cell2.getZ() + 0.5,
+                new ItemStack(McSlimeItems.POGOFRUIT.get()));
+        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        level.addFreshEntity(item);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0);
+        helper.assertTrue(level.getBlockState(cell) == barrier && level.getBlockState(cell2) == barrier, "the shut gate's foot cells are not a wall");
+        for (net.minecraft.world.entity.Entity e : new net.minecraft.world.entity.Entity[]{slime, item}) {
+            helper.assertTrue(!e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell))
+                    && !e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell2)), e + " was left in the shut gate");
+            helper.assertTrue(e.getZ() < cell.getZ(), e + " was not pushed out in front (north)");
+            e.discard();
+        }
         helper.succeed();
     }
 }
