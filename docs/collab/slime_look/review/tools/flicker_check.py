@@ -15,6 +15,8 @@
   flicker_summary.json      每個機位的分數和範圍
 分數＝換色的像素數。0 是乾淨的；有分數的機位一定要看放大圖，確認是閃爍，還是動畫（眨眼、光環、流動的金）。
 畫面左右兩條只有沙和天空的地方如果也換色，表示那個機位連拍時鏡頭在動，標「鏡頭沒對齊」，不算分，要重拍。
+沙地顏色淡，鏡頭平移好幾 px 也不一定被上面的檢查抓到，所以另外看左右兩條的亮度：每張只轉 0.15° 時約 3% 的像素亮度變超過 8，
+超過 5% 就是鏡頭在動（run 7 有 Pink Largo、Batty Largo 各一個機位整張平移 5～12 px，只靠換色檢查抓不到）。
 對照組：MCSLIME_FLICKER_KINDS=control 拍兩個側面重疊的方塊，48 個機位都要被標紅，才表示拍法和工具都正常。
 """
 import json
@@ -34,6 +36,7 @@ FONT = 'C:/Windows/Fonts/msjh.ttc'
 f14, f18, f24 = (ImageFont.truetype(FONT, n) for n in (14, 18, 24))
 RX = re.compile(r'^flicker_(?P<sp>[a-z0-9]+)_(?P<kind>[a-z]+)_(?P<dist>near|far)_p(?P<pitch>\d+)_y(?P<yaw>\d+)_f(?P<f>\d)\.png$')
 SHIFT, THRESH, MIN_BLOB, BG_LIMIT = 2, 48, 6, 0.005
+DRIFT_STEP, DRIFT_LIMIT = 8, 0.05   # 左右兩條亮度變超過 DRIFT_STEP 的比例；轉 0.15° 時約 0.03
 
 groups = defaultdict(dict)
 for fn in sorted(os.listdir(SS)):
@@ -95,6 +98,18 @@ def misaligned(fr):
     return worst
 
 
+def drifted(fr):
+    """Share of the left / right strips whose brightness moved by more than DRIFT_STEP: catches a camera that slid on
+    low-contrast sand, which the colour test above misses."""
+    h, w = fr[0].shape[:2]
+    lum = [f.astype(np.int32) @ np.array([299, 587, 114]) // 1000 for f in fr]
+    worst = 0.0
+    for xs in (slice(4, int(w * .12)), slice(int(w * .88), w - 4)):
+        for a, b in ((lum[0], lum[1]), (lum[1], lum[2])):
+            worst = max(worst, float((np.abs(a[4:h - 4, xs] - b[4:h - 4, xs]) > DRIFT_STEP).mean()))
+    return worst
+
+
 results = defaultdict(list)
 for key in sorted(groups):
     fr = groups[key]
@@ -104,6 +119,8 @@ for key in sorted(groups):
     frames = [load(fr[i]) for i in range(3)]
     h, w = frames[0].shape[:2]
     bg = misaligned(frames)
+    if bg <= BG_LIMIT and drifted(frames) > DRIFT_LIMIT:
+        bg = BG_LIMIT + 0.0001   # slid on the sand: same verdict as a camera that moved
     if bg > BG_LIMIT:   # the camera moved, not the model: say so and leave the pose out of the count
         results[key[:2]].append(dict(dist=key[2], pitch=key[3], yaw=key[4], score=-1, bg=round(bg, 4), box=None, files=[fr[i] for i in range(3)], mask=None))
         continue
