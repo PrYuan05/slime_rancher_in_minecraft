@@ -613,8 +613,8 @@ public final class StoryStructureBuilder implements DataProvider {
             double ax = Math.abs(x + 0.5 - c);
             if (ax > EV_CLIFF_SPREAD) continue;
             double dome = cy + (EV_CLIFF_TOP + 1 - cy) * (1 - (ax / EV_CLIFF_SPREAD) * (ax / EV_CLIFF_SPREAD));
-            for (int z = Math.max(0, back - 10); z <= front; z++) {
-                double t = dome + 1.8 * GordoHomes.rough(0xE7B0L, x, 0, z, 4.0) - (z < back ? 1.6 * (back - z) : 0);
+            for (int z = Math.max(0, back - 14); z <= front; z++) {
+                double t = dome + 1.8 * GordoHomes.rough(0xE7B0L, x, 0, z, 4.0) - (z < back ? 1.0 * (back - z) : 0);
                 // round the crag's front corners outside the niche, so its sides are no sheer slab either
                 if (ax > rOut) t -= 0.5 * (ax - rOut) * Math.max(0, z - (face - 1));
                 int top = (int) Math.min(EV_CLIFF_TOP, t);
@@ -625,7 +625,12 @@ public final class StoryStructureBuilder implements DataProvider {
                     if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
                     // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
                     if (z == front && GordoHomes.hash(0xE7B1L, x, y, z) < 0.25 + 0.08 * Math.max(0, ax - rOut)) continue;
-                    if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF);
+                    if (!isOpenOrNull(g.idAt(x, y, z))) continue;
+                    // user (中間斷層太明顯): the pale crag stood against the dark ash hill with a straight seam between
+                    // them. Away from the niche's face the crag turns into the hill's ash rock, in ragged patches
+                    double ash = (face - 2 - z) / 7.0 + Math.max(0, ax - rOut) / 6.0 + 0.45 * GordoHomes.rough(0xE7B3L, x, y, z, 2.5);
+                    String rock = ash > 0.55 ? "mcslime:ember_ash_rock" : GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF;
+                    g.set(x, y, z, rock);
                 }
             }
         }
