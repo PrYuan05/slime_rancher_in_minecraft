@@ -332,6 +332,7 @@ def flaps(open_):
             z0 = CZ + zc
             sk = (('north',) if j > 0 else ()) + (('south',) if j < len(zcs) - 1 else ()) + (() if open_ else ('down',))
             e = box(xa, y0, z0, xb, y0 + 1, z0 + 4, 'b', 2 if j % 2 else 3, skip=sk)
+            e['edge'] = (tex_key('b', 1), 5)
             if open_:
                 e['rot'] = ('z', -45 * side, [xa if side < 0 else xb, y0, CZ])
             out.append(e)
@@ -480,6 +481,13 @@ def auto_uv(f, t):
             'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0]}
 
 
+def edge_row(tk, a, w):
+    """薄板側邊取哪一列：這一段 [a, a+w) 裡顏色換最多次的那一列（同分取上面的）。"""
+    im = Image.open(TEXD + BRASS[int(tk[1:])] + '.png').convert('RGB')
+    best = max(range(16 - 1), key=lambda y: (sum(im.getpixel((x, y)) != im.getpixel((x + 1, y)) for x in range(a, a + w - 1)), -y))
+    return best
+
+
 def to_mc(e):
     out = []
     for p in split_long(e):
@@ -501,6 +509,12 @@ def to_mc(e):
                 tk = q['only'][fn] if 'only' in q else q['tex']
                 u = uv[fn] if not q.get('rot') else [0, 0, min(w, 16), min(h, 16)]   # 斜條：從貼圖左上角取 w x h（16 texel/格）
                 if tk in FLAT: u = [0, 0, 1, 1]                                      # 單色平面：取一個 texel
+                if q.get('edge') and fn in ('north', 'south', 'east', 'west'):
+                    # 薄板的側邊：用暗一階的黃銅，取貼圖有花紋的那一列（第 2、3 列整列同色，側邊會像沒貼圖；使用者 2026-12-19）
+                    tk, _ = q['edge']
+                    a = min(uv[fn][0], 16 - min(w, 16)) if not q.get('rot') else 0
+                    row = edge_row(tk, int(a), int(min(w, 16)))
+                    u = [a, row, a + min(w, 16), row + h]
                 faces[fn] = {'uv': [round(c, 4) for c in u], 'texture': '#' + tk}
             if not faces: continue   # 切開後一面都不剩的段（26.3 讀到 0 面的元素會整個模型讀不進來，變紫黑格子）
             el = {'from': f, 'to': t, 'faces': faces}

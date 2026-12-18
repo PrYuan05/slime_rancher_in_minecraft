@@ -8237,6 +8237,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_collector_check", arg -> shadowCollectorCheckShots());   // collector v2: both angles, the seat, far, flicker sweeps
+        SHOT_SETS.put("shadow_collector_v3", arg -> shadowCollectorV3Shots());   // collector review: one per zone, oblique, front, back-left join, base
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
     }
@@ -8596,6 +8597,35 @@ public final class StageCaptureHelper {
             }
             com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(),
                     com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors for review (MCSLIME_SHOT_SETS=shadow_collector_v3, 2026-12-19): the first in each zone,
+     * an oblique close-up, square on, from behind on its left where the hood rises from the drum (user's 6.png), and low
+     * over the floor at its seat. No sweeps, no far views (user: one set of photos, no turning round).
+     */
+    private static void shadowCollectorV3Shots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> done = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z());
+            if (!done.add(zone)) continue;
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5, F = c.floor();
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "sc3_" + c.name();
+            shots.add(lookAt(cx + fx * 3.0 + lx * 3.0, cy + 1.0, cz + fz * 3.0 + lz * 3.0, cx, cy - 0.3, cz));
+            names.add(n + "_oblique");
+            shots.add(lookAt(cx + fx * 5.0, cy + 0.6, cz + fz * 5.0, cx, cy - 0.3, cz));
+            names.add(n + "_front");
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, F + 3.4, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, F + 1.7, cz - fz * 0.5));
+            names.add(n + "_backleft");
+            shots.add(lookAt(cx + fx * 3.2 - lx * 2.0, F + 1.25, cz + fz * 3.2 - lz * 2.0, cx, F + 0.9, cz));
+            names.add(n + "_base");
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(), zone);
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
