@@ -185,7 +185,7 @@ DIAL_R, DIAL_CY = 13, 23                       # 錶盤半徑（黃銅外圈 13.
 PORT_R, PORT_IN, PORT_CY = 5, 3, 24            # 進料口黃銅圈外、內半徑，圓心高
 
 
-def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None, hub_face=True):
+def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None, hub_face=True, proud=None):
     """round16 的一層（2026-12-18 使用者：用斜條的側面當圓周、只在側面畫圖）：axis 'y' 是水平的圓（a=x、b=z，
     深度沿 y，正面朝上），'z' 是直立的圓（a=x、b=y，深度沿 z，正面朝北）。外圈面依朝向選亮度（k 指定時固定），
     圓環的內圈面也畫；正面用該材質的單色平面（同一層重疊的正面同色、不閃），長邊兩側不畫。"""
@@ -199,16 +199,25 @@ def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None, hub_
             f, t = [cx + a0, d0, cz + b0], [cx + a1, d1, cz + b1]
             rot = ('y', -pc['rot'], [cx, (d0 + d1) / 2, cz]) if pc['rot'] else None   # 26.3 的 y 軸是 z→x
             names = [('west', 'east'), ('north', 'south')][idx]
+            names_t = [('north', 'south'), ('west', 'east')][idx]
             n = (math.cos(th), 0, math.sin(th)); fr, bk = 'up', 'down'
         else:
             f, t = [cx + a0, cy + b0, d0], [cx + a1, cy + b1, d1]
             rot = ('z', pc['rot'], [cx, cy, (d0 + d1) / 2]) if pc['rot'] else None
             names = [('west', 'east'), ('down', 'up')][idx]
+            names_t = [('down', 'up'), ('west', 'east')][idx]
             n = (math.cos(th), math.sin(th), 0); fr, bk = 'north', 'south'
         rim, hub = names[1 if sg > 0 else 0], names[0 if sg > 0 else 1]
         only = {rim: tex_key(mat, tone_of(*n, mat) if k is None else k)}
         if pc['kind'] == 'ring' and hub_face: only[hub] = tex_key(mat, tone_of(-n[0], -n[1], -n[2], mat))
-        if front: only[fr] = mat + 'F'
+        if proud is not None:
+            # 交錯的石塊（2026-12-18：正面不共平面才能畫紋理）：proud(i) 的那幾塊正面多 1 px，兩端露出來的那 1 px 要畫
+            i = pieces.index(pc)
+            if proud(i):
+                if axis == 'y': t[1] += 1
+                else: f[2] -= 1
+                for nm in names_t: only[nm] = tex_key(mat, 1)
+        if front: only[fr] = mat + 'F' if proud is None else tex_key(mat, 2)   # 交錯的石塊不重疊：正面畫真的石紋
         if back: only[bk] = back
         if not only: continue
         out.append({'from': f, 'to': t, 'tex': None, 'rot': rot, 'only': only})
@@ -231,34 +240,60 @@ def dome_els(R, yc, mat):
             idx, sg = pc['rim']
             # 未旋轉：c 沿 x、b 沿 y、a 沿 z；繞 x 轉 −rot（z→y），再繞 y 轉 90−θ（z→x）
             f, t = [CX - W / 2, yc + b0, CZ + a0], [CX + W / 2, yc + b1, CZ + a1]
+            # θ = 0 / 180 的肋從正面退 1 px（Z_FACE+1），讓前面的拱石（正面在 Z_FACE−1、Z_FACE）不和它共平面
+            if i == 0: t[0] = CX + W / 2 - 1
+            if i == 8: f[0] = CX - W / 2 + 1
             rim = [('north', 'south'), ('down', 'up')][idx][1 if sg > 0 else 0]
             ph = math.radians(22.5 * k); tr = math.radians(th)
             n = (math.cos(ph) * math.cos(tr), math.sin(ph), math.cos(ph) * math.sin(tr))
             only = {rim: tex_key(mat, tone_of(*n, mat))}
-            if i == 0: only['east'] = mat + 'F'        # θ = 0：+x 那面轉到朝北，是罩子正面
-            if i == 8: only['west'] = mat + 'F'
             out.append({'from': f, 'to': t, 'tex': None, 'rot': ('xyz', (-pc['rot'], 90 - th, 0), [CX, yc, CZ]), 'only': only})
+    return out
+
+
+def tray_els():
+    """托盤（鼓座頂，凸緣圍起來的前半圈 r < 18）：沿 z 每 2 px 一條不旋轉的長條，寬度剛好蓋過 r 18、角落不出 16 邊形。"""
+    out = []
+    y1 = Yd(H_DRUM)
+    z1 = Z_FACE
+    while z1 > CZ - R_RIM_IN:
+        z0 = max(z1 - 2, CZ - R_RIM_IN - 1)
+        dn, df = CZ - z1, CZ - z0
+        h = math.ceil(math.sqrt(max(0, R_RIM_IN ** 2 - dn ** 2)))
+        assert math.hypot(h, df) <= R_DRUM - 0.5, (z0, z1, h)
+        out.append(box(CX - h, y1 - 1, z0, CX + h, y1, z1, 's', 2, skip=('north', 'south', 'east', 'west', 'down')))
+        out[-1]['only'] = {'up': 's2'}
+        z1 = z0
     return out
 
 
 def geometry(fill, claimed):
     E = []
     C = (CX, 0, CZ)
-    # 底座（trim）：圓盤 R24，最底下 1 px 最暗（接地陰影），底面貼齊 y=0 而且有面
+    # 底座（trim）：圓盤 R24，最底下 1 px 最暗（接地陰影），底面貼齊 y=0 而且有面；頂面藏在鼓座下，不畫
     E += round_els(round16.disc(R_FOOT), 'y', C, Yd(0), Yd(1), 't', front=False, back='tD', k=0)
-    E += round_els(round16.disc(R_FOOT), 'y', C, Yd(1), Yd(H_FOOT), 't')
-    # 筒身（stone）：鼓座圓盤 R24；前半圈的凸緣（圓環外 24、厚 6；兩端接到罩子的半圓筒）
-    E += round_els(round16.disc(R_DRUM), 'y', C, Yd(H_FOOT), Yd(H_DRUM), 's')
+    E += round_els(round16.disc(R_FOOT), 'y', C, Yd(1), Yd(H_FOOT), 't', front=False)
+    # 筒身（stone）：鼓座圓盤 R24，頂面不畫（托盤另外鋪，不共平面）
+    E += round_els(round16.disc(R_DRUM), 'y', C, Yd(H_FOOT), Yd(H_DRUM), 's', front=False)
+    # 托盤：幾條不旋轉、不重疊的長條，外緣的鋸齒落在凸緣（r 18..24）底下
+    E += tray_els()
+    # 前半圈的凸緣（圓環外 24、厚 6）：相鄰的石塊交錯高 1 px
     E += round_els([p for p in round16.ring(R_DRUM, R_DRUM - R_RIM_IN) if 180 < p['theta'] < 360],
-                   'y', C, Yd(H_DRUM), Yd(H_RIM), 's')
+                   'y', C, Yd(H_DRUM), Yd(H_RIM) - 1, 's', proud=lambda i: i % 2 == 0)
     # 罩子：從鼓座同一個 16 邊形往上長的半圓筒（同圓心、同半徑、厚 6），上面接半圓頂；正面是一道平牆
     y_spring = Yd(ARCH_CY)
     E += round_els(round16.ring(R_DRUM, R_DRUM - R_RIM_IN, half_turn=True), 'y', C, Yd(H_DRUM), y_spring - 5, 's',
                    front=False, hub_face=False)
     E.append(box(CX - R_DRUM, Yd(H_DRUM), Z_FACE, CX + R_DRUM, y_spring, CZ, 's', 2,
                  skip=('south', 'down', 'up', 'east', 'west')))
-    E[-1]['only'] = {'north': 'sF'}
+    E[-1]['only'] = {'north': 's2'}
     E += dome_els(R_DRUM, y_spring, 's')
+    # 拱面：一圈拱石（外 24、內 15），單數塊往前凸 1 px；中間錶盤後面一片底板（退 1 px）
+    E += round_els(round16.ring(R_DRUM, R_DRUM - 15, half_turn=True), 'z', (CX, y_spring, 0), Z_FACE, Z_FACE + 1, 's',
+                   proud=lambda i: i % 2 == 0)
+    E.append(box(CX - 15, y_spring, Z_FACE + 1, CX + 15, y_spring + 15, Z_FACE + 2, 's', 1,
+                 skip=('south', 'down', 'up', 'east', 'west')))
+    E[-1]['only'] = {'north': 's1'}
     # 錶盤：1 px 凸出罩面，依 fill 亮格（亮青色的面片發光）；外圈黃銅半環（外 15、厚 2）
     E.append(plate(f'dial_{8 if claimed else fill}', 'north', (CX, Yd(DIAL_CY), Z_FACE - 1), 16, Z_FACE - 1,
                    lambda u, v, f=(8 if claimed else fill): paint_dial(u, v, f), emit=True))
@@ -516,17 +551,9 @@ def plate_elements(p):
 
 
 def tone_textures():
-    """石材、奶油色石邊的 4 階（_tone0/1/3；2 就是原圖），和圓形零件正面用的單色平面（整張同一色）。"""
-    for key, m, f in (('sF', 's', 1.0), ('tF', 't', 1.0), ('bF', 'b', 1.0), ('tD', 't', 0.62)):
+    """看不到的底面（tD）和黃銅圈正面（bF）用的整張單色 16x16。石材和底座的貼圖由 bake_shadow_collector.py 照工法 H 畫。"""
+    for key, m, f in (('bF', 'b', 1.0), ('tD', 't', 0.62)):
         Image.new('RGB', (16, 16), tuple(round(c * f) for c in AVG[m])).save(TEXD + FLAT[key] + '.png')
-    for m in ('s', 't'):
-        src = SRC[m]
-        for k in (0, 1, 3):
-            im = Image.new('RGB', (16, 16))
-            for y in range(16):
-                for x in range(16):
-                    im.putpixel((x, y), shade(src.getpixel((x, y)), k))
-            im.save(TEXD + f'{MATS[m]}_tone{k}.png')
 
 
 def model(fill, claimed, md):
@@ -568,6 +595,8 @@ def main():
         dump(os.path.join(md, 'fill_%d.json' % f), m)
     dump(os.path.join(md, 'claimed.json'), model(8, True, md))
     print('elements per model', n)
+    import bake_shadow_collector   # 石材、底座：工法 H（零重疊 UV、世界座標著色），改寫上面 10 個模型
+    bake_shadow_collector.main()
 
 
 def dump(path, obj):
