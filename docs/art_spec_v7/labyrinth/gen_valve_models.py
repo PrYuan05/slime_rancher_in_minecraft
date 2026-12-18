@@ -84,15 +84,14 @@ def octagon(a, y0, y1, t, top=True, bottom=True, c=(8, 8)):
 
 
 def base(wall=False):
-    """靜態底座：法蘭、圓鼓（本體＋上緣亮帶）、圓頂兩階、頂蓋、軸。每一層是斜放長條拼成的 16 邊形
+    """靜態底座：圓鼓（本體＋上緣亮帶）、圓頂兩階、頂蓋、軸。每一層是斜放長條拼成的 16 邊形
     （使用者：多用斜的）。被上一層蓋住的頂面、壓住的底面不畫。
     wall：裝在岩壁上的那種（offset none）。閥本身離牆一格，後面是一塊黃銅底板貼牆、一段短管接到閥
     （使用者：背後要有底座和短管，看起來像真的接在管線上）。"""
     # 圓周就是斜條的末端面（使用者：用斜的方塊的側面當作弧形）：16 邊形的邊長 2a·tan(11.25°) 要剛好等於斜條的寬
-    # （偶數 px，置中才對齊格線），否則角上會突出或缺一點。a = 5／10／15 時差不到 0.02 px；法蘭 16 差 0.18（往內缺，
-    # 不突出）。頂面輪流亮邊／亮面：每一階的外緣一圈亮邊；正面同一層同一個單色、同一個深度
-    L = gon(16, 6, 0, 1, HI)                          # 接合處的法蘭 r 16 px
-    L += gon(15, 6, 1, 8, MID, top=False, bottom=False)   # 圓鼓 r 2.1 m（被亮帶整個蓋住）
+    # （偶數 px，置中才對齊格線），否則角上會突出或缺一點。a = 5／10／15 時差不到 0.02 px（半徑一律取 5 的倍數，skill G-2），
+    # 頂面輪流亮邊／亮面：每一階的外緣一圈亮邊；正面同一層同一個單色、同一個深度
+    L = gon(15, 6, 0, 8, MID, top=False)              # 圓鼓 r 2.1 m（被亮帶整個蓋住）；半徑取 5 的倍數（G-2），不另做 r 16 的法蘭
     L += gon(15, 6, 8, 9, LIGHT, bottom=False)        # 圓鼓上緣的倒角亮帶
     L += gon(10, 4, 9, 11, HI, bottom=False)          # 圓頂 r 1.25 m
     L += gon(5, 2, 11, 13, LIGHT, bottom=False)
@@ -100,7 +99,7 @@ def base(wall=False):
     L.append(((6, 14, 6), (10, 19, 10), DEEP, 0.0, True, False, DEEP))   # 軸 r 0.21 m（4 px 見方），到手輪底：凹處最暗
     if wall:
         L.append(((-2, -16, -2), (18, -15, 18), MID, 0.0, True, True, DARK))   # 貼牆的黃銅底板 20 x 20
-        L += octagon(4, -15, 0, DARK, top=False, bottom=False)          # 短管 r 4 px（正八邊形），從底板接到法蘭
+        L += octagon(4, -15, 0, DARK, top=False, bottom=False)          # 短管 r 4 px（正八邊形），從底板接到圓鼓
     return L
 
 
@@ -152,9 +151,11 @@ def face_uvs(f, t):
 
 
 def tile(k, uv=None):
-    """色階圖第 k 格裡的 UV：給 uv（0..16 的自動 UV）就縮成 1/4 放進格子；不給就取格子左上角那一個 texel（單色）。"""
+    """色階圖第 k 格裡的 UV：給 uv（0..16 的自動 UV）就縮成 1/4 放進格子；不給就取第 k+8 格（整格單色）正中一個 texel。"""
+    if uv is None:
+        tu, tv = ((k + 8) % 4) * 4, ((k + 8) // 4) * 4
+        return [tu + 1.75, tv + 1.75, tu + 2.0, tv + 2.0]
     tu, tv = (k % 4) * 4, (k // 4) * 4
-    if uv is None: return [tu, tv, tu + 0.25, tv + 0.25]
     return [tu + uv[0] / 4, tv + uv[1] / 4, tu + uv[2] / 4, tv + uv[3] / 4]
 
 
@@ -279,7 +280,7 @@ def main():
     for name in sorted(used):
         els = boxes(base(wall=(name == 'none')), LOCAL[name])
         counts[name] = len(els)
-        dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX), 'elements': els}, f'{d}/{name}.json')
+        dump({'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': dict(TEXS, particle=TEX), 'elements': els}, f'{d}/{name}.json')
     dump({'variants': variants}, f'{ROOT}/blockstates/labyrinth_pipe_valve.json')
     # 物品：直立、不偏移的底座加上靜止的手輪，在物品欄裡看得出是手輪閥
     item_els = boxes(base() + wheel_hub())
@@ -292,7 +293,7 @@ def main():
                 item_els.append(e)
     counts['item'] = len(item_els)
     # 物品模型比一格大：display 縮小
-    dump({'parent': 'minecraft:block/block', 'textures': dict(TEXS, particle=TEX),
+    dump({'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': dict(TEXS, particle=TEX),
           'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.45, 0.45, 0.45]},
                       'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
                       'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
@@ -304,7 +305,7 @@ def main():
     for name, bx in (('labyrinth_valve_wheel_hub', wheel_hub()), ('labyrinth_valve_wheel_arm', wheel_arm())):
         els = boxes(bx)
         counts[name] = len(els)
-        dump({'textures': dict(TEXS), 'elements': els}, f'{ROOT}/models/part/{name}.json')
+        dump({'ambientocclusion': False, 'textures': dict(TEXS), 'elements': els}, f'{ROOT}/models/part/{name}.json')
     print('ok', len(variants), 'variants, models', counts)
 
 

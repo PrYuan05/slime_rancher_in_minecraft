@@ -7,7 +7,8 @@ Step 0 設定卡
 3. 現實參考：拉絲黃銅的閥門手輪、老黃銅凹處積暗。
 4. 原版基準：block/gold_block（金屬色階跨度）、block/copper_block（平整金屬面）。
 色階（色相偏移：亮往黃、暗往紅褐）：0 亮邊、1 亮面、2 固有色、3 暗面、4 凹處最暗。
-每格左上角那一個像素是該色階的固有色，給疊在同一平面的面單色取樣用。
+第 8～12 格是 0～4 同樣的色階、整格同一色不畫拉絲（skill G-2：疊在同一平面的正面取整張單色，遠處 mipmap 也同色），
+其餘格是固有色。
 """
 import sys, random
 from PIL import Image
@@ -20,10 +21,11 @@ def main(out):
     px = img.load()
     rnd = random.Random(20261218)
     for k in range(16):
-        base = TONES[k] if k < len(TONES) else TONES[2]
+        base = TONES[k] if k < len(TONES) else TONES[k - 8] if 8 <= k < 8 + len(TONES) else TONES[2]
         tx, ty = (k % 4) * 16, (k // 4) * 16
         for y in range(16):
             for x in range(16): px[tx + x, ty + y] = base
+        if 8 <= k < 8 + len(TONES): continue        # 單色格
         # 拉絲：每列 1~2 段 3~6 px 的亮或暗短紋（不碰左上角那格）
         for y in range(16):
             for _ in range(rnd.choice((1, 1, 2))):
