@@ -176,8 +176,8 @@ public final class StoryStructureBuilder implements DataProvider {
         // rough rock lintel bridges them over the Gordo, so it sits in a short rock passage, not by a box.
         java.util.Set<Long> rock = new java.util.HashSet<>();
         pinkPillar(g, rock, 0x9171BL, tx + 0.5, tz + 0.5, base - 1, top + 6, 4.6, 4.7, 0.6, -0.4);   // the tower
-        pinkPillar(g, rock, 0x9171EL, tx - 5.6, tz + 4.0, base - 1, base + 12, 2.9, 1.9, -1.1, 0.5);  // west of the arch
-        pinkPillar(g, rock, 0x9171FL, tx + 6.4, tz + 3.6, base - 1, base + 10, 2.7, 1.8, 1.0, 0.7);   // east of the arch
+        pinkPillar(g, rock, 0x9171EL, tx - 5.6, tz + 4.0, base - 1, base + 12, 2.9, 2.1, 0.9, -1.4);  // west of the arch, leaning in on the tower
+        pinkPillar(g, rock, 0x9171FL, tx + 6.4, tz + 3.6, base - 1, base + 11, 2.7, 2.0, -0.8, -1.3);  // east of the arch, leaning in on the tower
         pinkLintel(g, rock, 0x91720L, tx - 5.0, tx + 5.8, tz + 4.2, base + 8.6);
         for (long k : rock) {   // grass where a pillar's top or ledge is open to the sky
             int x = (int) (k >> 32), y = (int) ((k >> 16) & 0xFFFF), z = (int) (short) (k & 0xFFFF);
