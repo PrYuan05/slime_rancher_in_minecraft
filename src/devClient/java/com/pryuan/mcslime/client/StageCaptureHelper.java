@@ -1428,10 +1428,11 @@ public final class StageCaptureHelper {
             int j = k - n * 3, tree = j < 12 ? 0 : 5, step = j % 6;
             boolean near = (j % 12) < 6;
             double[] s = FT_SHOTS.get(tree);
-            double ang = Math.toRadians(step * 60 + 15), r = near ? 2.6 : 8.0;
-            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 1.4 : 3.2), s[2] + Math.cos(ang) * r, s[0], s[1] + 0.3, s[2]);
-            if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%d_%c.png", tree == 0 ? "pogo" : "pear",
-                    near ? "near" : "far8", step, at == 22 ? 'a' : 'b'));
+            // (under the crown when close; off the row's line when far, where the next trees stand 8 apart)
+            double ang = Math.toRadians(new int[]{0, 35, 145, 180, 215, 325}[step]), r = near ? 2.2 : 8.0;
+            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 0.9 : 3.2), s[2] + Math.cos(ang) * r, s[0], s[1] + 0.2, s[2]);
+            if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%03d_%c.png", tree == 0 ? "pogo" : "pear",
+                    near ? "near" : "far8", new int[]{0, 35, 145, 180, 215, 325}[step], at == 22 ? 'a' : 'b'));
         } else if (k == n * 3 + 24 && at == 0) mc.stop();
     }
 
