@@ -1,0 +1,292 @@
+{
+ "variants": {
+  "axis=x,part=0,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=1,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=2,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=3,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=4,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=5,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_xn_5"
+  },
+  "axis=x,part=6,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_xn_6"
+  },
+  "axis=x,part=7,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=8,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=9,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_xn_9"
+  },
+  "axis=x,part=10,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_xn_10"
+  },
+  "axis=x,part=11,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=12,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=13,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=14,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=15,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=0,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=1,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=2,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=3,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=4,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=5,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_xp_5"
+  },
+  "axis=x,part=6,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_xp_6"
+  },
+  "axis=x,part=7,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=8,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=9,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_xp_9"
+  },
+  "axis=x,part=10,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_xp_10"
+  },
+  "axis=x,part=11,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=12,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=13,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=14,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=x,part=15,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=0,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=1,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=2,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=3,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=4,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=5,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=6,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=7,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=8,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=9,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=10,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=11,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=12,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=13,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=14,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=15,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=0,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=1,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=2,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=3,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=4,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=5,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=6,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=7,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=8,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=9,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=10,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=11,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=12,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=13,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=14,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=y,part=15,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=0,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=1,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=2,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=3,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=4,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=5,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_zn_5"
+  },
+  "axis=z,part=6,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_zn_6"
+  },
+  "axis=z,part=7,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=8,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=9,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_zn_9"
+  },
+  "axis=z,part=10,positive=false": {
+   "model": "mcslime:block/pipe_fitting/burst_zn_10"
+  },
+  "axis=z,part=11,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=12,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=13,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=14,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=15,positive=false": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=0,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=1,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=2,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=3,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=4,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=5,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_zp_5"
+  },
+  "axis=z,part=6,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_zp_6"
+  },
+  "axis=z,part=7,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=8,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=9,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_zp_9"
+  },
+  "axis=z,part=10,positive=true": {
+   "model": "mcslime:block/pipe_fitting/burst_zp_10"
+  },
+  "axis=z,part=11,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=12,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=13,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=14,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  },
+  "axis=z,part=15,positive=true": {
+   "model": "mcslime:block/pipe_fitting/empty"
+  }
+ }
+}

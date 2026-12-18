@@ -8229,6 +8229,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
+        SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
     }
 
     /**
@@ -8405,6 +8406,55 @@ public final class StageCaptureHelper {
                 names.add("pf_cap_" + ofKind + "_side");
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] {} at {} from {}", names.getLast(), java.util.Arrays.toString(c), java.util.Arrays.toString(eye));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The 2 x 2 pipes' clamps, windows and burst ends (MCSLIME_SHOT_SETS=pipe_extras): up to three of each, each from
+     * 45 degrees aside and a little above (coordinator: oblique close-ups), plus a clamp and a window square on.
+     */
+    private static void pipeExtraShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var all = com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.cells();
+        java.util.Map<com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind, Integer> made = new java.util.EnumMap<>(com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.class);
+        for (int i = 0; i < all.size(); ) {
+            var k = all.get(i).kind();
+            int size = k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST ? 4 : 8;
+            double[] c = new double[3];
+            for (int j = i; j < i + size && j < all.size(); j++) { c[0] += all.get(j).x() + 0.5; c[1] += all.get(j).y() + 0.5; c[2] += all.get(j).z() + 0.5; }
+            for (int q = 0; q < 3; q++) c[q] /= size;
+            var first = all.get(i);
+            i += size;
+            int n = made.merge(k, 1, Integer::sum);
+            if (n > (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.PORT ? 2 : 3)) continue;
+            int ax = first.axis(), cross = ax == 0 ? 2 : 0;
+            String name = "px_" + k.name().toLowerCase() + "_" + n;
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) c[1] -= 0.5;   // the pipe's centre line, not the clamp's
+            double[] eye = c.clone();
+            switch (k) {
+                case SUPPORT -> { eye[ax] += 3.2; eye[cross] += 3.2; eye[1] += 1.6; }
+                case PORT -> { eye[ax] += 3.0; eye[cross] += 2.4; eye[1] += 3.0; }
+                case BURST -> { eye[ax] += first.positive() ? 2.4 : -2.4; eye[cross] += 1.8; eye[1] += 1.4; }
+            }
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add(name);
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {   // and from the other side, lower
+                double[] o2 = c.clone();
+                o2[ax] += first.positive() ? 2.6 : -2.6; o2[cross] -= 2.0; o2[1] += 0.3;
+                shots.add(lookAt(o2[0], o2[1], o2[2], c[0], c[1], c[2]));
+                names.add(name + "_b");
+            }
+            if (n == 1 && k != com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {
+                double[] sq = c.clone();
+                if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) { sq[ax] += 4.5; sq[1] += 0.3; }
+                else { sq[cross] += 4.0; sq[1] += 1.2; }
+                shots.add(lookAt(sq[0], sq[1], sq[2], c[0], c[1], c[2]));
+                names.add(name + "_square");
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_X] {} at {}", name, java.util.Arrays.toString(c));
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
