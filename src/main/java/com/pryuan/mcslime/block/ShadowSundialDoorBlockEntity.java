@@ -32,6 +32,9 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
     private String doorId = "sundial:door_1";
     private int requiredCount = 5;
     private int depositedCount = 0;
+    /** True once this cell's count is the whole door's (it has been through {@link #depositShadowPlorts} since the door
+     *  began to count as one); false for a cell saved before, whose count is only what was fed into it. */
+    private boolean sharedCount = false;
 
     public ShadowSundialDoorBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.SHADOW_SUNDIAL_DOOR.get(), pos, state);
@@ -40,6 +43,14 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
     public String getDoorId() { return doorId; }
     public int getRequiredCount() { return requiredCount; }
     public int getDepositedCount() { return depositedCount; }
+    public boolean hasSharedCount() { return sharedCount; }
+
+    /** A count as a save from before the shared count holds it: this cell's own plorts only (the GameTests use it). */
+    public void setOwnCount(int count) {
+        depositedCount = Math.max(0, Math.min(requiredCount, count));
+        sharedCount = false;
+        setChanged();
+    }
 
     public void configure(String doorId, int requiredCount) {
         this.doorId = (doorId == null || doorId.isEmpty()) ? "sundial:door_1" : doorId;
@@ -53,7 +64,21 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
             openDoor(level);
             return false;
         }
-        depositedCount = Math.min(requiredCount, depositedCount + amount);
+        // the whole door counts as one (user: 「改成整扇門共用一個計數」, as SR2): a picture door is many cells, and a
+        // plort fed into any of them counts for all. What the door holds: the shared count (every shared cell holds
+        // it) plus, the first time, what was fed into each cell of a save from before, when every cell counted alone
+        List<ShadowSundialDoorBlockEntity> door = sameDoor(level);
+        int shared = 0, own = 0;
+        for (ShadowSundialDoorBlockEntity cell : door) {
+            if (cell.sharedCount) shared = Math.max(shared, cell.depositedCount);
+            else own += cell.depositedCount;
+        }
+        int now = Math.min(requiredCount, shared + own + amount);
+        for (ShadowSundialDoorBlockEntity cell : door) {
+            cell.depositedCount = now;
+            cell.sharedCount = true;
+            cell.setChanged();
+        }
         level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SHADOW_DOOR_DEPOSIT.get(), SoundSource.BLOCKS, 0.9F, Math.min(2.0F, 0.9F + 0.08F * depositedCount));
         level.sendParticles(ParticleTypes.PORTAL,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5,
@@ -64,6 +89,25 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
         }
         setChanged();
         return true;
+    }
+
+    /** This cell and every door cell joined to it face to face that shares its door id (at most 64: a door, not a wall of them). */
+    private List<ShadowSundialDoorBlockEntity> sameDoor(ServerLevel level) {
+        List<ShadowSundialDoorBlockEntity> out = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+        todo.add(worldPosition);
+        seen.add(worldPosition);
+        while (!todo.isEmpty() && out.size() < 64) {
+            BlockPos at = todo.poll();
+            if (!(level.getBlockEntity(at) instanceof ShadowSundialDoorBlockEntity cell) || !cell.doorId.equals(doorId)) continue;
+            out.add(cell);
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                BlockPos next = at.relative(d);
+                if (seen.add(next) && level.isLoaded(next)) todo.add(next);
+            }
+        }
+        return out;
     }
 
     private void openDoor(ServerLevel level) {
@@ -103,6 +147,7 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
         out.putString("DoorId", doorId);
         out.putInt("RequiredCount", requiredCount);
         out.putInt("DepositedCount", depositedCount);
+        out.putBoolean("SharedCount", sharedCount);
     }
 
     @Override
@@ -111,6 +156,7 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
         doorId = in.getStringOr("DoorId", "sundial:door_1");
         requiredCount = in.getIntOr("RequiredCount", 5);
         depositedCount = in.getIntOr("DepositedCount", 0);
+        sharedCount = in.getBooleanOr("SharedCount", false);
     }
 
     @Override
