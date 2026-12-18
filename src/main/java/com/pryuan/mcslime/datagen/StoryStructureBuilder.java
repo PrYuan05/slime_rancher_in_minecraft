@@ -170,15 +170,36 @@ public final class StoryStructureBuilder implements DataProvider {
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
         int tx = (int) c, tz = (int) c + PINK_TOWER_DZ, top = base + 1 + PINK_SWITCH_RISE;   // top: the switch room's floor
-        // the tower: rock to the room's roof, a 3 x 3 shaft over the geyser, a ring floor round the shaft's top
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-            double d = Math.hypot(dx, dz) + 0.5 * GordoHomes.noise(0x9171BL, (tx + dx) / 2.0, 0.5, (tz + dz) / 2.0);
-            if (d > 4.1) continue;
-            for (int y = base + 1; y <= top + 4; y++) {
-                boolean shaft = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y < top;
-                boolean room = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y > top && y <= top + 3;
-                if (shaft || room) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
-                else g.set(tx + dx, y, tz + dz, y == top + 4 && d < 3.2 ? "mcslime:rainbow_grass_block" : GordoHomes.rockAt(0x9171CL, GordoHomes.RAINBOW, tx + dx, y, tz + dz));
+        // SR2: the Pink Gordo waits in a narrow gap between tall, rounded rock pillars that lean together over it. The
+        // tower is the biggest of them: it tapers and leans a little, its crown is a grassy dome; two smaller pillars
+        // stand either side of the Gordo's arch, grown into the tower behind and the boulder ring beside them, and a
+        // rough rock lintel bridges them over the Gordo, so it sits in a short rock passage, not by a box.
+        java.util.Set<Long> rock = new java.util.HashSet<>();
+        pinkPillar(g, rock, 0x9171BL, tx + 0.5, tz + 0.5, base - 1, top + 6, 4.6, 4.7, 0.6, -0.4);   // the tower
+        pinkPillar(g, rock, 0x9171EL, tx - 5.6, tz + 4.0, base - 1, base + 12, 2.9, 2.1, 0.9, -1.4);  // west of the arch, leaning in on the tower
+        pinkPillar(g, rock, 0x9171FL, tx + 6.4, tz + 3.6, base - 1, base + 11, 2.7, 2.0, -0.8, -1.3);  // east of the arch, leaning in on the tower
+        pinkLintel(g, rock, 0x91720L, tx - 5.0, tx + 5.8, tz + 4.2, base + 8.6);
+        for (long k : rock) {   // grass where a pillar's top or ledge is open to the sky
+            int x = (int) (k >> 32), y = (int) ((k >> 16) & 0xFFFF), z = (int) (short) (k & 0xFFFF);
+            if (y > base + 3 && !rock.contains(pinkKey(x, y + 1, z))) g.set(x, y, z, "mcslime:rainbow_grass_block");
+        }
+        // carve the tower: a 3 x 3 shaft over the geyser, the switch room at the top, walls round both however the
+        // tower's outline dents (only within a round 3.6, so a dent never shows a square corner)
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int y = base + 1; y <= top + 4; y++) {
+            boolean shaft = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y < top;
+            boolean room = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y > top && y <= top + 3;
+            if (shaft || room) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
+            else if (Math.hypot(dx, dz) <= 3.6 && !rock.contains(pinkKey(tx + dx, y, tz + dz)))
+                g.set(tx + dx, y, tz + dz, GordoHomes.rockAt(0x9171CL, GordoHomes.RAINBOW, tx + dx, y, tz + dz));
+        }
+        // the passage from the arch out to the hollow, under the lintel: round-topped, widening as it leaves the tower
+        for (int z = tz + 2; z <= tz + 10; z++) for (int x = tx - 4; x <= tx + 4; x++) for (int y = base + 1; y <= base + 7; y++) {
+            if (!rock.contains(pinkKey(x, y, z))) continue;
+            double w = z <= tz + 4 ? 1.5 : Math.min(3.2, 1.5 + 0.45 * (z - tz - 4)), hh = z <= tz + 4 ? 3.0 : Math.min(6.0, 3.0 + 0.8 * (z - tz - 4));
+            double ex = (x + 0.5 - (tx + 0.5)) / w, ey = (y - base - 0.5) / hh;
+            if (ex * ex + Math.max(0, ey) * ey < 1 + 0.15 * GordoHomes.rough(0x91721L, x, y, z, 2.5)) {
+                g.set(x, y, z, "minecraft:air");
+                rock.remove(pinkKey(x, y, z));
             }
         }
         // the ring floor round the shaft's mouth: the geyser throws you up through the hole and you step off onto it
@@ -199,6 +220,51 @@ public final class StoryStructureBuilder implements DataProvider {
                 "portal:ember_from_overworld", "minecraft:overworld", PN.EMBER_ARRIVAL.getX(), PN.EMBER_ARRIVAL.getY(), PN.EMBER_ARRIVAL.getZ()),
                 0x9171DL, c, c + 10);
         return g.toNbt();
+    }
+
+    private static long pinkKey(int x, int y, int z) {
+        return (((long) x) << 32) | (((long) y) << 16) | (z & 0xFFFFL);
+    }
+
+    /**
+     * One of Pink's rock pillars: from y0 to y1 its radius goes from r0 to r1 (a little flare at the foot), its centre
+     * drifts by (leanX, leanZ) over the height, the outline bulges and dents with noise, and the crown is rounded off
+     * over its last three blocks. Rock cells go into {@code rock} (keys from {@link #pinkKey}).
+     */
+    private static void pinkPillar(TemplateGrid g, java.util.Set<Long> rock, long seed, double cx, double cz, int y0, int y1,
+                                   double r0, double r1, double leanX, double leanZ) {
+        for (int y = y0; y <= y1; y++) {
+            double t = (double) (y - y0) / (y1 - y0);
+            double r = r0 + (r1 - r0) * t + (y <= y0 + 2 ? 0.7 * (y0 + 3 - y) / 3.0 : 0);
+            if (y > y1 - 3) r *= Math.sqrt(Math.max(0, 1 - Math.pow((y - (y1 - 3)) / 3.6, 2)));   // the domed crown
+            double ccx = cx + leanX * t * t, ccz = cz + leanZ * t * t;
+            for (int x = (int) Math.floor(ccx - r - 2); x <= (int) Math.ceil(ccx + r + 2); x++)
+                for (int z = (int) Math.floor(ccz - r - 2); z <= (int) Math.ceil(ccz + r + 2); z++) {
+                    double dx = x + 0.5 - ccx, dz = z + 0.5 - ccz;
+                    double rr = r + 0.75 * GordoHomes.rough(seed, x, y * 0.6, z, 3.2)
+                            + 0.5 * GordoHomes.noise(seed + 3, Math.atan2(dz, dx) * 1.6, y / 4.0, 0.5);
+                    if (Math.hypot(dx, dz) >= rr) continue;
+                    g.set(x, y, z, GordoHomes.rockAt(seed, GordoHomes.RAINBOW, x, y, z));
+                    rock.add(pinkKey(x, y, z));
+                }
+        }
+    }
+
+    /** A rough rock lintel from x0 to x1 along z = cz, sagging a little in the middle, its underside at about {@code y}. */
+    private static void pinkLintel(TemplateGrid g, java.util.Set<Long> rock, long seed, double x0, double x1, double cz, double y) {
+        for (double x = x0; x <= x1; x += 0.5) {
+            double f = (x - x0) / (x1 - x0);
+            double cy = y + 1.4 + 1.2 * Math.pow(2 * f - 1, 2);           // higher where it grows out of the pillars
+            double rad = 1.5 + 0.6 * Math.pow(2 * f - 1, 2);
+            for (int bx = (int) Math.floor(x - 3); bx <= (int) Math.ceil(x + 3); bx++)
+                for (int by = (int) Math.floor(cy - 3); by <= (int) Math.ceil(cy + 3); by++)
+                    for (int bz = (int) Math.floor(cz - 3); bz <= (int) Math.ceil(cz + 3); bz++) {
+                        double d = Math.sqrt(Math.pow(bx + 0.5 - x, 2) + Math.pow((by + 0.5 - cy) * 1.3, 2) + Math.pow((bz + 0.5 - cz) * 0.8, 2));
+                        if (d + 0.5 * GordoHomes.rough(seed, bx, by, bz, 2.5) >= rad || by + 0.5 < y) continue;
+                        g.set(bx, by, bz, GordoHomes.rockAt(seed, GordoHomes.RAINBOW, bx, by, bz));
+                        rock.add(pinkKey(bx, by, bz));
+                    }
+        }
     }
 
     // --- 3. RF Cotton Cave (14, 14) ---
@@ -504,6 +570,7 @@ public final class StoryStructureBuilder implements DataProvider {
         gordoWall(g, (int) c - 3, base + 1, face - 2, (int) c + 3, base + 7, face, "link:ev_boom_gate");
         evCharredCave(g, c, base, n, h);   // last: only where the chamber's floor is still open
         evPurpleHall(g, n, h);
+        evSaddle(g, base, n, h, face - 3);
         return g.toNbt();
     }
 
@@ -520,6 +587,8 @@ public final class StoryStructureBuilder implements DataProvider {
     static final double[] EV_WALL_RINGS = {7.0, 10.5, 14.0};
     /** The cliff's highest level: round 2's template top (21); the hall grew to 30 high, the cliff must not rise out of the hill. */
     static final int EV_CLIFF_TOP = 21;
+    /** How far out either side of the niche's middle the crag round it reaches the ground (the outermost ring's 14, plus its slope). */
+    static final double EV_CLIFF_SPREAD = 21.0;
     /** How wide each ring's band of the wine stone is. */
     static final double EV_WALL_BAND = 1.5;
 
@@ -535,16 +604,34 @@ public final class StoryStructureBuilder implements DataProvider {
     private static void evArchedWall(TemplateGrid g, double c, int base, int face, int n, int h) {
         double rOut = EV_WALL_RINGS[2];
         int cy = base + 1, front = Math.min(n - 1, face + 2);
-        // the cliff: rock round the niche, filled only where the hill left it open
+        // the cliff: rock round the niche, filled only where the hill left it open. User (Boom Gordo's outer wall): it
+        // was a flat-topped block (37 wide, 9 deep, 17 high, cut straight at the back and both sides) standing out of the
+        // hill like a square pillar. Now a rounded crag: its top follows a dome over the niche (2-3 over the rings'
+        // crowns), falling away to the ground at the sides; behind the niche it slopes back down into the hill; lumpy.
+        int back = face - 6;
         for (int x = 0; x < n; x++) {
             double ax = Math.abs(x + 0.5 - c);
-            if (ax > rOut + 4.5) continue;
-            int top = (int) Math.min(EV_CLIFF_TOP, cy + rOut + 3 - Math.max(0, ax - rOut) * 1.6 + 1.2 * (GordoHomes.hash(0xE7B0L, x, 0, face) - 0.5));
-            for (int y = base; y <= top; y++) for (int z = face - 6; z <= front; z++) {
-                if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
-                // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
-                if (z == front && GordoHomes.hash(0xE7B1L, x, y, z) < 0.25 + 0.08 * Math.max(0, ax - rOut)) continue;
-                if (isOpenOrNull(g.idAt(x, y, z))) g.set(x, y, z, GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF);
+            if (ax > EV_CLIFF_SPREAD) continue;
+            double dome = cy + (EV_CLIFF_TOP + 1 - cy) * (1 - (ax / EV_CLIFF_SPREAD) * (ax / EV_CLIFF_SPREAD));
+            for (int z = Math.max(0, back - 14); z <= front; z++) {
+                double t = dome + 1.8 * GordoHomes.rough(0xE7B0L, x, 0, z, 4.0) - (z < back ? 1.0 * (back - z) : 0);
+                // round the crag's front corners outside the niche, so its sides are no sheer slab either
+                if (ax > rOut) t -= 0.5 * (ax - rOut) * Math.max(0, z - (face - 1));
+                int top = (int) Math.min(EV_CLIFF_TOP, t);
+                // behind the niche only over the hill (the chamber and tunnels under it stay as they are)
+                int from = base;
+                if (z < back) for (int y = h - 1; y >= base; y--) if (!isOpenOrNull(g.idAt(x, y, z))) { from = y + 1; break; }
+                for (int y = from; y <= top; y++) {
+                    if (Math.hypot(x + 0.5 - c, y + 0.5 - cy) < rOut && y >= cy) continue;
+                    // the front stays a rough face: its outer cells thin out toward the cliff's top and sides
+                    if (z == front && GordoHomes.hash(0xE7B1L, x, y, z) < 0.25 + 0.08 * Math.max(0, ax - rOut)) continue;
+                    if (!isOpenOrNull(g.idAt(x, y, z))) continue;
+                    // user (中間斷層太明顯): the pale crag stood against the dark ash hill with a straight seam between
+                    // them. Away from the niche's face the crag turns into the hill's ash rock, in ragged patches
+                    double ash = (face - 2 - z) / 7.0 + Math.max(0, ax - rOut) / 6.0 + 0.45 * GordoHomes.rough(0xE7B3L, x, y, z, 2.5);
+                    String rock = ash > 0.55 ? "mcslime:ember_ash_rock" : GordoHomes.hash(0xE7B2L, x, y, z) < 0.3 ? EV_CLIFF_DARK : EV_CLIFF;
+                    g.set(x, y, z, rock);
+                }
             }
         }
         // the niche: three steps back, a wine band at each ring's edge, lilac panels
@@ -594,6 +681,45 @@ public final class StoryStructureBuilder implements DataProvider {
                 }
                 strands++;
                 break;
+            }
+        }
+    }
+
+    /**
+     * User (Boom Gordo's outer wall): the hall's dome behind the gate stood 7-10 over the hill in front of it with a
+     * straight drop between them. Fills the sky over that saddle (and any other step in the template's ground short of
+     * the niche, {@code z} < {@code zMax}) with the hill's ash rock so no column stands more than about 1.4 per block
+     * under its neighbours: a scree slope, not a wall; it runs down to the ground at the template's edges. Only cells over a column's highest solid block (never the hall,
+     * the chamber or a tunnel under a roof); columns the template leaves empty are left alone.
+     */
+    private static void evSaddle(TemplateGrid g, int base, int n, int h, int zMax) {
+        int[][] top = new int[n][n];
+        for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) {
+            top[x][z] = -1;
+            for (int y = h - 1; y >= 0; y--) {
+                String id = g.idAt(x, y, z);
+                if (!isOpenOrNull(id) && !id.contains("light") && !id.contains("vine")) { top[x][z] = y; break; }
+            }
+        }
+        int r = 7;
+        for (int x = 0; x < n; x++) for (int z = 0; z < Math.min(n, zMax); z++) {
+            if (top[x][z] < 0) continue;
+            double want = top[x][z];
+            for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (xx < 0 || zz < 0 || xx >= n || zz >= zMax || top[xx][zz] < 0) continue;
+                want = Math.max(want, top[xx][zz] - 1.4 * Math.hypot(dx, dz) - 0.6 + 1.2 * GordoHomes.hash(0xE7D1L, x, 0, z));
+            }
+            // and down to the ground at the template's edges and where it leaves the land as it is (about base high)
+            double edge = Math.min(Math.min(x, n - 1 - x), z);
+            for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (xx >= 0 && zz >= 0 && xx < n && zz < n && top[xx][zz] < 0) edge = Math.min(edge, Math.hypot(dx, dz) - 1);
+            }
+            int to = (int) Math.min(Math.min(h - 2, want), base + 2.0 * edge);
+            for (int y = top[x][z] + 1; y <= to; y++) {
+                if (!isOpenOrNull(g.idAt(x, y, z))) break;
+                g.set(x, y, z, y == to && GordoHomes.hash(0xE7D2L, x, y, z) < 0.13 ? "mcslime:ev_magma_crack" : "mcslime:ember_ash_rock");
             }
         }
     }

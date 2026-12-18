@@ -1,0 +1,64 @@
+package com.pryuan.mcslime.block;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.RandomSource;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The SR2-shaped fruit trees (FruitTreeSaplingBlock.TreeShape, sizes measured from SR2's tree meshes): a trunk you can
+ * see under a crown that is wider than the old 3 x 3 blob, never taller than a garden clears (6 above the sapling,
+ * GardenDomeBlock clears 7 above the soil), no leaf floating loose.
+ */
+class FruitTreeShapeTest {
+    @BeforeAll
+    static void bootstrapMinecraft() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    void everySpeciesHasTrunkCrownAndFits() {
+        for (FruitTreeSaplingBlock.TreeShape shape : FruitTreeSaplingBlock.TreeShape.values()) {
+            if (shape == FruitTreeSaplingBlock.TreeShape.KOOKADOBA) continue;
+            for (long seed = 0; seed < 20; seed++) {
+                var plan = FruitTreeSaplingBlock.planTree(shape, BlockPos.ZERO, RandomSource.create(seed));
+                int minX = 99, maxX = -99, minZ = 99, maxZ = -99, top = 0, under = 99;
+                for (BlockPos p : plan.leaves()) {
+                    minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
+                    minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
+                    top = Math.max(top, p.getY()); under = Math.min(under, p.getY());
+                }
+                if (seed == 0) System.out.println(render(shape, plan));
+                String tag = shape + " seed " + seed;
+                assertTrue(plan.leaves().size() >= 30, tag + ": crown too small, " + plan.leaves().size());
+                assertTrue(top <= 6, tag + ": taller than a garden clears, top " + top);
+                assertTrue(maxX - minX + 1 >= 4 && maxZ - minZ + 1 >= 4, tag + ": crown narrower than SR2's (4+ wide)");
+                assertTrue(minX >= -3 && maxX <= 3 && minZ >= -3 && maxZ <= 3, tag + ": crown wider than a 7 x 7 bed");
+                assertTrue(under >= 2, tag + ": crown reaches the ground, underside " + under);
+                // the trunk shows: nothing but wood in the column right over the sapling below the crown
+                for (int y = 0; y < 2; y++) assertTrue(!plan.leaves().contains(new BlockPos(0, y, 0)), tag + ": leaves on the trunk");
+            }
+        }
+    }
+
+    private static String render(FruitTreeSaplingBlock.TreeShape shape, FruitTreeSaplingBlock.Plan plan) {
+        StringBuilder sb = new StringBuilder("== " + shape + "\n");
+        for (int y = 6; y >= 0; y--) {
+            sb.append("y").append(y).append(' ');
+            for (int z = -3; z <= 3; z++) {
+                for (int x = -3; x <= 3; x++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    sb.append(plan.wood().containsKey(p) ? '#' : plan.leaves().contains(p) ? 'o' : '.');
+                }
+                sb.append(' ');
+            }
+            sb.append('\n');
+        }
+        return sb.toString();
+    }
+}

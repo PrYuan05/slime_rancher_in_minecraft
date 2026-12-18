@@ -289,6 +289,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.NULLIFIER.get());
                         out.accept(McSlimeItems.GREY_LABYRINTH_PORTAL.get());
                         out.accept(McSlimeItems.GREY_LABYRINTH_PORTAL_BLUEPRINT.get());
+                        out.accept(McSlimeItems.TANK_BOOSTER_2_BLUEPRINT.get());
+                        out.accept(McSlimeItems.TANK_BOOSTER_3_BLUEPRINT.get());
+                        out.accept(McSlimeItems.HEART_MODULE_4_BLUEPRINT.get());
+                        out.accept(McSlimeItems.REGENERATOR_1_BLUEPRINT.get());
                         out.accept(McSlimeItems.LIGHT_SOURCE_ITEM.get());
                         out.accept(McSlimeItems.RADIANT_PROJECTOR_ITEM.get());
                         out.accept(McSlimeItems.LIGHT_ORB_ITEM.get());

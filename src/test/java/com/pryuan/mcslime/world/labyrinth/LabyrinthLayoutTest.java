@@ -1123,15 +1123,19 @@ class LabyrinthLayoutTest {
             int fx = -v.facing().dx, fz = -v.facing().dz, px = -fz, pz = fx, F = v.floor(), a0 = 3 + v.wall(), a1 = a0 + 10;
             java.util.function.BiFunction<Integer, Integer, int[]> at = (u, w) -> new int[]{v.x() + u * fx + w * px, v.z() + u * fz + w * pz};
             int doors = 0;
-            for (int w = -1; w <= 1; w++) for (int h = 1; h <= 5; h++) {
-                if (h == 5 && w != 0) continue;
+            // one picture over the 5 x 6 arch, set into the gate wall behind the arch of voussoirs
+            for (int w = -2; w <= 2; w++) for (int h = 1; h <= 6; h++) {
+                if ((h <= 4 ? Math.abs(w) : Math.hypot(w, h - 4)) > 2.5) continue;
                 int[] c = at.apply(1, w);
                 int hh = h;
                 assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.x() == c[0] && m.z() == c[1]
-                        && m.y() == F + hh && m.id().equals(v.gate()) && m.count() == v.count()), v.name() + ": no sundial cell at " + w + "," + h);
+                        && m.y() == F + hh && m.id().equals(v.gate()) && m.count() == v.count() && m.data() != null && m.data().startsWith("vault:")),
+                        v.name() + ": no sundial cell at " + w + "," + h);
                 doors++;
             }
-            assertEquals(13, doors);
+            assertEquals(28, doors);
+            assertEquals(28, l.mechs().stream().filter(m -> m.kind() == LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(v.gate())).count(),
+                    v.name() + ": stray door cells");
             for (int u = 0; u >= -3; u--) for (int h = 1; h <= 4; h++) {
                 int[] c = at.apply(u, 0);
                 Mat m = sm.at(c[0], F + h, c[1]);
@@ -1161,6 +1165,18 @@ class LabyrinthLayoutTest {
                 assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.TREASURE_POD && m.x() == c[0] && m.z() == c[1]),
                         v.name() + ": no pod at " + w);
             }
+            // SR2's dressing round the gate (shadowVaultDecor): a lantern on a chain either side, at least one pillar's lamp
+            int hang = 0, lamp = 0, vines = 0;
+            for (int u = -2; u <= 0; u++) for (int w = -10; w <= 10; w++) for (int h = 1; h <= 10; h++) {
+                int[] c = at.apply(u, w);
+                Mat m = sm.at(c[0], F + h, c[1]);
+                if (m == Mat.LANTERN_HANG) hang++;
+                if (m == Mat.LANTERN) lamp++;
+                if (m != null && m.name().startsWith("VINE_")) vines++;
+            }
+            assertEquals(2, hang, v.name() + ": hanging lanterns");
+            assertTrue(lamp >= 1, v.name() + ": no pillar by the gate");
+            assertTrue(vines >= 2, v.name() + ": no vines on the gate");
             System.out.println("[Vaults] " + v.name() + " in " + LabyrinthZone.at(v.x(), v.z()) + " gate at " + at.apply(1, 0)[0] + "," + (F + 1) + "," + at.apply(1, 0)[1]);
         }
     }
@@ -1774,7 +1790,7 @@ class LabyrinthLayoutTest {
                     || LabyrinthLayout.STRAND_SUNDIALS.contains(m.id())
                     || LabyrinthLayout.SHADOW_VAULTS.stream().anyMatch(v -> v.gate().equals(m.id())), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
-            assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
+            assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain " + m);
         }
     }
 
