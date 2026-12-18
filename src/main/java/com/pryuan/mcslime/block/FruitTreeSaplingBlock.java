@@ -193,12 +193,27 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         }
         Plan plan = planTree(shape, origin, random);
         Block log = logBlock.get();
+        // the ground a root is laid on where the ground dips: the trunk's own ground (a Labyrinth zone's soil there, never
+        // overworld dirt); none when that is not a plain full block (a garden's Nutrient Soil, anything with a block entity)
+        BlockState trunkGround = level.getBlockState(origin.below());
+        BlockState ground = trunkGround.isFaceSturdy(level, origin.below(), net.minecraft.core.Direction.UP)
+                && !(trunkGround.getBlock() instanceof NutrientSoilBlock) && !trunkGround.hasBlockEntity() ? trunkGround : null;
         for (var e : plan.wood().entrySet()) {
             BlockPos p = e.getKey();
             if (!p.equals(origin) && !(level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced())) continue;
             BlockState st = log.defaultBlockState();
             if (st.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS))
                 st = st.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, e.getValue());
+            net.minecraft.core.Direction out = rootDirection(origin, p, e.getValue());
+            if (out != null && st.hasProperty(FruitTreeLogBlock.ROOT)) {
+                st = st.setValue(FruitTreeLogBlock.ROOT, FruitTreeLogBlock.Root.of(out));
+                // a root lies on the ground: where the ground under it dips away, it is filled with the tree's own ground
+                BlockPos under = p.below();
+                BlockState was = level.getBlockState(under);
+                // only air or a plant / snow layer gives way: never water, lava, a block entity or anything built
+                if (ground != null && (was.isAir() || was.canBeReplaced() && was.getFluidState().isEmpty() && !was.hasBlockEntity()))
+                    level.setBlock(under, ground, 3);
+            }
             level.setBlock(p, st, 3);
         }
         // fruiting leaves: the crown's underside and outer leaves preferentially carry blossoms and fruit
@@ -214,6 +229,15 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
             }
             level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
         }
+    }
+
+    /** The way a root points from the trunk: a lying log on the trunk's ground level, beside it; null for any other wood. */
+    @Nullable
+    public static net.minecraft.core.Direction rootDirection(BlockPos origin, BlockPos p, net.minecraft.core.Direction.Axis axis) {
+        if (axis == net.minecraft.core.Direction.Axis.Y || p.getY() != origin.getY()) return null;
+        int dx = p.getX() - origin.getX(), dz = p.getZ() - origin.getZ();
+        if (Math.abs(dx) + Math.abs(dz) != 1) return null;
+        return net.minecraft.core.Direction.fromDelta(dx, 0, dz);
     }
 
     /** Where a tree's wood (with each block's axis) and leaves go, before anything is placed. */

@@ -1,0 +1,8 @@
+{
+  "parent": "mcslime:block/fruit_tree_root",
+  "textures": {
+    "particle": "mcslime:block/pomegranite_log",
+    "root": "mcslime:block/pomegranite_log_root",
+    "end": "mcslime:block/pomegranite_log_top"
+  }
+}

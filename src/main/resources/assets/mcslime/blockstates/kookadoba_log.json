@@ -1,16 +1,61 @@
 {
   "variants": {
-    "axis=x": {
+    "axis=x,root=none": {
       "model": "mcslime:block/kookadoba_log",
       "x": 90,
       "y": 90
     },
-    "axis=y": {
+    "axis=x,root=east": {
+      "model": "mcslime:block/kookadoba_log_root"
+    },
+    "axis=x,root=south": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 90
+    },
+    "axis=x,root=west": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 180
+    },
+    "axis=x,root=north": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 270
+    },
+    "axis=y,root=none": {
       "model": "mcslime:block/kookadoba_log"
     },
-    "axis=z": {
+    "axis=y,root=east": {
+      "model": "mcslime:block/kookadoba_log_root"
+    },
+    "axis=y,root=south": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 90
+    },
+    "axis=y,root=west": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 180
+    },
+    "axis=y,root=north": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 270
+    },
+    "axis=z,root=none": {
       "model": "mcslime:block/kookadoba_log",
       "x": 90
+    },
+    "axis=z,root=east": {
+      "model": "mcslime:block/kookadoba_log_root"
+    },
+    "axis=z,root=south": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 90
+    },
+    "axis=z,root=west": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 180
+    },
+    "axis=z,root=north": {
+      "model": "mcslime:block/kookadoba_log_root",
+      "y": 270
     }
   }
 }

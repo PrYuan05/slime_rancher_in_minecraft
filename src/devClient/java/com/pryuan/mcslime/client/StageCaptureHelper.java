@@ -254,7 +254,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
-            } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
+            } else if ("fruit_trees".equals(CAPTURE_STAGE)
+                    || "fruit_roots".equals(CAPTURE_STAGE)) {   /* fruit_roots: the same row, plus each tree's roots before / after */
                 server.execute(() -> setupFruitTrees(server));   // fruit trees in SR2's shape: a row of species and a row of planted gardens
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioGarden(server));
@@ -572,6 +573,8 @@ public final class StageCaptureHelper {
             tickStageMount(mc, server, t);
         } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
             tickStageFruitTrees(mc, server, t);
+        } else if ("fruit_roots".equals(CAPTURE_STAGE)) {
+            tickStageFruitRoots(mc, server, t);
         } else if ("review_garden".equals(CAPTURE_STAGE)) {
             tickStageGarden(mc, server, t);
         } else if ("review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -1345,8 +1348,8 @@ public final class StageCaptureHelper {
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         var cmd = server.getCommands();
         var src = server.createCommandSourceStack().withSuppressedOutput();
-        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (FT_OZ - 12) + " 64 " + (groundY - 1) + " " + (GARDEN_OZ + 14) + " minecraft:grass_block");
-        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (FT_OZ - 12) + " 64 " + (groundY + 12) + " " + (GARDEN_OZ + 14) + " minecraft:air");
+        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (FT_OZ - 18) + " 64 " + (groundY - 1) + " " + (GARDEN_OZ + 14) + " minecraft:grass_block");
+        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (FT_OZ - 18) + " 64 " + (groundY + 12) + " " + (GARDEN_OZ + 14) + " minecraft:air");
         com.pryuan.mcslime.block.FruitTreeSaplingBlock[] saps = {
                 com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MINT_MANGO_SAPLING.get(),
                 com.pryuan.mcslime.registry.McSlimeBlocks.CUBERRY_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PHASE_LEMON_SAPLING.get(),
@@ -1355,8 +1358,25 @@ public final class StageCaptureHelper {
         FT_SHOTS.clear();
         for (int i = 0; i < saps.length; i++) {   // the row, 8 apart
             BlockPos p = new BlockPos(i * 8, groundY, FT_OZ);
-            saps[i].growTree(level, p, level.getRandom());
+            saps[i].growTree(level, p, "fruit_roots".equals(CAPTURE_STAGE) ? net.minecraft.util.RandomSource.create(i) : level.getRandom());
             FT_SHOTS.add(new double[]{p.getX() + 0.5, p.getY(), p.getZ() + 0.5});
+            if ("fruit_roots".equals(CAPTURE_STAGE)) {
+                // the same tree 12 further north, its roots set back to plain lying logs (as they were before the fix)
+                BlockPos q = p.north(12);
+                saps[i].growTree(level, q, net.minecraft.util.RandomSource.create(i));
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    var st = level.getBlockState(q.relative(d));
+                    if (st.hasProperty(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT))
+                        level.setBlock(q.relative(d), st.setValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT, com.pryuan.mcslime.block.FruitTreeLogBlock.Root.NONE), 2);
+                }
+                // and one more of each where the ground dips away round the trunk (roots must still reach the ground)
+                BlockPos w = p.south(12);
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    level.setBlock(w.below().relative(d), Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(w.below().relative(d).relative(d), Blocks.AIR.defaultBlockState(), 2);
+                }
+                saps[i].growTree(level, w, net.minecraft.util.RandomSource.create(i));
+            }
         }
         // four gardens side by side (beds 1 apart), one tree each in the middle of its bed
         player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
@@ -1384,6 +1404,20 @@ public final class StageCaptureHelper {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
         setCamera(server, x, y, z, yaw, pitch);
+    }
+
+    /** Each tree's foot from low and angled: before (12 north, plain logs), after, after on dipping ground (12 south). */
+    private static void tickStageFruitRoots(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) setTime(server, 6000);
+        if (t < 20) return;
+        int k = (t - 20) / 30, at = (t - 20) % 30, n = FT_SHOTS.size();
+        String[] kinds = {"before", "after", "dip"};
+        if (k < n * 3) {
+            double[] s = FT_SHOTS.get(k / 3);
+            double z = s[2] + (k % 3 == 0 ? -12 : k % 3 == 2 ? 12 : 0);
+            if (at == 0) ftAim(server, s[0] + 2.4, s[1] + 1.1, z + 2.9, s[0], s[1] + 0.2, z);
+            if (at == 26) grab(mc, String.format("fruit_roots_%d_%s.png", k / 3 + 1, kinds[k % 3]));
+        } else if (k == n * 3 && at == 0) mc.stop();
     }
 
     private static void tickStageFruitTrees(Minecraft mc, IntegratedServer server, int t) {
