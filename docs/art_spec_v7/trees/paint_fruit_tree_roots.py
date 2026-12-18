@@ -18,10 +18,9 @@ def shade(c, k):
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
 # per row: how many steps lighter (+) or darker (-) the bark is drawn there
-BANDS = [-1, 0, 1, 1, 0, -1,      # top face: bright middle, one step down at both sides
-         1, 0, 0, -1, -2,         # flare flank: light edge on top, shade below
-         1, 0, -1, -2,            # root flank: light edge, then down into shade
-         -3]                      # underside
+BANDS = [-1, 0, 1, 1, 1, 1, 0, -1,   # rows 0-7, tops: bright middle, a step down at both edges (a 4/6/8 wide top takes the middle rows)
+         1, 0, 0, -1, -2,              # rows 8-12, sides of the thick foot: light edge on top, down into shade
+         1, 0, -2]                     # rows 13-15, sides of the thin part and the tip
 
 def paint(species):
     bark = Image.open(os.path.join(ROOT, species + '_log.png')).convert('RGBA')

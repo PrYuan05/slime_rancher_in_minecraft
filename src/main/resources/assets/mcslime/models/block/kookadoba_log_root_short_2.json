@@ -1,5 +1,5 @@
 {
-  "parent": "mcslime:block/fruit_tree_root",
+  "parent": "mcslime:block/fruit_tree_root_normal_short_2",
   "textures": {
     "particle": "mcslime:block/kookadoba_log",
     "root": "mcslime:block/kookadoba_log_root",

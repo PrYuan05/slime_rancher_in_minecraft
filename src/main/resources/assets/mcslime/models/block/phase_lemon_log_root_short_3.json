@@ -1,5 +1,5 @@
 {
-  "parent": "mcslime:block/fruit_tree_root",
+  "parent": "mcslime:block/fruit_tree_root_slender_short_3",
   "textures": {
     "particle": "mcslime:block/phase_lemon_log",
     "root": "mcslime:block/phase_lemon_log_root",

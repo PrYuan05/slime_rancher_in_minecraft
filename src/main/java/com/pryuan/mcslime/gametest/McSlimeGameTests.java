@@ -3211,13 +3211,19 @@ public final class McSlimeGameTests {
                 if (!(st.getBlock() instanceof com.pryuan.mcslime.block.FruitTreeLogBlock)) continue;
                 roots++;
                 String tag = holder.getId().getPath() + " root " + d.getName();
-                if (st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT) != com.pryuan.mcslime.block.FruitTreeLogBlock.Root.of(d))
-                    bad.append(tag).append(": not a root pointing away (").append(st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT)).append("); ");
+                var root = st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT);
+                if (root == com.pryuan.mcslime.block.FruitTreeLogBlock.Root.NONE || root.side() != d)
+                    bad.append(tag).append(": not a root pointing away (").append(root).append("); ");
+                else {   // where its tip runs in, the ground is there too
+                    BlockPos tip = helper.relativePos(new com.pryuan.mcslime.block.FruitTreeSaplingBlock.RootSpec(root,
+                            st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.LONG)).tipCell(helper.absolutePos(sap)));
+                    if (helper.getBlockState(tip.below()).isAir()) bad.append(tag).append(": air under its tip; ");
+                }
                 if (!(helper.getBlockState(p.relative(d.getOpposite())).getBlock() instanceof com.pryuan.mcslime.block.FruitTreeLogBlock))
                     bad.append(tag).append(": no trunk next to it; ");
                 if (helper.getBlockState(p.below()).isAir()) bad.append(tag).append(": air under it; ");
             }
-            if (roots == 0) bad.append(holder.getId().getPath()).append(": no roots; ");
+            if (roots < 2 || roots > 4) bad.append(holder.getId().getPath()).append(": ").append(roots).append(" roots; ");
         }
         if (bad.length() > 0) helper.fail(bad.toString());
         else helper.succeed();

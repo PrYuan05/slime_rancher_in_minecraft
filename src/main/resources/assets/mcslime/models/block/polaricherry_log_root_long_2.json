@@ -1,5 +1,5 @@
 {
-  "parent": "mcslime:block/fruit_tree_root",
+  "parent": "mcslime:block/fruit_tree_root_normal_long_2",
   "textures": {
     "particle": "mcslime:block/polaricherry_log",
     "root": "mcslime:block/polaricherry_log_root",

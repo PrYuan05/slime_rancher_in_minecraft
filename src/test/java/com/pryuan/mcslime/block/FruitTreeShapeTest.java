@@ -52,21 +52,30 @@ class FruitTreeShapeTest {
      */
     @Test
     void everyRootTouchesTheTrunk() {
+        int turned = 0, trees = 0;
         for (FruitTreeSaplingBlock.TreeShape shape : FruitTreeSaplingBlock.TreeShape.values()) {
             if (shape == FruitTreeSaplingBlock.TreeShape.KOOKADOBA) continue;
-            var plan = FruitTreeSaplingBlock.planTree(shape, BlockPos.ZERO, RandomSource.create(0));
-            int roots = 0;
-            for (var e : plan.wood().entrySet()) {
-                BlockPos p = e.getKey();
-                if (p.getY() != 0 || e.getValue() == net.minecraft.core.Direction.Axis.Y) continue;
-                var out = FruitTreeSaplingBlock.rootDirection(BlockPos.ZERO, p, e.getValue());
-                assertTrue(out != null, shape + ": lying log at " + p + " is not beside the trunk's foot");
-                assertTrue(plan.wood().get(p.relative(out.getOpposite())) == net.minecraft.core.Direction.Axis.Y,
-                        shape + ": root at " + p + " has no upright trunk beside it");
-                roots++;
+            for (int i = 0; i < 20; i++) {
+                BlockPos origin = new BlockPos(i * 37, 64, i * -53);
+                var plan = FruitTreeSaplingBlock.planTree(shape, origin, RandomSource.create(i));
+                String tag = shape + " at " + origin;
+                // no lying log on the ground but the planned roots (the old cross is gone)
+                for (var e : plan.wood().entrySet())
+                    if (e.getKey().getY() == origin.getY() && e.getValue() != net.minecraft.core.Direction.Axis.Y)
+                        assertTrue(plan.roots().containsKey(e.getKey()), tag + ": lying log at " + e.getKey() + " is not a root");
+                assertTrue(plan.roots().size() >= 2 && plan.roots().size() <= 4, tag + ": " + plan.roots().size() + " roots");
+                for (var e : plan.roots().entrySet()) {
+                    BlockPos trunk = e.getKey().relative(e.getValue().heading().side().getOpposite());
+                    assertTrue(trunk.equals(origin) && plan.wood().get(trunk) == net.minecraft.core.Direction.Axis.Y,
+                            tag + ": root at " + e.getKey() + " is not beside the trunk's foot");
+                    if (e.getValue().heading().ordinal() % 4 != 2) turned++;   // not straight out
+                }
+                // the same tree every time it is planned there
+                assertTrue(plan.roots().equals(FruitTreeSaplingBlock.planRoots(shape, origin)), tag + ": roots differ between plans");
+                trees++;
             }
-            assertTrue(roots > 0, shape + ": no roots");
         }
+        assertTrue(turned > trees, "roots should mostly point off the four straight sides, " + turned + " turned in " + trees + " trees");
     }
 
     private static String render(FruitTreeSaplingBlock.TreeShape shape, FruitTreeSaplingBlock.Plan plan) {

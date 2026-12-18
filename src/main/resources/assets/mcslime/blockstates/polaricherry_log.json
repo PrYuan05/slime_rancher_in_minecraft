@@ -1,60 +1,387 @@
 {
   "variants": {
-    "axis=x,root=none": {
+    "axis=x,long=false,root=none": {
       "model": "mcslime:block/polaricherry_log",
       "x": 90,
       "y": 90
     },
-    "axis=x,root=east": {
-      "model": "mcslime:block/polaricherry_log_root"
+    "axis=x,long=false,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_short_0"
     },
-    "axis=x,root=south": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=x,long=false,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_short_1"
+    },
+    "axis=x,long=false,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_short_2"
+    },
+    "axis=x,long=false,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_short_3"
+    },
+    "axis=x,long=false,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 90
     },
-    "axis=x,root=west": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=x,long=false,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 90
+    },
+    "axis=x,long=false,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 90
+    },
+    "axis=x,long=false,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 90
+    },
+    "axis=x,long=false,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 180
     },
-    "axis=x,root=north": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=x,long=false,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 180
+    },
+    "axis=x,long=false,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 180
+    },
+    "axis=x,long=false,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 180
+    },
+    "axis=x,long=false,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 270
     },
-    "axis=y,root=none": {
+    "axis=x,long=false,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 270
+    },
+    "axis=x,long=false,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 270
+    },
+    "axis=x,long=false,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 270
+    },
+    "axis=x,long=true,root=none": {
+      "model": "mcslime:block/polaricherry_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,long=true,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_long_0"
+    },
+    "axis=x,long=true,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_long_1"
+    },
+    "axis=x,long=true,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_long_2"
+    },
+    "axis=x,long=true,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_long_3"
+    },
+    "axis=x,long=true,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 90
+    },
+    "axis=x,long=true,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 90
+    },
+    "axis=x,long=true,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 90
+    },
+    "axis=x,long=true,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 90
+    },
+    "axis=x,long=true,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 180
+    },
+    "axis=x,long=true,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 180
+    },
+    "axis=x,long=true,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 180
+    },
+    "axis=x,long=true,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 180
+    },
+    "axis=x,long=true,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 270
+    },
+    "axis=x,long=true,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 270
+    },
+    "axis=x,long=true,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 270
+    },
+    "axis=x,long=true,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 270
+    },
+    "axis=y,long=false,root=none": {
       "model": "mcslime:block/polaricherry_log"
     },
-    "axis=y,root=east": {
-      "model": "mcslime:block/polaricherry_log_root"
+    "axis=y,long=false,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_short_0"
     },
-    "axis=y,root=south": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=y,long=false,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_short_1"
+    },
+    "axis=y,long=false,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_short_2"
+    },
+    "axis=y,long=false,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_short_3"
+    },
+    "axis=y,long=false,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 90
     },
-    "axis=y,root=west": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=y,long=false,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 90
+    },
+    "axis=y,long=false,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 90
+    },
+    "axis=y,long=false,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 90
+    },
+    "axis=y,long=false,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 180
     },
-    "axis=y,root=north": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=y,long=false,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 180
+    },
+    "axis=y,long=false,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 180
+    },
+    "axis=y,long=false,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 180
+    },
+    "axis=y,long=false,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 270
     },
-    "axis=z,root=none": {
+    "axis=y,long=false,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 270
+    },
+    "axis=y,long=false,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 270
+    },
+    "axis=y,long=false,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 270
+    },
+    "axis=y,long=true,root=none": {
+      "model": "mcslime:block/polaricherry_log"
+    },
+    "axis=y,long=true,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_long_0"
+    },
+    "axis=y,long=true,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_long_1"
+    },
+    "axis=y,long=true,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_long_2"
+    },
+    "axis=y,long=true,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_long_3"
+    },
+    "axis=y,long=true,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 90
+    },
+    "axis=y,long=true,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 90
+    },
+    "axis=y,long=true,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 90
+    },
+    "axis=y,long=true,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 90
+    },
+    "axis=y,long=true,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 180
+    },
+    "axis=y,long=true,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 180
+    },
+    "axis=y,long=true,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 180
+    },
+    "axis=y,long=true,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 180
+    },
+    "axis=y,long=true,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 270
+    },
+    "axis=y,long=true,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 270
+    },
+    "axis=y,long=true,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 270
+    },
+    "axis=y,long=true,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 270
+    },
+    "axis=z,long=false,root=none": {
       "model": "mcslime:block/polaricherry_log",
       "x": 90
     },
-    "axis=z,root=east": {
-      "model": "mcslime:block/polaricherry_log_root"
+    "axis=z,long=false,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_short_0"
     },
-    "axis=z,root=south": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=z,long=false,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_short_1"
+    },
+    "axis=z,long=false,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_short_2"
+    },
+    "axis=z,long=false,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_short_3"
+    },
+    "axis=z,long=false,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 90
     },
-    "axis=z,root=west": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=z,long=false,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 90
+    },
+    "axis=z,long=false,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 90
+    },
+    "axis=z,long=false,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 90
+    },
+    "axis=z,long=false,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
       "y": 180
     },
-    "axis=z,root=north": {
-      "model": "mcslime:block/polaricherry_log_root",
+    "axis=z,long=false,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 180
+    },
+    "axis=z,long=false,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 180
+    },
+    "axis=z,long=false,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 180
+    },
+    "axis=z,long=false,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_short_0",
+      "y": 270
+    },
+    "axis=z,long=false,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_short_1",
+      "y": 270
+    },
+    "axis=z,long=false,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_short_2",
+      "y": 270
+    },
+    "axis=z,long=false,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_short_3",
+      "y": 270
+    },
+    "axis=z,long=true,root=none": {
+      "model": "mcslime:block/polaricherry_log",
+      "x": 90
+    },
+    "axis=z,long=true,root=h0": {
+      "model": "mcslime:block/polaricherry_log_root_long_0"
+    },
+    "axis=z,long=true,root=h1": {
+      "model": "mcslime:block/polaricherry_log_root_long_1"
+    },
+    "axis=z,long=true,root=h2": {
+      "model": "mcslime:block/polaricherry_log_root_long_2"
+    },
+    "axis=z,long=true,root=h3": {
+      "model": "mcslime:block/polaricherry_log_root_long_3"
+    },
+    "axis=z,long=true,root=h4": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 90
+    },
+    "axis=z,long=true,root=h5": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 90
+    },
+    "axis=z,long=true,root=h6": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 90
+    },
+    "axis=z,long=true,root=h7": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 90
+    },
+    "axis=z,long=true,root=h8": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 180
+    },
+    "axis=z,long=true,root=h9": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 180
+    },
+    "axis=z,long=true,root=h10": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 180
+    },
+    "axis=z,long=true,root=h11": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
+      "y": 180
+    },
+    "axis=z,long=true,root=h12": {
+      "model": "mcslime:block/polaricherry_log_root_long_0",
+      "y": 270
+    },
+    "axis=z,long=true,root=h13": {
+      "model": "mcslime:block/polaricherry_log_root_long_1",
+      "y": 270
+    },
+    "axis=z,long=true,root=h14": {
+      "model": "mcslime:block/polaricherry_log_root_long_2",
+      "y": 270
+    },
+    "axis=z,long=true,root=h15": {
+      "model": "mcslime:block/polaricherry_log_root_long_3",
       "y": 270
     }
   }

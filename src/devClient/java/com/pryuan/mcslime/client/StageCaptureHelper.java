@@ -1356,6 +1356,11 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.registry.McSlimeBlocks.POMEGRANITE_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PRICKLE_PEAR_SAPLING.get(),
                 com.pryuan.mcslime.registry.McSlimeBlocks.POLARICHERRY_SAPLING.get()};
         FT_SHOTS.clear();
+        if ("fruit_roots".equals(CAPTURE_STAGE))   // each tree's own patch of grass, cleared above (a fill of the whole row is too big)
+            for (int i = 0; i < saps.length; i++) for (int row = -1; row <= 1; row++)
+                for (int dx = -4; dx <= 4; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = -2; dy <= 9; dy++)
+                    level.setBlock(new BlockPos(i * 8 + dx, groundY + dy, FT_OZ + row * 12 + dz),
+                            dy < 0 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         for (int i = 0; i < saps.length; i++) {   // the row, 8 apart
             BlockPos p = new BlockPos(i * 8, groundY, FT_OZ);
             saps[i].growTree(level, p, "fruit_roots".equals(CAPTURE_STAGE) ? net.minecraft.util.RandomSource.create(i) : level.getRandom());
@@ -1415,7 +1420,7 @@ public final class StageCaptureHelper {
         if (k < n * 3) {
             double[] s = FT_SHOTS.get(k / 3);
             double z = s[2] + (k % 3 == 0 ? -12 : k % 3 == 2 ? 12 : 0);
-            if (at == 0) ftAim(server, s[0] + 2.4, s[1] + 1.1, z + 2.9, s[0], s[1] + 0.2, z);
+            if (at == 0) ftAim(server, s[0] + 3.6, s[1] + 3.0, z + 5.6, s[0], s[1] + 0.6, z);
             if (at == 26) grab(mc, String.format("fruit_roots_%d_%s.png", k / 3 + 1, kinds[k % 3]));
         } else if (k == n * 3 && at == 0) mc.stop();
     }
