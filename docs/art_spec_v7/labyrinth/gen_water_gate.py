@@ -38,9 +38,11 @@ LIGHT_UP = (2 ** -0.5, 2 ** -0.5)
 
 
 def tile(k, uv=None):
-    """色階圖第 k 格裡的 UV：給 uv（0..16 的自動 UV）就縮成 1/4 放進格子；不給就取格子左上角那一個 texel（單色）。"""
+    """色階圖第 k 格裡的 UV：給 uv（0..16 的自動 UV）就縮成 1/4 放進格子；不給就取第 k+8 格（整格單色）正中一個 texel。"""
+    if uv is None:
+        tu, tv = ((k + 8) % 4) * 4, ((k + 8) // 4) * 4
+        return [tu + 1.75, tv + 1.75, tu + 2.0, tv + 2.0]
     tu, tv = (k % 4) * 4, (k // 4) * 4
-    if uv is None: return [tu, tv, tu + 0.25, tv + 0.25]
     return [round(tu + uv[0] / 4, 4), round(tv + uv[1] / 4, 4), round(tu + uv[2] / 4, 4), round(tv + uv[3] / 4, 4)]
 
 
@@ -189,10 +191,12 @@ def elements(boxes, tex, L=LIGHT_UP):
                         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
                         faces = {'north': {'uv': tile(box[8] if len(box) > 8 else LIGHT), 'texture': '#b'},
                                  'south': {'uv': tile(MID), 'texture': '#b'}}
-                        for k, (nx, ny) in FACE_N.items():
-                            faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L), uvs[k]), 'texture': '#b'}
-                    else:                                               # 填塊：正面、背面都是平的單色（明暗只畫在側面）
-                        faces = {k: {'uv': tile(DARK, v), 'texture': '#b'} for k, v in uvs.items()}
+                        for k, (nx, ny) in FACE_N.items():   # 不轉的側面會和填塊的側面同一平面：取單色（見下）
+                            faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L), uvs[k] if ang else None), 'texture': '#b'}
+                    else:                                               # 填塊：正面、背面都是平的單色
+                        # 側面和不轉的斜條側面常在同一平面上重疊（填塊的邊和條的邊對齊），兩邊都取同一個朝向的單色
+                        # （skill G-2：共平面重疊只能是同一張單色），不再是暗面拉絲
+                        faces = {k: {'uv': tile(side_tone(n, L)), 'texture': '#b'} for k, n in FACE_N.items()}
                         faces['north'] = {'uv': tile(MID), 'texture': '#b'}
                         faces['south'] = {'uv': tile(MID), 'texture': '#b'}
                     e = {'from': f, 'to': t, 'faces': faces}
@@ -300,7 +304,7 @@ def collar_bars():
 
 def write_boxes(name, boxes, tex, L=LIGHT_UP):
     els = elements(boxes, tex, L)
-    json.dump({'textures': {'particle': TONES_TEX, 'b': TONES_TEX},
+    json.dump({'ambientocclusion': False, 'textures': {'particle': TONES_TEX, 'b': TONES_TEX},
                'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
     return len(els)
 
@@ -309,7 +313,7 @@ def write(name, m, z0, z1, tex, cx, y_base, cell=None):
     cell = cell or CELL
     boxes = [(i0 * cell - cx, j0 * cell + y_base, z0, i1 * cell - cx, j1 * cell + y_base, z1) for i0, j0, i1, j1 in rects(m)]
     els = elements(boxes, tex)
-    json.dump({'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
+    json.dump({'ambientocclusion': False, 'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
                'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
     return len(els)
 
