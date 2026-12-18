@@ -1,196 +1,260 @@
 {
  "variants": {
   "axis=x,part=0,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_0"
+   "model": "mcslime:block/pipe_fitting/flange_zn_3",
+   "y": 270
   },
   "axis=x,part=1,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_1"
+   "model": "mcslime:block/pipe_fitting/flange_zn_7",
+   "y": 270
   },
   "axis=x,part=2,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_2"
+   "model": "mcslime:block/pipe_fitting/flange_zn_11",
+   "y": 270
   },
   "axis=x,part=3,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_3"
+   "model": "mcslime:block/pipe_fitting/flange_zn_15",
+   "y": 270
   },
   "axis=x,part=4,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_4"
+   "model": "mcslime:block/pipe_fitting/flange_zn_2",
+   "y": 270
   },
   "axis=x,part=5,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_5"
+   "model": "mcslime:block/pipe_fitting/flange_zn_6",
+   "y": 270
   },
   "axis=x,part=6,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_6"
+   "model": "mcslime:block/pipe_fitting/flange_zn_10",
+   "y": 270
   },
   "axis=x,part=7,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_7"
+   "model": "mcslime:block/pipe_fitting/flange_zn_14",
+   "y": 270
   },
   "axis=x,part=8,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_8"
+   "model": "mcslime:block/pipe_fitting/flange_zn_1",
+   "y": 270
   },
   "axis=x,part=9,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_9"
+   "model": "mcslime:block/pipe_fitting/flange_zn_5",
+   "y": 270
   },
   "axis=x,part=10,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_10"
+   "model": "mcslime:block/pipe_fitting/flange_zn_9",
+   "y": 270
   },
   "axis=x,part=11,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_11"
+   "model": "mcslime:block/pipe_fitting/flange_zn_13",
+   "y": 270
   },
   "axis=x,part=12,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_12"
+   "model": "mcslime:block/pipe_fitting/flange_zn_0",
+   "y": 270
   },
   "axis=x,part=13,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_13"
+   "model": "mcslime:block/pipe_fitting/flange_zn_4",
+   "y": 270
   },
   "axis=x,part=14,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_14"
+   "model": "mcslime:block/pipe_fitting/flange_zn_8",
+   "y": 270
   },
   "axis=x,part=15,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_xn_15"
+   "model": "mcslime:block/pipe_fitting/flange_zn_12",
+   "y": 270
   },
   "axis=x,part=0,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_0"
+   "model": "mcslime:block/pipe_fitting/flange_zn_0",
+   "y": 90
   },
   "axis=x,part=1,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_1"
+   "model": "mcslime:block/pipe_fitting/flange_zn_4",
+   "y": 90
   },
   "axis=x,part=2,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_2"
+   "model": "mcslime:block/pipe_fitting/flange_zn_8",
+   "y": 90
   },
   "axis=x,part=3,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_3"
+   "model": "mcslime:block/pipe_fitting/flange_zn_12",
+   "y": 90
   },
   "axis=x,part=4,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_4"
+   "model": "mcslime:block/pipe_fitting/flange_zn_1",
+   "y": 90
   },
   "axis=x,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_5"
+   "model": "mcslime:block/pipe_fitting/flange_zn_5",
+   "y": 90
   },
   "axis=x,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_6"
+   "model": "mcslime:block/pipe_fitting/flange_zn_9",
+   "y": 90
   },
   "axis=x,part=7,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_7"
+   "model": "mcslime:block/pipe_fitting/flange_zn_13",
+   "y": 90
   },
   "axis=x,part=8,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_8"
+   "model": "mcslime:block/pipe_fitting/flange_zn_2",
+   "y": 90
   },
   "axis=x,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_9"
+   "model": "mcslime:block/pipe_fitting/flange_zn_6",
+   "y": 90
   },
   "axis=x,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_10"
+   "model": "mcslime:block/pipe_fitting/flange_zn_10",
+   "y": 90
   },
   "axis=x,part=11,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_11"
+   "model": "mcslime:block/pipe_fitting/flange_zn_14",
+   "y": 90
   },
   "axis=x,part=12,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_12"
+   "model": "mcslime:block/pipe_fitting/flange_zn_3",
+   "y": 90
   },
   "axis=x,part=13,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_13"
+   "model": "mcslime:block/pipe_fitting/flange_zn_7",
+   "y": 90
   },
   "axis=x,part=14,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_14"
+   "model": "mcslime:block/pipe_fitting/flange_zn_11",
+   "y": 90
   },
   "axis=x,part=15,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_xp_15"
+   "model": "mcslime:block/pipe_fitting/flange_zn_15",
+   "y": 90
   },
   "axis=y,part=0,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_0"
+   "model": "mcslime:block/pipe_fitting/flange_zn_12",
+   "x": 90
   },
   "axis=y,part=1,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_1"
+   "model": "mcslime:block/pipe_fitting/flange_zn_13",
+   "x": 90
   },
   "axis=y,part=2,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_2"
+   "model": "mcslime:block/pipe_fitting/flange_zn_14",
+   "x": 90
   },
   "axis=y,part=3,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_3"
+   "model": "mcslime:block/pipe_fitting/flange_zn_15",
+   "x": 90
   },
   "axis=y,part=4,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_4"
+   "model": "mcslime:block/pipe_fitting/flange_zn_8",
+   "x": 90
   },
   "axis=y,part=5,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_5"
+   "model": "mcslime:block/pipe_fitting/flange_zn_9",
+   "x": 90
   },
   "axis=y,part=6,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_6"
+   "model": "mcslime:block/pipe_fitting/flange_zn_10",
+   "x": 90
   },
   "axis=y,part=7,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_7"
+   "model": "mcslime:block/pipe_fitting/flange_zn_11",
+   "x": 90
   },
   "axis=y,part=8,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_8"
+   "model": "mcslime:block/pipe_fitting/flange_zn_4",
+   "x": 90
   },
   "axis=y,part=9,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_9"
+   "model": "mcslime:block/pipe_fitting/flange_zn_5",
+   "x": 90
   },
   "axis=y,part=10,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_10"
+   "model": "mcslime:block/pipe_fitting/flange_zn_6",
+   "x": 90
   },
   "axis=y,part=11,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_11"
+   "model": "mcslime:block/pipe_fitting/flange_zn_7",
+   "x": 90
   },
   "axis=y,part=12,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_12"
+   "model": "mcslime:block/pipe_fitting/flange_zn_0",
+   "x": 90
   },
   "axis=y,part=13,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_13"
+   "model": "mcslime:block/pipe_fitting/flange_zn_1",
+   "x": 90
   },
   "axis=y,part=14,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_14"
+   "model": "mcslime:block/pipe_fitting/flange_zn_2",
+   "x": 90
   },
   "axis=y,part=15,positive=false": {
-   "model": "mcslime:block/pipe_fitting/flange_yn_15"
+   "model": "mcslime:block/pipe_fitting/flange_zn_3",
+   "x": 90
   },
   "axis=y,part=0,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_0"
+   "model": "mcslime:block/pipe_fitting/flange_zn_0",
+   "x": 270
   },
   "axis=y,part=1,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_1"
+   "model": "mcslime:block/pipe_fitting/flange_zn_1",
+   "x": 270
   },
   "axis=y,part=2,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_2"
+   "model": "mcslime:block/pipe_fitting/flange_zn_2",
+   "x": 270
   },
   "axis=y,part=3,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_3"
+   "model": "mcslime:block/pipe_fitting/flange_zn_3",
+   "x": 270
   },
   "axis=y,part=4,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_4"
+   "model": "mcslime:block/pipe_fitting/flange_zn_4",
+   "x": 270
   },
   "axis=y,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_5"
+   "model": "mcslime:block/pipe_fitting/flange_zn_5",
+   "x": 270
   },
   "axis=y,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_6"
+   "model": "mcslime:block/pipe_fitting/flange_zn_6",
+   "x": 270
   },
   "axis=y,part=7,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_7"
+   "model": "mcslime:block/pipe_fitting/flange_zn_7",
+   "x": 270
   },
   "axis=y,part=8,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_8"
+   "model": "mcslime:block/pipe_fitting/flange_zn_8",
+   "x": 270
   },
   "axis=y,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_9"
+   "model": "mcslime:block/pipe_fitting/flange_zn_9",
+   "x": 270
   },
   "axis=y,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_10"
+   "model": "mcslime:block/pipe_fitting/flange_zn_10",
+   "x": 270
   },
   "axis=y,part=11,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_11"
+   "model": "mcslime:block/pipe_fitting/flange_zn_11",
+   "x": 270
   },
   "axis=y,part=12,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_12"
+   "model": "mcslime:block/pipe_fitting/flange_zn_12",
+   "x": 270
   },
   "axis=y,part=13,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_13"
+   "model": "mcslime:block/pipe_fitting/flange_zn_13",
+   "x": 270
   },
   "axis=y,part=14,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_14"
+   "model": "mcslime:block/pipe_fitting/flange_zn_14",
+   "x": 270
   },
   "axis=y,part=15,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_yp_15"
+   "model": "mcslime:block/pipe_fitting/flange_zn_15",
+   "x": 270
   },
   "axis=z,part=0,positive=false": {
    "model": "mcslime:block/pipe_fitting/flange_zn_0"
@@ -241,52 +305,68 @@
    "model": "mcslime:block/pipe_fitting/flange_zn_15"
   },
   "axis=z,part=0,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_0"
+   "model": "mcslime:block/pipe_fitting/flange_zn_3",
+   "y": 180
   },
   "axis=z,part=1,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_1"
+   "model": "mcslime:block/pipe_fitting/flange_zn_2",
+   "y": 180
   },
   "axis=z,part=2,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_2"
+   "model": "mcslime:block/pipe_fitting/flange_zn_1",
+   "y": 180
   },
   "axis=z,part=3,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_3"
+   "model": "mcslime:block/pipe_fitting/flange_zn_0",
+   "y": 180
   },
   "axis=z,part=4,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_4"
+   "model": "mcslime:block/pipe_fitting/flange_zn_7",
+   "y": 180
   },
   "axis=z,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_5"
+   "model": "mcslime:block/pipe_fitting/flange_zn_6",
+   "y": 180
   },
   "axis=z,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_6"
+   "model": "mcslime:block/pipe_fitting/flange_zn_5",
+   "y": 180
   },
   "axis=z,part=7,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_7"
+   "model": "mcslime:block/pipe_fitting/flange_zn_4",
+   "y": 180
   },
   "axis=z,part=8,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_8"
+   "model": "mcslime:block/pipe_fitting/flange_zn_11",
+   "y": 180
   },
   "axis=z,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_9"
+   "model": "mcslime:block/pipe_fitting/flange_zn_10",
+   "y": 180
   },
   "axis=z,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_10"
+   "model": "mcslime:block/pipe_fitting/flange_zn_9",
+   "y": 180
   },
   "axis=z,part=11,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_11"
+   "model": "mcslime:block/pipe_fitting/flange_zn_8",
+   "y": 180
   },
   "axis=z,part=12,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_12"
+   "model": "mcslime:block/pipe_fitting/flange_zn_15",
+   "y": 180
   },
   "axis=z,part=13,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_13"
+   "model": "mcslime:block/pipe_fitting/flange_zn_14",
+   "y": 180
   },
   "axis=z,part=14,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_14"
+   "model": "mcslime:block/pipe_fitting/flange_zn_13",
+   "y": 180
   },
   "axis=z,part=15,positive=true": {
-   "model": "mcslime:block/pipe_fitting/flange_zp_15"
+   "model": "mcslime:block/pipe_fitting/flange_zn_12",
+   "y": 180
   }
  }
 }

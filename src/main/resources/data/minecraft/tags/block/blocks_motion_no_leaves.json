@@ -178,6 +178,8 @@
     "mcslime:labyrinth_pipe",
     "mcslime:labyrinth_pipe_ring",
     "mcslime:labyrinth_pipe_bend",
+    "mcslime:labyrinth_pipe_port",
+    "mcslime:labyrinth_pipe_burst",
     "mcslime:labyrinth_brass_block",
     "mcslime:labyrinth_brass_stairs",
     "mcslime:labyrinth_brass_slab",

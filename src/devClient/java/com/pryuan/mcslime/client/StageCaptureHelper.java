@@ -8233,6 +8233,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
+        SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
@@ -8377,6 +8378,37 @@ public final class StageCaptureHelper {
      * The 2 x 2 pipes' brass fittings (MCSLIME_SHOT_SETS=pipe_fittings): up to three of each kind, each from 6 out on
      * its open side, a little up and aside, at the pipe's centre line, plus one wide view per flanged wall.
      */
+    /**
+     * The brass caps, grates and wall flanges once per kind and direction (MCSLIME_SHOT_SETS=pipe_fit_dirs): from the side
+     * and a little out in front, so the rim's whole round edge shows (coordinator 2026-12-18: the fittings in one direction
+     * had gaps). Named pf_dir_&lt;kind&gt;_&lt;x|y|z&gt;&lt;p|n&gt;.
+     */
+    private static void pipeFittingDirShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5) continue;
+            String dir = "xyz".charAt(f.axis()) + (f.positive() ? "p" : "n");
+            String key = f.kind().name().toLowerCase() + "_" + dir;
+            if (!seen.add(key)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            double[] eye = c.clone();
+            eye[f.axis()] += f.positive() ? 2.2 : -2.2;
+            int aside = f.axis() == 1 ? 0 : (cross[0] == 1 ? cross[1] : cross[0]);
+            eye[aside] += 3.2;
+            if (f.axis() != 1) eye[1] += 0.8; else eye[2] += 1.0;
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add("pf_dir_" + key);
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] pf_dir_{} at {}", key, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void pipeFittingShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
@@ -8459,6 +8491,10 @@ public final class StageCaptureHelper {
                 else { sq[cross] += 4.0; sq[1] += 1.2; }
                 shots.add(lookAt(sq[0], sq[1], sq[2], c[0], c[1], c[2]));
                 names.add(name + "_square");
+                double[] far = c.clone();   // and from about 9 blocks off along the pipe, to see it still reads as metal
+                far[ax] += 8.0; far[cross] += 3.5; far[1] += 2.0;
+                shots.add(lookAt(far[0], far[1], far[2], c[0], c[1], c[2]));
+                names.add(name + "_far");
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_X] {} at {}", name, java.util.Arrays.toString(c));
         }

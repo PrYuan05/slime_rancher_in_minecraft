@@ -4,9 +4,17 @@
   "t": "mcslime:block/labyrinth_pipe_fitting",
   "l": "mcslime:block/labyrinth_pipe_fitting_light",
   "d": "mcslime:block/labyrinth_pipe_fitting_dark",
+  "B": "mcslime:block/labyrinth_pipe_fitting_bright",
   "p": "mcslime:block/labyrinth_pipe",
   "w": "mcslime:block/labyrinth_pipe_port_water",
   "g": "mcslime:block/labyrinth_pipe_port_glass",
+  "f_cap_rim": "mcslime:block/labyrinth_pipe_face_cap_rim",
+  "f_cap_body": "mcslime:block/labyrinth_pipe_face_cap_body",
+  "f_cap_boss": "mcslime:block/labyrinth_pipe_face_cap_boss",
+  "f_grate_rim": "mcslime:block/labyrinth_pipe_face_grate_rim",
+  "f_flange_collar": "mcslime:block/labyrinth_pipe_face_flange_collar",
+  "f_flange_disc": "mcslime:block/labyrinth_pipe_face_flange_disc",
+  "f_flange_rim": "mcslime:block/labyrinth_pipe_face_flange_rim",
   "particle": "mcslime:block/labyrinth_pipe_fitting"
  },
  "elements": [
@@ -29,7 +37,7 @@
       7.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "south": {
      "uv": [
@@ -38,7 +46,7 @@
       7.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "east": {
      "uv": [
@@ -47,7 +55,7 @@
       4.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "west": {
      "uv": [
@@ -56,7 +64,7 @@
       4.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "up": {
      "uv": [
@@ -65,7 +73,7 @@
       7.0,
       4.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "down": {
      "uv": [
@@ -74,7 +82,7 @@
       7.0,
       4.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     }
    },
    "rotation": {
@@ -106,7 +114,7 @@
       7.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "south": {
      "uv": [
@@ -115,7 +123,7 @@
       7.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "east": {
      "uv": [
@@ -124,7 +132,7 @@
       6.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "west": {
      "uv": [
@@ -133,7 +141,7 @@
       6.0,
       3.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "up": {
      "uv": [
@@ -142,7 +150,7 @@
       7.0,
       6.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     },
     "down": {
      "uv": [
@@ -151,7 +159,7 @@
       7.0,
       6.0
      ],
-     "texture": "#t"
+     "texture": "#d"
     }
    },
    "rotation": {

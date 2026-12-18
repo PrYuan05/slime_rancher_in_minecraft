@@ -1,13 +1,16 @@
 {
  "variants": {
   "axis=x,corner=0,section=first": {
-   "model": "mcslime:block/pipe_fitting/port_x_0_first"
+   "model": "mcslime:block/pipe_fitting/port_z_0_last",
+   "y": 90
   },
   "axis=x,corner=0,section=mid": {
-   "model": "mcslime:block/pipe_fitting/port_x_0_mid"
+   "model": "mcslime:block/pipe_fitting/port_z_0_mid",
+   "y": 90
   },
   "axis=x,corner=0,section=last": {
-   "model": "mcslime:block/pipe_fitting/port_x_0_last"
+   "model": "mcslime:block/pipe_fitting/port_z_0_first",
+   "y": 90
   },
   "axis=x,corner=1,section=first": {
    "model": "mcslime:block/labyrinth_pipe",
@@ -22,13 +25,16 @@
    "y": 270
   },
   "axis=x,corner=2,section=first": {
-   "model": "mcslime:block/pipe_fitting/port_x_2_first"
+   "model": "mcslime:block/pipe_fitting/port_z_1_last",
+   "y": 90
   },
   "axis=x,corner=2,section=mid": {
-   "model": "mcslime:block/pipe_fitting/port_x_2_mid"
+   "model": "mcslime:block/pipe_fitting/port_z_1_mid",
+   "y": 90
   },
   "axis=x,corner=2,section=last": {
-   "model": "mcslime:block/pipe_fitting/port_x_2_last"
+   "model": "mcslime:block/pipe_fitting/port_z_1_first",
+   "y": 90
   },
   "axis=x,corner=3,section=first": {
    "model": "mcslime:block/labyrinth_pipe",
