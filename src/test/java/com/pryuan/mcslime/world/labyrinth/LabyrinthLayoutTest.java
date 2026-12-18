@@ -1123,10 +1123,10 @@ class LabyrinthLayoutTest {
             int fx = -v.facing().dx, fz = -v.facing().dz, px = -fz, pz = fx, F = v.floor(), a0 = 3 + v.wall(), a1 = a0 + 10;
             java.util.function.BiFunction<Integer, Integer, int[]> at = (u, w) -> new int[]{v.x() + u * fx + w * px, v.z() + u * fz + w * pz};
             int doors = 0;
-            // one picture over the 5 x 6 arch in front of the gate wall
+            // one picture over the 5 x 6 arch, set into the gate wall behind the arch of voussoirs
             for (int w = -2; w <= 2; w++) for (int h = 1; h <= 6; h++) {
                 if ((h <= 4 ? Math.abs(w) : Math.hypot(w, h - 4)) > 2.5) continue;
-                int[] c = at.apply(0, w);
+                int[] c = at.apply(1, w);
                 int hh = h;
                 assertTrue(l.mechs().stream().anyMatch(m -> m.kind() == LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.x() == c[0] && m.z() == c[1]
                         && m.y() == F + hh && m.id().equals(v.gate()) && m.count() == v.count() && m.data() != null && m.data().startsWith("vault:")),
@@ -1790,7 +1790,7 @@ class LabyrinthLayoutTest {
                     || LabyrinthLayout.STRAND_SUNDIALS.contains(m.id())
                     || LabyrinthLayout.SHADOW_VAULTS.stream().anyMatch(v -> v.gate().equals(m.id())), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
-            assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
+            assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain " + m);
         }
     }
 
