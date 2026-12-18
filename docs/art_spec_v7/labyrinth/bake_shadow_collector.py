@@ -126,6 +126,51 @@ def main():
         assert a.shape == ref.shape and np.array_equal(a, ref), f'{name}: the stone atlas differs from fill_0'
     Image.fromarray(ref, 'RGBA').save(ROOT / f'textures/block/{TEX}.png')
     print('baked', len(NAMES), 'models into', TEX, ref.shape[1], 'x', ref.shape[0])
+    print('preview', preview_full())
+
+
+def preview_full(name='fill_3'):
+    """整個模型（黃銅、錶盤、進料口也畫）的預覽：每一面照模型裡的貼圖和 UV 取色，6 個角度加石材貼圖的 UV 展開。"""
+    from PIL import ImageDraw
+    model = json.loads((MD / f'{name}.json').read_text(encoding='utf-8'))
+    cubes = sb.parse_mc_model(model)
+    rects, W, H = sb.pack_unique_uvs(cubes, ppm=4.0, pad=1)
+    cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
+    cache = {}
+    for r in rects:
+        fc = model['elements'][r.cube.idx]['faces'][r.face]
+        k = fc['texture']
+        while k.startswith('#'): k = model['textures'][k[1:]]
+        if k not in cache:
+            cache[k] = np.asarray(Image.open(ROOT / f'textures/{k.split(":")[1]}.png').convert('RGBA'), np.float32) / 255
+        T = cache[k]; th, tw = T.shape[:2]
+        u0, v0, u1, v1 = fc['uv']
+        jj, ii = np.mgrid[0:r.ph, 0:r.pw]
+        tx = np.clip(((u0 + (u1 - u0) * (ii + .5) / r.pw) / 16 * tw).astype(int), 0, tw - 1)
+        ty = np.clip(((v0 + (v1 - v0) * (jj + .5) / r.ph) / 16 * th).astype(int), 0, th - 1)
+        cv.rgba[r.py:r.py + r.ph, r.px:r.px + r.pw] = T[ty, tx]
+    views = [('正面 north', (0, 0.15, -1)), ('左前 3/4', (-1, 0.5, -1)), ('側面 west', (-1, 0.05, 0)),
+             ('左後斜角（使用者截圖的角度）', (-1, 0.45, 0.6)), ('頂視 top', (0, 1, 0.0001)), ('低角度看鼓座和罩子的接縫', (-1, 0.12, 0.25))]
+    tiles = [(t, sb.render_view(cv, d, px_per_unit=6, center=(8.0, 6.0, 8.0), span=52.0)) for t, d in views]
+    tw = tiles[0][1].width
+    atlas = Image.open(ROOT / f'textures/block/{TEX}.png').convert('RGBA')
+    k = 3
+    uv = Image.new('RGB', (atlas.width * k, atlas.height * k), (30, 30, 34))
+    big = atlas.resize((atlas.width * k, atlas.height * k), Image.NEAREST)
+    uv.paste(big, (0, 0), big)
+    sheet = Image.new('RGB', (tw * 3 + uv.width + 40, max(tw * 2 + 60, uv.height + 40)), (20, 20, 24))
+    d = ImageDraw.Draw(sheet)
+    from PIL import ImageFont
+    try: font = ImageFont.truetype('C:/Windows/Fonts/msjh.ttc', 15)
+    except OSError: font = None
+    d.text((10, 4), f'shadow_plort_collector/{name}：整個模型（工法 H 石材 + 黃銅、錶盤、進料口）', fill=(230, 230, 230), font=font)
+    for i, (t, im) in enumerate(tiles):
+        x, y = 10 + (i % 3) * tw, 24 + (i // 3) * (tw + 14)
+        sheet.paste(im, (x, y)); d.text((x + 4, y + 2), t, fill=(240, 240, 120), font=font)
+    sheet.paste(uv, (tw * 3 + 30, 24)); d.text((tw * 3 + 30, 8), f'{TEX}.png（{atlas.width}x{atlas.height}，每塊一面、不重疊）', fill=(240, 240, 120), font=font)
+    out = REPO / 'build/previews/shadow_collector_H_full.png'
+    sheet.save(out)
+    return out
 
 
 if __name__ == '__main__':
