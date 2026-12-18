@@ -201,7 +201,7 @@ def boxes(L, off=(0, 0, 0)):
         p0, p1, t = b[:3]
         a, top, bottom = (b[3], b[4], b[5]) if len(b) > 3 else (0.0, True, True)
         tone = tones_for(t, b[6]) if len(b) > 6 else tones_for(t) if len(b) > 3 else tones_for(t, MID)
-        out += elements(p0, p1, tone, None, off, a, top, bottom, flat=len(b) > 3 and (a != 0.0 or p1[0] - p0[0] > 4))
+        out += elements(p0, p1, tone, None, off, a, top, bottom, flat=len(b) > 3)   # 圓的每一層（含 0 度那兩條）頂底面都單色
     return out
 
 
