@@ -232,6 +232,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Twin pink + blue side by side
             } else if ("trait_stone".equals(CAPTURE_STAGE)) {
@@ -460,6 +462,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
+            tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
             tickStageTraitTwin(mc, server, t);
         } else if ("trait_stone".equals(CAPTURE_STAGE)) {
@@ -11426,6 +11430,100 @@ public final class StageCaptureHelper {
             setCamera(server, cam[1][0], cam[1][1], cam[1][2], (float) cam[1][3], (float) cam[1][4]);
         }
         if (local == 280 && cam != null) grab(mc, "er_" + (slot + 1) + "_" + tg[1] + "_wide.png");
+    }
+
+    // 外觀審核 session：閃爍（z-fighting）檢查（MCSLIME_CAPTURE_STAGE=trait_flicker；MCSLIME_AUDIT_ONLY=hyper,gold 指定物種，預設 pink；
+    // MCSLIME_FLICKER_KINDS=slime,largo,gordo 指定形態，預設 slime；Largo 配 Pink，Pink 自己配 Tabby）。
+    // 每隻繞一圈：12 個方位（每 30°，0 = 正面）× 平視 8°／俯視 35° × 近距離／約 8 格，每個機位連拍 3 張，
+    // 鏡頭位置不動、每張之間只轉 0.15°，重疊的面在這麼小的角度差裡就會換色。粒子每 tick 清掉，表情固定平常。
+    // 檔名 flicker_<物種>_<形態>_<near|far>_p<俯角>_y<方位>_f<0..2>.png；分析用 docs/collab/slime_look/review/tools/flicker_check.py。
+    private static final int FLK_YAWS = 12, FLK_POSE = 14, FLK_WARM = 40;
+    private static final float[] FLK_PITCH = {8.0F, 35.0F};
+    private static final float FLK_NUDGE = 0.15F;
+    private static volatile double flkW = 0.75, flkH = 0.75;
+
+    private static void tickStageTraitFlicker(Minecraft mc, IntegratedServer server, int t) {
+        mc.particleEngine.clearParticles();
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        java.util.List<String> want = java.util.Arrays.asList((only == null || only.isBlank() ? "pink" : only).split(","));
+        var all = java.util.Arrays.stream(allSp).filter(x -> want.contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String ke = System.getenv("MCSLIME_FLICKER_KINDS");
+        String[] kinds = (ke == null || ke.isBlank() ? "slime" : ke).split(",");
+        final int poses = FLK_YAWS * FLK_PITCH.length * 2, per = FLK_WARM + poses * FLK_POSE, T0 = 120;
+        if (t == 18) {
+            mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
+            setTime(server, 6000);
+            setCamera(server, 3.0, groundY - 0.75, -0.7, 90.0F, 8.0F);   // 和 trait_look 一樣先轉一圈讓遠處地形載完
+        } else if (t == 50) {
+            setCamera(server, 0.0, groundY - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 80) {
+            setCamera(server, 1.5, groundY - 0.55, 1.5, 135.0F, 20.0F);
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / per, ph = (t - T0) % per;
+        int total = all.length * kinds.length;
+        if (idx >= total) { if (idx == total && ph == 0) mc.stop(); return; }
+        final var sp = all[idx / kinds.length];
+        final String kind = kinds[idx % kinds.length].trim();
+        final double gy = groundY;
+        if (ph > 2) server.execute(() -> {
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
+        });
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                net.minecraft.world.entity.Mob m;
+                if ("largo".equals(kind)) {
+                    var lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                    if (lg != null) { lg.setSpecies(sp); lg.setSecondarySpecies(sp == P ? com.pryuan.mcslime.slime.SlimeSpecies.TABBY : P); lg.setExpression(SlimeExpression.NEUTRAL); }
+                    m = lg;
+                } else if ("gordo".equals(kind)) {
+                    var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (g != null) { g.setSpecies(sp); g.setFedCount(0); }
+                    m = g;
+                } else {
+                    var s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
+                    if (s != null) s.setExpression(SlimeExpression.NEUTRAL);
+                    m = s;
+                }
+                if (m == null) return;
+                m.setPos(0.0, gy, 0.0);
+                m.setNoAi(true);
+                m.setYRot(0.0F); m.setYBodyRot(0.0F); m.setYHeadRot(0.0F);
+                lv.addFreshEntity(m);
+                flkW = m.getBbWidth(); flkH = m.getBbHeight();
+                McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: bb {} x {}", sp.getId(), kind, flkW, flkH);
+            });
+        }
+        int q = ph - FLK_WARM;
+        if (q == -6) flkPose(server, gy, 0, 0);
+        if (q < 0) return;
+        int pose = q / FLK_POSE, k = q % FLK_POSE;
+        if (k == 4 || k == 8 || k == 12) {
+            int f = k / 4 - 1;
+            int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
+            grab(mc, String.format("flicker_%s_%s_%s_p%02d_y%03d_f%d.png", sp.getId(), kind, di == 0 ? "near" : "far",
+                    (int) FLK_PITCH[pi], yi * 360 / FLK_YAWS, f));
+            if (f < 2) flkPose(server, gy, pose, f + 1);
+        } else if (k == 13 && pose + 1 < poses) {
+            flkPose(server, gy, pose + 1, 0);
+        }
+    }
+
+    /** Puts the camera for flicker pose {@code pose}, nudge {@code n}: the eye stays put, only the view turns by n × FLK_NUDGE degrees. */
+    private static void flkPose(IntegratedServer server, double gy, int pose, int n) {
+        int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
+        float yaw = 180.0F + yi * 360.0F / FLK_YAWS, pitch = FLK_PITCH[pi];
+        double w = flkW, h = flkH;
+        double dist = di == 0 ? Math.max(2.2, 1.0 + 2.0 * Math.max(w, h)) : 8.0 + 0.5 * Math.max(w, h);
+        double yr = Math.toRadians(yaw), pr = Math.toRadians(pitch);
+        double lx = -Math.sin(yr) * Math.cos(pr), ly = -Math.sin(pr), lz = Math.cos(yr) * Math.cos(pr);
+        double tx = 0.0, ty = gy + 0.5 * h, tz = 0.0;
+        setCamera(server, tx - dist * lx, ty - dist * ly - 1.62, tz - dist * lz, yaw + n * FLK_NUDGE, pitch);
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
