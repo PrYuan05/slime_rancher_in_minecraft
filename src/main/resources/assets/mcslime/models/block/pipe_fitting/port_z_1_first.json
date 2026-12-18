@@ -9,13 +9,8 @@
   "p": "mcslime:block/labyrinth_pipe",
   "w": "mcslime:block/labyrinth_pipe_port_water",
   "g": "mcslime:block/labyrinth_pipe_port_glass",
-  "f_cap_rim": "mcslime:block/labyrinth_pipe_face_cap_rim",
-  "f_cap_body": "mcslime:block/labyrinth_pipe_face_cap_body",
-  "f_cap_boss": "mcslime:block/labyrinth_pipe_face_cap_boss",
-  "f_grate_rim": "mcslime:block/labyrinth_pipe_face_grate_rim",
-  "f_flange_collar": "mcslime:block/labyrinth_pipe_face_flange_collar",
-  "f_flange_disc": "mcslime:block/labyrinth_pipe_face_flange_disc",
-  "f_flange_rim": "mcslime:block/labyrinth_pipe_face_flange_rim",
+  "F": "mcslime:block/labyrinth_pipe_fitting_flat",
+  "Fd": "mcslime:block/labyrinth_pipe_fitting_flat_dark",
   "particle": "mcslime:block/labyrinth_pipe"
  },
  "elements": [
@@ -31,24 +26,6 @@
     16
    ],
    "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0.75,
-      1.5
-     ],
-     "texture": "#p"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0.75,
-      1.5
-     ],
-     "texture": "#p"
-    },
     "east": {
      "uv": [
       0,
@@ -108,24 +85,6 @@
     16
    ],
    "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0.75,
-      1.5
-     ],
-     "texture": "#p"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0.75,
-      1.5
-     ],
-     "texture": "#p"
-    },
     "east": {
      "uv": [
       0,
@@ -166,34 +125,16 @@
   },
   {
    "from": [
-    3,
+    2,
     7,
     0
    ],
    "to": [
-    11,
+    12,
     11,
     16
    ],
    "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      8.0,
-      4.0
-     ],
-     "texture": "#B"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      8.0,
-      4.0
-     ],
-     "texture": "#B"
-    },
     "east": {
      "uv": [
       0,
@@ -216,7 +157,7 @@
      "uv": [
       0,
       0,
-      8.0,
+      10.0,
       16.0
      ],
      "texture": "#B"
@@ -225,7 +166,7 @@
      "uv": [
       0,
       0,
-      8.0,
+      10.0,
       16.0
      ],
      "texture": "#B"
@@ -254,15 +195,6 @@
    ],
    "faces": {
     "north": {
-     "uv": [
-      0,
-      0,
-      14.0,
-      1.0
-     ],
-     "texture": "#g"
-    },
-    "south": {
      "uv": [
       0,
       0,
@@ -321,24 +253,6 @@
     16
    ],
    "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      11.0,
-      1.0
-     ],
-     "texture": "#w"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      11.0,
-      1.0
-     ],
-     "texture": "#w"
-    },
     "east": {
      "uv": [
       0,
@@ -744,5 +658,6 @@
     }
    }
   }
- ]
+ ],
+ "ambientocclusion": false
 }

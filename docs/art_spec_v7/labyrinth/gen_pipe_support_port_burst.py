@@ -12,6 +12,8 @@
 用法（在 worktree 根目錄）：python -I docs/art_spec_v7/labyrinth/gen_pipe_support_port_burst.py [--preview]
 """
 import json, math, os, sys, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import round16
 
 ROOT = 'src/main/resources/assets/mcslime'
 FIT = 'mcslime:block/labyrinth_pipe_fitting'
@@ -20,9 +22,9 @@ TEXS = {
     'p': 'mcslime:block/labyrinth_pipe',                 # 水管本體（64x64 圖集，左上是管身）
     'w': 'mcslime:block/labyrinth_pipe_port_water',      # 窗裡的水（原版 water_still 染成迷宮水色，會動）
     'g': 'mcslime:block/labyrinth_pipe_port_glass',      # 窗玻璃
+    'F': FIT + '_flat',                                  # 圓形零件的正面：整張同一色（只有側面畫拉絲、明暗）
+    'Fd': FIT + '_flat_dark',                            # 圓形零件的背面
 }
-for _n in ('cap_rim', 'cap_body', 'cap_boss', 'grate_rim', 'flange_collar', 'flange_disc', 'flange_rim'):
-    TEXS['f_' + _n] = 'mcslime:block/labyrinth_pipe_face_' + _n   # 各層正面的鏤空面片（face_plate）
 R_PIPE = 13.5          # 水管半徑（LabyrinthPipeBlock 13.5）
 TAN = math.tan(math.radians(11.25))
 
@@ -75,9 +77,10 @@ def ring_bars(R, T, phis, d_even, d_odd, tex, L=None):
 def support():
     """Ω 管夾：半徑 14.5 的半圈銅帶（9 根斜條）跨過水管，兩側直腳到地（地面 u = -16），腳外撇成平腳掌，
     腳和掌之間一根 45° 斜撐。"""
-    E = ring_bars(14.5, 3, [k * 22.5 for k in range(9)], (5, 11), (6, 10), 't', L=7)
+    # 0° 和 180° 那兩根和直腳在同一直線上（面共平面會閃），不畫，直腳往上接到 22.5° 那根
+    E = ring_bars(14.5, 3, [k * 22.5 for k in range(1, 8)], (6, 10), (5, 11), 't', L=7)
     for s in (-1, 1):
-        E.append(bar(s * 14.5, -6.5, 13, 3, 5, 11, 90, 't'))             # 直腳
+        E.append(bar(s * 14.5, -5, 16, 3, 5, 11, 90, 't'))               # 直腳（u -13..3）
         E.append(bar(s * 19.5, -14.5, 11, 3, 4, 12, 0, 'l'))             # 外撇的腳掌
         E.append(bar(s * 19, -8, 11, 2, 6, 10, -45 * s, 't'))           # 45° 斜撐（腳上段到腳掌外端）
         E.append(bar(s * 23, -12.5, 2, 1, 7, 9, 0, 'd'))                 # 腳掌上的螺栓
@@ -112,10 +115,11 @@ def port(section):
         E.append(bar(12.5 * math.cos(r), 12.5 * math.sin(r), 6, 2, 0, 16, phi + 90, 'p'))
     for phi in (45, 135):
         r = math.radians(phi)
-        E.append(bar(12.5 * math.cos(r), 12.5 * math.sin(r), 7, 3, 0, 16, phi + 90, tone(phi, 'l')))
+        E.append(bar(12.5 * math.cos(r), 12.5 * math.sin(r), 9, 3, 0, 16, phi + 90, tone(phi, 'l')))   # 長 9：和窗端銅箍的斜條（長 7）側面不共平面
     lo, hi = (4, 16) if section == 'first' else (0, 12) if section == 'last' else (0, 16)
     E.append(bar(0, 10.5, 14, 1, lo, hi, 0, 'g'))                         # 平玻璃
     E += [bar(s * 5.5, 3.5, 11, 1, 0, 16, 0, 'w') for s in (-1, 1)]       # 水面（兩片，各 11 寬）
+    for e in E: e['open_ends'] = True              # d 0、16 兩端貼著下一格水管：端面不畫（見 build）
     if section != 'mid':
         d = (1, 4) if section == 'first' else (12, 15)
         dodd = (2, 3) if section == 'first' else (13, 14)
@@ -135,9 +139,9 @@ def burst():
         d1 = ends[k]
         if k % 4 == 0:
             d1 = 6                                                         # 四個翻片的位置，管殼只到 6
-        E.append(bar(12.5 * math.cos(r), 12.5 * math.sin(r), 6, 2, 0, d1, phi + 90, 'p'))
+        E.append(dict(bar(12.5 * math.cos(r), 12.5 * math.sin(r), 6, 2, 0, d1, phi + 90, 'p'), open_ends=True))
     for side, ang in (('top', 45), ('bottom', 22.5), ('left', 22.5), ('right', 45)):
-        E.append(tilt(0, 0, 6, 3, 6, 15, side, ang, "p"))
+        E.append(tilt(0, 0, 4, 3, 6, 15, side, ang, "p"))           # 寬 4（管殼條寬 6）：側面不和管殼共平面
     for i, a in enumerate((0, 22.5, 45, -22.5)):
         E.append(bar(0, 0, 18, 18, 2 + i, 3 + i, a, 'w'))                  # 管裡的水面（靜止的水，不是水源；L、T 是方片邊長）
     return E
@@ -170,7 +174,7 @@ def face_plate(name, S, d, back=None):
 
 # 每一層的面：(名字, 半邊長 S, [(內緣, 外緣, 樣式, 材質)])；內外緣是 16 邊形的邊心距
 FACE_LAYERS = {
-    'cap_rim': (16, [(13, 16, 'rim', 'light')]),
+    'cap_rim': (16, [(14, 16, 'rim', 'light')]),     # 14 以內是本體（前面被本體蓋住；背面兩片不重疊，不閃）
     'cap_body': (16, [(0, 14, 'face', 'base'), (7, 8.5, 'groove', 'base')]),
     'cap_boss': (16, [(0, 6, 'boss', 'light')]),
     'grate_rim': (16, [(13, 16, 'rim', 'light')]),
@@ -184,7 +188,7 @@ def split_long(E):
     """正放（0°／90°）的元素長或寬超過 16 px 時切成幾段（UV 不能超過一格 16 texel），每段長度取整數、端點對齊整數。"""
     out = []
     for e in E:
-        if e.get('tilt') or e.get('plate') or e['ang'] % 90 != 0 or (e['L'] <= 16 and e['T'] <= 16):
+        if e.get('tilt') or e.get('plate') or e.get('round') or e['ang'] % 90 != 0 or (e['L'] <= 16 and e['T'] <= 16):
             out.append(e); continue
         along_h = (e['ang'] % 180 == 0)
         def cuts(c, size):
@@ -201,16 +205,18 @@ def split_long(E):
     return out
 
 
-# 側面那圈（斜條）的外緣要縮在正面面片裡面（正面略大、蓋住側面），不然斜看會看進沒有正面的斜條裡，像一圈縫
-# （使用者 2026-12-18：「有的圓畫太小所以她跟側面有空間」）。半徑照 platecheck 量出來的差距往內縮。
+# 2026-12-18 使用者：「你明明可以用斜的方塊的側面當作弧形……也只在他側面畫圖」。圓周就是斜條自己的側面（round16），
+# 不再用「正面鏤空面片 + 一圈側面斜條」兩組拼（大小對不準，會突出或留縫）。每一層自己一組，層和層前後錯開 ≥ 1 px。
+
+def rnd(pieces, d0, d1, tex, back=False):
+    """一層圓形零件：round16 的方塊，深 d0..d1（從管口往外量），材質 tex（外圈面依朝向選亮度），back 留背面。"""
+    return {'round': pieces, 'd0': d0, 'd1': d1, 'tex': tex, 'back': back}
+
+
 def fit_cap():
-    """管口銅蓋：寬邊（16 邊形環 13～16，前面 d3）、本體（16 邊形 14，前面 d7，一圈暗凹槽）、頂凸（6，前面 d10）、
-    頂上一顆轉 45° 的小方凸。每層的正面是鏤空面片（受光、凹槽、亮邊、拉絲），側面是依朝向選亮度的斜條。"""
-    E = ring16(13.5, 3, 0, 3, 'l') + [face_plate('cap_rim', 16, 3, back=1)]
-    E += disc16(12.5, 0, 7, 't') + [face_plate('cap_body', 16, 7, back=1)]
-    E += disc16(5, 7, 10, 'l') + [face_plate('cap_boss', 16, 10)]
-    E.append(bolt(0, 0, 4, 10, 11, 45))
-    return E
+    """管口銅蓋：本體（圓盤 R15，深 0..6）、一圈凸台（R10，6..8）、頂凸（R5，8..10），頂上一顆轉 45° 的小方凸。"""
+    return [rnd(round16.disc(15), 0, 6, 't', back=True), rnd(round16.disc(10), 6, 8, 'l'),
+            rnd(round16.disc(5), 8, 10, 'l'), bolt(0, 0, 4, 10, 11, 45)]
 
 
 def bolt(h, u, size, d0, d1, ang):
@@ -221,24 +227,22 @@ def bolt(h, u, size, d0, d1, ang):
 
 
 def fit_grate(axis):
-    """管口圓格柵：16 邊形圓框（13～16、前面 d3），框內六根直柵（寬 2）和一道暗色橫檔。
-    柵條沿「上下」（水平的管子），直立的管子沿 x。"""
-    E = ring16(13.5, 3, 0, 3, 'l') + [face_plate('grate_rim', 16, 3, back=1)]
+    """管口圓格柵：16 邊形圓框（外 15、厚 3、深 0..3），框內六根直柵（寬 2，深 1..2，收在框的內圈 12 以內）
+    和一道暗色橫檔（深 0..1）。柵條沿「上下」（水平的管子），直立的管子沿 x。"""
+    E = [rnd(round16.ring(15, 3), 0, 3, 'l', back=True)]
     along = 0 if axis == 'y' else 90
     for x in (-10, -6, -2, 2, 6, 10):
-        half = int(math.sqrt(13.5 ** 2 - (abs(x) + 1) ** 2))
+        half = int(math.sqrt(12 ** 2 - (abs(x) + 1) ** 2))
         c = (x, 0) if along == 90 else (0, x)
-        E.append(bar(c[0], c[1], 2 * half, 2, 1, 3, along, 't'))
-    E.append(bar(0, 0, 26, 2, 0, 2, along + 90, 'd'))
+        E.append(bar(c[0], c[1], 2 * half, 2, 1, 2, along, 't'))
+    E.append(bar(0, 0, 22, 2, 0, 1, along + 90, 'd'))
     return E
 
 
 def fit_flange():
-    """牆面管座：套環（13～16，15 深）、貼牆的大圓盤（16～26，前面 d3，靠套環一圈暗凹槽）、外圈凸緣（23～26，前面 d5）、
-    六顆八角螺栓。"""
-    E = ring16(13.5, 3, 0, 15, 'l') + [face_plate('flange_collar', 16, 15)]
-    E += ring16(23.5, 3, 0, 3, 't', L=11) + [face_plate('flange_disc', 32, 3, back=1)]   # 盤只要外圈一圈當側面，盤面是面片
-    E += ring16(23.5, 3, 3, 5, 'l', L=11) + [face_plate('flange_rim', 32, 5)]
+    """牆面管座：套環（圓環外 15、厚 3、深 0..15）、貼牆的大圓盤（R25，深 0..3）、外圈凸緣（圓環外 25、厚 3，3..5）、
+    六顆八角螺栓（3..6 和轉 45° 的 3..5）。"""
+    E = [rnd(round16.ring(15, 3), 0, 15, 'l'), rnd(round16.disc(25), 0, 3, 't'), rnd(round16.ring(25, 3), 3, 5, 'l')]
     for k in range(6):
         t = math.radians(30 + 60 * k)
         cx, cy = round(19 * math.cos(t)), round(19 * math.sin(t))
@@ -411,6 +415,54 @@ def plate_cells(e, axis, positive, cells, out, front):
                                                                  'texture': '#' + e['tex']}}})
 
 
+FN = {'x': ('west', 'east'), 'y': ('down', 'up'), 'z': ('north', 'south')}   # 每個軸的 (小端, 大端) 面
+
+
+def round_cells(e, axis, positive, cells, out, front, rear):
+    """round16 的一層轉成元素：旋轉中心在水管中心；外圈面（圓環還有內圈面）依朝向選亮度，正面同一張單色平面，
+    長邊兩側（藏在相鄰長條裡）不畫，圓盤朝圓心那端也不畫。"""
+    c0, c1 = CROSS[axis]
+    swap = up_index(axis) == 0                       # (h, u) → (pa, pb) 對調：轉向反過來
+    dd0, dd1 = (e['d0'], e['d1']) if positive else (16 - e['d1'], 16 - e['d0'])
+    for pc in e['round']:
+        (a0, b0), (a1, b1) = pc['lo'], pc['hi']
+        rot, (ridx, rs) = pc['rot'], pc['rim']
+        if swap:
+            a0, b0, a1, b1, rot, ridx = b0, a0, b1, a1, -rot, 1 - ridx
+        if axis == 'y':
+            rot = -rot                                # 26.3 的 y 軸是 z→x，(x, z) 平面的反方向
+        lo = {c0: a0, c1: b0, axis: dd0}
+        hi = {c0: a1, c1: b1, axis: dd1}
+        # 交給轉好以後中心所在的那一格（四個象限都分得到），伸出那格超過 -16..32 才改用 cell_of
+        ma, mb = (a0 + a1) / 2, (b0 + b1) / 2
+        g = math.radians(rot if axis != 'y' else -rot)
+        ca, cb = ma * math.cos(g) - mb * math.sin(g), ma * math.sin(g) + mb * math.cos(g)
+        a, b = int(math.floor(ca / 16)) + 2, int(math.floor(cb / 16)) + 2
+        if (a, b) not in cells or not (lo[c0] - (a - 2) * 16 >= -16 and hi[c0] - (a - 2) * 16 <= 32
+                                         and lo[c1] - (b - 2) * 16 >= -16 and hi[c1] - (b - 2) * 16 <= 32):
+            a, b = cell_of(lo, hi, cells, axis)
+        off = {c0: (a - 2) * 16, c1: (b - 2) * 16, axis: 0}
+        f = [lo[k] - off[k] for k in 'xyz']
+        t = [hi[k] - off[k] for k in 'xyz']
+        for v in f + t:
+            assert abs(v - round(v)) < 1e-6 and -16 <= v <= 32, (f, t, e['d0'])
+        f, t = [int(round(v)) for v in f], [int(round(v)) for v in t]
+        faces = face_uvs('t', t[0] - f[0], t[1] - f[1], t[2] - f[2])
+        rax = [c0, c1][ridx]
+        rim, hub = FN[rax][1 if rs > 0 else 0], FN[rax][0 if rs > 0 else 1]
+        keep = {rim: tone(pc['theta'], e['tex']), front: 'F'}
+        if pc['kind'] == 'ring': keep[hub] = tone(pc['theta'] + 180, e['tex'])
+        if e.get('back'): keep[rear] = 'Fd'
+        el = {'from': f, 'to': t, 'faces': {}}
+        for fn, tx in keep.items():
+            fc = dict(faces[fn]); fc['texture'] = '#' + tx
+            if tx in ('F', 'Fd'): fc['uv'] = [0, 0, 1, 1]      # 單色平面：取一個 texel（整張同色）
+            el['faces'][fn] = fc
+        if rot:
+            el['rotation'] = {'angle': rot, 'axis': axis, 'origin': [-off[c] if c != axis else (dd0 + dd1) / 2 for c in 'xyz']}
+        out[(a, b)].append(el)
+
+
 def build(elements, axis, positive, cells):
     """把元素分到各格，回傳 {(a, b): [Minecraft 元素]}。"""
     c0, c1 = CROSS[axis]
@@ -418,6 +470,9 @@ def build(elements, axis, positive, cells):
     FACES = {'x': ('east', 'west'), 'y': ('up', 'down'), 'z': ('south', 'north')}
     front, rear = FACES[axis] if positive else FACES[axis][::-1]
     for e in elements:
+        if e.get('round'):
+            round_cells(e, axis, positive, cells, out, front, rear)
+            continue
         if e.get('plate'):
             plate_cells(e, axis, positive, cells, out, front)
             continue
@@ -437,14 +492,15 @@ def build(elements, axis, positive, cells):
                 el['faces'][rear] = {'uv': [4, 3, 4.5, 3.5], 'texture': '#d'}
             else:
                 el['faces'].pop(rear, None)
+        if e.get('open_ends'):
+            # 貼著下一格水管的端面（d 0／16）不畫：彼此共平面又重疊會閃，也看不到
+            if e['d0'] == 0: el['faces'].pop(rear, None)
+            if e['d1'] == 16: el['faces'].pop(front, None)
         if e.get('bolt'):
+            el['faces'].pop(rear, None)          # 底面埋在下一層裡，和同一顆的另一半共平面，不畫
             # 小凸點：上側面最亮、下側面最暗（光從上方）
             if 'up' in el['faces'] and axis != 'y': el['faces']['up']['texture'] = '#B'
             if 'down' in el['faces'] and axis != 'y': el['faces']['down']['texture'] = '#d'
-        if e.get('flat'):
-            # 朝水管方向的前後兩面取同一個固有色的 texel（貼圖第 3 列整列是固有色）：互相重疊的斜條共平面時顏色一樣，不會閃
-            for fn in FACES[axis]:
-                el['faces'][fn]['uv'] = [4, 3, 4.5, 3.5]
         if e.get('strip'):
             # 穿過圓心的長條：沿長邊的兩個側面藏在別根長條裡面，拿掉（只留兩端，兩端就是 16 邊形的邊）
             ext = {k: t[i] - f[i] for i, k in enumerate('xyz')}
@@ -467,56 +523,23 @@ def used_textures(els):
 
 
 def dump(path, obj):
+    if isinstance(obj, dict) and 'elements' in obj:
+        # 不開 AO：同一層重疊的單色正面大小不同，AO 依頂點內插會在角落算出不同亮度而閃（協調 session 2026-12-18）
+        obj = dict(obj, ambientocclusion=False)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write((json.dumps(obj, indent=1) + '\n').replace('\n', '\r\n'))
 
 
 def face_textures():
-    """各層正面面片的貼圖（鏤空，16 texel/格）：形狀是 16 邊形的環或圓（和斜條側面同一個邊心距），
-    明暗依位置烘焙：光從左上方，環的受光側亮、背光側暗；外緣 1 px 亮邊（左上）／暗邊（右下）；
-    凹槽最暗；頂凸最亮。上面再疊配件貼圖的拉絲（只取它對固有色的偏差，不洗平明暗）。"""
+    """圓形零件正面、背面的單色平面（2026-12-18：只在側面畫圖）。整張 16x16 同一色，遠處 mipmap 也同一色，
+    同一層互相重疊的正面顏色、法向、受光完全一樣，不會閃。正面取配件黃銅的固有色，背面暗一階。"""
     from PIL import Image
     T = f'{ROOT}/textures/block/'
-    brush = Image.open(T + 'labyrinth_pipe_fitting.png').convert('RGB')
-    base = (182, 126, 70)
-    RAMP = {   # 每種材質 5 階：最暗、暗、固有、亮、最亮
-        'base': [(96, 48, 36), (140, 86, 52), (182, 126, 70), (214, 166, 102), (246, 222, 168)],
-        'light': [(120, 64, 44), (168, 110, 64), (206, 152, 88), (236, 196, 128), (252, 236, 190)],
-    }
-    def apo(h, u):
-        return max(h * math.cos(math.radians(22.5 * j)) + u * math.sin(math.radians(22.5 * j)) for j in range(16))
-    for name, (S, layers) in FACE_LAYERS.items():
-        W = 2 * S
-        img = Image.new('RGBA', (W, W), (0, 0, 0, 0))
-        for y in range(W):
-            for x in range(W):
-                h, u = x + 0.5 - S, S - (y + 0.5)
-                r = apo(h, u)
-                col = None
-                for r0, r1, style, mat in layers:
-                    if not (r0 <= r <= r1): continue
-                    ramp = RAMP[mat]
-                    lit = (h * LIGHT[0] + u * LIGHT[1]) / max(r, 1e-6)    # -1..1：這一點在受光側多少
-                    edge_out, edge_in = r1 - r < 1, r - r0 < 1
-                    if style == 'groove':
-                        k = 0 if lit < 0.2 else 1                            # 凹槽：最暗，受光側的內壁暗一階
-                    elif style == 'rim':
-                        k = 4 if lit > 0.55 else 3 if lit > 0.05 else 2 if lit > -0.5 else 1
-                        if edge_out: k = 4 if lit > 0.2 else 0                # 外緣亮邊／暗邊
-                        elif edge_in: k = max(0, k - 1)
-                    elif style == 'boss':
-                        k = 4 if lit > 0.3 else 3 if lit > -0.3 else 2
-                        if edge_out: k = 4 if lit > 0.2 else 1
-                    else:   # face：大平面，左上略亮、右下略暗，外緣亮邊／暗邊
-                        g = (h * LIGHT[0] + u * LIGHT[1]) / S
-                        k = 3 if g > 0.35 else 2 if g > -0.35 else 1
-                        if edge_out: k = 4 if lit > 0.2 else 0
-                    col = ramp[k]
-                if col is None: continue
-                br = brush.getpixel((x % 16, y % 16))
-                col = tuple(max(0, min(255, int(col[i] + 0.55 * (br[i] - base[i])))) for i in range(3))
-                img.putpixel((x, y), col + (255,))
-        img.save(T + f'labyrinth_pipe_face_{name}.png')
+    src = Image.open(T + 'labyrinth_pipe_fitting.png').convert('RGB')
+    px = [src.getpixel((x, y)) for y in range(16) for x in range(16)]
+    avg = tuple(round(sum(c[i] for c in px) / len(px)) for i in range(3))
+    Image.new('RGB', (16, 16), avg).save(T + 'labyrinth_pipe_fitting_flat.png')
+    Image.new('RGB', (16, 16), tuple(round(c * 0.7) for c in avg)).save(T + 'labyrinth_pipe_fitting_flat_dark.png')
 
 
 def textures():
@@ -605,8 +628,7 @@ def write():
                     a, b = part % 4, part // 4
                     key = f'axis={axis},part={part},positive={pos}'
                     els = built.get((a, b))
-                    if (a, b) in cells and not els:
-                        raise ValueError(f'{kind} {key}: a block that was placed has nothing to draw now')
+                    # 有方塊、但沒有元素的格（圓的那一角由隔壁格的元素伸過來畫）用空模型
                     if not els:
                         variants[key] = {'model': empty}
                         continue

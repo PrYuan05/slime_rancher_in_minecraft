@@ -8233,7 +8233,8 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
-        SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
+        SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());
+        SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks   // one side-on close-up per fitting kind and direction
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
@@ -8404,6 +8405,40 @@ public final class StageCaptureHelper {
             shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
             names.add("pf_dir_" + key);
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] pf_dir_{} at {}", key, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The round fittings (round16, 2026-12-18): one cap, grate and wall flange on a level pipe, each from straight in
+     * front, from 45 degrees and from the side, at 2.5 blocks and at 8 (MCSLIME_SHOT_SETS=pipe_round_check).
+     */
+    private static void pipeRoundCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5 || f.axis() == 1) continue;
+            String kind = f.kind().name().toLowerCase();
+            if (!seen.add(kind)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            int ax = f.axis(), side = ax == 0 ? 2 : 0;
+            double out = f.positive() ? 1 : -1;
+            for (double r : new double[]{2.5, 8.0})
+                for (int a : new int[]{0, 45, 90}) {
+                    double[] eye = c.clone();
+                    double t = Math.toRadians(a == 90 ? 80 : a);
+                    eye[ax] += out * r * Math.cos(t);
+                    eye[side] += r * Math.sin(t);
+                    eye[1] += r * 0.15;
+                    shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+                    names.add("prc_" + kind + "_" + a + (r < 5 ? "_near" : "_far"));
+                }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_ROUND] {} at {}", kind, java.util.Arrays.toString(c));
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
