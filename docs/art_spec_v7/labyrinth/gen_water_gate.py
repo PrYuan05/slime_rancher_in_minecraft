@@ -357,7 +357,7 @@ def glass_texture(mask):
     inner = ndimage.binary_erosion(m, iterations=1)
     inner2 = ndimage.binary_erosion(m, iterations=2)
     rgba = np.zeros((H, W, 4), np.uint8)
-    rgba[:h, :w][m] = (214, 226, 226, 150)                             # 玻璃本體
+    rgba[:h, :w][m] = (204, 218, 220, 140)                             # 玻璃本體
     rgba[:h, :w][m & ~inner] = (238, 246, 244, 215)                    # 外框
     rgba[:h, :w][inner & ~inner2] = (196, 210, 212, 175)               # 框內側一圈暗一點（玻璃的厚度）
     # 反光斜紋：一組是 2 px 寬的亮紋＋隔 2 px 的 1 px 細紋，每 41 px 一組，再錯開一組淡的
@@ -365,8 +365,8 @@ def glass_texture(mask):
     d = (xx + yy) % 41
     streak = (d < 2) | (d == 4)
     faint = ((xx + yy + 20) % 41) == 0
-    rgba[:h, :w][inner2 & streak] = (246, 252, 250, 190)
-    rgba[:h, :w][inner2 & faint & ~streak] = (230, 240, 240, 168)
+    rgba[:h, :w][inner2 & streak] = (250, 255, 253, 215)
+    rgba[:h, :w][inner2 & faint & ~streak] = (234, 244, 243, 182)
     return Image.fromarray(rgba, 'RGBA'), W, H
 
 

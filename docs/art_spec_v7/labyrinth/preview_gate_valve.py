@@ -54,7 +54,9 @@ def texture(rev, tid):
         path = f'assets/{ns}/textures/{p}.png'
         raw = read_bytes(rev, 'src/main/resources/' + path) if ns == 'mcslime' else vanilla_png(path)
         im = Image.open(io.BytesIO(raw)).convert('RGBA')
-        if im.height > im.width and im.height % im.width == 0: im = im.crop((0, 0, im.width, im.width))   # 動畫：第一格
+        mcmeta = f'assets/{ns}/textures/{p}.png.mcmeta'
+        animated = (REPO / 'src/main/resources' / mcmeta).exists() if ns == 'mcslime' else mcmeta in (_JAR.namelist() if _JAR else [])
+        if animated and im.height > im.width: im = im.crop((0, 0, im.width, im.width))   # 動畫（有 .mcmeta）：第一格
         _TEX[key] = np.asarray(im, np.float32) / 255
     return _TEX[key]
 
@@ -207,9 +209,10 @@ def draw(rev, q, e, r, u, span, cx, cy, W, H, img, zb, clip, blend):
     zs = zb[y0:y1, x0:x1]
     ok = inside & (depth > zs + 1e-6)
     k = shade(N)
-    if glass == 'solid':                                               # 剖面圖：玻璃畫成不透明的青綠薄片
-        img[y0:y1, x0:x1][inside & (depth > zs + 1e-6)] = np.array(GLASS_ARGB[:3]) * 0.85 * k
-        zs[inside & (depth > zs + 1e-6)] = depth[inside & (depth > zs + 1e-6)]
+    if glass == 'solid':                                               # 剖面圖：玻璃畫成不透明的青綠薄片（alpha 剪掉的地方不畫）
+        ok = inside & (depth > zs + 1e-6) & (c[..., 3] > 0.004)
+        img[y0:y1, x0:x1][ok] = np.array(GLASS_ARGB[:3]) * 0.85 * k
+        zs[ok] = depth[ok]
         return
     if blend:
         a = c[..., 3] * GLASS_ARGB[3]
@@ -244,7 +247,9 @@ def gate_scene(rev, after, section=False):
                 qs += quads(rev, f'part/labyrinth_water_gate_{k}__{t}', np.eye(4), override=f'mcslime:block/labyrinth_brass_flat_{t}')
         else:
             qs += quads(rev, f'part/labyrinth_water_gate_{k}', np.eye(4), override='mcslime:block/labyrinth_pipe_fitting_light')
-        qs += quads(rev, f'part/labyrinth_water_gate_{k}_glass', np.eye(4), override='minecraft:block/white_stained_glass', glass='solid' if section else True, mark=k, all_faces=section)
+        # 改前：渲染器綁原版白色染色玻璃；改後：模型自己的整片連接玻璃貼圖（textures/misc/labyrinth_water_gate_glass_<k>）
+        qs += quads(rev, f'part/labyrinth_water_gate_{k}_glass', np.eye(4), override=None if after else 'minecraft:block/white_stained_glass',
+                    glass='solid' if section else True, mark=k, all_faces=section)
     return qs
 
 
@@ -379,7 +384,8 @@ def gate_sheet(out, W6):
                 ('玻璃層的位置：從左邊剖開，玻璃畫成不透明的青綠實心薄片（只為了看位置），看上下兩片各在哪一層', [('改前', grow[0]), ('改後', grow[1])])],
                [depth_note('改前', zs_b) + '（遊戲 px = 1/16 格，從水閘正面往後量）',
                 depth_note('改後', zs_a),
-                '改後每片玻璃只剩一層 1 px 厚、只有前後兩面；上下兩片前後錯開，兩片之間不共面，所以不會閃。',
+                '改後每片玻璃是「一個元素」（原本上片 1237 條、下片 960 條拼成），貼一整張連接玻璃：只有最外圈有框、裡面沒有接縫、斜紋跨整片連續；',
+                '　圓弧輪廓用貼圖的 alpha 剪（256x512／256x256，每格 16 texel）。上下兩片前後錯開、和黃銅都不共面（黃銅的面只在 0、10、12、13、14 px）。',
                 '黃銅改成五張單色貼圖（亮→最暗），面依方向分色階：亮在左上、暗在右下；同一平面上的面一定是同一張單色貼圖。',
                 '明暗用原版的面方向光，不含迷宮燈光；玻璃照渲染器的染色（青綠、約 63% 不透明）疊上去。'],
                max(W6, 3 * 600 + 2 * 6 + 110 + 24))
