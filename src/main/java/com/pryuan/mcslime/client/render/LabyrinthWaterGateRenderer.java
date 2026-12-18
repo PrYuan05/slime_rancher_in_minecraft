@@ -44,10 +44,10 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
     private static final Identifier[] BRASS = java.util.Arrays.stream(TONES)
             .map(t -> PixelBoxes.blockTexture("labyrinth_brass_flat_" + t)).toArray(Identifier[]::new);
     private static final Identifier GLASS = Identifier.withDefaultNamespace("textures/block/white_stained_glass.png");
-    /** The SR2 gate's two panes: each one element on one whole connected-glass texture, its outline cut by alpha
-     *  (gen_water_gate.py write_glass; the user: 「直接改成一整面是同一個元素然後給它擺好完整的連接玻璃」). */
-    private static final Identifier GLASS_UPPER = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/labyrinth_water_gate_glass_upper.png");
-    private static final Identifier GLASS_LOWER = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/labyrinth_water_gate_glass_lower.png");
+    /** The SR2 gate's two panes: each one element on one whole connected-glass texture outside the block atlas, bound
+     *  here (entityTranslucent below); see {@link LabyrinthWaterGateGlass}. */
+    private static final Identifier GLASS_UPPER = LabyrinthWaterGateGlass.UPPER;
+    private static final Identifier GLASS_LOWER = LabyrinthWaterGateGlass.LOWER;
     /** The SR2 gate's glass: a clear teal. */
     private static final int GLASS_ARGB = 0xA050B4B0;
 
