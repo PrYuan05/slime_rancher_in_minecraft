@@ -254,6 +254,7 @@ public final class ExtraEntityRenderers {
                 // Render ALL species 3D traits (ears, tails, wings, spikes, crystals, lures, halos, tusks, etc.) at Gordo scale!
                 SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
                 SlimeTraitMeshes.nextBodyShape = bodyShape;   // Hunter Gordo：耳朵、尾巴跟著兜帽體型掛（和小 Hunter 一致）
+                SlimeTraitMeshes.nextCamLocal = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);   // Hyper Gordo 火焰面向鏡頭
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);

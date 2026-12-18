@@ -134,6 +134,8 @@ public final class SlimeTraitMeshes {
     public static float nextStatue = 0.0F;
     /** 身體的體型（由 SlimeBodyRenderer 設定；目前只有 Hunter 的耳朵、尾巴跟著球形身體掛）。 */
     public static SlimeBodyMesh.Shape nextBodyShape = SlimeBodyMesh.Shape.STANDARD;
+    /** 身體座標裡指向鏡頭的單位向量（MosaicGlass.toCamLocal；由渲染器在 submitAll 前設定，用完清掉）。Hyper 火焰要面向鏡頭。 */
+    public static float[] nextCamLocal = null;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -177,6 +179,8 @@ public final class SlimeTraitMeshes {
         nextStatue = 0.0F;
         final SlimeBodyMesh.Shape huntShape = nextBodyShape == SlimeBodyMesh.Shape.HUNTER ? SlimeBodyMesh.Shape.HUNTER : SlimeBodyMesh.Shape.STANDARD;
         nextBodyShape = SlimeBodyMesh.Shape.STANDARD;
+        final float[] camLocal = nextCamLocal;
+        nextCamLocal = null;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -481,10 +485,14 @@ public final class SlimeTraitMeshes {
                         if (hasSloomber) {
                             // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
-                        if (hasHyper) {
-                            emitHyperHalo(pose, vc, shellP, animSec, isNight ? 0.9f : 0.7f);
-                        }
                     });
+        }
+        // Hyper 火焰（使用者：「她身上的尖刺火焰也要調整一下」）：SR2 圖示是貼著身體輪廓的一圈波浪黃火，往後上方拖幾條火舌，
+        // 不是往外射的尖刺。做成永遠面向鏡頭的一圈（在身體中心那一面，被身體正面擋住，只露出輪廓外面那圈），半透明黃色不是加法發光。
+        if (hasHyper && camLocal != null) {
+            final float flameA = isNight ? 1.0f : 0.92f;
+            geo(collector.order(14), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitHyperFlame(pose, vc, shellP, animSec, camLocal, flameA));
         }
     }
 
@@ -1198,6 +1206,16 @@ public final class SlimeTraitMeshes {
     /** 同上，但每個頂點各自一個顏色（col[i][j]）。 */
     private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
                                      int light, int overlay) {
+        emitRingGrid(pose, vc, P, C, col, light, overlay, false);
+    }
+
+    /**
+     * outwardCcw = true：四邊形從外面看是逆時針（遊戲照這個方向打光，面才會亮）。
+     * 舊的 false 會挑成從外面看順時針，打光整片變暗（Angler 葉子／尾鰭、Batty 耳朵／翅膀、Dervish 環、Tangle 花瓣、emitTube 都是）；
+     * 已審過的外觀先不動，新修的零件用 true。
+     */
+    private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
+                                     int light, int overlay, boolean outwardCcw) {
         int ni = P.length, nj = P[0].length;
         float[][][] N = new float[ni][nj][];
         for (int i = 0; i < ni; i++) {
@@ -1226,7 +1244,7 @@ public final class SlimeTraitMeshes {
                 float fx = d[0] - b[0], fy = d[1] - b[1], fz = d[2] - b[2];   // 對角線叉積＝四邊形法線
                 float qx = fy * ez - fz * ey, qy = fz * ex - fx * ez, qz = fx * ey - fy * ex;
                 float[] nm = N[i][j];
-                if (qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
+                if ((qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) != outwardCcw) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
                 for (int[] k : q) {
                     float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]][k[1]];
                     vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
@@ -3075,6 +3093,72 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    private static final float[] HYPER_FLAME_IN = rgb(0xFFF06A), HYPER_FLAME_OUT = rgb(0xFFD81A);
+
+    /**
+     * Hyper 的火焰外框：面向鏡頭的一圈。內緣在身體輪廓裡面一點（被身體擋住），外緣隨角度和時間波動；
+     * 往「身後＋上方」投影到畫面的那個方向拉出比較長的火舌（SR2 圖示火舌往後上方拖）。
+     * 顏色照 SR2 圖示：貼身體那側淡黃、外緣飽和黃 (255,216,26)，外緣是清楚的波浪邊（不漸透明：透明的部分也會寫深度，會把後畫的雲擋掉）。
+     * SR2 的 HyperSlimeFX_01 是一條條抖動的波浪火紋，這裡用低頻正弦模擬閃動，火舌只有幾條、寬的。
+     */
+    private static void emitHyperFlame(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       float t, float[] cam, float alpha) {
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        float[] c = new float[3];
+        SlimeBodyMesh.deform(new float[]{0f, 5.7f, 0f}, shellP, c);
+        float vx = cam[0], vy = cam[1], vz = cam[2];
+        float ux = -vx * vy, uy = 1f - vy * vy, uz = -vz * vy;               // 畫面的「上」
+        float ul = (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
+        if (ul < 1e-4f) { ux = 0f; uy = 0f; uz = 1f; } else { ux /= ul; uy /= ul; uz /= ul; }
+        float rx = uy * vz - uz * vy, ry = uz * vx - ux * vz, rz = ux * vy - uy * vx;   // 畫面的「右」
+        // 火舌方向：身後 (+z) 加上方，投影到畫面
+        float dx = 0f, dy = 1.1f, dz = 0.8f;
+        float dd = dx * vx + dy * vy + dz * vz;
+        dx -= dd * vx; dy -= dd * vy; dz -= dd * vz;
+        float thD = (float) Math.atan2(dx * rx + dy * ry + dz * rz, dx * ux + dy * uy + dz * uz);
+        final int N = 96;
+        float[][] ring = new float[N + 1][];
+        for (int i = 0; i <= N; i++) {
+            float th = (float) (i * Math.PI * 2 / N);
+            float flick = 0.5f + 0.5f * (float) (Math.sin(th * 5f + t * 6f) * Math.sin(th * 2f - t * 3.7f + 1.3f));
+            float cd = (float) Math.cos(th - thD);
+            float lobe = cd > 0 ? cd * cd * cd * cd : 0f;
+            float tg = (float) Math.max(0, Math.sin(th * 6f - t * 4f));
+            float tongue = tg * tg * lobe;                                       // 往後上方的三條寬火舌
+            float w = 0.5f + 0.45f * flick + 1.6f * lobe * (0.8f + 0.2f * (float) Math.sin(t * 5f + th * 3f)) + 1.8f * tongue;
+            float rb = 6.05f - 0.25f * (float) Math.abs(Math.cos(th));           // 身體輪廓：左右 6.05、上下 5.8
+            ring[i] = new float[]{th, rb - 0.4f, rb + 0.5f * w, rb + w};
+        }
+        for (int i = 0; i < N; i++) {
+            float[] a = ring[i], b = ring[i + 1];
+            // 貼身體那半圈淡黃 → 外半圈飽和黃，外緣清楚
+            flameQuad(pose, vc, c, rx, ry, rz, ux, uy, uz, a[0], b[0], a[1], b[1], a[2], b[2],
+                    HYPER_FLAME_IN, HYPER_FLAME_IN, alpha * 0.92f, alpha * 0.92f, full);
+            flameQuad(pose, vc, c, rx, ry, rz, ux, uy, uz, a[0], b[0], a[2], b[2], a[3], b[3],
+                    HYPER_FLAME_IN, HYPER_FLAME_OUT, alpha * 0.92f, alpha * 0.92f, full);
+        }
+    }
+
+    /** 一格火焰環（角度 th0→th1、半徑 r0→r1）。只畫面向鏡頭的那一面（逆時針朝鏡頭）：畫兩面會因為反面打光變暗而一條亮一條暗。 */
+    private static void flameQuad(PoseStack.Pose pose, VertexConsumer vc, float[] c,
+                                  float rx, float ry, float rz, float ux, float uy, float uz,
+                                  float th0, float th1, float rIn0, float rIn1, float rOut0, float rOut1,
+                                  float[] cIn, float[] cOut, float aIn, float aOut, int light) {
+        float[][] P = {
+                ringPoint(c, rx, ry, rz, ux, uy, uz, th0, rIn0), ringPoint(c, rx, ry, rz, ux, uy, uz, th1, rIn1),
+                ringPoint(c, rx, ry, rz, ux, uy, uz, th1, rOut1), ringPoint(c, rx, ry, rz, ux, uy, uz, th0, rOut0)};
+        float[][] col = {cIn, cIn, cOut, cOut};
+        float[] al = {aIn, aIn, aOut, aOut};
+        for (int k = 0; k < 4; k++)
+                vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(col[k][0], col[k][1], col[k][2], al[k])
+                  .setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 1f, 0f);
+    }
+
+    private static float[] ringPoint(float[] c, float rx, float ry, float rz, float ux, float uy, float uz, float th, float r) {
+        float s = (float) Math.sin(th) * r, co = (float) Math.cos(th) * r;
+        return new float[]{c[0] + rx * s + ux * co, c[1] + ry * s + uy * co, c[2] + rz * s + uz * co};
+    }
+
     /** plane 0: vertical plane across the front (XY, slightly behind); plane 1: side plane (ZY). */
     private static float[] ringPt(float[] c, int plane, float ang, float r) {
         float u = (float) Math.sin(ang) * r, v = (float) Math.cos(ang) * r * 0.92f;
@@ -3087,7 +3171,8 @@ public final class SlimeTraitMeshes {
             {0.0f, 8.31f, 8.86f}, {0.6f, 8.20f, 9.06f}, {1.2f, 7.95f, 9.14f}, {1.8f, 7.65f, 9.34f}, {2.4f, 7.37f, 9.50f},
             {3.0f, 7.18f, 9.72f}, {3.6f, 7.06f, 9.86f}, {4.2f, 7.02f, 9.92f}, {4.8f, 7.12f, 10.10f}, {5.3f, 7.40f, 10.20f},
             {5.7f, 8.30f, 9.80f}};
-    private static final float[] HYPER_LENS = rgb(0x2E1C14), HYPER_LENS_TOP = rgb(0x4A3426), HYPER_GLINT = rgb(0xF4ECE0);
+    // 鏡片顏色照 SR2 iconSlimeHyper 量：(73,48,27)～(93,61,35) 的深褐，不是純黑——眼睛 (38,36,38) 要在鏡片上看得出來（使用者：「hyper 的眼睛要在墨鏡裡面」）
+    private static final float[] HYPER_LENS = rgb(0x462E1A), HYPER_LENS_TOP = rgb(0x5E3E22), HYPER_GLINT = rgb(0xF4ECE0);
 
     private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        int light, int overlay) {
@@ -3109,13 +3194,13 @@ public final class SlimeTraitMeshes {
                 P[i][j] = jelly(lift(shellPoint(x, y, front ? 0.55f : 0.25f), HYPER_LIFT), shellP);
                 float[] c = mix(HYPER_LENS, HYPER_LENS_TOP, t * t);
                 // 觀看者左邊的鏡片（臉朝 −z，觀看者的左手邊是 +x）一道斜的白色反光
-                float g = (x - 2.2f) + (y - 8.6f) * 0.55f;
+                float g = (x - 4.2f) + (y - 8.6f) * 0.55f;   // 反光在鏡片外側，不蓋到眼睛（眼睛在 x≈2.8）
                 if (row[0] > 1.2f && x > 0 && Math.abs(g) < 0.45f) c = HYPER_GLINT;
                 col[i][j] = c;
             }
             C[i] = jelly(lift(shellPoint(x, (row[1] + row[2]) * 0.5f, 0.4f), HYPER_LIFT), shellP);
         }
-        emitRingGrid(pose, vc, P, C, col, light, overlay);
+        emitRingGrid(pose, vc, P, C, col, light, overlay, true);   // 鏡片朝外打光（舊的繞向讓深褐鏡片暗成黑色）
     }
 
     /** 我們的身體靜止時頂部比 SR2 矮約 0.8，墨鏡整副往上補。 */

@@ -26,6 +26,9 @@ import java.util.WeakHashMap;
  * - order 4: Night/Radiant Rim Halo (RenderTypes.eyes(WHITE), depthWrite = false)
  */
 public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer<T, CubeSlimeRenderState> {
+    /** Hyper 的眼睛往外推多少格才會在墨鏡鏡片前面（鏡片離身體 0.55，身體在那一帶比靜止球面再凹一點）。 */
+    private static final float HYPER_EYE_LIFT = 0.9F;
+
     private static final class ClientAnimHolder {
         final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
         final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
@@ -533,6 +536,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             SlimeTraitMeshes.nextTangleBud = state.tangleBud;
             SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
             SlimeTraitMeshes.nextBodyShape = bodyShape;
+            SlimeTraitMeshes.nextCamLocal = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);   // Hyper 火焰面向鏡頭
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);
@@ -580,6 +584,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.decalPoint(fx, fy, dz, shellP, bodyShape, saberFace, out);
+                // Hyper：眼睛畫在墨鏡鏡片上（SR2 圖示：深褐鏡片裡兩個黑色橢圓眼），往外推到鏡片前面，不然被不透明的墨鏡蓋住
+                final boolean hyperShades = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
+                SlimeFace.Surface eyeSurface = hyperShades
+                        ? (fx, fy, dz, out) -> SlimeBodyMesh.decalPoint(fx, fy, dz + HYPER_EYE_LIFT, shellP, bodyShape, saberFace, out)
+                        : surface;
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                 collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
@@ -599,13 +609,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                 collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, eyeSurface, false,
                                 facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗
                 for (int r = 0; r < 5; r++) {
                     final int ringLayer = SlimeFace.L_RING0 + r;
                     collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, ringLayer, ringLayer, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, ringLayer, ringLayer, eyeSurface));
                 }
+                if (!hyperShades)   // SR2 Hyper 的眼睛是鏡片上的黑色橢圓，沒有白色亮點
                 collector.order(13).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }

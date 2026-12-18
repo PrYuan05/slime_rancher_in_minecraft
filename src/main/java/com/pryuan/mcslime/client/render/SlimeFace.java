@@ -189,7 +189,7 @@ public final class SlimeFace {
         public static final Palette SHADOW = create(
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
-                HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
+                HYPER_BODY, rgb(0x262426), rgb(0xD8283A), rgb(0x262426), rgb(0xE8283A), rgb(0xFFE84A));   // 眼睛、嘴線照 SR2 圖示 (38,36,38)
         /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
         public static final Palette GOLD = create(
                 GOLD_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A))
@@ -543,6 +543,7 @@ public final class SlimeFace {
         if (pal == Palette.HYPER) {        // SR2 Hyper：眼睛藏在墨鏡後面（墨鏡在臉上半 7.5～10.2）
             float[] a = p.arr();
             a[4] = 3.3f;                    // eyeY：抬到鏡片正中
+            a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
             return FaceParams.of(a);
         }
         if (pal == Palette.TWIN) {
