@@ -38,7 +38,11 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
     public static volatile float captureOpen = -1.0F;
     private static final float SCALE = 8.0F;
     /** The brass's tone sheet: each face of the part models takes one tone, lit from the upper left (the user: 「缺乏陰影變化」). */
-    private static final Identifier BRASS = PixelBoxes.blockTexture("labyrinth_brass_tones");
+    /** The brass's five tones, each a texture of one colour all over (skill G-2 1-2 A: faces overlapping in one plane
+     *  must share such a texture); a part model comes split by tone, {@code <name>__<tone>} (gen_water_gate.py). */
+    private static final String[] TONES = {"hi", "light", "mid", "dark", "deep"};
+    private static final Identifier[] BRASS = java.util.Arrays.stream(TONES)
+            .map(t -> PixelBoxes.blockTexture("labyrinth_brass_flat_" + t)).toArray(Identifier[]::new);
     private static final Identifier GLASS = Identifier.withDefaultNamespace("textures/block/white_stained_glass.png");
     /** The SR2 gate's glass: a clear teal. */
     private static final int GLASS_ARGB = 0xA050B4B0;
@@ -105,11 +109,11 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
         if (s.disc) {
             poseStack.pushPose();                                           // the round brass collar in the wall: does not turn
             poseStack.scale(SCALE, SCALE, SCALE);
-            part(collector, poseStack, "labyrinth_water_disc_collar", BRASS, light, 0xFFFFFFFF, false);
+            brass(collector, poseStack, "labyrinth_water_disc_collar", light);
             poseStack.popPose();
             poseStack.rotateDegrees(Axis.ZP, s.angle);
             poseStack.scale(SCALE, SCALE, SCALE);
-            part(collector, poseStack, "labyrinth_water_disc", BRASS, light, 0xFFFFFFFF, false);
+            brass(collector, poseStack, "labyrinth_water_disc", light);
             part(collector, poseStack, "labyrinth_water_disc_glass", GLASS, light, GLASS_ARGB, true);
         } else {
             if (s.flip) {                                                   // upside down about the gate's middle
@@ -124,17 +128,21 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
             poseStack.scale(SCALE, SCALE, SCALE);
             // the upside-down gate's pieces are lit from the other corner in their own models, so turned over they are
             // lit from the upper left too
-            part(collector, poseStack, s.flip ? "labyrinth_water_gate_upper_flip" : "labyrinth_water_gate_upper", BRASS, light, 0xFFFFFFFF, false);
+            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_upper_flip" : "labyrinth_water_gate_upper", light);
             part(collector, poseStack, "labyrinth_water_gate_upper_glass", GLASS, light, GLASS_ARGB, true);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.0, -d, 0.0);
             poseStack.scale(SCALE, SCALE, SCALE);
-            part(collector, poseStack, s.flip ? "labyrinth_water_gate_lower_flip" : "labyrinth_water_gate_lower", BRASS, light, 0xFFFFFFFF, false);
+            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_lower_flip" : "labyrinth_water_gate_lower", light);
             part(collector, poseStack, "labyrinth_water_gate_lower_glass", GLASS, light, GLASS_ARGB, true);
             poseStack.popPose();
         }
         poseStack.popPose();
+    }
+
+    private static void brass(SubmitNodeCollector collector, PoseStack poseStack, String name, int light) {
+        for (int i = 0; i < TONES.length; i++) part(collector, poseStack, name + "__" + TONES[i], BRASS[i], light, 0xFFFFFFFF, false);
     }
 
     private static void part(SubmitNodeCollector collector, PoseStack poseStack, String name, Identifier tex, int light, int argb, boolean translucent) {

@@ -18,18 +18,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * No flicker (z-fighting) in models (the user: 「玻璃有很明顯重疊的閃爍」, 「做模型貼上材質時不要讓方塊會有閃爍的問題」):
- * within each set of models drawn together in one pose, no two faces lie in one plane (within 0.01 px) and overlap,
- * unless both are opaque, face the same way, sample the same single texel of the same texture (one colour, so they
- * cannot be told apart; paint that texel's whole 16 x 16 tile one colour so far-off mipmaps stay so too) and come from
- * models with {@code "ambientocclusion": false} (skill G-2). Translucent faces (a model whose name ends in {@code _glass}) never share a plane with
- * anything. Opaque faces back to back (opposite ways) are the hidden inner faces of touching boxes, culled.
+ * within each set of models drawn together in one pose, no two faces lie in one plane (within 0.01 px) and overlap.
+ * One overlap only is let through (skill G-2 1-2, way A): both opaque, facing the same way, on the same texture, that
+ * texture one colour all over (alpha too, so far-off mipmaps are that colour as well), from models with
+ * {@code "ambientocclusion": false}. Translucent faces (a model whose name ends in {@code _glass}) never share a plane
+ * with anything. Opaque faces back to back (opposite ways) are the hidden inner faces of touching boxes, culled.
  * <p>For any model: {@link #find(String...)} with the models drawn together (paths under {@code models/}, no
- * {@code .json}), e.g. {@code find("block/my_block")}. {@link #everyModelReport} runs every model on its own and only
- * prints what it finds (it does not fail: other areas' models are theirs to fix); add your own models to
- * {@link #oursHaveNone} to have them held to it.
+ * {@code .json}), e.g. {@code find("block/my_block")}.
+ * <p>Two stages (until every old model is fixed): {@link #everyModel} fails on a model in a fixed area,
+ * {@link #FIXED}, and only prints the rest. Fixed your area? Add its path prefix to {@link #FIXED} (append a line).
+ * When all are fixed, every model fails.
  */
 public class CoplanarFacesTest {
-    private static final Path MODELS = root().resolve("src/main/resources/assets/mcslime/models");
+    private static final Path ROOT = root();
+    private static final Path ASSETS = ROOT.resolve("src/main/resources/assets/mcslime");
+    private static final Path MODELS = ASSETS.resolve("models");
+    private static final double PLANE_EPS = 0.01 / 16, AREA_EPS = 1e-4;
+
+    /** Areas fixed: a model whose path (under models/, no .json) starts with one of these must have no overlap. */
+    private static final List<String> FIXED = List.of(
+            // lighting session: the Waterworks' hand-wheel valves and water gates
+            "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_"
+            // next area: one string per line here
+    );
 
     /** The project folder (the tests may run from below it), as AssetIntegrityTest finds it. */
     private static Path root() {
@@ -37,9 +48,8 @@ public class CoplanarFacesTest {
             if (Files.exists(cur.resolve("build.gradle"))) return cur;
         return Path.of("").toAbsolutePath();
     }
-    private static final double PLANE_EPS = 0.01 / 16, AREA_EPS = 1e-4;
 
-    private record Face(String model, int el, String dir, double[][] pts, double[] n, double off, float[] uv, String tex, boolean glass, boolean noAo) {}
+    private record Face(String model, int el, String dir, double[][] pts, double[] n, double off, String tex, boolean flat, boolean glass, boolean noAo) {}
 
     /** The overlapping faces in one plane among these models drawn together ("model#element face / model#element face"). */
     public static List<String> find(String... models) throws IOException {
@@ -50,22 +60,25 @@ public class CoplanarFacesTest {
         return bad;
     }
 
-    /** Every model with elements, each on its own: prints those with overlapping faces in one plane. */
+    /** Every model with elements, each on its own: those in {@link #FIXED} must have none, the rest are listed. */
     @Test
-    void everyModelReport() throws IOException {
-        List<String> hits = new ArrayList<>();
+    void everyModel() throws IOException {
+        List<String> hits = new ArrayList<>(), failed = new ArrayList<>();
         try (var walk = Files.walk(MODELS)) {
             for (Path f : walk.filter(q -> q.toString().endsWith(".json")).sorted().toList()) {
                 String m = MODELS.relativize(f).toString().replace('\\', '/').replaceAll("\\.json$", "");
                 List<String> bad;
                 try { bad = find(m); } catch (RuntimeException e) { continue; }
-                if (!bad.isEmpty()) hits.add(m + " " + bad.size());
+                if (bad.isEmpty()) continue;
+                if (FIXED.stream().anyMatch(m::startsWith)) failed.add(m + " " + bad.size() + " e.g. " + bad.get(0));
+                else hits.add(m + " " + bad.size());
             }
         }
-        System.out.println("COPLANAR_ALL " + hits.size() + " models: " + hits);
+        System.out.println("COPLANAR_ALL " + hits.size() + " models not yet fixed: " + hits);
+        assertTrue(failed.isEmpty(), "overlapping faces in one plane in fixed areas: " + failed);
     }
 
-    /** The lighting session's models: the water gates (brass and glass together, as drawn), the valves. */
+    /** The lighting session's models as they are drawn together: a water gate's brass and glass, the valves. */
     @Test
     void oursHaveNone() throws IOException {
         List<String> bad = new ArrayList<>();
@@ -79,8 +92,8 @@ public class CoplanarFacesTest {
                 {"item/labyrinth_pipe_valve"}};
         for (String[] set : sets) bad.addAll(find(set));
         bad.stream().limit(20).forEach(b -> System.out.println("COPLANAR " + b));
-        Files.createDirectories(root().resolve("build"));
-        Files.write(root().resolve("build/coplanar_ours.txt"), bad);   // the whole list
+        Files.createDirectories(ROOT.resolve("build"));
+        Files.write(ROOT.resolve("build/coplanar_ours.txt"), bad);   // the whole list
         assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
     }
 
@@ -99,19 +112,14 @@ public class CoplanarFacesTest {
                 boolean same = dot(a.n(), b.n()) > 0;
                 if (!a.glass() && !b.glass()) {
                     if (!same) continue;                                   // back to back: hidden, culled
-                    // one colour (skill G-2: the same whole single-colour tile), and no ambient occlusion, which would
-                    // shade overlapping faces of different sizes differently
-                    if (a.tex().equals(b.tex()) && Arrays.equals(a.uv(), b.uv()) && texel(a.uv()) && a.noAo() && b.noAo()) continue;
+                    // way A: one texture, one colour all over; no ambient occlusion, which would shade overlapping
+                    // faces of different sizes differently
+                    if (a.flat() && a.tex().equals(b.tex()) && a.noAo() && b.noAo()) continue;
                 }
                 if (overlap(a, b))
                     bad.add(a.model() + "#" + a.el() + " " + a.dir() + " / " + b.model() + "#" + b.el() + " " + b.dir());
             }
         }
-    }
-
-    /** One texel at most (a 16 x 16 texture's; on a larger one, a 1/16 of it at most: one colour where it is painted so). */
-    private static boolean texel(float[] uv) {
-        return uv[0] >= 0 && Math.abs(uv[2] - uv[0]) <= 1.0001F && Math.abs(uv[3] - uv[1]) <= 1.0001F;
     }
 
     private static double[] key(double[] n) {
@@ -159,7 +167,7 @@ public class CoplanarFacesTest {
     }
 
     private static List<Face> faces(String model) throws IOException {
-        JsonObject root = JsonParser.parseString(Files.readString(MODELS.resolve(model + ".json"))).getAsJsonObject();
+        JsonObject root = read(model);
         List<Face> out = new ArrayList<>();
         boolean glass = model.endsWith("_glass");
         boolean noAo = root.has("ambientocclusion") && !root.get("ambientocclusion").getAsBoolean();
@@ -190,14 +198,59 @@ public class CoplanarFacesTest {
                 }
                 for (double[] q : p) for (int i = 0; i < 3; i++) q[i] /= 16.0;
                 JsonObject fo = fe.getValue().getAsJsonObject();
-                JsonArray uv = fo.getAsJsonArray("uv");
-                float[] u = {-1, -1, -1, -1};                                   // no UV: the default, by position
-                if (uv != null) for (int i = 0; i < 4; i++) u[i] = uv.get(i).getAsFloat();
-                String tex = fo.has("texture") ? fo.get("texture").getAsString() : "";
-                out.add(new Face(model, e, d, p, n, dot(n, p[0]), u, tex, glass, noAo));
+                String tex = resolve(model, fo.has("texture") ? fo.get("texture").getAsString() : "");
+                out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo));
             }
         }
         return out;
+    }
+
+    private static final java.util.Map<String, JsonObject> READ = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static JsonObject read(String model) throws IOException {
+        JsonObject r = READ.get(model);
+        if (r == null) READ.put(model, r = JsonParser.parseString(Files.readString(MODELS.resolve(model + ".json"))).getAsJsonObject());
+        return r;
+    }
+
+    /** A face's texture variable ({@code #b}) to the texture's id, through the model's textures and its parents. */
+    private static String resolve(String model, String ref) throws IOException {
+        String m = model;
+        for (int guard = 0; ref.startsWith("#") && guard < 32; guard++) {
+            String key = ref.substring(1);
+            String found = null;
+            for (String cur = m; cur != null && found == null; ) {
+                JsonObject r = read(cur);
+                if (r.has("textures") && r.getAsJsonObject("textures").has(key)) found = r.getAsJsonObject("textures").get(key).getAsString();
+                else cur = r.has("parent") ? mcslimeModel(r.get("parent").getAsString()) : null;
+            }
+            if (found == null) return ref;
+            ref = found;
+        }
+        return ref.contains(":") ? ref : "minecraft:" + ref;
+    }
+
+    private static String mcslimeModel(String id) {
+        return id.startsWith("mcslime:") && Files.exists(MODELS.resolve(id.substring(8) + ".json")) ? id.substring(8) : null;
+    }
+
+    private static final java.util.Map<String, Boolean> ONE_COLOUR = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether this mod's texture is one colour all over, alpha too (vanilla textures: no). */
+    private static boolean oneColour(String id) {
+        return ONE_COLOUR.computeIfAbsent(id, k -> {
+            if (!k.startsWith("mcslime:")) return false;
+            Path png = ASSETS.resolve("textures/" + k.substring(8) + ".png");
+            try {
+                java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(png.toFile());
+                if (img == null) return false;
+                int c = img.getRGB(0, 0);
+                for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) if (img.getRGB(x, y) != c) return false;
+                return true;
+            } catch (IOException ex) {
+                return false;
+            }
+        });
     }
 
     private static double[][] corners(String d, double[] f, double[] t) {

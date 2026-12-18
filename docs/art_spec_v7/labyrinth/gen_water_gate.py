@@ -306,10 +306,29 @@ def collar_bars():
     return B
 
 
+FLAT_NAMES = ('hi', 'light', 'mid', 'dark', 'deep')
+FLAT_TEX = {n: f'mcslime:block/labyrinth_brass_flat_{n}' for n in FLAT_NAMES}
+
+
 def write_boxes(name, boxes, tex, L=LIGHT_UP):
+    """黃銅的每一面都是單色（tile(k) 不給 uv）：改用整張單色的貼圖 #f_<色階>（skill G-2 1-2 的 A 做法）。
+    寫兩種：<name>.json 一個模型帶五張貼圖（物品模型和 CoplanarFacesTest 用）；渲染器一次只能配一張貼圖，
+    所以再依色階拆成 <name>__<色階>.json 五個（同樣的元素，只留那個色階的面）。"""
     els = elements(boxes, tex, L)
-    json.dump({'ambientocclusion': False, 'textures': {'particle': TONES_TEX, 'b': TONES_TEX},
-               'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
+    flat = {tuple(tile(k)): k for k in range(5)}
+    for e in els:
+        for f in e['faces'].values():
+            k = flat[tuple(f['uv'])]                                   # 沒有不是單色的面
+            f['texture'], f['uv'] = '#f_' + FLAT_NAMES[k], [0, 0, 16, 16]
+    texs = {'particle': FLAT_TEX['mid'], **{'f_' + n: FLAT_TEX[n] for n in FLAT_NAMES}}
+    json.dump({'ambientocclusion': False, 'textures': texs, 'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
+    for n in FLAT_NAMES:
+        part = []
+        for e in els:
+            fs = {k: v for k, v in e['faces'].items() if v['texture'] == '#f_' + n}
+            if fs: part.append({**e, 'faces': fs})
+        json.dump({'ambientocclusion': False, 'textures': {'particle': FLAT_TEX[n], 'f_' + n: FLAT_TEX[n]}, 'elements': part},
+                  open(f'{ROOT}/{name}__{n}.json', 'w'), separators=(',', ':'))
     return len(els)
 
 
