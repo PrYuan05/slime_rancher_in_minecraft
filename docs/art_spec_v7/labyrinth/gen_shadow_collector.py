@@ -440,6 +440,7 @@ def to_mc(e):
                 u = uv[fn] if not q.get('rot') else [0, 0, min(w, 16), min(h, 16)]   # 斜條：從貼圖左上角取 w x h（16 texel/格）
                 if tk in FLAT: u = [0, 0, 1, 1]                                      # 單色平面：取一個 texel
                 faces[fn] = {'uv': [round(c, 4) for c in u], 'texture': '#' + tk}
+            if not faces: continue   # 切開後一面都不剩的段（26.3 讀到 0 面的元素會整個模型讀不進來，變紫黑格子）
             el = {'from': f, 'to': t, 'faces': faces}
             if q.get('rot'):
                 ax, ang, o = q['rot']
