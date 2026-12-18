@@ -59,8 +59,9 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         // a fat, bulging trunk with two roots; a round ball of a crown with two branches in it
         POGOFRUIT(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), x(1, 0, 0), z(0, 0, -1), x(-1, 3, 0), x(1, 3, 0)),
                 List.of(new Lobe(0, 3.35, 0, 2.3, 1.95, 2.5, 2, 2))),
-        // a slender trunk leaning one block, branches fanning out under a wide, flat umbrella crown off to one side
-        MINT_MANGO(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, -1), y(0, 3, -1), x(1, 0, 0), x(-1, 4, -1), x(1, 4, -1), z(0, 4, -2), z(0, 4, 0)),
+        // a slender trunk straight up into a wide, flat umbrella crown off to one side, where a limb leans out north and
+        // branches fan from it (the trunk once stepped north a block under the crown and its top stood bare: 2026-12-18)
+        MINT_MANGO(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 3, -1), x(1, 0, 0), x(-1, 4, -1), x(1, 4, -1), z(0, 4, -2)),
                 List.of(new Lobe(0, 3.65, -0.5, 2.6, 1.65, 2.8, 2, 3))),
         // a branchy trunk forking into two upright limbs; a boxy crown
         CUBERRY(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 0, 1), x(-1, 3, 0), x(1, 3, 0), y(-1, 4, 0), y(1, 4, 0)),

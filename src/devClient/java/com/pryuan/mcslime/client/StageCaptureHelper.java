@@ -1434,7 +1434,15 @@ public final class StageCaptureHelper {
                     s[0] + Math.sin(ang) * (near ? 0.3 : 0), s[1] + (near ? -0.3 : 0.2), s[2] + Math.cos(ang) * (near ? 0.3 : 0));
             if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%03d_%c.png", tree == 0 ? "pogo" : "pear",
                     near ? "near" : "far8", new int[]{0, 35, 145, 180, 215, 325}[step], at == 22 ? 'a' : 'b'));
-        } else if (k == n * 3 + 24 && at == 0) mc.stop();
+        } else if (k < n * 3 + 24 + n * 2) {
+            // fruit close-ups (user 2026-12-18 「那個薄荷果實沒有連到樹葉」): eye level with the crown's underside, from the
+            // south-east and the north-west, to see where each fruit joins the leaves
+            int j = k - n * 3 - 24;
+            double[] s = FT_SHOTS.get(j / 2);
+            double sx = j % 2 == 0 ? 2.6 : -2.6, sz = j % 2 == 0 ? 3.0 : -3.0;
+            if (at == 0) ftAim(server, s[0] + sx, s[1] + 2.5 - 1.62, s[2] + sz, s[0], s[1] + 2.9, s[2]);
+            if (at == 26) grab(mc, String.format("fruit_roots_fruit_%d_%s.png", j / 2 + 1, j % 2 == 0 ? "se" : "nw"));
+        } else if (k == n * 3 + 24 + n * 2 && at == 0) mc.stop();
     }
 
     private static void tickStageFruitTrees(Minecraft mc, IntegratedServer server, int t) {

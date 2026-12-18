@@ -50,6 +50,27 @@ class FruitTreeShapeTest {
      * User 2026-12-18 「所有果樹的樹根沒有連著」: every lying log on the trunk's ground level is a root beside the trunk's foot
      * (so it gets the root model, which starts inside the trunk), and every species but Kookadoba has at least one.
      */
+    /** Every upright log stands on wood (or the ground) and has wood or leaves on top: no trunk ends bare under the crown. */
+    @Test
+    void trunkReachesTheCrown() {
+        for (FruitTreeSaplingBlock.TreeShape shape : FruitTreeSaplingBlock.TreeShape.values()) {
+            if (shape.wood.isEmpty()) continue;
+            for (int i = 0; i < 20; i++) {
+                BlockPos origin = new BlockPos(i * 37 - 300, 64, i * 53 - 500);
+                var plan = FruitTreeSaplingBlock.planTree(shape, origin, RandomSource.create(i));
+                for (var e : plan.wood().entrySet()) {
+                    BlockPos w = e.getKey();
+                    if (e.getValue() != net.minecraft.core.Direction.Axis.Y || plan.roots().containsKey(w)) continue;
+                    BlockPos up = w.above(), down = w.below();
+                    assertTrue(plan.wood().containsKey(up) || plan.leaves().contains(up),
+                            shape + ": the log at " + w.subtract(origin) + " ends bare (nothing on top)");
+                    assertTrue(w.getY() == origin.getY() || plan.wood().containsKey(down) || plan.leaves().contains(down),
+                            shape + ": the log at " + w.subtract(origin) + " floats (nothing under it)");
+                }
+            }
+        }
+    }
+
     @Test
     void everyRootTouchesTheTrunk() {
         int turned = 0, trees = 0;
