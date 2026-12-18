@@ -492,7 +492,7 @@ public final class SlimeTraitMeshes {
         return switch (sp) {
             case PHOSPHOR, BATTY -> 0.92f;
             case FLUTTER -> 0.90f;
-            case COTTON, ROCK, ANGLER -> 0.95f;
+            case COTTON, ROCK -> 0.95f;
             case SLOOMBER -> 1.15f;
             default -> 1.0f;
         };
@@ -1054,116 +1054,274 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
-    //  5. ANGLER — 發光燈籠誘餌 ＋ 3 瓣深藍背鰭 ＋ 胸鰭 ＋ 擺動雙瓣尾鰭
+    //  5. ANGLER — SR2 往前彎的誘餌柄＋發光圓燈泡 ＋ 3 瓣深藍背鰭 ＋ 胸鰭 ＋ 三片水滴形尾鰭
     // =========================================================================
 
+    // SR2 LF_angler_bait（×12/0.976＝我們沒變形的身體單位；前方 SR2 +z → 我們 −z，再除以 Angler 的橫向縮放 1.05）。
+    // 柄從額頭上方長出，往前上方彎、最後幾乎水平伸到臉前，燈泡（直徑 3.2）掛在柄的末端。
+    private static final float[][] ANGLER_STALK = {   // (前方距離, 高)
+            {4.0f, 10.30f}, {4.6f, 10.90f}, {5.2f, 11.50f}, {6.0f, 12.25f},
+            {6.8f, 12.75f}, {7.6f, 13.05f}, {8.5f, 13.25f}, {9.3f, 13.30f}};
+    private static final float[] ANGLER_BULB = {10.55f, 13.19f};
+    private static final float ANGLER_BULB_R = 1.58f;
+
+    /** 柄的中心線（前 8 點）＋燈泡中心（最後 1 點），已套擺動、果凍二次擺動與身體變形。 */
     private static float[][] anglerLurePoints(float animSec, SlimeBodyMesh.Params shellP) {
-        float[] base = surfaceAnchor(0f, 0.92f, shellP);
-        base[1] -= 0.25f;
-        float bob = (float) Math.sin(animSec * 2.8) * 5f;
-        float[][] pts = new float[5][3];
-        pts[0] = base;
-        float[] cur = base;
-        // 向前上方優雅拱起再微垂（對照 HappyAnglerSlime.png）
-        float[] pitches = {-18f, -46f, -78f, -108f};
-        float segL = 1.55f;
-        for (int i = 0; i < 4; i++) {
-            float[][] b = eulerBasis(0f, (float) Math.toRadians(pitches[i] + bob * (0.25f * (i + 1))), 0f);
-            cur = addScaled(cur, b[1], segL);
-            pts[i + 1] = cur;
+        int n = ANGLER_STALK.length;
+        float[][] out = new float[n + 1][];
+        float by = ANGLER_STALK[0][1], bz = -ANGLER_STALK[0][0] / 1.05f;
+        float bob = (float) Math.toRadians(5.0 * Math.sin(animSec * 2.8));   // 燈泡上下輕晃（繞柄根）
+        float cb = (float) Math.cos(bob), sb = (float) Math.sin(bob);
+        for (int i = 0; i <= n; i++) {
+            float[] src = i < n ? ANGLER_STALK[i] : ANGLER_BULB;
+            float e01 = i < n ? i / (float) (n - 1) : 1f;
+            // 我們的身體靜止時有下垂（比 SR2 矮約 0.8）：柄越往外抬高一點、往前一點，燈泡才在 SR2 的位置
+            float z = -src[0] / 1.05f - bz - 0.6f * e01, y = src[1] - by + 0.9f * e01;
+            float[] p = {0f, by + y * cb + z * sb, bz + z * cb - y * sb};
+            flex(p, e01, 0, shellP, 1.5f, 0.25f);   // 跳起來往後拖、落地往前甩
+            out[i] = jelly(p, shellP);
         }
-        return pts;
+        return out;
     }
 
     private static void emitAnglerLureStem(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                            float animSec, int light, int overlay) {
         float[][] pts = anglerLurePoints(animSec, shellP);
-        float[] stemHi = lighten(ANGLER_STEM, 0.22f);
-        float[] stemLo = darken(ANGLER_STEM, 0.78f);
-        for (int i = 0; i < 4; i++) {
-            float[][] b = segmentBasis(pts[i], pts[i + 1]);
-            float len = dist(pts[i], pts[i + 1]);
-            emitTaperedBox(pose, vc, pts[i], b, 0.34f, 0.34f, 0.28f, 0.28f, len + 0.12f,
-                    ANGLER_STEM, stemHi, stemLo, light, overlay);
+        int n = ANGLER_STALK.length;
+        float[][] axis = java.util.Arrays.copyOf(pts, n);
+        axis[n - 1] = mid3(pts[n - 1], pts[n], 0.35f);   // 柄插進燈泡裡一點
+        float[] r = new float[n];
+        float[][] col = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) (n - 1);
+            r[i] = 0.42f - 0.16f * t;                     // SR2 柄：根部粗 0.84、末端 0.52
+            col[i] = mix(darken(ANGLER_STEM, 0.86f), lighten(ANGLER_STEM, 0.25f), t);
         }
+        emitTube(pose, vc, axis, r, col, light, overlay);
     }
 
     private static void emitAnglerLureLantern(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                               float animSec, int glowLight, int overlay) {
         float[][] pts = anglerLurePoints(animSec, shellP);
-        float[] tip = pts[4];
-        float[][] b = eulerBasis(0f, 0f, 0f);
-        // 外圈琥珀橘金燈籠（直徑 2.5 px）＋ 內核亮白黃發光心
-        float r = 1.25f;
-        emitTaperedBox(pose, vc, new float[]{tip[0], tip[1] - r, tip[2]}, b,
-                r * 0.72f, r * 0.72f, r, r, r, ANGLER_LURE, ANGLER_CORE, ANGLER_LURE, glowLight, overlay);
-        emitTaperedBox(pose, vc, tip, b,
-                r, r, r * 0.72f, r * 0.72f, r, ANGLER_LURE, ANGLER_CORE, ANGLER_LURE, glowLight, overlay);
-        // 正面內嵌亮白黃核心片
-        emitTaperedBox(pose, vc, new float[]{tip[0], tip[1] - 0.72f, tip[2] - 0.92f}, b,
-                0.72f, 0.42f, 0.72f, 0.42f, 1.44f, ANGLER_CORE, ANGLER_CORE, ANGLER_CORE, glowLight, overlay);
+        float[] c = pts[pts.length - 1];
+        // SR2 圖示：乳白發光心、外圈黃。法線全部朝上，整顆球不受面向明暗影響，看起來是自己在發光
+        final int LAT = 8, LON = 14;
+        float[] top = rgb(0xFFFBE2), bot = rgb(0xFFDE4A);
+        for (int i = 0; i < LAT; i++) {
+            double t0 = Math.PI * i / LAT - Math.PI / 2, t1 = Math.PI * (i + 1) / LAT - Math.PI / 2;
+            float[] c0 = mix(bot, top, i / (float) LAT), c1 = mix(bot, top, (i + 1) / (float) LAT);
+            for (int j = 0; j < LON; j++) {
+                double p0 = 2 * Math.PI * j / LON, p1 = 2 * Math.PI * (j + 1) / LON;
+                float[][] q = {blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t0, p0),
+                        blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t1, p0),
+                        blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t1, p1),
+                        blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t0, p1)};
+                float[][] qc = {c0, c1, c1, c0};
+                for (int k = 0; k < 4; k++) {   // 繞向同 emitBlob（正面朝外）
+                    float[] pp = q[k], cc = qc[k];
+                    vc.addVertex(pose, pp[0], pp[1], pp[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(glowLight).setNormal(pose, 0f, 1f, 0f);
+                }
+            }
+        }
     }
 
     private static void emitAnglerLureHalo(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                            float animSec, float alpha) {
         float[][] pts = anglerLurePoints(animSec, shellP);
-        float[] tip = pts[4];
-        float pulse = 0.92f + 0.14f * (float) Math.sin(animSec * Math.PI * 1.8);
-        float r = 2.05f * pulse;
-        float[][] b = eulerBasis(0f, 0f, 0f);
-        int full = LightCoordsUtil.FULL_BRIGHT;
-        emitTranslucentBox(pose, vc, new float[]{tip[0], tip[1] - r, tip[2]}, b,
-                r * 0.74f, r * 0.74f, r, r, r, ANGLER_LURE, alpha * 0.55f, full);
-        emitTranslucentBox(pose, vc, tip, b,
-                r, r, r * 0.74f, r * 0.74f, r, ANGLER_LURE, alpha * 0.55f, full);
+        float[] c = pts[pts.length - 1];
+        float pulse = 0.92f + 0.10f * (float) Math.sin(animSec * Math.PI * 1.8);
+        float r = ANGLER_BULB_R * 1.45f * pulse;
+        float[] glow = rgb(0xFFD95A);
+        emitBlob(pose, vc, c, r, r, r, glow, glow, glow, alpha * 0.45f, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
+
+    private static float[] mid3(float[] a, float[] b, float t) {
+        return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t};
+    }
+
+    /** 沿中心線的圓管（每圈 8 點，平滑法線），r[i]＝半徑，col[i]＝顏色。 */
+    private static void emitTube(PoseStack.Pose pose, VertexConsumer vc, float[][] axis, float[] r, float[][] col,
+                                 int light, int overlay) {
+        final int NJ = 8;
+        int n = axis.length;
+        float[][][] P = new float[n][NJ][];
+        for (int i = 0; i < n; i++) {
+            float[] a0 = axis[Math.max(0, i - 1)], a1 = axis[Math.min(n - 1, i + 1)];
+            float[] t = SlimeBodyMesh.norm(a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]);
+            float[] n1 = SlimeBodyMesh.norm(1f - t[0] * t[0], -t[0] * t[1], -t[0] * t[2]);   // x 軸去掉切線分量
+            float[] n2 = {t[1] * n1[2] - t[2] * n1[1], t[2] * n1[0] - t[0] * n1[2], t[0] * n1[1] - t[1] * n1[0]};
+            for (int j = 0; j < NJ; j++) {
+                float ang = j * (float) (2.0 * Math.PI / NJ);
+                float c = (float) Math.cos(ang) * r[i], s = (float) Math.sin(ang) * r[i];
+                P[i][j] = new float[]{axis[i][0] + c * n1[0] + s * n2[0], axis[i][1] + c * n1[1] + s * n2[1],
+                        axis[i][2] + c * n1[2] + s * n2[2]};
+            }
+        }
+        emitRingGrid(pose, vc, P, axis, col, light, overlay);
+    }
+
+    /**
+     * 環狀網格（i 沿軸、j 繞一圈首尾相接）：法線用相鄰頂點算、朝外（離開軸心 C[i]），
+     * 每個四邊形依法線自己決定繞向，不管網格怎麼排都是正面朝外。
+     */
+    private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][] col,
+                                     int light, int overlay) {
+        int ni = P.length, nj = P[0].length;
+        float[][][] N = new float[ni][nj][];
+        for (int i = 0; i < ni; i++) {
+            for (int j = 0; j < nj; j++) {
+                float[] u0 = P[Math.max(0, i - 1)][j], u1 = P[Math.min(ni - 1, i + 1)][j];
+                float[] v0 = P[i][(j + nj - 1) % nj], v1 = P[i][(j + 1) % nj];
+                float ux = u1[0] - u0[0], uy = u1[1] - u0[1], uz = u1[2] - u0[2];
+                float vx = v1[0] - v0[0], vy = v1[1] - v0[1], vz = v1[2] - v0[2];
+                float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                float[] out = {P[i][j][0] - C[i][0], P[i][j][1] - C[i][1], P[i][j][2] - C[i][2]};
+                float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                if (l < 1e-5f) {   // 尖端（半徑 0）：沿軸往外
+                    float[] o = i == ni - 1 ? C[Math.max(0, i - 1)] : C[Math.min(ni - 1, i + 1)];
+                    nx = C[i][0] - o[0]; ny = C[i][1] - o[1]; nz = C[i][2] - o[2];
+                } else if (nx * out[0] + ny * out[1] + nz * out[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+                N[i][j] = SlimeBodyMesh.norm(nx, ny, nz);
+            }
+        }
+        for (int i = 0; i < ni - 1; i++) {
+            for (int j = 0; j < nj; j++) {
+                int j1 = (j + 1) % nj;
+                int[][] q = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};
+                float[] a = P[i][j], c = P[i + 1][j1];
+                float[] b = P[i][j1], d = P[i + 1][j];
+                float ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2];
+                float fx = d[0] - b[0], fy = d[1] - b[1], fz = d[2] - b[2];   // 對角線叉積＝四邊形法線
+                float qx = fy * ez - fz * ey, qy = fz * ex - fx * ez, qz = fx * ey - fy * ex;
+                float[] nm = N[i][j];
+                if (qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
+                for (int[] k : q) {
+                    float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]];
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
+                }
+            }
+        }
+    }
+
+    // SR2 LF_angler_topfin／sidefins：每片鰭是一片彎的葉子（根埋進身體）。
+    // {根 xyz, 彎曲控制點 xyz, 尖 xyz, 最大半寬, 最大半厚, 寬方向 xyz}（沒變形的身體單位，前方 −z，已除以橫向縮放 1.05）
+    private static final float[][] ANGLER_TOPFIN = {
+            {0f, 10.6f, -2.7f,   0f, 13.62f, -1.75f,   0f, 13.75f, 1.40f,   1.20f, 0.64f,   0f, -0.77f, 0.64f},   // 前片
+            {0f, 11.6f, -0.75f,  0f, 12.10f,  2.15f,   0f, 13.40f, 4.45f,   1.68f, 0.90f,   0f, -0.95f, 0.31f}};  // 後片（較大）
+    private static final float[][] ANGLER_SIDEFIN = {   // 左邊（−x）；右邊鏡射
+            {-3.46f, 3.34f, -2.27f,  -5.4f, 3.25f, -0.2f,   -6.90f, 3.55f, 2.14f,   1.12f, 0.62f,   0.33f, 0.93f, 0.18f},
+            {-4.87f, 3.93f, -0.84f,  -5.7f, 4.25f,  0.6f,   -6.23f, 4.53f, 2.01f,   0.77f, 0.50f,  -0.55f, -0.83f, -0.08f}};
+    // 葉形半徑（相對最大值），沿鰭長 0 → 1
+    private static final float[][] ANGLER_LEAF_PROFILE = {
+            {0.00f, 0.25f}, {0.10f, 0.55f}, {0.25f, 0.85f}, {0.45f, 1.00f}, {0.65f, 0.92f},
+            {0.82f, 0.68f}, {0.93f, 0.40f}, {1.00f, 0.00f}};
 
     private static void emitAnglerDorsalFin(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                             boolean shiftBack, float[] finCol, int light, int overlay) {
-        // 沿頭頂中線從前到後的 3 瓣圓弧背鰭（顏色隨主體底色調和！）
-        float[] colHi = lighten(finCol, 0.16f);
-        float[] colDk = darken(finCol, 0.72f);
-        float zOff = shiftBack ? 1.8f : 0.2f;
-        float[][] lobes = {
-                {zOff - 1.1f, 3.65f, 1.55f, -14f}, // 前主瓣（最高）
-                {zOff + 1.1f, 3.20f, 1.45f,  12f}, // 中瓣
-                {zOff + 2.9f, 2.35f, 1.15f,  34f}, // 後小瓣
-        };
-        float[] topAnchor = surfaceAnchor(180f, 0.97f, shellP);
-        for (float[] l : lobes) {
-            float[] orig = {topAnchor[0], topAnchor[1] - 0.85f, topAnchor[2] + l[0]};
-            float[][] b = eulerBasis(0f, (float) Math.toRadians(l[3]), 0f);
-            emitTaperedBox(pose, vc, orig, b, 0.44f, l[2], 0.24f, l[2] * 0.52f, l[1],
-                    finCol, colHi, colDk, light, overlay);
-        }
+        float zOff = shiftBack ? 1.6f : 0f;   // 和頭頂飾件（Honey 等）融合時往後讓
+        for (float[] f : ANGLER_TOPFIN) emitAnglerLeaf(pose, vc, shellP, f, 1, zOff, 0.7f, finCol, 0.6f, 0.2f, light, overlay);   // +0.7：我們的身體靜止時比 SR2 矮
     }
 
     private static void emitAnglerPectoralFins(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float[] finCol, int light, int overlay) {
-        float[] colHi = lighten(finCol, 0.16f);
-        float[] colDk = darken(finCol, 0.72f);
-        for (int side : new int[]{-1, 1}) {
-            float[] a = surfaceAnchor(side * 104f, 0.18f, shellP);
-            a[0] -= side * 0.45f;
-            float[][] b = eulerBasis((float) Math.toRadians(side * 22f), 0f, (float) Math.toRadians(-side * 74f));
-            emitTaperedBox(pose, vc, a, b, 0.40f, 1.15f, 0.24f, 0.72f, 2.55f,
-                    finCol, colHi, colDk, light, overlay);
-        }
+        for (int side : new int[]{-1, 1})
+            for (float[] f : ANGLER_SIDEFIN) emitAnglerLeaf(pose, vc, shellP, f, side, 0f, 0f, finCol, 0.8f, 0.35f, light, overlay);
     }
+
+    /** 一片彎葉形鰭：沿二次 Bézier 中心線，橫切面是橢圓（寬方向＝f 的寬方向、厚方向＝切線×寬方向），根暗尖亮。 */
+    private static void emitAnglerLeaf(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP, float[] f,
+                                       int side, float zOff, float yOff, float[] finCol, float flop, float wave, int light, int overlay) {
+        final int NJ = 10;
+        float sx = side < 0 ? 1f : -1f;   // 資料是左邊（−x）；side=+1 鏡射到右邊。頂鰭 x≈0，side 傳 1 時鏡射也一樣
+        if (f[0] == 0f && f[6] == 0f) sx = 1f;
+        int ni = ANGLER_LEAF_PROFILE.length;
+        float[][][] P = new float[ni][NJ][];
+        float[][] C = new float[ni][];
+        float[][] col = new float[ni][];
+        float[] cRoot = darken(finCol, 0.80f), cTip = lighten(finCol, 0.22f);
+        float[] wd = {f[11] * sx, f[12], f[13]};
+        for (int i = 0; i < ni; i++) {
+            float t = ANGLER_LEAF_PROFILE[i][0], k = ANGLER_LEAF_PROFILE[i][1];
+            float u = 1 - t;
+            float[] c = new float[3], d = new float[3];
+            for (int a = 0; a < 3; a++) {
+                c[a] = u * u * f[a] + 2 * u * t * f[3 + a] + t * t * f[6 + a];
+                d[a] = 2 * u * (f[3 + a] - f[a]) + 2 * t * (f[6 + a] - f[3 + a]);
+            }
+            c[0] *= sx; d[0] *= sx; c[2] += zOff; c[1] += yOff * t;
+            float[] tg = SlimeBodyMesh.norm(d[0], d[1], d[2]);
+            float dw = wd[0] * tg[0] + wd[1] * tg[1] + wd[2] * tg[2];
+            float[] w = SlimeBodyMesh.norm(wd[0] - dw * tg[0], wd[1] - dw * tg[1], wd[2] - dw * tg[2]);
+            float[] th = {tg[1] * w[2] - tg[2] * w[1], tg[2] * w[0] - tg[0] * w[2], tg[0] * w[1] - tg[1] * w[0]};
+            float hw = f[9] * k, ht = f[10] * k;
+            for (int j = 0; j < NJ; j++) {
+                float ang = j * (float) (2.0 * Math.PI / NJ);
+                float cw = (float) Math.cos(ang) * hw, st = (float) Math.sin(ang) * ht;
+                float[] p = {c[0] + cw * w[0] + st * th[0], c[1] + cw * w[1] + st * th[1], c[2] + cw * w[2] + st * th[2]};
+                flex(p, t, side, shellP, flop, wave);
+                P[i][j] = jelly(p, shellP);
+            }
+            float[] cp = c.clone();
+            flex(cp, t, side, shellP, flop, wave);
+            C[i] = jelly(cp, shellP);
+            col[i] = t < 0.5f ? mix(cRoot, finCol, t / 0.5f) : mix(finCol, cTip, (t - 0.5f) / 0.5f);
+        }
+        emitRingGrid(pose, vc, P, C, col, light, overlay);
+    }
+
+    // SR2 LF_angler_tail：三片水滴形長鰭從身體後下方同一點往後散開（(前方距離, 高)；根 → 尖）
+    private static final float[][][] ANGLER_TAIL_LOBES = {
+            {{-0.25f, 2.44f}, {-11.78f, 5.82f}},   // 中（最長 12.0）
+            {{-0.87f, 2.55f}, {-9.86f, 6.71f}},    // 上
+            {{-1.20f, 2.26f}, {-10.99f, 3.76f}}};  // 下
+    private static final float[] ANGLER_TAIL_MAXR = {1.37f, 1.35f, 1.35f};
+    // 水滴形半徑（相對最大值），沿鰭長 0 → 1；SR2 量的寬度：根 0.9、到 75% 最寬 2.7、尾端圓
+    private static final float[][] ANGLER_TAIL_PROFILE = {
+            {0.00f, 0.30f}, {0.06f, 0.34f}, {0.16f, 0.40f}, {0.26f, 0.58f}, {0.36f, 0.74f}, {0.46f, 0.82f},
+            {0.56f, 0.90f}, {0.66f, 0.95f}, {0.76f, 1.00f}, {0.85f, 0.94f}, {0.92f, 0.78f}, {0.97f, 0.50f},
+            {1.00f, 0.00f}};
 
     private static void emitAnglerTailFin(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                           float animSec, float[] finCol, int light, int overlay) {
-        float[] a = surfaceAnchor(180f, 0.24f, shellP);
-        a[2] -= 0.45f;
-        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 1.5) * 18f;
-        float[] colHi = lighten(finCol, 0.16f);
-        float[] colDk = darken(finCol, 0.72f);
-        float[][] bTop = eulerBasis((float) Math.toRadians(wag), (float) Math.toRadians(54f), 0f);
-        emitTaperedBox(pose, vc, a, bTop, 0.42f, 0.95f, 0.24f, 1.25f, 3.65f,
-                finCol, colHi, colDk, light, overlay);
-        float[][] bBot = eulerBasis((float) Math.toRadians(wag), (float) Math.toRadians(96f), 0f);
-        emitTaperedBox(pose, vc, a, bBot, 0.40f, 0.85f, 0.22f, 1.05f, 3.05f,
-                finCol, colHi, colDk, light, overlay);
+        final int NJ = 10;
+        float wag = (float) Math.toRadians(14.0 * Math.sin(animSec * 2.0 * Math.PI * 1.2));
+        float[] cRoot = darken(finCol, 0.78f), cTip = lighten(finCol, 0.20f);
+        for (int l = 0; l < ANGLER_TAIL_LOBES.length; l++) {
+            float[][] lobe = ANGLER_TAIL_LOBES[l];
+            float r0z = -lobe[0][0] / 1.05f, r0y = lobe[0][1];
+            float dz = -lobe[1][0] / 1.05f - r0z, dy = lobe[1][1] - r0y;
+            float len = (float) Math.sqrt(dz * dz + dy * dy);
+            float tz = dz / len, ty = dy / len;          // 鰭長方向（在 yz 平面）
+            float n2z = -ty, n2y = tz;                   // 鰭的高度方向
+            int ni = ANGLER_TAIL_PROFILE.length;
+            float[][][] P = new float[ni][NJ][];
+            float[][] C = new float[ni][];
+            float[][] col = new float[ni][];
+            for (int i = 0; i < ni; i++) {
+                float t = ANGLER_TAIL_PROFILE[i][0], rr = ANGLER_TAIL_PROFILE[i][1] * ANGLER_TAIL_MAXR[l];
+                float a = wag * t * t;                   // 從根部往尾端越擺越大
+                float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+                for (int j = 0; j <= NJ; j++) {
+                    if (j == NJ) break;
+                    float ang = j * (float) (2.0 * Math.PI / NJ);
+                    float lx = (float) Math.cos(ang) * rr * 0.82f;   // 側面稍扁
+                    float lh = (float) Math.sin(ang) * rr;
+                    float z = r0z + tz * len * t + n2z * lh, y = r0y + ty * len * t + n2y * lh;
+                    float zr = z - r0z;                  // 繞根部的 y 軸左右擺
+                    float[] p = {lx * ca + zr * sa, y, r0z + zr * ca - lx * sa};
+                    flex(p, t, 0, shellP, 1.6f, 0.15f);
+                    P[i][j] = jelly(p, shellP);
+                }
+                float zr = tz * len * t;
+                float[] cp = {zr * sa, r0y + ty * len * t, r0z + zr * ca};
+                flex(cp, t, 0, shellP, 1.6f, 0.15f);
+                C[i] = jelly(cp, shellP);
+                col[i] = t < 0.5f ? mix(cRoot, finCol, t / 0.5f) : mix(finCol, cTip, (t - 0.5f) / 0.5f);
+            }
+            emitRingGrid(pose, vc, P, C, col, light, overlay);
+        }
     }
 
     // =========================================================================

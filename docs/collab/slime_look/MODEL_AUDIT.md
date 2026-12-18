@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | 1 | Hunter | 耳朵、尾巴 | hunter_ears / hunter_tail / hunter_ears_n_tail | 尾巴長度、粗細照過模型；耳朵形狀照圖示，要整個對一次 |
 | 2 | Ringtail | 耳朵、尾巴、石像 | LF_ringtail_ears / tail / stone、LF_ringtail_gordo_stone | 照實機截圖 |
-| 3 | Angler | 誘餌、背鰭、胸鰭、尾鰭、身體 | LF_angler_bait / topfin / sidefins / tail、LF_slime_angler_body | 照圖示 |
+| 3 | Angler | 誘餌、背鰭、胸鰭、尾鰭、身體 | LF_angler_bait / topfin / sidefins / tail、LF_slime_angler_body | 照模型重做（誘餌、三片尾鰭、彎葉背鰭與胸鰭） |
 | 4 | Batty | 耳朵、翅膀、身體 | LF_bat_ears / LF_bat_wing_L,R / LF_bat_body | 照圖示 |
 | 5 | Flutter | 觸角 | LF_flutter_antennae | 照圖示（翅膀已在 #182 照模型） |
 | 6 | Phosphor | 翅膀（一般、Exotic） | LF_phosphor_normal_wing_l,r / exotic_wing | 照圖示；觸角沒找到模型（不確定） |
