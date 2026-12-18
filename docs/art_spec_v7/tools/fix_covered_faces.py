@@ -4,6 +4,9 @@ import json, os, sys, glob
 sys.argv = [sys.argv[0], 'src/main/resources/assets/mcslime'] + sys.argv[1:]
 import importlib.util
 spec = importlib.util.spec_from_file_location('cp', os.path.join(os.path.dirname(__file__), 'coplanar_check.py')); cp = importlib.util.module_from_spec(spec); spec.loader.exec_module(cp)
+def indent_of(p):
+    l2 = open(p, encoding='utf-8').read().replace('\r\n', '\n').split('\n')[1]
+    return len(l2) - len(l2.lstrip(' '))
 def rect(f):
     n = f['n']; u = [0, -n[2], n[1]] if abs(n[0]) < 0.9 else [n[2], 0, -n[0]]
     import math
@@ -42,7 +45,7 @@ for pat in sys.argv[2:]:
                 if done: break
             if not done: break
         if changed:
-            s = json.dumps(cp.READ[m], indent=2) + '\n'
+            s = json.dumps(cp.READ[m], indent=indent_of(p)) + '\n'
             raw = open(p, 'rb').read(); s = s.replace('\n', '\r\n') if b'\r\n' in raw else s
             open(p, 'w', encoding='utf-8', newline='').write(s)
         cp.READ.pop(m, None)
