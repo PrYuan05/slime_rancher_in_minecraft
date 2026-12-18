@@ -61,7 +61,8 @@ class LabyrinthValvePlacerTest {
             assertNull(s.at(v.x(), v.y(), v.z()), "a valve in the layout's solid: " + v);
             long self = net.minecraft.core.BlockPos.asLong(v.x(), v.y(), v.z());
             assertTrue(!pipe.contains(self), "a valve inside a pipe: " + v);
-            int bx = v.x() - v.facing().getStepX(), by = v.y() - v.facing().getStepY(), bz = v.z() - v.facing().getStepZ();
+            int back = v.offset() == LabyrinthPipeValveBlock.Offset.NONE ? 2 : 1;   // a wall valve stands a block out, on its short pipe
+            int bx = v.x() - back * v.facing().getStepX(), by = v.y() - back * v.facing().getStepY(), bz = v.z() - back * v.facing().getStepZ();
             assertTrue(s.at(bx, by, bz) != null || pipe.contains(net.minecraft.core.BlockPos.asLong(bx, by, bz)),
                     "nothing behind a valve: " + v);
             for (LabyrinthLayout.PipeFitting f : layout.pipeFittings())
