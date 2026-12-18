@@ -13,8 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The water gates (LabyrinthWaterGatePlacer): SR2's rectangular ones each in a passage (the Main_B pair, upright and
- * upside down, at least), our round gate on a wall of the hub hall (or the arrival hall when the hub hall has no room
- * left); each face open, a passage (rectangular) or a wall (round) behind it, none in the story's way and the landing's
+ * upside down, at least), our round gate not placed for now; each face open, a passage (rectangular) or a wall (round) behind it, none in the story's way and the landing's
  * doorway open, and no two overlapping.
  */
 class LabyrinthWaterGatePlacerTest {
@@ -43,9 +42,9 @@ class LabyrinthWaterGatePlacerTest {
         assertTrue(gates.stream().filter(g -> !g.disc() && !g.flip()).count() >= 1, "upright: " + gates);
         assertEquals(1, gates.stream().filter(g -> g.flip() && (in("water_gatehouse", g) || in("water_junction", g) || in("water_hub", g))).count(),
                 "Main_B's upside-down gate: " + gates);
-        // our round one only where a wall has room for it clear of the story, the great pipes and the ways through (the
-        // Waterworks has none at present: it is not placed)
-        assertTrue(gates.stream().filter(LabyrinthWaterGatePlacer.Gate::disc).count() <= 1, "round gates: " + gates);
+        // our round one: not placed for now (the user: 「圓形水閘先不放」), else one at most
+        assertTrue(gates.stream().filter(LabyrinthWaterGatePlacer.Gate::disc).count() <= (LabyrinthWaterGatePlacer.PLACE_ROUND ? 1 : 0),
+                "round gates: " + gates);
     }
 
     @Test

@@ -24,9 +24,9 @@ import java.util.Set;
  *       the Hub (here the Waterworks hub hall) and Main_B (one upright and one upside down: our Waterworks has no hall
  *       like it with room, so the hub hall's gate gets an upside-down one beside it). Which of our halls stands for
  *       SR2's is our reading. Each shuts a passage the labyrinth already has, as SR2's do ({@link #passage}).</li>
- *   <li>Our round gate (not in SR2): one on a wall of the Waterworks hub hall, the Waterworks' main hall, or another
- *       Waterworks hall, where a wall has room for it clear of the story, the great pipes and the ways through; at
- *       present none has, and it is not placed (it stays in the creative tab).</li>
+ *   <li>Our round gate (not in SR2): not placed for now (the user: 「圓形水閘先不放」); the block and its creative tab
+ *       entry stay. With {@link #PLACE_ROUND} on it goes on a wall of the Waterworks hub hall or another Waterworks
+ *       hall, where a wall has room for it clear of the story, the great pipes and the ways through.</li>
  * </ul>
  * Each stands in a wall's front layer that is open over its whole face, clear of every other gate, the pipe
  * fittings, the valves, the forage and the story ({@link #story}).
@@ -59,6 +59,9 @@ public final class LabyrinthWaterGatePlacer {
         List<Gate> roundFirst = build(layout, true), roundLast = build(layout, false);
         return roundLast.size() > roundFirst.size() ? roundLast : roundFirst;
     }
+
+    /** Whether the world gets our round gate; off for now (the user: 「圓形水閘先不放」). */
+    static final boolean PLACE_ROUND = false;
 
     /** The great pipes' cells, while {@link #build} runs. */
     private static Set<Long> pipes = Set.of();
@@ -94,7 +97,7 @@ public final class LabyrinthWaterGatePlacer {
         pipes = pipeCells;
         List<Gate> out = new ArrayList<>();
         entryHall(layout, s, taken, story, out);
-        if (roundFirst) find(layout, s, taken, story, out, new String[]{"water_hub"}, true, false, 0.06);
+        if (PLACE_ROUND && roundFirst) find(layout, s, taken, story, out, new String[]{"water_hub"}, true, false, 0.06);
         // SR2's Hub gate, in the hub hall, and its Main_B pair, one upright and one upside down: each in a passage, and
         // the hub and arrival halls' ways out are wide open ends with no wall round them to shut, so where they have no
         // passage the pair go to the gatehouse, the Waterworks' walled way on to bridge 4, one at each of its ends
@@ -103,7 +106,7 @@ public final class LabyrinthWaterGatePlacer {
         find(layout, s, taken, story, out, new String[]{"water_gatehouse", "water_junction", "water_hub"}, false, true, 0.06);
         // then the round one: the hub hall if it still has room, else the arrival hall (the big domed pool hall), with a
         // little more rock and dressing in front of it let by (the recess round it is dug out anyway)
-        if (!roundFirst && out.stream().noneMatch(Gate::disc))
+        if (PLACE_ROUND && !roundFirst && out.stream().noneMatch(Gate::disc))
             find(layout, s, taken, story, out, new String[]{"water_hub", "water_entry_cave", "water_junction", "water_gatehouse", "water_corridor_entry"}, true, false, 0.12);
         return out;
     }
