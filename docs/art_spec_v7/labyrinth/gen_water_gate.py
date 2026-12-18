@@ -191,8 +191,10 @@ def elements(boxes, tex, L=LIGHT_UP):
                         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
                         faces = {'north': {'uv': tile(box[8] if len(box) > 8 else LIGHT), 'texture': '#b'},
                                  'south': {'uv': tile(MID), 'texture': '#b'}}
-                        for k, (nx, ny) in FACE_N.items():   # 不轉的側面會和填塊的側面同一平面：取單色（見下）
-                            faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L), uvs[k] if ang else None), 'texture': '#b'}
+                        # 側面一律取單色：不轉的會和填塊的側面同一平面，同一條長邊切成幾段的會頭尾疊一點（skill G-2：
+                        # 共平面重疊只能是同一張單色）；明暗靠每一面依朝向取的色階
+                        for k, (nx, ny) in FACE_N.items():
+                            faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L)), 'texture': '#b'}
                     else:                                               # 填塊：正面、背面都是平的單色
                         # 側面和不轉的斜條側面常在同一平面上重疊（填塊的邊和條的邊對齊），兩邊都取同一個朝向的單色
                         # （skill G-2：共平面重疊只能是同一張單色），不再是暗面拉絲
@@ -242,6 +244,8 @@ def gate_bars(mask, cx, y_base, L=LIGHT_UP):
         bx, by, L_, w, ang, nrm = bar
         x, y = bx * CELL - cx, by * CELL + y_base
         ang = (ang + 90) % 180 - 90                                    # -90..90
+        if abs(ang) < 3: ang = 0.0                                     # 幾乎直的：當直的放（差一點點角度的兩個面會在長邊上交錯閃）
+        elif abs(abs(ang) - 90) < 3: ang = 90.0
         k = max(1, math.ceil(L_ / 32))                                 # 每段 32 px 以內
         pl = int(math.ceil(L_ / k))
         # 外緣（實心的另一邊）朝光：沿外緣加一條 1 px 亮邊，凸出 2 px；背光：1 px 暗邊，凸出 1 px（深度不同，疊到不閃）

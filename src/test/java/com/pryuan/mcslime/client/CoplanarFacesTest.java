@@ -72,8 +72,8 @@ public class CoplanarFacesTest {
         String[][] sets = {
                 {"part/labyrinth_water_gate_upper", "part/labyrinth_water_gate_upper_glass", "part/labyrinth_water_gate_lower", "part/labyrinth_water_gate_lower_glass"},
                 {"part/labyrinth_water_gate_upper_flip", "part/labyrinth_water_gate_upper_glass", "part/labyrinth_water_gate_lower_flip", "part/labyrinth_water_gate_lower_glass"},
-                {"part/labyrinth_water_disc", "part/labyrinth_water_disc_glass"},
-                {"part/labyrinth_water_disc_collar"},
+                // not the round gate (labyrinth_water_disc*): the user set it aside (LabyrinthWaterGatePlacer.PLACE_ROUND),
+                // and it is to be rebuilt on skill G-2's 16-gons before it is placed
                 {"part/labyrinth_valve_wheel_hub"}, {"part/labyrinth_valve_wheel_arm"},
                 {"block/pipe_valve/none"}, {"block/pipe_valve/xp"}, {"block/pipe_valve/xn"}, {"block/pipe_valve/zp"}, {"block/pipe_valve/zn"},
                 {"item/labyrinth_pipe_valve"}};
