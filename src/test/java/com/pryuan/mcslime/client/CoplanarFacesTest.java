@@ -21,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * within each set of models drawn together in one pose, no two faces lie in one plane (within 0.01 px) and overlap.
  * One overlap only is let through (skill G-2 1-2, way A): both opaque, facing the same way, on the same texture, that
  * texture one colour all over (alpha too, so far-off mipmaps are that colour as well), from models with
- * {@code "ambientocclusion": false}. Translucent faces (a model whose name ends in {@code _glass}) never share a plane
+ * {@code "ambientocclusion": false}. Second (vanilla tint layer, as grass_block's sides): the same four corners exactly
+ * (two elements with the same from/to/rotation), facing the same way, one face with a {@code tintindex}, the other
+ * opaque without one; one at exactly the depth of the other does not flicker. Any shift or other size still fails.
+ * Translucent faces (a model whose name ends in {@code _glass}) never share a plane
  * with anything. Opaque faces back to back (opposite ways) are the hidden inner faces of touching boxes, culled.
  * <p>For any model: {@link #find(String...)} with the models drawn together (paths under {@code models/}, no
  * {@code .json}), e.g. {@code find("block/my_block")}.
@@ -49,7 +52,8 @@ public class CoplanarFacesTest {
         return Path.of("").toAbsolutePath();
     }
 
-    private record Face(String model, int el, String dir, double[][] pts, double[] n, double off, String tex, boolean flat, boolean glass, boolean noAo) {}
+    private record Face(String model, int el, String dir, double[][] pts, double[] n, double off, String tex, boolean flat, boolean glass, boolean noAo,
+                        boolean tint, boolean opaque) {}
 
     /** The overlapping faces in one plane among these models drawn together ("model#element face / model#element face"). */
     public static List<String> find(String... models) throws IOException {
@@ -115,11 +119,24 @@ public class CoplanarFacesTest {
                     // way A: one texture, one colour all over; no ambient occlusion, which would shade overlapping
                     // faces of different sizes differently
                     if (a.flat() && a.tex().equals(b.tex()) && a.noAo() && b.noAo()) continue;
+                    // vanilla tint layer (grass_block's side overlay): a tinted face on an opaque untinted one, same corners
+                    if (a.tint() != b.tint() && (a.tint() ? b : a).opaque() && sameCorners(a.pts(), b.pts())) continue;
                 }
                 if (overlap(a, b))
                     bad.add(a.model() + "#" + a.el() + " " + a.dir() + " / " + b.model() + "#" + b.el() + " " + b.dir());
             }
         }
+    }
+
+    /** Whether two faces have the same four corners (in any order), to 1e-6 block. */
+    private static boolean sameCorners(double[][] a, double[][] b) {
+        if (a.length != b.length) return false;
+        for (double[] p : a) {
+            boolean hit = false;
+            for (double[] q : b) if (Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6 && Math.abs(p[2] - q[2]) < 1e-6) { hit = true; break; }
+            if (!hit) return false;
+        }
+        return true;
     }
 
     private static double[] key(double[] n) {
@@ -199,7 +216,7 @@ public class CoplanarFacesTest {
                 for (double[] q : p) for (int i = 0; i < 3; i++) q[i] /= 16.0;
                 JsonObject fo = fe.getValue().getAsJsonObject();
                 String tex = resolve(model, fo.has("texture") ? fo.get("texture").getAsString() : "");
-                out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo));
+                out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo, fo.has("tintindex"), !glass && opaque(tex)));
             }
         }
         return out;
@@ -246,6 +263,24 @@ public class CoplanarFacesTest {
                 if (img == null) return false;
                 int c = img.getRGB(0, 0);
                 for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) if (img.getRGB(x, y) != c) return false;
+                return true;
+            } catch (IOException ex) {
+                return false;
+            }
+        });
+    }
+
+    private static final java.util.Map<String, Boolean> OPAQUE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether a texture has no see-through pixel: this mod's are read; vanilla ones are taken as opaque. */
+    private static boolean opaque(String id) {
+        return OPAQUE.computeIfAbsent(id, k -> {
+            if (!k.startsWith("mcslime:")) return true;
+            Path png = ASSETS.resolve("textures/" + k.substring(8) + ".png");
+            try {
+                java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(png.toFile());
+                if (img == null) return false;
+                for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) if ((img.getRGB(x, y) >>> 24) != 0xFF) return false;
                 return true;
             } catch (IOException ex) {
                 return false;
