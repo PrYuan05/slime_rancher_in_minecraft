@@ -11518,6 +11518,7 @@ public final class StageCaptureHelper {
         }
         if (ph == 20 && !"control".equals(kind)) server.execute(() -> {   // 體型（Attributes.SCALE）生出來後幾 tick 才套上，這時再量一次
             for (var e : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-3, gy - 1, -3, 3, gy + 6, 3))) {
+                e.refreshDimensions();   // 預設的 SCALE 不會自己觸發重算碰撞箱
                 flkW = e.getBbWidth(); flkH = e.getBbHeight();
                 McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: size {} x {}", sp.getId(), kind, flkW, flkH);
             }
