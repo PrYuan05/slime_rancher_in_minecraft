@@ -108,7 +108,8 @@ def bake(name, stone_ramp, trim_ramp, preview=False):
               for i, e in enumerate(model['elements'])}
     cubes = sb.parse_mc_model(model, skip_textures=skip_set(model))
     # 每面的材質（石 s／底座 t）：同一個元素可能只有部分面要打包
-    removed = sb.cull_hidden_faces(cubes)
+    # 只拿石材、底座互相剔除：黃銅蓋板蓋上（fill）和翻開（claimed）不一樣，算進去的話 10 個模型的貼圖會對不起來
+    removed = sb.cull_hidden_faces([c for c in cubes if tex_of[c.idx]])
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1.0, pad=1)
     for r in rects:
         r.cube_tex = model['elements'][r.cube.idx]['faces'][r.face]['texture'][1]

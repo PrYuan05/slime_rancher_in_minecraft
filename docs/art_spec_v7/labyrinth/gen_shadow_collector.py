@@ -321,7 +321,9 @@ def flaps(open_):
     """托盤上的兩片蓋板：每片是半個 16 邊形，用 4 根平行長條拼（沿 x，寬 4），開的時候繞外側鉸鏈轉 45°。"""
     out = []
     y0 = Yd(H_DRUM)
-    R = R_RIM_IN - 1
+    # 外緣伸進凸緣的石塊裡 2 px（使用者 2026-12-19：「把下面的那個黃土色直接插進旁邊牆壁」），
+    # 蓋上時外側的斷面和最前一條的前面都埋在石頭裡，不畫
+    R = R_RIM_IN + 2
     for side in (-1, 1):
         zcs = (-17, -13, -9)                       # 停在錶盤外圈前面（z 3），翻開時碰不到錶盤
         for j, zc in enumerate(zcs):
@@ -329,9 +331,10 @@ def flaps(open_):
             w = int(math.sqrt(max(0, R * R - dz * dz)))
             if w < 3: continue
             xa, xb = (CX - w, CX - 1) if side < 0 else (CX + 1, CX + w)
-            z0 = CZ + zc
-            sk = (('north',) if j > 0 else ()) + (('south',) if j < len(zcs) - 1 else ()) + (() if open_ else ('down',))
-            e = box(xa, y0, z0, xb, y0 + 1, z0 + 4, 'b', 2 if j % 2 else 3, skip=sk)
+            z0 = CZ + zc - (2 if j == 0 else 0)
+            buried = () if open_ else (('west',) if side < 0 else ('east',)) + (('north',) if j == 0 else ())
+            sk = (('north',) if j > 0 else ()) + (('south',) if j < len(zcs) - 1 else ()) + (() if open_ else ('down',)) + buried
+            e = box(xa, y0, z0, xb, y0 + 1, CZ + zc + 4, 'b', 2 if j % 2 else 3, skip=sk)
             e['edge'] = True
             if open_:
                 e['rot'] = ('z', -45 * side, [xa if side < 0 else xb, y0, CZ])
