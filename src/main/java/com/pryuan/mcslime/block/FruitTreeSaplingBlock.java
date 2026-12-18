@@ -237,7 +237,8 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         if (axis == net.minecraft.core.Direction.Axis.Y || p.getY() != origin.getY()) return null;
         int dx = p.getX() - origin.getX(), dz = p.getZ() - origin.getZ();
         if (Math.abs(dx) + Math.abs(dz) != 1) return null;
-        return net.minecraft.core.Direction.fromDelta(dx, 0, dz);
+        return dx > 0 ? net.minecraft.core.Direction.EAST : dx < 0 ? net.minecraft.core.Direction.WEST
+                : dz > 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH;
     }
 
     /** Where a tree's wood (with each block's axis) and leaves go, before anything is placed. */
