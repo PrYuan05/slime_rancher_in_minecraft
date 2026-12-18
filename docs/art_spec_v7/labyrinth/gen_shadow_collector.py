@@ -1,194 +1,547 @@
-"""SR2 Shadow Plort 收集器（objLabyShadowPlortCollector）的方塊模型，照 sr2_resource 原檔量的尺寸：
-  plortCollector_base／stonetrim  圓鼓座直徑 3.08 m、高 2.96 m；後半是圓頂罩（正面看是拱形，側面看是四分之一橢圓），前半低（約 1 m）
-  ShadowPlortDial                半圓刻度盤，半徑 1.0 m，圓心高 1.5 m，貼在罩的正面
-  techDepositorPort01            進料口：黃銅圈半徑 0.4 m、青色口半徑 0.25 m，圓心高 1.55 m
-  leftWing／rightWing            前面兩片黃銅蓋板（x -1..1 m，高 0.5~1.03 m），領完獎勵後往兩邊翻開
-比例 1 m = 15.6 px（3.08 m 剛好 3 格寬，玩家尺度，收集器是要站在前面餵的機器），方塊放在 3x3x3 的正中間，
-模型座標 -16..32。朝北（刻度盤看 -z），blockstate 依 facing 轉 y。
-本體用 2 px 體素、刻度盤用 1 px，合併成長方體，在 0 和 16 切開，每一面的 UV 照原版自動 UV 的規則落在 0..16（16 texel/格，工法 G）。
-輸出 fill_0..8（亮了幾格）和 claimed（全亮、蓋板翻開）。"""
-import json, math, os
+"""SR2 Shadow Plort 收集器（objLabyShadowPlortCollector）的方塊模型，第二版（2026-12-18，使用者：「收集器要修成斜的、現在太雜」）。
+
+尺寸照 sr2_resource 原檔（plortCollector_base、ShadowPlortDial、techDepositorPort01）：圓鼓座直徑 3.08 m，
+後半是罩子（正面看是拱形），前半是低鼓座＋凸起的邊緣圍著托盤，罩子正面貼半圓錶盤，錶盤中間是進料口。
+比例 1 m = 15.6 px，方塊放在 3x3x3 的正中間，模型座標 -16..32，朝北（錶盤看 -z），blockstate 依 facing 轉 y。
+
+四層，每層一種主要材質（工法 G-2：圓的部分全用 22.5° 斜條拼，不用階梯）：
+  底座  奶油色石邊（trim）：16 邊形外擴的一圈，貼地
+  筒身  灰紫石（stone）：16 邊形鼓座、前半的凸緣、後半的拱形罩子（拱用繞 z 軸的斜條）
+  錶盤  深紫錶面＋亮青色格（dial / dial_lit），外圈一道黃銅半環
+  徽章  進料口：黃銅圈＋青色口（port）
+烘焙明暗（G-2 第 6 點）：斜條依朝外的方向選 4 階亮度（光從左上前方），正面、頂面是畫好明暗的鏤空面片
+（受光側亮、背光側暗、外緣 1 px 亮邊、凹槽最暗），面片略大於後面那圈斜條（不露縫）。
+輸出 fill_0..8（亮了幾格）和 claimed（全亮、蓋板翻開）。BASE 是 SR2 地面（設計 y=0）在模型裡的高度。"""
+import json, math, os, sys
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import round16
 
 ROOT = 'src/main/resources/assets/mcslime'
+TEXD = ROOT + '/textures/block/'
 K = 48 / 3.08                       # px per SR2 metre
-T = {'s': 'mcslime:block/shadow_collector_stone', 't': 'mcslime:block/shadow_collector_trim',
-     'd': 'mcslime:block/shadow_collector_dial', 'g': 'mcslime:block/shadow_collector_dial_lit',
-     'p': 'mcslime:block/shadow_collector_port', 'b': 'mcslime:block/labyrinth_pipe_fitting',
-     'l': 'mcslime:block/labyrinth_pipe_fitting_light'}
+BASE = -16                          # 設計 y=0（收集器的地面）在模型的高度
+TAN = math.tan(math.radians(11.25))
+CX, CZ = 8, 8
+
+# 材質：每種 4 階（0 最暗 … 3 最亮），2 是固有色
+MATS = {'s': 'shadow_collector_stone', 't': 'shadow_collector_trim', 'b': 'labyrinth_pipe_fitting'}
+BRASS = ['labyrinth_pipe_fitting_dark', 'labyrinth_pipe_fitting', 'labyrinth_pipe_fitting_light', 'labyrinth_pipe_fitting_bright']
+TONE_SCALE = [0.62, 0.82, 1.0, 1.16]
+LIGHT = (0.55, 0.62, -0.56)          # 光從左上前方來（朝北的收集器：左是 +x，前是 -z）
 
 
-def X(xm): return 8 + xm * K           # SR2 x (m) -> model x
-def Y(ym): return -16 + ym * K         # SR2 y -> model y
-def Z(zm): return 8 - zm * K           # SR2 front (+z) -> model north (-z)
+def tex_key(mat, k):
+    return f'{mat}{k}'
 
 
-def body_mat(x, y, z):
-    """The stone at model point (x, y, z) (a voxel's middle), or None."""
-    xm, ym, zm = (x - 8) / K, (y + 16) / K, (8 - z) / K
-    r = math.hypot(xm, zm)
-    if ym < 0 or r > 1.54: return None
-    if ym < 0.36: return 't'                                  # the cream trim ring round the foot
-    if zm > 0.12:                                             # the front half: a low drum with a raised rim
-        if ym < 0.84: return 's'
-        if ym < 1.02 and r > 1.18: return 's'
-        return None
-    if r > 1.53: return None                                  # the hood behind the dial
-    if ym <= 1.0: return 's'
-    if (zm / 1.53) ** 2 + ((ym - 1.0) / 1.96) ** 2 > 1: return None
-    if ym > 1.55 and xm * xm + (ym - 1.55) ** 2 > 1.41 ** 2: return None
-    return 's'
+FLAT = {'sF': 'shadow_collector_stone_flat', 'tF': 'shadow_collector_trim_flat', 'bF': 'shadow_collector_brass_flat',
+        'tD': 'shadow_collector_trim_flat_dark'}
 
 
-def voxels(fn, step, lo=-16, hi=32):
-    """{(i, j, k): mat} on a grid of {@code step} px."""
-    out = {}
-    for x in range(lo, hi, step):
-        for y in range(lo, hi, step):
-            for z in range(lo, hi, step):
-                m = fn(x + step / 2, y + step / 2, z + step / 2)
-                if m: out[(x, y, z)] = m
-    return out
+def tex_path(mat, k):
+    if mat == 'b': return 'mcslime:block/' + BRASS[k]
+    return f'mcslime:block/{MATS[mat]}' + ('' if k == 2 else f'_tone{k}')
 
 
-def merge(vox, step):
-    """Greedy boxes over a voxel dict: runs along x, grown along z, then along y. [(x0,y0,z0,x1,y1,z1,mat)]"""
-    left = dict(vox)
-    boxes = []
-    for key in sorted(vox, key=lambda k: (k[1], k[2], k[0])):
-        if key not in left: continue
-        x, y, z = key
-        m = left[key]
-        x1 = x
-        while (x1 + step, y, z) in left and left[(x1 + step, y, z)] == m: x1 += step
-        z1 = z
-        while all(left.get((xx, y, z1 + step)) == m for xx in range(x, x1 + 1, step)): z1 += step
-        y1 = y
-        while all(left.get((xx, y1 + step, zz)) == m for xx in range(x, x1 + 1, step) for zz in range(z, z1 + 1, step)): y1 += step
-        for xx in range(x, x1 + 1, step):
-            for yy in range(y, y1 + 1, step):
-                for zz in range(z, z1 + 1, step):
-                    del left[(xx, yy, zz)]
-        boxes.append((x, y, z, x1 + step, y1 + step, z1 + step, m))
-    return boxes
+def tone_of(nx, ny, nz, mat):
+    d = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]
+    return 3 if d > 0.45 else 2 if d > 0.0 else 1 if d > -0.45 else 0
 
 
-def split16(b):
-    """A box cut at 0 and 16 on every axis, so each piece's faces map into one tile."""
-    x0, y0, z0, x1, y1, z1, m = b[:7]
-    rest = b[7:]
-    def cuts(a, c): return [v for v in (a, 0, 16, c) if a <= v <= c and (v == a or v == c or a < v < c)]
+# ---------------------------------------------------------------- 元素
+
+def snap(c, size):
+    """讓 c ± size/2 落在整數上。"""
+    return math.floor(c) + 0.5 if size % 2 else float(round(c))
+
+
+def ybar(cx, cz, L, T, y0, y1, theta, mat, k):
+    """水平的長條（長 L 沿 theta 方向、寬 T），theta 在 x-z 平面從 +x 往 +z 量；繞 y 軸轉（26.3：右手，+x 轉向 -z）。"""
+    a = (-theta + 90) % 180 - 90                       # 元素長軸沿 x 時要轉的角度（-90..90）
+    if abs(a) <= 45 + 1e-6:
+        sx, sz, rot = L, T, a
+    else:
+        sx, sz, rot = T, L, a - 90 if a > 0 else a + 90
+    rot = round(rot / 22.5) * 22.5
+    cx, cz = snap(cx, sx), snap(cz, sz)
+    return {'from': [cx - sx / 2, y0, cz - sz / 2], 'to': [cx + sx / 2, y1, cz + sz / 2], 'tex': tex_key(mat, k),
+            'rot': ('y', rot, [cx, (y0 + y1) / 2, cz]) if rot else None}
+
+
+def zbar(cx, cy, L, T, z0, z1, theta, mat, k):
+    """在 x-y 平面的長條（拱），theta 從 +x 往 +y 量；繞 z 軸轉（右手，+x 轉向 +y）。"""
+    a = (theta + 90) % 180 - 90
+    if abs(a) <= 45 + 1e-6:
+        sx, sy, rot = L, T, a
+    else:
+        sx, sy, rot = T, L, a - 90 if a > 0 else a + 90
+    rot = round(rot / 22.5) * 22.5
+    cx, cy = snap(cx, sx), snap(cy, sy)
+    return {'from': [cx - sx / 2, cy - sy / 2, z0], 'to': [cx + sx / 2, cy + sy / 2, z1], 'tex': tex_key(mat, k),
+            'rot': ('z', rot, [cx, cy, (z0 + z1) / 2]) if rot else None}
+
+
+def ring_y(Rc, T, y0, y1, mat, phis=None, L=None, k=None):
+    """繞 y 軸的 16 邊形一圈（鼓座、底座），中心半徑 Rc、厚 T；phi 從 +x 往 +z 量。"""
+    phis = phis if phis is not None else [k * 22.5 for k in range(16)]
+    L = L or int(math.ceil(2 * (Rc + T / 2) * TAN)) + 1
     out = []
-    xs, ys, zs = sorted(set(cuts(x0, x1))), sorted(set(cuts(y0, y1))), sorted(set(cuts(z0, z1)))
-    for i in range(len(xs) - 1):
-        for j in range(len(ys) - 1):
-            for k in range(len(zs) - 1):
-                out.append((xs[i], ys[j], zs[k], xs[i + 1], ys[j + 1], zs[k + 1], m) + rest)
+    for phi in phis:
+        r = math.radians(phi)
+        nx, nz = math.cos(r), math.sin(r)
+        e = ybar(CX + Rc * nx, CZ + Rc * nz, L, T, y0, y1, phi + 90, mat, tone_of(nx, 0, nz, mat) if k is None else k)
+        e['skip'] = ('up', 'down')                    # 上下面由面片畫
+        out.append(e)
     return out
 
 
-def tile(a0, a1):
-    """The tile offset of a span that sits inside one 16 tile."""
-    return 16 * math.floor(a0 / 16) if a0 % 16 or a1 - a0 == 16 or True else 0
+def arch_z(cx, cy, Rc, T, z0, z1, mat, L=None):
+    """罩子的拱：繞 z 軸的半個 16 邊形（phi 0..180，從 +x 往 +y），中心半徑 Rc、厚 T，沿 z 從 z0 到 z1。"""
+    L = L or int(math.ceil(2 * (Rc + T / 2) * TAN)) + 1
+    out = []
+    for j in range(9):
+        phi = j * 22.5
+        r = math.radians(phi)
+        nx, ny = math.cos(r), math.sin(r)
+        e = zbar(cx + Rc * nx, cy + Rc * ny, L, T, z0, z1, phi + 90, mat, tone_of(nx, ny, 0, mat))
+        e['skip'] = ('north',)                        # 正面由面片畫
+        out.append(e)
+    return out
 
 
-def element(b, glow=False, rot=None):
-    x0, y0, z0, x1, y1, z1, m = b[:7]
-    ox, oy, oz = 16 * math.floor(x0 / 16), 16 * math.floor(y0 / 16), 16 * math.floor(z0 / 16)
-    a, c, e, bb, d, f = x0 - ox, y0 - oy, z0 - oz, x1 - ox, y1 - oy, z1 - oz
-    uv = {'north': [16 - bb, 16 - d, 16 - a, 16 - c], 'south': [a, 16 - d, bb, 16 - c],
-          'east': [16 - f, 16 - d, 16 - e, 16 - c], 'west': [e, 16 - d, f, 16 - c],
-          'up': [a, e, bb, f], 'down': [a, 16 - f, bb, 16 - e]}
-    el = {'from': [x0, y0, z0], 'to': [x1, y1, z1],
-          'faces': {s: {'texture': '#' + m, 'uv': uv[s]} for s in uv}}
-    if glow: el['light_emission'] = 12
-    if rot: el['rotation'] = rot
-    return el
+def box(x0, y0, z0, x1, y1, z1, mat, k=2, skip=()):
+    return {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'tex': tex_key(mat, k), 'rot': None, 'skip': skip}
 
 
-def dial_boxes(fill):
-    """The half-round dial on the hood's face (1 px proud), its 8 wedges lit up to {@code fill}; the port over it."""
-    zf = Z(0.12)                                     # the hood's face
-    z0, z1 = math.floor(zf) - 1, math.floor(zf)
-    cx, cy = X(0), Y(1.5)
-    R = 1.0 * K
-    rows = []
-    for y in range(int(cy), int(cy + R) + 1):
-        run = None
-        for x in range(int(cx - R) - 1, int(cx + R) + 2):
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            if dy < 0 or dx * dx + dy * dy > R * R: m = None
-            else:
-                ang = math.degrees(math.atan2(dy, -dx))          # 0 at the left, 180 at the right
-                m = 'g' if int(ang // 22.5) < fill else 'd'
-            if run and (m != run[2] or m is None):
-                rows.append((run[0], y, z0, x, y + 1, z1, run[2])); run = None
-            if m and not run: run = [x, y, m]
-        if run: rows.append((run[0], y, z0, int(cx + R) + 2, y + 1, z1, run[2]))
-    # the port: a brass ring and a cyan eye, proud of the dial
-    pcx, pcy = X(0), Y(1.55)
-    for (r_out, r_in, mat, dz) in [(0.40 * K, 0.25 * K, 'l', 2), (0.25 * K, 0, 'p', 3)]:
-        for y in range(int(pcy - r_out) - 1, int(pcy + r_out) + 2):
-            dy = y + 0.5 - pcy
-            if abs(dy) >= r_out: continue
-            wo = math.sqrt(r_out * r_out - dy * dy)
-            if r_in and abs(dy) < r_in:
-                wi = math.sqrt(r_in * r_in - dy * dy)
-                for a, b in [(-wo, -wi), (wi, wo)]:
-                    if round(b) > round(a): rows.append((round(pcx + a), y, z0 - dz, round(pcx + b), y + 1, z1, mat))
-            elif round(wo) > 0:
-                rows.append((round(pcx - wo), y, z0 - dz, round(pcx + wo), y + 1, z1, mat))
-    return rows
+# ---------------------------------------------------------------- 面片（零厚度、鏤空、依位置畫好明暗）
+
+PLATES = {}
+
+
+def plate(name, axis_face, center, S, depth, painter, emit=False):
+    """一片零厚度的面片：axis_face 是朝向（'up' 或 'north'），覆蓋 center ± S（px），深度 depth；
+    painter(u, v) 回傳顏色或 None（u 往右、v 往上，以 center 為原點，單位 px）。貼圖 2S x 2S（16 texel/格）。"""
+    W = 2 * S
+    img = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    for py in range(W):
+        for px in range(W):
+            c = painter(px + 0.5 - S, S - (py + 0.5))
+            if c: img.putpixel((px, py), tuple(c) + (255,))
+    PLATES[name] = img
+    return {'plate': name, 'face': axis_face, 'center': center, 'S': S, 'depth': depth, 'emit': emit}
+
+
+def apo16(u, v):
+    return max(u * math.cos(math.radians(22.5 * j)) + v * math.sin(math.radians(22.5 * j)) for j in range(16))
+
+
+def shade(base, k):
+    return tuple(max(0, min(255, int(c * TONE_SCALE[k]))) for c in base)
+
+
+def grain(img_name, u, v, base):
+    """疊上材質原本的紋理（對固有色的偏差），不洗平明暗。"""
+    t = SRC[img_name]
+    c = t.getpixel((int(u) % 16, int(-v) % 16))[:3]
+    return tuple(c[i] - AVG[img_name][i] for i in range(3))
+
+
+def add(c, d, f=0.8):
+    return tuple(max(0, min(255, int(c[i] + f * d[i]))) for i in range(3))
+
+
+SRC, AVG = {}, {}
+
+
+def load_src():
+    for m, n in [('s', 'shadow_collector_stone'), ('t', 'shadow_collector_trim'), ('b', 'labyrinth_pipe_fitting'),
+                 ('d', 'shadow_collector_dial'), ('g', 'shadow_collector_dial_lit'), ('p', 'shadow_collector_port')]:
+        im = Image.open(TEXD + n + '.png').convert('RGB')
+        SRC[m] = im
+        px = [im.getpixel((x, y)) for y in range(16) for x in range(16)]
+        AVG[m] = tuple(sum(c[i] for c in px) / len(px) for i in range(3))
+
+
+def lit_k(u, v, r, flat=False):
+    """位置 (u, v) 在半徑 r 的圓上的受光階（左上亮、右下暗）；flat 給大平面用（漸層小）。"""
+    g = (u * -0.6 + v * 0.8) / max(r, 1e-6)
+    if flat: return 3 if g > 0.55 else 2 if g > -0.45 else 1
+    return 3 if g > 0.45 else 2 if g > -0.1 else 1 if g > -0.55 else 0
+
+
+# ---------------------------------------------------------------- 幾何
+
+def Yd(px):                     # 設計高度（px，從地面）→ 模型 y
+    return BASE + px
+
+
+R_FOOT, R_DRUM, R_RIM_IN = 24, 23, 18            # 外緣的邊心距（px）
+H_FOOT, H_DRUM, H_RIM = 3, 13, 16                # 底座頂、鼓座頂（托盤面）、凸緣頂
+Z_FACE = 6                                       # 罩子正面（z）
+ARCH_R, ARCH_W = 24, 3                           # 罩子拱外緣半徑、厚（24：兩側剛好貼齊 3x3 的邊，和左右磚柱之間沒有縫）
+ARCH_CY = 24                                     # 拱心高度（設計 px）；拱頂 = 24 + 24 = 48（模型 32，上限）
+DIAL_R, DIAL_CY = 13, 23                       # 錶盤半徑（黃銅外圈 13..15 蓋住邊）、圓心高
+PORT_R, PORT_IN, PORT_CY = 5, 3, 24            # 進料口黃銅圈外、內半徑，圓心高
+
+
+def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None):
+    """round16 的一層（2026-12-18 使用者：用斜條的側面當圓周、只在側面畫圖）：axis 'y' 是水平的圓（a=x、b=z，
+    深度沿 y，正面朝上），'z' 是直立的圓（a=x、b=y，深度沿 z，正面朝北）。外圈面依朝向選亮度（k 指定時固定），
+    圓環的內圈面也畫；正面用該材質的單色平面（同一層重疊的正面同色、不閃），長邊兩側不畫。"""
+    out = []
+    cx, cy, cz = c
+    for pc in pieces:
+        (a0, b0), (a1, b1) = pc['lo'], pc['hi']
+        th = math.radians(pc['theta'])
+        idx, sg = pc['rim']
+        if axis == 'y':
+            f, t = [cx + a0, d0, cz + b0], [cx + a1, d1, cz + b1]
+            rot = ('y', -pc['rot'], [cx, (d0 + d1) / 2, cz]) if pc['rot'] else None   # 26.3 的 y 軸是 z→x
+            names = [('west', 'east'), ('north', 'south')][idx]
+            n = (math.cos(th), 0, math.sin(th)); fr, bk = 'up', 'down'
+        else:
+            f, t = [cx + a0, cy + b0, d0], [cx + a1, cy + b1, d1]
+            rot = ('z', pc['rot'], [cx, cy, (d0 + d1) / 2]) if pc['rot'] else None
+            names = [('west', 'east'), ('down', 'up')][idx]
+            n = (math.cos(th), math.sin(th), 0); fr, bk = 'north', 'south'
+        rim, hub = names[1 if sg > 0 else 0], names[0 if sg > 0 else 1]
+        only = {rim: tex_key(mat, tone_of(*n, mat) if k is None else k)}
+        if pc['kind'] == 'ring': only[hub] = tex_key(mat, tone_of(-n[0], -n[1], -n[2], mat))
+        if front: only[fr] = mat + 'F'
+        if back: only[bk] = back
+        out.append({'from': f, 'to': t, 'tex': None, 'rot': rot, 'only': only})
+    return out
+
+
+def geometry(fill, claimed):
+    E = []
+    C = (CX, 0, CZ)
+    # 底座（trim）：圓盤 R24，最底下 1 px 最暗（接地陰影），底面貼齊 y=0 而且有面
+    E += round_els(round16.disc(R_FOOT), 'y', C, Yd(0), Yd(1), 't', front=False, back='tD', k=0)
+    E += round_els(round16.disc(R_FOOT), 'y', C, Yd(1), Yd(H_FOOT), 't')
+    # 筒身（stone）：鼓座圓盤 R23；前半圈的凸緣（圓環外 23、厚 5，phi 180..360）
+    E += round_els(round16.disc(R_DRUM), 'y', C, Yd(H_FOOT), Yd(H_DRUM), 's')
+    E += round_els([p for p in round16.ring(R_DRUM, R_DRUM - R_RIM_IN) if 180 <= p['theta'] <= 360 or p['theta'] == 0],
+                   'y', C, Yd(H_DRUM), Yd(H_RIM), 's')
+    # 罩子：半個圓盤 R24（繞 z，拱心在 ARCH_CY），下面一塊同寬的方塊接到鼓座；背面貼牆不畫
+    zb = 32
+    y_spring = Yd(ARCH_CY)
+    W = round16.width(ARCH_R)
+    E.append(box(CX - ARCH_R, Yd(H_DRUM), Z_FACE, CX + ARCH_R, y_spring - W // 2, zb, 's', 2,
+                 skip=('south', 'down', 'up')))
+    E[-1]['only'] = {'north': 'sF', 'east': tex_key('s', tone_of(1, 0, 0, 's')), 'west': tex_key('s', tone_of(-1, 0, 0, 's'))}
+    E += round_els([p for p in round16.disc(ARCH_R) if p['theta'] <= 180], 'z', (CX, y_spring, 0), Z_FACE, zb, 's')
+    # 錶盤：1 px 凸出罩面，依 fill 亮格（亮青色的面片發光）；外圈黃銅半環（外 15、厚 2）
+    E.append(plate(f'dial_{8 if claimed else fill}', 'north', (CX, Yd(DIAL_CY), Z_FACE - 1), 16, Z_FACE - 1,
+                   lambda u, v, f=(8 if claimed else fill): paint_dial(u, v, f), emit=True))
+    E += round_els(round16.ring(DIAL_R + 2, 2, half_turn=True), 'z', (CX, Yd(DIAL_CY), 0), Z_FACE - 2, Z_FACE, 'b')
+    # 徽章：進料口（黃銅圈 外 5、厚 2，凸出 3 px）＋青色口
+    E += round_els(round16.ring(PORT_R, 2), 'z', (CX, Yd(PORT_CY), 0), Z_FACE - 4, Z_FACE - 1, 'b')
+    E.append(plate('port', 'north', (CX, Yd(PORT_CY), Z_FACE - 3), 16, Z_FACE - 3, paint_port, emit=True))
+    # 托盤上的兩片黃銅蓋板（領完獎勵後往兩側翻開 45°）
+    E += flaps(claimed)
+    return E
+
+
+def ring_z(cx, cy, Rc, T, z0, z1, mat):
+    L = int(math.ceil(2 * (Rc + T / 2) * TAN)) + 1
+    out = []
+    for j in range(16):
+        phi = j * 22.5
+        r = math.radians(phi)
+        out.append(zbar(cx + Rc * math.cos(r), cy + Rc * math.sin(r), L, T, z0, z1, phi + 90, mat,
+                        tone_of(math.cos(r), math.sin(r), 0, mat)))
+    return out
 
 
 def flaps(open_):
-    """The two brass flaps over the front bowl, split down the middle; open, each turned 45 degrees up about its outer hinge."""
+    """托盤上的兩片蓋板：每片是半個 16 邊形，用 4 根平行長條拼（沿 x，寬 4），開的時候繞外側鉸鏈轉 45°。"""
     out = []
-    y0, y1 = math.floor(Y(0.84)), math.floor(Y(0.84)) + 2
-    R = 1.14 * K
-    zc = 8
+    y0 = Yd(H_DRUM)
+    R = R_RIM_IN - 1
     for side in (-1, 1):
-        for z in range(int(zc - R), zc, 2):
-            dz = z + 1 - zc
-            w = math.sqrt(max(0, R * R - dz * dz))
-            if w < 2: continue
-            xa, xb = (8 - round(w), 7) if side < 0 else (9, 8 + round(w))
-            rot = None
+        zcs = (-17, -13, -9)                       # 停在錶盤外圈前面（z 3），翻開時碰不到錶盤
+        for j, zc in enumerate(zcs):
+            dz = zc + 2
+            w = int(math.sqrt(max(0, R * R - dz * dz)))
+            if w < 3: continue
+            xa, xb = (CX - w, CX - 1) if side < 0 else (CX + 1, CX + w)
+            z0 = CZ + zc
+            sk = (('north',) if j > 0 else ()) + (('south',) if j < len(zcs) - 1 else ()) + (() if open_ else ('down',))
+            e = box(xa, y0, z0, xb, y0 + 1, z0 + 4, 'b', 2 if j % 2 else 3, skip=sk)
             if open_:
-                rot = {'angle': -45 * side, 'axis': 'z', 'origin': [xa if side < 0 else xb, y0, 8]}
-            out.append(((xa, y0, z, xb, y1, z + 2, 'b' if (z // 2) % 2 else 'l'), rot))
+                e['rot'] = ('z', -45 * side, [xa if side < 0 else xb, y0, CZ])
+            out.append(e)
     return out
 
 
-def model(fill, claimed):
+# ---------------------------------------------------------------- 面片畫法
+
+def paint_foot_top(u, v):
+    r = apo16(u, v)
+    if not (R_DRUM - 0.5 <= r <= R_FOOT + 0.5): return None
+    k = lit_k(u, -v, r)
+    if r > R_FOOT - 0.6: k = 3 if k >= 2 else 0
+    return add(shade(AVG['t'], k), grain('t', u, v, None))
+
+
+def paint_drum_top(u, v):
+    """鼓座頂面：前半是凹下去的托盤（最暗一圈內緣陰影），後半在罩子底下看不到。"""
+    r = apo16(u, v)
+    if r > (R_RIM_IN if v > -2 else R_DRUM) + 0.5: return None      # 前半到托盤邊，後半（罩子底下）到鼓座外緣
+    k = 1 if r > R_RIM_IN - 1.5 else lit_k(u, -v, R_RIM_IN, flat=True) - 1
+    return add(shade(AVG['s'], max(0, k)), grain('s', u, v, None))
+
+
+def paint_rim_top(u, v):
+    r = apo16(u, v)
+    if v < -2 or not (R_RIM_IN - 0.5 <= r <= R_DRUM + 0.5): return None   # 只畫前半（面片的 v 往北為正）
+    k = lit_k(u, -v, r)
+    if r > R_DRUM - 0.6 or r < R_RIM_IN + 0.4: k = 3 if (u * -0.6 - v * 0.8) > 0 else 1
+    return add(shade(AVG['s'], k), grain('s', u, v, None))
+
+
+def paint_hood_back(u, v):
+    c = paint_hood_face(-u, v)
+    return shade(AVG['s'], 1) if c else None
+
+
+def paint_hood_face(u, v):
+    """罩子正面：拱形（直邊＋半圓），受光左上；外緣 1 px 亮邊（左上）／暗邊（右下）；錶盤後面也畫（被錶盤蓋住）。"""
+    y = v + 30                                   # 設計高度（面片中心在 30）
+    x = u
+    if y < H_DRUM: return None                  # 從鼓座頂開始（不和鼓座的面重疊）
+    yc = ARCH_CY
+    if y <= yc:
+        if abs(x) > ARCH_R + 0.5: return None
+        edge = ARCH_R + 0.5 - abs(x)
+        rr = ARCH_R
+    else:
+        d = apo16(x, y - yc) if True else 0
+        if d > ARCH_R + 0.5: return None
+        edge = ARCH_R + 0.5 - d
+        rr = ARCH_R
+    g = (-x * 0.6 + (y - yc) * 0.8) / rr
+    k = 3 if g > 0.5 else 2 if g > -0.4 else 1
+    if edge < 1.0: k = 3 if g > -0.1 else 0
+    return add(shade(AVG['s'], k), grain('s', u, v, None))
+
+
+def paint_dial(u, v, fill):
+    """半圓錶盤：8 格（從左到右），亮了 fill 格；格線 1 px 暗；外緣 1 px。"""
+    if v < -0.5: return None
+    r = math.hypot(u, v)
+    d = apo16(u, v)
+    if d > DIAL_R + 0.5: return None
+    ang = math.degrees(math.atan2(v, -u))        # 0 在左、180 在右
+    seg = min(7, int(ang // 22.5))
+    on_line = abs(ang - round(ang / 22.5) * 22.5) * math.pi / 180 * r < 0.6 and r > 3
+    if on_line or d > DIAL_R - 0.6: return shade(AVG['d'], 0)
+    if r < PORT_R + 0.5: return shade(AVG['d'], 1)
+    base = AVG['g'] if seg < fill else AVG['d']
+    k = 3 if (-u * 0.6 + v * 0.8) / DIAL_R > 0.4 else 2
+    return shade(base, k if seg < fill else k - 1)
+
+
+def paint_dial_rim(u, v):
+    if v < -0.5: return None
+    d = apo16(u, v)
+    if not (DIAL_R - 0.5 <= d <= DIAL_R + 3.5): return None
+    k = lit_k(u, v, d)
+    if d > DIAL_R + 2.6: k = 3 if k >= 2 else 0
+    return add(shade(AVG['b'], k), grain('b', u, v, None))
+
+
+def paint_port(u, v):
+    """進料口的青色口（黃銅圈是 round16 的圓環）：半徑 PORT_IN + 0.5，受光左上。"""
+    d = apo16(u, v)
+    if d > PORT_IN + 0.5: return None
+    g = (-u * 0.6 + v * 0.8) / PORT_IN
+    return shade(AVG['p'], 3 if g > 0.5 else 2 if g > -0.3 else 1)
+
+
+# ---------------------------------------------------------------- 轉成 Minecraft 元素
+
+UVFACE = {
+    'north': lambda f, t: [16 - t[0] % 16 or 0, 16 - t[1], 16 - f[0], 16 - f[1]],
+}
+
+
+def cut16(e):
+    """未旋轉的元素在 0、16 切開，每段的面都落在一格裡（16 texel/格）。"""
+    if e.get('rot'): return [e]
+    f, t = e['from'], e['to']
+    def cuts(a, b): return sorted(set([a, b] + [v for v in (0, 16) if a < v < b]))
+    out = []
+    xs, ys, zs = cuts(f[0], t[0]), cuts(f[1], t[1]), cuts(f[2], t[2])
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            for k in range(len(zs) - 1):
+                n = dict(e)
+                n['from'], n['to'] = [xs[i], ys[j], zs[k]], [xs[i + 1], ys[j + 1], zs[k + 1]]
+                cut = [('west', i > 0), ('east', i < len(xs) - 2), ('down', j > 0), ('up', j < len(ys) - 2),
+                       ('north', k > 0), ('south', k < len(zs) - 2)]
+                n['skip'] = tuple(e.get('skip', ())) + tuple(fn for fn, c in cut if c)   # 切口的面不畫（共平面）
+                out.append(n)
+    return out
+
+
+def split_long(e):
+    """旋轉的長條沿長軸超過 16 px 時切成幾段（每段 ≤ 16）。"""
+    if not e.get('rot'): return [e]
+    f, t = e['from'], e['to']
+    ext = [t[i] - f[i] for i in range(3)]
+    ax = max(range(3), key=lambda i: ext[i])
+    n = int(math.ceil(ext[ax] / 16 - 1e-9))
+    if n <= 1: return [e]
+    out = []
+    step = ext[ax] / n
+    for j in range(n):
+        a = dict(e)
+        a['from'], a['to'] = list(f), list(t)
+        a['from'][ax] = f[ax] + round(j * step)
+        a['to'][ax] = f[ax] + round((j + 1) * step)
+        lo, hi = [('west', 'east'), ('down', 'up'), ('north', 'south')][ax]
+        a['skip'] = tuple(e.get('skip', ())) + ((lo,) if j > 0 else ()) + ((hi,) if j < n - 1 else ())
+        out.append(a)
+    return out
+
+
+def auto_uv(f, t):
+    """原版自動 UV（照位置在格子裡的座標），每面 ≤ 16。"""
+    x0, y0, z0 = [v - 16 * math.floor(min(v, w - 1e-9) / 16) for v, w in zip(f, t)]
+    x1, y1, z1 = [x0 + (t[0] - f[0]), y0 + (t[1] - f[1]), z0 + (t[2] - f[2])]
+    x0, x1, y0, y1, z0, z1 = [max(0, min(16, v)) for v in (x0, x1, y0, y1, z0, z1)]
+    return {'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0],
+            'east': [16 - z1, 16 - y1, 16 - z0, 16 - y0], 'west': [z0, 16 - y1, z1, 16 - y0],
+            'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0]}
+
+
+def to_mc(e):
+    out = []
+    for p in split_long(e):
+        for q in cut16(p):
+            f, t = q['from'], q['to']
+            for v in f + t:
+                assert abs(v - round(v)) < 1e-6 and -16 <= v <= 32, (f, t)
+            f, t = [int(round(v)) for v in f], [int(round(v)) for v in t]
+            uv = auto_uv(f, t)
+            faces = {}
+            for fn in uv:
+                if fn in q.get('skip', ()): continue
+                if 'only' in q and fn not in q['only']: continue
+                w = {'north': t[0] - f[0], 'south': t[0] - f[0], 'east': t[2] - f[2], 'west': t[2] - f[2],
+                     'up': t[0] - f[0], 'down': t[0] - f[0]}[fn]
+                h = {'north': t[1] - f[1], 'south': t[1] - f[1], 'east': t[1] - f[1], 'west': t[1] - f[1],
+                     'up': t[2] - f[2], 'down': t[2] - f[2]}[fn]
+                if w <= 0 or h <= 0: continue
+                tk = q['only'][fn] if 'only' in q else q['tex']
+                u = uv[fn] if not q.get('rot') else [0, 0, min(w, 16), min(h, 16)]   # 斜條：從貼圖左上角取 w x h（16 texel/格）
+                if tk in FLAT: u = [0, 0, 1, 1]                                      # 單色平面：取一個 texel
+                faces[fn] = {'uv': [round(c, 4) for c in u], 'texture': '#' + tk}
+            el = {'from': f, 'to': t, 'faces': faces}
+            if q.get('rot'):
+                ax, ang, o = q['rot']
+                el['rotation'] = {'angle': ang, 'axis': ax, 'origin': o}
+            out.append(el)
+    return out
+
+
+def plate_elements(p):
+    """面片切成每格一片（只有朝外那一面），每片縮到該格有畫的範圍（透明的地方不留面，免得和別的面共平面），
+    UV 照位置對到面片貼圖（1 texel = 1 px）。"""
+    img = PLATES[p['plate']]
+    S, (cx, cy, cz), face, d = p['S'], p['center'], p['face'], p['depth']
+    k = 16 / (2 * S)
+    out = []
+    for g1 in range(-16, 32, 16):
+        for g2 in range(-16, 32, 16):
+            if face == 'up':     # 貼圖 x = 世界 x，貼圖 y = 世界 z
+                a0, a1 = max(g1, cx - S), min(g1 + 16, cx + S); b0, b1 = max(g2, cz - S), min(g2 + 16, cz + S)
+                if a0 >= a1 or b0 >= b1: continue
+                tb = (a0 - cx + S, b0 - cz + S, a1 - cx + S, b1 - cz + S)
+            else:                # 貼圖 y = -世界 y；north 貼圖 x = -世界 x，south 貼圖 x = 世界 x
+                a0, a1 = max(g1, cx - S), min(g1 + 16, cx + S); b0, b1 = max(g2, cy - S), min(g2 + 16, cy + S)
+                if a0 >= a1 or b0 >= b1: continue
+                tx = (cx + S - a1, cx + S - a0) if face == 'north' else (a0 - cx + S, a1 - cx + S)
+                tb = (tx[0], S - (b1 - cy), tx[1], S - (b0 - cy))
+            tb = tuple(int(round(v)) for v in tb)
+            bb = img.crop(tb).getchannel('A').getbbox()
+            if not bb: continue
+            t0, u0, t1, u1 = tb[0] + bb[0], tb[1] + bb[1], tb[0] + bb[2], tb[1] + bb[3]
+            uv = [round(c * k, 4) for c in (t0, u0, t1, u1)]
+            if face == 'up':
+                el = {'from': [t0 + cx - S, d, u0 + cz - S], 'to': [t1 + cx - S, d, u1 + cz - S]}
+            else:
+                y0, y1 = cy + S - u1, cy + S - u0
+                x0, x1 = (cx + S - t1, cx + S - t0) if face == 'north' else (t0 + cx - S, t1 + cx - S)
+                el = {'from': [x0, y0, d], 'to': [x1, y1, d]}
+            el['from'] = [int(round(v)) for v in el['from']]; el['to'] = [int(round(v)) for v in el['to']]
+            el['faces'] = {face: {'uv': uv, 'texture': '#' + p['plate']}}
+            if p.get('emit'): el['light_emission'] = 12
+            out.append(el)
+    return out
+
+
+def tone_textures():
+    """石材、奶油色石邊的 4 階（_tone0/1/3；2 就是原圖），和圓形零件正面用的單色平面（整張同一色）。"""
+    for key, m, f in (('sF', 's', 1.0), ('tF', 't', 1.0), ('bF', 'b', 1.0), ('tD', 't', 0.62)):
+        Image.new('RGB', (16, 16), tuple(round(c * f) for c in AVG[m])).save(TEXD + FLAT[key] + '.png')
+    for m in ('s', 't'):
+        src = SRC[m]
+        for k in (0, 1, 3):
+            im = Image.new('RGB', (16, 16))
+            for y in range(16):
+                for x in range(16):
+                    im.putpixel((x, y), shade(src.getpixel((x, y)), k))
+            im.save(TEXD + f'{MATS[m]}_tone{k}.png')
+
+
+def model(fill, claimed, md):
     els = []
-    for b in merge(voxels(body_mat, 2), 2):
-        for p in split16(b): els.append(element(p))
-    for b in dial_boxes(8 if claimed else fill):
-        for p in split16(b): els.append(element(p, glow=p[6] in 'gp'))
-    for b, rot in flaps(claimed):
-        for p in split16(b): els.append(element(p, rot=rot))   # the pieces of a turned flap share its hinge
-    return {'parent': 'minecraft:block/block', 'ambientocclusion': False,
-            'textures': dict(T, particle=T['s']), 'elements': els}
+    used = set()
+    for e in geometry(fill, claimed):
+        if 'plate' in e:
+            name = e['plate']
+            PLATES[name].save(TEXD + f'shadow_collector_face_{name}.png')
+            for el in plate_elements(e):
+                els.append(el)
+            used.add(name)
+        else:
+            els += to_mc(e)
+    tex = {}
+    for el in els:
+        for fc in el['faces'].values():
+            key = fc['texture'][1:]
+            if key in PLATES:
+                tex[key] = f'mcslime:block/shadow_collector_face_{key}'
+            elif key in FLAT:
+                tex[key] = 'mcslime:block/' + FLAT[key]
+            else:
+                tex[key] = tex_path(key[0], int(key[1]))
+    tex['particle'] = tex_path('s', 2)
+    return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': False,
+            'textures': tex, 'elements': els}
 
 
 def main():
+    load_src()
+    tone_textures()
     md = os.path.join(ROOT, 'models/block/shadow_plort_collector')
     os.makedirs(md, exist_ok=True)
     n = {}
     for f in range(9):
-        m = model(f, False)
+        m = model(f, False, md)
         n[f] = len(m['elements'])
-        json.dump(m, open(os.path.join(md, 'fill_%d.json' % f), 'w'), indent=1)
-    json.dump(model(8, True), open(os.path.join(md, 'claimed.json'), 'w'), indent=1)
-    variants = {}
-    for facing, yrot in [('north', 0), ('east', 90), ('south', 180), ('west', 270)]:
-        for f in range(9):
-            for c in (False, True):
-                v = {'model': 'mcslime:block/shadow_plort_collector/' + ('claimed' if c else 'fill_%d' % f)}
-                if yrot: v['y'] = yrot
-                variants['claimed=%s,facing=%s,fill=%d' % (str(c).lower(), facing, f)] = v
-    json.dump({'variants': variants}, open(os.path.join(ROOT, 'blockstates/shadow_plort_collector.json'), 'w'), indent=1)
+        dump(os.path.join(md, 'fill_%d.json' % f), m)
+    dump(os.path.join(md, 'claimed.json'), model(8, True, md))
     print('elements per model', n)
+
+
+def dump(path, obj):
+    with open(path, 'w', encoding='utf-8', newline='') as fh:
+        fh.write((json.dumps(obj, indent=1) + '\n').replace('\n', '\r\n'))
 
 
 if __name__ == '__main__':

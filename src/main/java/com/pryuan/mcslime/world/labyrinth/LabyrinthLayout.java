@@ -938,6 +938,7 @@ public final class LabyrinthLayout {
             if (c.door() != 0) secretGateMechs(c);
             if (c.annex()) collectorAnnex(c);
             if (c.stele()) collectorStele(c);
+            collectorSeat(c);
         }
         for (ShadowVault v : SHADOW_VAULTS) shadowVaultAnnex(v);
     }
@@ -956,14 +957,55 @@ public final class LabyrinthLayout {
                 Mat m;
                 if (h == 1) m = p.wallBack();
                 else if (al == 2) m = h <= 5 ? p.trim() : h == 6 ? p.band() : null;
-                else if (h <= 4) m = p.wall();
-                else if (h == 5) m = p.band();
-                else if (h == 6) m = al == 0 ? p.trim() : stair(false, Dir.of(-Integer.signum(lat) * lx, -Integer.signum(lat) * lz), false);
-                else m = al == 0 ? p.band() : null;
+                else if (h <= 5) m = p.wall();
+                else m = h == 6 ? p.band() : null;   // flat top: the arch is the collector's own hood (2026-12-18)
                 if (m != null) block(x, F + h, z, m);
             }
             int bx = x - fx, bz = z - fz;
             if (solidAt(sample(bx, F, bz)) && sample(bx, F + 1, bz) == null) block(bx, F + 1, bz, stair(false, c.facing(), false));
+        }
+    }
+
+    /**
+     * The collector's seat and niche (2026-12-18, user: blend it into the building behind it): the floor under its
+     * 3 x 3 turns to the zone's band brick and the ring round that (but not behind) to its trim, flush with the floor
+     * (only where there is floor with air over it); a trim pilaster 4 high under a band cap stands one out from the wall
+     * at each side of the hood (row -1, lateral +-2), where that is open and there is wall behind it, so the hood sits in
+     * a niche with no gap at its sides.
+     */
+    private void collectorSeat(ShadowCollector c) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.at(c.x(), c.z()));
+        int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx, F = c.floor();
+        // the block the wall behind is built of (the seat and the pilasters use it: no mixed bricks, user 2026-12-18)
+        Mat behind = sample(c.x() - 2 * fx, F + 1, c.z() - 2 * fz);
+        Mat brick = solidAt(behind) ? behind : p.wall();
+        for (int row = -1; row <= 2; row++) {
+            for (int lat = -2; lat <= 2; lat++) {
+                int x = c.x() + row * fx + lat * lx, z = c.z() + row * fz + lat * lz;
+                if (Math.abs(lat) <= 1 && row <= 1) {
+                    // under the machine: always a solid block, and the one below it too where that is open
+                    // (user 2026-12-18: a gap under the collector where the ground was dug or not a full block)
+                    block(x, F, z, brick);
+                    if (!solidAt(sample(x, F - 1, z))) block(x, F - 1, z, brick);
+                    continue;
+                }
+                if (!solidAt(sample(x, F, z)) || sample(x, F + 1, z) != null) continue;
+                block(x, F, z, brick);
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            int x = c.x() - fx + 2 * side * lx, z = c.z() - fz + 2 * side * lz;
+            int bx = x - fx, bz = z - fz;
+            boolean open = true, backed = true;
+            for (int h = 1; h <= 5; h++) {
+                if (sample(x, F + h, z) != null) open = false;
+                if (h <= 4 && !solidAt(sample(bx, F + h, bz))) backed = false;
+            }
+            if (!open || !backed) continue;
+            for (int h = 1; h <= 5; h++) {
+                Mat w = sample(bx, F + h, bz);
+                block(x, F + h, z, solidAt(w) ? w : brick);   // course for course the wall's own block
+            }
         }
     }
 

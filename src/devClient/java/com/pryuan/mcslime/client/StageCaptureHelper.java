@@ -8234,7 +8234,8 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
-        SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
+        SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());
+        SHOT_SETS.put("shadow_collector_check", arg -> shadowCollectorCheckShots());   // collector v2: both angles, the seat, far, flicker sweeps   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
     }
@@ -8514,6 +8515,45 @@ public final class StageCaptureHelper {
             shots.add(lookAt(cx + fx * 4.5 - fz * 4.0, cy + 1.2, cz + fz * 4.5 + fx * 4.0, cx, cy - 0.3, cz));
             names.add("sc_" + c.name() + "_side");
             com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{}", c.name(), c.x(), c.floor(), c.z());
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors, redrawn (MCSLIME_SHOT_SETS=shadow_collector_check, 2026-12-18): each from the left and
+     * the right at 45 degrees, a low close-up of its brick seat's edge, and from 9 blocks off; the first in each zone also
+     * gets two flicker sweeps (user: no block may flicker): three frames 4 degrees apart at a grazing 60-68 degrees, from
+     * 3 blocks and from 8 blocks.
+     */
+    private static void shadowCollectorCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> swept = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "scc_" + c.name();
+            for (int side = -1; side <= 1; side += 2) {
+                shots.add(lookAt(cx + fx * 4.0 + side * lx * 4.0, cy + 1.2, cz + fz * 4.0 + side * lz * 4.0, cx, cy - 0.2, cz));
+                names.add(n + (side < 0 ? "_left" : "_right"));
+            }
+            shots.add(lookAt(cx + fx * 2.9 + lx * 2.9, c.floor() + 1.7, cz + fz * 2.9 + lz * 2.9,
+                    cx + fx * 1.5 + lx * 1.5, c.floor() + 0.9, cz + fz * 1.5 + lz * 1.5));
+            names.add(n + "_seat");
+            shots.add(lookAt(cx + fx * 9.0 + lx * 3.0, cy + 2.5, cz + fz * 9.0 + lz * 3.0, cx, cy, cz));
+            names.add(n + "_far");
+            if (swept.add(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()))) {
+                for (double r : new double[]{3.0, 8.0})
+                    for (int k = 0; k < 3; k++) {
+                        double a = Math.toRadians(60 + 4 * k);
+                        double ex = cx + r * (fx * Math.cos(a) + lx * Math.sin(a)), ez = cz + r * (fz * Math.cos(a) + lz * Math.sin(a));
+                        shots.add(lookAt(ex, cy + 0.4 + r * 0.12, ez, cx, cy, cz));
+                        names.add(n + "_sweep" + (r < 5 ? "near" : "far") + k);
+                    }
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(),
+                    com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()));
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
