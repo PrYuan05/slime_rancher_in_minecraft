@@ -1229,6 +1229,10 @@ public final class McSlimeGameTests {
         // its reward once; every placed collector's reward is an item the game has
         event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the Shadow vaults' picture door: its round top's cells follow the outline, and the whole door shares one
+        // Shadow Plort count
+        event.registerTest(McSlimeMod.id("shadow_vault_door_cells"), new FunctionGameTestInstance(FN_SHADOW_VAULT_DOOR_CELLS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // every mcslime loot table loads, and the ones with conditions and counts behave (26.3 format): a double slab drops 2,
         // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
         event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
@@ -3098,5 +3102,80 @@ public final class McSlimeGameTests {
                 .getOrDefault(McSlimeItems.ASH.get(), 0);
         helper.assertTrue(ash5 == 5, "five ash layers should drop 5 ash, dropped " + ash5);
         helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_DOOR_CELLS =
+            TEST_FUNCTIONS.register("shadow_vault_door_cells", () -> McSlimeGameTests::testShadowVaultDoorCells);
+
+    /**
+     * The Shadow vaults' door (style=vault): (1) the cells at its round top are cut to the picture's outline, so the
+     * clear corners neither stop the player nor take the outline; (2) the door counts as one (user: 「改成整扇門共用
+     * 一個計數」): plorts fed into two of its cells add up and open it, while a door elsewhere with its own id is untouched.
+     */
+    private static void testShadowVaultDoorCells(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var door = McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
+        // (1) part 2: the top row's left of middle. Its top-left corner is outside the round top, its foot inside
+        BlockPos a = new BlockPos(1, 1, 1), b = new BlockPos(3, 1, 1);
+        helper.setBlock(a, door.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 2));
+        BlockPos aAbs = helper.absolutePos(a);
+        var shape = level.getBlockState(aAbs).getCollisionShape(level, aAbs);
+        helper.assertTrue(!shape.isEmpty() && shape.bounds().maxY <= 1.0, "the round top's cell should keep a shape: " + shape);
+        boolean cornerClear = shape.toAabbs().stream().noneMatch(bx -> bx.minX < 0.06 && bx.maxY > 0.94);
+        boolean footSolid = shape.toAabbs().stream().anyMatch(bx -> bx.maxX > 0.94 && bx.minY < 0.06);
+        helper.assertTrue(cornerClear && footSolid, "part 2 should be clear at its top-left corner and solid at its foot: " + shape.toAabbs());
+        helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28)
+                .getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "a cell below the round top stays a full block");
+        // (2) one door id, four plorts to open, two into each of two cells joined by a third
+        helper.setBlock(new BlockPos(2, 1, 1), door.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28));
+        BlockPos other = new BlockPos(5, 1, 1);
+        helper.setBlock(other, door.defaultBlockState());
+        var otherBe = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(helper.absolutePos(other));
+        otherBe.configure("labyrinth:gametest_vault_other", 4);
+        ((com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(helper.absolutePos(new BlockPos(2, 1, 1))))
+                .configure("labyrinth:gametest_vault_split", 4);
+        helper.setBlock(b, door.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 3));
+        String id = "labyrinth:gametest_vault_split";
+        var beA = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(aAbs);
+        var beB = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(helper.absolutePos(b));
+        beA.configure(id, 4);
+        beB.configure(id, 4);
+        beA.depositShadowPlorts(level, 2);
+        helper.assertTrue(beB.getDepositedCount() == 2, "two plorts fed into one cell should show on the other: " + beB.getDepositedCount());
+        helper.assertTrue(!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, id), "2 of 4 should leave the door shut");
+        beB.depositShadowPlorts(level, 2);
+        helper.assertTrue(com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, id)
+                && level.getBlockState(helper.absolutePos(b)).getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN),
+                "2 + 2 of 4 into two cells of one door should open it");
+        helper.assertTrue(otherBe.getDepositedCount() == 0, "a door with another id should keep its own count: " + otherBe.getDepositedCount());
+        // (3) a save from before the shared count: two cells fed 2 each on their own; the first plort after adds them
+        // up (2 + 2 + 1 = 5 of 10), and the next ones count once, not again per cell
+        BlockPos c = new BlockPos(1, 3, 1), d = new BlockPos(2, 3, 1);
+        for (BlockPos rel : java.util.List.of(c, d)) helper.setBlock(rel, door.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
+                .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28));
+        var beC = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(helper.absolutePos(c));
+        var beD = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(helper.absolutePos(d));
+        String oldId = "labyrinth:gametest_vault_old_save";
+        beC.configure(oldId, 10);
+        beD.configure(oldId, 10);
+        beC.setOwnCount(2);
+        beD.setOwnCount(2);
+        beC.depositShadowPlorts(level, 1);
+        helper.assertTrue(beC.getDepositedCount() == 5 && beD.getDepositedCount() == 5 && beD.hasSharedCount(),
+                "an old save's 2 + 2 should merge to 4, plus the new 1: " + beC.getDepositedCount() + " / " + beD.getDepositedCount());
+        beD.depositShadowPlorts(level, 1);
+        helper.assertTrue(beC.getDepositedCount() == 6 && !com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, oldId),
+                "merged once, a plort should add 1, not the old cells again: " + beC.getDepositedCount());
+        beC.depositShadowPlorts(level, 4);
+        helper.assertTrue(com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, oldId), "6 + 4 of 10 should open the old save's door");
+        helper.succeedWhen(() -> helper.assertTrue(level.getBlockState(aAbs).getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN),
+                "every cell of the door should open with it"));
     }
 }

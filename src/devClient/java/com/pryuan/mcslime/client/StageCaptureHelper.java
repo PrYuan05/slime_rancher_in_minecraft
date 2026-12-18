@@ -6351,7 +6351,7 @@ public final class StageCaptureHelper {
     // 地形 session：Gordo 洞穴「有一面太平的牆」（MCSLIME_CAPTURE_STAGE=gordo_walls）。洞穴型的家各拍外面四方向、洞內四方向，
     // 並量出洞內最大的平面牆（同一平面上的牆面數）和外面筆直的斷崖。MCSLIME_GH_ONLY=honey,angler 只拍那幾個。
     private static final int[] GW_HOMES = {0, 1, 2, 4, 5, 6, 8, 10, 11, 12};
-    private static final int GW_STEP = 1500;
+    private static final int GW_STEP = 1800;
 
     private static void tickStageGordoWalls(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -6399,6 +6399,12 @@ public final class StageCaptureHelper {
             }
             if (local == at + 90 && ghGordo != null) grab(mc, name + "_in_" + side[v] + ".png");
         }
+        // from above: the whole home and the land round it, high over its south side looking down on the Gordo
+        if (local == 1520 && ghGordo != null) {
+            double[] g = ghGordo;
+            rfrAim(server, g[0] - 6, g[1] + 48, g[2] + 22, g[0] - 6, g[1], g[2]);
+        }
+        if (local == 1720 && ghGordo != null) grab(mc, name + "_top.png");
     }
 
     /**
@@ -8450,6 +8456,9 @@ public final class StageCaptureHelper {
             double[] wide = at.apply(-12.0, 0.0);   // the gate's dressing: pillars, hanging lanterns, rubble, vines
             shots.add(lookAt(wide[0], F + 4.0, wide[1], gate[0], F + 4.0, gate[1]));
             names.add("sv_" + v.name() + "_wide");
+            double[] close = at.apply(-2.5, 3.5), arch = at.apply(0.5, 0.0);   // close and askew: the door set in its reveal
+            shots.add(lookAt(close[0], F + 2.5, close[1], arch[0], F + 4.0, arch[1]));
+            names.add("sv_" + v.name() + "_close");
             double[] mid = at.apply(a0 + 5.0, 0.0), out = at.apply(a0 + 2.0, 17.0);
             shots.add(lookAt(out[0], F + 6.0, out[1], mid[0], F + 2.0, mid[1]));
             names.add("sv_" + v.name() + "_outside");
