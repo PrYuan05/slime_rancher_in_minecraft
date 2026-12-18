@@ -105,7 +105,7 @@ public final class SlimeFace {
         static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
         static final int SHADOW_BODY   = 0x1C162C;
-        static final int HYPER_BODY    = 0xF5801E;
+        static final int HYPER_BODY    = 0xFFA020;
         static final int GOLD_BODY     = 0xF0A81A;
         static final int LUCKY_BODY    = 0xCACBCF;
 
@@ -189,7 +189,8 @@ public final class SlimeFace {
         public static final Palette SHADOW = create(
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
-                HYPER_BODY, rgb(0x262426), rgb(0xD8283A), rgb(0x262426), rgb(0xE8283A), rgb(0xFFE84A));   // 眼睛、嘴線照 SR2 圖示 (38,36,38)
+                HYPER_BODY, rgb(0x161012), rgb(0xD8283A), rgb(0x8A1C0E), rgb(0xE8283A), rgb(0xFFE84A))
+                .withLine(rgb(0x8A1C0E));   // 眼睛近黑（亮橘鏡片上要一眼看得到）；嘴線照 SR2 實機特寫的深紅褐 (138,28,13)
         /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
         public static final Palette GOLD = create(
                 GOLD_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A))
@@ -523,6 +524,57 @@ public final class SlimeFace {
      * Partner：物種專屬的臉型（照 SR2 遊戲內畫面）。表情本身（眼睛開合、嘴巴張合）照常，只改位置與比例。
      * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
      */
+    /** Hyper 的臉部位置（墨鏡戴在臉上半）：眼睛在鏡片正中、嘴緊貼墨鏡下緣。另一隻親本是 Hyper 的 Largo 也用這個位置（臉色照主親本）。 */
+    public static FaceParams hyperLayout(FaceParams p) {
+        float[] a = p.arr();
+        a[4] = 3.3f;                    // eyeY：抬到鏡片正中
+        a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
+        a[21] = HYPER_SMIRK;            // 閉嘴時畫得意的翹嘴（見 smirk）；clamp 後是 0，不影響其他用到 mouthWave 的地方
+        return FaceParams.of(a);
+    }
+
+    /** mouthWave 填這個值＝Hyper 的翹嘴（hyperLayout 設定；只在 build 裡辨認）。 */
+    static final float HYPER_SMIRK = -7f;
+
+    /**
+     * Hyper 閉嘴：一條粗的深紅褐彎線，左邊低、右邊往上勾（SR2 實機嘴部特寫，使用者：「有點小翹嘴」）。
+     * 中間偏左最粗，兩端收尖；右端往上翹再勾一點。
+     */
+    static void smirk(Mesh m, float cx, float cy, float lineW, float[] col, int seg) {
+        final float W = 2.1f;                     // 嘴寬（臉座標）
+        final float thick = Math.max(lineW, 0.22f) * 1.9f;
+        int n = Math.max(seg, 10) + 1;
+        float[][] pts = new float[n][];
+        float[] wd = new float[n];
+        for (int i = 0; i < n; i++) {
+            float t = i / (n - 1f);
+            float x = cx - W * 0.5f + W * t;
+            // 往下彎的笑弧，最低點偏左；右邊三成往上翹、最後一段再勾起來
+            float y = cy - 0.20f * (float) Math.sin(Math.PI * Math.pow(t, 0.85)) + 0.30f * smooth01((t - 0.6f) / 0.4f)
+                    + 0.20f * smooth01((t - 0.85f) / 0.15f);
+            pts[i] = P(x, y);
+            // 粗細（照 SR2 特寫）：左端圓鈍、偏左最粗，往右一路收尖
+            wd[i] = thick * (t < 0.25f ? 0.62f + 0.38f * smooth01(t / 0.25f) : 1f - 0.92f * smooth01((t - 0.25f) / 0.75f));
+        }
+        float[][] L = new float[n][], R = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+            float[] tg = norm(b[0] - a[0], b[1] - a[1]);
+            float h = wd[i] / 2;
+            L[i] = P(pts[i][0] - tg[1] * h, pts[i][1] + tg[0] * h);
+            R[i] = P(pts[i][0] + tg[1] * h, pts[i][1] - tg[0] * h);
+        }
+        for (int i = 0; i < n - 1; i++) m.quad(L_LINE, V(L[i], col, 1), V(L[i + 1], col, 1), V(R[i + 1], col, 1), V(R[i], col, 1));
+        // 左端圓頭
+        float[] t0 = norm(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+        float[][] cap = cap(m, L_LINE, pts[0], P(-t0[1], t0[0]), wd[0] / 2, +1, col, 1);
+        java.util.List<float[]> outline = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) outline.add(L[i]);
+        for (int i = n - 1; i >= 0; i--) outline.add(R[i]);
+        for (int k = SEG_CAP - 1; k >= 1; k--) outline.add(cap[k]);
+        feather(m, L_LINE, outline.toArray(new float[0][]), col, 1, FEATHER);
+    }
+
     static FaceParams speciesFace(FaceParams p, Palette pal) {
         return speciesFace(p, pal, false);
     }
@@ -541,10 +593,7 @@ public final class SlimeFace {
             return FaceParams.of(a);
         }
         if (pal == Palette.HYPER) {        // SR2 Hyper：眼睛藏在墨鏡後面（墨鏡在臉上半 7.5～10.2）
-            float[] a = p.arr();
-            a[4] = 3.3f;                    // eyeY：抬到鏡片正中
-            a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
-            return FaceParams.of(a);
+            return hyperLayout(p);
         }
         if (pal == Palette.TWIN) {
             float[] a = p.arr();
@@ -827,7 +876,10 @@ public final class SlimeFace {
         }
         // 像遊戲內一樣不描邊：張嘴時只有實心口腔，閉嘴的那條線本身就是嘴（張開時淡出）
         float lineA = 1f - clamp((op - 0.02f) / 0.10f);
-        if (!hidePuddleClosedSmile && lineA > 0.01f) {
+        final boolean hyperSmirk = p.mouthWave() < HYPER_SMIRK * 0.5f && op <= 0.005f && p.feral() <= 0.05f && !noMouth;
+        if (hyperSmirk) {
+            smirk(m, cx, cy, p.lineW(), pal.line(), segMouth);
+        } else if (!hidePuddleClosedSmile && lineA > 0.01f) {
             stroke(m, L_LINE, upper, p.lineW(), rim, lineA);
         }
 

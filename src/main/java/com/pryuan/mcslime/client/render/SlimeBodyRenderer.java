@@ -576,7 +576,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
-                java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D,
+                final boolean hyperLargo = state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
+                        && state.species != com.pryuan.mcslime.slime.SlimeSpecies.HYPER && !saberLargo;   // 戴 Hyper 墨鏡的 Largo：眼睛、嘴照 Hyper 的位置
+                java.util.List<float[]> faceQuads = SlimeFace.build(hyperLargo ? SlimeFace.hyperLayout(state.faceParams) : state.faceParams,
+                        facePal, distSq > 24.0D * 24.0D,
                         saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
                         SlimeFace.hasCatEars(facePal) || saberLargo

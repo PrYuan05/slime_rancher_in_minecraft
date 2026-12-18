@@ -295,8 +295,8 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style HYPER = new Style(
                 HYPER_TEX,
-                new float[]{0xFF / 255f, 0xB0 / 255f, 0x40 / 255f},
-                new float[]{0xE8 / 255f, 0x5E / 255f, 0x10 / 255f},
+                new float[]{0xFF / 255f, 0xC2 / 255f, 0x4C / 255f},   // SR2 實機是亮橘黃 (254,175～230,20～33)：柔光、反光都往黃偏
+                new float[]{0xFF / 255f, 0x9C / 255f, 0x22 / 255f},
                 new float[]{0xFF / 255f, 0xEE / 255f, 0x60 / 255f},
                 false,
                 1.12f,

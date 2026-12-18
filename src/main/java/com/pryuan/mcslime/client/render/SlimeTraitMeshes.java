@@ -3117,6 +3117,21 @@ public final class SlimeTraitMeshes {
         dx -= dd * vx; dy -= dd * vy; dz -= dd * vz;
         float thD = (float) Math.atan2(dx * rx + dy * ry + dz * rz, dx * ux + dy * uy + dz * uz);
         final int N = 96;
+        // 身體實際輪廓：殼的每個頂點投影到畫面平面，在每個角度取最遠的距離（support function），火焰沿著它貼一圈
+        float[] sp = new float[SlimeBodyMesh.SHELL.pos.length];
+        SlimeBodyMesh.deform(SlimeBodyMesh.SHELL.pos, shellP, sp);
+        float[] supp = new float[N + 1];
+        for (int i = 0; i <= N; i++) {
+            float th = (float) (i * Math.PI * 2 / N);
+            float sx = (float) Math.sin(th), co = (float) Math.cos(th);
+            float ddx = rx * sx + ux * co, ddy = ry * sx + uy * co, ddz = rz * sx + uz * co;
+            float best = 0f;
+            for (int v = 0; v < sp.length; v += 3) {
+                float d = (sp[v] - c[0]) * ddx + (sp[v + 1] - c[1]) * ddy + (sp[v + 2] - c[2]) * ddz;
+                if (d > best) best = d;
+            }
+            supp[i] = best;
+        }
         float[][] ring = new float[N + 1][];
         for (int i = 0; i <= N; i++) {
             float th = (float) (i * Math.PI * 2 / N);
@@ -3125,8 +3140,8 @@ public final class SlimeTraitMeshes {
             float lobe = cd > 0 ? cd * cd * cd * cd : 0f;
             float tg = (float) Math.max(0, Math.sin(th * 6f - t * 4f));
             float tongue = tg * tg * lobe;                                       // 往後上方的三條寬火舌
-            float w = 0.5f + 0.45f * flick + 1.6f * lobe * (0.8f + 0.2f * (float) Math.sin(t * 5f + th * 3f)) + 1.8f * tongue;
-            float rb = 6.05f - 0.25f * (float) Math.abs(Math.cos(th));           // 身體輪廓：左右 6.05、上下 5.8
+            float w = 0.75f + 0.45f * flick + 1.6f * lobe * (0.8f + 0.2f * (float) Math.sin(t * 5f + th * 3f)) + 1.8f * tongue;
+            float rb = supp[i] + 0.1f;                                           // 身體輪廓（左右、底部都包到）
             ring[i] = new float[]{th, rb - 0.4f, rb + 0.5f * w, rb + w};
         }
         for (int i = 0; i < N; i++) {
@@ -3171,8 +3186,10 @@ public final class SlimeTraitMeshes {
             {0.0f, 8.31f, 8.86f}, {0.6f, 8.20f, 9.06f}, {1.2f, 7.95f, 9.14f}, {1.8f, 7.65f, 9.34f}, {2.4f, 7.37f, 9.50f},
             {3.0f, 7.18f, 9.72f}, {3.6f, 7.06f, 9.86f}, {4.2f, 7.02f, 9.92f}, {4.8f, 7.12f, 10.10f}, {5.3f, 7.40f, 10.20f},
             {5.7f, 8.30f, 9.80f}};
-    // 鏡片顏色照 SR2 iconSlimeHyper 量：(73,48,27)～(93,61,35) 的深褐，不是純黑——眼睛 (38,36,38) 要在鏡片上看得出來（使用者：「hyper 的眼睛要在墨鏡裡面」）
-    private static final float[] HYPER_LENS = rgb(0x462E1A), HYPER_LENS_TOP = rgb(0x5E3E22), HYPER_GLINT = rgb(0xF4ECE0);
+    // 鏡片：使用者給的顏色 #FFE52B（「眼鏡太橘了用這個顏色再亮一點」），主色再亮一點、往上漸亮成淡黃；
+    // 下緣一圈深一階的金黃當輪廓，鏡片才不會和身體糊在一起。近黑的眼睛 (22,16,18) 在亮黃鏡片上一眼就看得到。
+    private static final float[] HYPER_LENS = rgb(0xFFEA3C), HYPER_LENS_TOP = rgb(0xFFF480), HYPER_LENS_RIM = rgb(0xF0BC1C),
+            HYPER_GLINT = rgb(0xFFF4D8);
 
     private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        int light, int overlay) {
@@ -3192,7 +3209,7 @@ public final class SlimeTraitMeshes {
                 float t = m / (NR - 1f);
                 float y = row[1] + (row[2] - row[1]) * t;
                 P[i][j] = jelly(lift(shellPoint(x, y, front ? 0.55f : 0.25f), HYPER_LIFT), shellP);
-                float[] c = mix(HYPER_LENS, HYPER_LENS_TOP, t * t);
+                float[] c = t < 0.2f ? mix(HYPER_LENS_RIM, HYPER_LENS, t / 0.2f) : mix(HYPER_LENS, HYPER_LENS_TOP, (t - 0.2f) / 0.8f);
                 // 觀看者左邊的鏡片（臉朝 −z，觀看者的左手邊是 +x）一道斜的白色反光
                 float g = (x - 4.2f) + (y - 8.6f) * 0.55f;   // 反光在鏡片外側，不蓋到眼睛（眼睛在 x≈2.8）
                 if (row[0] > 1.2f && x > 0 && Math.abs(g) < 0.45f) c = HYPER_GLINT;
