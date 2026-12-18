@@ -43,6 +43,9 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
     private static final String[] TONES = {"hi", "light", "mid", "dark", "deep"};
     private static final Identifier[] BRASS = java.util.Arrays.stream(TONES)
             .map(t -> PixelBoxes.blockTexture("labyrinth_brass_flat_" + t)).toArray(Identifier[]::new);
+    /** The rectangular gate's side faces (the bars' edges): brushed along each edge, darker towards the wall (the user:
+     *  「水閘側面也加材質」); its part is {@code <name>__sides}, faces hidden inside the brass left out (gen_water_gate.py). */
+    private static final Identifier SIDES = PixelBoxes.blockTexture("labyrinth_gate_brass_sides");
     private static final Identifier GLASS = Identifier.withDefaultNamespace("textures/block/white_stained_glass.png");
     /** The SR2 gate's two panes: each one element on one whole connected-glass texture outside the block atlas, bound
      *  here (entityTranslucent below); see {@link LabyrinthWaterGateGlass}. */
@@ -117,7 +120,7 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
             poseStack.popPose();
             poseStack.rotateDegrees(Axis.ZP, s.angle);
             poseStack.scale(SCALE, SCALE, SCALE);
-            brass(collector, poseStack, "labyrinth_water_disc", light);
+            brass(collector, poseStack, "labyrinth_water_disc", light, false);
             part(collector, poseStack, "labyrinth_water_disc_glass", GLASS, light, GLASS_ARGB, true);
         } else {
             if (s.flip) {                                                   // upside down about the gate's middle
@@ -132,21 +135,22 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
             poseStack.scale(SCALE, SCALE, SCALE);
             // the upside-down gate's pieces are lit from the other corner in their own models, so turned over they are
             // lit from the upper left too
-            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_upper_flip" : "labyrinth_water_gate_upper", light);
+            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_upper_flip" : "labyrinth_water_gate_upper", light, true);
             part(collector, poseStack, "labyrinth_water_gate_upper_glass", GLASS_UPPER, light, GLASS_ARGB, true);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.0, -d, 0.0);
             poseStack.scale(SCALE, SCALE, SCALE);
-            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_lower_flip" : "labyrinth_water_gate_lower", light);
+            brass(collector, poseStack, s.flip ? "labyrinth_water_gate_lower_flip" : "labyrinth_water_gate_lower", light, true);
             part(collector, poseStack, "labyrinth_water_gate_lower_glass", GLASS_LOWER, light, GLASS_ARGB, true);
             poseStack.popPose();
         }
         poseStack.popPose();
     }
 
-    private static void brass(SubmitNodeCollector collector, PoseStack poseStack, String name, int light) {
+    private static void brass(SubmitNodeCollector collector, PoseStack poseStack, String name, int light, boolean sides) {
         for (int i = 0; i < TONES.length; i++) part(collector, poseStack, name + "__" + TONES[i], BRASS[i], light, 0xFFFFFFFF, false);
+        if (sides) part(collector, poseStack, name + "__sides", SIDES, light, 0xFFFFFFFF, false);
     }
 
     private static void part(SubmitNodeCollector collector, PoseStack poseStack, String name, Identifier tex, int light, int argb, boolean translucent) {

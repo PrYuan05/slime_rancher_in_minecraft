@@ -19,6 +19,7 @@ REPO = Path(__file__).resolve().parents[3]
 ASSETS = 'src/main/resources/assets/mcslime'
 GLASS_ARGB = (0x50 / 255, 0xB4 / 255, 0xB0 / 255, 0xA0 / 255)
 BEFORE_GATE, BEFORE_VALVE = '2832cd997', '16ddc4153'     # PR #201 / #199 推上去的版本（使用者上次看過的）
+BEFORE_SIDES = '705fd1e33'                                 # 水閘側面加材質之前（側面一面一色；玻璃已是一片一個元素）
 
 
 # ---------- 讀檔（某個 git 版本或工作目錄） ----------
@@ -245,6 +246,10 @@ def gate_scene(rev, after, section=False):
         if after:
             for t in ('hi', 'light', 'mid', 'dark', 'deep'):
                 qs += quads(rev, f'part/labyrinth_water_gate_{k}__{t}', np.eye(4), override=f'mcslime:block/labyrinth_brass_flat_{t}')
+            try:                                                       # 側面拉絲（labyrinth_gate_brass_sides）：這個版本有才畫
+                qs += quads(rev, f'part/labyrinth_water_gate_{k}__sides', np.eye(4), override='mcslime:block/labyrinth_gate_brass_sides')
+            except (subprocess.CalledProcessError, FileNotFoundError):
+                pass
         else:
             qs += quads(rev, f'part/labyrinth_water_gate_{k}', np.eye(4), override='mcslime:block/labyrinth_pipe_fitting_light')
         # 改前：渲染器綁原版白色染色玻璃；改後：模型自己的整片連接玻璃貼圖（textures/misc/labyrinth_water_gate_glass_<k>）
@@ -327,12 +332,43 @@ def glass_depths(rev, after):
     return res
 
 
+def gate_sides_sheet(out, W6):
+    """水閘側面加材質：改前（側面一面一色）／改後（側面拉絲＋深度明暗），兩版都是目前的單色正面與一片玻璃。"""
+    gb, ga = gate_scene(BEFORE_SIDES, True), gate_scene(None, True)
+    pair = [('改前', BEFORE_SIDES, gb), ('改後', None, ga)]
+    rows = pair_views(pair, SIX, (300, 300))
+    cframe = ((1.5, 6.5, -1.9), (11.8, 18.0, 0.1))
+    cl = [('近看左上角：從左上斜看', (0.7, 0.6, -1)), ('近看左上角：從右下斜看', (-0.6, -0.5, -1)), ('近看左上角：貼著側面看', (1, 0.3, -0.35))]
+    crow = pair_views(pair, cl, (600, 600), frame=cframe)
+    mframe = ((-6.0, -2.0, -1.9), (4.0, 8.0, 0.1))                    # 中間：上下兩片接縫附近的雕花
+    ml = [('近看中間雕花：從左上斜看', (0.7, 0.6, -1)), ('近看中間雕花：從右上斜看', (-0.7, 0.6, -1)), ('近看中間雕花：從下往上看', (0.2, -0.8, -1))]
+    mrow = pair_views(pair, ml, (600, 600), frame=mframe)
+    tex = Image.open(REPO / 'src/main/resources/assets/mcslime/textures/block/labyrinth_gate_brass_sides.png').convert('RGB')
+    tex = tex.crop((0, 0, 64, 32)).resize((64 * 10, 32 * 10), Image.NEAREST)
+    s3 = sheet('水閘側面加材質：改前 / 改後（只看模型，沒開遊戲）',
+               f'改前＝{BEFORE_SIDES}（側面一面一個顏色）；改後＝現在的分支。關閉狀態，正面朝 -z（北）。正面和玻璃兩版一樣。',
+               [('六個角度（同一角度兩版比例尺相同）', [('改前', rows[0]), ('改後', rows[1])]),
+                ('近看左上角', [('改前', crow[0]), ('改後', crow[1])]),
+                ('近看中間雕花', [('改前', mrow[0]), ('改後', mrow[1])]),
+                ('側面貼圖（放大 10 倍）：上排橫向拉絲給上下面、下排同一張轉置給左右面；由左到右亮邊、亮面、固有色、暗面', [('貼圖', [tex])])],
+               ['側面＝每一根雕花條的厚度那一面（洞的內緣、外框四邊）。每一面還是依朝向取亮邊～暗面（亮在左上、暗在右下），',
+                '　再加上：沿長邊方向的拉絲短紋、最前緣一條倒角亮線、往牆那邊越來越暗。和手輪閥側面同一套色階（paint_brass_tones）。',
+                '每 px 一個 texel（放大 8 倍後每格 16），拉絲沿長邊可以無縫接；正面維持整張單色（同一平面疊在一起的面只能用整張單色）。',
+                '為了不閃：埋在黃銅裡面、永遠看不到的側面直接刪掉（每片約 7 成的側面，也少畫很多面）；',
+                '　一根長條切成幾段時，段和段改成剛好接上（以前會頭尾疊 1 px，同一平面重疊、加了拉絲就會閃）。',
+                '明暗用原版的面方向光，不含迷宮燈光；玻璃照渲染器的染色（青綠、約 63% 不透明）疊上去。'],
+               max(W6, 3 * 600 + 2 * 6 + 110 + 24))
+    s3.save(out / 'gate_sides_before_after.png')
+    print(out / 'gate_sides_before_after.png')
+
+
 def main(out, which=('valve', 'gate')):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     W6 = 6 * 300 + 5 * 6 + 110 + 24
     # ---- 手輪閥 ----
     if 'valve' in which: valve_sheet(out, W6)
     if 'gate' in which: gate_sheet(out, W6)
+    if 'gate_sides' in which: gate_sides_sheet(out, W6)
 
 
 def valve_sheet(out, W6):

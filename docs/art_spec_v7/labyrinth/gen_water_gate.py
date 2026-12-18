@@ -30,6 +30,7 @@ THICK = 10          # 黃銅厚度（真實 px），SR2 1.06 m
 # 中間隔 2 px；圓盤 5..6 px
 GLASS_Z = {'upper': (6, 7), 'lower': (3, 4), 'disc': (5, 6)}
 TEX = 'mcslime:block/labyrinth_pipe_fitting'
+SIDES_TEX = 'mcslime:block/labyrinth_gate_brass_sides'   # 長方形水閘的側面：拉絲沿長邊、深度有明暗（paint_gate_brass_sides.py）
 TONES_TEX = 'mcslime:block/labyrinth_brass_tones'   # 64x64 色階圖（paint_brass_tones.py）：0 亮邊 1 亮面 2 固有色 3 暗面 4 凹處
 HI, LIGHT, MID, DARK, DEEP = range(5)
 # 光從正面看的左上來（使用者：「缺乏陰影變化」）。模型正面朝 -z，+x 在看的人左手邊，所以是 (+x, +y)；
@@ -164,7 +165,22 @@ def uv_span(a0, a1):
     return s, s + (a1 - a0)
 
 
-def elements(boxes, tex, L=LIGHT_UP):
+def side_uv(k, face, xa, xb, ya, yb, za, zb):
+    """側面（sides=True）貼 SIDES_TEX 第 k 格（up/down）或第 4+k 格（east/west，轉置）：沿長邊 = 局部座標 mod 16，
+    深度 = 真實 z + 16（每一面同一個 z 都取同一列／欄，前緣一律在第 4 列）。1 texel / 真實 px，64x64 圖 -> UV 除以 4。"""
+    du, dv = (za + 16) / 4, (zb + 16) / 4
+    if face in ('up', 'down'):
+        tu, tv = k * 4, 0
+        ux = uv_span(xa, xb)
+        v0, v1 = (du, dv) if face == 'up' else (dv, du)                # down 的 v=0 在 z1
+        return [round(tu + ux[0] / 4, 4), round(tv + v0, 4), round(tu + ux[1] / 4, 4), round(tv + v1, 4)]
+    tu, tv = k * 4, 4
+    vy = uv_span(-yb, -ya)
+    u0, u1 = (dv, du) if face == 'east' else (du, dv)                  # east 的 u=0 在 z1
+    return [round(tu + u0, 4), round(tv + vy[0] / 4, 4), round(tu + u1, 4), round(tv + vy[1] / 4, 4)]
+
+
+def elements(boxes, tex, L=LIGHT_UP, sides=False):
     """真實 px 的盒子 -> 在 16 px 格線切開 -> 縮成 1/SCALE 的元素，UV 用真實座標的原版自動 UV。
     黃銅（tex 不是玻璃 'g'）放進色階圖的格子：
       - 斜條（盒子有轉角欄位）：正面、背面疊在同一平面，取單色（正面亮面，或第 9 欄指定的色階，背面固有色）；
@@ -194,11 +210,14 @@ def elements(boxes, tex, L=LIGHT_UP):
                         # 側面一律取單色：不轉的會和填塊的側面同一平面，同一條長邊切成幾段的會頭尾疊一點（skill G-2：
                         # 共平面重疊只能是同一張單色）；明暗靠每一面依朝向取的色階
                         for k, (nx, ny) in FACE_N.items():
-                            faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L)), 'texture': '#b'}
+                            tone = side_tone((nx * c - ny * sn, nx * sn + ny * c), L)
+                            faces[k] = ({'uv': side_uv(tone, k, xa, xb, ya, yb, za, zb), 'texture': '#s'} if sides
+                                        else {'uv': tile(tone), 'texture': '#b'})
                     else:                                               # 填塊：正面、背面都是平的單色
                         # 側面和不轉的斜條側面常在同一平面上重疊（填塊的邊和條的邊對齊），兩邊都取同一個朝向的單色
                         # （skill G-2：共平面重疊只能是同一張單色），不再是暗面拉絲
-                        faces = {k: {'uv': tile(side_tone(n, L)), 'texture': '#b'} for k, n in FACE_N.items()}
+                        faces = {k: ({'uv': side_uv(side_tone(n, L), k, xa, xb, ya, yb, za, zb), 'texture': '#s'} if sides
+                                     else {'uv': tile(side_tone(n, L)), 'texture': '#b'}) for k, n in FACE_N.items()}
                         faces['north'] = {'uv': tile(MID), 'texture': '#b'}
                         faces['south'] = {'uv': tile(MID), 'texture': '#b'}
                     e = {'from': f, 'to': t, 'faces': faces}
@@ -247,7 +266,6 @@ def gate_bars(mask, cx, y_base, L=LIGHT_UP):
         if abs(ang) < 3: ang = 0.0                                     # 幾乎直的：當直的放（差一點點角度的兩個面會在長邊上交錯閃）
         elif abs(abs(ang) - 90) < 3: ang = 90.0
         k = max(1, math.ceil(L_ / 32))                                 # 每段 32 px 以內
-        pl = int(math.ceil(L_ / k))
         # 外緣（實心的另一邊）朝光：沿外緣加一條 1 px 亮邊，凸出 2 px；背光：1 px 暗邊，凸出 1 px（深度不同，疊到不閃）
         bead = None
         if nrm is not None:
@@ -255,13 +273,24 @@ def gate_bars(mask, cx, y_base, L=LIGHT_UP):
             d = out_n[0] * L[0] + out_n[1] * L[1]
             if d >= 0.5: bead = (HI, 2)
             elif d <= -0.5: bead = (DARK, 1)
-        dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        # 一根條切成 k 段時，段和段的交界取整數、剛好接上（以前每段各自取整會頭尾疊 1 px，側面加了拉絲以後那裡會閃）
+        # 整根的長度和以前一樣（以前每段 ceil(L/k)、頭尾疊在一起，整根比 L 長一點，斜條轉角的外側才補得滿）
+        Lt = L_ + math.ceil(L_ / k) - L_ / k
+        cuts = [round(Lt * i / k) for i in range(k + 1)]
+        th = math.radians(ang); R = np.array(((math.cos(th), -math.sin(th)), (math.sin(th), math.cos(th))))
+        if not (abs(abs(ang) - 90) < 0.01 or abs(ang) < 0.01):          # 斜的：整根條同一個局部座標、同一個轉軸
+            X0 = round(x - cuts[-1] / 2); Y0 = round(y - w / 2)
+            c = np.array((X0 + cuts[-1] / 2, Y0 + w / 2))
+            o = np.linalg.solve(np.eye(2) - R, np.array((x, y)) - R @ c)
+            o = (float(o[0]), float(o[1]))
         for i in range(k):
-            t = -L_ / 2 + L_ / k * (i + 0.5)
-            tx, ty = x + dx * t, y + dy * t
             if abs(abs(ang) - 90) < 0.01 or abs(ang) < 0.01:           # 直或橫：不轉，取整數位置
-                bw, bh = (w, pl) if abs(ang) > 45 else (pl, w)
-                x0 = round(tx - bw / 2); y0 = round(ty - bh / 2)
+                if abs(ang) > 45:
+                    bw = w; x0 = round(x - w / 2)
+                    y0 = round(y - Lt / 2) + cuts[i]; bh = cuts[i + 1] - cuts[i]
+                else:
+                    bh = w; y0 = round(y - w / 2)
+                    x0 = round(x - Lt / 2) + cuts[i]; bw = cuts[i + 1] - cuts[i]
                 out.append((x0, y0, -THICK - RAISE, x0 + bw, y0 + bh, 0, 0.0, (0, 0)))
                 if bead:                                                # 外緣在 -nrm 那邊
                     on = (-nrm[0], -nrm[1])
@@ -272,16 +301,13 @@ def gate_bars(mask, cx, y_base, L=LIGHT_UP):
                         by0 = y0 + bh - 1 if on[1] > 0 else y0
                         out.append((x0, by0, -THICK - RAISE - bead[1], x0 + bw, by0 + 1, -THICK - RAISE, 0.0, (0, 0), bead[0]))
                 continue
-            x0 = round(tx - pl / 2); y0 = round(ty - w / 2)
-            c = np.array((x0 + pl / 2, y0 + w / 2))
-            th = math.radians(ang); R = np.array(((math.cos(th), -math.sin(th)), (math.sin(th), math.cos(th))))
-            o = np.linalg.solve(np.eye(2) - R, np.array((tx, ty)) - R @ c)
-            out.append((x0, y0, -THICK - RAISE, x0 + pl, y0 + w, 0, round(ang, 3), (float(o[0]), float(o[1]))))
+            x0, x1 = X0 + cuts[i], X0 + cuts[i + 1]
+            out.append((x0, Y0, -THICK - RAISE, x1, Y0 + w, 0, round(ang, 3), o))
             if bead:                                                    # 本地 +y 轉完是 (-sin, cos)
                 up = (-math.sin(th), math.cos(th))
                 on = (-nrm[0], -nrm[1])
-                by0 = y0 + w - 1 if on[0] * up[0] + on[1] * up[1] > 0 else y0
-                out.append((x0, by0, -THICK - RAISE - bead[1], x0 + pl, by0 + 1, -THICK - RAISE, round(ang, 3), (float(o[0]), float(o[1])), bead[0]))
+                by0 = Y0 + w - 1 if on[0] * up[0] + on[1] * up[1] > 0 else Y0
+                out.append((x0, by0, -THICK - RAISE - bead[1], x1, by0 + 1, -THICK - RAISE, round(ang, 3), o, bead[0]))
     return out
 
 
@@ -310,17 +336,59 @@ FLAT_NAMES = ('hi', 'light', 'mid', 'dark', 'deep')
 FLAT_TEX = {n: f'mcslime:block/labyrinth_brass_flat_{n}' for n in FLAT_NAMES}
 
 
-def write_boxes(name, boxes, tex, L=LIGHT_UP):
+def hidden_side_faces(els):
+    """側面整面都貼著別的元素的實心（往法線方向 0.05 px 處都在別的元素裡面）就看不到：回傳 (元素編號, 面) 的集合。
+    切 16 px 格線的接縫、條和裡面的填塊貼在一起的面都是這種；刪掉以後同一平面的側面就不會互相重疊（拉絲貼圖會閃）。"""
+    F = np.array([e['from'] for e in els], float) * SCALE; T = np.array([e['to'] for e in els], float) * SCALE
+    A = np.array([math.radians(e['rotation']['angle']) if 'rotation' in e else 0.0 for e in els])
+    O = np.array([e['rotation']['origin'][:2] if 'rotation' in e else (0, 0) for e in els], float) * SCALE
+    def world(i, p):
+        c, s_ = math.cos(A[i]), math.sin(A[i])
+        return np.stack([c * (p[..., 0] - O[i, 0]) - s_ * (p[..., 1] - O[i, 1]) + O[i, 0],
+                         s_ * (p[..., 0] - O[i, 0]) + c * (p[..., 1] - O[i, 1]) + O[i, 1], p[..., 2]], -1)
+    corners = np.array([[[F[i, 0], F[i, 1]], [T[i, 0], F[i, 1]], [T[i, 0], T[i, 1]], [F[i, 0], T[i, 1]]] for i in range(len(els))])
+    wc = np.array([world(i, np.concatenate([corners[i], np.zeros((4, 1))], 1)) for i in range(len(els))])[..., :2]
+    lo, hi = wc.min(1), wc.max(1)                                      # 每個元素在 x-y 的外框
+    out = set()
+    for i, e in enumerate(els):
+        for k in e['faces']:
+            if k not in FACE_N: continue
+            ax, side = (1, 1) if k == 'up' else (1, 0) if k == 'down' else (0, 1) if k == 'east' else (0, 0)
+            o = 1 - ax
+            a = np.linspace(F[i, o] + 0.15, T[i, o] - 0.15, max(2, int((T[i, o] - F[i, o]) * 2) + 1))
+            z = np.linspace(F[i, 2] + 0.15, T[i, 2] - 0.15, max(2, int((T[i, 2] - F[i, 2]) * 2) + 1))
+            g = np.zeros((len(a), len(z), 3)); g[..., o] = a[:, None]; g[..., 2] = z[None, :]
+            g[..., ax] = (T if side else F)[i, ax] + (0.05 if side else -0.05)
+            P = world(i, g.reshape(-1, 3))
+            cand = [j for j in np.nonzero((hi[:, 0] >= P[:, 0].min() - 0.1) & (lo[:, 0] <= P[:, 0].max() + 0.1)
+                                          & (hi[:, 1] >= P[:, 1].min() - 0.1) & (lo[:, 1] <= P[:, 1].max() + 0.1))[0] if j != i]
+            inside = np.zeros(len(P), bool)
+            for j in cand:
+                c, s_ = math.cos(-A[j]), math.sin(-A[j])
+                lx = c * (P[:, 0] - O[j, 0]) - s_ * (P[:, 1] - O[j, 1]) + O[j, 0]
+                ly = s_ * (P[:, 0] - O[j, 0]) + c * (P[:, 1] - O[j, 1]) + O[j, 1]
+                inside |= ((lx > F[j, 0] + 1e-4) & (lx < T[j, 0] - 1e-4) & (ly > F[j, 1] + 1e-4) & (ly < T[j, 1] - 1e-4)
+                           & (P[:, 2] > F[j, 2] + 1e-4) & (P[:, 2] < T[j, 2] - 1e-4))
+                if inside.all(): break
+            if inside.all(): out.add((i, k))
+    return out
+
+
+def write_boxes(name, boxes, tex, L=LIGHT_UP, sides=False):
     """黃銅的每一面都是單色（tile(k) 不給 uv）：改用整張單色的貼圖 #f_<色階>（skill G-2 1-2 的 A 做法）。
     寫兩種：<name>.json 一個模型帶五張貼圖（物品模型和 CoplanarFacesTest 用）；渲染器一次只能配一張貼圖，
     所以再依色階拆成 <name>__<色階>.json 五個（同樣的元素，只留那個色階的面）。"""
-    els = elements(boxes, tex, L)
+    els = elements(boxes, tex, L, sides)
+    if sides:                                                          # 看不到的側面刪掉（也少畫很多面）
+        for i, k in hidden_side_faces(els): del els[i]['faces'][k]
+        els = [e for e in els if e['faces']]
     flat = {tuple(tile(k)): k for k in range(5)}
     for e in els:
         for f in e['faces'].values():
+            if f['texture'] == '#s': continue                          # 側面：拉絲貼圖，不是單色
             k = flat[tuple(f['uv'])]                                   # 沒有不是單色的面
             f['texture'], f['uv'] = '#f_' + FLAT_NAMES[k], [0, 0, 16, 16]
-    texs = {'particle': FLAT_TEX['mid'], **{'f_' + n: FLAT_TEX[n] for n in FLAT_NAMES}}
+    texs = {'particle': FLAT_TEX['mid'], **{'f_' + n: FLAT_TEX[n] for n in FLAT_NAMES}, **({'s': SIDES_TEX} if sides else {})}
     json.dump({'ambientocclusion': False, 'textures': texs, 'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
     for n in FLAT_NAMES:
         part = []
@@ -329,6 +397,13 @@ def write_boxes(name, boxes, tex, L=LIGHT_UP):
             if fs: part.append({**e, 'faces': fs})
         json.dump({'ambientocclusion': False, 'textures': {'particle': FLAT_TEX[n], 'f_' + n: FLAT_TEX[n]}, 'elements': part},
                   open(f'{ROOT}/{name}__{n}.json', 'w'), separators=(',', ':'))
+    if sides:                                                          # 渲染器一次一張貼圖：側面另外一個零件
+        part = []
+        for e in els:
+            fs = {k: v for k, v in e['faces'].items() if v['texture'] == '#s'}
+            if fs: part.append({**e, 'faces': fs})
+        json.dump({'ambientocclusion': False, 'textures': {'particle': SIDES_TEX, 's': SIDES_TEX}, 'elements': part},
+                  open(f'{ROOT}/{name}__sides.json', 'w'), separators=(',', ':'))
     return len(els)
 
 
@@ -418,10 +493,10 @@ def main():
     cx = NX * CELL // 2; yb = -120                                                # 門面中心 x=0；底邊 y=-120 px（縮放後 -15：斜條的端頭會稍微超出外框）
     n = {}
     for k in ('upper', 'lower'):
-        n[k] = write_boxes(f'labyrinth_water_gate_{k}', gate_bars(m[k], cx, yb) + gate_fill(m[k], cx, yb), 'b')
+        n[k] = write_boxes(f'labyrinth_water_gate_{k}', gate_bars(m[k], cx, yb) + gate_fill(m[k], cx, yb), 'b', sides=True)
         # 倒放那扇：整扇繞 z 轉 180 度，光的方向在模型裡也跟著反過來
         Lf = (-LIGHT_UP[0], -LIGHT_UP[1])
-        n[k + '_flip'] = write_boxes(f'labyrinth_water_gate_{k}_flip', gate_bars(m[k], cx, yb, Lf) + gate_fill(m[k], cx, yb), 'b', Lf)
+        n[k + '_flip'] = write_boxes(f'labyrinth_water_gate_{k}_flip', gate_bars(m[k], cx, yb, Lf) + gate_fill(m[k], cx, yb), 'b', Lf, sides=True)
     # 玻璃填滿整片（含黃銅底下）：玻璃的階梯邊緣都藏在黃銅後面
     for k in ('upper', 'lower'):
         n[k + '_glass'] = write_glass(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2),
