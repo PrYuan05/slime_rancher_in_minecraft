@@ -1430,7 +1430,7 @@ public final class StageCaptureHelper {
             double[] s = FT_SHOTS.get(tree);
             // (under the crown when close; off the row's line when far, where the next trees stand 8 apart)
             double ang = Math.toRadians(new int[]{0, 35, 145, 180, 215, 325}[step]), r = near ? 1.9 : 8.0;
-            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 1.15 : 3.2), s[2] + Math.cos(ang) * r,
+            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 1.15 - 1.62 : 3.2), s[2] + Math.cos(ang) * r,   // (the camera is at the eye, 1.62 over the feet)
                     s[0] + Math.sin(ang) * (near ? 0.3 : 0), s[1] + (near ? -0.3 : 0.2), s[2] + Math.cos(ang) * (near ? 0.3 : 0));
             if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%03d_%c.png", tree == 0 ? "pogo" : "pear",
                     near ? "near" : "far8", new int[]{0, 35, 145, 180, 215, 325}[step], at == 22 ? 'a' : 'b'));
