@@ -313,9 +313,11 @@ def main():
                       'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.35, 0.35, 0.35]}},
           'elements': item_els}, f'{ROOT}/models/item/labyrinth_pipe_valve.json')
     dump({'model': {'type': 'minecraft:model', 'model': 'mcslime:item/labyrinth_pipe_valve'}}, f'{ROOT}/items/labyrinth_pipe_valve.json')
-    # 會轉的零件：本地座標（軸向 +y），貼圖都用亮帶
+    # 會轉的零件：本地座標（軸向 +y）。渲染器（LabyrinthValveRenderer）一個零件只能配一張貼圖
+    # （labyrinth_brass_tones），所以每一面都要取 #b，不能有 #f_<色階>
     for name, bx in (('labyrinth_valve_wheel_hub', wheel_hub()), ('labyrinth_valve_wheel_arm', wheel_arm())):
-        els = boxes(bx)
+        els = flat_faces(boxes(bx))
+        assert all(f['texture'] == '#b' for e in els for f in e['faces'].values()), name
         counts[name] = len(els)
         dump({'ambientocclusion': False, 'textures': dict(TEXS), 'elements': els}, f'{ROOT}/models/part/{name}.json')
     print('ok', len(variants), 'variants, models', counts)
