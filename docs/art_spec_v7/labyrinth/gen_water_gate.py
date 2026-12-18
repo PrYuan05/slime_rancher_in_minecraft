@@ -362,15 +362,26 @@ def hidden_side_faces(els):
             P = world(i, g.reshape(-1, 3))
             cand = [j for j in np.nonzero((hi[:, 0] >= P[:, 0].min() - 0.1) & (lo[:, 0] <= P[:, 0].max() + 0.1)
                                           & (hi[:, 1] >= P[:, 1].min() - 0.1) & (lo[:, 1] <= P[:, 1].max() + 0.1))[0] if j != i]
+            def in_el(j, Q):
+                c, s_ = math.cos(-A[j]), math.sin(-A[j])
+                lx = c * (Q[:, 0] - O[j, 0]) - s_ * (Q[:, 1] - O[j, 1]) + O[j, 0]
+                ly = s_ * (Q[:, 0] - O[j, 0]) + c * (Q[:, 1] - O[j, 1]) + O[j, 1]
+                return ((lx > F[j, 0] + 1e-4) & (lx < T[j, 0] - 1e-4) & (ly > F[j, 1] + 1e-4) & (ly < T[j, 1] - 1e-4)
+                        & (Q[:, 2] > F[j, 2] + 1e-4) & (Q[:, 2] < T[j, 2] - 1e-4))
             inside = np.zeros(len(P), bool)
             for j in cand:
-                c, s_ = math.cos(-A[j]), math.sin(-A[j])
-                lx = c * (P[:, 0] - O[j, 0]) - s_ * (P[:, 1] - O[j, 1]) + O[j, 0]
-                ly = s_ * (P[:, 0] - O[j, 0]) + c * (P[:, 1] - O[j, 1]) + O[j, 1]
-                inside |= ((lx > F[j, 0] + 1e-4) & (lx < T[j, 0] - 1e-4) & (ly > F[j, 1] + 1e-4) & (ly < T[j, 1] - 1e-4)
-                           & (P[:, 2] > F[j, 2] + 1e-4) & (P[:, 2] < T[j, 2] - 1e-4))
+                inside |= in_el(j, P)
                 if inside.all(): break
-            if inside.all(): out.add((i, k))
+            if inside.all(): out.add((i, k)); continue
+            # 整面落在另一個元素同方向、同一平面的側面裡（例：1 px 寬的填塊邊貼著斜條的邊）：留大的那面就好
+            nrm = world(i, g[:1, :1].reshape(-1, 3) + np.eye(3)[ax] * (1 if side else -1))[0] - world(i, g[:1, :1].reshape(-1, 3))[0]
+            back = P - 0.1 * nrm
+            for j in cand:
+                if in_el(j, back).all() and not in_el(j, P).any():
+                    loc = np.array([math.cos(-A[j]) * nrm[0] - math.sin(-A[j]) * nrm[1], math.sin(-A[j]) * nrm[0] + math.cos(-A[j]) * nrm[1]])
+                    kj = ('east' if loc[0] > 0 else 'west') if abs(loc[0]) > abs(loc[1]) else ('up' if loc[1] > 0 else 'down')
+                    if kj in els[j]['faces'] and (j, kj) not in out:
+                        out.add((i, k)); break
     return out
 
 
