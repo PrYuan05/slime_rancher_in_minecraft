@@ -68,6 +68,8 @@ def gon(a, side, y0, y1, t, top=True, bottom=True, c=(8, 8)):
     side 取最接近 2a·tan(11.25°) 的偶數 px（置中才對齊格線）。頂面、底面八片疊在同一平面上，
     改用單一 texel 取樣（同色），疊在一起不會閃。"""
     x, z = c
+    e = 2 * a * math.tan(math.radians(11.25))
+    assert side % 2 == 0 and abs(side - e) / 2 <= 0.2, (a, side, e)   # 角上突出或缺口不到 0.2 px
     L = []
     for ang in ANGLES:
         L.append(((x - a, y0, z - side // 2), (x + a, y1, z + side // 2), t, ang, top, bottom))
@@ -75,22 +77,30 @@ def gon(a, side, y0, y1, t, top=True, bottom=True, c=(8, 8)):
     return L
 
 
+def octagon(a, y0, y1, t, top=True, bottom=True, c=(8, 8)):
+    """小的圓：正方形（邊長 2a）和轉 45 度的同一個正方形拼成正八邊形（內切半徑 a）。"""
+    x, z = c
+    return [((x - a, y0, z - a), (x + a, y1, z + a), t, ang, top, bottom) for ang in (0.0, 45.0)]
+
+
 def base(wall=False):
     """靜態底座：法蘭、圓鼓（本體＋上緣亮帶）、圓頂兩階、頂蓋、軸。每一層是斜放長條拼成的 16 邊形
     （使用者：多用斜的）。被上一層蓋住的頂面、壓住的底面不畫。
     wall：裝在岩壁上的那種（offset none）。閥本身離牆一格，後面是一塊黃銅底板貼牆、一段短管接到閥
     （使用者：背後要有底座和短管，看起來像真的接在管線上）。"""
-    # 頂面輪流亮邊／亮面：每一階的外緣一圈亮邊
+    # 圓周就是斜條的末端面（使用者：用斜的方塊的側面當作弧形）：16 邊形的邊長 2a·tan(11.25°) 要剛好等於斜條的寬
+    # （偶數 px，置中才對齊格線），否則角上會突出或缺一點。a = 5／10／15 時差不到 0.02 px；法蘭 16 差 0.18（往內缺，
+    # 不突出）。頂面輪流亮邊／亮面：每一階的外緣一圈亮邊；正面同一層同一個單色、同一個深度
     L = gon(16, 6, 0, 1, HI)                          # 接合處的法蘭 r 16 px
-    L += gon(14, 6, 1, 8, MID, top=False, bottom=False)   # 圓鼓 r 2.1 m（被亮帶整個蓋住）
-    L += gon(14, 6, 8, 9, LIGHT, bottom=False)        # 圓鼓上緣的倒角亮帶
-    L += gon(8, 4, 9, 11, HI, bottom=False)           # 圓頂 r 1.25 m
-    L += gon(6, 2, 11, 13, LIGHT, bottom=False)
-    L += gon(4, 2, 13, 14, HI, bottom=False)          # 頂蓋 r 0.65 m
+    L += gon(15, 6, 1, 8, MID, top=False, bottom=False)   # 圓鼓 r 2.1 m（被亮帶整個蓋住）
+    L += gon(15, 6, 8, 9, LIGHT, bottom=False)        # 圓鼓上緣的倒角亮帶
+    L += gon(10, 4, 9, 11, HI, bottom=False)          # 圓頂 r 1.25 m
+    L += gon(5, 2, 11, 13, LIGHT, bottom=False)
+    L += octagon(3, 13, 14, HI)                       # 頂蓋 r 0.65 m：小，正方形和轉 45 度的正方形拼成正八邊形
     L.append(((6, 14, 6), (10, 19, 10), DEEP, 0.0, True, False, DEEP))   # 軸 r 0.21 m（4 px 見方），到手輪底：凹處最暗
     if wall:
         L.append(((-2, -16, -2), (18, -15, 18), MID, 0.0, True, True, DARK))   # 貼牆的黃銅底板 20 x 20
-        L += gon(4, 2, -15, 0, DARK, top=False, bottom=False)          # 短管 r 4 px，從底板接到法蘭
+        L += octagon(4, -15, 0, DARK, top=False, bottom=False)          # 短管 r 4 px（正八邊形），從底板接到法蘭
     return L
 
 
