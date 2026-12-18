@@ -1054,5 +1054,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.WildTilledSoilBlock> WILD_TILLED_SOIL = BLOCKS.registerBlock("wild_tilled_soil",
             p -> new com.pryuan.mcslime.block.WildTilledSoilBlock(p.mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL)));
 
+    /** Grey Labyrinth handwheel valve (SR2 labyPipeDecoValve_01) on the Waterworks' and Lava Depths' pipes and walls: a brass
+     *  drum and dome; its block entity's renderer turns the three-spoke wheel (8 s a turn, our speed: SR2's does not turn). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeValveBlock> LABYRINTH_PIPE_VALVE = BLOCKS.registerBlock("labyrinth_pipe_valve",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeValveBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
     private McSlimeBlocks() {}
 }

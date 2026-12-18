@@ -8148,6 +8148,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
+        SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
     }
 
     /**
@@ -8325,6 +8326,38 @@ public final class StageCaptureHelper {
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] {} at {} from {}", names.getLast(), java.util.Arrays.toString(c), java.util.Arrays.toString(eye));
         }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The handwheel valves (MCSLIME_SHOT_SETS=valves): each from in front, a little aside and up, twice (the wheel turns
+     * between the two), and from 60 degrees aside; and the Waterworks hall's pipe from its floor.
+     */
+    private static void valveShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        int n = 0;
+        for (var v : com.pryuan.mcslime.world.labyrinth.LabyrinthValvePlacer.valves()) {
+            n++;
+            var o = v.offset();
+            net.minecraft.core.Direction f = v.facing();
+            double cx = v.x() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.X ? 0.5 : 0)
+                    + f.getStepX() * 0.8;
+            double cy = v.y() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Y ? 0.5 : 0) + f.getStepY() * 0.8;
+            double cz = v.z() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Z ? 0.5 : 0) + f.getStepZ() * 0.8;
+            int sx = -f.getStepZ(), sz = f.getStepX();   // aside, square to the facing (horizontal facings)
+            for (String t : new String[]{"a", "b"}) {
+                shots.add(lookAt(cx + f.getStepX() * 4.2 + sx * 0.6, cy + 0.25, cz + f.getStepZ() * 4.2 + sz * 0.6, cx, cy, cz));
+                names.add("vv_" + n + "_" + t);
+            }
+            shots.add(lookAt(cx + f.getStepX() * 2.0 + sx * 3.4, cy + 0.4, cz + f.getStepZ() * 2.0 + sz * 3.4, cx, cy, cz));
+            names.add("vv_" + n + "_side");
+            com.mojang.logging.LogUtils.getLogger().info("[VALVE] {} {} at {},{},{} {} {}", n, v.facing(), v.x(), v.y(), v.z(), o, java.util.Arrays.toString(new double[]{cx, cy, cz}));
+        }
+        // the Waterworks hall's pipe with its three valves, from the floor by the pool as the player comes in
+        shots.add(lookAt(-139.5, 81.62, 436.5, -139.5, 89.5, 428.5));
+        names.add("vv_hall_floor");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

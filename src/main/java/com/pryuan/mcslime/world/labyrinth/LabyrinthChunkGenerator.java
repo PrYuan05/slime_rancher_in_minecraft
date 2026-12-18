@@ -690,6 +690,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         pipes(chunk, mats, bx, bz);
         liveFluids(chunk, bx, bz);
         multiblocks(chunk, bx, bz);
+        LabyrinthValvePlacer.place(chunk, bx, bz);   // the handwheel valves (光影 session)
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);

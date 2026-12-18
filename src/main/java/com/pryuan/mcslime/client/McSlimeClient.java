@@ -366,6 +366,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_WINDMILL_HUB.get(),
                 com.pryuan.mcslime.client.render.LabyrinthWindmillRenderer::new
         );
+        // Grey Labyrinth handwheel valves (光影 session)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_PIPE_VALVE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthValveRenderer::new
+        );
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.HARMONIZER.get(),
                 com.pryuan.mcslime.client.render.HarmonizerRenderer::new

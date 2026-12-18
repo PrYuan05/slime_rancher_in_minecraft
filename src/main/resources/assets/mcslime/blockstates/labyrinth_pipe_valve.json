@@ -1,0 +1,76 @@
+{
+ "variants": {
+  "facing=up,offset=none": {
+   "model": "mcslime:block/pipe_valve/up_none"
+  },
+  "facing=up,offset=x": {
+   "model": "mcslime:block/pipe_valve/up_x"
+  },
+  "facing=up,offset=y": {
+   "model": "mcslime:block/pipe_valve/up_y"
+  },
+  "facing=up,offset=z": {
+   "model": "mcslime:block/pipe_valve/up_z"
+  },
+  "facing=down,offset=none": {
+   "model": "mcslime:block/pipe_valve/down_none"
+  },
+  "facing=down,offset=x": {
+   "model": "mcslime:block/pipe_valve/down_x"
+  },
+  "facing=down,offset=y": {
+   "model": "mcslime:block/pipe_valve/down_y"
+  },
+  "facing=down,offset=z": {
+   "model": "mcslime:block/pipe_valve/down_z"
+  },
+  "facing=north,offset=none": {
+   "model": "mcslime:block/pipe_valve/north_none"
+  },
+  "facing=north,offset=x": {
+   "model": "mcslime:block/pipe_valve/north_x"
+  },
+  "facing=north,offset=y": {
+   "model": "mcslime:block/pipe_valve/north_y"
+  },
+  "facing=north,offset=z": {
+   "model": "mcslime:block/pipe_valve/north_z"
+  },
+  "facing=south,offset=none": {
+   "model": "mcslime:block/pipe_valve/south_none"
+  },
+  "facing=south,offset=x": {
+   "model": "mcslime:block/pipe_valve/south_x"
+  },
+  "facing=south,offset=y": {
+   "model": "mcslime:block/pipe_valve/south_y"
+  },
+  "facing=south,offset=z": {
+   "model": "mcslime:block/pipe_valve/south_z"
+  },
+  "facing=east,offset=none": {
+   "model": "mcslime:block/pipe_valve/east_none"
+  },
+  "facing=east,offset=x": {
+   "model": "mcslime:block/pipe_valve/east_x"
+  },
+  "facing=east,offset=y": {
+   "model": "mcslime:block/pipe_valve/east_y"
+  },
+  "facing=east,offset=z": {
+   "model": "mcslime:block/pipe_valve/east_z"
+  },
+  "facing=west,offset=none": {
+   "model": "mcslime:block/pipe_valve/west_none"
+  },
+  "facing=west,offset=x": {
+   "model": "mcslime:block/pipe_valve/west_x"
+  },
+  "facing=west,offset=y": {
+   "model": "mcslime:block/pipe_valve/west_y"
+  },
+  "facing=west,offset=z": {
+   "model": "mcslime:block/pipe_valve/west_z"
+  }
+ }
+}
