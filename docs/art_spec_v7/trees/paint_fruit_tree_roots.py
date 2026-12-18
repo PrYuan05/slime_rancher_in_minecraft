@@ -17,18 +17,21 @@ def shade(c, k):
     r, g, b = colorsys.hsv_to_rgb(h, s, v)
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
-# per row: how many steps lighter (+) or darker (-) the bark is drawn there
-BANDS = [-1, 0, 1, 1, 1, 1, 0, -1,   # rows 0-7, tops: bright middle, a step down at both edges (a 4/6/8 wide top takes the middle rows)
-         1, 0, 0, -1, -2,              # rows 8-12, sides of the thick foot: light edge on top, down into shade
-         1, 0, -2]                     # rows 13-15, sides of the thin part and the tip
+# per row of the 32 x 32 texture (texels 16 a block: a uv unit is 2 pixels): how many steps lighter (+) or darker (-) the bark is drawn there
+BANDS = ([-1, 0, 1, 1, 1, 1, 0, -1]          # rows 0-7: tops (a 4/6/8 wide top takes the middle rows)
+         + [1, 1, 0, 0, -1, -1, -2, -2]      # rows 8-15: sides of the sloping foot, light edge on top, shade at the ground
+         + [1, 0, -2]                        # rows 16-18: sides of the ground part
+         + [1, 0, -2]                        # rows 19-21: sides of the tip (a 2 high tip takes rows 19, 21)
+         + [0] * 10)                         # rows 22-31: unused
+
 
 def paint(species):
     bark = Image.open(os.path.join(ROOT, species + '_log.png')).convert('RGBA')
     turned = bark.transpose(Image.Transpose.ROTATE_90)      # grain now runs left-right, along the root
-    out = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            out.putpixel((x, y), shade(turned.getpixel((x, y)), BANDS[y]))
+    out = Image.new('RGBA', (32, 32))
+    for y in range(32):
+        for x in range(32):
+            out.putpixel((x, y), shade(turned.getpixel((x % 16, y % 16)), BANDS[y]))
     path = os.path.join(ROOT, species + '_log_root.png')
     if os.path.exists(path) and '--force' not in sys.argv:
         print('exists, skipped (pass --force to repaint):', path); return

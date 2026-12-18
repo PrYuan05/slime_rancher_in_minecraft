@@ -43,6 +43,12 @@ public class FruitTreeLogBlock extends RotatedPillarBlock {
             };
         }
 
+        /** Which of 16 ways round (22.5 degrees apart) the root points, in the world. */
+        public int compass() {
+            double[] a = along();
+            return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(a[0], a[1])) / 22.5), 16);
+        }
+
         /** Unit vector (x, z) the root points along, in the world. */
         public double[] along() {
             double yaw = Math.toRadians(-22.5 + 22.5 * ((ordinal() - 1) % 4));

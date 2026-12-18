@@ -1422,7 +1422,17 @@ public final class StageCaptureHelper {
             double z = s[2] + (k % 3 == 0 ? -12 : k % 3 == 2 ? 12 : 0);
             if (at == 0) ftAim(server, s[0] + 3.6, s[1] + 3.0, z + 5.6, s[0], s[1] + 0.6, z);
             if (at == 26) grab(mc, String.format("fruit_roots_%d_%s.png", k / 3 + 1, kinds[k % 3]));
-        } else if (k == n * 3 && at == 0) mc.stop();
+        } else if (k < n * 3 + 24) {
+            // flicker check (user 2026-12-18 「不要讓方塊會有閃爍的問題」): Pogofruit and Prickle Pear, round each in 6 steps,
+            // close (2.6 out) and 8 out, two frames at each stop
+            int j = k - n * 3, tree = j < 12 ? 0 : 5, step = j % 6;
+            boolean near = (j % 12) < 6;
+            double[] s = FT_SHOTS.get(tree);
+            double ang = Math.toRadians(step * 60 + 15), r = near ? 2.6 : 8.0;
+            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 1.4 : 3.2), s[2] + Math.cos(ang) * r, s[0], s[1] + 0.3, s[2]);
+            if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%d_%c.png", tree == 0 ? "pogo" : "pear",
+                    near ? "near" : "far8", step, at == 22 ? 'a' : 'b'));
+        } else if (k == n * 3 + 24 && at == 0) mc.stop();
     }
 
     private static void tickStageFruitTrees(Minecraft mc, IntegratedServer server, int t) {

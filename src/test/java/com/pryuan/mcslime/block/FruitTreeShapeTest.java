@@ -70,6 +70,12 @@ class FruitTreeShapeTest {
                             tag + ": root at " + e.getKey() + " is not beside the trunk's foot");
                     if (e.getValue().heading().ordinal() % 4 != 2) turned++;   // not straight out
                 }
+                // no two roots within 67.5 degrees (their flat parts would overlap in one plane and flicker)
+                var list = new java.util.ArrayList<>(plan.roots().values());
+                for (int a = 0; a < list.size(); a++) for (int b = a + 1; b < list.size(); b++) {
+                    int d = Math.floorMod(list.get(a).heading().compass() - list.get(b).heading().compass(), 16);
+                    assertTrue(Math.min(d, 16 - d) >= FruitTreeSaplingBlock.MIN_ROOT_GAP, tag + ": two roots too close together");
+                }
                 // the same tree every time it is planned there
                 assertTrue(plan.roots().equals(FruitTreeSaplingBlock.planRoots(shape, origin)), tag + ": roots differ between plans");
                 trees++;

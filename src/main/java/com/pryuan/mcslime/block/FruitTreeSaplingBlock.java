@@ -249,6 +249,9 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
      * each turned its own way and long or short, all fixed by where the tree stands (the same tree every time). Prickle
      * Pear and Pomegranite spread more and longer roots, Phase Lemon and Mint Mango fewer, slender ones.
      */
+    /** The fewest 22.5 degree steps between two roots of one tree. */
+    public static final int MIN_ROOT_GAP = 3;
+
     public static java.util.Map<BlockPos, RootSpec> planRoots(TreeShape shape, BlockPos origin) {
         java.util.Map<BlockPos, RootSpec> roots = new java.util.LinkedHashMap<>();
         if (shape == TreeShape.KOOKADOBA) return roots;
@@ -262,9 +265,21 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         int count = min + rng.nextInt(max - min + 1);
         java.util.List<Integer> sides = new java.util.ArrayList<>(java.util.List.of(0, 1, 2, 3));
         for (int i = 3; i > 0; i--) java.util.Collections.swap(sides, i, rng.nextInt(i + 1));
-        for (int i = 0; i < count; i++) {
-            FruitTreeLogBlock.Root h = FruitTreeLogBlock.Root.heading(sides.get(i) * 4 + rng.nextInt(4));
-            roots.put(origin.relative(h.side()), new RootSpec(h, rng.nextInt(longOdds) != 0));
+        // two roots point at least 67.5 degrees apart: their flat parts never overlap and their tilted feet are never
+        // parallel, so no two faces share a plane (user 2026-12-18: 「不要讓方塊會有閃爍的問題」)
+        java.util.List<Integer> taken = new java.util.ArrayList<>();
+        for (int side : sides) {
+            if (roots.size() >= count) break;
+            int b0 = rng.nextInt(4);
+            for (int j = 0; j < 4; j++) {
+                FruitTreeLogBlock.Root h = FruitTreeLogBlock.Root.heading(side * 4 + (b0 + j) % 4);
+                boolean clear = true;
+                for (int c : taken) clear &= MIN_ROOT_GAP <= Math.min(Math.floorMod(h.compass() - c, 16), Math.floorMod(c - h.compass(), 16));
+                if (!clear) continue;
+                taken.add(h.compass());
+                roots.put(origin.relative(h.side()), new RootSpec(h, rng.nextInt(longOdds) != 0));
+                break;
+            }
         }
         return roots;
     }

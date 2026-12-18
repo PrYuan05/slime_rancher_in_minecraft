@@ -16,16 +16,22 @@ C = (8.0, 0.0, -8.0)       # the trunk's centre, seen from the cell south of it
 PITCH = 22.5
 SPECIES = {'pogofruit': 'normal', 'mint_mango': 'slender', 'cuberry': 'normal', 'phase_lemon': 'slender',
            'pomegranite': 'wide', 'prickle_pear': 'wide', 'polaricherry': 'normal', 'kookadoba': 'normal'}
-# per style and length: (x0, x1, height, z0, z1) of foot, ground part, tip (tip is then pitched down at its near top edge)
+# per style and length: (x0, x1, height, z0, z1) of the foot, the ground part and the tip.
+# The foot slopes 22.5 degrees from high on the trunk down to the ground part (pivot at the trunk's surface on the
+# ground); the tip slopes 22.5 degrees down into the soil from its near top edge. No two parts of a root share a plane
+# (each is narrower than the one before, the foot is tilted), and two roots of a tree never point within 67.5 degrees of
+# each other (FruitTreeSaplingBlock.planRoots), so their flat ground parts never overlap and their tilted feet are never
+# parallel: nothing to flicker (user 2026-12-18: 「不要讓方塊會有閃爍的問題」).
 PARTS = {
-    'normal':  {'long':  [(4, 12, 5, -7, 4), (5, 11, 3, 3, 14), (6, 10, 3, 13, 27)],
-                'short': [(4, 12, 5, -7, 3), (5, 11, 3, 2, 10), (6, 10, 3, 9, 20)]},
-    'slender': {'long':  [(5, 11, 4, -7, 6), (6, 10, 3, 5, 17), (7, 10, 2, 16, 30)],
-                'short': [(5, 11, 4, -7, 4), (6, 10, 3, 3, 12), (7, 10, 2, 11, 23)]},
-    'wide':    {'long':  [(4, 12, 4, -7, 6), (5, 11, 3, 5, 17), (6, 10, 3, 16, 30)],
-                'short': [(4, 12, 4, -7, 4), (5, 11, 3, 3, 12), (6, 10, 3, 11, 24)]},
+    'normal':  {'long':  [(4, 12, 8, -8, 5), (5, 11, 3, 3, 14), (6, 10, 3, 13, 27)],
+                'short': [(4, 12, 8, -8, 5), (5, 11, 3, 3, 10), (6, 10, 3, 9, 20)]},
+    'slender': {'long':  [(5, 11, 7, -8, 5), (6, 10, 3, 3, 16), (7, 9, 2, 15, 30)],
+                'short': [(5, 11, 7, -8, 5), (6, 10, 3, 3, 11), (7, 9, 2, 10, 22)]},
+    'wide':    {'long':  [(4, 12, 7, -8, 6), (5, 11, 3, 4, 16), (6, 10, 3, 15, 30)],
+                'short': [(4, 12, 7, -8, 6), (5, 11, 3, 4, 12), (6, 10, 3, 11, 24)]},
 }
 YAWS = [-22.5, 0.0, 22.5, 45.0]
+V = 2.0   # the texture is 32 x 32: one pixel is half a uv unit either way
 
 
 def rot_x(v, deg):
@@ -33,38 +39,33 @@ def rot_x(v, deg):
     return (x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a))
 
 
-def side_rows(h):
-    return {5: (8, 13), 4: (8, 12), 3: (13, 16), 2: (13, 15)}[h]
+def rows(r0, n):
+    return [r0 / V, (r0 + n) / V]
 
 
-def top_rows(w):
-    s = (8 - w) // 2
-    return (s, s + w)
-
-
-def element(part, yaw, tip):
+def element(part, yaw, kind):
     x0, x1, h, z0, z1 = part
     w, L = x1 - x0, z1 - z0
     frm, to = [x0, 0, z0], [x1, h, z1]
-    if tip:   # pitched about its near top edge, written as a pitch about the trunk's centre plus a shift
-        a = (8.0, float(h), float(z0))
-        d = tuple(C[i] - a[i] for i in range(3))
-        back = rot_x(d, -PITCH)
-        t = [round(d[i] - back[i], 2) for i in range(3)]
-        frm = [frm[i] + t[i] for i in range(3)]
-        to = [to[i] + t[i] for i in range(3)]
-    tr0, tr1 = top_rows(w)
-    sr0, sr1 = side_rows(h)
+    pitch, pivot = 0.0, None
+    if kind == 'foot': pitch, pivot = PITCH, (8.0, 0.0, -5.0)
+    if kind == 'tip': pitch, pivot = PITCH, (8.0, float(h), float(z0))
+    if pivot:   # a pitch about the pivot, written as a pitch about the trunk's centre plus a shift
+        d = tuple(C[i] - pivot[i] for i in range(3))
+        back = rot_x(d, -pitch)
+        t = [round(d[i] - back[i], 3) for i in range(3)]
+        frm = [round(frm[i] + t[i], 3) for i in range(3)]
+        to = [round(to[i] + t[i], 3) for i in range(3)]
+    top = (8 - w) // 2
+    side = {'foot': 8, 'ground': 16, 'tip': 19}[kind]
     faces = {
-        'up': {'texture': '#root', 'uv': [0, tr0, L, tr1], 'rotation': 90},
-        'east': {'texture': '#root', 'uv': [16 - L, sr0, 16, sr1]},
-        'west': {'texture': '#root', 'uv': [0, sr0, L, sr1]},
+        'up': {'texture': '#root', 'uv': [0, rows(top, w)[0], L / V, rows(top, w)[1]], 'rotation': 90},
+        'east': {'texture': '#root', 'uv': [(32 - L) / V, rows(side, h)[0], 16, rows(side, h)[1]]},
+        'west': {'texture': '#root', 'uv': [0, rows(side, h)[0], L / V, rows(side, h)[1]]},
     }
-    if tip: faces['south'] = {'texture': '#end', 'uv': [6, 6, 6 + w, 6 + h]}
-    # the 'up' face's uv with rotation 90 is length x width
-    faces['up']['uv'] = [0, tr0, L, tr1]
+    if kind == 'foot': faces['north'] = {'texture': '#end', 'uv': [4, 4, 4 + w, 4 + h]}   # the end-grain where the tilted foot leaves the trunk
+    if kind != 'ground': faces['south'] = {'texture': '#end', 'uv': [6, 4, 6 + w, 4 + h] if kind == 'foot' else [6, 6, 6 + w, 6 + h]}
     e = {'from': frm, 'to': to, 'faces': faces}
-    pitch = PITCH if tip else 0.0
     if yaw or pitch:
         e['rotation'] = {'x': pitch, 'y': yaw, 'z': 0, 'origin': list(C)}
     return e
@@ -77,7 +78,7 @@ def main():
         for length, parts in lens.items():
             for b, yaw in enumerate(YAWS):
                 m = {'parent': 'minecraft:block/block', 'textures': {'particle': '#root'},
-                     'elements': [element(p, yaw, i == 2) for i, p in enumerate(parts)]}
+                     'elements': [element(p, yaw, ('foot', 'ground', 'tip')[i]) for i, p in enumerate(parts)]}
                 with open(os.path.join(M, f'fruit_tree_root_{style}_{length}_{b}.json'), 'w', encoding='utf-8', newline='\n') as fh:
                     fh.write(json.dumps(m, indent=2) + '\n')
     for sp, style in SPECIES.items():
