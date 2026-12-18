@@ -28,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
 public class LabyrinthValveRenderer implements BlockEntityRenderer<LabyrinthPipeValveBlockEntity, LabyrinthValveRenderer.RenderState> {
     /** One turn every 8 seconds (160 ticks). */
     public static final float DEGREES_PER_TICK = 360.0F / 160.0F;
-    private static final Identifier TEXTURE = PixelBoxes.blockTexture("labyrinth_pipe_fitting_light");
+    /** The parts' one texture (PartModel takes one per call): their faces all sample the brass tone sheet (#b). */
+    private static final Identifier TEXTURE = PixelBoxes.blockTexture("labyrinth_brass_tones");
 
     public LabyrinthValveRenderer(BlockEntityRendererProvider.Context context) {}
 
