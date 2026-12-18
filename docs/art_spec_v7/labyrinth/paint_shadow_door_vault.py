@@ -42,9 +42,11 @@ sr2.gold = lambda x, y, c, extra: c
 W, H = sr2.W, sr2.H
 
 
-def spandrel(x, y):
-    """Outside the arch: a dark bronze plate with soft cluster grain, its lit edge along the arch."""
-    return B2 if sr2.h(x // 3, y // 2, 21) < 0.12 else B1
+def in_arch(x, y):
+    """The picture's own outline: the lunette's circle over the square below (outside it the cells are cut away, user:
+    「上角改透明」, so the stone of the reveal behind shows round the round top). ShadowSundialDoorBlock's shapes follow
+    the same outline."""
+    return y + 0.5 >= sr2.CY or math.hypot(x + 0.5 - sr2.CX, y + 0.5 - sr2.CY) <= sr2.R_ARCH
 
 
 def paint(opened):
@@ -53,8 +55,8 @@ def paint(opened):
     for y in range(H):
         for x in range(W):
             fx, fy = x + 0.5, y + 0.5
-            if not (fy >= sr2.CY or math.hypot(fx - sr2.CX, fy - sr2.CY) <= sr2.R_ARCH):
-                px[x, y] = (*spandrel(x, y), 255)
+            if not in_arch(x, y):
+                px[x, y] = (0, 0, 0, 0)   # cutout: clear, never half-clear
             elif opened and y >= 45 and math.hypot(fx - sr2.EX, fy - sr2.EY) > 13.2:   # the emblem stays whole
                 px[x, y] = (0, 0, 0, 0)
             elif opened and px[x, y][:3] in (sr2.GREEN["base"], sr2.GREEN["dark"]):

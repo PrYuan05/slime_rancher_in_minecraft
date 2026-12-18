@@ -1047,6 +1047,12 @@ public final class LabyrinthLayout {
             int part = (6 - h) * 5 + (forward ? v + 2 : 2 - v) + 1;
             mechs.add(new Mech(g.x(1, v), F + h, g.z(1, v), MechKind.SUNDIAL_DOOR, doorAxis, sv.gate(), sv.count(), null, "vault:" + part));
         }
+        // the picture's top corners are cut away to its round top (user: 「上角改透明」): behind the cells they
+        // leave open, the reveal's stone, so the round head reads against stone, not against the vault beyond
+        local(g, 2, 2, -2, 2, F + 4, F + 6, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            return (h == 6 && av <= 1) || (h <= 5 && av == 2) ? p.trim() : null;
+        });
         // in front of the gate, as the halls' gallery openings: a pilaster each side on a plinth, a round arch of
         // voussoirs over the doorway springing from them with a keystone, a cornice of upside-down stairs across the
         // top and a stepped crown over the keystone

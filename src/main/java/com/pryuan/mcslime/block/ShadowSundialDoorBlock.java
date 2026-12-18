@@ -113,12 +113,47 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (state.getValue(OPEN)) return state.getValue(PART) > 0 ? Shapes.empty() : OPEN_FRAME;   // an opened picture door is gone
-        return Shapes.block();
+        return closedShape(state);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+        return state.getValue(OPEN) ? Shapes.empty() : closedShape(state);
+    }
+
+    /**
+     * The vault door's picture is round-topped (user: 「上角改透明」, its corners clear in the texture): its cells at the
+     * top follow the outline, pixel row by pixel row, so neither the outline nor the player's step catches on the clear
+     * corners. The outline is paint_shadow_door_vault.py's in_arch: a circle of radius 34 px about (40, 40) over the
+     * 80 x 96 px picture, 16 px a cell, the square below it.
+     */
+    private static final VoxelShape[][] VAULT_SHAPES = new VoxelShape[2][31];
+    static {
+        for (int part = 1; part <= 30; part++) {
+            int col = (part - 1) % 5, row = (part - 1) / 5;
+            VoxelShape alongX = Shapes.empty(), alongZ = Shapes.empty();
+            for (int py = 0; py < 16; py++) {
+                int x0 = -1;
+                for (int px = 0; px <= 16; px++) {
+                    double fx = col * 16 + px + 0.5, fy = row * 16 + py + 0.5;
+                    boolean in = px < 16 && (fy >= 40 || Math.hypot(fx - 40, fy - 40) <= 34);
+                    if (in && x0 < 0) x0 = px;
+                    if (!in && x0 >= 0) {
+                        alongX = Shapes.or(alongX, Block.box(x0, 15 - py, 0, px, 16 - py, 16));
+                        alongZ = Shapes.or(alongZ, Block.box(0, 15 - py, x0, 16, 16 - py, px));
+                        x0 = -1;
+                    }
+                }
+            }
+            VAULT_SHAPES[0][part] = alongX.optimize();
+            VAULT_SHAPES[1][part] = alongZ.optimize();
+        }
+    }
+
+    private static VoxelShape closedShape(BlockState state) {
+        int part = state.getValue(PART);
+        if (state.getValue(STYLE) != Style.VAULT || part == 0) return Shapes.block();
+        return VAULT_SHAPES[state.getValue(AXIS) == Direction.Axis.X ? 0 : 1][part];
     }
 
     @Override
