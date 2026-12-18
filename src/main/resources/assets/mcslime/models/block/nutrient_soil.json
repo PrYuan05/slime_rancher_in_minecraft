@@ -95,18 +95,7 @@
         16,
         16
       ],
-      "faces": {
-        "up": {
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ],
-          "texture": "#overlay",
-          "cullface": "up"
-        }
-      }
+      "faces": {}
     },
     {
       "from": [

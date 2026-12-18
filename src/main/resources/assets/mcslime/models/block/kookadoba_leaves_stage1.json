@@ -290,15 +290,6 @@
           ],
           "texture": "#fruit3d"
         },
-        "south": {
-          "uv": [
-            1.5,
-            3.75,
-            2.0,
-            4.25
-          ],
-          "texture": "#fruit3d"
-        },
         "west": {
           "uv": [
             2.25,
