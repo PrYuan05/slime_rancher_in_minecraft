@@ -75,11 +75,24 @@ def paint(cv, stone_ramp, trim_ramp):
     joint_h = np.floor(y + 16) % 4 == 0
     arch_front = front & (y > Y_SPRING) & (np.hypot(x - CX, y - Y_SPRING) > 14.5)   # 拱石：本身就是一塊塊石頭，不再畫縫
     mortar = stone & side & (joint_h | joint_v) & ~arch_front
+    # 圓頂（拱心以上、不是正面）：層沿仰角走（弧長 24·φ，每 4 px 一層，和牆面的層接著），豎縫沿方位角；
+    # 朝上的斜面也畫，和牆面一樣深（外觀審核：圓頂磚縫比牆面淡）
+    dome = stone & (y > Y_SPRING) & ~front
+    phi = np.arctan2(np.maximum(y - Y_SPRING, 0), np.maximum(rh, 1e-3))
+    d_arc = 24.0 * phi
+    d_course = np.floor((Y_SPRING + 16 + d_arc) / 4).astype(int)
+    d_joint_h = np.floor(Y_SPRING + 16 + d_arc) % 4 == 0
+    d_joint_v = np.floor(rh * ang + 4 * (d_course % 2)) % 8 == 0
+    mortar = np.where(dome, d_joint_h | (d_joint_v & (rh > 4)), mortar) & stone & ~arch_front
     steps = steps - np.where(mortar, 2, 0)
     # 托盤面（朝上、r < 18）：同心的一圈縫（r 12）和 4 條放射縫
     up = ny > 0.9
     tray_line = up & stone & ((np.abs(rh - 12) < 0.5) | ((np.abs(np.mod(np.degrees(ang) + 22.5, 45) - 22.5) < 2.5) & (rh < 12)))
     steps = steps - np.where(tray_line, 1, 0)
+    # 托盤邊緣的石頭頂面（朝上、r > 17）：外緣受光亮一階、內緣靠托盤暗一階，中間留風化簇 → 至少 3 色
+    # （外觀審核：托盤邊緣 3 塊石頭頂面只有 2 色）
+    rim_top = up & stone & (rh > 17) & (y < Y_SPRING)
+    steps = steps + np.where(rim_top & (rh > 22.5), 1, 0) - np.where(rim_top & (rh < 19.5), 1, 0)
     # 底座：中間一道凹槽（設計 y 2）
     groove = trim & side & (np.abs(y - (-16 + 2.5)) < 0.5)
     steps = steps - np.where(groove, 1, 0)
