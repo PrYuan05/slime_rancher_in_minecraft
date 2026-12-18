@@ -7,13 +7,13 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 
 SPECIES = ['pogofruit', 'mint_mango', 'cuberry', 'phase_lemon', 'pomegranite', 'prickle_pear', 'polaricherry', 'kookadoba']
 
 def shade(c, k):
-    """k > 0: lighter and a little warmer, less saturated; k < 0: darker and a little cooler, a little more saturated."""
+    """k > 0: lighter, hue a little toward yellow, less saturated; k < 0: darker, hue a little toward red-purple, a little more saturated."""
     r, g, b, a = c
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
     if k > 0:
-        h = (h - 0.02 * k) % 1.0; s *= 1 - 0.10 * k; v = min(0.95, v * (1 + 0.16 * k))
+        h = (h + 0.015 * k) % 1.0; s *= 1 - 0.10 * k; v = min(0.95, v * (1 + 0.16 * k))
     else:
-        h = (h - 0.03 * k) % 1.0; s = min(0.9, s * (1 - 0.06 * k)); v *= 1 + 0.17 * k
+        h = (h + 0.012 * k) % 1.0; s = min(0.9, s * (1 - 0.06 * k)); v *= 1 + 0.17 * k
     r, g, b = colorsys.hsv_to_rgb(h, s, v)
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
