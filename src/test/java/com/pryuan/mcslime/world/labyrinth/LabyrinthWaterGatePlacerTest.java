@@ -96,4 +96,46 @@ class LabyrinthWaterGatePlacerTest {
             assertTrue(blocked <= LabyrinthWaterGatePlacer.face(g).size() * 0.2, "rock through " + g + ": " + blocked);
         }
     }
+
+    /**
+     * No way round a shut rectangular gate (the user: 「門左右側不要漏洞」): with every gate's setting applied and the gate's
+     * face shut, nothing open in front of it (the room before it, two rows up from its foot) reaches the passage behind
+     * it, beside it, over it or under it, within a box round the gate (the passage may meet the room again far off).
+     */
+    @Test
+    void noWayRoundAShutGate() {
+        java.util.Map<Long, LabyrinthWaterGatePlacer.Edit> all = new java.util.HashMap<>();
+        for (var m : LabyrinthWaterGatePlacer.settings().values()) all.putAll(m);
+        int half = LabyrinthWaterGatePlacer.GATE_HALF, top = LabyrinthWaterGatePlacer.GATE_H - 1, P = LabyrinthWaterGatePlacer.PASSAGE;
+        int travel = (int) com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.TRAVEL;
+        for (Gate g : gates) {
+            if (g.disc()) continue;
+            java.util.function.Predicate<int[]> pass = abk -> {
+                if (Math.abs(abk[0]) <= half && abk[1] >= 0 && abk[1] <= top && abk[2] == 0) return false;   // the shut face
+                int[] c = LabyrinthWaterGatePlacer.cell(g, abk[0], abk[1], abk[2]);
+                var e = all.get(net.minecraft.core.BlockPos.asLong(c[0], c[1], c[2]));
+                if (e != null) return e == LabyrinthWaterGatePlacer.Edit.AIR;
+                return LabyrinthWaterGatePlacer.open(s, c[0], c[1], c[2]);
+            };
+            java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+            Set<String> seen = new HashSet<>();
+            for (int a = -half; a <= half; a++) for (int b = 0; b <= 1; b++) {
+                int[] c = {a, b, -1};
+                if (pass.test(c) && seen.add(a + "," + b + ",-1")) q.add(c);
+            }
+            List<String> leaks = new java.util.ArrayList<>();
+            int[][] D = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+            while (!q.isEmpty()) {
+                int[] c = q.poll();
+                if (c[2] >= 1 && Math.abs(c[0]) <= half && c[1] >= 0 && c[1] <= top) leaks.add(c[0] + "," + c[1] + "," + c[2]);
+                for (int[] d : D) {
+                    int[] n = {c[0] + d[0], c[1] + d[1], c[2] + d[2]};
+                    if (Math.abs(n[0]) > half + 8 || n[1] < -travel - 2 || n[1] > top + travel + 5 || n[2] < -4 || n[2] > P + 3) continue;
+                    if (seen.add(n[0] + "," + n[1] + "," + n[2]) && pass.test(n)) q.add(n);
+                }
+            }
+            System.out.println("LEAK " + g + " " + leaks.size() + " " + leaks.stream().limit(12).toList());
+            assertTrue(leaks.isEmpty(), "a way round the shut " + g + ": " + leaks.stream().limit(12).toList());
+        }
+    }
 }

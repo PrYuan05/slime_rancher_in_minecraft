@@ -190,7 +190,7 @@ public final class LabyrinthWaterGatePlacer {
         return (g.disc() ? backing(s, g) >= 0.8 : passage(s, g) > 0) && fits(s, taken, g, blockedShare) && clear(s, story, g);
     }
 
-    private static boolean open(LabyrinthLayout.Sampler s, int x, int y, int z) {
+    static boolean open(LabyrinthLayout.Sampler s, int x, int y, int z) {
         LabyrinthLayout.Mat m = s.at(x, y, z);
         return m == null || m.passable();
     }

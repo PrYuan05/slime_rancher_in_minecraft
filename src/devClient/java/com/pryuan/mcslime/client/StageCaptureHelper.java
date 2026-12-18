@@ -8471,11 +8471,21 @@ public final class StageCaptureHelper {
                 shots.add(lookAt(cx + fx * back, cy - 1.62, cz + fz * back, cx, cy - 1.62, cz));
                 names.add("wg_" + n + (g.disc() ? "_disc_" : g.flip() ? "_flip_" : "_") + st);
             }
-            if (!g.disc())   // from behind, down the passage it shuts: shut, and open with the way through
-                for (String st : new String[]{"shut", "open"}) {
+            if (!g.disc())   // from behind, down the passage it shuts: shut, half and open with the way through
+                for (String st : new String[]{"shut", "half", "open"}) {
                     shots.add(lookAt(cx - fx * 9.0, g.y(), cz - fz * 9.0, cx, g.y() + 1.0, cz));
                     names.add("wg_" + n + "_back_" + st);
                 }
+            if (!g.disc())   // both sides (the user: 「門左右側不要漏洞」): each post close, from in front aside and from behind
+                // aside, shut and half open (left: the face's +a side, on the left of one standing in front)
+                for (int sd : new int[]{1, -1})
+                    for (String st : new String[]{"shut", "half"}) {
+                        double px = cx + sx * sd * 6.5, pz = cz + sz * sd * 6.5;
+                        shots.add(lookAt(px + fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz + fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_left_" : "_right_") + st);
+                        shots.add(lookAt(px - fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz - fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_backleft_" : "_backright_") + st);
+                    }
             {   // from aside (every gate, the round one too): the furthest open standing spot along a 40 degree line,
                 // then a close-up 4-7 blocks out on a 50 degree line aimed at the carving's edge (jaggies, the frame, the slot)
                 var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get());

@@ -142,10 +142,11 @@ def small_holes_filled(mask, area=30):
     return mask | small
 
 
-def outline_bars(mask, W=4, eps=0.6, smooth=2):
+def outline_bars(mask, W=4, eps=0.6, smooth=2, with_normal=False):
     """遮罩的外框與每個洞的邊線 -> 沿著邊的斜放長條（寬 W，外緣剛好在平滑後的輪廓上）。
     裡面用縮 2 px 的方格填滿（階梯藏在長條後面），所以從外面看只看得到平滑的斜邊。
-    回傳 [(cx, cy, L, W, 角度)]（px，x 右 y 上，中心精確）。"""
+    回傳 [(cx, cy, L, W, 角度)]（px，x 右 y 上，中心精確）；with_normal 時再加一欄：指向實心那邊的單位法線
+    (nx, ny)，凹角的補塊是 None。"""
     import cv2
     mask = small_holes_filled(mask)
     mask = mask | ~ndimage.binary_opening(~mask, np.ones((3, 3)))   # 洞的尖端細到 3 px 以下的部分補起來（外框條包不住）
@@ -178,7 +179,8 @@ def outline_bars(mask, W=4, eps=0.6, smooth=2):
         for i, (a, b, u, nrm) in enumerate(segs):
             c0 = (a + b) / 2 + nrm * (W / 2)
             L = float(np.hypot(*(b - a)))
-            out.append((float(c0[0]) + 0.5, float(c0[1]) + 0.5, L, W, math.degrees(math.atan2(u[1], u[0]))))
+            out.append((float(c0[0]) + 0.5, float(c0[1]) + 0.5, L, W, math.degrees(math.atan2(u[1], u[0])))
+                       + (((float(nrm[0]), float(nrm[1])),) if with_normal else ()))
             # 下一段：實心這邊是凹角（往空的那邊彎）時，兩條長條在角上會留一個缺口，放一個沿角平分線的方塊補起來；
             # 凸角兩條長條本來就疊在一起，不放（放了會突出去）
             a2, b2, u2, n2 = segs[(i + 1) % ns]
@@ -187,5 +189,6 @@ def outline_bars(mask, W=4, eps=0.6, smooth=2):
                 bn = np.array((-bis[1], bis[0]))
                 if np.dot(bn, nrm + n2) < 0: bn = -bn
                 cc = b + bn * (W / 2)
-                out.append((float(cc[0]) + 0.5, float(cc[1]) + 0.5, float(W), W, math.degrees(math.atan2(bis[1], bis[0]))))
+                out.append((float(cc[0]) + 0.5, float(cc[1]) + 0.5, float(W), W, math.degrees(math.atan2(bis[1], bis[0])))
+                           + ((None,) if with_normal else ()))
     return out

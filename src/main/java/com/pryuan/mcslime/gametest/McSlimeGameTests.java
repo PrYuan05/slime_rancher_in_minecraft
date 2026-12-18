@@ -3135,6 +3135,27 @@ public final class McSlimeGameTests {
         for (int a = -H; a <= H; a++)
             if (level.getBlockState(anchor.relative(side, a)).isAir() && level.getBlockState(anchor.relative(side, a).above()).isAir()) way++;
         helper.assertTrue(way >= 2, "the open gate leaves no way through at its foot (" + way + " columns)");
+        // both sides (the user: 「門左右側不要漏洞」): the brass posts beside the face (a = -7 and 7, up past the lintel)
+        // stay put at every step of the pieces' travel, and the face's own edge columns (a = -6 and 6) are a wall
+        // wherever the pieces still are and air only where they have gone
+        var post = McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState();
+        int top = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT - 1;
+        for (int b = 0; b <= top + 3; b++)
+            for (int a : new int[]{-H - 1, H + 1}) level.setBlock(anchor.relative(side, a).above(b), post, 3);
+        for (int st = 0; st <= S; st++) {
+            com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, st);
+            for (int b = 0; b <= top + 3; b++)
+                for (int a : new int[]{-H - 1, H + 1})
+                    helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == post, "the post at " + a + "," + b + " went at step " + st);
+            for (int b = 0; b <= top; b++)
+                for (int a : new int[]{-H, H}) {
+                    if (a == 0 && b == 0) continue;
+                    boolean clear = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.clearAt(false, a, b, st);
+                    var here = level.getBlockState(anchor.relative(side, a).above(b));
+                    helper.assertTrue(clear ? here.isAir() : here == barrier, "edge cell " + a + "," + b + " at step " + st + ": " + here);
+                }
+        }
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
         // a slime and a dropped item in foot cells that shut: pushed out in front (north), not left in the wall
         BlockPos cell = anchor.relative(side, 5), cell2 = anchor.relative(side, 4);
         helper.assertTrue(level.getBlockState(cell).isAir() && level.getBlockState(cell2).isAir(), "foot cells 4, 5 not open");
