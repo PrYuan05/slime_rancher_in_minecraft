@@ -9,11 +9,14 @@ Step 0 設定卡
 色階（色相偏移：亮往黃、暗往紅褐）：0 亮邊、1 亮面、2 固有色、3 暗面、4 凹處最暗。
 第 8～12 格是 0～4 同樣的色階、整格同一色不畫拉絲（skill G-2：疊在同一平面的正面取整張單色，遠處 mipmap 也同色），
 其餘格是固有色。
+另外寫五張 16x16 整張單色的 labyrinth_brass_flat_<hi|light|mid|dark|deep>.png（skill G-2 1-2 的 A 做法：疊在同一
+平面的面只能用整張單色的貼圖）。
 """
-import sys, random
+import os, sys, random
 from PIL import Image
 
 TONES = [(246, 222, 152), (230, 190, 120), (206, 156, 94), (160, 106, 66), (104, 64, 50)]
+FLAT_NAMES = ('hi', 'light', 'mid', 'dark', 'deep')
 
 
 def main(out):
@@ -35,6 +38,8 @@ def main(out):
                     if x == 0 and y == 0: continue
                     px[tx + x, ty + y] = tuple(max(0, min(255, round(c * f))) for c in base)
     img.save(out)
+    for name, c in zip(FLAT_NAMES, TONES):
+        Image.new('RGB', (16, 16), c).save(os.path.join(os.path.dirname(out), f'labyrinth_brass_flat_{name}.png'))
 
 
 if __name__ == '__main__':
