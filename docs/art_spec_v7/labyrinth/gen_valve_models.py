@@ -27,7 +27,8 @@ import json, math, os
 
 ROOT = 'src/main/resources/assets/mcslime'
 TEX = 'mcslime:block/labyrinth_brass_tones'
-TEXS = {'b': TEX}
+FLAT_NAMES = ('hi', 'light', 'mid', 'dark', 'deep')
+TEXS = {'b': TEX, **{f'f_{n}': f'mcslime:block/labyrinth_brass_flat_{n}' for n in FLAT_NAMES}}
 HI, LIGHT, MID, DARK, DEEP = range(5)          # 色階圖的格子
 LIGHT_DIR = (2 ** -0.5, 0.0, 2 ** -0.5)         # 本地：從正面看左上（入口那幾座朝南：本地 +x 是西、+z 是上）
 
@@ -249,7 +250,18 @@ def local_offset(facing, world):
     raise AssertionError((facing, world))
 
 
+def flat_faces(els):
+    """單色取樣的面（tile(k) 不給 uv）改用整張單色的貼圖 #f_<色階>（skill G-2 1-2 的 A 做法）。"""
+    flat = {tuple(tile(k)): k for k in range(5)}
+    for e in els:
+        for f in e['faces'].values():
+            k = flat.get(tuple(f['uv']))
+            if k is not None: f['texture'], f['uv'] = '#f_' + FLAT_NAMES[k], [0, 0, 16, 16]
+    return els
+
+
 def dump(obj, path):
+    if 'elements' in obj: flat_faces(obj['elements'])
     """一個元素一行（原本 indent=1 每個模型 6500 行，難審）。"""
     if 'elements' in obj:
         head = {k: v for k, v in obj.items() if k != 'elements'}
