@@ -14,6 +14,8 @@
   flicker_<物種>_<形態>.jpg  48 個機位的縮圖，紅色＝連拍之間換色的地方，標分數；下方放分數最高的 6 個機位放大
   flicker_summary.json      每個機位的分數和範圍
 分數＝換色的像素數。0 是乾淨的；有分數的機位一定要看放大圖，確認是閃爍，還是動畫（眨眼、光環、流動的金）。
+畫面左右兩條只有沙和天空的地方如果也換色，表示那個機位連拍時鏡頭在動，標「鏡頭沒對齊」，不算分，要重拍。
+對照組：MCSLIME_FLICKER_KINDS=control 拍兩個側面重疊的方塊，48 個機位都要被標紅，才表示拍法和工具都正常。
 """
 import json
 import os
@@ -31,7 +33,7 @@ os.makedirs(OUT, exist_ok=True)
 FONT = 'C:/Windows/Fonts/msjh.ttc'
 f14, f18, f24 = (ImageFont.truetype(FONT, n) for n in (14, 18, 24))
 RX = re.compile(r'^flicker_(?P<sp>[a-z0-9]+)_(?P<kind>[a-z]+)_(?P<dist>near|far)_p(?P<pitch>\d+)_y(?P<yaw>\d+)_f(?P<f>\d)\.png$')
-SHIFT, THRESH, MIN_BLOB = 2, 48, 6
+SHIFT, THRESH, MIN_BLOB, BG_LIMIT = 2, 48, 6, 0.005
 
 groups = defaultdict(dict)
 for fn in sorted(os.listdir(SS)):
@@ -45,23 +47,34 @@ def load(p):
     return np.asarray(Image.open(p).convert('RGB')).astype(np.int16)
 
 
-def near_diff(a, b):
-    """For each pixel of b: the smallest max-channel difference to any pixel of a within ±SHIFT px."""
+def changed(a, b):
+    """Pixels whose colour in b has no match in a within ±SHIFT px, or whose colour in a has none in b
+    (both ways: a colour that appears and one that vanishes). Only pixels that differ at all are searched."""
     h, w, _ = a.shape
-    pad = np.pad(a, ((SHIFT, SHIFT), (SHIFT, SHIFT), (0, 0)), mode='edge')
-    best = np.full((h, w), 999, np.int16)
+    ys, xs = np.nonzero(np.abs(a - b).max(2) > THRESH)
+    out = np.zeros((h, w), bool)
+    if len(ys) == 0:
+        return out
+    pa = np.pad(a, ((SHIFT, SHIFT), (SHIFT, SHIFT), (0, 0)), mode='edge')
+    pb = np.pad(b, ((SHIFT, SHIFT), (SHIFT, SHIFT), (0, 0)), mode='edge')
+    va, vb = a[ys, xs], b[ys, xs]
+    best_b = np.full(len(ys), 999, np.int16)   # b's colour looked up around the same spot in a
+    best_a = np.full(len(ys), 999, np.int16)
     for dy in range(-SHIFT, SHIFT + 1):
         for dx in range(-SHIFT, SHIFT + 1):
-            s = pad[SHIFT + dy:SHIFT + dy + h, SHIFT + dx:SHIFT + dx + w]
-            np.minimum(best, np.abs(b - s).max(2), out=best)
-    return best
+            yy, xx = ys + SHIFT + dy, xs + SHIFT + dx
+            np.minimum(best_b, np.abs(vb - pa[yy, xx]).max(1), out=best_b)
+            np.minimum(best_a, np.abs(va - pb[yy, xx]).max(1), out=best_a)
+    hit = np.maximum(best_a, best_b) > THRESH
+    out[ys[hit], xs[hit]] = True
+    return out
 
 
 def flicker_mask(fr):
-    m = np.zeros(fr[0].shape[:2], bool)
-    for a, b in ((fr[0], fr[1]), (fr[1], fr[2])):
-        d = np.maximum(near_diff(a, b), near_diff(b, a))   # both ways: a colour that appears and one that vanishes
-        m |= d > THRESH
+    m = changed(fr[0], fr[1]) | changed(fr[1], fr[2])
+    b = SHIFT + 2   # the picture edge: new content slides in when the view turns
+    m[:b, :] = m[-b:, :] = False
+    m[:, :b] = m[:, -b:] = False
     lab, n = ndimage.label(m, structure=np.ones((3, 3)))
     if n == 0:
         return m
@@ -71,6 +84,17 @@ def flicker_mask(fr):
     return keep[lab]
 
 
+def misaligned(fr):
+    """Share of the left / right picture strips (sand and sky only) that changed: the camera did not sit still between frames."""
+    h, w = fr[0].shape[:2]
+    worst = 0.0
+    for xs in (slice(4, int(w * .12)), slice(int(w * .88), w - 4)):
+        st = [f[4:h - 4, xs] for f in fr]
+        for a, b in ((st[0], st[1]), (st[1], st[2])):
+            worst = max(worst, float(changed(a, b)[SHIFT:-SHIFT, SHIFT:-SHIFT].mean()))
+    return worst
+
+
 results = defaultdict(list)
 for key in sorted(groups):
     fr = groups[key]
@@ -78,11 +102,20 @@ for key in sorted(groups):
         print('incomplete', key, sorted(fr))
         continue
     frames = [load(fr[i]) for i in range(3)]
-    m = flicker_mask(frames)
+    h, w = frames[0].shape[:2]
+    bg = misaligned(frames)
+    if bg > BG_LIMIT:   # the camera moved, not the model: say so and leave the pose out of the count
+        results[key[:2]].append(dict(dist=key[2], pitch=key[3], yaw=key[4], score=-1, bg=round(bg, 4), box=None, files=[fr[i] for i in range(3)], mask=None))
+        continue
+    # only look around the slime: near views fill the middle, the ~8-block views are a small box in the centre
+    x0, x1, y0, y1 = (int(w * .12), int(w * .88), int(h * .04), int(h * .98)) if key[2] == 'near' else (w // 2 - 110, w // 2 + 110, h // 2 - 90, h // 2 + 90)
+    sub = flicker_mask([f[y0:y1, x0:x1] for f in frames])
+    m = np.zeros((h, w), bool)
+    m[y0:y1, x0:x1] = sub
     score = int(m.sum())
     ys, xs = np.where(m)
     box = [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())] if score else None
-    results[key[:2]].append(dict(dist=key[2], pitch=key[3], yaw=key[4], score=score, box=box, files=[fr[i] for i in range(3)], mask=m))
+    results[key[:2]].append(dict(dist=key[2], pitch=key[3], yaw=key[4], score=score, bg=round(bg, 4), box=box, files=[fr[i] for i in range(3)], mask=m))
 
 summary = {}
 for (sp, kind), rows in results.items():
@@ -96,19 +129,20 @@ for (sp, kind), rows in results.items():
     out = Image.new('RGB', (max(cols * (TW + 4) + 20, ZW + 20), sheet_h), (24, 24, 28))
     d = ImageDraw.Draw(out)
     bad = sum(1 for r in rows if r['score'] > 0)
-    d.text((10, 8), f'閃爍檢查 {sp} {kind}：{len(rows)} 個機位，{bad} 個有換色（紅＝連拍之間換色）', font=f24, fill=(255, 255, 255))
+    skew = sum(1 for r in rows if r['score'] < 0)
+    d.text((10, 8), f'閃爍檢查 {sp} {kind}：{len(rows)} 個機位，{bad} 個有換色（紅＝連拍之間換色）' + (f'，{skew} 個鏡頭沒對齊要重拍' if skew else ''), font=f24, fill=(255, 255, 255))
     d.text((10, 40), '每排 12 個方位（0°＝正面，每 30°）；前兩排近距離（平視、俯視），後兩排約 8 格（平視、俯視）。數字＝換色像素數', font=f18, fill=(200, 200, 200))
     for i, r in enumerate(rows):
         x, y = 10 + (i % cols) * (TW + 4), 70 + (i // cols) * (TH + 24)
         im = Image.open(r['files'][0]).convert('RGB')
-        if r['score']:
+        if r['score'] > 0:
             a = np.asarray(im).copy()
             mm = ndimage.binary_dilation(r['mask'], iterations=3)
             a[mm] = (0.35 * a[mm] + 0.65 * np.array([255, 0, 0])).astype(np.uint8)
             im = Image.fromarray(a)
         out.paste(im.resize((TW, TH), Image.LANCZOS), (x, y))
-        col = (255, 90, 90) if r['score'] else (140, 220, 140)
-        d.text((x + 2, y + TH + 2), f"{r['dist']} p{r['pitch']} {r['yaw']}°  {r['score']}", font=f14, fill=col)
+        col = (255, 90, 90) if r['score'] > 0 else (150, 150, 150) if r['score'] < 0 else (140, 220, 140)
+        d.text((x + 2, y + TH + 2), f"{r['dist']} p{r['pitch']} {r['yaw']}°  " + ('鏡頭沒對齊' if r['score'] < 0 else str(r['score'])), font=f14, fill=col)
     y = 70 + nrow * (TH + 24) + 20
     if not top:
         d.text((10, y), '所有機位連拍之間都沒有換色。', font=f18, fill=(140, 220, 140))
@@ -128,6 +162,6 @@ for (sp, kind), rows in results.items():
     out = out.crop((0, 0, out.width, y + 10))
     out.save(os.path.join(OUT, f'flicker_{sp}_{kind}.jpg'), quality=90)
     summary[f'{sp}_{kind}'] = [dict((k, v) for k, v in r.items() if k not in ('mask', 'files')) for r in rows]
-    print(f'{sp} {kind}: {bad}/{len(rows)} views changed colour; worst ' +
+    print(f'{sp} {kind}: {bad}/{len(rows)} views changed colour' + (f', {skew} camera not still' if skew else '') + '; worst ' +
           ', '.join(f"{r['dist']} p{r['pitch']} {r['yaw']}° {r['score']}px" for r in top[:3]))
 json.dump(summary, open(os.path.join(OUT, 'flicker_summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -11433,11 +11433,13 @@ public final class StageCaptureHelper {
     }
 
     // 外觀審核 session：閃爍（z-fighting）檢查（MCSLIME_CAPTURE_STAGE=trait_flicker；MCSLIME_AUDIT_ONLY=hyper,gold 指定物種，預設 pink；
-    // MCSLIME_FLICKER_KINDS=slime,largo,gordo 指定形態，預設 slime；Largo 配 Pink，Pink 自己配 Tabby）。
-    // 每隻繞一圈：12 個方位（每 30°，0 = 正面）× 平視 8°／俯視 35° × 近距離／約 8 格，每個機位連拍 3 張，
-    // 鏡頭位置不動、每張之間只轉 0.15°，重疊的面在這麼小的角度差裡就會換色。粒子每 tick 清掉，表情固定平常。
+    // MCSLIME_FLICKER_KINDS=slime,largo,gordo 指定形態，預設 slime；Largo 配 Pink，Pink 自己配 Tabby；
+    // control 是對照組：兩個側面重疊的方塊，一定會閃，用來確認工具抓得到）。
+    // 每隻繞一圈：12 個方位（每 30°，0 = 正面）× 平視 8°／俯視 35° × 近距離／約 8 格，每個機位連拍 3 張（隔 1 tick），
+    // 鏡頭位置不動、每張之間只轉 0.15°，重疊的面在這麼小的角度差裡就會換色。粒子每 tick 清掉，表情固定平常，
+    // 拍的時候 /tick freeze（身體呼吸、光環、流金這些跟 tick 走的動畫停住；眨眼跟真實時間走，偶爾會被拍到）。
     // 檔名 flicker_<物種>_<形態>_<near|far>_p<俯角>_y<方位>_f<0..2>.png；分析用 docs/collab/slime_look/review/tools/flicker_check.py。
-    private static final int FLK_YAWS = 12, FLK_POSE = 14, FLK_WARM = 40;
+    private static final int FLK_YAWS = 12, FLK_POSE = 10, FLK_WARM = 40;
     private static final float[] FLK_PITCH = {8.0F, 35.0F};
     private static final float FLK_NUDGE = 0.15F;
     private static volatile double flkW = 0.75, flkH = 0.75;
@@ -11463,7 +11465,10 @@ public final class StageCaptureHelper {
         if (t < T0) return;
         int idx = (t - T0) / per, ph = (t - T0) % per;
         int total = all.length * kinds.length;
-        if (idx >= total) { if (idx == total && ph == 0) mc.stop(); return; }
+        if (idx >= total) {
+            if (idx == total && ph == 0) { flkTick(server, "unfreeze"); mc.stop(); }
+            return;
+        }
         final var sp = all[idx / kinds.length];
         final String kind = kinds[idx % kinds.length].trim();
         final double gy = groundY;
@@ -11472,9 +11477,21 @@ public final class StageCaptureHelper {
                 if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
         });
         if (ph == 0) {
+            flkTick(server, "unfreeze");
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                server.getCommands().performPrefixedCommand(src, "kill @e[type=minecraft:block_display,tag=flk]");
+                if ("control".equals(kind)) {   // 對照組：兩個方塊的側面在同一平面上重疊（頂點不同），一定會閃，用來確認這套拍法抓得到
+                    String tf = ",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.5f,%sf,-0.5f],scale:[1f,%sf,1f]}}";
+                    String head = "summon minecraft:block_display 0 " + gy + " 0 {Tags:[\"flk\"],block_state:\"minecraft:";
+                    server.getCommands().performPrefixedCommand(src, head + "red_wool\"" + String.format(tf, "0", "1"));
+                    server.getCommands().performPrefixedCommand(src, head + "light_blue_wool\"" + String.format(tf, "0.25", "0.5"));
+                    flkW = 1.0; flkH = 1.0;
+                    McSlimeMod.LOGGER.info("[StageCapture] flicker control: {} block displays", lv.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(-2, gy - 1, -2, 2, gy + 2, 2)).size());
+                    return;
+                }
                 net.minecraft.world.entity.Mob m;
                 if ("largo".equals(kind)) {
                     var lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
@@ -11499,23 +11516,48 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: bb {} x {}", sp.getId(), kind, flkW, flkH);
             });
         }
+        if (ph == 20 && !"control".equals(kind)) server.execute(() -> {   // 體型（Attributes.SCALE）生出來後幾 tick 才套上，這時再量一次
+            for (var e : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-3, gy - 1, -3, 3, gy + 6, 3))) {
+                flkW = e.getBbWidth(); flkH = e.getBbHeight();
+                McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: size {} x {}", sp.getId(), kind, flkW, flkH);
+            }
+        });
         int q = ph - FLK_WARM;
+        if (q == -10) flkTick(server, "freeze");   // 身體呼吸、光環、流金都停住，連拍之間只剩鏡頭在轉
         if (q == -6) flkPose(server, gy, 0, 0);
         if (q < 0) return;
         int pose = q / FLK_POSE, k = q % FLK_POSE;
-        if (k == 4 || k == 8 || k == 12) {
-            int f = k / 4 - 1;
+        if (k == 5 && mc.player != null) {   // f0 前在本機再把鏡頭擺一次：伺服器傳送偶爾晚到，第一張會歪
+            double[] c = flkCam(gy, pose);
+            mc.player.snapTo(c[0], c[1], c[2], (float) c[3], (float) c[4]);
+            mc.player.setOldPosAndRot();
+        } else if (k >= 6 && k <= 8) {   // 三張隔 1 tick：身體照真實時間的輕微呼吸在 0.05 秒裡幾乎不動
+            int f = k - 6;
             int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
             grab(mc, String.format("flicker_%s_%s_%s_p%02d_y%03d_f%d.png", sp.getId(), kind, di == 0 ? "near" : "far",
                     (int) FLK_PITCH[pi], yi * 360 / FLK_YAWS, f));
-            if (f < 2) flkPose(server, gy, pose, f + 1);
-        } else if (k == 13 && pose + 1 < poses) {
+            if (f < 2 && mc.player != null) {   // 在本機直接轉頭，下一格畫面就是新角度（走伺服器傳送要多等好幾 tick）
+                float y = 180.0F + yi * 360.0F / FLK_YAWS + (f + 1) * FLK_NUDGE;
+                mc.player.setYRot(y); mc.player.yRotO = y;
+                mc.player.setXRot(FLK_PITCH[pi]); mc.player.xRotO = FLK_PITCH[pi];
+            }
+        } else if (k == 9 && pose + 1 < poses) {
             flkPose(server, gy, pose + 1, 0);
         }
     }
 
+    private static void flkTick(IntegratedServer server, String mode) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick " + mode));
+    }
+
     /** Puts the camera for flicker pose {@code pose}, nudge {@code n}: the eye stays put, only the view turns by n × FLK_NUDGE degrees. */
     private static void flkPose(IntegratedServer server, double gy, int pose, int n) {
+        double[] c = flkCam(gy, pose);
+        setCamera(server, c[0], c[1], c[2], (float) c[3] + n * FLK_NUDGE, (float) c[4]);
+    }
+
+    /** Feet x, y, z, yaw, pitch for flicker pose {@code pose}: the eye looks at the middle of the entity's box. */
+    private static double[] flkCam(double gy, int pose) {
         int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
         float yaw = 180.0F + yi * 360.0F / FLK_YAWS, pitch = FLK_PITCH[pi];
         double w = flkW, h = flkH;
@@ -11523,7 +11565,7 @@ public final class StageCaptureHelper {
         double yr = Math.toRadians(yaw), pr = Math.toRadians(pitch);
         double lx = -Math.sin(yr) * Math.cos(pr), ly = -Math.sin(pr), lz = Math.cos(yr) * Math.cos(pr);
         double tx = 0.0, ty = gy + 0.5 * h, tz = 0.0;
-        setCamera(server, tx - dist * lx, ty - dist * ly - 1.62, tz - dist * lz, yaw + n * FLK_NUDGE, pitch);
+        return new double[] {tx - dist * lx, ty - dist * ly - 1.62, tz - dist * lz, yaw, pitch};
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
