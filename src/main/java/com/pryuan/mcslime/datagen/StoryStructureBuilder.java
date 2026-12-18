@@ -170,15 +170,36 @@ public final class StoryStructureBuilder implements DataProvider {
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
         int tx = (int) c, tz = (int) c + PINK_TOWER_DZ, top = base + 1 + PINK_SWITCH_RISE;   // top: the switch room's floor
-        // the tower: rock to the room's roof, a 3 x 3 shaft over the geyser, a ring floor round the shaft's top
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-            double d = Math.hypot(dx, dz) + 0.5 * GordoHomes.noise(0x9171BL, (tx + dx) / 2.0, 0.5, (tz + dz) / 2.0);
-            if (d > 4.1) continue;
-            for (int y = base + 1; y <= top + 4; y++) {
-                boolean shaft = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y < top;
-                boolean room = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y > top && y <= top + 3;
-                if (shaft || room) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
-                else g.set(tx + dx, y, tz + dz, y == top + 4 && d < 3.2 ? "mcslime:rainbow_grass_block" : GordoHomes.rockAt(0x9171CL, GordoHomes.RAINBOW, tx + dx, y, tz + dz));
+        // SR2: the Pink Gordo waits in a narrow gap between tall, rounded rock pillars that lean together over it. The
+        // tower is the biggest of them: it tapers and leans a little, its crown is a grassy dome; two smaller pillars
+        // stand either side of the Gordo's arch, grown into the tower behind and the boulder ring beside them, and a
+        // rough rock lintel bridges them over the Gordo, so it sits in a short rock passage, not by a box.
+        java.util.Set<Long> rock = new java.util.HashSet<>();
+        pinkPillar(g, rock, 0x9171BL, tx + 0.5, tz + 0.5, base - 1, top + 6, 4.6, 4.7, 0.6, -0.4);   // the tower
+        pinkPillar(g, rock, 0x9171EL, tx - 5.6, tz + 4.0, base - 1, base + 12, 2.9, 1.9, -1.1, 0.5);  // west of the arch
+        pinkPillar(g, rock, 0x9171FL, tx + 6.4, tz + 3.6, base - 1, base + 10, 2.7, 1.8, 1.0, 0.7);   // east of the arch
+        pinkLintel(g, rock, 0x91720L, tx - 5.0, tx + 5.8, tz + 4.2, base + 8.6);
+        for (long k : rock) {   // grass where a pillar's top or ledge is open to the sky
+            int x = (int) (k >> 32), y = (int) ((k >> 16) & 0xFFFF), z = (int) (short) (k & 0xFFFF);
+            if (y > base + 3 && !rock.contains(pinkKey(x, y + 1, z))) g.set(x, y, z, "mcslime:rainbow_grass_block");
+        }
+        // carve the tower: a 3 x 3 shaft over the geyser, the switch room at the top, walls round both however the
+        // tower's outline dents (only within a round 3.6, so a dent never shows a square corner)
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int y = base + 1; y <= top + 4; y++) {
+            boolean shaft = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y < top;
+            boolean room = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y > top && y <= top + 3;
+            if (shaft || room) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
+            else if (Math.hypot(dx, dz) <= 3.6 && !rock.contains(pinkKey(tx + dx, y, tz + dz)))
+                g.set(tx + dx, y, tz + dz, GordoHomes.rockAt(0x9171CL, GordoHomes.RAINBOW, tx + dx, y, tz + dz));
+        }
+        // the passage from the arch out to the hollow, under the lintel: round-topped, widening as it leaves the tower
+        for (int z = tz + 2; z <= tz + 10; z++) for (int x = tx - 4; x <= tx + 4; x++) for (int y = base + 1; y <= base + 7; y++) {
+            if (!rock.contains(pinkKey(x, y, z))) continue;
+            double w = z <= tz + 4 ? 1.5 : Math.min(3.2, 1.5 + 0.45 * (z - tz - 4)), hh = z <= tz + 4 ? 3.0 : Math.min(6.0, 3.0 + 0.8 * (z - tz - 4));
+            double ex = (x + 0.5 - (tx + 0.5)) / w, ey = (y - base - 0.5) / hh;
+            if (ex * ex + Math.max(0, ey) * ey < 1 + 0.15 * GordoHomes.rough(0x91721L, x, y, z, 2.5)) {
+                g.set(x, y, z, "minecraft:air");
+                rock.remove(pinkKey(x, y, z));
             }
         }
         // the ring floor round the shaft's mouth: the geyser throws you up through the hole and you step off onto it
@@ -199,6 +220,51 @@ public final class StoryStructureBuilder implements DataProvider {
                 "portal:ember_from_overworld", "minecraft:overworld", PN.EMBER_ARRIVAL.getX(), PN.EMBER_ARRIVAL.getY(), PN.EMBER_ARRIVAL.getZ()),
                 0x9171DL, c, c + 10);
         return g.toNbt();
+    }
+
+    private static long pinkKey(int x, int y, int z) {
+        return (((long) x) << 32) | (((long) y) << 16) | (z & 0xFFFFL);
+    }
+
+    /**
+     * One of Pink's rock pillars: from y0 to y1 its radius goes from r0 to r1 (a little flare at the foot), its centre
+     * drifts by (leanX, leanZ) over the height, the outline bulges and dents with noise, and the crown is rounded off
+     * over its last three blocks. Rock cells go into {@code rock} (keys from {@link #pinkKey}).
+     */
+    private static void pinkPillar(TemplateGrid g, java.util.Set<Long> rock, long seed, double cx, double cz, int y0, int y1,
+                                   double r0, double r1, double leanX, double leanZ) {
+        for (int y = y0; y <= y1; y++) {
+            double t = (double) (y - y0) / (y1 - y0);
+            double r = r0 + (r1 - r0) * t + (y <= y0 + 2 ? 0.7 * (y0 + 3 - y) / 3.0 : 0);
+            if (y > y1 - 3) r *= Math.sqrt(Math.max(0, 1 - Math.pow((y - (y1 - 3)) / 3.6, 2)));   // the domed crown
+            double ccx = cx + leanX * t * t, ccz = cz + leanZ * t * t;
+            for (int x = (int) Math.floor(ccx - r - 2); x <= (int) Math.ceil(ccx + r + 2); x++)
+                for (int z = (int) Math.floor(ccz - r - 2); z <= (int) Math.ceil(ccz + r + 2); z++) {
+                    double dx = x + 0.5 - ccx, dz = z + 0.5 - ccz;
+                    double rr = r + 0.75 * GordoHomes.rough(seed, x, y * 0.6, z, 3.2)
+                            + 0.5 * GordoHomes.noise(seed + 3, Math.atan2(dz, dx) * 1.6, y / 4.0, 0.5);
+                    if (Math.hypot(dx, dz) >= rr) continue;
+                    g.set(x, y, z, GordoHomes.rockAt(seed, GordoHomes.RAINBOW, x, y, z));
+                    rock.add(pinkKey(x, y, z));
+                }
+        }
+    }
+
+    /** A rough rock lintel from x0 to x1 along z = cz, sagging a little in the middle, its underside at about {@code y}. */
+    private static void pinkLintel(TemplateGrid g, java.util.Set<Long> rock, long seed, double x0, double x1, double cz, double y) {
+        for (double x = x0; x <= x1; x += 0.5) {
+            double f = (x - x0) / (x1 - x0);
+            double cy = y + 1.4 + 1.2 * Math.pow(2 * f - 1, 2);           // higher where it grows out of the pillars
+            double rad = 1.5 + 0.6 * Math.pow(2 * f - 1, 2);
+            for (int bx = (int) Math.floor(x - 3); bx <= (int) Math.ceil(x + 3); bx++)
+                for (int by = (int) Math.floor(cy - 3); by <= (int) Math.ceil(cy + 3); by++)
+                    for (int bz = (int) Math.floor(cz - 3); bz <= (int) Math.ceil(cz + 3); bz++) {
+                        double d = Math.sqrt(Math.pow(bx + 0.5 - x, 2) + Math.pow((by + 0.5 - cy) * 1.3, 2) + Math.pow((bz + 0.5 - cz) * 0.8, 2));
+                        if (d + 0.5 * GordoHomes.rough(seed, bx, by, bz, 2.5) >= rad || by + 0.5 < y) continue;
+                        g.set(bx, by, bz, GordoHomes.rockAt(seed, GordoHomes.RAINBOW, bx, by, bz));
+                        rock.add(pinkKey(bx, by, bz));
+                    }
+        }
     }
 
     // --- 3. RF Cotton Cave (14, 14) ---
