@@ -19,8 +19,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * parent and textures are there, and every element has 1 to 6 faces (26.3 rejects the whole model otherwise and the
  * block shows as the purple-black missing model; 2026-12-18, the Shadow collector's cut pieces with no faces left).
  */
-class ModelReferencesTest {
-    private static final Path[] ROOTS = {Path.of("src/main/resources/assets/mcslime"), Path.of("src/generated/resources/assets/mcslime")};
+public class ModelReferencesTest {
+    private static final Path[] ROOTS = {projectRoot().resolve("src/main/resources/assets/mcslime"), projectRoot().resolve("src/generated/resources/assets/mcslime")};
+
+    /** The project folder: gradle runs the tests from build/minecraft-junit, so look up for src/main/resources. */
+    public static Path projectRoot() {
+        for (Path d = Path.of("").toAbsolutePath(); d != null; d = d.getParent())
+            if (Files.isDirectory(d.resolve("src/main/resources/assets/mcslime"))) return d;
+        throw new IllegalStateException("no src/main/resources/assets/mcslime above " + Path.of("").toAbsolutePath());
+    }
 
     private static Path find(String kind, String path) {
         for (Path r : ROOTS) {
@@ -59,6 +66,7 @@ class ModelReferencesTest {
     @Test
     void everyBlockstateModelAndTextureLoads() throws IOException {
         List<String> problems = new ArrayList<>();
+        assertTrue(all("blockstates").size() > 50 && all("models").size() > 100, "found no blockstates or models under " + ROOTS[0]);
         for (Path bs : all("blockstates")) {
             JsonObject j = read(bs);
             List<String> refs = new ArrayList<>();

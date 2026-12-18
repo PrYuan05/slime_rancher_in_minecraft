@@ -40,7 +40,7 @@ class NoCoplanarFacesTest {
             // the folder on the classpath, else in the sources (the test classpath may hold resources in a jar)
             URL url = NoCoplanarFacesTest.class.getResource("/assets/mcslime/models/block/" + folder);
             Path dir = url != null && "file".equals(url.getProtocol()) ? Path.of(url.toURI())
-                    : Path.of("src/main/resources/assets/mcslime/models/block", folder);
+                    : com.pryuan.mcslime.ModelReferencesTest.projectRoot().resolve("src/main/resources/assets/mcslime/models/block").resolve(folder);
             assertTrue(Files.isDirectory(dir), "no model folder " + folder + " (" + dir.toAbsolutePath() + ")");
             List<Path> files;
             try (Stream<Path> s = Files.list(dir)) {
@@ -150,6 +150,11 @@ class NoCoplanarFacesTest {
         BufferedImage img = null;
         try (InputStream in = NoCoplanarFacesTest.class.getResourceAsStream("/assets/mcslime/textures/" + key.substring(8) + ".png")) {
             if (in != null) img = ImageIO.read(in);
+        }
+        if (img == null) {   // the test classpath may not hold the resources: read the source file
+            java.nio.file.Path p = com.pryuan.mcslime.ModelReferencesTest.projectRoot()
+                    .resolve("src/main/resources/assets/mcslime/textures/" + key.substring(8) + ".png");
+            if (java.nio.file.Files.isRegularFile(p)) img = ImageIO.read(p.toFile());
         }
         TEXTURES.put(key, img);
         return img;
