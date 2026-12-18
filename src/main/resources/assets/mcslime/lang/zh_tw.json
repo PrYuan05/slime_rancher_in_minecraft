@@ -1828,6 +1828,8 @@
   "block.mcslime.labyrinth_pipe_grate": "迷宮管口圓格柵",
   "block.mcslime.labyrinth_pipe_flange": "迷宮牆面管座圓盤",
   "block.mcslime.labyrinth_pipe_valve": "迷宮手輪閥",
+  "block.mcslime.labyrinth_water_gate": "迷宮水閘門",
+  "block.mcslime.labyrinth_water_disc": "迷宮圓形水閘",
   "block.mcslime.giant_lily_pad": "巨型蓮葉平台",
   "block.mcslime.labyrinth_coral_block": "迷宮珊瑚方塊",
   "block.mcslime.labyrinth_coral": "迷宮珊瑚",

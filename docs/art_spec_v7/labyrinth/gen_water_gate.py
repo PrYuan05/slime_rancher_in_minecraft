@@ -1,0 +1,326 @@
+"""迷宮水閘的零件模型（labyrinth_water_gate：SR2 labyWater_gate01 上下兩片；labyrinth_water_disc：自創圓形水閘）。
+
+(a) SR2 原模型 labyWater_gate01_upper／_lower（黃銅雕花）和 _upper_glass／_lower_glass（藍綠玻璃），
+    sr2_resource 實測：整扇 19.7 x 27.9 m，厚 1.06 m。水道那兩扇的場景縮放 0.84，迷宮 1 m = 0.7 格，
+    所以 1 m = 0.84 x 0.7 x 16 = 9.41 px：整扇約 186 x 262 px = 11.6 x 16.4 格，厚 10 px。
+    做法：把每個 mesh 的三角形正投影到門面（x-y），在 2 px 一格的網格上取樣（4 px 時雕花線之間的空隙會被吃掉）（格子中心落在三角形裡就算），
+    再把同一列相連的格子併成長方形，相鄰列一樣的長方形往下合併。
+(b) 自創的圓形水閘（SR2 沒有）：直徑 15 格，外圈黃銅環、四道內環和十字輻，中間藍綠玻璃，同一套 4 px 網格。
+
+輸出 models/part/labyrinth_water_gate_{upper,lower,upper_glass,lower_glass}.json 與 labyrinth_water_disc{,_glass}.json：
+座標是真實像素的 1/8（原版 ModelManager 只收 -16..32），渲染器放大 8 倍。每個元素在 16 px（真實）格線上切開，
+UV 照原版自動 UV（真實座標 mod 16），所以放大後一樣是 16 texel/格。門面中心在 x=0，底邊在 y=-15（縮放後），
+背面貼著 z=0、往 -z 長出（和 SR2 一樣，前面朝 -z）。
+用法：python -I docs/art_spec_v7/labyrinth/gen_water_gate.py [預覽圖.png]
+"""
+import json, math, os, struct, sys
+import numpy as np
+from scipy import ndimage
+
+ROOT = 'src/main/resources/assets/mcslime/models/part'
+MESH = os.path.join(os.path.dirname(__file__), '../../../../../../sr2_resource/Assets/Mesh')
+if not os.path.isdir(MESH):
+    MESH = os.path.join(os.path.dirname(__file__), '../../../sr2_resource/Assets/Mesh')
+PX_PER_M = 0.84 * 0.7 * 16
+CELL = 1            # 網格（真實 px）
+SCALE = 8           # 零件模型座標 = 真實 px / SCALE
+THICK = 10          # 黃銅厚度（真實 px），SR2 1.06 m
+GLASS_Z = (3, 7)    # 玻璃在厚度中間（SR2 -0.84..-0.31 m）
+TEX = 'mcslime:block/labyrinth_pipe_fitting'
+
+
+def nodes_world(g):
+    def mat(n):
+        if 'matrix' in n: return np.array(n['matrix']).reshape(4, 4).T
+        t = n.get('translation', [0, 0, 0]); x, y, z, w = n.get('rotation', [0, 0, 0, 1]); s = n.get('scale', [1, 1, 1])
+        R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        M = np.eye(4); M[:3, :3] = R @ np.diag(s); M[:3, 3] = t; return M
+    out = []
+    def walk(i, P):
+        n = g['nodes'][i]; W = P @ mat(n)
+        if 'mesh' in n: out.append((n['mesh'], W))
+        for c in n.get('children', []): walk(c, W)
+    for r in g['scenes'][g.get('scene', 0)]['nodes']: walk(r, np.eye(4))
+    return out
+
+
+def triangles(path):
+    b = open(path, 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + l])
+    b0 = 20 + l; bl = struct.unpack('<I', b[b0:b0 + 4])[0]; BIN = b[b0 + 8:b0 + 8 + bl]
+    def acc(i):
+        a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]
+        n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+        dt = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}[a['componentType']]
+        off = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', 0)
+        if st and st != n * np.dtype(dt).itemsize:
+            raw = np.frombuffer(BIN, np.uint8, count=st * a['count'], offset=off).reshape(a['count'], st)
+            return raw[:, :n * np.dtype(dt).itemsize].copy().view(dt).reshape(a['count'], n)
+        return np.frombuffer(BIN, dt, count=a['count'] * n, offset=off).reshape(a['count'], n)
+    T = []
+    for mi, W in nodes_world(g):
+        for p in g['meshes'][mi]['primitives']:
+            P = acc(p['attributes']['POSITION']).astype(float); P = (W @ np.c_[P, np.ones(len(P))].T).T[:, :3]
+            I = acc(p['indices']).ravel().astype(int); T.append(P[I].reshape(-1, 3, 3))
+    return np.vstack(T)
+
+
+X0, Y0 = -9.6, -2.0                     # 整扇的左下角（m）
+NX = int(math.ceil(19.75 * PX_PER_M / CELL)); NY = int(math.ceil(27.92 * PX_PER_M / CELL))
+
+
+def raster(T):
+    """格子中心落在任一個三角形（x-y 投影）裡就是 True；[row 由下往上][col]。"""
+    m = np.zeros((NY, NX), bool)
+    cx = X0 + (np.arange(NX) + 0.5) * CELL / PX_PER_M; cy = Y0 + (np.arange(NY) + 0.5) * CELL / PX_PER_M
+    GX, GY = np.meshgrid(cx, cy)
+    for t in T[:, :, :2]:
+        (ax, ay), (bx, by), (qx, qy) = t
+        d = (by - qy) * (ax - qx) + (qx - bx) * (ay - qy)
+        if abs(d) < 1e-12: continue
+        x0, x1 = t[:, 0].min(), t[:, 0].max(); y0, y1 = t[:, 1].min(), t[:, 1].max()
+        i0 = max(0, int((x0 - X0) * PX_PER_M / CELL) - 1); i1 = min(NX, int((x1 - X0) * PX_PER_M / CELL) + 2)
+        j0 = max(0, int((y0 - Y0) * PX_PER_M / CELL) - 1); j1 = min(NY, int((y1 - Y0) * PX_PER_M / CELL) + 2)
+        if i0 >= i1 or j0 >= j1: continue
+        X = GX[j0:j1, i0:i1]; Y = GY[j0:j1, i0:i1]
+        l1 = ((by - qy) * (X - qx) + (qx - bx) * (Y - qy)) / d
+        l2 = ((qy - ay) * (X - qx) + (ax - qx) * (Y - qy)) / d
+        m[j0:j1, i0:i1] |= (l1 >= -1e-9) & (l2 >= -1e-9) & (1 - l1 - l2 >= -1e-9)
+    return m
+
+
+def disc_masks():
+    """自創圓形水閘：直徑 15 格 = 240 px（60 格網格），外環、內環、十字輻；玻璃填在環之間。"""
+    n = 60; c = (n - 1) / 2
+    brass = np.zeros((n, n), bool); glass = np.zeros((n, n), bool)
+    for j in range(n):
+        for i in range(n):
+            x, y = i - c, j - c; r = math.hypot(x, y); a = math.degrees(math.atan2(y, x)) % 90
+            if r > 30: continue
+            ring = r >= 27 or 19 <= r < 21 or 11 <= r < 13 or r < 4.5
+            spoke = (abs(x) < 1.6 or abs(y) < 1.6) and r < 27
+            # 環之間的雕花：每 22.5 度一道短弧肋（像 SR2 雕花帶的節奏）
+            rib = 21 <= r < 27 and abs(((math.degrees(math.atan2(y, x)) + 11.25) % 22.5) - 11.25) * math.pi / 180 * r < 1.0
+            scroll = 13 <= r < 19 and abs(((math.degrees(math.atan2(y, x))) % 45) - 22.5) * math.pi / 180 * r < 0.9
+            if ring or spoke or rib or scroll: brass[j, i] = True
+            elif r < 27: glass[j, i] = True
+    return brass, glass
+
+
+def rects(m):
+    """把網格併成長方形 [(i0, j0, i1, j1)]（含 i0..i1-1、j0..j1-1）：先每列併段，再往上併一樣的段。"""
+    open_, out = {}, []
+    for j in range(m.shape[0] + 1):
+        runs = set()
+        if j < m.shape[0]:
+            i = 0
+            while i < m.shape[1]:
+                if m[j, i]:
+                    k = i
+                    while k < m.shape[1] and m[j, k]: k += 1
+                    runs.add((i, k)); i = k
+                else: i += 1
+        nxt = {}
+        for r, j0 in open_.items():
+            if r in runs: nxt[r] = j0
+            else: out.append((r[0], j0, r[1], j))
+        for r in runs:
+            if r not in nxt: nxt[r] = j
+        open_ = nxt
+    return out
+
+
+FLAT_UV = [0, 0, 1, 1]     # 斜條的正背面取接近貼圖平均色的那一格（7,7 最暗、看起來黑；最亮那格在藍紫光下變灰）
+RIM = 4             # 黃銅邊緣斜條的寬（px）
+
+
+def uv_span(a0, a1):
+    s = a0 % 16
+    if s + (a1 - a0) > 16: s = 16 - (a1 - a0)
+    return s, s + (a1 - a0)
+
+
+def elements(boxes, tex):
+    """真實 px 的盒子 -> 在 16 px 格線切開 -> 縮成 1/SCALE 的元素，UV 用真實座標的原版自動 UV。"""
+    els = []
+    for box in boxes:
+        x0, y0, z0, x1, y1, z1 = box[:6]
+        ang = box[6] if len(box) > 6 else 0.0
+        org = box[7] if len(box) > 7 else (0, 0)
+        cut = lambda a, b: list(zip(*(lambda c: (c[:-1], c[1:]))([a] + [g for g in range(int(a // 16) * 16 + 16, int(b), 16) if a < g < b] + [b])))
+        for xa, xb in cut(x0, x1):
+            for ya, yb in cut(y0, y1):
+                for za, zb in cut(z0, z1):
+                    ux = uv_span(xa, xb); uz = uv_span(za, zb); vy = uv_span(-yb, -ya)
+                    uvs = {'north': [16 - ux[1], vy[0], 16 - ux[0], vy[1]], 'south': [ux[0], vy[0], ux[1], vy[1]],
+                           'east': [16 - uz[1], vy[0], 16 - uz[0], vy[1]], 'west': [uz[0], vy[0], uz[1], vy[1]],
+                           'up': [ux[0], uz[0], ux[1], uz[1]], 'down': [ux[0], 16 - uz[1], ux[1], 16 - uz[0]]}
+                    f = [round(v / SCALE, 4) for v in (xa, ya, za)]; t = [round(v / SCALE, 4) for v in (xb, yb, zb)]
+                    for i in range(3): assert -16 <= f[i] < t[i] <= 32, (f, t)
+                    e = {'from': f, 'to': t, 'faces': {k: {'uv': [round(u, 4) for u in v], 'texture': '#' + tex} for k, v in uvs.items()}}
+                    if ang:
+                        e['rotation'] = {'angle': ang, 'axis': 'z', 'origin': [round(org[0] / SCALE, 4), round(org[1] / SCALE, 4), 0]}
+                    if len(box) > 6:                                    # 斜條（含不轉的）疊在一起的正、背面：同色取樣不閃
+                        for k in ('north', 'south'): e['faces'][k]['uv'] = list(FLAT_UV)
+                    els.append(e)
+    return els
+
+
+def disc_bars():
+    """自創圓形水閘的黃銅（真實 px，圓心 0，半徑 120 = 7.5 格）：全部用斜放長條拼（使用者：多用斜的）。
+    - 外環 108..120、中環 76..84、內環 44..52：各 16 段，每段是一條徑向寬 = 環寬、切向長 = 外緣 16 邊形邊長
+      （取偶數 px 置中）的長條，繞圓心轉 22.5 度的倍數；相鄰兩段交錯凸出 1 px（前面不會疊在同一平面上閃）。
+    - 八根輻條（0／45／90／135 度）從輪轂到外環，寬 12；輪轂是半徑 20 的 16 邊形（八條長條），比環再凸 1 px。
+    - 環之間的肋：22.5 度起每 45 度一根（八根），寬 6，從內環到外環。
+    回傳 [(x0, y0, z0, x1, y1, z1, angle)]。"""
+    B = []
+    def ring(ri, ro):
+        half = int(math.ceil(ro * math.tan(math.radians(11.25))))
+        for k in range(16):
+            a = k * 22.5
+            if a > 180: a -= 360
+            B.append((ri, -half, -THICK - (1 if k % 2 else 0), ro, half, 0, a))
+    ring(108, 120); ring(76, 84); ring(44, 52)
+    for a in (0.0, 45.0, 90.0, -45.0):                                      # 輻條：穿過圓心的一整條
+        B.append((-108, -6, -THICK + 1, 108, 6, 0, a))
+    for a in (22.5, 67.5, 112.5, 157.5):                                    # 肋：內環到外環，兩邊各一段
+        B.append((52, -3, -THICK + 1, 108, 3, 0, a)); B.append((-108, -3, -THICK + 1, -52, 3, 0, a))
+    half = int(math.ceil(20 * math.tan(math.radians(11.25))))              # 輪轂 r 20
+    for a in (0.0, 22.5, 45.0, -22.5):
+        B.append((-20, -half, -THICK - 2, 20, half, 0, a)); B.append((-half, -20, -THICK - 2, half, 20, 0, a))
+    return B
+
+
+def gate_bars(mask, cx, y_base):
+    """長方形水閘一片的黃銅：點陣遮罩 -> 斜放長條（gate_vectorize.bars），回傳盒子（含轉角與轉軸）。
+    盒子的 from/to 落在整數 px（UV 不會有半像素）；要放到精確的中心，改用轉軸位置來移：
+    繞 o 轉 θ 後盒子中心 = o + R(c − o)，解 o = (I − R)⁻¹(t − R·c)，t 是要的中心、c 是取整後的盒子中心。"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # python -I 不會自己加腳本目錄
+    import gate_vectorize
+    out = []
+    for (bx, by, L, w, ang) in gate_vectorize.outline_bars(mask, RIM):
+        x, y = bx * CELL - cx, by * CELL + y_base
+        ang = (ang + 90) % 180 - 90                                    # -90..90
+        k = max(1, math.ceil(L / 32))                                  # 每段 32 px 以內
+        pl = int(math.ceil(L / k))
+        dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        for i in range(k):
+            t = -L / 2 + L / k * (i + 0.5)
+            tx, ty = x + dx * t, y + dy * t
+            if abs(abs(ang) - 90) < 0.01 or abs(ang) < 0.01:           # 直或橫：不轉，取整數位置
+                bw, bh = (w, pl) if abs(ang) > 45 else (pl, w)
+                x0 = round(tx - bw / 2); y0 = round(ty - bh / 2)
+                out.append((x0, y0, -THICK - 1, x0 + bw, y0 + bh, 0, 0.0, (0, 0)))
+                continue
+            x0 = round(tx - pl / 2); y0 = round(ty - w / 2)
+            c = np.array((x0 + pl / 2, y0 + w / 2))
+            th = math.radians(ang); R = np.array(((math.cos(th), -math.sin(th)), (math.sin(th), math.cos(th))))
+            o = np.linalg.solve(np.eye(2) - R, np.array((tx, ty)) - R @ c)
+            out.append((x0, y0, -THICK - 1, x0 + pl, y0 + w, 0, round(ang, 3), (float(o[0]), float(o[1]))))
+    return out
+
+
+def gate_fill(mask, cx, y_base):
+    """黃銅裡面：遮罩縮 2 px 的方格（不轉）。邊緣的階梯藏在 RIM 寬的斜邊條後面；斜邊條凸出 1 px，像一圈壓邊。"""
+    import gate_vectorize
+    inner = ndimage.binary_erosion(gate_vectorize.small_holes_filled(mask), iterations=2)
+    return [(i0 * CELL - cx, j0 * CELL + y_base, -THICK, i1 * CELL - cx, j1 * CELL + y_base, 0) for i0, j0, i1, j1 in rects(inner)]
+
+
+def collar_bars():
+    """圓形水閘外面不轉的黃銅框（真實 px）：半徑 112..146 的 16 邊形，16 條徑向長條各轉 22.5 度的倍數。
+    蓋住牆上開圓洞時方塊一格一格的階梯邊，前面凸出牆面 2 px，後面伸進牆裡；再加 16 顆凸出 2 px 的螺栓。
+    z 是相對圓盤背面（牆面前方 16 px 是牆面）。"""
+    B = []
+    half = int(math.ceil(146 * math.tan(math.radians(11.25))))
+    for k in range(16):
+        a = k * 22.5
+        a = a - 360 if a > 180 else a
+        B.append((112, -half, -18, 146, half, -6, a))
+        B.append((126, -3, -20, 132, 3, -18, a + 11.25))          # 螺栓：在兩段接縫中間
+    return B
+
+
+def write_boxes(name, boxes, tex):
+    els = elements(boxes, tex)
+    json.dump({'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
+               'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
+    return len(els)
+
+
+def write(name, m, z0, z1, tex, cx, y_base, cell=None):
+    cell = cell or CELL
+    boxes = [(i0 * cell - cx, j0 * cell + y_base, z0, i1 * cell - cx, j1 * cell + y_base, z1) for i0, j0, i1, j1 in rects(m)]
+    els = elements(boxes, tex)
+    json.dump({'textures': {'particle': TEX + '_light', 't': TEX, 'l': TEX + '_light', 'd': TEX + '_dark', 'g': 'minecraft:block/white_stained_glass'},
+               'elements': els}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
+    return len(els)
+
+
+def assets(n):
+    """方塊狀態（錨點方塊本身不畫：空模型只有粒子貼圖）與物品模型（上下兩片／圓盤本身，縮小顯示）。"""
+    A = 'src/main/resources/assets/mcslime'
+    json.dump({'textures': {'particle': TEX + '_light'}}, open(f'{A}/models/block/labyrinth_water_gate.json', 'w'), indent=1)
+    disp = {'gui': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [0.45, 0.45, 0.45]},
+            'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.25, 0.25, 0.25]},
+            'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
+            'thirdperson_righthand': {'rotation': [0, 180, 0], 'translation': [0, 2, 0], 'scale': [0.2, 0.2, 0.2]},
+            'firstperson_righthand': {'rotation': [0, 180, 0], 'translation': [0, 2, 0], 'scale': [0.25, 0.25, 0.25]}}
+    for name, parts in (('labyrinth_water_gate', ['labyrinth_water_gate_upper', 'labyrinth_water_gate_lower']),
+                        ('labyrinth_water_disc', ['labyrinth_water_disc'])):
+        v = {f'facing={f},flip={fl}': {'model': 'mcslime:block/labyrinth_water_gate'}
+             for f in ('north', 'south', 'east', 'west') for fl in ('false', 'true')}
+        json.dump({'variants': v}, open(f'{A}/blockstates/{name}.json', 'w'), indent=1)
+        models = []
+        for part in parts:
+            json.dump({'parent': f'mcslime:part/{part}', 'display': disp}, open(f'{A}/models/item/{part}.json', 'w'), indent=1)
+            models.append({'type': 'minecraft:model', 'model': f'mcslime:item/{part}'})
+        item = models[0] if len(models) == 1 else {'type': 'minecraft:composite', 'models': models}
+        json.dump({'model': item}, open(f'{A}/items/{name}.json', 'w'), indent=2)
+
+
+def main():
+    os.makedirs(ROOT, exist_ok=True)
+    m = {k: raster(triangles(f'{MESH}/labyWater_gate01_{k}.glb')) for k in ('upper', 'lower', 'upper_glass', 'lower_glass')}
+    cx = NX * CELL // 2; yb = -120                                                # 門面中心 x=0；底邊 y=-120 px（縮放後 -15：斜條的端頭會稍微超出外框）
+    n = {}
+    for k in ('upper', 'lower'): n[k] = write_boxes(f'labyrinth_water_gate_{k}', gate_bars(m[k], cx, yb) + gate_fill(m[k], cx, yb), 'l')
+    # 玻璃填滿整片（含黃銅底下）：玻璃的階梯邊緣都藏在黃銅後面
+    for k in ('upper', 'lower'): n[k + '_glass'] = write(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2), -GLASS_Z[1], -GLASS_Z[0], 'g', cx, yb)
+    n['disc'] = write_boxes('labyrinth_water_disc', disc_bars(), 'l')
+    n['disc_collar'] = write_boxes('labyrinth_water_disc_collar', collar_bars(), 'l')
+    gm = np.array([[math.hypot(i - 27.5, j - 27.5) <= 28 for i in range(56)] for j in range(56)])   # 玻璃 r 112，邊緣藏在外環後面
+    n['disc_glass'] = write('labyrinth_water_disc_glass', gm, -GLASS_Z[1], -GLASS_Z[0], 'g', 112, -112, 4)
+    assets(n)
+    print('grid', NX, 'x', NY, 'cells of', CELL, 'px =', NX * CELL / 16, 'x', NY * CELL / 16, 'blocks; elements', n)
+    if len(sys.argv) > 1:
+        from PIL import Image
+        S = 4                                                               # 預覽：每 px 4 x 4 取樣，看斜條拼出來的樣子
+        cx = NX * CELL // 2
+        yy, xx = np.mgrid[NY * S - 1:-1:-1, 0:NX * S]
+        X = (xx + 0.5) / S - cx; Y = (yy + 0.5) / S - 120
+        img = np.zeros(X.shape + (3,), np.uint8) + 30
+        for k, col in (('upper', (60, 140, 140)), ('lower', (50, 120, 130))):
+            g = np.repeat(np.repeat(ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2), S, 0), S, 1)[::-1]
+            img[g] = col
+        for k, col in (('upper', (220, 170, 90)), ('lower', (190, 130, 70))):
+            for (x0, y0, z0, x1, y1, z1) in gate_fill(m[k], cx, -120):
+                img[(X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1)] = tuple(int(v * 0.9) for v in col)
+            for (x0, y0, z0, x1, y1, z1, a, o) in gate_bars(m[k], cx, -120):
+                c, s_ = math.cos(math.radians(-a)), math.sin(math.radians(-a))
+                u = (X - o[0]) * c - (Y - o[1]) * s_ + o[0]; v = (X - o[0]) * s_ + (Y - o[1]) * c + o[1]
+                img[(u >= x0) & (u <= x1) & (v >= y0) & (v <= y1)] = col
+        Image.fromarray(img).save(sys.argv[1])
+        R = 128; d = np.zeros((2 * R, 2 * R, 3), np.uint8) + 30
+        yy, xx = np.mgrid[R - 0.5:-R - 0.5:-1, -R + 0.5:R + 0.5]
+        d[np.hypot(xx, yy) <= 112] = (60, 140, 140)
+        for (x0, y0, z0, x1, y1, z1, a) in disc_bars():
+            c, s_ = math.cos(math.radians(-a)), math.sin(math.radians(-a))
+            u = xx * c - yy * s_; v = xx * s_ + yy * c
+            d[(u >= x0) & (u <= x1) & (v >= y0) & (v <= y1)] = (220, 170, 90) if z0 <= -THICK else (180, 135, 70)
+        Image.fromarray(d).resize((512, 512), Image.NEAREST).save(sys.argv[1].replace('.png', '_disc.png'))
+
+
+if __name__ == '__main__':
+    main()

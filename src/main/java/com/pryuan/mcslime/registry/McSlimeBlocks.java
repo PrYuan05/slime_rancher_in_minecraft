@@ -1059,5 +1059,12 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeValveBlock> LABYRINTH_PIPE_VALVE = BLOCKS.registerBlock("labyrinth_pipe_valve",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeValveBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
 
+    /** Grey Labyrinth water gate (SR2 labyWater_gate01): the anchor of the carved brass and glass gate whose two pieces part and close. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_GATE = BLOCKS.registerBlock("labyrinth_water_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), false));
+    /** Our round water gate (not in SR2): the anchor of the carved brass and glass disc that turns once in 40 s. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_DISC = BLOCKS.registerBlock("labyrinth_water_disc",
+            p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), true));
+
     private McSlimeBlocks() {}
 }
