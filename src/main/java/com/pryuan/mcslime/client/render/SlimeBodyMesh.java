@@ -886,48 +886,64 @@ public final class SlimeBodyMesh {
     }
 
     /**
-     * Gold 金屬色：像 SR2 的液態金（使用者給的 SR2 圖、實機）——上半和邊緣亮黃近白，地平線下面反射成深琥珀褐，
-     * 最底部又被地面反光照成橘，左上一個很亮的白色高光。主色 (246,162,18) 照 SR2 圖示。
+     * Gold 液態金的顏色，照使用者給的 SR2 Gold 圖由上往下量（外觀審核 2026-12-18，身體高度百分比的中位數）：
+     * 頂 15–30% (253,254,208)、30–45% (253,252,158)、45–60% (252,226,81)、60–75% (249,200,29)、75–90% (240,124,16)、
+     * 底 90–100% (232,196,69) 是地面反光。GOLD_UY 是每一色對應的「法線在鏡頭畫面裡朝上的量」。
      */
-    static final float[] GOLD_SKY = {0xFF / 255f, 0xF6 / 255f, 0xC8 / 255f}, GOLD_BRIGHT = {0xFF / 255f, 0xD6 / 255f, 0x54 / 255f},
-            GOLD_MID = {0xF6 / 255f, 0xA2 / 255f, 0x12 / 255f}, GOLD_DEEP = {0x6E / 255f, 0x2A / 255f, 0x08 / 255f},
-            GOLD_BOUNCE = {0xE8 / 255f, 0x86 / 255f, 0x1A / 255f}, GOLD_RIM = {0xFF / 255f, 0xCE / 255f, 0x46 / 255f},
-            GOLD_SPEC = {0xFF / 255f, 0xFD / 255f, 0xF0 / 255f};
+    static final float[] GOLD_UY = {0.80f, 0.50f, 0.20f, -0.12f, -0.45f, -0.78f, -1.0f};
+    static final float[][] GOLD_RAMP = {
+            {253 / 255f, 254 / 255f, 212 / 255f}, {253 / 255f, 252 / 255f, 160 / 255f}, {252 / 255f, 226 / 255f, 81 / 255f},
+            {249 / 255f, 200 / 255f, 29 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f},
+            {232 / 255f, 196 / 255f, 69 / 255f}};
+    static final float[] GOLD_SPEC = {0xFF / 255f, 0xFE / 255f, 0xEC / 255f};
+
+    /** 依 GOLD_UY／GOLD_RAMP 內插。 */
+    static void goldRamp(float uy, float[] out) {
+        if (uy >= GOLD_UY[0]) { System.arraycopy(GOLD_RAMP[0], 0, out, 0, 3); return; }
+        for (int i = 1; i < GOLD_UY.length; i++)
+            if (uy >= GOLD_UY[i]) { mix3(GOLD_RAMP[i - 1], GOLD_RAMP[i], (GOLD_UY[i - 1] - uy) / (GOLD_UY[i - 1] - GOLD_UY[i]), out); return; }
+        System.arraycopy(GOLD_RAMP[GOLD_RAMP.length - 1], 0, out, 0, 3);
+    }
 
     /**
      * Gold 的身體（使用者：「GOLD要做成不透明的金屬金」）：RenderTypes.entityCutout(WHITE)，不透明，不畫內核和果凍光澤。
-     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖），像一顆反射天空和地面的金屬球：
-     * 依法線在「鏡頭畫面」裡朝上或朝下取環境色（天空亮黃白 → 主色 → 地平線下深琥珀 → 底部地面反光橘），
-     * 邊緣（側對鏡頭）再往亮黃推，鏡頭左上方一個白色高光。法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
+     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖）：依法線在「鏡頭畫面」裡朝上或朝下取 GOLD_RAMP
+     * （頭頂淡檸檬黃 → 臉的高度飽和黃 → 下半亮橘 → 最底地面反光），頭頂左上一個小白色高光。
+     * 水滴尖（頭頂後方）整條照上半身的亮黃走，下側朝下的法線不算成橘色。
+     * 使用者：「讓黃金稍微流動」——顏色帶跟著時間慢慢起伏，下半最明顯（SR2 圖下半的流動斑紋），頭頂只動一點點。
+     * 法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
      * @param cam 身體座標裡指向鏡頭的單位向量（MosaicGlass.toCamLocal）
+     * @param time 秒（流動用）
      */
-    public static void emitGoldMetal(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float[] cam) {
+    public static void emitGoldMetal(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float[] cam, float time) {
         float vx = cam[0], vy = cam[1], vz = cam[2];
         float upx = -vx * vy, upy = 1f - vy * vy, upz = -vz * vy;            // 鏡頭畫面的「上」
         float ul = (float) Math.sqrt(upx * upx + upy * upy + upz * upz);
         if (ul < 1e-4f) { upx = 0f; upy = 0f; upz = 1f; } else { upx /= ul; upy /= ul; upz /= ul; }
-        float[] L = norm(vx - 0.55f * vz + 0.9f * upx, vy + 0.9f * upy, vz + 0.55f * vx + 0.9f * upz);   // 鏡頭的左上方
-        float[] H = norm(L[0] + vx, L[1] + vy, L[2] + vz);
+        float lx = -vz, lz = vx;                                             // 鏡頭畫面的「左」（V × 上，水平）
+        float ll = (float) Math.sqrt(lx * lx + lz * lz);
+        if (ll > 1e-4f) { lx /= ll; lz /= ll; }
+        float[] H = norm(vx + 0.75f * upx + 0.35f * lx, vy + 0.75f * upy, vz + 0.75f * upz + 0.35f * lz);   // 高光的法線：頭頂左上
         int n = SHELL.vertexCount();
         float[] col = new float[n * 3];
         float[] c = new float[3];
         for (int k = 0; k < n; k++) {
             float nx = f.snrm[k * 3], ny = f.snrm[k * 3 + 1], nz = f.snrm[k * 3 + 2];
-            float ndv = Math.max(0f, nx * vx + ny * vy + nz * vz);
             float uy = nx * upx + ny * upy + nz * upz;
-            if (uy >= 0.15f) mix3(GOLD_BRIGHT, GOLD_SKY, smoothstep(0.15f, 0.9f, uy), c);
-            else if (uy >= 0f) mix3(GOLD_MID, GOLD_BRIGHT, uy / 0.15f, c);
-            else if (uy >= -0.35f) mix3(GOLD_MID, GOLD_DEEP, smoothstep(0f, -0.35f, uy), c);
-            else mix3(GOLD_DEEP, GOLD_BOUNCE, smoothstep(-0.35f, -0.95f, uy), c);
-            float fr = 1f - ndv; fr = fr * fr * fr;
+            // 水滴尖：頭頂後上方那一塊（往後 z>1、高 y>7）整條當上半身
+            float py = f.spos[k * 3 + 1], pz = f.spos[k * 3 + 2];
+            float tip = smoothstep(7.0f, 9.0f, py) * smoothstep(1.0f, 3.5f, pz);   // 連尖根下面朝下的那一片也算
+            uy = uy + (Math.max(uy, 0.35f) - uy) * tip;
+            // 流動：沿身體往下慢慢流的彎曲條紋，把顏色帶上下推（下半推得多）
+            float px = f.spos[k * 3];
+            float warp = 0.55f * (float) Math.sin(0.9f * px + 0.7f * pz + 0.6f * time) + 0.45f * (float) Math.sin(1.3f * pz - 0.8f * px - 0.45f * time);
+            float flow = (float) Math.sin(1.15f * py + 1.6f * warp + 1.1f * time);
+            float lower = 1f - smoothstep(-0.1f, 0.5f, uy);
+            uy += (0.05f + 0.15f * lower) * flow * (1f - tip);
+            goldRamp(uy, c);
             float hd = Math.max(0f, nx * H[0] + ny * H[1] + nz * H[2]);
-            float spec = Math.min(1f, (float) Math.pow(hd, 28) + 0.25f * (float) Math.pow(hd, 6));
-            for (int j = 0; j < 3; j++) {
-                float v = c[j];
-                v += (GOLD_RIM[j] - v) * 0.55f * fr;
-                v += (GOLD_SPEC[j] - v) * spec;
-                col[k * 3 + j] = v;
-            }
+            float spec = Math.min(1f, 0.9f * (float) Math.pow(hd, 90));
+            for (int j = 0; j < 3; j++) col[k * 3 + j] = c[j] + (GOLD_SPEC[j] - c[j]) * spec;
         }
         for (int q = 0; q < SHELL.quadCount(); q++)
             for (int v = 0; v < 4; v++) {

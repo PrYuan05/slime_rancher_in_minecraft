@@ -224,9 +224,10 @@ public final class ExtraEntityRenderers {
                 } else if (goldG) {
                     // Gold Gordo：和小 Gold 一樣是不透明的金屬金
                     final float[] goldCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                    final float goldT = state.ageInTicks / 20.0F;   // 液態金流動
                     final int goldLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // SR2 的金史萊姆自己會發光
                     collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                            (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam));
+                            (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam, goldT));
                 } else {
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
