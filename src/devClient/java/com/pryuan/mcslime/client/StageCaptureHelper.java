@@ -6342,7 +6342,7 @@ public final class StageCaptureHelper {
     // 地形 session：Gordo 洞穴「有一面太平的牆」（MCSLIME_CAPTURE_STAGE=gordo_walls）。洞穴型的家各拍外面四方向、洞內四方向，
     // 並量出洞內最大的平面牆（同一平面上的牆面數）和外面筆直的斷崖。MCSLIME_GH_ONLY=honey,angler 只拍那幾個。
     private static final int[] GW_HOMES = {0, 1, 2, 4, 5, 6, 8, 10, 11, 12};
-    private static final int GW_STEP = 1500;
+    private static final int GW_STEP = 1800;
 
     private static void tickStageGordoWalls(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -6390,6 +6390,12 @@ public final class StageCaptureHelper {
             }
             if (local == at + 90 && ghGordo != null) grab(mc, name + "_in_" + side[v] + ".png");
         }
+        // from above: the whole home and the land round it, high over its south side looking down on the Gordo
+        if (local == 1520 && ghGordo != null) {
+            double[] g = ghGordo;
+            rfrAim(server, g[0] - 6, g[1] + 48, g[2] + 22, g[0] - 6, g[1], g[2]);
+        }
+        if (local == 1720 && ghGordo != null) grab(mc, name + "_top.png");
     }
 
     /**
