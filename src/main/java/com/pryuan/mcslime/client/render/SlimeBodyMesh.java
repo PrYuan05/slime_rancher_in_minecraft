@@ -255,9 +255,9 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style SABER = new Style(
                 SABER_TEX,
-                new float[]{0xFF / 255f, 0xF2 / 255f, 0xDF / 255f},
+                new float[]{0xE4 / 255f, 0xB2 / 255f, 0x7A / 255f},   // 暖褐柔光：米白柔光會把額頭洗成 (249,223,187)，SR2 身體是 (200,154,104)
                 new float[]{0x9C / 255f, 0x6F / 255f, 0x44 / 255f},
-                new float[]{0xF4 / 255f, 0xE6 / 255f, 0xCC / 255f},
+                new float[]{0xF0 / 255f, 0xD0 / 255f, 0xA8 / 255f},
                 false,
                 0.96f,
                 Shape.SABER);

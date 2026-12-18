@@ -106,8 +106,8 @@ public final class SlimeTraitMeshes {
     private static final float[] TANG_BUD_LT      = rgb(0xDDF07A);
     private static final float[] SABER_TAN     = rgb(0xD2A26D);
     private static final float[] SABER_BROW    = rgb(0x9C6F44);
-    private static final float[] SABER_TUSK    = rgb(0xF2D4B2);   // SR2 圖示的劍齒是淺棕奶油色 (225,183,145)，不是白色
-    private static final float[] SABER_TUSK_DK = rgb(0xD2AC86);
+    private static final float[] SABER_TUSK    = rgb(0xFACBA1);   // SR2 圖示的劍齒是淺棕奶油色 (225,183,145)，H28 S0.36，不是白色
+    private static final float[] SABER_TUSK_DK = rgb(0xDEA878);
     private static final float[] YOLKY_WHITE   = rgb(0xFFFAEE);   // 蛋白頂面：接近白、微暖（不用純白）
     private static final float[] YOLKY_CREAM   = rgb(0xE9DFCF);   // 蛋白外緣、底面：暖灰陰影
     private static final float[] YOLKY_CORE    = rgb(0xFFE680);
@@ -2552,11 +2552,10 @@ public final class SlimeTraitMeshes {
                                                float[] browCol, float[] skin, float mouthOpen, int light, int overlay, SlimeBodyMesh.Shape shape) {
         // 吻部（使用者：直接照原版）：臉面本身照 SR2 slime_saber 量出來的凸出量隆起（SlimeBodyMesh.saberMuzzle），
         // 拱形上唇脊＋兩邊唇鞘；邊緣高度 0、顏色 = 身體色，往隆起處漸變成深褐吻部色；眼睛和嘴巴的貼花也貼在同一個面上。
-        float[] bump = (browCol != null) ? browCol : SABER_MUZZLE_RGB;
         emitSaberMouth(pose, vc, shellP, shape, mouthOpen, light, overlay);   // 吻部臉面本身是半透明層，另外畫（submitAll 的 2b）
         for (int side : new int[]{-1, 1}) {
             // 劍齒：照 SR2 slime_saber 身體模型上做出來的牙——扁平刀片形，牙根埋在唇鞘底下，從唇鞘下緣長出來
-            emitFlatTusk(pose, vc, shellP, shape, side, lighten(bump, 0.5f), light, overlay);
+            emitFlatTusk(pose, vc, shellP, shape, side, light, overlay);
         }
     }
 
@@ -2636,8 +2635,8 @@ public final class SlimeTraitMeshes {
                 if (a2 > 1e-4f) col = lerp3(col, patch, aP / a2);
                 float a3 = aB + a2 * (1f - aB);
                 if (a3 > 1e-4f) col = lerp3(col, brow, aB / a3);
-                // 身體越往下越暗（貼圖＋果凍底部陰影），臉面是不透明的一層，要跟著往下變暗，下巴的臉斑才不會比旁邊的身體亮
-                C[k] = darken(col, 1f - 0.25f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy));
+                // SR2 整塊臉斑是同一個顏色（審核 v16：下巴越往下越黑，像黑洞），所以只往下暗一點點
+                C[k] = darken(col, 1f - 0.06f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy));
                 A[k] = a3;
             }
         }
@@ -2651,8 +2650,11 @@ public final class SlimeTraitMeshes {
                 float[] p = P[i * (NY + 1) + j];
                 if (n[0] * p[0] + n[1] * (p[1] - 6f) + n[2] * p[2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
                 int k = i * (NY + 1) + j;
+                // 下巴（臉斑在唇線以下那段）朝下，照實際法線打光會越往下越黑；法線往上偏，讓整塊臉斑亮度接近上半
+                float chin = SlimeBodyMesh.smoothstep(0.8f, -1.6f, Y0 + j * ST) * Math.min(1f, A[k] * 1.5f);
+                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.18f * n[1] * (1f - chin));   // 唇緣底下背光（下巴不算）
+                if (chin > 0f) n = SlimeBodyMesh.norm(n[0], n[1] + 0.95f * chin, n[2]);
                 N[k] = n;
-                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.18f * n[1]);   // 唇緣底下背光
             }
         }
         for (int i = 0; i < NX; i++) {
@@ -2699,7 +2701,7 @@ public final class SlimeTraitMeshes {
     }
 
     private static void emitFlatTusk(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                     SlimeBodyMesh.Shape shape, int side, float[] skin, int light, int overlay) {
+                                     SlimeBodyMesh.Shape shape, int side, int light, int overlay) {
         final int NJ = 12, NI = SABER_TUSK_LINE.length;
         float[][][] P = new float[NI][NJ][];
         float[][] C = new float[NI][];
@@ -2721,9 +2723,58 @@ public final class SlimeTraitMeshes {
             }
             C[i] = c;
             float u = i / (NI - 1f);
-            col[i] = i == 0 ? skin : lerp3(lighten(SABER_TUSK, 0.10f), SABER_TUSK_DK, 0.30f * u * u);
+            // 牙根（埋在唇袋裡、被上唇擋住那段）用暖色的深奶油，不用灰白——審核 v16：那段原本是深灰 (96,87,79)
+            col[i] = i == 0 ? SABER_TUSK_DK : lerp3(SABER_TUSK, SABER_TUSK_DK, 0.30f * u * u);
         }
-        emitRingGrid(pose, vc, P, C, col, light, overlay);
+        emitBladeLit(pose, vc, P, C, col, light, overlay, 0.3f);   // 上段亮、往尖端和內緣稍暗，像 SR2 模型的打光
+    }
+
+    /**
+     * 跟 emitRingGrid 一樣的管狀網格（法線朝外），但四邊形照「從外面看逆時針」排，再把打光法線往上偏 upBend。
+     * 遊戲會依四邊形繞向翻轉打光法線（見 SlimeFace.emitLayers 的 litUp），emitRingGrid 排出來的從外面看是順時針，
+     * 所以那邊的打光法線其實是反的（往上偏反而變暗）；劍齒改走這裡。實測正面劍齒中段：emitRingGrid (173,138,108)、
+     * 這裡 upBend 0.3 → (226,181,138)，SR2 圖示 (225,183,145)；upBend 0.9 會整片打到最亮、沒有陰影。
+     * emitRingGrid 本身不動，用它的其他特徵外觀不變。
+     */
+    private static void emitBladeLit(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][] col,
+                                     int light, int overlay, float upBend) {
+        int ni = P.length, nj = P[0].length;
+        float[][][] N = new float[ni][nj][];
+        for (int i = 0; i < ni; i++) {
+            for (int j = 0; j < nj; j++) {
+                float[] u0 = P[Math.max(0, i - 1)][j], u1 = P[Math.min(ni - 1, i + 1)][j];
+                float[] v0 = P[i][(j + nj - 1) % nj], v1 = P[i][(j + 1) % nj];
+                float ux = u1[0] - u0[0], uy = u1[1] - u0[1], uz = u1[2] - u0[2];
+                float vx = v1[0] - v0[0], vy = v1[1] - v0[1], vz = v1[2] - v0[2];
+                float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                float[] out = {P[i][j][0] - C[i][0], P[i][j][1] - C[i][1], P[i][j][2] - C[i][2]};
+                float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                if (l < 1e-5f) {   // 尖端（半徑 0）：沿軸往外
+                    float[] o = i == ni - 1 ? C[Math.max(0, i - 1)] : C[Math.min(ni - 1, i + 1)];
+                    nx = C[i][0] - o[0]; ny = C[i][1] - o[1]; nz = C[i][2] - o[2];
+                } else if (nx * out[0] + ny * out[1] + nz * out[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+                N[i][j] = SlimeBodyMesh.norm(nx, ny, nz);
+            }
+        }
+        for (int i = 0; i < ni - 1; i++) {
+            for (int j = 0; j < nj; j++) {
+                int j1 = (j + 1) % nj;
+                int[][] q = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};
+                float[] a = P[i][j], b = P[i][j1], c = P[i + 1][j1], d = P[i + 1][j];
+                // a→b→c→d 的右手法線 = (c−a)×(d−b)；要朝外（從外面看逆時針），朝內就反過來排
+                float ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2];
+                float fx = d[0] - b[0], fy = d[1] - b[1], fz = d[2] - b[2];
+                float rx = ey * fz - ez * fy, ry = ez * fx - ex * fz, rz = ex * fy - ey * fx;
+                float[] nm = N[i][j];
+                if (rx * nm[0] + ry * nm[1] + rz * nm[2] < 0) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
+                for (int[] k : q) {
+                    float[] p = P[k[0]][k[1]], n0 = N[k[0]][k[1]], cc = col[k[0]];
+                    float[] nn = SlimeBodyMesh.norm(n0[0], n0[1] + upBend, n0[2]);
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
+                }
+            }
+        }
     }
 
     /**
