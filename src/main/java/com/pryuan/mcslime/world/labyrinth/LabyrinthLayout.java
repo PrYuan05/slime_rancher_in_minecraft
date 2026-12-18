@@ -983,6 +983,8 @@ public final class LabyrinthLayout {
         // the block the wall behind is built of (the seat and the pilasters use it: no mixed bricks, user 2026-12-18)
         Mat behind = sample(c.x() - 2 * fx, F + 1, c.z() - 2 * fz);
         Mat brick = solidAt(behind) ? behind : p.wall();
+        // the room the machine stands in stays clear of later plants and vines (a Dream Land vine hung into it)
+        channelGuards.add(new int[]{c.x() - 1, F + 1, c.z() - 1, c.x() + 1, F + 4, c.z() + 1});
         for (int row = -1; row <= 2; row++) {
             for (int lat = -2; lat <= 2; lat++) {
                 int x = c.x() + row * fx + lat * lx, z = c.z() + row * fz + lat * lz;
