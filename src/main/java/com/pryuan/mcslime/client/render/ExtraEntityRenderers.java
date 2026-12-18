@@ -255,6 +255,7 @@ public final class ExtraEntityRenderers {
                 SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
                 SlimeTraitMeshes.nextBodyShape = bodyShape;   // Hunter Gordo：耳朵、尾巴跟著兜帽體型掛（和小 Hunter 一致）
                 SlimeTraitMeshes.nextCamLocal = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);   // Hyper Gordo 火焰面向鏡頭
+                SlimeTraitMeshes.nextCamDistPx = (float) (Math.sqrt(distSq) * 16.0D / Math.max(0.01F, scale));   // Hyper 光環透視修正
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);

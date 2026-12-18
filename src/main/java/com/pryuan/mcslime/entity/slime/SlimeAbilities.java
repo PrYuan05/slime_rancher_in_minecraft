@@ -471,20 +471,8 @@ public final class SlimeAbilities {
         if (left == null) return;
         if (left <= 0) { TORNADO.remove(s); return; }
         TORNADO.put(s, left - 1);
-        double spin = (40 - left) * 0.45D;
         double sc = s.getScale();
-        if (left % 3 == 0) {
-            for (int strand = 0; strand < 2; strand++) {
-                for (int i = 0; i < 5; i++) {
-                    double h = (0.4D + i * 0.95D) * sc;
-                    double a = spin + strand * Math.PI + h * 1.6D;
-                    double r = (0.65D + h * 0.42D) * sc;
-                    double x = s.getX() + Math.cos(a) * r, z = s.getZ() + Math.sin(a) * r;
-                    level.sendParticles(McSlimeParticles.WIND.get(), x, s.getY() + 0.1 + h, z, 0,
-                            -Math.sin(a) * 0.24, 0.09, Math.cos(a) * 0.24, 1.0);
-                }
-            }
-        }
+        // 旋風本體改由 SlimeSkillVisuals 畫半透明漏斗（使用者選的）；這裡不再撒一圈圈方形粒子
         // the funnel lifts: the Dervish rides up its own tornado, nearby creatures get swept round and up
         double base = s.getY();
         Vec3 sv = s.getDeltaMovement();
@@ -1230,7 +1218,7 @@ public final class SlimeAbilities {
             level.addParticle(McSlimeParticles.GLOW.get(), x, y + 0.35 * scale, z, 0, 0, 0);
         }
         if (s.hasSpecies(SlimeSpecies.SHADOW)) {
-            if (r.nextInt(4) == 0) {
+            if (false && r.nextInt(10) == 0) {   // 審核 P1「頭上方塊像素團」：WISP 貼圖是 0.2 格的方塊像素煙 → 先不噴（待使用者確認）
                 level.addParticle(McSlimeParticles.WISP.get(), x + (r.nextDouble() - 0.5) * w * 2.2, y + r.nextDouble() * 0.7 * scale,
                         z + (r.nextDouble() - 0.5) * w * 2.2, 0, 0.012, 0);
             }
@@ -1246,14 +1234,7 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.TANGLE) && r.nextInt(45) == 0) {
             level.addParticle(McSlimeParticles.PETAL.get(), x, top + 0.1, z, (r.nextDouble() - 0.5) * 0.05, 0.02, (r.nextDouble() - 0.5) * 0.05);
         }
-        if (s.hasSpecies(SlimeSpecies.DERVISH) && s.tickCount % 2 == 0) {
-            // light ambient breeze swirl around its base
-            double a = (s.tickCount * 0.55D) % (Math.PI * 2);
-            double h = r.nextDouble() * 0.85D * scale;
-            double rad = w * (1.6D + h * 1.2D);
-            level.addParticle(McSlimeParticles.WIND.get(), x + Math.cos(a) * rad, y + 0.08 + h, z + Math.sin(a) * rad,
-                    -Math.sin(a) * 0.09, 0.035, Math.cos(a) * 0.09);
-        }
+        // Dervish 腳下的小旋風改成 SlimeSkillVisuals 的半透明漏斗（使用者：散落的方形粒子不像旋風）
         if (s.hasSpecies(SlimeSpecies.QUANTUM) && r.nextInt(10) == 0) {
             level.addParticle(McSlimeParticles.QUANTUM.get(), x + (r.nextDouble() - 0.5) * w * 2.4, y + r.nextDouble() * scale,
                     z + (r.nextDouble() - 0.5) * w * 2.4, 0, 0, 0);
@@ -1261,11 +1242,11 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.SLOOMBER) && s.getExpression() == SlimeExpression.SLEEPING && r.nextInt(25) == 0) {
             level.addParticle(McSlimeParticles.DREAM.get(), x + 0.2 * scale, top + 0.1, z, 0, 0.012, 0);
         }
-        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && r.nextInt(3) == 0) {
-            // fluffy cloud wisps puffing out from between the cloud balls around its base
-            double a = r.nextDouble() * Math.PI * 2, rad = w * (1.5D + r.nextDouble() * 1.1D);
-            level.addParticle(McSlimeParticles.CLOUD.get(), x + Math.cos(a) * rad, y + (0.05D + r.nextDouble() * 0.22D) * scale, z + Math.sin(a) * rad,
-                    Math.cos(a) * 0.004, 0.004 + r.nextDouble() * 0.004, Math.sin(a) * 0.004);
+        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && r.nextInt(9) == 0) {
+            // 審核 P1：0.3～0.5 格的模糊方塊雲粒 → SR2 是身體旁邊零星的小星芒
+            double a = r.nextDouble() * Math.PI * 2, rad = w * (1.7D + r.nextDouble() * 0.6D);   // 離身體遠一點，不落在臉上
+            level.addParticle(McSlimeParticles.CRYSTAL_GLINT.get(), x + Math.cos(a) * rad, y + (0.25D + r.nextDouble() * 0.6D) * scale, z + Math.sin(a) * rad,
+                    0, 0.006, 0);
         }
         if (s.hasSpecies(SlimeSpecies.HONEY) && r.nextInt(30) == 0) {
             level.addParticle(McSlimeParticles.HONEY_DRIP.get(), x + (r.nextDouble() - 0.5) * w * 1.6, y + 0.3 * scale,

@@ -232,6 +232,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Twin pink + blue side by side
             } else if ("trait_stone".equals(CAPTURE_STAGE)) {
@@ -240,6 +242,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: jelly body + attachments (jump, land, rebound; low ceiling + wall)
             } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Tangle vine grabs a far chicken, then a far plort
+            } else if ("trait_spin".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: flicker check, camera circles one slime (MCSLIME_SPIN_SPECIES)
+            } else if ("trait_whirl".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Dervish whirl skill, big tornado funnel
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -462,6 +468,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
+            tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
             tickStageTraitTwin(mc, server, t);
         } else if ("trait_stone".equals(CAPTURE_STAGE)) {
@@ -470,6 +478,12 @@ public final class StageCaptureHelper {
             tickStageTraitJelly(mc, server, t);
         } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
             tickStageTraitTangle(mc, server, t);
+        } else if ("trait_spin".equals(CAPTURE_STAGE)) {
+            if (t == 18) setTime(server, 6000);
+            String sp = System.getenv().getOrDefault("MCSLIME_SPIN_SPECIES", "tangle");
+            if (t >= 20) tickSpin(mc, server, t - 20 + 220, com.pryuan.mcslime.slime.SlimeSpecies.valueOf(sp.toUpperCase(java.util.Locale.ROOT)), sp);
+        } else if ("trait_whirl".equals(CAPTURE_STAGE)) {
+            tickStageTraitWhirl(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -2645,14 +2659,21 @@ public final class StageCaptureHelper {
             setCamera(server, 0.3, gy + 0.6, 8.2, 180.0F, 6.0F);
         } else if ((t > 20 && t <= 110 || t > 120 && t <= 210) && t % 3 == 0) {
             grab(mc, String.format("tangle_%s_%03d.png", t < 120 ? "a" : "b", t < 120 ? t - 20 : t - 120));
-        } else if (t == 220) {
-            // 閃爍檢查：一隻靜止的 Tangle，相機繞一圈（近 2.6 格、遠 8 格），每個角度連拍 3 張
+        } else if (t >= 220) {
+            tickSpin(mc, server, t, com.pryuan.mcslime.slime.SlimeSpecies.TANGLE, "tangle");
+        }
+    }
+
+    /** 閃爍檢查（t 從 220 起）：一隻靜止的史萊姆，相機繞一圈（近 2.4 格、遠 8 格），每個角度連拍 3 張 <name>_spin_<near|far>_<角度>_<k>.png。 */
+    private static void tickSpin(Minecraft mc, IntegratedServer server, int t, com.pryuan.mcslime.slime.SlimeSpecies species, String name) {
+        double gy = groundY;
+        if (t == 220) {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 var box = new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40);
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) e.discard();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
-                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(species).create(lv, EntitySpawnReason.COMMAND);
                 if (s == null) return;
                 s.setNoAi(true);
                 s.setHunger(0);
@@ -2665,7 +2686,7 @@ public final class StageCaptureHelper {
             float yaw = (k % 6) * 60.0F + 15.0F;
             double d = far ? 8.0 : 2.4, eye = far ? 2.6 : 1.9;   // setCamera 放的是腳，眼睛再高 1.62
             if (ph == 0) setCamera(server, Math.sin(Math.toRadians(yaw)) * d, gy + eye - 1.62, -Math.cos(Math.toRadians(yaw)) * d, yaw, far ? 12.0F : 24.0F);
-            else if (ph >= 4 && ph <= 6) grab(mc, String.format("tangle_spin_%s_%03d_%d.png", far ? "far" : "near", (int) yaw, ph - 4));
+            else if (ph >= 4 && ph <= 6) grab(mc, String.format("%s_spin_%s_%03d_%d.png", name, far ? "far" : "near", (int) yaw, ph - 4));
         } else if (t == 330) {
             mc.stop();
         }
@@ -11505,6 +11526,143 @@ public final class StageCaptureHelper {
         if (local == 280 && cam != null) grab(mc, "er_" + (slot + 1) + "_" + tg[1] + "_wide.png");
     }
 
+    // 外觀審核 session：閃爍（z-fighting）檢查（MCSLIME_CAPTURE_STAGE=trait_flicker；MCSLIME_AUDIT_ONLY=hyper,gold 指定物種，預設 pink；
+    // MCSLIME_FLICKER_KINDS=slime,largo,gordo 指定形態，預設 slime；Largo 配 Pink，Pink 自己配 Tabby；
+    // control 是對照組：兩個側面重疊的方塊，一定會閃，用來確認工具抓得到）。
+    // 每隻繞一圈：12 個方位（每 30°，0 = 正面）× 平視 8°／俯視 35° × 近距離／約 8 格，每個機位連拍 3 張（隔 1 tick），
+    // 鏡頭位置不動、每張之間只轉 0.15°，重疊的面在這麼小的角度差裡就會換色。粒子每 tick 清掉，表情固定平常，
+    // 拍的時候 /tick freeze（身體呼吸、光環、流金這些跟 tick 走的動畫停住；眨眼跟真實時間走，偶爾會被拍到）。
+    // 檔名 flicker_<物種>_<形態>_<near|far>_p<俯角>_y<方位>_f<0..2>.png；分析用 docs/collab/slime_look/review/tools/flicker_check.py。
+    private static final int FLK_YAWS = 12, FLK_POSE = 10, FLK_WARM = 40;
+    private static final float[] FLK_PITCH = {8.0F, 35.0F};
+    private static final float FLK_NUDGE = 0.15F;
+    private static volatile double flkW = 0.75, flkH = 0.75;
+
+    private static void tickStageTraitFlicker(Minecraft mc, IntegratedServer server, int t) {
+        mc.particleEngine.clearParticles();
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        java.util.List<String> want = java.util.Arrays.asList((only == null || only.isBlank() ? "pink" : only).split(","));
+        var all = java.util.Arrays.stream(allSp).filter(x -> want.contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
+        String ke = System.getenv("MCSLIME_FLICKER_KINDS");
+        String[] kinds = (ke == null || ke.isBlank() ? "slime" : ke).split(",");
+        final int poses = FLK_YAWS * FLK_PITCH.length * 2, per = FLK_WARM + poses * FLK_POSE, T0 = 120;
+        if (t == 18) {
+            mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
+            setTime(server, 6000);
+            setCamera(server, 3.0, groundY - 0.75, -0.7, 90.0F, 8.0F);   // 和 trait_look 一樣先轉一圈讓遠處地形載完
+        } else if (t == 50) {
+            setCamera(server, 0.0, groundY - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 80) {
+            setCamera(server, 1.5, groundY - 0.55, 1.5, 135.0F, 20.0F);
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / per, ph = (t - T0) % per;
+        int total = all.length * kinds.length;
+        if (idx >= total) {
+            if (idx == total && ph == 0) { flkTick(server, "unfreeze"); mc.stop(); }
+            return;
+        }
+        final var sp = all[idx / kinds.length];
+        final String kind = kinds[idx % kinds.length].trim();
+        final double gy = groundY;
+        if (ph > 2) server.execute(() -> {
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.NEUTRAL) e.setExpression(SlimeExpression.NEUTRAL);
+        });
+        if (ph == 0) {
+            flkTick(server, "unfreeze");
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                server.getCommands().performPrefixedCommand(src, "kill @e[type=minecraft:block_display,tag=flk]");
+                if ("control".equals(kind)) {   // 對照組：兩個方塊的側面在同一平面上重疊（頂點不同），一定會閃，用來確認這套拍法抓得到
+                    String tf = ",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.5f,%sf,-0.5f],scale:[1f,%sf,1f]}}";
+                    String head = "summon minecraft:block_display 0 " + gy + " 0 {Tags:[\"flk\"],block_state:\"minecraft:";
+                    server.getCommands().performPrefixedCommand(src, head + "red_wool\"" + String.format(tf, "0", "1"));
+                    server.getCommands().performPrefixedCommand(src, head + "light_blue_wool\"" + String.format(tf, "0.25", "0.5"));
+                    flkW = 1.0; flkH = 1.0;
+                    McSlimeMod.LOGGER.info("[StageCapture] flicker control: {} block displays", lv.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(-2, gy - 1, -2, 2, gy + 2, 2)).size());
+                    return;
+                }
+                net.minecraft.world.entity.Mob m;
+                if ("largo".equals(kind)) {
+                    var lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                    if (lg != null) { lg.setSpecies(sp); lg.setSecondarySpecies(sp == P ? com.pryuan.mcslime.slime.SlimeSpecies.TABBY : P); lg.setExpression(SlimeExpression.NEUTRAL); }
+                    m = lg;
+                } else if ("gordo".equals(kind)) {
+                    var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (g != null) { g.setSpecies(sp); g.setFedCount(0); }
+                    m = g;
+                } else {
+                    var s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
+                    if (s != null) s.setExpression(SlimeExpression.NEUTRAL);
+                    m = s;
+                }
+                if (m == null) return;
+                m.setPos(0.0, gy, 0.0);
+                m.setNoAi(true);
+                m.setYRot(0.0F); m.setYBodyRot(0.0F); m.setYHeadRot(0.0F);
+                lv.addFreshEntity(m);
+                flkW = m.getBbWidth(); flkH = m.getBbHeight();
+                McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: bb {} x {}", sp.getId(), kind, flkW, flkH);
+            });
+        }
+        if (ph == 20 && !"control".equals(kind)) server.execute(() -> {   // 體型（Attributes.SCALE）生出來後幾 tick 才套上，這時再量一次
+            for (var e : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-3, gy - 1, -3, 3, gy + 6, 3))) {
+                e.refreshDimensions();   // 預設的 SCALE 不會自己觸發重算碰撞箱
+                flkW = e.getBbWidth(); flkH = e.getBbHeight();
+                McSlimeMod.LOGGER.info("[StageCapture] flicker {} {}: size {} x {}", sp.getId(), kind, flkW, flkH);
+            }
+        });
+        int q = ph - FLK_WARM;
+        if (q == -10) flkTick(server, "freeze");   // 身體呼吸、光環、流金都停住，連拍之間只剩鏡頭在轉
+        if (q == -6) flkPose(server, gy, 0, 0);
+        if (q < 0) return;
+        int pose = q / FLK_POSE, k = q % FLK_POSE;
+        if (k == 5 && mc.player != null) {   // f0 前在本機再把鏡頭擺一次：伺服器傳送偶爾晚到，第一張會歪
+            double[] c = flkCam(gy, pose);
+            mc.player.snapTo(c[0], c[1], c[2], (float) c[3], (float) c[4]);
+            mc.player.setOldPosAndRot();
+        } else if (k >= 6 && k <= 8) {   // 三張隔 1 tick：身體照真實時間的輕微呼吸在 0.05 秒裡幾乎不動
+            int f = k - 6;
+            int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
+            grab(mc, String.format("flicker_%s_%s_%s_p%02d_y%03d_f%d.png", sp.getId(), kind, di == 0 ? "near" : "far",
+                    (int) FLK_PITCH[pi], yi * 360 / FLK_YAWS, f));
+            if (f < 2 && mc.player != null) {   // 在本機直接轉頭，下一格畫面就是新角度（走伺服器傳送要多等好幾 tick）
+                float y = 180.0F + yi * 360.0F / FLK_YAWS + (f + 1) * FLK_NUDGE;
+                mc.player.setYRot(y); mc.player.yRotO = y;
+                mc.player.setXRot(FLK_PITCH[pi]); mc.player.xRotO = FLK_PITCH[pi];
+            }
+        } else if (k == 9 && pose + 1 < poses) {
+            flkPose(server, gy, pose + 1, 0);
+        }
+    }
+
+    private static void flkTick(IntegratedServer server, String mode) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick " + mode));
+    }
+
+    /** Puts the camera for flicker pose {@code pose}, nudge {@code n}: the eye stays put, only the view turns by n × FLK_NUDGE degrees. */
+    private static void flkPose(IntegratedServer server, double gy, int pose, int n) {
+        double[] c = flkCam(gy, pose);
+        setCamera(server, c[0], c[1], c[2], (float) c[3] + n * FLK_NUDGE, (float) c[4]);
+    }
+
+    /** Feet x, y, z, yaw, pitch for flicker pose {@code pose}: the eye looks at the middle of the entity's box. */
+    private static double[] flkCam(double gy, int pose) {
+        int di = pose / (FLK_YAWS * FLK_PITCH.length), pi = (pose / FLK_YAWS) % FLK_PITCH.length, yi = pose % FLK_YAWS;
+        float yaw = 180.0F + yi * 360.0F / FLK_YAWS, pitch = FLK_PITCH[pi];
+        double w = flkW, h = flkH;
+        double dist = di == 0 ? Math.max(2.2, 1.0 + 2.0 * Math.max(w, h)) : 8.0 + 0.5 * Math.max(w, h);
+        double yr = Math.toRadians(yaw), pr = Math.toRadians(pitch);
+        double lx = -Math.sin(yr) * Math.cos(pr), ly = -Math.sin(pr), lz = Math.cos(yr) * Math.cos(pr);
+        double tx = 0.0, ty = gy + 0.5 * h, tz = 0.0;
+        return new double[] {tx - dist * lx, ty - dist * ly - 1.62, tz - dist * lz, yaw, pitch};
+    }
+
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
         server.execute(() -> {
             if (server.getPlayerList().getPlayers().isEmpty()) return;
@@ -13665,4 +13823,36 @@ public final class StageCaptureHelper {
     }
 
     private static boolean statueHintLogged;
+
+    /**
+     * 材質 session：Dervish 旋風技能的大漏斗（平常拍不到，要觸發 SlimeAbilities.dervishWhirl）。
+     * 正面、斜前、側面各觸發一次，每次在漏斗出現後拍 3 格（間隔 6 tick），也順便看腳下小旋風在技能前後的樣子。
+     * 檔名 whirl_<front|q34|side>_<0..2>.png，外加觸發前一張 whirl_<角度>_idle.png。
+     */
+    private static void tickStageTraitWhirl(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+        } else if (t == 30) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.DERVISH), 0.0, gy, 0.0, SlimeExpression.NEUTRAL);
+            });
+        }
+        String[] names = {"front", "q34", "side"};
+        double[][] cams = {{0.0, 6.5, 180.0}, {4.6, 4.6, 135.0}, {6.5, 0.0, 90.0}};
+        for (int k = 0; k < 3; k++) {
+            int f = 80 + k * 90;
+            if (t == f - 20) setCamera(server, cams[k][0], gy - 0.1, cams[k][1], (float) cams[k][2], 4.0F);
+            else if (t == f - 4) grab(mc, "whirl_" + names[k] + "_idle.png");
+            else if (t == f) server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                    com.pryuan.mcslime.entity.slime.SlimeAbilities.dervishWhirl(e, lv);
+            });
+            else if (t == f + 8 || t == f + 14 || t == f + 20) grab(mc, "whirl_" + names[k] + "_" + (t - f - 8) / 6 + ".png");
+        }
+        if (t == 80 + 3 * 90) mc.stop();
+    }
 }

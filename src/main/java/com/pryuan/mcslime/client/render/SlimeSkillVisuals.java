@@ -43,7 +43,7 @@ public final class SlimeSkillVisuals {
         int overlay = OverlayTexture.NO_OVERLAY;
 
         // 1. Rad Slime: flicker-free single-sided outward translucent green radiation dome
-        if (has(st, SlimeSpecies.RAD)) {
+        if (false && has(st, SlimeSpecies.RAD)) {   // 審核 r2 P1「側面、背面、頂視約 2 倍寬的淡綠圓罩」＝這顆 0.82 格硬邊球；光暈改由 SlimeTraitMeshes.emitRadAuraShell 負責
             float pulse = 1.0F + 0.06F * Mth.sin(animSec * 3.6F);
             float rad = 0.82F * scale * pulse;   // hugs the body like the wiki's halo (was 1.55: a huge dome)
             float alpha = 0.13F + 0.03F * Mth.sin(animSec * 4.2F);
@@ -102,12 +102,23 @@ public final class SlimeSkillVisuals {
             poseStack.popPose();
         }
 
+        // 6a. Dervish 腳下的小旋風（使用者選「半透明旋轉漏斗」；第二輪：「看起來是一圈淺灰色底座」→ 要看得出風在轉）：
+        //     照 SR2 宣傳圖的旋風——白色半透明、一條條分開的螺旋風帶，帶與帶之間全透明；仍是同一張面（不和身體、不和自己交錯）。
+        //     比身體寬 0.07 格以上；旋風技能放出來時由 6 的大漏斗接手。
+        if (has(st, SlimeSpecies.DERVISH) && st.skillDervish <= 0.01F) {
+            // r3～r5 實拍：半透明面會寫深度，前面幾乎透明的四邊形把後面的風帶擋成方格狀的階梯 → 改加法、不寫深度（eyes）
+            collector.order(15).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitSwirlFunnel(pose, vc, 8, 36, 0.02F * scale, 0.30F * scale,
+                            0.53F * scale, 0.65F * scale, 0.0F, animSec * 9.0F, 3.2F, 3,
+                            0.62F, 0.0F, 1.0F, fullBright, overlay));
+        }
+
         // 6. Dervish Tornado: 3D multi-ring translucent swirling wind funnel rising 3.4 blocks
         if (st.skillDervish > 0.01F) {
             float life01 = 1.0F - Mth.clamp(st.skillDervish / 42.0F, 0.0F, 1.0F);
             float env = life01 < 0.2F ? (life01 / 0.2F) : (life01 > 0.75F ? (1.0F - life01) / 0.25F : 1.0F);
             poseStack.pushPose();
-            collector.order(16).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+            collector.order(16).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),   // 同上：不寫深度，消掉階梯鋸齒
                     (pose, vc) -> emitTornadoFunnel(pose, vc, scale, animSec, env, fullBright, overlay));
             poseStack.popPose();
         }
@@ -243,55 +254,56 @@ public final class SlimeSkillVisuals {
         }
     }
 
+    /**
+     * 旋風技能的大漏斗：從腳下往上 3 格、底窄頂寬（底 0.5、頂 2.3 格），只有一層面（舊版另外三條風帶會和晃動的漏斗面交錯、閃爍），
+     * 風的螺旋紋用頂點透明度畫在同一層面上；上半段跟著時間左右晃。
+     */
     private static void emitTornadoFunnel(PoseStack.Pose pose, VertexConsumer vc, float scale, float animSec,
                                           float env, int light, int overlay) {
-        // 1. Continuous curved tapered vortex funnel (hue-shifted lavender-violet base -> luminous pale violet-white top)
-        final int levels = 10, segs = 18;
-        for (int k = 0; k < levels; k++) {
-            float f0 = k / (float) levels;
-            float f1 = (k + 1) / (float) levels;
-            float y0 = (0.14F + f0 * 4.65F) * scale;
-            float y1 = (0.14F + f1 * 4.65F) * scale;
-            // Curved trumpet-funnel profile (narrow spinning ankle, wide swirling crown)
-            float r0 = (0.44F + 1.95F * f0 * f0 + 0.25F * f0) * scale;
-            float r1 = (0.44F + 1.95F * f1 * f1 + 0.25F * f1) * scale;
-            float wx0 = 0.14F * scale * Mth.sin(animSec * 5.2F - f0 * 4.2F);
-            float wz0 = 0.14F * scale * Mth.cos(animSec * 4.6F - f0 * 4.2F);
-            float wx1 = 0.14F * scale * Mth.sin(animSec * 5.2F - f1 * 4.2F);
-            float wz1 = 0.14F * scale * Mth.cos(animSec * 4.6F - f1 * 4.2F);
-            float spin0 = animSec * 8.5F + f0 * 3.8F;
-            float spin1 = animSec * 8.5F + f1 * 3.8F;
-            float cr = 0.68F + 0.24F * f0, cg = 0.56F + 0.34F * f0, cb = 0.88F + 0.12F * f0;
-            float alpha = (0.28F * Mth.sin(f0 * Mth.PI * 0.85F + 0.15F)) * env;
-            if (alpha <= 0.005F) continue;
-            for (int i = 0; i < segs; i++) {
-                float a0 = (i / (float) segs) * Mth.TWO_PI;
-                float a1 = ((i + 1) / (float) segs) * Mth.TWO_PI;
-                float x00 = wx0 + Mth.cos(a0 + spin0) * r0, z00 = wz0 + Mth.sin(a0 + spin0) * r0;
-                float x10 = wx0 + Mth.cos(a1 + spin0) * r0, z10 = wz0 + Mth.sin(a1 + spin0) * r0;
-                float x11 = wx1 + Mth.cos(a1 + spin1) * r1, z11 = wz1 + Mth.sin(a1 + spin1) * r1;
-                float x01 = wx1 + Mth.cos(a0 + spin1) * r1, z01 = wz1 + Mth.sin(a0 + spin1) * r1;
-                quad(pose, vc, x00, y0, z00, x01, y1, z01, x11, y1, z11, x10, y0, z10, cr, cg, cb, alpha, light, overlay);
+        emitSwirlFunnel(pose, vc, 28, 96, 0.04F * scale, 3.0F * scale, 0.50F * scale, 2.30F * scale,
+                0.16F * scale, animSec * 11.0F, 6.0F, 4, 0.58F, 0.03F, env, light, overlay);
+    }
+
+    /**
+     * 半透明旋轉漏斗（RenderTypes.entityTranslucentCull，只畫朝外的一面，自己不會疊兩層）：
+     * 高 y0→y1、半徑 r0→r1（往上用平方曲線張開），上半段依 wobble 晃動；
+     * 透明度沿 bands 條螺旋紋在 aMin～aMax 之間變化（spin 轉動、twist 是從底到頂扭幾弧度），上下兩端淡出。
+     * 顏色從底部淡紫往上變成淡紫白。
+     */
+    static void emitSwirlFunnel(PoseStack.Pose pose, VertexConsumer vc, int levels, int segs, float y0, float y1,
+                                float r0, float r1, float wobble, float spin, float twist, int bands,
+                                float aMax, float aMin, float env, int light, int overlay) {
+        if (env <= 0.005F) return;
+        float animT = spin / 11.0F;
+        float[][][] P = new float[levels + 1][segs + 1][];
+        float[][][] C = new float[levels + 1][segs + 1][];
+        for (int k = 0; k <= levels; k++) {
+            float f = k / (float) levels;
+            float y = y0 + (y1 - y0) * f;
+            float r = r0 + (r1 - r0) * f * f;
+            float w = wobble * f;
+            float wx = w * Mth.sin(animT * 5.2F - f * 4.2F), wz = w * Mth.cos(animT * 4.6F - f * 4.2F);
+            float edge = Math.min(1.0F, Math.min(f / 0.2F, (1.0F - f) / 0.25F));   // 上下兩端淡出
+            float cr = 0.90F + 0.06F * f, cg = 0.90F + 0.07F * f, cb = 0.98F + 0.02F * f;   // 審核 r1：SR2 旋風是白色，不是淡藍玻璃
+            for (int i = 0; i <= segs; i++) {
+                float a = i / (float) segs * Mth.TWO_PI;
+                P[k][i] = new float[]{wx + Mth.cos(a) * r, y, wz + Mth.sin(a) * r};
+                float band = 0.5F + 0.5F * Mth.sin(bands * a - spin + f * twist);
+                // 審核 r1「帶幾乎看不到」→ 細帶、帶間透明。r3/r4 實拍：clamp 門檻讓 alpha 在頂點之間硬切，邊緣是階梯鋸齒 → 改平滑的 6 次方
+                band = band * band; band = band * band * band;
+                float alpha = aMax * band * edge * env;                          // 帶間 alpha 0（不再用 aMin 鋪底）
+                float wh = 0.80F * band * band;                                  // 風帶中線偏白（SR2 旋風是白色）
+                C[k][i] = new float[]{cr + (1.0F - cr) * wh, cg + (1.0F - cg) * wh, cb + (1.0F - cb) * wh, Math.max(0.0F, alpha)};
             }
         }
-        // 2. Three high-speed helical wind ribbons spiraling upward around the funnel
-        for (int rib = 0; rib < 3; rib++) {
-            float baseAng = animSec * 10.5F + rib * (Mth.TWO_PI / 3.0F);
-            final int steps = 16;
-            for (int s = 0; s < steps; s++) {
-                float u0 = s / (float) steps, u1 = (s + 1) / (float) steps;
-                float a0 = baseAng + u0 * Mth.TWO_PI * 1.65F;
-                float a1 = baseAng + u1 * Mth.TWO_PI * 1.65F;
-                float r0 = (0.50F + 2.02F * u0 * u0 + 0.25F * u0) * scale;
-                float r1 = (0.50F + 2.02F * u1 * u1 + 0.25F * u1) * scale;
-                float y0 = (0.18F + u0 * 4.55F) * scale;
-                float y1 = (0.18F + u1 * 4.55F) * scale;
-                float bw = (0.16F + 0.10F * u0) * scale;
-                float fade = Mth.sin(u0 * Mth.PI) * env;
-                float x0 = Mth.cos(a0) * r0, z0 = Mth.sin(a0) * r0;
-                float x1 = Mth.cos(a1) * r1, z1 = Mth.sin(a1) * r1;
-                quad(pose, vc, x0, y0, z0, x0, y0 + bw, z0, x1, y1 + bw, z1, x1, y1, z1,
-                        0.90F, 0.86F, 1.0F, 0.44F * fade, light, overlay);
+        for (int k = 0; k < levels; k++) {
+            for (int i = 0; i < segs; i++) {
+                float[][] q = {P[k][i], P[k + 1][i], P[k + 1][i + 1], P[k][i + 1]};
+                float[][] c = {C[k][i], C[k + 1][i], C[k + 1][i + 1], C[k][i + 1]};
+                if (c[0][3] + c[1][3] + c[2][3] + c[3][3] < 0.01F) continue;
+                for (int v = 0; v < 4; v++)
+                    vc.addVertex(pose, q[v][0], q[v][1], q[v][2]).setColor(c[v][0], c[v][1], c[v][2], c[v][3])
+                      .setUv(0.5F, 0.5F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
             }
         }
     }

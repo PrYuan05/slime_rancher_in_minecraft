@@ -80,8 +80,8 @@ public final class SlimeFace {
     public static final class Palette {
         static final int FRAME = 0, CORE = 1, PALE = 2, RING = 3, RING2 = 4, MOUTH = 5, SHADE = 6;
         static final int PINK_BODY   = 0xFF2F78;
-        static final int HONEY_BODY    = 0xFFA512;
-        static final int PUDDLE_BODY   = 0x38B8FF;
+        static final int HONEY_BODY    = 0xC6721E;   // SR2 圖示琥珀橘 (198,114,30)
+        static final int PUDDLE_BODY   = 0x1898C8;   // SR2 圖示 (24,152,200)
         static final int TARR_BODY     = 0x5C18A8;
         static final int TABBY_BODY    = 0xA5ACAD;
         static final int ROCK_BODY     = 0x2F5CCD;
@@ -105,7 +105,7 @@ public final class SlimeFace {
         static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
         static final int SHADOW_BODY   = 0x1C162C;
-        static final int HYPER_BODY    = 0xFFA020;
+        static final int HYPER_BODY    = 0xFE5A2C;   // 審核第三輪（使用者：「改紅橘」）：SR2 實機 (253,76,42)～卡片 (255,110,35)
         static final int GOLD_BODY     = 0xF0A81A;
         static final int LUCKY_BODY    = 0xCACBCF;
 
@@ -189,7 +189,7 @@ public final class SlimeFace {
         public static final Palette SHADOW = create(
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
-                HYPER_BODY, rgb(0x161012), rgb(0xD8283A), rgb(0x8A1C0E), rgb(0xE8283A), rgb(0xFFE84A))
+                HYPER_BODY, rgb(0x7E5614), rgb(0xD8283A), rgb(0x8A1C0E), rgb(0xE8283A), rgb(0xFFE84A))
                 .withLine(rgb(0x8A1C0E));   // 眼睛近黑（亮橘鏡片上要一眼看得到）；嘴線照 SR2 實機特寫的深紅褐 (138,28,13)
         /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
         public static final Palette GOLD = create(

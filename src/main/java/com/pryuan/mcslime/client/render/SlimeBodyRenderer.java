@@ -28,6 +28,8 @@ import java.util.WeakHashMap;
 public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer<T, CubeSlimeRenderState> {
     /** Hyper 的眼睛往外推多少格才會在墨鏡鏡片前面（鏡片離身體 0.55，身體在那一帶比靜止球面再凹一點）。 */
     private static final float HYPER_EYE_LIFT = 0.9F;
+    /** Hyper 身體法線往上偏的量（1.0：朝下的面也接近側面的亮度）。 */
+    private static final float HYPER_BODY_UP = 1.0F;
 
     private static final class ClientAnimHolder {
         final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
@@ -474,12 +476,20 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
                     ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
+            // Hyper（不是 Largo）：全身都亮（審核第三輪：SR2 實機上下亮度都 ≥ 0.98），法線往上偏，下半不被方向打光壓暗
+            final boolean hyperBright = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER && state.secondarySpecies == null;
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(coreTex),
-                    (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
+                    (pose, vc) -> {
+                        if (hyperBright) SlimeBodyMesh.emitCoreLit(pose, vc, frame, coreLight, overlay, HYPER_BODY_UP);
+                        else SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay);
+                    });
 
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
-                    (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+                    (pose, vc) -> {
+                        if (hyperBright) SlimeBodyMesh.emitShellLit(pose, vc, frame, bodyLight, overlay, HYPER_BODY_UP);
+                        else SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay);
+                    });
             }
             if (mosaicCoat) {
                 // Mosaic 當 Largo 副種族：主種族身體表面貼一層虹彩磁磚花紋（貼著圓滑外殼，主體大小不變）
@@ -511,9 +521,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) {
                 final float auraT = state.ageInTicks / 20.0F;
-                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+                // 審核 r1/r2：調淡之後低模殼的稜角還是看得到 → 不畫（SR2 原作特效沒有參考，待使用者確認）
+                if (false) collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitUnstableAura(pose, vc, frame, bodyLight, overlay, auraT,
-                                0x6A / 255f, 0x70 / 255f, 0x80 / 255f, 0.85F));
+                                0x3A / 255f, 0x44 / 255f, 0x58 / 255f, 0.30F));   // 審核 P1「身體外灰色有稜角的半透明殼」：變深變淡（原 6A7080 ×0.85）
             }
 
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
@@ -557,9 +568,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
             SlimeTraitMeshes.nextFireOut = state.fireOut;
             SlimeTraitMeshes.nextTangleBud = state.tangleBud;
+            SlimeTraitMeshes.nextTwinBlend = state.twinBlend;   // Twin 衛星球跟著粉↔藍變色
             SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
             SlimeTraitMeshes.nextBodyShape = bodyShape;
             SlimeTraitMeshes.nextCamLocal = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);   // Hyper 火焰面向鏡頭
+            SlimeTraitMeshes.nextCamDistPx = (float) (Math.sqrt(distSq) * 16.0D / Math.max(0.01F, scale));   // Hyper 光環透視修正
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);

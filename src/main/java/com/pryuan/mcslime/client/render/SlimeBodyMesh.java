@@ -71,7 +71,7 @@ public final class SlimeBodyMesh {
 
         public static final Style PINK = new Style(
                 PINK_TEX,
-                new float[]{0xFF / 255f, 0xE0 / 255f, 0xEC / 255f},
+                new float[]{0xF8 / 255f, 0xA8 / 255f, 0xC8 / 255f},   // 審核 r1 P2「頭頂洗白 25%」：柔光改粉（原 FFE0EC）
                 new float[]{0xFF / 255f, 0xA6 / 255f, 0xC6 / 255f},
                 new float[]{0xFF / 255f, 0x86 / 255f, 0xB4 / 255f},
                 false,
@@ -87,8 +87,8 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style HONEY = new Style(
                 HONEY_TEX,
-                new float[]{0xFF / 255f, 0xF4 / 255f, 0xA8 / 255f},
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x58 / 255f},
+                new float[]{0xFF / 255f, 0xD8 / 255f, 0x90 / 255f},   // 使用者：「照 SR2 的蜂蜜感」：琥珀橘身體 (198,114,30)、邊緣亮金黃 (246,174,30)
+                new float[]{0xF6 / 255f, 0xAE / 255f, 0x1E / 255f},
                 new float[]{0xFF / 255f, 0xD6 / 255f, 0x48 / 255f},
                 true,
                 1.25f,
@@ -103,11 +103,11 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style PUDDLE = new Style(
                 PUDDLE_TEX,
-                new float[]{0x8A / 255f, 0xF2 / 255f, 0xFF / 255f},
-                new float[]{0x4C / 255f, 0xD8 / 255f, 0xFF / 255f},
-                new float[]{0x5C / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0x60 / 255f, 0xC8 / 255f, 0xF0 / 255f},   // 審核 r3「整隻同一個藍、沒有高光」：頂部稍亮＋×1.02 打開小白高光點（gloss 幾乎不增）。審核 r1 中段 S0.36 → 和身體同飽和。使用者「Puddle的柔光也一起修」：柔光層蓋滿整個圓頂（和 Fire 一樣），淡色 9CE4FF 把 SR2 藍 (24,152,200) 洗淡；改成只比身體亮一點的藍
+                new float[]{0x38 / 255f, 0xD8 / 255f, 0xF8 / 255f},   // 底緣反光：SR2 亮邊 (56,216,248)
+                new float[]{0x38 / 255f, 0xC8 / 255f, 0xF8 / 255f},
                 false,
-                1.18f,
+                1.02f,   // 審核 r1：boost >1.01 時柔光用全亮光照＋白高光點，在受光身體上仍是一層淡膜 → 1.00
                 Shape.PUDDLE);
         public static final Style PUDDLE_RADIANT = new Style(
                 PUDDLE_RADIANT_TEX,
@@ -127,19 +127,19 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style ROCK = new Style(
                 ROCK_TEX,
-                new float[]{0xE1 / 255f, 0xEA / 255f, 0xFF / 255f},
+                new float[]{0x7F / 255f, 0x9B / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 E1EAFF ×1.10 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rock 身體 (72,112,192) 往白混 30%
                 new float[]{0x93 / 255f, 0xA9 / 255f, 0xE2 / 255f},
                 new float[]{0x6C / 255f, 0x9C / 255f, 0xFF / 255f},
                 false,
-                1.10f,
+                1.04f,
                 Shape.STANDARD);
         public static final Style PHOSPHOR = new Style(
                 PHOSPHOR_TEX,
-                new float[]{0xE8 / 255f, 0xE9 / 255f, 0xFF / 255f},
+                new float[]{0x8C / 255f, 0x90 / 255f, 0xE8 / 255f},   // 審核 r3「仍 S0.22、頭頂洗白 19%」→ 更藍紫、×1.00。審核 r1 P2「身體偏灰 S0.17，SR2 0.37」：柔光改藍紫（原 E8E9FF ×1.22）
                 new float[]{0xB9 / 255f, 0xBC / 255f, 0xFF / 255f},
                 new float[]{0xF3 / 255f, 0xE2 / 255f, 0xB8 / 255f},
                 false,
-                1.22f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style COTTON = new Style(
                 COTTON_TEX,
@@ -167,15 +167,15 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style FLUTTER = new Style(
                 FLUTTER_TEX,
-                new float[]{0xFF / 255f, 0xEA / 255f, 0xDC / 255f},
+                new float[]{0xEF / 255f, 0x85 / 255f, 0x74 / 255f},   // 使用者「柔光可以留」：柔光原本 FFEADC ×1.14 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Flutter (232,80,56) 往白混 30%（貼圖不動）
                 new float[]{0xFF / 255f, 0xB8 / 255f, 0x6C / 255f},
                 new float[]{0xFF / 255f, 0xB0 / 255f, 0x58 / 255f},
                 false,
-                1.14f,
+                1.06f,
                 Shape.STANDARD);
         public static final Style RINGTAIL = new Style(
                 RINGTAIL_TEX,
-                new float[]{0xFF / 255f, 0xF2 / 255f, 0xEB / 255f},
+                new float[]{0xA8 / 255f, 0x84 / 255f, 0x68 / 255f},   // 使用者「柔光可以留」：柔光原本 FFF2EB ×0.98 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Ringtail (112,72,48) 往白混 30%（貼圖不動）
                 new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
                 new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
                 false,
@@ -183,59 +183,59 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style BOOM = new Style(
                 BOOM_TEX,
-                new float[]{0xFF / 255f, 0xE4 / 255f, 0xB8 / 255f},
-                new float[]{0xFF / 255f, 0xC8 / 255f, 0x58 / 255f},
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x5C / 255f},
+                new float[]{0xF0 / 255f, 0x50 / 255f, 0x5C / 255f},   // 使用者「每隻史萊姆材質都要改到」：SR2 Boom 身體和 Fire 同一個紅 (232,40,48)；柔光改成只亮一點的紅（原本奶油色 FFE4B8 ×1.22 把頂洗成白粉）
+                new float[]{0xC0 / 255f, 0x18 / 255f, 0x30 / 255f},   // 底緣 SR2 暗紅 (192,24,48)
+                new float[]{0xF8 / 255f, 0xD8 / 255f, 0x50 / 255f},   // 光暈照 SR2 裂紋黃 (248,216,80)
                 false,
-                1.22f,
+                1.04f,
                 Shape.STANDARD);
         public static final Style RAD = new Style(
                 RAD_TEX,
-                new float[]{0xD8 / 255f, 0xFF / 255f, 0xDE / 255f},
-                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
-                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                new float[]{0x79 / 255f, 0xB7 / 255f, 0x7E / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 D8FFDE ×1.24 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rad (64,152,72) 往白混 30%
+                new float[]{0x58 / 255f, 0xB0 / 255f, 0x60 / 255f},   // 審核 r2 P2「身體偏淺」：反光改身體綠（原 5AFF9C）
+                new float[]{0x24 / 255f, 0x60 / 255f, 0x30 / 255f},   // 審核 r2 P1「側面、背面還是約 2 倍寬的淡綠圓罩」＝這個加法邊緣光暈（原 5AFF9C）；光暈改由 emitRadAuraShell 負責，這裡只留很淡的綠
                 false,
-                1.24f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style CRYSTAL = new Style(
                 CRYSTAL_TEX,
-                new float[]{0xC8 / 255f, 0xF4 / 255f, 0xFF / 255f},
+                new float[]{0x85 / 255f, 0x79 / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 C8F4FF ×1.26 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Crystal (80,64,192)，晶體仍保留較強光澤 往白混 30%
                 new float[]{0x7A / 255f, 0xB8 / 255f, 0xFF / 255f},
                 new float[]{0x5D / 255f, 0xE4 / 255f, 0xFF / 255f},
                 false,
-                1.26f,
+                1.12f,
                 Shape.STANDARD);
         public static final Style HUNTER = new Style(
                 HUNTER_TEX,
-                new float[]{0xFF / 255f, 0xF3 / 255f, 0xF0 / 255f},
-                new float[]{0xB8 / 255f, 0x8C / 255f, 0x82 / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xD2 / 255f},   // 審核 v4「Hunter 偏紫」：SR2 暖棕 (136,88,72) H15，柔光、反光都往暖棕
+                new float[]{0xB0 / 255f, 0x80 / 255f, 0x64 / 255f},
                 new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
                 false,
                 1.0f,
                 Shape.HUNTER);
         public static final Style FIRE = new Style(
                 FIRE_TEX,
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x90 / 255f},
-                new float[]{0xF7 / 255f, 0x78 / 255f, 0x0D / 255f},
-                new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
+                new float[]{0xE8 / 255f, 0x30 / 255f, 0x3C / 255f},   // 審核 r1 頭頂仍 S0.21 → 和身體同飽和。使用者「先修好 Fire」：SR2 (232,40,48)。實拍量到柔光層幾乎蓋滿整個圓頂（改前被洗成柔光的奶油色 (253,219,164)、上一版的粉紅 (255,190,165)），所以柔光色只比身體亮一點的紅
+                new float[]{0xC0 / 255f, 0x18 / 255f, 0x30 / 255f},   // 底緣 SR2 暗紅 (192,24,48)
+                new float[]{0xF0 / 255f, 0x78 / 255f, 0x08 / 255f},   // 邊緣光暈照 SR2 外圈火焰 (240,120,8)
                 false,
-                1.18f,
+                1.00f,   // 審核 r1：boost >1.01 時柔光用全亮光照＋白高光點，在受光身體上仍是一層淡膜 → 1.00
                 Shape.PUDDLE);   // 使用者確認：Fire 跟 Puddle 一樣是液態水窪
         public static final Style QUANTUM = new Style(
                 QUANTUM_TEX,
-                new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
+                new float[]{0xFA / 255f, 0xD3 / 255f, 0x6E / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 FFF7B8 ×1.22 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Quantum (248,192,48) 往白混 30%
                 new float[]{0xEA / 255f, 0xC4 / 255f, 0x1C / 255f},
                 new float[]{0xFF / 255f, 0xF7 / 255f, 0x72 / 255f},
                 false,
-                1.22f,
+                1.06f,
                 Shape.STANDARD);
         public static final Style DERVISH = new Style(
                 DERVISH_TEX,
-                new float[]{0xF4 / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0xD0 / 255f, 0xA0 / 255f, 0xE4 / 255f},   // 審核 r1 P2「頭頂白高光洗白 26%」：柔光改紫（原 F4DCFF）
                 new float[]{0x8B / 255f, 0x86 / 255f, 0xA9 / 255f},
                 new float[]{0xC9 / 255f, 0x8A / 255f, 0xE0 / 255f},
                 false,
-                1.04f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style TANGLE = new Style(
                 TANGLE_TEX,
@@ -264,10 +264,10 @@ public final class SlimeBodyMesh {
         public static final Style YOLKY = new Style(
                 YOLKY_TEX,
                 new float[]{0xF2 / 255f, 0xB2 / 255f, 0x30 / 255f},   // 深金黃的柔光：扁圓頂整片朝上，白色柔光會把蛋黃洗淡
-                new float[]{0xFF / 255f, 0xE6 / 255f, 0x80 / 255f},
-                new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
+                new float[]{0xE0 / 255f, 0xA0 / 255f, 0x20 / 255f},   // 審核 P1「蛋黃被洗淡 31%（S0.40，SR2 0.78）」：反光、光暈改蛋黃同色系（原本 FFE680／奶油 FFF3CB）
+                new float[]{0xF8 / 255f, 0xC8 / 255f, 0x48 / 255f},
                 false,
-                1.14f,
+                1.00f,   // 審核 r2 P1「蛋黃仍 S0.44」：boost >1.01 會用全亮光照＋白高光點
                 Shape.YOLK);   // SR2 SR2_yolky_body：跟 Puddle 同一個扁帽形，圓頂是蛋黃（蛋白裙擺另由 SlimeTraitMeshes 畫）
         public static final Style TWIN = new Style(
                 TWIN_TEX,
@@ -276,27 +276,27 @@ public final class SlimeBodyMesh {
                 new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
                 false,
                 1.10f,
-                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀
+                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀（2026-12-19 再查：SR2 沒有 Twin 專屬身體模型，Twin 用 slime_default，實機也是一般圓頂；圖示的歪水滴只是插畫姿勢）
         public static final Style SLOOMBER = new Style(
                 SLOOMBER_TEX,
-                new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
+                new float[]{0xE4 / 255f, 0xC4 / 255f, 0xFA / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 FAEEFF ×1.08 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Sloomber (216,168,248) 往白混 30%
                 new float[]{0x99 / 255f, 0xB5 / 255f, 0xFF / 255f},
                 new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
                 false,
-                1.08f,
+                1.04f,
                 Shape.SLOOMBER);
         public static final Style SHADOW = new Style(
                 SHADOW_TEX,
-                new float[]{0x44 / 255f, 0x3A / 255f, 0x62 / 255f},
-                new float[]{0x08 / 255f, 0x06 / 255f, 0x10 / 255f},
-                new float[]{0x8C / 255f, 0x7E / 255f, 0xB4 / 255f},
+                new float[]{0x2C / 255f, 0x4C / 255f, 0x70 / 255f},   // 使用者「每隻史萊姆材質都要改到」：SR2 Shadow 是深海軍藍 (22,48,80)、底部 (16,32,48)，不是藍紫；柔光照身體色亮一點
+                new float[]{0x08 / 255f, 0x10 / 255f, 0x1C / 255f},
+                new float[]{0x68 / 255f, 0x70 / 255f, 0x80 / 255f},   // 光暈照 SR2 外圍灰煙 (104,112,128)
                 false,
                 1.10f,
                 Shape.STANDARD);
         public static final Style HYPER = new Style(
                 HYPER_TEX,
-                new float[]{0xFF / 255f, 0xC2 / 255f, 0x4C / 255f},   // SR2 實機是亮橘黃 (254,175～230,20～33)：柔光、反光都往黃偏
-                new float[]{0xFF / 255f, 0x9C / 255f, 0x22 / 255f},
+                new float[]{0xFF / 255f, 0x9A / 255f, 0x62 / 255f},   // 審核第三輪：身體改紅橘 (253,76,42)，柔光偏暖橘、地面反光紅橘
+                new float[]{0xFF / 255f, 0x6A / 255f, 0x34 / 255f},
                 new float[]{0xFF / 255f, 0xEE / 255f, 0x60 / 255f},
                 false,
                 1.12f,
@@ -311,7 +311,7 @@ public final class SlimeBodyMesh {
                 Shape.GOLD);
         public static final Style LUCKY = new Style(
                 LUCKY_TEX,
-                new float[]{0xFF / 255f, 0xFF / 255f, 0xFF / 255f},
+                new float[]{0xEC / 255f, 0xEC / 255f, 0xF4 / 255f},   // 審核 v4：額頭被純白柔光洗成 (254,252,241)，SR2 是灰 (200,200,216)
                 new float[]{0xA8 / 255f, 0xAA / 255f, 0xB0 / 255f},
                 new float[]{0xFF / 255f, 0xE0 / 255f, 0x80 / 255f},
                 false,
@@ -886,6 +886,29 @@ public final class SlimeBodyMesh {
     }
 
     /**
+     * 同 emitCore／emitShell，但送給遊戲打光的法線往上偏 upBias（Hyper：SR2 全身亮度 ≥ 0.98，下半不能被方向打光壓暗；
+     * 顏色明暗交給貼圖的上下漸層）。
+     */
+    public static void emitCoreLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
+        emit(pose, vc, CORE, f.cpos, upNormals(f.cnrm, upBias), light, overlay, 1f);
+    }
+
+    public static void emitShellLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
+        emit(pose, vc, SHELL, f.spos, upNormals(f.snrm, upBias), light, overlay, 1f);
+    }
+
+    private static float[] upNormals(float[] nrm, float upBias) {
+        float[] o = new float[nrm.length];
+        for (int i = 0; i < nrm.length; i += 3) {
+            float x = nrm[i], y = nrm[i + 1] + upBias, z = nrm[i + 2];
+            float l = (float) Math.sqrt(x * x + y * y + z * z);
+            if (l < 1e-5f) { o[i + 1] = 1f; continue; }
+            o[i] = x / l; o[i + 1] = y / l; o[i + 2] = z / l;
+        }
+        return o;
+    }
+
+    /**
      * Gold 液態金的顏色，照使用者給的 SR2 Gold 圖由上往下量（外觀審核 2026-12-18，身體高度百分比的中位數）：
      * 頂 15–30% (253,254,208)、30–45% (253,252,158)、45–60% (252,226,81)、60–75% (249,200,29)、75–90% (240,124,16)、
      * 底 90–100% (232,196,69) 是地面反光。GOLD_UY 是每一色對應的「法線在鏡頭畫面裡朝上的量」。
@@ -1209,10 +1232,11 @@ public final class SlimeBodyMesh {
         // 蜂巢冠色彩跟隨主體底色（蜂蜜本體維持淺暖焦糖色；粉紅蜂蜜 Largo 呈現柔粉蜂巢；閃光蜂蜜呈現淡紫蜂巢！）
         float[] colRim, colTop, colSide, colEdge;
         if (baseRgb == null) {
-            colRim  = new float[]{0xB8 / 255f, 0x7C / 255f, 0x40 / 255f};
-            colTop  = new float[]{0x9A / 255f, 0x62 / 255f, 0x2C / 255f};
-            colSide = new float[]{0x84 / 255f, 0x50 / 255f, 0x22 / 255f};
-            colEdge = new float[]{0x6E / 255f, 0x40 / 255f, 0x1A / 255f};
+            // SR2 圖示的蜂巢 (150,90,54)、暗面 (114,66,30)（舊的 (188,126,64) 太淺）
+            colRim  = new float[]{0xAE / 255f, 0x6C / 255f, 0x42 / 255f};
+            colTop  = new float[]{0x96 / 255f, 0x5A / 255f, 0x36 / 255f};
+            colSide = new float[]{0x82 / 255f, 0x4C / 255f, 0x28 / 255f};
+            colEdge = new float[]{0x72 / 255f, 0x42 / 255f, 0x1E / 255f};
         } else {
             colRim  = new float[]{clamp(baseRgb[0] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[1] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[2] * 0.78f + 0.22f, 0, 1)};
             colTop  = new float[]{clamp(baseRgb[0] * 0.94f, 0, 1),         clamp(baseRgb[1] * 0.94f, 0, 1),         clamp(baseRgb[2] * 0.94f, 0, 1)};
