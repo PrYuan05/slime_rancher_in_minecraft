@@ -259,7 +259,7 @@ public final class ExtraEntityRenderers {
                             || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers,
                             SlimeTraitMeshes.hasModelMouth(state.species, null), SlimeFace.hasCatEars(facePal));
-                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
+                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F; // 貼花蓋在吻部臉面上面（吻部高度 facePoint 已經加了）
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));

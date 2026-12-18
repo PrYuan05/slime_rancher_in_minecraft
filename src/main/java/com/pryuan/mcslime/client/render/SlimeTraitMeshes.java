@@ -271,7 +271,8 @@ public final class SlimeTraitMeshes {
                         SlimeBodyMesh.Shape faceShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
                                         || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER
                                         : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
-                        emitSaberTusksAndBrows(pose, vc, shellP, browCol, bodyLight, overlay, faceShape);
+                        float[] saberSkin = isLargo ? speciesMainRgb(primary, SABER_SKIN_RGB) : SABER_SKIN_RGB;
+                        emitSaberTusksAndBrows(pose, vc, shellP, browCol, saberSkin, face.mouthOpen(), bodyLight, overlay, faceShape);
                     }
 
                     // BELT 槽位：Dervish 赤道土星環
@@ -383,6 +384,16 @@ public final class SlimeTraitMeshes {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
             geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay));
+        }
+
+        // 2b. Saber 吻部臉面：半透明（邊緣 alpha 漸淡，直接透出身體外殼，不用硬配身體顏色）；在臉部貼花（order 3）之前畫
+        if (hasSaber) {
+            float[] mBrow = isLargo ? darken(speciesMainRgb(primary, SABER_BROW), 0.72f) : SABER_MUZZLE_RGB;
+            float[] mSkin = isLargo ? speciesMainRgb(primary, SABER_SKIN_RGB) : SABER_SKIN_RGB;
+            SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
+                    || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mix(mSkin, mBrow, 0.55f), bodyLight, overlay));
         }
 
         // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇 ＋ Quantum 量子幻影分身
@@ -598,8 +609,7 @@ public final class SlimeTraitMeshes {
         for (int side : new int[]{-1, 1}) {
             // SR2 模型（tabby_ears_LOD0）：耳朵長在頭頂兩側的肩上（中心 x ±4.6、高 10.8、往後 1.5），
             // 幾乎直立（往外 6°），耳面朝前外 33°；耳根埋進身體。
-            float[] anchor = {side * 4.6f, 10.3f, 1.5f};
-            final float SC = 1.18f;   // 審核 v3：比 SR2（14.1×6.4、頂 14.6）小一圈，五個角度上緣都缺 1.2～1.7
+            float[] anchor = {side * 4.6f, 9.8f, 1.5f};
             float[][] B = eulerBasis((float) Math.toRadians(-side * 33f), 0f,
                     (float) Math.toRadians(-side * (6f + extraTiltDeg)));
             final float FLOP = 4.5f, WAVE = 0.18f;   // 貓耳短硬：甩得比兔耳小
@@ -612,16 +622,16 @@ public final class SlimeTraitMeshes {
                 float x1 = cxE + (x - cxE) * 0.66f, y1 = cyE + (y - cyE) * 0.66f - 0.2f;
                 float bend1 = 0.02f * y1 * y1 + 0.10f * x1 * x1;
                 float e = Math.max(0f, y + 2.2f) / 6.6f, e1 = Math.max(0f, y1 + 2.2f) / 6.6f;
-                F[k]  = flexPt(anchor, B, side * x * SC, y * SC, -T - bend, e, side, shellP, FLOP, WAVE);
-                K[k]  = flexPt(anchor, B, side * x * SC, y * SC, T - bend, e, side, shellP, FLOP, WAVE);
-                I1[k] = flexPt(anchor, B, side * x1 * SC, y1 * SC, -T * 0.2f - bend1, e1, side, shellP, FLOP, WAVE);
+                F[k]  = flexPt(anchor, B, side * x, y, -T - bend, e, side, shellP, FLOP, WAVE);
+                K[k]  = flexPt(anchor, B, side * x, y, T - bend, e, side, shellP, FLOP, WAVE);
+                I1[k] = flexPt(anchor, B, side * x1, y1, -T * 0.2f - bend1, e1, side, shellP, FLOP, WAVE);
                 uF[k] = new float[]{tabEarU(-x, false), tabEarV(y)};
                 uK[k] = new float[]{tabEarU(-x, true), tabEarV(y)};
                 uI[k] = new float[]{tabEarU(-x1, false), tabEarV(y1)};
             }
             float ec = (cyE + 2.2f) / 6.6f;
-            float[] cF = flexPt(anchor, B, side * cxE * SC, (cyE - 0.3f) * SC, 0.18f - 0.02f * cyE * cyE, ec, side, shellP, FLOP, WAVE);
-            float[] cK = flexPt(anchor, B, side * cxE * SC, cyE * SC, T + 0.35f - 0.02f * cyE * cyE, ec, side, shellP, FLOP, WAVE);
+            float[] cF = flexPt(anchor, B, side * cxE, cyE - 0.3f, 0.18f - 0.02f * cyE * cyE, ec, side, shellP, FLOP, WAVE);
+            float[] cK = flexPt(anchor, B, side * cxE, cyE, T + 0.35f - 0.02f * cyE * cyE, ec, side, shellP, FLOP, WAVE);
             float[] ucF = {tabEarU(-cxE, false), tabEarV(cyE - 0.3f)}, ucK = {tabEarU(-cxE, true), tabEarV(cyE)};
             for (int k = 0; k < n; k++) {
                 int k2 = (k + 1) % n;
@@ -789,21 +799,20 @@ public final class SlimeTraitMeshes {
     //  3. PHOSPHOR — 球頭觸角 ＋ 雙面半透明昆蟲翅 ＋ 螢火蟲自發光核心與光暈
     // =========================================================================
 
+    // SR2 phosphor_antennae：頭頂前方一個小底座，觸角先往上 2 格，再往前彎約 60°，尖端是往前指的燈泡（頂 14.3）。
+    // 每列 {x, y, z}（右邊；左邊 x 鏡射），我們的身體靜止時頂部比 SR2 矮約 0.8，y 一律 +0.7。
+    private static final float[][] PHOS_ANT = {
+            {1.75f, 10.45f, -2.85f}, {2.10f, 11.60f, -3.00f}, {2.35f, 12.55f, -3.30f}, {2.85f, 13.30f, -4.60f}, {3.20f, 13.75f, -6.05f}};
+
     private static float[][] phosphorAntennaTip(int side, float azDeg, float animSec, SlimeBodyMesh.Params shellP) {
-        float[] base = surfaceAnchor(side * azDeg, 0.94f, shellP);
-        base[1] -= 0.35f;
-        float sway = (float) Math.sin(animSec * 3.1 + side * 0.8) * 5f;
-        float[][] pts = new float[5][3];
-        pts[0] = base;
-        float[] cur = base;
-        float[] pitchSteps = {-18f, -34f, -52f, -68f}; // 優雅前彎
-        float[] rollSteps  = {12f, 18f, 22f, 26f};     // 向外展開成 V 字
-        float segL = 1.05f;
-        for (int i = 0; i < 4; i++) {
-            float[][] b = eulerBasis(0f, (float) Math.toRadians(pitchSteps[i] + sway * 0.35f),
-                    (float) Math.toRadians(-side * (rollSteps[i] + sway * 0.25f)));
-            cur = addScaled(cur, b[1], segL);
-            pts[i + 1] = cur;
+        float sway = TRAIT_REST_POSE ? 0f : (float) Math.sin(animSec * 3.1 + side * 0.8);
+        float[][] pts = new float[PHOS_ANT.length][];
+        for (int i = 0; i < PHOS_ANT.length; i++) {
+            float e = i / (PHOS_ANT.length - 1f);
+            float[] p = {side * PHOS_ANT[i][0], PHOS_ANT[i][1] + 0.7f, PHOS_ANT[i][2]};
+            p[0] += side * sway * 0.25f * e * e;
+            p[1] += sway * 0.15f * e * e;
+            pts[i] = jelly(p, shellP);
         }
         return pts;
     }
@@ -814,12 +823,9 @@ public final class SlimeTraitMeshes {
         float[] stemDark  = darken(PHOS_STEM, 0.78f);
         for (int side : new int[]{-1, 1}) {
             float[][] pts = phosphorAntennaTip(side, azDeg, animSec, shellP);
-            for (int i = 0; i < 4; i++) {
-                float[][] b = segmentBasis(pts[i], pts[i + 1]);
-                float len = dist(pts[i], pts[i + 1]);
-                emitTaperedBox(pose, vc, pts[i], b, 0.26f, 0.26f, 0.22f, 0.22f, len + 0.08f,
-                        PHOS_STEM, stemLight, stemDark, light, overlay);
-            }
+            emitBlob(pose, vc, pts[0], 0.62f, 0.45f, 0.62f, stemLight, PHOS_STEM, stemDark, 1f, light, overlay);   // 底座
+            emitTube(pose, vc, pts, new float[]{0.30f, 0.22f, 0.20f, 0.20f, 0.18f},
+                    new float[][]{stemDark, PHOS_STEM, stemLight, stemLight, stemLight}, light, overlay);   // 伸進燈泡裡
         }
     }
 
@@ -829,8 +835,8 @@ public final class SlimeTraitMeshes {
         float[] bulbMid = lighten(PHOS_BULB, 0.18f);
         for (int side : new int[]{-1, 1}) {
             float[][] pts = phosphorAntennaTip(side, azDeg, animSec, shellP);
-            float[] tip = pts[4];
-            emitBlob(pose, vc, tip, 0.82f, 0.88f, 0.82f, bulbTop, bulbMid, PHOS_BULB, 1.0f, glowLight, overlay);
+            float[] tip = pts[pts.length - 1];
+            emitBlob(pose, vc, tip, 0.62f, 0.62f, 0.92f, bulbTop, bulbMid, PHOS_BULB, 1.0f, glowLight, overlay);   // 往前指的尖燈泡
         }
     }
 
@@ -899,47 +905,58 @@ public final class SlimeTraitMeshes {
         float[] glowHot = {1.0f, 0.97f, 0.82f};
         for (int side : new int[]{-1, 1}) {
             float[][] pts = phosphorAntennaTip(side, azDeg, animSec, shellP);
-            float[] tip = pts[4];
+            float[] tip = pts[pts.length - 1];
             emitBlob(pose, vc, tip, 1.35f * pulse, 1.35f * pulse, 1.35f * pulse, glowHot, PHOS_BULB, PHOS_BULB, alpha * 0.58f, full, OverlayTexture.NO_OVERLAY);
             emitBlob(pose, vc, tip, 2.05f * pulse, 2.05f * pulse, 2.05f * pulse, PHOS_BULB, PHOS_STEM, PHOS_STEM, alpha * 0.24f, full, OverlayTexture.NO_OVERLAY);
         }
     }
 
+    // SR2 phosphor_wings：兩片小葉形翅膀長在身體後上方（翅根 (±3.4, 8.3, +4.7)），往外上約 45° 伸到 (±8.4, 13.3, +6.2)，
+    // 長 7.2、最寬 5.9（約 45% 處），翅面法線 (±0.76, −0.57, −0.32)。我們的身體頂部矮約 0.8，整片 y +0.7。
+    private static final float[] PHOS_WING_ROOT = {3.4f, 9.0f, 4.7f}, PHOS_WING_TIP = {8.4f, 13.95f, 6.2f};
+    private static final float[] PHOS_WING_N = {0.756f, -0.574f, -0.315f};
+
     private static void emitPhosphorWings(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                           float animSec, float freqHz, int light, int overlay) {
-        float flap = (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) * 34f;
+        float flap = TRAIT_REST_POSE ? 0f : (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) * 22f;
         int wingLight = LightCoordsUtil.lightCoordsWithEmission(light, 14);
         float[] veinCol = {0.98f, 0.98f, 1.0f};
-
+        final int N = 8;
         for (int side : new int[]{-1, 1}) {
-            float[] root = surfaceAnchor(side * 108f, 0.72f, shellP);
-            float yaw = (float) Math.toRadians(side * (24f + flap * 0.50f));
-            float roll = (float) Math.toRadians(-side * (18f + flap * 0.60f));
-            float[][] b = eulerBasis(yaw, (float) Math.toRadians(10f), roll);
-
-            float sx = side, k = 1.38f;
-            // 上前翼（較寬大優雅弧形，根部淡紫→翼尖半透明亮白，雙面皆正向受光避免左翼變暗）
-            float[] p0 = root;
-            float[] pTopMid = offsetLocal(root, b, sx * 2.9f * k,  2.10f * k, 0.22f);
-            float[] pTipTop = offsetLocal(root, b, sx * 6.0f * k,  1.55f * k, 0.45f);
-            float[] pTipBot = offsetLocal(root, b, sx * 6.2f * k, -0.35f * k, 0.45f);
-            float[] pBotMid = offsetLocal(root, b, sx * 2.8f * k, -1.05f * k, 0.22f);
-            emitLitWingQuad(pose, vc, p0, pBotMid, pTopMid, p0, PHOS_WING, 0.78f, PHOS_WING_HI, 0.66f, wingLight, overlay);
-            emitLitWingQuad(pose, vc, pBotMid, pTipBot, pTipTop, pTopMid, PHOS_WING, 0.68f, veinCol, 0.50f, wingLight, overlay);
-
-            // 下後小翼（略小且微垂，層次更像真實昆蟲／妖精翼）
-            float[] hRoot = offsetLocal(root, b, sx * 0.4f * k, -0.55f * k, 0.08f);
-            float[] hMid  = offsetLocal(root, b, sx * 2.2f * k, -1.55f * k, 0.20f);
-            float[] hTip  = offsetLocal(root, b, sx * 4.3f * k, -2.05f * k, 0.36f);
-            float[] hIn   = offsetLocal(root, b, sx * 3.8f * k, -0.85f * k, 0.30f);
-            emitLitWingQuad(pose, vc, hRoot, hMid, hTip, hIn, PHOS_WING, 0.64f, PHOS_WING_HI, 0.44f, wingLight, overlay);
-
-            // 細緻亮白主翅脈
-            float[] v0 = offsetLocal(root, b, sx * 0.2f * k,  0.10f * k, 0.02f);
-            float[] v1 = offsetLocal(root, b, sx * 0.2f * k, -0.10f * k, 0.02f);
-            float[] v2 = offsetLocal(root, b, sx * 5.2f * k,  0.55f * k, 0.38f);
-            float[] v3 = offsetLocal(root, b, sx * 5.2f * k,  0.75f * k, 0.38f);
-            emitLitWingQuad(pose, vc, v0, v1, v2, v3, veinCol, 0.88f, veinCol, 0.48f, wingLight, overlay);
+            float[] r = {side * PHOS_WING_ROOT[0], PHOS_WING_ROOT[1], PHOS_WING_ROOT[2]};
+            float[] ax = {side * (PHOS_WING_TIP[0] - PHOS_WING_ROOT[0]), PHOS_WING_TIP[1] - PHOS_WING_ROOT[1], PHOS_WING_TIP[2] - PHOS_WING_ROOT[2]};
+            float len = (float) Math.sqrt(ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2]);
+            float[] u = {ax[0] / len, ax[1] / len, ax[2] / len};
+            float[] n = {side * PHOS_WING_N[0], PHOS_WING_N[1], PHOS_WING_N[2]};
+            float[] w = SlimeBodyMesh.norm(n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]);
+            // 拍動：整片繞翅根的前後軸（z）轉
+            float fa = (float) Math.toRadians(side * flap), cf = (float) Math.cos(fa), sf = (float) Math.sin(fa);
+            float[][] L = new float[N + 1][], Rr = new float[N + 1][], M = new float[N + 1][];
+            for (int k = 0; k <= N; k++) {
+                float t = k / (float) N;
+                float hw = 2.95f * (float) Math.sin(Math.PI * Math.pow(t, 0.75)) * (k == N ? 0f : 1f);
+                float bow = 0.35f * (float) Math.sin(Math.PI * t);             // 翅面中間微拱
+                float[][] pp = new float[3][];
+                for (int e = -1; e <= 1; e++) {
+                    float lx = u[0] * len * t + w[0] * hw * e + n[0] * bow;
+                    float ly = u[1] * len * t + w[1] * hw * e + n[1] * bow;
+                    float lz = u[2] * len * t + w[2] * hw * e + n[2] * bow;
+                    float rx = lx * cf - ly * sf, ry = lx * sf + ly * cf;
+                    pp[e + 1] = jelly(new float[]{r[0] + rx, r[1] + ry, r[2] + lz}, shellP);
+                }
+                L[k] = pp[0]; M[k] = pp[1]; Rr[k] = pp[2];
+            }
+            for (int k = 0; k < N; k++) {
+                float t0 = k / (float) N, t1 = (k + 1) / (float) N;
+                float a0 = 0.80f - 0.30f * t0, a1 = 0.80f - 0.30f * t1;
+                float[] c0 = mix(PHOS_WING, PHOS_WING_HI, t0), c1 = mix(PHOS_WING, PHOS_WING_HI, t1);
+                emitLitWingQuad(pose, vc, M[k], L[k], L[k + 1], M[k + 1], c0, a0, c1, a1, wingLight, overlay);
+                emitLitWingQuad(pose, vc, M[k], M[k + 1], Rr[k + 1], Rr[k], c0, a0, c1, a1, wingLight, overlay);
+            }
+            // 中間一條亮白翅脈
+            for (int k = 0; k < N - 1; k++) {
+                emitStrand(pose, vc, M[k], M[k + 1], 0.08f, 0.06f, veinCol, wingLight, overlay);
+            }
         }
     }
 
@@ -972,8 +989,8 @@ public final class SlimeTraitMeshes {
     // 鬍鬚（每側兩根）：{根 x,y,z, 尖 x,y,z, 最大半高, 最大半深}，相對於身體側面中點（6, 6, 0）。
     // 形狀是葉片：根部是尖的（埋在身體裡），往外變粗，約 80% 處最粗，尾端收圓；從上面看往後掃。
     private static final float[][] COTTON_WHISKERS = {
-            {-2.4f, 0.65f, -2.45f, 4.4f, 2.45f, -0.95f, 0.50f, 0.52f},     // 上面那根：往上翹、比較長（審核 v3：每邊短 1.2，加長）
-            {-1.9f, 0.05f, -2.40f, 3.6f, 0.20f, -1.05f, 0.38f, 0.46f}};    // 下面那根：接近水平、比較短
+            {-2.4f, 0.65f, -2.45f, 3.2f, 2.20f, -1.10f, 0.50f, 0.52f},     // 上面那根：往上翹、比較長
+            {-1.9f, 0.05f, -2.40f, 2.4f, 0.15f, -1.20f, 0.38f, 0.46f}};    // 下面那根：接近水平、比較短
 
     private static void emitCottonEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float azDeg, float extraTiltDeg, float squash01, float animSec,
@@ -1447,36 +1464,26 @@ public final class SlimeTraitMeshes {
     //  7. FLUTTER — 深靛藍 S 形長觸角 ＋ 圓潤帝王蝶花瓣翼（翅脈分格＋外緣白點＋Largo 自動染色）
     // =========================================================================
 
-    // SR2 LF_flutter_antennae：從額頭上方（離中線 2.0、高 10.4、往前 3.1）長出，先往前上方、再往後彎上去，
-    // 末端一顆小圓球（中心高 16.9、半徑 0.85），頂離地 18.3。每點 {x, y, z}（前方 −z），右邊；左邊鏡射。
-    private static final float[][] FLUT_ANT = {
-            {2.0f, 10.2f, -3.1f}, {2.3f, 11.8f, -3.45f}, {2.55f, 13.2f, -3.6f}, {2.6f, 14.3f, -2.7f},
-            {2.6f, 15.3f, -1.5f}, {2.55f, 16.2f, -1.15f}};
-    private static final float[] FLUT_ANT_BULB = {2.55f, 16.95f, -1.15f};
-
     private static void emitFlutterAntennae(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                             float azDeg, float animSec, int light, int overlay) {
-        float spreadK = Math.max(1f, azDeg / 18f);   // 和耳朵同時出現時往外讓
-        int n = FLUT_ANT.length;
+        float[] hi = lighten(FLUT_VEIN, 0.18f);
+        float[] lo = darken(FLUT_VEIN, 0.75f);
         for (int side : new int[]{-1, 1}) {
-            float sway = TRAIT_REST_POSE ? 0f : (float) Math.sin(animSec * 2.4 + side * 0.7) * 0.35f;
-            float[][] axis = new float[n][];
-            float[] r = new float[n];
-            float[][] col = new float[n][];
-            for (int i = 0; i < n; i++) {
-                float e01 = i / (n - 1f);
-                float[] q = FLUT_ANT[i];
-                float[] p = {side * q[0] * spreadK, q[1] + 0.7f * e01, q[2] + sway * e01 * e01};
-                flex(p, e01, side, shellP, 2.0f, 0.2f);
-                axis[i] = jelly(p, shellP);
-                r[i] = 0.36f - 0.10f * e01;
-                col[i] = mix(darken(FLUT_VEIN, 0.85f), lighten(FLUT_VEIN, 0.15f), e01);
+            float[] cur = surfaceAnchor(side * Math.max(azDeg, 18f), 0.92f, shellP);
+            cur[1] -= 0.30f;
+            float sway = (float) Math.sin(animSec * 2.4 + side * 0.7) * 5f;
+            float[] rolls   = {10f, 18f, 10f, 22f, 34f};
+            float[] pitches = {-10f, -14f, -8f, -18f, -26f};
+            float[] rads    = {0.30f, 0.28f, 0.26f, 0.34f, 0.42f};
+            for (int i = 0; i < 5; i++) {
+                float[][] b = eulerBasis(0f, (float) Math.toRadians(pitches[i] + sway * 0.3f),
+                        (float) Math.toRadians(-side * (rolls[i] + sway * 0.2f)));
+                float segL = 1.25f;
+                float r1 = (i < 4) ? rads[i + 1] : 0.24f;
+                emitTaperedBox(pose, vc, cur, b, rads[i], rads[i], r1, r1, segL + 0.08f,
+                        FLUT_VEIN, hi, lo, light, overlay);
+                cur = addScaled(cur, b[1], segL);
             }
-            emitTube(pose, vc, axis, r, col, light, overlay);
-            float[] bp = {side * FLUT_ANT_BULB[0] * spreadK, FLUT_ANT_BULB[1] + 0.7f, FLUT_ANT_BULB[2] + sway};
-            flex(bp, 1f, side, shellP, 2.0f, 0.2f);
-            float[] bc = jelly(bp, shellP);
-            emitBlob(pose, vc, bc, 0.85f, 0.85f, 0.85f, lighten(FLUT_VEIN, 0.22f), FLUT_VEIN, darken(FLUT_VEIN, 0.8f), 1f, light, overlay);
         }
     }
 
@@ -2013,7 +2020,7 @@ public final class SlimeTraitMeshes {
             float[] anchor = surfaceAnchor(side * azDeg, 0.85f, shellP, shape);
             float ah = (float) Math.hypot(anchor[0], anchor[2]);
             if (ah > 1e-3f) { anchor[0] -= anchor[0] / ah * 0.45f; anchor[2] -= anchor[2] / ah * 0.45f; }   // 耳根往身體裡面收
-            anchor[1] += 1.15f;   // SR2 hunter_ears 頂離地 15.6：#181 身體變矮後耳朵跟著降了 1～2 格，抬回去
+            anchor[1] -= 0.25f;
             float[][] B = eulerBasis((float) Math.toRadians(-side * 16f), (float) Math.toRadians(4f),
                     (float) Math.toRadians(-side * (22f + extraTiltDeg)));
             // 耳朵往後彎：越上面越往 +z（後）
@@ -2089,7 +2096,7 @@ public final class SlimeTraitMeshes {
         // 比例照 SR2 hunter_tail_LOD0：伸出身體後方約 0.9 個身體寬（≈11 px），尾根細（≈2 px），
         // 越往後越粗，最粗是末端毛刷（≈0.55 個身體高，往上張開）。
         final float TS = 1.0f;
-        float[] segLen   = {2.6f, 2.6f, 2.4f};   // SR2 hunter_tail 長 14.9：原本短約 3 格
+        float[] segLen   = {1.7f, 1.7f, 1.6f};
         float[] segRad   = {1.05f, 1.35f, 1.7f, 2.0f};
         float[] segPitch = {84f, 78f, 70f};
         float[][] b = null;
@@ -2374,7 +2381,7 @@ public final class SlimeTraitMeshes {
 
     /** 環的局部座標 → 繞 x 轉 20°（前低後高）→ 放在身體中心（高 6），跟身體變形。 */
     private static float[] dervRingPt(float lx, float ly, float lz, float ct, float st, SlimeBodyMesh.Params shellP) {
-        float y = ly * ct - lz * st, z = lz * ct + ly * st;   // 前方 lz<0 → y 變低
+        float y = ly * ct + lz * st, z = lz * ct - ly * st;   // 前方 lz<0 → y 變低
         float[] c = new float[3];
         SlimeBodyMesh.deform(new float[]{0f, 6f, 0f}, shellP, c);
         float[] e = new float[3];
@@ -2465,17 +2472,20 @@ public final class SlimeTraitMeshes {
     // 中間 6 片小花瓣往上立（頂端高 15.3），花心高 14.1。圖示：黃色花瓣、頭頂一圈深綠花萼。
     // 每一層：{方位起點°, 根離中心, 根高(離頭頂), 長, 最大半寬, 仰角°, 尖端上翹}
     private static final float[][] TANGLE_PETALS = {
-            {0f, 0.9f, 0.45f, 6.3f, 1.75f, 2f, 0.15f},
-            {30f, 0.7f, 0.80f, 5.2f, 1.50f, 6f, 0.30f},
-            {0f, 0.5f, 1.05f, 2.7f, 0.85f, 58f, 0.10f}};
+            {30f, 0.9f, 0.45f, 7.2f, 2.10f, 4f, 0.25f},
+            {0f, 0.7f, 0.80f, 5.2f, 1.70f, 9f, 0.30f},
+            {30f, 0.5f, 1.05f, 3.4f, 0.95f, 60f, 0.10f}};
+    /** 我們的身體靜止時比 SR2 矮約 0.8，整朵花往上補（跟 Batty 耳朵、翅膀一樣）。 */
+    private static final float TANGLE_LIFT = 0.9f;
 
     private static void emitTangleFlowerCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                               boolean splitBack, float animSec, int light, int overlay, int bud) {
         float[] base = splitBack ? restAnchor(180f, 0.92f) : new float[]{0f, SlimeBodyMesh.BODY_H, 0f};
+        base = new float[]{base[0], base[1] + TANGLE_LIFT, base[2]};
         float sway = TRAIT_REST_POSE ? 0f : (float) Math.sin(animSec * 1.8f);
         // 花萼：頭頂一圈扁扁的深綠圓帽
-        float[] cap = jelly(new float[]{base[0], base[1] + 0.05f, base[2]}, shellP);
-        emitBlob(pose, vc, cap, 3.3f, 0.9f, 3.3f, lighten(TANG_STALK, 0.10f), TANG_STALK, darken(TANG_STALK, 0.75f), 1f, light, overlay);
+        float[] cap = jelly(new float[]{base[0], base[1] - TANGLE_LIFT * 0.5f, base[2]}, shellP);   // 從頭頂一路墊到花瓣根，中間不留縫
+        emitBlob(pose, vc, cap, 3.3f, 0.9f + TANGLE_LIFT * 0.6f, 3.3f, lighten(TANG_STALK, 0.10f), TANG_STALK, darken(TANG_STALK, 0.75f), 1f, light, overlay);
         float[][] layerCol = {
                 {TANG_PETAL_OR_DK[0], TANG_PETAL_OR_DK[1], TANG_PETAL_OR_DK[2]}, TANG_PETAL, TANG_PETAL_LT};
         for (int L = 0; L < TANGLE_PETALS.length; L++) {
@@ -2492,7 +2502,7 @@ public final class SlimeTraitMeshes {
             }
         }
         // 花心
-        float[] heart = jelly(new float[]{base[0], base[1] + 1.95f, base[2]}, shellP);
+        float[] heart = jelly(new float[]{base[0], base[1] + 2.3f, base[2]}, shellP);
         emitBlob(pose, vc, heart, 0.95f, 0.75f, 0.95f, TANG_BUD_LT, TANG_BUD, darken(TANG_BUD, 0.75f), 1f, light, overlay);
         if (bud == 3) {   // chick pod: a round egg-white pod (fruit and veggie pods show the real item, drawn by SlimeBodyRenderer)
             float[] pc = TANG_POD_MEAT;
@@ -2538,24 +2548,166 @@ public final class SlimeTraitMeshes {
     // =========================================================================
 
     private static void emitSaberTusksAndBrows(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                               float[] browCol, int light, int overlay, SlimeBodyMesh.Shape shape) {
-        // 口吻上緣兩顆圓凸起（Largo 時跟隨主種族色）＋ 兩根直接黏接於貓嘴 w 左右嘴角的下彎象牙劍齒（零割裂）
+                                               float[] browCol, float[] skin, float mouthOpen, int light, int overlay, SlimeBodyMesh.Shape shape) {
+        // 吻部（使用者：直接照原版）：臉面本身照 SR2 slime_saber 量出來的凸出量隆起（SlimeBodyMesh.saberMuzzle），
+        // 拱形上唇脊＋兩邊唇鞘；邊緣高度 0、顏色 = 身體色，往隆起處漸變成深褐吻部色；眼睛和嘴巴的貼花也貼在同一個面上。
         float[] bump = (browCol != null) ? browCol : SABER_MUZZLE_RGB;
+        emitSaberMouth(pose, vc, shellP, shape, mouthOpen, light, overlay);   // 吻部臉面本身是半透明層，另外畫（submitAll 的 2b）
         for (int side : new int[]{-1, 1}) {
-            float[] ba = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.65f, 1.45f, -0.05f, shellP, shape, ba);
-            emitBlob(pose, vc, ba, 1.05f, 0.85f, 0.80f, lighten(bump, 0.18f), bump, darken(bump, 0.8f), 1f, light, overlay);
-
-            // 獠牙：圓截面的平滑彎管，整條沿臉部輪廓（facePoint）長——根部深埋在口吻裡、與皮膚同色融合，
-            // 從嘴角長出後貼著身體曲面往下、尖端再微微向前彎，不再是一根直直垂下的圓錐
-            float[] root = new float[3], lip = new float[3], mid = new float[3], tip = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.28f, -0.10f, -1.50f, shellP, shape, root);   // 身體內
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.55f, shellP, shape, lip);     // 嘴角外（出皮膚處）
-            SlimeBodyMesh.facePoint(side * 1.56f, -2.55f, 1.00f, shellP, shape, mid);
-            SlimeBodyMesh.facePoint(side * 1.48f, -3.85f, 1.55f, shellP, shape, tip);
-            float[] skin = lighten(bump, 0.5f);
-            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.78f, 0.10f, skin, light, overlay);
+            // 劍齒：照 SR2 slime_saber 身體模型上做出來的牙——扁平刀片形，牙根埋在唇鞘底下，從唇鞘下緣長出來
+            emitFlatTusk(pose, vc, shellP, shape, side, lighten(bump, 0.5f), light, overlay);
         }
+    }
+
+    private static final float[] SABER_MOUTH_DK = rgb(0x2A0A0C), SABER_MOUTH = rgb(0x6E0812), SABER_TONGUE = rgb(0xE8788C);
+
+    /**
+     * Saber 的嘴（使用者：拔掉貼上去的嘴，用吻部模型做）：拱形上唇正下方的口腔凹口，上緣塞在上唇底下（被唇蓋住），
+     * 照表情的 mouthOpen 往下張：閉嘴＝唇下一道深色縫，張嘴＝深紅口腔，開很大時底部露出舌頭。
+     * 兩端收到唇鞘內側（|fx| 2.0，劍齒在 2.7）。
+     */
+    private static void emitSaberMouth(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       SlimeBodyMesh.Shape shape, float open, int light, int overlay) {
+        open = Math.max(0f, Math.min(1f, open));
+        final int NI = 16, NJ = 6;
+        final float HW = 2.0f;
+        float depth = 0.60f + 2.0f * open;
+        float[][][] P = new float[NI + 1][NJ + 1][];
+        float[][][] N = new float[NI + 1][NJ + 1][];
+        float[][][] C = new float[NI + 1][NJ + 1][];
+        float[] o = new float[3];
+        for (int i = 0; i <= NI; i++) {
+            float fx = -HW + 2f * HW * i / NI, e = fx / HW;
+            float yTop = 1.30f - 0.30f * fx * fx;                                  // 上唇下緣再往上塞一點（被唇蓋住）
+            float yBot = yTop - depth * (float) Math.pow(Math.max(0f, 1f - e * e), 0.6f);
+            for (int j = 0; j <= NJ; j++) {
+                float t = j / (float) NJ, fy = yTop + (yBot - yTop) * t;
+                float[] p = new float[3];
+                SlimeBodyMesh.facePointRaw(fx, fy, 0.04f, shellP, shape, p);
+                SlimeBodyMesh.facePointRaw(fx, fy, 1.04f, shellP, shape, o);
+                P[i][j] = p;
+                N[i][j] = SlimeBodyMesh.norm(o[0] - p[0], o[1] - p[1], o[2] - p[2]);
+                float[] c = lerp3(SABER_MOUTH_DK, SABER_MOUTH, SlimeBodyMesh.smoothstep(0.1f, 0.9f, t));
+                float tongue = SlimeBodyMesh.smoothstep(0.25f, 0.6f, open) * SlimeBodyMesh.smoothstep(0.55f, 0.9f, t) * (1f - e * e);
+                C[i][j] = lerp3(c, SABER_TONGUE, tongue);
+            }
+        }
+        for (int i = 0; i < NI; i++) {
+            for (int j = 0; j < NJ; j++) {
+                int[][] q = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
+                for (int[] v : q) {
+                    float[] p = P[v[0]][v[1]], n = N[v[0]][v[1]], c = C[v[0]][v[1]];
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(c[0], c[1], c[2], 1f)
+                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
+            }
+        }
+    }
+
+    /** 吻部臉面：fx −5.6..5.6、fy −1.2..4.7，每 0.14 格一個頂點（只送出有隆起的格子）。 */
+    private static void emitSaberMuzzleFace(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                            SlimeBodyMesh.Shape shape, float[] skin, float[] muzzle, int light, int overlay) {
+        final float X0 = -5.6f, Y0 = -1.2f, ST = 0.14f;
+        final int NX = 80, NY = 42;
+        float[][] P = new float[(NX + 1) * (NY + 1)][];
+        float[][] C = new float[P.length][];
+        float[] H = new float[P.length], A = new float[P.length], info = new float[1];
+        float[] jowlCol = darken(muzzle, 0.90f);
+
+        for (int i = 0; i <= NX; i++) {
+            for (int j = 0; j <= NY; j++) {
+                float fx = X0 + i * ST, fy = Y0 + j * ST;
+                float h = SlimeBodyMesh.saberMuzzle(fx, fy, info);
+                float[] p = new float[3];
+                SlimeBodyMesh.facePointRaw(fx, fy, h + 0.06f, shellP, shape, p);   // 抬離身體 0.06，避免和外殼打架出斑點
+                int k = i * (NY + 1) + j;
+                P[k] = p; H[k] = h;
+                float[] c = lerp3(skin, muzzle, SlimeBodyMesh.smoothstep(0.10f, 0.50f, h));
+                A[k] = SlimeBodyMesh.smoothstep(0.02f, 0.30f, h);   // 邊緣淡出，透出身體外殼
+                C[k] = lerp3(c, jowlCol, 0.5f * info[0] * SlimeBodyMesh.smoothstep(0.3f, 0.7f, h));
+            }
+        }
+        float[][] N = new float[P.length][];
+        for (int i = 0; i <= NX; i++) {
+            for (int j = 0; j <= NY; j++) {
+                float[] a = P[Math.min(NX, i + 1) * (NY + 1) + j], b = P[Math.max(0, i - 1) * (NY + 1) + j];
+                float[] c = P[i * (NY + 1) + Math.min(NY, j + 1)], d = P[i * (NY + 1) + Math.max(0, j - 1)];
+                float ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2], vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2];
+                float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+                float[] p = P[i * (NY + 1) + j];
+                if (n[0] * p[0] + n[1] * (p[1] - 6f) + n[2] * p[2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+                int k = i * (NY + 1) + j;
+                N[k] = n;
+                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.22f * n[1]);   // 唇緣底下背光
+            }
+        }
+        for (int i = 0; i < NX; i++) {
+            for (int j = 0; j < NY; j++) {
+                int[] q = {i * (NY + 1) + j, (i + 1) * (NY + 1) + j, (i + 1) * (NY + 1) + j + 1, i * (NY + 1) + j + 1};
+                if (Math.max(Math.max(H[q[0]], H[q[1]]), Math.max(H[q[2]], H[q[3]])) < 0.02f) continue;
+                for (int k : q) {
+                    vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(C[k][0], C[k][1], C[k][2], A[k])
+                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, N[k][0], N[k][1], N[k][2]);
+                }
+            }
+        }
+    }
+
+    /** SR2 劍齒中心線 {離中線 x, 離身體中心高 fy, 凸出臉面 out, 半寬, 半厚}：第一列埋在身體裡。 */
+    private static final float[][] SABER_TUSK_LINE = {
+            {2.70f, 0.40f, 0.20f, 0.55f, 0.22f},
+            {2.72f, -0.40f, 0.85f, 0.62f, 0.26f},
+            {2.68f, -1.10f, 0.92f, 0.56f, 0.25f},
+            {2.55f, -1.80f, 0.98f, 0.45f, 0.22f},
+            {2.40f, -2.45f, 1.00f, 0.28f, 0.16f},
+            {2.25f, -3.00f, 1.00f, 0.05f, 0.05f}};   // SR2：中心 x 2.7、y 5.75→3.0、寬 1.2、凸出約 1.1
+
+    /** 平滑橢球（12×20 格、解析法線），顏色由上往下 colTop → colBot 漸層。 */
+    static void emitSmoothBlob(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
+                               float[] colTop, float[] colBot, int light, int overlay) {
+        final int LAT = 12, LON = 20;
+        for (int i = 0; i < LAT; i++) {
+            for (int j = 0; j < LON; j++) {
+                int[][] q = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
+                for (int[] v : q) {
+                    double th = Math.PI * v[0] / LAT - Math.PI / 2, ph = 2 * Math.PI * v[1] / LON;
+                    float cy = (float) Math.sin(th), cr = (float) Math.cos(th);
+                    float nx = cr * (float) Math.cos(ph), nz = cr * (float) Math.sin(ph);
+                    float[] col = lerp3(colBot, colTop, 0.5f + 0.5f * cy);
+                    float[] n = SlimeBodyMesh.norm(nx / rx, cy / ry, nz / rz);
+                    vc.addVertex(pose, c[0] + nx * rx, c[1] + cy * ry, c[2] + nz * rz).setColor(col[0], col[1], col[2], 1f)
+                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
+            }
+        }
+    }
+
+    private static void emitFlatTusk(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                     SlimeBodyMesh.Shape shape, int side, float[] skin, int light, int overlay) {
+        final int NJ = 12, NI = SABER_TUSK_LINE.length;
+        float[][][] P = new float[NI][NJ][];
+        float[][] C = new float[NI][];
+        float[][] col = new float[NI][];
+        for (int i = 0; i < NI; i++) {
+            float[] r = SABER_TUSK_LINE[i];
+            float[] c = new float[3], o = new float[3], cx = new float[3];
+            SlimeBodyMesh.facePointRaw(side * r[0], r[1], r[2], shellP, shape, c);
+            SlimeBodyMesh.facePointRaw(side * r[0], r[1], r[2] + 0.2f, shellP, shape, o);
+            SlimeBodyMesh.facePointRaw(side * r[0] + 0.2f, r[1], r[2], shellP, shape, cx);
+            float[] n = sub(o, c); n = SlimeBodyMesh.norm(n[0], n[1], n[2]);           // 臉面法線（厚度方向）
+            float[] w = sub(cx, c);                                                    // 寬度方向（沿臉面水平）
+            float wd = w[0] * n[0] + w[1] * n[1] + w[2] * n[2];
+            w = SlimeBodyMesh.norm(w[0] - n[0] * wd, w[1] - n[1] * wd, w[2] - n[2] * wd);
+            for (int j = 0; j < NJ; j++) {
+                double a = 2 * Math.PI * j / NJ;
+                float cw = (float) Math.cos(a) * r[3], ct = (float) Math.sin(a) * r[4];
+                P[i][j] = new float[]{c[0] + w[0] * cw + n[0] * ct, c[1] + w[1] * cw + n[1] * ct, c[2] + w[2] * cw + n[2] * ct};
+            }
+            C[i] = c;
+            float u = i / (NI - 1f);
+            col[i] = i == 0 ? skin : lerp3(lighten(SABER_TUSK, 0.10f), SABER_TUSK_DK, 0.30f * u * u);
+        }
+        emitRingGrid(pose, vc, P, C, col, light, overlay);
     }
 
     /**
@@ -2642,6 +2794,7 @@ public final class SlimeTraitMeshes {
     }
 
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
+    private static final float[] SABER_SKIN_RGB = rgb(0xD2A26D);   // = SlimeFace.SABER_BODY
 
     // =========================================================================
     //  19. YOLKY — SR2 扁帽形：置中蛋白圓盤 ＋ 暖金蛋黃內光
@@ -2881,17 +3034,22 @@ public final class SlimeTraitMeshes {
                 int m = front ? j : NR * 2 - 1 - j;
                 float t = m / (NR - 1f);
                 float y = row[1] + (row[2] - row[1]) * t;
-                P[i][j] = jelly(shellPoint(x, y, front ? 0.45f : 0.15f), shellP);
+                P[i][j] = jelly(lift(shellPoint(x, y, front ? 0.55f : 0.25f), HYPER_LIFT), shellP);
                 float[] c = mix(HYPER_LENS, HYPER_LENS_TOP, t * t);
                 // 觀看者左邊的鏡片（臉朝 −z，觀看者的左手邊是 +x）一道斜的白色反光
                 float g = (x - 2.2f) + (y - 8.6f) * 0.55f;
                 if (row[0] > 1.2f && x > 0 && Math.abs(g) < 0.45f) c = HYPER_GLINT;
                 col[i][j] = c;
             }
-            C[i] = jelly(shellPoint(x, (row[1] + row[2]) * 0.5f, 0.3f), shellP);
+            C[i] = jelly(lift(shellPoint(x, (row[1] + row[2]) * 0.5f, 0.4f), HYPER_LIFT), shellP);
         }
         emitRingGrid(pose, vc, P, C, col, light, overlay);
     }
+
+    /** 我們的身體靜止時頂部比 SR2 矮約 0.8，墨鏡整副往上補。 */
+    private static final float HYPER_LIFT = 0.5f;
+
+    private static float[] lift(float[] p, float dy) { p[1] += dy; return p; }
 
     /** 靜止身體（球心 (0,6,0)、半徑 6）表面上 (x, y) 那一點的正面位置，再往外推 out 格。 */
     private static float[] shellPoint(float x, float y, float out) {

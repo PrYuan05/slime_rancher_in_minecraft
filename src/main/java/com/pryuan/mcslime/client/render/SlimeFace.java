@@ -533,11 +533,16 @@ public final class SlimeFace {
         if (pal == Palette.SABER || saberLayout) {
             float[] a = p.arr();
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
-            a[4] = 0.4f;                    // eyeY
+            a[4] = 2.1f;                    // eyeY：SR2 上唇脊兩端上方
             a[8] = 0f;                      // mouthX：置中
-            a[9] = -1.25f;                  // mouthY：口吻正面（左右端點剛好黏接兩根劍齒）
-            a[10] = Math.max(a[10], 3.0f);  // mouthW：寬度 3.0（fx = ±1.50）
+            a[9] = 0.3f;                    // mouthY：SR2 上唇脊下面、兩片唇鞘中間的平面
+            a[10] = Math.max(a[10], 2.0f);  // mouthW：寬度 2.0（fx = ±1.0，兩端到唇鞘內側）
             a[12] = 0f;                     // mouthTilt：左右對稱
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.HYPER) {        // SR2 Hyper：眼睛藏在墨鏡後面（墨鏡在臉上半 7.5～10.2）
+            float[] a = p.arr();
+            a[4] = 3.3f;                    // eyeY：抬到鏡片正中
             return FaceParams.of(a);
         }
         if (pal == Palette.TWIN) {
@@ -644,7 +649,9 @@ public final class SlimeFace {
                                       boolean modelMouth, boolean catMouth) {
         p = speciesFace(p, pal, saberLayout);
         // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
-        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
+        // Saber（含帶劍齒的 Largo）：嘴改由吻部模型做（SlimeTraitMeshes.emitSaberMouth），貼花不畫嘴
+        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY
+                || pal == Palette.SABER || saberLayout;
         if (noMouth) {
             float[] a = p.arr();
             a[13] = 0f;   // mouthOpen

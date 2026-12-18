@@ -568,10 +568,7 @@ public final class SlimeBodyMesh {
                 float rx2 = p0[i] * p0[i], rz2 = p0[i + 2] * p0[i + 2];
                 float side = rx2 + rz2 > 1e-4f ? rx2 / (rx2 + rz2) : 0f;
                 x *= 1f + g * side * (float) Math.sqrt(side);
-                float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
-                float band = smoothstep(0.0f, 0.34f, h) * (1f - smoothstep(0.50f, 0.70f, h)); // 下緣坡度放緩，嘴不會落到凸起底下
-                float mid = 1f - smoothstep(2.0f, 5.4f, Math.abs(p0[i]));
-                z -= 1.9f * front * band * mid;                                     // 口吻從身體捏出來（使用者：嘴型稍微突出）
+                // 吻部不在這裡捏（身體網格太粗）：改由 saberMuzzle 高度場＋SlimeTraitMeshes 的細網格臉面做
             } else if (shape == Shape.HUNTER) {
                 // 獵手：嘴巴一帶從身體輕輕捏出一個小口鼻（不是另外黏上的球）
                 float front = smoothstep(0f, -4f, p0[i + 2]);
@@ -1435,6 +1432,65 @@ public final class SlimeBodyMesh {
     }
 
     public static void facePoint(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
+        facePointRaw(fx, fy, shape == Shape.SABER ? dz + saberMuzzle(fx, fy, null) : dz, bp, shape, out);
+    }
+
+    // ---- Saber 吻部（使用者：直接照原版）：SR2 slime_saber 正面比背面（鏡射）多凸出的量 ------------------
+    // 一條拱形上唇脊（y 8～9.5 橫過整張臉）＋兩邊犬齒上方的唇鞘（|x| 1～4.5、y 5.5～8，凸出約 0.8），
+    // 中間嘴巴那塊是平的。劍齒另外畫（SlimeTraitMeshes.SABER_TUSK_LINE），從唇鞘下緣（y 5.75）長出來。
+    // 列 = fy 4.5 → −1.0（每 0.5），欄 = |fx| 0 → 5.5（每 0.5）；SR2 y 5.5～6 的劍齒頂端換成唇鞘下緣漸淡；量表做過半量 [1,2,1] 平滑（去掉低面數斑駁）。
+    static final float[][] SABER_MUZZLE = {
+            {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
+            {0.15f, 0.13f, 0.11f, 0.09f, 0.07f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
+            {0.29f, 0.27f, 0.24f, 0.21f, 0.18f, 0.13f, 0.07f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
+            {0.41f, 0.38f, 0.36f, 0.32f, 0.28f, 0.23f, 0.17f, 0.10f, 0.06f, 0.00f, 0.00f, 0.00f},
+            {0.51f, 0.50f, 0.49f, 0.48f, 0.50f, 0.39f, 0.33f, 0.24f, 0.13f, 0.09f, 0.00f, 0.00f},
+            {0.39f, 0.51f, 0.56f, 0.56f, 0.61f, 0.62f, 0.50f, 0.36f, 0.23f, 0.18f, 0.09f, 0.00f},
+            {0.16f, 0.23f, 0.45f, 0.55f, 0.68f, 0.71f, 0.67f, 0.52f, 0.37f, 0.28f, 0.14f, 0.00f},
+            {0.08f, 0.11f, 0.17f, 0.36f, 0.63f, 0.75f, 0.77f, 0.71f, 0.56f, 0.34f, 0.17f, 0.00f},
+            {0.00f, 0.05f, 0.07f, 0.13f, 0.46f, 0.65f, 0.76f, 0.75f, 0.64f, 0.46f, 0.23f, 0.00f},
+            {0.00f, 0.00f, 0.00f, 0.06f, 0.46f, 0.68f, 0.68f, 0.46f, 0.52f, 0.43f, 0.22f, 0.00f},
+            {0.00f, 0.00f, 0.00f, 0.00f, 0.27f, 0.39f, 0.38f, 0.22f, 0.30f, 0.30f, 0.16f, 0.00f},
+            {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f}};
+    static final float MUZZLE_FY0 = 4.5f, MUZZLE_STEP = 0.5f;
+
+    /** Saber 吻部凸出量（fx、fy 和 facePoint 一樣）：SR2 量表做雙三次（Catmull-Rom）平滑插值。info 可為 null：[0] 唇鞘權重。 */
+    public static float saberMuzzle(float fx, float fy, float[] info) {
+        float u = Math.abs(fx) / MUZZLE_STEP, v = (MUZZLE_FY0 - fy) / MUZZLE_STEP;
+        int nr = SABER_MUZZLE.length, nc = SABER_MUZZLE[0].length;
+        if (v < -1f || v > nr || u > nc) { if (info != null) info[0] = 0f; return 0f; }
+        int c0 = (int) Math.floor(u), r0 = (int) Math.floor(v);
+        float tu = u - c0, tv = v - r0, h = 0f;
+        for (int a = -1; a <= 2; a++) {
+            float wr = catmull(tv, a);
+            if (wr == 0f) continue;
+            float row = 0f;
+            for (int b = -1; b <= 2; b++) {
+                int c = Math.abs(c0 + b);                                  // |fx| 欄：0 的左邊鏡射
+                float val = c >= nc ? 0f : SABER_MUZZLE[clampI(r0 + a, 0, nr - 1)][c];
+                row += catmull(tu, b) * val;
+            }
+            h += wr * row;
+        }
+        h = Math.max(0f, h);
+        if (info != null) info[0] = smoothstep(1.2f, 2.0f, Math.abs(fx)) * (1f - smoothstep(1.8f, 2.6f, fy));
+        return h;
+    }
+
+    static float catmull(float t, int k) {
+        float t2 = t * t, t3 = t2 * t;
+        return switch (k) {
+            case -1 -> 0.5f * (-t3 + 2f * t2 - t);
+            case 0 -> 0.5f * (3f * t3 - 5f * t2 + 2f);
+            case 1 -> 0.5f * (-3f * t3 + 4f * t2 + t);
+            default -> 0.5f * (t3 - t2);
+        };
+    }
+
+    static int clampI(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    /** facePoint 但不加 Saber 吻部（劍齒用：牙根埋在唇鞘底下）。 */
+    public static void facePointRaw(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
         // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
         boolean flat = shape == Shape.PUDDLE || shape == Shape.YOLK;

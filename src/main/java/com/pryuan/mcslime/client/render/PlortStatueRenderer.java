@@ -132,7 +132,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         SlimeTraitMeshes.submitAll(collector, poseStack, sp, null, false, false, shellP, 0.0F, 0.0F, light, overlay, null);
 
         // the face: two pale round eyes, a wide dark mouth and the diamond socket the plort fits in
-        final float lift = shape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F;
+        final float lift = shape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F;
         collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE), (pose, vc) -> {
             for (int side : new int[]{-1, 1}) {
                 disc(pose, vc, shape, shellP, side * EYE_X, EYE_Y, EYE_R * 1.2F, EYE_R, 0.06F + lift, 20, 0.36F, 0.37F, 0.40F, light);   // the eye's carved rim
