@@ -7478,6 +7478,12 @@ public final class LabyrinthLayout {
      *     paving, and no tuft or flower stands on the paving.</li>
      * </ul>
      */
+    /** Within a Shadow Plort collector's seat (its 3 x 3 and the ring round it): no clump of plants there. */
+    private static boolean byCollector(int x, int z) {
+        for (ShadowCollector c : SHADOW_COLLECTORS) if (Math.abs(x - c.x()) <= 2 && Math.abs(z - c.z()) <= 2) return true;
+        return false;
+    }
+
     private void finishZones() {
         Sampler sc = new Sampler(this);
         Set<Long> seen = new HashSet<>();
@@ -7501,7 +7507,7 @@ public final class LabyrinthLayout {
                     } else if (zn == LabyrinthZone.TERRARIUM || zn == LabyrinthZone.CORE) {
                         // open paving stays clean: plants and carpets only in planters, on mounds and (Terrarium) in
                         // clumps at the wall feet
-                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z);
+                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z) && !byCollector(x, z);
                         if (openPaving(sc, x, y, z)) {
                             Mat up = sc.at(x, y + 1, z);
                             if (up != null && (up.plant() || bedPlant(up) || up == Mat.MOSS_CARPET || up == Mat.CORAL_STEM) && !foot) {
