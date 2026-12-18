@@ -5,6 +5,7 @@ import json, os, sys, glob, importlib.util
 here = os.path.dirname(os.path.abspath(__file__))
 sys.argv = [sys.argv[0], 'src/main/resources/assets/mcslime'] + sys.argv[1:]
 spec = importlib.util.spec_from_file_location('cp', os.path.join(here, 'coplanar_check.py')); cp = importlib.util.module_from_spec(spec); spec.loader.exec_module(cp)
+MAXMOVE = int(os.environ.get("MAXMOVE", "3"))
 def indent_of(p):
     l2 = open(p, encoding='utf-8').read().replace('\r\n', '\n').split('\n')[1]
     return len(l2) - len(l2.lstrip(' '))
@@ -26,7 +27,7 @@ for pat in sys.argv[2:]:
                     if a['flat'] and a['tex'] == b['tex'] and a['noao'] and b['noao']: continue
                     ea, eb = r['elements'][a['el']], r['elements'][b['el']]
                     cands = sorted([(vol(ea), a['el']), (vol(eb), b['el'])])
-                    pick = next((k for _, k in cands if moved.get(k, 0) < 3), None)
+                    pick = next((k for _, k in cands if moved.get(k, 0) < MAXMOVE), None)
                     if pick is not None: hit = (pick, a['n']); break
                 if hit: break
             if not hit: break
