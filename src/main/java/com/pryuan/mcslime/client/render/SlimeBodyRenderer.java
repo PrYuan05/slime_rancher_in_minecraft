@@ -357,8 +357,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
-                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F; // 貼花蓋在吻部臉面上面（吻部高度 facePoint 已經加了）
-                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
+                    final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
+                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.decalPoint(fx, fy, dz, shellP, bodyShape, saberFace, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
                                     SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
@@ -559,8 +560,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
                         SlimeFace.hasCatEars(facePal)
                                 || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
-                final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F; // 貼花蓋在吻部臉面上面（吻部高度 facePoint 已經加了）
-                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
+                final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
+                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.decalPoint(fx, fy, dz, shellP, bodyShape, saberFace, out);
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                 collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),

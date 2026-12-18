@@ -1435,56 +1435,66 @@ public final class SlimeBodyMesh {
         facePointRaw(fx, fy, shape == Shape.SABER ? dz + saberMuzzle(fx, fy, null) : dz, bp, shape, out);
     }
 
-    // ---- Saber 吻部（使用者：直接照原版）：SR2 slime_saber 正面比背面（鏡射）多凸出的量 ------------------
-    // 一條拱形上唇脊（y 8～9.5 橫過整張臉）＋兩邊犬齒上方的唇鞘（|x| 1～4.5、y 5.5～8，凸出約 0.8），
-    // 中間嘴巴那塊是平的。劍齒另外畫（SlimeTraitMeshes.SABER_TUSK_LINE），從唇鞘下緣（y 5.75）長出來。
-    // 列 = fy 4.5 → −1.0（每 0.5），欄 = |fx| 0 → 5.5（每 0.5）；SR2 y 5.5～6 的劍齒頂端換成唇鞘下緣漸淡；量表做過半量 [1,2,1] 平滑（去掉低面數斑駁）。
-    static final float[][] SABER_MUZZLE = {
-            {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
-            {0.15f, 0.13f, 0.11f, 0.09f, 0.07f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
-            {0.29f, 0.27f, 0.24f, 0.21f, 0.18f, 0.13f, 0.07f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f},
-            {0.41f, 0.38f, 0.36f, 0.32f, 0.28f, 0.23f, 0.17f, 0.10f, 0.06f, 0.00f, 0.00f, 0.00f},
-            {0.51f, 0.50f, 0.49f, 0.48f, 0.50f, 0.39f, 0.33f, 0.24f, 0.13f, 0.09f, 0.00f, 0.00f},
-            {0.39f, 0.51f, 0.56f, 0.56f, 0.61f, 0.62f, 0.50f, 0.36f, 0.23f, 0.18f, 0.09f, 0.00f},
-            {0.16f, 0.23f, 0.45f, 0.55f, 0.68f, 0.71f, 0.67f, 0.52f, 0.37f, 0.28f, 0.14f, 0.00f},
-            {0.08f, 0.11f, 0.17f, 0.36f, 0.63f, 0.75f, 0.77f, 0.71f, 0.56f, 0.34f, 0.17f, 0.00f},
-            {0.00f, 0.05f, 0.07f, 0.13f, 0.46f, 0.65f, 0.76f, 0.75f, 0.64f, 0.46f, 0.23f, 0.00f},
-            {0.00f, 0.00f, 0.00f, 0.06f, 0.46f, 0.68f, 0.68f, 0.46f, 0.52f, 0.43f, 0.22f, 0.00f},
-            {0.00f, 0.00f, 0.00f, 0.00f, 0.27f, 0.39f, 0.38f, 0.22f, 0.30f, 0.30f, 0.16f, 0.00f},
-            {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f}};
-    static final float MUZZLE_FY0 = 4.5f, MUZZLE_STEP = 0.5f;
+    // ---- Saber 吻部（平滑重做）：量 SR2 slime_saber 正面比背面（鏡射）多凸出的量，擬合成平滑解析曲面 ------------
+    // 量到的形狀：一道倒 V 拱形上唇（中間最高 fy 2.1，兩邊往下到 |fx| 2.5 的 fy 0.8），唇的上方往額頭緩緩隆起、
+    // 兩邊犬齒上方的唇袋最厚（|fx| 2.5～3.5 約 0.79），唇緣底下往嘴巴收回去。擬合誤差 rms 0.035（模型像素），
+    // 沒有 SR2 低面數的折面凹坑。劍齒另外畫（SlimeTraitMeshes.SABER_TUSK_LINE），從唇袋底下長出來。
+    /** 上唇下緣的高度（fy）：倒 V（尖端圓角 0.25）＋兩側往外微微翹回。 */
+    public static float saberLipEdge(float ax) {
+        float k = (ax - 1.5f) / 0.326f;
+        float soft = k > 20f ? k : (float) Math.log1p(Math.exp(k));
+        return 2.132f - 0.681f * ((float) Math.sqrt(ax * ax + 0.0625f) - 0.25f) + 0.0642f * soft;
+    }
 
-    /** Saber 吻部凸出量（fx、fy 和 facePoint 一樣）：SR2 量表做雙三次（Catmull-Rom）平滑插值。info 可為 null：[0] 唇鞘權重。 */
+    /** Saber 吻部凸出量（fx、fy 和 facePoint 一樣）。info 可為 null：[0] 深棕臉斑、[1] 眉斑（0～1）。 */
     public static float saberMuzzle(float fx, float fy, float[] info) {
-        float u = Math.abs(fx) / MUZZLE_STEP, v = (MUZZLE_FY0 - fy) / MUZZLE_STEP;
-        int nr = SABER_MUZZLE.length, nc = SABER_MUZZLE[0].length;
-        if (v < -1f || v > nr || u > nc) { if (info != null) info[0] = 0f; return 0f; }
-        int c0 = (int) Math.floor(u), r0 = (int) Math.floor(v);
-        float tu = u - c0, tv = v - r0, h = 0f;
-        for (int a = -1; a <= 2; a++) {
-            float wr = catmull(tv, a);
-            if (wr == 0f) continue;
-            float row = 0f;
-            for (int b = -1; b <= 2; b++) {
-                int c = Math.abs(c0 + b);                                  // |fx| 欄：0 的左邊鏡射
-                float val = c >= nc ? 0f : SABER_MUZZLE[clampI(r0 + a, 0, nr - 1)][c];
-                row += catmull(tu, b) * val;
-            }
-            h += wr * row;
+        float ax = Math.abs(fx);
+        float e = saberLipEdge(ax);
+        float top = 4.753f - 0.104f * ax * ax;
+        float amp = (0.553f + 0.232f * smoothstep(0.919f, 2.519f, ax))
+                * (1f - smoothstep(3.257f, 6.257f, ax)) * (1f - smoothstep(4.7f, 5.5f, ax));
+        float h;
+        if (fy >= e) {
+            h = amp * smoothstep(0f, 1f, (top - fy) / Math.max(top - e, 0.3f));
+        } else {
+            float d = (e - fy) / 0.551f;
+            h = amp * (float) Math.exp(-d * d);
         }
-        h = Math.max(0f, h);
-        if (info != null) info[0] = smoothstep(1.2f, 2.0f, Math.abs(fx)) * (1f - smoothstep(1.8f, 2.6f, fy));
+        if (info != null) {
+            info[0] = saberPatch(fx, fy);
+            info[1] = saberBrow(fx, fy);
+        }
         return h;
     }
 
-    static float catmull(float t, int k) {
-        float t2 = t * t, t3 = t2 * t;
-        return switch (k) {
-            case -1 -> 0.5f * (-t3 + 2f * t2 - t);
-            case 0 -> 0.5f * (3f * t3 - 5f * t2 + 2f);
-            case 1 -> 0.5f * (-3f * t3 + 4f * t2 + t);
-            default -> 0.5f * (t3 - t2);
-        };
+    /** 臉部貼花用的點：有 Saber 吻部時（Saber 本體，或 Saber 當 Largo 另一半）貼花疊在吻部臉面（+0.06）上面，
+     *  不然 Largo 的眼睛會被吻部臉面蓋住。 */
+    public static void decalPoint(float fx, float fy, float dz, Params bp, Shape shape, boolean saberFace, float[] out) {
+        facePointRaw(fx, fy, saberFace || shape == Shape.SABER ? dz + saberMuzzle(fx, fy, null) + 0.06f : dz, bp, shape, out);
+    }
+
+    /** SR2 臉斑（body_stripes_saber 的深棕區，量成臉座標）：上半是橢圓（中心 fy 0.3、半寬 4.15、往上 3.8），
+     *  下緣收在唇袋底（fy −0.8），再接兩根劍齒中間往下的下巴（超橢圓 n 2.5，中心 fy −1.2、半寬 2.2、往下 2.0；
+     *  上半段延伸到劍齒底下，和 SR2 一樣臉斑墊在劍齒後面，牙和下巴之間不露出身體色）。 */
+    public static float saberPatch(float fx, float fy) {
+        float ux = Math.abs(fx) / 4.15f, dy = fy - 0.3f;
+        float r1;
+        if (dy >= 0f) {
+            float vy = dy / 3.8f;
+            r1 = (float) Math.sqrt(ux * ux + vy * vy);
+        } else {
+            float vy = -dy / 1.1f;
+            r1 = (float) Math.cbrt(ux * ux * ux + vy * vy * vy);
+        }
+        float cx = Math.abs(fx) / 2.2f, cy = Math.abs(fy + 1.2f) / 2.0f;
+        float r2 = (float) Math.pow(Math.pow(cx, 2.5) + Math.pow(cy, 2.5), 0.4);
+        return Math.max(1f - smoothstep(0.97f, 1.03f, r1), 1f - smoothstep(0.95f, 1.05f, r2));
+    }
+
+    /** SR2 兩顆圓眉斑：中心 (±2.2, 3.62)，半寬 0.53、半高 0.34。 */
+    public static float saberBrow(float fx, float fy) {
+        float u = (Math.abs(fx) - 2.2f) / 0.55f, v = (fy - 3.62f) / 0.36f;
+        return 1f - smoothstep(0.82f, 1.12f, (float) Math.sqrt(u * u + v * v));
     }
 
     static int clampI(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }

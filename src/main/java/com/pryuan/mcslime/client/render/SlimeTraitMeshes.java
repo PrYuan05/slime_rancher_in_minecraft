@@ -106,8 +106,8 @@ public final class SlimeTraitMeshes {
     private static final float[] TANG_BUD_LT      = rgb(0xDDF07A);
     private static final float[] SABER_TAN     = rgb(0xD2A26D);
     private static final float[] SABER_BROW    = rgb(0x9C6F44);
-    private static final float[] SABER_TUSK    = rgb(0xF4E6CC);
-    private static final float[] SABER_TUSK_DK = rgb(0xC9B48F);
+    private static final float[] SABER_TUSK    = rgb(0xF2D4B2);   // SR2 圖示的劍齒是淺棕奶油色 (225,183,145)，不是白色
+    private static final float[] SABER_TUSK_DK = rgb(0xD2AC86);
     private static final float[] YOLKY_WHITE   = rgb(0xFFFAEE);   // 蛋白頂面：接近白、微暖（不用純白）
     private static final float[] YOLKY_CREAM   = rgb(0xE9DFCF);   // 蛋白外緣、底面：暖灰陰影
     private static final float[] YOLKY_CORE    = rgb(0xFFE680);
@@ -386,14 +386,15 @@ public final class SlimeTraitMeshes {
                     (pose, vc) -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay));
         }
 
-        // 2b. Saber 吻部臉面：半透明（邊緣 alpha 漸淡，直接透出身體外殼，不用硬配身體顏色）；在臉部貼花（order 3）之前畫
+        // 2b. Saber 吻部臉面＋SR2 臉斑：半透明（隆起邊緣 alpha 漸淡，透出身體外殼）；在臉部貼花（order 3）之前畫
         if (hasSaber) {
-            float[] mBrow = isLargo ? darken(speciesMainRgb(primary, SABER_BROW), 0.72f) : SABER_MUZZLE_RGB;
             float[] mSkin = isLargo ? speciesMainRgb(primary, SABER_SKIN_RGB) : SABER_SKIN_RGB;
+            float[] mPatch = isLargo ? scaleRgb(mSkin, SABER_PATCH_K) : SABER_PATCH_RGB;
+            float[] mBrow = isLargo ? scaleRgb(mSkin, SABER_BROW_K) : SABER_BROW_SPOT_RGB;
             SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
                     || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
             geo(collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mix(mSkin, mBrow, 0.55f), bodyLight, overlay));
+                    (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mPatch, mBrow, bodyLight, overlay));
         }
 
         // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇 ＋ Quantum 量子幻影分身
@@ -2578,13 +2579,14 @@ public final class SlimeTraitMeshes {
         float[] o = new float[3];
         for (int i = 0; i <= NI; i++) {
             float fx = -HW + 2f * HW * i / NI, e = fx / HW;
-            float yTop = 1.30f - 0.30f * fx * fx;                                  // 上唇下緣再往上塞一點（被唇蓋住）
+            float yTop = SlimeBodyMesh.saberLipEdge(Math.abs(fx)) - 0.30f;         // 緊貼倒 V 上唇的下緣
             float yBot = yTop - depth * (float) Math.pow(Math.max(0f, 1f - e * e), 0.6f);
             for (int j = 0; j <= NJ; j++) {
                 float t = j / (float) NJ, fy = yTop + (yBot - yTop) * t;
                 float[] p = new float[3];
-                SlimeBodyMesh.facePointRaw(fx, fy, 0.04f, shellP, shape, p);
-                SlimeBodyMesh.facePointRaw(fx, fy, 1.04f, shellP, shape, o);
+                float lift = SlimeBodyMesh.saberMuzzle(fx, fy, null) + 0.10f;   // 貼在吻部臉面（+0.06）上面
+                SlimeBodyMesh.facePointRaw(fx, fy, lift, shellP, shape, p);
+                SlimeBodyMesh.facePointRaw(fx, fy, lift + 1f, shellP, shape, o);
                 P[i][j] = p;
                 N[i][j] = SlimeBodyMesh.norm(o[0] - p[0], o[1] - p[1], o[2] - p[2]);
                 float[] c = lerp3(SABER_MOUTH_DK, SABER_MOUTH, SlimeBodyMesh.smoothstep(0.1f, 0.9f, t));
@@ -2604,15 +2606,18 @@ public final class SlimeTraitMeshes {
         }
     }
 
-    /** 吻部臉面：fx −5.6..5.6、fy −1.2..4.7，每 0.14 格一個頂點（只送出有隆起的格子）。 */
+    /**
+     * 吻部臉面（平滑重做）：SlimeBodyMesh.saberMuzzle 的解析曲面，fx −5.625..5.625、fy −3.6..4.9，每 0.125 一個頂點。
+     * 顏色照區域（SR2 body_stripes_saber 量到的位置）：深棕臉斑（含兩根劍齒中間的下巴）＋兩顆圓眉斑，其他是身體色；
+     * alpha = max(隆起淡入, 臉斑)，所以隆起的邊緣透出身體外殼、臉斑本身不透明。
+     */
     private static void emitSaberMuzzleFace(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                            SlimeBodyMesh.Shape shape, float[] skin, float[] muzzle, int light, int overlay) {
-        final float X0 = -5.6f, Y0 = -1.2f, ST = 0.14f;
-        final int NX = 80, NY = 42;
+                                            SlimeBodyMesh.Shape shape, float[] skin, float[] patch, float[] brow, int light, int overlay) {
+        final float X0 = -5.625f, Y0 = -3.6f, ST = 0.125f;
+        final int NX = 90, NY = 68;
         float[][] P = new float[(NX + 1) * (NY + 1)][];
         float[][] C = new float[P.length][];
-        float[] H = new float[P.length], A = new float[P.length], info = new float[1];
-        float[] jowlCol = darken(muzzle, 0.90f);
+        float[] A = new float[P.length], info = new float[2];
 
         for (int i = 0; i <= NX; i++) {
             for (int j = 0; j <= NY; j++) {
@@ -2621,10 +2626,19 @@ public final class SlimeTraitMeshes {
                 float[] p = new float[3];
                 SlimeBodyMesh.facePointRaw(fx, fy, h + 0.06f, shellP, shape, p);   // 抬離身體 0.06，避免和外殼打架出斑點
                 int k = i * (NY + 1) + j;
-                P[k] = p; H[k] = h;
-                float[] c = lerp3(skin, muzzle, SlimeBodyMesh.smoothstep(0.10f, 0.50f, h));
-                A[k] = SlimeBodyMesh.smoothstep(0.02f, 0.30f, h);   // 邊緣淡出，透出身體外殼
-                C[k] = lerp3(c, jowlCol, 0.5f * info[0] * SlimeBodyMesh.smoothstep(0.3f, 0.7f, h));
+                P[k] = p;
+                // 三層由下往上疊（over）：隆起的身體色外殼 → 臉斑 → 眉斑。臉斑淡出的邊只淡 alpha、不混身體色，
+                // 不然下巴（沒有隆起、身體本來就比較暗）邊緣會多一圈亮邊
+                float aS = SlimeBodyMesh.smoothstep(0.01f, 0.20f, h), aP = info[0], aB = info[1];
+                float[] col = skin;
+                float a = aS;
+                float a2 = aP + a * (1f - aP);
+                if (a2 > 1e-4f) col = lerp3(col, patch, aP / a2);
+                float a3 = aB + a2 * (1f - aB);
+                if (a3 > 1e-4f) col = lerp3(col, brow, aB / a3);
+                // 身體越往下越暗（貼圖＋果凍底部陰影），臉面是不透明的一層，要跟著往下變暗，下巴的臉斑才不會比旁邊的身體亮
+                C[k] = darken(col, 1f - 0.25f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy));
+                A[k] = a3;
             }
         }
         float[][] N = new float[P.length][];
@@ -2638,13 +2652,13 @@ public final class SlimeTraitMeshes {
                 if (n[0] * p[0] + n[1] * (p[1] - 6f) + n[2] * p[2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
                 int k = i * (NY + 1) + j;
                 N[k] = n;
-                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.22f * n[1]);   // 唇緣底下背光
+                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.18f * n[1]);   // 唇緣底下背光
             }
         }
         for (int i = 0; i < NX; i++) {
             for (int j = 0; j < NY; j++) {
                 int[] q = {i * (NY + 1) + j, (i + 1) * (NY + 1) + j, (i + 1) * (NY + 1) + j + 1, i * (NY + 1) + j + 1};
-                if (Math.max(Math.max(H[q[0]], H[q[1]]), Math.max(H[q[2]], H[q[3]])) < 0.02f) continue;
+                if (Math.max(Math.max(A[q[0]], A[q[1]]), Math.max(A[q[2]], A[q[3]])) < 0.004f) continue;
                 for (int k : q) {
                     vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(C[k][0], C[k][1], C[k][2], A[k])
                       .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, N[k][0], N[k][1], N[k][2]);
@@ -2653,14 +2667,16 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    static float[] scaleRgb(float[] c, float[] k) { return new float[]{c[0] * k[0], c[1] * k[1], c[2] * k[2]}; }
+
     /** SR2 劍齒中心線 {離中線 x, 離身體中心高 fy, 凸出臉面 out, 半寬, 半厚}：第一列埋在身體裡。 */
     private static final float[][] SABER_TUSK_LINE = {
-            {2.70f, 0.40f, 0.20f, 0.55f, 0.22f},
-            {2.72f, -0.40f, 0.85f, 0.62f, 0.26f},
-            {2.68f, -1.10f, 0.92f, 0.56f, 0.25f},
-            {2.55f, -1.80f, 0.98f, 0.45f, 0.22f},
-            {2.40f, -2.45f, 1.00f, 0.28f, 0.16f},
-            {2.25f, -3.00f, 1.00f, 0.05f, 0.05f}};   // SR2：中心 x 2.7、y 5.75→3.0、寬 1.2、凸出約 1.1
+            {2.55f, 0.40f, 0.20f, 0.66f, 0.22f},
+            {2.48f, -0.40f, 0.85f, 0.78f, 0.26f},
+            {2.48f, -1.10f, 0.95f, 0.73f, 0.25f},
+            {2.43f, -1.80f, 1.02f, 0.54f, 0.22f},
+            {2.32f, -2.45f, 1.06f, 0.28f, 0.16f},
+            {2.22f, -3.00f, 1.04f, 0.04f, 0.04f}};   // SR2 正面輪廓：fy −0.5～−1.0 佔 |fx| 1.7～3.25，往下收到 fy −3.1 的尖
 
     /** 平滑橢球（12×20 格、解析法線），顏色由上往下 colTop → colBot 漸層。 */
     static void emitSmoothBlob(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
@@ -2794,7 +2810,10 @@ public final class SlimeTraitMeshes {
     }
 
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
-    private static final float[] SABER_SKIN_RGB = rgb(0xD2A26D);   // = SlimeFace.SABER_BODY
+    private static final float[] SABER_SKIN_RGB = rgb(0xD2A26D);
+    // SR2 圖示：身體 (200,154,104)、臉斑 (153,108,65)、眉斑 (112,85,60) → 對身體色的倍率
+    private static final float[] SABER_PATCH_K = {0.765f, 0.70f, 0.625f}, SABER_BROW_K = {0.56f, 0.55f, 0.58f};
+    private static final float[] SABER_PATCH_RGB = scaleRgb(SABER_SKIN_RGB, SABER_PATCH_K), SABER_BROW_SPOT_RGB = scaleRgb(SABER_SKIN_RGB, SABER_BROW_K);   // = SlimeFace.SABER_BODY
 
     // =========================================================================
     //  19. YOLKY — SR2 扁帽形：置中蛋白圓盤 ＋ 暖金蛋黃內光
