@@ -8441,6 +8441,14 @@ public final class StageCaptureHelper {
             }
             shots.add(lookAt(cx + f.getStepX() * 2.0 + sx * 3.4, cy + 0.4, cz + f.getStepZ() * 2.0 + sz * 3.4, cx, cy, cz));
             names.add("vv_" + n + "_side");
+            if (n == 1)   // flicker: turning round the first valve, three frames 15 degrees apart, close and about 8 blocks out
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 2.2 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        shots.add(lookAt(cx + (f.getStepX() * Math.cos(ang) + sx * Math.sin(ang)) * d, cy + 0.3 + 0.2 * k,
+                                cz + (f.getStepZ() * Math.cos(ang) + sz * Math.sin(ang)) * d, cx, cy, cz));
+                        names.add("vv_" + n + "_zf_" + dist + k);
+                    }
             com.mojang.logging.LogUtils.getLogger().info("[VALVE] {} {} at {},{},{} {} {}", n, v.facing(), v.x(), v.y(), v.z(), o, java.util.Arrays.toString(new double[]{cx, cy, cz}));
         }
         // the Waterworks hall's pipe with its three valves, from the floor by the pool as the player comes in
@@ -8507,6 +8515,15 @@ public final class StageCaptureHelper {
                     names.add("wg_" + n + (pass == 0 ? "_side_half" : "_close_half"));
                 }
             }
+            if (!g.disc())   // flicker (the user: 「玻璃有很明顯重疊的閃爍」): turning round the glass where the pieces meet,
+                // three frames 15 degrees apart, close (3 blocks) and about 8 blocks out, shut
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 3.0 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        double ex = cx + (fx * Math.cos(ang) + sx * Math.sin(ang)) * d, ez = cz + (fz * Math.cos(ang) + sz * Math.sin(ang)) * d;
+                        shots.add(lookAt(ex, cy - 1.62 + 0.4 * k, ez, cx, cy - 1.0, cz));
+                        names.add("wg_" + n + "_zf_" + dist + k + "_shut");
+                    }
             com.mojang.logging.LogUtils.getLogger().info("[WGATE] {} {}", n, g);
         }
         // SR2's pair at the entrance together, from down the hall (when two stand side by side in one wall)

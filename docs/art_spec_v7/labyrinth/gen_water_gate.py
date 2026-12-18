@@ -25,7 +25,10 @@ PX_PER_M = 0.84 * 0.7 * 16
 CELL = 1            # 網格（真實 px）
 SCALE = 8           # 零件模型座標 = 真實 px / SCALE
 THICK = 10          # 黃銅厚度（真實 px），SR2 1.06 m
-GLASS_Z = (3, 7)    # 玻璃在厚度中間（SR2 -0.84..-0.31 m）
+# 玻璃：每一塊是一個 1 px 厚的元素，只畫正面和背面（不畫側面：相鄰兩塊的側面會疊在同一平面上閃），在黃銅厚度中間。
+# 上下兩片疊在一起的地方不能同一平面（使用者：玻璃「很明顯重疊的閃爍」），所以上片在 6..7 px、下片在 3..4 px 深，
+# 中間隔 2 px；圓盤 5..6 px
+GLASS_Z = {'upper': (6, 7), 'lower': (3, 4), 'disc': (5, 6)}
 TEX = 'mcslime:block/labyrinth_pipe_fitting'
 TONES_TEX = 'mcslime:block/labyrinth_brass_tones'   # 64x64 色階圖（paint_brass_tones.py）：0 亮邊 1 亮面 2 固有色 3 暗面 4 凹處
 HI, LIGHT, MID, DARK, DEEP = range(5)
@@ -180,16 +183,18 @@ def elements(boxes, tex, L=LIGHT_UP):
                            'up': [ux[0], uz[0], ux[1], uz[1]], 'down': [ux[0], 16 - uz[1], ux[1], 16 - uz[0]]}
                     f = [round(v / SCALE, 4) for v in (xa, ya, za)]; t = [round(v / SCALE, 4) for v in (xb, yb, zb)]
                     for i in range(3): assert -16 <= f[i] < t[i] <= 32, (f, t)
-                    if tex == 'g':
-                        faces = {k: {'uv': [round(u, 4) for u in v], 'texture': '#g'} for k, v in uvs.items()}
+                    if tex == 'g':                                      # 玻璃：只有正面、背面
+                        faces = {k: {'uv': [round(u, 4) for u in uvs[k]], 'texture': '#g'} for k in ('north', 'south')}
                     elif len(box) > 6:                                  # 斜條（含不轉的）
                         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
                         faces = {'north': {'uv': tile(box[8] if len(box) > 8 else LIGHT), 'texture': '#b'},
                                  'south': {'uv': tile(MID), 'texture': '#b'}}
                         for k, (nx, ny) in FACE_N.items():
                             faces[k] = {'uv': tile(side_tone((nx * c - ny * sn, nx * sn + ny * c), L), uvs[k]), 'texture': '#b'}
-                    else:                                               # 填塊
-                        faces = {k: {'uv': tile(MID if k in ('north', 'south') else DARK, v), 'texture': '#b'} for k, v in uvs.items()}
+                    else:                                               # 填塊：正面、背面都是平的單色（明暗只畫在側面）
+                        faces = {k: {'uv': tile(DARK, v), 'texture': '#b'} for k, v in uvs.items()}
+                        faces['north'] = {'uv': tile(MID), 'texture': '#b'}
+                        faces['south'] = {'uv': tile(MID), 'texture': '#b'}
                     e = {'from': f, 'to': t, 'faces': faces}
                     if ang:
                         e['rotation'] = {'angle': ang, 'axis': 'z', 'origin': [round(org[0] / SCALE, 4), round(org[1] / SCALE, 4), 0]}
@@ -342,11 +347,11 @@ def main():
         Lf = (-LIGHT_UP[0], -LIGHT_UP[1])
         n[k + '_flip'] = write_boxes(f'labyrinth_water_gate_{k}_flip', gate_bars(m[k], cx, yb, Lf) + gate_fill(m[k], cx, yb), 'b', Lf)
     # 玻璃填滿整片（含黃銅底下）：玻璃的階梯邊緣都藏在黃銅後面
-    for k in ('upper', 'lower'): n[k + '_glass'] = write(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2), -GLASS_Z[1], -GLASS_Z[0], 'g', cx, yb)
+    for k in ('upper', 'lower'): n[k + '_glass'] = write(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2), -GLASS_Z[k][1], -GLASS_Z[k][0], 'g', cx, yb)
     n['disc'] = write_boxes('labyrinth_water_disc', disc_bars(), 'b')
     n['disc_collar'] = write_boxes('labyrinth_water_disc_collar', collar_bars(), 'b')
     gm = np.array([[math.hypot(i - 27.5, j - 27.5) <= 28 for i in range(56)] for j in range(56)])   # 玻璃 r 112，邊緣藏在外環後面
-    n['disc_glass'] = write('labyrinth_water_disc_glass', gm, -GLASS_Z[1], -GLASS_Z[0], 'g', 112, -112, 4)
+    n['disc_glass'] = write('labyrinth_water_disc_glass', gm, -GLASS_Z['disc'][1], -GLASS_Z['disc'][0], 'g', 112, -112, 4)
     assets(n)
     print('grid', NX, 'x', NY, 'cells of', CELL, 'px =', NX * CELL / 16, 'x', NY * CELL / 16, 'blocks; elements', n)
     if len(sys.argv) > 1:
