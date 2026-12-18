@@ -2543,6 +2543,12 @@ public final class StageCaptureHelper {
                 spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
                 com.pryuan.mcslime.slime.SlimeSpecies P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
                 com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{sp, P}, {P, sp}};
+                // MCSLIME_AUDIT_LARGO=tabby,rock,…（材質 session）：Largo 那張改拍「物種主＋這幾隻」排成一排；沒設就照舊配 Pink
+                String lpl = System.getenv("MCSLIME_AUDIT_LARGO");
+                final boolean largoRow = lpl != null && !lpl.isBlank();
+                if (largoRow) pairs = java.util.Arrays.stream(lpl.split(","))
+                        .map(s -> new com.pryuan.mcslime.slime.SlimeSpecies[]{sp, com.pryuan.mcslime.slime.SlimeSpecies.byId(s.trim())})
+                        .toArray(com.pryuan.mcslime.slime.SlimeSpecies[][]::new);
                 for (int i = 0; i < pairs.length; i++) {
                     com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
                     if (lg == null || pairs[i][0] == pairs[i][1]) continue;
@@ -2550,6 +2556,7 @@ public final class StageCaptureHelper {
                     lg.setSecondarySpecies(pairs[i][1]);
                     lg.setExpression(SlimeExpression.NEUTRAL);
                     lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    if (largoRow) lg.setPos(9.0 + (i - (pairs.length - 1) / 2.0) * 2.2, groundY, 0.0);
                     lg.setNoAi(true);
                     lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
                     lv.addFreshEntity(lg);
@@ -2571,6 +2578,8 @@ public final class StageCaptureHelper {
         } else if (ph == 56) {
             grab(mc, "trait_" + id + "_top.png");
             setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+            String lpc = System.getenv("MCSLIME_AUDIT_LARGO");
+            if (lpc != null && !lpc.isBlank()) setCamera(server, 9.0, gy - 0.3, 5.0 + 0.7 * (lpc.split(",").length - 2), 180.0F, 6.0F);
         } else if (ph == 58) {
             server.execute(() -> {   // Gordo：五個角度都拍完了才生，Largo、Gordo 那兩張照舊看得到它
                 ServerLevel lv = server.overworld();

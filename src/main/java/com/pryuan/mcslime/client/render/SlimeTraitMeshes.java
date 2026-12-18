@@ -157,10 +157,15 @@ public final class SlimeTraitMeshes {
     }
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
-                                 SlimeSpecies primary, SlimeSpecies secondary,
+                                 SlimeSpecies primaryIn, SlimeSpecies secondaryIn,
                                  boolean isRadiant, boolean isNight,
                                  SlimeBodyMesh.Params shellP, float squash01,
                                  float animSec, int bodyLight, int overlay, SlimeFace.FaceParams faceIn) {
+        // Saber Largo（使用者：直接用 Saber 的模型，顏色用另一隻的）：Largo 特徵的配色都跟「主種族」走，
+        // Saber 當主種族時就把另一隻當主，配色才會用另一隻的（身體形狀由 SlimeBodyRenderer 固定成 Saber）
+        final boolean saberSwap = primaryIn == SlimeSpecies.SABER && secondaryIn != null && secondaryIn != primaryIn;
+        final SlimeSpecies primary = saberSwap ? secondaryIn : primaryIn;
+        final SlimeSpecies secondary = saberSwap ? primaryIn : secondaryIn;
         final SlimeFace.FaceParams face = faceIn != null ? faceIn : SlimeFace.Expr.NEUTRAL.params;
         final boolean fireOut = nextFireOut;
         nextFireOut = false;
@@ -268,9 +273,7 @@ public final class SlimeTraitMeshes {
                     // FACE 槽位：Saber 劍齒與口吻圓凸起（Largo 時口吻色跟隨主種族色）
                     if (hasSaber) {
                         float[] browCol = isLargo ? darken(speciesMainRgb(primary, SABER_BROW), 0.72f) : SABER_MUZZLE_RGB;
-                        SlimeBodyMesh.Shape faceShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
-                                        || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER
-                                        : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
+                        SlimeBodyMesh.Shape faceShape = SlimeBodyMesh.Shape.SABER;   // Saber 和它的 Largo 都是 Saber 的身體
                         float[] saberSkin = isLargo ? speciesMainRgb(primary, SABER_SKIN_RGB) : SABER_SKIN_RGB;
                         emitSaberTusksAndBrows(pose, vc, shellP, browCol, saberSkin, face.mouthOpen(), bodyLight, overlay, faceShape);
                     }
@@ -391,8 +394,7 @@ public final class SlimeTraitMeshes {
             float[] mSkin = isLargo ? speciesMainRgb(primary, SABER_SKIN_RGB) : SABER_SKIN_RGB;
             float[] mPatch = isLargo ? scaleRgb(mSkin, SABER_PATCH_K) : SABER_PATCH_RGB;
             float[] mBrow = isLargo ? scaleRgb(mSkin, SABER_BROW_K) : SABER_BROW_SPOT_RGB;
-            SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
-                    || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
+            SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Shape.SABER;   // Saber 和它的 Largo 都是 Saber 的身體
             geo(collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mPatch, mBrow, bodyLight, overlay));
         }

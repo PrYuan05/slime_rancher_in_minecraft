@@ -220,14 +220,21 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     @Override
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
-            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
-            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+            // Saber Largo（使用者：直接用 Saber 的模型，顏色用另一隻的）：不管 Saber 是主還是副，身體形狀、比例固定用 Saber，
+            // 貼圖、光澤、臉的配色全用另一隻（colorSp），不跟 Saber 的暖褐混色
+            final boolean saberLargo = state.secondarySpecies != null && state.secondarySpecies != state.species
+                    && (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER);
+            final com.pryuan.mcslime.slime.SlimeSpecies colorSp = saberLargo && state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
+                    ? state.secondarySpecies : state.species;
+            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(colorSp, state.isRadiant);
+            if (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
                 bodyStyle = bodyStyle.withTex(SlimeBodyMesh.TWIN_PINK_TEX);
             }
-            SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
+            SlimeBodyMesh.Style secStyle = (!saberLargo && state.secondarySpecies != null && state.secondarySpecies != state.species)
                     ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
                     : null;
-            SlimeBodyMesh.Shape bodyShape = bodyStyle.shape();
+            SlimeBodyMesh.Shape bodyShape = saberLargo ? SlimeBodyMesh.Shape.SABER : bodyStyle.shape();
             SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
             int overlay = state.hasRedOverlay
                     ? OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(true))
@@ -240,7 +247,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             double cz = camera.pos.z - state.z;
             double distSq = cx * cx + cy * cy + cz * cz;
 
-            SlimeFace.Palette facePal = SlimeFace.Palette.forSpecies(state.species);
+            SlimeFace.Palette facePal = SlimeFace.Palette.forSpecies(colorSp);
             boolean hasHoney = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HONEY;
             boolean hasPhosphor = state.species == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR
@@ -284,8 +291,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     : bodyLight;
 
             // Vacpack suction: shrink toward the nozzle, stretched tall (narrower) and spinning
-            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species) * state.vacShrink / (float) Math.sqrt(state.vacStretch);
-            float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species) * state.vacShrink * state.vacStretch;
+            final com.pryuan.mcslime.slime.SlimeSpecies shapeSp = saberLargo ? com.pryuan.mcslime.slime.SlimeSpecies.SABER : state.species;
+            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(shapeSp) * state.vacShrink / (float) Math.sqrt(state.vacStretch);
+            float sy  = scale * SlimeTraitMeshes.speciesScaleY(shapeSp) * state.vacShrink * state.vacStretch;
             float animSec = state.ageInTicks / 20.0F;
 
             // Eating: gulp (squash) -> swell up with the food inside -> deflate and spit the plort out
@@ -356,7 +364,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         false, state.isNight, state.shellParams, 0.0F, 0.0F, state.lightCoords, overlay, null);
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
-                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
+                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, saberLargo, false);
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.decalPoint(fx, fy, dz, shellP, bodyShape, saberFace, out);
@@ -412,8 +420,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
 
             // Mosaic（主或副種族）：透明虹彩玻璃磁磚殼＋裡面的暖色果凍（MosaicGlass；其他種族完全不走這裡）
-            final boolean mosaicBody = state.species == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
-            final boolean mosaicCoat = !mosaicBody && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+            // Saber＋Mosaic 的 Largo：玻璃磁磚殼不是 Saber 的形狀，所以改成 Saber 身體外面貼一層磁磚花紋
+            final boolean mosaicBody = !saberLargo && state.species == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC;
+            final boolean mosaicCoat = !mosaicBody && (state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC
+                    || (saberLargo && colorSp == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC));
             final float[] mosaicCam = (mosaicBody || mosaicCoat) ? MosaicGlass.toCamLocal(cx, cy, cz, rotDeg) : null;
 
             if (mosaicBody) {
@@ -428,7 +438,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                                 bodyLight, overlay, 1.0F, 1.0F));
             } else {
             // 1. Opaque inner jelly core (order 0)
-            final net.minecraft.resources.Identifier coreTex = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
+            final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
                     ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(coreTex),
                     (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
@@ -448,12 +458,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
 
             // 2-twin. pink <-> blue crossfade (Twin primary: blue layer over pink; Twin as Largo's 2nd species: soft tint)
-            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.01F) {
+            if (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.01F) {
                 final float blend = state.twinBlend;
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
                                 0F, 0F, 0F, 1.003F, 1F, 1F, 1F, blend));
-            } else if (state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+            } else if (!saberLargo && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {   // Saber＋Twin 的身體本來就是 Twin，不再疊色
                 final float blend = state.twinBlend;
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_PINK_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
@@ -555,10 +565,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D,
-                        state.species != com.pryuan.mcslime.slime.SlimeSpecies.SABER
-                                && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER,
+                        saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
-                        SlimeFace.hasCatEars(facePal)
+                        SlimeFace.hasCatEars(facePal) || saberLargo
                                 || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
                 final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
