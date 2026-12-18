@@ -8578,6 +8578,13 @@ public final class StageCaptureHelper {
             names.add(n + "_seat");
             shots.add(lookAt(cx + fx * 9.0 + lx * 3.0, cy + 2.5, cz + fz * 9.0 + lz * 3.0, cx, cy, cz));
             names.add(n + "_far");
+            // where the hood meets the drum (user 2026-12-18): from beside and a little behind, side-on, and from above
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, c.floor() + 2.6, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, c.floor() + 1.6, cz - fz * 0.5));
+            names.add(n + "_backside");
+            shots.add(lookAt(cx + fx * 0.3 - lx * 4.5, c.floor() + 2.0, cz + fz * 0.3 - lz * 4.5, cx, c.floor() + 2.0, cz));
+            names.add(n + "_side");
+            shots.add(lookAt(cx + fx * 1.6 + lx * 0.6, c.floor() + 6.5, cz + fz * 1.6 + lz * 0.6, cx - fx * 0.2, c.floor() + 1.0, cz - fz * 0.2));
+            names.add(n + "_top");
             if (swept.add(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()))) {
                 for (double r : new double[]{3.0, 8.0})
                     for (int k = 0; k < 3; k++) {

@@ -176,16 +176,16 @@ def Yd(px):                     # 設計高度（px，從地面）→ 模型 y
     return BASE + px
 
 
-R_FOOT, R_DRUM, R_RIM_IN = 24, 23, 18            # 外緣的邊心距（px）
+R_FOOT, R_DRUM, R_RIM_IN = 24, 24, 18            # 外緣的邊心距（px）
 H_FOOT, H_DRUM, H_RIM = 3, 13, 16                # 底座頂、鼓座頂（托盤面）、凸緣頂
-Z_FACE = 6                                       # 罩子正面（z）
+Z_FACE = 3                                       # 罩子正面（z）：半圓筒兩端那段的前緣（CZ − W/2）
 ARCH_R, ARCH_W = 24, 3                           # 罩子拱外緣半徑、厚（24：兩側剛好貼齊 3x3 的邊，和左右磚柱之間沒有縫）
 ARCH_CY = 24                                     # 拱心高度（設計 px）；拱頂 = 24 + 24 = 48（模型 32，上限）
 DIAL_R, DIAL_CY = 13, 23                       # 錶盤半徑（黃銅外圈 13..15 蓋住邊）、圓心高
 PORT_R, PORT_IN, PORT_CY = 5, 3, 24            # 進料口黃銅圈外、內半徑，圓心高
 
 
-def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None):
+def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None, hub_face=True):
     """round16 的一層（2026-12-18 使用者：用斜條的側面當圓周、只在側面畫圖）：axis 'y' 是水平的圓（a=x、b=z，
     深度沿 y，正面朝上），'z' 是直立的圓（a=x、b=y，深度沿 z，正面朝北）。外圈面依朝向選亮度（k 指定時固定），
     圓環的內圈面也畫；正面用該材質的單色平面（同一層重疊的正面同色、不閃），長邊兩側不畫。"""
@@ -207,10 +207,37 @@ def round_els(pieces, axis, c, d0, d1, mat, front=True, back=False, k=None):
             n = (math.cos(th), math.sin(th), 0); fr, bk = 'north', 'south'
         rim, hub = names[1 if sg > 0 else 0], names[0 if sg > 0 else 1]
         only = {rim: tex_key(mat, tone_of(*n, mat) if k is None else k)}
-        if pc['kind'] == 'ring': only[hub] = tex_key(mat, tone_of(-n[0], -n[1], -n[2], mat))
+        if pc['kind'] == 'ring' and hub_face: only[hub] = tex_key(mat, tone_of(-n[0], -n[1], -n[2], mat))
         if front: only[fr] = mat + 'F'
         if back: only[bk] = back
+        if not only: continue
         out.append({'from': f, 'to': t, 'tex': None, 'rot': rot, 'only': only})
+    return out
+
+
+def dome_els(R, yc, mat):
+    """罩子的半圓頂（2026-12-18 使用者：鼓座和上面的拱沒接起來）：和鼓座同圓心、同半徑。每個平面方向 θ（0..180，
+    朝牆那半圈）一根「肋」：肋平面（a 往外、b 往上）裡是 round16 的四分之一圓盤（0..90°），肋厚 W；先繞 x 轉
+    斜條的角度、再繞 y 轉到 θ。只畫外端面（圓頂的圓周，依朝向選亮度）；θ = 0、180 那兩根的側面就是正面（單色）。
+    90° 那根（頂上的柱）每根肋都一樣，只留一根。"""
+    out = []
+    W = round16.width(R)
+    for i in range(9):
+        th = 22.5 * i
+        for k in range(5):
+            if k == 4 and i != 0: continue
+            pc = round16._piece(22.5 * k, 0, R, W / 2)
+            (a0, b0), (a1, b1) = pc['lo'], pc['hi']
+            idx, sg = pc['rim']
+            # 未旋轉：c 沿 x、b 沿 y、a 沿 z；繞 x 轉 −rot（z→y），再繞 y 轉 90−θ（z→x）
+            f, t = [CX - W / 2, yc + b0, CZ + a0], [CX + W / 2, yc + b1, CZ + a1]
+            rim = [('north', 'south'), ('down', 'up')][idx][1 if sg > 0 else 0]
+            ph = math.radians(22.5 * k); tr = math.radians(th)
+            n = (math.cos(ph) * math.cos(tr), math.sin(ph), math.cos(ph) * math.sin(tr))
+            only = {rim: tex_key(mat, tone_of(*n, mat))}
+            if i == 0: only['east'] = mat + 'F'        # θ = 0：+x 那面轉到朝北，是罩子正面
+            if i == 8: only['west'] = mat + 'F'
+            out.append({'from': f, 'to': t, 'tex': None, 'rot': ('xyz', (-pc['rot'], 90 - th, 0), [CX, yc, CZ]), 'only': only})
     return out
 
 
@@ -220,18 +247,18 @@ def geometry(fill, claimed):
     # 底座（trim）：圓盤 R24，最底下 1 px 最暗（接地陰影），底面貼齊 y=0 而且有面
     E += round_els(round16.disc(R_FOOT), 'y', C, Yd(0), Yd(1), 't', front=False, back='tD', k=0)
     E += round_els(round16.disc(R_FOOT), 'y', C, Yd(1), Yd(H_FOOT), 't')
-    # 筒身（stone）：鼓座圓盤 R23；前半圈的凸緣（圓環外 23、厚 5，phi 180..360）
+    # 筒身（stone）：鼓座圓盤 R24；前半圈的凸緣（圓環外 24、厚 6；兩端接到罩子的半圓筒）
     E += round_els(round16.disc(R_DRUM), 'y', C, Yd(H_FOOT), Yd(H_DRUM), 's')
-    E += round_els([p for p in round16.ring(R_DRUM, R_DRUM - R_RIM_IN) if 180 <= p['theta'] <= 360 or p['theta'] == 0],
+    E += round_els([p for p in round16.ring(R_DRUM, R_DRUM - R_RIM_IN) if 180 < p['theta'] < 360],
                    'y', C, Yd(H_DRUM), Yd(H_RIM), 's')
-    # 罩子：半個圓盤 R24（繞 z，拱心在 ARCH_CY），下面一塊同寬的方塊接到鼓座；背面貼牆不畫
-    zb = 32
+    # 罩子：從鼓座同一個 16 邊形往上長的半圓筒（同圓心、同半徑、厚 6），上面接半圓頂；正面是一道平牆
     y_spring = Yd(ARCH_CY)
-    W = round16.width(ARCH_R)
-    E.append(box(CX - ARCH_R, Yd(H_DRUM), Z_FACE, CX + ARCH_R, y_spring - W // 2, zb, 's', 2,
-                 skip=('south', 'down', 'up')))
-    E[-1]['only'] = {'north': 'sF', 'east': tex_key('s', tone_of(1, 0, 0, 's')), 'west': tex_key('s', tone_of(-1, 0, 0, 's'))}
-    E += round_els([p for p in round16.disc(ARCH_R) if p['theta'] <= 180], 'z', (CX, y_spring, 0), Z_FACE, zb, 's')
+    E += round_els(round16.ring(R_DRUM, R_DRUM - R_RIM_IN, half_turn=True), 'y', C, Yd(H_DRUM), y_spring - 5, 's',
+                   front=False, hub_face=False)
+    E.append(box(CX - R_DRUM, Yd(H_DRUM), Z_FACE, CX + R_DRUM, y_spring, CZ, 's', 2,
+                 skip=('south', 'down', 'up', 'east', 'west')))
+    E[-1]['only'] = {'north': 'sF'}
+    E += dome_els(R_DRUM, y_spring, 's')
     # 錶盤：1 px 凸出罩面，依 fill 亮格（亮青色的面片發光）；外圈黃銅半環（外 15、厚 2）
     E.append(plate(f'dial_{8 if claimed else fill}', 'north', (CX, Yd(DIAL_CY), Z_FACE - 1), 16, Z_FACE - 1,
                    lambda u, v, f=(8 if claimed else fill): paint_dial(u, v, f), emit=True))
@@ -444,7 +471,10 @@ def to_mc(e):
             el = {'from': f, 'to': t, 'faces': faces}
             if q.get('rot'):
                 ax, ang, o = q['rot']
-                el['rotation'] = {'angle': ang, 'axis': ax, 'origin': o}
+                if ax == 'xyz':   # 兩軸以上（26.3：先 x、再 y、最後 z）
+                    el['rotation'] = {'x': ang[0], 'y': ang[1], 'z': ang[2], 'origin': o}
+                else:
+                    el['rotation'] = {'angle': ang, 'axis': ax, 'origin': o}
             out.append(el)
     return out
 
