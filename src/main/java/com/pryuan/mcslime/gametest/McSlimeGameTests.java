@@ -153,6 +153,8 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint", () -> GreyLabyrinthPortalGameTests::blueprintUnlocksTheRecipe);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_BLUEPRINT_GIVE =
             TEST_FUNCTIONS.register("grey_labyrinth_portal_blueprint_give", () -> GreyLabyrinthPortalGameTests::collectorGivesTheBlueprint);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_UPGRADE_BLUEPRINTS =
+            TEST_FUNCTIONS.register("upgrade_blueprint_tiers", () -> UpgradeBlueprintGameTests::tiersWaitForTheirBlueprints);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_OLD_ITEM =
             TEST_FUNCTIONS.register("grey_labyrinth_portal_old_item", () -> GreyLabyrinthPortalGameTests::oldItemStacksLoadAsThePortal);
 
@@ -1128,6 +1130,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "grey_labyrinth_portal_not_in_labyrinth", FN_GLP_PLACE.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint", FN_GLP_BLUEPRINT.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint_give", FN_GLP_BLUEPRINT_GIVE.key());
+        register(event, env, emptyStructure, "upgrade_blueprint_tiers", FN_UPGRADE_BLUEPRINTS.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());

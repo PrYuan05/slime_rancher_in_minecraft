@@ -254,6 +254,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
+            } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupFruitTrees(server));   // fruit trees in SR2's shape: a row of species and a row of planted gardens
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioGarden(server));
             } else if ("review_intake".equals(CAPTURE_STAGE) || "review_pod".equals(CAPTURE_STAGE) || "review_silo".equals(CAPTURE_STAGE) || "review_refinery3d".equals(CAPTURE_STAGE) || "review_market".equals(CAPTURE_STAGE) || "review_pond".equals(CAPTURE_STAGE) || "review_coop".equals(CAPTURE_STAGE) || "review_roofs".equals(CAPTURE_STAGE)) {
@@ -568,6 +570,8 @@ public final class StageCaptureHelper {
             if (t == 1310) mc.stop();
         } else if ("review_mount".equals(CAPTURE_STAGE)) {
             tickStageMount(mc, server, t);
+        } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
+            tickStageFruitTrees(mc, server, t);
         } else if ("review_garden".equals(CAPTURE_STAGE)) {
             tickStageGarden(mc, server, t);
         } else if ("review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -1324,6 +1328,83 @@ public final class StageCaptureHelper {
         }
         player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         sceneBuilt = true;
+    }
+
+    // 果樹樹形（MCSLIME_CAPTURE_STAGE=fruit_trees）：七種果樹排一排（每棵各拍一張近景），再蓋四座相鄰的花園各種一棵，
+    // 看樹冠伸出營養土多少。[TreeCheck] 記下每座花園伸出土外的葉子數。
+    private static final int FT_OZ = -150;
+    private static final java.util.List<double[]> FT_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static void setupFruitTrees(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var cmd = server.getCommands();
+        var src = server.createCommandSourceStack().withSuppressedOutput();
+        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (FT_OZ - 12) + " 64 " + (groundY - 1) + " " + (GARDEN_OZ + 14) + " minecraft:grass_block");
+        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (FT_OZ - 12) + " 64 " + (groundY + 12) + " " + (GARDEN_OZ + 14) + " minecraft:air");
+        com.pryuan.mcslime.block.FruitTreeSaplingBlock[] saps = {
+                com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MINT_MANGO_SAPLING.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.CUBERRY_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PHASE_LEMON_SAPLING.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.POMEGRANITE_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PRICKLE_PEAR_SAPLING.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.POLARICHERRY_SAPLING.get()};
+        FT_SHOTS.clear();
+        for (int i = 0; i < saps.length; i++) {   // the row, 8 apart
+            BlockPos p = new BlockPos(i * 8, groundY, FT_OZ);
+            saps[i].growTree(level, p, level.getRandom());
+            FT_SHOTS.add(new double[]{p.getX() + 0.5, p.getY(), p.getZ() + 0.5});
+        }
+        // four gardens side by side (beds 1 apart), one tree each in the middle of its bed
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        for (int i = 0; i < 4; i++) {
+            BlockPos center = new BlockPos(i * 10, groundY - 1, GARDEN_OZ);
+            player.teleportTo(center.getX() - 9.0, groundY, center.getZ() - 9.0);
+            com.pryuan.mcslime.item.RanchZoningToolItem.buildGarden(level, player, center);
+            BlockPos sap = center.above();
+            level.setBlock(sap, saps[i].defaultBlockState(), 3);
+            saps[i].growTree(level, sap, level.getRandom());
+            int out = 0, leaves = 0;
+            for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = 0; dy <= 8; dy++) {
+                BlockPos q = sap.offset(dx, dy, dz);
+                if (!(level.getBlockState(q).getBlock() instanceof com.pryuan.mcslime.block.FruitingLeavesBlock)) continue;
+                leaves++;
+                if (!(level.getBlockState(new BlockPos(q.getX(), center.getY(), q.getZ())).getBlock() instanceof com.pryuan.mcslime.block.NutrientSoilBlock)) out++;
+            }
+            McSlimeMod.LOGGER.info("[TreeCheck] garden {} {}: {} leaves, {} past the soil, trunk {}", i, saps[i], leaves, out, level.getBlockState(sap));
+        }
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        sceneBuilt = true;
+    }
+
+    private static void ftAim(IntegratedServer server, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        setCamera(server, x, y, z, yaw, pitch);
+    }
+
+    private static void tickStageFruitTrees(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) setTime(server, 6000);
+        int k = (t - 20) / 40, at = (t - 20) % 40;
+        if (t < 20) return;
+        int n = FT_SHOTS.size();
+        if (k < n) {   // each tree: eye level from the south-east, 8 out
+            double[] s = FT_SHOTS.get(k);
+            if (at == 0) ftAim(server, s[0] + 4.5, s[1] + 2.2, s[2] + 7.5, s[0], s[1] + 3.0, s[2]);
+            if (at == 36) grab(mc, String.format("fruit_trees_%02d.png", k + 1));
+        } else if (k == n) {
+            if (at == 0) ftAim(server, 24.5, groundY + 7, FT_OZ + 22, 24.5, groundY + 2, FT_OZ);
+            if (at == 36) grab(mc, "fruit_trees_row.png");
+        } else if (k == n + 1) {
+            if (at == 0) ftAim(server, 15.5, groundY + 20, GARDEN_OZ + 20, 15.5, groundY, GARDEN_OZ);
+            if (at == 36) grab(mc, "fruit_trees_gardens_top.png");
+        } else if (k == n + 2) {
+            if (at == 0) ftAim(server, 15.5, groundY + 3, GARDEN_OZ + 15, 15.5, groundY + 3, GARDEN_OZ);
+            if (at == 36) grab(mc, "fruit_trees_gardens_eye.png");
+        } else if (k == n + 3 && at == 0) mc.stop();
     }
 
     // 採收機（MCSLIME_CAPTURE_STAGE=review_harvester）：每座花園一台（0＝Lv1、1/2＝Lv2），先從外面看螢幕，再從花園裡看吸入口
@@ -8357,6 +8438,9 @@ public final class StageCaptureHelper {
             double[] gate = at.apply(1.0, 0.0), eye = at.apply(-7.0, 1.5);
             shots.add(lookAt(eye[0], F + 3.0, eye[1], gate[0], F + 3.5, gate[1]));
             names.add("sv_" + v.name());
+            double[] wide = at.apply(-12.0, 0.0);   // the gate's dressing: pillars, hanging lanterns, rubble, vines
+            shots.add(lookAt(wide[0], F + 4.0, wide[1], gate[0], F + 4.0, gate[1]));
+            names.add("sv_" + v.name() + "_wide");
             double[] mid = at.apply(a0 + 5.0, 0.0), out = at.apply(a0 + 2.0, 17.0);
             shots.add(lookAt(out[0], F + 6.0, out[1], mid[0], F + 2.0, mid[1]));
             names.add("sv_" + v.name() + "_outside");
