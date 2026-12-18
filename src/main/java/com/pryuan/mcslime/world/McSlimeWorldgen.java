@@ -538,7 +538,7 @@ public final class McSlimeWorldgen {
         }
     }
 
-    /** Places a full-grown slender 4-5 block SR fruit tree or bush from its FruitTreeSaplingBlock. */
+    /** Places a full-grown SR2 fruit tree (up to 7 blocks tall, 5-7 wide) or bush from its FruitTreeSaplingBlock. */
     public record WildFruitTreeFeature(Block block) implements Feature {
         public static final MapCodec<WildFruitTreeFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(WildFruitTreeFeature::block)
@@ -560,7 +560,8 @@ public final class McSlimeWorldgen {
                 }
             }
             if (spot == null) return false;
-            for (int dy = 0; dy <= 5; dy++) {
+            // the SR2-shaped trees reach 6 above the sapling (FruitTreeSaplingBlock.TreeShape)
+            for (int dy = 0; dy <= 6; dy++) {
                 if (!isReplaceableAir(level, spot.above(dy))) return false;
             }
             sapling.growTree(level, spot, random);
