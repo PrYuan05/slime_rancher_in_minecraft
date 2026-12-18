@@ -520,6 +520,7 @@ public final class LabyrinthLayout {
                     if (pipeOpen(s, r, open) < 2 || !sliceSolid(s, r, wall)) continue;
                     if (!flangeFits(s, r, open, wall, taken)) continue;
                     for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
+                        if (flangeCorner(a, b)) continue;   // the round flange (R 25) only grazes the 4 x 4's corners: no block there
                         int[] c = r.at(open, a - 1, b - 1);
                         boolean sleeve = a >= 1 && a <= 2 && b >= 1 && b <= 2;
                         if (sleeve && !pipeCellOpen(s, r, open, a - 1, b - 1)) continue;
@@ -596,11 +597,14 @@ public final class LabyrinthLayout {
     private static boolean flangeFits(Sampler s, PipeRun r, int open, int wall, java.util.Set<Long> taken) {
         int n = 0;
         for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
-            if (a >= 1 && a <= 2 && b >= 1 && b <= 2) continue;
+            if (a >= 1 && a <= 2 && b >= 1 && b <= 2 || flangeCorner(a, b)) continue;
             if (flangeCell(s, r, open, wall, a, b, taken)) n++;
         }
         return n >= FLANGE_MIN;
     }
+
+    /** A corner of the flange's 4 x 4: the 16-gon disc (round16, apothem 25 px) reaches 1.7 px into it, drawn from the cells beside. */
+    static boolean flangeCorner(int a, int b) { return (a == 0 || a == 3) && (b == 0 || b == 3); }
 
     static final int FLANGE_MIN = 4;
 

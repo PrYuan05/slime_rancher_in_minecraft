@@ -37,10 +37,13 @@ class NoCoplanarFacesTest {
         List<String> bad = new ArrayList<>();
         int models = 0;
         for (String folder : FOLDERS) {
+            // the folder on the classpath, else in the sources (the test classpath may hold resources in a jar)
             URL url = NoCoplanarFacesTest.class.getResource("/assets/mcslime/models/block/" + folder);
-            assertTrue(url != null, "no model folder " + folder);
+            Path dir = url != null && "file".equals(url.getProtocol()) ? Path.of(url.toURI())
+                    : Path.of("src/main/resources/assets/mcslime/models/block", folder);
+            assertTrue(Files.isDirectory(dir), "no model folder " + folder + " (" + dir.toAbsolutePath() + ")");
             List<Path> files;
-            try (Stream<Path> s = Files.list(Path.of(url.toURI()))) {
+            try (Stream<Path> s = Files.list(dir)) {
                 files = s.filter(p -> p.toString().endsWith(".json")).sorted().toList();
             }
             for (Path f : files) {
