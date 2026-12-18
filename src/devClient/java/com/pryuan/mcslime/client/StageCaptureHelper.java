@@ -67,6 +67,8 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
+                    || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
@@ -169,6 +171,8 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
+                    || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
@@ -504,6 +508,10 @@ public final class StageCaptureHelper {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
         } else if ("archkit_world".equals(CAPTURE_STAGE)) {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
+        } else if ("fruit_growth".equals(CAPTURE_STAGE)) {
+            tickStageFruitGrowth(mc, server, t);   // fruit trees growing a stage, smoothly, with the GPU grass on
+        } else if ("crop_sway_distance".equals(CAPTURE_STAGE)) {
+            tickStageCropSwayDistance(mc, server, t);   // crops sway near the camera and stand still far off
         } else if ("plant_sway".equals(CAPTURE_STAGE)) {
             tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
@@ -10585,6 +10593,256 @@ public final class StageCaptureHelper {
             gbFpsN = 0;
         }
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
+    }
+
+    // ---- 作物擺動距離（MCSLIME_CAPTURE_STAGE=crop_sway_distance）：GPU 草開著，在平地上種一塊 13 x 13 的成熟作物田，
+    // 另外往北每 24 格再種一塊（遠處的田）。鏡頭從南邊看同一塊田：10 格、約 48 格前後、90 格；再從 36 格往後退到 64 格，
+    // 每走 2 格拍一張（看交界有沒有跳動、閃爍或空窗）。最後在 30 格處量 FPS：新做法一次、全部擺動（舊做法）一次。
+    private static BlockPos csdSpot;
+    private static int csdFpsSum, csdFpsN;
+
+    private static void tickStageCropSwayDistance(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.renderDistance().set(12);
+            System.setProperty("mcslime.grassBlades", "1");
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                for (String c : new String[]{"gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule random_tick_speed 0"})
+                    server.getCommands().performPrefixedCommand(src, c);
+                ServerLevel level = server.overworld();
+                int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, -40);
+                BlockPos g = new BlockPos(0, gy - 1, -40);
+                csdSpot = g;
+                var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+                net.minecraft.world.level.block.Block[] crops = {
+                        com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_CARROT_CROP.get(),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.OCA_OCA_CROP.get()};
+                for (int dx = -14; dx <= 14; dx++) for (int dz = -120; dz <= 100; dz++) {   // flat meadow from the near shots to the far fields
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, grass, 2);
+                    level.setBlock(q.below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                    for (int dy = 1; dy <= 12; dy++) level.setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+                for (int f = 0; f < 5; f++) {   // the field under test (f = 0) and four more, 24 apart to the north
+                    for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+                        BlockPos soil = g.offset(dx, 0, dz - f * 24);
+                        level.setBlock(soil, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+                        level.setBlock(soil.above(), crops[Math.floorMod(dx + f, crops.length)].defaultBlockState()
+                                .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+                    }
+                }
+                McSlimeMod.LOGGER.info("[CropSwayDistance] field at {}", g);
+            });
+            return;
+        }
+        if (t < 200 || csdSpot == null) return;
+        double fx = csdSpot.getX() + 0.5, fy = csdSpot.getY() + 1.0, fz = csdSpot.getZ() + 0.5;
+        // (distance south of the field's middle, name); the camera sits 4 + d/8 up, looking at the field
+        double[] dist = {10, 44, 48, 52, 56, 90};
+        String[] name = {"near_10", "edge_44", "edge_48", "edge_52", "edge_56", "far_90"};
+        int k = (t - 200) / 70, at = (t - 200) % 70;
+        if (k < dist.length) {
+            if (at == 0) ftAim(server, fx + 3, fy + 4 + dist[k] / 8, fz + dist[k], fx, fy, fz);
+            if (at == 64) grab(mc, "crop_sway_distance_" + String.format("%02d", k + 1) + "_" + name[k] + ".png");
+            return;
+        }
+        int walk = t - 200 - dist.length * 70;   // the walk out: 36 -> 64, 2 blocks a step, 10 ticks a step
+        if (walk < 150) {
+            int step = walk / 10, sub = walk % 10;
+            double d = 36 + step * 2;
+            if (sub == 0) ftAim(server, fx + 3, fy + 4 + d / 8, fz + d, fx, fy, fz);
+            if (sub == 8) grab(mc, "crop_sway_distance_walk_" + String.format("%02d", step) + "_" + (int) d + ".png");
+            return;
+        }
+        int fps = walk - 150;   // FPS at 30 out looking north over all five fields: this switch, then every crop swaying
+        if (fps == 0) ftAim(server, fx + 3, fy + 8, fz + 30, fx, fy, fz - 60);   // (measured after 100 ticks of settling)
+        if (fps == 300) {
+            System.setProperty("mcslime.cropSwayAll", "true");
+            mc.levelExtractor.allChanged();
+        }
+        if (fps >= 100 && fps < 250 || fps >= 400 && fps < 550) {
+            csdFpsSum += mc.getFps();
+            csdFpsN++;
+        }
+        if (fps == 250 || fps == 550) {
+            McSlimeMod.LOGGER.info("[CropSwayDistance] {} avgFps={}", fps == 250 ? "switch" : "allSway", csdFpsN == 0 ? 0 : csdFpsSum / csdFpsN);
+            csdFpsSum = 0;
+            csdFpsN = 0;
+        }
+        if (fps == 560) grab(mc, "crop_sway_distance_fps_view.png");
+        if (fps == 570) {
+            System.clearProperty("mcslime.cropSwayAll");
+            mc.levelExtractor.allChanged();
+        }
+        if (fps < 600) return;
+        // growing (GPU only): the field's front row drops to stage 2, then goes up to 3 while we watch, five frames
+        // over the 3 s; then the camera goes far away (the chunks unload), the field is set to stage 1 and the camera
+        // comes back: it must show stage 1 at once, not the whole field growing
+        int g = fps - 600;
+        if (g == 0) ftAim(server, fx + 0.5, fy + 1.7, fz + 7.9, fx + 0.5, fy + 0.2, fz + 5.5);
+        if (g == 5) csdSetRow(server, 2);
+        if (g == 80) csdSetRow(server, 3);
+        if (g == 76) grab(mc, "crop_sway_distance_grow_0_before.png");
+        for (int f = 0; f < 5; f++)
+            if (g == 82 + f * 14) {
+                grab(mc, "crop_sway_distance_grow_" + (f + 1) + ".png");
+                McSlimeMod.LOGGER.info("[CropSwayDistance] grow frame {}: {} crops growing", f + 1, com.pryuan.mcslime.client.render.grass.SwayingPlants.growingNow());
+            }
+        if (g == 170) grab(mc, "crop_sway_distance_grow_6_after.png");
+        if (g == 180) ftAim(server, fx + 600, fy + 40, fz + 600, fx + 600, fy, fz + 590);
+        if (g == 260) server.execute(() -> {
+            ServerLevel level = server.overworld();
+            for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+                BlockPos c = csdSpot.offset(dx, 1, dz);
+                net.minecraft.world.level.block.state.BlockState st = level.getBlockState(c);
+                if (st.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock)
+                    level.setBlock(c, st.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 1), 2);
+            }
+        });
+        if (g == 300) ftAim(server, fx + 3, fy + 5, fz + 16, fx, fy, fz);
+        if (g == 330) {
+            grab(mc, "crop_sway_distance_reload_1.png");
+            McSlimeMod.LOGGER.info("[CropSwayDistance] after reload: {} crops growing", com.pryuan.mcslime.client.render.grass.SwayingPlants.growingNow());
+        }
+        if (g == 345) grab(mc, "crop_sway_distance_reload_2.png");
+        if (g == 400) grab(mc, "crop_sway_distance_reload_3.png");
+        if (g == 420) {
+            System.clearProperty("mcslime.grassBlades");
+            mc.stop();
+        }
+    }
+
+    // ---- 果樹平滑長大（MCSLIME_CAPTURE_STAGE=fruit_growth）：GPU 草開著，平地上種 12 棵果樹（7 種輪流）。第一棵是 Pogofruit，
+    // 有葉子底下的果實，也有垂吊的果實方塊。白天、夜晚、樹蔭下（樹頂上加一片木板屋頂）各做一次：葉子設回 stage 2、
+    // 垂吊果實設回 stage 1（往回設，不播），再往上一階（播放），連拍 5 格、2.85 秒時一張（還在擺動管線）、
+    // 長完換回 chunk mesh 後一張（比亮度）。然後走遠、把整片果園設回 stage 1、再走回來（不能一起長）。
+    // 最後整片果園一起長一階，量 FPS。[FruitSplit] 在模型載入時記下每種葉子每階每個變體的葉面／果實 quad 數。
+    private static final java.util.List<BlockPos> FG_TREES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static int fgFpsSum, fgFpsN;
+
+    private static void fgSet(IntegratedServer server, int tree, int leaves, int hanging) {
+        server.execute(() -> {
+            ServerLevel level = server.overworld();
+            java.util.List<BlockPos> trees = tree < 0 ? FG_TREES : java.util.List.of(FG_TREES.get(tree));
+            for (BlockPos base : trees)
+                for (BlockPos q : BlockPos.betweenClosed(base.offset(-4, 0, -4), base.offset(4, 12, 4))) {
+                    net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.FruitingLeavesBlock)
+                        level.setBlock(q, st.setValue(com.pryuan.mcslime.block.FruitingLeavesBlock.AGE, leaves), 2);
+                    else if (st.getBlock() instanceof com.pryuan.mcslime.block.HangingFruitBlock)
+                        level.setBlock(q, st.setValue(com.pryuan.mcslime.block.HangingFruitBlock.AGE, hanging), 2);
+                }
+        });
+    }
+
+    private static void tickStageFruitGrowth(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.renderDistance().set(12);
+            System.setProperty("mcslime.grassBlades", "1");
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                for (String c : new String[]{"gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule random_tick_speed 0"})
+                    server.getCommands().performPrefixedCommand(src, c);
+                ServerLevel level = server.overworld();
+                int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 60);
+                var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+                for (int x = -16; x <= 44; x++) for (int z = 36; z <= 100; z++) {
+                    BlockPos q = new BlockPos(x, gy - 1, z);
+                    level.setBlock(q, grass, 2);
+                    level.setBlock(q.below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                    for (int dy = 1; dy <= 16; dy++) level.setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+                com.pryuan.mcslime.block.FruitTreeSaplingBlock[] saps = {
+                        com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MINT_MANGO_SAPLING.get(),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.CUBERRY_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PHASE_LEMON_SAPLING.get(),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.POMEGRANITE_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PRICKLE_PEAR_SAPLING.get(),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.POLARICHERRY_SAPLING.get()};
+                FG_TREES.clear();
+                for (int i = 0; i < 12; i++) {
+                    BlockPos p = new BlockPos((i % 4) * 9, gy, 50 + (i / 4) * 12);
+                    saps[i % saps.length].growTree(level, p, level.getRandom());
+                    FG_TREES.add(p);
+                }
+                McSlimeMod.LOGGER.info("[FruitGrowthStage] trees at {}", FG_TREES);
+            });
+            return;
+        }
+        if (t < 200 || FG_TREES.isEmpty()) return;
+        if (t == 200) fgSet(server, -1, 2, 1);
+        BlockPos a = FG_TREES.getFirst();
+        int k = (t - 260) / 300, at = (t - 260) % 300;
+        String[] light = {"day", "night", "shade"};
+        if (t >= 260 && k < light.length) {
+            if (at == 0) {
+                int kk = k;
+                server.execute(() -> {
+                    var src = server.createCommandSourceStack().withSuppressedOutput();
+                    server.getCommands().performPrefixedCommand(src, kk == 1 ? "time set 18000" : "time set 6000");
+                    if (kk == 2) {   // shade: a plank roof over the first tree
+                        ServerLevel level = server.overworld();
+                        int top = a.getY() + 9;
+                        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++)
+                            level.setBlock(new BlockPos(a.getX() + dx, top, a.getZ() + dz), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                    }
+                });
+                ftAim(server, a.getX() + 0.5, a.getY() + 2.6, a.getZ() + 6.5, a.getX() + 0.5, a.getY() + 3.2, a.getZ() + 0.5);
+            }
+            if (at == 20) fgSet(server, 0, 2, 1);
+            if (at == 100) grab(mc, "fruit_growth_" + light[k] + "_0_before.png");
+            if (at == 110) fgSet(server, 0, 3, 2);
+            for (int f = 0; f < 5; f++) if (at == 113 + f * 12) {
+            grab(mc, "fruit_growth_" + light[k] + "_" + (f + 1) + ".png");
+            if (f == 0) McSlimeMod.LOGGER.info("[FruitGrowthStage] {}: {} fruit growing", light[k], com.pryuan.mcslime.client.render.grass.FruitGrowth.growingNow());
+        }
+            if (at == 167) grab(mc, "fruit_growth_" + light[k] + "_late.png");
+            if (at == 230) grab(mc, "fruit_growth_" + light[k] + "_after.png");
+            return;
+        }
+        int r = t - 260 - light.length * 300;
+        if (r == 0) {   // reload: away, the orchard back to stage 1, then back
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+            ftAim(server, a.getX() + 700, a.getY() + 40, a.getZ() + 700, a.getX() + 700, a.getY(), a.getZ() + 690);
+        }
+        if (r == 80) fgSet(server, -1, 1, 0);
+        if (r == 160) ftAim(server, a.getX() + 14, a.getY() + 9, a.getZ() - 10, a.getX() + 14, a.getY() + 3, a.getZ() + 14);
+        if (r == 190) {
+            grab(mc, "fruit_growth_reload_1.png");
+            McSlimeMod.LOGGER.info("[FruitGrowthStage] after reload: {} fruit growing", com.pryuan.mcslime.client.render.grass.FruitGrowth.growingNow());
+        }
+        if (r == 205) grab(mc, "fruit_growth_reload_2.png");
+        if (r == 260) grab(mc, "fruit_growth_reload_3.png");
+        // FPS: the whole orchard idle, then the whole orchard growing a stage at once
+        if (r >= 280 && r < 340 || r >= 382 && r < 440) {
+            fgFpsSum += mc.getFps();
+            fgFpsN++;
+        }
+        if (r == 340 || r == 440) {
+            McSlimeMod.LOGGER.info("[FruitGrowthStage] {} avgFps={}", r == 340 ? "orchardIdle" : "orchardGrowing", fgFpsN == 0 ? 0 : fgFpsSum / fgFpsN);
+            fgFpsSum = 0;
+            fgFpsN = 0;
+        }
+        if (r == 380) fgSet(server, -1, 2, 1);
+        if (r == 400) {
+            grab(mc, "fruit_growth_orchard_growing.png");
+            McSlimeMod.LOGGER.info("[FruitGrowthStage] orchard: {} fruit growing", com.pryuan.mcslime.client.render.grass.FruitGrowth.growingNow());
+        }
+        if (r == 520) {
+            System.clearProperty("mcslime.grassBlades");
+            mc.stop();
+        }
+    }
+
+    /** The test field's front row (dz = 6) set to {@code age}. */
+    private static void csdSetRow(IntegratedServer server, int age) {
+        server.execute(() -> {
+            ServerLevel level = server.overworld();
+            for (int dx = -6; dx <= 6; dx++) {
+                BlockPos c = csdSpot.offset(dx, 1, 6);
+                net.minecraft.world.level.block.state.BlockState st = level.getBlockState(c);
+                if (st.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock)
+                    level.setBlock(c, st.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, age), 3);
+            }
+        });
     }
 
     // ---- terrain session: swaying garden crops, MCSLIME_CAPTURE_STAGE=plant_sway
