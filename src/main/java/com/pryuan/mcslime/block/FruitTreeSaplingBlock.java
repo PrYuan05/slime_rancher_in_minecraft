@@ -24,57 +24,68 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * SR2 fruit tree sapling that grows into a compact 4-5 block tall slender-trunk tree
- * matching Partner's TREE_SHAPES specification in docs/art_spec_v7/foods/paint_foods.py.
+ * SR2 fruit tree sapling. It grows into the species' SR2 tree (shapes measured from SR2's own tree meshes,
+ * sr2_resource/Assets/Actor/Resource/Mesh/tree*01_LOD0.glb, 1 m = 1 block): a trunk with a root flare that forks
+ * into branches, inside a big rounded crown held clear of the ground. Kookadoba stays a low rosette bush.
  */
 public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
 
-    public enum CanopyLayerKind { SQUARE, PLUS, CENTER }
+    /**
+     * One wood block of a tree: offset from the sapling and its log axis ('y' upright, 'x'/'z' lying: roots and
+     * branches).
+     */
+    public record Wood(int dx, int dy, int dz, char axis) {}
 
-    public record CanopyLayer(int y, CanopyLayerKind kind) {}
+    /**
+     * A crown lobe: an ellipsoid centred at (cx, cy, cz) + 0.5 from the sapling's block corner (so 0, 4, 0 is the
+     * middle of the block four above the sapling; an SR2 crown from b to t metres up has cy = (b + t) / 2 - 0.5), radii rx, ry, rz; {@code power} 2 is round, higher is boxier (the
+     * Cuberry's square crown); no leaves below {@code floor} (a dome's flat underside).
+     */
+    public record Lobe(double cx, double cy, double cz, double rx, double ry, double rz, double power, int floor) {}
 
+    private static Wood y(int dx, int dy, int dz) { return new Wood(dx, dy, dz, 'y'); }
+    private static Wood x(int dx, int dy, int dz) { return new Wood(dx, dy, dz, 'x'); }
+    private static Wood z(int dx, int dy, int dz) { return new Wood(dx, dy, dz, 'z'); }
+
+    /**
+     * Per-species trees. SR2 sizes (grown tree, metres: height / trunk / crown underside..top / crown width x by z):
+     * Pogo 5.5 / 3.0 / 2.2..5.5 / 4.0 x 4.4, Mango 5.5 / 3.3 / 2.8..5.5 / 4.7 x 6.2, Cuberry 5.6 / 3.7 / 2.1..5.6 /
+     * 4.2 x 4.5, Pear 5.8 / 3.0 / 2.4..5.8 / 4.5 x 4.7, Lemon 5.9 / 3.1 / 2.5..5.9 / 4.5 x 4.7, Cherry 5.9 / 3.1 /
+     * 2.4..5.9 / 4.7 x 4.5, Pomegranite 7.2 / 4.7 / 3.2..7.2 / 5.5 x 5.7 (scaled by 0.83 to top out at 6 here: a garden
+     * clears 7 above its soil). Radii are SR2's half-widths + 0.3 so the edge cells fill out.
+     */
     public enum TreeShape {
-        // Exact per-species 3x3 compact tree profiles from paint_foods.py TREE_SHAPES
-        POGOFRUIT(3, List.of(
-                new CanopyLayer(2, CanopyLayerKind.SQUARE),
-                new CanopyLayer(3, CanopyLayerKind.PLUS),
-                new CanopyLayer(4, CanopyLayerKind.CENTER))),
-        MINT_MANGO(4, List.of(
-                new CanopyLayer(3, CanopyLayerKind.SQUARE),
-                new CanopyLayer(4, CanopyLayerKind.PLUS))),
-        CUBERRY(2, List.of(
-                new CanopyLayer(1, CanopyLayerKind.SQUARE),
-                new CanopyLayer(2, CanopyLayerKind.SQUARE),
-                new CanopyLayer(3, CanopyLayerKind.PLUS))),
-        POMEGRANITE(5, List.of(
-                new CanopyLayer(2, CanopyLayerKind.PLUS),
-                new CanopyLayer(3, CanopyLayerKind.SQUARE),
-                new CanopyLayer(5, CanopyLayerKind.PLUS))),
-        PHASE_LEMON(3, List.of(
-                new CanopyLayer(2, CanopyLayerKind.PLUS),
-                new CanopyLayer(3, CanopyLayerKind.SQUARE),
-                new CanopyLayer(4, CanopyLayerKind.PLUS))),
-        PRICKLE_PEAR(3, List.of(
-                new CanopyLayer(2, CanopyLayerKind.SQUARE),
-                new CanopyLayer(3, CanopyLayerKind.SQUARE),
-                new CanopyLayer(4, CanopyLayerKind.PLUS))),
-        POLARICHERRY(2, List.of(
-                new CanopyLayer(1, CanopyLayerKind.PLUS),
-                new CanopyLayer(2, CanopyLayerKind.SQUARE),
-                new CanopyLayer(3, CanopyLayerKind.PLUS))),
-        // SR1 Ogden's Wilds low rounded Kookadoba Bush (1-block woody core wrapped in a lush bush mound)
-        KOOKADOBA(1, List.of(
-                new CanopyLayer(0, CanopyLayerKind.PLUS),
-                new CanopyLayer(1, CanopyLayerKind.SQUARE),
-                new CanopyLayer(2, CanopyLayerKind.CENTER)));
+        // a fat, bulging trunk with two roots; a round ball of a crown with two branches in it
+        POGOFRUIT(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), x(1, 0, 0), z(0, 0, -1), x(-1, 3, 0), x(1, 3, 0)),
+                List.of(new Lobe(0, 3.35, 0, 2.3, 1.95, 2.5, 2, 2))),
+        // a slender trunk leaning one block, branches fanning out under a wide, flat umbrella crown off to one side
+        MINT_MANGO(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, -1), y(0, 3, -1), x(1, 0, 0), x(-1, 4, -1), x(1, 4, -1), z(0, 4, -2), z(0, 4, 0)),
+                List.of(new Lobe(0, 3.65, -0.5, 2.6, 1.65, 2.8, 2, 3))),
+        // a branchy trunk forking into two upright limbs; a boxy crown
+        CUBERRY(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 0, 1), x(-1, 3, 0), x(1, 3, 0), y(-1, 4, 0), y(1, 4, 0)),
+                List.of(new Lobe(0, 3.35, 0, 2.4, 2.05, 2.5, 3.5, 2))),
+        // a short, thick trunk forking crosswise; a wide dome with a flat underside
+        PHASE_LEMON(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), x(-1, 0, 0), x(1, 0, 0), y(-1, 3, 0), y(1, 3, 0), z(0, 3, 1), z(0, 3, -1)),
+                List.of(new Lobe(0, 3.7, 0, 2.55, 2.0, 2.65, 2, 3))),
+        // a tall straight trunk; a two-tier crown: a wide skirt and a dome on top
+        POMEGRANITE(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), y(0, 4, 0), x(-1, 0, 0), x(1, 0, 0), x(-1, 3, 0), z(0, 3, 1)),
+                List.of(new Lobe(0, 3.1, 0, 2.9, 1.0, 2.9, 2, 3), new Lobe(0, 4.5, 0, 2.1, 1.7, 2.1, 2, 4))),
+        // a stumpy trunk with a four-way root flare; a round dome with a flat underside
+        PRICKLE_PEAR(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), x(-1, 0, 0), x(1, 0, 0), z(0, 0, -1), z(0, 0, 1), x(1, 3, 0), z(0, 3, -1)),
+                List.of(new Lobe(0, 3.6, 0, 2.55, 2.0, 2.65, 2, 2))),
+        // a short trunk splitting into a Y of two limbs; a round crown
+        POLARICHERRY(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), z(0, 0, 1), y(-1, 3, 0), y(1, 3, 0), y(-1, 4, 0), y(1, 4, 0)),
+                List.of(new Lobe(0, 3.65, 0, 2.65, 2.05, 2.55, 2, 2))),
+        // SR1 Ogden's Wilds Kookadoba: a rosette plant straight from the ground (no wood, no crown)
+        KOOKADOBA(List.of(), List.of());
 
-        public final int trunkHeight;
-        public final List<CanopyLayer> layers;
+        public final List<Wood> wood;
+        public final List<Lobe> crown;
 
-        TreeShape(int trunkHeight, List<CanopyLayer> layers) {
-            this.trunkHeight = trunkHeight;
-            this.layers = layers;
+        TreeShape(List<Wood> wood, List<Lobe> crown) {
+            this.wood = wood;
+            this.crown = crown;
         }
     }
 
@@ -180,64 +191,70 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
             level.setBlock(origin, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
             return;
         }
-        BlockState trunkState = logBlock.get().defaultBlockState();
-
-        // Collect trunk & leaf positions
-        Set<BlockPos> trunkSet = new HashSet<>();
-        for (int y = 0; y < shape.trunkHeight; y++) {
-            BlockPos p = origin.above(y);
-            trunkSet.add(p);
-            level.setBlock(p, trunkState, 3);
+        Plan plan = planTree(shape, origin, random);
+        Block log = logBlock.get();
+        for (var e : plan.wood().entrySet()) {
+            BlockPos p = e.getKey();
+            if (!p.equals(origin) && !(level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced())) continue;
+            BlockState st = log.defaultBlockState();
+            if (st.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS))
+                st = st.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, e.getValue());
+            level.setBlock(p, st, 3);
         }
+        // fruiting leaves: the crown's underside and outer leaves preferentially carry blossoms and fruit
+        for (BlockPos p : plan.leaves()) {
+            if (!(level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced())) continue;
+            boolean exposedBelow = !plan.leaves().contains(p.below());
+            int initialAge;
+            if (exposedBelow || random.nextFloat() < 0.4F) {
+                int roll = random.nextInt(4);
+                initialAge = (roll == 0) ? 1 : (roll == 1 ? 2 : 3);
+            } else {
+                initialAge = 0;
+            }
+            level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
+        }
+    }
 
-        Set<BlockPos> leafSet = new HashSet<>();
-        List<BlockPos> leafList = new ArrayList<>();
-        for (CanopyLayer layer : shape.layers) {
-            switch (layer.kind()) {
-                case SQUARE -> {
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dz = -1; dz <= 1; dz++) {
-                            BlockPos p = origin.offset(dx, layer.y(), dz);
-                            if (!trunkSet.contains(p) && leafSet.add(p)) {
-                                leafList.add(p);
-                            }
-                        }
-                    }
-                }
-                case PLUS -> {
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dz = -1; dz <= 1; dz++) {
-                            if (Math.abs(dx) + Math.abs(dz) <= 1) {
-                                BlockPos p = origin.offset(dx, layer.y(), dz);
-                                if (!trunkSet.contains(p) && leafSet.add(p)) {
-                                    leafList.add(p);
-                                }
-                            }
-                        }
-                    }
-                }
-                case CENTER -> {
-                    BlockPos p = origin.above(layer.y());
-                    if (!trunkSet.contains(p) && leafSet.add(p)) {
-                        leafList.add(p);
-                    }
+    /** Where a tree's wood (with each block's axis) and leaves go, before anything is placed. */
+    public record Plan(java.util.Map<BlockPos, net.minecraft.core.Direction.Axis> wood, Set<BlockPos> leaves) {}
+
+    /**
+     * Lays out one tree: the wood, then every lobe's ellipsoid of leaves (its edge roughened a little so no two
+     * trees are the same), and keeps only leaves joined through other leaves to the wood (no stray floating leaf).
+     */
+    public static Plan planTree(TreeShape shape, BlockPos origin, RandomSource random) {
+        java.util.Map<BlockPos, net.minecraft.core.Direction.Axis> wood = new java.util.LinkedHashMap<>();
+        for (Wood w : shape.wood) {
+            wood.put(origin.offset(w.dx(), w.dy(), w.dz()), w.axis() == 'x' ? net.minecraft.core.Direction.Axis.X
+                    : w.axis() == 'z' ? net.minecraft.core.Direction.Axis.Z : net.minecraft.core.Direction.Axis.Y);
+        }
+        Set<BlockPos> raw = new HashSet<>();
+        for (Lobe l : shape.crown) {
+            int r = (int) Math.ceil(Math.max(l.rx(), l.rz())) + 1;
+            for (int dy = l.floor(); dy <= 6; dy++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                double ux = Math.abs(dx + 0.5 - (l.cx() + 0.5)) / l.rx(), uy = Math.abs(dy + 0.5 - (l.cy() + 0.5)) / l.ry(),
+                        uz = Math.abs(dz + 0.5 - (l.cz() + 0.5)) / l.rz();
+                double e = Math.pow(ux, l.power()) + Math.pow(uy, l.power()) + Math.pow(uz, l.power());
+                if (e < 1 + 0.28 * (random.nextFloat() - 0.5)) {
+                    BlockPos p = origin.offset(dx, dy, dz);
+                    if (!wood.containsKey(p)) raw.add(p);
                 }
             }
         }
-
-        // Place fruiting leaves: bottom-exposed canopy leaves preferentially carry blossoms/fruits
-        for (BlockPos p : leafList) {
-            if (level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced()) {
-                boolean exposedBelow = !leafSet.contains(p.below());
-                int initialAge;
-                if (exposedBelow || random.nextFloat() < 0.4F) {
-                    int roll = random.nextInt(4);
-                    initialAge = (roll == 0) ? 1 : (roll == 1 ? 2 : 3);
-                } else {
-                    initialAge = 0;
-                }
-                level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
+        Set<BlockPos> kept = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        for (BlockPos w : wood.keySet()) for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            BlockPos n = w.relative(d);
+            if (raw.contains(n) && kept.add(n)) queue.add(n);
+        }
+        while (!queue.isEmpty()) {
+            BlockPos c = queue.poll();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                BlockPos n = c.relative(d);
+                if (raw.contains(n) && kept.add(n)) queue.add(n);
             }
         }
+        return new Plan(wood, kept);
     }
 }

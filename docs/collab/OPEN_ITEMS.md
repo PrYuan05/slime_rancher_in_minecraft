@@ -23,12 +23,12 @@
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。
 - **拍照的時鐘開關**：`labyrinth_l1` 的 L6 鏡頭不吃 `MCSLIME_SL_TIME`；要加的話在 L6_SHOTS 路徑讀它。
 - **其他玩家的跳躍和落地聲**：沒有實作，只有本人聽得到。
-- **迷宮 Shadow plort 收集器（還沒放的 14 個）**：SR2 場景檔有 25 個 `ShadowPlortDial`，其中 3 扇是門、22 個是收集器。已放 8 個：熔岩 PottedLavaPlants、水道 GoldTeleporter 和 GreyLabyrinthPortal 藍圖、5 台暗門收集器（熔岩 1、溫室 4）。下面這些等條件滿足再補（座標是 SR2 場景座標）：
-  - 等使用者決定要不要做通用藍圖系統（SR2 給的是藍圖，我們的升級是在精煉廠直接做）：
-    - TankBooster：StrandEntrance（132,47,−907，SecretGateA 底下）、ValleyEntrance_B（−1076,67,−1081）。
-    - HeartModule：ValleyEntrance（−275,49,−1367）。
-    - Regenerator：Dreamland_C（−102,201,−552）。
-  - 等物品做出來（我們還沒有）：
+- **迷宮 Shadow plort 收集器（還沒放的 10 個）**：SR2 場景檔有 25 個 `ShadowPlortDial`，其中 3 扇是門、22 個是收集器。已放 12 個：
+  - 熔岩 PottedLavaPlants；
+  - 水道 GoldTeleporter 和 GreyLabyrinthPortal 藍圖；
+  - 5 台暗門收集器（熔岩 1、溫室 4）；
+  - 4 台升級藍圖收集器：TankBooster ×2、HeartModule、Regenerator，用通用藍圖系統 `RefineryBlueprints`，每張藍圖解鎖一階升級。
+  下面這些等物品做出來再補（座標是 SR2 場景座標）：
     - WallLighting：StrandEntrance（375,54,−788）。
     - PowerCore：StrandEntranceMain_B（−579,37,−1538）。
     - Aquarium：StrandEntranceMain_B（−693,80,−1572）。

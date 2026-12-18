@@ -369,6 +369,19 @@ public final class McSlimeItems {
     public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> GREY_LABYRINTH_PORTAL_BLUEPRINT =
             ITEMS.registerItem("grey_labyrinth_portal_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
                     com.pryuan.mcslime.economy.RefineryBlueprints.GREY_LABYRINTH_PORTAL));
+    /** SR2's upgrade parts from the labyrinth's Shadow plort collectors, as blueprints for one upgrade tier each. */
+    public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> TANK_BOOSTER_2_BLUEPRINT =
+            ITEMS.registerItem("tank_booster_2_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
+                    com.pryuan.mcslime.economy.RefineryBlueprints.TANK_BOOSTER_2));
+    public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> TANK_BOOSTER_3_BLUEPRINT =
+            ITEMS.registerItem("tank_booster_3_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
+                    com.pryuan.mcslime.economy.RefineryBlueprints.TANK_BOOSTER_3));
+    public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> HEART_MODULE_4_BLUEPRINT =
+            ITEMS.registerItem("heart_module_4_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
+                    com.pryuan.mcslime.economy.RefineryBlueprints.HEART_MODULE_4));
+    public static final DeferredItem<com.pryuan.mcslime.item.BlueprintItem> REGENERATOR_1_BLUEPRINT =
+            ITEMS.registerItem("regenerator_1_blueprint", p -> new com.pryuan.mcslime.item.BlueprintItem(p,
+                    com.pryuan.mcslime.economy.RefineryBlueprints.REGENERATOR_1));
 
     public static final DeferredItem<BlockItem> LIGHT_SOURCE_ITEM = ITEMS.registerSimpleBlockItem("light_source", McSlimeBlocks.LIGHT_SOURCE);
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);
