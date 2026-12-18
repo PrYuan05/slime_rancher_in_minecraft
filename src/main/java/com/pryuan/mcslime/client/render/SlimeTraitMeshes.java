@@ -30,9 +30,10 @@ public final class SlimeTraitMeshes {
     private static final float[] TABBY_SHADOW = rgb(0x6E7578);
     private static final float[] TABBY_INNER  = rgb(0xD9C3C3);
 
-    private static final float[] ROCK_LIGHT   = rgb(0xB4CCE4);
-    private static final float[] ROCK_MAIN    = rgb(0x8AA2BE);
-    private static final float[] ROCK_DARK    = rgb(0x5A7096);
+    // SR2 iconSlimeRock 岩塊：暗面 #556170（V0.44）、亮面 #7789A2（V0.64）；舊的 8AA2BE 在實拍比 SR2 亮約 0.3，岩冠看起來像淺色薄片
+    private static final float[] ROCK_LIGHT   = rgb(0x7789A2);
+    private static final float[] ROCK_MAIN    = rgb(0x5C6B80);
+    private static final float[] ROCK_DARK    = rgb(0x434E5E);
 
     private static final float[] PHOS_STEM    = rgb(0xB9BCFF);
     private static final float[] PHOS_BULB    = rgb(0xF3E2B8);
@@ -1911,7 +1912,7 @@ public final class SlimeTraitMeshes {
         float scale = (interleaveWithRock ? 0.85f : 1.0f) * SPINE_SIZE;
         float[][] b = radialTiltBasis((float) Math.toRadians(s[2] + shift), (float) Math.toRadians(s[3]), i * 0.6f);
         float[] a = addScaled(spineAnchor(s[0] + shift, s[1], shellP), b[1], -SPINE_SINK);
-        emitTranslucentCrystalPrism(pose, vc, a, b, s[5] * scale, s[4] * scale + SPINE_SINK, 0.66f, crysLight, overlay);
+        emitTranslucentCrystalPrism(pose, vc, a, b, s[5] * scale, s[4] * scale + SPINE_SINK, 0.84f, crysLight, overlay);   // SR2 晶體幾乎不透明
     }
 
     /**
@@ -1920,11 +1921,12 @@ public final class SlimeTraitMeshes {
      */
     private static void emitTranslucentCrystalPrism(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
                                                     float baseR, float height, float alpha, int light, int overlay) {
-        float[] colIceCyan  = {0.42f, 0.94f, 1.00f}; // 前左主面：亮冰青
-        float[] colViolet   = {0.34f, 0.46f, 1.00f}; // 右側面：電光紫羅蘭
-        float[] colMagenta  = {0.46f, 0.62f, 1.00f}; // 後側面：虹彩洋紅
-        float[] colGoldEdge = {0.66f, 0.92f, 1.00f}; // 左側面：金黃稜光
-        float[] colCore     = {0.88f, 0.99f, 1.00f}; // 內層晶核
+        // SR2 晶體（iconSlimeCrystal H195～209 S0.97、Steam 05 實機）：飽和的藍青，亮面青、暗面深藍；舊的淡冰青疊在紫身體上被洗成灰藍（實拍 S0.52 V0.67）
+        float[] colIceCyan  = {0.24f, 0.72f, 0.98f}; // 前面：亮青
+        float[] colViolet   = {0.16f, 0.47f, 0.90f}; // 右側面：中藍
+        float[] colMagenta  = {0.12f, 0.38f, 0.80f}; // 後側面：深藍
+        float[] colGoldEdge = {0.45f, 0.85f, 1.00f}; // 左側面：亮邊
+        float[] colCore     = {0.75f, 0.94f, 1.00f}; // 內層晶核
 
         // 1. 內層小晶芯（營造透明水晶內部折射深度）
         float cr = baseR * 0.44f;
