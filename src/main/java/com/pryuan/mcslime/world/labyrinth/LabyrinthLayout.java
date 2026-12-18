@@ -1032,7 +1032,16 @@ public final class LabyrinthLayout {
         local(g, 1, a0, -4, 4, F - 1, F, (u, v, y) -> y == F ? p.floor() : u <= 2 && sv.wall() == 0 ? p.wallBack() : null);
         local(g, 3, a0, -1, 1, F + 1, F + 5, (u, v, y) -> y == F + 5 && v != 0 ? null : Mat.AIR);
         block(g.x(a0 + 5, 0), F + 8, g.z(a0 + 5, 0), p.light());
-        gateWall(sv.name() + "_shadow_door", zn, g, 1, F, false, 5, MechKind.SUNDIAL_DOOR, sv.gate(), sv.count());
+        gateWall(sv.name() + "_shadow_door", zn, g, 1, F, false, 5, null, sv.gate(), sv.count());
+        // the door itself (user: 「門不好看 要畫就要做整面牆的方塊」): one picture over the whole 5 x 6 round-topped arch in
+        // front of the gate wall, every block its own cell of it, as the Sky's door
+        Dir doorAxis = g.alongV(1);
+        boolean forward = doorAxis == Dir.EAST || doorAxis == Dir.SOUTH;
+        for (int v = -2; v <= 2; v++) for (int h = 1; h <= 6; h++) {
+            if ((h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) > 2.5) continue;
+            int part = (6 - h) * 5 + (forward ? v + 2 : 2 - v) + 1;
+            mechs.add(new Mech(g.x(0, v), F + h, g.z(0, v), MechKind.SUNDIAL_DOOR, doorAxis, sv.gate(), sv.count(), null, "vault:" + part));
+        }
         // in front of the gate, as the halls' gallery openings: a pilaster each side on a plinth, a round arch of
         // voussoirs over the doorway springing from them with a keystone, a cornice of upside-down stairs across the
         // top and a stepped crown over the keystone
@@ -1043,10 +1052,15 @@ public final class LabyrinthLayout {
             if (av == 4 && h <= 8) return h == 1 ? p.wallBack() : h == 8 ? p.band() : p.trim();
             if (av == 3 && h == 1) return stair(false, side, false);
             double r = Math.hypot(v, h - 4);
+            // the arch's shoulders slope (user: 「多用斜的」): the voussoirs at the turn are stairs hung upside down,
+            // cut away on the door's side, and stairs over them slope the arch's back down to the pilasters
+            if ((av == 2 && h == 6) || (av == 1 && h == 7) || (av == 3 && h == 5)) return stair(false, side, true);
+            if ((av == 3 && h == 6) || (av == 2 && h == 7)) return stair(false, side.opposite(), false);
             if (h >= 4 && h <= 8 && r >= 2.5 && r < 3.6) return v == 0 ? p.band() : p.trim();
             if (h == 9) return stair(true, out.opposite(), true);
             if (h == 10 && av <= 2) return av == 2 ? stair(false, side.opposite(), false) : p.trim();
             if (h == 11 && av == 0) return p.band();
+            if (av <= 2 && (h <= 4 ? av : Math.hypot(v, h - 4)) <= 2.5) return Mat.AIR;   // the door's cells, free of ivy
             return null;
         });
         for (int v : new int[]{-3, 3}) pod(g.x(a1 - 1, v), F + 1, g.z(a1 - 1, v), sv.facing());
@@ -2802,7 +2816,7 @@ public final class LabyrinthLayout {
         Dir axis = f.alongV(1);
         if (fill == MechKind.PLORT_DOOR) {
             mechs.add(new Mech(f.x(u, 0), H + 1, f.z(u, 0), MechKind.PLORT_DOOR, axis, gate, 0, null));
-        } else {
+        } else if (fill != null) {   // null: the opening is left clear for a door hung elsewhere (the Shadow vaults')
             for (int v = -1; v <= 1; v++) for (int h = 1; h <= dh; h++) {
                 if (dh >= 5 && h == dh && v != 0) continue;
                 mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), fill, axis, gate, count, null));

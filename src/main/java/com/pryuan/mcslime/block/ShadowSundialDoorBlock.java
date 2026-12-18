@@ -56,7 +56,9 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
 
     /** A door picture, named by the prefix of its layout data ({@code "<prefix>:<part>"}). */
     public enum Style implements StringRepresentable {
-        SKY("sky", "sr2"), TEMPLE("temple", "temple"), GEM("gem", "gem");
+        SKY("sky", "sr2"), TEMPLE("temple", "temple"), GEM("gem", "gem"),
+        /** The Shadow vaults' bronze door (SR2 labyDoorShadow_bronze), one picture over the 5 x 6 arch before the vault. */
+        VAULT("vault", "vault");
 
         private final String name;
         private final String prefix;
