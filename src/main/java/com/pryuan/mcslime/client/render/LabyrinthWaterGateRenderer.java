@@ -44,6 +44,10 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
     private static final Identifier[] BRASS = java.util.Arrays.stream(TONES)
             .map(t -> PixelBoxes.blockTexture("labyrinth_brass_flat_" + t)).toArray(Identifier[]::new);
     private static final Identifier GLASS = Identifier.withDefaultNamespace("textures/block/white_stained_glass.png");
+    /** The SR2 gate's two panes: each one element on one whole connected-glass texture, its outline cut by alpha
+     *  (gen_water_gate.py write_glass; the user: 「直接改成一整面是同一個元素然後給它擺好完整的連接玻璃」). */
+    private static final Identifier GLASS_UPPER = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/labyrinth_water_gate_glass_upper.png");
+    private static final Identifier GLASS_LOWER = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/labyrinth_water_gate_glass_lower.png");
     /** The SR2 gate's glass: a clear teal. */
     private static final int GLASS_ARGB = 0xA050B4B0;
 
@@ -129,13 +133,13 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
             // the upside-down gate's pieces are lit from the other corner in their own models, so turned over they are
             // lit from the upper left too
             brass(collector, poseStack, s.flip ? "labyrinth_water_gate_upper_flip" : "labyrinth_water_gate_upper", light);
-            part(collector, poseStack, "labyrinth_water_gate_upper_glass", GLASS, light, GLASS_ARGB, true);
+            part(collector, poseStack, "labyrinth_water_gate_upper_glass", GLASS_UPPER, light, GLASS_ARGB, true);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.0, -d, 0.0);
             poseStack.scale(SCALE, SCALE, SCALE);
             brass(collector, poseStack, s.flip ? "labyrinth_water_gate_lower_flip" : "labyrinth_water_gate_lower", light);
-            part(collector, poseStack, "labyrinth_water_gate_lower_glass", GLASS, light, GLASS_ARGB, true);
+            part(collector, poseStack, "labyrinth_water_gate_lower_glass", GLASS_LOWER, light, GLASS_ARGB, true);
             poseStack.popPose();
         }
         poseStack.popPose();

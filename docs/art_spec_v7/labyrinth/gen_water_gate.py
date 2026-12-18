@@ -25,7 +25,7 @@ PX_PER_M = 0.84 * 0.7 * 16
 CELL = 1            # 網格（真實 px）
 SCALE = 8           # 零件模型座標 = 真實 px / SCALE
 THICK = 10          # 黃銅厚度（真實 px），SR2 1.06 m
-# 玻璃：每一塊是一個 1 px 厚的元素，只畫正面和背面（不畫側面：相鄰兩塊的側面會疊在同一平面上閃），在黃銅厚度中間。
+# 玻璃：每一片是一個 1 px 厚的元素（write_glass），只畫正面和背面，在黃銅厚度中間；輪廓用貼圖的 alpha 剪。
 # 上下兩片疊在一起的地方不能同一平面（使用者：玻璃「很明顯重疊的閃爍」），所以上片在 6..7 px、下片在 3..4 px 深，
 # 中間隔 2 px；圓盤 5..6 px
 GLASS_Z = {'upper': (6, 7), 'lower': (3, 4), 'disc': (5, 6)}
@@ -342,6 +342,54 @@ def write(name, m, z0, z1, tex, cx, y_base, cell=None):
     return len(els)
 
 
+GLASS_TEX_DIR = 'src/main/resources/assets/mcslime/textures/misc'
+
+
+def glass_texture(mask):
+    """一整片連接玻璃（像原版玻璃開了 connected textures）：只有最外圈有 1 px 亮框、框內側 1 px 淡一點，
+    裡面沒有一格一格的接縫；反光斜紋（往右上 45 度）跨整片連續。灰白色，顏色由渲染器染成青綠（GLASS_ARGB）。
+    圓弧的輪廓用 alpha 剪（框外 alpha 0），不用幾何。mask[j, i]：j 往上；回傳的圖第 0 列是最上面、第 0 欄是 +x
+    那一側（從正面看的左邊，模型的北面 UV 從 +x 開始）。"""
+    from PIL import Image
+    h, w = mask.shape
+    W = 1 << max(4, (w - 1).bit_length()); H = 1 << max(4, (h - 1).bit_length())
+    m = mask[::-1, ::-1]                                               # 上下、左右翻成貼圖的方向
+    inner = ndimage.binary_erosion(m, iterations=1)
+    inner2 = ndimage.binary_erosion(m, iterations=2)
+    rgba = np.zeros((H, W, 4), np.uint8)
+    rgba[:h, :w][m] = (214, 226, 226, 150)                             # 玻璃本體
+    rgba[:h, :w][m & ~inner] = (238, 246, 244, 215)                    # 外框
+    rgba[:h, :w][inner & ~inner2] = (196, 210, 212, 175)               # 框內側一圈暗一點（玻璃的厚度）
+    # 反光斜紋：一組是 2 px 寬的亮紋＋隔 2 px 的 1 px 細紋，每 41 px 一組，再錯開一組淡的
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = (xx + yy) % 41
+    streak = (d < 2) | (d == 4)
+    faint = ((xx + yy + 20) % 41) == 0
+    rgba[:h, :w][inner2 & streak] = (246, 252, 250, 190)
+    rgba[:h, :w][inner2 & faint & ~streak] = (230, 240, 240, 168)
+    return Image.fromarray(rgba, 'RGBA'), W, H
+
+
+def write_glass(name, mask, z0, z1, cx, y_base, tex_name):
+    """一片玻璃 = 一個元素（使用者：「直接改成一整面是同一個元素然後給它擺好完整的連接玻璃」）。
+    元素是玻璃的外框長方形，只畫正面和背面；貼圖每 px 一個 texel（縮成 1/SCALE 的零件，渲染器放大 8 倍後是每格 16 texel）。"""
+    js, is_ = np.nonzero(mask)
+    i0, i1, j0, j1 = is_.min(), is_.max() + 1, js.min(), js.max() + 1
+    img, W, H = glass_texture(mask[j0:j1, i0:i1])
+    img.save(f'{GLASS_TEX_DIR}/{tex_name}.png')
+    w, h = i1 - i0, j1 - j0
+    u1, v1 = w * 16 / W, h * 16 / H
+    f = [round((i0 - cx) / SCALE, 4), round((j0 + y_base) / SCALE, 4), round(z0 / SCALE, 4)]
+    t = [round((i1 - cx) / SCALE, 4), round((j1 + y_base) / SCALE, 4), round(z1 / SCALE, 4)]
+    faces = {'north': {'uv': [0, 0, u1, v1], 'texture': '#g'},          # 北面（正面）：u 從 +x 開始
+             'south': {'uv': [u1, 0, 0, v1], 'texture': '#g'}}          # 南面（背面）：同一個 texel 對到同一點
+    g = f'mcslime:misc/{tex_name}'
+    json.dump({'ambientocclusion': False, 'render_type': 'minecraft:translucent', 'textures': {'particle': g, 'g': g},
+               'elements': [{'from': f, 'to': t, 'faces': faces}]}, open(f'{ROOT}/{name}.json', 'w'), separators=(',', ':'))
+    print(name, 'one element', f, t, 'texture', tex_name, W, 'x', H, 'used', w, 'x', h)
+    return 1
+
+
 def assets(n):
     """方塊狀態（錨點方塊本身不畫：空模型只有粒子貼圖）與物品模型（上下兩片／圓盤本身，縮小顯示）。"""
     A = 'src/main/resources/assets/mcslime'
@@ -375,7 +423,9 @@ def main():
         Lf = (-LIGHT_UP[0], -LIGHT_UP[1])
         n[k + '_flip'] = write_boxes(f'labyrinth_water_gate_{k}_flip', gate_bars(m[k], cx, yb, Lf) + gate_fill(m[k], cx, yb), 'b', Lf)
     # 玻璃填滿整片（含黃銅底下）：玻璃的階梯邊緣都藏在黃銅後面
-    for k in ('upper', 'lower'): n[k + '_glass'] = write(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2), -GLASS_Z[k][1], -GLASS_Z[k][0], 'g', cx, yb)
+    for k in ('upper', 'lower'):
+        n[k + '_glass'] = write_glass(f'labyrinth_water_gate_{k}_glass', ndimage.binary_erosion(m[k] | m[k + '_glass'], iterations=2),
+                                      -GLASS_Z[k][1], -GLASS_Z[k][0], cx, yb, f'labyrinth_water_gate_glass_{k}')
     n['disc'] = write_boxes('labyrinth_water_disc', disc_bars(), 'b')
     n['disc_collar'] = write_boxes('labyrinth_water_disc_collar', collar_bars(), 'b')
     gm = np.array([[math.hypot(i - 27.5, j - 27.5) <= 28 for i in range(56)] for j in range(56)])   # 玻璃 r 112，邊緣藏在外環後面
