@@ -232,7 +232,7 @@ public final class SlimeTraitMeshes {
                         emitCottonEars(pose, vc, shellP, az, earExtraTilt, squash01, animSec, earMain, earInner, bodyLight, overlay);
                     } else if (hasBatty) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, BATTY_MAIN) : BATTY_MAIN;
-                        float[] earInner = darken(earMain, 0.66f);
+                        float[] earInner = darken(earMain, 0.80f);
                         emitBattyEars(pose, vc, shellP, Math.max(34f, earMinAz), earExtraTilt, earMain, earInner, bodyLight, overlay);
                     } else if (hasHunter) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
@@ -1354,7 +1354,8 @@ public final class SlimeTraitMeshes {
         final int NJ = 16, NI = BATTY_EAR_RINGS.length;
         float tilt = (float) Math.tan(Math.toRadians(extraTiltDeg));
         float push = Math.max(0f, azDeg - 34f) * 0.08f;   // 和觸角同時出現時耳朵往外讓一點
-        float[] colTip = lighten(colMain, 0.10f);
+        // 耳朵是不透明的，身體是半透明果凍（底下透光、上面有柔光）：外側調亮一階，看起來才和身體同一塊
+        float[] colBase = lighten(colMain, 0.22f), colTip = lighten(colMain, 0.30f);
         for (int side : new int[]{-1, 1}) {
             float[][][] P = new float[NI][NJ][];
             float[][] C = new float[NI][];
@@ -1363,7 +1364,7 @@ public final class SlimeTraitMeshes {
                 float[] r = BATTY_EAR_RINGS[i];
                 // 我們的身體靜止時比 SR2 矮一點（下垂）：露出來的耳朵往上補一點，耳尖才到 SR2 的高度
                 float e01 = Math.max(0f, (r[0] - 11.1f) / (15.84f - 11.1f));
-                float y = r[0] + 0.9f * e01;
+                float y = r[0] + 1.5f * e01;
                 float lean = (y - 11f) * tilt + push;
                 for (int j = 0; j < NJ; j++) {
                     double th = 2 * Math.PI * j / NJ;
@@ -1374,7 +1375,7 @@ public final class SlimeTraitMeshes {
                     // 耳朵內側（朝前、略朝內）顏色深：SR2 的 LF_bat_ears 內耳膜
                     float face = -0.38f * ox + 0.93f * oz;
                     float inner = smooth01(0.15f, 0.65f, face) * smooth01(11.3f, 12.4f, r[0]) * (1f - smooth01(15.2f, 15.84f, r[0]));
-                    float[] outer = mix(colMain, colTip, smooth01(13.5f, 15.84f, r[0]));
+                    float[] outer = mix(colBase, colTip, smooth01(13.5f, 15.84f, r[0]));
                     col[i][j] = mix(outer, colInner, inner);
                 }
                 float[] c = {side * (r[1] + lean), y, r[2]};
@@ -1393,7 +1394,7 @@ public final class SlimeTraitMeshes {
             {0.30f, 2.24f, -0.77f, 0.57f}, {0.40f, 2.56f, -1.18f, 0.66f}, {0.50f, 2.84f, -1.59f, 0.72f},
             {0.60f, 2.58f, -1.09f, 0.70f}, {0.70f, 2.20f, -0.70f, 0.64f}, {0.80f, 1.61f, -0.38f, 0.51f},
             {0.90f, 0.85f, -0.18f, 0.28f}, {1.00f, 0.00f, 0.00f, 0.00f}};
-    private static final float BATTY_WING_LEN = 8.83f;
+    private static final float BATTY_WING_LEN = 9.2f;
 
     private static void emitBattyWings(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float animSec, float freqHz, float[] wingCol, float[] boneCol,
@@ -1404,7 +1405,7 @@ public final class SlimeTraitMeshes {
                 : 26f * (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) - shellP.stretch() * 40f;
         float[] colRoot = darken(wingCol, 0.82f), colTip = lighten(wingCol, 0.12f), colEdge = boneCol;
         for (int side : new int[]{-1, 1}) {
-            float[] root = {side * 5.6f, 6.21f, 1.39f};
+            float[] root = {side * 5.6f, 6.21f + 0.8f, 1.39f};   // 身體靜止下垂比 SR2 矮約 0.8：翅根跟著抬高
             float[] ax = {side * 0.857f, 0.502f, 0.117f};
             float[] ch = {-side * 0.326f, 0.703f, -0.632f};
             float[] nm = {-side * 0.399f, 0.503f, 0.766f};
