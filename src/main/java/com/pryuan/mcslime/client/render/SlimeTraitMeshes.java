@@ -232,7 +232,7 @@ public final class SlimeTraitMeshes {
                         emitCottonEars(pose, vc, shellP, az, earExtraTilt, squash01, animSec, earMain, earInner, bodyLight, overlay);
                     } else if (hasBatty) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, BATTY_MAIN) : BATTY_MAIN;
-                        float[] earInner = darken(earMain, 0.56f);
+                        float[] earInner = darken(earMain, 0.66f);
                         emitBattyEars(pose, vc, shellP, Math.max(34f, earMinAz), earExtraTilt, earMain, earInner, bodyLight, overlay);
                     } else if (hasHunter) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
@@ -403,7 +403,7 @@ public final class SlimeTraitMeshes {
         } else if (hasBatty) {
             float[] wingCol = isLargo ? darken(speciesMainRgb(primary, BATTY_MAIN), 0.72f) : BATTY_WING;
             final float freq = batWingFreq;
-            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitBattyWings(pose, vc, shellP, animSec, freq, wingCol, BATTY_BONE, bodyLight, overlay));
         } else if (hasPhosphor) {
             final float freq = phosWingFreq;
@@ -478,7 +478,7 @@ public final class SlimeTraitMeshes {
     public static float speciesScaleXZ(SlimeSpecies sp) {
         if (sp == null) return 1.0f;
         return switch (sp) {
-            case PHOSPHOR, BATTY -> 0.92f;
+            case PHOSPHOR -> 0.92f;
             case FLUTTER -> 0.90f;
             case COTTON -> 0.95f;
             case ANGLER, HUNTER -> 1.05f;
@@ -490,7 +490,7 @@ public final class SlimeTraitMeshes {
     public static float speciesScaleY(SlimeSpecies sp) {
         if (sp == null) return 1.0f;
         return switch (sp) {
-            case PHOSPHOR, BATTY -> 0.92f;
+            case PHOSPHOR -> 0.92f;
             case FLUTTER -> 0.90f;
             case COTTON, ROCK -> 0.95f;
             case SLOOMBER -> 1.15f;
@@ -1167,6 +1167,17 @@ public final class SlimeTraitMeshes {
      */
     private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][] col,
                                      int light, int overlay) {
+        float[][][] cij = new float[P.length][][];
+        for (int i = 0; i < P.length; i++) {
+            cij[i] = new float[P[0].length][];
+            java.util.Arrays.fill(cij[i], col[i]);
+        }
+        emitRingGrid(pose, vc, P, C, cij, light, overlay);
+    }
+
+    /** 同上，但每個頂點各自一個顏色（col[i][j]）。 */
+    private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
+                                     int light, int overlay) {
         int ni = P.length, nj = P[0].length;
         float[][][] N = new float[ni][nj][];
         for (int i = 0; i < ni; i++) {
@@ -1197,7 +1208,7 @@ public final class SlimeTraitMeshes {
                 float[] nm = N[i][j];
                 if (qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
                 for (int[] k : q) {
-                    float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]];
+                    float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]][k[1]];
                     vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
                       .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
                 }
@@ -1328,60 +1339,107 @@ public final class SlimeTraitMeshes {
     //  6. BATTY — 寬大圓頂蝙蝠耳 ＋ 3 骨扇形深紫蝙蝠翼
     // =========================================================================
 
+    // SR2 LF_bat_body：耳朵是身體模型本身長出來的實心圓錐（不是另外黏的薄片），頂端離地 15.84（沒變形的身體單位）。
+    // 每一列：{高 y, 中心離中線 x, 中心前後 z（SR2 前方為 +，這裡已換成我們的 −z 為前）, 半寬 x, 半長 z}，右耳；左耳鏡射。
+    // 9～11 的幾圈埋在身體裡，讓耳根往下攤開、和身體連成一塊。
+    private static final float[][] BATTY_EAR_RINGS = {
+            {8.3f, 4.75f, 1.85f, 1.30f, 1.70f}, {9.2f, 4.30f, 1.95f, 2.15f, 2.30f}, {10.2f, 3.90f, 1.95f, 2.60f, 2.40f},
+            {11.1f, 3.66f, 1.88f, 2.65f, 2.22f}, {12.0f, 3.46f, 1.79f, 2.45f, 2.02f}, {13.0f, 3.28f, 1.67f, 2.13f, 1.77f},
+            {14.0f, 2.98f, 1.47f, 1.73f, 1.44f}, {15.0f, 2.63f, 1.20f, 1.17f, 1.00f}, {15.6f, 2.37f, 1.05f, 0.60f, 0.56f},
+            {15.84f, 2.30f, 1.00f, 0f, 0f}};
+
     private static void emitBattyEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                       float azDeg, float extraTiltDeg, float[] colMain, float[] colInner,
                                       int light, int overlay) {
-        float[] colDark = darken(colMain, 0.72f);
-        float[] colLight = lighten(colMain, 0.16f);
-        float[][] slices = {
-                {-0.15f, 3.85f, -1.80f, 0.62f},
-                { 0.10f, 3.75f,  0.85f, 0.56f},
-                { 0.45f, 3.05f,  3.15f, 0.44f},
-                { 0.95f, 1.95f,  4.85f, 0.26f},
-        };
-        float[][] innerSlices = {
-                { 0.40f, 3.00f, -0.50f, 0.14f},
-                { 0.55f, 2.95f,  1.10f, 0.12f},
-                { 0.78f, 2.45f,  2.85f, 0.10f},
-                { 1.08f, 1.72f,  4.10f, 0.08f},
-        };
+        final int NJ = 16, NI = BATTY_EAR_RINGS.length;
+        float tilt = (float) Math.tan(Math.toRadians(extraTiltDeg));
+        float push = Math.max(0f, azDeg - 34f) * 0.08f;   // 和觸角同時出現時耳朵往外讓一點
+        float[] colTip = lighten(colMain, 0.10f);
         for (int side : new int[]{-1, 1}) {
-            float[] anchor = surfaceAnchor(side * Math.min(azDeg, 30f), 0.90f, shellP);
-            anchor[1] -= 0.20f;
-            float[][] basis = eulerBasis((float) Math.toRadians(-side * 8f), (float) Math.toRadians(-5f),
-                    (float) Math.toRadians(-side * (4f + extraTiltDeg)));
-            emitAsymmetricProfile(pose, vc, anchor, basis, side, 0f, slices,
-                    colMain, colLight, colDark, light, overlay);
-            emitAsymmetricProfile(pose, vc, anchor, basis, side, -0.50f, innerSlices,
-                    colInner, lighten(colInner, 0.18f), darken(colInner, 0.78f), light, overlay);
+            float[][][] P = new float[NI][NJ][];
+            float[][] C = new float[NI][];
+            float[][][] col = new float[NI][NJ][];
+            for (int i = 0; i < NI; i++) {
+                float[] r = BATTY_EAR_RINGS[i];
+                // 我們的身體靜止時比 SR2 矮一點（下垂）：露出來的耳朵往上補一點，耳尖才到 SR2 的高度
+                float e01 = Math.max(0f, (r[0] - 11.1f) / (15.84f - 11.1f));
+                float y = r[0] + 0.9f * e01;
+                float lean = (y - 11f) * tilt + push;
+                for (int j = 0; j < NJ; j++) {
+                    double th = 2 * Math.PI * j / NJ;
+                    float ox = (float) Math.cos(th), oz = (float) Math.sin(th);   // oz＞0＝往前
+                    float[] p = {side * (r[1] + lean + r[3] * ox), y, r[2] - r[4] * oz};
+                    flex(p, e01, side, shellP, 0.9f, 0.12f);
+                    P[i][j] = jelly(p, shellP);
+                    // 耳朵內側（朝前、略朝內）顏色深：SR2 的 LF_bat_ears 內耳膜
+                    float face = -0.38f * ox + 0.93f * oz;
+                    float inner = smooth01(0.15f, 0.65f, face) * smooth01(11.3f, 12.4f, r[0]) * (1f - smooth01(15.2f, 15.84f, r[0]));
+                    float[] outer = mix(colMain, colTip, smooth01(13.5f, 15.84f, r[0]));
+                    col[i][j] = mix(outer, colInner, inner);
+                }
+                float[] c = {side * (r[1] + lean), y, r[2]};
+                flex(c, e01, side, shellP, 0.9f, 0.12f);
+                C[i] = jelly(c, shellP);
+            }
+            emitRingGrid(pose, vc, P, C, col, light, overlay);
         }
     }
+
+    // SR2 LF_bat_wing（放在 bone_alt_wing：側邊、斜上，位置照骨架推測）：一片彎的葉形翼膜，
+    // 根在身體側面（離中線 5.6、高 6.2、往後 1.4），往外 8.8 格、往上翹約 30°，最寬 4.4（中段），厚約 0.6，中間往後上方拱 0.7。
+    // 每一列：{沿翼長 0→1, 上緣, 下緣, 拱起}（翼弦方向的距離）
+    private static final float[][] BATTY_WING_PROFILE = {
+            {0.00f, 0.00f, 0.00f, 0.00f}, {0.10f, 1.05f, -0.21f, 0.26f}, {0.20f, 1.71f, -0.44f, 0.44f},
+            {0.30f, 2.24f, -0.77f, 0.57f}, {0.40f, 2.56f, -1.18f, 0.66f}, {0.50f, 2.84f, -1.59f, 0.72f},
+            {0.60f, 2.58f, -1.09f, 0.70f}, {0.70f, 2.20f, -0.70f, 0.64f}, {0.80f, 1.61f, -0.38f, 0.51f},
+            {0.90f, 0.85f, -0.18f, 0.28f}, {1.00f, 0.00f, 0.00f, 0.00f}};
+    private static final float BATTY_WING_LEN = 8.83f;
 
     private static void emitBattyWings(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float animSec, float freqHz, float[] wingCol, float[] boneCol,
                                        int light, int overlay) {
-        float flap = (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) * 38f;
+        final int NJ = 12, NI = BATTY_WING_PROFILE.length;
+        // 拍動：繞根部的前後軸上下拍；落地壓扁時往下甩、跳起來往上收（審圖拍照時擺回 SR2 靜止姿勢）
+        float flap = TRAIT_REST_POSE ? 0f
+                : 26f * (float) Math.sin(animSec * 2.0 * Math.PI * freqHz) - shellP.stretch() * 40f;
+        float[] colRoot = darken(wingCol, 0.82f), colTip = lighten(wingCol, 0.12f), colEdge = boneCol;
         for (int side : new int[]{-1, 1}) {
-            float[] root = surfaceAnchor(side * 102f, 0.64f, shellP);
-            root[0] -= side * 0.55f; // 翼根微埋入身側避免懸空
-            float yaw = (float) Math.toRadians(side * (16f + flap * 0.45f));
-            float roll = (float) Math.toRadians(-side * (24f + flap * 0.65f));
-            float[][] b = eulerBasis(yaw, (float) Math.toRadians(6f), roll);
-
-            float sx = side;
-            float[] p0 = root;
-            float[] pTopOuter = offsetLocal(root, b, sx * 6.4f,  3.20f, 0.55f);
-            float[] pMidTip   = offsetLocal(root, b, sx * 5.6f, -0.35f, 0.50f);
-            float[] pLowTip   = offsetLocal(root, b, sx * 3.2f, -2.15f, 0.30f);
-            float[] pTopMid   = offsetLocal(root, b, sx * 3.1f,  2.15f, 0.28f);
-
-            emitDoubleQuad(pose, vc, p0, pTopMid, pTopOuter, pMidTip, wingCol, 0.92f, light, overlay);
-            emitDoubleQuad(pose, vc, p0, pMidTip, pLowTip, pLowTip, darken(wingCol, 0.86f), 0.92f, light, overlay);
-
-            float[][] boneB = segmentBasis(p0, pTopOuter);
-            emitTaperedBox(pose, vc, p0, boneB, 0.28f, 0.28f, 0.14f, 0.14f, dist(p0, pTopOuter),
-                    boneCol, lighten(boneCol, 0.12f), darken(boneCol, 0.78f), light, overlay);
+            float[] root = {side * 5.6f, 6.21f, 1.39f};
+            float[] ax = {side * 0.857f, 0.502f, 0.117f};
+            float[] ch = {-side * 0.326f, 0.703f, -0.632f};
+            float[] nm = {-side * 0.399f, 0.503f, 0.766f};
+            float fr = (float) Math.toRadians(flap), cf = (float) Math.cos(fr), sf = (float) Math.sin(fr);
+            float[][][] P = new float[NI][NJ][];
+            float[][] C = new float[NI][];
+            float[][][] col = new float[NI][NJ][];
+            for (int i = 0; i < NI; i++) {
+                float[] w = BATTY_WING_PROFILE[i];
+                float a = w[0] * BATTY_WING_LEN, mid = (w[1] + w[2]) * 0.5f, half = (w[1] - w[2]) * 0.5f;
+                float th0 = 0.30f * (float) Math.sqrt(Math.max(0f, w[1] - w[2]) / 4.43f);   // 中間厚、邊緣薄
+                float[] base = mix(colRoot, colTip, w[0]);
+                for (int j = 0; j < NJ; j++) {
+                    double t = 2 * Math.PI * j / NJ;
+                    float cb = (float) Math.cos(t), sb = (float) Math.sin(t);
+                    float b = mid + half * cb;                 // cb=1 上緣、−1 下緣
+                    float c = w[3] * (1f - 0.35f * cb * cb) + th0 * sb;
+                    P[i][j] = wingPt(root, ax, ch, nm, a, b, c, side, cf, sf, w[0], shellP);
+                    col[i][j] = mix(base, colEdge, smooth01(0.55f, 0.95f, cb) * 0.85f);   // 上緣的骨架深色
+                }
+                C[i] = wingPt(root, ax, ch, nm, a, mid, w[3], side, cf, sf, w[0], shellP);
+            }
+            emitRingGrid(pose, vc, P, C, col, light, overlay);
         }
+    }
+
+    /** 翅膀局部座標 (沿翼長 a、翼弦 b、法線 c) → 拍動（繞根部前後軸）→ 果凍二次擺動 → 跟身體變形。 */
+    private static float[] wingPt(float[] root, float[] ax, float[] ch, float[] nm, float a, float b, float c,
+                                  int side, float cf, float sf, float e01, SlimeBodyMesh.Params shellP) {
+        float dx = ax[0] * a + ch[0] * b + nm[0] * c, dy = ax[1] * a + ch[1] * b + nm[1] * c, dz = ax[2] * a + ch[2] * b + nm[2] * c;
+        float ox = side * dx;   // 往外為正
+        float rx = ox * cf - dy * sf, ry = ox * sf + dy * cf;   // 往上拍＝往外的部分往上轉
+        float[] p = {root[0] + side * rx, root[1] + ry, root[2] + dz};
+        flex(p, e01, side, shellP, 1.2f, 0.18f);
+        return jelly(p, shellP);
     }
 
     // =========================================================================
