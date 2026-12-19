@@ -14131,11 +14131,11 @@ public final class StageCaptureHelper {
                 case 2 -> rfrAim(server, x - 4.0, y + 1.5, z - 0.8, x - 4.0, y + 0.3, z + 3.0);
                 case 3 -> rfrAim(server, x - 1.0, y + 1.8, z + 7.0, x - 1.0, y + 0.2, z + 11.0);
                 case 4 -> rfrAim(server, x + 8.0, y + 1.8, z + 6.2, x + 8.0, y + 0.2, z + 10.0);
-                case 5, 6, 7, 8 -> {   // low, 3.2 blocks off, stepping 9 degrees round each shot
+                case 5, 6, 7, 8 -> {   // eye 0.9 over the pad (the camera is set at the feet), 3.2 off, 9 degrees round a shot
                     double a = Math.toRadians(-20 + 9 * (i - 5));
-                    rfrAim(server, x + 3.2 * Math.sin(a), y + 0.9, z - 9 + 3.2 * Math.cos(a), x, y + 1.4, z - 9);
+                    rfrAim(server, x + 3.2 * Math.sin(a), y - 0.7, z - 9 + 3.2 * Math.cos(a), x, y + 1.6, z - 9);
                 }
-                case 9 -> rfrAim(server, x + 0.6, y + 1.6, z - 7.3, x, y + 1.6, z - 9);
+                case 9 -> rfrAim(server, x + 0.6, y - 0.1, z - 7.4, x, y + 1.6, z - 9);
                 default -> { }
             }
         }

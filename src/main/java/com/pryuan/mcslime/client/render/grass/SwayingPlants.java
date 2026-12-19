@@ -586,8 +586,8 @@ public final class SwayingPlants {
         float dir = 4.0F * net.minecraft.util.Mth.PI * smoothNoise(wx / 9.0F, wz / 9.0F, 23) + (rng.nextFloat() - 0.5F) * 1.3F;
         float lying = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
         float deg = lying > 0.66F
-                ? 26.0F + 40.0F * (lying - 0.66F) + 8.0F * (rng.nextFloat() - 0.5F)   // lying over (略倒)
-                : 2.0F + 13.0F * rng.nextFloat() * (0.6F + lying);                     // a slant (斜)
+                ? 30.0F + 45.0F * (lying - 0.66F) + 8.0F * (rng.nextFloat() - 0.5F)   // lying over (略倒)
+                : 4.0F + 12.0F * rng.nextFloat() * (0.6F + lying);                     // a slant (斜)
         float a = deg * net.minecraft.util.Mth.DEG_TO_RAD;
         float yaw = (rng.nextFloat() - 0.5F) * 0.7F;
         return new float[]{size, net.minecraft.util.Mth.cos(dir), net.minecraft.util.Mth.sin(dir),
