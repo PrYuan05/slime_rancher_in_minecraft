@@ -28,9 +28,9 @@ sb, N, K = pb.sb, pb.N, pb.K
 RED_LO, RED_HI = pb.RED_LO, pb.RED_HI
 CRACK_REST = np.array([128, 70, 34]) / 255.0   # 使用者「熄掉才會變棕色花紋」：貼圖上的裂紋是棕色，平常由發光層蓋成亮黃    # 平常的裂紋線心：橘（SR2 _CrackColor FF8200 稍暗、不發光）
 CRACK_EDGE = np.array([92, 44, 26]) / 255.0     # 裂紋兩側：暗紅褐（像冷掉的熔岩殼縫）
-GLOW = np.array([255, 224, 60]) / 255.0           # 發光層：飽和亮黃（使用者「花紋不夠黃」；第 18 輪 255,238,150 偏米白）
+GLOW = np.array([255, 212, 28]) / 255.0           # 發光層：飽和亮黃（使用者「花紋不夠黃」；第 18 輪 255,238,150 偏米白）
 A_BODY = 210
-A_SHELL = 72    # 第 19 輪：外殼更透，黃色燃料中心更明顯（邊緣紅由 emitShellFresnel 補）
+A_SHELL = 118    # 第 19 輪：外殼更透，黃色燃料中心更明顯（邊緣紅由 emitShellFresnel 補）
 C = np.array([0.0, 6.0, 0.0])
 
 
@@ -79,7 +79,8 @@ def paint(cube_png, dst, dst_glow, preview=None):
     out[m, 3] = (A_SHELL + (A_BODY - A_SHELL + 30) * np.maximum(kd, ko)[..., 0])[m].clip(0, 255).astype(np.uint8)
     Image.fromarray(out, "RGBA").save(dst)
     glow = np.zeros((N, N, 4), np.uint8)
-    gc = np.maximum(np.clip(c_line * 1.3, 0, 1) ** 0.7, 0.30 * c)[..., None]   # 細亮線＋一圈淡光暈
+    # 使用者「裂紋先把它 opaque 後就可以比較明顯，要再鮮艷一點」：線心整條不透明（硬邊，往外 1 texel 柔一點），外加一圈淡光暈
+    gc = np.maximum(np.clip((c_line - 0.22) / 0.18, 0, 1), 0.28 * c)[..., None]
     glow[m, :3] = GLOW * 255   # 第 17 輪改用半透明自發光層：顏色固定亮橘、強度放在 α
     glow[m, 3] = (gc[m, 0] * 255).astype(np.uint8)
     Image.fromarray(glow, "RGBA").save(dst_glow)

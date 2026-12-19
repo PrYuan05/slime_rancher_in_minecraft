@@ -558,12 +558,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 double frad = Math.toRadians(rotDeg);
                 final float ftx = (float) (fwx * Math.cos(frad) - fwz * Math.sin(frad)), fty = (float) fwy, ftz = (float) (fwx * Math.sin(frad) + fwz * Math.cos(frad));
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitShellFresnel(pose, vc, frame, bodyLight, overlay, ftx, fty, ftz, 5F, 1.004F, 0.93F, 0.28F, 0.10F, 0.92F, 1.4F));
+                        (pose, vc) -> SlimeBodyMesh.emitShellFresnel(pose, vc, frame, bodyLight, overlay, ftx, fty, ftz, 5F, 1.004F, 1.0F, 0.26F, 0.06F, 1.0F, 1.1F));   // 使用者「外層可以再不透明一點」「鮮艷一點」
             }
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomGlow > 0.01F) {
                 final float gl = state.boomGlow;   // 裂紋發光層：SR2 cubemap 投影的裂紋（boom_slime_cracks_glow.png），加法、全亮（1.006 倍，不共面）
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(BOOM_CRACK_GLOW_TEX),   // 第 16 輪 eyes 層被半透明外殼蓋掉大半：改成半透明自發光
-                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, 0F, 5F * (1F - 1.008F), 0F, 1.008F, 1F, 1F, 1F, Math.min(1F, gl * 1.3F)));
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, 0F, 5F * (1F - 1.008F), 0F, 1.008F, 1F, 1F, 1F, Math.min(1F, gl * 1.45F)));   // 平常 0.72×1.45≥1：裂紋不透明
             }
             }
             if (mosaicCoat) {

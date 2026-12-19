@@ -2551,7 +2551,7 @@ public final class StageCaptureHelper {
             setTime(server, 6000);
             setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
         } else if (t == 60) {
-            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+            setCamera(server, -1.5, gy - 0.55, 1.5, 225.0F, 20.0F);   // 斜前改左側（右側被 Pink 擋住）
         }
         if (t < T0) return;
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
@@ -2571,7 +2571,7 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (ph == 20) {
             grab(mc, "boom_" + tod + "_1rest_front.png");
-            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+            setCamera(server, -1.5, gy - 0.55, 1.5, 225.0F, 20.0F);   // 斜前改左側（右側被 Pink 擋住）
         } else if (ph == 32) {
             grab(mc, "boom_" + tod + "_2rest_q34.png");
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
