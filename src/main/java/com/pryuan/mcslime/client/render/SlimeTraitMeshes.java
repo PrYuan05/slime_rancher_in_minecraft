@@ -3320,7 +3320,7 @@ public final class SlimeTraitMeshes {
             float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
             float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
             float uvDrift = (animSec * 0.04f + i * 0.19f) % 1.0f;
-            emitSmoothPuff(pose, vc, c, r * 1.08f * (1f + 0.07f * squash), r * 1.12f * (1f - 0.12f * squash), r * 1.08f * (1f + 0.07f * squash), lerp3(SLOOM_CLOUD, SLOOM_BLUE, 0.30f), lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.20f), 0.70f, uvDrift, light, overlay);   // 使用者「再不透明一點 +20%」：0.58×1.2≈0.70   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）   // 使用者「改亮，照 SR2」：雲比身體亮，上奶白帶粉、下淡藍紫（外觀審核：原本雲比身體暗）
+            emitSmoothPuff(pose, vc, c, r * 1.08f * (1f + 0.07f * squash), r * 1.12f * (1f - 0.12f * squash), r * 1.08f * (1f + 0.07f * squash), lerp3(SLOOM_CLOUD, SLOOM_BLUE, 0.30f), lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.20f), 0.90f, uvDrift, light, overlay);   // 使用者「Sloomber 可以再不透明一點」：0.70→0.90（乘貼圖 α 後約 46%→60%）   // 使用者「再不透明一點 +20%」：0.58×1.2≈0.70   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）   // 使用者「改亮，照 SR2」：雲比身體亮，上奶白帶粉、下淡藍紫（外觀審核：原本雲比身體暗）
         }
     }
 

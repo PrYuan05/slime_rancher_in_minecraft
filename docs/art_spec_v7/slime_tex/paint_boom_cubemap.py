@@ -26,8 +26,9 @@ import paint_boom_ssbrush as pb   # noqa: E402
 
 sb, N, K = pb.sb, pb.N, pb.K
 RED_LO, RED_HI = pb.RED_LO, pb.RED_HI
-CRACK_REST = np.array([196, 84, 30]) / 255.0     # 平常的裂紋：暗橘（SR2 _CrackColor FF8200 調暗、不發光）
-GLOW = np.array([255, 150, 40]) / 255.0          # 發光層：亮橘
+CRACK_REST = np.array([200, 86, 30]) / 255.0    # 平常的裂紋線心：橘（SR2 _CrackColor FF8200 稍暗、不發光）
+CRACK_EDGE = np.array([104, 28, 24]) / 255.0     # 裂紋兩側：暗紅褐（像冷掉的熔岩殼縫）
+GLOW = np.array([255, 168, 52]) / 255.0          # 發光層：亮橘
 A_BODY = 210
 C = np.array([0.0, 6.0, 0.0])
 
@@ -57,18 +58,26 @@ def paint(cube_png, dst, dst_glow, preview=None):
     m = cv.mask
     d = cv.pos - C
     d = d / (np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9)
-    c = np.clip((cube_sample(cm, d) - 0.06) / 0.40, 0, 1)   # 拉對比：SR2 線心約 0.4～0.9，背景 <0.06
+    c = np.clip((cube_sample(cm, d) - 0.05) / 0.34, 0, 1) * m   # 拉對比：SR2 線心約 0.4～0.9，背景 <0.04
+    # 第 15 輪太細（多半 1～2 texel，遠看整顆紅球）：在貼圖上做一次 3×3 膨脹，線心保留、兩側柔和變寬到 3～4 texel
+    for _ in range(1):
+        pad = np.pad(c, 1)
+        mx = np.max([pad[1 + dy:1 + dy + N, 1 + dx:1 + dx + N] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+        c = np.maximum(c, 0.62 * mx) * m
     t = np.clip(cv.pos[..., 1] / 12.0, 0, 1)[..., None]
     base = RED_LO * (1 - t) + RED_HI * t
-    k = (c * 0.92)[..., None]
-    col = base * (1 - k) + CRACK_REST * k
+    # 第 15 輪暗橘和紅色亮度幾乎一樣、看不到：改成「暗紅褐的邊＋橘色線心」，明暗、色相都和身體分開，但不發光
+    kd = (np.clip(c * 2.5, 0, 1) * (1 - np.clip((c - 0.45) * 3, 0, 1)) * 0.60)[..., None]
+    ko = (np.clip((c - 0.45) / 0.50, 0, 1) * 0.75)[..., None]
+    col = base * (1 - kd) + CRACK_EDGE * kd
+    col = col * (1 - ko) + CRACK_REST * ko
     out = np.zeros((N, N, 4), np.uint8)
     out[m, :3] = (col[m] * 255).astype(np.uint8)
     out[m, 3] = A_BODY
     Image.fromarray(out, "RGBA").save(dst)
     glow = np.zeros((N, N, 4), np.uint8)
-    gc = (c ** 1.3)[..., None]
-    glow[m, :3] = (GLOW * gc)[m] * 255
+    gc = (c ** 0.8)[..., None]   # 第 15 輪 c^1.3 太淡
+    glow[m, :3] = GLOW * 255   # 第 17 輪改用半透明自發光層：顏色固定亮橘、強度放在 α
     glow[m, 3] = (gc[m, 0] * 255).astype(np.uint8)
     Image.fromarray(glow, "RGBA").save(dst_glow)
     print("crack texels (c>0.35)", int((m & (c > 0.35)).sum()), "of", int(m.sum()))

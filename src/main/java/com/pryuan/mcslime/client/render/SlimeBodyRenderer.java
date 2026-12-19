@@ -153,7 +153,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             if (entity.clientBoomChargeTicks > 0) {
                 float c01 = 1.0F - Math.max(0.0F, entity.clientBoomChargeTicks - partialTick) / com.pryuan.mcslime.entity.slime.BaseSlimeEntity.BOOM_CHARGE_TICKS;
                 float age = entity.tickCount + partialTick;
-                g = (float) Math.pow(c01, 1.6) * (0.70F + 0.30F * Mth.sin(age * (1.6F + 2.4F * c01)));
+                g = (float) Math.pow(c01, 0.8) * (0.72F + 0.28F * Mth.sin(age * (1.6F + 2.4F * c01)));   // 第 15 輪 c01^1.6 太晚才亮
             }
             if (state.skillBoom > 0.01F) g = Math.max(g, state.skillBoom / 22.0F);
             state.boomGlow = Mth.clamp(g, 0.0F, 1.0F);
@@ -251,6 +251,17 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 }
             }
             state.faceParams = holder.face.update(targetExpr, state.bodySquash01, lookX, lookY);
+        }
+        // 使用者「他也很容易震驚」：附近爆炸、被吸塵槍吸住、被 Boom 炸到的史萊姆 → 震驚臉（同 SR2 postBoom）
+        boolean shocked = entity.clientPostBoomTicks > 0 || entity.clientShockTicks > 0
+                || (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM) && entity.getVacPullerId() >= 0);
+        if (shocked) {
+            // SR2 face_default_postBoom：大圓眼＋小小的 O 嘴（第 15 輪 SURPRISED 拍起來是張大嘴笑）
+            float[] a = state.faceParams.arr();
+            a[0] = Math.max(a[0] * 1.30F, 0.80F); a[1] = 1.0F; a[2] = 0.0F;   // 第 16 輪眼睛不夠大、嘴是扁的
+            a[8] = 0.0F; a[10] = 0.50F; a[11] = 0.0F; a[12] = 0.0F; a[13] = 1.0F; a[14] = 1.90F;
+            a[15] = 0.0F; a[16] = 0.0F; a[21] = 0.0F;
+            state.faceParams = SlimeFace.FaceParams.of(a);
         }
     }
 
@@ -521,12 +532,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomChar > 0.01F) {
                 final float ch = state.boomChar;   // 爆炸後焦黑：外殼外面薄薄一層半透明深色（1.003 倍，不共面）
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay, 0F, 0F, 0F, 1.003F, 0.10F, 0.04F, 0.03F, 0.62F * ch));
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay, 0F, 5F * (1F - 1.012F), 0F, 1.012F, 0.10F, 0.04F, 0.03F, 0.62F * ch));   // 第 16 輪底部和外殼共面露出紅斑：改成繞身體中心放大
             }
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomGlow > 0.01F) {
                 final float gl = state.boomGlow;   // 裂紋發光層：SR2 cubemap 投影的裂紋（boom_slime_cracks_glow.png），加法、全亮（1.006 倍，不共面）
-                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.eyes(BOOM_CRACK_GLOW_TEX),
-                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, 0F, 0F, 0F, 1.006F, gl, gl, gl, gl));
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(BOOM_CRACK_GLOW_TEX),   // 第 16 輪 eyes 層被半透明外殼蓋掉大半：改成半透明自發光
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, 0F, 5F * (1F - 1.008F), 0F, 1.008F, 1F, 1F, 1F, Math.min(1F, gl * 1.3F)));
             }
             }
             if (mosaicCoat) {

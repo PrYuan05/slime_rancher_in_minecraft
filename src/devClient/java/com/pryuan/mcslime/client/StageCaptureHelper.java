@@ -2558,7 +2558,7 @@ public final class StageCaptureHelper {
         if (idx >= 2) { if (idx == 2 && ph == 0) mc.stop(); return; }
         String tod = idx == 0 ? "day" : "night";
         java.util.function.Consumer<java.util.function.Consumer<BaseSlimeEntity>> withBoom = f -> server.execute(() -> {
-            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-2, gy - 2, -2, 2, gy + 3, 2))) f.accept(e);
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-2, gy - 2, -2, 2, gy + 3, 2))) if (e.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM)) f.accept(e);
         });
         if (ph == 0) {
             setTime(server, idx == 0 ? 6000 : 18000);
@@ -2566,6 +2566,7 @@ public final class StageCaptureHelper {
                 ServerLevel lv = server.overworld();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
                 spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.BOOM), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.PINK), 1.5, groundY, 0.3, SlimeExpression.NEUTRAL);   // 被炸到的鄰居（使用者：也會很震驚）
             });
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (ph == 20) {
@@ -2577,7 +2578,7 @@ public final class StageCaptureHelper {
         } else if (ph == 40) {
             withBoom.accept(e -> server.overworld().broadcastEntityEvent(e, BaseSlimeEntity.EVENT_BOOM_CHARGE));
         } else if (ph == 50 || ph == 60 || ph == 68) {
-            grab(mc, "boom_" + tod + "_3charge_" + (ph - 40) / 10 + ".png");
+            grab(mc, "boom_" + tod + "_3charge_" + (ph == 50 ? 1 : ph == 60 ? 2 : 3) + ".png");
         } else if (ph == 70) {
             withBoom.accept(e -> com.pryuan.mcslime.entity.slime.SlimeAbilities.boomShockwave(e, server.overworld()));
         } else if (ph == 73) {

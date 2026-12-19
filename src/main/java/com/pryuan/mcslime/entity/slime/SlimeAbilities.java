@@ -288,6 +288,10 @@ public final class SlimeAbilities {
         level.sendParticles(McSlimeParticles.SHOCKWAVE.get(), c.x, c.y, c.z, 1, 0, 0, 0, 0);
         level.sendParticles(McSlimeParticles.BOOM_SPARK.get(), c.x, c.y, c.z, 14, 0.3, 0.2, 0.3, 0.25);
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_BOOM_PULSE);
+        // 使用者：被炸到的史萊姆會很震驚；附近的 Boom 聽到爆炸也會嚇一跳
+        for (BaseSlimeEntity o : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(8.0D), o -> o != s)) {
+            if (o.distanceTo(s) <= 4.5F || o.hasSpecies(SlimeSpecies.BOOM)) level.broadcastEntityEvent(o, BaseSlimeEntity.EVENT_SLIME_SHOCK);
+        }
         s.playSound(McSlimeSounds.SLIME_BOOM_EXPLODE.get(), 0.75F, 1.0F);
     }
 
