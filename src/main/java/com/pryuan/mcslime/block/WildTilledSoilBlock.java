@@ -24,7 +24,9 @@ import java.util.Set;
  * 踩、跳上去都不會變回泥土（不覆寫 fallOn 的踩壞，也沒有 randomTick）。在 {@code minecraft:dirt} 標籤裡，作物、花草都長得了。
  *
  * <p>{@link #AXIS} 是土壟的方向；{@link #NORTH} 等四個屬性是「這一邊是田的外緣」（隔壁不是耕地），模型在外緣加一圈
- * 1 px 高的土唇。田只做矩形，所以沒有內角。世界生成不會觸發鄰格更新，要用 {@link #layField} 一次算好外緣。
+ * 1 px 高的土唇。田的外形不規則（2026-12-19 起，見 {@code FieldShape}）：內角兩邊的土唇只在角上點接觸；外角由順時針那一邊的
+ * 土唇占角，另一邊用短一格的 {@code wild_tilled_soil_lip_short}，兩條土唇不重疊。世界生成不會觸發鄰格更新，要用
+ * {@link #layField} 一次算好外緣。
  */
 public class WildTilledSoilBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;

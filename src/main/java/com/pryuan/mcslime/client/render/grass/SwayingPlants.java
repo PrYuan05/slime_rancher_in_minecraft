@@ -498,10 +498,16 @@ public final class SwayingPlants {
                     Vec3 offset = state.getOffset(pos);
                     net.minecraft.world.level.CardinalLighting cardinal = region.cardinalLighting();
                     BlockPos.MutableBlockPos side = new BlockPos.MutableBlockPos();
-                    float[][] copies = isCrop(state.getBlock()) ? fieldBunch(region, pos, state) : ONE_COPY;
-                    for (float[] cp : copies) {
+                    boolean crop = isCrop(state.getBlock());
+                    float[][] copies = crop ? fieldBunch(region, pos, state) : ONE_COPY;
+                    for (int ci = 0; ci < copies.length; ci++) {
+                    float[] cp = copies[ci];
                     float cdx = cp[0], cdz = cp[1], cs = cp[2];
                     int turns = (int) cp[3];
+                    // crops: own size, a lean and a small yaw, from fields that change smoothly across the ground
+                    float[] pose = crop ? plantPose(ox + x, oz + z, ci, cdx, cdz, copies.length > 1) : STRAIGHT;
+                    cs *= pose[0];
+                    float leanX = pose[1], leanZ = pose[2], leanSin = pose[3], leanCos = pose[4], yawSin = pose[5], yawCos = pose[6];
                     for (BlockStateModelPart part : parts) {
                         for (Direction face : FACES) {
                             int light;
@@ -523,11 +529,19 @@ public final class SwayingPlants {
                                     Vector3fc p = quad.position(v);
                                     float lx = p.x() - 0.5F, lz = p.z() - 0.5F;
                                     for (int t = 0; t < turns; t++) { float k = lx; lx = -lz; lz = k; }
-                                    float px = (float) (0.5F + lx * cs + cdx + offset.x), py = (float) (p.y() * cs + offset.y),
-                                            pz = (float) (0.5F + lz * cs + cdz + offset.z);
+                                    float yx = lx * yawCos - lz * yawSin, yz = lx * yawSin + lz * yawCos;
+                                    float rx = yx * cs, ry = p.y() * cs, rz = yz * cs;
+                                    // lean about the plant's foot, toward (leanX, leanZ); nothing sinks below the soil
+                                    float h = rx * leanX + rz * leanZ;
+                                    float h2 = h * leanCos + ry * leanSin, ry2 = Math.max(Math.min(ry, 0.0F), ry * leanCos - h * leanSin);
+                                    rx += (h2 - h) * leanX;
+                                    rz += (h2 - h) * leanZ;
+                                    float px = (float) (0.5F + rx + cdx + offset.x), py = (float) (ry2 + offset.y),
+                                            pz = (float) (0.5F + rz + cdz + offset.z);
                                     out.putFloat(x + px).putFloat(y + py).putFloat(z + pz);
                                     int c = Math.round(shade * 255.0F);
-                                    int weight = Math.max(0, Math.min(255, Math.round(py * 200.0F)));   // 0 at the base, ~1.3 blocks = 255
+                                    // sway weight by height along the stem, so a leaning plant still pivots at its foot
+                                    int weight = Math.max(0, Math.min(255, Math.round((float) (ry + offset.y) * 200.0F)));   // 0 at the base, ~1.3 blocks = 255
                                     out.put((byte) c).put((byte) c).put((byte) c).put((byte) weight);
                                     long uv = quad.packedUV(v);
                                     out.putFloat(UVPair.unpackU(uv)).putFloat(UVPair.unpackV(uv));
@@ -554,19 +568,63 @@ public final class SwayingPlants {
     }
 
     private static final float[][] ONE_COPY = {{0.0F, 0.0F, 1.0F, 0.0F}};
+    /** {size, leanX, leanZ, sin lean, cos lean, sin yaw, cos yaw} for a plant drawn as modelled. */
+    private static final float[] STRAIGHT = {1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F};
+
+    /**
+     * GPU only (user 2026-12-19: 「作物一叢一叢效果不好（要有大有小，有斜的有略倒的，且要有連貫性）」): one crop plant's
+     * size, lean and yaw. Size, lean direction and the "lying over" patches come from smooth noise over the ground, so
+     * neighbours grow alike (a patch of small ones, a run leaning the same way, a few flattened together) with a little
+     * of each plant's own on top. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
+     */
+    static float[] plantPose(int bx, int bz, int copy, float cdx, float cdz, boolean bunched) {
+        float wx = bx + 0.5F + cdx, wz = bz + 0.5F + cdz;
+        RandomSource rng = RandomSource.create(net.minecraft.util.Mth.getSeed(bx, 4099 + copy * 31, bz));
+        float size = 0.70F + 0.44F * smoothNoise(wx / 5.0F, wz / 5.0F, 11) + 0.16F * (rng.nextFloat() - 0.5F);
+        if (bunched) size = Math.min(1.0F, size);   // a bunch is packed edge to edge: smaller only, never overlapping
+        size = Math.max(0.62F, size);
+        float dir = 4.0F * net.minecraft.util.Mth.PI * smoothNoise(wx / 9.0F, wz / 9.0F, 23) + (rng.nextFloat() - 0.5F) * 1.3F;
+        float lying = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
+        float deg = lying > 0.66F
+                ? 26.0F + 40.0F * (lying - 0.66F) + 8.0F * (rng.nextFloat() - 0.5F)   // lying over (略倒)
+                : 2.0F + 13.0F * rng.nextFloat() * (0.6F + lying);                     // a slant (斜)
+        float a = deg * net.minecraft.util.Mth.DEG_TO_RAD;
+        float yaw = (rng.nextFloat() - 0.5F) * 0.7F;
+        return new float[]{size, net.minecraft.util.Mth.cos(dir), net.minecraft.util.Mth.sin(dir),
+                net.minecraft.util.Mth.sin(a), net.minecraft.util.Mth.cos(a),
+                net.minecraft.util.Mth.sin(yaw), net.minecraft.util.Mth.cos(yaw)};
+    }
+
+    /** Value noise in 0..1, smooth between whole-number lattice points; {@code salt} picks an independent field. */
+    static float smoothNoise(float x, float z, int salt) {
+        int x0 = net.minecraft.util.Mth.floor(x), z0 = net.minecraft.util.Mth.floor(z);
+        float fx = x - x0, fz = z - z0;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        float a = lattice(x0, z0, salt), b = lattice(x0 + 1, z0, salt), c = lattice(x0, z0 + 1, salt), d = lattice(x0 + 1, z0 + 1, salt);
+        return net.minecraft.util.Mth.lerp(fz, net.minecraft.util.Mth.lerp(fx, a, b), net.minecraft.util.Mth.lerp(fx, c, d));
+    }
+
+    private static float lattice(int x, int z, int salt) {
+        long h = net.minecraft.util.Mth.getSeed(x, salt, z);
+        h ^= h >>> 29;
+        return (float) ((h >>> 11) & 0xFFFFFL) / (float) 0xFFFFFL;
+    }
     private static final int[][] PAIRS = {{0, 1}, {2, 3}, {0, 2}, {1, 3}, {0, 3}, {1, 2}};
 
     /**
      * GPU only (user 2026-12-18: 「在農田裡也要有 隨機位置讓他們看起來更靠近(僅限GPU版)然後不要互相堆疊」): a crop on
      * farmland or nutrient soil is drawn as a bunch of two or three plants, each in its own quarter of the block at a
      * random spot inside that quarter and turned its own way, so a field looks close-packed but no two plants overlap
-     * (a plant wider than a quarter is drawn smaller to fit). Wild crops and the plain chunk render keep one plant.
+     * (a plant wider than a quarter is drawn smaller to fit). Wild tilled soil bunches too (2026-12-19); a wild crop on
+     * plain ground is one plant set a little off-centre ({@link #loose}). The plain chunk render keeps one centred plant.
      * Per copy: {dx, dz, scale, quarter turns}.
      */
     static float[][] fieldBunch(BlockAndTintGetter region, BlockPos pos, BlockState state) {
         BlockState below = region.getBlockState(pos.below());
         if (!below.is(net.minecraft.world.level.block.Blocks.FARMLAND)
-                && !(below.getBlock() instanceof com.pryuan.mcslime.block.NutrientSoilBlock)) return ONE_COPY;
+                && !(below.getBlock() instanceof com.pryuan.mcslime.block.NutrientSoilBlock)
+                && !(below.getBlock() instanceof com.pryuan.mcslime.block.WildTilledSoilBlock)) return loose(pos);
         // sized and placed by the ripe plant, so the bunch keeps its spots while it grows
         BlockState ripe = state.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE);
         BlockStateModel model;
@@ -586,6 +644,12 @@ public final class SwayingPlants {
         float half = Math.max(0.5F - min, max - 0.5F);
         if (half <= 0) return ONE_COPY;
         return bunch(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY(), pos.getZ()), half);
+    }
+
+    /** A crop growing wild on plain ground: one plant, off-centre by up to 0.18 and turned its own way. */
+    static float[][] loose(BlockPos pos) {
+        RandomSource rng = RandomSource.create(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY() + 17, pos.getZ()));
+        return new float[][]{{(rng.nextFloat() - 0.5F) * 0.36F, (rng.nextFloat() - 0.5F) * 0.36F, 1.0F, rng.nextInt(4)}};
     }
 
     /** The bunch for a plant reaching {@code half} blocks out from its centre line, seeded by its block. */
