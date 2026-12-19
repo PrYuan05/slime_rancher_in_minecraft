@@ -112,13 +112,28 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (state.getValue(OPEN)) return state.getValue(PART) > 0 ? Shapes.empty() : OPEN_FRAME;   // an opened picture door is gone
+        if (state.getValue(OPEN)) return state.getValue(PART) > 0 ? pillarShape(state) : OPEN_FRAME;   // an opened picture door is gone, its side pillars stay
         return closedShape(state);
+    }
+
+    /**
+     * The temple and gem doors' outer columns carry a 3 px pilaster as deep as the wall (user 2026-12-19 「側面還是要補
+     * 柱子」, 「門掉了後還要保留」; 3 px, not 8: 「裡面有點窄」): it stays when the door opens. Model x 0-3 (cells 1, 6, ...) or 13-16 (5, 10, ...);
+     * a door along z turns it to z (its blockstate's y 90).
+     */
+    private static final VoxelShape[] PILLARS = {Block.box(0, 0, 0, 3, 16, 16), Block.box(13, 0, 0, 16, 16, 16),
+            Block.box(0, 0, 0, 16, 16, 3), Block.box(0, 0, 13, 16, 16, 16)};
+
+    private static VoxelShape pillarShape(BlockState state) {
+        Style style = state.getValue(STYLE);
+        int part = state.getValue(PART), col = (part - 1) % 5;
+        if ((style != Style.TEMPLE && style != Style.GEM) || part == 0 || (col != 0 && col != 4)) return Shapes.empty();
+        return PILLARS[(state.getValue(AXIS) == Direction.Axis.X ? 0 : 2) + (col == 0 ? 0 : 1)];
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? Shapes.empty() : closedShape(state);
+        return state.getValue(OPEN) ? pillarShape(state) : closedShape(state);
     }
 
     /**

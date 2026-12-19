@@ -66,8 +66,10 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
+                    || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "showcase".equals(CAPTURE_STAGE) /* coordinator: /mcslime showcase test world */
@@ -171,8 +173,10 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
+                    || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -241,6 +245,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Sloomber asleep, day + night, + Largo + Gordo
             } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Boom rest → warning glow → blast → charred, day + night
+            } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 協調 #6：很多史萊姆時的 FPS／MSPT 量測
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -484,6 +490,8 @@ public final class StageCaptureHelper {
             tickStageSloomberSleep(mc, server, t);
         } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
             tickStageBoomCycle(mc, server, t);
+        } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
+            tickStagePerfSlimes(mc, server, t);
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -542,6 +550,8 @@ public final class StageCaptureHelper {
             tickStageFruitGrowth(mc, server, t);   // fruit trees growing a stage, smoothly, with the GPU grass on
         } else if ("crop_sway_distance".equals(CAPTURE_STAGE)) {
             tickStageCropSwayDistance(mc, server, t);   // crops sway near the camera and stand still far off
+        } else if ("grass_wall".equals(CAPTURE_STAGE)) {
+            tickStageGrassWall(mc, server, t);   // GPU grass beside raised blocks (playtest 12/19: 草出問題了)
         } else if ("plant_sway".equals(CAPTURE_STAGE)) {
             tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
@@ -580,6 +590,8 @@ public final class StageCaptureHelper {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
+            tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
             tickStageNestSoil(mc, server, t);   // chicken nests + wild tilled soil in the overworld, and the chicken count (MCSLIME_CAPTURE_STAGE=nest_soil)
         } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
@@ -7507,8 +7519,9 @@ public final class StageCaptureHelper {
             // per area: the first of each kind, so every kind of spot of every area is seen once
             lfShots = new java.util.ArrayList<>();
             java.util.Set<String> seen = new java.util.HashSet<>();
+            String onlyKind = System.getenv("MCSLIME_LF_KIND");   // e.g. CROP: just that kind of spot (2026-12-19)
             for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
-                if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+                if ((onlyKind == null || sp.kind().name().equals(onlyKind)) && seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
             lfSideFrom = lfShots.size();   // then every area's fruit tree again, side on at eye level from farther off
             for (var sp : new java.util.ArrayList<>(lfShots))
                 if (sp.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.TREE) lfShots.add(sp);
@@ -8541,6 +8554,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
         SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
+        SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
     }
 
     /**
@@ -9222,6 +9236,58 @@ public final class StageCaptureHelper {
                 names.add("decor_" + kind.toLowerCase(java.util.Locale.ROOT).replace("_", "") + "_" + picked.size() + "_" + c[0] + "_" + c[1] + "_" + c[2]);
                 McSlimeMod.LOGGER.info("[DECOR] {} at {},{},{} score {} cam {}", kind, c[0], c[1], c[2], score.get(c), java.util.Arrays.toString(cam));
             }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The six Shadow doors that took the temple's bronze rings (MCSLIME_SHOT_SETS=bronze_ring_doors; user 2026-12-19
+     * "Other 6, use B"): each of the Sky's four vault doors and the plaza tower's foot and top doors, from 6 out on its
+     * open side, level with its middle; the camera's side is the one with air in front of the door.
+     */
+    private static void bronzeRingDoorShots() {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<String> ids = new java.util.ArrayList<>(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIALS);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_SUNDIAL);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_TOP_SUNDIAL);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL);   // and the two with side pillars
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String id : ids) {
+            double cx = 0, cy = 0, cz = 0; int n = 0; boolean alongX = true;
+            for (var m : lay.mechs())
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)) {
+                    cx += m.x(); cy += m.y(); cz += m.z(); n++;
+                    alongX = m.facing() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.EAST || m.facing() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.WEST;
+                }
+            if (n == 0) continue;
+            cx = cx / n + 0.5; cy = cy / n; cz = cz / n + 0.5;
+            int bx = (int) Math.floor(cx), by = (int) Math.floor(cy), bz = (int) Math.floor(cz);
+            int[] best = null; int bestClear = -1;
+            for (int s : new int[]{1, -1}) {
+                int dx = alongX ? 0 : s, dz = alongX ? s : 0, clear = 0;
+                for (int k = 1; k <= 6; k++) if (sc.at(bx + dx * k, by, bz + dz * k) == null && sc.at(bx + dx * k, by + 1, bz + dz * k) == null) clear++; else break;
+                if (clear > bestClear) { bestClear = clear; best = new int[]{dx, dz}; }
+            }
+            double d = Math.max(3, Math.min(6, bestClear));
+            String tag = id.substring(id.indexOf(':') + 1);
+            shots.add(lookAt(cx + best[0] * d, cy - 0.3, cz + best[1] * d, cx, cy, cz));
+            names.add("brd_" + tag);
+            // its sides (user 「這兩側面也修一下」): from 45 degrees, then grazing along the wall by one jamb
+            double ax = alongX ? 1 : 0, az = alongX ? 0 : 1;
+            shots.add(lookAt(cx + best[0] * 4 + ax * 4, cy - 0.3, cz + best[1] * 4 + az * 4, cx, cy, cz));
+            names.add("brd_" + tag + "_45");
+            shots.add(lookAt(cx + best[0] * 2.2 + ax * 4.2, cy - 0.6, cz + best[1] * 2.2 + az * 4.2, cx + ax * 2.5, cy, cz + az * 2.5));
+            names.add("brd_" + tag + "_side");
+            if (id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL) || id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL) || id.startsWith("labyrinth:strand_tower")) {
+                // standing in the doorway by one pillar, looking across the door and in (user 「裡面有點窄」)
+                shots.add(lookAt(cx + best[0] * 0.9 - ax * 1.6, cy - 0.9, cz + best[1] * 0.9 - az * 1.6, cx + ax * 1.5 - best[0] * 1.5, cy - 0.6, cz + az * 1.5 - best[1] * 1.5));
+                names.add("brd_" + tag + "_in");
+            }
+            McSlimeMod.LOGGER.info("[BRD] {} cells {} centre {},{},{} camera side {},{} clear {}", id, n, cx, cy, cz, best[0], best[1], bestClear);
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
@@ -11269,6 +11335,72 @@ public final class StageCaptureHelper {
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
     }
 
+    // ---- 凸起方塊旁的 GPU 草（MCSLIME_CAPTURE_STAGE=grass_wall，使用者 12/19 試玩：草出問題了）：平地西半原版草地、東半彩虹草地，
+    // 每格種原版矮草／蕨（西）或彩虹矮草（東），中間一排 1 格高的凸起方塊（原版草方塊、泥土、彩虹草方塊交錯），幾株原版高草；
+    // 近拍（像使用者截圖）、中景、斜上俯視各一張。
+    private static BlockPos gwSpot;
+
+    private static void tickStageGrassWall(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.renderDistance().set(8);
+            System.setProperty("mcslime.grassBlades", "1");
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                for (String c : new String[]{"gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule random_tick_speed 0"})
+                    server.getCommands().performPrefixedCommand(src, c);
+                ServerLevel level = server.overworld();
+                int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, -40);
+                BlockPos g = new BlockPos(0, gy - 1, -40);
+                gwSpot = g;
+                var vGrass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+                var rGrass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+                var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, dx < 0 ? vGrass : rGrass, 2);
+                    for (int dy = 1; dy <= 3; dy++) level.setBlock(q.below(dy), dirt, 2);
+                    for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+                }
+                net.minecraft.world.level.block.state.BlockState[] raised = {vGrass, dirt, rGrass};
+                for (int dx = -9; dx <= 9; dx++) {   // the raised row at dz = 0, a gap every fourth block
+                    if (Math.floorMod(dx, 4) == 3) continue;
+                    level.setBlock(g.offset(dx, 1, 0), raised[Math.floorMod(dx, 3)], 2);
+                }
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos up = g.offset(dx, 1, dz);
+                    if (!level.getBlockState(up).isAir()) continue;
+                    long h = (dx * 73856093L) ^ (dz * 19349663L);
+                    if (dx < 0) {
+                        if (Math.floorMod(h, 9) == 0) {
+                            level.setBlock(up, net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState(), 2);
+                            level.setBlock(up.above(), net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                        } else level.setBlock(up, (Math.floorMod(h, 5) == 0 ? net.minecraft.world.level.block.Blocks.FERN : net.minecraft.world.level.block.Blocks.SHORT_GRASS).defaultBlockState(), 2);
+                    } else if (Math.floorMod(h, 2) == 0) level.setBlock(up, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_SHORT_GRASS.get().defaultBlockState(), 2);
+                }
+                McSlimeMod.LOGGER.info("[GrassWall] lawn at {}", g);
+            });
+            return;
+        }
+        if (t < 200 || gwSpot == null) return;
+        double fx = gwSpot.getX() + 0.5, fy = gwSpot.getY() + 1.0, fz = gwSpot.getZ() + 0.5;
+        // (eye, target, name): close like the playtest shot, both lawns; a mid view; an oblique from above
+        double[][] cam = {
+                {fx - 4.5, fy + 1.4, fz + 2.6, fx - 2.0, fy + 0.4, fz},
+                {fx + 3.5, fy + 1.4, fz + 2.6, fx + 6.0, fy + 0.4, fz},
+                {fx - 1.0, fy + 3.0, fz + 9.0, fx - 1.0, fy + 0.5, fz},
+                {fx - 4.5, fy + 5.5, fz - 4.0, fx - 1.0, fy + 0.5, fz + 1.0}};
+        String[] name = {"close_vanilla", "close_rainbow", "mid", "above"};
+        int k = (t - 200) / 80, at = (t - 200) % 80;
+        if (k < cam.length) {
+            if (at == 0) rfrAim(server, cam[k][0], cam[k][1], cam[k][2], cam[k][3], cam[k][4], cam[k][5]);
+            if (at == 74) grab(mc, "grass_wall_" + String.format("%02d", k + 1) + "_" + name[k] + ".png");
+            return;
+        }
+        if (k == cam.length && at == 10) mc.stop();
+    }
+
     // ---- 作物擺動距離（MCSLIME_CAPTURE_STAGE=crop_sway_distance）：GPU 草開著，在平地上種一塊 13 x 13 的成熟作物田，
     // 另外往北每 24 格再種一塊（遠處的田）。鏡頭從南邊看同一塊田：10 格、約 48 格前後、90 格；再從 36 格往後退到 64 格，
     // 每走 2 格拍一張（看交界有沒有跳動、閃爍或空窗）。最後在 30 格處量 FPS：新做法一次、全部擺動（舊做法）一次。
@@ -12477,6 +12609,196 @@ public final class StageCaptureHelper {
 
     private static void flkTick(IntegratedServer server, String mode) {
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick " + mode));
+    }
+
+    // 協調 #6「史萊姆太多會卡」量測（MCSLIME_CAPTURE_STAGE=perf_slimes）：平地放和 /mcslime showcase 一樣的
+    // 28 種＋每種的 Largo（配 Pink，Pink 配 Tabby）＋有神殿的 Gordo，全部 NoAI。分四段，每段等 3 秒再量 12 秒：
+    // empty（還沒放）→ noai_facing（看著全部）→ noai_away（轉身背對，史萊姆還在）→ ai_facing（轉回來、打開 AI）。
+    // 每段記 FPS（getFps 每秒一筆）、每幀 CPU 毫秒（getFrameTimeNs 每 tick 一筆，平均／p95）、伺服器 MSPT 和實體數；
+    // 不限幀率、關垂直同步、不因閒置降幀。MCSLIME_PERF_JFR=1 時在 noai_facing 和 ai_facing 各錄一段 JFR（run/perf_<段>.jfr）。
+    // *_full：同一個鏡頭，但臉一律用近處的切法（遠處的臉切 2×2 之前的樣子），和前一段對照；
+    // far_*：鏡頭退到 (0.5, 地面+12, 34)，史萊姆大多在 16 格外（遠處的臉切粗的範圍）；
+    // lod_pixels：不量幀數，在遠鏡頭 tick freeze 後連拍外觀比對（見 perfLodPixels）
+    private static final String[] PERF_WIN = {"empty", "noai_facing", "noai_facing_full", "far_facing", "far_facing_full", "lod_pixels",
+            "noai_away", "ai_facing"};
+    private static final int PERF_T0 = 160, PERF_SETTLE = 60, PERF_LEN = 240;
+    private static final java.util.List<Long> perfFrame = new java.util.ArrayList<>();   // 每一幀和上一幀的間隔（ns），RenderFrameEvent.Pre 記
+    private static volatile boolean perfCollect;
+    private static long perfLastFrame;
+    private static final java.util.List<Integer> perfFps = new java.util.ArrayList<>();
+    private static final java.util.List<Long> perfMspt = new java.util.ArrayList<>();
+    private static jdk.jfr.Recording perfJfr;
+
+    private static void tickStagePerfSlimes(Minecraft mc, IntegratedServer server, int t) {
+        final double gy = groundY;
+        if (t == 18) {
+            mc.options.framerateLimit().set(260);
+            mc.options.enableVsync().set(false);
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            setTime(server, 6000);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+                long now = System.nanoTime();
+                if (perfCollect && perfLastFrame != 0L) perfFrame.add(now - perfLastFrame);
+                perfLastFrame = now;
+            });
+        }
+        if (t == 18 || t == 100) perfCam(server, gy, 180.0F);
+        if (t < PERF_T0) return;
+        int span = PERF_SETTLE + PERF_LEN, w = (t - PERF_T0) / span, ph = (t - PERF_T0) % span;
+        if (w >= PERF_WIN.length) {
+            if (w == PERF_WIN.length && ph == 0) mc.stop();
+            return;
+        }
+        String win = PERF_WIN[w];
+        if ("lod_pixels".equals(win)) {
+            perfLodPixels(mc, server, gy, ph);
+            return;
+        }
+        if (ph == 0) {
+            if ("noai_facing".equals(win)) server.execute(() -> perfSpawnAll(server, gy));
+            com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = win.endsWith("_full") ? 0 : -1;
+            if ("ai_facing".equals(win)) {
+                server.execute(() -> {
+                    for (Entity e : server.overworld().getAllEntities())
+                        if (e instanceof BaseSlimeEntity s && !(e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity)) s.setNoAi(false);
+                });
+            }
+        }
+        if (ph == 0 || ph == PERF_SETTLE - 10) {
+            if (win.startsWith("far_")) perfCam(server, gy, 180.0F, 12.0, 34.0);
+            else perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);
+        }   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
+        if (ph == PERF_SETTLE) {
+            perfFrame.clear(); perfFps.clear(); perfMspt.clear();
+            perfCollect = true;
+            if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && ("noai_facing".equals(win) || "ai_facing".equals(win))) {
+                try {
+                    perfJfr = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"));
+                    perfJfr.start();
+                } catch (Exception ex) {
+                    McSlimeMod.LOGGER.warn("[perf] JFR start failed", ex);
+                    perfJfr = null;
+                }
+            }
+        }
+        if (ph < PERF_SETTLE) return;
+        if ((ph - PERF_SETTLE) % 20 == 19) {
+            perfFps.add(mc.getFps());
+            perfMspt.add(server.getAverageTickTimeNanos());
+        }
+        if (ph == PERF_SETTLE + PERF_LEN / 2) grab(mc, "perf_" + win + ".png");
+        if (ph == span - 1) {
+            perfCollect = false;
+            if (perfJfr != null) {
+                try {
+                    perfJfr.stop();
+                    perfJfr.dump(mc.gameDirectory.toPath().resolve("perf_" + win + ".jfr"));
+                    perfJfr.close();
+                } catch (Exception ex) {
+                    McSlimeMod.LOGGER.warn("[perf] JFR dump failed", ex);
+                }
+                perfJfr = null;
+            }
+            // 每一幀都記（不是每 tick 抽一幀）：真正的 FPS = 幀數 ÷ 秒數 = 1000 ÷ 平均幀時；p95／p99／最長看長尾卡頓
+            long[] fr = perfFrame.stream().mapToLong(Long::longValue).sorted().toArray();
+            double secs = java.util.Arrays.stream(fr).sum() / 1e9;
+            double fpsTrue = secs > 0 ? fr.length / secs : 0;
+            double frMean = fr.length == 0 ? 0 : java.util.Arrays.stream(fr).average().orElse(0) / 1e6;
+            java.util.function.DoubleFunction<String> pct = q -> fr.length == 0 ? "0" : String.format("%.1f", fr[Math.min(fr.length - 1, (int) (fr.length * q))] / 1e6);
+            long over50 = java.util.Arrays.stream(fr).filter(x -> x > 50_000_000L).count();
+            double mspt = perfMspt.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
+            int slimes = mc.level == null ? -1 : (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                    .filter(e -> e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity).count();
+            String cam = mc.player == null ? "?" : String.format("%.1f,%.1f,%.1f yaw %.0f pitch %.0f", mc.player.getX(), mc.player.getY() - gy,
+                    mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
+            McSlimeMod.LOGGER.info("[perf] window={} slimes={} frames={} secs={} fps={} frameMeanMs={} p50={} p95={} p99={} max={} over50ms={} mspt={} cam=({}) fpsPerSecond={}",
+                    win, slimes, fr.length, String.format("%.1f", secs), String.format("%.1f", fpsTrue), String.format("%.2f", frMean),
+                    pct.apply(0.5), pct.apply(0.95), pct.apply(0.99), fr.length == 0 ? "0" : String.format("%.1f", fr[fr.length - 1] / 1e6), over50,
+                    String.format("%.2f", mspt), cam, perfFps);
+        }
+    }
+
+    /**
+     * 遠處的臉切 2×2 的外觀比對（遠鏡頭，一般史萊姆離鏡頭約 26～32 格）：tick freeze 之後依序拍
+     * lod_near_a（一律近處切法）→ lod_auto（依距離，實際行為）→ lod_near_b（再一次近處）→ lod_far_all（一律 2×2，最壞情況）。
+     * near_a 和 near_b 一樣代表畫面靜止（眨眼跟真實時間走，偶爾會差）；near_a 和 auto 的差只來自遠處的臉切得比較粗。
+     */
+    private static void perfLodPixels(Minecraft mc, IntegratedServer server, double gy, int ph) {
+        if (ph == 0) perfCam(server, gy, 180.0F, 12.0, 34.0);
+        if (ph == 20) flkTick(server, "freeze");
+        if (ph == 40) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 0;
+        if (ph == 50) grab(mc, "lod_near_a.png");
+        if (ph == 55) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = -1;
+        if (ph == 65) grab(mc, "lod_auto.png");
+        if (ph == 70) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 0;
+        if (ph == 80) grab(mc, "lod_near_b.png");
+        if (ph == 85) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 1;
+        if (ph == 95) grab(mc, "lod_far_all.png");
+        if (ph == 100) {
+            com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = -1;
+            flkTick(server, "unfreeze");
+        }
+    }
+
+    /** 鏡頭固定在 (0.5, 地面+9, 16) 往下 28°：創造模式、飛行、無重力，不會掉到地上。 */
+    private static void perfCam(IntegratedServer server, double gy, float yaw) {
+        perfCam(server, gy, yaw, 9.0, 16.0);
+    }
+
+    private static void perfCam(IntegratedServer server, double gy, float yaw, double up, double z) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            pl.getAbilities().mayfly = true;
+            pl.getAbilities().flying = true;
+            pl.onUpdateAbilities();
+            pl.setNoGravity(true);
+            pl.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            pl.teleportTo(0.5, gy + up, z);
+            pl.setYRot(yaw);
+            pl.setXRot(28.0F);
+            pl.connection.teleport(0.5, gy + up, z, yaw, 28.0F);
+        });
+    }
+
+    /** 和 /mcslime showcase 同一組：每種一隻、能融合的配一隻 Largo、有神殿的放一隻 Gordo，全部 NoAI、面向鏡頭。 */
+    private static void perfSpawnAll(IntegratedServer server, double gy) {
+        ServerLevel lv = server.overworld();
+        var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+        int n = 0, nl = 0, ng = 0;
+        for (var sp : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
+            var s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
+            if (s != null) perfPlace(lv, s, -6.6 + (n % 7) * 2.2, gy, 4.0 - (n / 7) * 2.2);
+            n++;
+            if (sp.canLargo()) {
+                var lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (lg != null) {
+                    lg.setSpecies(sp);
+                    lg.setSecondarySpecies(sp == P ? com.pryuan.mcslime.slime.SlimeSpecies.TABBY : P);
+                    perfPlace(lv, lg, -7.5 + (nl % 6) * 3.0, gy, -6.0 - (nl / 6) * 3.0);
+                }
+                nl++;
+            }
+            if (server.getStructureTemplateManager().get(McSlimeMod.id("gordo_shrine_" + sp.getId())).isPresent()) {
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp);
+                    g.setFedGoal(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.goalFor(sp));
+                    perfPlace(lv, g, -12.5 + (ng % 6) * 5.0, gy, -20.0 - (ng / 6) * 5.0);
+                }
+                ng++;
+            }
+        }
+        McSlimeMod.LOGGER.info("[perf] spawned {} slimes, {} largos, {} gordos", n, nl, ng);
+    }
+
+    private static void perfPlace(ServerLevel lv, net.minecraft.world.entity.Mob m, double x, double y, double z) {
+        m.setPos(x, y, z);
+        m.setNoAi(true);
+        m.setPersistenceRequired();
+        m.setYRot(0.0F); m.setYBodyRot(0.0F); m.setYHeadRot(0.0F);
+        lv.addFreshEntity(m);
     }
 
     /** Puts the camera for flicker pose {@code pose}, nudge {@code n}: the eye stays put, only the view turns by n × FLK_NUDGE degrees. */
@@ -14730,5 +15052,106 @@ public final class StageCaptureHelper {
         } else if (k == shots.length && at == 40) {
             mc.stop();
         }
+    }
+
+    // ---- playtest 2026-12-19, MCSLIME_CAPTURE_STAGE=playtest_1219 (GPU grass on)
+    // In the Rainbow Fields: two wild tilled fields grown by FieldShape (aerial for the outline, eye level and close for
+    // the plants' sizes and leans), a loose wild clump on grass, a farmland bunch, then a teleporter from a low camera
+    // that steps round it (consecutive shots: a flickering sphere shows up as a part that comes and goes).
+    private static final int PT_STEP = 160;
+    private static final String[] PT_NAMES = {"fields_aerial", "fields_eye", "field_close", "loose_clump", "farmland_bunch",
+            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close", "teleporter_unlinked", "home_portal", "home_pad_top", "teleporter_pad_top"};
+    private static BlockPos ptSpot;
+
+    private static void tickStagePlaytest1219(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            System.setProperty("mcslime.grassBlades", "1");
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "gamerule random_tick_speed 0");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            ptSpot = g;
+            var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -14; dz <= 14; dz++) {   // a level meadow to build on
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, grass, 2);
+                for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            net.minecraft.world.level.block.Block[][] fieldCrops = {
+                    {com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_CARROT_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get()},
+                    {com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get()}};
+            int[][] fieldAt = {{-6, 2}, {3, 4}};
+            for (int f = 0; f < 2; f++) {
+                net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(1219L + f * 7L);
+                int w = 5 - f, d = 4, fx = fieldAt[f][0], fz = fieldAt[f][1];
+                BlockPos c0 = g.offset(fieldAt[f][0], 0, fieldAt[f][1]);
+                java.util.List<BlockPos> field = new java.util.ArrayList<>();
+                for (int[] c : com.pryuan.mcslime.world.FieldShape.grow(rng, w, d, (i, k) -> Math.abs(fx + i) < 11 && fz + k > -6 && fz + k < 8))   // off the clump, the bed and the teleporter
+                    field.add(c0.offset(c[0], 0, c[1]));
+                com.pryuan.mcslime.registry.McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, field,
+                        w >= d ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
+                for (BlockPos q : field) {
+                    if (rng.nextInt(5) == 0) continue;
+                    var b = fieldCrops[f][rng.nextInt(4) == 0 ? 1 : 0];
+                    level.setBlock(q.above(), b.defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+                }
+            }
+            net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(77L);
+            for (int i = 0; i < 9; i++) {   // a loose wild clump on grass, as the worldgen fallback lays it
+                BlockPos q = g.offset(-1 + rng.nextInt(5) - 2, 1, 11 + rng.nextInt(5) - 2);
+                level.setBlock(q, com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+            }
+            for (int dx = 6; dx <= 10; dx++) for (int dz = 9; dz <= 11; dz++) {   // a farmland bed: bunches of 2-3
+                level.setBlock(g.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+                level.setBlock(g.offset(dx, 1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.TURBO_TATER_CROP.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+            }
+            // a linked pair on channel 0 (the sphere), a lone one on channel 3 (ring only, slow), and a home portal
+            var tp = com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState();
+            level.setBlock(g.offset(0, 1, -9), tp, 3);
+            level.setBlock(g.offset(-9, 1, -13), tp, 3);
+            level.setBlock(g.offset(6, 1, -9), tp.setValue(com.pryuan.mcslime.block.TeleporterBlock.CHANNEL, 3), 3);
+            level.setBlock(g.offset(-5, 1, -9), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
+            McSlimeMod.LOGGER.info("[Playtest1219] site at {}", g);
+        });
+        if (t < 320) return;
+        int i = (t - 320) / PT_STEP, local = (t - 320) % PT_STEP;
+        if (i >= PT_NAMES.length) {
+            if (local == 0) {
+                System.clearProperty("mcslime.grassBlades");
+                mc.stop();
+            }
+            return;
+        }
+        BlockPos s = ptSpot != null ? ptSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x - 1.0, y + 13.0, z - 3.0, x - 1.0, y, z + 4.5);
+                case 1 -> rfrAim(server, x - 9.0, y + 2.4, z - 3.0, x - 3.0, y + 0.2, z + 4.0);
+                case 2 -> rfrAim(server, x - 4.0, y + 1.5, z - 0.8, x - 4.0, y + 0.3, z + 3.0);
+                case 3 -> rfrAim(server, x - 1.0, y + 1.8, z + 7.0, x - 1.0, y + 0.2, z + 11.0);
+                case 4 -> rfrAim(server, x + 8.0, y + 1.8, z + 6.2, x + 8.0, y + 0.2, z + 10.0);
+                case 5, 6, 7, 8 -> {   // eye 0.9 over the pad (the camera is set at the feet), 3.2 off, 9 degrees round a shot
+                    double a = Math.toRadians(-20 + 9 * (i - 5));
+                    rfrAim(server, x + 3.2 * Math.sin(a), y - 0.7, z - 9 + 3.2 * Math.cos(a), x, y + 1.6, z - 9);
+                }
+                case 9 -> rfrAim(server, x + 0.6, y - 0.1, z - 7.4, x, y + 1.6, z - 9);
+                // from a little above, close: the pads and their rings (the camera y is the eye)
+                case 10 -> rfrAim(server, x + 7.7, y + 1.5, z - 7.3, x + 6, y + 0.3, z - 9);
+                case 11 -> rfrAim(server, x - 2.9, y + 1.9, z - 6.9, x - 5, y + 0.9, z - 9);
+                case 12 -> rfrAim(server, x - 4.0, y + 2.3, z - 8.0, x - 5, y + 0.3, z - 9);
+                case 13 -> rfrAim(server, x + 1.0, y + 2.3, z - 8.0, x, y + 0.3, z - 9);
+                default -> { }
+            }
+        }
+        if (local == PT_STEP - 20) grab(mc, "playtest_1219_" + String.format("%02d", i + 1) + "_" + PT_NAMES[i] + ".png");
     }
 }

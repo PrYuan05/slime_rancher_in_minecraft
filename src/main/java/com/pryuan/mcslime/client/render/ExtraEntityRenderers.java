@@ -76,6 +76,7 @@ public final class ExtraEntityRenderers {
         private static final class GordoAnim {
             final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
             final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
+            final SlimeBodyMesh.FaceSurface faceSurface = new SlimeBodyMesh.FaceSurface();
             long lastNanos = -1L;
             float twinBlend = -1.0F;
         }
@@ -131,6 +132,7 @@ public final class ExtraEntityRenderers {
             state.shellParams = new SlimeBodyMesh.Params(baseShell.sag() + 0.07F, baseShell.stretch(), 1.0F, baseShell.t(), baseShell.wobble() * 0.6F);
             state.coreParams = new SlimeBodyMesh.Params(baseCore.sag() + 0.05F, baseCore.stretch(), 1.0F, baseCore.t(), baseCore.wobble() * 0.6F);
             state.bodyFrame = holder.frame;
+            state.faceSurface = holder.faceSurface;
         }
 
         @Override
@@ -278,12 +280,11 @@ public final class ExtraEntityRenderers {
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers,
                             SlimeTraitMeshes.hasModelMouth(state.species, null), SlimeFace.hasCatEars(facePal));
                     final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F; // 貼花蓋在吻部臉面上面（吻部高度 facePoint 已經加了）
-                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
+                final SlimeBodyMesh.FaceSurface faceSurf = SlimeBodyRenderer.faceSurface(state, shellP, bodyShape, SlimeBodyRenderer.faceFar(distSq, scale));
+                SlimeFace.Surface surface = faceSurf.lifted(faceLift);
                     // Hyper Gordo：眼睛畫在墨鏡鏡片上（和小 Hyper 一樣往外推到鏡片前面），不畫眼睛白色亮點
                     final boolean hyperG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
-                    SlimeFace.Surface eyeSurface = hyperG
-                            ? (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift + 0.9F, shellP, bodyShape, out)
-                            : surface;
+                    SlimeFace.Surface eyeSurface = hyperG ? faceSurf.lifted(faceLift + 0.9F) : surface;
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                     collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
@@ -295,7 +296,7 @@ public final class ExtraEntityRenderers {
                         float thick = 0.24F;
                         for (int k = 1; k <= 5; k++) {
                             final float off = thick * k / 5.0F;
-                            SlimeFace.Surface sheet = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + off, shellP, bodyShape, out);
+                            SlimeFace.Surface sheet = faceSurf.lifted(off);
                             collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                                     (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
                         }

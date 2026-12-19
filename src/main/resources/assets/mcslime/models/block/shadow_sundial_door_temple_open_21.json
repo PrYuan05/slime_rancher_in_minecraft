@@ -3,7 +3,9 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "door": "mcslime:block/shadow_sundial_door_temple_open",
-    "particle": "mcslime:block/shadow_sundial_door_temple_open"
+    "particle": "mcslime:block/shadow_sundial_door_temple_open",
+    "pilaster": "mcslime:block/labyrinth_sky_pilaster",
+    "pilaster_top": "mcslime:block/labyrinth_sky_pilaster_top"
   },
   "elements": [
     {
@@ -35,6 +37,70 @@
             10
           ],
           "texture": "#door"
+        }
+      }
+    },
+    {
+      "name": "jamb",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0,
+            16,
+            16
+          ],
+          "texture": "#pilaster",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#pilaster",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#pilaster",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#pilaster"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#pilaster_top",
+          "cullface": "up"
         }
       }
     }

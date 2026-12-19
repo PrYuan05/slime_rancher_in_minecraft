@@ -1,7 +1,9 @@
 package com.pryuan.mcslime.block;
 
+import com.pryuan.mcslime.ranch.TeleporterSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,5 +15,18 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TeleporterBlockEntity extends BlockEntity {
     public TeleporterBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.TELEPORTER.get(), pos, state);
+    }
+
+    /**
+     * Once a second (staggered by position): set {@link TeleporterBlock#LINKED} to whether another teleporter is on
+     * this one's channel, so the client knows to show the sphere. Covers partners placed, broken or re-channelled
+     * anywhere, loaded or not.
+     */
+    static void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        if ((level.getGameTime() + (pos.asLong() & 15L)) % 20L != 0L) return;
+        String dim = level.dimension().identifier().toString();
+        boolean linked = TeleporterSavedData.get(level).findPartner(state.getValue(TeleporterBlock.CHANNEL), dim, pos).isPresent();
+        if (linked != state.getValue(TeleporterBlock.LINKED))
+            level.setBlock(pos, state.setValue(TeleporterBlock.LINKED, linked), 3);
     }
 }
