@@ -92,6 +92,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         public float ringScale = 1.0F;
         /** Unit vector from sphere center toward camera (for Fresnel rim glow). */
         public float viewX = 0.0F, viewY = 0.0F, viewZ = 1.0F;
+        /** Camera position relative to the (un-bobbed) sphere centre, for per-quad front-face culling. */
+        public float camX = 0.0F, camY = 0.0F, camZ = 8.0F;
     }
 
     @Override
@@ -136,6 +138,9 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         double dy = cameraPos.y - cy;
         double dz = cameraPos.z - cz;
         double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        state.camX = (float) dx;
+        state.camY = (float) dy;
+        state.camZ = (float) dz;
         if (len > 1.0E-4) {
             state.viewX = (float) (dx / len);
             state.viewY = (float) (dy / len);
@@ -154,7 +159,6 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         float[] pal = PALETTES[s.colorIndex];
         float pr = pal[0], pg = pal[1], pb = pal[2];
         float rr = pal[3], rg = pal[4], rb = pal[5];
-        float ar = pal[6], ag = pal[7], ab = pal[8];
         float t = s.time;
 
         // 1. Continuously spinning ring resting on the base
@@ -171,17 +175,18 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         float bob = (float) Math.sin(t * 0.065F) * 0.045F;
         poseStack.pushPose();
         poseStack.translate(0.5, s.baseY + 1.08 + bob, 0.5);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
+        // entityTranslucentEmissive: translucent WITHOUT depth write. The old entityTranslucent wrote depth with
+        // culling off, so the per-frame back-to-front quad sort made the sphere's back half, and a second inner
+        // sphere that crossed through it, pop in and out (playtest 2026-12-19: the sphere flickered).
+        float camLx = s.camX, camLy = s.camY - bob, camLz = s.camZ;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(SlimeBodyMesh.WHITE), (pose, vc) -> {
             // Base glowing core disc & rising vertical energy wisps
             drawRisingWisps(pose, vc, -1.04F - bob, t, pr, pg, pb, rr, rg, rb, fullBright, overlay);
-            // Inner counter-warping translucent plasma shell (very light, airy refraction)
-            drawWarpedSphere(pose, vc, 0.76F, 0.055F, t * 1.15F, -1.0F,
-                    ar, ag, ab, rr, rg, rb, 0.015F, 0.24F,
-                    s.viewX, s.viewY, s.viewZ, fullBright, overlay);
-            // Outer primary warped teleport sphere: crystal-clear center + bright wavy Fresnel rim
+            // One warped teleport sphere, camera-facing half only, so every pixel has a single sphere layer:
+            // crystal-clear center + bright wavy Fresnel rim
             drawWarpedSphere(pose, vc, 0.86F, 0.080F, t, 1.0F,
-                    pr, pg, pb, rr, rg, rb, 0.030F, 0.48F,
-                    s.viewX, s.viewY, s.viewZ, fullBright, overlay);
+                    pr, pg, pb, rr, rg, rb, 0.030F, 0.55F,
+                    s.viewX, s.viewY, s.viewZ, camLx, camLy, camLz, fullBright, overlay);
             // Twinkling star diamonds & plus motes floating inside the sphere
             drawSparkleMotes(pose, vc, t, pr, pg, pb, rr, rg, rb, s.viewX, s.viewY, s.viewZ, fullBright, overlay);
         });
@@ -198,7 +203,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         // Metallic slate-blue outer torus hoop (radius 0.56..0.67, height 0.0..0.065)
         drawRingTube(pose, vc, 0.56F, 0.67F, 0.00F, 0.065F, 0.36F, 0.42F, 0.50F, 0.96F, blockLight, overlay);
         // Inner luminous channel-colored accent rail just inside the metallic hoop
-        drawRingTube(pose, vc, 0.52F, 0.56F, 0.015F, 0.055F, pr, pg, pb, 0.92F, fullBright, overlay);
+        // Rail stops 0.012 short of the hoop's inner wall (it used to share the r=0.56 wall with it: z-fighting)
+        drawRingTube(pose, vc, 0.52F, 0.548F, 0.015F, 0.055F, pr, pg, pb, 0.92F, fullBright, overlay);
         // Central glowing energy collar
         drawRingTube(pose, vc, 0.16F, 0.25F, 0.005F, 0.05F, rr, rg, rb, 0.90F, fullBright, overlay);
 
@@ -207,9 +213,10 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             float ang = i * (Mth.HALF_PI);
             float ca = Mth.cos(ang), sa = Mth.sin(ang);
             float tx = -sa, tz = ca;
-            // Metallic strut from inner collar (0.24) to outer hoop (0.56)
-            drawBeamQuadBox(pose, vc, ca * 0.24F, tz * 0.0F, sa * 0.24F,
-                    ca * 0.56F, sa * 0.56F, tx, tz, 0.032F, 0.01F, 0.05F,
+            // Metallic strut sunk into the collar and the hoop at both ends; its top (0.045) sits below the
+            // collar top (0.05) so no two faces share a plane
+            drawBeamQuadBox(pose, vc, ca * 0.20F, tz * 0.0F, sa * 0.20F,
+                    ca * 0.62F, sa * 0.62F, tx, tz, 0.032F, 0.01F, 0.045F,
                     0.44F, 0.50F, 0.58F, 0.95F, blockLight, overlay);
             // Glowing clasp node perched on the outer edge of the spinning ring (radius 0.62..0.72)
             drawBeamQuadBox(pose, vc, ca * 0.60F, 0.0F, sa * 0.60F,
@@ -270,7 +277,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
                                          float baseR, float warpAmp, float t, float dir,
                                          float pr, float pg, float pb, float rr, float rg, float rb,
                                          float centerAlpha, float rimAlpha,
-                                         float vx, float vy, float vz, int light, int overlay) {
+                                         float vx, float vy, float vz,
+                                         float camX, float camY, float camZ, int light, int overlay) {
         int rows = LAT_SEGS + 1;
         int cols = LON_SEGS + 1;
         float[] px = new float[rows * cols];
@@ -329,7 +337,16 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
                 int b = (i + 1) * cols + j;
                 int c = (i + 1) * cols + (j + 1);
                 int d = i * cols + (j + 1);
-                // Outward-facing winding only: avoids double-stacking interior alpha so the orb stays crystal-clear
+                // Front faces only (culling is off in this pipeline): skip quads whose outward normal points away
+                // from the camera, so the back half never draws over or under the front half.
+                float mx = (px[a] + px[b] + px[c] + px[d]) * 0.25F;
+                float my = (py[a] + py[b] + py[c] + py[d]) * 0.25F;
+                float mz = (pz[a] + pz[b] + pz[c] + pz[d]) * 0.25F;
+                float e1x = px[c] - px[a], e1y = py[c] - py[a], e1z = pz[c] - pz[a];
+                float e2x = px[d] - px[b], e2y = py[d] - py[b], e2z = pz[d] - pz[b];
+                float nX = e1y * e2z - e1z * e2y, nY = e1z * e2x - e1x * e2z, nZ = e1x * e2y - e1y * e2x;
+                if (nX * mx + nY * my + nZ * mz < 0.0F) { nX = -nX; nY = -nY; nZ = -nZ; }
+                if (nX * (camX - mx) + nY * (camY - my) + nZ * (camZ - mz) <= 0.0F) continue;
                 vtx(vc, pose, px[d], py[d], pz[d], cr[d], cg[d], cb[d], ca[d], light, overlay);
                 vtx(vc, pose, px[c], py[c], pz[c], cr[c], cg[c], cb[c], ca[c], light, overlay);
                 vtx(vc, pose, px[b], py[b], pz[b], cr[b], cg[b], cb[b], ca[b], light, overlay);
@@ -354,16 +371,11 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             float y1 = y0 + 0.95F;
             float alpha = 0.34F * Mth.sin(phase * Mth.PI);
             if (alpha <= 0.02F) continue;
-            // Double-sided ribbon fading at top & bottom
+            // One ribbon fading at top & bottom (culling is off, so it shows from both sides)
             vtx(vc, pose, cx - tx, y0, cz - tz, pr, pg, pb, 0.0F, light, overlay);
             vtx(vc, pose, cx + tx, y0, cz + tz, pr, pg, pb, 0.0F, light, overlay);
             vtx(vc, pose, cx + tx, y1, cz + tz, rr, rg, rb, alpha, light, overlay);
             vtx(vc, pose, cx - tx, y1, cz - tz, rr, rg, rb, alpha, light, overlay);
-
-            vtx(vc, pose, cx - tx, y1, cz - tz, rr, rg, rb, alpha, light, overlay);
-            vtx(vc, pose, cx + tx, y1, cz + tz, rr, rg, rb, alpha, light, overlay);
-            vtx(vc, pose, cx + tx, y0, cz + tz, pr, pg, pb, 0.0F, light, overlay);
-            vtx(vc, pose, cx - tx, y0, cz - tz, pr, pg, pb, 0.0F, light, overlay);
         }
     }
 
@@ -434,11 +446,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         vtx(vc, pose, x1, y1, z1, r, g, b, a, light, overlay);
         vtx(vc, pose, x2, y2, z2, r, g, b, a, light, overlay);
         vtx(vc, pose, x3, y3, z3, r, g, b, a, light, overlay);
-
-        vtx(vc, pose, x3, y3, z3, r, g, b, a, light, overlay);
-        vtx(vc, pose, x2, y2, z2, r, g, b, a, light, overlay);
-        vtx(vc, pose, x1, y1, z1, r, g, b, a, light, overlay);
-        vtx(vc, pose, x0, y0, z0, r, g, b, a, light, overlay);
+        // No reversed copy: entity translucent pipelines draw both sides, so a second winding was a coplanar duplicate.
     }
 
     private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z,
