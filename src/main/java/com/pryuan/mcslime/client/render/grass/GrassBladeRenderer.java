@@ -618,6 +618,9 @@ public final class GrassBladeRenderer {
                             yaw = (float) Math.atan2(dz, dx) + (unit(h, 3) - 0.5F) * 1.2F;
                             float r = unit(h, 4);
                             len = (0.62F + 0.30F * r) * (1.0F - 0.30F * rr);
+                            // vanilla short grass and ferns outside the Labyrinth: about vanilla's own height, not a knee-high
+                            // bush of broad leaves (user 12/19 playtest: 草出問題了, leaves far too big)
+                            if (g.mat[i] == BIOME_MAT && !g.lab) len *= 0.62F;
                         } else {
                             // a tuft's roots spread over the plant's block (one per cell of a jittered grid, so
                             // they never bunch on one point), a margin of bare ground left round the edge; each
