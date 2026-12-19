@@ -8675,6 +8675,11 @@ public final class StageCaptureHelper {
             names.add("brd_" + tag + "_45");
             shots.add(lookAt(cx + best[0] * 2.2 + ax * 4.2, cy - 0.6, cz + best[1] * 2.2 + az * 4.2, cx + ax * 2.5, cy, cz + az * 2.5));
             names.add("brd_" + tag + "_side");
+            if (id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL) || id.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL)) {
+                // standing in the doorway by one pillar, looking across the door and in (user 「裡面有點窄」)
+                shots.add(lookAt(cx + best[0] * 0.9 - ax * 1.6, cy - 0.9, cz + best[1] * 0.9 - az * 1.6, cx + ax * 1.5 - best[0] * 1.5, cy - 0.6, cz + az * 1.5 - best[1] * 1.5));
+                names.add("brd_" + tag + "_in");
+            }
             McSlimeMod.LOGGER.info("[BRD] {} cells {} centre {},{},{} camera side {},{} clear {}", id, n, cx, cy, cz, best[0], best[1], bestClear);
         }
         l1Shots = shots.toArray(new double[0][]);

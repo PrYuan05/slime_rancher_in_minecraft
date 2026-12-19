@@ -1,5 +1,5 @@
 """Shadow door side pillars (user 2026-12-19: 「這兩側面也修一下」, 「側面還是要補柱子」, 「要符合他厚度再牆壁厚的門
-(門掉了後還要保留」): the temple and gem doors' outer columns (cells 1, 6, ... and 5, 10, ...) carry an 8 px Sky
+(門掉了後還要保留」): the temple and gem doors' outer columns (cells 1, 6, ... and 5, 10, ...) carry a 3 px Sky
 pilaster over the picture's frame band, as deep as the block (the wall's front layer); the layout sets pilaster blocks
 behind it in a two-thick gate wall. The pillar is in the open models too, so it stays when the door has gone
 (ShadowSundialDoorBlock keeps its box as the open shape). Faces 1:1 on the pilaster texture (16 texel a block); the
@@ -7,7 +7,7 @@ outer face is culled against the wall, the top against the arch. Re-run safe: an
 Writes CRLF, indent 2."""
 import json, glob, os, re
 D = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime', 'models', 'block')
-W = 8   # pillar width, px
+W = 3   # pillar width, px (8 made the way in too narrow: user 2026-12-19 「裡面有點窄」)
 for p in sorted(glob.glob(os.path.join(D, 'shadow_sundial_door_*.json'))):
     m = re.match(r'shadow_sundial_door_(temple|gem)(_open)?_(\d+)\.json$', os.path.basename(p))
     if not m: continue

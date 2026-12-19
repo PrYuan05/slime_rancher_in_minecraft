@@ -117,12 +117,12 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     }
 
     /**
-     * The temple and gem doors' outer columns carry an 8 px pilaster as deep as the wall (user 2026-12-19 「側面還是要補
-     * 柱子」, 「門掉了後還要保留」): it stays when the door opens. Model x 0-8 (cells 1, 6, ...) or 8-16 (5, 10, ...);
+     * The temple and gem doors' outer columns carry a 3 px pilaster as deep as the wall (user 2026-12-19 「側面還是要補
+     * 柱子」, 「門掉了後還要保留」; 3 px, not 8: 「裡面有點窄」): it stays when the door opens. Model x 0-3 (cells 1, 6, ...) or 13-16 (5, 10, ...);
      * a door along z turns it to z (its blockstate's y 90).
      */
-    private static final VoxelShape[] PILLARS = {Block.box(0, 0, 0, 8, 16, 16), Block.box(8, 0, 0, 16, 16, 16),
-            Block.box(0, 0, 0, 16, 16, 8), Block.box(0, 0, 8, 16, 16, 16)};
+    private static final VoxelShape[] PILLARS = {Block.box(0, 0, 0, 3, 16, 16), Block.box(13, 0, 0, 16, 16, 16),
+            Block.box(0, 0, 0, 16, 16, 3), Block.box(0, 0, 13, 16, 16, 16)};
 
     private static VoxelShape pillarShape(BlockState state) {
         Style style = state.getValue(STYLE);
