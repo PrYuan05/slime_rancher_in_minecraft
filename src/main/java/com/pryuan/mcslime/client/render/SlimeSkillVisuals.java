@@ -67,12 +67,10 @@ public final class SlimeSkillVisuals {
         // 4. Sloomber Slime: soft lavender-white dream cloud ring + rising translucent dream bubbles when sleeping
         if (has(st, SlimeSpecies.SLOOMBER)) {
             boolean sleeping = st.expression == SlimeExpression.SLEEPING;
-            float sleepBoost = sleeping ? 1.25F : 0.80F;
             poseStack.pushPose();
             collector.order(15).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
-                        emitRing(pose, vc, 0.86F * scale, 0.56F * scale + 0.06F * Mth.sin(animSec * 2.0F),
-                                0.16F * scale, 16, 0.86F, 0.78F, 1.0F, 0.24F * sleepBoost, animSec * 0.8F, fullBright, overlay);
+                        // 原本這裡有一圈水平的淡紫光環（emitRing）：硬邊、橫切過畫面像破圖，SR2 沒有（雲朵裙已經是那一圈）→ 拿掉
                         if (sleeping) {
                             for (int b = 0; b < 3; b++) {
                                 float ph = (animSec * 0.42F + b / 3.0F) % 1.0F;

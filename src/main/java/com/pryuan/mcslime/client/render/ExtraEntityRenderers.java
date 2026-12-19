@@ -105,6 +105,12 @@ public final class ExtraEntityRenderers {
             state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
             state.isNight = entity.level().isDarkOutside();
             state.petrifyProg = entity.getPetrifyProgress01();
+            // 使用者「Gordo 的睡眠狀態也一起做」：Sloomber Gordo 晚上睡覺（︶ ︶ 閉眼＋小閉嘴，和小 Sloomber 睡臉一樣）；被餵的那一下會醒來張嘴
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER && state.isNight
+                    && !(state.gulpT >= 0.0F && state.gulpT < 10.0F)) {
+                state.expression = SlimeExpression.SLEEPING;
+                state.faceParams = SlimeFace.Expr.from(state.expression).params;
+            }
             if (state.petrifyProg > 0.5F) { state.expression = SlimeExpression.SLEEPING; state.faceParams = SlimeFace.Expr.from(state.expression).params; }
 
             GordoAnim holder = ANIMS.computeIfAbsent(entity, k -> new GordoAnim());

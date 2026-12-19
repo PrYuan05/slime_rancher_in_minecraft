@@ -608,13 +608,7 @@ public final class SlimeFace {
         }
         if (pal == Palette.SLOOMBER) {
             float[] a = p.arr();
-            if (a[1] < 0.15f && a[2] < 0f) { // 睡覺：︶ ︶ ＋ 小 o 嘴
-                a[8] = 0f;
-                a[9] = -1.15f;
-                a[10] = 1.25f;
-                a[12] = 0f;
-                a[13] = 0.62f;
-                a[14] = 0.92f;
+            if (a[1] < 0.15f && a[2] < 0f) { // 睡覺：︶ ︶ ＋ 一般的小閉嘴斜笑（使用者看睡眠圖：比較喜歡 Pink×Sloomber Largo 那張；原本的小 o 嘴畫出來太寬）
                 a[15] = 0f;
             } else if (a[10] >= 3.0f) {      // Gordo（常態 FEEDING）／小 Sloomber 吃東西：SR2 Gordo 是 ^ ^ 閉眼＋大大的橫橢圓開口（深紅口腔）
                 a[1] = Math.min(a[1], 0.2f);
