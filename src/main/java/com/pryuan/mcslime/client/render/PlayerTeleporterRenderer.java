@@ -37,7 +37,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
     /**
      * Per-channel RGB palettes: {primaryR, primaryG, primaryB, rimR, rimG, rimB, accentR, accentG, accentB}.
      * Indices 0..7 match {@link TeleporterBlock#CHANNEL_NAMES}: Pink, Blue, Amber, Grey, Violet, Red, Gold, Green.
-     * Index 8 is the SR2 Home Portal cyan-emerald palette.
+     * Index 8 is the Home Portal's violet (matching its pad since 2026-12-19; it was cyan-emerald).
      */
     private static final float[][] PALETTES = {
             {1.00F, 0.58F, 0.84F, 1.00F, 0.88F, 0.96F, 1.00F, 0.48F, 0.78F}, // 0: Pink
@@ -48,7 +48,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             {1.00F, 0.48F, 0.54F, 1.00F, 0.84F, 0.86F, 1.00F, 0.38F, 0.44F}, // 5: Red
             {1.00F, 0.90F, 0.44F, 1.00F, 0.98F, 0.82F, 1.00F, 0.82F, 0.32F}, // 6: Gold
             {0.34F, 0.96F, 0.78F, 0.78F, 1.00F, 0.94F, 0.28F, 0.92F, 0.88F}, // 7: Green
-            {0.32F, 0.96F, 0.88F, 0.78F, 1.00F, 0.96F, 0.38F, 1.00F, 0.74F}, // 8: Home Portal (Cyan-Emerald)
+            {0.75F, 0.56F, 0.96F, 0.85F, 0.65F, 0.96F, 0.57F, 0.42F, 0.86F}, // 8: Home Portal (violet, its pad's colours; user 2026-12-19)
             {0.78F, 0.66F, 1.00F, 0.96F, 0.90F, 1.00F, 0.50F, 0.94F, 0.96F}, // 9: Grey Labyrinth Portal (lilac, cyan clasps)
     };
 
