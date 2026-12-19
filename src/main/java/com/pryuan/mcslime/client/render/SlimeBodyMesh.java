@@ -1454,21 +1454,35 @@ public final class SlimeBodyMesh {
         private long[] keys = new long[512];
         private int[] gens = new int[512];
         private float[] vals = new float[512 * 6];
-        private int gen = 1, size;
+        private int gen = 1, size, subdiv = 4;
         private final float[] b = new float[6], p = new float[9], r = new float[3], d = new float[9];
 
         /** 這一幀的外殼參數和體型；之前算過的點全部作廢。 */
         public FaceSurface begin(Params bp, Shape shape) {
+            return begin(bp, shape, false);
+        }
+
+        /** far：遠處的臉，大塊貼花只切 2×2（點本身照算，只是切得比較粗）；Saber 一律 4×4（見 farAllowed）。 */
+        public FaceSurface begin(Params bp, Shape shape, boolean far) {
             this.bp = bp;
             this.shape = shape;
+            this.subdiv = far && farAllowed(shape) ? 2 : 4;
             if (++gen == 0) { java.util.Arrays.fill(gens, 0); gen = 1; }
             size = 0;
             return this;
         }
 
         /** 給 SlimeFace.emitLayers 的曲面：dz 另外加上 lift（Saber 口吻的抬高、Hunter 薄片嘴的厚度）。 */
+        /** Saber 捏出的口吻有內凹，切 4×4 本來就是為了不讓嘴中段陷進那裡，遠處也不切粗。 */
+        static boolean farAllowed(Shape shape) {
+            return shape != Shape.SABER;
+        }
+
         public SlimeFace.Surface lifted(float lift) {
-            return (fx, fy, dz, out) -> map(fx, fy, dz + lift, out);
+            return new SlimeFace.Surface() {
+                @Override public void map(float fx, float fy, float dz, float[] out) { FaceSurface.this.map(fx, fy, dz + lift, out); }
+                @Override public int maxSubdiv() { return subdiv; }
+            };
         }
 
         void map(float fx, float fy, float dz, float[] out) {

@@ -214,8 +214,23 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     }
 
     /** 這隻史萊姆這一幀的臉曲面（同一幀裡臉的各層共用；沒有 holder 時臨時建一個）。 */
-    static SlimeBodyMesh.FaceSurface faceSurface(CubeSlimeRenderState state, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape) {
-        return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape);
+    static SlimeBodyMesh.FaceSurface faceSurface(CubeSlimeRenderState state, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape, boolean far) {
+        return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape, far);
+    }
+
+    /**
+     * 遠處的臉：大塊貼花只切 2×2（近處維持 4×4 原樣），頂點約少 4 倍（協調 #6 史萊姆太多會卡；使用者：近距離原樣、遠距離再改）。
+     * 距離 &gt; 16 格 × 體型；Saber 不切粗（FaceSurface.farAllowed）。切粗後嘴、陰影多陷下去的量在這個距離
+     * 小於 1080p 畫面的 1 個像素，也不會比近處更陷進身體（FaceLodGeometryTest 逐物種檢查）。
+     */
+    public static final double FACE_LOD_BLOCKS = 16.0D;
+    /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
+    public static int debugFaceLod = -1;
+
+    static boolean faceFar(double distSq, float scale) {
+        if (debugFaceLod >= 0) return debugFaceLod == 1;
+        double d = FACE_LOD_BLOCKS * Math.max(scale, 0.01F);
+        return distSq > d * d;
     }
 
     @Override
@@ -365,7 +380,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
                     final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
-                SlimeFace.Surface surface = faceSurface(state, shellP, bodyShape).lifted(faceLift);
+                SlimeFace.Surface surface = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale)).lifted(faceLift);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
                                     SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
@@ -567,7 +582,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         SlimeFace.hasCatEars(facePal)
                                 || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
                 final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
-                final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape);
+                final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
                 SlimeFace.Surface surface = faceSurf.lifted(faceLift);
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));

@@ -11952,7 +11952,11 @@ public final class StageCaptureHelper {
     // empty（還沒放）→ noai_facing（看著全部）→ noai_away（轉身背對，史萊姆還在）→ ai_facing（轉回來、打開 AI）。
     // 每段記 FPS（getFps 每秒一筆）、每幀 CPU 毫秒（getFrameTimeNs 每 tick 一筆，平均／p95）、伺服器 MSPT 和實體數；
     // 不限幀率、關垂直同步、不因閒置降幀。MCSLIME_PERF_JFR=1 時在 noai_facing 和 ai_facing 各錄一段 JFR（run/perf_<段>.jfr）。
-    private static final String[] PERF_WIN = {"empty", "noai_facing", "noai_away", "ai_facing"};
+    // *_full：同一個鏡頭，但臉一律用近處的切法（遠處的臉切 2×2 之前的樣子），和前一段對照；
+    // far_*：鏡頭退到 (0.5, 地面+12, 34)，史萊姆大多在 16 格外（遠處的臉切粗的範圍）；
+    // lod_pixels：不量幀數，在遠鏡頭 tick freeze 後連拍外觀比對（見 perfLodPixels）
+    private static final String[] PERF_WIN = {"empty", "noai_facing", "noai_facing_full", "far_facing", "far_facing_full", "lod_pixels",
+            "noai_away", "ai_facing"};
     private static final int PERF_T0 = 160, PERF_SETTLE = 60, PERF_LEN = 240;
     private static final java.util.List<Long> perfFrame = new java.util.ArrayList<>();   // 每一幀和上一幀的間隔（ns），RenderFrameEvent.Pre 記
     private static volatile boolean perfCollect;
@@ -11982,8 +11986,13 @@ public final class StageCaptureHelper {
             return;
         }
         String win = PERF_WIN[w];
+        if ("lod_pixels".equals(win)) {
+            perfLodPixels(mc, server, gy, ph);
+            return;
+        }
         if (ph == 0) {
             if ("noai_facing".equals(win)) server.execute(() -> perfSpawnAll(server, gy));
+            com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = win.endsWith("_full") ? 0 : -1;
             if ("ai_facing".equals(win)) {
                 server.execute(() -> {
                     for (Entity e : server.overworld().getAllEntities())
@@ -11991,11 +12000,14 @@ public final class StageCaptureHelper {
                 });
             }
         }
-        if (ph == 0 || ph == PERF_SETTLE - 10) perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
+        if (ph == 0 || ph == PERF_SETTLE - 10) {
+            if (win.startsWith("far_")) perfCam(server, gy, 180.0F, 12.0, 34.0);
+            else perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);
+        }   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
         if (ph == PERF_SETTLE) {
             perfFrame.clear(); perfFps.clear(); perfMspt.clear();
             perfCollect = true;
-            if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && (w == 1 || w == 3)) {
+            if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && ("noai_facing".equals(win) || "ai_facing".equals(win))) {
                 try {
                     perfJfr = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"));
                     perfJfr.start();
@@ -12042,8 +12054,34 @@ public final class StageCaptureHelper {
         }
     }
 
+    /**
+     * 遠處的臉切 2×2 的外觀比對（遠鏡頭，一般史萊姆離鏡頭約 26～32 格）：tick freeze 之後依序拍
+     * lod_near_a（一律近處切法）→ lod_auto（依距離，實際行為）→ lod_near_b（再一次近處）→ lod_far_all（一律 2×2，最壞情況）。
+     * near_a 和 near_b 一樣代表畫面靜止（眨眼跟真實時間走，偶爾會差）；near_a 和 auto 的差只來自遠處的臉切得比較粗。
+     */
+    private static void perfLodPixels(Minecraft mc, IntegratedServer server, double gy, int ph) {
+        if (ph == 0) perfCam(server, gy, 180.0F, 12.0, 34.0);
+        if (ph == 20) flkTick(server, "freeze");
+        if (ph == 40) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 0;
+        if (ph == 50) grab(mc, "lod_near_a.png");
+        if (ph == 55) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = -1;
+        if (ph == 65) grab(mc, "lod_auto.png");
+        if (ph == 70) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 0;
+        if (ph == 80) grab(mc, "lod_near_b.png");
+        if (ph == 85) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = 1;
+        if (ph == 95) grab(mc, "lod_far_all.png");
+        if (ph == 100) {
+            com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFaceLod = -1;
+            flkTick(server, "unfreeze");
+        }
+    }
+
     /** 鏡頭固定在 (0.5, 地面+9, 16) 往下 28°：創造模式、飛行、無重力，不會掉到地上。 */
     private static void perfCam(IntegratedServer server, double gy, float yaw) {
+        perfCam(server, gy, yaw, 9.0, 16.0);
+    }
+
+    private static void perfCam(IntegratedServer server, double gy, float yaw, double up, double z) {
         server.execute(() -> {
             if (server.getPlayerList().getPlayers().isEmpty()) return;
             ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
@@ -12053,10 +12091,10 @@ public final class StageCaptureHelper {
             pl.onUpdateAbilities();
             pl.setNoGravity(true);
             pl.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
-            pl.teleportTo(0.5, gy + 9.0, 16.0);
+            pl.teleportTo(0.5, gy + up, z);
             pl.setYRot(yaw);
             pl.setXRot(28.0F);
-            pl.connection.teleport(0.5, gy + 9.0, 16.0, yaw, 28.0F);
+            pl.connection.teleport(0.5, gy + up, z, yaw, 28.0F);
         });
     }
 
