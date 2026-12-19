@@ -58,7 +58,12 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     public enum Style implements StringRepresentable {
         SKY("sky", "sr2"), TEMPLE("temple", "temple"), GEM("gem", "gem"),
         /** The Shadow vaults' bronze door (SR2 labyDoorShadow_bronze), one picture over the 5 x 6 arch before the vault. */
-        VAULT("vault", "vault");
+        VAULT("vault", "vault"),
+        /**
+         * The temple's bronze rings without the temple's side pillars: the Sky's four vault doors and the plaza tower's two
+         * (user 2026-12-19 "Other 6, use B"; 「對神殿與寶石的要改其他兩座不用(也就是額外給他們兩個一個門)」).
+         */
+        RINGS("rings", "rings");
 
         private final String name;
         private final String prefix;

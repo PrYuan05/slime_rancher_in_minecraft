@@ -8641,6 +8641,8 @@ public final class StageCaptureHelper {
         java.util.List<String> ids = new java.util.ArrayList<>(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIALS);
         ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_SUNDIAL);
         ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_TOP_SUNDIAL);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TEMPLE_SUNDIAL);   // and the two with side pillars
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_GEM_SUNDIAL);
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
         for (String id : ids) {

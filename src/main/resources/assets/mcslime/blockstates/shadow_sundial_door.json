@@ -1697,6 +1697,438 @@
     "axis=z,open=true,part=30,style=vault": {
       "model": "mcslime:block/shadow_sundial_door_vault_open_30",
       "y": 90
+    },
+    "axis=x,open=false,part=0,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_off"
+    },
+    "axis=x,open=false,part=1,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_1"
+    },
+    "axis=x,open=false,part=2,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_2"
+    },
+    "axis=x,open=false,part=3,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_3"
+    },
+    "axis=x,open=false,part=4,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_4"
+    },
+    "axis=x,open=false,part=5,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_5"
+    },
+    "axis=x,open=false,part=6,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_6"
+    },
+    "axis=x,open=false,part=7,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_7"
+    },
+    "axis=x,open=false,part=8,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_8"
+    },
+    "axis=x,open=false,part=9,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_9"
+    },
+    "axis=x,open=false,part=10,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_10"
+    },
+    "axis=x,open=false,part=11,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_11"
+    },
+    "axis=x,open=false,part=12,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_12"
+    },
+    "axis=x,open=false,part=13,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_13"
+    },
+    "axis=x,open=false,part=14,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_14"
+    },
+    "axis=x,open=false,part=15,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_15"
+    },
+    "axis=x,open=false,part=16,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_16"
+    },
+    "axis=x,open=false,part=17,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_17"
+    },
+    "axis=x,open=false,part=18,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_18"
+    },
+    "axis=x,open=false,part=19,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_19"
+    },
+    "axis=x,open=false,part=20,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_20"
+    },
+    "axis=x,open=false,part=21,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_21"
+    },
+    "axis=x,open=false,part=22,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_22"
+    },
+    "axis=x,open=false,part=23,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_23"
+    },
+    "axis=x,open=false,part=24,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_24"
+    },
+    "axis=x,open=false,part=25,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_25"
+    },
+    "axis=x,open=false,part=26,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_26"
+    },
+    "axis=x,open=false,part=27,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_27"
+    },
+    "axis=x,open=false,part=28,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_28"
+    },
+    "axis=x,open=false,part=29,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_29"
+    },
+    "axis=x,open=false,part=30,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_30"
+    },
+    "axis=x,open=true,part=0,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_on"
+    },
+    "axis=x,open=true,part=1,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_1"
+    },
+    "axis=x,open=true,part=2,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_2"
+    },
+    "axis=x,open=true,part=3,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_3"
+    },
+    "axis=x,open=true,part=4,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_4"
+    },
+    "axis=x,open=true,part=5,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_5"
+    },
+    "axis=x,open=true,part=6,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_6"
+    },
+    "axis=x,open=true,part=7,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_7"
+    },
+    "axis=x,open=true,part=8,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_8"
+    },
+    "axis=x,open=true,part=9,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_9"
+    },
+    "axis=x,open=true,part=10,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_10"
+    },
+    "axis=x,open=true,part=11,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_11"
+    },
+    "axis=x,open=true,part=12,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_12"
+    },
+    "axis=x,open=true,part=13,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_13"
+    },
+    "axis=x,open=true,part=14,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_14"
+    },
+    "axis=x,open=true,part=15,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_15"
+    },
+    "axis=x,open=true,part=16,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_16"
+    },
+    "axis=x,open=true,part=17,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_17"
+    },
+    "axis=x,open=true,part=18,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_18"
+    },
+    "axis=x,open=true,part=19,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_19"
+    },
+    "axis=x,open=true,part=20,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_20"
+    },
+    "axis=x,open=true,part=21,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_21"
+    },
+    "axis=x,open=true,part=22,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_22"
+    },
+    "axis=x,open=true,part=23,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_23"
+    },
+    "axis=x,open=true,part=24,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_24"
+    },
+    "axis=x,open=true,part=25,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_25"
+    },
+    "axis=x,open=true,part=26,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_26"
+    },
+    "axis=x,open=true,part=27,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_27"
+    },
+    "axis=x,open=true,part=28,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_28"
+    },
+    "axis=x,open=true,part=29,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_29"
+    },
+    "axis=x,open=true,part=30,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_30"
+    },
+    "axis=z,open=false,part=0,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_off"
+    },
+    "axis=z,open=false,part=1,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_1",
+      "y": 90
+    },
+    "axis=z,open=false,part=2,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_2",
+      "y": 90
+    },
+    "axis=z,open=false,part=3,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_3",
+      "y": 90
+    },
+    "axis=z,open=false,part=4,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_4",
+      "y": 90
+    },
+    "axis=z,open=false,part=5,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_5",
+      "y": 90
+    },
+    "axis=z,open=false,part=6,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_6",
+      "y": 90
+    },
+    "axis=z,open=false,part=7,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_7",
+      "y": 90
+    },
+    "axis=z,open=false,part=8,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_8",
+      "y": 90
+    },
+    "axis=z,open=false,part=9,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_9",
+      "y": 90
+    },
+    "axis=z,open=false,part=10,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_10",
+      "y": 90
+    },
+    "axis=z,open=false,part=11,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_11",
+      "y": 90
+    },
+    "axis=z,open=false,part=12,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_12",
+      "y": 90
+    },
+    "axis=z,open=false,part=13,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_13",
+      "y": 90
+    },
+    "axis=z,open=false,part=14,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_14",
+      "y": 90
+    },
+    "axis=z,open=false,part=15,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_15",
+      "y": 90
+    },
+    "axis=z,open=false,part=16,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_16",
+      "y": 90
+    },
+    "axis=z,open=false,part=17,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_17",
+      "y": 90
+    },
+    "axis=z,open=false,part=18,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_18",
+      "y": 90
+    },
+    "axis=z,open=false,part=19,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_19",
+      "y": 90
+    },
+    "axis=z,open=false,part=20,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_20",
+      "y": 90
+    },
+    "axis=z,open=false,part=21,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_21",
+      "y": 90
+    },
+    "axis=z,open=false,part=22,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_22",
+      "y": 90
+    },
+    "axis=z,open=false,part=23,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_23",
+      "y": 90
+    },
+    "axis=z,open=false,part=24,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_24",
+      "y": 90
+    },
+    "axis=z,open=false,part=25,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_25",
+      "y": 90
+    },
+    "axis=z,open=false,part=26,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_26",
+      "y": 90
+    },
+    "axis=z,open=false,part=27,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_27",
+      "y": 90
+    },
+    "axis=z,open=false,part=28,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_28",
+      "y": 90
+    },
+    "axis=z,open=false,part=29,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_29",
+      "y": 90
+    },
+    "axis=z,open=false,part=30,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_30",
+      "y": 90
+    },
+    "axis=z,open=true,part=0,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_on"
+    },
+    "axis=z,open=true,part=1,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_1",
+      "y": 90
+    },
+    "axis=z,open=true,part=2,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_2",
+      "y": 90
+    },
+    "axis=z,open=true,part=3,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_3",
+      "y": 90
+    },
+    "axis=z,open=true,part=4,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_4",
+      "y": 90
+    },
+    "axis=z,open=true,part=5,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_5",
+      "y": 90
+    },
+    "axis=z,open=true,part=6,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_6",
+      "y": 90
+    },
+    "axis=z,open=true,part=7,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_7",
+      "y": 90
+    },
+    "axis=z,open=true,part=8,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_8",
+      "y": 90
+    },
+    "axis=z,open=true,part=9,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_9",
+      "y": 90
+    },
+    "axis=z,open=true,part=10,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_10",
+      "y": 90
+    },
+    "axis=z,open=true,part=11,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_11",
+      "y": 90
+    },
+    "axis=z,open=true,part=12,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_12",
+      "y": 90
+    },
+    "axis=z,open=true,part=13,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_13",
+      "y": 90
+    },
+    "axis=z,open=true,part=14,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_14",
+      "y": 90
+    },
+    "axis=z,open=true,part=15,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_15",
+      "y": 90
+    },
+    "axis=z,open=true,part=16,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_16",
+      "y": 90
+    },
+    "axis=z,open=true,part=17,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_17",
+      "y": 90
+    },
+    "axis=z,open=true,part=18,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_18",
+      "y": 90
+    },
+    "axis=z,open=true,part=19,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_19",
+      "y": 90
+    },
+    "axis=z,open=true,part=20,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_20",
+      "y": 90
+    },
+    "axis=z,open=true,part=21,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_21",
+      "y": 90
+    },
+    "axis=z,open=true,part=22,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_22",
+      "y": 90
+    },
+    "axis=z,open=true,part=23,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_23",
+      "y": 90
+    },
+    "axis=z,open=true,part=24,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_24",
+      "y": 90
+    },
+    "axis=z,open=true,part=25,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_25",
+      "y": 90
+    },
+    "axis=z,open=true,part=26,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_26",
+      "y": 90
+    },
+    "axis=z,open=true,part=27,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_27",
+      "y": 90
+    },
+    "axis=z,open=true,part=28,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_28",
+      "y": 90
+    },
+    "axis=z,open=true,part=29,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_29",
+      "y": 90
+    },
+    "axis=z,open=true,part=30,style=rings": {
+      "model": "mcslime:block/shadow_sundial_door_rings_open_30",
+      "y": 90
     }
   }
 }

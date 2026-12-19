@@ -3694,9 +3694,7 @@ public final class LabyrinthLayout {
             double r = Math.sqrt(v * v + Math.pow(Math.max(0, h - top), 2));
             if (r > rr) return null;
             double d = h <= 4 ? av : Math.hypot(v, h - 4);
-            // behind the door's side pillars (its outer columns, in the front layer) the pilaster runs on through the
-            // wall's back layer (user 2026-12-19: 「要符合他厚度再牆壁厚的門 (門掉了後還要保留」)
-            if (d <= 2.5) return layer == 1 && av == 2 ? Mat.SKY_PILASTER : Mat.AIR;
+            if (d <= 2.5) return Mat.AIR;
             // a smooth gold border following the arch (round 5: no checker over the door), and set gold pooled low
             // against the doorway's sides, running a little way up in uneven tongues
             int gs = f.x(u, 0) + 7 * f.z(u, 0);
@@ -3726,7 +3724,7 @@ public final class LabyrinthLayout {
         for (int v = -2; v <= 2; v++) for (int h = 1; h <= 6; h++) {
             if ((h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) > 2.5) continue;
             int part = (6 - h) * 5 + (forward ? v + 2 : 2 - v) + 1;
-            mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), MechKind.SUNDIAL_DOOR, axis, gate, count, null, "temple:" + part));   // user 2026-12-19 "Other 6, use B": the temple's bronze rings
+            mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), MechKind.SUNDIAL_DOOR, axis, gate, count, null, "rings:" + part));   // user 2026-12-19 "Other 6, use B": the temple's bronze rings (no side pillars)
         }
     }
 
@@ -5114,8 +5112,8 @@ public final class LabyrinthLayout {
         int tx = SC_TEMPLE[0], tz = SC_TEMPLE[1], px = SC_PLAZA[0], pz = SC_PLAZA[1];
         scShadowDoor(tx, SC_F + 8, tz - 8, STRAND_TEMPLE_SUNDIAL, STRAND_TEMPLE_SUNDIAL_COUNT, "temple");
         scShadowDoor(SC_GEM[0], SC_F + 1, SC_GEM[1] + 3, STRAND_GEM_SUNDIAL, STRAND_GEM_SUNDIAL_COUNT, "gem");
-        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT, "temple");
-        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT, "temple");
+        scShadowDoor(px, SC_F + 1, pz + 4, STRAND_TOWER_SUNDIAL, STRAND_TOWER_SUNDIAL_COUNT, "rings");
+        scShadowDoor(px, SC_F + SC_PLAZA_TOP, pz + 4, STRAND_TOWER_TOP_SUNDIAL, STRAND_TOWER_TOP_SUNDIAL_COUNT, "rings");
         pod(tx, SC_F + 12, tz, Dir.NORTH);                                         // on the cella's dais, facing the door
         pod(SC_GEM[0] + 2, SC_F + 14, SC_GEM[1] + 1, Dir.WEST);                    // the gem tower's upper floor
         pod(px - 3, SC_F + SC_PLAZA_TOP + 1, pz, Dir.EAST);                        // the plaza tower's top room
