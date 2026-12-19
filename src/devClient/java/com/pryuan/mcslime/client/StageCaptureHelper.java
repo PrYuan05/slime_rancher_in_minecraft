@@ -8659,7 +8659,7 @@ public final class StageCaptureHelper {
         ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
         if (lv == null) return;
         for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
-            if (!shot.startsWith("cgg_" + c.name() + "_")) continue;
+            if (!shot.equals("cgg_" + c.name() + "_fill") && !shot.equals("cgg_" + c.name() + "_open")) continue;
             BlockPos p = new BlockPos(c.x(), c.floor() + 2, c.z());
             if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity be)) {
                 McSlimeMod.LOGGER.info("[CGG] {} no collector at {}", shot, p);
