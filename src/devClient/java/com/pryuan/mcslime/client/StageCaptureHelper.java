@@ -70,6 +70,7 @@ public final class StageCaptureHelper {
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
+                    || "showcase".equals(CAPTURE_STAGE) /* coordinator: /mcslime showcase test world */
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -477,6 +478,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("showcase".equals(CAPTURE_STAGE)) {
+            tickStageShowcase(mc, server, t);
         } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
             tickStageSloomberSleep(mc, server, t);
         } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
@@ -14685,5 +14688,47 @@ public final class StageCaptureHelper {
             else if (t == f + 8 || t == f + 14 || t == f + 20) grab(mc, "whirl_" + names[k] + "_" + (t - f - 8) / 6 + ".png");
         }
         if (t == 80 + 3 * 90) mc.stop();
+    }
+    // coordinator: MCSLIME_CAPTURE_STAGE=showcase — a normal world, /mcslime showcase at spawn, one shot per section,
+    // then the game closes and the world stays in run/saves for the user to open and play.
+    private static int showcaseDoneAt = -1;
+    private static double[] showcaseO;
+
+    private static void tickStageShowcase(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.pryuan.mcslime.world.showcase.ShowcaseBuilder.start(p);
+        });
+        if (t < 60) return;
+        if (showcaseDoneAt < 0) {
+            if (!com.pryuan.mcslime.world.showcase.ShowcaseBuilder.isBuilding() && t % 20 == 0) {
+                showcaseDoneAt = t + 60;   // let the final teleport land
+                McSlimeMod.LOGGER.info("[showcase-capture] build finished at t={}", t);
+            }
+            return;
+        }
+        if (t < showcaseDoneAt) return;
+        if (showcaseO == null) {
+            var pl = mc.player;
+            showcaseO = new double[] {pl.getX(), pl.getY(), pl.getZ() - 4};
+            setTime(server, 6000);
+        }
+        double ox = showcaseO[0], oy = showcaseO[1], oz = showcaseO[2];
+        double[][] shots = {   // eye x,y,z then target x,y,z, offsets from the plaza centre
+                {0, 30, 34, 0, 0, 0}, {0, 24, -4, 0, 0, -48}, {0, 4, -8, 0, 1, -22},
+                {50, 30, 0, 150, 0, 0}, {40, 8, 40, 70, 0, 20}, {-30, 14, 16, -62, 0, -12},
+                {-95, 28, 30, -130, 0, -12}, {0, 40, 50, 0, 0, 120}};
+        String[] names = {"plaza", "slimes", "slimes_close", "nature", "farm", "teleport_hub", "blocks", "buildings"};
+        int k = (t - showcaseDoneAt) / 80, at = (t - showcaseDoneAt) % 80;
+        if (k < shots.length) {
+            double[] s = shots[k];
+            if (at == 0) ftAim(server, ox + s[0], oy + s[1], oz + s[2], ox + s[3], oy + s[4], oz + s[5]);
+            if (at == 76) grab(mc, "showcase_" + (k + 1) + "_" + names[k] + ".png");
+        } else if (k == shots.length && at == 0) {
+            ftAim(server, ox, oy + 1.6, oz + 4, ox, oy + 1.6, oz - 6);
+        } else if (k == shots.length && at == 40) {
+            mc.stop();
+        }
     }
 }
