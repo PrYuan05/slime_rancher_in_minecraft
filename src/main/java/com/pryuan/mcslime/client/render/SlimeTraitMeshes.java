@@ -460,6 +460,13 @@ public final class SlimeTraitMeshes {
             }
         }
 
+        // 3c. Sloomber 身上的四角星閃光（使用者「Sloomber 身上也要有星星閃光」；SR2 實機：白色 ✦ 散在身體上半，慢慢亮起再淡掉）。
+        //     面向鏡頭的十字星，離殼 0.35 px、背向鏡頭的不畫；order 16 在臉之後，不擋臉（臉部區域不放星）。
+        if (hasSloomber) {
+            geo(collector.order(16), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitSloomberStars(pose, vc, shellP, animSec, camLocal));
+        }
+
         // 3b. Shadow 外層霧殼＋煙（使用者 2026-12-19「Shadow的殼和煙要留」、照 SR2 做回來）：
         //     SR2 SlimeBody_shadow（_SlimeExpansion 0.1、邊緣雜訊柔和淡出、頂部淡出）＋ SR_AMP_Particle_ShadowAuraBlob（#2F3763）。
         //     半透明（不是加法：深色加法會看不見），order 15 在臉之後畫；中心與輪廓都淡到 0，所以不擋臉、也沒有稜角。
@@ -1942,6 +1949,51 @@ public final class SlimeTraitMeshes {
         return t * t * (3f - 2f * t);
     }
 
+    /** 方位°、高度（0..1）、閃爍相位、大小：避開正臉（方位 -25..25、高度 0.35..0.75）。 */
+    private static final float[][] SLOOM_STARS = {
+            {-38f, 0.86f, 0.0f, 1.00f}, {42f, 0.80f, 2.1f, 0.80f}, {8f, 0.97f, 4.0f, 0.70f},
+            {128f, 0.74f, 1.2f, 0.90f}, {-120f, 0.62f, 3.3f, 0.75f}, {178f, 0.90f, 5.1f, 0.85f}};
+
+    private static void emitSloomberStars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                          float animSec, float[] camLocal) {
+        float[] v = camLocal != null ? camLocal : new float[]{0f, 0f, -1f};
+        float[] ctr = new float[3];
+        SlimeBodyMesh.deform(new float[]{0f, 6f, 0f}, shellP, ctr);
+        // 鏡頭平面上的右、上向量
+        float rx = v[2], rz = -v[0];
+        float rl = (float) Math.sqrt(rx * rx + rz * rz);
+        if (rl < 1e-4f) { rx = 1f; rz = 0f; rl = 1f; }
+        rx /= rl; rz /= rl;
+        float ux = v[1] * rz, uy = v[2] * rx - v[0] * rz, uz = -v[1] * rx;
+        float[] white = {1.0f, 0.98f, 1.0f};
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        for (float[] st : SLOOM_STARS) {
+            float ph = 0.5f + 0.5f * (float) Math.sin(animSec * 1.3f + st[2]);
+            float tw = ph * ph * ph;                              // 大部分時間暗，偶爾亮一下
+            if (tw < 0.03f) continue;
+            float[] p = surfaceAnchor(st[0], st[1], shellP);
+            float nx = p[0] - ctr[0], ny = p[1] - ctr[1], nz = p[2] - ctr[2];
+            float nl = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            if (nl < 1e-4f) continue;
+            nx /= nl; ny /= nl; nz /= nl;
+            float facing = nx * v[0] + ny * v[1] + nz * v[2];
+            if (facing < 0.15f) continue;                         // 背面、輪廓上的不畫
+            float[] c = {p[0] + nx * 0.35f, p[1] + ny * 0.35f, p[2] + nz * 0.35f};
+            float r = (0.55f + 0.45f * tw) * 1.15f * st[3], w = r * 0.20f;
+            float a = 0.95f * tw * Math.min(1f, (facing - 0.15f) / 0.25f);
+            for (int k = 0; k < 2; k++) {                         // 橫一道、直一道細菱形 → ✦
+                float ax = k == 0 ? rx : ux, ay = k == 0 ? 0f : uy, az = k == 0 ? rz : uz;
+                float bx = k == 0 ? ux : rx, by = k == 0 ? uy : 0f, bz = k == 0 ? uz : rz;
+                emitDoubleQuad(pose, vc,
+                        new float[]{c[0] - ax * r, c[1] - ay * r, c[2] - az * r},
+                        new float[]{c[0] + bx * w, c[1] + by * w, c[2] + bz * w},
+                        new float[]{c[0] + ax * r, c[1] + ay * r, c[2] + az * r},
+                        new float[]{c[0] - bx * w, c[1] - by * w, c[2] - bz * w},
+                        white, a, full, OverlayTexture.NO_OVERLAY);
+            }
+        }
+    }
+
     private static void emitRadAuraShell(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                          float animSec, float alpha, float[] camLocal) {
         float[] centerBase = {0f, 5.6f, 0f};
@@ -3249,16 +3301,19 @@ public final class SlimeTraitMeshes {
             float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
             if (rad > 1e-3f) { dx = a[0] / rad; dz = a[2] / rad; }
             boolean big = (i & 1) == 0;
-            float r = (big ? 2.65f : 2.25f) * (0.94f + 0.06f * (float) Math.sin(i * 2.399f));
-            float bob = 0.08f * (float) Math.sin(animSec * 1.3f + i * 1.9f);
-            float ring = rad * 1.04f;
-            float cy = (big ? 2.5f : 2.2f) + bob;   // r10 雲頂到 7.1 蓋住嘴巴；使用者給的 SR2 模型圖雲頂約在身高 1/3～2/5 → 雲頂約 5.5
+            float r = (big ? 2.35f : 2.0f) * (0.94f + 0.06f * (float) Math.sin(i * 2.399f));   // r12 前面的雲團還是蓋住嘴 → 縮小一點
+            // 使用者「讓雲朵會跳」：每顆雲團輪流彈跳（|sin| 落地再彈起），沿著環一顆接一顆像波浪；落地時微微壓扁
+            float hn = Math.abs((float) Math.sin(animSec * 2.4f + i * (float) (Math.PI * 2.0 / N) * 1.5f));
+            float bob = 0.60f * hn;
+            float squash = 1f - hn;
+            float ring = rad * 1.08f;
+            float cy = (big ? 2.0f : 1.8f) + bob;   // r10 雲頂到 7.1 蓋住嘴巴；使用者給的 SR2 模型圖雲頂約在身高 1/3～2/5 → 雲頂約 5.5
             float[] c = {dx * ring, cy, dz * ring};
             float pink = 0.35f + 0.35f * (float) Math.sin(i * 1.3f);
             float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
             float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
             float uvDrift = (animSec * 0.04f + i * 0.19f) % 1.0f;
-            emitSmoothPuff(pose, vc, c, r * 1.08f, r * 1.12f, r * 1.08f, lerp3(under, SLOOM_BLUE, 0.40f), lerp3(top, SLOOM_CLOUD, 0.45f), 0.58f, uvDrift, light, overlay);   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）
+            emitSmoothPuff(pose, vc, c, r * 1.08f * (1f + 0.07f * squash), r * 1.12f * (1f - 0.12f * squash), r * 1.08f * (1f + 0.07f * squash), lerp3(under, SLOOM_BLUE, 0.40f), lerp3(top, SLOOM_CLOUD, 0.45f), 0.70f, uvDrift, light, overlay);   // 使用者「再不透明一點 +20%」：0.58×1.2≈0.70   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）
         }
     }
 
