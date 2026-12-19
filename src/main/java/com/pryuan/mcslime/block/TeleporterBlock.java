@@ -20,7 +20,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Map;
@@ -34,17 +37,30 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class TeleporterBlock extends Block implements EntityBlock {
     public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 0, 7);
+    /**
+     * Another teleporter shares this one's channel (kept by {@link TeleporterBlockEntity#serverTick}). The renderer
+     * shows the sphere and spins the ring fast only while linked (user 2026-12-19).
+     */
+    public static final BooleanProperty LINKED = BooleanProperty.create("linked");
     public static final String[] CHANNEL_NAMES = {"Pink", "Blue", "Amber", "Grey", "Violet", "Red", "Gold", "Green"};
     private static final Map<UUID, Long> COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 
     public TeleporterBlock(Properties properties) {
         super(properties.strength(2.5F).lightLevel(s -> 8).noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(CHANNEL, 0));
+        registerDefaultState(stateDefinition.any().setValue(CHANNEL, 0).setValue(LINKED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CHANNEL);
+        builder.add(CHANNEL, LINKED);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide()) return null;
+        return type == com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get()
+                ? (l, p, s, be) -> TeleporterBlockEntity.serverTick((ServerLevel) l, p, s)
+                : null;
     }
 
     @Override
