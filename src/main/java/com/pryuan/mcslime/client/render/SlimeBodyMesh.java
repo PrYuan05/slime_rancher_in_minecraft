@@ -1418,22 +1418,91 @@ public final class SlimeBodyMesh {
     }
 
     public static void facePoint(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
-        float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
+        float[] b = new float[6];
+        faceBasis(fx, fy, bp, shape, b, new float[9], new float[3], new float[9]);
+        out[0] = b[0] + b[3] * dz; out[1] = b[1] + b[4] * dz; out[2] = b[2] + b[5] * dz;
+    }
+
+    static final float[] FACE_LO = {-6, 0, -6}, FACE_HI = {6, 12, 6};
+
+    /** 臉空間 (fx, fy) → 外殼表面點 b[0..2] 和單位法線 b[3..5]（點 = 表面點 + 法線 × dz）。p、r、d 是暫存陣列（9、3、9）。 */
+    static void faceBasis(float fx, float fy, Params bp, Shape shape, float[] b, float[] p, float[] r, float[] d) {
         // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
         boolean flat = shape == Shape.PUDDLE || shape == Shape.YOLK;
         float cx = flat ? clamp(-fx, -5.6f, 5.6f) : clamp(-fx, -6, 6);
         float cy = flat ? clamp(10.0f + fy * 0.85f, 7.0f, 11.7f) : clamp(6 + fy, 0, 12);
         float e = 0.05f;
-        float[] p = new float[9], r = new float[3], d = new float[9];
-        roundPoint(cx, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
-        roundPoint(cx + e, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 3, 3);
-        roundPoint(cx, cy + e, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 6, 3);
+        roundPoint(cx, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
+        roundPoint(cx + e, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 3, 3);
+        roundPoint(cx, cy + e, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 6, 3);
         deform(p, bp, shape, d);
         float ax = d[6] - d[0], ay = d[7] - d[1], az = d[8] - d[2];     // ∂/∂y
         float bx = d[3] - d[0], by = d[4] - d[1], bz = d[5] - d[2];     // ∂/∂x
         float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-        out[0] = d[0] + nx / l * dz; out[1] = d[1] + ny / l * dz; out[2] = d[2] + nz / l * dz;
+        b[0] = d[0]; b[1] = d[1]; b[2] = d[2]; b[3] = nx / l; b[4] = ny / l; b[5] = nz / l;
+    }
+
+    /**
+     * 臉貼到外殼上（= facePoint），每隻史萊姆一份、每幀 begin() 一次：同一個 (fx, fy) 的表面點和法線只算一次，
+     * 臉的各層、切細的格點、Hunter 薄片嘴的 5 層都共用（表面點和法線跟 dz 無關）。算出來的點和 facePoint 逐位元相同，
+     * 外觀不變；很多史萊姆同時在畫面裡時，臉不再是每個頂點都重算一次身體變形（協調 #6 史萊姆太多會卡）。只在渲染執行緒用。
+     */
+    public static final class FaceSurface {
+        private Params bp = Params.REST;
+        private Shape shape = Shape.STANDARD;
+        private long[] keys = new long[512];
+        private int[] gens = new int[512];
+        private float[] vals = new float[512 * 6];
+        private int gen = 1, size;
+        private final float[] b = new float[6], p = new float[9], r = new float[3], d = new float[9];
+
+        /** 這一幀的外殼參數和體型；之前算過的點全部作廢。 */
+        public FaceSurface begin(Params bp, Shape shape) {
+            this.bp = bp;
+            this.shape = shape;
+            if (++gen == 0) { java.util.Arrays.fill(gens, 0); gen = 1; }
+            size = 0;
+            return this;
+        }
+
+        /** 給 SlimeFace.emitLayers 的曲面：dz 另外加上 lift（Saber 口吻的抬高、Hunter 薄片嘴的厚度）。 */
+        public SlimeFace.Surface lifted(float lift) {
+            return (fx, fy, dz, out) -> map(fx, fy, dz + lift, out);
+        }
+
+        void map(float fx, float fy, float dz, float[] out) {
+            int o = slot(fx, fy) * 6;
+            out[0] = vals[o] + vals[o + 3] * dz; out[1] = vals[o + 1] + vals[o + 4] * dz; out[2] = vals[o + 2] + vals[o + 5] * dz;
+        }
+
+        private int slot(float fx, float fy) {
+            long key = ((long) Float.floatToRawIntBits(fx) << 32) | (Float.floatToRawIntBits(fy) & 0xFFFFFFFFL);
+            int mask = keys.length - 1;
+            int i = (int) ((key * 0x9E3779B97F4A7C15L) >>> 40) & mask;
+            while (gens[i] == gen) {
+                if (keys[i] == key) return i;
+                i = (i + 1) & mask;
+            }
+            if (size + 1 > keys.length * 3 / 5) { grow(); return slot(fx, fy); }
+            faceBasis(fx, fy, bp, shape, b, p, r, d);
+            keys[i] = key; gens[i] = gen; size++;
+            System.arraycopy(b, 0, vals, i * 6, 6);
+            return i;
+        }
+
+        private void grow() {
+            long[] ok = keys; int[] og = gens; float[] ov = vals;
+            keys = new long[ok.length * 2]; gens = new int[ok.length * 2]; vals = new float[ok.length * 2 * 6];
+            int mask = keys.length - 1;
+            for (int k = 0; k < ok.length; k++) {
+                if (og[k] != gen) continue;
+                int i = (int) ((ok[k] * 0x9E3779B97F4A7C15L) >>> 40) & mask;
+                while (gens[i] == gen) i = (i + 1) & mask;
+                keys[i] = ok[k]; gens[i] = gen;
+                System.arraycopy(ov, k * 6, vals, i * 6, 6);
+            }
+        }
     }
 
     // ---- 5. 用戶端動畫狀態 ----------------------------------------------------------
