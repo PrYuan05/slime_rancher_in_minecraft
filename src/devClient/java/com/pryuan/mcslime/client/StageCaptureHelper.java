@@ -14128,7 +14128,7 @@ public final class StageCaptureHelper {
     // that steps round it (consecutive shots: a flickering sphere shows up as a part that comes and goes).
     private static final int PT_STEP = 160;
     private static final String[] PT_NAMES = {"fields_aerial", "fields_eye", "field_close", "loose_clump", "farmland_bunch",
-            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close", "teleporter_unlinked", "home_portal"};
+            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close", "teleporter_unlinked", "home_portal", "home_pad_top", "teleporter_pad_top"};
     private static BlockPos ptSpot;
 
     private static void tickStagePlaytest1219(Minecraft mc, IntegratedServer server, int t) {
@@ -14212,8 +14212,11 @@ public final class StageCaptureHelper {
                     rfrAim(server, x + 3.2 * Math.sin(a), y - 0.7, z - 9 + 3.2 * Math.cos(a), x, y + 1.6, z - 9);
                 }
                 case 9 -> rfrAim(server, x + 0.6, y - 0.1, z - 7.4, x, y + 1.6, z - 9);
-                case 10 -> rfrAim(server, x + 6.4, y - 0.5, z - 6.6, x + 6, y + 0.6, z - 9);
-                case 11 -> rfrAim(server, x - 4.4, y - 0.5, z - 5.9, x - 5, y + 1.2, z - 9);
+                // from a little above, close: the pads and their rings (the camera y is the eye)
+                case 10 -> rfrAim(server, x + 7.7, y + 1.5, z - 7.3, x + 6, y + 0.3, z - 9);
+                case 11 -> rfrAim(server, x - 2.9, y + 1.9, z - 6.9, x - 5, y + 0.9, z - 9);
+                case 12 -> rfrAim(server, x - 4.0, y + 2.3, z - 8.0, x - 5, y + 0.3, z - 9);
+                case 13 -> rfrAim(server, x + 1.0, y + 2.3, z - 8.0, x, y + 0.3, z - 9);
                 default -> { }
             }
         }
