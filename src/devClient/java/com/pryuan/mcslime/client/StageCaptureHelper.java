@@ -8238,6 +8238,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_collector_check", arg -> shadowCollectorCheckShots());   // collector v2: both angles, the seat, far, flicker sweeps
         SHOT_SETS.put("shadow_collector_v3", arg -> shadowCollectorV3Shots());   // collector review: one per zone, oblique, front, back-left join, base
+        SHOT_SETS.put("collector_gate_gif", arg -> collectorGateGifShots());   // the secret-gate collectors fed and their plort door sinking, frame bursts for a GIF
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
     }
@@ -8629,6 +8630,46 @@ public final class StageCaptureHelper {
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The collectors that open a secret gate (MCSLIME_SHOT_SETS=collector_gate_gif): one camera on the collector and its
+     * plort door, two shots from it. {@code _fill}: the dial lit wedge by wedge (one short of full), a frame per wedge;
+     * {@code _open}: the last plorts in, then a frame every 4 ticks while the door flares and sinks.
+     */
+    private static void collectorGateGifShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (c.door() == 0) continue;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+            double mx = c.x() + 0.5 + lx * 2.0 - fx * 0.5, mz = c.z() + 0.5 + lz * 2.0 - fz * 0.5, F = c.floor();
+            double[] cam = lookAt(mx + fx * 9.0, F + 4.0, mz + fz * 9.0, mx, F + 2.2, mz);
+            shots.add(cam);
+            names.add("cgg_" + c.name() + "_fill");
+            shots.add(cam.clone());
+            names.add("cgg_" + c.name() + "_open");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** Feeds the named collector (cgg_<name>_fill / _open) up to {@code wedges} of 8 lit; logs its state. */
+    private static void collectorGateFeed(net.minecraft.server.MinecraftServer server, String shot, int wedges) {
+        ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+        if (lv == null) return;
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (!shot.startsWith("cgg_" + c.name() + "_")) continue;
+            BlockPos p = new BlockPos(c.x(), c.floor() + 2, c.z());
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity be)) {
+                McSlimeMod.LOGGER.info("[CGG] {} no collector at {}", shot, p);
+                return;
+            }
+            int want = wedges >= 8 ? be.getRequiredCount() : Math.min(be.getRequiredCount() - 1, (be.getRequiredCount() * wedges + 7) / 8);
+            if (want > be.getDepositedCount()) be.deposit(lv, want - be.getDepositedCount());
+            McSlimeMod.LOGGER.info("[CGG] {} fed {}/{} state {}", shot, be.getDepositedCount(), be.getRequiredCount(), lv.getBlockState(p));
+            return;
+        }
     }
 
     /** SR2's Hub and Terrarium Shadow doors (MCSLIME_SHOT_SETS=shadow_vaults): the gate, the vault from outside, its room. */
@@ -9311,6 +9352,17 @@ public final class StageCaptureHelper {
         if (local == 360) grab(mc, name + ".png");
         // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
         if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");
+        // collector_gate_gif: _fill lights a wedge every 10 ticks from 290 (frame after each); _open feeds it full at 292, frames every 4
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 290 && local <= 360 && (local - 290) % 10 == 0) {
+            int w = (local - 290) / 10;
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), w));
+        }
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 295 && local <= 375 && (local - 295) % 10 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local == 292)
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), 8));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local >= 286 && local <= 378 && (local - 286) % 4 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
     }
 
     // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a
