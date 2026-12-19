@@ -576,6 +576,8 @@ public final class SwayingPlants {
      * size, lean and yaw. Size, lean direction and the "lying over" patches come from smooth noise over the ground, so
      * neighbours grow alike (a patch of small ones, a run leaning the same way, a few flattened together) with a little
      * of each plant's own on top. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
+     * A plant standing alone in its block (not in a bunch) only changes size: it stands upright and square
+     * (user 2026-12-19: 「單一株作物就擺好不要斜放」).
      */
     static float[] plantPose(int bx, int bz, int copy, float cdx, float cdz, boolean bunched) {
         float wx = bx + 0.5F + cdx, wz = bz + 0.5F + cdz;
@@ -583,6 +585,7 @@ public final class SwayingPlants {
         float size = 0.70F + 0.44F * smoothNoise(wx / 5.0F, wz / 5.0F, 11) + 0.16F * (rng.nextFloat() - 0.5F);
         if (bunched) size = Math.min(1.0F, size);   // a bunch is packed edge to edge: smaller only, never overlapping
         size = Math.max(0.62F, size);
+        if (!bunched) return new float[]{size, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F};
         float dir = 4.0F * net.minecraft.util.Mth.PI * smoothNoise(wx / 9.0F, wz / 9.0F, 23) + (rng.nextFloat() - 0.5F) * 1.3F;
         float lying = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
         float deg = lying > 0.66F
@@ -617,7 +620,7 @@ public final class SwayingPlants {
      * farmland or nutrient soil is drawn as a bunch of two or three plants, each in its own quarter of the block at a
      * random spot inside that quarter and turned its own way, so a field looks close-packed but no two plants overlap
      * (a plant wider than a quarter is drawn smaller to fit). Wild tilled soil bunches too (2026-12-19); a wild crop on
-     * plain ground is one plant set a little off-centre ({@link #loose}). The plain chunk render keeps one centred plant.
+     * plain ground is one upright, centred plant ({@link #loose}). The plain chunk render keeps one centred plant.
      * Per copy: {dx, dz, scale, quarter turns}.
      */
     static float[][] fieldBunch(BlockAndTintGetter region, BlockPos pos, BlockState state) {
@@ -646,10 +649,10 @@ public final class SwayingPlants {
         return bunch(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY(), pos.getZ()), half);
     }
 
-    /** A crop growing wild on plain ground: one plant, off-centre by up to 0.18 and turned its own way. */
+    /** A crop growing wild on plain ground: one plant, centred in its block, turned a whole quarter its own way. */
     static float[][] loose(BlockPos pos) {
         RandomSource rng = RandomSource.create(net.minecraft.util.Mth.getSeed(pos.getX(), pos.getY() + 17, pos.getZ()));
-        return new float[][]{{(rng.nextFloat() - 0.5F) * 0.36F, (rng.nextFloat() - 0.5F) * 0.36F, 1.0F, rng.nextInt(4)}};
+        return new float[][]{{0.0F, 0.0F, 1.0F, rng.nextInt(4)}};
     }
 
     /** The bunch for a plant reaching {@code half} blocks out from its centre line, seeded by its block. */
