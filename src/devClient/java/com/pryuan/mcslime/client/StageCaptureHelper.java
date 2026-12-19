@@ -236,6 +236,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Sloomber asleep, day + night, + Largo + Gordo
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -472,6 +474,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
+            tickStageSloomberSleep(mc, server, t);
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -2534,6 +2538,77 @@ public final class StageCaptureHelper {
     // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
     // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
     // Gordo 等五個角度拍完才生（放在身後 14 格，早生的話正面看得到它從頭頂後面冒出來）。
+    // 材質 session（使用者「我想看 sloomber slime 的睡眠樣子」）：MCSLIME_CAPTURE_STAGE=sloomber_sleep。
+    // 白天一組、夜晚一組：小 Sloomber 睡著（正面連 3 幀看呼吸、雲、星星／Zz）、斜前、側面、近照，Largo（Sloomber×Pink、Pink×Sloomber）睡著，Gordo。
+    private static void tickStageSloomberSleep(Minecraft mc, IntegratedServer server, int t) {
+        final int STEP = 110, T0 = 120;
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 50) {
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 80) {
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= 2) { if (idx == 2 && ph == 0) mc.stop(); return; }
+        String tod = idx == 0 ? "day" : "night";
+        if (ph > 2) server.execute(() -> {   // 一直睡著
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.SLEEPING) e.setExpression(SlimeExpression.SLEEPING);
+        });
+        if (ph == 0) {
+            setTime(server, idx == 0 ? 6000 : 18000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var S = com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+                var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(S), 0.0, groundY, 0.0, SlimeExpression.SLEEPING);
+                com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{S, P}, {P, S}};
+                for (int i = 0; i < pairs.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(pairs[i][0]);
+                    lg.setSecondarySpecies(pairs[i][1]);
+                    lg.setExpression(SlimeExpression.SLEEPING);
+                    lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(S); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 20 || ph == 30 || ph == 40) {
+            grab(mc, "sleep_sloomber_" + tod + "_front_f" + ((ph - 10) / 10) + ".png");
+            if (ph == 40) setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (ph == 50) {
+            grab(mc, "sleep_sloomber_" + tod + "_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (ph == 60) {
+            grab(mc, "sleep_sloomber_" + tod + "_side.png");
+            setCamera(server, 0.0, gy - 1.0, 1.25, 180.0F, 4.0F);
+        } else if (ph == 70) {
+            grab(mc, "sleep_sloomber_" + tod + "_close.png");
+            setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+        } else if (ph == 82) {
+            grab(mc, "sleep_sloomber_" + tod + "_largo.png");
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (ph == 96) {
+            grab(mc, "sleep_sloomber_" + tod + "_gordo.png");
+        }
+    }
+
     private static void tickStageTraitLook(Minecraft mc, IntegratedServer server, int t) {
         var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
