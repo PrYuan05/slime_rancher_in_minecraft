@@ -261,7 +261,7 @@ public final class SlimeSkillVisuals {
     private static void emitTornadoFunnel(PoseStack.Pose pose, VertexConsumer vc, float scale, float animSec,
                                           float env, int light, int overlay) {
         emitSwirlFunnel(pose, vc, 28, 96, 0.04F * scale, 3.0F * scale, 0.50F * scale, 2.30F * scale,
-                0.16F * scale, animSec * 11.0F, 6.0F, 4, 0.58F, 0.03F, env, light, overlay);
+                0.16F * scale, animSec * 11.0F, 6.0F, 4, 1.0F, 0.03F, env, light, overlay, 3);   // 審核 P2「風帶偏淡像光束」：寬帶（3 次方）、aMax 0.58→1.0
     }
 
     /**
@@ -273,6 +273,13 @@ public final class SlimeSkillVisuals {
     static void emitSwirlFunnel(PoseStack.Pose pose, VertexConsumer vc, int levels, int segs, float y0, float y1,
                                 float r0, float r1, float wobble, float spin, float twist, int bands,
                                 float aMax, float aMin, float env, int light, int overlay) {
+        emitSwirlFunnel(pose, vc, levels, segs, y0, y1, r0, r1, wobble, spin, twist, bands, aMax, aMin, env, light, overlay, 6);
+    }
+
+    /** bandPow：風帶銳利度（band 的次方；6＝細帶，3＝寬帶）。 */
+    static void emitSwirlFunnel(PoseStack.Pose pose, VertexConsumer vc, int levels, int segs, float y0, float y1,
+                                float r0, float r1, float wobble, float spin, float twist, int bands,
+                                float aMax, float aMin, float env, int light, int overlay, int bandPow) {
         if (env <= 0.005F) return;
         float animT = spin / 11.0F;
         float[][][] P = new float[levels + 1][segs + 1][];
@@ -290,7 +297,7 @@ public final class SlimeSkillVisuals {
                 P[k][i] = new float[]{wx + Mth.cos(a) * r, y, wz + Mth.sin(a) * r};
                 float band = 0.5F + 0.5F * Mth.sin(bands * a - spin + f * twist);
                 // 審核 r1「帶幾乎看不到」→ 細帶、帶間透明。r3/r4 實拍：clamp 門檻讓 alpha 在頂點之間硬切，邊緣是階梯鋸齒 → 改平滑的 6 次方
-                band = band * band; band = band * band * band;
+                band = (float) Math.pow(band, bandPow);
                 float alpha = aMax * band * edge * env;                          // 帶間 alpha 0（不再用 aMin 鋪底）
                 float wh = 0.80F * band * band;                                  // 風帶中線偏白（SR2 旋風是白色）
                 C[k][i] = new float[]{cr + (1.0F - cr) * wh, cg + (1.0F - cg) * wh, cb + (1.0F - cb) * wh, Math.max(0.0F, alpha)};

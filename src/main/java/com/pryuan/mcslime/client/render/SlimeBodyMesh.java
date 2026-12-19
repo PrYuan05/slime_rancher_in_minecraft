@@ -103,7 +103,7 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style PUDDLE = new Style(
                 PUDDLE_TEX,
-                new float[]{0x60 / 255f, 0xC8 / 255f, 0xF0 / 255f},   // 審核 r3「整隻同一個藍、沒有高光」：頂部稍亮＋×1.02 打開小白高光點（gloss 幾乎不增）。審核 r1 中段 S0.36 → 和身體同飽和。使用者「Puddle的柔光也一起修」：柔光層蓋滿整個圓頂（和 Fire 一樣），淡色 9CE4FF 把 SR2 藍 (24,152,200) 洗淡；改成只比身體亮一點的藍
+                new float[]{0x3C / 255f, 0xB4 / 255f, 0xE8 / 255f},   // 審核 P2「正面頭頂偏淺 S0.33」：柔光再靠近身體藍（原 60C8F0）。審核 r3「整隻同一個藍、沒有高光」：頂部稍亮＋×1.02 打開小白高光點（gloss 幾乎不增）。審核 r1 中段 S0.36 → 和身體同飽和。使用者「Puddle的柔光也一起修」：柔光層蓋滿整個圓頂（和 Fire 一樣），淡色 9CE4FF 把 SR2 藍 (24,152,200) 洗淡；改成只比身體亮一點的藍
                 new float[]{0x38 / 255f, 0xD8 / 255f, 0xF8 / 255f},   // 底緣反光：SR2 亮邊 (56,216,248)
                 new float[]{0x38 / 255f, 0xC8 / 255f, 0xF8 / 255f},
                 false,
@@ -199,11 +199,11 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style CRYSTAL = new Style(
                 CRYSTAL_TEX,
-                new float[]{0x85 / 255f, 0x79 / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 C8F4FF ×1.26 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Crystal (80,64,192)，晶體仍保留較強光澤 往白混 30%
+                new float[]{0x60 / 255f, 0x4E / 255f, 0xD0 / 255f},   // 審核 P2「頭頂洗白 16%」：柔光改身體紫（原 8579D3）、boost 1.12→1.02。使用者「每隻史萊姆材質都要改到」：柔光原本 C8F4FF ×1.26 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Crystal (80,64,192)，晶體仍保留較強光澤 往白混 30%
                 new float[]{0x7A / 255f, 0xB8 / 255f, 0xFF / 255f},
                 new float[]{0x5D / 255f, 0xE4 / 255f, 0xFF / 255f},
                 false,
-                1.12f,
+                1.02f,
                 Shape.STANDARD);
         public static final Style HUNTER = new Style(
                 HUNTER_TEX,
@@ -223,11 +223,11 @@ public final class SlimeBodyMesh {
                 Shape.PUDDLE);   // 使用者確認：Fire 跟 Puddle 一樣是液態水窪
         public static final Style QUANTUM = new Style(
                 QUANTUM_TEX,
-                new float[]{0xFA / 255f, 0xD3 / 255f, 0x6E / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 FFF7B8 ×1.22 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Quantum (248,192,48) 往白混 30%
+                new float[]{0xF8 / 255f, 0xC8 / 255f, 0x48 / 255f},   // 審核 P2「頭頂洗白 24%」：柔光改身體金（原 FAD36E）、boost 1.06→1.00。使用者「每隻史萊姆材質都要改到」：柔光原本 FFF7B8 ×1.22 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Quantum (248,192,48) 往白混 30%
                 new float[]{0xEA / 255f, 0xC4 / 255f, 0x1C / 255f},
                 new float[]{0xFF / 255f, 0xF7 / 255f, 0x72 / 255f},
                 false,
-                1.06f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style DERVISH = new Style(
                 DERVISH_TEX,
@@ -1157,7 +1157,9 @@ public final class SlimeBodyMesh {
             if (extra > 0.01f) {
                 float nd2 = nrm[i] * SHEEN_DIR2[0] + nrm[i + 1] * SHEEN_DIR2[1] + nrm[i + 2] * SHEEN_DIR2[2];
                 // 銳利濕潤高光點（只亮在受光最高點，不覆蓋整片裙擺與臉部）
-                spec = (0.78f * smoothstep(0.86f, 0.99f, nd) + 0.50f * smoothstep(0.88f, 0.995f, nd2)) * domeFade;
+                // 審核 P2（Puddle 正面頭頂 S0.33、Boom 頭頂洗白 17%）：低 boost（<1.08）的物種高光點跟著變弱
+                float specK = clamp(extra / 0.08f, 0.35f, 1f);
+                spec = specK * (0.78f * smoothstep(0.86f, 0.99f, nd) + 0.50f * smoothstep(0.88f, 0.995f, nd2)) * domeFade;
             }
             float bounce = h < 0.35f ? BOUNCE_A * (1f + extra * 0.45f) * clamp(1 - Math.abs(nrm[i + 1] + 0.12f) / 0.3f, 0, 1) * clamp(-nrm[i + 2] + 0.3f, 0, 1) : 0;
             float a = gloss + spec + bounce;
