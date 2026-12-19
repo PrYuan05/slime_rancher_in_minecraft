@@ -78,12 +78,34 @@ def paint(cube_png, dst, dst_glow, preview=None):
     # 使用者「Boom 中心有燃料會以黃底」（平常就是）：外殼變透，讓全亮的黃色內核從正面透出來；邊緣只有外殼＝紅橘。裂紋處外殼較不透明，平常看得到暗裂紋
     out[m, 3] = (A_SHELL + (A_BODY - A_SHELL + 30) * np.maximum(kd, ko)[..., 0])[m].clip(0, 255).astype(np.uint8)
     Image.fromarray(out, "RGBA").save(dst)
-    glow = np.zeros((N, N, 4), np.uint8)
-    # 使用者「裂紋先把它 opaque 後就可以比較明顯，要再鮮艷一點」：線心整條不透明（硬邊，往外 1 texel 柔一點），外加一圈淡光暈
-    gc = np.maximum(np.clip((c_line - 0.22) / 0.18, 0, 1), 0.28 * c)[..., None]
-    glow[m, :3] = GLOW * 255   # 第 17 輪改用半透明自發光層：顏色固定亮橘、強度放在 α
-    glow[m, 3] = (gc[m, 0] * 255).astype(np.uint8)
+    # 第 21 輪（使用者「再修一修」：第 20 輪裂紋斷斷續續、像素感重）：發光層改 GN=1024，
+    # 把每個 256 texel 的身體位置往外補進沒用到的格子後雙線性放大 4 倍，在 1024 上直接取樣 SR2 cubemap → 細線連續
+    GN = N * 4
+    pos = cv.pos.astype(np.float64).copy()
+    filled = m.copy()
+    for _ in range(4):   # 島邊緣外補值，放大時邊緣不會被 0 拉歪
+        pad = np.pad(pos, ((1, 1), (1, 1), (0, 0))); pf = np.pad(filled, 1).astype(np.float64)
+        acc = np.zeros_like(pos); cnt = np.zeros(pos.shape[:2])
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                w = pf[1 + dy:1 + dy + N, 1 + dx:1 + dx + N]
+                acc += pad[1 + dy:1 + dy + N, 1 + dx:1 + dx + N] * w[..., None]; cnt += w
+        new = ~filled & (cnt > 0)
+        pos[new] = acc[new] / cnt[new][:, None]; filled = filled | new
+    up = np.stack([np.asarray(Image.fromarray(pos[..., k].astype(np.float32), "F").resize((GN, GN), Image.BILINEAR)) for k in range(3)], -1)
+    mg = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((GN, GN), Image.NEAREST)) > 0
+    dg = up - C
+    dg = dg / (np.linalg.norm(dg, axis=-1, keepdims=True) + 1e-9)
+    cg = np.clip((cube_sample(cm, dg) - 0.05) / 0.34, 0, 1) * mg
+    # 使用者「裂紋先把它 opaque 後就可以比較明顯，要再鮮艷一點」：線心整條不透明，邊緣柔 1～2 texel，外加一圈淡光暈
+    pad = np.pad(cg, 3)
+    halo = np.max([pad[3 + dy:3 + dy + GN, 3 + dx:3 + dx + GN] for dy in range(-3, 4, 3) for dx in range(-3, 4, 3)], axis=0)
+    gc = np.maximum(np.clip((cg - 0.20) / 0.16, 0, 1), 0.25 * halo) * mg
+    glow = np.zeros((GN, GN, 4), np.uint8)
+    glow[mg, :3] = (GLOW * 255).astype(np.uint8)   # 半透明自發光層：顏色固定亮黃、強度放在 α
+    glow[..., 3] = (gc * 255).astype(np.uint8)
     Image.fromarray(glow, "RGBA").save(dst_glow)
+    print("glow", GN, "opaque", int((gc > 0.98).sum()))
     print("crack texels (c>0.35)", int((m & (c > 0.35)).sum()), "of", int(m.sum()))
     if preview:
         sb.TRIS_SHELL = [(p, n, uv * K) for p, n, uv in sb.TRIS_SHELL]
