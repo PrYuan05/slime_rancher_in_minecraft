@@ -7,6 +7,10 @@ spec = importlib.util.spec_from_file_location('cp', os.path.join(os.path.dirname
 def indent_of(p):
     l2 = open(p, encoding='utf-8').read().replace('\r\n', '\n').split('\n')[1]
     return len(l2) - len(l2.lstrip(' '))
+def is_layer(r, f):
+    """A deliberate layer (a tinted overlay like the grass block's side, or a texture named *overlay*): never drop or move it."""
+    fd = r['elements'][f['el']]['faces'].get(f['dir'], {})
+    return 'tintindex' in fd or 'overlay' in fd.get('texture', '')
 def rect(f):
     n = f['n']; u = [0, -n[2], n[1]] if abs(n[0]) < 0.9 else [n[2], 0, -n[0]]
     import math
@@ -37,6 +41,7 @@ for pat in sys.argv[2:]:
                     if cp.key(b['n']) != cp.key(a['n']) or cp.sgn(b['n'])*b['off'] - cp.sgn(a['n'])*a['off'] > cp.PLANE_EPS: break
                     if cp.dot(a['n'], b['n']) <= 0 or not cp.overlap(a, b): continue
                     if a['flat'] and a['tex'] == b['tex'] and a['noao'] and b['noao']: continue
+                    if a['tex'] != b['tex'] or is_layer(cp.READ[m], a) or is_layer(cp.READ[m], b): continue   # only a same-texture face may be dropped
                     ra, rb = rect(a), rect(b)
                     small = b if area(rb) <= area(ra) else a; big = a if small is b else b
                     if inside(rect(small), rect(big)):

@@ -4,6 +4,10 @@ import json, os, sys, glob, importlib.util, copy
 here = os.path.dirname(os.path.abspath(__file__))
 sys.argv = [sys.argv[0], 'src/main/resources/assets/mcslime'] + sys.argv[1:]
 spec = importlib.util.spec_from_file_location('cp', os.path.join(here, 'coplanar_check.py')); cp = importlib.util.module_from_spec(spec); spec.loader.exec_module(cp)
+def is_layer(r, f):
+    """A deliberate layer (a tinted overlay like the grass block's side, or a texture named *overlay*): never drop or move it."""
+    fd = r['elements'][f['el']]['faces'].get(f['dir'], {})
+    return 'tintindex' in fd or 'overlay' in fd.get('texture', '')
 def count(m, r): cp.READ[m] = r; return cp.check(cp.faces(m))
 total = 0
 for pat in sys.argv[2:]:
@@ -13,6 +17,8 @@ for pat in sys.argv[2:]:
         while bad:
             best = None
             for pair in bad:
+                sides = [{'el': int(x.split()[0][1:]), 'dir': x.split()[1]} for x in pair.split(' / ')]
+                if any(is_layer(r, f) for f in sides): continue
                 for side in pair.split(' / '):
                     el, d = int(side.split()[0][1:]), side.split()[1]
                     n = cp.N[d]
