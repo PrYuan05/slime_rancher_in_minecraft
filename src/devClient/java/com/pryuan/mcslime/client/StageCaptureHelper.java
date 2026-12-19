@@ -11879,7 +11879,9 @@ public final class StageCaptureHelper {
     // 不限幀率、關垂直同步、不因閒置降幀。MCSLIME_PERF_JFR=1 時在 noai_facing 和 ai_facing 各錄一段 JFR（run/perf_<段>.jfr）。
     private static final String[] PERF_WIN = {"empty", "noai_facing", "noai_away", "ai_facing"};
     private static final int PERF_T0 = 160, PERF_SETTLE = 60, PERF_LEN = 240;
-    private static final java.util.List<Long> perfFrame = new java.util.ArrayList<>();
+    private static final java.util.List<Long> perfFrame = new java.util.ArrayList<>();   // 每一幀和上一幀的間隔（ns），RenderFrameEvent.Pre 記
+    private static volatile boolean perfCollect;
+    private static long perfLastFrame;
     private static final java.util.List<Integer> perfFps = new java.util.ArrayList<>();
     private static final java.util.List<Long> perfMspt = new java.util.ArrayList<>();
     private static jdk.jfr.Recording perfJfr;
@@ -11891,6 +11893,11 @@ public final class StageCaptureHelper {
             mc.options.enableVsync().set(false);
             mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
             setTime(server, 6000);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+                long now = System.nanoTime();
+                if (perfCollect && perfLastFrame != 0L) perfFrame.add(now - perfLastFrame);
+                perfLastFrame = now;
+            });
         }
         if (t == 18 || t == 100) perfCam(server, gy, 180.0F);
         if (t < PERF_T0) return;
@@ -11912,6 +11919,7 @@ public final class StageCaptureHelper {
         if (ph == 0 || ph == PERF_SETTLE - 10) perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
         if (ph == PERF_SETTLE) {
             perfFrame.clear(); perfFps.clear(); perfMspt.clear();
+            perfCollect = true;
             if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && (w == 1 || w == 3)) {
                 try {
                     perfJfr = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"));
@@ -11923,13 +11931,13 @@ public final class StageCaptureHelper {
             }
         }
         if (ph < PERF_SETTLE) return;
-        perfFrame.add(mc.getFrameTimeNs());
         if ((ph - PERF_SETTLE) % 20 == 19) {
             perfFps.add(mc.getFps());
             perfMspt.add(server.getAverageTickTimeNanos());
         }
         if (ph == PERF_SETTLE + PERF_LEN / 2) grab(mc, "perf_" + win + ".png");
         if (ph == span - 1) {
+            perfCollect = false;
             if (perfJfr != null) {
                 try {
                     perfJfr.stop();
@@ -11940,20 +11948,21 @@ public final class StageCaptureHelper {
                 }
                 perfJfr = null;
             }
+            // 每一幀都記（不是每 tick 抽一幀）：真正的 FPS = 幀數 ÷ 秒數 = 1000 ÷ 平均幀時；p95／p99／最長看長尾卡頓
             long[] fr = perfFrame.stream().mapToLong(Long::longValue).sorted().toArray();
-            double frMean = java.util.Arrays.stream(fr).average().orElse(0) / 1e6;
-            double frP95 = fr.length == 0 ? 0 : fr[Math.min(fr.length - 1, (int) (fr.length * 0.95))] / 1e6;
-            double fps = perfFps.stream().mapToInt(Integer::intValue).average().orElse(0);
-            int fpsMin = perfFps.stream().mapToInt(Integer::intValue).min().orElse(0);
+            double secs = java.util.Arrays.stream(fr).sum() / 1e9;
+            double fpsTrue = secs > 0 ? fr.length / secs : 0;
+            double frMean = fr.length == 0 ? 0 : java.util.Arrays.stream(fr).average().orElse(0) / 1e6;
+            java.util.function.DoubleFunction<String> pct = q -> fr.length == 0 ? "0" : String.format("%.1f", fr[Math.min(fr.length - 1, (int) (fr.length * q))] / 1e6);
+            long over50 = java.util.Arrays.stream(fr).filter(x -> x > 50_000_000L).count();
             double mspt = perfMspt.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
             int slimes = mc.level == null ? -1 : (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
-                    .filter(e -> e instanceof BaseSlimeEntity).count();
-            int[] fpsSorted = perfFps.stream().mapToInt(Integer::intValue).sorted().toArray();
-            int fpsMed = fpsSorted.length == 0 ? 0 : fpsSorted[fpsSorted.length / 2];
+                    .filter(e -> e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity).count();
             String cam = mc.player == null ? "?" : String.format("%.1f,%.1f,%.1f yaw %.0f pitch %.0f", mc.player.getX(), mc.player.getY() - gy,
                     mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
-            McSlimeMod.LOGGER.info("[perf] window={} slimes={} fps={} fpsMed={} fpsMin={} frameMs={} frameP95={} mspt={} cam=({}) perSecond={}",
-                    win, slimes, String.format("%.1f", fps), fpsMed, fpsMin, String.format("%.2f", frMean), String.format("%.2f", frP95),
+            McSlimeMod.LOGGER.info("[perf] window={} slimes={} frames={} secs={} fps={} frameMeanMs={} p50={} p95={} p99={} max={} over50ms={} mspt={} cam=({}) fpsPerSecond={}",
+                    win, slimes, fr.length, String.format("%.1f", secs), String.format("%.1f", fpsTrue), String.format("%.2f", frMean),
+                    pct.apply(0.5), pct.apply(0.95), pct.apply(0.99), fr.length == 0 ? "0" : String.format("%.1f", fr[fr.length - 1] / 1e6), over50,
                     String.format("%.2f", mspt), cam, perfFps);
         }
     }
