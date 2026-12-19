@@ -116,7 +116,7 @@ public class LabyrinthWaterGateRenderer implements BlockEntityRenderer<Labyrinth
         if (s.disc) {
             poseStack.pushPose();                                           // the round brass collar in the wall: does not turn
             poseStack.scale(SCALE, SCALE, SCALE);
-            brass(collector, poseStack, "labyrinth_water_disc_collar", light);
+            brass(collector, poseStack, "labyrinth_water_disc_collar", light, false);
             poseStack.popPose();
             poseStack.rotateDegrees(Axis.ZP, s.angle);
             poseStack.scale(SCALE, SCALE, SCALE);
