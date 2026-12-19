@@ -112,7 +112,7 @@ public final class GrassBladeRenderer {
      * Grass of one section: local index {@code x | z << 4 | y << 8 | kind << 12} (y is the grass block for ground
      * entries, the plant's own block for tufts) and the packed light the blades stand in.
      */
-    private record SectionGrass(long version, int originX, int originY, int originZ, short[] local, int[] light, byte[] mat, int[] tint, boolean lab) {}
+    private record SectionGrass(long version, int originX, int originY, int originZ, short[] local, int[] light, byte[] mat, int[] tint, byte[] walls, boolean lab) {}
 
     /**
      * Ground-blade materials: index into {@link #groundBlocks()}. Rainbow grass (0) takes its colour from
@@ -326,6 +326,7 @@ public final class GrassBladeRenderer {
         short[] local = new short[64];
         int[] light = new int[64];
         byte[] mats = new byte[64];
+        byte[] walls = new byte[64];
         int[] tints = new int[64];
         int n = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -393,6 +394,7 @@ public final class GrassBladeRenderer {
                         light = Arrays.copyOf(light, n * 2);
                         mats = Arrays.copyOf(mats, n * 2);
                         tints = Arrays.copyOf(tints, n * 2);
+                        walls = Arrays.copyOf(walls, n * 2);
                     }
                     // in the Labyrinth the rainbow grass is the zone's own grass (user: GPU草也修改一下已有的草 讓他也符合),
                     // so its blades take the zone's biome grass colour, as its block top does (RainbowGrassColor)
@@ -403,6 +405,9 @@ public final class GrassBladeRenderer {
                     local[n] = (short) (x | z << 4 | y << 8 | kind << 12 | flags);
                     light[n] = packedLight;
                     mats[n] = (byte) mat;
+                    // the sides its leaves must not lean through: a solid block beside them (a raised block next to a
+                    // lower lawn; user 12/19: 草葉從方塊側面長出來)
+                    walls[n] = (byte) wallSides(region, ox + x, kind == KIND_GROUND ? oy + y + 1 : oy + y, oz + z, kind == KIND_TALL_TUFT);
                     n++;
                 }
             }
@@ -411,7 +416,7 @@ public final class GrassBladeRenderer {
             SCANS.remove(key);
         } else {
             SCANS.put(key, new SectionGrass(SCAN_VERSION.incrementAndGet(), ox, oy, oz,
-                    Arrays.copyOf(local, n), Arrays.copyOf(light, n), Arrays.copyOf(mats, n), Arrays.copyOf(tints, n), lab));
+                    Arrays.copyOf(local, n), Arrays.copyOf(light, n), Arrays.copyOf(mats, n), Arrays.copyOf(tints, n), Arrays.copyOf(walls, n), lab));
         }
     }
 
@@ -428,6 +433,20 @@ public final class GrassBladeRenderer {
         else return BiomeColors.getAverageGrassColor(region, plant);   // rainbow grass too: in the Labyrinth it is the zone's grass
         if (m == 0) return base;   // the Sky's teal: exactly the moss block's, no brighter
         return clamp255(((base >> 16) & 255) * 1.08F) << 16 | clamp255(((base >> 8) & 255) * 1.08F) << 8 | clamp255((base & 255) * 1.08F);
+    }
+
+    /** Bit 0 -x, 1 +x, 2 -z, 3 +z: the neighbour at {@code y} (and, for a tall plant, one above) has a collision shape. */
+    private static int wallSides(BlockGetter region, int x, int y, int z, boolean tall) {
+        int bits = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int[][] d = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int k = 0; k < 4; k++) {
+            for (int dy = 0; dy <= (tall ? 1 : 0); dy++) {
+                p.set(x + d[k][0], y + dy, z + d[k][1]);
+                if (!region.getBlockState(p).getCollisionShape(region, p).isEmpty()) { bits |= 1 << k; break; }
+            }
+        }
+        return bits;
     }
 
     /** The block at {@code below} has a top face a tuft's roots can sit on, flush with the plant's own block. */
@@ -613,6 +632,15 @@ public final class GrassBladeRenderer {
                             float r = unit(h, 4);
                             len = kind == KIND_SHORT_TUFT ? 0.42F + 0.36F * r
                                     : 0.95F + 0.65F * r;
+                        }
+                        int wall = g.walls[i];
+                        if (wall != 0) {   // a solid block beside: roots kept off it, the leaf turned to lean away from it
+                            float cx = (float) Math.cos(yaw), cz = (float) Math.sin(yaw), m = kind == KIND_GROUND ? 0.12F : 0.2F;
+                            if ((wall & 1) != 0) { fx = Math.max(fx, m); cx = Math.abs(cx); }
+                            if ((wall & 2) != 0) { fx = Math.min(fx, 1.0F - m); cx = -Math.abs(cx); }
+                            if ((wall & 4) != 0) { fz = Math.max(fz, m); cz = Math.abs(cz); }
+                            if ((wall & 8) != 0) { fz = Math.min(fz, 1.0F - m); cz = -Math.abs(cz); }
+                            yaw = (float) Math.atan2(cz, cx);
                         }
                         int src = i;   // whose colour this blade takes
                         if (g.lab && (kind == KIND_GROUND || kind == KIND_ISLE_TUFT)) src = seamNeighbour(g, at, i, lx, ly, lz, fx, fz, h);
