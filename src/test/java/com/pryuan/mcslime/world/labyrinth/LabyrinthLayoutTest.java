@@ -2078,15 +2078,14 @@ class LabyrinthLayoutTest {
             List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
             assertEquals(28, parts.size(), id);
             assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
-            // the temple's and the gem tower's doors have pictures of their own (and side pillars); the other six the
-            // temple's bronze rings without them (user 2026-12-19 "Other 6, use B", 「其他兩座不用」)
+            // only the temple's and the gem tower's doors have the lattice pictures (and side pillars); the other six keep
+            // the shared Sky picture, straight bars (user 2026-12-19 「只有神殿與寶石需要改網格版 其他的都用直柵欄」)
             String picture = id.equals(LabyrinthLayout.STRAND_TEMPLE_SUNDIAL) ? "temple"
-                    : id.equals(LabyrinthLayout.STRAND_GEM_SUNDIAL) ? "gem" : "rings";
+                    : id.equals(LabyrinthLayout.STRAND_GEM_SUNDIAL) ? "gem" : "sr2";
             assertTrue(parts.stream().allMatch(d -> d.startsWith(picture + ":")), id + " should show the " + picture + " picture");
             com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style style = switch (picture) {
                 case "temple" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.TEMPLE;
                 case "gem" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.GEM;
-                case "rings" -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.RINGS;
                 default -> com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.SKY;
             };
             for (String d : parts) {
