@@ -130,6 +130,13 @@ v3 取代 v2（main `0ead4361`）和 v2.1（main `52166222`），28 張全部重
   - 出圖：`MCSLIME_REVIEW_LABEL="main <commit>" python -I -X utf8 docs/collab/slime_look/review/tools/make_review.py <截圖資料夾> <輸出資料夾> [物種,...]`。
     - `MCSLIME_REVIEW_LABEL` 是圖標題上註明的版本。
     - 每隻一行的數字印在 stdout（就是 `measurements.txt` 的格式），`measurements.json` 寫在輸出資料夾。
+  - 閃爍檢查（z-fighting）：
+    - 截圖：`MCSLIME_TRAIT_REST_POSE=1 MCSLIME_AUDIT_ONLY=<物種,...> MCSLIME_FLICKER_KINDS=control,slime,largo,gordo bash scripts/capture/capture.sh trait_flicker '^flicker_'`。
+    - 出圖：`python -I docs/collab/slime_look/review/tools/flicker_check.py run/screenshots <輸出資料夾> [物種,...]`。
+    - 每隻轉一圈：12 個方位 × 平視／俯視 × 近距離／約 8 格，每個機位連拍 3 張。張與張之間隔 1 tick、鏡頭只轉 0.15°，拍的時候 `/tick freeze`。
+    - 每隻每種形態一張 `flicker_<物種>_<形態>.jpg`，紅＝連拍之間換色。有分數的機位要看放大圖，分辨是閃爍、細線抖動還是動畫（例如眨眼）。
+    - `control` 是對照組：兩個側面重疊的方塊，每個機位都要被標紅，才表示拍法和工具都正常。標「鏡頭沒對齊」的機位不算分，要重拍。
+    - 一隻一種形態約 26 秒。
 
 ## 共通：身體比例（全部物種）
 
