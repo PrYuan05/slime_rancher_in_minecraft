@@ -59,8 +59,9 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         // a fat, bulging trunk with two roots; a round ball of a crown with two branches in it
         POGOFRUIT(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), x(1, 0, 0), z(0, 0, -1), x(-1, 3, 0), x(1, 3, 0)),
                 List.of(new Lobe(0, 3.35, 0, 2.3, 1.95, 2.5, 2, 2))),
-        // a slender trunk leaning one block, branches fanning out under a wide, flat umbrella crown off to one side
-        MINT_MANGO(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, -1), y(0, 3, -1), x(1, 0, 0), x(-1, 4, -1), x(1, 4, -1), z(0, 4, -2), z(0, 4, 0)),
+        // a slender trunk straight up into a wide, flat umbrella crown off to one side, where a limb leans out north and
+        // branches fan from it (the trunk once stepped north a block under the crown and its top stood bare: 2026-12-18)
+        MINT_MANGO(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 3, -1), x(1, 0, 0), x(-1, 4, -1), x(1, 4, -1), z(0, 4, -2)),
                 List.of(new Lobe(0, 3.65, -0.5, 2.6, 1.65, 2.8, 2, 3))),
         // a branchy trunk forking into two upright limbs; a boxy crown
         CUBERRY(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 0, 1), x(-1, 3, 0), x(1, 3, 0), y(-1, 4, 0), y(1, 4, 0)),
@@ -193,12 +194,30 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         }
         Plan plan = planTree(shape, origin, random);
         Block log = logBlock.get();
+        // the ground a root is laid on where the ground dips: the trunk's own ground (a Labyrinth zone's soil there, never
+        // overworld dirt); none when that is not a plain full block (a garden's Nutrient Soil, anything with a block entity)
+        BlockState trunkGround = level.getBlockState(origin.below());
+        BlockState ground = trunkGround.isFaceSturdy(level, origin.below(), net.minecraft.core.Direction.UP)
+                && !(trunkGround.getBlock() instanceof NutrientSoilBlock) && !trunkGround.hasBlockEntity() ? trunkGround : null;
         for (var e : plan.wood().entrySet()) {
             BlockPos p = e.getKey();
             if (!p.equals(origin) && !(level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced())) continue;
             BlockState st = log.defaultBlockState();
             if (st.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS))
                 st = st.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, e.getValue());
+            RootSpec root = plan.roots().get(p);
+            if (root != null && st.hasProperty(FruitTreeLogBlock.ROOT)) {
+                st = st.setValue(FruitTreeLogBlock.ROOT, root.heading()).setValue(FruitTreeLogBlock.LONG, root.longRoot());
+                // a root lies on the ground: where the ground under it (its own cell, and where its tip runs in) dips
+                // away, it is filled with the tree's own ground
+                for (BlockPos under : java.util.List.of(p.below(), root.tipCell(origin).below())) {
+                    if (under.equals(origin.below())) continue;
+                    BlockState was = level.getBlockState(under);
+                    // only air or a plant / snow layer gives way: never water, lava, a block entity or anything built
+                    if (ground != null && (was.isAir() || was.canBeReplaced() && was.getFluidState().isEmpty() && !was.hasBlockEntity()))
+                        level.setBlock(under, ground, 3);
+                }
+            }
             level.setBlock(p, st, 3);
         }
         // fruiting leaves: the crown's underside and outer leaves preferentially carry blossoms and fruit
@@ -216,8 +235,59 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         }
     }
 
+    /** One root: its heading and length (FruitTreeLogBlock.ROOT / LONG). */
+    public record RootSpec(FruitTreeLogBlock.Root heading, boolean longRoot) {
+        /** The cell the root's tip runs into the ground at, beside the trunk at {@code origin}. */
+        public BlockPos tipCell(BlockPos origin) {
+            double[] a = heading.along();
+            double reach = longRoot ? 1.85 : 1.3;
+            return BlockPos.containing(origin.getX() + 0.5 + a[0] * reach, origin.getY(), origin.getZ() + 0.5 + a[1] * reach);
+        }
+    }
+
+    /**
+     * Each species' roots (user 2026-12-18: 「根加長加粗」「也可以不用這麼十字」): 2 to 4, on different sides of the trunk,
+     * each turned its own way and long or short, all fixed by where the tree stands (the same tree every time). Prickle
+     * Pear and Pomegranite spread more and longer roots, Phase Lemon and Mint Mango fewer, slender ones.
+     */
+    /** The fewest 22.5 degree steps between two roots of one tree. */
+    public static final int MIN_ROOT_GAP = 3;
+
+    public static java.util.Map<BlockPos, RootSpec> planRoots(TreeShape shape, BlockPos origin) {
+        java.util.Map<BlockPos, RootSpec> roots = new java.util.LinkedHashMap<>();
+        if (shape == TreeShape.KOOKADOBA) return roots;
+        RandomSource rng = RandomSource.create(origin.asLong() * 31L + shape.ordinal() * 0x9E3779B97F4A7C15L);
+        int min = 2, max = 4, longOdds = 2;
+        switch (shape) {
+            case PRICKLE_PEAR, POMEGRANITE -> { min = 3; longOdds = 4; }
+            case PHASE_LEMON, MINT_MANGO -> { max = 3; longOdds = 3; }
+            default -> { }
+        }
+        int count = min + rng.nextInt(max - min + 1);
+        java.util.List<Integer> sides = new java.util.ArrayList<>(java.util.List.of(0, 1, 2, 3));
+        for (int i = 3; i > 0; i--) java.util.Collections.swap(sides, i, rng.nextInt(i + 1));
+        // two roots point at least 67.5 degrees apart: their flat parts never overlap and their tilted feet are never
+        // parallel, so no two faces share a plane (user 2026-12-18: 「不要讓方塊會有閃爍的問題」)
+        java.util.List<Integer> taken = new java.util.ArrayList<>();
+        for (int side : sides) {
+            if (roots.size() >= count) break;
+            int b0 = rng.nextInt(4);
+            for (int j = 0; j < 4; j++) {
+                FruitTreeLogBlock.Root h = FruitTreeLogBlock.Root.heading(side * 4 + (b0 + j) % 4);
+                boolean clear = true;
+                for (int c : taken) clear &= MIN_ROOT_GAP <= Math.min(Math.floorMod(h.compass() - c, 16), Math.floorMod(c - h.compass(), 16));
+                if (!clear) continue;
+                taken.add(h.compass());
+                roots.put(origin.relative(h.side()), new RootSpec(h, rng.nextInt(longOdds) != 0));
+                break;
+            }
+        }
+        return roots;
+    }
+
     /** Where a tree's wood (with each block's axis) and leaves go, before anything is placed. */
-    public record Plan(java.util.Map<BlockPos, net.minecraft.core.Direction.Axis> wood, Set<BlockPos> leaves) {}
+    public record Plan(java.util.Map<BlockPos, net.minecraft.core.Direction.Axis> wood, Set<BlockPos> leaves,
+                       java.util.Map<BlockPos, RootSpec> roots) {}
 
     /**
      * Lays out one tree: the wood, then every lobe's ellipsoid of leaves (its edge roughened a little so no two
@@ -226,9 +296,13 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
     public static Plan planTree(TreeShape shape, BlockPos origin, RandomSource random) {
         java.util.Map<BlockPos, net.minecraft.core.Direction.Axis> wood = new java.util.LinkedHashMap<>();
         for (Wood w : shape.wood) {
+            if (w.dy() == 0 && w.axis() != 'y') continue;   // the old cross of lying logs: roots are planned below instead
             wood.put(origin.offset(w.dx(), w.dy(), w.dz()), w.axis() == 'x' ? net.minecraft.core.Direction.Axis.X
                     : w.axis() == 'z' ? net.minecraft.core.Direction.Axis.Z : net.minecraft.core.Direction.Axis.Y);
         }
+        java.util.Map<BlockPos, RootSpec> roots = planRoots(shape, origin);
+        for (var e : roots.entrySet())
+            wood.put(e.getKey(), e.getValue().heading().side().getAxis());
         Set<BlockPos> raw = new HashSet<>();
         for (Lobe l : shape.crown) {
             int r = (int) Math.ceil(Math.max(l.rx(), l.rz())) + 1;
@@ -255,6 +329,6 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
                 if (raw.contains(n) && kept.add(n)) queue.add(n);
             }
         }
-        return new Plan(wood, kept);
+        return new Plan(wood, kept, roots);
     }
 }
