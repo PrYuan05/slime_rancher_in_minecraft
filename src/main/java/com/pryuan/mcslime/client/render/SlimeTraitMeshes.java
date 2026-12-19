@@ -312,7 +312,7 @@ public final class SlimeTraitMeshes {
                         emitHyperVisor(pose, vc, shellP, bodyLight, overlay);
                     }
                     // Shadow：審核 P1「身體外有灰色有稜角的半透明殼、頭上大塊方形像素團」＝這裡的 7 顆上升低模 blob → 不畫；
-                    // 只留 SlimeAbilities 的小 WISP 煙粒（SR2 圖示外圍是一圈灰煙；原作特效沒找到參考，待使用者確認）
+                    // SlimeAbilities 的 WISP 煙粒也不噴（使用者 2026-12-19 決定「維持不畫」）
 
                     // Lucky：淡灰貓耳 ＋ 頭頂立著一枚金幣
                     if (hasLucky) {

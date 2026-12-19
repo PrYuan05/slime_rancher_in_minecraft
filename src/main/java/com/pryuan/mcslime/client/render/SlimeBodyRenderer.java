@@ -521,7 +521,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) {
                 final float auraT = state.ageInTicks / 20.0F;
-                // 審核 r1/r2：調淡之後低模殼的稜角還是看得到 → 不畫（SR2 原作特效沒有參考，待使用者確認）
+                // 審核 r1/r2：調淡之後低模殼的稜角還是看得到 → 不畫（使用者 2026-12-19 決定「維持不畫」）
                 if (false) collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitUnstableAura(pose, vc, frame, bodyLight, overlay, auraT,
                                 0x3A / 255f, 0x44 / 255f, 0x58 / 255f, 0.30F));   // 審核 P1「身體外灰色有稜角的半透明殼」：變深變淡（原 6A7080 ×0.85）

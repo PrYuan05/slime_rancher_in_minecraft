@@ -1218,7 +1218,7 @@ public final class SlimeAbilities {
             level.addParticle(McSlimeParticles.GLOW.get(), x, y + 0.35 * scale, z, 0, 0, 0);
         }
         if (s.hasSpecies(SlimeSpecies.SHADOW)) {
-            if (false && r.nextInt(10) == 0) {   // 審核 P1「頭上方塊像素團」：WISP 貼圖是 0.2 格的方塊像素煙 → 先不噴（待使用者確認）
+            if (false && r.nextInt(10) == 0) {   // 審核 P1「頭上方塊像素團」：WISP 貼圖是 0.2 格的方塊像素煙 → 不噴（使用者 2026-12-19 決定「維持不畫」）
                 level.addParticle(McSlimeParticles.WISP.get(), x + (r.nextDouble() - 0.5) * w * 2.2, y + r.nextDouble() * 0.7 * scale,
                         z + (r.nextDouble() - 0.5) * w * 2.2, 0, 0.012, 0);
             }
