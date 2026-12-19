@@ -73,7 +73,7 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
     }
 
     public static PlayerTeleporterRenderer<HomePortalBlockEntity> forHomePortal(BlockEntityRendererProvider.Context ctx) {
-        return new PlayerTeleporterRenderer<>(ctx, 1.00F, true);
+        return new PlayerTeleporterRenderer<>(ctx, 0.50F, true);   // the teleporter's half-height pad (user 2026-12-19)
     }
 
     /** 光影 session: SR2's Grey Labyrinth Portal, palette 9, its ring widened over the 3-block telepad (dome 5 px). */
@@ -87,6 +87,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
 
     public static class RenderState extends BlockEntityRenderState {
         public float time;
+        /** A teleporter with a partner on its channel (home and labyrinth portals always count as linked). */
+        public boolean linked = true;
         public int colorIndex;
         public float baseY;
         public float ringScale = 1.0F;
@@ -120,6 +122,8 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         Level level = be.getLevel();
         state.time = level == null ? 0.0F : (level.getGameTime() % 24000L) + partialTick;
         state.baseY = this.baseY;
+        var bsLink = be.getBlockState();
+        state.linked = !bsLink.hasProperty(TeleporterBlock.LINKED) || bsLink.getValue(TeleporterBlock.LINKED);
         state.ringScale = this.ringScale;
         if (fixedIndex >= 0) {
             state.colorIndex = fixedIndex;
@@ -161,17 +165,21 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
         float rr = pal[3], rg = pal[4], rb = pal[5];
         float t = s.time;
 
-        // 1. Continuously spinning ring resting on the base
+        // 1. Continuously spinning ring resting on the base: slow while the teleporter has no partner, quick once linked.
+        // Drawn opaque (entityCutout): as a translucent mesh its parts were re-sorted every frame while it spun and
+        // swapped in front of each other (playtest 2026-12-19: 「下方圓形會一直轉的會閃」).
         poseStack.pushPose();
         poseStack.translate(0.5, s.baseY + 0.035, 0.5);
-        poseStack.rotateDegrees(Axis.YP, t * 2.6F);
+        poseStack.rotateDegrees(Axis.YP, t * (s.linked ? 2.6F : 0.7F));
         if (s.ringScale != 1.0F) poseStack.scale(s.ringScale, 1.0F, s.ringScale);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE), (pose, vc) -> {
             drawSpinningBaseRing(pose, vc, pr, pg, pb, rr, rg, rb, fullBright, s.lightCoords, overlay);
         });
         poseStack.popPose();
 
-        // 2. Translucent warped giant teleport sphere + rising wisps + twinkling sparkles
+        // 2. Translucent warped giant teleport sphere + rising wisps + twinkling sparkles, only once linked
+        // (user 2026-12-19: 「還沒兩個互相連接的時候沒有球體只有空轉還轉比較慢，兩個連接後才有」)
+        if (!s.linked) return;
         float bob = (float) Math.sin(t * 0.065F) * 0.045F;
         poseStack.pushPose();
         poseStack.translate(0.5, s.baseY + 1.08 + bob, 0.5);
@@ -201,12 +209,12 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
                                              float pr, float pg, float pb, float rr, float rg, float rb,
                                              int fullBright, int blockLight, int overlay) {
         // Metallic slate-blue outer torus hoop (radius 0.56..0.67, height 0.0..0.065)
-        drawRingTube(pose, vc, 0.56F, 0.67F, 0.00F, 0.065F, 0.36F, 0.42F, 0.50F, 0.96F, blockLight, overlay);
+        drawRingTube(pose, vc, 0.56F, 0.67F, 0.00F, 0.065F, 0.36F, 0.42F, 0.50F, 1.0F, blockLight, overlay);
         // Inner luminous channel-colored accent rail just inside the metallic hoop
         // Rail stops 0.012 short of the hoop's inner wall (it used to share the r=0.56 wall with it: z-fighting)
-        drawRingTube(pose, vc, 0.52F, 0.548F, 0.015F, 0.055F, pr, pg, pb, 0.92F, fullBright, overlay);
+        drawRingTube(pose, vc, 0.52F, 0.548F, 0.015F, 0.055F, pr, pg, pb, 1.0F, fullBright, overlay);
         // Central glowing energy collar
-        drawRingTube(pose, vc, 0.16F, 0.25F, 0.005F, 0.05F, rr, rg, rb, 0.90F, fullBright, overlay);
+        drawRingTube(pose, vc, 0.16F, 0.25F, 0.005F, 0.05F, rr, rg, rb, 1.0F, fullBright, overlay);
 
         // 4 radial struts + 4 glowing colored clasps every 90° so the rotation reads unmistakably
         for (int i = 0; i < 4; i++) {
@@ -217,11 +225,11 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             // collar top (0.05) so no two faces share a plane
             drawBeamQuadBox(pose, vc, ca * 0.20F, tz * 0.0F, sa * 0.20F,
                     ca * 0.62F, sa * 0.62F, tx, tz, 0.032F, 0.01F, 0.045F,
-                    0.44F, 0.50F, 0.58F, 0.95F, blockLight, overlay);
+                    0.44F, 0.50F, 0.58F, 1.0F, blockLight, overlay);
             // Glowing clasp node perched on the outer edge of the spinning ring (radius 0.62..0.72)
             drawBeamQuadBox(pose, vc, ca * 0.60F, 0.0F, sa * 0.60F,
                     ca * 0.72F, sa * 0.72F, tx, tz, 0.055F, 0.005F, 0.085F,
-                    rr, rg, rb, 0.98F, fullBright, overlay);
+                    rr, rg, rb, 1.0F, fullBright, overlay);
         }
     }
 

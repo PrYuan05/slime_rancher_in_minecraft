@@ -29,7 +29,17 @@ public class HomePortalBlock extends Block implements EntityBlock {
                 .mapColor(MapColor.COLOR_CYAN)
                 .strength(2.0F, 6.0F)
                 .sound(SoundType.AMETHYST)
-                .lightLevel(s -> 10));
+                .lightLevel(s -> 10)
+                .noOcclusion());   // the teleporter's half-height pad since 2026-12-19: neighbours must not cull their faces
+    }
+
+    private static final net.minecraft.world.phys.shapes.VoxelShape PAD = Block.box(0, 0, 0, 16, 8, 16);
+
+    /** The pad is half a block tall; stand on it to go home (the dwell check allows feet 0.5 below the old top). */
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                                                 BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext ctx) {
+        return PAD;
     }
 
     @Override
