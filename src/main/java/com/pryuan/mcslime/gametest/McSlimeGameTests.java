@@ -2140,8 +2140,12 @@ public final class McSlimeGameTests {
                 if (!st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) != e.getValue()) {
                     helper.fail("court door cell at " + at + " did not open as " + e.getValue() + ": " + st); return;
                 }
-                if (!st.getCollisionShape(level, at).isEmpty()) {
-                    helper.fail("court door cell at " + at + " still blocks the way once open"); return;
+                // the outer columns keep their side pillar (user 2026-12-19 「門掉了後還要保留」), half a cell at most
+                int col = (st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) - 1) % 5;
+                var shape = st.getCollisionShape(level, at);
+                boolean pillar = col == 0 || col == 4;
+                if (pillar ? shape.isEmpty() || shape.bounds().getXsize() * shape.bounds().getZsize() > 0.5 + 1e-6 : !shape.isEmpty()) {
+                    helper.fail("court door cell at " + at + (pillar ? " should keep only its side pillar" : " still blocks the way") + " once open"); return;
                 }
             }
             helper.succeed();
