@@ -8306,6 +8306,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
+        SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
     }
 
     /**
@@ -8624,6 +8625,45 @@ public final class StageCaptureHelper {
                 names.add("decor_" + kind.toLowerCase(java.util.Locale.ROOT).replace("_", "") + "_" + picked.size() + "_" + c[0] + "_" + c[1] + "_" + c[2]);
                 McSlimeMod.LOGGER.info("[DECOR] {} at {},{},{} score {} cam {}", kind, c[0], c[1], c[2], score.get(c), java.util.Arrays.toString(cam));
             }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The six Shadow doors that took the temple's bronze rings (MCSLIME_SHOT_SETS=bronze_ring_doors; user 2026-12-19
+     * "Other 6, use B"): each of the Sky's four vault doors and the plaza tower's foot and top doors, from 6 out on its
+     * open side, level with its middle; the camera's side is the one with air in front of the door.
+     */
+    private static void bronzeRingDoorShots() {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<String> ids = new java.util.ArrayList<>(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIALS);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_SUNDIAL);
+        ids.add(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.STRAND_TOWER_TOP_SUNDIAL);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String id : ids) {
+            double cx = 0, cy = 0, cz = 0; int n = 0; boolean alongX = true;
+            for (var m : lay.mechs())
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)) {
+                    cx += m.x(); cy += m.y(); cz += m.z(); n++;
+                    alongX = m.facing() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.EAST || m.facing() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.WEST;
+                }
+            if (n == 0) continue;
+            cx = cx / n + 0.5; cy = cy / n; cz = cz / n + 0.5;
+            int bx = (int) Math.floor(cx), by = (int) Math.floor(cy), bz = (int) Math.floor(cz);
+            int[] best = null; int bestClear = -1;
+            for (int s : new int[]{1, -1}) {
+                int dx = alongX ? 0 : s, dz = alongX ? s : 0, clear = 0;
+                for (int k = 1; k <= 6; k++) if (sc.at(bx + dx * k, by, bz + dz * k) == null && sc.at(bx + dx * k, by + 1, bz + dz * k) == null) clear++; else break;
+                if (clear > bestClear) { bestClear = clear; best = new int[]{dx, dz}; }
+            }
+            double d = Math.max(3, Math.min(6, bestClear));
+            String tag = id.substring(id.indexOf(':') + 1);
+            shots.add(lookAt(cx + best[0] * d, cy - 0.3, cz + best[1] * d, cx, cy, cz));
+            names.add("brd_" + tag);
+            McSlimeMod.LOGGER.info("[BRD] {} cells {} centre {},{},{} camera side {},{} clear {}", id, n, cx, cy, cz, best[0], best[1], bestClear);
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
