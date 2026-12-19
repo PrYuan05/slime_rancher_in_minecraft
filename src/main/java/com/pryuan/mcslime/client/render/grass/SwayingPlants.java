@@ -573,9 +573,9 @@ public final class SwayingPlants {
 
     /**
      * GPU only (user 2026-12-19: 「作物一叢一叢效果不好（要有大有小，有斜的有略倒的，且要有連貫性）」): one crop plant's
-     * size, lean and yaw. Size and the "lying over" patches come from smooth noise over the ground, so neighbours grow
-     * alike (a patch of small ones, a few flattened together) with a little of each plant's own on top; the direction a
-     * plant leans is its own, so a patch never all faces one way. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
+     * size, lean (3-10 degrees) and yaw (within 10 degrees). Size and how steeply plants lean come from smooth noise over
+     * the ground, so neighbours grow alike (a patch of small ones, a patch leaning a little more) with a little of each
+     * plant's own on top; the direction a plant leans is its own, so a patch never all faces one way. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
      * A plant standing alone in its block (not in a bunch) only changes size: it stands upright and square
      * (user 2026-12-19: 「單一株作物就擺好不要斜放」).
      */
@@ -588,12 +588,11 @@ public final class SwayingPlants {
         if (!bunched) return new float[]{size, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F};
         // each plant leans its own way (user 2026-12-19: 「蔬菜不要都朝某一邊轉」); only how far it leans runs in patches
         float dir = net.minecraft.util.Mth.TWO_PI * rng.nextFloat();
-        float lying = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
-        float deg = lying > 0.66F
-                ? 30.0F + 45.0F * (lying - 0.66F) + 8.0F * (rng.nextFloat() - 0.5F)   // lying over (略倒)
-                : 4.0F + 12.0F * rng.nextFloat() * (0.6F + lying);                     // a slant (斜)
+        // 3 to 10 degrees (user 2026-12-19: 「作物轉的幅度小一點(3到10度)」), steeper in patches
+        float steep = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
+        float deg = 3.0F + 7.0F * net.minecraft.util.Mth.clamp(0.55F * steep + 0.45F * rng.nextFloat(), 0.0F, 1.0F);
         float a = deg * net.minecraft.util.Mth.DEG_TO_RAD;
-        float yaw = (rng.nextFloat() - 0.5F) * 0.7F;
+        float yaw = (rng.nextFloat() - 0.5F) * 20.0F * net.minecraft.util.Mth.DEG_TO_RAD;   // within +-10 degrees
         return new float[]{size, net.minecraft.util.Mth.cos(dir), net.minecraft.util.Mth.sin(dir),
                 net.minecraft.util.Mth.sin(a), net.minecraft.util.Mth.cos(a),
                 net.minecraft.util.Mth.sin(yaw), net.minecraft.util.Mth.cos(yaw)};
