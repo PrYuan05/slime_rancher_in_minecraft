@@ -508,6 +508,9 @@ public final class SwayingPlants {
                     float[] pose = crop ? plantPose(ox + x, oz + z, ci, cdx, cdz, copies.length > 1) : STRAIGHT;
                     cs *= pose[0];
                     float leanX = pose[1], leanZ = pose[2], leanSin = pose[3], leanCos = pose[4], yawSin = pose[5], yawCos = pose[6];
+                    // a leaning plant is pressed a little into the soil, so the edge that tips up does not float
+                    // (user 2026-12-19: 「傾倒的就稍微向下壓」)
+                    float sink = leanSin * 0.24F * cs;
                     for (BlockStateModelPart part : parts) {
                         for (Direction face : FACES) {
                             int light;
@@ -536,7 +539,7 @@ public final class SwayingPlants {
                                     float h2 = h * leanCos + ry * leanSin, ry2 = Math.max(Math.min(ry, 0.0F), ry * leanCos - h * leanSin);
                                     rx += (h2 - h) * leanX;
                                     rz += (h2 - h) * leanZ;
-                                    float px = (float) (0.5F + rx + cdx + offset.x), py = (float) (ry2 + offset.y),
+                                    float px = (float) (0.5F + rx + cdx + offset.x), py = (float) (ry2 - sink + offset.y),
                                             pz = (float) (0.5F + rz + cdz + offset.z);
                                     out.putFloat(x + px).putFloat(y + py).putFloat(z + pz);
                                     int c = Math.round(shade * 255.0F);
