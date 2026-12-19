@@ -7284,8 +7284,9 @@ public final class StageCaptureHelper {
             // per area: the first of each kind, so every kind of spot of every area is seen once
             lfShots = new java.util.ArrayList<>();
             java.util.Set<String> seen = new java.util.HashSet<>();
+            String onlyKind = System.getenv("MCSLIME_LF_KIND");   // e.g. CROP: just that kind of spot (2026-12-19)
             for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
-                if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+                if ((onlyKind == null || sp.kind().name().equals(onlyKind)) && seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
             lfSideFrom = lfShots.size();   // then every area's fruit tree again, side on at eye level from farther off
             for (var sp : new java.util.ArrayList<>(lfShots))
                 if (sp.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.TREE) lfShots.add(sp);
@@ -14057,7 +14058,7 @@ public final class StageCaptureHelper {
     // that steps round it (consecutive shots: a flickering sphere shows up as a part that comes and goes).
     private static final int PT_STEP = 160;
     private static final String[] PT_NAMES = {"fields_aerial", "fields_eye", "field_close", "loose_clump", "farmland_bunch",
-            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close"};
+            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close", "teleporter_unlinked", "home_portal"};
     private static BlockPos ptSpot;
 
     private static void tickStagePlaytest1219(Minecraft mc, IntegratedServer server, int t) {
@@ -14110,7 +14111,12 @@ public final class StageCaptureHelper {
                 level.setBlock(g.offset(dx, 1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.TURBO_TATER_CROP.get().defaultBlockState()
                         .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
             }
-            level.setBlock(g.offset(0, 1, -9), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+            // a linked pair on channel 0 (the sphere), a lone one on channel 3 (ring only, slow), and a home portal
+            var tp = com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState();
+            level.setBlock(g.offset(0, 1, -9), tp, 3);
+            level.setBlock(g.offset(-9, 1, -13), tp, 3);
+            level.setBlock(g.offset(6, 1, -9), tp.setValue(com.pryuan.mcslime.block.TeleporterBlock.CHANNEL, 3), 3);
+            level.setBlock(g.offset(-5, 1, -9), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
             McSlimeMod.LOGGER.info("[Playtest1219] site at {}", g);
         });
         if (t < 320) return;
@@ -14136,6 +14142,8 @@ public final class StageCaptureHelper {
                     rfrAim(server, x + 3.2 * Math.sin(a), y - 0.7, z - 9 + 3.2 * Math.cos(a), x, y + 1.6, z - 9);
                 }
                 case 9 -> rfrAim(server, x + 0.6, y - 0.1, z - 7.4, x, y + 1.6, z - 9);
+                case 10 -> rfrAim(server, x + 6.4, y - 0.5, z - 6.6, x + 6, y + 0.6, z - 9);
+                case 11 -> rfrAim(server, x - 4.4, y - 0.5, z - 5.9, x - 5, y + 1.2, z - 9);
                 default -> { }
             }
         }
