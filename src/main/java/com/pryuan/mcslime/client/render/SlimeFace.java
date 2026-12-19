@@ -616,10 +616,28 @@ public final class SlimeFace {
                 a[13] = 0.62f;
                 a[14] = 0.92f;
                 a[15] = 0f;
-            } else {                         // 醒著：大張嘴
-                a[10] = Math.max(a[10], 2.65f);
-                a[13] = Math.max(a[13], 0.78f);
-                a[15] = Math.max(a[15], 0.72f);
+            } else if (a[10] >= 3.0f) {      // Gordo（常態 FEEDING）／小 Sloomber 吃東西：SR2 Gordo 是 ^ ^ 閉眼＋大大的橫橢圓開口（深紅口腔）
+                a[1] = Math.min(a[1], 0.2f);
+                a[2] = Math.max(a[2], 0.8f);
+                a[8] = 0f;
+                a[10] = 3.2f;
+                a[12] = 0f;
+                a[13] = 1.0f;
+                a[14] = 0.92f;
+                a[15] = Math.min(a[15], 0.3f);
+            } else {                         // 使用者「表情情緒穩定一點」＋SR2 實機：醒著就是睜開的小橢圓眼＋一條置中的小紅弧笑，情緒起伏只微微改嘴
+                a[8] = 0f;
+                a[12] = 0f;
+                a[15] = 0f;
+                if (a[13] > 0.10f) {             // 張嘴的表情（興奮、餓、驚訝…）收成小小的開口
+                    a[10] = Math.min(a[10], 1.45f);
+                    a[13] = Math.min(a[13], 0.45f);
+                    a[14] = Math.min(a[14], 1.10f);
+                    a[21] = 0f;
+                } else {                         // 閉嘴：置中的淺弧
+                    a[10] = 1.55f;
+                    a[11] = Math.max(-0.30f, Math.min(a[11], 0.75f));
+                }
             }
             return FaceParams.of(a);
         }

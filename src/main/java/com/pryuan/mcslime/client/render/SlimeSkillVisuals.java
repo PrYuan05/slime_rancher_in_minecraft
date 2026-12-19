@@ -261,7 +261,7 @@ public final class SlimeSkillVisuals {
     private static void emitTornadoFunnel(PoseStack.Pose pose, VertexConsumer vc, float scale, float animSec,
                                           float env, int light, int overlay) {
         emitSwirlFunnel(pose, vc, 28, 96, 0.04F * scale, 3.0F * scale, 0.50F * scale, 2.30F * scale,
-                0.16F * scale, animSec * 11.0F, 6.0F, 4, 1.6F, 0.12F, env, light, overlay, 2);   // 審核 P2「風帶偏淡像光束」→ 使用者「旋風再白一點」：寬帶（2 次方）、aMax 1.6（中段飽和白）、帶間淡白霧 0.12
+                0.16F * scale, animSec * 11.0F, 6.0F, 6, 1.6F, 0.12F, env, light, overlay, 2);   // 使用者「加到 6 條風帶」（原 4）。審核 P2「風帶偏淡像光束」→ 使用者「旋風再白一點」：寬帶（2 次方）、aMax 1.6（中段飽和白）、帶間淡白霧 0.12
     }
 
     /**

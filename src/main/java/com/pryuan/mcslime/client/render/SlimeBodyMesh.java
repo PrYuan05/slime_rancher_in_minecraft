@@ -312,8 +312,8 @@ public final class SlimeBodyMesh {
         public static final Style LUCKY = new Style(
                 LUCKY_TEX,
                 new float[]{0xEC / 255f, 0xEC / 255f, 0xF4 / 255f},   // 審核 v4：額頭被純白柔光洗成 (254,252,241)，SR2 是灰 (200,200,216)
-                new float[]{0xA8 / 255f, 0xAA / 255f, 0xB0 / 255f},
-                new float[]{0xFF / 255f, 0xE0 / 255f, 0x80 / 255f},
+                new float[]{0xC8 / 255f, 0xD0 / 255f, 0xE0 / 255f},   // 使用者「又 white 又亮」：底緣反光改淡藍白（原 A8AAB0）
+                new float[]{0xE8 / 255f, 0xF0 / 255f, 0xFF / 255f},   // 邊緣光暈改白藍（原金 FFE080）
                 false,
                 1.04f,
                 Shape.STANDARD);

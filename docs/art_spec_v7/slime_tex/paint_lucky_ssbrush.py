@@ -23,9 +23,9 @@ sys.path.insert(0, str(HERE))
 import paint_boom_ssbrush as pb   # noqa: E402  （BodyCanvas、ss、sb）
 
 ss, sb, N, K = pb.ss, pb.sb, pb.N, pb.K
-GREY_LO = np.array([168, 169, 176]) / 255.0
-GREY_HI = np.array([206, 207, 213]) / 255.0
-STRIPE = np.array([146, 147, 160]) / 255.0   # 中灰略帶藍（使用者「條紋要再調整 blend into it」：比身體暗約 45，邊緣柔和融進身體）
+GREY_LO = np.array([210, 214, 224]) / 255.0   # 使用者「又 white 又亮」：SR2 實機近白、陰影微藍
+GREY_HI = np.array([240, 242, 246]) / 255.0
+STRIPE = np.array([194, 198, 210]) / 255.0  # SR2 實機條紋很淡   # 中灰略帶藍（使用者「條紋要再調整 blend into it」：比身體暗約 45，邊緣柔和融進身體）
 C = np.array([0.0, 6.0, 0.0])
 R = 6.0
 

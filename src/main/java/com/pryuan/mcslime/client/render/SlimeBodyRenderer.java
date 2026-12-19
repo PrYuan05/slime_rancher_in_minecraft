@@ -293,7 +293,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
             boolean hasTwin = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasSloomber || hasTwin;
+            boolean hasLuckyGlow = state.species == com.pryuan.mcslime.slime.SlimeSpecies.LUCKY
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.LUCKY;   // 使用者「lucky slime 又 white 又亮」（SR2 實機圖：近白、微微發光）
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasSloomber || hasTwin || hasLuckyGlow;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();

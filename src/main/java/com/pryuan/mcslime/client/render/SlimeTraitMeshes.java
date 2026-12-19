@@ -2006,7 +2006,7 @@ public final class SlimeTraitMeshes {
             {  -173f,  -21f,   -160f,  116f,  3.0f,  2.0f},
             {  -158f,  -22f,   -141f,  120f,  1.5f,  1.1f},
             {  -137f,  -25f,   -129f,  115f,  1.4f,  1.3f},
-            {     0f,  -33f,      3f,  114f,  2.0f,  1.1f},
+            {    38f,  -33f,     41f,  114f,  2.0f,  1.1f},   // 使用者「嘴巴下方的 crystal 向左手邊移動」（原方位 0＝正中）
             {   112f,  -43f,    107f,  133f,  1.9f,  1.7f},
             {   167f,  -49f,    179f,  132f,  1.7f,  1.4f},
             {   -53f,  -51f,    -54f,  139f,  1.6f,  1.1f},
@@ -3252,13 +3252,13 @@ public final class SlimeTraitMeshes {
             float r = (big ? 2.65f : 2.25f) * (0.94f + 0.06f * (float) Math.sin(i * 2.399f));
             float bob = 0.08f * (float) Math.sin(animSec * 1.3f + i * 1.9f);
             float ring = rad * 1.04f;
-            float cy = (big ? 3.7f : 3.3f) + bob;
+            float cy = (big ? 2.5f : 2.2f) + bob;   // r10 雲頂到 7.1 蓋住嘴巴；使用者給的 SR2 模型圖雲頂約在身高 1/3～2/5 → 雲頂約 5.5
             float[] c = {dx * ring, cy, dz * ring};
             float pink = 0.35f + 0.35f * (float) Math.sin(i * 1.3f);
             float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
             float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
             float uvDrift = (animSec * 0.04f + i * 0.19f) % 1.0f;
-            emitSmoothPuff(pose, vc, c, r * 1.05f, r * 1.30f, r * 1.05f, under, top, 0.80f, uvDrift, light, overlay);
+            emitSmoothPuff(pose, vc, c, r * 1.08f, r * 1.12f, r * 1.08f, lerp3(under, SLOOM_BLUE, 0.40f), lerp3(top, SLOOM_CLOUD, 0.45f), 0.58f, uvDrift, light, overlay);   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）
         }
     }
 
@@ -3534,9 +3534,9 @@ public final class SlimeTraitMeshes {
     //  LUCKY — 頭頂立著的錢幣（正面朝前，邊框深金、幣面亮金、凸起的 n 字紋）
     // =========================================================================
 
-    private static final float[] LUCKY_MAIN  = rgb(0xC4C6CC);
-    private static final float[] LUCKY_INNER = rgb(0x9C9EA6);
-    private static final float[] LUCKY_TAIL_BAND = rgb(0x9293A0);   // 和身體條紋（paint_lucky_ssbrush.py）同一個灰
+    private static final float[] LUCKY_MAIN  = rgb(0xEEF0F4);   // 使用者「又 white 又亮」（原 C4C6CC）
+    private static final float[] LUCKY_INNER = rgb(0xD4D8E2);   // 原 9C9EA6
+    private static final float[] LUCKY_TAIL_BAND = rgb(0xC2C6D2);   // 和身體條紋（paint_lucky_ssbrush.py）同一個灰
     private static final float[] COIN_RIM    = rgb(0xE8A21C);
     private static final float[] COIN_FACE   = rgb(0xF6C64E);
     private static final float[] COIN_MARK   = rgb(0xFFE97A);
