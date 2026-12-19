@@ -238,6 +238,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 協調 #6：很多史萊姆時的 FPS／MSPT 量測
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -469,6 +471,8 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
+            tickStagePerfSlimes(mc, server, t);
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -11936,6 +11940,158 @@ public final class StageCaptureHelper {
 
     private static void flkTick(IntegratedServer server, String mode) {
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick " + mode));
+    }
+
+    // 協調 #6「史萊姆太多會卡」量測（MCSLIME_CAPTURE_STAGE=perf_slimes）：平地放和 /mcslime showcase 一樣的
+    // 28 種＋每種的 Largo（配 Pink，Pink 配 Tabby）＋有神殿的 Gordo，全部 NoAI。分四段，每段等 3 秒再量 12 秒：
+    // empty（還沒放）→ noai_facing（看著全部）→ noai_away（轉身背對，史萊姆還在）→ ai_facing（轉回來、打開 AI）。
+    // 每段記 FPS（getFps 每秒一筆）、每幀 CPU 毫秒（getFrameTimeNs 每 tick 一筆，平均／p95）、伺服器 MSPT 和實體數；
+    // 不限幀率、關垂直同步、不因閒置降幀。MCSLIME_PERF_JFR=1 時在 noai_facing 和 ai_facing 各錄一段 JFR（run/perf_<段>.jfr）。
+    private static final String[] PERF_WIN = {"empty", "noai_facing", "noai_away", "ai_facing"};
+    private static final int PERF_T0 = 160, PERF_SETTLE = 60, PERF_LEN = 240;
+    private static final java.util.List<Long> perfFrame = new java.util.ArrayList<>();   // 每一幀和上一幀的間隔（ns），RenderFrameEvent.Pre 記
+    private static volatile boolean perfCollect;
+    private static long perfLastFrame;
+    private static final java.util.List<Integer> perfFps = new java.util.ArrayList<>();
+    private static final java.util.List<Long> perfMspt = new java.util.ArrayList<>();
+    private static jdk.jfr.Recording perfJfr;
+
+    private static void tickStagePerfSlimes(Minecraft mc, IntegratedServer server, int t) {
+        final double gy = groundY;
+        if (t == 18) {
+            mc.options.framerateLimit().set(260);
+            mc.options.enableVsync().set(false);
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            setTime(server, 6000);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+                long now = System.nanoTime();
+                if (perfCollect && perfLastFrame != 0L) perfFrame.add(now - perfLastFrame);
+                perfLastFrame = now;
+            });
+        }
+        if (t == 18 || t == 100) perfCam(server, gy, 180.0F);
+        if (t < PERF_T0) return;
+        int span = PERF_SETTLE + PERF_LEN, w = (t - PERF_T0) / span, ph = (t - PERF_T0) % span;
+        if (w >= PERF_WIN.length) {
+            if (w == PERF_WIN.length && ph == 0) mc.stop();
+            return;
+        }
+        String win = PERF_WIN[w];
+        if (ph == 0) {
+            if ("noai_facing".equals(win)) server.execute(() -> perfSpawnAll(server, gy));
+            if ("ai_facing".equals(win)) {
+                server.execute(() -> {
+                    for (Entity e : server.overworld().getAllEntities())
+                        if (e instanceof BaseSlimeEntity s && !(e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity)) s.setNoAi(false);
+                });
+            }
+        }
+        if (ph == 0 || ph == PERF_SETTLE - 10) perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
+        if (ph == PERF_SETTLE) {
+            perfFrame.clear(); perfFps.clear(); perfMspt.clear();
+            perfCollect = true;
+            if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && (w == 1 || w == 3)) {
+                try {
+                    perfJfr = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"));
+                    perfJfr.start();
+                } catch (Exception ex) {
+                    McSlimeMod.LOGGER.warn("[perf] JFR start failed", ex);
+                    perfJfr = null;
+                }
+            }
+        }
+        if (ph < PERF_SETTLE) return;
+        if ((ph - PERF_SETTLE) % 20 == 19) {
+            perfFps.add(mc.getFps());
+            perfMspt.add(server.getAverageTickTimeNanos());
+        }
+        if (ph == PERF_SETTLE + PERF_LEN / 2) grab(mc, "perf_" + win + ".png");
+        if (ph == span - 1) {
+            perfCollect = false;
+            if (perfJfr != null) {
+                try {
+                    perfJfr.stop();
+                    perfJfr.dump(mc.gameDirectory.toPath().resolve("perf_" + win + ".jfr"));
+                    perfJfr.close();
+                } catch (Exception ex) {
+                    McSlimeMod.LOGGER.warn("[perf] JFR dump failed", ex);
+                }
+                perfJfr = null;
+            }
+            // 每一幀都記（不是每 tick 抽一幀）：真正的 FPS = 幀數 ÷ 秒數 = 1000 ÷ 平均幀時；p95／p99／最長看長尾卡頓
+            long[] fr = perfFrame.stream().mapToLong(Long::longValue).sorted().toArray();
+            double secs = java.util.Arrays.stream(fr).sum() / 1e9;
+            double fpsTrue = secs > 0 ? fr.length / secs : 0;
+            double frMean = fr.length == 0 ? 0 : java.util.Arrays.stream(fr).average().orElse(0) / 1e6;
+            java.util.function.DoubleFunction<String> pct = q -> fr.length == 0 ? "0" : String.format("%.1f", fr[Math.min(fr.length - 1, (int) (fr.length * q))] / 1e6);
+            long over50 = java.util.Arrays.stream(fr).filter(x -> x > 50_000_000L).count();
+            double mspt = perfMspt.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
+            int slimes = mc.level == null ? -1 : (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                    .filter(e -> e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity).count();
+            String cam = mc.player == null ? "?" : String.format("%.1f,%.1f,%.1f yaw %.0f pitch %.0f", mc.player.getX(), mc.player.getY() - gy,
+                    mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
+            McSlimeMod.LOGGER.info("[perf] window={} slimes={} frames={} secs={} fps={} frameMeanMs={} p50={} p95={} p99={} max={} over50ms={} mspt={} cam=({}) fpsPerSecond={}",
+                    win, slimes, fr.length, String.format("%.1f", secs), String.format("%.1f", fpsTrue), String.format("%.2f", frMean),
+                    pct.apply(0.5), pct.apply(0.95), pct.apply(0.99), fr.length == 0 ? "0" : String.format("%.1f", fr[fr.length - 1] / 1e6), over50,
+                    String.format("%.2f", mspt), cam, perfFps);
+        }
+    }
+
+    /** 鏡頭固定在 (0.5, 地面+9, 16) 往下 28°：創造模式、飛行、無重力，不會掉到地上。 */
+    private static void perfCam(IntegratedServer server, double gy, float yaw) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            pl.getAbilities().mayfly = true;
+            pl.getAbilities().flying = true;
+            pl.onUpdateAbilities();
+            pl.setNoGravity(true);
+            pl.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            pl.teleportTo(0.5, gy + 9.0, 16.0);
+            pl.setYRot(yaw);
+            pl.setXRot(28.0F);
+            pl.connection.teleport(0.5, gy + 9.0, 16.0, yaw, 28.0F);
+        });
+    }
+
+    /** 和 /mcslime showcase 同一組：每種一隻、能融合的配一隻 Largo、有神殿的放一隻 Gordo，全部 NoAI、面向鏡頭。 */
+    private static void perfSpawnAll(IntegratedServer server, double gy) {
+        ServerLevel lv = server.overworld();
+        var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+        int n = 0, nl = 0, ng = 0;
+        for (var sp : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
+            var s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
+            if (s != null) perfPlace(lv, s, -6.6 + (n % 7) * 2.2, gy, 4.0 - (n / 7) * 2.2);
+            n++;
+            if (sp.canLargo()) {
+                var lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (lg != null) {
+                    lg.setSpecies(sp);
+                    lg.setSecondarySpecies(sp == P ? com.pryuan.mcslime.slime.SlimeSpecies.TABBY : P);
+                    perfPlace(lv, lg, -7.5 + (nl % 6) * 3.0, gy, -6.0 - (nl / 6) * 3.0);
+                }
+                nl++;
+            }
+            if (server.getStructureTemplateManager().get(McSlimeMod.id("gordo_shrine_" + sp.getId())).isPresent()) {
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp);
+                    g.setFedGoal(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.goalFor(sp));
+                    perfPlace(lv, g, -12.5 + (ng % 6) * 5.0, gy, -20.0 - (ng / 6) * 5.0);
+                }
+                ng++;
+            }
+        }
+        McSlimeMod.LOGGER.info("[perf] spawned {} slimes, {} largos, {} gordos", n, nl, ng);
+    }
+
+    private static void perfPlace(ServerLevel lv, net.minecraft.world.entity.Mob m, double x, double y, double z) {
+        m.setPos(x, y, z);
+        m.setNoAi(true);
+        m.setPersistenceRequired();
+        m.setYRot(0.0F); m.setYBodyRot(0.0F); m.setYHeadRot(0.0F);
+        lv.addFreshEntity(m);
     }
 
     /** Puts the camera for flicker pose {@code pose}, nudge {@code n}: the eye stays put, only the view turns by n × FLK_NUDGE degrees. */

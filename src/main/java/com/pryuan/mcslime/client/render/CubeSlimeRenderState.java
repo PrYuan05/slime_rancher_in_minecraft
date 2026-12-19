@@ -38,6 +38,7 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public SlimeBodyMesh.Params coreParams = null;
     public float bodySquash01 = 0.0F;
     public SlimeBodyMesh.Frame bodyFrame = null;
+    public SlimeBodyMesh.FaceSurface faceSurface = null;   // 每隻一份，臉貼到外殼上的點每幀只算一次
     public SlimeFace.FaceParams faceParams = SlimeFace.Expr.NEUTRAL.params;
     public double faceDistSq = 0.0D;
     public float tarrBiteOpen = 0.0F;
