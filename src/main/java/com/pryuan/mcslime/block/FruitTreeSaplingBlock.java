@@ -67,7 +67,7 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         CUBERRY(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), z(0, 0, 1), x(-1, 3, 0), x(1, 3, 0), y(-1, 4, 0), y(1, 4, 0)),
                 List.of(new Lobe(0, 3.35, 0, 2.4, 2.05, 2.5, 3.5, 2))),
         // a short, thick trunk forking crosswise; a wide dome with a flat underside
-        PHASE_LEMON(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), x(-1, 0, 0), x(1, 0, 0), y(-1, 3, 0), y(1, 3, 0), z(0, 3, 1), z(0, 3, -1)),
+        PHASE_LEMON(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), x(-1, 0, 0), x(1, 0, 0), y(0, 3, 0), x(-1, 3, 0), x(1, 3, 0), z(0, 3, 1), z(0, 3, -1)),
                 List.of(new Lobe(0, 3.7, 0, 2.55, 2.0, 2.65, 2, 3))),
         // a tall straight trunk; a two-tier crown: a wide skirt and a dome on top
         POMEGRANITE(List.of(y(0, 0, 0), y(0, 1, 0), y(0, 2, 0), y(0, 3, 0), y(0, 4, 0), x(-1, 0, 0), x(1, 0, 0), x(-1, 3, 0), z(0, 3, 1)),
