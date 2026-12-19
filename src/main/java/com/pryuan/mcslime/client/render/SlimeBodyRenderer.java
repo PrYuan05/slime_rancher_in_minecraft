@@ -219,11 +219,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     }
 
     /**
-     * 遠處的臉：大塊貼花只切 2×2（近處 4×4），頂點約少 4 倍（協調 #6 史萊姆太多會卡，使用者同意）。
-     * 距離 &gt; 10 格 × 體型（一般史萊姆 10 格、Largo 約 18 格、Gordo 約 30 格）；切粗後每塊最多下陷約 0.01 模型像素，
-     * 小於臉部層距 0.012，上下層不會換位置（FaceLodGeometryTest 檢查）。
+     * 遠處的臉：大塊貼花只切 2×2（近處維持 4×4 原樣），頂點約少 4 倍（協調 #6 史萊姆太多會卡；使用者：近距離原樣、遠距離再改）。
+     * 距離 &gt; 16 格 × 體型；Saber 不切粗（FaceSurface.farAllowed）。切粗後嘴、陰影多陷下去的量在這個距離
+     * 小於 1080p 畫面的 1 個像素，也不會比近處更陷進身體（FaceLodGeometryTest 逐物種檢查）。
      */
-    public static final double FACE_LOD_BLOCKS = 10.0D;
+    public static final double FACE_LOD_BLOCKS = 16.0D;
     /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
     public static int debugFaceLod = -1;
 
