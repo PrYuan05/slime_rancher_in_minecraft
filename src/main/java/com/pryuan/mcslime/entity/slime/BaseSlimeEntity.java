@@ -131,11 +131,16 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public static final byte EVENT_HYPER_CHARGE = 74;
     public static final byte EVENT_HYPER_LAUNCH = 75;
     public static final byte EVENT_HYPER_LAND = 76;
+    /** Boom 快爆炸了（爆炸前 BOOM_CHARGE_TICKS tick 送出）：客戶端裂紋漸亮、閃爍。 */
+    public static final byte EVENT_BOOM_CHARGE = 77;
+    public static final int BOOM_CHARGE_TICKS = 30;
     /** Client-only hook populated by McSlimeClient to start spatial Dervish cyclone audio safely. */
     public static java.util.function.Consumer<BaseSlimeEntity> CLIENT_DERVISH_SOUND = s -> {};
     /** Client-only skill animation countdown timers (ticks remaining; decremented in client tick). */
     public int clientDervishTicks = 0;
     public int clientBoomTicks = 0;
+    public int clientBoomChargeTicks = 0;   // 使用者「只有要爆炸時才會特別亮」：爆炸前倒數
+    public int clientPostBoomTicks = 0;     // 爆炸後：身體焦黑＋大圓眼小 O 嘴（SR2 face_default_postBoom）
     public int clientRockRollTicks = 0;
     public int clientAnglerFlashTicks = 0;
     public int clientTangleVineTicks = 0;
@@ -1036,6 +1041,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (this.level().isClientSide()) {
             if (clientDervishTicks > 0) clientDervishTicks--;
             if (clientBoomTicks > 0) clientBoomTicks--;
+            if (clientBoomChargeTicks > 0) clientBoomChargeTicks--;
+            if (clientPostBoomTicks > 0) clientPostBoomTicks--;
             if (clientRockRollTicks > 0) clientRockRollTicks--;
             if (clientAnglerFlashTicks > 0) clientAnglerFlashTicks--;
             if (clientTangleVineTicks > 0) clientTangleVineTicks--;
@@ -1395,7 +1402,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             CLIENT_DERVISH_SOUND.accept(this);
             return;
         }
-        if (id == EVENT_BOOM_PULSE) { this.clientBoomTicks = 22; return; }
+        if (id == EVENT_BOOM_PULSE) { this.clientBoomTicks = 22; this.clientBoomChargeTicks = 0; this.clientPostBoomTicks = 70; return; }
+        if (id == EVENT_BOOM_CHARGE) { this.clientBoomChargeTicks = BOOM_CHARGE_TICKS; return; }
         if (id == EVENT_ROCK_ROLL) { this.clientRockRollTicks = 22; return; }
         if (id == EVENT_ANGLER_FLASH) { this.clientAnglerFlashTicks = 18; return; }
         if (id == EVENT_TANGLE_VINE) { this.clientTangleVineTicks = 18; return; }

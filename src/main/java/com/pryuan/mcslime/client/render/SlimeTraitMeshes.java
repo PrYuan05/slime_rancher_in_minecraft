@@ -2562,6 +2562,8 @@ public final class SlimeTraitMeshes {
                                               float animSec, float[] ringBase, int light, int overlay) {
         float spin = TRAIT_REST_POSE ? 0f : animSec * 0.5f * (float) (2.0 * Math.PI);
         float tilt = (float) Math.toRadians(20.0), ct = (float) Math.cos(tilt), st = (float) Math.sin(tilt);
+        // 傾斜方向慢慢左右晃（±6°，不往前翹，前緣一直比嘴低）
+        float roll = TRAIT_REST_POSE ? 0f : (float) Math.sin(Math.toRadians(6.0) * Math.sin(animSec * 1.7f));
         // 審核 v4「環太深」：外圈就是 ringBase，內側波浪帶是淡灰紫（Largo 時往主色靠一點），底面只暗一階
         float[] lt = ringBase, dk = mix(DERV_BAND, lighten(ringBase, 0.25f), 0.25f), under = darken(ringBase, 0.86f);
         final int NI = 48;
@@ -2574,7 +2576,12 @@ public final class SlimeTraitMeshes {
             float th = (float) (2 * Math.PI * i / NI);
             float a = th + spin;                       // 環上的位置（跟著自轉）
             float ca = (float) Math.cos(th), sa = (float) Math.sin(th);
-            float yS = DERV_SADDLE * (float) Math.cos(2 * a);
+            // 使用者：「環在他旋轉時會像流固體一樣上下移動」、「不太會被自己的環擋住笑容」：
+            // 拿掉跟著環剛體轉的馬鞍（前緣有時翹高 0.82 擋住嘴），改成沿環一直繞著走的 3 個起伏（液體感），
+            // 起伏在正前方（ca→1）壓小，前緣再往下收一點，所以笑容一直露出來；整片環另外慢慢左右晃（見 dervRingPt 的 roll）
+            float front = Math.max(0f, ca);
+            float yS = (TRAIT_REST_POSE ? 0f : 0.55f * (float) Math.sin(3 * th - animSec * 3.2f) * (1f - 0.75f * front))
+                    - 0.45f * front * front;
             float wave = 8.0f + 0.55f * (float) Math.sin(5 * a);   // 深紫紋的外緣（波浪）
             for (int j = 0; j < NJ; j++) {
                 boolean top = j < NR;
@@ -2582,7 +2589,7 @@ public final class SlimeTraitMeshes {
                 float r = DERV_R_IN + (DERV_R_OUT - DERV_R_IN) * k / (NR - 1f);
                 float ly = yS + (top ? DERV_HALF : -DERV_HALF);
                 float lx = sa * r, lz = -ca * r;       // θ=0 在正前方（−z）
-                P[i][j] = dervRingPt(lx, ly, lz, ct, st, shellP);
+                P[i][j] = dervRingPt(lx, ly, lz, ct, st, shellP, roll);
                 float[] c = r < wave ? dk : lt;
                 if (r < wave && r > wave - 0.6f) c = mix(dk, lt, 0.5f);   // 波浪邊緣柔一點
                 // 使用者：「dervish增加邊緣的陰影」：外緣最後兩圈往暗收（0.88→0.68），貼身體的內緣也暗一點（0.84，像身體擋住的光），
@@ -2591,7 +2598,7 @@ public final class SlimeTraitMeshes {
                 col[i][j] = top ? darken(c, shade) : darken(under, Math.min(1f, shade + 0.06f));
             }
             float rm = (DERV_R_IN + DERV_R_OUT) * 0.5f;
-            C[i] = dervRingPt(sa * rm, yS, -ca * rm, ct, st, shellP);
+            C[i] = dervRingPt(sa * rm, yS, -ca * rm, ct, st, shellP, roll);
         }
         // 環狀網格的 i 是開放軸：最後一列和第一列重疊，接起來。
         // 繞向改成從外面看逆時針（舊的 false 會讓整片環照成暗面）；法線往上偏 0.5，傾斜 20° 的環上下兩面亮度不會差太多
@@ -2599,8 +2606,8 @@ public final class SlimeTraitMeshes {
     }
 
     /** 環的局部座標 → 繞 x 轉 20°（前低後高）→ 放在身體中心（高 6），跟身體變形。 */
-    private static float[] dervRingPt(float lx, float ly, float lz, float ct, float st, SlimeBodyMesh.Params shellP) {
-        float y = ly * ct + lz * st, z = lz * ct - ly * st;   // 前方 lz<0 → y 變低
+    private static float[] dervRingPt(float lx, float ly, float lz, float ct, float st, SlimeBodyMesh.Params shellP, float roll) {
+        float y = ly * ct + lz * st + lx * roll, z = lz * ct - ly * st;   // 前方 lz<0 → y 變低；roll：左右晃
         float[] c = new float[3];
         SlimeBodyMesh.deform(new float[]{0f, 6f, 0f}, shellP, c);
         float[] e = new float[3];
@@ -3313,7 +3320,7 @@ public final class SlimeTraitMeshes {
             float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
             float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
             float uvDrift = (animSec * 0.04f + i * 0.19f) % 1.0f;
-            emitSmoothPuff(pose, vc, c, r * 1.08f * (1f + 0.07f * squash), r * 1.12f * (1f - 0.12f * squash), r * 1.08f * (1f + 0.07f * squash), lerp3(under, SLOOM_BLUE, 0.40f), lerp3(top, SLOOM_CLOUD, 0.45f), 0.70f, uvDrift, light, overlay);   // 使用者「再不透明一點 +20%」：0.58×1.2≈0.70   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）
+            emitSmoothPuff(pose, vc, c, r * 1.08f * (1f + 0.07f * squash), r * 1.12f * (1f - 0.12f * squash), r * 1.08f * (1f + 0.07f * squash), lerp3(SLOOM_CLOUD, SLOOM_BLUE, 0.30f), lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.20f), 0.70f, uvDrift, light, overlay);   // 使用者「再不透明一點 +20%」：0.58×1.2≈0.70   // SR2：上緣奶白粉紫、下緣淡藍紫，不要深紫；使用者「煙再柔一點」：更透（0.80→0.58）   // 使用者「改亮，照 SR2」：雲比身體亮，上奶白帶粉、下淡藍紫（外觀審核：原本雲比身體暗）
         }
     }
 

@@ -26,6 +26,9 @@ import java.util.WeakHashMap;
  * - order 4: Night/Radiant Rim Halo (RenderTypes.eyes(WHITE), depthWrite = false)
  */
 public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer<T, CubeSlimeRenderState> {
+    /** Boom 裂紋發光層（paint_boom_cubemap.py 從 SR2 boomslime_cracks cubemap 投影）。 */
+    static final net.minecraft.resources.Identifier BOOM_CRACK_GLOW_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/boom_slime_cracks_glow.png");
+
     /** Hyper 的眼睛往外推多少格才會在墨鏡鏡片前面（鏡片離身體 0.55，身體在那一帶比靜止球面再凹一點）。 */
     private static final float HYPER_EYE_LIFT = 0.9F;
     /** Hyper 身體法線往上偏的量（1.0：朝下的面也接近側面的亮度）。 */
@@ -145,6 +148,17 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 : java.util.List.of();
         state.skillDervish = entity.clientDervishTicks > 0 ? Math.max(0.0F, entity.clientDervishTicks - partialTick) : 0.0F;
         state.skillBoom = entity.clientBoomTicks > 0 ? Math.max(0.0F, entity.clientBoomTicks - partialTick) : 0.0F;
+        {   // Boom：平常裂紋暗橘不發光；快爆炸時 1.5 秒內漸亮、閃爍；爆炸後焦黑幾秒再恢復
+            float g = 0.0F;
+            if (entity.clientBoomChargeTicks > 0) {
+                float c01 = 1.0F - Math.max(0.0F, entity.clientBoomChargeTicks - partialTick) / com.pryuan.mcslime.entity.slime.BaseSlimeEntity.BOOM_CHARGE_TICKS;
+                float age = entity.tickCount + partialTick;
+                g = (float) Math.pow(c01, 1.6) * (0.70F + 0.30F * Mth.sin(age * (1.6F + 2.4F * c01)));
+            }
+            if (state.skillBoom > 0.01F) g = Math.max(g, state.skillBoom / 22.0F);
+            state.boomGlow = Mth.clamp(g, 0.0F, 1.0F);
+            state.boomChar = entity.clientPostBoomTicks > 0 ? Mth.clamp((entity.clientPostBoomTicks - partialTick) / 30.0F, 0.0F, 1.0F) : 0.0F;
+        }
         state.skillRockRoll = entity.clientRockRollTicks > 0 ? Math.max(0.0F, entity.clientRockRollTicks - partialTick) : 0.0F;
         state.skillAnglerFlash = entity.clientAnglerFlashTicks > 0 ? Math.max(0.0F, entity.clientAnglerFlashTicks - partialTick) : 0.0F;
         state.skillTangleVine = entity.clientTangleVineTicks > 0 ? Math.max(0.0F, entity.clientTangleVineTicks - partialTick) : 0.0F;
@@ -211,6 +225,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.bodyFrame = holder.frame;
 
         SlimeFace.Expr targetExpr = SlimeFace.Expr.from(state.expression);
+        if (entity.clientPostBoomTicks > 0) targetExpr = SlimeFace.Expr.SURPRISED;   // SR2 face_default_postBoom：大圓眼＋小 O 嘴
         if (debugSnapFace) {
             state.faceParams = holder.face.snap(targetExpr, state.bodySquash01);
         } else {
@@ -295,7 +310,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
             boolean hasLuckyGlow = state.species == com.pryuan.mcslime.slime.SlimeSpecies.LUCKY
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.LUCKY;   // 使用者「lucky slime 又 white 又亮」（SR2 實機圖：近白、微微發光）
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasSloomber || hasTwin || hasLuckyGlow;
+            boolean hasGlowingBody = hasPhosphor || hasRad || (hasBoom && state.boomGlow > 0.05F) || hasFire || hasSloomber || hasTwin || hasLuckyGlow;   // Boom 平常不發光（使用者）
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -338,6 +353,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 float puff = 1.0F + 0.24F * Mth.sin(bt * Mth.PI);
                 sxz *= puff;
                 sy *= puff;
+            }
+            if (state.skillDervish > 0.01F) {
+                // Dervish 轉的時候身體被甩扁、邊緣波動（軟的在轉）
+                float dk = Mth.sin((1.0F - Mth.clamp(state.skillDervish / 42.0F, 0.0F, 1.0F)) * Mth.PI);
+                sxz *= 1.0F + dk * (0.11F + 0.04F * Mth.sin(animSec * 14.0F));
+                sy *= 1.0F - dk * (0.13F + 0.03F * Mth.sin(animSec * 14.0F + 1.3F));
             }
             if (state.skillHyperCharge > 0.01F) {
                 // Hyper winding up: squats down lower and lower while it trembles
@@ -415,8 +436,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             float extraRoll = 0.0F;
             if (state.skillDervish > 0.01F) {
                 float dt = 1.0F - Mth.clamp(state.skillDervish / 42.0F, 0.0F, 1.0F);
-                extraYaw += dt * 1440.0F;
-                extraRoll += 12.0F * Mth.sin(dt * Mth.PI);
+                // 使用者「現在的旋轉本體也太僵硬」：慢慢加速、慢慢停（不是等速剛體轉），停下時回彈一下，
+                // 轉的時候身體歪向一邊、歪的方向繞圈（像陀螺晃）
+                float ease = dt - Mth.sin(dt * 2.0F * Mth.PI) / (2.0F * Mth.PI);
+                float spinK = Mth.sin(dt * Mth.PI);
+                extraYaw += ease * 1440.0F + 22.0F * Mth.sin(dt * 3.0F * Mth.PI) * dt * dt;
+                extraRoll += 11.0F * spinK * Mth.cos(animSec * 9.0F);
+                extraPitch += 8.0F * spinK * Mth.sin(animSec * 9.0F);
             }
             if (state.skillTwinHop > 0.01F) {
                 float tt = 1.0F - Mth.clamp(state.skillTwinHop / 16.0F, 0.0F, 1.0F);
@@ -492,6 +518,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         if (hyperBright) SlimeBodyMesh.emitShellLit(pose, vc, frame, bodyLight, overlay, HYPER_BODY_UP);
                         else SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay);
                     });
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomChar > 0.01F) {
+                final float ch = state.boomChar;   // 爆炸後焦黑：外殼外面薄薄一層半透明深色（1.003 倍，不共面）
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay, 0F, 0F, 0F, 1.003F, 0.10F, 0.04F, 0.03F, 0.62F * ch));
+            }
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomGlow > 0.01F) {
+                final float gl = state.boomGlow;   // 裂紋發光層：SR2 cubemap 投影的裂紋（boom_slime_cracks_glow.png），加法、全亮（1.006 倍，不共面）
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.eyes(BOOM_CRACK_GLOW_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, 0F, 0F, 0F, 1.006F, gl, gl, gl, gl));
+            }
             }
             if (mosaicCoat) {
                 // Mosaic 當 Largo 副種族：主種族身體表面貼一層虹彩磁磚花紋（貼著圓滑外殼，主體大小不變）

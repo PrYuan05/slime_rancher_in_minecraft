@@ -45,6 +45,8 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     /** Smooth remaining skill animation ticks (0 = inactive). */
     public float skillDervish = 0.0F;
     public float skillBoom = 0.0F;
+    public float boomGlow = 0.0F;   // Boom 裂紋發光 0..1（爆炸前漸亮＋閃爍、爆炸當下最亮；平常 0）
+    public float boomChar = 0.0F;   // Boom 爆炸後焦黑 0..1
     public float skillRockRoll = 0.0F;
     public float skillAnglerFlash = 0.0F;
     public float skillTangleVine = 0.0F;

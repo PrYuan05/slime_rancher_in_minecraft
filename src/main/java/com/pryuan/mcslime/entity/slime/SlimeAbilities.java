@@ -40,6 +40,8 @@ public final class SlimeAbilities {
         if (s.getSpecies() == SlimeSpecies.FIRE) tickFireLife(s, level);
         if (s.hyperWatchTicks > 0) watchHyper(s, level);
         if (s.hasSpecies(SlimeSpecies.HYPER)) tickHyperLaunch(s, level);
+        if (s.hasSpecies(SlimeSpecies.BOOM) && (s.tickCount + s.getId() * 7 + BaseSlimeEntity.BOOM_CHARGE_TICKS) % 260 == 0)
+            level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_BOOM_CHARGE);   // 爆炸前預警：裂紋漸亮
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
         if (s.hasSpecies(SlimeSpecies.RAD) && every(s, 100)) radGlow(s, level);
         if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && every(s, 10)) crystalPrick(s, level);

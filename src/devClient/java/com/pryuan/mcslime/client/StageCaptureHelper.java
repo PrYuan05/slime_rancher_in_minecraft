@@ -238,6 +238,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
             } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Sloomber asleep, day + night, + Largo + Gordo
+            } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Boom rest → warning glow → blast → charred, day + night
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -476,6 +478,8 @@ public final class StageCaptureHelper {
             tickStageTraitLook(mc, server, t);
         } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
             tickStageSloomberSleep(mc, server, t);
+        } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
+            tickStageBoomCycle(mc, server, t);
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -2538,6 +2542,51 @@ public final class StageCaptureHelper {
     // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
     // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
     // Gordo 等五個角度拍完才生（放在身後 14 格，早生的話正面看得到它從頭頂後面冒出來）。
+    // 材質 session（使用者「boom 一般花紋不會這麼亮，只有要爆炸時才會特別亮」）：MCSLIME_CAPTURE_STAGE=boom_cycle。
+    // 白天、夜晚各一輪：平常（正面、斜前）→ 送出爆炸預警（裂紋漸亮 3 張）→ 爆炸 → 爆炸後焦黑＋大圓眼（3 張）。
+    private static void tickStageBoomCycle(Minecraft mc, IntegratedServer server, int t) {
+        final int T0 = 120, STEP = 170;
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 60) {
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= 2) { if (idx == 2 && ph == 0) mc.stop(); return; }
+        String tod = idx == 0 ? "day" : "night";
+        java.util.function.Consumer<java.util.function.Consumer<BaseSlimeEntity>> withBoom = f -> server.execute(() -> {
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-2, gy - 2, -2, 2, gy + 3, 2))) f.accept(e);
+        });
+        if (ph == 0) {
+            setTime(server, idx == 0 ? 6000 : 18000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.BOOM), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 20) {
+            grab(mc, "boom_" + tod + "_1rest_front.png");
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (ph == 32) {
+            grab(mc, "boom_" + tod + "_2rest_q34.png");
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 40) {
+            withBoom.accept(e -> server.overworld().broadcastEntityEvent(e, BaseSlimeEntity.EVENT_BOOM_CHARGE));
+        } else if (ph == 50 || ph == 60 || ph == 68) {
+            grab(mc, "boom_" + tod + "_3charge_" + (ph - 40) / 10 + ".png");
+        } else if (ph == 70) {
+            withBoom.accept(e -> com.pryuan.mcslime.entity.slime.SlimeAbilities.boomShockwave(e, server.overworld()));
+        } else if (ph == 73) {
+            grab(mc, "boom_" + tod + "_4blast.png");
+        } else if (ph == 92 || ph == 115 || ph == 150) {
+            grab(mc, "boom_" + tod + "_5after_" + (ph == 92 ? 1 : ph == 115 ? 2 : 3) + ".png");
+        }
+    }
+
     // 材質 session（使用者「我想看 sloomber slime 的睡眠樣子」）：MCSLIME_CAPTURE_STAGE=sloomber_sleep。
     // 白天一組、夜晚一組：小 Sloomber 睡著（正面連 3 幀看呼吸、雲、星星／Zz）、斜前、側面、近照，Largo（Sloomber×Pink、Pink×Sloomber）睡著，Gordo。
     private static void tickStageSloomberSleep(Minecraft mc, IntegratedServer server, int t) {
