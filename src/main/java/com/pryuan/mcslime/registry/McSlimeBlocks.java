@@ -934,6 +934,13 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 3, 0));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_FLANGE = BLOCKS.registerBlock("labyrinth_pipe_flange",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 15, 4));   // the sleeve 15 deep: never a full-collision block
+    /** More 2 x 2 pipe fittings (SR2 labyPipeSupport_01, labyPipe01_glassPort, labyPipe01_burst): a clamp over a pipe on the floor, a window in its top, a burst end. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_support",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), 0, 0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipePortBlock> LABYRINTH_PIPE_PORT = BLOCKS.registerBlock("labyrinth_pipe_port",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipePortBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 13.5));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBurstBlock> LABYRINTH_PIPE_BURST = BLOCKS.registerBlock("labyrinth_pipe_burst",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeBurstBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     // SR2's Shadow Plort collector (objLabyShadowPlortCollector): fed Shadow Plorts, it gives its reward once
     public static final DeferredBlock<com.pryuan.mcslime.block.ShadowPlortCollectorBlock> SHADOW_PLORT_COLLECTOR = BLOCKS.registerBlock("shadow_plort_collector",
             p -> new com.pryuan.mcslime.block.ShadowPlortCollectorBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));

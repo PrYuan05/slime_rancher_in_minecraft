@@ -8469,8 +8469,14 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
+        SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
+        SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
+        SHOT_SETS.put("shadow_collector_check", arg -> shadowCollectorCheckShots());   // collector v2: both angles, the seat, far, flicker sweeps
+        SHOT_SETS.put("shadow_collector_v3", arg -> shadowCollectorV3Shots());   // collector review: one per zone, oblique, front, back-left join, base
+        SHOT_SETS.put("collector_gate_gif", arg -> collectorGateGifShots());   // the secret-gate collectors fed and their plort door sinking, frame bursts for a GIF
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
+        SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
     }
 
     /**
@@ -8612,6 +8618,71 @@ public final class StageCaptureHelper {
      * The 2 x 2 pipes' brass fittings (MCSLIME_SHOT_SETS=pipe_fittings): up to three of each kind, each from 6 out on
      * its open side, a little up and aside, at the pipe's centre line, plus one wide view per flanged wall.
      */
+    /**
+     * The brass caps, grates and wall flanges once per kind and direction (MCSLIME_SHOT_SETS=pipe_fit_dirs): from the side
+     * and a little out in front, so the rim's whole round edge shows (coordinator 2026-12-18: the fittings in one direction
+     * had gaps). Named pf_dir_&lt;kind&gt;_&lt;x|y|z&gt;&lt;p|n&gt;.
+     */
+    private static void pipeFittingDirShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5) continue;
+            String dir = "xyz".charAt(f.axis()) + (f.positive() ? "p" : "n");
+            String key = f.kind().name().toLowerCase() + "_" + dir;
+            if (!seen.add(key)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            double[] eye = c.clone();
+            eye[f.axis()] += f.positive() ? 2.2 : -2.2;
+            int aside = f.axis() == 1 ? 0 : (cross[0] == 1 ? cross[1] : cross[0]);
+            eye[aside] += 3.2;
+            if (f.axis() != 1) eye[1] += 0.8; else eye[2] += 1.0;
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add("pf_dir_" + key);
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] pf_dir_{} at {}", key, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The round fittings (round16, 2026-12-18): one cap, grate and wall flange on a level pipe, each from straight in
+     * front, from 45 degrees and from the side, at 2.5 blocks and at 8 (MCSLIME_SHOT_SETS=pipe_round_check).
+     */
+    private static void pipeRoundCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5 || f.axis() == 1) continue;
+            String kind = f.kind().name().toLowerCase();
+            if (!seen.add(kind)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            int ax = f.axis(), side = ax == 0 ? 2 : 0;
+            double out = f.positive() ? 1 : -1;
+            for (double r : new double[]{2.5, 8.0})
+                for (int a : new int[]{0, 45, 90}) {
+                    double[] eye = c.clone();
+                    double t = Math.toRadians(a == 90 ? 80 : a);
+                    eye[ax] += out * r * Math.cos(t);
+                    eye[side] += r * Math.sin(t);
+                    eye[1] += r * 0.15;
+                    shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+                    names.add("prc_" + kind + "_" + a + (r < 5 ? "_near" : "_far"));
+                }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_ROUND] {} at {}", kind, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void pipeFittingShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
@@ -8652,6 +8723,59 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    /**
+     * The 2 x 2 pipes' clamps, windows and burst ends (MCSLIME_SHOT_SETS=pipe_extras): up to three of each, each from
+     * 45 degrees aside and a little above (coordinator: oblique close-ups), plus a clamp and a window square on.
+     */
+    private static void pipeExtraShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var all = com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.cells();
+        java.util.Map<com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind, Integer> made = new java.util.EnumMap<>(com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.class);
+        for (int i = 0; i < all.size(); ) {
+            var k = all.get(i).kind();
+            int size = k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST ? 4 : 8;
+            double[] c = new double[3];
+            for (int j = i; j < i + size && j < all.size(); j++) { c[0] += all.get(j).x() + 0.5; c[1] += all.get(j).y() + 0.5; c[2] += all.get(j).z() + 0.5; }
+            for (int q = 0; q < 3; q++) c[q] /= size;
+            var first = all.get(i);
+            i += size;
+            int n = made.merge(k, 1, Integer::sum);
+            if (n > (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.PORT ? 2 : 3)) continue;
+            int ax = first.axis(), cross = ax == 0 ? 2 : 0;
+            String name = "px_" + k.name().toLowerCase() + "_" + n;
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) c[1] -= 0.5;   // the pipe's centre line, not the clamp's
+            double[] eye = c.clone();
+            switch (k) {
+                case SUPPORT -> { eye[ax] += 3.2; eye[cross] += 3.2; eye[1] += 1.6; }
+                case PORT -> { eye[ax] += 3.0; eye[cross] += 2.4; eye[1] += 3.0; }
+                case BURST -> { eye[ax] += first.positive() ? 2.4 : -2.4; eye[cross] += 1.8; eye[1] += 1.4; }
+            }
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add(name);
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {   // and from the other side, lower
+                double[] o2 = c.clone();
+                o2[ax] += first.positive() ? 2.6 : -2.6; o2[cross] -= 2.0; o2[1] += 0.3;
+                shots.add(lookAt(o2[0], o2[1], o2[2], c[0], c[1], c[2]));
+                names.add(name + "_b");
+            }
+            if (n == 1 && k != com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {
+                double[] sq = c.clone();
+                if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) { sq[ax] += 4.5; sq[1] += 0.3; }
+                else { sq[cross] += 4.0; sq[1] += 1.2; }
+                shots.add(lookAt(sq[0], sq[1], sq[2], c[0], c[1], c[2]));
+                names.add(name + "_square");
+                double[] far = c.clone();   // and from about 9 blocks off along the pipe, to see it still reads as metal
+                far[ax] += 8.0; far[cross] += 3.5; far[1] += 2.0;
+                shots.add(lookAt(far[0], far[1], far[2], c[0], c[1], c[2]));
+                names.add(name + "_far");
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_X] {} at {}", name, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     /** SR2's Shadow Plort collectors (MCSLIME_SHOT_SETS=shadow_collectors): each from in front and from 45 degrees aside. */
     private static void shadowCollectorShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
@@ -8667,6 +8791,121 @@ public final class StageCaptureHelper {
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors, redrawn (MCSLIME_SHOT_SETS=shadow_collector_check, 2026-12-18): each from the left and
+     * the right at 45 degrees, a low close-up of its brick seat's edge, and from 9 blocks off; the first in each zone also
+     * gets two flicker sweeps (user: no block may flicker): three frames 4 degrees apart at a grazing 60-68 degrees, from
+     * 3 blocks and from 8 blocks.
+     */
+    private static void shadowCollectorCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> swept = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "scc_" + c.name();
+            for (int side = -1; side <= 1; side += 2) {
+                shots.add(lookAt(cx + fx * 4.0 + side * lx * 4.0, cy + 1.2, cz + fz * 4.0 + side * lz * 4.0, cx, cy - 0.2, cz));
+                names.add(n + (side < 0 ? "_left" : "_right"));
+            }
+            shots.add(lookAt(cx + fx * 2.9 + lx * 2.9, c.floor() + 1.7, cz + fz * 2.9 + lz * 2.9,
+                    cx + fx * 1.5 + lx * 1.5, c.floor() + 0.9, cz + fz * 1.5 + lz * 1.5));
+            names.add(n + "_seat");
+            shots.add(lookAt(cx + fx * 9.0 + lx * 3.0, cy + 2.5, cz + fz * 9.0 + lz * 3.0, cx, cy, cz));
+            names.add(n + "_far");
+            // where the hood meets the drum (user 2026-12-18): from beside and a little behind, side-on, and from above
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, c.floor() + 2.6, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, c.floor() + 1.6, cz - fz * 0.5));
+            names.add(n + "_backside");
+            shots.add(lookAt(cx + fx * 0.3 - lx * 4.5, c.floor() + 2.0, cz + fz * 0.3 - lz * 4.5, cx, c.floor() + 2.0, cz));
+            names.add(n + "_side");
+            shots.add(lookAt(cx + fx * 1.6 + lx * 0.6, c.floor() + 6.5, cz + fz * 1.6 + lz * 0.6, cx - fx * 0.2, c.floor() + 1.0, cz - fz * 0.2));
+            names.add(n + "_top");
+            if (swept.add(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()))) {
+                for (double r : new double[]{3.0, 8.0})
+                    for (int k = 0; k < 3; k++) {
+                        double a = Math.toRadians(60 + 4 * k);
+                        double ex = cx + r * (fx * Math.cos(a) + lx * Math.sin(a)), ez = cz + r * (fz * Math.cos(a) + lz * Math.sin(a));
+                        shots.add(lookAt(ex, cy + 0.4 + r * 0.12, ez, cx, cy, cz));
+                        names.add(n + "_sweep" + (r < 5 ? "near" : "far") + k);
+                    }
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(),
+                    com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors for review (MCSLIME_SHOT_SETS=shadow_collector_v3, 2026-12-19): the first in each zone,
+     * an oblique close-up, square on, from behind on its left where the hood rises from the drum (user's 6.png), and low
+     * over the floor at its seat. No sweeps, no far views (user: one set of photos, no turning round).
+     */
+    private static void shadowCollectorV3Shots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> done = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z());
+            if (!done.add(zone)) continue;
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5, F = c.floor();
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "sc3_" + c.name();
+            shots.add(lookAt(cx + fx * 3.0 + lx * 3.0, cy + 1.0, cz + fz * 3.0 + lz * 3.0, cx, cy - 0.3, cz));
+            names.add(n + "_oblique");
+            shots.add(lookAt(cx + fx * 5.0, cy + 0.6, cz + fz * 5.0, cx, cy - 0.3, cz));
+            names.add(n + "_front");
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, F + 3.4, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, F + 1.7, cz - fz * 0.5));
+            names.add(n + "_backleft");
+            shots.add(lookAt(cx + fx * 3.2 - lx * 2.0, F + 1.25, cz + fz * 3.2 - lz * 2.0, cx, F + 0.9, cz));
+            names.add(n + "_base");
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(), zone);
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The collectors that open a secret gate (MCSLIME_SHOT_SETS=collector_gate_gif): one camera on the collector and its
+     * plort door, two shots from it. {@code _fill}: the dial lit wedge by wedge (one short of full), a frame per wedge;
+     * {@code _open}: the last plorts in, then a frame every 4 ticks while the door flares and sinks.
+     */
+    private static void collectorGateGifShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (c.door() == 0) continue;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+            double mx = c.x() + 0.5 + lx * 2.0 - fx * 0.5, mz = c.z() + 0.5 + lz * 2.0 - fz * 0.5, F = c.floor();
+            double[] cam = lookAt(mx + fx * 9.0, F + 4.0, mz + fz * 9.0, mx, F + 2.2, mz);
+            shots.add(cam);
+            names.add("cgg_" + c.name() + "_fill");
+            shots.add(cam.clone());
+            names.add("cgg_" + c.name() + "_open");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** Feeds the named collector (cgg_<name>_fill / _open) up to {@code wedges} of 8 lit; logs its state. */
+    private static void collectorGateFeed(net.minecraft.server.MinecraftServer server, String shot, int wedges) {
+        ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+        if (lv == null) return;
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (!shot.equals("cgg_" + c.name() + "_fill") && !shot.equals("cgg_" + c.name() + "_open")) continue;
+            BlockPos p = new BlockPos(c.x(), c.floor() + 2, c.z());
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity be)) {
+                McSlimeMod.LOGGER.info("[CGG] {} no collector at {}", shot, p);
+                return;
+            }
+            int want = wedges >= 8 ? be.getRequiredCount() : Math.min(be.getRequiredCount() - 1, (be.getRequiredCount() * wedges + 7) / 8);
+            if (want > be.getDepositedCount()) be.deposit(lv, want - be.getDepositedCount());
+            McSlimeMod.LOGGER.info("[CGG] {} fed {}/{} state {}", shot, be.getDepositedCount(), be.getRequiredCount(), lv.getBlockState(p));
+            return;
+        }
     }
 
     /** SR2's Hub and Terrarium Shadow doors (MCSLIME_SHOT_SETS=shadow_vaults): the gate, the vault from outside, its room. */
@@ -9349,6 +9588,17 @@ public final class StageCaptureHelper {
         if (local == 360) grab(mc, name + ".png");
         // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
         if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");
+        // collector_gate_gif: _fill lights a wedge every 10 ticks from 290 (frame after each); _open feeds it full at 292, frames every 4
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 290 && local <= 360 && (local - 290) % 10 == 0) {
+            int w = (local - 290) / 10;
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), w));
+        }
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 295 && local <= 375 && (local - 295) % 10 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local == 292)
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), 8));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local >= 286 && local <= 378 && (local - 286) % 4 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
     }
 
     // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a

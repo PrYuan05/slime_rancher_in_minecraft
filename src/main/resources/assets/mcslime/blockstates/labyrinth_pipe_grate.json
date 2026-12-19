@@ -16,10 +16,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=x,part=5,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_xn_5"
+   "model": "mcslime:block/pipe_fitting/grate_zn_6",
+   "y": 270
   },
   "axis=x,part=6,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_xn_6"
+   "model": "mcslime:block/pipe_fitting/grate_zn_10",
+   "y": 270
   },
   "axis=x,part=7,positive=false": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -28,10 +30,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=x,part=9,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_xn_9"
+   "model": "mcslime:block/pipe_fitting/grate_zn_5",
+   "y": 270
   },
   "axis=x,part=10,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_xn_10"
+   "model": "mcslime:block/pipe_fitting/grate_zn_9",
+   "y": 270
   },
   "axis=x,part=11,positive=false": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -64,10 +68,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=x,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_xp_5"
+   "model": "mcslime:block/pipe_fitting/grate_zn_5",
+   "y": 90
   },
   "axis=x,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_xp_6"
+   "model": "mcslime:block/pipe_fitting/grate_zn_9",
+   "y": 90
   },
   "axis=x,part=7,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -76,10 +82,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=x,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_xp_9"
+   "model": "mcslime:block/pipe_fitting/grate_zn_6",
+   "y": 90
   },
   "axis=x,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_xp_10"
+   "model": "mcslime:block/pipe_fitting/grate_zn_10",
+   "y": 90
   },
   "axis=x,part=11,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -112,10 +120,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=y,part=5,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_yn_5"
+   "model": "mcslime:block/pipe_fitting/grate_zn_9",
+   "x": 90
   },
   "axis=y,part=6,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_yn_6"
+   "model": "mcslime:block/pipe_fitting/grate_zn_10",
+   "x": 90
   },
   "axis=y,part=7,positive=false": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -124,10 +134,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=y,part=9,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_yn_9"
+   "model": "mcslime:block/pipe_fitting/grate_zn_5",
+   "x": 90
   },
   "axis=y,part=10,positive=false": {
-   "model": "mcslime:block/pipe_fitting/grate_yn_10"
+   "model": "mcslime:block/pipe_fitting/grate_zn_6",
+   "x": 90
   },
   "axis=y,part=11,positive=false": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -160,10 +172,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=y,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_yp_5"
+   "model": "mcslime:block/pipe_fitting/grate_zn_5",
+   "x": 270
   },
   "axis=y,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_yp_6"
+   "model": "mcslime:block/pipe_fitting/grate_zn_6",
+   "x": 270
   },
   "axis=y,part=7,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -172,10 +186,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=y,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_yp_9"
+   "model": "mcslime:block/pipe_fitting/grate_zn_9",
+   "x": 270
   },
   "axis=y,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_yp_10"
+   "model": "mcslime:block/pipe_fitting/grate_zn_10",
+   "x": 270
   },
   "axis=y,part=11,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -256,10 +272,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=z,part=5,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_zp_5"
+   "model": "mcslime:block/pipe_fitting/grate_zn_6",
+   "y": 180
   },
   "axis=z,part=6,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_zp_6"
+   "model": "mcslime:block/pipe_fitting/grate_zn_5",
+   "y": 180
   },
   "axis=z,part=7,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
@@ -268,10 +286,12 @@
    "model": "mcslime:block/pipe_fitting/empty"
   },
   "axis=z,part=9,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_zp_9"
+   "model": "mcslime:block/pipe_fitting/grate_zn_10",
+   "y": 180
   },
   "axis=z,part=10,positive=true": {
-   "model": "mcslime:block/pipe_fitting/grate_zp_10"
+   "model": "mcslime:block/pipe_fitting/grate_zn_9",
+   "y": 180
   },
   "axis=z,part=11,positive=true": {
    "model": "mcslime:block/pipe_fitting/empty"
