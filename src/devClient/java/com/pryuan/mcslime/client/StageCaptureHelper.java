@@ -254,6 +254,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
+            } else if ("grass_sides".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupGrassSides(server));   // flicker fix: rainbow grass and nutrient soil, all four sides
             } else if ("fruit_trees".equals(CAPTURE_STAGE)
                     || "fruit_roots".equals(CAPTURE_STAGE)) {   /* fruit_roots: the same row, plus each tree's roots before / after */
                 server.execute(() -> setupFruitTrees(server));   // fruit trees in SR2's shape: a row of species and a row of planted gardens
@@ -571,6 +573,8 @@ public final class StageCaptureHelper {
             if (t == 1310) mc.stop();
         } else if ("review_mount".equals(CAPTURE_STAGE)) {
             tickStageMount(mc, server, t);
+        } else if ("grass_sides".equals(CAPTURE_STAGE)) {
+            tickStageGrassSides(mc, server, t);
         } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
             tickStageFruitTrees(mc, server, t);
         } else if ("fruit_roots".equals(CAPTURE_STAGE)) {
@@ -1412,6 +1416,37 @@ public final class StageCaptureHelper {
     }
 
     /** Each tree's foot from low and angled: before (12 north, plain logs), after, after on dipping ground (12 south). */
+    /**
+     * Rainbow grass and nutrient soil from all four sides (user 2026-12-19 「rainbow field那邊的草方塊」 lost its north
+     * side's grass overlay to the flicker fix): a 4 x 2 patch of each, every block standing clear on a stone floor so all
+     * its sides show, the four random grass models among them.
+     */
+    private static void setupGrassSides(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        for (int x = -6; x <= 14; x++) for (int z = -6; z <= 10; z++) for (int dy = -1; dy <= 6; dy++)
+            level.setBlock(new BlockPos(x, groundY + dy, z), dy < 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        for (int i = 0; i < 4; i++) for (int j = 0; j < 2; j++) {
+            level.setBlock(new BlockPos(i * 2, groundY, j * 2), com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState(), 2);
+            level.setBlock(new BlockPos(i * 2, groundY, 6 + j * 2), com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState(), 2);
+        }
+    }
+
+    private static void tickStageGrassSides(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) setTime(server, 6000);
+        if (t < 20) return;
+        int k = (t - 20) / 30, at = (t - 20) % 30;
+        // grass then soil, each from the south, west, north and east, 5 out and a little above
+        String[] side = {"south", "west", "north", "east"};
+        double[][] dir = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+        if (k < 8) {
+            double cx = 3.5, cz = k < 4 ? 1.5 : 7.5, y = groundY + 0.5;
+            double[] d = dir[k % 4];
+            if (at == 0) ftAim(server, cx + d[0] * 6, y + 2.2 - 1.62, cz + d[1] * 6, cx, y, cz);
+            if (at == 26) grab(mc, String.format("grass_sides_%s_%s.png", k < 4 ? "grass" : "soil", side[k % 4]));
+        } else if (k == 8 && at == 0) mc.stop();
+    }
+
     private static void tickStageFruitRoots(Minecraft mc, IntegratedServer server, int t) {
         if (t == 18) setTime(server, 6000);
         if (t < 20) return;
