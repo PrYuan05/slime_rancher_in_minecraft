@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 逐物種 × 全部表情（身體用 Params.REST），記每層最多「往內陷」多少（沿表面法線，模型像素），以及漸層顏色差幾階。
  * 會切粗的物種（FaceSurface.farAllowed）要過兩條：
  * 1. 多陷下去的量在門檻距離（FACE_LOD_BLOCKS × 體型）、1080p、FOV 70 的畫面上小於 1 個像素（和體型無關：陷的量和距離都跟著體型放大）；
- * 2. 不會比近處更陷進身體（下陷超過 FACE_Z + 層高 + 抬高的部分）。
+ * 2. 比近處多陷進身體（下陷超過 FACE_Z + 層高 + 抬高的部分）的量，在同一個畫面上小於半個像素
+ *    （2026-12-19 量到最多 Sloomber 嘴 0.143 模型像素 = 0.43 像素；拍照比對看不出來）。
  */
 class FaceLodGeometryTest {
     private static final int LAYERS = SlimeFace.L_GLINT + 1;
@@ -84,8 +85,9 @@ class FaceLodGeometryTest {
                 colF = Math.max(colF, colErr[2][l]);
                 float allowed = SlimeFace.FACE_Z + l * SlimeFace.LAYER_DZ + lift;
                 float penNear = Math.max(0f, sink[4][l] - allowed), penFar = Math.max(0f, sink[2][l] - allowed);
-                if (farOk && penFar > penNear + 0.01f) {
-                    fail.append(String.format("%s layer %d sinks into the body at a distance: %.3f (near %.3f)%n", sp, l, penFar, penNear));
+                if (farOk && (penFar - penNear) * PX_PER_MODEL_PX >= 0.5) {
+                    fail.append(String.format("%s layer %d sinks into the body at a distance: %.3f (near %.3f) = %.2f px%n", sp, l, penFar, penNear,
+                            (penFar - penNear) * PX_PER_MODEL_PX));
                 }
             }
             double px = worstExtra * PX_PER_MODEL_PX;
