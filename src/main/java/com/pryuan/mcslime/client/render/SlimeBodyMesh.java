@@ -60,7 +60,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER, YOLK }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER, YOLK, GOLD }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -71,7 +71,7 @@ public final class SlimeBodyMesh {
 
         public static final Style PINK = new Style(
                 PINK_TEX,
-                new float[]{0xFF / 255f, 0xE0 / 255f, 0xEC / 255f},
+                new float[]{0xF8 / 255f, 0xA8 / 255f, 0xC8 / 255f},   // 審核 r1 P2「頭頂洗白 25%」：柔光改粉（原 FFE0EC）
                 new float[]{0xFF / 255f, 0xA6 / 255f, 0xC6 / 255f},
                 new float[]{0xFF / 255f, 0x86 / 255f, 0xB4 / 255f},
                 false,
@@ -87,8 +87,8 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style HONEY = new Style(
                 HONEY_TEX,
-                new float[]{0xFF / 255f, 0xF4 / 255f, 0xA8 / 255f},
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x58 / 255f},
+                new float[]{0xFF / 255f, 0xD8 / 255f, 0x90 / 255f},   // 使用者：「照 SR2 的蜂蜜感」：琥珀橘身體 (198,114,30)、邊緣亮金黃 (246,174,30)
+                new float[]{0xF6 / 255f, 0xAE / 255f, 0x1E / 255f},
                 new float[]{0xFF / 255f, 0xD6 / 255f, 0x48 / 255f},
                 true,
                 1.25f,
@@ -103,11 +103,11 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style PUDDLE = new Style(
                 PUDDLE_TEX,
-                new float[]{0x8A / 255f, 0xF2 / 255f, 0xFF / 255f},
-                new float[]{0x4C / 255f, 0xD8 / 255f, 0xFF / 255f},
-                new float[]{0x5C / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0x60 / 255f, 0xC8 / 255f, 0xF0 / 255f},   // 審核 r3「整隻同一個藍、沒有高光」：頂部稍亮＋×1.02 打開小白高光點（gloss 幾乎不增）。審核 r1 中段 S0.36 → 和身體同飽和。使用者「Puddle的柔光也一起修」：柔光層蓋滿整個圓頂（和 Fire 一樣），淡色 9CE4FF 把 SR2 藍 (24,152,200) 洗淡；改成只比身體亮一點的藍
+                new float[]{0x38 / 255f, 0xD8 / 255f, 0xF8 / 255f},   // 底緣反光：SR2 亮邊 (56,216,248)
+                new float[]{0x38 / 255f, 0xC8 / 255f, 0xF8 / 255f},
                 false,
-                1.18f,
+                1.02f,   // 審核 r1：boost >1.01 時柔光用全亮光照＋白高光點，在受光身體上仍是一層淡膜 → 1.00
                 Shape.PUDDLE);
         public static final Style PUDDLE_RADIANT = new Style(
                 PUDDLE_RADIANT_TEX,
@@ -127,19 +127,19 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style ROCK = new Style(
                 ROCK_TEX,
-                new float[]{0xE1 / 255f, 0xEA / 255f, 0xFF / 255f},
+                new float[]{0x7F / 255f, 0x9B / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 E1EAFF ×1.10 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rock 身體 (72,112,192) 往白混 30%
                 new float[]{0x93 / 255f, 0xA9 / 255f, 0xE2 / 255f},
                 new float[]{0x6C / 255f, 0x9C / 255f, 0xFF / 255f},
                 false,
-                1.10f,
+                1.04f,
                 Shape.STANDARD);
         public static final Style PHOSPHOR = new Style(
                 PHOSPHOR_TEX,
-                new float[]{0xE8 / 255f, 0xE9 / 255f, 0xFF / 255f},
+                new float[]{0x8C / 255f, 0x90 / 255f, 0xE8 / 255f},   // 審核 r3「仍 S0.22、頭頂洗白 19%」→ 更藍紫、×1.00。審核 r1 P2「身體偏灰 S0.17，SR2 0.37」：柔光改藍紫（原 E8E9FF ×1.22）
                 new float[]{0xB9 / 255f, 0xBC / 255f, 0xFF / 255f},
                 new float[]{0xF3 / 255f, 0xE2 / 255f, 0xB8 / 255f},
                 false,
-                1.22f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style COTTON = new Style(
                 COTTON_TEX,
@@ -167,15 +167,15 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style FLUTTER = new Style(
                 FLUTTER_TEX,
-                new float[]{0xFF / 255f, 0xEA / 255f, 0xDC / 255f},
+                new float[]{0xEF / 255f, 0x85 / 255f, 0x74 / 255f},   // 使用者「柔光可以留」：柔光原本 FFEADC ×1.14 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Flutter (232,80,56) 往白混 30%（貼圖不動）
                 new float[]{0xFF / 255f, 0xB8 / 255f, 0x6C / 255f},
                 new float[]{0xFF / 255f, 0xB0 / 255f, 0x58 / 255f},
                 false,
-                1.14f,
+                1.06f,
                 Shape.STANDARD);
         public static final Style RINGTAIL = new Style(
                 RINGTAIL_TEX,
-                new float[]{0xFF / 255f, 0xF2 / 255f, 0xEB / 255f},
+                new float[]{0xA8 / 255f, 0x84 / 255f, 0x68 / 255f},   // 使用者「柔光可以留」：柔光原本 FFF2EB ×0.98 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Ringtail (112,72,48) 往白混 30%（貼圖不動）
                 new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
                 new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
                 false,
@@ -183,59 +183,59 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style BOOM = new Style(
                 BOOM_TEX,
-                new float[]{0xFF / 255f, 0xE4 / 255f, 0xB8 / 255f},
-                new float[]{0xFF / 255f, 0xC8 / 255f, 0x58 / 255f},
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x5C / 255f},
+                new float[]{0xF0 / 255f, 0x50 / 255f, 0x5C / 255f},   // 使用者「每隻史萊姆材質都要改到」：SR2 Boom 身體和 Fire 同一個紅 (232,40,48)；柔光改成只亮一點的紅（原本奶油色 FFE4B8 ×1.22 把頂洗成白粉）
+                new float[]{0xC0 / 255f, 0x18 / 255f, 0x30 / 255f},   // 底緣 SR2 暗紅 (192,24,48)
+                new float[]{0xF8 / 255f, 0xD8 / 255f, 0x50 / 255f},   // 光暈照 SR2 裂紋黃 (248,216,80)
                 false,
-                1.22f,
+                1.04f,
                 Shape.STANDARD);
         public static final Style RAD = new Style(
                 RAD_TEX,
-                new float[]{0xD8 / 255f, 0xFF / 255f, 0xDE / 255f},
-                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
-                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                new float[]{0x79 / 255f, 0xB7 / 255f, 0x7E / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 D8FFDE ×1.24 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rad (64,152,72) 往白混 30%
+                new float[]{0x58 / 255f, 0xB0 / 255f, 0x60 / 255f},   // 審核 r2 P2「身體偏淺」：反光改身體綠（原 5AFF9C）
+                new float[]{0x24 / 255f, 0x60 / 255f, 0x30 / 255f},   // 審核 r2 P1「側面、背面還是約 2 倍寬的淡綠圓罩」＝這個加法邊緣光暈（原 5AFF9C）；光暈改由 emitRadAuraShell 負責，這裡只留很淡的綠
                 false,
-                1.24f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style CRYSTAL = new Style(
                 CRYSTAL_TEX,
-                new float[]{0xC8 / 255f, 0xF4 / 255f, 0xFF / 255f},
+                new float[]{0x85 / 255f, 0x79 / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 C8F4FF ×1.26 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Crystal (80,64,192)，晶體仍保留較強光澤 往白混 30%
                 new float[]{0x7A / 255f, 0xB8 / 255f, 0xFF / 255f},
                 new float[]{0x5D / 255f, 0xE4 / 255f, 0xFF / 255f},
                 false,
-                1.26f,
+                1.12f,
                 Shape.STANDARD);
         public static final Style HUNTER = new Style(
                 HUNTER_TEX,
-                new float[]{0xFF / 255f, 0xF3 / 255f, 0xF0 / 255f},
-                new float[]{0xB8 / 255f, 0x8C / 255f, 0x82 / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xD2 / 255f},   // 審核 v4「Hunter 偏紫」：SR2 暖棕 (136,88,72) H15，柔光、反光都往暖棕
+                new float[]{0xB0 / 255f, 0x80 / 255f, 0x64 / 255f},
                 new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
                 false,
                 1.0f,
                 Shape.HUNTER);
         public static final Style FIRE = new Style(
                 FIRE_TEX,
-                new float[]{0xFF / 255f, 0xDF / 255f, 0x90 / 255f},
-                new float[]{0xF7 / 255f, 0x78 / 255f, 0x0D / 255f},
-                new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
+                new float[]{0xE8 / 255f, 0x30 / 255f, 0x3C / 255f},   // 審核 r1 頭頂仍 S0.21 → 和身體同飽和。使用者「先修好 Fire」：SR2 (232,40,48)。實拍量到柔光層幾乎蓋滿整個圓頂（改前被洗成柔光的奶油色 (253,219,164)、上一版的粉紅 (255,190,165)），所以柔光色只比身體亮一點的紅
+                new float[]{0xC0 / 255f, 0x18 / 255f, 0x30 / 255f},   // 底緣 SR2 暗紅 (192,24,48)
+                new float[]{0xF0 / 255f, 0x78 / 255f, 0x08 / 255f},   // 邊緣光暈照 SR2 外圈火焰 (240,120,8)
                 false,
-                1.18f,
+                1.00f,   // 審核 r1：boost >1.01 時柔光用全亮光照＋白高光點，在受光身體上仍是一層淡膜 → 1.00
                 Shape.PUDDLE);   // 使用者確認：Fire 跟 Puddle 一樣是液態水窪
         public static final Style QUANTUM = new Style(
                 QUANTUM_TEX,
-                new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
+                new float[]{0xFA / 255f, 0xD3 / 255f, 0x6E / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 FFF7B8 ×1.22 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Quantum (248,192,48) 往白混 30%
                 new float[]{0xEA / 255f, 0xC4 / 255f, 0x1C / 255f},
                 new float[]{0xFF / 255f, 0xF7 / 255f, 0x72 / 255f},
                 false,
-                1.22f,
+                1.06f,
                 Shape.STANDARD);
         public static final Style DERVISH = new Style(
                 DERVISH_TEX,
-                new float[]{0xF4 / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0xD0 / 255f, 0xA0 / 255f, 0xE4 / 255f},   // 審核 r1 P2「頭頂白高光洗白 26%」：柔光改紫（原 F4DCFF）
                 new float[]{0x8B / 255f, 0x86 / 255f, 0xA9 / 255f},
                 new float[]{0xC9 / 255f, 0x8A / 255f, 0xE0 / 255f},
                 false,
-                1.04f,
+                1.00f,
                 Shape.STANDARD);
         public static final Style TANGLE = new Style(
                 TANGLE_TEX,
@@ -255,19 +255,19 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style SABER = new Style(
                 SABER_TEX,
-                new float[]{0xFF / 255f, 0xF2 / 255f, 0xDF / 255f},
+                new float[]{0xE4 / 255f, 0xB2 / 255f, 0x7A / 255f},   // 暖褐柔光：米白柔光會把額頭洗成 (249,223,187)，SR2 身體是 (200,154,104)
                 new float[]{0x9C / 255f, 0x6F / 255f, 0x44 / 255f},
-                new float[]{0xF4 / 255f, 0xE6 / 255f, 0xCC / 255f},
+                new float[]{0xF0 / 255f, 0xD0 / 255f, 0xA8 / 255f},
                 false,
                 0.96f,
                 Shape.SABER);
         public static final Style YOLKY = new Style(
                 YOLKY_TEX,
                 new float[]{0xF2 / 255f, 0xB2 / 255f, 0x30 / 255f},   // 深金黃的柔光：扁圓頂整片朝上，白色柔光會把蛋黃洗淡
-                new float[]{0xFF / 255f, 0xE6 / 255f, 0x80 / 255f},
-                new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
+                new float[]{0xE0 / 255f, 0xA0 / 255f, 0x20 / 255f},   // 審核 P1「蛋黃被洗淡 31%（S0.40，SR2 0.78）」：反光、光暈改蛋黃同色系（原本 FFE680／奶油 FFF3CB）
+                new float[]{0xF8 / 255f, 0xC8 / 255f, 0x48 / 255f},
                 false,
-                1.14f,
+                1.00f,   // 審核 r2 P1「蛋黃仍 S0.44」：boost >1.01 會用全亮光照＋白高光點
                 Shape.YOLK);   // SR2 SR2_yolky_body：跟 Puddle 同一個扁帽形，圓頂是蛋黃（蛋白裙擺另由 SlimeTraitMeshes 畫）
         public static final Style TWIN = new Style(
                 TWIN_TEX,
@@ -276,27 +276,27 @@ public final class SlimeBodyMesh {
                 new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
                 false,
                 1.10f,
-                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀
+                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀（2026-12-19 再查：SR2 沒有 Twin 專屬身體模型，Twin 用 slime_default，實機也是一般圓頂；圖示的歪水滴只是插畫姿勢）
         public static final Style SLOOMBER = new Style(
                 SLOOMBER_TEX,
-                new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
+                new float[]{0xE4 / 255f, 0xC4 / 255f, 0xFA / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 FAEEFF ×1.08 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Sloomber (216,168,248) 往白混 30%
                 new float[]{0x99 / 255f, 0xB5 / 255f, 0xFF / 255f},
                 new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
                 false,
-                1.08f,
+                1.04f,
                 Shape.SLOOMBER);
         public static final Style SHADOW = new Style(
                 SHADOW_TEX,
-                new float[]{0x44 / 255f, 0x3A / 255f, 0x62 / 255f},
-                new float[]{0x08 / 255f, 0x06 / 255f, 0x10 / 255f},
-                new float[]{0x8C / 255f, 0x7E / 255f, 0xB4 / 255f},
+                new float[]{0x2C / 255f, 0x4C / 255f, 0x70 / 255f},   // 使用者「每隻史萊姆材質都要改到」：SR2 Shadow 是深海軍藍 (22,48,80)、底部 (16,32,48)，不是藍紫；柔光照身體色亮一點
+                new float[]{0x08 / 255f, 0x10 / 255f, 0x1C / 255f},
+                new float[]{0x68 / 255f, 0x70 / 255f, 0x80 / 255f},   // 光暈照 SR2 外圍灰煙 (104,112,128)
                 false,
                 1.10f,
                 Shape.STANDARD);
         public static final Style HYPER = new Style(
                 HYPER_TEX,
-                new float[]{0xFF / 255f, 0xB0 / 255f, 0x40 / 255f},
-                new float[]{0xE8 / 255f, 0x5E / 255f, 0x10 / 255f},
+                new float[]{0xFF / 255f, 0x9A / 255f, 0x62 / 255f},   // 審核第三輪：身體改紅橘 (253,76,42)，柔光偏暖橘、地面反光紅橘
+                new float[]{0xFF / 255f, 0x6A / 255f, 0x34 / 255f},
                 new float[]{0xFF / 255f, 0xEE / 255f, 0x60 / 255f},
                 false,
                 1.12f,
@@ -308,10 +308,10 @@ public final class SlimeBodyMesh {
                 new float[]{0xFF / 255f, 0xE0 / 255f, 0x70 / 255f},
                 false,
                 1.35f,
-                Shape.STANDARD);
+                Shape.GOLD);
         public static final Style LUCKY = new Style(
                 LUCKY_TEX,
-                new float[]{0xFF / 255f, 0xFF / 255f, 0xFF / 255f},
+                new float[]{0xEC / 255f, 0xEC / 255f, 0xF4 / 255f},   // 審核 v4：額頭被純白柔光洗成 (254,252,241)，SR2 是灰 (200,200,216)
                 new float[]{0xA8 / 255f, 0xAA / 255f, 0xB0 / 255f},
                 new float[]{0xFF / 255f, 0xE0 / 255f, 0x80 / 255f},
                 false,
@@ -519,7 +519,7 @@ public final class SlimeBodyMesh {
                     shape == Shape.YOLK ? YOLK_CORE_PROFILE : PUDDLE_CORE_PROFILE, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER || shape == Shape.GOLD) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -546,22 +546,71 @@ public final class SlimeBodyMesh {
 
     /**
      * Partner 新增：在標準果凍變形之後再套體型輪廓（h 用變形前的高度算，動畫照常）。
-     * - SABER（SR2 劍齒，海象般的圓頂）：底部外攤到 1.22×、往上收窄到 0.92×（頂部保持圓），整體矮 12%；
+     * - SABER（SR2 slime_saber，洋蔥形）：和一般身體一樣高、前後一樣長，只有左右兩側在高 2～9 往外鼓，
+     *   高 5 最寬（一般身體的 1.30 倍，SR2 寬 15.3）；斜 45° 只鼓一點（1.08 倍）。
      *   正面下半（嘴巴一帶）往前鼓出最多 1.4 px 的口吻，劍齒掛在口吻上。
+     * - GOLD（SR2 slime_gold，整隻水滴形）：先照 GOLD_K 放射比例表把頭頂、後上半顆頭撐出去（頭頂從正面看變尖），
+     *   再從頭頂後方（仰角 62°）拉出往後的細尖，尖端在往後 9.3、高 13.2。
      * - SLOOMBER（SR2 夢境，鐘形水母圓頂）：上半拉高 1.12×、頂部圓潤微收（0.90×）、下緣略張（1.06×）。
      * - TWIN（SR2 雙子，蛋形／淚滴）：高 1.12×、上半收窄到 0.80×，頭頂往觀看者左邊（+x）歪 1.2 px。
      */
+    /** Gold 水滴尖：拉的中心（靜止身體表面、頭頂後方仰角 62°）和尖端（往後 = +z）。 */
+    static final float[] GOLD_DRIP_A = {0f, 6f + 6f * (float) Math.sin(Math.toRadians(62)), 6f * (float) Math.cos(Math.toRadians(62))};
+    static final float[] GOLD_DRIP_T = {0f, 13.2f, 9.3f};
+    static final float GOLD_DRIP_SIGMA = 1.6f;
+    /**
+     * Gold 對一般身體的放射比例：從身體中心 (0,6,0) 往各方向，SR2 slime_gold 的半徑 ÷ SR2 slime_default 的半徑
+     * （從 SR2 模型量的，只存比例）。列＝仰角 20°..90°（每 5°，20° 以下都是 1），行＝方位 0°（臉前）..180°（正後方），每 10°。
+     * 正後方那一行在仰角 ≤45° 是細尖本身（SR2 1.83），這裡改用旁邊那行，細尖交給 GOLD_DRIP 拉。
+     */
+    static final float[][] GOLD_K = {
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f},   // 20°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f},   // 25°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.02f, 1.03f, 1.02f, 1.02f, 1.02f},   // 30°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.03f, 1.04f, 1.06f, 1.07f, 1.07f},   // 35°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.02f, 1.03f, 1.05f, 1.07f, 1.09f, 1.09f},   // 40°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.02f, 1.03f, 1.05f, 1.07f, 1.11f, 1.15f, 1.15f},   // 45°
+            {0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.02f, 1.02f, 1.03f, 1.04f, 1.06f, 1.10f, 1.16f, 1.42f, 1.53f},   // 50°
+            {0.99f, 0.99f, 0.99f, 0.99f, 1.00f, 1.00f, 1.00f, 1.01f, 1.01f, 1.01f, 1.03f, 1.03f, 1.04f, 1.06f, 1.08f, 1.11f, 1.21f, 1.37f, 1.46f},   // 55°
+            {0.99f, 0.99f, 0.99f, 1.00f, 0.99f, 0.99f, 1.00f, 1.02f, 1.02f, 1.02f, 1.04f, 1.05f, 1.06f, 1.09f, 1.12f, 1.16f, 1.25f, 1.32f, 1.39f},   // 60°
+            {1.00f, 1.00f, 1.00f, 1.00f, 0.99f, 0.99f, 1.01f, 1.02f, 1.03f, 1.02f, 1.04f, 1.06f, 1.08f, 1.10f, 1.13f, 1.18f, 1.23f, 1.28f, 1.32f},   // 65°
+            {1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.01f, 1.02f, 1.02f, 1.03f, 1.05f, 1.07f, 1.08f, 1.10f, 1.12f, 1.15f, 1.19f, 1.22f, 1.25f},   // 70°
+            {1.01f, 1.01f, 1.01f, 1.02f, 1.02f, 1.02f, 1.03f, 1.03f, 1.03f, 1.03f, 1.05f, 1.07f, 1.09f, 1.11f, 1.13f, 1.14f, 1.16f, 1.18f, 1.20f},   // 75°
+            {1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.04f, 1.05f, 1.05f, 1.05f, 1.06f, 1.07f, 1.09f, 1.10f, 1.11f, 1.13f, 1.14f, 1.15f, 1.16f},   // 80°
+            {1.07f, 1.07f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.07f, 1.07f, 1.08f, 1.09f, 1.09f, 1.10f, 1.11f, 1.11f, 1.12f, 1.12f},   // 85°
+            {1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f, 1.08f},   // 90°
+    };
+    /** 靜止身體上的拉伸中心被 GOLD_K 撐出去之後的位置（拉伸量從這裡算，尖端才會剛好落在 GOLD_DRIP_T）。 */
+    static final float[] GOLD_DRIP_AS;
+    static {
+        float k = goldK(GOLD_DRIP_A[0], GOLD_DRIP_A[1] - 6f, GOLD_DRIP_A[2]), hm = 1f / (1f + VOL * SAG0);
+        GOLD_DRIP_AS = new float[]{0f, 6f * hm + (GOLD_DRIP_A[1] - 6f) * hm * k, GOLD_DRIP_A[2] * k};
+    }
+
+    /** GOLD_K 雙線性內插；(dx,dy,dz) 是靜止頂點相對身體中心 (0,6,0) 的方向（臉朝 −z）。 */
+    static float goldK(float dx, float dy, float dz) {
+        float el = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        if (el <= 20f) return 1f;
+        float az = (float) Math.toDegrees(Math.atan2(Math.abs(dx), -dz));
+        float fi = (el - 20f) / 5f, fj = az / 10f;
+        int i0 = Math.min((int) fi, GOLD_K.length - 2), j0 = Math.min((int) fj, GOLD_K[0].length - 2);
+        float ti = Math.min(1f, fi - i0), tj = Math.min(1f, fj - j0);
+        return GOLD_K[i0][j0] * (1 - ti) * (1 - tj) + GOLD_K[i0 + 1][j0] * ti * (1 - tj)
+                + GOLD_K[i0][j0 + 1] * (1 - ti) * tj + GOLD_K[i0 + 1][j0 + 1] * ti * tj;
+    }
+
     static void reshape(float[] p0, Shape shape, float[] out) {
         for (int i = 0; i < p0.length; i += 3) {
             float h = clamp(p0[i + 1] / BODY_H, 0, 1);
             float x = out[i], y = out[i + 1], z = out[i + 2];
             if (shape == Shape.SABER) {
-                float s = 1.22f - 0.30f * smoothstep(0.05f, 0.75f, h);    // 下寬上窄，但頂部保持圓頂（不要尖成飯糰）
-                x *= s; z *= s; y *= 0.88f;
-                float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
-                float band = smoothstep(0.0f, 0.34f, h) * (1f - smoothstep(0.50f, 0.70f, h)); // 下緣坡度放緩，嘴不會落到凸起底下
-                float mid = 1f - smoothstep(2.0f, 5.4f, Math.abs(p0[i]));
-                z -= 1.9f * front * band * mid;                                     // 口吻從身體捏出來（使用者：嘴型稍微突出）
+                // 側邊鼓起：以高 5（h≈0.42）為中心，越朝正側面鼓越多
+                float dh = h - 0.42f;
+                float g = 0.30f * (float) Math.exp(-dh * dh / (2f * 0.14f * 0.14f));
+                float rx2 = p0[i] * p0[i], rz2 = p0[i + 2] * p0[i + 2];
+                float side = rx2 + rz2 > 1e-4f ? rx2 / (rx2 + rz2) : 0f;
+                x *= 1f + g * side * (float) Math.sqrt(side);
+                // 吻部不在這裡捏（身體網格太粗）：改由 saberMuzzle 高度場＋SlimeTraitMeshes 的細網格臉面做
             } else if (shape == Shape.HUNTER) {
                 // 獵手：嘴巴一帶從身體輕輕捏出一個小口鼻（不是另外黏上的球）
                 float front = smoothstep(0f, -4f, p0[i + 2]);
@@ -574,6 +623,19 @@ public final class SlimeBodyMesh {
                 x *= sc; z *= sc;
                 float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
                 y = y * 0.96f + 0.45f * hood * (1f - rr);
+            } else if (shape == Shape.GOLD) {
+                // 1. 整隻水滴形：照 SR2 量的放射比例，從身體中心把頭頂、後上半顆頭撐出去
+                float k = goldK(p0[i], p0[i + 1] - 6f, p0[i + 2]);
+                if (k != 1f) {
+                    float cy = 6f * y / Math.max(p0[i + 1], 1e-3f);   // 這個頂點所在高度縮放後的身體中心
+                    x *= k; z *= k; y = cy + (y - cy) * k;
+                }
+                // 2. 細尖：以頭頂後方（仰角 62°）為中心的一塊，照高斯權重拉到尖端 (0, 13.2, 9.3)
+                float ax = p0[i], ay = p0[i + 1] - GOLD_DRIP_A[1], az = p0[i + 2] - GOLD_DRIP_A[2];
+                float d2 = ax * ax + (ay / 0.8f) * (ay / 0.8f) + az * az;
+                float w = (float) Math.exp(-d2 / (2f * GOLD_DRIP_SIGMA * GOLD_DRIP_SIGMA));
+                y += w * (GOLD_DRIP_T[1] - GOLD_DRIP_AS[1]);
+                z += w * (GOLD_DRIP_T[2] - GOLD_DRIP_AS[2]);
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;
@@ -823,6 +885,144 @@ public final class SlimeBodyMesh {
         emit(pose, vc, SHELL, f.spos, f.snrm, light, overlay, 1f);
     }
 
+    /**
+     * 同 emitCore／emitShell，但送給遊戲打光的法線往上偏 upBias（Hyper：SR2 全身亮度 ≥ 0.98，下半不能被方向打光壓暗；
+     * 顏色明暗交給貼圖的上下漸層）。
+     */
+    public static void emitCoreLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
+        emit(pose, vc, CORE, f.cpos, upNormals(f.cnrm, upBias), light, overlay, 1f);
+    }
+
+    public static void emitShellLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
+        emit(pose, vc, SHELL, f.spos, upNormals(f.snrm, upBias), light, overlay, 1f);
+    }
+
+    private static float[] upNormals(float[] nrm, float upBias) {
+        float[] o = new float[nrm.length];
+        for (int i = 0; i < nrm.length; i += 3) {
+            float x = nrm[i], y = nrm[i + 1] + upBias, z = nrm[i + 2];
+            float l = (float) Math.sqrt(x * x + y * y + z * z);
+            if (l < 1e-5f) { o[i + 1] = 1f; continue; }
+            o[i] = x / l; o[i + 1] = y / l; o[i + 2] = z / l;
+        }
+        return o;
+    }
+
+    /**
+     * Gold 液態金的顏色，照使用者給的 SR2 Gold 圖由上往下量（外觀審核 2026-12-18，身體高度百分比的中位數）：
+     * 頂 15–30% (253,254,208)、30–45% (253,252,158)、45–60% (252,226,81)、60–75% (249,200,29)、75–90% (240,124,16)、
+     * 底 90–100% (232,196,69) 是地面反光。GOLD_UY 是每一色對應的「法線在鏡頭畫面裡朝上的量」。
+     */
+    static final float[] GOLD_UY = {0.80f, 0.50f, 0.20f, -0.12f, -0.45f, -0.78f, -1.0f};
+    static final float[][] GOLD_RAMP = {
+            {253 / 255f, 254 / 255f, 212 / 255f}, {253 / 255f, 252 / 255f, 160 / 255f}, {252 / 255f, 226 / 255f, 81 / 255f},
+            {249 / 255f, 200 / 255f, 29 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f}, {240 / 255f, 124 / 255f, 16 / 255f},
+            {232 / 255f, 196 / 255f, 69 / 255f}};
+    static final float[] GOLD_SPEC = {0xFF / 255f, 0xFE / 255f, 0xEC / 255f};
+    /** 下半流動條紋：深琥珀（SR2 圖嘴巴以下的深色紋）和夾在中間的亮黃反光。 */
+    static final float[] GOLD_STREAK_DARK = {0x8C / 255f, 0x34 / 255f, 0x08 / 255f}, GOLD_STREAK_LIT = {0xFF / 255f, 0xD8 / 255f, 0x52 / 255f};
+
+    /** 依 GOLD_UY／GOLD_RAMP 內插。 */
+    static void goldRamp(float uy, float[] out) {
+        if (uy >= GOLD_UY[0]) { System.arraycopy(GOLD_RAMP[0], 0, out, 0, 3); return; }
+        for (int i = 1; i < GOLD_UY.length; i++)
+            if (uy >= GOLD_UY[i]) { mix3(GOLD_RAMP[i - 1], GOLD_RAMP[i], (GOLD_UY[i - 1] - uy) / (GOLD_UY[i - 1] - GOLD_UY[i]), out); return; }
+        System.arraycopy(GOLD_RAMP[GOLD_RAMP.length - 1], 0, out, 0, 3);
+    }
+
+    /**
+     * Gold 的身體（使用者：「GOLD要做成不透明的金屬金」）：RenderTypes.entityCutout(WHITE)，不透明，不畫內核和果凍光澤。
+     * 顏色在這裡算（不用 SR2 的 gold_sphere 貼圖）：依法線在「鏡頭畫面」裡朝上或朝下取 GOLD_RAMP
+     * （頭頂淡檸檬黃 → 臉的高度飽和黃 → 下半亮橘 → 最底地面反光），頭頂左上一個小白色高光。
+     * 水滴尖（頭頂後方）整條照上半身的亮黃走，下側朝下的法線不算成橘色。
+     * 使用者：「讓黃金稍微流動」——顏色帶跟著時間慢慢起伏，下半最明顯（SR2 圖下半的流動斑紋），頭頂只動一點點。
+     * 法線一律送「朝上」，遊戲的方向打光就不會再疊一次暗面。
+     * @param cam 身體座標裡指向鏡頭的單位向量（MosaicGlass.toCamLocal）
+     * @param time 秒（流動用）
+     */
+    public static void emitGoldMetal(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float[] cam, float time) {
+        float vx = cam[0], vy = cam[1], vz = cam[2];
+        float upx = -vx * vy, upy = 1f - vy * vy, upz = -vz * vy;            // 鏡頭畫面的「上」
+        float ul = (float) Math.sqrt(upx * upx + upy * upy + upz * upz);
+        if (ul < 1e-4f) { upx = 0f; upy = 0f; upz = 1f; } else { upx /= ul; upy /= ul; upz /= ul; }
+        float lx = -vz, lz = vx;                                             // 鏡頭畫面的「左」（V × 上，水平）
+        float ll = (float) Math.sqrt(lx * lx + lz * lz);
+        if (ll > 1e-4f) { lx /= ll; lz /= ll; }
+        float[] H = norm(vx + 0.75f * upx + 0.35f * lx, vy + 0.75f * upy, vz + 0.75f * upz + 0.35f * lz);   // 高光的法線：頭頂左上
+        float[] H2 = norm(vx - 0.55f * upx - 0.6f * lx, vy - 0.55f * upy, vz - 0.55f * upz - 0.6f * lz);    // 第二個反光：右下（SR2 圖下半右邊的亮點）
+        float[] ctx = {vx, vy, vz, upx, upy, upz, H[0], H[1], H[2], H2[0], H2[1], H2[2], time};
+        // 身體網格每格約 11°，條紋和高光在這麼粗的格子上會變成鋸齒三角形：每格切成 GOLD_SUB×GOLD_SUB 小格，每個小格點各算一次顏色
+        final int S = GOLD_SUB;
+        float[] gp = new float[(S + 1) * (S + 1) * 6];
+        float[] c = new float[3];
+        for (int q = 0; q < SHELL.quadCount(); q++) {
+            int i0 = SHELL.quads[q * 4] * 3, i1 = SHELL.quads[q * 4 + 1] * 3, i2 = SHELL.quads[q * 4 + 2] * 3, i3 = SHELL.quads[q * 4 + 3] * 3;
+            for (int b = 0; b <= S; b++)
+                for (int a = 0; a <= S; a++) {
+                    float s0 = (float) a / S, t0 = (float) b / S;
+                    float w0 = (1 - s0) * (1 - t0), w1 = s0 * (1 - t0), w2 = s0 * t0, w3 = (1 - s0) * t0;
+                    int o = (b * (S + 1) + a) * 6;
+                    for (int j = 0; j < 3; j++) {
+                        gp[o + j] = w0 * f.spos[i0 + j] + w1 * f.spos[i1 + j] + w2 * f.spos[i2 + j] + w3 * f.spos[i3 + j];
+                        gp[o + 3 + j] = w0 * f.snrm[i0 + j] + w1 * f.snrm[i1 + j] + w2 * f.snrm[i2 + j] + w3 * f.snrm[i3 + j];
+                    }
+                    float nl = (float) Math.sqrt(gp[o + 3] * gp[o + 3] + gp[o + 4] * gp[o + 4] + gp[o + 5] * gp[o + 5]);
+                    if (nl > 1e-5f) { gp[o + 3] /= nl; gp[o + 4] /= nl; gp[o + 5] /= nl; }
+                }
+            float[] gc = new float[(S + 1) * (S + 1) * 3];
+            for (int g = 0; g < (S + 1) * (S + 1); g++) {
+                goldColor(gp, g * 6, ctx, c);
+                gc[g * 3] = c[0]; gc[g * 3 + 1] = c[1]; gc[g * 3 + 2] = c[2];
+            }
+            for (int b = 0; b < S; b++)
+                for (int a = 0; a < S; a++) {
+                    int[] corner = {b * (S + 1) + a, b * (S + 1) + a + 1, (b + 1) * (S + 1) + a + 1, (b + 1) * (S + 1) + a};
+                    for (int g : corner)
+                        vc.addVertex(pose, gp[g * 6], gp[g * 6 + 1], gp[g * 6 + 2])
+                          .setColor(gc[g * 3], gc[g * 3 + 1], gc[g * 3 + 2], 1f)
+                          .setUv(0.5f, 0.5f)
+                          .setOverlay(overlay)
+                          .setLight(light)
+                          .setNormal(pose, 0f, 1f, 0f);
+                }
+        }
+    }
+
+    /** Gold 身體每一格切幾份（顏色在小格點上算，條紋、高光才不會被粗網格切成鋸齒）。 */
+    static final int GOLD_SUB = 4;
+
+    /** 一個表面點的 Gold 顏色。g[o..o+2] 位置、g[o+3..o+5] 法線；ctx = 鏡頭方向、鏡頭畫面的上、兩個高光法線、時間。 */
+    static void goldColor(float[] g, int o, float[] ctx, float[] c) {
+        float px = g[o], py = g[o + 1], pz = g[o + 2], nx = g[o + 3], ny = g[o + 4], nz = g[o + 5];
+        float vx = ctx[0], vy = ctx[1], vz = ctx[2], upx = ctx[3], upy = ctx[4], upz = ctx[5], time = ctx[12];
+        float uy0 = nx * upx + ny * upy + nz * upz;
+        // 水滴尖：頭頂後上方那一塊（往後 z>1、高 y>7）整條當上半身，連尖根下面朝下的那一片也算
+        float tip = smoothstep(7.0f, 9.0f, py) * smoothstep(1.0f, 3.5f, pz);
+        float uy = uy0 + (Math.max(uy0, 0.35f) - uy0) * tip;
+        // 流動（使用者：「讓黃金稍微流動」）：沿身體往下慢慢流的彎曲條紋，把顏色帶上下推（下半推得多）
+        float warp = 0.55f * (float) Math.sin(0.9f * px + 0.7f * pz + 0.6f * time) + 0.45f * (float) Math.sin(1.3f * pz - 0.8f * px - 0.45f * time);
+        float flow = (float) Math.sin(1.15f * py + 1.6f * warp + 1.1f * time);
+        float lower = 1f - smoothstep(-0.1f, 0.5f, uy);
+        uy += (0.05f + 0.15f * lower) * flow * (1f - tip);
+        goldRamp(uy, c);
+        // 使用者：「還是缺漏一點深色部分 光澤感不夠」——SR2 圖嘴巴以下有跟著流的深琥珀條紋，旁邊夾亮黃反光
+        float low = smoothstep(-0.02f, -0.32f, uy0) * (1f - tip);
+        mix3(c, GOLD_STREAK_DARK, 0.82f * low * smoothstep(-0.35f, -0.85f, flow), c);
+        mix3(c, GOLD_STREAK_LIT, 0.55f * low * smoothstep(0.55f, 0.95f, flow), c);
+        // 下緣輪廓那一圈是地面反光 (232,196,69)（SR2 圖最下面那一圈偏黃）：側對鏡頭、又在下半的地方
+        float ndv = Math.max(0f, nx * vx + ny * vy + nz * vz);
+        mix3(c, GOLD_RAMP[GOLD_RAMP.length - 1], 0.85f * smoothstep(0.35f, 0.8f, 1f - ndv) * smoothstep(0.05f, -0.35f, uy0), c);
+        // 光澤：頭頂左上一個銳利白點＋外圍一圈柔光，右下一個小反光
+        float hd = Math.max(0f, nx * ctx[6] + ny * ctx[7] + nz * ctx[8]);
+        float hd2 = Math.max(0f, nx * ctx[9] + ny * ctx[10] + nz * ctx[11]);
+        float spec = Math.min(1f, (float) Math.pow(hd, 160) + 0.38f * (float) Math.pow(hd, 14) + 0.55f * (float) Math.pow(hd2, 90));
+        mix3(c, GOLD_SPEC, spec, c);
+    }
+
+    static void mix3(float[] a, float[] b, float t, float[] out) {
+        for (int j = 0; j < 3; j++) out[j] = a[j] + (b[j] - a[j]) * t;
+    }
+
     /** 量子史萊姆專用：平移縮放的同網格半透明殘影複製（取代舊版方塊殘影）。 */
     public static void emitShellOffset(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                        float dx, float dy, float dz, float scale, float r, float g, float b, float alpha) {
@@ -1032,10 +1232,11 @@ public final class SlimeBodyMesh {
         // 蜂巢冠色彩跟隨主體底色（蜂蜜本體維持淺暖焦糖色；粉紅蜂蜜 Largo 呈現柔粉蜂巢；閃光蜂蜜呈現淡紫蜂巢！）
         float[] colRim, colTop, colSide, colEdge;
         if (baseRgb == null) {
-            colRim  = new float[]{0xB8 / 255f, 0x7C / 255f, 0x40 / 255f};
-            colTop  = new float[]{0x9A / 255f, 0x62 / 255f, 0x2C / 255f};
-            colSide = new float[]{0x84 / 255f, 0x50 / 255f, 0x22 / 255f};
-            colEdge = new float[]{0x6E / 255f, 0x40 / 255f, 0x1A / 255f};
+            // SR2 圖示的蜂巢 (150,90,54)、暗面 (114,66,30)（舊的 (188,126,64) 太淺）
+            colRim  = new float[]{0xAE / 255f, 0x6C / 255f, 0x42 / 255f};
+            colTop  = new float[]{0x96 / 255f, 0x5A / 255f, 0x36 / 255f};
+            colSide = new float[]{0x82 / 255f, 0x4C / 255f, 0x28 / 255f};
+            colEdge = new float[]{0x72 / 255f, 0x42 / 255f, 0x1E / 255f};
         } else {
             colRim  = new float[]{clamp(baseRgb[0] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[1] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[2] * 0.78f + 0.22f, 0, 1)};
             colTop  = new float[]{clamp(baseRgb[0] * 0.94f, 0, 1),         clamp(baseRgb[1] * 0.94f, 0, 1),         clamp(baseRgb[2] * 0.94f, 0, 1)};
@@ -1418,6 +1619,75 @@ public final class SlimeBodyMesh {
     }
 
     public static void facePoint(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
+        facePointRaw(fx, fy, shape == Shape.SABER ? dz + saberMuzzle(fx, fy, null) : dz, bp, shape, out);
+    }
+
+    // ---- Saber 吻部（平滑重做）：量 SR2 slime_saber 正面比背面（鏡射）多凸出的量，擬合成平滑解析曲面 ------------
+    // 量到的形狀：一道倒 V 拱形上唇（中間最高 fy 2.1，兩邊往下到 |fx| 2.5 的 fy 0.8），唇的上方往額頭緩緩隆起、
+    // 兩邊犬齒上方的唇袋最厚（|fx| 2.5～3.5 約 0.79），唇緣底下往嘴巴收回去。擬合誤差 rms 0.035（模型像素），
+    // 沒有 SR2 低面數的折面凹坑。劍齒另外畫（SlimeTraitMeshes.SABER_TUSK_LINE），從唇袋底下長出來。
+    /** 上唇下緣的高度（fy）：倒 V（尖端圓角 0.25）＋兩側往外微微翹回。 */
+    public static float saberLipEdge(float ax) {
+        float k = (ax - 1.5f) / 0.326f;
+        float soft = k > 20f ? k : (float) Math.log1p(Math.exp(k));
+        return 2.132f - 0.681f * ((float) Math.sqrt(ax * ax + 0.0625f) - 0.25f) + 0.0642f * soft;
+    }
+
+    /** Saber 吻部凸出量（fx、fy 和 facePoint 一樣）。info 可為 null：[0] 深棕臉斑、[1] 眉斑（0～1）。 */
+    public static float saberMuzzle(float fx, float fy, float[] info) {
+        float ax = Math.abs(fx);
+        float e = saberLipEdge(ax);
+        float top = 4.753f - 0.104f * ax * ax;
+        float amp = (0.553f + 0.232f * smoothstep(0.919f, 2.519f, ax))
+                * (1f - smoothstep(3.257f, 6.257f, ax)) * (1f - smoothstep(4.7f, 5.5f, ax));
+        float h;
+        if (fy >= e) {
+            h = amp * smoothstep(0f, 1f, (top - fy) / Math.max(top - e, 0.3f));
+        } else {
+            float d = (e - fy) / 0.551f;
+            h = amp * (float) Math.exp(-d * d);
+        }
+        if (info != null) {
+            info[0] = saberPatch(fx, fy);
+            info[1] = saberBrow(fx, fy);
+        }
+        return h;
+    }
+
+    /** 臉部貼花用的點：有 Saber 吻部時（Saber 本體，或 Saber 當 Largo 另一半）貼花疊在吻部臉面（+0.06）上面，
+     *  不然 Largo 的眼睛會被吻部臉面蓋住。 */
+    public static void decalPoint(float fx, float fy, float dz, Params bp, Shape shape, boolean saberFace, float[] out) {
+        facePointRaw(fx, fy, saberFace || shape == Shape.SABER ? dz + saberMuzzle(fx, fy, null) + 0.06f : dz, bp, shape, out);
+    }
+
+    /** SR2 臉斑（body_stripes_saber 的深棕區，量成臉座標）：上半是橢圓（中心 fy 0.3、半寬 4.15、往上 3.8），
+     *  下緣收在唇袋底（fy −0.8），再接兩根劍齒中間往下的下巴（超橢圓 n 2.5，中心 fy −1.2、半寬 2.2、往下 2.0；
+     *  上半段延伸到劍齒底下，和 SR2 一樣臉斑墊在劍齒後面，牙和下巴之間不露出身體色）。 */
+    public static float saberPatch(float fx, float fy) {
+        float ux = Math.abs(fx) / 4.15f, dy = fy - 0.3f;
+        float r1;
+        if (dy >= 0f) {
+            float vy = dy / 3.8f;
+            r1 = (float) Math.sqrt(ux * ux + vy * vy);
+        } else {
+            float vy = -dy / 1.1f;
+            r1 = (float) Math.cbrt(ux * ux * ux + vy * vy * vy);
+        }
+        float cx = Math.abs(fx) / 2.2f, cy = Math.abs(fy + 1.2f) / 2.0f;
+        float r2 = (float) Math.pow(Math.pow(cx, 2.5) + Math.pow(cy, 2.5), 0.4);
+        return Math.max(1f - smoothstep(0.97f, 1.03f, r1), 1f - smoothstep(0.95f, 1.05f, r2));
+    }
+
+    /** SR2 兩顆圓眉斑：中心 (±2.2, 3.62)，半寬 0.53、半高 0.34。 */
+    public static float saberBrow(float fx, float fy) {
+        float u = (Math.abs(fx) - 2.2f) / 0.55f, v = (fy - 3.62f) / 0.36f;
+        return 1f - smoothstep(0.82f, 1.12f, (float) Math.sqrt(u * u + v * v));
+    }
+
+    static int clampI(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    /** facePoint 但不加 Saber 吻部（劍齒用：牙根埋在唇鞘底下）。 */
+    public static void facePointRaw(float fx, float fy, float dz, Params bp, Shape shape, float[] out) {
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
         // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
         boolean flat = shape == Shape.PUDDLE || shape == Shape.YOLK;

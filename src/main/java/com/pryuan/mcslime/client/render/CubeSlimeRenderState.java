@@ -48,6 +48,10 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float skillRockRoll = 0.0F;
     public float skillAnglerFlash = 0.0F;
     public float skillTangleVine = 0.0F;
+    /** Tangle 藤蔓抓取：長出來的比例（0 = 沒有）、根和尖端（相對史萊姆位置，世界方向）、纏繞半徑。 */
+    public float tangleGrow = 0.0F, tangleWrapR = 0.25F;
+    public boolean tangleWrap = false;
+    public final float[] tangleRoot = new float[3], tangleTip = new float[3];
     public float skillTabbyWiggle = 0.0F;
     public float skillSaberRoar = 0.0F;
     public float skillTwinHop = 0.0F;

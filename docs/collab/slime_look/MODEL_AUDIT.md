@@ -21,15 +21,15 @@
 | 4 | Batty | 耳朵、翅膀、身體 | LF_bat_ears / LF_bat_wing_L,R / LF_bat_body | 照模型重做（身體長出的圓錐耳、葉形翼膜、身體不再縮小；翅膀位置照骨架推測） |
 | 5 | Flutter | 觸角 | LF_flutter_antennae | 照圖示（翅膀已在 #182 照模型） |
 | 6 | Phosphor | 翅膀（一般、Exotic） | LF_phosphor_normal_wing_l,r / exotic_wing | 照圖示；觸角沒找到模型（不確定） |
-| 7 | Saber | 身體、劍齒 | slime_saber、LF_bat_saber_body | 照圖示 |
+| 7 | Saber | 身體、劍齒 | slime_saber、LF_bat_saber_body | 照模型重做（洋蔥形身體、拿掉壓矮；劍齒照身體模型上的扁平刀片牙） |
 | 8 | Sloomber | 雲朵 | SR2_sloomber_cloud | 照圖示 |
 | 9 | Yolky | 身體（蛋白、蛋黃）、臉 | SR2_yolky_body / face | 照模型重做（跟 Puddle 同扁帽形） |
-| 10 | Lucky | 金幣 | luckycat_coin | 照圖示；貓耳沿用舊的 Tabby 耳朵 |
-| 11 | Hyper | 墨鏡 | SR2_hyper_shades | 照圖示 |
-| 12 | Dervish | 旋轉環 | dervishRing | 照圖示 |
+| 10 | Lucky | 金幣 | luckycat_coin | 金幣照模型縮小、往後仰 20°；貓耳沿用舊的 Tabby 耳朵 |
+| 11 | Hyper | 墨鏡 | SR2_hyper_shades | 照模型重做（包覆式深褐不透明墨鏡、左鏡片白色反光） |
+| 12 | Dervish | 旋轉環 | dervishRing | 照模型重做（內徑 6、外徑 10.15 的馬鞍形環，前低後高 20°，靠身體一圈波浪深紫紋） |
 | 13 | Mosaic | 身體磁磚 | mosaic_LOD0、mosaicGordo | 照圖示 |
 | 14 | Puddle | 身體 | slime_puddle | 照模型重做中（Fire 共用體型） |
-| 15 | Tangle | 頭頂花 | tangleFlower、tangle_bud_small/large | 照圖示 |
+| 15 | Tangle | 頭頂花 | tangleFlower、tangle_bud_small/large | 照模型重做（三層各 6 片的攤平黃花、深綠花萼） |
 | 16 | 所有 Gordo | 身體、各物種飾件 | slime_gordo、LF_gordo_*、mosaicGordo、slime_gordo_saber | 照圖示 |
 
 ## 三、沒找到物種專屬模型（照圖示和實機截圖，暫不重修）
@@ -38,6 +38,8 @@ Pink（只有 slime_default 身體）、Boom、Rad、Fire、Honey（只找到 Ba
 這幾隻之後再找一次（可能藏在別的名字或貼圖裡），找不到就照實機截圖。
 
 更正（審核 session 指出）：Crystal（crystals_spine_LOD0）、Rock（rocks_spine_LOD0）、Gold（slime_gold，頭頂後方水滴尖）其實有模型。
+
+Gold：照 `slime_gold` 在頭頂後方拉出水滴尖（頂 13.2、往後 9.3）。
 Crystal、Rock 由審核 session 做（PR #178）；Gold 的水滴尖會動到身體形狀，由材質 session 做。
 
 逐隻的差距與尺寸以 `docs/collab/slime_look/review/REVIEW.md` 為準；建議順序：Flutter → Puddle → Yolky → Angler → Batty → 其餘。

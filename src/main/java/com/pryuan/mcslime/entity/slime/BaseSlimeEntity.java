@@ -111,6 +111,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Which mod fruit / veggie is in the pod (index into SlimeAbilities.TANGLE_FRUITS / TANGLE_VEGGIES). */
     private static final EntityDataAccessor<Integer> DATA_TANGLE_POD =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    /** Tangle 藤蔓抓取中的目標實體 id（-1 = 沒有）。客戶端用它畫從目標底下長出來的藤蔓。 */
+    private static final EntityDataAccessor<Integer> DATA_TANGLE_GRAB =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     /** Largo gone feral (SR2): growls, lunges at ranchers, only food calms it down. */
     private static final EntityDataAccessor<Boolean> DATA_FERAL =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -136,6 +139,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientRockRollTicks = 0;
     public int clientAnglerFlashTicks = 0;
     public int clientTangleVineTicks = 0;
+    /** Tangle 藤蔓抓取（伺服器）：進行到第幾 tick、搬運要幾 tick、冷卻、藤蔓的根（目標原本站的地面）。 */
+    public int tangleGrabT = 0, tangleCarryTicks = 0, tangleGrabCooldown = 0;
+    @Nullable public Vec3 tangleGrabRoot = null, tangleGrabLastSet = null;
+    /** Tangle 藤蔓抓取（客戶端）：目前畫的目標、從開始過了幾 tick、收回剩幾 tick、根和最後的藤蔓尖。 */
+    public int clientTangleGrabId = -1, clientTangleGrabTicks = 0, clientTangleRetract = 0;
+    @Nullable public Vec3 clientTangleRoot = null, clientTangleLastTip = null;
     public int clientTabbyWiggleTicks = 0;
     public int clientSaberRoarTicks = 0;
     public int clientTwinHopTicks = 0;
@@ -412,6 +421,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_PETRIFY_PROG, 0);
         builder.define(DATA_TANGLE_BUD, 0);
         builder.define(DATA_TANGLE_POD, 0);
+        builder.define(DATA_TANGLE_GRAB, -1);
         builder.define(DATA_FERAL, false);
     }
 
@@ -426,6 +436,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         entityData.set(DATA_TANGLE_BUD, k);
     }
     public int getTanglePod() { return entityData.get(DATA_TANGLE_POD); }
+    public int getTangleGrab() { return entityData.get(DATA_TANGLE_GRAB); }
+
+    /** Tangle 被移除或卸載時放開抓著的目標。 */
+    @Override
+    public void onRemoval(Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && getTangleGrab() >= 0) SlimeAbilities.tangleDrop(this);
+        super.onRemoval(reason);
+    }
+    public void setTangleGrab(int id) { entityData.set(DATA_TANGLE_GRAB, id); }
 
     /** The mod item growing in the pod, or EMPTY for no pod / a chick pod. */
     public ItemStack getTanglePodItem() {
@@ -1020,6 +1039,25 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (clientRockRollTicks > 0) clientRockRollTicks--;
             if (clientAnglerFlashTicks > 0) clientAnglerFlashTicks--;
             if (clientTangleVineTicks > 0) clientTangleVineTicks--;
+            {   // Tangle 藤蔓：記下目標開始被抓時站的位置（藤蔓的根），抓完後藤蔓縮回地面
+                int g = getTangleGrab();
+                if (g >= 0) {
+                    if (g != clientTangleGrabId) {
+                        Entity tg = this.level().getEntity(g);
+                        clientTangleGrabId = g;
+                        clientTangleGrabTicks = 0;
+                        clientTangleRoot = tg != null ? tg.position() : null;
+                        clientTangleLastTip = clientTangleRoot;
+                    }
+                    clientTangleGrabTicks++;
+                    clientTangleRetract = 0;
+                } else if (clientTangleGrabId >= 0) {
+                    clientTangleGrabId = -1;
+                    clientTangleRetract = SlimeAbilities.TANGLE_RETRACT;
+                } else if (clientTangleRetract > 0) {
+                    clientTangleRetract--;
+                }
+            }
             if (clientTabbyWiggleTicks > 0) clientTabbyWiggleTicks--;
             if (clientSaberRoarTicks > 0) clientSaberRoarTicks--;
             if (clientTwinHopTicks > 0) clientTwinHopTicks--;
@@ -1454,7 +1492,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         // Seek & eat nearby SR2 food or plorts (Honey plort aroma attracts from 8 blocks!)
-        if (eatCooldown <= 0 && this.tickCount % 10 == 0) {
+        // (not while a Tangle vine is carrying something to it: it waits for the vine instead of chasing and biting)
+        if (eatCooldown <= 0 && this.tickCount % 10 == 0 && getTangleGrab() < 0) {
             AABB searchBox = getBoundingBox().inflate(8.0D);
             List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, searchBox);
             ItemEntity bestTarget = null;
