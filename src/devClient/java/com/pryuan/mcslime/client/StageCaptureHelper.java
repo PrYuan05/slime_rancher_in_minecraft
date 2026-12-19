@@ -68,6 +68,7 @@ public final class StageCaptureHelper {
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
@@ -172,6 +173,7 @@ public final class StageCaptureHelper {
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -517,6 +519,8 @@ public final class StageCaptureHelper {
             tickStageFruitGrowth(mc, server, t);   // fruit trees growing a stage, smoothly, with the GPU grass on
         } else if ("crop_sway_distance".equals(CAPTURE_STAGE)) {
             tickStageCropSwayDistance(mc, server, t);   // crops sway near the camera and stand still far off
+        } else if ("grass_wall".equals(CAPTURE_STAGE)) {
+            tickStageGrassWall(mc, server, t);   // GPU grass beside raised blocks (playtest 12/19: 草出問題了)
         } else if ("plant_sway".equals(CAPTURE_STAGE)) {
             tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
@@ -10704,6 +10708,72 @@ public final class StageCaptureHelper {
             gbFpsN = 0;
         }
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
+    }
+
+    // ---- 凸起方塊旁的 GPU 草（MCSLIME_CAPTURE_STAGE=grass_wall，使用者 12/19 試玩：草出問題了）：平地西半原版草地、東半彩虹草地，
+    // 每格種原版矮草／蕨（西）或彩虹矮草（東），中間一排 1 格高的凸起方塊（原版草方塊、泥土、彩虹草方塊交錯），幾株原版高草；
+    // 近拍（像使用者截圖）、中景、斜上俯視各一張。
+    private static BlockPos gwSpot;
+
+    private static void tickStageGrassWall(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.renderDistance().set(8);
+            System.setProperty("mcslime.grassBlades", "1");
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                for (String c : new String[]{"gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule random_tick_speed 0"})
+                    server.getCommands().performPrefixedCommand(src, c);
+                ServerLevel level = server.overworld();
+                int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, -40);
+                BlockPos g = new BlockPos(0, gy - 1, -40);
+                gwSpot = g;
+                var vGrass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+                var rGrass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+                var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, dx < 0 ? vGrass : rGrass, 2);
+                    for (int dy = 1; dy <= 3; dy++) level.setBlock(q.below(dy), dirt, 2);
+                    for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+                }
+                net.minecraft.world.level.block.state.BlockState[] raised = {vGrass, dirt, rGrass};
+                for (int dx = -9; dx <= 9; dx++) {   // the raised row at dz = 0, a gap every fourth block
+                    if (Math.floorMod(dx, 4) == 3) continue;
+                    level.setBlock(g.offset(dx, 1, 0), raised[Math.floorMod(dx, 3)], 2);
+                }
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos up = g.offset(dx, 1, dz);
+                    if (!level.getBlockState(up).isAir()) continue;
+                    long h = (dx * 73856093L) ^ (dz * 19349663L);
+                    if (dx < 0) {
+                        if (Math.floorMod(h, 9) == 0) {
+                            level.setBlock(up, net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState(), 2);
+                            level.setBlock(up.above(), net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                        } else level.setBlock(up, (Math.floorMod(h, 5) == 0 ? net.minecraft.world.level.block.Blocks.FERN : net.minecraft.world.level.block.Blocks.SHORT_GRASS).defaultBlockState(), 2);
+                    } else if (Math.floorMod(h, 2) == 0) level.setBlock(up, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_SHORT_GRASS.get().defaultBlockState(), 2);
+                }
+                McSlimeMod.LOGGER.info("[GrassWall] lawn at {}", g);
+            });
+            return;
+        }
+        if (t < 200 || gwSpot == null) return;
+        double fx = gwSpot.getX() + 0.5, fy = gwSpot.getY() + 1.0, fz = gwSpot.getZ() + 0.5;
+        // (eye, target, name): close like the playtest shot, both lawns; a mid view; an oblique from above
+        double[][] cam = {
+                {fx - 4.5, fy + 1.4, fz + 2.6, fx - 2.0, fy + 0.4, fz},
+                {fx + 3.5, fy + 1.4, fz + 2.6, fx + 6.0, fy + 0.4, fz},
+                {fx - 1.0, fy + 3.0, fz + 9.0, fx - 1.0, fy + 0.5, fz},
+                {fx - 4.5, fy + 5.5, fz - 4.0, fx - 1.0, fy + 0.5, fz + 1.0}};
+        String[] name = {"close_vanilla", "close_rainbow", "mid", "above"};
+        int k = (t - 200) / 80, at = (t - 200) % 80;
+        if (k < cam.length) {
+            if (at == 0) rfrAim(server, cam[k][0], cam[k][1], cam[k][2], cam[k][3], cam[k][4], cam[k][5]);
+            if (at == 74) grab(mc, "grass_wall_" + String.format("%02d", k + 1) + "_" + name[k] + ".png");
+            return;
+        }
+        if (k == cam.length && at == 10) mc.stop();
     }
 
     // ---- 作物擺動距離（MCSLIME_CAPTURE_STAGE=crop_sway_distance）：GPU 草開著，在平地上種一塊 13 x 13 的成熟作物田，
