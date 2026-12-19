@@ -32,6 +32,7 @@ for pat in sys.argv[2:]:
                 if hit: break
             if not hit: break
             k, n = hit; e = r['elements'][k]; d = [-c * 0.5 for c in n]
+            if any(not -16 <= e[key][i] + d[i] <= 32 for key in ('from', 'to') for i in range(3)): moved[k] = MAXMOVE; continue
             for key in ('from', 'to'): e[key] = [round(e[key][i] + d[i], 4) for i in range(3)]
             if 'rotation' in e: e['rotation']['origin'] = [round(e['rotation']['origin'][i] + d[i], 4) for i in range(3)]
             moved[k] = moved.get(k, 0) + 1; changed = True

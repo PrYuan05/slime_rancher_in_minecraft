@@ -22,6 +22,7 @@ for pat in sys.argv[2:]:
                         dv = [c * step for c in n]
                         for k in ('from', 'to'): e[k] = [round(e[k][i] + dv[i], 4) for i in range(3)]
                         if 'rotation' in e: e['rotation']['origin'] = [round(e['rotation']['origin'][i] + dv[i], 4) for i in range(3)]
+                        if any(not -16 <= e[key][i] <= 32 for key in ('from', 'to') for i in range(3)): continue
                         nb = count(m, t)
                         if len(nb) < len(bad) and (best is None or len(nb) < len(best[1])): best = (t, nb)
                     if best and not best[1]: break

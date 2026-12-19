@@ -21,7 +21,16 @@ import org.junit.jupiter.api.Test;
  * Stems and twigs added for that (named "twig" / "neck") never lie in the plane of another face (no flicker).
  */
 class FruitJoinsLeavesTest {
-    private static final Path MODELS = Path.of("src/main/resources/assets/mcslime/models/block");
+    private static final Path MODELS = findProjectRoot().resolve("src/main/resources/assets/mcslime/models/block");
+
+    private static Path findProjectRoot() {
+        Path cur = Path.of("").toAbsolutePath();
+        while (cur != null) {
+            if (Files.exists(cur.resolve("build.gradle"))) return cur;
+            cur = cur.getParent();
+        }
+        return Path.of("").toAbsolutePath();
+    }
 
     private record Box(double[] from, double[] to, boolean rotated, String name) {}
 
