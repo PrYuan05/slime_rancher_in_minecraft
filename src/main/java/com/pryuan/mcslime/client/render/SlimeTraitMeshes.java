@@ -463,7 +463,7 @@ public final class SlimeTraitMeshes {
         // 3c. Sloomber 身上的四角星閃光（使用者「Sloomber 身上也要有星星閃光」；SR2 實機：白色 ✦ 散在身體上半，慢慢亮起再淡掉）。
         //     面向鏡頭的十字星，離殼 0.35 px、背向鏡頭的不畫；order 16 在臉之後，不擋臉（臉部區域不放星）。
         if (hasSloomber) {
-            geo(collector.order(16), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(16), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),   // r13 半透明白星被打光壓成灰色 → 改加法，永遠是亮白
                     (pose, vc) -> emitSloomberStars(pose, vc, shellP, animSec, camLocal));
         }
 
@@ -1989,7 +1989,7 @@ public final class SlimeTraitMeshes {
                         new float[]{c[0] + bx * w, c[1] + by * w, c[2] + bz * w},
                         new float[]{c[0] + ax * r, c[1] + ay * r, c[2] + az * r},
                         new float[]{c[0] - bx * w, c[1] - by * w, c[2] - bz * w},
-                        white, a, full, OverlayTexture.NO_OVERLAY);
+                        new float[]{white[0] * a, white[1] * a, white[2] * a}, a, full, OverlayTexture.NO_OVERLAY);   // 加法：亮度直接乘進顏色
             }
         }
     }
