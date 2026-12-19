@@ -260,7 +260,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
-            } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
+            } else if ("fruit_trees".equals(CAPTURE_STAGE)
+                    || "fruit_roots".equals(CAPTURE_STAGE)) {   /* fruit_roots: the same row, plus each tree's roots before / after */
                 server.execute(() -> setupFruitTrees(server));   // fruit trees in SR2's shape: a row of species and a row of planted gardens
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioGarden(server));
@@ -584,6 +585,8 @@ public final class StageCaptureHelper {
             tickStageMount(mc, server, t);
         } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
             tickStageFruitTrees(mc, server, t);
+        } else if ("fruit_roots".equals(CAPTURE_STAGE)) {
+            tickStageFruitRoots(mc, server, t);
         } else if ("review_garden".equals(CAPTURE_STAGE)) {
             tickStageGarden(mc, server, t);
         } else if ("review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -1357,18 +1360,40 @@ public final class StageCaptureHelper {
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         var cmd = server.getCommands();
         var src = server.createCommandSourceStack().withSuppressedOutput();
-        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (FT_OZ - 12) + " 64 " + (groundY - 1) + " " + (GARDEN_OZ + 14) + " minecraft:grass_block");
-        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (FT_OZ - 12) + " 64 " + (groundY + 12) + " " + (GARDEN_OZ + 14) + " minecraft:air");
+        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (FT_OZ - 18) + " 64 " + (groundY - 1) + " " + (GARDEN_OZ + 14) + " minecraft:grass_block");
+        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (FT_OZ - 18) + " 64 " + (groundY + 12) + " " + (GARDEN_OZ + 14) + " minecraft:air");
         com.pryuan.mcslime.block.FruitTreeSaplingBlock[] saps = {
                 com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MINT_MANGO_SAPLING.get(),
                 com.pryuan.mcslime.registry.McSlimeBlocks.CUBERRY_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PHASE_LEMON_SAPLING.get(),
                 com.pryuan.mcslime.registry.McSlimeBlocks.POMEGRANITE_SAPLING.get(), com.pryuan.mcslime.registry.McSlimeBlocks.PRICKLE_PEAR_SAPLING.get(),
                 com.pryuan.mcslime.registry.McSlimeBlocks.POLARICHERRY_SAPLING.get()};
         FT_SHOTS.clear();
+        if ("fruit_roots".equals(CAPTURE_STAGE))   // each tree's own patch of grass, cleared above (a fill of the whole row is too big)
+            for (int i = 0; i < saps.length; i++) for (int row = -1; row <= 1; row++)
+                for (int dx = -4; dx <= 4; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = -2; dy <= 9; dy++)
+                    level.setBlock(new BlockPos(i * 8 + dx, groundY + dy, FT_OZ + row * 12 + dz),
+                            dy < 0 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         for (int i = 0; i < saps.length; i++) {   // the row, 8 apart
             BlockPos p = new BlockPos(i * 8, groundY, FT_OZ);
-            saps[i].growTree(level, p, level.getRandom());
+            saps[i].growTree(level, p, "fruit_roots".equals(CAPTURE_STAGE) ? net.minecraft.util.RandomSource.create(i) : level.getRandom());
             FT_SHOTS.add(new double[]{p.getX() + 0.5, p.getY(), p.getZ() + 0.5});
+            if ("fruit_roots".equals(CAPTURE_STAGE)) {
+                // the same tree 12 further north, its roots set back to plain lying logs (as they were before the fix)
+                BlockPos q = p.north(12);
+                saps[i].growTree(level, q, net.minecraft.util.RandomSource.create(i));
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    var st = level.getBlockState(q.relative(d));
+                    if (st.hasProperty(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT))
+                        level.setBlock(q.relative(d), st.setValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT, com.pryuan.mcslime.block.FruitTreeLogBlock.Root.NONE), 2);
+                }
+                // and one more of each where the ground dips away round the trunk (roots must still reach the ground)
+                BlockPos w = p.south(12);
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    level.setBlock(w.below().relative(d), Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(w.below().relative(d).relative(d), Blocks.AIR.defaultBlockState(), 2);
+                }
+                saps[i].growTree(level, w, net.minecraft.util.RandomSource.create(i));
+            }
         }
         // four gardens side by side (beds 1 apart), one tree each in the middle of its bed
         player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
@@ -1396,6 +1421,40 @@ public final class StageCaptureHelper {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
         setCamera(server, x, y, z, yaw, pitch);
+    }
+
+    /** Each tree's foot from low and angled: before (12 north, plain logs), after, after on dipping ground (12 south). */
+    private static void tickStageFruitRoots(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) setTime(server, 6000);
+        if (t < 20) return;
+        int k = (t - 20) / 30, at = (t - 20) % 30, n = FT_SHOTS.size();
+        String[] kinds = {"before", "after", "dip"};
+        if (k < n * 3) {
+            double[] s = FT_SHOTS.get(k / 3);
+            double z = s[2] + (k % 3 == 0 ? -12 : k % 3 == 2 ? 12 : 0);
+            if (at == 0) ftAim(server, s[0] + 3.6, s[1] + 3.0, z + 5.6, s[0], s[1] + 0.6, z);
+            if (at == 26) grab(mc, String.format("fruit_roots_%d_%s.png", k / 3 + 1, kinds[k % 3]));
+        } else if (k < n * 3 + 24) {
+            // flicker check (user 2026-12-18 「不要讓方塊會有閃爍的問題」): Pogofruit and Prickle Pear, round each in 6 steps,
+            // close (2.6 out) and 8 out, two frames at each stop
+            int j = k - n * 3, tree = j < 12 ? 0 : 5, step = j % 6;
+            boolean near = (j % 12) < 6;
+            double[] s = FT_SHOTS.get(tree);
+            // (under the crown when close; off the row's line when far, where the next trees stand 8 apart)
+            double ang = Math.toRadians(new int[]{0, 35, 145, 180, 215, 325}[step]), r = near ? 1.9 : 8.0;
+            if (at == 0) ftAim(server, s[0] + Math.sin(ang) * r, s[1] + (near ? 1.15 - 1.62 : 3.2), s[2] + Math.cos(ang) * r,   // (the camera is at the eye, 1.62 over the feet)
+                    s[0] + Math.sin(ang) * (near ? 0.3 : 0), s[1] + (near ? -0.3 : 0.2), s[2] + Math.cos(ang) * (near ? 0.3 : 0));
+            if (at == 22 || at == 25) grab(mc, String.format("fruit_roots_flicker_%s_%s_%03d_%c.png", tree == 0 ? "pogo" : "pear",
+                    near ? "near" : "far8", new int[]{0, 35, 145, 180, 215, 325}[step], at == 22 ? 'a' : 'b'));
+        } else if (k < n * 3 + 24 + n * 2) {
+            // fruit close-ups (user 2026-12-18 「那個薄荷果實沒有連到樹葉」): eye level with the crown's underside, from the
+            // south-east and the north-west, to see where each fruit joins the leaves
+            int j = k - n * 3 - 24;
+            double[] s = FT_SHOTS.get(j / 2);
+            double sx = j % 2 == 0 ? 2.6 : -2.6, sz = j % 2 == 0 ? 3.0 : -3.0;
+            if (at == 0) ftAim(server, s[0] + sx, s[1] + 2.5 - 1.62, s[2] + sz, s[0], s[1] + 2.9, s[2]);
+            if (at == 26) grab(mc, String.format("fruit_roots_fruit_%d_%s.png", j / 2 + 1, j % 2 == 0 ? "se" : "nw"));
+        } else if (k == n * 3 + 24 + n * 2 && at == 0) mc.stop();
     }
 
     private static void tickStageFruitTrees(Minecraft mc, IntegratedServer server, int t) {

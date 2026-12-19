@@ -1,0 +1,8 @@
+{
+  "parent": "mcslime:block/fruit_tree_root_wide_long_3",
+  "textures": {
+    "particle": "mcslime:block/prickle_pear_log",
+    "root": "mcslime:block/prickle_pear_log_root",
+    "end": "mcslime:block/prickle_pear_log_top"
+  }
+}

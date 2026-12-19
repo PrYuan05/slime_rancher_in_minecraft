@@ -1,0 +1,8 @@
+{
+  "parent": "mcslime:block/fruit_tree_root_normal_short_3",
+  "textures": {
+    "particle": "mcslime:block/polaricherry_log",
+    "root": "mcslime:block/polaricherry_log_root",
+    "end": "mcslime:block/polaricherry_log_top"
+  }
+}
