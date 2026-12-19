@@ -20,7 +20,8 @@
     },
     {
       "when": {
-        "north": "true"
+        "north": "true",
+        "west": "false"
       },
       "apply": {
         "model": "mcslime:block/wild_tilled_soil_lip",
@@ -29,7 +30,18 @@
     },
     {
       "when": {
-        "east": "true"
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip_short",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "false"
       },
       "apply": {
         "model": "mcslime:block/wild_tilled_soil_lip",
@@ -38,7 +50,18 @@
     },
     {
       "when": {
-        "south": "true"
+        "east": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip_short",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "false"
       },
       "apply": {
         "model": "mcslime:block/wild_tilled_soil_lip",
@@ -47,10 +70,31 @@
     },
     {
       "when": {
-        "west": "true"
+        "south": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip_short",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "false"
       },
       "apply": {
         "model": "mcslime:block/wild_tilled_soil_lip",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/wild_tilled_soil_lip_short",
         "y": 270
       }
     }

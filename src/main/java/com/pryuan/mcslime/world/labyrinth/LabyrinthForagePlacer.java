@@ -108,22 +108,44 @@ public final class LabyrinthForagePlacer {
                     .setValue(SunSapNodeBlock.FACING, bestFacing).setValue(ResourceNodeBlock.CHARGED, true), 2);
     }
 
-    /** A 3 x 3 field of wild tilled soil with five to seven ripe plants ("…,odd_onion": a few Odd Onions among them). */
+    /**
+     * A field of wild tilled soil grown from a 3 x 3 core with an irregular edge ({@link com.pryuan.mcslime.world.FieldShape};
+     * user 2026-12-19: 「灰色迷宮裡的耕地還是固定 3×3 方形改一下」), ripe plants on most of it ("…,odd_onion": a few Odd
+     * Onions among them). The 3 x 3 core is laid and planted as before; the edge only grows onto solid floor with two
+     * blocks of air above.
+     */
     private static void crops(WorldGenLevel level, BlockPos pos, Spot sp, RandomSource rng) {
         String[] parts = sp.what().split(",");
         Block main = block(parts[0]), odd = parts.length > 1 ? block(parts[1] + "_crop") : null;
         if (!(main instanceof SlimeCropBlock)) return;
+        BlockPos corner = pos.offset(-1, -1, -1);
         List<BlockPos> field = new java.util.ArrayList<>();
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) field.add(pos.offset(dx, -1, dz));
+        for (int[] c : com.pryuan.mcslime.world.FieldShape.grow(rng, 3, 3, (x, z) -> {
+            if (x >= 0 && x < 3 && z >= 0 && z < 3) return true;   // the old 3 x 3
+            BlockPos g = corner.offset(x, 0, z);
+            return level.getBlockState(g).isCollisionShapeFullBlock(level, g)
+                    && level.getBlockState(g.above()).isAir() && level.getBlockState(g.above(2)).isAir();
+        })) field.add(corner.offset(c[0], 0, c[1]));
+        java.util.Set<BlockPos> core = new java.util.LinkedHashSet<>();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) core.add(pos.offset(dx, -1, dz));
+        for (BlockPos g : core) if (!field.contains(g)) field.add(g);   // the 3 x 3 stays whole: the edge grows past it
         McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, field, rng.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z);
         int n = 0;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            BlockPos p = pos.offset(dx, 0, dz);
-            if ((dx != 0 || dz != 0) && rng.nextInt(4) == 0 && n >= 4) continue;
-            Block pick = odd instanceof SlimeCropBlock && rng.nextInt(4) == 0 ? odd : main;
-            level.setBlock(p, pick.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE), 2);
+        for (BlockPos g : core) {   // five to nine ripe plants on the 3 x 3, as before
+            BlockPos p = g.above();
+            if (!p.equals(pos) && rng.nextInt(4) == 0 && n >= 4) continue;
+            plant(level, p, main, odd, rng);
             n++;
         }
+        for (BlockPos g : field) {   // and most of the outer edge
+            if (core.contains(g) || rng.nextInt(4) == 0) continue;
+            plant(level, g.above(), main, odd, rng);
+        }
+    }
+
+    private static void plant(WorldGenLevel level, BlockPos p, Block main, @org.jspecify.annotations.Nullable Block odd, RandomSource rng) {
+        Block pick = odd instanceof SlimeCropBlock && rng.nextInt(4) == 0 ? odd : main;
+        level.setBlock(p, pick.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE), 2);
     }
 
     private static void chickens(WorldGenLevel level, BlockPos pos, String group, RandomSource rng) {
