@@ -3694,7 +3694,9 @@ public final class LabyrinthLayout {
             double r = Math.sqrt(v * v + Math.pow(Math.max(0, h - top), 2));
             if (r > rr) return null;
             double d = h <= 4 ? av : Math.hypot(v, h - 4);
-            if (d <= 2.5) return Mat.AIR;
+            // behind the door's side pillars (its outer columns, in the front layer) the pilaster runs on through the
+            // wall's back layer (user 2026-12-19: 「要符合他厚度再牆壁厚的門 (門掉了後還要保留」)
+            if (d <= 2.5) return layer == 1 && av == 2 ? Mat.SKY_PILASTER : Mat.AIR;
             // a smooth gold border following the arch (round 5: no checker over the door), and set gold pooled low
             // against the doorway's sides, running a little way up in uneven tongues
             int gs = f.x(u, 0) + 7 * f.z(u, 0);

@@ -8663,6 +8663,12 @@ public final class StageCaptureHelper {
             String tag = id.substring(id.indexOf(':') + 1);
             shots.add(lookAt(cx + best[0] * d, cy - 0.3, cz + best[1] * d, cx, cy, cz));
             names.add("brd_" + tag);
+            // its sides (user 「這兩側面也修一下」): from 45 degrees, then grazing along the wall by one jamb
+            double ax = alongX ? 1 : 0, az = alongX ? 0 : 1;
+            shots.add(lookAt(cx + best[0] * 4 + ax * 4, cy - 0.3, cz + best[1] * 4 + az * 4, cx, cy, cz));
+            names.add("brd_" + tag + "_45");
+            shots.add(lookAt(cx + best[0] * 2.2 + ax * 4.2, cy - 0.6, cz + best[1] * 2.2 + az * 4.2, cx + ax * 2.5, cy, cz + az * 2.5));
+            names.add("brd_" + tag + "_side");
             McSlimeMod.LOGGER.info("[BRD] {} cells {} centre {},{},{} camera side {},{} clear {}", id, n, cx, cy, cz, best[0], best[1], bestClear);
         }
         l1Shots = shots.toArray(new double[0][]);
