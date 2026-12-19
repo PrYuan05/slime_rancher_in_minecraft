@@ -66,8 +66,10 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
+                    || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
@@ -170,8 +172,10 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
+                    || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
+                    || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -521,6 +525,8 @@ public final class StageCaptureHelper {
             tickStageFruitGrowth(mc, server, t);   // fruit trees growing a stage, smoothly, with the GPU grass on
         } else if ("crop_sway_distance".equals(CAPTURE_STAGE)) {
             tickStageCropSwayDistance(mc, server, t);   // crops sway near the camera and stand still far off
+        } else if ("grass_wall".equals(CAPTURE_STAGE)) {
+            tickStageGrassWall(mc, server, t);   // GPU grass beside raised blocks (playtest 12/19: 草出問題了)
         } else if ("plant_sway".equals(CAPTURE_STAGE)) {
             tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
@@ -559,6 +565,8 @@ public final class StageCaptureHelper {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
+            tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
             tickStageNestSoil(mc, server, t);   // chicken nests + wild tilled soil in the overworld, and the chicken count (MCSLIME_CAPTURE_STAGE=nest_soil)
         } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
@@ -7284,8 +7292,9 @@ public final class StageCaptureHelper {
             // per area: the first of each kind, so every kind of spot of every area is seen once
             lfShots = new java.util.ArrayList<>();
             java.util.Set<String> seen = new java.util.HashSet<>();
+            String onlyKind = System.getenv("MCSLIME_LF_KIND");   // e.g. CROP: just that kind of spot (2026-12-19)
             for (var sp : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
-                if (seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
+                if ((onlyKind == null || sp.kind().name().equals(onlyKind)) && seen.add(sp.zone() + ":" + sp.kind())) lfShots.add(sp);
             lfSideFrom = lfShots.size();   // then every area's fruit tree again, side on at eye level from farther off
             for (var sp : new java.util.ArrayList<>(lfShots))
                 if (sp.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.TREE) lfShots.add(sp);
@@ -10660,6 +10669,72 @@ public final class StageCaptureHelper {
             gbFpsN = 0;
         }
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
+    }
+
+    // ---- 凸起方塊旁的 GPU 草（MCSLIME_CAPTURE_STAGE=grass_wall，使用者 12/19 試玩：草出問題了）：平地西半原版草地、東半彩虹草地，
+    // 每格種原版矮草／蕨（西）或彩虹矮草（東），中間一排 1 格高的凸起方塊（原版草方塊、泥土、彩虹草方塊交錯），幾株原版高草；
+    // 近拍（像使用者截圖）、中景、斜上俯視各一張。
+    private static BlockPos gwSpot;
+
+    private static void tickStageGrassWall(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.renderDistance().set(8);
+            System.setProperty("mcslime.grassBlades", "1");
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                for (String c : new String[]{"gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule random_tick_speed 0"})
+                    server.getCommands().performPrefixedCommand(src, c);
+                ServerLevel level = server.overworld();
+                int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, -40);
+                BlockPos g = new BlockPos(0, gy - 1, -40);
+                gwSpot = g;
+                var vGrass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+                var rGrass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+                var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, dx < 0 ? vGrass : rGrass, 2);
+                    for (int dy = 1; dy <= 3; dy++) level.setBlock(q.below(dy), dirt, 2);
+                    for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+                }
+                net.minecraft.world.level.block.state.BlockState[] raised = {vGrass, dirt, rGrass};
+                for (int dx = -9; dx <= 9; dx++) {   // the raised row at dz = 0, a gap every fourth block
+                    if (Math.floorMod(dx, 4) == 3) continue;
+                    level.setBlock(g.offset(dx, 1, 0), raised[Math.floorMod(dx, 3)], 2);
+                }
+                for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                    BlockPos up = g.offset(dx, 1, dz);
+                    if (!level.getBlockState(up).isAir()) continue;
+                    long h = (dx * 73856093L) ^ (dz * 19349663L);
+                    if (dx < 0) {
+                        if (Math.floorMod(h, 9) == 0) {
+                            level.setBlock(up, net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState(), 2);
+                            level.setBlock(up.above(), net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                        } else level.setBlock(up, (Math.floorMod(h, 5) == 0 ? net.minecraft.world.level.block.Blocks.FERN : net.minecraft.world.level.block.Blocks.SHORT_GRASS).defaultBlockState(), 2);
+                    } else if (Math.floorMod(h, 2) == 0) level.setBlock(up, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_SHORT_GRASS.get().defaultBlockState(), 2);
+                }
+                McSlimeMod.LOGGER.info("[GrassWall] lawn at {}", g);
+            });
+            return;
+        }
+        if (t < 200 || gwSpot == null) return;
+        double fx = gwSpot.getX() + 0.5, fy = gwSpot.getY() + 1.0, fz = gwSpot.getZ() + 0.5;
+        // (eye, target, name): close like the playtest shot, both lawns; a mid view; an oblique from above
+        double[][] cam = {
+                {fx - 4.5, fy + 1.4, fz + 2.6, fx - 2.0, fy + 0.4, fz},
+                {fx + 3.5, fy + 1.4, fz + 2.6, fx + 6.0, fy + 0.4, fz},
+                {fx - 1.0, fy + 3.0, fz + 9.0, fx - 1.0, fy + 0.5, fz},
+                {fx - 4.5, fy + 5.5, fz - 4.0, fx - 1.0, fy + 0.5, fz + 1.0}};
+        String[] name = {"close_vanilla", "close_rainbow", "mid", "above"};
+        int k = (t - 200) / 80, at = (t - 200) % 80;
+        if (k < cam.length) {
+            if (at == 0) rfrAim(server, cam[k][0], cam[k][1], cam[k][2], cam[k][3], cam[k][4], cam[k][5]);
+            if (at == 74) grab(mc, "grass_wall_" + String.format("%02d", k + 1) + "_" + name[k] + ".png");
+            return;
+        }
+        if (k == cam.length && at == 10) mc.stop();
     }
 
     // ---- 作物擺動距離（MCSLIME_CAPTURE_STAGE=crop_sway_distance）：GPU 草開著，在平地上種一塊 13 x 13 的成熟作物田，
@@ -14240,4 +14315,105 @@ public final class StageCaptureHelper {
     }
 
     private static boolean statueHintLogged;
+
+    // ---- playtest 2026-12-19, MCSLIME_CAPTURE_STAGE=playtest_1219 (GPU grass on)
+    // In the Rainbow Fields: two wild tilled fields grown by FieldShape (aerial for the outline, eye level and close for
+    // the plants' sizes and leans), a loose wild clump on grass, a farmland bunch, then a teleporter from a low camera
+    // that steps round it (consecutive shots: a flickering sphere shows up as a part that comes and goes).
+    private static final int PT_STEP = 160;
+    private static final String[] PT_NAMES = {"fields_aerial", "fields_eye", "field_close", "loose_clump", "farmland_bunch",
+            "teleporter_a", "teleporter_b", "teleporter_c", "teleporter_d", "teleporter_close", "teleporter_unlinked", "home_portal", "home_pad_top", "teleporter_pad_top"};
+    private static BlockPos ptSpot;
+
+    private static void tickStagePlaytest1219(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            System.setProperty("mcslime.grassBlades", "1");
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "gamerule random_tick_speed 0");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            ptSpot = g;
+            var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -14; dz <= 14; dz++) {   // a level meadow to build on
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, grass, 2);
+                for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            net.minecraft.world.level.block.Block[][] fieldCrops = {
+                    {com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_CARROT_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get()},
+                    {com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get()}};
+            int[][] fieldAt = {{-6, 2}, {3, 4}};
+            for (int f = 0; f < 2; f++) {
+                net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(1219L + f * 7L);
+                int w = 5 - f, d = 4, fx = fieldAt[f][0], fz = fieldAt[f][1];
+                BlockPos c0 = g.offset(fieldAt[f][0], 0, fieldAt[f][1]);
+                java.util.List<BlockPos> field = new java.util.ArrayList<>();
+                for (int[] c : com.pryuan.mcslime.world.FieldShape.grow(rng, w, d, (i, k) -> Math.abs(fx + i) < 11 && fz + k > -6 && fz + k < 8))   // off the clump, the bed and the teleporter
+                    field.add(c0.offset(c[0], 0, c[1]));
+                com.pryuan.mcslime.registry.McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, field,
+                        w >= d ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
+                for (BlockPos q : field) {
+                    if (rng.nextInt(5) == 0) continue;
+                    var b = fieldCrops[f][rng.nextInt(4) == 0 ? 1 : 0];
+                    level.setBlock(q.above(), b.defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+                }
+            }
+            net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(77L);
+            for (int i = 0; i < 9; i++) {   // a loose wild clump on grass, as the worldgen fallback lays it
+                BlockPos q = g.offset(-1 + rng.nextInt(5) - 2, 1, 11 + rng.nextInt(5) - 2);
+                level.setBlock(q, com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+            }
+            for (int dx = 6; dx <= 10; dx++) for (int dz = 9; dz <= 11; dz++) {   // a farmland bed: bunches of 2-3
+                level.setBlock(g.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+                level.setBlock(g.offset(dx, 1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.TURBO_TATER_CROP.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE), 2);
+            }
+            // a linked pair on channel 0 (the sphere), a lone one on channel 3 (ring only, slow), and a home portal
+            var tp = com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState();
+            level.setBlock(g.offset(0, 1, -9), tp, 3);
+            level.setBlock(g.offset(-9, 1, -13), tp, 3);
+            level.setBlock(g.offset(6, 1, -9), tp.setValue(com.pryuan.mcslime.block.TeleporterBlock.CHANNEL, 3), 3);
+            level.setBlock(g.offset(-5, 1, -9), com.pryuan.mcslime.registry.McSlimeBlocks.HOME_PORTAL.get().defaultBlockState(), 3);
+            McSlimeMod.LOGGER.info("[Playtest1219] site at {}", g);
+        });
+        if (t < 320) return;
+        int i = (t - 320) / PT_STEP, local = (t - 320) % PT_STEP;
+        if (i >= PT_NAMES.length) {
+            if (local == 0) {
+                System.clearProperty("mcslime.grassBlades");
+                mc.stop();
+            }
+            return;
+        }
+        BlockPos s = ptSpot != null ? ptSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x - 1.0, y + 13.0, z - 3.0, x - 1.0, y, z + 4.5);
+                case 1 -> rfrAim(server, x - 9.0, y + 2.4, z - 3.0, x - 3.0, y + 0.2, z + 4.0);
+                case 2 -> rfrAim(server, x - 4.0, y + 1.5, z - 0.8, x - 4.0, y + 0.3, z + 3.0);
+                case 3 -> rfrAim(server, x - 1.0, y + 1.8, z + 7.0, x - 1.0, y + 0.2, z + 11.0);
+                case 4 -> rfrAim(server, x + 8.0, y + 1.8, z + 6.2, x + 8.0, y + 0.2, z + 10.0);
+                case 5, 6, 7, 8 -> {   // eye 0.9 over the pad (the camera is set at the feet), 3.2 off, 9 degrees round a shot
+                    double a = Math.toRadians(-20 + 9 * (i - 5));
+                    rfrAim(server, x + 3.2 * Math.sin(a), y - 0.7, z - 9 + 3.2 * Math.cos(a), x, y + 1.6, z - 9);
+                }
+                case 9 -> rfrAim(server, x + 0.6, y - 0.1, z - 7.4, x, y + 1.6, z - 9);
+                // from a little above, close: the pads and their rings (the camera y is the eye)
+                case 10 -> rfrAim(server, x + 7.7, y + 1.5, z - 7.3, x + 6, y + 0.3, z - 9);
+                case 11 -> rfrAim(server, x - 2.9, y + 1.9, z - 6.9, x - 5, y + 0.9, z - 9);
+                case 12 -> rfrAim(server, x - 4.0, y + 2.3, z - 8.0, x - 5, y + 0.3, z - 9);
+                case 13 -> rfrAim(server, x + 1.0, y + 2.3, z - 8.0, x, y + 0.3, z - 9);
+                default -> { }
+            }
+        }
+        if (local == PT_STEP - 20) grab(mc, "playtest_1219_" + String.format("%02d", i + 1) + "_" + PT_NAMES[i] + ".png");
+    }
 }
