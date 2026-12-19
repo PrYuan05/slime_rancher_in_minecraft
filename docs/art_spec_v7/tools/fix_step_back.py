@@ -6,6 +6,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.argv = [sys.argv[0], 'src/main/resources/assets/mcslime'] + sys.argv[1:]
 spec = importlib.util.spec_from_file_location('cp', os.path.join(here, 'coplanar_check.py')); cp = importlib.util.module_from_spec(spec); spec.loader.exec_module(cp)
 MAXMOVE = int(os.environ.get("MAXMOVE", "3"))
+def is_layer(r, f):
+    """A deliberate layer (a tinted overlay like the grass block's side, or a texture named *overlay*): never drop or move it."""
+    fd = r['elements'][f['el']]['faces'].get(f['dir'], {})
+    return 'tintindex' in fd or 'overlay' in fd.get('texture', '')
 def indent_of(p):
     l2 = open(p, encoding='utf-8').read().replace('\r\n', '\n').split('\n')[1]
     return len(l2) - len(l2.lstrip(' '))
@@ -25,6 +29,7 @@ for pat in sys.argv[2:]:
                     if cp.key(b['n']) != cp.key(a['n']) or cp.sgn(b['n'])*b['off'] - cp.sgn(a['n'])*a['off'] > cp.PLANE_EPS: break
                     if cp.dot(a['n'], b['n']) <= 0 or not cp.overlap(a, b): continue
                     if a['flat'] and a['tex'] == b['tex'] and a['noao'] and b['noao']: continue
+                    if is_layer(r, a) or is_layer(r, b): continue
                     ea, eb = r['elements'][a['el']], r['elements'][b['el']]
                     cands = sorted([(vol(ea), a['el']), (vol(eb), b['el'])])
                     pick = next((k for _, k in cands if moved.get(k, 0) < MAXMOVE), None)
