@@ -183,9 +183,9 @@ public class PlayerTeleporterRenderer<T extends BlockEntity>
             // Base glowing core disc & rising vertical energy wisps
             drawRisingWisps(pose, vc, -1.04F - bob, t, pr, pg, pb, rr, rg, rb, fullBright, overlay);
             // One warped teleport sphere, camera-facing half only, so every pixel has a single sphere layer:
-            // crystal-clear center + bright wavy Fresnel rim
+            // crystal-clear center + bright wavy Fresnel rim (rim alpha raised to match the old four stacked layers)
             drawWarpedSphere(pose, vc, 0.86F, 0.080F, t, 1.0F,
-                    pr, pg, pb, rr, rg, rb, 0.030F, 0.55F,
+                    pr, pg, pb, rr, rg, rb, 0.050F, 0.85F,
                     s.viewX, s.viewY, s.viewZ, camLx, camLy, camLz, fullBright, overlay);
             // Twinkling star diamonds & plus motes floating inside the sphere
             drawSparkleMotes(pose, vc, t, pr, pg, pb, rr, rg, rb, s.viewX, s.viewY, s.viewZ, fullBright, overlay);
