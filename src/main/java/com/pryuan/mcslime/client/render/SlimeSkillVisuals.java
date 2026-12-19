@@ -261,7 +261,7 @@ public final class SlimeSkillVisuals {
     private static void emitTornadoFunnel(PoseStack.Pose pose, VertexConsumer vc, float scale, float animSec,
                                           float env, int light, int overlay) {
         emitSwirlFunnel(pose, vc, 28, 96, 0.04F * scale, 3.0F * scale, 0.50F * scale, 2.30F * scale,
-                0.16F * scale, animSec * 11.0F, 6.0F, 4, 1.0F, 0.03F, env, light, overlay, 3);   // 審核 P2「風帶偏淡像光束」：寬帶（3 次方）、aMax 0.58→1.0
+                0.16F * scale, animSec * 11.0F, 6.0F, 4, 1.6F, 0.12F, env, light, overlay, 2);   // 審核 P2「風帶偏淡像光束」→ 使用者「旋風再白一點」：寬帶（2 次方）、aMax 1.6（中段飽和白）、帶間淡白霧 0.12
     }
 
     /**
@@ -298,7 +298,8 @@ public final class SlimeSkillVisuals {
                 float band = 0.5F + 0.5F * Mth.sin(bands * a - spin + f * twist);
                 // 審核 r1「帶幾乎看不到」→ 細帶、帶間透明。r3/r4 實拍：clamp 門檻讓 alpha 在頂點之間硬切，邊緣是階梯鋸齒 → 改平滑的 6 次方
                 band = (float) Math.pow(band, bandPow);
-                float alpha = aMax * band * edge * env;                          // 帶間 alpha 0（不再用 aMin 鋪底）
+                // 帶間 alpha＝aMin（小旋風傳 0＝全透明）；使用者「旋風再白一點」：大漏斗用 aMax>1 讓風帶中段飽和成全白，帶間鋪一層淡白霧
+                float alpha = Math.min(1.0F, Math.max(aMax * band, aMin) * edge * env);
                 float wh = 0.80F * band * band;                                  // 風帶中線偏白（SR2 旋風是白色）
                 C[k][i] = new float[]{cr + (1.0F - cr) * wh, cg + (1.0F - cg) * wh, cb + (1.0F - cb) * wh, Math.max(0.0F, alpha)};
             }

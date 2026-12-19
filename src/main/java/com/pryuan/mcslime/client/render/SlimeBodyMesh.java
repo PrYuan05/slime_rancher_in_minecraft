@@ -658,8 +658,9 @@ public final class SlimeBodyMesh {
      */
     // u → (半徑, 高)：外殼照 SR2 slime_puddle 量（u 的分段讓裙擺外緣分到足夠的頂點）
     static final float[][] PUDDLE_SHELL_PROFILE = {
-            {0.00f, 0.0f, 0.00f}, {0.22f, 7.3f, 0.00f}, {0.30f, 9.6f, 0.50f}, {0.36f, 10.0f, 1.10f},
-            {0.42f, 9.7f, 1.70f}, {0.47f, 9.0f, 2.15f}, {0.52f, 7.0f, 2.50f}, {0.57f, 6.4f, 3.00f},
+            // 使用者「puddle 要再更加液態一點」＋SR2 實機圖：裙擺是貼地的薄水層 → 裙擺厚度約 ×0.6（原 0.50/1.10/1.70/2.15/2.50）
+            {0.00f, 0.0f, 0.00f}, {0.22f, 7.3f, 0.00f}, {0.30f, 9.6f, 0.30f}, {0.36f, 10.0f, 0.66f},
+            {0.42f, 9.7f, 1.00f}, {0.47f, 9.0f, 1.35f}, {0.52f, 7.0f, 2.20f}, {0.57f, 6.4f, 3.00f},
             {0.63f, 5.8f, 3.60f}, {0.70f, 5.35f, 4.50f}, {0.77f, 4.8f, 5.50f}, {0.84f, 4.1f, 6.40f},
             {0.90f, 3.3f, 7.00f}, {0.95f, 2.0f, 7.55f}, {1.00f, 0.0f, 7.90f}};
     // 內核：撐滿圓頂（離外殼約 1.3 格），圓頂才有 SR2 那種深藍；Fire 的紅核也靠它
@@ -692,8 +693,9 @@ public final class SlimeBodyMesh {
         float vol = 1 / (float) Math.sqrt(1 + Math.max(bp.stretch(), 0));
         R *= PUDDLE_K; Y *= PUDDLE_K;
         R *= 1f + (bp.sag() - SAG0) * (0.45f + 0.55f * skirt);
-        R *= 1f + skirt * (0.040f * (float) Math.sin(4f * ang + bp.t() * 2.2f)
-                         + 0.022f * (float) Math.cos(3f * ang - bp.t() * 1.6f));
+        R *= 1f + skirt * (0.052f * (float) Math.sin(4f * ang + bp.t() * 2.2f)          // 使用者「更加液態」：水窪外緣再不規則一點（原 0.040／0.022）
+                         + 0.028f * (float) Math.cos(3f * ang - bp.t() * 1.6f)
+                         + 0.020f * (float) Math.sin(7f * ang + 1.3f + bp.t() * 1.1f));
         R *= 1f + bp.wobble() * 1.45f * (float) Math.sin(bp.t() * (WOB_W * 1.15f) + Y * WOB_K);
         R *= vol;
         float ny = Y * (1f + (hm - 1f) * (1f - 0.5f * skirt));
