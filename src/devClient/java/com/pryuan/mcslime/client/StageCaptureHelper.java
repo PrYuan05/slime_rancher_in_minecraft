@@ -11891,8 +11891,8 @@ public final class StageCaptureHelper {
             mc.options.enableVsync().set(false);
             mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
             setTime(server, 6000);
-            setCamera(server, 0.5, gy + 9.0, 16.0, 180.0F, 28.0F);
         }
+        if (t == 18 || t == 100) perfCam(server, gy, 180.0F);
         if (t < PERF_T0) return;
         int span = PERF_SETTLE + PERF_LEN, w = (t - PERF_T0) / span, ph = (t - PERF_T0) % span;
         if (w >= PERF_WIN.length) {
@@ -11902,15 +11902,14 @@ public final class StageCaptureHelper {
         String win = PERF_WIN[w];
         if (ph == 0) {
             if ("noai_facing".equals(win)) server.execute(() -> perfSpawnAll(server, gy));
-            if ("noai_away".equals(win)) setCamera(server, 0.5, gy + 9.0, 16.0, 0.0F, 28.0F);
             if ("ai_facing".equals(win)) {
-                setCamera(server, 0.5, gy + 9.0, 16.0, 180.0F, 28.0F);
                 server.execute(() -> {
                     for (Entity e : server.overworld().getAllEntities())
                         if (e instanceof BaseSlimeEntity s && !(e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity)) s.setNoAi(false);
                 });
             }
         }
+        if (ph == 0 || ph == PERF_SETTLE - 10) perfCam(server, gy, "noai_away".equals(win) ? 0.0F : 180.0F);   // 每段都重新固定鏡頭（玩家沒飛起來會掉到地上，畫面裡的史萊姆就變少）
         if (ph == PERF_SETTLE) {
             perfFrame.clear(); perfFps.clear(); perfMspt.clear();
             if ("1".equals(System.getenv("MCSLIME_PERF_JFR")) && (w == 1 || w == 3)) {
@@ -11951,10 +11950,30 @@ public final class StageCaptureHelper {
                     .filter(e -> e instanceof BaseSlimeEntity).count();
             int[] fpsSorted = perfFps.stream().mapToInt(Integer::intValue).sorted().toArray();
             int fpsMed = fpsSorted.length == 0 ? 0 : fpsSorted[fpsSorted.length / 2];
-            McSlimeMod.LOGGER.info("[perf] window={} slimes={} fps={} fpsMed={} fpsMin={} frameMs={} frameP95={} mspt={} perSecond={}",
+            String cam = mc.player == null ? "?" : String.format("%.1f,%.1f,%.1f yaw %.0f pitch %.0f", mc.player.getX(), mc.player.getY() - gy,
+                    mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
+            McSlimeMod.LOGGER.info("[perf] window={} slimes={} fps={} fpsMed={} fpsMin={} frameMs={} frameP95={} mspt={} cam=({}) perSecond={}",
                     win, slimes, String.format("%.1f", fps), fpsMed, fpsMin, String.format("%.2f", frMean), String.format("%.2f", frP95),
-                    String.format("%.2f", mspt), perfFps);
+                    String.format("%.2f", mspt), cam, perfFps);
         }
+    }
+
+    /** 鏡頭固定在 (0.5, 地面+9, 16) 往下 28°：創造模式、飛行、無重力，不會掉到地上。 */
+    private static void perfCam(IntegratedServer server, double gy, float yaw) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            pl.getAbilities().mayfly = true;
+            pl.getAbilities().flying = true;
+            pl.onUpdateAbilities();
+            pl.setNoGravity(true);
+            pl.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            pl.teleportTo(0.5, gy + 9.0, 16.0);
+            pl.setYRot(yaw);
+            pl.setXRot(28.0F);
+            pl.connection.teleport(0.5, gy + 9.0, 16.0, yaw, 28.0F);
+        });
     }
 
     /** 和 /mcslime showcase 同一組：每種一隻、能融合的配一隻 Largo、有神殿的放一隻 Gordo，全部 NoAI、面向鏡頭。 */
