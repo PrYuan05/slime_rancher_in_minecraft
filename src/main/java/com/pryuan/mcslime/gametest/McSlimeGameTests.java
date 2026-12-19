@@ -3228,4 +3228,33 @@ public final class McSlimeGameTests {
         if (bad.length() > 0) helper.fail(bad.toString());
         else helper.succeed();
     }
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_STOPS_PLAYERS =
+            TEST_FUNCTIONS.register("stabilizing_gate_stops_players", () -> McSlimeGameTests::testStabilizingGateStopsPlayers);
+
+    /**
+     * The Prisma stabilizing gate stops a player but lets a drop through (user 2026-12-19: 「他可以直接穿過去」; drops still
+     * get stabilized), and it is gone once the Labyrinth is stabilized (user: like an opened Shadow door).
+     */
+    private static void testStabilizingGateStopsPlayers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(gate, McSlimeBlocks.STABILIZING_GATE.get().defaultBlockState(), 3);
+        net.minecraft.world.level.block.state.BlockState st = level.getBlockState(gate);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemEntity drop = new ItemEntity(level, gate.getX() + 0.5, gate.getY() + 1.5, gate.getZ() + 0.5, new ItemStack(McSlimeItems.PRISMA_PLORT.get()));
+        helper.assertTrue(!st.getCollisionShape(level, gate, net.minecraft.world.phys.shapes.CollisionContext.of(player)).isEmpty(),
+                "a closed gate should stop a player");
+        helper.assertTrue(st.getCollisionShape(level, gate, net.minecraft.world.phys.shapes.CollisionContext.of(drop)).isEmpty(),
+                "drops should still pass through the gate");
+        var data = com.pryuan.mcslime.progression.ProgressionSavedData.get(level);
+        boolean was = data.isLabyrinthStabilized();
+        data.setLabyrinthStabilized(true);
+        try {
+            st.randomTick(level, gate, level.getRandom());
+        } finally {
+            data.setLabyrinthStabilized(was);
+        }
+        helper.assertTrue(level.getBlockState(gate).isAir(), "the gate should be gone once the Labyrinth is stabilized");
+        helper.succeed();
+    }
 }
