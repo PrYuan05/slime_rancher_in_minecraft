@@ -573,9 +573,9 @@ public final class SwayingPlants {
 
     /**
      * GPU only (user 2026-12-19: 「作物一叢一叢效果不好（要有大有小，有斜的有略倒的，且要有連貫性）」): one crop plant's
-     * size, lean and yaw. Size, lean direction and the "lying over" patches come from smooth noise over the ground, so
-     * neighbours grow alike (a patch of small ones, a run leaning the same way, a few flattened together) with a little
-     * of each plant's own on top. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
+     * size, lean and yaw. Size and the "lying over" patches come from smooth noise over the ground, so neighbours grow
+     * alike (a patch of small ones, a few flattened together) with a little of each plant's own on top; the direction a
+     * plant leans is its own, so a patch never all faces one way. Same plant, same pose, every rebuild. See {@link #STRAIGHT} for the layout.
      * A plant standing alone in its block (not in a bunch) only changes size: it stands upright and square
      * (user 2026-12-19: 「單一株作物就擺好不要斜放」).
      */
@@ -586,7 +586,8 @@ public final class SwayingPlants {
         if (bunched) size = Math.min(1.0F, size);   // a bunch is packed edge to edge: smaller only, never overlapping
         size = Math.max(0.62F, size);
         if (!bunched) return new float[]{size, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F};
-        float dir = 4.0F * net.minecraft.util.Mth.PI * smoothNoise(wx / 9.0F, wz / 9.0F, 23) + (rng.nextFloat() - 0.5F) * 1.3F;
+        // each plant leans its own way (user 2026-12-19: 「蔬菜不要都朝某一邊轉」); only how far it leans runs in patches
+        float dir = net.minecraft.util.Mth.TWO_PI * rng.nextFloat();
         float lying = smoothNoise(wx / 4.0F, wz / 4.0F, 37);
         float deg = lying > 0.66F
                 ? 30.0F + 45.0F * (lying - 0.66F) + 8.0F * (rng.nextFloat() - 0.5F)   // lying over (略倒)
