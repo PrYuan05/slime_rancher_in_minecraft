@@ -351,6 +351,10 @@ public final class SlimeTraitMeshes {
                             float[] tailMain = darken(speciesMainRgb(primary, TABBY_MAIN), 0.92f);
                             emitTabbyTailRound(pose, vc, shellP, tailH, animSec, tailMain, darken(tailMain, 0.86f), bodyLight, overlay, false);
                         }
+                    } else if (hasLucky) {
+                        // 使用者「lucky slime 要有尾巴」：SR2 Lucky 借 Tabby 的耳朵，尾巴同樣借 Tabby 的圓尾（tabby_tail），淡灰＋和身體一樣的灰條紋
+                        float tailH = hasCotton ? 0.34f : 0.25f;
+                        emitTabbyTailRound(pose, vc, shellP, tailH, animSec, LUCKY_MAIN, LUCKY_TAIL_BAND, bodyLight, overlay, false);
                     } else if (hasHunter) {
                         float tailH = hasCotton ? 0.34f : 0.25f;
                         float[] tailMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
@@ -1916,8 +1920,8 @@ public final class SlimeTraitMeshes {
             float rad0 = (float) Math.sqrt(Math.max(0.0, 36.0 - (startY - 6.0) * (startY - 6.0))) + 0.4f;   // 貼著上半部的表面外面
             float cx = center[0] + (float) Math.cos(ang) * rad0 * (1f - 0.25f * p), cz = center[2] + (float) Math.sin(ang) * rad0 * (1f - 0.25f * p);
             float cy = startY + 7.0f * p;
-            float s = 0.9f + 0.9f * p;
-            float al = (night ? 0.40f : 0.32f) * smooth(0f, 0.12f, p) * (1f - p);
+            float s = 1.6f + 1.6f * p;   // 使用者「煙略小」：約 1.8 倍（原 0.9＋0.9p）
+            float al = (night ? 0.50f : 0.44f) * smooth(0f, 0.12f, p) * (1f - p);
             if (al < 0.01f) continue;
             float[] c = {cx, cy, cz};
             for (int i = 0; i < SEG; i++) {
@@ -1925,7 +1929,10 @@ public final class SlimeTraitMeshes {
                 float c0 = (float) Math.cos(a0) * s, s0 = (float) Math.sin(a0) * s, c1 = (float) Math.cos(a1) * s, s1 = (float) Math.sin(a1) * s;
                 float[] e0 = {cx + rx * c0 + ux * s0, cy + uy * s0, cz + rz * c0 + uz * s0};
                 float[] e1 = {cx + rx * c1 + ux * s1, cy + uy * s1, cz + rz * c1 + uz * s1};
-                putGradientQuad(pose, vc, c, e0, e1, c, col, al, 0f, 0f, al, light);
+                float[] m0 = {cx + (e0[0] - cx) * 0.5f, cy + (e0[1] - cy) * 0.5f, cz + (e0[2] - cz) * 0.5f};
+                float[] m1 = {cx + (e1[0] - cx) * 0.5f, cy + (e1[1] - cy) * 0.5f, cz + (e1[2] - cz) * 0.5f};
+                putGradientQuad(pose, vc, c, m0, m1, c, col, al, al * 0.7f, al * 0.7f, al, light);
+                putGradientQuad(pose, vc, m0, e0, e1, m1, col, al * 0.7f, 0f, 0f, al * 0.7f, light);
             }
         }
     }
@@ -3230,28 +3237,28 @@ public final class SlimeTraitMeshes {
      */
     private static void emitSloomberCloudSkirt(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float animSec, int light, int overlay) {
-        final int N = 12;
-        for (int layer = 0; layer < 2; layer++) {
-            float puffAlpha = (layer == 0) ? 0.78f : 0.58f;
-            for (int i = 0; i < N; i++) {
-                float phi = (i + layer * 0.48f) * (float) (2.0 * Math.PI / N) + 0.14f * (float) Math.sin(i * 1.7f + layer);
-                float az = (float) Math.toDegrees(phi);
-                float[] a = surfaceAnchor(az, 0.16f, shellP);
-                float rad = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]);
-                float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
-                if (rad > 1e-3f) { dx = a[0] / rad; dz = a[2] / rad; }
-                float var = 0.78f + 0.42f * (0.5f + 0.5f * (float) Math.sin(i * 2.399f + layer * 1.9f));
-                float bob = 0.22f * (float) Math.sin(animSec * 1.3f + i * 1.9f + layer * 2.3f);
-                float r = (layer == 0 ? 0.39f : 0.29f) * rad * var;
-                float ring = rad * (layer == 0 ? 1.02f : 1.32f + 0.08f * (float) Math.cos(i * 2.1f));
-                float cy = (layer == 0 ? 0.88f : 0.52f) * r + bob;
-                float[] c = {dx * ring, cy, dz * ring};
-                float pink = 0.35f + 0.35f * (float) Math.sin(i * 1.3f + layer);
-                float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
-                float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
-                float uvDrift = (animSec * 0.04f + i * 0.19f + layer * 0.37f) % 1.0f;
-                emitSmoothPuff(pose, vc, c, r * 1.08f, r * 0.86f, r * 1.08f, under, top, puffAlpha, uvDrift, light, overlay);
-            }
+        // 使用者「sloomber 可以修一下牠的體型模型」：SR2 SR2_sloomber_cloud_LOD0 是緊貼下半身的一圈連續蓬鬆雲墊
+        // （17.3×8.0×17.8、頂端離地 7.9；身體 12.8 → 我們 12 的比例約寬 16.3、頂 7.4）。
+        // 原本 2 層 24 顆、外層推到 1.32 倍半徑，像散開的泡泡 → 改成單圈 10 顆大小交錯、互相貼緊的雲團，只輕微起伏。
+        final int N = 10;
+        for (int i = 0; i < N; i++) {
+            float phi = i * (float) (2.0 * Math.PI / N) + 0.06f * (float) Math.sin(i * 1.7f);
+            float az = (float) Math.toDegrees(phi);
+            float[] a = surfaceAnchor(az, 0.16f, shellP);
+            float rad = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]);
+            float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
+            if (rad > 1e-3f) { dx = a[0] / rad; dz = a[2] / rad; }
+            boolean big = (i & 1) == 0;
+            float r = (big ? 2.65f : 2.25f) * (0.94f + 0.06f * (float) Math.sin(i * 2.399f));
+            float bob = 0.08f * (float) Math.sin(animSec * 1.3f + i * 1.9f);
+            float ring = rad * 1.04f;
+            float cy = (big ? 3.7f : 3.3f) + bob;
+            float[] c = {dx * ring, cy, dz * ring};
+            float pink = 0.35f + 0.35f * (float) Math.sin(i * 1.3f);
+            float[] under = lerp3(SLOOM_LAV, SLOOM_PINK, pink);
+            float[] top = lerp3(SLOOM_CLOUD, SLOOM_PINK, 0.22f);
+            float uvDrift = (animSec * 0.04f + i * 0.19f) % 1.0f;
+            emitSmoothPuff(pose, vc, c, r * 1.05f, r * 1.30f, r * 1.05f, under, top, 0.80f, uvDrift, light, overlay);
         }
     }
 
@@ -3529,6 +3536,7 @@ public final class SlimeTraitMeshes {
 
     private static final float[] LUCKY_MAIN  = rgb(0xC4C6CC);
     private static final float[] LUCKY_INNER = rgb(0x9C9EA6);
+    private static final float[] LUCKY_TAIL_BAND = rgb(0x9293A0);   // 和身體條紋（paint_lucky_ssbrush.py）同一個灰
     private static final float[] COIN_RIM    = rgb(0xE8A21C);
     private static final float[] COIN_FACE   = rgb(0xF6C64E);
     private static final float[] COIN_MARK   = rgb(0xFFE97A);

@@ -284,7 +284,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
                 false,
                 1.04f,
-                Shape.SLOOMBER);
+                Shape.STANDARD);   // 使用者「sloomber 可以修一下牠的體型模型」：SR2 Sloomber 用 slime_default（圓頂，12.8³），不是高鐘形（疊圖面積 1.25～1.52 倍）；Gordo 早就是 STANDARD
         public static final Style SHADOW = new Style(
                 SHADOW_TEX,
                 new float[]{0x2C / 255f, 0x4C / 255f, 0x70 / 255f},   // 使用者「每隻史萊姆材質都要改到」：SR2 Shadow 是深海軍藍 (22,48,80)、底部 (16,32,48)，不是藍紫；柔光照身體色亮一點
