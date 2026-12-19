@@ -27,6 +27,7 @@ import java.util.WeakHashMap;
  */
 public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer<T, CubeSlimeRenderState> {
     /** Boom 裂紋發光層（paint_boom_cubemap.py 從 SR2 boomslime_cracks cubemap 投影）。 */
+    static final net.minecraft.resources.Identifier BOOM_CORE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/boom_slime_core.png");
     static final net.minecraft.resources.Identifier BOOM_CRACK_GLOW_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/boom_slime_cracks_glow.png");
 
     /** Hyper 的眼睛往外推多少格才會在墨鏡鏡片前面（鏡片離身體 0.55，身體在那一帶比靜止球面再凹一點）。 */
@@ -156,8 +157,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 g = (float) Math.pow(c01, 0.8) * (0.72F + 0.28F * Mth.sin(age * (1.6F + 2.4F * c01)));   // 第 15 輪 c01^1.6 太晚才亮
             }
             if (state.skillBoom > 0.01F) g = Math.max(g, state.skillBoom / 22.0F);
-            state.boomGlow = Mth.clamp(g, 0.0F, 1.0F);
             state.boomChar = entity.clientPostBoomTicks > 0 ? Mth.clamp((entity.clientPostBoomTicks - partialTick) / 30.0F, 0.0F, 1.0F) : 0.0F;
+            // 使用者（附 SR2 圖）：「這是平常的狀況，熄掉才會變棕色花紋」：平常裂紋就是亮黃（0.72），快爆炸再更亮、閃爍；
+            // 爆炸後熄掉（boomChar=1）只剩貼圖上的棕色裂紋，焦黑褪掉時再慢慢亮回來
+            if (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM) && state.skillBoom <= 0.01F)
+                g = Math.max(0.72F * (1.0F - state.boomChar), 0.72F + 0.28F * g);
+            if (state.boomChar > 0.01F && state.skillBoom <= 0.01F) g = Math.min(g, 0.72F * (1.0F - state.boomChar));
+            state.boomGlow = Mth.clamp(g, 0.0F, 1.0F);
         }
         state.skillRockRoll = entity.clientRockRollTicks > 0 ? Math.max(0.0F, entity.clientRockRollTicks - partialTick) : 0.0F;
         state.skillAnglerFlash = entity.clientAnglerFlashTicks > 0 ? Math.max(0.0F, entity.clientAnglerFlashTicks - partialTick) : 0.0F;
@@ -340,7 +346,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             int bodyLight = emission > 0
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, emission)
                     : state.lightCoords;
-            int coreLight = hasGlowingBody
+            int coreLight = (hasGlowingBody || (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomChar < 0.5F))   // Boom 的燃料內核一直亮（熄掉時暗）
                     ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
                     : bodyLight;
             int sheenLight = glossy
@@ -514,7 +520,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             } else {
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
-                    ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
+                    ? SlimeBodyMesh.TWIN_BLUE_TEX
+                    : (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM ? BOOM_CORE_TEX : bodyStyle.tex());   // 使用者：Boom 中心是燃料，黃底
             // Hyper（不是 Largo）：全身都亮（審核第三輪：SR2 實機上下亮度都 ≥ 0.98），法線往上偏，下半不被方向打光壓暗
             final boolean hyperBright = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER && state.secondarySpecies == null;
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(coreTex),

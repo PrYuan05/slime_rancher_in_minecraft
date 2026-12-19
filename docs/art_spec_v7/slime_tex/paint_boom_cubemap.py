@@ -26,10 +26,11 @@ import paint_boom_ssbrush as pb   # noqa: E402
 
 sb, N, K = pb.sb, pb.N, pb.K
 RED_LO, RED_HI = pb.RED_LO, pb.RED_HI
-CRACK_REST = np.array([200, 86, 30]) / 255.0    # 平常的裂紋線心：橘（SR2 _CrackColor FF8200 稍暗、不發光）
-CRACK_EDGE = np.array([104, 28, 24]) / 255.0     # 裂紋兩側：暗紅褐（像冷掉的熔岩殼縫）
-GLOW = np.array([255, 168, 52]) / 255.0          # 發光層：亮橘
+CRACK_REST = np.array([128, 70, 34]) / 255.0   # 使用者「熄掉才會變棕色花紋」：貼圖上的裂紋是棕色，平常由發光層蓋成亮黃    # 平常的裂紋線心：橘（SR2 _CrackColor FF8200 稍暗、不發光）
+CRACK_EDGE = np.array([92, 44, 26]) / 255.0     # 裂紋兩側：暗紅褐（像冷掉的熔岩殼縫）
+GLOW = np.array([255, 238, 150]) / 255.0          # 發光層：亮橘
 A_BODY = 210
+A_SHELL = 120
 C = np.array([0.0, 6.0, 0.0])
 
 
@@ -73,10 +74,11 @@ def paint(cube_png, dst, dst_glow, preview=None):
     col = col * (1 - ko) + CRACK_REST * ko
     out = np.zeros((N, N, 4), np.uint8)
     out[m, :3] = (col[m] * 255).astype(np.uint8)
-    out[m, 3] = A_BODY
+    # 使用者「Boom 中心有燃料會以黃底」（平常就是）：外殼變透，讓全亮的黃色內核從正面透出來；邊緣只有外殼＝紅橘。裂紋處外殼較不透明，平常看得到暗裂紋
+    out[m, 3] = (A_SHELL + (A_BODY - A_SHELL + 30) * np.maximum(kd, ko)[..., 0])[m].clip(0, 255).astype(np.uint8)
     Image.fromarray(out, "RGBA").save(dst)
     glow = np.zeros((N, N, 4), np.uint8)
-    gc = (c ** 0.8)[..., None]   # 第 15 輪 c^1.3 太淡
+    gc = (c ** 0.65)[..., None]   # 第 15 輪 c^1.3 太淡
     glow[m, :3] = GLOW * 255   # 第 17 輪改用半透明自發光層：顏色固定亮橘、強度放在 α
     glow[m, 3] = (gc[m, 0] * 255).astype(np.uint8)
     Image.fromarray(glow, "RGBA").save(dst_glow)
