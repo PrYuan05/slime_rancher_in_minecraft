@@ -399,7 +399,22 @@ public final class SlimeFace {
 
     // ---- 畫 ---------------------------------------------------------------------
     @FunctionalInterface
-    public interface Surface { void map(float fx, float fy, float dz, float[] out); }
+    public interface Surface {
+        void map(float fx, float fy, float dz, float[] out);
+        /** 大塊貼花最多切幾段（近處 4；遠處的臉 2，見 SlimeBodyRenderer.faceFar）。 */
+        default int maxSubdiv() { return 4; }
+    }
+
+    /** 這塊貼花要切幾段：嘴、陰影、腮紅（同層段數固定，共用邊才對齊）和大塊（> 0.45 模型像素）切 sub 段，其他不切。 */
+    static int subdivFor(float[] q, int sub) {
+        int layer = (int) q[0];
+        float ext = 0f;
+        for (int v = 1; v < 4; v++) {
+            ext = Math.max(ext, Math.abs(q[1 + v * 6] - q[1]));
+            ext = Math.max(ext, Math.abs(q[2 + v * 6] - q[2]));
+        }
+        return (layer == L_MOUTH || layer == L_SHADE || layer == L_BLUSH || ext > 0.45f) ? sub : 1;
+    }
 
     public static final Surface FLAT = (fx, fy, dz, out) -> { out[0] = -fx; out[1] = 6 + fy; out[2] = -6 - dz; };
 
@@ -430,6 +445,9 @@ public final class SlimeFace {
                                   int minLayer, int maxLayer, Surface surface, boolean twoSided, boolean litUp) {
         final float upY = LIT_UP_Y;
         float[] m = new float[3];
+        float[] tmp = new float[6], gridPos = new float[25 * 3], gridCol = new float[25 * 4];   // n ≤ 4：最多 5×5 個格點
+        int[] corner = new int[4];
+        final int sub = Math.max(1, Math.min(4, surface.maxSubdiv()));
         for (float[] q : quads) {
             int layer = (int) q[0];
             if (layer < minLayer || layer > maxLayer) continue;
@@ -440,14 +458,9 @@ public final class SlimeFace {
             float area = 0f;
             if (litUp) for (int v = 0; v < 4; v++) { int a0 = 1 + v * 6, a1 = 1 + ((v + 1) % 4) * 6; area += q[a0] * q[a1 + 1] - q[a1] * q[a0 + 1]; }
             float ny = glint ? 1 : (litUp ? (area < 0 ? upY : -upY) : 0);
-            // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖
-            float ext = 0f;
-            for (int v = 1; v < 4; v++) {
-                ext = Math.max(ext, Math.abs(q[1 + v * 6] - q[1]));
-                ext = Math.max(ext, Math.abs(q[2 + v * 6] - q[2]));
-            }
-            // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫
-            int n = (layer == L_MOUTH || layer == L_SHADE || layer == L_BLUSH || ext > 0.45f) ? 4 : 1;
+            // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖；
+            // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫。遠處的臉切 2 段（surface.maxSubdiv）
+            int n = subdivFor(q, sub);
             if (n == 1) {
                 for (int v = 0; v < 4; v++) {
                     int o = 1 + v * 6;
@@ -461,24 +474,26 @@ public final class SlimeFace {
                 }
                 continue;
             }
-            float[] tmp = new float[6];
+            // 切細：(n+1)² 個格點各算一次（相鄰小塊共用角點），點和顏色跟逐塊重算完全一樣，送出順序也不變
+            int w = n + 1;
+            for (int gi = 0; gi <= n; gi++) {
+                for (int gj = 0; gj <= n; gj++) {
+                    bilerp(q, gi / (float) n, gj / (float) n, tmp);
+                    surface.map(tmp[0], tmp[1], z, m);
+                    int g = gi * w + gj;
+                    gridPos[g * 3] = m[0]; gridPos[g * 3 + 1] = m[1]; gridPos[g * 3 + 2] = m[2];
+                    gridCol[g * 4] = tmp[2]; gridCol[g * 4 + 1] = tmp[3]; gridCol[g * 4 + 2] = tmp[4]; gridCol[g * 4 + 3] = tmp[5];
+                }
+            }
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
-                    float[][] uv = {{i / (float) n, j / (float) n}, {(i + 1) / (float) n, j / (float) n},
-                                    {(i + 1) / (float) n, (j + 1) / (float) n}, {i / (float) n, (j + 1) / (float) n}};
-                    float[][] mv = new float[4][], cv = new float[4][];
-                    for (int v = 0; v < 4; v++) {
-                        bilerp(q, uv[v][0], uv[v][1], tmp);
-                        float[] mm = new float[3];
-                        surface.map(tmp[0], tmp[1], z, mm);
-                        mv[v] = mm; cv[v] = tmp.clone();
-                    }
+                    corner[0] = i * w + j; corner[1] = (i + 1) * w + j; corner[2] = (i + 1) * w + j + 1; corner[3] = i * w + j + 1;
                     // 雙面：曲面上切細的小塊若因曲率翻面也不會被剔除成破洞
                     for (int pass = 0; pass < (twoSided ? 2 : 1); pass++) {
                         for (int v = 0; v < 4; v++) {
-                            int vi = pass == 0 ? v : 3 - v;
-                            vc.addVertex(pose, mv[vi][0], mv[vi][1], mv[vi][2])
-                              .setColor(cv[vi][2], cv[vi][3], cv[vi][4], cv[vi][5])
+                            int g = corner[pass == 0 ? v : 3 - v];
+                            vc.addVertex(pose, gridPos[g * 3], gridPos[g * 3 + 1], gridPos[g * 3 + 2])
+                              .setColor(gridCol[g * 4], gridCol[g * 4 + 1], gridCol[g * 4 + 2], gridCol[g * 4 + 3])
                               .setUv(0.5f, 0.5f)
                               .setOverlay(OverlayTexture.NO_OVERLAY)
                               .setLight(lt)

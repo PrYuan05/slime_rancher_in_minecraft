@@ -412,8 +412,9 @@ public final class McSlimeWorldgen {
 
     /**
      * Places a small natural cluster of a SlimeCropBlock. About half the patches are a tilled field instead (user
-     * 2026-12-18: 「地面生成蔬果時某些部分也可以做耕地」): a rectangle of {@code wild_tilled_soil}, ridges along one axis
-     * (SR2 patchCarrot01's raised rows), with ripe plants on most of it. Only on flat ground: if any cell of the rectangle
+     * 2026-12-18: 「地面生成蔬果時某些部分也可以做耕地」): an irregular patch of {@code wild_tilled_soil} grown from a small
+     * rectangle, ridges along one axis (SR2 patchCarrot01's raised rows), with ripe plants on most of it. Only on flat
+     * ground: if any cell of the core rectangle
      * is not level natural soil with room above, the patch falls back to the loose cluster.
      */
     public record WildCropPatchFeature(Block block) implements Feature {
@@ -446,7 +447,17 @@ public final class McSlimeWorldgen {
         }
     }
 
-    /** A 3-5 x 3-4 tilled field at {@code origin}'s ground level with ripe plants on it; false (nothing placed) if it does not fit. */
+    /** Flat natural soil (not sand or frozen stone) with two blocks of room above, off any landmark. */
+    private static boolean tillable(WorldGenLevel level, BlockPos g) {
+        BlockState st = level.getBlockState(g);
+        if (!isWildSoil(st) || st.is(Blocks.SAND) || st.is(Blocks.RED_SAND) || st.is(McSlimeBlocks.FROZEN_STONE.get())) return false;
+        return isReplaceableAir(level, g.above()) && isReplaceableAir(level, g.above(2)) && !isOnLandmark(level, g.above());
+    }
+
+    /**
+     * A tilled field grown from a 3-5 x 3-4 core at {@code origin}'s ground level, with an irregular edge
+     * ({@link FieldShape}) and ripe plants on it; false (nothing placed) if the core does not fit.
+     */
     static boolean tilledField(WorldGenLevel level, RandomSource random, BlockPos origin, BlockState mature) {
         int gy = -1;
         for (int dy = 2; dy >= -2 && gy < 0; dy--) {
@@ -457,14 +468,13 @@ public final class McSlimeWorldgen {
         int w = 3 + random.nextInt(3), d = 3 + random.nextInt(2);
         if (random.nextBoolean()) { int t = w; w = d; d = t; }
         int x0 = origin.getX() - w / 2, z0 = origin.getZ() - d / 2;
+        final int y = gy;
+        for (int i = 0; i < w; i++) for (int k = 0; k < d; k++)
+            if (!tillable(level, new BlockPos(x0 + i, y, z0 + k))) return false;
+        // the core rectangle fits: nibble its corners and grow the edge outward at random (no square fields)
         java.util.List<BlockPos> ground = new java.util.ArrayList<>();
-        for (int i = 0; i < w; i++) for (int k = 0; k < d; k++) {
-            BlockPos g = new BlockPos(x0 + i, gy, z0 + k);
-            BlockState st = level.getBlockState(g);
-            if (!isWildSoil(st) || st.is(Blocks.SAND) || st.is(Blocks.RED_SAND) || st.is(McSlimeBlocks.FROZEN_STONE.get())) return false;
-            if (!isReplaceableAir(level, g.above()) || !isReplaceableAir(level, g.above(2)) || isOnLandmark(level, g.above())) return false;
-            ground.add(g);
-        }
+        for (int[] c : FieldShape.grow(random, w, d, (i, k) -> tillable(level, new BlockPos(x0 + i, y, z0 + k))))
+            ground.add(new BlockPos(x0 + c[0], gy, z0 + c[1]));
         // ridges run along the field's long side
         net.minecraft.core.Direction.Axis axis = w >= d ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z;
         McSlimeBlocks.WILD_TILLED_SOIL.get().layField(level, ground, axis);
