@@ -633,4 +633,10 @@ public final class McSlimeEvents {
                 level.broadcastEntityEvent(s, com.pryuan.mcslime.entity.slime.BaseSlimeEntity.EVENT_SLIME_SHOCK);
         }
     }
+
+    /** Test showcase: /mcslime showcase [home | tp <id> | ai on|off] (world/showcase/ShowcaseCommand). */
+    @SubscribeEvent
+    public void onRegisterShowcaseCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.pryuan.mcslime.world.showcase.ShowcaseCommand.register(event.getDispatcher());
+    }
 }
