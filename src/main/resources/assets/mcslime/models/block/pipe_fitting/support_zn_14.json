@@ -1,0 +1,172 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "t": "mcslime:block/labyrinth_pipe_fitting",
+  "l": "mcslime:block/labyrinth_pipe_fitting_light",
+  "d": "mcslime:block/labyrinth_pipe_fitting_dark",
+  "B": "mcslime:block/labyrinth_pipe_fitting_bright",
+  "p": "mcslime:block/labyrinth_pipe",
+  "w": "mcslime:block/labyrinth_pipe_port_water",
+  "g": "mcslime:block/labyrinth_pipe_port_glass",
+  "F": "mcslime:block/labyrinth_pipe_fitting_flat",
+  "Fd": "mcslime:block/labyrinth_pipe_fitting_flat_dark",
+  "particle": "mcslime:block/labyrinth_pipe_fitting"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    -7,
+    5
+   ],
+   "to": [
+    14,
+    -4,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      3.0
+     ],
+     "texture": "#l"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      3.0
+     ],
+     "texture": "#l"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      6.0,
+      3.0
+     ],
+     "texture": "#l"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      6.0,
+      3.0
+     ],
+     "texture": "#l"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      6.0
+     ],
+     "texture": "#l"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      6.0
+     ],
+     "texture": "#l"
+    }
+   },
+   "rotation": {
+    "angle": -45.0,
+    "axis": "z",
+    "origin": [
+     10.5,
+     -5.5,
+     8.0
+    ]
+   }
+  },
+  {
+   "from": [
+    2,
+    -4,
+    6
+   ],
+   "to": [
+    9,
+    -1,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      3.0
+     ],
+     "texture": "#B"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      3.0
+     ],
+     "texture": "#B"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      4.0,
+      3.0
+     ],
+     "texture": "#B"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      4.0,
+      3.0
+     ],
+     "texture": "#B"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      4.0
+     ],
+     "texture": "#B"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      4.0
+     ],
+     "texture": "#B"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "z",
+    "origin": [
+     5.5,
+     -2.5,
+     8.0
+    ]
+   }
+  }
+ ],
+ "ambientocclusion": false
+}

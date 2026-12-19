@@ -35,14 +35,14 @@ public final class MosaicGlass {
             {0.00f, 0xFF / 255f, 0xB0 / 255f, 0x7E / 255f},   // 底：蜜桃橘
             {0.28f, 0xFF / 255f, 0xC8 / 255f, 0x52 / 255f},
             {0.52f, 0xFF / 255f, 0xE6 / 255f, 0x60 / 255f},   // 中：黃
-            {0.78f, 0xD6 / 255f, 0xEA / 255f, 0x5E / 255f},
-            {1.00f, 0xA8 / 255f, 0xDC / 255f, 0x6E / 255f}};  // 頂：黃綠
-    /** 玻璃虹彩：淡紫、粉、淡青、薰衣草、香檳。 */
+            {0.78f, 0xEE / 255f, 0xEA / 255f, 0x6A / 255f},
+            {1.00f, 0xD4 / 255f, 0xEA / 255f, 0x80 / 255f}};  // 頂：淡黃綠（使用者「可以略改」：審核說整體偏橄欖 → 上半段提亮、少一點綠）
+    /** 玻璃虹彩：橘、藍、綠、粉、香檳（使用者「可以略改」：往 SR 的橘／藍／綠多色玻璃靠；原本淡紫、粉、淡青、薰衣草、香檳）。 */
     static final float[][] IRID = {
-            {0x9C / 255f, 0x7F / 255f, 0xE0 / 255f},
+            {0xF2 / 255f, 0xA0 / 255f, 0x50 / 255f},
+            {0x6A / 255f, 0xAE / 255f, 0xF0 / 255f},
+            {0x84 / 255f, 0xD4 / 255f, 0x7C / 255f},
             {0xE5 / 255f, 0x8C / 255f, 0xC4 / 255f},
-            {0x7F / 255f, 0xD3 / 255f, 0xEC / 255f},
-            {0xB7 / 255f, 0x9C / 255f, 0xF0 / 255f},
             {0xF2 / 255f, 0xD9 / 255f, 0x8C / 255f}};
 
     /** 一組磁磚：rest = 每片的中心接著角點（外殼上的靜止座標），start/count 指向 rest 裡的角點。 */
@@ -279,7 +279,7 @@ public final class MosaicGlass {
             float flash = (i * 37) % 11 == 0 ? 0.55f : 0f;   // 少數磁磚剛好反到天光，整片泛白
             iridColor(nv, ((i * 7919) % 13) / 13f, col);
             for (int q = 0; q < 3; q++) col[q] = Math.min(1f, col[q] + spec + flash * 0.5f);
-            float a = (0.08f + 0.55f * (float) Math.pow(1f - nv, 1.2f) + 0.6f * spec + flash) * (facing ? 1f : 0.45f);
+            float a = (0.14f + 0.55f * (float) Math.pow(1f - nv, 1.2f) + 0.6f * spec + flash) * (facing ? 1f : 0.45f);
             a = Math.min(0.92f, a) * alphaMul;
             for (int k = 0; k < kn; k++) {
                 int ia = (k0 + k) * 3, ib = (k0 + (k + 1) % kn) * 3;

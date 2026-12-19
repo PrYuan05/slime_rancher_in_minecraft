@@ -1072,6 +1072,11 @@ class LabyrinthLayoutTest {
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                 Mat f = sm.at(c.x() + dx, c.floor(), c.z() + dz);
                 assertTrue(f != null && f.supports(), c.name() + ": no floor at " + dx + "," + dz + " " + f);
+                // a full block (no slab, stair or path): the collector's base sits flush on it (user 2026-12-18: a gap under it)
+                assertTrue(!f.name().contains("SLAB") && !f.name().contains("STAIR") && !f.plant() && f != Mat.GLASS,
+                        c.name() + ": not a full block under it at " + dx + "," + dz + " " + f);
+                Mat below = sm.at(c.x() + dx, c.floor() - 1, c.z() + dz);
+                assertTrue(below != null && below.supports(), c.name() + ": open under its floor at " + dx + "," + dz);
                 for (int h = 1; h <= 3; h++)
                     assertNull(sm.at(c.x() + dx, c.floor() + h, c.z() + dz), c.name() + ": not open at " + dx + "," + h + "," + dz);
             }

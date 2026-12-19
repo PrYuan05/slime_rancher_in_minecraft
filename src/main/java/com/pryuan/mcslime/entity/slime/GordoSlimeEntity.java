@@ -142,10 +142,11 @@ public class GordoSlimeEntity extends Mob {
             if (getSpecies() == SlimeSpecies.SLOOMBER && !isPetrified()) {
                 var r = this.getRandom();
                 double sc = this.getScale();
-                for (int k = 0; k < 2; k++) {
-                    if (r.nextInt(2) != 0) continue;
-                    double a = r.nextDouble() * Math.PI * 2, rad = (0.9D + r.nextDouble() * 0.9D) * sc * 0.55D;
-                    this.level().addParticle(com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(),
+                // 審核 P2「Gordo 旁邊還有方形白粒子」：和小 Sloomber 一樣改成零星小星芒（原 CLOUD 方塊雲粒）
+                for (int k = 0; k < 1; k++) {
+                    if (r.nextInt(5) != 0) continue;
+                    double a = r.nextDouble() * Math.PI * 2, rad = (1.0D + r.nextDouble() * 0.6D) * sc * 0.55D;
+                    this.level().addParticle(com.pryuan.mcslime.registry.McSlimeParticles.CRYSTAL_GLINT.get(),
                             getX() + Math.cos(a) * rad, getY() + (0.05D + r.nextDouble() * 0.25D) * sc, getZ() + Math.sin(a) * rad,
                             Math.cos(a) * 0.006, 0.006 + r.nextDouble() * 0.006, Math.sin(a) * 0.006);
                 }

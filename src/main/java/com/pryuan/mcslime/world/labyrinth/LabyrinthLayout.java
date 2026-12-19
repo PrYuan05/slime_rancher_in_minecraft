@@ -520,6 +520,7 @@ public final class LabyrinthLayout {
                     if (pipeOpen(s, r, open) < 2 || !sliceSolid(s, r, wall)) continue;
                     if (!flangeFits(s, r, open, wall, taken)) continue;
                     for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
+                        if (flangeCorner(a, b)) continue;   // the round flange (R 25) only grazes the 4 x 4's corners: no block there
                         int[] c = r.at(open, a - 1, b - 1);
                         boolean sleeve = a >= 1 && a <= 2 && b >= 1 && b <= 2;
                         if (sleeve && !pipeCellOpen(s, r, open, a - 1, b - 1)) continue;
@@ -596,11 +597,14 @@ public final class LabyrinthLayout {
     private static boolean flangeFits(Sampler s, PipeRun r, int open, int wall, java.util.Set<Long> taken) {
         int n = 0;
         for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) {
-            if (a >= 1 && a <= 2 && b >= 1 && b <= 2) continue;
+            if (a >= 1 && a <= 2 && b >= 1 && b <= 2 || flangeCorner(a, b)) continue;
             if (flangeCell(s, r, open, wall, a, b, taken)) n++;
         }
         return n >= FLANGE_MIN;
     }
+
+    /** A corner of the flange's 4 x 4: the 16-gon disc (round16, apothem 25 px) reaches 1.7 px into it, drawn from the cells beside. */
+    static boolean flangeCorner(int a, int b) { return (a == 0 || a == 3) && (b == 0 || b == 3); }
 
     static final int FLANGE_MIN = 4;
 
@@ -938,6 +942,7 @@ public final class LabyrinthLayout {
             if (c.door() != 0) secretGateMechs(c);
             if (c.annex()) collectorAnnex(c);
             if (c.stele()) collectorStele(c);
+            collectorSeat(c);
         }
         for (ShadowVault v : SHADOW_VAULTS) shadowVaultAnnex(v);
     }
@@ -956,14 +961,57 @@ public final class LabyrinthLayout {
                 Mat m;
                 if (h == 1) m = p.wallBack();
                 else if (al == 2) m = h <= 5 ? p.trim() : h == 6 ? p.band() : null;
-                else if (h <= 4) m = p.wall();
-                else if (h == 5) m = p.band();
-                else if (h == 6) m = al == 0 ? p.trim() : stair(false, Dir.of(-Integer.signum(lat) * lx, -Integer.signum(lat) * lz), false);
-                else m = al == 0 ? p.band() : null;
+                else if (h <= 5) m = p.wall();
+                else m = h == 6 ? p.band() : null;   // flat top: the arch is the collector's own hood (2026-12-18)
                 if (m != null) block(x, F + h, z, m);
             }
             int bx = x - fx, bz = z - fz;
             if (solidAt(sample(bx, F, bz)) && sample(bx, F + 1, bz) == null) block(bx, F + 1, bz, stair(false, c.facing(), false));
+        }
+    }
+
+    /**
+     * The collector's seat and niche (2026-12-18, user: blend it into the building behind it): the floor under its
+     * 3 x 3 turns to the zone's band brick and the ring round that (but not behind) to its trim, flush with the floor
+     * (only where there is floor with air over it); a trim pilaster 4 high under a band cap stands one out from the wall
+     * at each side of the hood (row -1, lateral +-2), where that is open and there is wall behind it, so the hood sits in
+     * a niche with no gap at its sides.
+     */
+    private void collectorSeat(ShadowCollector c) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.at(c.x(), c.z()));
+        int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx, F = c.floor();
+        // the block the wall behind is built of (the seat and the pilasters use it: no mixed bricks, user 2026-12-18)
+        Mat behind = sample(c.x() - 2 * fx, F + 1, c.z() - 2 * fz);
+        Mat brick = solidAt(behind) ? behind : p.wall();
+        // the room the machine stands in stays clear of later plants and vines (a Dream Land vine hung into it)
+        channelGuards.add(new int[]{c.x() - 1, F + 1, c.z() - 1, c.x() + 1, F + 4, c.z() + 1});
+        for (int row = -1; row <= 2; row++) {
+            for (int lat = -2; lat <= 2; lat++) {
+                int x = c.x() + row * fx + lat * lx, z = c.z() + row * fz + lat * lz;
+                if (Math.abs(lat) <= 1 && row <= 1) {
+                    // under the machine: always a solid block, and the one below it too where that is open
+                    // (user 2026-12-18: a gap under the collector where the ground was dug or not a full block)
+                    block(x, F, z, brick);
+                    if (!solidAt(sample(x, F - 1, z))) block(x, F - 1, z, brick);
+                    continue;
+                }
+                if (!solidAt(sample(x, F, z)) || sample(x, F + 1, z) != null) continue;
+                block(x, F, z, brick);
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            int x = c.x() - fx + 2 * side * lx, z = c.z() - fz + 2 * side * lz;
+            int bx = x - fx, bz = z - fz;
+            boolean open = true, backed = true;
+            for (int h = 1; h <= 5; h++) {
+                if (sample(x, F + h, z) != null) open = false;
+                if (h <= 4 && !solidAt(sample(bx, F + h, bz))) backed = false;
+            }
+            if (!open || !backed) continue;
+            for (int h = 1; h <= 5; h++) {
+                Mat w = sample(bx, F + h, bz);
+                block(x, F + h, z, solidAt(w) ? w : brick);   // course for course the wall's own block
+            }
         }
     }
 
@@ -7432,6 +7480,12 @@ public final class LabyrinthLayout {
      *     paving, and no tuft or flower stands on the paving.</li>
      * </ul>
      */
+    /** Within a Shadow Plort collector's seat (its 3 x 3 and the ring round it): no clump of plants there. */
+    private static boolean byCollector(int x, int z) {
+        for (ShadowCollector c : SHADOW_COLLECTORS) if (Math.abs(x - c.x()) <= 2 && Math.abs(z - c.z()) <= 2) return true;
+        return false;
+    }
+
     private void finishZones() {
         Sampler sc = new Sampler(this);
         Set<Long> seen = new HashSet<>();
@@ -7455,7 +7509,7 @@ public final class LabyrinthLayout {
                     } else if (zn == LabyrinthZone.TERRARIUM || zn == LabyrinthZone.CORE) {
                         // open paving stays clean: plants and carpets only in planters, on mounds and (Terrarium) in
                         // clumps at the wall feet
-                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z);
+                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z) && !byCollector(x, z);
                         if (openPaving(sc, x, y, z)) {
                             Mat up = sc.at(x, y + 1, z);
                             if (up != null && (up.plant() || bedPlant(up) || up == Mat.MOSS_CARPET || up == Mat.CORAL_STEM) && !foot) {

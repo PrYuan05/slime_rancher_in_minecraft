@@ -934,6 +934,13 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 3, 0));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_FLANGE = BLOCKS.registerBlock("labyrinth_pipe_flange",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 15, 4));   // the sleeve 15 deep: never a full-collision block
+    /** More 2 x 2 pipe fittings (SR2 labyPipeSupport_01, labyPipe01_glassPort, labyPipe01_burst): a clamp over a pipe on the floor, a window in its top, a burst end. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeFittingBlock> LABYRINTH_PIPE_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_support",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeFittingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), 0, 0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipePortBlock> LABYRINTH_PIPE_PORT = BLOCKS.registerBlock("labyrinth_pipe_port",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipePortBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 13.5));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBurstBlock> LABYRINTH_PIPE_BURST = BLOCKS.registerBlock("labyrinth_pipe_burst",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeBurstBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     // SR2's Shadow Plort collector (objLabyShadowPlortCollector): fed Shadow Plorts, it gives its reward once
     public static final DeferredBlock<com.pryuan.mcslime.block.ShadowPlortCollectorBlock> SHADOW_PLORT_COLLECTOR = BLOCKS.registerBlock("shadow_plort_collector",
             p -> new com.pryuan.mcslime.block.ShadowPlortCollectorBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
@@ -1053,6 +1060,18 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
     public static final DeferredBlock<com.pryuan.mcslime.block.WildTilledSoilBlock> WILD_TILLED_SOIL = BLOCKS.registerBlock("wild_tilled_soil",
             p -> new com.pryuan.mcslime.block.WildTilledSoilBlock(p.mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL)));
+
+    /** Grey Labyrinth handwheel valve (SR2 labyPipeDecoValve_01) on the Waterworks' and Lava Depths' pipes and walls: a brass
+     *  drum and dome; its block entity's renderer turns the three-spoke wheel (8 s a turn, our speed: SR2's does not turn). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeValveBlock> LABYRINTH_PIPE_VALVE = BLOCKS.registerBlock("labyrinth_pipe_valve",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeValveBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
+    /** Grey Labyrinth water gate (SR2 labyWater_gate01): the anchor of the carved brass and glass gate whose two pieces part and close. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_GATE = BLOCKS.registerBlock("labyrinth_water_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), false));
+    /** Our round water gate (not in SR2): the anchor of the carved brass and glass disc that turns once in 40 s. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_DISC = BLOCKS.registerBlock("labyrinth_water_disc",
+            p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), true));
 
     private McSlimeBlocks() {}
 }

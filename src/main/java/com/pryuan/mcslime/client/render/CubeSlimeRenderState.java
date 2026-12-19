@@ -46,9 +46,15 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     /** Smooth remaining skill animation ticks (0 = inactive). */
     public float skillDervish = 0.0F;
     public float skillBoom = 0.0F;
+    public float boomGlow = 0.0F;   // Boom 裂紋發光 0..1（爆炸前漸亮＋閃爍、爆炸當下最亮；平常 0）
+    public float boomChar = 0.0F;   // Boom 爆炸後焦黑 0..1
     public float skillRockRoll = 0.0F;
     public float skillAnglerFlash = 0.0F;
     public float skillTangleVine = 0.0F;
+    /** Tangle 藤蔓抓取：長出來的比例（0 = 沒有）、根和尖端（相對史萊姆位置，世界方向）、纏繞半徑。 */
+    public float tangleGrow = 0.0F, tangleWrapR = 0.25F;
+    public boolean tangleWrap = false;
+    public final float[] tangleRoot = new float[3], tangleTip = new float[3];
     public float skillTabbyWiggle = 0.0F;
     public float skillSaberRoar = 0.0F;
     public float skillTwinHop = 0.0F;

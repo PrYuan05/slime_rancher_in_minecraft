@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
                     || "fruit_growth".equals(CAPTURE_STAGE) /* fruit trees growing a stage, smoothly (GPU grass on) */
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_water_fix".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)
+                    || "showcase".equals(CAPTURE_STAGE) /* coordinator: /mcslime showcase test world */
                     || "overworld_light".equals(CAPTURE_STAGE) /* 光影 session: overworld soft light + god rays */) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -240,6 +241,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Mosaic glass-tile body
             } else if ("trait_look".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: per-species body look, 5 angles + Largo + Gordo
+            } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Sloomber asleep, day + night, + Largo + Gordo
+            } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Boom rest → warning glow → blast → charred, day + night
             } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 協調 #6：很多史萊姆時的 FPS／MSPT 量測
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
@@ -250,6 +255,12 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: Ringtail stone statue + turning to stone
             } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: jelly body + attachments (jump, land, rebound; low ceiling + wall)
+            } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Tangle vine grabs a far chicken, then a far plort
+            } else if ("trait_spin".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: flicker check, camera circles one slime (MCSLIME_SPIN_SPECIES)
+            } else if ("trait_whirl".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: Dervish whirl skill, big tornado funnel
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("faces_all".equals(CAPTURE_STAGE)) {
@@ -266,6 +277,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
+            } else if ("grass_sides".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupGrassSides(server));   // flicker fix: rainbow grass and nutrient soil, all four sides
             } else if ("fruit_trees".equals(CAPTURE_STAGE)
                     || "fruit_roots".equals(CAPTURE_STAGE)) {   /* fruit_roots: the same row, plus each tree's roots before / after */
                 server.execute(() -> setupFruitTrees(server));   // fruit trees in SR2's shape: a row of species and a row of planted gardens
@@ -473,6 +486,12 @@ public final class StageCaptureHelper {
             tickStageMosaicLook(mc, server, t);
         } else if ("trait_look".equals(CAPTURE_STAGE)) {
             tickStageTraitLook(mc, server, t);
+        } else if ("showcase".equals(CAPTURE_STAGE)) {
+            tickStageShowcase(mc, server, t);
+        } else if ("sloomber_sleep".equals(CAPTURE_STAGE)) {
+            tickStageSloomberSleep(mc, server, t);
+        } else if ("boom_cycle".equals(CAPTURE_STAGE)) {
+            tickStageBoomCycle(mc, server, t);
         } else if ("perf_slimes".equals(CAPTURE_STAGE)) {
             tickStagePerfSlimes(mc, server, t);
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
@@ -483,6 +502,14 @@ public final class StageCaptureHelper {
             tickStageTraitStone(mc, server, t);
         } else if ("trait_jelly".equals(CAPTURE_STAGE)) {
             tickStageTraitJelly(mc, server, t);
+        } else if ("trait_tangle".equals(CAPTURE_STAGE)) {
+            tickStageTraitTangle(mc, server, t);
+        } else if ("trait_spin".equals(CAPTURE_STAGE)) {
+            if (t == 18) setTime(server, 6000);
+            String sp = System.getenv().getOrDefault("MCSLIME_SPIN_SPECIES", "tangle");
+            if (t >= 20) tickSpin(mc, server, t - 20 + 220, com.pryuan.mcslime.slime.SlimeSpecies.valueOf(sp.toUpperCase(java.util.Locale.ROOT)), sp);
+        } else if ("trait_whirl".equals(CAPTURE_STAGE)) {
+            tickStageTraitWhirl(mc, server, t);
         } else if ("mosaic_largos".equals(CAPTURE_STAGE)) {
             tickStageMosaicLargos(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -595,6 +622,8 @@ public final class StageCaptureHelper {
             if (t == 1310) mc.stop();
         } else if ("review_mount".equals(CAPTURE_STAGE)) {
             tickStageMount(mc, server, t);
+        } else if ("grass_sides".equals(CAPTURE_STAGE)) {
+            tickStageGrassSides(mc, server, t);
         } else if ("fruit_trees".equals(CAPTURE_STAGE)) {
             tickStageFruitTrees(mc, server, t);
         } else if ("fruit_roots".equals(CAPTURE_STAGE)) {
@@ -1436,6 +1465,37 @@ public final class StageCaptureHelper {
     }
 
     /** Each tree's foot from low and angled: before (12 north, plain logs), after, after on dipping ground (12 south). */
+    /**
+     * Rainbow grass and nutrient soil from all four sides (user 2026-12-19 「rainbow field那邊的草方塊」 lost its north
+     * side's grass overlay to the flicker fix): a 4 x 2 patch of each, every block standing clear on a stone floor so all
+     * its sides show, the four random grass models among them.
+     */
+    private static void setupGrassSides(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        for (int x = -6; x <= 14; x++) for (int z = -6; z <= 10; z++) for (int dy = -1; dy <= 6; dy++)
+            level.setBlock(new BlockPos(x, groundY + dy, z), dy < 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        for (int i = 0; i < 4; i++) for (int j = 0; j < 2; j++) {
+            level.setBlock(new BlockPos(i * 2, groundY, j * 2), com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState(), 2);
+            level.setBlock(new BlockPos(i * 2, groundY, 6 + j * 2), com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState(), 2);
+        }
+    }
+
+    private static void tickStageGrassSides(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) setTime(server, 6000);
+        if (t < 20) return;
+        int k = (t - 20) / 30, at = (t - 20) % 30;
+        // grass then soil, each from the south, west, north and east, 5 out and a little above
+        String[] side = {"south", "west", "north", "east"};
+        double[][] dir = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+        if (k < 8) {
+            double cx = 3.5, cz = k < 4 ? 1.5 : 7.5, y = groundY + 0.5;
+            double[] d = dir[k % 4];
+            if (at == 0) ftAim(server, cx + d[0] * 6, y + 2.2 - 1.62, cz + d[1] * 6, cx, y, cz);
+            if (at == 26) grab(mc, String.format("grass_sides_%s_%s.png", k < 4 ? "grass" : "soil", side[k % 4]));
+        } else if (k == 8 && at == 0) mc.stop();
+    }
+
     private static void tickStageFruitRoots(Minecraft mc, IntegratedServer server, int t) {
         if (t == 18) setTime(server, 6000);
         if (t < 20) return;
@@ -2591,6 +2651,128 @@ public final class StageCaptureHelper {
     // 材質 session：單一物種的外觀（MCSLIME_CAPTURE_STAGE=trait_look；MCSLIME_AUDIT_ONLY=hunter,tabby 指定物種；
     // MCSLIME_AUDIT_TIME=18000 拍夜景）。每種拍：正面、斜前、側面、背面、上方、Largo（物種主＋Pink、Pink 主＋物種）、Gordo。
     // Gordo 等五個角度拍完才生（放在身後 14 格，早生的話正面看得到它從頭頂後面冒出來）。
+    // 材質 session（使用者「boom 一般花紋不會這麼亮，只有要爆炸時才會特別亮」）：MCSLIME_CAPTURE_STAGE=boom_cycle。
+    // 白天、夜晚各一輪：平常（正面、斜前）→ 送出爆炸預警（裂紋漸亮 3 張）→ 爆炸 → 爆炸後焦黑＋大圓眼（3 張）。
+    private static void tickStageBoomCycle(Minecraft mc, IntegratedServer server, int t) {
+        final int T0 = 120, STEP = 170;
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 60) {
+            setCamera(server, -1.5, gy - 0.55, 1.5, 225.0F, 20.0F);   // 斜前改左側（右側被 Pink 擋住）
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= 2) { if (idx == 2 && ph == 0) mc.stop(); return; }
+        String tod = idx == 0 ? "day" : "night";
+        java.util.function.Consumer<java.util.function.Consumer<BaseSlimeEntity>> withBoom = f -> server.execute(() -> {
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-2, gy - 2, -2, 2, gy + 3, 2))) if (e.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM)) f.accept(e);
+        });
+        if (ph == 0) {
+            setTime(server, idx == 0 ? 6000 : 18000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.BOOM), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.PINK), 1.1, groundY, 0.9, SlimeExpression.NEUTRAL);   // 被炸到的鄰居（使用者：也會很震驚）
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 20) {
+            grab(mc, "boom_" + tod + "_1rest_front.png");
+            setCamera(server, -1.5, gy - 0.55, 1.5, 225.0F, 20.0F);   // 斜前改左側（右側被 Pink 擋住）
+        } else if (ph == 32) {
+            grab(mc, "boom_" + tod + "_2rest_q34.png");
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 40) {
+            withBoom.accept(e -> server.overworld().broadcastEntityEvent(e, BaseSlimeEntity.EVENT_BOOM_CHARGE));
+        } else if (ph == 50 || ph == 60 || ph == 68) {
+            grab(mc, "boom_" + tod + "_3charge_" + (ph == 50 ? 1 : ph == 60 ? 2 : 3) + ".png");
+        } else if (ph == 70) {
+            withBoom.accept(e -> com.pryuan.mcslime.entity.slime.SlimeAbilities.boomShockwave(e, server.overworld()));
+        } else if (ph == 73) {
+            grab(mc, "boom_" + tod + "_4blast.png");
+        } else if (ph == 95) {
+            setCamera(server, 0.55, gy - 0.6, 3.6, 180.0F, 8.0F);   // 拉遠：看被炸到的 Pink 的震驚臉
+        } else if (ph == 99) {
+            grab(mc, "boom_" + tod + "_6shock_wide.png");
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 92 || ph == 115 || ph == 150) {
+            grab(mc, "boom_" + tod + "_5after_" + (ph == 92 ? 1 : ph == 115 ? 2 : 3) + ".png");
+        }
+    }
+
+    // 材質 session（使用者「我想看 sloomber slime 的睡眠樣子」）：MCSLIME_CAPTURE_STAGE=sloomber_sleep。
+    // 白天一組、夜晚一組：小 Sloomber 睡著（正面連 3 幀看呼吸、雲、星星／Zz）、斜前、側面、近照，Largo（Sloomber×Pink、Pink×Sloomber）睡著，Gordo。
+    private static void tickStageSloomberSleep(Minecraft mc, IntegratedServer server, int t) {
+        final int STEP = 110, T0 = 120;
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (t == 50) {
+            setCamera(server, 0.0, gy - 0.5, -3.9, 0.0F, 10.0F);
+        } else if (t == 80) {
+            setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        }
+        if (t < T0) return;
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (idx >= 2) { if (idx == 2 && ph == 0) mc.stop(); return; }
+        String tod = idx == 0 ? "day" : "night";
+        if (ph > 2) server.execute(() -> {   // 一直睡著
+            for (var e : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                if (e.getExpression() != SlimeExpression.SLEEPING) e.setExpression(SlimeExpression.SLEEPING);
+        });
+        if (ph == 0) {
+            setTime(server, idx == 0 ? 6000 : 18000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                var S = com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+                var P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(S), 0.0, groundY, 0.0, SlimeExpression.SLEEPING);
+                com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{S, P}, {P, S}};
+                for (int i = 0; i < pairs.length; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(pairs[i][0]);
+                    lg.setSecondarySpecies(pairs[i][1]);
+                    lg.setExpression(SlimeExpression.SLEEPING);
+                    lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(S); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
+        } else if (ph == 20 || ph == 30 || ph == 40) {
+            grab(mc, "sleep_sloomber_" + tod + "_front_f" + ((ph - 10) / 10) + ".png");
+            if (ph == 40) setCamera(server, 1.5, gy - 0.55, 1.5, 135.0F, 20.0F);
+        } else if (ph == 50) {
+            grab(mc, "sleep_sloomber_" + tod + "_q34.png");
+            setCamera(server, 3.0, gy - 0.75, -0.7, 90.0F, 8.0F);
+        } else if (ph == 60) {
+            grab(mc, "sleep_sloomber_" + tod + "_side.png");
+            setCamera(server, 0.0, gy - 1.0, 1.25, 180.0F, 4.0F);
+        } else if (ph == 70) {
+            grab(mc, "sleep_sloomber_" + tod + "_close.png");
+            setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+        } else if (ph == 82) {
+            grab(mc, "sleep_sloomber_" + tod + "_largo.png");
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (ph == 96) {
+            grab(mc, "sleep_sloomber_" + tod + "_gordo.png");
+        }
+    }
+
     private static void tickStageTraitLook(Minecraft mc, IntegratedServer server, int t) {
         var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
@@ -2626,6 +2808,12 @@ public final class StageCaptureHelper {
                 spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
                 com.pryuan.mcslime.slime.SlimeSpecies P = com.pryuan.mcslime.slime.SlimeSpecies.PINK;
                 com.pryuan.mcslime.slime.SlimeSpecies[][] pairs = {{sp, P}, {P, sp}};
+                // MCSLIME_AUDIT_LARGO=tabby,rock,…（材質 session）：Largo 那張改拍「物種主＋這幾隻」排成一排；沒設就照舊配 Pink
+                String lpl = System.getenv("MCSLIME_AUDIT_LARGO");
+                final boolean largoRow = lpl != null && !lpl.isBlank();
+                if (largoRow) pairs = java.util.Arrays.stream(lpl.split(","))
+                        .map(s -> new com.pryuan.mcslime.slime.SlimeSpecies[]{sp, com.pryuan.mcslime.slime.SlimeSpecies.byId(s.trim())})
+                        .toArray(com.pryuan.mcslime.slime.SlimeSpecies[][]::new);
                 for (int i = 0; i < pairs.length; i++) {
                     com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
                     if (lg == null || pairs[i][0] == pairs[i][1]) continue;
@@ -2633,6 +2821,7 @@ public final class StageCaptureHelper {
                     lg.setSecondarySpecies(pairs[i][1]);
                     lg.setExpression(SlimeExpression.NEUTRAL);
                     lg.setPos(6.0 + i * 3.0, groundY, 0.0);
+                    if (largoRow) lg.setPos(9.0 + (i - (pairs.length - 1) / 2.0) * 2.2, groundY, 0.0);
                     lg.setNoAi(true);
                     lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
                     lv.addFreshEntity(lg);
@@ -2654,6 +2843,8 @@ public final class StageCaptureHelper {
         } else if (ph == 56) {
             grab(mc, "trait_" + id + "_top.png");
             setCamera(server, 7.5, gy - 0.5, 4.6, 180.0F, 10.0F);
+            String lpc = System.getenv("MCSLIME_AUDIT_LARGO");
+            if (lpc != null && !lpc.isBlank()) setCamera(server, 9.0, gy - 0.3, 5.0 + 0.7 * (lpc.split(",").length - 2), 180.0F, 6.0F);
         } else if (ph == 58) {
             server.execute(() -> {   // Gordo：五個角度都拍完了才生，Largo、Gordo 那兩張照舊看得到它
                 ServerLevel lv = server.overworld();
@@ -2677,6 +2868,77 @@ public final class StageCaptureHelper {
     // 材質 session：果凍身體和飾件的彈跳（MCSLIME_CAPTURE_STAGE=trait_jelly；MCSLIME_AUDIT_ONLY=cotton,tabby 指定物種，最多 2 種）。
     // 兩隻並排（NoAI）拍三輪：側身、斜前、矮處（頭上 2 格高有石頭天花板、左邊貼牆，抬到碰天花板）。
     // 每輪：靜止 → 抬到空中（拉長）→ 放回地面 → 落地壓扁、回彈 → 穩定。
+    // 材質 session：Tangle 藤蔓抓取（MCSLIME_CAPTURE_STAGE=trait_tangle）。側面看：
+    // A 餓的 Tangle（x=-3.5）和 7.5 格外不動的雞（x=4）；B 不餓的 Tangle 和 7.5 格外的 Pink plort（可以變 Largo，不餓也抓）。
+    // 每 3 tick 拍一張 tangle_<a|b>_<tick>.png。
+    private static void tickStageTraitTangle(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) setTime(server, 6000);
+        if (t == 20 || t == 120) {
+            final boolean chick = t == 20;
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var box = new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40);
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) e.discard();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
+                if (s == null) return;
+                s.setPos(-3.5, gy, 0.0);
+                s.setYRot(-90.0F); s.setYBodyRot(-90.0F); s.setYHeadRot(-90.0F);
+                s.setHunger(chick ? 100 : 0);
+                lv.addFreshEntity(s);
+                if (chick) {
+                    var ch = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN).create(lv, EntitySpawnReason.COMMAND);
+                    if (ch != null) {
+                        ch.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN);
+                        ch.setNoAi(true);
+                        ch.setPos(4.0, gy, 0.0); ch.setYRot(90.0F); ch.setYBodyRot(90.0F); ch.setYHeadRot(90.0F);
+                        lv.addFreshEntity(ch);
+                    }
+                } else {
+                    var st = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id("pink_plort")));
+                    var it = new net.minecraft.world.entity.item.ItemEntity(lv, 4.0, gy, 0.0, st);
+                    it.setDeltaMovement(0, 0, 0);
+                    it.setPickUpDelay(400);
+                    lv.addFreshEntity(it);
+                }
+            });
+            setCamera(server, 0.3, gy + 0.6, 8.2, 180.0F, 6.0F);
+        } else if ((t > 20 && t <= 110 || t > 120 && t <= 210) && t % 3 == 0) {
+            grab(mc, String.format("tangle_%s_%03d.png", t < 120 ? "a" : "b", t < 120 ? t - 20 : t - 120));
+        } else if (t >= 220) {
+            tickSpin(mc, server, t, com.pryuan.mcslime.slime.SlimeSpecies.TANGLE, "tangle");
+        }
+    }
+
+    /** 閃爍檢查（t 從 220 起）：一隻靜止的史萊姆，相機繞一圈（近 2.4 格、遠 8 格），每個角度連拍 3 張 <name>_spin_<near|far>_<角度>_<k>.png。 */
+    private static void tickSpin(Minecraft mc, IntegratedServer server, int t, com.pryuan.mcslime.slime.SlimeSpecies species, String name) {
+        double gy = groundY;
+        if (t == 220) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var box = new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40);
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) e.discard();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+                BaseSlimeEntity s = McSlimeEntities.getSlimeType(species).create(lv, EntitySpawnReason.COMMAND);
+                if (s == null) return;
+                s.setNoAi(true);
+                s.setHunger(0);
+                s.setPos(0.0, gy, 0.0);
+                lv.addFreshEntity(s);
+            });
+        } else if (t >= 230 && t < 326) {
+            int k = (t - 230) / 8, ph = (t - 230) % 8;
+            boolean far = k >= 6;
+            float yaw = (k % 6) * 60.0F + 15.0F;
+            double d = far ? 8.0 : 2.4, eye = far ? 2.6 : 1.9;   // setCamera 放的是腳，眼睛再高 1.62
+            if (ph == 0) setCamera(server, Math.sin(Math.toRadians(yaw)) * d, gy + eye - 1.62, -Math.cos(Math.toRadians(yaw)) * d, yaw, far ? 12.0F : 24.0F);
+            else if (ph >= 4 && ph <= 6) grab(mc, String.format("%s_spin_%s_%03d_%d.png", name, far ? "far" : "near", (int) yaw, ph - 4));
+        } else if (t == 330) {
+            mc.stop();
+        }
+    }
+
     private static void tickStageTraitJelly(Minecraft mc, IntegratedServer server, int t) {
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
         String[] ids = (only == null || only.isBlank()) ? new String[]{"pink", "cotton"} : only.split(",");
@@ -8317,8 +8579,16 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
+        SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
+        SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
         SHOT_SETS.put("shadow_collectors", arg -> shadowCollectorShots());   // SR2's Shadow Plort collectors
+        SHOT_SETS.put("shadow_collector_check", arg -> shadowCollectorCheckShots());   // collector v2: both angles, the seat, far, flicker sweeps
+        SHOT_SETS.put("shadow_collector_v3", arg -> shadowCollectorV3Shots());   // collector review: one per zone, oblique, front, back-left join, base
+        SHOT_SETS.put("collector_gate_gif", arg -> collectorGateGifShots());   // the secret-gate collectors fed and their plort door sinking, frame bursts for a GIF
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
+        SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
+        SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
+        SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
     }
 
@@ -8461,6 +8731,71 @@ public final class StageCaptureHelper {
      * The 2 x 2 pipes' brass fittings (MCSLIME_SHOT_SETS=pipe_fittings): up to three of each kind, each from 6 out on
      * its open side, a little up and aside, at the pipe's centre line, plus one wide view per flanged wall.
      */
+    /**
+     * The brass caps, grates and wall flanges once per kind and direction (MCSLIME_SHOT_SETS=pipe_fit_dirs): from the side
+     * and a little out in front, so the rim's whole round edge shows (coordinator 2026-12-18: the fittings in one direction
+     * had gaps). Named pf_dir_&lt;kind&gt;_&lt;x|y|z&gt;&lt;p|n&gt;.
+     */
+    private static void pipeFittingDirShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5) continue;
+            String dir = "xyz".charAt(f.axis()) + (f.positive() ? "p" : "n");
+            String key = f.kind().name().toLowerCase() + "_" + dir;
+            if (!seen.add(key)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : f.axis() == 1 ? new int[]{0, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            double[] eye = c.clone();
+            eye[f.axis()] += f.positive() ? 2.2 : -2.2;
+            int aside = f.axis() == 1 ? 0 : (cross[0] == 1 ? cross[1] : cross[0]);
+            eye[aside] += 3.2;
+            if (f.axis() != 1) eye[1] += 0.8; else eye[2] += 1.0;
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add("pf_dir_" + key);
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_FIT] pf_dir_{} at {}", key, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The round fittings (round16, 2026-12-18): one cap, grate and wall flange on a level pipe, each from straight in
+     * front, from 45 degrees and from the side, at 2.5 blocks and at 8 (MCSLIME_SHOT_SETS=pipe_round_check).
+     */
+    private static void pipeRoundCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().pipeFittings()) {
+            if (f.part() != 5 || f.axis() == 1) continue;
+            String kind = f.kind().name().toLowerCase();
+            if (!seen.add(kind)) continue;
+            double[] c = {f.x() + 0.5, f.y() + 0.5, f.z() + 0.5};
+            int[] cross = f.axis() == 0 ? new int[]{1, 2} : new int[]{0, 1};
+            c[cross[0]] += 0.5;
+            c[cross[1]] += 0.5;
+            int ax = f.axis(), side = ax == 0 ? 2 : 0;
+            double out = f.positive() ? 1 : -1;
+            for (double r : new double[]{2.5, 8.0})
+                for (int a : new int[]{0, 45, 90}) {
+                    double[] eye = c.clone();
+                    double t = Math.toRadians(a == 90 ? 80 : a);
+                    eye[ax] += out * r * Math.cos(t);
+                    eye[side] += r * Math.sin(t);
+                    eye[1] += r * 0.15;
+                    shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+                    names.add("prc_" + kind + "_" + a + (r < 5 ? "_near" : "_far"));
+                }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_ROUND] {} at {}", kind, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void pipeFittingShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
@@ -8501,6 +8836,189 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    /**
+     * The 2 x 2 pipes' clamps, windows and burst ends (MCSLIME_SHOT_SETS=pipe_extras): up to three of each, each from
+     * 45 degrees aside and a little above (coordinator: oblique close-ups), plus a clamp and a window square on.
+     */
+    private static void pipeExtraShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var all = com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.cells();
+        java.util.Map<com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind, Integer> made = new java.util.EnumMap<>(com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.class);
+        for (int i = 0; i < all.size(); ) {
+            var k = all.get(i).kind();
+            int size = k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST ? 4 : 8;
+            double[] c = new double[3];
+            for (int j = i; j < i + size && j < all.size(); j++) { c[0] += all.get(j).x() + 0.5; c[1] += all.get(j).y() + 0.5; c[2] += all.get(j).z() + 0.5; }
+            for (int q = 0; q < 3; q++) c[q] /= size;
+            var first = all.get(i);
+            i += size;
+            int n = made.merge(k, 1, Integer::sum);
+            if (n > (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.PORT ? 2 : 3)) continue;
+            int ax = first.axis(), cross = ax == 0 ? 2 : 0;
+            String name = "px_" + k.name().toLowerCase() + "_" + n;
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) c[1] -= 0.5;   // the pipe's centre line, not the clamp's
+            double[] eye = c.clone();
+            switch (k) {
+                case SUPPORT -> { eye[ax] += 3.2; eye[cross] += 3.2; eye[1] += 1.6; }
+                case PORT -> { eye[ax] += 3.0; eye[cross] += 2.4; eye[1] += 3.0; }
+                case BURST -> { eye[ax] += first.positive() ? 2.4 : -2.4; eye[cross] += 1.8; eye[1] += 1.4; }
+            }
+            shots.add(lookAt(eye[0], eye[1], eye[2], c[0], c[1], c[2]));
+            names.add(name);
+            if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {   // and from the other side, lower
+                double[] o2 = c.clone();
+                o2[ax] += first.positive() ? 2.6 : -2.6; o2[cross] -= 2.0; o2[1] += 0.3;
+                shots.add(lookAt(o2[0], o2[1], o2[2], c[0], c[1], c[2]));
+                names.add(name + "_b");
+            }
+            if (n == 1 && k != com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.BURST) {
+                double[] sq = c.clone();
+                if (k == com.pryuan.mcslime.world.labyrinth.LabyrinthPipeExtras.Kind.SUPPORT) { sq[ax] += 4.5; sq[1] += 0.3; }
+                else { sq[cross] += 4.0; sq[1] += 1.2; }
+                shots.add(lookAt(sq[0], sq[1], sq[2], c[0], c[1], c[2]));
+                names.add(name + "_square");
+                double[] far = c.clone();   // and from about 9 blocks off along the pipe, to see it still reads as metal
+                far[ax] += 8.0; far[cross] += 3.5; far[1] += 2.0;
+                shots.add(lookAt(far[0], far[1], far[2], c[0], c[1], c[2]));
+                names.add(name + "_far");
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[PIPE_X] {} at {}", name, java.util.Arrays.toString(c));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The handwheel valves (MCSLIME_SHOT_SETS=valves): each from in front, a little aside and up, twice (the wheel turns
+     * between the two), and from 60 degrees aside; and the Waterworks hall's pipe from its floor.
+     */
+    private static void valveShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        int n = 0;
+        for (var v : com.pryuan.mcslime.world.labyrinth.LabyrinthValvePlacer.valves()) {
+            n++;
+            var o = v.offset();
+            net.minecraft.core.Direction f = v.facing();
+            double cx = v.x() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.X ? 0.5 : 0)
+                    + f.getStepX() * 0.8;
+            double cy = v.y() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Y ? 0.5 : 0) + f.getStepY() * 0.8;
+            double cz = v.z() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Z ? 0.5 : 0) + f.getStepZ() * 0.8;
+            int sx = -f.getStepZ(), sz = f.getStepX();   // aside, square to the facing (horizontal facings)
+            for (String t : new String[]{"a", "b"}) {
+                shots.add(lookAt(cx + f.getStepX() * 4.2 + sx * 0.6, cy + 0.25, cz + f.getStepZ() * 4.2 + sz * 0.6, cx, cy, cz));
+                names.add("vv_" + n + "_" + t);
+            }
+            shots.add(lookAt(cx + f.getStepX() * 2.0 + sx * 3.4, cy + 0.4, cz + f.getStepZ() * 2.0 + sz * 3.4, cx, cy, cz));
+            names.add("vv_" + n + "_side");
+            if (n == 1)   // flicker: turning round the first valve, three frames 15 degrees apart, close and about 8 blocks out
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 2.2 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        shots.add(lookAt(cx + (f.getStepX() * Math.cos(ang) + sx * Math.sin(ang)) * d, cy + 0.3 + 0.2 * k,
+                                cz + (f.getStepZ() * Math.cos(ang) + sz * Math.sin(ang)) * d, cx, cy, cz));
+                        names.add("vv_" + n + "_zf_" + dist + k);
+                    }
+            com.mojang.logging.LogUtils.getLogger().info("[VALVE] {} {} at {},{},{} {} {}", n, v.facing(), v.x(), v.y(), v.z(), o, java.util.Arrays.toString(new double[]{cx, cy, cz}));
+        }
+        // the Waterworks hall's pipe with its three valves, from the floor by the pool as the player comes in
+        shots.add(lookAt(-139.5, 81.62, 436.5, -139.5, 89.5, 428.5));
+        names.add("vv_hall_floor");
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The water gates (MCSLIME_SHOT_SETS=water_gates): SR2's pair at the Waterworks entrance together, shut, half open
+     * and open; each SR2 gate from in front shut and open and from aside; the round gate twice (it turns between). The
+     * name's last word sets how far the gates stand open for that shot (LabyrinthWaterGateRenderer.captureOpen).
+     */
+    private static void waterGateShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var gates = com.pryuan.mcslime.world.labyrinth.LabyrinthWaterGatePlacer.gates();
+        int n = 0;
+        for (var g : gates) {
+            n++;
+            net.minecraft.core.Direction f = g.facing();
+            int fx = f.getStepX(), fz = f.getStepZ(), sx = -fz, sz = fx;
+            double cx = g.x() + 0.5, cz = g.z() + 0.5, cy = g.disc() ? g.y() + 0.5 : g.y() + 8.25;
+            double back = 15.0;
+            String[] states = g.disc() ? new String[]{"a", "b"} : new String[]{"shut", "open"};
+            for (String st : states) {
+                shots.add(lookAt(cx + fx * back, cy - 1.62, cz + fz * back, cx, cy - 1.62, cz));
+                names.add("wg_" + n + (g.disc() ? "_disc_" : g.flip() ? "_flip_" : "_") + st);
+            }
+            if (!g.disc())   // from behind, down the passage it shuts: shut, half and open with the way through
+                for (String st : new String[]{"shut", "half", "open"}) {
+                    shots.add(lookAt(cx - fx * 9.0, g.y(), cz - fz * 9.0, cx, g.y() + 1.0, cz));
+                    names.add("wg_" + n + "_back_" + st);
+                }
+            if (!g.disc())   // both sides (the user: 「門左右側不要漏洞」): each post close, from in front aside and from behind
+                // aside, shut and half open (left: the face's +a side, on the left of one standing in front)
+                for (int sd : new int[]{1, -1})
+                    for (String st : new String[]{"shut", "half"}) {
+                        double px = cx + sx * sd * 6.5, pz = cz + sz * sd * 6.5;
+                        shots.add(lookAt(px + fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz + fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_left_" : "_right_") + st);
+                        shots.add(lookAt(px - fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz - fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_backleft_" : "_backright_") + st);
+                    }
+            {   // from aside (every gate, the round one too): the furthest open standing spot along a 40 degree line,
+                // then a close-up 4-7 blocks out on a 50 degree line aimed at the carving's edge (jaggies, the frame, the slot)
+                var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get());
+                for (int pass = 0; pass < 2; pass++) {
+                    double[] eye = null;
+                    double dMax = pass == 0 ? 16.0 : 7.0, dMin = pass == 0 ? 8.0 : 4.0, ca = pass == 0 ? 0.77 : 0.64, sa = pass == 0 ? 0.64 : 0.77;
+                    for (double d = dMax; d >= dMin && eye == null; d -= 1.0)
+                        for (int side : new int[]{1, -1}) {
+                            if (eye != null) break;
+                            double ex = cx + fx * d * ca + sx * side * d * sa, ez = cz + fz * d * ca + sz * side * d * sa;
+                            for (int ey = g.y() + 3; ey >= g.y() - 9; ey--) {
+                                int bx = (int) Math.floor(ex), bz = (int) Math.floor(ez);
+                                if (smp.at(bx, ey, bz) == null && smp.at(bx, ey + 1, bz) == null && smp.at(bx, ey - 1, bz) != null) { eye = new double[]{ex, ey, ez}; break; }
+                            }
+                        }
+                    if (eye == null) eye = new double[]{cx + fx * (pass == 0 ? 9.0 : 6.0), g.y() + 3.0, cz + fz * (pass == 0 ? 9.0 : 6.0)};
+                    double ty = pass == 0 ? cy - 1.62 : (g.disc() ? cy - 1.62 : g.y() + 2.5);
+                    shots.add(lookAt(eye[0], eye[1], eye[2], cx, ty, cz));
+                    names.add("wg_" + n + (pass == 0 ? "_side_half" : "_close_half"));
+                }
+            }
+            if (!g.disc())   // flicker (the user: 「玻璃有很明顯重疊的閃爍」): turning round the glass where the pieces meet,
+                // three frames 15 degrees apart, close (3 blocks) and about 8 blocks out, shut
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 3.0 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        double ex = cx + (fx * Math.cos(ang) + sx * Math.sin(ang)) * d, ez = cz + (fz * Math.cos(ang) + sz * Math.sin(ang)) * d;
+                        shots.add(lookAt(ex, cy - 1.62 + 0.4 * k, ez, cx, cy - 1.0, cz));
+                        names.add("wg_" + n + "_zf_" + dist + k + "_shut");
+                    }
+            com.mojang.logging.LogUtils.getLogger().info("[WGATE] {} {}", n, g);
+        }
+        // SR2's pair at the entrance together, from down the hall (when two stand side by side in one wall)
+        if (gates.size() >= 2 && !gates.get(0).disc() && !gates.get(1).disc() && gates.get(0).facing() == gates.get(1).facing()
+                && (gates.get(0).facing().getStepX() != 0 ? gates.get(0).x() == gates.get(1).x() : gates.get(0).z() == gates.get(1).z())) {
+            var g1 = gates.get(0); var g2 = gates.get(1);
+            double mx = (g1.x() + g2.x()) / 2.0 + 0.5, mz = (g1.z() + g2.z()) / 2.0 + 0.5, my = g1.y() + 8.0;
+            int fx = g1.facing().getStepX(), fz = g1.facing().getStepZ();
+            for (String st : new String[]{"shut", "half", "open"}) {
+                shots.add(lookAt(mx + fx * 22.0, my - 2.5, mz + fz * 22.0, mx, my - 1.62, mz));
+                names.add("wg_pair_" + st);
+            }
+        }
+        // what the arrival hall's old pair stood in the way of: the landing's round-headed doorway (the return gate
+        // beyond it) from the hall, and the Tank Booster's Shadow collector under the valves on the pipe
+        int[] e = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY;
+        shots.add(lookAt(e[0] + 0.5, e[1], e[2] - 20.0, e[0] + 0.5, e[1] + 2.0, e[2] - 4.0));
+        names.add("wg_story_landing_door");
+        shots.add(lookAt(-139.5, 80.0, 437.5, -147.5, 82.0, 433.5));
+        names.add("wg_story_collector_valves");
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     /** SR2's Shadow Plort collectors (MCSLIME_SHOT_SETS=shadow_collectors): each from in front and from 45 degrees aside. */
     private static void shadowCollectorShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
@@ -8516,6 +9034,121 @@ public final class StageCaptureHelper {
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors, redrawn (MCSLIME_SHOT_SETS=shadow_collector_check, 2026-12-18): each from the left and
+     * the right at 45 degrees, a low close-up of its brick seat's edge, and from 9 blocks off; the first in each zone also
+     * gets two flicker sweeps (user: no block may flicker): three frames 4 degrees apart at a grazing 60-68 degrees, from
+     * 3 blocks and from 8 blocks.
+     */
+    private static void shadowCollectorCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> swept = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "scc_" + c.name();
+            for (int side = -1; side <= 1; side += 2) {
+                shots.add(lookAt(cx + fx * 4.0 + side * lx * 4.0, cy + 1.2, cz + fz * 4.0 + side * lz * 4.0, cx, cy - 0.2, cz));
+                names.add(n + (side < 0 ? "_left" : "_right"));
+            }
+            shots.add(lookAt(cx + fx * 2.9 + lx * 2.9, c.floor() + 1.7, cz + fz * 2.9 + lz * 2.9,
+                    cx + fx * 1.5 + lx * 1.5, c.floor() + 0.9, cz + fz * 1.5 + lz * 1.5));
+            names.add(n + "_seat");
+            shots.add(lookAt(cx + fx * 9.0 + lx * 3.0, cy + 2.5, cz + fz * 9.0 + lz * 3.0, cx, cy, cz));
+            names.add(n + "_far");
+            // where the hood meets the drum (user 2026-12-18): from beside and a little behind, side-on, and from above
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, c.floor() + 2.6, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, c.floor() + 1.6, cz - fz * 0.5));
+            names.add(n + "_backside");
+            shots.add(lookAt(cx + fx * 0.3 - lx * 4.5, c.floor() + 2.0, cz + fz * 0.3 - lz * 4.5, cx, c.floor() + 2.0, cz));
+            names.add(n + "_side");
+            shots.add(lookAt(cx + fx * 1.6 + lx * 0.6, c.floor() + 6.5, cz + fz * 1.6 + lz * 0.6, cx - fx * 0.2, c.floor() + 1.0, cz - fz * 0.2));
+            names.add(n + "_top");
+            if (swept.add(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()))) {
+                for (double r : new double[]{3.0, 8.0})
+                    for (int k = 0; k < 3; k++) {
+                        double a = Math.toRadians(60 + 4 * k);
+                        double ex = cx + r * (fx * Math.cos(a) + lx * Math.sin(a)), ez = cz + r * (fz * Math.cos(a) + lz * Math.sin(a));
+                        shots.add(lookAt(ex, cy + 0.4 + r * 0.12, ez, cx, cy, cz));
+                        names.add(n + "_sweep" + (r < 5 ? "near" : "far") + k);
+                    }
+            }
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(),
+                    com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z()));
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The Shadow Plort collectors for review (MCSLIME_SHOT_SETS=shadow_collector_v3, 2026-12-19): the first in each zone,
+     * an oblique close-up, square on, from behind on its left where the hood rises from the drum (user's 6.png), and low
+     * over the floor at its seat. No sweeps, no far views (user: one set of photos, no turning round).
+     */
+    private static void shadowCollectorV3Shots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.Set<com.pryuan.mcslime.world.labyrinth.LabyrinthZone> done = new java.util.HashSet<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(c.x(), c.z());
+            if (!done.add(zone)) continue;
+            double cx = c.x() + 0.5, cy = c.floor() + 2.3, cz = c.z() + 0.5, F = c.floor();
+            int fx = c.facing().dx, fz = c.facing().dz, lx = -fz, lz = fx;
+            String n = "sc3_" + c.name();
+            shots.add(lookAt(cx + fx * 3.0 + lx * 3.0, cy + 1.0, cz + fz * 3.0 + lz * 3.0, cx, cy - 0.3, cz));
+            names.add(n + "_oblique");
+            shots.add(lookAt(cx + fx * 5.0, cy + 0.6, cz + fz * 5.0, cx, cy - 0.3, cz));
+            names.add(n + "_front");
+            shots.add(lookAt(cx - fx * 0.8 + lx * 3.6, F + 3.4, cz - fz * 0.8 + lz * 3.6, cx - fx * 0.5, F + 1.7, cz - fz * 0.5));
+            names.add(n + "_backleft");
+            shots.add(lookAt(cx + fx * 3.2 - lx * 2.0, F + 1.25, cz + fz * 3.2 - lz * 2.0, cx, F + 0.9, cz));
+            names.add(n + "_base");
+            com.mojang.logging.LogUtils.getLogger().info("[COLLECTOR] {} at {},{},{} zone {}", c.name(), c.x(), c.floor(), c.z(), zone);
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The collectors that open a secret gate (MCSLIME_SHOT_SETS=collector_gate_gif): one camera on the collector and its
+     * plort door, two shots from it. {@code _fill}: the dial lit wedge by wedge (one short of full), a frame per wedge;
+     * {@code _open}: the last plorts in, then a frame every 4 ticks while the door flares and sinks.
+     */
+    private static void collectorGateGifShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (c.door() == 0) continue;
+            int fx = c.facing().dx, fz = c.facing().dz, lx = c.doorLateral().dx, lz = c.doorLateral().dz;
+            double mx = c.x() + 0.5 + lx * 2.0 - fx * 0.5, mz = c.z() + 0.5 + lz * 2.0 - fz * 0.5, F = c.floor();
+            double[] cam = lookAt(mx + fx * 9.0, F + 4.0, mz + fz * 9.0, mx, F + 2.2, mz);
+            shots.add(cam);
+            names.add("cgg_" + c.name() + "_fill");
+            shots.add(cam.clone());
+            names.add("cgg_" + c.name() + "_open");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /** Feeds the named collector (cgg_<name>_fill / _open) up to {@code wedges} of 8 lit; logs its state. */
+    private static void collectorGateFeed(net.minecraft.server.MinecraftServer server, String shot, int wedges) {
+        ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+        if (lv == null) return;
+        for (var c : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SHADOW_COLLECTORS) {
+            if (!shot.equals("cgg_" + c.name() + "_fill") && !shot.equals("cgg_" + c.name() + "_open")) continue;
+            BlockPos p = new BlockPos(c.x(), c.floor() + 2, c.z());
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity be)) {
+                McSlimeMod.LOGGER.info("[CGG] {} no collector at {}", shot, p);
+                return;
+            }
+            int want = wedges >= 8 ? be.getRequiredCount() : Math.min(be.getRequiredCount() - 1, (be.getRequiredCount() * wedges + 7) / 8);
+            if (want > be.getDepositedCount()) be.deposit(lv, want - be.getDepositedCount());
+            McSlimeMod.LOGGER.info("[CGG] {} fed {}/{} state {}", shot, be.getDepositedCount(), be.getRequiredCount(), lv.getBlockState(p));
+            return;
+        }
     }
 
     /** SR2's Hub and Terrarium Shadow doors (MCSLIME_SHOT_SETS=shadow_vaults): the gate, the vault from outside, its room. */
@@ -9191,6 +9824,8 @@ public final class StageCaptureHelper {
         });
         else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
+        if (local == 0 && name.contains("_wg_")) com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer.captureOpen =   // 光影 session: water gate shots
+                name.endsWith("_open") ? 1F : name.endsWith("_half") ? 0.5F : name.endsWith("_shut") ? 0F : -1F;
         if (local == 260) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
             if (lv == null) { McSlimeMod.LOGGER.info("[M4] {} labyrinth NOT loaded", name); return; }
@@ -9250,6 +9885,17 @@ public final class StageCaptureHelper {
         if (local == 360) grab(mc, name + ".png");
         // L6 Strand court: the windmill shots also grabbed 0.75, 1.5 and 2.25 s before, to show the blades turn
         if ((local == 315 || local == 330 || local == 345) && name.contains("strand_mill")) grab(mc, name + "_t" + local + ".png");
+        // collector_gate_gif: _fill lights a wedge every 10 ticks from 290 (frame after each); _open feeds it full at 292, frames every 4
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 290 && local <= 360 && (local - 290) % 10 == 0) {
+            int w = (local - 290) / 10;
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), w));
+        }
+        if (name.contains("_cgg_") && name.endsWith("_fill") && local >= 295 && local <= 375 && (local - 295) % 10 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local == 292)
+            server.execute(() -> collectorGateFeed(server, name.substring(name.indexOf("cgg_")), 8));
+        if (name.contains("_cgg_") && name.endsWith("_open") && local >= 286 && local <= 378 && (local - 286) % 4 == 0)
+            grab(mc, name + String.format("_%03d.png", local));
     }
 
     // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a
@@ -14368,6 +15014,80 @@ public final class StageCaptureHelper {
     }
 
     private static boolean statueHintLogged;
+
+    /**
+     * 材質 session：Dervish 旋風技能的大漏斗（平常拍不到，要觸發 SlimeAbilities.dervishWhirl）。
+     * 正面、斜前、側面各觸發一次，每次在漏斗出現後拍 3 格（間隔 6 tick），也順便看腳下小旋風在技能前後的樣子。
+     * 檔名 whirl_<front|q34|side>_<0..2>.png，外加觸發前一張 whirl_<角度>_idle.png。
+     */
+    private static void tickStageTraitWhirl(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+        } else if (t == 30) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.DERVISH), 0.0, gy, 0.0, SlimeExpression.NEUTRAL);
+            });
+        }
+        String[] names = {"front", "q34", "side"};
+        double[][] cams = {{0.0, 6.5, 180.0}, {4.6, 4.6, 135.0}, {6.5, 0.0, 90.0}};
+        for (int k = 0; k < 3; k++) {
+            int f = 80 + k * 90;
+            if (t == f - 20) setCamera(server, cams[k][0], gy - 0.1, cams[k][1], (float) cams[k][2], 4.0F);
+            else if (t == f - 4) grab(mc, "whirl_" + names[k] + "_idle.png");
+            else if (t == f) server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40)))
+                    com.pryuan.mcslime.entity.slime.SlimeAbilities.dervishWhirl(e, lv);
+            });
+            else if (t == f + 8 || t == f + 14 || t == f + 20) grab(mc, "whirl_" + names[k] + "_" + (t - f - 8) / 6 + ".png");
+        }
+        if (t == 80 + 3 * 90) mc.stop();
+    }
+    // coordinator: MCSLIME_CAPTURE_STAGE=showcase — a normal world, /mcslime showcase at spawn, one shot per section,
+    // then the game closes and the world stays in run/saves for the user to open and play.
+    private static int showcaseDoneAt = -1;
+    private static double[] showcaseO;
+
+    private static void tickStageShowcase(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.pryuan.mcslime.world.showcase.ShowcaseBuilder.start(p);
+        });
+        if (t < 60) return;
+        if (showcaseDoneAt < 0) {
+            if (!com.pryuan.mcslime.world.showcase.ShowcaseBuilder.isBuilding() && t % 20 == 0) {
+                showcaseDoneAt = t + 60;   // let the final teleport land
+                McSlimeMod.LOGGER.info("[showcase-capture] build finished at t={}", t);
+            }
+            return;
+        }
+        if (t < showcaseDoneAt) return;
+        if (showcaseO == null) {
+            var pl = mc.player;
+            showcaseO = new double[] {pl.getX(), pl.getY(), pl.getZ() - 4};
+            setTime(server, 6000);
+        }
+        double ox = showcaseO[0], oy = showcaseO[1], oz = showcaseO[2];
+        double[][] shots = {   // eye x,y,z then target x,y,z, offsets from the plaza centre
+                {0, 30, 34, 0, 0, 0}, {0, 24, -4, 0, 0, -48}, {0, 4, -8, 0, 1, -22},
+                {50, 30, 0, 150, 0, 0}, {40, 8, 40, 70, 0, 20}, {-30, 14, 16, -62, 0, -12},
+                {-95, 28, 30, -130, 0, -12}, {0, 40, 50, 0, 0, 120}};
+        String[] names = {"plaza", "slimes", "slimes_close", "nature", "farm", "teleport_hub", "blocks", "buildings"};
+        int k = (t - showcaseDoneAt) / 80, at = (t - showcaseDoneAt) % 80;
+        if (k < shots.length) {
+            double[] s = shots[k];
+            if (at == 0) ftAim(server, ox + s[0], oy + s[1], oz + s[2], ox + s[3], oy + s[4], oz + s[5]);
+            if (at == 76) grab(mc, "showcase_" + (k + 1) + "_" + names[k] + ".png");
+        } else if (k == shots.length && at == 0) {
+            ftAim(server, ox, oy + 1.6, oz + 4, ox, oy + 1.6, oz - 6);
+        } else if (k == shots.length && at == 40) {
+            mc.stop();
+        }
+    }
 
     // ---- playtest 2026-12-19, MCSLIME_CAPTURE_STAGE=playtest_1219 (GPU grass on)
     // In the Rainbow Fields: two wild tilled fields grown by FieldShape (aerial for the outline, eye level and close for

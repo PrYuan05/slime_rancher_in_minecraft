@@ -229,5 +229,20 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get()
             ));
 
+    /** Grey Labyrinth handwheel valve: only gives the turning wheel a renderer (LabyrinthValveRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthPipeValveBlockEntity>> LABYRINTH_PIPE_VALVE =
+            BLOCK_ENTITIES.register("labyrinth_pipe_valve", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthPipeValveBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_PIPE_VALVE.get()
+            ));
+
+    /** Grey Labyrinth water gates (both kinds): only gives them a renderer (LabyrinthWaterGateRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity>> LABYRINTH_WATER_GATE =
+            BLOCK_ENTITIES.register("labyrinth_water_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_WATER_GATE.get(),
+                    McSlimeBlocks.LABYRINTH_WATER_DISC.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

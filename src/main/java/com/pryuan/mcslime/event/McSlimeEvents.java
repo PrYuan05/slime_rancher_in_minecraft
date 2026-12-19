@@ -623,4 +623,20 @@ public final class McSlimeEvents {
         ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather in " + z + " to " + type.getId() + " lv" + intensity), true);
         return 1;
     }
+
+    /** 使用者「Boom 很容易震驚」：原版爆炸（苦力怕、TNT）波及到的 Boom 會嚇一跳。 */
+    @SubscribeEvent
+    public void onExplosionShockBoom(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        for (net.minecraft.world.entity.Entity e : event.getAffectedEntities()) {
+            if (e instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity s && s.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM))
+                level.broadcastEntityEvent(s, com.pryuan.mcslime.entity.slime.BaseSlimeEntity.EVENT_SLIME_SHOCK);
+        }
+    }
+
+    /** Test showcase: /mcslime showcase [home | tp <id> | ai on|off] (world/showcase/ShowcaseCommand). */
+    @SubscribeEvent
+    public void onRegisterShowcaseCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.pryuan.mcslime.world.showcase.ShowcaseCommand.register(event.getDispatcher());
+    }
 }

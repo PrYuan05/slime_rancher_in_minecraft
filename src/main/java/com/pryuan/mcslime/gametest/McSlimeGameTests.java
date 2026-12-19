@@ -1237,6 +1237,12 @@ public final class McSlimeGameTests {
         // a ripe crop more than an unripe one, fruit-tree leaves give fruit only when ripe and no sapling under shears
         event.registerTest(McSlimeMod.id("loot_tables_26_3"), new FunctionGameTestInstance(FN_LOOT_TABLES_26_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // Tangle vine grab (SR2): a far plort and a far chicken are lifted from below and eaten; a target that vanishes
+        // or is pulled away mid-grab ends the grab cleanly
+        event.registerTest(McSlimeMod.id("tangle_vine_grab"), new FunctionGameTestInstance(FN_TANGLE_VINE_GRAB.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 60, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("water_gate_passage"), new FunctionGameTestInstance(FN_WATER_GATE_PASSAGE.key(),   // 光影 session
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         // user 2026-12-18 「所有果樹的樹根沒有連著」: every fruit tree's roots join its trunk and lie on the ground, even where it dips
         event.registerTest(McSlimeMod.id("fruit_tree_roots_joined"), new FunctionGameTestInstance(FN_FRUIT_TREE_ROOTS_JOINED.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -3111,6 +3117,77 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    // 光影 session: the Grey Labyrinth's rectangular water gate in its passage
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_PASSAGE =
+            TEST_FUNCTIONS.register("water_gate_passage", () -> McSlimeGameTests::testWaterGatePassage);
+
+    /**
+     * The water gate's face (LabyrinthWaterGateBlockEntity.setFace): shut, an invisible wall over all of it; open, the
+     * way through at its foot is air; shutting on a pig standing in the way pushes it out in front, not into the wall.
+     */
+    private static void testWaterGatePassage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 17; x++) for (int z = 0; z < 17; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos rel = new BlockPos(8, 2, 8);
+        BlockPos anchor = helper.absolutePos(rel);
+        var dir = net.minecraft.core.Direction.NORTH;
+        var side = dir.getClockWise();
+        helper.setBlock(rel, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.LabyrinthWaterGateBlock.FACING, dir));
+        var barrier = net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState();
+        int H = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HALF, S = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.STEPS;
+        helper.assertTrue(com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0), "face not set (shut)");
+        for (int a = -H; a <= H; a++) for (int b = 0; b < com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT; b++)
+            if (a != 0 || b != 0)
+                helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == barrier, "shut gate open at " + a + "," + b);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
+        int way = 0;
+        for (int a = -H; a <= H; a++)
+            if (level.getBlockState(anchor.relative(side, a)).isAir() && level.getBlockState(anchor.relative(side, a).above()).isAir()) way++;
+        helper.assertTrue(way >= 2, "the open gate leaves no way through at its foot (" + way + " columns)");
+        // both sides (the user: 「門左右側不要漏洞」): the brass posts beside the face (a = -7 and 7, up past the lintel)
+        // stay put at every step of the pieces' travel, and the face's own edge columns (a = -6 and 6) are a wall
+        // wherever the pieces still are and air only where they have gone
+        var post = McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState();
+        int top = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT - 1;
+        for (int b = 0; b <= top + 3; b++)
+            for (int a : new int[]{-H - 1, H + 1}) level.setBlock(anchor.relative(side, a).above(b), post, 3);
+        for (int st = 0; st <= S; st++) {
+            com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, st);
+            for (int b = 0; b <= top + 3; b++)
+                for (int a : new int[]{-H - 1, H + 1})
+                    helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == post, "the post at " + a + "," + b + " went at step " + st);
+            for (int b = 0; b <= top; b++)
+                for (int a : new int[]{-H, H}) {
+                    if (a == 0 && b == 0) continue;
+                    boolean clear = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.clearAt(false, a, b, st);
+                    var here = level.getBlockState(anchor.relative(side, a).above(b));
+                    helper.assertTrue(clear ? here.isAir() : here == barrier, "edge cell " + a + "," + b + " at step " + st + ": " + here);
+                }
+        }
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
+        // a slime and a dropped item in foot cells that shut: pushed out in front (north), not left in the wall
+        BlockPos cell = anchor.relative(side, 5), cell2 = anchor.relative(side, 4);
+        helper.assertTrue(level.getBlockState(cell).isAir() && level.getBlockState(cell2).isAir(), "foot cells 4, 5 not open");
+        BlockPos relCell = helper.relativePos(cell);
+        var slime = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), relCell.getX() + 0.5F, relCell.getY(), relCell.getZ() + 0.5F);
+        slime.setNoAi(true);
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, cell2.getX() + 0.5, cell2.getY(), cell2.getZ() + 0.5,
+                new ItemStack(McSlimeItems.POGOFRUIT.get()));
+        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        level.addFreshEntity(item);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0);
+        helper.assertTrue(level.getBlockState(cell) == barrier && level.getBlockState(cell2) == barrier, "the shut gate's foot cells are not a wall");
+        for (net.minecraft.world.entity.Entity e : new net.minecraft.world.entity.Entity[]{slime, item}) {
+            helper.assertTrue(!e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell))
+                    && !e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell2)), e + " was left in the shut gate");
+            helper.assertTrue(e.getZ() < cell.getZ(), e + " was not pushed out in front (north)");
+            e.discard();
+        }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_DOOR_CELLS =
             TEST_FUNCTIONS.register("shadow_vault_door_cells", () -> McSlimeGameTests::testShadowVaultDoorCells);
 
@@ -3185,6 +3262,87 @@ public final class McSlimeGameTests {
         helper.succeedWhen(() -> helper.assertTrue(level.getBlockState(aAbs).getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN),
                 "every cell of the door should open with it"));
     }
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TANGLE_VINE_GRAB =
+            TEST_FUNCTIONS.register("tangle_vine_grab", () -> McSlimeGameTests::testTangleVineGrab);
+
+    /**
+     * Tangle vine grab (user: 「藤蔓是從目標底下伸上來把他舉起來吃掉」): (1) a full Tangle still grabs a Largo-forming plort
+     * 7 blocks away: it is held at its spot, lifted, carried and eaten; (2) a hungry Tangle grabs a chicken 7 blocks away,
+     * the chicken rises above where it stood, then is eaten; (3) a chicken that vanishes mid-grab, and a plort pulled away
+     * (a vacpack), end the grab: no target id left and a cooldown before the next grab.
+     * The ability is driven by hand, tick by tick.
+     */
+    private static void testTangleVineGrab(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // a stone floor with open air above it (the empty test structure leaves barrier blocks that would block the vine's line of sight)
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 6; z++) {
+            helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE);
+            for (int y = 1; y < 5; y++) helper.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        var tangleType = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE);
+        var henType = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN);
+        var plortItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id("pink_plort"));
+        // (1) far plort, full Tangle
+        var t1 = helper.spawnWithNoFreeWill(tangleType, 1.5F, 1.0F, 1.5F);
+        t1.setHunger(0);
+        var plort = helper.spawnItem(plortItem, 8.5F, 1.0F, 1.5F);
+        plort.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        net.minecraft.world.phys.Vec3 plortStart = plort.position();
+        boolean grabbed = false, lifted = false;
+        for (int i = 0; i < 90 && !plort.isRemoved(); i++) {
+            t1.tickCount++;
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t1, level);
+            if (t1.getTangleGrab() == plort.getId()) grabbed = true;
+            if (plort.getY() > plortStart.y + 1.2D && Math.abs(plort.getX() - plortStart.x) < 0.3D) lifted = true;
+        }
+        helper.assertTrue(grabbed, "a full Tangle should grab a Largo-forming plort 7 blocks away (canEat=" + t1.canEatItem(plort.getItem())
+                + " los=" + t1.hasLineOfSight(plort) + " dist=" + t1.distanceTo(plort) + " v=" + plort.getDeltaMovement() + " cd=" + t1.tangleGrabCooldown
+                + " removed=" + t1.isRemoved() + " petrified=" + t1.isPetrified() + " grab=" + t1.getTangleGrab() + ")");
+        helper.assertTrue(lifted, "the plort should be lifted straight up from where it lay before it is carried");
+        helper.assertTrue(plort.isRemoved() || plort.getItem().isEmpty(), "the carried plort should be eaten");
+        // (2) far chicken, hungry Tangle
+        var t2 = helper.spawnWithNoFreeWill(tangleType, 1.5F, 1.0F, 4.5F);
+        t2.setHunger(100);
+        var hen = helper.spawnWithNoFreeWill(henType, 8.5F, 1.0F, 4.5F);
+        double henY = hen.getY(), henX0 = hen.getX();
+        boolean henLifted = false;
+        int carried = 0;
+        for (int i = 0; i < 90 && !hen.isRemoved(); i++) {
+            t2.tickCount++;
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t2, level);
+            if (hen.getY() > henY + 1.2D) henLifted = true;
+            if (!hen.isRemoved() && henX0 - hen.getX() > 0.5D && henX0 - hen.getX() < 6.0D) carried++;
+        }
+        helper.assertTrue(henLifted, "the chicken should be lifted above where it stood");
+        helper.assertTrue(carried >= 8, "the vine should carry the chicken over to the Tangle for a while, saw " + carried + " ticks");
+        helper.assertTrue(hen.isRemoved(), "the carried chicken should be eaten");
+        helper.assertTrue(t2.getHunger() < 100, "eating the chicken should feed the Tangle: hunger " + t2.getHunger());
+        helper.assertTrue(t2.getTangleGrab() == -1, "after eating, the Tangle should hold nothing");
+        // (3a) the chicken vanishes mid-grab
+        var t3 = helper.spawnWithNoFreeWill(tangleType, 12.5F, 1.0F, 1.5F);
+        t3.setHunger(100);
+        var hen2 = helper.spawnWithNoFreeWill(henType, 12.5F, 1.0F, 4.5F);
+        for (int i = 0; i < 12 && t3.getTangleGrab() < 0; i++) { t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level); }
+        helper.assertTrue(t3.getTangleGrab() == hen2.getId(), "the Tangle should grab the chicken 3 blocks away");
+        t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level);
+        hen2.discard();
+        t3.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t3, level);
+        helper.assertTrue(t3.getTangleGrab() == -1 && t3.tangleGrabRoot == null, "a vanished target should end the grab");
+        helper.assertTrue(t3.tangleGrabCooldown > 0, "an ended grab should wait before the next one");
+        // (3b) a plort pulled away mid-grab (a vacpack) is let go with gravity back on
+        var t4 = helper.spawnWithNoFreeWill(tangleType, 14.5F, 1.0F, 4.5F);
+        t4.setHunger(0);
+        var plort2 = helper.spawnItem(plortItem, 14.5F, 1.0F, 0.5F);
+        plort2.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        for (int i = 0; i < 12 && t4.getTangleGrab() < 0; i++) { t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level); }
+        helper.assertTrue(t4.getTangleGrab() == plort2.getId(), "the second plort should be grabbed");
+        t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level);
+        plort2.setPos(plort2.getX(), plort2.getY() + 2.0D, plort2.getZ() + 1.5D);
+        t4.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleVine(t4, level);
+        helper.assertTrue(t4.getTangleGrab() == -1 && t4.tangleGrabCooldown > 0, "a plort pulled away should be let go");
+        helper.succeed();
+    }
+
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FRUIT_TREE_ROOTS_JOINED =
             TEST_FUNCTIONS.register("fruit_tree_roots_joined", () -> McSlimeGameTests::testFruitTreeRootsJoined);

@@ -106,6 +106,12 @@ public final class ExtraEntityRenderers {
             state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
             state.isNight = entity.level().isDarkOutside();
             state.petrifyProg = entity.getPetrifyProgress01();
+            // 使用者「Gordo 的睡眠狀態也一起做」：Sloomber Gordo 晚上睡覺（︶ ︶ 閉眼＋小閉嘴，和小 Sloomber 睡臉一樣）；被餵的那一下會醒來張嘴
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER && state.isNight
+                    && !(state.gulpT >= 0.0F && state.gulpT < 10.0F)) {
+                state.expression = SlimeExpression.SLEEPING;
+                state.faceParams = SlimeFace.Expr.from(state.expression).params;
+            }
             if (state.petrifyProg > 0.5F) { state.expression = SlimeExpression.SLEEPING; state.faceParams = SlimeFace.Expr.from(state.expression).params; }
 
             GordoAnim holder = ANIMS.computeIfAbsent(entity, k -> new GordoAnim());
@@ -138,7 +144,10 @@ public final class ExtraEntityRenderers {
                         ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeBodyMesh.TWIN_PINK_TEX)
                         : SlimeBodyMesh.Style.forSpecies(state.species, false);
                 // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
-                SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
+                // SR2 的 Gold Gordo 用通用的 LF_gordo_v4（圓頂），iconGordoGold 也是圓頂：不套小 Gold 的水滴尖
+                final boolean goldG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.GOLD;
+                SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER || goldG
+                        ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
                 SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
                 int overlay = state.hasRedOverlay
                         ? net.minecraft.client.renderer.texture.OverlayTexture.pack(
@@ -204,8 +213,8 @@ public final class ExtraEntityRenderers {
                 }
                 float spXZ = SlimeTraitMeshes.speciesScaleXZ(state.species);
                 float spY = SlimeTraitMeshes.speciesScaleY(state.species);
-                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.2F; spY = 0.86F; }
-                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER) { spXZ = 1.0F; spY = 1.32F; }
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.0F; spY = 1.0F; }   // 使用者「gordo 的模型要修」：SR2 Sloomber Gordo 是立起來的圓頂，不是壓扁的寬碟（原 1.2／0.86）
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER) { spXZ = 1.0F; spY = 1.16F; }   // 身體不再整體壓矮 0.88（Saber 改洋蔥形），Gordo 維持原本高度
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.ROCK) { spY = 1.05F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
@@ -220,6 +229,13 @@ public final class ExtraEntityRenderers {
                     collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                             (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
                                     bodyLight, overlay, 1.0F, 1.0F));
+                } else if (goldG) {
+                    // Gold Gordo：和小 Gold 一樣是不透明的金屬金
+                    final float[] goldCam = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);
+                    final float goldT = state.ageInTicks / 20.0F;   // 液態金流動
+                    final int goldLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // SR2 的金史萊姆自己會發光
+                    collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam, goldT));
                 } else {
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
@@ -246,11 +262,13 @@ public final class ExtraEntityRenderers {
                 // Render ALL species 3D traits (ears, tails, wings, spikes, crystals, lures, halos, tusks, etc.) at Gordo scale!
                 SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
                 SlimeTraitMeshes.nextBodyShape = bodyShape;   // Hunter Gordo：耳朵、尾巴跟著兜帽體型掛（和小 Hunter 一致）
+                SlimeTraitMeshes.nextCamLocal = MosaicGlass.toCamLocal(cx, cy, cz, rotDeg);   // Hyper Gordo 火焰面向鏡頭
+                SlimeTraitMeshes.nextCamDistPx = (float) (Math.sqrt(distSq) * 16.0D / Math.max(0.01F, scale));   // Hyper 光環透視修正
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
                         state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
                 final boolean stoneG = state.petrifyProg > 0.5F;   // 石化的 Gordo：沒有果凍光澤，臉刻進石頭
-                if (!mosaicG && state.petrifyProg < 0.9F) {   // Mosaic：光澤由玻璃磁磚自己的高光負責
+                if (!mosaicG && !goldG && state.petrifyProg < 0.9F) {   // Mosaic：光澤由玻璃磁磚自己的高光負責；Gold：金屬反光算在殼上
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
                 }
@@ -261,9 +279,12 @@ public final class ExtraEntityRenderers {
                             || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers,
                             SlimeTraitMeshes.hasModelMouth(state.species, null), SlimeFace.hasCatEars(facePal));
-                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
+                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.06F : 0.0F; // 貼花蓋在吻部臉面上面（吻部高度 facePoint 已經加了）
                 final SlimeBodyMesh.FaceSurface faceSurf = SlimeBodyRenderer.faceSurface(state, shellP, bodyShape, SlimeBodyRenderer.faceFar(distSq, scale));
                 SlimeFace.Surface surface = faceSurf.lifted(faceLift);
+                    // Hyper Gordo：眼睛畫在墨鏡鏡片上（和小 Hyper 一樣往外推到鏡片前面），不畫眼睛白色亮點
+                    final boolean hyperG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
+                    SlimeFace.Surface eyeSurface = hyperG ? faceSurf.lifted(faceLift + 0.9F) : surface;
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                     collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
@@ -283,15 +304,17 @@ public final class ExtraEntityRenderers {
                     collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                     collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface, false,
+                            (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, eyeSurface, false,
                                     facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗（和小 Hunter 一致）
                     for (int r = 0; r < 5; r++) {
                         final int ringLayer = SlimeFace.L_RING0 + r;
                         collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                                (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, ringLayer, ringLayer, surface));
+                                (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, ringLayer, ringLayer, eyeSurface));
                     }
+                    if (!hyperG) {
                     collector.order(13).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, stoneG ? StoneTintConsumer.carved(vc, 0x6E6C84) : vc, bodyLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
+                    }
                 }
 
                 if (state.isNight) {

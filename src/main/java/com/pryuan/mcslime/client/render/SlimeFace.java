@@ -80,8 +80,8 @@ public final class SlimeFace {
     public static final class Palette {
         static final int FRAME = 0, CORE = 1, PALE = 2, RING = 3, RING2 = 4, MOUTH = 5, SHADE = 6;
         static final int PINK_BODY   = 0xFF2F78;
-        static final int HONEY_BODY    = 0xFFA512;
-        static final int PUDDLE_BODY   = 0x38B8FF;
+        static final int HONEY_BODY    = 0xC6721E;   // SR2 圖示琥珀橘 (198,114,30)
+        static final int PUDDLE_BODY   = 0x1898C8;   // SR2 圖示 (24,152,200)
         static final int TARR_BODY     = 0x5C18A8;
         static final int TABBY_BODY    = 0xA5ACAD;
         static final int ROCK_BODY     = 0x2F5CCD;
@@ -105,7 +105,7 @@ public final class SlimeFace {
         static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
         static final int SHADOW_BODY   = 0x1C162C;
-        static final int HYPER_BODY    = 0xF5801E;
+        static final int HYPER_BODY    = 0xFE5A2C;   // 審核第三輪（使用者：「改紅橘」）：SR2 實機 (253,76,42)～卡片 (255,110,35)
         static final int GOLD_BODY     = 0xF0A81A;
         static final int LUCKY_BODY    = 0xCACBCF;
 
@@ -189,7 +189,8 @@ public final class SlimeFace {
         public static final Palette SHADOW = create(
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
-                HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
+                HYPER_BODY, rgb(0x7E5614), rgb(0xD8283A), rgb(0x8A1C0E), rgb(0xE8283A), rgb(0xFFE84A))
+                .withLine(rgb(0x8A1C0E));   // 眼睛近黑（亮橘鏡片上要一眼看得到）；嘴線照 SR2 實機特寫的深紅褐 (138,28,13)
         /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
         public static final Palette GOLD = create(
                 GOLD_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A))
@@ -538,6 +539,57 @@ public final class SlimeFace {
      * Partner：物種專屬的臉型（照 SR2 遊戲內畫面）。表情本身（眼睛開合、嘴巴張合）照常，只改位置與比例。
      * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
      */
+    /** Hyper 的臉部位置（墨鏡戴在臉上半）：眼睛在鏡片正中、嘴緊貼墨鏡下緣。另一隻親本是 Hyper 的 Largo 也用這個位置（臉色照主親本）。 */
+    public static FaceParams hyperLayout(FaceParams p) {
+        float[] a = p.arr();
+        a[4] = 3.3f;                    // eyeY：抬到鏡片正中
+        a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
+        a[21] = HYPER_SMIRK;            // 閉嘴時畫得意的翹嘴（見 smirk）；clamp 後是 0，不影響其他用到 mouthWave 的地方
+        return FaceParams.of(a);
+    }
+
+    /** mouthWave 填這個值＝Hyper 的翹嘴（hyperLayout 設定；只在 build 裡辨認）。 */
+    static final float HYPER_SMIRK = -7f;
+
+    /**
+     * Hyper 閉嘴：一條粗的深紅褐彎線，左邊低、右邊往上勾（SR2 實機嘴部特寫，使用者：「有點小翹嘴」）。
+     * 中間偏左最粗，兩端收尖；右端往上翹再勾一點。
+     */
+    static void smirk(Mesh m, float cx, float cy, float lineW, float[] col, int seg) {
+        final float W = 2.1f;                     // 嘴寬（臉座標）
+        final float thick = Math.max(lineW, 0.22f) * 1.9f;
+        int n = Math.max(seg, 10) + 1;
+        float[][] pts = new float[n][];
+        float[] wd = new float[n];
+        for (int i = 0; i < n; i++) {
+            float t = i / (n - 1f);
+            float x = cx - W * 0.5f + W * t;
+            // 往下彎的笑弧，最低點偏左；右邊三成往上翹、最後一段再勾起來
+            float y = cy - 0.20f * (float) Math.sin(Math.PI * Math.pow(t, 0.85)) + 0.30f * smooth01((t - 0.6f) / 0.4f)
+                    + 0.20f * smooth01((t - 0.85f) / 0.15f);
+            pts[i] = P(x, y);
+            // 粗細（照 SR2 特寫）：左端圓鈍、偏左最粗，往右一路收尖
+            wd[i] = thick * (t < 0.25f ? 0.62f + 0.38f * smooth01(t / 0.25f) : 1f - 0.92f * smooth01((t - 0.25f) / 0.75f));
+        }
+        float[][] L = new float[n][], R = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+            float[] tg = norm(b[0] - a[0], b[1] - a[1]);
+            float h = wd[i] / 2;
+            L[i] = P(pts[i][0] - tg[1] * h, pts[i][1] + tg[0] * h);
+            R[i] = P(pts[i][0] + tg[1] * h, pts[i][1] - tg[0] * h);
+        }
+        for (int i = 0; i < n - 1; i++) m.quad(L_LINE, V(L[i], col, 1), V(L[i + 1], col, 1), V(R[i + 1], col, 1), V(R[i], col, 1));
+        // 左端圓頭
+        float[] t0 = norm(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+        float[][] cap = cap(m, L_LINE, pts[0], P(-t0[1], t0[0]), wd[0] / 2, +1, col, 1);
+        java.util.List<float[]> outline = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) outline.add(L[i]);
+        for (int i = n - 1; i >= 0; i--) outline.add(R[i]);
+        for (int k = SEG_CAP - 1; k >= 1; k--) outline.add(cap[k]);
+        feather(m, L_LINE, outline.toArray(new float[0][]), col, 1, FEATHER);
+    }
+
     static FaceParams speciesFace(FaceParams p, Palette pal) {
         return speciesFace(p, pal, false);
     }
@@ -548,12 +600,15 @@ public final class SlimeFace {
         if (pal == Palette.SABER || saberLayout) {
             float[] a = p.arr();
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
-            a[4] = 0.4f;                    // eyeY
+            a[4] = 2.1f;                    // eyeY：SR2 上唇脊兩端上方
             a[8] = 0f;                      // mouthX：置中
-            a[9] = -1.25f;                  // mouthY：口吻正面（左右端點剛好黏接兩根劍齒）
-            a[10] = Math.max(a[10], 3.0f);  // mouthW：寬度 3.0（fx = ±1.50）
+            a[9] = 0.3f;                    // mouthY：SR2 上唇脊下面、兩片唇鞘中間的平面
+            a[10] = Math.max(a[10], 2.0f);  // mouthW：寬度 2.0（fx = ±1.0，兩端到唇鞘內側）
             a[12] = 0f;                     // mouthTilt：左右對稱
             return FaceParams.of(a);
+        }
+        if (pal == Palette.HYPER) {        // SR2 Hyper：眼睛藏在墨鏡後面（墨鏡在臉上半 7.5～10.2）
+            return hyperLayout(p);
         }
         if (pal == Palette.TWIN) {
             float[] a = p.arr();
@@ -568,18 +623,31 @@ public final class SlimeFace {
         }
         if (pal == Palette.SLOOMBER) {
             float[] a = p.arr();
-            if (a[1] < 0.15f && a[2] < 0f) { // 睡覺：︶ ︶ ＋ 小 o 嘴
-                a[8] = 0f;
-                a[9] = -1.15f;
-                a[10] = 1.25f;
-                a[12] = 0f;
-                a[13] = 0.62f;
-                a[14] = 0.92f;
+            if (a[1] < 0.15f && a[2] < 0f) { // 睡覺：︶ ︶ ＋ 一般的小閉嘴斜笑（使用者看睡眠圖：比較喜歡 Pink×Sloomber Largo 那張；原本的小 o 嘴畫出來太寬）
                 a[15] = 0f;
-            } else {                         // 醒著：大張嘴
-                a[10] = Math.max(a[10], 2.65f);
-                a[13] = Math.max(a[13], 0.78f);
-                a[15] = Math.max(a[15], 0.72f);
+            } else if (a[10] >= 3.0f) {      // Gordo（常態 FEEDING）／小 Sloomber 吃東西：SR2 Gordo 是 ^ ^ 閉眼＋大大的橫橢圓開口（深紅口腔）
+                a[1] = Math.min(a[1], 0.2f);
+                a[2] = Math.max(a[2], 0.8f);
+                a[8] = 0f;
+                a[10] = 3.2f;
+                a[12] = 0f;
+                a[13] = 1.0f;
+                a[14] = 0.92f;
+                a[15] = Math.min(a[15], 0.3f);
+            } else {                         // 使用者「表情情緒穩定一點」＋SR2 實機：醒著就是睜開的小橢圓眼＋一條置中的小紅弧笑，情緒起伏只微微改嘴
+                a[8] = 0f;
+                a[9] = -0.45f;                   // 嘴放高一點，不被雲擋住（SR2 實機嘴在身體中段）
+                a[12] = 0f;
+                a[15] = 0f;
+                if (a[13] > 0.10f) {             // 張嘴的表情（興奮、餓、驚訝…）收成小小的開口
+                    a[10] = Math.min(a[10], 1.45f);
+                    a[13] = Math.min(a[13], 0.45f);
+                    a[14] = Math.min(a[14], 1.10f);
+                    a[21] = 0f;
+                } else {                         // 閉嘴：置中的淺弧
+                    a[10] = 1.55f;
+                    a[11] = Math.max(-0.30f, Math.min(a[11], 0.75f));
+                }
             }
             return FaceParams.of(a);
         }
@@ -659,7 +727,9 @@ public final class SlimeFace {
                                       boolean modelMouth, boolean catMouth) {
         p = speciesFace(p, pal, saberLayout);
         // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
-        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
+        // Saber（含帶劍齒的 Largo）：嘴改由吻部模型做（SlimeTraitMeshes.emitSaberMouth），貼花不畫嘴
+        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY
+                || pal == Palette.SABER || saberLayout;
         if (noMouth) {
             float[] a = p.arr();
             a[13] = 0f;   // mouthOpen
@@ -696,7 +766,9 @@ public final class SlimeFace {
         if ((saberLayout || pal == Palette.SABER) && p.feral() <= 0.05f) w = 1.55f + (w - 1.55f) * clamp(op / 0.3f);
         // 張嘴／開心：上緣（嘴的寬度）比原本寬 2.2 倍（小嘴才放大，已經很寬的最多放到 4.6 寬）；高度仍照原寬度算，避免變成大張的怪嘴
         final float w0 = w;
-        {
+        // 震驚臉（mouthAspect ≥ 1.88，只有 Boom 爆炸後／嚇一跳用）：使用者「嘴型也不夠 O」→ 圓 O 嘴，不加寬、上下對稱
+        final boolean roundO = p.mouthAspect() >= 1.88f && op > 0.5f;
+        if (!roundO) {
             float k = clamp(op / 0.3f);
             float target = Math.max(w, Math.min(w * 2.2f, 4.6f));
             w = w + (target - w) * k;
@@ -754,7 +826,7 @@ public final class SlimeFace {
         float[] rim = lerp3(lerp3(pal.line(), pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
         float[][] upper = base;
         if (op > 0.005f) {
-            float H = 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
+            float H = roundO ? 1.12f * w0 * op : 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
             float[][] lower = new float[segMouth + 1][];
             upper = new float[segMouth + 1][];
             if (isCatMouth) {
@@ -769,8 +841,8 @@ public final class SlimeFace {
                 float kk = (float) Math.pow(k, 0.75);
                 // SR2 大張嘴（Elated／Chomp）：上唇中間往下垂一點（兩側嘴角較高）；直立 O 嘴不垂
                 float dip = 0.22f * H * clamp((w0 - 1.6f) / 1.2f) * (float) Math.pow(Math.sin(Math.PI * ts[i]), 3);
-                upper[i] = P(base[i][0], base[i][1] + 0.20f * H * kk - dip);
-                lower[i] = P(base[i][0], base[i][1] - 0.80f * H * kk);
+                upper[i] = roundO ? P(base[i][0], base[i][1] + 0.5f * H * k) : P(base[i][0], base[i][1] + 0.20f * H * kk - dip);
+                lower[i] = roundO ? P(base[i][0], base[i][1] - 0.5f * H * k) : P(base[i][0], base[i][1] - 0.80f * H * kk);
                 if (waveO > 0) {   // 餓：上下緣都起伏、左邊比較厚
                     double ph = 2 * Math.PI * ts[i];
                     upper[i] = P(upper[i][0], upper[i][1] + waveO * 0.035f * w * (float) Math.sin(2 * ph + 0.6) * k);
@@ -834,7 +906,10 @@ public final class SlimeFace {
         }
         // 像遊戲內一樣不描邊：張嘴時只有實心口腔，閉嘴的那條線本身就是嘴（張開時淡出）
         float lineA = 1f - clamp((op - 0.02f) / 0.10f);
-        if (!hidePuddleClosedSmile && lineA > 0.01f) {
+        final boolean hyperSmirk = p.mouthWave() < HYPER_SMIRK * 0.5f && op <= 0.005f && p.feral() <= 0.05f && !noMouth;
+        if (hyperSmirk) {
+            smirk(m, cx, cy, p.lineW(), pal.line(), segMouth);
+        } else if (!hidePuddleClosedSmile && lineA > 0.01f) {
             stroke(m, L_LINE, upper, p.lineW(), rim, lineA);
         }
 
@@ -954,7 +1029,19 @@ public final class SlimeFace {
                     }
                 }
             }
-            float r = p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
+            // Boom 爆炸後（使用者附 SR2 圖「眼睛略有 @ 的樣子」）：glint ≥ 5 當旗標 → 深色眼睛上一條淺色螺旋，不畫亮點
+            final boolean spiralEye = p.glint() >= 5f;
+            if (spiralEye && eo > 0.5f && fe < 0.05f) {
+                int ns = lod ? 16 : 30;
+                float[][] sp = new float[ns][];
+                for (int i = 0; i < ns; i++) {
+                    float t = 0.10f + 0.90f * i / (ns - 1f);
+                    double a = side * t * 2.25 * 2 * Math.PI;
+                    sp[i] = P(e.cx + 0.80f * e.rx * t * (float) Math.cos(a), e.cy + 0.80f * e.ry * t * (float) Math.sin(a));
+                }
+                stroke(m, L_RING0, sp, p.lineW() * 0.55f, rgb(0xF4E6E0), 0.95f);
+            }
+            float r = !spiralEye && p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
             if (catEye) r *= 1.5f;
             if (r > 0.005f)
                 ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);

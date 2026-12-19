@@ -506,8 +506,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         }
         // the brass fittings on the 2 x 2 pipes (caps, grates, wall flanges): into air, or over the pipe's own block for
         // a flange's sleeve
+        java.util.Set<Long> burstCaps = LabyrinthPipeExtras.capsReplaced();
         for (LabyrinthLayout.PipeFitting f : layout.pipeFittings()) {
             if (f.x() - bx < 0 || f.x() - bx > 15 || f.z() - bz < 0 || f.z() - bz > 15) continue;
+            if (burstCaps.contains(LabyrinthPipeExtras.key(f.x(), f.y(), f.z()))) continue;   // a burst end there instead
             BlockState here = chunk.getBlockState(pos.set(f.x(), f.y(), f.z()));
             if (!openAir(mats, f.x() - bx, f.y(), f.z() - bz) && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
             if (!here.isAir() && !(here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock)) continue;
@@ -520,6 +522,28 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.AXIS, Direction.Axis.values()[f.axis()])
                     .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.POSITIVE, f.positive())
                     .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.PART, f.part()));
+        }
+        // and the clamps, windows and burst ends (LabyrinthPipeExtras): a clamp into air, a window or a burst end over
+        // the pipe's own block
+        for (LabyrinthPipeExtras.Cell c : LabyrinthPipeExtras.cells()) {
+            if (c.x() - bx < 0 || c.x() - bx > 15 || c.z() - bz < 0 || c.z() - bz > 15) continue;
+            BlockState here = chunk.getBlockState(pos.set(c.x(), c.y(), c.z()));
+            boolean pipe = here.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthPipeBlock;
+            Direction.Axis axis = Direction.Axis.values()[c.axis()];
+            BlockState st = switch (c.kind()) {
+                case SUPPORT -> here.isAir() && openAir(mats, c.x() - bx, c.y(), c.z() - bz)
+                        ? McSlimeBlocks.LABYRINTH_PIPE_SUPPORT.get().defaultBlockState() : null;
+                case BURST -> pipe ? McSlimeBlocks.LABYRINTH_PIPE_BURST.get().defaultBlockState() : null;
+                case PORT -> pipe ? com.pryuan.mcslime.block.LabyrinthPipeBlock.state(McSlimeBlocks.LABYRINTH_PIPE_PORT.get(), axis, c.a(), c.b())
+                        .setValue(com.pryuan.mcslime.block.LabyrinthPipePortBlock.SECTION,
+                                com.pryuan.mcslime.block.LabyrinthPipePortBlock.Section.values()[c.section()]) : null;
+            };
+            if (st == null) continue;
+            if (c.kind() != LabyrinthPipeExtras.Kind.PORT)
+                st = st.setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.AXIS, axis)
+                        .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.POSITIVE, c.positive())
+                        .setValue(com.pryuan.mcslime.block.LabyrinthPipeFittingBlock.PART, c.part());
+            chunk.setBlockState(pos, st);
         }
     }
 
@@ -690,6 +714,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         pipes(chunk, mats, bx, bz);
         liveFluids(chunk, bx, bz);
         multiblocks(chunk, bx, bz);
+        LabyrinthValvePlacer.place(chunk, bx, bz);   // the handwheel valves (光影 session)
+        LabyrinthWaterGatePlacer.place(chunk, bx, bz);   // the water gates (光影 session)
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);

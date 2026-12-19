@@ -23,6 +23,7 @@
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。
 - **拍照的時鐘開關**：`labyrinth_l1` 的 L6 鏡頭不吃 `MCSLIME_SL_TIME`；要加的話在 L6_SHOTS 路徑讀它。
 - **其他玩家的跳躍和落地聲**：沒有實作，只有本人聽得到。
+- **Saber＋Mosaic 的 Largo**：使用者說之後再調（2026-12-18）。目前吻部是 Mosaic 主色深藍，配透明玻璃身體；身體是 Saber 模型貼 Mosaic 貼圖，外面再蓋一層磁磚花紋。見 `docs/collab/slime_traits/saber_v22_largo.jpg` 最右邊。
 - **迷宮 Shadow plort 收集器（還沒放的 10 個）**：SR2 場景檔有 25 個 `ShadowPlortDial`，其中 3 扇是門、22 個是收集器。已放 12 個：
   - 熔岩 PottedLavaPlants；
   - 水道 GoldTeleporter 和 GreyLabyrinthPortal 藍圖；

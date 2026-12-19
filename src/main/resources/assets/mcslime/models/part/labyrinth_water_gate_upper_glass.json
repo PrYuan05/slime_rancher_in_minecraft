@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:translucent","textures":{"particle":"mcslime:misc/labyrinth_water_gate_glass_upper","g":"mcslime:misc/labyrinth_water_gate_glass_upper"},"elements":[{"from":[-11.375,-14.75,-0.875],"to":[11.375,17.625,-0.75],"faces":{"north":{"uv":[0,0,11.375,8.09375],"texture":"#g"},"south":{"uv":[11.375,0,0,8.09375],"texture":"#g"}}}]}
