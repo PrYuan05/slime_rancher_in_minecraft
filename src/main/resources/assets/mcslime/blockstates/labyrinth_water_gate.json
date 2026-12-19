@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "facing=north,flip=false": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=north,flip=true": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=south,flip=false": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=south,flip=true": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=east,flip=false": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=east,flip=true": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=west,flip=false": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  },
+  "facing=west,flip=true": {
+   "model": "mcslime:block/labyrinth_water_gate"
+  }
+ }
+}

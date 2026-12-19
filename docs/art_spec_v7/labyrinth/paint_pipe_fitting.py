@@ -1,47 +1,41 @@
-"""迷宮 2x2 水管銅配件（管口銅蓋、管口圓格柵、牆面管座圓盤）的三階黃銅，16x16、環面無縫。
-設定卡：鑄造黃銅管件（法蘭、閥蓋），亮面拋光、沿長邊的拉絲光澤；色盤就是迷宮黃銅方塊（labyrinth_brass_block）那一套，
-不另調色。三張分給配件的不同圈（gen_pipe_fittings.py）：
-  labyrinth_pipe_fitting_light  外緣、凸緣、螺栓、套環、頂凸（受光的亮帶和高光）
-  labyrinth_pipe_fitting        本體圓盤、柵條
-  labyrinth_pipe_fitting_dark   內凹的階面（目前沒用到時也留著做陰影帶）
-所以亮帶沿著圓周走（每一圈一種亮度），貼圖本身只用 2~6 px 的橫向像素簇，不加隨機雜點。"""
+"""迷宮 2x2 水管銅配件（銅蓋、圓格柵、牆面管座、管夾、觀察窗銅框、手輪閥、影子收集器的銅件）的三階黃銅，16x16、環面無縫。
+設定卡（2026-12-18 改版，使用者：原本「太雜」、要「再金屬一點」）：
+  現實參照：車床拉絲的鑄造黃銅管件。拉絲金屬的特徵是沿加工方向的長條光澤（異向性高光），不是一塊塊的斑點；
+  明度對比比石材高：亮帶直逼暖黃白的最亮階，下一列緊貼紅棕暗帶，中間調只佔四成多。
+  原版參照：block/copper_block、block/gold_block 的長條反光；色盤取迷宮銅帶（labyrinth_brass_band）那一套，亮部往黃、暗部往紅褐。
+  畫法：每列是 1~3 段長游程（6~16 px），只有少數列放亮帶／高光、少數列放暗帶，其餘是固有色；
+  第 0~2 列固定是「暗邊、高光、亮」：細的銅條（模型 UV 從貼圖左上角取）會帶一條亮邊，像圓棒的反光。
+三張：
+  labyrinth_pipe_fitting_light  外緣、凸緣、螺栓、窗框、管夾腳掌（受光的亮帶）
+  labyrinth_pipe_fitting        本體圓盤、柵條、管夾銅帶
+  labyrinth_pipe_fitting_dark   內凹的階面、螺栓頭
+  labyrinth_pipe_fitting_bright 烘焙明暗用：16 邊形朝左上（受光）的斜條"""
 import sys
 from PIL import Image
 
-C = {'S': (247, 230, 178), 'L': (230, 192, 129), 'B': (209, 162, 100), 'b': (199, 148, 90),
-     'M': (173, 120, 73), 'm': (163, 108, 65), 'D': (128, 73, 48),
-     # 微差副色（ΔLum ≈ 0.03，打散大面積同色）：亮面、本體、暗面各一
-     'l': (221, 180, 117), 'c': (216, 171, 109), 'n': (168, 114, 69)}
+# 每張的色階：d 最暗、s 暗、b 固有色、c 微差副色（固有色往亮帶的過渡）、l 亮、h 高光
+RAMPS = {   # 2026-12-18 第二版：使用者「反光加強」——高光推到暖黃白、緊貼一條紅棕／紫棕暗帶，中間色約 45%
+    'bright': {'d': (120, 62, 44), 's': (176, 116, 64), 'b': (226, 178, 110), 'c': (236, 194, 126), 'l': (248, 220, 158), 'h': (253, 242, 206)},
+    'light': {'d': (96, 46, 38), 's': (150, 92, 52), 'b': (206, 152, 88), 'c': (220, 170, 104), 'l': (240, 206, 140), 'h': (252, 238, 196)},
+    'base': {'d': (78, 36, 34), 's': (128, 70, 44), 'b': (182, 126, 70), 'c': (198, 144, 84), 'l': (230, 188, 118), 'h': (250, 230, 180)},
+    'dark': {'d': (58, 26, 30), 's': (96, 50, 36), 'b': (140, 88, 52), 'c': (156, 102, 62), 'l': (196, 146, 86), 'h': (228, 196, 138)},
+}
 
-MICRO = {'L': 'l', 'B': 'c', 'M': 'n'}
-
-# 每張 16 列，每列用 (長度, 色) 的游程寫，長度合計 16；相鄰列的接縫錯開，讓簇是 2~6 px 的橫條
-LIGHT = [
-    'L4 B2 L5 S3 L2', 'L6 S4 L3 B3', 'B3 L5 B2 L6', 'L2 S3 L6 B3 L2', 'L5 B3 L4 S2 L2', 'L3 B4 L6 B3',
-    'S2 L5 B3 L4 S2', 'L6 B2 L3 B5', 'B4 L4 S3 L5', 'L3 S2 L5 B4 L2', 'L5 B4 L3 S2 L2', 'B2 L6 B3 L5',
-    'L4 S4 L4 B4', 'L2 B5 L6 B3', 'S3 L5 B2 L6', 'L6 B4 L2 S2 L2']
-BASE = [
-    'B5 L3 B4 b4', 'b3 B6 L3 B4', 'B4 b4 B5 M3', 'L2 B5 b3 B6', 'B3 b5 B4 L4', 'b4 B4 M2 B6',
-    'B6 L4 B3 b3', 'M3 B5 b4 B4', 'B4 b3 L4 B5', 'b2 B6 b4 B4', 'B5 M2 B5 L4', 'L3 B4 b5 B4',
-    'B4 L2 B6 b4', 'b5 B4 L3 B4', 'B3 b4 B5 M2 B2', 'B6 b3 L3 B4']
-DARK = [
-    'M5 m3 M4 b4', 'm4 M6 m3 M3', 'M3 D2 M5 m6', 'b3 M5 m4 M4', 'M4 m5 M3 D2 M2', 'm3 M4 b3 M6',
-    'M6 m4 D3 M3', 'D2 M5 m5 M4', 'M4 b3 M5 m4', 'm5 M4 m3 M4', 'M3 D3 M6 m4', 'b2 M5 m5 M4',
-    'M5 m4 M3 b4', 'm4 M3 D2 M7', 'M4 m5 M4 b3', 'D3 M5 m4 M4']
+# 16 列，每列 (色 長度) 游程合計 16。第四版（協調 session 看圖：「一條條等寬亮帶貼暗帶，像木紋或年輪」）：
+# 亮線只有 1 px 高、長短不一（3~10 px，斷續錯開），上下兩列都是固有色；暗線也是 1 px、短（3~6 px），不貼著亮線；
+# 第 3 列整列固有色（模型的前後面取這一格當單色）
+ROWS = [   # 第五版：亮線斷成 3~10 px 的幾段、錯開；只有兩道亮線下方放 1 px 暗線（第 6、12 列）
+    'b5 c6 b5', 'b2 l1 h4 l1 b3 h2 l1 b2', 'b16', 'b16', 'c3 b13', 'b9 l1 h5 l1', 'b10 s4 b2', 'c5 b11',
+    'h2 l1 b6 l1 h3 b3', 'b16', 'b4 c5 b7', 'b6 l1 h8 l1', 'b7 s3 b6', 'b16', 'c4 b4 c4 b4', 'b3 h3 l1 b9']
 
 
-def paint(rows, path, main):
+def paint(ramp, path):
     im = Image.new('RGBA', (16, 16))
-    for y, row in enumerate(rows):
+    for y, row in enumerate(ROWS):
         x = 0
-        k = 0
         for tok in row.split():
-            if tok[0] == main:   # 主色的游程，每列交替一段換成微差副色（列與列錯開）
-                k += 1
-                if (k + y) % 2 == 0: tok = MICRO[main] + tok[1:]
-            n = int(tok[1:])
-            for _ in range(n):
-                im.putpixel((x, y), C[tok[0]] + (255,)); x += 1
+            for _ in range(int(tok[1:])):
+                im.putpixel((x, y), ramp[tok[0]] + (255,)); x += 1
         assert x == 16, (path, y, x)
     im.save(path)
     print('wrote', path)
@@ -49,6 +43,7 @@ def paint(rows, path, main):
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/assets/mcslime/textures/block/'
-    paint(LIGHT, out + 'labyrinth_pipe_fitting_light.png', 'L')
-    paint(BASE, out + 'labyrinth_pipe_fitting.png', 'B')
-    paint(DARK, out + 'labyrinth_pipe_fitting_dark.png', 'M')
+    paint(RAMPS['bright'], out + 'labyrinth_pipe_fitting_bright.png')   # 烘焙明暗的第四階（受光最多的斜條）
+    paint(RAMPS['light'], out + 'labyrinth_pipe_fitting_light.png')
+    paint(RAMPS['base'], out + 'labyrinth_pipe_fitting.png')
+    paint(RAMPS['dark'], out + 'labyrinth_pipe_fitting_dark.png')

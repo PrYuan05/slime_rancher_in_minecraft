@@ -53,7 +53,7 @@ public class ShadowPlortCollectorBlock extends Block implements EntityBlock {
     static {
         // facing north (dial toward -z): the drum one block high over the whole 3 x 3, the hood behind the dial
         for (Direction d : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST})
-            SHAPES.put(d, Shapes.or(box(d, -16, -16, -16, 32, 0, 32), box(d, -16, 0, 8, 32, 30, 32)));
+            SHAPES.put(d, Shapes.or(box(d, -16, -16, -16, 32, 0, 32), box(d, -16, 0, 6, 32, 32, 32)));
     }
 
     /** A box given facing north, turned to {@code d} about the block's middle. */

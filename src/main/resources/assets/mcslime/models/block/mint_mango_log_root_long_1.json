@@ -1,0 +1,8 @@
+{
+  "parent": "mcslime:block/fruit_tree_root_slender_long_1",
+  "textures": {
+    "particle": "mcslime:block/mint_mango_log",
+    "root": "mcslime:block/mint_mango_log_root",
+    "end": "mcslime:block/mint_mango_log_top"
+  }
+}

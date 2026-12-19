@@ -1241,6 +1241,11 @@ public final class McSlimeGameTests {
         // or is pulled away mid-grab ends the grab cleanly
         event.registerTest(McSlimeMod.id("tangle_vine_grab"), new FunctionGameTestInstance(FN_TANGLE_VINE_GRAB.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 60, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("water_gate_passage"), new FunctionGameTestInstance(FN_WATER_GATE_PASSAGE.key(),   // 光影 session
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        // user 2026-12-18 「所有果樹的樹根沒有連著」: every fruit tree's roots join its trunk and lie on the ground, even where it dips
+        event.registerTest(McSlimeMod.id("fruit_tree_roots_joined"), new FunctionGameTestInstance(FN_FRUIT_TREE_ROOTS_JOINED.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -3108,6 +3113,77 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    // 光影 session: the Grey Labyrinth's rectangular water gate in its passage
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_PASSAGE =
+            TEST_FUNCTIONS.register("water_gate_passage", () -> McSlimeGameTests::testWaterGatePassage);
+
+    /**
+     * The water gate's face (LabyrinthWaterGateBlockEntity.setFace): shut, an invisible wall over all of it; open, the
+     * way through at its foot is air; shutting on a pig standing in the way pushes it out in front, not into the wall.
+     */
+    private static void testWaterGatePassage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 17; x++) for (int z = 0; z < 17; z++)
+            helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos rel = new BlockPos(8, 2, 8);
+        BlockPos anchor = helper.absolutePos(rel);
+        var dir = net.minecraft.core.Direction.NORTH;
+        var side = dir.getClockWise();
+        helper.setBlock(rel, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.LabyrinthWaterGateBlock.FACING, dir));
+        var barrier = net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState();
+        int H = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HALF, S = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.STEPS;
+        helper.assertTrue(com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0), "face not set (shut)");
+        for (int a = -H; a <= H; a++) for (int b = 0; b < com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT; b++)
+            if (a != 0 || b != 0)
+                helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == barrier, "shut gate open at " + a + "," + b);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
+        int way = 0;
+        for (int a = -H; a <= H; a++)
+            if (level.getBlockState(anchor.relative(side, a)).isAir() && level.getBlockState(anchor.relative(side, a).above()).isAir()) way++;
+        helper.assertTrue(way >= 2, "the open gate leaves no way through at its foot (" + way + " columns)");
+        // both sides (the user: 「門左右側不要漏洞」): the brass posts beside the face (a = -7 and 7, up past the lintel)
+        // stay put at every step of the pieces' travel, and the face's own edge columns (a = -6 and 6) are a wall
+        // wherever the pieces still are and air only where they have gone
+        var post = McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState();
+        int top = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.HEIGHT - 1;
+        for (int b = 0; b <= top + 3; b++)
+            for (int a : new int[]{-H - 1, H + 1}) level.setBlock(anchor.relative(side, a).above(b), post, 3);
+        for (int st = 0; st <= S; st++) {
+            com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, st);
+            for (int b = 0; b <= top + 3; b++)
+                for (int a : new int[]{-H - 1, H + 1})
+                    helper.assertTrue(level.getBlockState(anchor.relative(side, a).above(b)) == post, "the post at " + a + "," + b + " went at step " + st);
+            for (int b = 0; b <= top; b++)
+                for (int a : new int[]{-H, H}) {
+                    if (a == 0 && b == 0) continue;
+                    boolean clear = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.clearAt(false, a, b, st);
+                    var here = level.getBlockState(anchor.relative(side, a).above(b));
+                    helper.assertTrue(clear ? here.isAir() : here == barrier, "edge cell " + a + "," + b + " at step " + st + ": " + here);
+                }
+        }
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, S);
+        // a slime and a dropped item in foot cells that shut: pushed out in front (north), not left in the wall
+        BlockPos cell = anchor.relative(side, 5), cell2 = anchor.relative(side, 4);
+        helper.assertTrue(level.getBlockState(cell).isAir() && level.getBlockState(cell2).isAir(), "foot cells 4, 5 not open");
+        BlockPos relCell = helper.relativePos(cell);
+        var slime = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), relCell.getX() + 0.5F, relCell.getY(), relCell.getZ() + 0.5F);
+        slime.setNoAi(true);
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, cell2.getX() + 0.5, cell2.getY(), cell2.getZ() + 0.5,
+                new ItemStack(McSlimeItems.POGOFRUIT.get()));
+        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        level.addFreshEntity(item);
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(level, anchor, dir, false, 0);
+        helper.assertTrue(level.getBlockState(cell) == barrier && level.getBlockState(cell2) == barrier, "the shut gate's foot cells are not a wall");
+        for (net.minecraft.world.entity.Entity e : new net.minecraft.world.entity.Entity[]{slime, item}) {
+            helper.assertTrue(!e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell))
+                    && !e.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell2)), e + " was left in the shut gate");
+            helper.assertTrue(e.getZ() < cell.getZ(), e + " was not pushed out in front (north)");
+            e.discard();
+        }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_DOOR_CELLS =
             TEST_FUNCTIONS.register("shadow_vault_door_cells", () -> McSlimeGameTests::testShadowVaultDoorCells);
 
@@ -3263,4 +3339,51 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FRUIT_TREE_ROOTS_JOINED =
+            TEST_FUNCTIONS.register("fruit_tree_roots_joined", () -> McSlimeGameTests::testFruitTreeRootsJoined);
+
+    /**
+     * Each of the 7 fruit trees grown from its sapling on grass with the ground dipping away round the trunk: every lying
+     * log at the trunk's foot is a root (its ROOT pointing away from the trunk, so its model starts inside the trunk), sits
+     * next to the trunk, and has ground under it.
+     */
+    private static void testFruitTreeRootsJoined(GameTestHelper helper) {
+        java.util.List<net.neoforged.neoforge.registries.DeferredBlock<com.pryuan.mcslime.block.FruitTreeSaplingBlock>> saplings = java.util.List.of(
+                McSlimeBlocks.POGOFRUIT_SAPLING, McSlimeBlocks.MINT_MANGO_SAPLING, McSlimeBlocks.CUBERRY_SAPLING, McSlimeBlocks.PHASE_LEMON_SAPLING,
+                McSlimeBlocks.POLARICHERRY_SAPLING, McSlimeBlocks.POMEGRANITE_SAPLING, McSlimeBlocks.PRICKLE_PEAR_SAPLING);
+        BlockPos sap = new BlockPos(4, 3, 4);
+        StringBuilder bad = new StringBuilder();
+        for (var holder : saplings) {
+            for (int x = 0; x <= 8; x++) for (int z = 0; z <= 8; z++) for (int y = 1; y <= 10; y++)
+                helper.setBlock(new BlockPos(x, y, z), y <= 2 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            // the ground dips by one all round the trunk's cell
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                helper.setBlock(sap.below().relative(d), Blocks.AIR.defaultBlockState());
+            helper.setBlock(sap, holder.get().defaultBlockState());
+            holder.get().growTree(helper.getLevel(), helper.absolutePos(sap), net.minecraft.util.RandomSource.create(7));
+            int roots = 0;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos p = sap.relative(d);
+                net.minecraft.world.level.block.state.BlockState st = helper.getBlockState(p);
+                if (!(st.getBlock() instanceof com.pryuan.mcslime.block.FruitTreeLogBlock)) continue;
+                roots++;
+                String tag = holder.getId().getPath() + " root " + d.getName();
+                var root = st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.ROOT);
+                if (root == com.pryuan.mcslime.block.FruitTreeLogBlock.Root.NONE || root.side() != d)
+                    bad.append(tag).append(": not a root pointing away (").append(root).append("); ");
+                else {   // where its tip runs in, the ground is there too
+                    BlockPos tip = helper.relativePos(new com.pryuan.mcslime.block.FruitTreeSaplingBlock.RootSpec(root,
+                            st.getValue(com.pryuan.mcslime.block.FruitTreeLogBlock.LONG)).tipCell(helper.absolutePos(sap)));
+                    if (helper.getBlockState(tip.below()).isAir()) bad.append(tag).append(": air under its tip; ");
+                }
+                if (!(helper.getBlockState(p.relative(d.getOpposite())).getBlock() instanceof com.pryuan.mcslime.block.FruitTreeLogBlock))
+                    bad.append(tag).append(": no trunk next to it; ");
+                if (helper.getBlockState(p.below()).isAir()) bad.append(tag).append(": air under it; ");
+            }
+            if (roots < 2 || roots > 4) bad.append(holder.getId().getPath()).append(": ").append(roots).append(" roots; ");
+        }
+        if (bad.length() > 0) helper.fail(bad.toString());
+        else helper.succeed();
+    }
 }
