@@ -8477,6 +8477,8 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("collector_gate_gif", arg -> collectorGateGifShots());   // the secret-gate collectors fed and their plort door sinking, frame bursts for a GIF
         SHOT_SETS.put("shadow_vaults", arg -> shadowVaultShots());   // SR2's Hub and Terrarium Shadow doors and their vaults
         SHOT_SETS.put("pipe_extras", arg -> pipeExtraShots());   // the 2 x 2 pipes' clamps, windows and burst ends (LabyrinthPipeExtras)
+        SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
+        SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
     }
 
     /**
@@ -8772,6 +8774,136 @@ public final class StageCaptureHelper {
             }
             com.mojang.logging.LogUtils.getLogger().info("[PIPE_X] {} at {}", name, java.util.Arrays.toString(c));
         }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The handwheel valves (MCSLIME_SHOT_SETS=valves): each from in front, a little aside and up, twice (the wheel turns
+     * between the two), and from 60 degrees aside; and the Waterworks hall's pipe from its floor.
+     */
+    private static void valveShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        int n = 0;
+        for (var v : com.pryuan.mcslime.world.labyrinth.LabyrinthValvePlacer.valves()) {
+            n++;
+            var o = v.offset();
+            net.minecraft.core.Direction f = v.facing();
+            double cx = v.x() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.X ? 0.5 : 0)
+                    + f.getStepX() * 0.8;
+            double cy = v.y() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Y ? 0.5 : 0) + f.getStepY() * 0.8;
+            double cz = v.z() + 0.5 + (o == com.pryuan.mcslime.block.LabyrinthPipeValveBlock.Offset.Z ? 0.5 : 0) + f.getStepZ() * 0.8;
+            int sx = -f.getStepZ(), sz = f.getStepX();   // aside, square to the facing (horizontal facings)
+            for (String t : new String[]{"a", "b"}) {
+                shots.add(lookAt(cx + f.getStepX() * 4.2 + sx * 0.6, cy + 0.25, cz + f.getStepZ() * 4.2 + sz * 0.6, cx, cy, cz));
+                names.add("vv_" + n + "_" + t);
+            }
+            shots.add(lookAt(cx + f.getStepX() * 2.0 + sx * 3.4, cy + 0.4, cz + f.getStepZ() * 2.0 + sz * 3.4, cx, cy, cz));
+            names.add("vv_" + n + "_side");
+            if (n == 1)   // flicker: turning round the first valve, three frames 15 degrees apart, close and about 8 blocks out
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 2.2 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        shots.add(lookAt(cx + (f.getStepX() * Math.cos(ang) + sx * Math.sin(ang)) * d, cy + 0.3 + 0.2 * k,
+                                cz + (f.getStepZ() * Math.cos(ang) + sz * Math.sin(ang)) * d, cx, cy, cz));
+                        names.add("vv_" + n + "_zf_" + dist + k);
+                    }
+            com.mojang.logging.LogUtils.getLogger().info("[VALVE] {} {} at {},{},{} {} {}", n, v.facing(), v.x(), v.y(), v.z(), o, java.util.Arrays.toString(new double[]{cx, cy, cz}));
+        }
+        // the Waterworks hall's pipe with its three valves, from the floor by the pool as the player comes in
+        shots.add(lookAt(-139.5, 81.62, 436.5, -139.5, 89.5, 428.5));
+        names.add("vv_hall_floor");
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The water gates (MCSLIME_SHOT_SETS=water_gates): SR2's pair at the Waterworks entrance together, shut, half open
+     * and open; each SR2 gate from in front shut and open and from aside; the round gate twice (it turns between). The
+     * name's last word sets how far the gates stand open for that shot (LabyrinthWaterGateRenderer.captureOpen).
+     */
+    private static void waterGateShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var gates = com.pryuan.mcslime.world.labyrinth.LabyrinthWaterGatePlacer.gates();
+        int n = 0;
+        for (var g : gates) {
+            n++;
+            net.minecraft.core.Direction f = g.facing();
+            int fx = f.getStepX(), fz = f.getStepZ(), sx = -fz, sz = fx;
+            double cx = g.x() + 0.5, cz = g.z() + 0.5, cy = g.disc() ? g.y() + 0.5 : g.y() + 8.25;
+            double back = 15.0;
+            String[] states = g.disc() ? new String[]{"a", "b"} : new String[]{"shut", "open"};
+            for (String st : states) {
+                shots.add(lookAt(cx + fx * back, cy - 1.62, cz + fz * back, cx, cy - 1.62, cz));
+                names.add("wg_" + n + (g.disc() ? "_disc_" : g.flip() ? "_flip_" : "_") + st);
+            }
+            if (!g.disc())   // from behind, down the passage it shuts: shut, half and open with the way through
+                for (String st : new String[]{"shut", "half", "open"}) {
+                    shots.add(lookAt(cx - fx * 9.0, g.y(), cz - fz * 9.0, cx, g.y() + 1.0, cz));
+                    names.add("wg_" + n + "_back_" + st);
+                }
+            if (!g.disc())   // both sides (the user: 「門左右側不要漏洞」): each post close, from in front aside and from behind
+                // aside, shut and half open (left: the face's +a side, on the left of one standing in front)
+                for (int sd : new int[]{1, -1})
+                    for (String st : new String[]{"shut", "half"}) {
+                        double px = cx + sx * sd * 6.5, pz = cz + sz * sd * 6.5;
+                        shots.add(lookAt(px + fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz + fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_left_" : "_right_") + st);
+                        shots.add(lookAt(px - fx * 5.0 - sx * sd * 3.0, g.y() + 3.0, pz - fz * 5.0 - sz * sd * 3.0, px, g.y() + 4.0, pz));
+                        names.add("wg_" + n + (sd > 0 ? "_backleft_" : "_backright_") + st);
+                    }
+            {   // from aside (every gate, the round one too): the furthest open standing spot along a 40 degree line,
+                // then a close-up 4-7 blocks out on a 50 degree line aimed at the carving's edge (jaggies, the frame, the slot)
+                var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get());
+                for (int pass = 0; pass < 2; pass++) {
+                    double[] eye = null;
+                    double dMax = pass == 0 ? 16.0 : 7.0, dMin = pass == 0 ? 8.0 : 4.0, ca = pass == 0 ? 0.77 : 0.64, sa = pass == 0 ? 0.64 : 0.77;
+                    for (double d = dMax; d >= dMin && eye == null; d -= 1.0)
+                        for (int side : new int[]{1, -1}) {
+                            if (eye != null) break;
+                            double ex = cx + fx * d * ca + sx * side * d * sa, ez = cz + fz * d * ca + sz * side * d * sa;
+                            for (int ey = g.y() + 3; ey >= g.y() - 9; ey--) {
+                                int bx = (int) Math.floor(ex), bz = (int) Math.floor(ez);
+                                if (smp.at(bx, ey, bz) == null && smp.at(bx, ey + 1, bz) == null && smp.at(bx, ey - 1, bz) != null) { eye = new double[]{ex, ey, ez}; break; }
+                            }
+                        }
+                    if (eye == null) eye = new double[]{cx + fx * (pass == 0 ? 9.0 : 6.0), g.y() + 3.0, cz + fz * (pass == 0 ? 9.0 : 6.0)};
+                    double ty = pass == 0 ? cy - 1.62 : (g.disc() ? cy - 1.62 : g.y() + 2.5);
+                    shots.add(lookAt(eye[0], eye[1], eye[2], cx, ty, cz));
+                    names.add("wg_" + n + (pass == 0 ? "_side_half" : "_close_half"));
+                }
+            }
+            if (!g.disc())   // flicker (the user: 「玻璃有很明顯重疊的閃爍」): turning round the glass where the pieces meet,
+                // three frames 15 degrees apart, close (3 blocks) and about 8 blocks out, shut
+                for (String dist : new String[]{"close", "far"})
+                    for (int k = 0; k < 3; k++) {
+                        double d = dist.equals("close") ? 3.0 : 8.0, ang = Math.toRadians(-15 + 15 * k);
+                        double ex = cx + (fx * Math.cos(ang) + sx * Math.sin(ang)) * d, ez = cz + (fz * Math.cos(ang) + sz * Math.sin(ang)) * d;
+                        shots.add(lookAt(ex, cy - 1.62 + 0.4 * k, ez, cx, cy - 1.0, cz));
+                        names.add("wg_" + n + "_zf_" + dist + k + "_shut");
+                    }
+            com.mojang.logging.LogUtils.getLogger().info("[WGATE] {} {}", n, g);
+        }
+        // SR2's pair at the entrance together, from down the hall (when two stand side by side in one wall)
+        if (gates.size() >= 2 && !gates.get(0).disc() && !gates.get(1).disc() && gates.get(0).facing() == gates.get(1).facing()
+                && (gates.get(0).facing().getStepX() != 0 ? gates.get(0).x() == gates.get(1).x() : gates.get(0).z() == gates.get(1).z())) {
+            var g1 = gates.get(0); var g2 = gates.get(1);
+            double mx = (g1.x() + g2.x()) / 2.0 + 0.5, mz = (g1.z() + g2.z()) / 2.0 + 0.5, my = g1.y() + 8.0;
+            int fx = g1.facing().getStepX(), fz = g1.facing().getStepZ();
+            for (String st : new String[]{"shut", "half", "open"}) {
+                shots.add(lookAt(mx + fx * 22.0, my - 2.5, mz + fz * 22.0, mx, my - 1.62, mz));
+                names.add("wg_pair_" + st);
+            }
+        }
+        // what the arrival hall's old pair stood in the way of: the landing's round-headed doorway (the return gate
+        // beyond it) from the hall, and the Tank Booster's Shadow collector under the valves on the pipe
+        int[] e = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY;
+        shots.add(lookAt(e[0] + 0.5, e[1], e[2] - 20.0, e[0] + 0.5, e[1] + 2.0, e[2] - 4.0));
+        names.add("wg_story_landing_door");
+        shots.add(lookAt(-139.5, 80.0, 437.5, -147.5, 82.0, 433.5));
+        names.add("wg_story_collector_valves");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
@@ -9529,6 +9661,8 @@ public final class StageCaptureHelper {
         });
         else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
+        if (local == 0 && name.contains("_wg_")) com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer.captureOpen =   // 光影 session: water gate shots
+                name.endsWith("_open") ? 1F : name.endsWith("_half") ? 0.5F : name.endsWith("_shut") ? 0F : -1F;
         if (local == 260) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
             if (lv == null) { McSlimeMod.LOGGER.info("[M4] {} labyrinth NOT loaded", name); return; }

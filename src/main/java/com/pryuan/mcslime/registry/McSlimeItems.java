@@ -690,6 +690,9 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> CHICKEN_NEST_ITEM = ITEMS.registerSimpleBlockItem("chicken_nest", McSlimeBlocks.CHICKEN_NEST);
 
     public static final DeferredItem<BlockItem> WILD_TILLED_SOIL_ITEM = ITEMS.registerSimpleBlockItem("wild_tilled_soil", McSlimeBlocks.WILD_TILLED_SOIL);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_VALVE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_valve", McSlimeBlocks.LABYRINTH_PIPE_VALVE);
+    public static final DeferredItem<BlockItem> LABYRINTH_WATER_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_gate", McSlimeBlocks.LABYRINTH_WATER_GATE);
+    public static final DeferredItem<BlockItem> LABYRINTH_WATER_DISC_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_disc", McSlimeBlocks.LABYRINTH_WATER_DISC);
 
     private McSlimeItems() {}
 }

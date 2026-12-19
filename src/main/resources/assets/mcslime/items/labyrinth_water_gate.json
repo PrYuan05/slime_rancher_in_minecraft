@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "mcslime:item/labyrinth_water_gate_upper"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "mcslime:item/labyrinth_water_gate_lower"
+      }
+    ]
+  }
+}

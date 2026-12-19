@@ -1,0 +1,108 @@
+{
+ "variants": {
+  "facing=up,offset=none": {
+   "model": "mcslime:block/pipe_valve/none"
+  },
+  "facing=up,offset=x": {
+   "model": "mcslime:block/pipe_valve/xp"
+  },
+  "facing=up,offset=y": {
+   "model": "mcslime:block/pipe_valve/none"
+  },
+  "facing=up,offset=z": {
+   "model": "mcslime:block/pipe_valve/zp"
+  },
+  "facing=down,offset=none": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 180
+  },
+  "facing=down,offset=x": {
+   "model": "mcslime:block/pipe_valve/xp",
+   "x": 180
+  },
+  "facing=down,offset=y": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 180
+  },
+  "facing=down,offset=z": {
+   "model": "mcslime:block/pipe_valve/zn",
+   "x": 180
+  },
+  "facing=north,offset=none": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90
+  },
+  "facing=north,offset=x": {
+   "model": "mcslime:block/pipe_valve/xp",
+   "x": 90
+  },
+  "facing=north,offset=y": {
+   "model": "mcslime:block/pipe_valve/zp",
+   "x": 90
+  },
+  "facing=north,offset=z": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90
+  },
+  "facing=south,offset=none": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 180
+  },
+  "facing=south,offset=x": {
+   "model": "mcslime:block/pipe_valve/xn",
+   "x": 90,
+   "y": 180
+  },
+  "facing=south,offset=y": {
+   "model": "mcslime:block/pipe_valve/zp",
+   "x": 90,
+   "y": 180
+  },
+  "facing=south,offset=z": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 180
+  },
+  "facing=east,offset=none": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 90
+  },
+  "facing=east,offset=x": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 90
+  },
+  "facing=east,offset=y": {
+   "model": "mcslime:block/pipe_valve/zp",
+   "x": 90,
+   "y": 90
+  },
+  "facing=east,offset=z": {
+   "model": "mcslime:block/pipe_valve/xp",
+   "x": 90,
+   "y": 90
+  },
+  "facing=west,offset=none": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 270
+  },
+  "facing=west,offset=x": {
+   "model": "mcslime:block/pipe_valve/none",
+   "x": 90,
+   "y": 270
+  },
+  "facing=west,offset=y": {
+   "model": "mcslime:block/pipe_valve/zp",
+   "x": 90,
+   "y": 270
+  },
+  "facing=west,offset=z": {
+   "model": "mcslime:block/pipe_valve/xn",
+   "x": 90,
+   "y": 270
+  }
+ }
+}
