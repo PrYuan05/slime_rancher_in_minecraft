@@ -1479,7 +1479,7 @@ public final class SlimeBodyMesh {
         private int slot(float fx, float fy) {
             long key = ((long) Float.floatToRawIntBits(fx) << 32) | (Float.floatToRawIntBits(fy) & 0xFFFFFFFFL);
             int mask = keys.length - 1;
-            int i = (int) ((key * 0x9E3779B97F4A7C15L) >>> 40) & mask;
+            int i = hash(key) & mask;
             while (gens[i] == gen) {
                 if (keys[i] == key) return i;
                 i = (i + 1) & mask;
@@ -1491,13 +1491,19 @@ public final class SlimeBodyMesh {
             return i;
         }
 
+        /** 兩個 float 的位元混在一起（murmur3 fmix64），格點座標的低位元很規律，不混均勻的話會一長串撞在一起。 */
+        private static int hash(long h) {
+            h ^= h >>> 33; h *= 0xFF51AFD7ED558CCDL; h ^= h >>> 33; h *= 0xC4CEB9FE1A85EC53L; h ^= h >>> 33;
+            return (int) h;
+        }
+
         private void grow() {
             long[] ok = keys; int[] og = gens; float[] ov = vals;
             keys = new long[ok.length * 2]; gens = new int[ok.length * 2]; vals = new float[ok.length * 2 * 6];
             int mask = keys.length - 1;
             for (int k = 0; k < ok.length; k++) {
                 if (og[k] != gen) continue;
-                int i = (int) ((ok[k] * 0x9E3779B97F4A7C15L) >>> 40) & mask;
+                int i = hash(ok[k]) & mask;
                 while (gens[i] == gen) i = (i + 1) & mask;
                 keys[i] = ok[k]; gens[i] = gen;
                 System.arraycopy(ov, k * 6, vals, i * 6, 6);

@@ -11949,9 +11949,11 @@ public final class StageCaptureHelper {
             double mspt = perfMspt.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
             int slimes = mc.level == null ? -1 : (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
                     .filter(e -> e instanceof BaseSlimeEntity).count();
-            McSlimeMod.LOGGER.info("[perf] window={} slimes={} fps={} fpsMin={} frameMs={} frameP95={} mspt={}",
-                    win, slimes, String.format("%.1f", fps), fpsMin, String.format("%.2f", frMean), String.format("%.2f", frP95),
-                    String.format("%.2f", mspt));
+            int[] fpsSorted = perfFps.stream().mapToInt(Integer::intValue).sorted().toArray();
+            int fpsMed = fpsSorted.length == 0 ? 0 : fpsSorted[fpsSorted.length / 2];
+            McSlimeMod.LOGGER.info("[perf] window={} slimes={} fps={} fpsMed={} fpsMin={} frameMs={} frameP95={} mspt={} perSecond={}",
+                    win, slimes, String.format("%.1f", fps), fpsMed, fpsMin, String.format("%.2f", frMean), String.format("%.2f", frP95),
+                    String.format("%.2f", mspt), perfFps);
         }
     }
 
