@@ -751,7 +751,9 @@ public final class SlimeFace {
         if ((saberLayout || pal == Palette.SABER) && p.feral() <= 0.05f) w = 1.55f + (w - 1.55f) * clamp(op / 0.3f);
         // 張嘴／開心：上緣（嘴的寬度）比原本寬 2.2 倍（小嘴才放大，已經很寬的最多放到 4.6 寬）；高度仍照原寬度算，避免變成大張的怪嘴
         final float w0 = w;
-        {
+        // 震驚臉（mouthAspect ≥ 1.88，只有 Boom 爆炸後／嚇一跳用）：使用者「嘴型也不夠 O」→ 圓 O 嘴，不加寬、上下對稱
+        final boolean roundO = p.mouthAspect() >= 1.88f && op > 0.5f;
+        if (!roundO) {
             float k = clamp(op / 0.3f);
             float target = Math.max(w, Math.min(w * 2.2f, 4.6f));
             w = w + (target - w) * k;
@@ -809,7 +811,7 @@ public final class SlimeFace {
         float[] rim = lerp3(lerp3(pal.line(), pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
         float[][] upper = base;
         if (op > 0.005f) {
-            float H = 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
+            float H = roundO ? 1.12f * w0 * op : 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
             float[][] lower = new float[segMouth + 1][];
             upper = new float[segMouth + 1][];
             if (isCatMouth) {
@@ -824,8 +826,8 @@ public final class SlimeFace {
                 float kk = (float) Math.pow(k, 0.75);
                 // SR2 大張嘴（Elated／Chomp）：上唇中間往下垂一點（兩側嘴角較高）；直立 O 嘴不垂
                 float dip = 0.22f * H * clamp((w0 - 1.6f) / 1.2f) * (float) Math.pow(Math.sin(Math.PI * ts[i]), 3);
-                upper[i] = P(base[i][0], base[i][1] + 0.20f * H * kk - dip);
-                lower[i] = P(base[i][0], base[i][1] - 0.80f * H * kk);
+                upper[i] = roundO ? P(base[i][0], base[i][1] + 0.5f * H * k) : P(base[i][0], base[i][1] + 0.20f * H * kk - dip);
+                lower[i] = roundO ? P(base[i][0], base[i][1] - 0.5f * H * k) : P(base[i][0], base[i][1] - 0.80f * H * kk);
                 if (waveO > 0) {   // 餓：上下緣都起伏、左邊比較厚
                     double ph = 2 * Math.PI * ts[i];
                     upper[i] = P(upper[i][0], upper[i][1] + waveO * 0.035f * w * (float) Math.sin(2 * ph + 0.6) * k);
@@ -1012,7 +1014,19 @@ public final class SlimeFace {
                     }
                 }
             }
-            float r = p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
+            // Boom 爆炸後（使用者附 SR2 圖「眼睛略有 @ 的樣子」）：glint ≥ 5 當旗標 → 深色眼睛上一條淺色螺旋，不畫亮點
+            final boolean spiralEye = p.glint() >= 5f;
+            if (spiralEye && eo > 0.5f && fe < 0.05f) {
+                int ns = lod ? 16 : 30;
+                float[][] sp = new float[ns][];
+                for (int i = 0; i < ns; i++) {
+                    float t = 0.10f + 0.90f * i / (ns - 1f);
+                    double a = side * t * 2.25 * 2 * Math.PI;
+                    sp[i] = P(e.cx + 0.80f * e.rx * t * (float) Math.cos(a), e.cy + 0.80f * e.ry * t * (float) Math.sin(a));
+                }
+                stroke(m, L_RING0, sp, p.lineW() * 0.55f, rgb(0xF4E6E0), 0.95f);
+            }
+            float r = !spiralEye && p.glint() > 0 && !(e.angry > 0.5f) ? (0.05f + 0.16f * clamp(p.glint())) * clamp((clamp(pe.eyeOpen()) - 0.5f) / 0.4f) * (1 - fe) : 0;
             if (catEye) r *= 1.5f;
             if (r > 0.005f)
                 ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);

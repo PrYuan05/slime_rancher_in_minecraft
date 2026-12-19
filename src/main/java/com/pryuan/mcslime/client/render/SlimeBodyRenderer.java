@@ -157,12 +157,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 g = (float) Math.pow(c01, 0.8) * (0.72F + 0.28F * Mth.sin(age * (1.6F + 2.4F * c01)));   // 第 15 輪 c01^1.6 太晚才亮
             }
             if (state.skillBoom > 0.01F) g = Math.max(g, state.skillBoom / 22.0F);
+            // 使用者「稍微熄火不用那麼深色」（附 SR2 爆炸完的圖：身體還是亮的）：爆炸後只是稍微暗一點
             state.boomChar = entity.clientPostBoomTicks > 0 ? Mth.clamp((entity.clientPostBoomTicks - partialTick) / 30.0F, 0.0F, 1.0F) : 0.0F;
             // 使用者（附 SR2 圖）：「這是平常的狀況，熄掉才會變棕色花紋」：平常裂紋就是亮黃（0.72），快爆炸再更亮、閃爍；
             // 爆炸後熄掉（boomChar=1）只剩貼圖上的棕色裂紋，焦黑褪掉時再慢慢亮回來
             if (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM) && state.skillBoom <= 0.01F)
-                g = Math.max(0.72F * (1.0F - state.boomChar), 0.72F + 0.28F * g);
-            if (state.boomChar > 0.01F && state.skillBoom <= 0.01F) g = Math.min(g, 0.72F * (1.0F - state.boomChar));
+                g = Math.max(0.72F * (1.0F - 0.5F * state.boomChar), 0.72F + 0.28F * g);
+            if (state.boomChar > 0.01F && state.skillBoom <= 0.01F) g = Math.min(g, 0.72F * (1.0F - 0.5F * state.boomChar));   // 稍微熄火：裂紋降到一半
             state.boomGlow = Mth.clamp(g, 0.0F, 1.0F);
         }
         state.skillRockRoll = entity.clientRockRollTicks > 0 ? Math.max(0.0F, entity.clientRockRollTicks - partialTick) : 0.0F;
@@ -259,13 +260,21 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             state.faceParams = holder.face.update(targetExpr, state.bodySquash01, lookX, lookY);
         }
         // 使用者「他也很容易震驚」：附近爆炸、被吸塵槍吸住、被 Boom 炸到的史萊姆 → 震驚臉（同 SR2 postBoom）
-        boolean shocked = entity.clientPostBoomTicks > 0 || entity.clientShockTicks > 0
+        boolean shocked = entity.clientShockTicks > 0
                 || (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.BOOM) && entity.getVacPullerId() >= 0);
         if (shocked) {
             // SR2 face_default_postBoom：大圓眼＋小小的 O 嘴（第 15 輪 SURPRISED 拍起來是張大嘴笑）
             float[] a = state.faceParams.arr();
             a[0] = Math.max(a[0] * 1.30F, 0.80F); a[1] = 1.0F; a[2] = 0.0F;   // 第 16 輪眼睛不夠大、嘴是扁的
-            a[8] = 0.0F; a[10] = 0.50F; a[11] = 0.0F; a[12] = 0.0F; a[13] = 1.0F; a[14] = 1.90F;
+            a[8] = 0.0F; a[9] = a[9] - 0.15F; a[10] = 0.82F; a[11] = 0.0F; a[12] = 0.0F; a[13] = 1.0F; a[14] = 1.90F;   // 圓 O 嘴（SlimeFace roundO）
+            a[15] = 0.0F; a[16] = 0.0F; a[21] = 0.0F;
+            state.faceParams = SlimeFace.FaceParams.of(a);
+        }
+        if (entity.clientPostBoomTicks > 0) {
+            // SR2 Boom 爆炸完（使用者附圖）：@ 暈眩眼＋扁扁的小嘴（不是 O）
+            float[] a = state.faceParams.arr();
+            a[1] = 1.0F; a[2] = 0.0F; a[5] = 9.0F;   // glint 9 = 螺旋眼旗標（SlimeFace spiralEye）
+            a[8] = 0.0F; a[10] = 0.45F; a[11] = 0.0F; a[12] = 0.0F; a[13] = 0.30F; a[14] = 1.40F;
             a[15] = 0.0F; a[16] = 0.0F; a[21] = 0.0F;
             state.faceParams = SlimeFace.FaceParams.of(a);
         }
@@ -346,7 +355,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             int bodyLight = emission > 0
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, emission)
                     : state.lightCoords;
-            int coreLight = (hasGlowingBody || (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomChar < 0.5F))   // Boom 的燃料內核一直亮（熄掉時暗）
+            int coreLight = (hasGlowingBody || state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM)   // Boom 的燃料內核一直亮（稍微熄火也亮著）
                     ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
                     : bodyLight;
             int sheenLight = glossy
@@ -537,9 +546,19 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         else SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay);
                     });
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomChar > 0.01F) {
-                final float ch = state.boomChar;   // 爆炸後焦黑：外殼外面薄薄一層半透明深色（1.003 倍，不共面）
-                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay, 0F, 5F * (1F - 1.012F), 0F, 1.012F, 0.10F, 0.04F, 0.03F, 0.62F * ch));   // 第 16 輪底部和外殼共面露出紅斑：改成繞身體中心放大
+                final float ch = state.boomChar;   // 爆炸後焦黑：外殼外面薄薄一層半透明深色（1.012 倍，不共面）
+                // 使用者「嘴巴與眼睛被背後的顏色融入了」：原本這層寫入深度、把臉蓋住；改用不寫深度的版本，臉畫在它上面
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay, 0F, 5F * (1F - 1.012F), 0F, 1.012F, 0.30F, 0.12F, 0.06F, 0.22F * ch));   // 稍微熄火：很淡的暗褐（原本 0.62 的近黑）   // 第 16 輪底部和外殼共面露出紅斑：改成繞身體中心放大
+            }
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM) {
+                // 使用者（SR2 圖）：中心黃、邊緣紅橘，柔和過渡 → 外殼外一層菲涅耳紅橘（正面透明、越到輪廓越紅），蓋掉內核的硬邊
+                double fl = Math.sqrt(distSq);
+                double fwx = fl > 1.0e-6D ? cx / fl : 0.0D, fwy = fl > 1.0e-6D ? cy / fl : 0.0D, fwz = fl > 1.0e-6D ? cz / fl : 1.0D;
+                double frad = Math.toRadians(rotDeg);
+                final float ftx = (float) (fwx * Math.cos(frad) - fwz * Math.sin(frad)), fty = (float) fwy, ftz = (float) (fwx * Math.sin(frad) + fwz * Math.cos(frad));
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitShellFresnel(pose, vc, frame, bodyLight, overlay, ftx, fty, ftz, 5F, 1.004F, 0.93F, 0.28F, 0.10F, 0.92F, 1.4F));
             }
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM && state.boomGlow > 0.01F) {
                 final float gl = state.boomGlow;   // 裂紋發光層：SR2 cubemap 投影的裂紋（boom_slime_cracks_glow.png），加法、全亮（1.006 倍，不共面）

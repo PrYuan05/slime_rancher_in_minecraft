@@ -1043,6 +1043,27 @@ public final class SlimeBodyMesh {
         }
     }
 
+    /** 菲涅耳外層：越接近輪廓（法線和視線越垂直）越不透明，正面中間透明。Boom 用來讓黃色燃料中心柔和過渡到紅橘邊緣。
+     *  (tx,ty,tz)＝身體局部座標裡指向相機的單位向量；繞身體中心 (0,cy0,0) 放大 scale 倍，不和外殼共面。 */
+    public static void emitShellFresnel(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
+                                        float tx, float ty, float tz, float cy0, float scale, float r, float g, float b, float maxA, float pw) {
+        Base m = SHELL;
+        float[] pos = f.spos, nrm = f.snrm;
+        for (int q = 0; q < m.quadCount(); q++) {
+            for (int v = 0; v < 4; v++) {
+                int i = m.quads[q * 4 + v] * 3;
+                float nd = Math.max(0f, nrm[i] * tx + nrm[i + 1] * ty + nrm[i + 2] * tz);
+                float a = maxA * (float) Math.pow(1f - nd, pw);
+                vc.addVertex(pose, pos[i] * scale, cy0 + (pos[i + 1] - cy0) * scale, pos[i + 2] * scale)
+                  .setColor(r, g, b, a)
+                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
+                  .setOverlay(overlay)
+                  .setLight(light)
+                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
+            }
+        }
+    }
+
     /** Twin 換色：由下往上擴散的漸變遮罩（blend 0..1）；core=true 畫內核，否則畫外殼。 */
     public static void emitWipe(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                 boolean core, float scale, float blend) {

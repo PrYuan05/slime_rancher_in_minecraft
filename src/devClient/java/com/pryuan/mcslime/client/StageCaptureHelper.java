@@ -2566,7 +2566,7 @@ public final class StageCaptureHelper {
                 ServerLevel lv = server.overworld();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
                 spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.BOOM), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
-                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.PINK), 1.5, groundY, 0.3, SlimeExpression.NEUTRAL);   // 被炸到的鄰居（使用者：也會很震驚）
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.PINK), 1.1, groundY, 0.9, SlimeExpression.NEUTRAL);   // 被炸到的鄰居（使用者：也會很震驚）
             });
             setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (ph == 20) {
@@ -2583,6 +2583,11 @@ public final class StageCaptureHelper {
             withBoom.accept(e -> com.pryuan.mcslime.entity.slime.SlimeAbilities.boomShockwave(e, server.overworld()));
         } else if (ph == 73) {
             grab(mc, "boom_" + tod + "_4blast.png");
+        } else if (ph == 95) {
+            setCamera(server, 0.55, gy - 0.6, 3.6, 180.0F, 8.0F);   // 拉遠：看被炸到的 Pink 的震驚臉
+        } else if (ph == 99) {
+            grab(mc, "boom_" + tod + "_6shock_wide.png");
+            setCamera(server, 0.0, gy - 0.9, 2.1, 180.0F, 8.0F);
         } else if (ph == 92 || ph == 115 || ph == 150) {
             grab(mc, "boom_" + tod + "_5after_" + (ph == 92 ? 1 : ph == 115 ? 2 : 3) + ".png");
         }
