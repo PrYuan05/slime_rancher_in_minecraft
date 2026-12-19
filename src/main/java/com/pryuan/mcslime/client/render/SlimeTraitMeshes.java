@@ -312,7 +312,7 @@ public final class SlimeTraitMeshes {
                         emitHyperVisor(pose, vc, shellP, bodyLight, overlay);
                     }
                     // Shadow：審核 P1「身體外有灰色有稜角的半透明殼、頭上大塊方形像素團」＝這裡的 7 顆上升低模 blob → 不畫；
-                    // SlimeAbilities 的 WISP 煙粒也不噴（使用者 2026-12-19 決定「維持不畫」）
+                    // 使用者後來決定「殼和煙要留」、照 SR2 做回來 → 改由 emitShadowAura（下面 3b，柔邊深靛藍）畫，WISP 方塊煙粒仍不噴
 
                     // Lucky：淡灰貓耳 ＋ 頭頂立著一枚金幣
                     if (hasLucky) {
@@ -454,6 +454,14 @@ public final class SlimeTraitMeshes {
                 geo(collector.order(2), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                         (pose, vc) -> emitPhosphorBellyGlow(pose, vc, shellP, animSec, 0.7f));
             }
+        }
+
+        // 3b. Shadow 外層霧殼＋煙（使用者 2026-12-19「Shadow的殼和煙要留」、照 SR2 做回來）：
+        //     SR2 SlimeBody_shadow（_SlimeExpansion 0.1、邊緣雜訊柔和淡出、頂部淡出）＋ SR_AMP_Particle_ShadowAuraBlob（#2F3763）。
+        //     半透明（不是加法：深色加法會看不見），order 15 在臉之後畫；中心與輪廓都淡到 0，所以不擋臉、也沒有稜角。
+        if (hasShadow) {
+            geo(collector.order(15), statue, poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> emitShadowAura(pose, vc, shellP, animSec, isNight, camLocal, bodyLight));
         }
 
         // 4. 加法光暈層（order 14，RenderTypes.eyes）：發光、火焰冠、旋風氣流、閃爍星芒
@@ -1851,6 +1859,82 @@ public final class SlimeTraitMeshes {
      * 以身體中心為圓心、身體 1.4 倍的球，面對鏡頭的部分最亮、往輪廓漸淡到 0（沒有硬邊）；拿掉兩條電離環。
      * 加法混色（order 14 的 eyes），疊在身體上就是一層綠光；慢慢呼吸。
      */
+    /**
+     * Shadow 的外層霧殼與煙團（SR2 SlimeBody_shadow ＋ ShadowAuraBlob，顏色 #2F3763）。
+     * 殼：比身體大約一成的面向鏡頭橢球，透明度＝4·f·(1−f)（f＝面向鏡頭程度）→ 中心（臉）和輪廓都是 0、中間一圈最濃，
+     * 再乘頂部淡出與緩慢流動的雜訊（_DepthFadeWispyness）。不和身體表面共面（半徑大一成），不會 z-fighting。
+     * 煙：4 團面向鏡頭的柔邊小圓團，從身體上半部冒出、往上飄、邊飄邊淡到 0（中心 α 最高，邊緣 0）。
+     */
+    private static void emitShadowAura(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       float animSec, boolean night, float[] camLocal, int light) {
+        float[] col = rgb(0x2F3763);
+        float[] v = camLocal != null ? camLocal : new float[]{0f, 0f, -1f};
+        float[] centerBase = {0f, 5.6f, 0f};
+        float[] center = new float[3];
+        SlimeBodyMesh.deform(centerBase, shellP, center);
+        float peak = night ? 0.62f : 0.52f;
+        float r = 6.9f;
+        final int LAT = 16, LON = 32;
+        float[][][] P = new float[LAT + 1][LON + 1][];
+        float[][] A = new float[LAT + 1][LON + 1];
+        for (int a = 0; a <= LAT; a++) {
+            double th = Math.PI * a / LAT;
+            float sy = (float) Math.cos(th), sr = (float) Math.sin(th);
+            for (int b = 0; b <= LON; b++) {
+                double ph = 2.0 * Math.PI * b / LON;
+                float nx = sr * (float) Math.cos(ph), ny = sy, nz = sr * (float) Math.sin(ph);
+                P[a][b] = new float[]{center[0] + nx * r, center[1] + ny * r * 0.92f, center[2] + nz * r};
+                float f = Math.max(0f, nx * v[0] + ny * v[1] + nz * v[2]);
+                float ring = 4f * f * (1f - f);
+                float top = 1f - smooth(0.30f, 0.92f, ny);
+                float wisp = 0.72f + 0.28f * (float) (Math.sin(5.0 * ph + animSec * 1.3) * Math.cos(3.0 * th - animSec * 0.9));
+                A[a][b] = peak * ring * top * wisp;
+            }
+        }
+        for (int a = 0; a < LAT; a++) {
+            for (int b = 0; b < LON; b++) {
+                float am = Math.max(Math.max(A[a][b], A[a + 1][b]), Math.max(A[a][b + 1], A[a + 1][b + 1]));
+                if (am < 0.004f) continue;
+                putGradientQuad(pose, vc, P[a][b], P[a + 1][b], P[a + 1][b + 1], P[a][b + 1],
+                        col, A[a][b], A[a + 1][b], A[a + 1][b + 1], A[a][b + 1], light);
+            }
+        }
+        // 面向鏡頭的基底
+        float rx = v[2], rz = -v[0];
+        float rl = (float) Math.sqrt(rx * rx + rz * rz);
+        if (rl < 1e-4f) { rx = 1f; rz = 0f; rl = 1f; }
+        rx /= rl; rz /= rl;
+        float ux = v[1] * rz, uy = v[2] * rx - v[0] * rz, uz = -v[1] * rx;   // up = v × right
+        final int SEG = 14;
+        for (int k = 0; k < 4; k++) {
+            // 使用者「煙是往上飄的」：從身體上半部冒出來、往上慢慢飄、邊飄邊淡到 0；不繞身體轉（每一輪換一個隨機起點）
+            double cyc = animSec * 0.20 + k / 4.0;
+            float p = (float) (cyc - Math.floor(cyc));
+            int round = (int) Math.floor(cyc) * 4 + k;
+            double ang = ((round * 2654435761L) & 0xFFFF) / 65535.0 * 2 * Math.PI;
+            float startY = 7.5f + 2.5f * (float) (((round * 40503L) & 0xFF) / 255.0);
+            float rad0 = (float) Math.sqrt(Math.max(0.0, 36.0 - (startY - 6.0) * (startY - 6.0))) + 0.4f;   // 貼著上半部的表面外面
+            float cx = center[0] + (float) Math.cos(ang) * rad0 * (1f - 0.25f * p), cz = center[2] + (float) Math.sin(ang) * rad0 * (1f - 0.25f * p);
+            float cy = startY + 7.0f * p;
+            float s = 0.9f + 0.9f * p;
+            float al = (night ? 0.40f : 0.32f) * smooth(0f, 0.12f, p) * (1f - p);
+            if (al < 0.01f) continue;
+            float[] c = {cx, cy, cz};
+            for (int i = 0; i < SEG; i++) {
+                double a0 = 2 * Math.PI * i / SEG, a1 = 2 * Math.PI * (i + 1) / SEG;
+                float c0 = (float) Math.cos(a0) * s, s0 = (float) Math.sin(a0) * s, c1 = (float) Math.cos(a1) * s, s1 = (float) Math.sin(a1) * s;
+                float[] e0 = {cx + rx * c0 + ux * s0, cy + uy * s0, cz + rz * c0 + uz * s0};
+                float[] e1 = {cx + rx * c1 + ux * s1, cy + uy * s1, cz + rz * c1 + uz * s1};
+                putGradientQuad(pose, vc, c, e0, e1, c, col, al, 0f, 0f, al, light);
+            }
+        }
+    }
+
+    private static float smooth(float e0, float e1, float x) {
+        float t = Math.max(0f, Math.min(1f, (x - e0) / (e1 - e0)));
+        return t * t * (3f - 2f * t);
+    }
+
     private static void emitRadAuraShell(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                          float animSec, float alpha, float[] camLocal) {
         float[] centerBase = {0f, 5.6f, 0f};

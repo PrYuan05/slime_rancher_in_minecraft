@@ -410,11 +410,11 @@ public final class SlimeSkillVisuals {
                                          int light, int overlay) {
         for (int i = 0; i < 6; i++) {
             float ang = animSec * 1.45F + i * (Mth.TWO_PI / 6.0F);
-            float rad = (0.82F + (i % 2) * 0.16F) * scale;
+            float rad = (1.02F + (i % 2) * 0.12F) * scale;   // 使用者「飄浮碎片可以略改」：審核「q34 大菱形擋在臉前」→ 繞遠一點（原 0.82）
             float cx = Mth.cos(ang) * rad;
             float cy = (0.52F + (i % 3) * 0.14F + 0.16F * Mth.sin(animSec * 2.6F + i * 1.7F)) * scale;
             float cz = Mth.sin(ang) * rad;
-            float s = (0.075F + (i % 2) * 0.025F) * scale;
+            float s = (0.052F + (i % 2) * 0.018F) * scale;   // 小三成（原 0.075＋0.025）
             float h = s * 1.45F;
             float spin = animSec * 3.2F + i * 1.1F;
             float cs = Mth.cos(spin) * s, ss = Mth.sin(spin) * s;
