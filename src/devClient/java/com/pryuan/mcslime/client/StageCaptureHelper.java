@@ -12097,16 +12097,16 @@ public final class StageCaptureHelper {
                     rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 13, p[1]);
                 }
                 case 9 -> {   // the beam hall's daises from above its way in
-                    double[] cam = ssfWorld(54.5, 37.5, seed), p = ssfWorld(63.5, 27.5, seed);
-                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 21, p[1]);
+                    double[] cam = ssfWorld(57.5, 36.5, seed), p = ssfWorld(63.5, 27.5, seed);
+                    rfrAim(server, cam[0], fy - 14, cam[1], p[0], fy - 20, p[1]);
                 }
                 case 10 -> {   // the last slabs, straight on into the arch
                     double[] cam = ssfWorld(96.5, 10.5, seed), p = ssfWorld(109.5, 10.5, seed);
                     rfrAim(server, cam[0], fy - 11, cam[1], p[0], fy - 12, p[1]);
                 }
                 case 11 -> {   // back up in the garden: the white crack still in the wall, shut, after the burst
-                    double[] cam = ssfWorld(16, 3, seed), p = ssfWorld(16, 22, seed);
-                    rfrAim(server, cam[0], fy + 8, cam[1], p[0], fy + 12, p[1]);
+                    double[] cam = ssfWorld(16, 13, seed), p = ssfWorld(16, 22, seed);
+                    rfrAim(server, cam[0], fy + 12, cam[1], p[0], fy + 13, p[1]);
                 }
                 case 12 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
                     double[] pad = ssfWorld(109.5, 10.5, seed), out = ssfWorld(95, 12.5, seed);   // facing back out over the cave
