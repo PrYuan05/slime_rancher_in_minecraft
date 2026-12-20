@@ -134,7 +134,7 @@ class LabyrinthLayoutTest {
                 {-70, 90, -300, -130, 59, 110},     // Prismacore
                 {170, 430, -80, 170, 40, 100},      // Lava Depths
                 {-290, 10, 150, 390, 50, 95},       // Waterworks
-                {-470, -150, -330, 130, 80, 135},   // Dream Land
+                {-910, -150, -490, 130, 80, 135},   // Dream Land, widened 2026-12-20 for SR2's towers at 1:1
                 {150, 390, -340, -110, 75, 120}};   // Terrarium
         LabyrinthZone[] order = {LabyrinthZone.SKY, LabyrinthZone.CORE, LabyrinthZone.LAVA, LabyrinthZone.WATER, LabyrinthZone.DREAM, LabyrinthZone.TERRARIUM};
         for (int i = 0; i < order.length; i++) {

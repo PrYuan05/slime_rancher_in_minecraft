@@ -8720,18 +8720,18 @@ public final class StageCaptureHelper {
 
     /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
     /** The Dreamland skyline (MCSLIME_SHOT_SETS=dream_skyline): from the islands looking up and out, and one high view over the zone. */
-    private static void dreamSkylineShots() {
+    private static void dreamSkylineShots() {   // Dreamland at SR2's 1:1 tower places (LabyrinthLayout DREAM_TOWERS)
         l1Shots = new double[][]{
-                lookAt(-215.5, 97, 15.5, -195.5, 150, -60.5),      // central island: the windmill tower to the north-east
-                lookAt(-255.5, 97, -5.5, -330.5, 150, -60.5),      // central island: the glass-domed tower to the north-west
-                lookAt(-230.5, 97, 35.5, -205.5, 130, 100.5),      // central island: the cupola tower to the south
-                lookAt(-290.5, 103, -200.5, -375.5, 160, -300.5),  // north island: the far windmill
-                lookAt(-370.5, 99, 20.5, -430.5, 150, -120.5),     // west island: the north-west windmill
-                lookAt(-160.5, 100, 20.5, -330.5, 120, -60.5),     // arriving over the Sky bridge
-                lookAt(-140.5, 200, 140.5, -310.5, 120, -100.5),   // high over the zone from the south-east
-                lookAt(-322.5, 167, -40.5, -330.5, 160, -60.5)};   // close under the glass dome's rim
-        l1Names = new String[]{"ds_central_ne", "ds_central_nw", "ds_central_s", "ds_north_far", "ds_west_nw",
-                "ds_arrival", "ds_overview", "ds_dome_close"};
+                lookAt(-160.5, 100, 20.5, -451.5, 160, -130.5),    // arriving over the Sky bridge, looking west
+                lookAt(-240.5, 97, 10.5, -525.5, 140, -357.5),     // central island: the far north-west towers
+                lookAt(-300.5, 103, -230.5, -546.5, 110, -450.5),  // north island: the broken-topped drums to the west
+                lookAt(-700.5, 180, -300.5, -874.5, 207, -350.5),  // the two windmill towers in the far west
+                lookAt(-560.5, 150, 100.5, -646.5, 173, 140.5),    // SR2's central tower and its glass dome
+                lookAt(-130.5, 250, 200.5, -560.5, 100, -170.5),   // high over the zone from the south-east
+                lookAt(-520.5, 255, -150.5, -520.5, 90, -149.5),   // straight down over the middle of the zone
+                lookAt(-930.5, 230, 250.5, -500.5, 100, -200.5)};  // high over the zone from the south-west
+        l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_dome",
+                "ds_overview", "ds_top", "ds_overview_sw"};
     }
 
     private static void sloomberDaisShots() {
