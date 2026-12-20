@@ -6248,6 +6248,19 @@ public final class LabyrinthLayout {
                 pl.cut(keep, md.x0() - SR2_MARGIN, md.y0() - SR2_BELOW, md.z0() - SR2_MARGIN, md.x1() + SR2_MARGIN, md.y1() + SR2_ABOVE, md.z1() + SR2_MARGIN);
             for (Mech mc : mechs) pl.cut(keep, mc.x() - 4, mc.y() - 2, mc.z() - 4, mc.x() + 4, mc.y() + 5, mc.z() + 4);
             for (Warp w : warpList) pl.cut(keep, w.x() - 6, w.y() - 2, w.z() - 6, w.x() + 6, w.y() + 10, w.z() + 6);
+            // a liquid stays only held in (stone under it, something on its four sides): settled before the loose
+            // pass, so what a dropped fall leaves hanging goes with it
+            m.forEachSpan((x, z, y0, y1, c) -> {
+                if (c != SR2AreaModel.WATER && c != SR2AreaModel.LAVA) return;
+                for (int y = y0; y <= y1; y++) {
+                    if (!keep.get(pl.idx(x, y, z))) continue;
+                    int under = y > m.y0 && keep.get(pl.idx(x, y - 1, z)) ? m.classAt(x, y - 1, z) : 0;
+                    boolean held = under != 0 && under != SR2AreaModel.WATER && under != SR2AreaModel.LAVA
+                            && x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1
+                            && keep.get(pl.idx(x - 1, y, z)) && keep.get(pl.idx(x + 1, y, z)) && keep.get(pl.idx(x, y, z - 1)) && keep.get(pl.idx(x, y, z + 1));
+                    if (!held) keep.clear(pl.idx(x, y, z));
+                }
+            });
             int yz = pl.ny * pl.nz, nx = m.x1 - m.x0 + 1;
             java.util.BitSet seen = new java.util.BitSet(pl.size);
             int[] q = new int[1 << 12];
