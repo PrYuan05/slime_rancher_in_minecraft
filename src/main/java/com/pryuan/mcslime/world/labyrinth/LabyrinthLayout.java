@@ -6171,14 +6171,17 @@ public final class LabyrinthLayout {
             java.util.BitSet keep = pl.keep;
             if (keep == null || !keep.get(pl.idx(x, y, z))) return null;
             boolean top = y == m.y1 || !keep.get(pl.idx(x, y + 1, z));
-            return switch (m.classAt(x, y, z)) {
-                case SR2AreaModel.ROCK -> top ? p.ground() : hash(x >> 1, y >> 1, z >> 1) < 0.3 ? p.wallBack() : p.wall();
+            int c = m.classAt(x, y, z);
+            if (c == SR2AreaModel.WATER || c == SR2AreaModel.LAVA)   // a pool, never a standing sheet of a fall
+                return pl.held(x, y, z) ? (c == SR2AreaModel.WATER ? p.liquid() : Mat.LAVA) : null;
+            // moss only on a level top (its four sides' tops at the same height), not down a stepped slope or overhang
+            boolean level = top && pl.flat(x, y, z);
+            return switch (c) {
+                case SR2AreaModel.ROCK -> level ? p.ground() : hash(x >> 1, y >> 1, z >> 1) < 0.3 ? p.wallBack() : p.wall();
                 case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
                 case SR2AreaModel.TRIM -> p.trim();
                 case SR2AreaModel.PIPE -> Mat.BRASS;
-                case SR2AreaModel.WATER -> p.liquid();
-                case SR2AreaModel.LAVA -> Mat.LAVA;
-                default -> top ? p.ground() : p.wall();
+                default -> top ? p.floor() : p.wall();   // Main Nav floor with no mesh under it: a walkway
             };
         });
         return m;
@@ -6198,6 +6201,23 @@ public final class LabyrinthLayout {
         }
 
         int idx(int x, int y, int z) { return ((x - m.x0) * ny + (y - m.y0)) * nz + (z - m.z0); }
+
+        boolean has(int x, int y, int z) {
+            java.util.BitSet k = keep;
+            return k != null && x >= m.x0 && x <= m.x1 && y >= m.y0 && y <= m.y1 && z >= m.z0 && z <= m.z1 && k.get(idx(x, y, z));
+        }
+
+        /** A liquid voxel held in: something kept under it and on its four sides. */
+        boolean held(int x, int y, int z) {
+            return has(x, y - 1, z) && has(x - 1, y, z) && has(x + 1, y, z) && has(x, y, z - 1) && has(x, y, z + 1);
+        }
+
+        /** A top whose four neighbours are kept at its height with air over them too. */
+        boolean flat(int x, int y, int z) {
+            int[][] d = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] e : d) if (!has(x + e[0], y, z + e[1]) || has(x + e[0], y + 1, z + e[1])) return false;
+            return true;
+        }
 
         /** Clears the box's voxels (clamped to the model); z runs fastest, so each (x, y) is one range. */
         void cut(java.util.BitSet b, int x0, int y0, int z0, int x1, int y1, int z1) {
