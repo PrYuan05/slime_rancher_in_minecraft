@@ -1246,6 +1246,8 @@ public final class McSlimeGameTests {
         // user 2026-12-18 「所有果樹的樹根沒有連著」: every fruit tree's roots join its trunk and lie on the ground, even where it dips
         event.registerTest(McSlimeMod.id("fruit_tree_roots_joined"), new FunctionGameTestInstance(FN_FRUIT_TREE_ROOTS_JOINED.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
+        register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
     }
 
     /**
@@ -3393,6 +3395,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_STOPS_PLAYERS =
             TEST_FUNCTIONS.register("stabilizing_gate_stops_players", () -> McSlimeGameTests::testStabilizingGateStopsPlayers);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_DIAGONAL =
+            TEST_FUNCTIONS.register("radiant_beam_diagonal", () -> McSlimeGameTests::testRadiantBeamDiagonal);
+
     /**
      * The Prisma stabilizing gate stops a player but lets a drop through (user 2026-12-19: 「他可以直接穿過去」; drops still
      * get stabilized), and it is gone once the Labyrinth is stabilized (user: like an opened Shadow door).
@@ -3417,6 +3422,48 @@ public final class McSlimeGameTests {
             data.setLabyrinthStabilized(was);
         }
         helper.assertTrue(level.getBlockState(gate).isAir(), "the gate should be gone once the Labyrinth is stabilized");
+        helper.succeed();
+    }
+
+    /**
+     * Radiant beams 45 degrees across (user 2026-12-20: 「投射器要 8 個方向、可以斜放」): a beam east into a projector
+     * turned east + diagonal goes on south-east, one block in x and z a step, past a wall on its x side (one solid side
+     * lets it through) into an orb on its path, which opens the gate. With a second wall on the z side as well, the
+     * step is wedged and the beam stops at the projector.
+     */
+    private static void testRadiantBeamDiagonal(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gateId = "gate:gametest_radiant_diagonal";
+        BlockPos srcRel = new BlockPos(1, 2, 1), pjRel = new BlockPos(4, 2, 1), orbRel = new BlockPos(7, 2, 4);
+        helper.setBlock(srcRel, McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.LightSourceBlock.FACING, net.minecraft.core.Direction.EAST));
+        helper.setBlock(pjRel, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, net.minecraft.core.Direction.EAST)
+                .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.DIAGONAL, true));
+        helper.setBlock(pjRel.east(), Blocks.STONE);   // the first diagonal step's x side
+        helper.setBlock(orbRel, McSlimeBlocks.LIGHT_ORB.get());
+        BlockPos srcAbs = helper.absolutePos(srcRel), pjAbs = helper.absolutePos(pjRel), orbAbs = helper.absolutePos(orbRel);
+        ((com.pryuan.mcslime.block.LightOrbBlockEntity) level.getBlockEntity(orbAbs)).setGateId(gateId);
+
+        java.util.List<com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment> segs = java.util.List.of();
+        for (int i = 0; i < 4; i++)
+            segs = com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, srcAbs, net.minecraft.core.Direction.EAST, 5);
+        if (segs.size() != 2 || !segs.get(1).from().equals(pjAbs) || !segs.get(1).to().equals(orbAbs)) {
+            helper.fail("expected the beam to turn south-east at the projector and end on the orb, got " + segs);
+            return;
+        }
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) {
+            helper.fail("the orb on the diagonal beam should open its gate after 20 ticks");
+            return;
+        }
+        helper.setBlock(pjRel.south(), Blocks.STONE);   // now its z side too: wedged
+        segs = com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, srcAbs, net.minecraft.core.Direction.EAST, 5);
+        BlockPos end = segs.get(segs.size() - 1).to();
+        if (!end.equals(pjAbs)) {
+            helper.fail("between walls on both sides the diagonal beam should stop at the projector, it reached " + end.toShortString());
+            return;
+        }
+        com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcAbs);
         helper.succeed();
     }
 }

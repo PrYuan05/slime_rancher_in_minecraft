@@ -36,10 +36,12 @@ public final class RadiantBeamRenderer {
             for (var seg : segments) {
                 float x0 = seg.from().getX() + 0.5F, y0 = seg.from().getY() + 0.55F, z0 = seg.from().getZ() + 0.5F;
                 float x1 = seg.to().getX() + 0.5F, y1 = seg.to().getY() + 0.55F, z1 = seg.to().getZ() + 0.5F;
-                // two axes across the beam, whichever way it runs (the vertical leg too)
+                // two axes across the beam, whichever way it runs (the vertical leg too, and a 45-degree one: its
+                // sideways axis is the level one square to it)
                 boolean vertical = x0 == x1 && z0 == z1;
+                float hx = x1 - x0, hz = z1 - z0, hl = (float) Math.sqrt(hx * hx + hz * hz);
                 float[] a = vertical ? new float[]{1, 0, 0} : new float[]{0, 1, 0};
-                float[] b = vertical ? new float[]{0, 0, 1} : x0 == x1 ? new float[]{1, 0, 0} : new float[]{0, 0, 1};
+                float[] b = vertical ? new float[]{0, 0, 1} : new float[]{-hz / hl, 0, hx / hl};
                 // SR2's beam (8:04:42, 8:04:54, 8:05:12): a broad, bright orange-gold band, seen from across the clouds.
                 // A soft orange glow, then the core, then a hot yellow centre; four ribbons each so it is thick from any side.
                 beam(vc, pose, x0, y0, z0, x1, y1, z1, a, b, GLOW_HALF_W, 1.00F, 0.55F, 0.10F, 0.38F);
