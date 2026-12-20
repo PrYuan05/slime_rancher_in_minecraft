@@ -1136,7 +1136,7 @@ public final class StoryStructureBuilder implements DataProvider {
         for (int x = 2; x < SsRiftRouteData.SX; x += 4) for (int z = 2; z < SsRiftRouteData.SZ; z += 4)
             for (int y = 1; y < D - 6; y++) {
                 if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(String.valueOf(g.idAt(x, y - 1, z)))) continue;
-                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=13,waterlogged=false]");
+                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=11,waterlogged=false]");
                 break;
             }
         return new int[]{SS_GATE_X, SS_GATE_FLOOR, SS_GATE_Z};

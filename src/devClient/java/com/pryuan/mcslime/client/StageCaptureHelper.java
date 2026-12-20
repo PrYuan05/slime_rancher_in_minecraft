@@ -12163,6 +12163,33 @@ public final class StageCaptureHelper {
             }
             McSlimeMod.LOGGER.info("[SsFlutter] under the garden: open={} fluid={} seeSky={}", cave, fluid, sky);
         });
+        if (i == 6 && local == 10) server.execute(() -> {   // the way's rock where the world has it: any cell the template walls
+            // in (lilac brick, cave rock) that the world shows as air, per chunk (a chunk the piece never reached)
+            ServerLevel level = server.overworld();
+            var tpl = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse("mcslime:story/ss_labyrinth_rift"));
+            if (tpl.isEmpty()) { McSlimeMod.LOGGER.info("[SsFlutter] rock check: no template"); return; }
+            java.util.Map<Long, int[]> perChunk = new java.util.TreeMap<>();
+            for (String id : new String[]{"mcslime:labyrinth_lilac_brick", "mcslime:ss_cave_rock"}) {
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(id));
+                for (var info : tpl.get().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), block)) {
+                    BlockPos tp = info.pos();
+                    if (tp.getY() >= 35) continue;
+                    double[] w = ssfWorld(tp.getX() + 0.5, tp.getZ() + 0.5, seed);
+                    BlockPos wp = BlockPos.containing(w[0], fy + tp.getY() - 36, w[1]);
+                    long key = net.minecraft.world.level.ChunkPos.pack(wp.getX() >> 4, wp.getZ() >> 4);
+                    int[] c = perChunk.computeIfAbsent(key, k -> new int[2]);
+                    c[0]++;
+                    if (level.getBlockState(wp).isAir()) c[1]++;
+                }
+            }
+            int miss = 0;
+            for (var e : perChunk.entrySet()) {
+                miss += e.getValue()[1];
+                if (e.getValue()[1] > 0) McSlimeMod.LOGGER.info("[SsFlutter] rock check: chunk {} {} missing {}/{}",
+                        net.minecraft.world.level.ChunkPos.getX(e.getKey()), net.minecraft.world.level.ChunkPos.getZ(e.getKey()), e.getValue()[1], e.getValue()[0]);
+            }
+            McSlimeMod.LOGGER.info("[SsFlutter] rock check: {} chunks, {} walling cells shown as air", perChunk.size(), miss);
+        });
         if (i == 12 && local == 6) server.execute(() -> {
             var pl = server.getPlayerList().getPlayers();
             if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
