@@ -1919,46 +1919,8 @@ class LabyrinthLayoutTest {
      * stone Mats (each mapped to the Sky's own stone by the generator, checked by the sky_walls_use_sky_stone
      * GameTest) or plainly not wall or arch stone; no calcite or quartz is left in its walls and arches.
      */
-    /**
-     * P0 rolled out (the user approved the Twin plaza prototype): discs up and down terrace stairs off the main bridges,
-     * curved ruin walls round the plaza and the Shadow vault, and from the Twin island the view south runs out over
-     * the clouds: its ruin wall there is broken down below the floor, two broken pillars framing the entry.
-     */
-    @Test
-    void theSkyIsLayeredAndTheTwinIslandLooksOutSouth() {
-        int up = 0, down = 0, ruins = 0;
-        for (Module m : layout.modules()) {
-            if (m.name().startsWith("sky_layer_disc_") && !m.name().endsWith("_stair")) {
-                int top = m.y1() - 4;
-                if (top > 85) up++; else down++;
-            }
-            if (m.name().startsWith("sky_plaza_ruin_") || m.name().startsWith("sky_vault_ruin_")) ruins++;
-        }
-        assertTrue(up >= 2 && down >= 2, "discs up " + up + " down " + down);
-        assertTrue(ruins >= 2, "ruin walls round the plaza and the vault: " + ruins);
-        int tx = LabyrinthLayout.TWIN_PAD[0], tz = LabyrinthLayout.TWIN_PAD[2], F = 80;
-        int hi = 0, frame = 0;
-        for (int a = 70; a <= 110; a++) for (double r = 24; r <= 28; r += 0.5) {   // the gap, past its 5-degree shoulders
-            int x = tx + (int) Math.floor(Math.cos(Math.toRadians(a)) * r), z = tz + (int) Math.floor(Math.sin(Math.toRadians(a)) * r);
-            if (Math.abs(x - tx) <= 4) continue;   // the stair down crosses it there
-            for (int y = 110; y > F - 12; y--) {
-                Mat m = s.at(x, y, z);
-                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { hi = Math.max(hi, y); break; }
-            }
-        }
-        assertTrue(hi <= F - 2, "the Twin's ruin wall stands to y" + hi + " south of the island");
-        for (int x = tx - 9; x <= tx + 9; x++) for (int z = tz + 14; z <= tz + 19; z++)
-            if (s.at(x, F + 5, z) != null && s.at(x, F + 5, z).supports() && s.at(x, F + 4, z) != null && s.at(x, F + 4, z).supports()) frame++;
-        assertTrue(frame >= 2, "no broken pillars framing the Twin island's south entry");
-        // round 2: and past them the ring wall is breached below the island's floor, so the view runs out
-        int wallHi = 0;
-        for (int x = tx - 20; x <= tx + 20; x++) for (int z = LabyrinthLayout.WALL_S - 3; z <= LabyrinthLayout.WALL_S + 3; z++)
-            for (int y = LabyrinthLayout.WALL_TOP + 2; y > 40; y--) {
-                Mat m = s.at(x, y, z);
-                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { wallHi = Math.max(wallHi, y); break; }
-            }
-        assertTrue(wallHi <= F - 6, "the ring wall south of the Twin island stands to y" + wallHi);
-    }
+    // theSkyIsLayeredAndTheTwinIslandLooksOutSouth retired 2026-12-21 with skyLayers() and twinTerraces(): SR2's Hub
+    // (sr2Area) stands round the Twin island now
 
     /**
      * Round 10 (SR2 footage review): pierced balustrades along the Sky's big stairs and round its islands, two or three
@@ -1987,8 +1949,7 @@ class LabyrinthLayoutTest {
             }
         }
         assertTrue(stairArches >= 20, "pierced arches along the big stairs: " + stairArches);
-        assertTrue(layout.skyDebris().size() >= 2 && layout.skyDebris().size() <= 3, "drifting stones: " + layout.skyDebris().size());
-        for (int[] d : layout.skyDebris()) assertTrue(d[1] < d[3] - 1, "a drifting stone rises to the deck at " + d[0] + "," + d[2]);
+        // the drifting stones (driftingStones()) retired 2026-12-21: SR2's Hub drifts its own
         int tot = 0, clean = 0;
         for (LabyrinthLayout.SkyRun r : layout.skyRuns) for (int u = 1; u < r.len(); u++) for (int v = -1; v <= 1; v++) {
             int x = r.f().x(u, v), z = r.f().z(u, v);
@@ -2415,12 +2376,8 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] north wall half-buried arches " + buried);
         assertTrue(open > 0 && blind > 0 && buried > 0, "the wall has open, blind and half-buried arches");
         for (int i = 1; i < LabyrinthLayout.BANDS.length; i++) assertTrue(LabyrinthLayout.BANDS[i] - LabyrinthLayout.BANDS[i - 1] >= 10);
-        Set<Integer> heights = new HashSet<>();
-        for (int[] p : layout.skyPillars) heights.add(p[2]);
-        assertTrue(layout.skyPillars.size() >= 20 && heights.size() >= 3, "pillars " + layout.skyPillars.size() + " heights " + heights);
-        Set<Integer> sides = new HashSet<>();
-        for (int[] b : layout.distantBays) sides.add(b[0]);
-        assertTrue(sides.size() >= 2, "distant arcades stand on " + sides);
+        // the cloud pillars and distant arcades (cloudPillars(), distantArcades()) retired 2026-12-21: SR2's Hub and
+        // its Vista stand there
         for (var e : layout.pathStats.entrySet()) {
             int[] st = e.getValue();
             System.out.println("[labyrinth] path " + e.getKey() + " walled " + st[1] + "/" + st[0] + " boulders " + st[2] + " patches " + st[3]);

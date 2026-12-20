@@ -275,7 +275,7 @@ public final class LabyrinthLayout {
         String n = m.name();
         return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
                 || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
-            case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES,
+            case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES, BRASS,
                  FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
                  BRONZE -> true;   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
             default -> false;
@@ -1281,7 +1281,7 @@ public final class LabyrinthLayout {
         dream();
         terrarium();
         placeWarps();
-        skyLayers();   // L6: P0's layers over the rest of the Sky, clear of everything placed so far
+        // skyLayers() (P0's discs, giant arches and ruin walls) retired 2026-12-21: SR2's own Hub layers stand there now
         skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
         strandCourt();   // L6: the Strand court west of the Waterworks arrival cave (video ALl5YeG1MZw 2026-2160)
         skyFragments();
@@ -1291,6 +1291,7 @@ public final class LabyrinthLayout {
         skyWall();
         skyWheelWindow();
         mossGarden();
+        sr2Show();   // the SR2 area models, clear of everything above
         finishZones();
         shadowCollectors();
         gapAnchors();
@@ -3028,9 +3029,8 @@ public final class LabyrinthLayout {
         add(lx - 2, F, lz - 2, lx + 2, F, lz + 2, (x, y, z) -> Math.max(Math.abs(x - lx), Math.abs(z - lz)) <= 1 ? Mat.QUARTZ : Mat.CALCITE);
         add(-14, F + 1, lz - 4, -14, F + 1, lz + 4, (x, y, z) -> Mat.AIR);
         // two big broken arches over the clouds, between the bridges (the towers now stand in the ring wall)
-        fragment(62, 96, -10, 7, true);
-        fragment(-40, 96, 62, 6, true);
-        twinTerraces(tx, tz, TR, F);
+        // the two drifting fragments and twinTerraces() (the P0 prototype round the Twin island) retired 2026-12-21:
+        // SR2's Hub (sr2Area) brings its own terraces, ruins and drifting stones
     }
 
     // ------------------------------------------------------------------ L6 P0 prototype: the Twin plaza in layers
@@ -3999,9 +3999,7 @@ public final class LabyrinthLayout {
         });
         sc.clear();
         skyPaths();
-        cloudPillars();
-        distantArcades();
-        driftingStones();
+        // cloudPillars(), distantArcades() and driftingStones() retired 2026-12-21: SR2's Hub and its Vista stand there
     }
 
     /**
@@ -6160,16 +6158,20 @@ public final class LabyrinthLayout {
     /**
      * Builds an SR2 area model (user 2026-12-21: 「把 grey labyrinth 完整的復刻」) in its zone's palette: rock and brick in
      * the labyrinth's two-tone stone (a rock's top grassed, a brick's top paved), trims in the second tone, pipes brass,
-     * water and lava as themselves, and the Main Nav floors SR2 has no mesh under as the zone's ground.
+     * water and lava as themselves, and the Main Nav floors SR2 has no mesh under as the zone's ground. It stays hidden
+     * while the layout builds (so every builder lays out, samples and dresses as before) and shows in sr2Show(), cut
+     * clear of everything built round it.
      */
     private SR2AreaModel sr2Area(LabyrinthZone zone, String area) {
         SR2AreaModel m = SR2AreaModel.load(area);
+        SR2Placed pl = new SR2Placed(m);
+        sr2Placed.add(pl);
         ZonePalette p = ZonePalette.of(zone);
         add(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, (x, y, z) -> {
-            int c = m.classAt(x, y, z);
-            if (c == 0) return null;
-            boolean top = m.classAt(x, y + 1, z) == 0;
-            return switch (c) {
+            java.util.BitSet keep = pl.keep;
+            if (keep == null || !keep.get(pl.idx(x, y, z))) return null;
+            boolean top = y == m.y1 || !keep.get(pl.idx(x, y + 1, z));
+            return switch (m.classAt(x, y, z)) {
                 case SR2AreaModel.ROCK -> top ? p.ground() : hash(x >> 1, y >> 1, z >> 1) < 0.3 ? p.wallBack() : p.wall();
                 case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
                 case SR2AreaModel.TRIM -> p.trim();
@@ -6180,6 +6182,81 @@ public final class LabyrinthLayout {
             };
         });
         return m;
+    }
+
+    /** An SR2 area model laid in the layout; {@link #keep} (null while hidden) holds the voxels it shows. */
+    private static final class SR2Placed {
+        final SR2AreaModel m;
+        final int ny, nz, size;
+        volatile java.util.BitSet keep;
+
+        SR2Placed(SR2AreaModel m) {
+            this.m = m;
+            ny = m.y1 - m.y0 + 1;
+            nz = m.z1 - m.z0 + 1;
+            size = (m.x1 - m.x0 + 1) * ny * nz;
+        }
+
+        int idx(int x, int y, int z) { return ((x - m.x0) * ny + (y - m.y0)) * nz + (z - m.z0); }
+
+        /** Clears the box's voxels (clamped to the model); z runs fastest, so each (x, y) is one range. */
+        void cut(java.util.BitSet b, int x0, int y0, int z0, int x1, int y1, int z1) {
+            int xa = Math.max(m.x0, x0), xb = Math.min(m.x1, x1), ya = Math.max(m.y0, y0), yb = Math.min(m.y1, y1);
+            int za = Math.max(m.z0, z0), zb = Math.min(m.z1, z1);
+            if (xa > xb || ya > yb || za > zb) return;
+            for (int x = xa; x <= xb; x++) for (int y = ya; y <= yb; y++) b.clear(idx(x, y, za), idx(x, y, zb) + 1);
+        }
+    }
+
+    private final List<SR2Placed> sr2Placed = new ArrayList<>();
+    /** How far an SR2 model keeps off a module of ours: across, under and over its box. */
+    static final int SR2_MARGIN = 3, SR2_BELOW = 2, SR2_ABOVE = 4, SR2_MIN_PIECE = 64;
+
+    /**
+     * Shows the SR2 area models, once everything of ours is built: each voxel but those within SR2_MARGIN of a module
+     * (from SR2_BELOW under it to SR2_ABOVE over it), of a mechanism or of a warp, so SR2's stone never stands in our
+     * ways, gates or vaults nor gives a way round a door; then drops the pieces under SR2_MIN_PIECE blocks that the cut
+     * leaves, which would hang loose in the air.
+     */
+    private void sr2Show() {
+        for (SR2Placed pl : sr2Placed) {
+            SR2AreaModel m = pl.m;
+            java.util.BitSet keep = new java.util.BitSet(pl.size);
+            m.forEachSpan((x, z, y0, y1, c) -> { for (int y = y0; y <= y1; y++) keep.set(pl.idx(x, y, z)); });
+            for (Module md : modules)
+                pl.cut(keep, md.x0() - SR2_MARGIN, md.y0() - SR2_BELOW, md.z0() - SR2_MARGIN, md.x1() + SR2_MARGIN, md.y1() + SR2_ABOVE, md.z1() + SR2_MARGIN);
+            for (Mech mc : mechs) pl.cut(keep, mc.x() - 4, mc.y() - 2, mc.z() - 4, mc.x() + 4, mc.y() + 5, mc.z() + 4);
+            for (Warp w : warpList) pl.cut(keep, w.x() - 6, w.y() - 2, w.z() - 6, w.x() + 6, w.y() + 10, w.z() + 6);
+            int yz = pl.ny * pl.nz, nx = m.x1 - m.x0 + 1;
+            java.util.BitSet seen = new java.util.BitSet(pl.size);
+            int[] q = new int[1 << 12];
+            for (int v = keep.nextSetBit(0); v >= 0; v = keep.nextSetBit(v + 1)) {
+                if (seen.get(v)) continue;
+                int head = 0, tail = 0;
+                q[tail++] = v;
+                seen.set(v);
+                while (head < tail) {
+                    int c = q[head++], ix = c / yz, r = c - ix * yz, iy = r / pl.nz, iz = r - iy * pl.nz;
+                    for (int k = 0; k < 6; k++) {
+                        int n;
+                        switch (k) {
+                            case 0 -> n = ix > 0 ? c - yz : -1;
+                            case 1 -> n = ix < nx - 1 ? c + yz : -1;
+                            case 2 -> n = iy > 0 ? c - pl.nz : -1;
+                            case 3 -> n = iy < pl.ny - 1 ? c + pl.nz : -1;
+                            case 4 -> n = iz > 0 ? c - 1 : -1;
+                            default -> n = iz < pl.nz - 1 ? c + 1 : -1;
+                        }
+                        if (n < 0 || !keep.get(n) || seen.get(n)) continue;
+                        seen.set(n);
+                        if (tail == q.length) q = java.util.Arrays.copyOf(q, q.length * 2);
+                        q[tail++] = n;
+                    }
+                }
+                if (tail < SR2_MIN_PIECE) for (int i = 0; i < tail; i++) keep.clear(q[i]);
+            }
+            pl.keep = keep;
+        }
     }
 
     // ------------------------------------------------------------------ Dreamland ground (SR2's floors)
@@ -7870,6 +7947,7 @@ public final class LabyrinthLayout {
             }
             for (int[] fr : fragments) if (Math.hypot(fr[0] - x, fr[2] - z) < fr[3] + size + 10) clear = false;
             if (!clear) continue;
+            if (zn == LabyrinthZone.SKY) { placed++; continue; }   // 2026-12-21: the Sky's drift is SR2's own now (Dream's stays as it was)
             fragment(x, y, z, size, hash(k, 6, 77) < 0.45);
             placed++;
         }
@@ -7977,6 +8055,14 @@ public final class LabyrinthLayout {
         anchor("strand_court", -200, 79, 432, 2);
         anchor("strand_court", -192, 79, 472, 2);
         anchor("strand_court", -202, 99, 418, 2);
+        // the Sky's bridge decks (2026-12-21: the retired skyLayers() discs held the anchors beside them; SR2's Hub
+        // round them is scenery off the walkable network), one every 36 blocks off a stair
+        for (SkyRun r : skyRuns)
+            for (int u = 24; u < r.len() - 8; u += 36) {
+                if (runStair(u, r.len(), r.f0(), r.f1())) continue;
+                int x = r.f().x(u, 0), z = r.f().z(u, 0);
+                if (LabyrinthZone.at(x, z) == LabyrinthZone.SKY) anchor("sky_bridge_deck", x, runFloor(u, r.len(), r.f0(), r.f1()), z, 2);
+            }
     }
 
     private void resolveAnchors() {

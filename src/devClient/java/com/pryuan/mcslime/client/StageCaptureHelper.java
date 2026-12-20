@@ -8595,6 +8595,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
+        SHOT_SETS.put("sr2_sky", arg -> sr2SkyShots());   // labyrinth rebuild 2026-12-21: SR2's whole Hub voxelized into the Impossible Sky
     }
 
     /**
@@ -8736,6 +8737,19 @@ public final class StageCaptureHelper {
                 lookAt(-460.5, 210, 120.5, -288.5, 110, -72.5)};  // high over the zone from the south-west
         l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_west",
                 "ds_overview", "ds_top", "ds_overview_sw"};
+    }
+
+    private static void sr2SkyShots() {   // LabyrinthLayout.sr2Area(SKY, "sky"): SR2 (1378, 73, -1059) on the plaza (0, 81, 20)
+        l1Shots = new double[][]{
+                lookAt(33.5, 124, -32.5, 0.5, 86, 20.5),      // from SR2's switch room door down to the centre (sr2_capture hub_center_from_switchroom)
+                lookAt(110.5, 150, 130.5, 0.5, 85, 0.5),      // high over the Hub from the south-east
+                lookAt(-100.5, 150, -95.5, 10.5, 85, 20.5),   // high over the Hub from the north-west
+                lookAt(0.5, 84, 45.5, 0.5, 92, -20.5),        // standing on the plaza, looking north
+                lookAt(60.5, 84, 20.5, 125.5, 88, 20.5),      // along bridge 3 to the Lava Depths
+                lookAt(-60.5, 100, 25.5, -125.5, 95, 5.5),    // west towards Dream Land
+                lookAt(10.5, 240, 22.5, 10.5, 80, 20.5)};     // straight down over the Hub
+        l1Names = new String[]{"sr2s_switchroom", "sr2s_over_se", "sr2s_over_nw", "sr2s_plaza_n", "sr2s_bridge3",
+                "sr2s_west", "sr2s_top"};
     }
 
     private static void sloomberDaisShots() {

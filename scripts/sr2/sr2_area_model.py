@@ -54,7 +54,7 @@ TS = T(-1292.1, 0, -449.7)
 # x0 x1 z0 z1 y0 y1), and the area's name in the mechanism table
 AREAS = {
     'sky': dict(scenes=[('zoneLabyrinthHub', TA), ('zoneLabyrinthHub_B', TB), ('zoneLabyrinthHub_C', TB), ('zoneLabyrinthHub_Vista', TB)],
-                sr2=(1378, 73, -1059), mod=(0, 81, 20), box=(-130, 150, -120, 150, 34, 200), mech='Impossible Sky (Hub)'),
+                sr2=(1378, 73, -1059), mod=(0, 81, 20), box=(-120, 140, -110, 140, 34, 200), mech='Impossible Sky (Hub)'),
     'water': dict(scenes=[('zoneLabStrandEntrance', TS), ('zoneLabStrandEntranceMain_B', TB)],
                   sr2=(1192, 74, -1403), mod=(-140, 80, 270), box=(-300, 20, 140, 400, 34, 200), mech='Waterworks'),
     'lava': dict(scenes=[('zoneLabValleyEntrance', TA), ('zoneLabValleyEntrance_B', TB)],
@@ -331,6 +331,25 @@ for dy in (1, 2):
 empty = grid[ix, iy, iz] == AIR
 grid[ix[empty], iy[empty], iz[empty]] = FLOOR
 
+# ---------------------------------------------------------------- loose bits
+# a piece under MIN_PIECE blocks touching nothing bigger (a sliver of trim, a chip of rock) would hang loose in the air
+MIN_PIECE = int(os.environ.get('SR2_MIN_PIECE', '64'))
+from scipy import ndimage
+lab, nlab = ndimage.label(grid != AIR)          # 6-connected, as LabyrinthLayoutTest.nothingHangsLooseInTheAir counts
+sizes = np.bincount(lab.ravel())
+small = sizes < MIN_PIECE
+small[0] = False
+LOOSE = (int(small.sum()), int(sizes[small].sum()))
+grid[small[lab]] = AIR
+# and a piece that is nothing but nav floor (a walkable sheet over a cloud or a skipped prop, no mesh of ours under it)
+meshy = np.bincount(lab.ravel(), weights=((grid != AIR) & (grid != FLOOR)).ravel(), minlength=nlab + 1)
+bare = (meshy == 0) & ~small
+bare[0] = False
+BARE = (int(bare.sum()), int(sizes[bare].sum()))
+grid[bare[lab]] = AIR
+navtop &= grid != AIR
+del lab
+
 # ---------------------------------------------------------------- points
 points = []
 if MECH_JSON:
@@ -352,6 +371,8 @@ navstand &= standable
 report = {'area': AREA, 'box': CFG['box'], 'anchor': {'sr2': CFG['sr2'], 'mod': CFG['mod']},
           'built_instances': dict(built), 'unknown_meshes': unknown.most_common(60),
           'voxels': {CLASS_NAMES[c]: int((grid == c).sum()) for c in range(1, len(CLASS_NAMES))},
+          'loose_pieces_dropped': {'pieces': LOOSE[0], 'blocks': LOOSE[1]},
+          'bare_floor_sheets_dropped': {'pieces': BARE[0], 'blocks': BARE[1]},
           'nav_floor_columns': int(navtop.any(1).sum()), 'nav_standable': int(navstand.sum()),
           'cells': cells.most_common(),
           'built_names': {CLASS_NAMES[c]: n.most_common(40) for c, n in names.items()}}

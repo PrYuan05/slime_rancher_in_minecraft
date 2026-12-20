@@ -83,6 +83,18 @@ public final class SR2AreaModel {
 
     public int columns() { return cols.size(); }
 
+    /** One span of a column: blocks y0..y1 of one class. */
+    @FunctionalInterface
+    public interface SpanVisitor { void span(int x, int z, int y0, int y1, int cls); }
+
+    public void forEachSpan(SpanVisitor v) {
+        for (var e : cols.entrySet()) {
+            int x = (int) (e.getKey() >> 32), z = e.getKey().intValue();
+            short[] sp = e.getValue();
+            for (int i = 0; i < sp.length; i += 3) v.span(x, z, sp[i], sp[i + 1], sp[i + 2]);
+        }
+    }
+
     /** A point by its exported name (for example "gordotwin#1"); null when the model has none. */
     public int[] point(String name) { return points.get(name); }
 
