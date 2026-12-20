@@ -6280,6 +6280,17 @@ public final class LabyrinthLayout {
                     clear[i] = (short) Math.min(clear[i], p.y0() - 1);
                 }
         }
+        for (WindmillHub h : windmillHubs) {   // and under the Dreamland rotors' sweep
+            if (h.scale() != DREAM_MILL_SCALE) continue;
+            int d = (int) Math.ceil(h.reach()) + 1;
+            for (int ahead = -1; ahead <= 2; ahead++)
+                for (int a = -d; a <= d; a++) {
+                    int x = h.x() + ahead * h.facing().dx + a * h.facing().dz, z = h.z() + ahead * h.facing().dz + a * h.facing().dx;
+                    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+                    int i = (x - x0) * nz + (z - z0);
+                    clear[i] = (short) Math.min(clear[i], h.y() - d - 1);
+                }
+        }
         for (var en : cols.entrySet()) {
             int x = (int) (en.getKey() >> 32), z = (int) (long) en.getKey().intValue(), i = (x - x0) * nz + (z - z0);
             grid[i] = en.getValue();
