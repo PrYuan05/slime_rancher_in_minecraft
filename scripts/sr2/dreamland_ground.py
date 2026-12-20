@@ -416,10 +416,46 @@ n_y = round((floor_or(-242, -42, 0, 99) + floor_or(-242, -66, 1, 99)) / 2)
 w_y = round((floor_or(-249, -3, 0, 99) + floor_or(-275, 3, 2, 99)) / 2)
 s_y = round((floor_or(-322, 54, 2, 100) + floor_or(-322, 86, 3, 100)) / 2)
 sl_y = floor_or(-312, -197, 1, 105)
+# ---------------------------------------------------------------- the beam puzzles and the doors' mechanisms (Java
+# places them; kept here so nothing else is put on them): source, projectors, orb
+PUZZLES = {
+    'north': [(-251, -33), (-251, -46), (-238, -46), (-238, -39), (-245, -39), (-245, -33)],
+    'west': [(-241, 5), (-255, 5), (-255, -10), (-246, -10), (-246, -3), (-252, -3)],
+}
+blocked = set()
+
+
+def court(name, k, x0, x1, z0, z1, y, pts, door):
+    """A beam puzzle court (user 2026-12-20: not a flat box but SR2's: round pedestals, which the Java lays, along the
+    beam's way): level and paved only in a band 2 either side of the beam's way and round the door's foot; the rest
+    of the box and 3 round it grass, rising and falling a block or two in long swells, eased back to y by the band."""
+    def seg_d(px, pz):
+        best = np.hypot(px - door[0], pz - door[1]) - 2
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+            tx = 0 if (ax, az) == (bx, bz) else max(0, min(1, ((px - ax) * (bx - ax) + (pz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)))
+            best = min(best, np.hypot(px - ax - tx * (bx - ax), pz - az - tx * (bz - az)))
+        return best
+    for x in range(x0 - 3, x1 + 4):
+        for z in range(z0 - 3, z1 + 4):
+            g = G(x, z)
+            inbox = x0 <= x <= x1 and z0 <= z <= z1
+            if virtual[g] >= 0 or (not inbox and area[g] != k):
+                continue
+            d = seg_d(x, z)
+            if d <= 2.5:
+                area[g], top[g], paved[g], forced[g] = k, y, True, True
+                continue
+            w = min(1.0, (d - 2.5) / 4.0)
+            w = w * w * (3 - 2 * w)
+            n = np.sin(x * 0.37 + z * 0.11) * np.cos(z * 0.29 - x * 0.07) + 0.5 * np.sin((x - z) * 0.21)
+            area[g], top[g], forced[g] = k, y + int(round(w * 1.5 * n)), True
+    POINTS.append((name, (x0 + x1) // 2, y, (z0 + z1) // 2, 0))
+
+
 pad('c_entry', 0, -194, -185, 20, 28, ENTRY_Y)          # past bridge 5
-pad('c_npad', 0, -252, -232, -50, -31, n_y)             # the north door's beam puzzle court
+court('c_npad', 0, -252, -232, -50, -31, n_y, PUZZLES['north'], (-242, -50))   # the north door's beam puzzle court
 pad('n_door', 1, -245, -239, -69, -63, n_y)             # past the north door
-pad('c_wpad', 0, -259, -238, -13, 7, w_y)               # the west door's beam puzzle court
+court('c_wpad', 0, -259, -238, -13, 7, w_y, PUZZLES['west'], (-259, 3))        # the west door's beam puzzle court
 pad('w_door', 2, -278, -272, -1, 7, w_y)                # past the west door
 pad('w_shadow', 2, -326, -318, 52, 59, s_y)             # before the Shadow door
 pad('s_shadow', 3, -326, -312, 83, 92, s_y)             # past it, and where the shortcut bridge leaves
@@ -481,18 +517,108 @@ def way(k, pts):
 way(0, [(-189, 24), (-212, 22), (-226, 10), (-226, -20), (-232, -40)])     # entry, round the courtyard towers, north court
 way(0, [(-226, 0), (-238, -3)])                                            # ...and the west court
 way(0, [(-226, -28), (-212, -48), (-198, -54)])                            # ...and down into the small courtyard
-way(1, [(-242, -66), (-242, -95), (-265, -100), (-265, -125), (-272, -145), (-280, -160), (-292, -183), (-305, -197)])
+way(1, [(-242, -66), (-242, -95), (-265, -100), (-265, -125), (-272, -145), (-280, -160)])     # ...to the isles
 way(1, [(-280, -160), (-295, -150), (-330, -150), (-350, -160)])            # ...and the wind farm
 way(2, [(-275, 3), (-300, 3), (-326, 2), (-327, 30), (-322, 52)])
 way(3, [(-319, 86), (-312, 88)])
 
-# ---------------------------------------------------------------- the beam puzzles and the doors' mechanisms (Java
-# places them; kept here so nothing else is put on them): source, projectors, orb
-PUZZLES = {
-    'north': [(-251, -33), (-251, -48), (-233, -48), (-233, -42), (-236, -42), (-236, -33)],
-    'west': [(-241, 5), (-257, 5), (-257, -11), (-242, -11), (-242, -8), (-240, -8)],
-}
-blocked = set()
+# ---------------------------------------------------------------- the way on to the Sloomber: floating isles joined by
+# pipes laid across the gaps, walked on (user 2026-12-20: 「走過去的路上也有看到很多漂浮的島嶼與幾個連接的水管可以跳躍飛過」,
+# SR2 gBFserwA_E0 0:10-0:30), and more isles off the way. Each pipe is a 2 x 2 run sunk one into the isle it leaves,
+# so its top is that isle's floor; it ends at the next isle's edge, one lower, and where the ground there is lower
+# still its paving steps down a block at a time, so the way back climbs one at a time too (coordinator 2026-12-20).
+# A 2-wide paving runs over each isle between its pipes.
+BRIDGE = {}                       # (x, z) -> the height walked on over a pipe
+
+
+ISLE_T = {}                       # isle centre -> its floor, the height its pipes and paving keep
+rough = np.zeros(area.shape, bool)   # isle ground: no curbs or balusters, a ragged rock underside (user 2026-12-20:
+                                     # 「現在太平坦 又是長方體…形狀自行修改成不規則」)
+
+
+def isle(x, z, r, t, name='isle'):
+    """An isle round (x, z), floor t: a ragged outline about radius r, a lumpy top a block or two either side of t
+    (its paving, laid by link(), is level at t), kept 2 off any other ground."""
+    h = (x * 73856093 ^ z * 19349663) & 0xFFFF
+    f1, f2, f3 = h % 628 / 100, h // 7 % 628 / 100, h // 49 % 628 / 100
+    def rad(th):
+        return r + 1.1 * np.sin(2 * th + f1) + 0.7 * np.sin(3 * th + f2) + 0.4 * np.sin(5 * th + f3)
+    R = int(np.ceil(r + 2.3))
+    cells = []
+    for a in range(-R - 3, R + 4):
+        for c in range(-R - 3, R + 4):
+            d, th = np.hypot(a, c), np.arctan2(c, a)
+            g = G(x + a, z + c)
+            if d <= rad(th) + 0.4:
+                assert area[g] < 0 and virtual[g] < 0, ('isle on ground', x, z)
+                cells.append((a, c, d / max(rad(th), 1)))
+            elif d <= rad(th) + 2.4 and area[g] >= 0 and name == 'isle':
+                print('isle skipped, too near ground', x, z)
+                return
+    for a, c, u in cells:
+        g = G(x + a, z + c)
+        n = np.sin((x + a) * 0.9 + f1) * np.cos((z + c) * 0.8 + f2) + 0.6 * np.sin((x + a + z + c) * 0.5 + f3)
+        bump = int(round(1.3 * n + 1.0 - 2.4 * u * u))     # a knoll in the middle, falling off at the rim
+        area[g], top[g], forced[g], rough[g] = 1, t + max(-2, min(2, bump)), True, True
+    ISLE_T[(x, z)] = t
+    POINTS.append((name, x, t, z, r))
+
+
+def link(p, q):
+    """A pipe from the ground at p to the ground at q, straight along x or z; cross cells (x, x + 1) or (z, z + 1)."""
+    ax = 0 if p[1] == q[1] else 2
+    assert (p[0] == q[0]) != (ax == 0)
+    step = 1 if q[ax // 2] > p[ax // 2] else -1
+    line = [(u, p[1]) if ax == 0 else (p[0], u) for u in range(p[ax // 2], q[ax // 2] + step, step)]
+    cross = (lambda x, z: [(x, z), (x, z + 1)]) if ax == 0 else (lambda x, z: [(x, z), (x + 1, z)])
+    for v in line:                                 # a row half on the ground: the other half filled, so no pipe end
+        cs = [c for c in cross(*v) if area[G(*c)] >= 0]   # sticks out beside it (user 2026-12-20: 「底部沒有收尾」)
+        if len(cs) == 1:
+            for c in cross(*v):
+                area[G(*c)], top[G(*c)] = 1, top[G(*cs[0])]
+    ground = [all(area[G(*c)] >= 0 for c in cross(*v)) for v in line]
+    i0 = ground.index(False)
+    i1 = len(ground) - 1 - ground[::-1].index(False)
+    assert all(not g for g in ground[i0:i1 + 1]), ('gap not clear', p, q)
+    t = ISLE_T[p] if p in ISLE_T else int(top[G(*line[i0 - 1])])
+    for v in line[:i0]:                            # the paving out to the pipe, level with it
+        for c in cross(*v):
+            if p in ISLE_T:
+                top[G(*c)] = t
+    assert all(int(top[G(*c)]) == t for c in cross(*line[i0 - 1])), ('uneven start', p)
+    for v in line[:i0] + line[i1 + 1:]:
+        for c in cross(*v):
+            paved[G(*c)] = forced[G(*c)] = True
+    for j, v in enumerate(line[i1 + 1:]):          # the landing: level with the pipe's top (its end sunk in the rock there), then down a block at a time
+        for c in cross(*v):
+            top[G(*c)] = ISLE_T[q] if q in ISLE_T else max(int(top[G(*c)]), t - j)
+    for c in cross(*line[i1 + 1]):
+        assert int(top[G(*c)]) in (t - 1, t), ('landing', p, q, t, int(top[G(*c)]))
+    for v in line[i0:i1 + 1]:
+        for c in cross(*v):
+            BRIDGE[c] = t
+    lo = line[min(i0, i1)] if step > 0 else line[i1]
+    n = i1 - i0 + 1
+    POINTS.append(('pipe', lo[0], t - 1, lo[1], n if ax == 0 else -n))
+
+
+if os.environ.get('DREAM_MAP'):
+    for zz in range(-215, -150):
+        print('%4d ' % zz + ''.join('.' if area[G(xx, zz)] < 0 else chr(48 + int(top[G(xx, zz)]) % 10) for xx in range(-320, -255)))
+    raise SystemExit
+# the way: from the junction (floor 109 at its west side), past the tower on SR2's floor piece, two isles stepping
+# down, the Sloomber's meadow (its edge at 102)
+isle(-284, -174, 3, 108, 'isle_way')
+isle(-284, -186, 3, 107, 'isle_way')
+link((-284, -159), (-284, -174))
+link((-284, -174), (-284, -186))
+link((-284, -186), (-304, -186))
+# off the way: a string of isles on an arc east of it, each a little higher than the last, so they read as one
+# run of stepping stones and not as rocks strewn at random (user 2026-12-20: 「建築…有連貫性的，不是那麼隨機」)
+for i in range(7):
+    th = np.radians(-75 + 25 * i)
+    isle(int(round(-284 + 17 * np.cos(th))), int(round(-186 + 17 * np.sin(th))), 3 if i % 2 == 0 else 2, 98 + 2 * i)
+
 for pts in PUZZLES.values():
     for x, z in pts:
         blocked.add((x, z))
@@ -534,7 +660,7 @@ for k in range(4):
 def wtop(a, c):
     """The height walked on: the ground, a step up on the curbs the Java puts by the paths and along the edges."""
     t = int(top[a, c])
-    if area[a, c] >= 0 and not paved[a, c] and not terr[a, c] and (pathd[a, c] == 1 or (edged[a, c] == 1 and pathd[a, c] > 2)):
+    if area[a, c] >= 0 and not paved[a, c] and not terr[a, c] and not rough[a, c] and (pathd[a, c] == 1 or (edged[a, c] == 1 and pathd[a, c] > 2)):
         return t + 1
     return t
 
@@ -543,7 +669,7 @@ def wblocked(a, c):
     """A baluster on the edge curb (every other block), a bounce bloom."""
     if (a + X0, c + Z0) in bloomcells:
         return True
-    return bool(area[a, c] >= 0 and not paved[a, c] and edged[a, c] == 1 and pathd[a, c] > 2 and (a + X0 + c + Z0) % 2 == 0)
+    return bool(area[a, c] >= 0 and not paved[a, c] and not rough[a, c] and edged[a, c] == 1 and pathd[a, c] > 2 and (a + X0 + c + Z0) % 2 == 0)
 
 
 bloomcells = set()
@@ -554,9 +680,15 @@ def walkable(k, start):
     q = deque([start])
     while q:
         x, z = q.popleft()
-        y = wtop(*G(x, z))
+        y = BRIDGE[(x, z)] if (x, z) in BRIDGE else wtop(*G(x, z))
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             a, c = G(x + dx, z + dz)
+            b = BRIDGE.get((x + dx, z + dz))
+            if b is not None:
+                if (x + dx, z + dz) not in seen and -3 <= b - y <= 1:
+                    seen.add((x + dx, z + dz))
+                    q.append((x + dx, z + dz))
+                continue
             if area[a, c] != k or (x + dx, z + dz) in seen or (x + dx, z + dz) in blocked or pond[a, c] or terr[a, c] \
                     or (towered[a, c] and not paved[a, c]) or wblocked(a, c):
                 continue
@@ -699,13 +831,17 @@ for k in range(4):
             taken.append((p[0], p[1], 3))
             got += 1
     assert got >= (2 if k < 3 else 1), f'only {got} spawn spots in {NAMES[k]}'
+# and one on the isle where the isles' pipes turn west: the Sloomber's knoll is a tile of its own whose spot is too near
+# its south rim, so that rim needs one 16-48 off (the test's coverage, MAX_UNCOVERED_PERCENT)
+assert area[G(-285, -187)] == 1 and rough[G(-285, -187)]
+POINTS.append(('anchor_north', -285, int(top[G(-285, -187)]), -187, 0))
 
 bad = 0
 for k in range(4):
     st = next((x, z) for nm, x, y, z, e in POINTS if nm == FIRST[k])
     seen = walkable(k, st)
     for nm, x, y, z, e in POINTS:
-        if area[G(x, z)] != k or nm.startswith(('pond', 'ledge', 'boulder')):
+        if area[G(x, z)] != k or nm.startswith(('pond', 'ledge', 'boulder', 'isle', 'pipe')):
             continue
         targets = [(x, z)] if not nm.startswith('pod') else [(x + dx, z + dz) for dx, dz in DIRS]
         if nm.startswith('bloom'):
@@ -714,10 +850,15 @@ for k in range(4):
             print('NOT WALKABLE', NAMES[k], nm, x, z)
             bad += 1
     print(NAMES[k], 'walkable', len(seen), 'of', int((area == k).sum()))
+back = walkable(1, (SL_X, SL_Z - 4))
+nd = next((x, z) for nm, x, y, z, e in POINTS if nm == FIRST[1])
+if nd not in back:
+    print('NOT WALKABLE back from the Sloomber to', FIRST[1])
+    bad += 1
 assert bad == 0
 
 # ---------------------------------------------------------------- out
-flags = paved.astype(np.uint8) | (pond.astype(np.uint8) << 1) | (terr.astype(np.uint8) << 2)
+flags = paved.astype(np.uint8) | (pond.astype(np.uint8) << 1) | (terr.astype(np.uint8) << 2) | (rough.astype(np.uint8) << 3)
 cols = np.argwhere(area >= 0)
 out = bytearray(struct.pack('>ii', 0x44524731, len(cols)))
 for a, c in cols:

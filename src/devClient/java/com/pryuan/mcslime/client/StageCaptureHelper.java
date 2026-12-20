@@ -8739,8 +8739,10 @@ public final class StageCaptureHelper {
                 lookAt(-296.5, 108, -186.5, -312.5, 106, -197.5),     // walking in along the north path (SR2 gBFserwA_E0 0:40)
                 lookAt(-312.5, 123, -180.5, -312.5, 106, -197.5),     // from above: the dais rings on the ground
                 lookAt(-303.5, 108.62, -197.5, -312.5, 108, -196.5),  // close: the Gordo over its hidden pad
-                lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5)};       // Dream Land central: the north door's puzzle court
-        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
+                lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5),        // Dream Land central: the north door's puzzle court
+                lookAt(-283.5, 113, -155.5, -288.5, 106, -190.5),     // the isles and their pipes from the junction (SR2 gBFserwA_E0 0:20)
+                lookAt(-262.5, 118, -176.5, -300.5, 104, -192.5)};    // the isles from the east, the meadow behind
+        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate", "sd_isles", "sd_isles_east"};
     }
 
     /**

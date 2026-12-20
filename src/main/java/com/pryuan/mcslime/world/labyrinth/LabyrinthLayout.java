@@ -915,8 +915,10 @@ public final class LabyrinthLayout {
             // arrival cave by its lava
             new ShadowCollector("lava_heart_module", "ValleyEntrance / HeartModule", 304, 71, 210, Dir.WEST, 25,
                     "item:mcslime:heart_module_4_blueprint*1", 0, false, true),
-            // Dreamland_C's Regen Module (Regenerator I; wiki: "at the very end of Dreamland"): Dream Land's north end
-            new ShadowCollector("dream_regenerator", "Dreamland_C / Regenerator", -277, 100, -243, Dir.SOUTH, 30,
+            // Dreamland_C's Regen Module (Regenerator I): SR2 has it in cellGardenWing_WindFarm_Temple, (-102, 201, -552),
+            // ours (-392, 135, -180) over the wind farm's high ground; on that ground's nearest level spot, facing the way
+            // in (user 2026-12-20: it stood alone off the ground at the old north end)
+            new ShadowCollector("dream_regenerator", "Dreamland_C / Regenerator", -378, 125, -165, Dir.EAST, 30,
                     "item:mcslime:regenerator_1_blueprint*1", 0, false, true));
 
     /**
@@ -2912,6 +2914,20 @@ public final class LabyrinthLayout {
         mech(o[0], y, o[1], MechKind.ORB, Dir.NORTH, gate);
     }
 
+    /**
+     * SR2's beam courts (user 2026-12-20): each piece of the puzzle stands on a round pedestal a block over the court, so
+     * the pedestals in a row show the player where a projector goes; {@code y} is the pedestals' top. Radius 1.9: a
+     * 3 x 3 with its corners rounded off, pale stone with a calcite heart.
+     */
+    private void beamPedestals(int y, int[]... pts) {
+        // spread out (user 2026-12-20: 「投射器的位置可以分開一點」): every beam 6 or more long
+        for (int[] q : pts)   // forced: the ground's open air over its paving is laid after this
+            for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+                double r = Math.hypot(a, b);
+                if (r <= 1.9) force(q[0] + a, y, q[1] + b, r < 0.5 ? Mat.CALCITE : Mat.PALE);
+            }
+    }
+
     static Dir toward(int[] a, int[] b) {
         int dx = Integer.signum(b[0] - a[0]), dz = Integer.signum(b[1] - a[1]);
         if (dx != 0 && dz != 0) throw new IllegalArgumentException("beam segment not straight");
@@ -3687,7 +3703,7 @@ public final class LabyrinthLayout {
         });
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             mechs.add(new Mech(cx + dx, F - 1, cz + dz, MechKind.RETURN_PAD, Dir.NORTH, SLOOMBER_GORDO_FLAG, 0, null, dx + "," + dz + "|" + SLOOMBER_RETURN_PAD));
-        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.NORTH, SLOOMBER_GORDO_FLAG, 0, null, "sloomber"));
+        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.SOUTH, SLOOMBER_GORDO_FLAG, 0, null, "sloomber"));   // facing the way in from the isles (user: 「注意sloomber gordo轉向」)
     }
 
     /**
@@ -6097,14 +6113,18 @@ public final class LabyrinthLayout {
         Frame bn = new Frame(-242, -50, Dir.NORTH);
         bridge("bridge_dream_north", D, bn, 12, nY, nY);
         gateWall("dream_north_door", D, bn, 4, nY, false, 3, MechKind.PLORT_DOOR, DREAM_NORTH_GATE, 0);
-        beamPuzzle(DREAM_NORTH_GATE, nY + 1, new int[]{-251, -33}, new int[]{-251, -48}, new int[]{-233, -48},
-                new int[]{-233, -42}, new int[]{-236, -42}, new int[]{-236, -33});
+        beamPedestals(nY + 1, new int[]{-251, -33}, new int[]{-251, -46}, new int[]{-238, -46},
+                new int[]{-238, -39}, new int[]{-245, -39}, new int[]{-245, -33});
+        beamPuzzle(DREAM_NORTH_GATE, nY + 2, new int[]{-251, -33}, new int[]{-251, -46}, new int[]{-238, -46},
+                new int[]{-238, -39}, new int[]{-245, -39}, new int[]{-245, -33});
         // the west door: SR2's SkyBridges_LighthouseGate
         Frame bw = new Frame(-259, 3, Dir.WEST);
         bridge("bridge_dream_west", D, bw, 12, wY, wY);
         gateWall("dream_west_door", D, bw, 4, wY, false, 3, MechKind.PLORT_DOOR, DREAM_WEST_GATE, 0);
-        beamPuzzle(DREAM_WEST_GATE, wY + 1, new int[]{-241, 5}, new int[]{-257, 5}, new int[]{-257, -11},
-                new int[]{-242, -11}, new int[]{-242, -8}, new int[]{-240, -8});
+        beamPedestals(wY + 1, new int[]{-241, 5}, new int[]{-255, 5}, new int[]{-255, -10},
+                new int[]{-246, -10}, new int[]{-246, -3}, new int[]{-252, -3});
+        beamPuzzle(DREAM_WEST_GATE, wY + 2, new int[]{-241, 5}, new int[]{-255, 5}, new int[]{-255, -10},
+                new int[]{-246, -10}, new int[]{-246, -3}, new int[]{-252, -3});
         // 6: the Shadow plort door into SR2's TheMaze_Secret (labyDoorShadow_bronze, moved 21 east to stand between two
         // towers), then the shortcut bridge and a corridor back down to the Waterworks hub
         Frame bs = new Frame(-322, 60, Dir.SOUTH);
@@ -6234,8 +6254,13 @@ public final class LabyrinthLayout {
             int[] c = dreamGround.get(colKey(x, z));
             if (c == null) return null;
             int top = c[0], fl = c[2], pd = c[3], ed = c[4], h = y - top;
-            boolean paved = (fl & 1) != 0, pond = (fl & 2) != 0, terrace = (fl & 4) != 0;
+            boolean paved = (fl & 1) != 0, pond = (fl & 2) != 0, terrace = (fl & 4) != 0, rough = (fl & 8) != 0;
             if (h > 0) {
+                if (rough && !paved) {   // an isle: no curb, grass and flowers to its ragged edge
+                    if (h != 1) return null;
+                    double ph = hash(x, 8, z);
+                    return ph < 0.42 ? p.plant() : ph < 0.5 ? Mat.PURPLE_FLOWER : null;
+                }
                 if (terrace && h <= LEDGE_TOP) return h == LEDGE_TOP ? p.ground() : h == 1 ? p.trim() : h >= LEDGE_TOP - 2 ? Mat.SOIL : p.wall();
                 if (dreamBlooms.contains(colKey(x, z))) return h == 1 ? Mat.BOUNCE : null;
                 if (paved) return h <= 4 ? Mat.AIR : null;   // the way stays open, through a tower's foot too
@@ -6257,16 +6282,21 @@ public final class LabyrinthLayout {
             if (depth == 0) {
                 if (paved) return hash(x >> 1, 7, z >> 1) < 0.2 ? p.floorAlt() : p.floor();
                 if (terrace) return Mat.SOIL;
-                return hash(x, 0, z) < 0.35 ? p.groundAlt() : p.ground();
+                // light and shade on the grass (user 2026-12-20: 「做外面的地形的時候，也記得加上光影變化」): patches
+                // of the second tone, not salt and pepper
+                return noise2(x / 5.0, z / 5.0, 98) + 0.25 * (hash(x, 0, z) - 0.5) < 0.42 ? p.groundAlt() : p.ground();
             }
             // the keel: shallow at the edge, deeper toward the middle, its underside lumpy
             double keel = Math.max(c[5], 3 + Math.min(ed, 14) * 1.6 + 5 * (noise2(x / 7.0, z / 7.0, 83) - 0.5));
+            if (rough)   // an isle's underside: ragged, deepest under its middle, with a hanging spur here and there
+                keel = Math.max(c[5], 2 + 6.6 * Math.sqrt(Math.min(ed, 10)) + 7 * (noise2(x / 3.0, z / 3.0, 87) - 0.5)
+                        + (hash(x, 88, z) < 0.14 ? 3 + 5 * hash(x, 89, z) : 0));
             if (depth > keel) return null;
             if (depth > keel - 1 && hash(x, 85, z) < 0.06) return p.light();
             if (paved) return depth == 1 ? Mat.BRICK : depth < 3 ? p.wall() : p.wallBack();
             if (!pond && depth < 2.5 + 1.5 * noise2(x / 3.0, z / 3.0, 63)) return Mat.SOIL;
-            if (ed == 1 && Math.floorMod(y, 7) == 3) return p.band();
-            return depth < 4 ? p.wall() : p.wallBack();
+            if (ed == 1 && !rough && Math.floorMod(y, 7) == 3) return p.band();
+            return depth < 4 + 3 * noise2(x / 4.0, y / 3.0 + z / 4.0, 99) ? p.wall() : p.wallBack();
         });
         // the round boulders behind the Sloomber's dais (SR2 footage gBFserwA_E0): steep sides, a rounded top, sunk 2
         for (int[] b : dreamPoints.getOrDefault("boulder", List.of())) {
@@ -6279,6 +6309,29 @@ public final class LabyrinthLayout {
                 if (y > top) return null;
                 return y == top ? p.floor() : Math.floorMod(y + (x + z) / 3, 5) == 0 ? p.band() : p.wall();
             });
+        }
+        // the pipes laid across the gaps between the isles on the way to the Sloomber (user 2026-12-20, SR2 gBFserwA_E0):
+        // walked on, so each sits one into the isle it leaves, its top that isle's floor
+        for (int[] q : dreamPoints.getOrDefault("pipe", List.of())) {
+            PipeRun r = new PipeRun(q[0], q[1], q[2], q[3] > 0 ? 0 : 2, Math.abs(q[3]));
+            pipes.add(r);
+            // each end runs straight into a block of the isle's rock standing a block over the pipe, so no open end or
+            // cap stands out over a landing (user 2026-12-20: 「水管…漏在外面」, 「直接插進去方塊裡面…後面那塊可以再高一點」):
+            // 2 deep and a block wider than the pipe each side: the slice at the end from under the pipe to its top (the
+            // landing is level with it), its sides one higher, so the walk goes on level between them; the slice past it
+            // a block lower all through, as the landing steps down
+            Map<Long, Mat> plug = new HashMap<>();
+            int[] lo = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, hi = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+            for (int i : new int[]{-2, -1, r.len(), r.len() + 1})
+                for (int a = -1; a < 3; a++) for (int b = -1; b < 3; b++) {
+                    boolean side = a < 0 || a > 1, outer = i == -2 || i == r.len() + 1;
+                    int cap = (outer ? 0 : 1) + (side ? 1 : 0);
+                    if (b > cap) continue;
+                    int[] c = r.axis() == 0 ? r.at(i, b, a) : r.at(i, a, b);   // along x the cross axes are (y, z)
+                    plug.put(posKey(c[0], c[1], c[2]), b == cap ? p.floor() : Math.floorMod(b + i, 4) == 0 ? p.band() : p.wall());
+                    for (int k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], c[k]); hi[k] = Math.max(hi[k], c[k]); }
+                }
+            add(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], (x, y, z) -> plug.get(posKey(x, y, z)));
         }
         // spawn spots, picked by the script where the part can be walked to
         for (String a : DREAM_AREAS)
@@ -6386,8 +6439,15 @@ public final class LabyrinthLayout {
     }
 
     static final Dir[] DREAM_MILL_FACINGS = {Dir.EAST, Dir.SOUTH, Dir.WEST, Dir.NORTH};
+    /** How much higher the windmill towers stand than SR2's shrink gives (user 2026-12-20: a hill in front of one). */
+    static final int DREAM_MILL_RAISE = 12;
+    /** The middle of the Dream ground (x, z): the windmills face it. */
+    private final double[] dreamCentre = new double[2];
 
     private void dreamSkyline() {
+        long n = 0;
+        for (long k : dreamGround.keySet()) { dreamCentre[0] += (int) (k >> 32); dreamCentre[1] += (int) k; n++; }
+        if (n > 0) { dreamCentre[0] /= n; dreamCentre[1] /= n; }
         for (int[] row : DREAM_TOWERS) {
             int[] t = dreamTowerShrunk(row);
             int cx = t[0], cz = t[1];
@@ -6407,19 +6467,38 @@ public final class LabyrinthLayout {
             (clash ? dreamTowersLeftOut : dreamTowersBuilt).add(t);
         }
         for (int[] t : dreamTowersBuilt) {
-            int cx = t[0], cz = t[1], top = t[5], e = t[2] + 5;
-            if (t[6] == 1) {   // the rotor turns to whichever side its blades sweep clear of the other towers
-                int hubY = top + dreamCapHeight(t[4]) / 2;
+            int cx = t[0], cz = t[1], e = t[2] + 5;
+            if (t[6] == 1) {
+                // the rotor faces into the island (user 2026-12-20: 「兩個風車應該都要朝向內部」), the tower raised so it
+                // turns over what stands in front of it (「風車前面剛好擋了一座山…要再高一點」); only if no height
+                // frees that side does it turn to another
                 double reach = 2.875 * DREAM_MILL_SCALE;
-                for (int f = 0; f < 4; f++) {
-                    t[7] = f;
-                    if (dreamSweepClear(t, hubY, reach)) break;
+                double ix = dreamCentre[0] - cx, iz = dreamCentre[1] - cz;
+                int in = 0;
+                for (int f = 1; f < 4; f++) {
+                    Dir d = DREAM_MILL_FACINGS[f], b = DREAM_MILL_FACINGS[in];
+                    if (d.dx * ix + d.dz * iz > b.dx * ix + b.dz * iz) in = f;
                 }
+                t[7] = in;
+                t[5] = Math.min(t[5] + DREAM_MILL_RAISE, HEIGHT - t[4] - 12);
+                while (!dreamSweepClear(t, t[5] + dreamCapHeight(t[4]) / 2, reach) && t[5] + 3 <= HEIGHT - t[4] - 12) t[5] += 3;
+                if (!dreamSweepClear(t, t[5] + dreamCapHeight(t[4]) / 2, reach))
+                    for (int f = 0; f < 4; f++) {
+                        t[7] = f;
+                        if (dreamSweepClear(t, t[5] + dreamCapHeight(t[4]) / 2, reach)) break;
+                    }
+                int hubY = t[5] + dreamCapHeight(t[4]) / 2;
                 Dir d = DREAM_MILL_FACINGS[t[7]];
                 windmillHubs.add(new WindmillHub(cx + (t[4] + 2) * d.dx, hubY, cz + (t[4] + 2) * d.dz, d, DREAM_MILL_SCALE, reach));
             }
+            int top = t[5];
             boolean plinth = t[6] == DREAM_PLINTH;
+            // a tower with no ground under it stands on a floating isle, not on a bare shaft down into the clouds
+            // (user 2026-12-20: 「減少那種單獨垂直的生成 上方有建築就加浮島」)
+            boolean afloat = !plinth && dreamTop(cx, cz) == Integer.MIN_VALUE;
+            int yb = afloat ? dreamTowerIsle(cx, cz, t[3] + 5, DREAM_FOOT_TOP + 1 + (int) (hash(cx, 91, cz) * 7)) : 0;
             add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> {
+                if (afloat && y < yb - 4) return null;   // its foot sunk a few blocks into the isle's rock
                 if (plinth) {   // cut at the floor; off the ground no lip or band standing out past the drum
                     int g = dreamTop(x, z);
                     if (g != Integer.MIN_VALUE ? y > g : y >= top - 1 && Math.hypot(x - cx, z - cz) > t[4]) return null;
@@ -6427,6 +6506,72 @@ public final class LabyrinthLayout {
                 return dreamTowerCell(x - cx, y, z - cz, t);
             });
         }
+    }
+
+    private final List<int[]> dreamTowerIsles = new ArrayList<>();
+    private final java.util.Map<Long, Integer> dreamTowerIsleCols = new HashMap<>();
+    /** The isles the floating towers stand on: centre x, top y, z, radius. */
+    public List<int[]> dreamTowerIsles() { return Collections.unmodifiableList(dreamTowerIsles); }
+
+    /**
+     * The isle a tower off the ground stands on: a ragged outline about radius {@code R}, a grassy top a little domed at
+     * {@code yb}, and a rock underside tapering to a point a little over R under it, darker deeper down, with a spur or
+     * two hanging from it. Only where there is no ground of the island's own.
+     */
+    private int dreamTowerIsle(int cx, int cz, int R, int yb) {
+        Integer shared = dreamTowerIsleCols.get(colKey(cx, cz));
+        if (shared != null) {   // its foot on another tower's isle: the two stand on one
+            dreamTowerIsles.add(new int[]{cx, shared, cz, R});
+            return shared;
+        }
+        ZonePalette p = ZonePalette.of(LabyrinthZone.DREAM);
+        double f = hash(cx, 92, cz) * 6.283;
+        int D = (int) Math.round(R * 1.15) + 3;
+        dreamTowerIsles.add(new int[]{cx, yb, cz, R});
+        // its columns: inside the ragged outline, deep enough to hold a plant, not another isle's or the ground's, and
+        // joined side to side to its middle (nothing on its rim hangs apart)
+        java.util.Map<Long, double[]> cols = new HashMap<>();
+        for (int x = cx - R - 3; x <= cx + R + 3; x++) for (int z = cz - R - 3; z <= cz + R + 3; z++) {
+            if (dreamTop(x, z) != Integer.MIN_VALUE || dreamTowerIsleCols.containsKey(colKey(x, z))) continue;
+            int dx = x - cx, dz = z - cz;
+            double th = Math.atan2(dz, dx);
+            double rr = R + 1.6 * Math.sin(2 * th + f) + 0.9 * Math.sin(3 * th + 2 * f) + 1.2 * (noise2(x / 3.0, z / 3.0, 93) - 0.5);
+            double r = Math.hypot(dx, dz);
+            if (r > rr) continue;
+            double u = r / rr;
+            double keel = 1.5 + D * Math.pow(1 - u, 0.6) + 5 * (noise2(x / 3.0, z / 3.0, 95) - 0.5)
+                    + (hash(x, 96, z) < 0.1 ? 2 + 4 * hash(x, 97, z) : 0);
+            if (keel >= 1) cols.put(colKey(x, z), new double[]{u, keel});
+        }
+        java.util.Set<Long> joined = new HashSet<>();
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        if (cols.containsKey(colKey(cx, cz))) { joined.add(colKey(cx, cz)); q.add(new int[]{cx, cz}); }
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                long k = colKey(c[0] + o[0], c[1] + o[1]);
+                if (cols.containsKey(k) && joined.add(k)) q.add(new int[]{c[0] + o[0], c[1] + o[1]});
+            }
+        }
+        for (long k : joined) dreamTowerIsleCols.put(k, yb);
+        add(cx - R - 3, yb - D - 8, cz - R - 3, cx + R + 3, yb + 3, cz + R + 3, (x, y, z) -> {
+            long k = colKey(x, z);
+            if (!joined.contains(k)) return null;
+            double u = cols.get(k)[0], keel = cols.get(k)[1];
+            int topH = yb + (int) Math.round(1.4 * (1 - u * u) + 1.4 * (noise2(x / 4.0, z / 4.0, 94) - 0.5));
+            if (y == topH + 1) {
+                double ph = hash(x, 8, z);
+                return ph < 0.4 ? p.plant() : ph < 0.47 ? Mat.PURPLE_FLOWER : null;
+            }
+            if (y > topH) return null;
+            int depth = topH - y;
+            if (depth > keel) return null;
+            if (depth == 0) return noise2(x / 5.0, z / 5.0, 98) < 0.42 ? p.groundAlt() : p.ground();
+            if (depth < 2.5 + 1.5 * noise2(x / 3.0, z / 3.0, 63)) return Mat.SOIL;
+            if (depth > keel - 1 && hash(x, 85, z) < 0.05) return p.light();
+            return depth < keel * 0.45 + 2 * (noise2(x / 4.0, y / 4.0, 99) - 0.5) ? p.wall() : p.wallBack();
+        });
+        return yb;
     }
 
     /** Crown 4: a low round building of SR2's whose roof is the walkway, cut off flat at the floor. */

@@ -47,6 +47,8 @@ class LabyrinthLayoutTest {
     /** Mechanism cells (doors, statues, devices): passable once solved, solid before. */
     static Set<Long> mechCells;
     static Set<Long> reachLava, reachWater;
+    /** The Dream Land's walked-on pipes (the isles on the way to the Sloomber): solid, and stood on. */
+    static Set<Long> dreamPipeCells = new HashSet<>();
 
     static final int X_MIN = -490, X_MAX = 450, Z_MIN = -360, Z_MAX = 490;
 
@@ -56,6 +58,13 @@ class LabyrinthLayoutTest {
         s = new LabyrinthLayout.Sampler(layout);
         mechCells = new HashSet<>();
         for (Mech m : layout.mechs()) mechCells.addAll(cellsOf(m));
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (r.core() || LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.DREAM) continue;
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] c = r.at(i, a, b);
+                dreamPipeCells.add(key(c[0], c[1], c[2]));
+            }
+        }
         reachLava = walk(LabyrinthLayout.LAVA_ENTRY, false);
         reachWater = walk(LabyrinthLayout.WATER_ENTRY, false);
     }
@@ -80,7 +89,7 @@ class LabyrinthLayoutTest {
 
     /** {@code closed}: the mechanism cells still shut. */
     static boolean passAt(int x, int y, int z, Set<Long> closed) {
-        if (closed.contains(key(x, y, z))) return false;
+        if (closed.contains(key(x, y, z)) || dreamPipeCells.contains(key(x, y, z))) return false;
         return pass(s.at(x, y, z));
     }
 
@@ -88,7 +97,8 @@ class LabyrinthLayoutTest {
 
     static boolean standable(int x, int y, int z, Set<Long> closed) {
         Mat below = s.at(x, y - 1, z);
-        return below != null && below.supports() && passAt(x, y, z, closed) && passAt(x, y + 1, z, closed);
+        boolean onPipe = dreamPipeCells.contains(key(x, y - 1, z));
+        return (onPipe || below != null && below.supports()) && passAt(x, y, z, closed) && passAt(x, y + 1, z, closed);
     }
 
     static long key(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
@@ -305,6 +315,10 @@ class LabyrinthLayoutTest {
         }
         int[] c = LabyrinthLayout.SLOOMBER_PAD;
         assertTrue(reached(open, new int[]{c[0], c[1] + 1, c[2] - 4}), "from the Sky landing a walk reaches the Sloomber's dais");
+        // and back: the isles' pipes step down a block at a time, so nothing on the way there is too high to climb
+        // back (coordinator 2026-12-20: a player who walks to the Sloomber must not be stuck there)
+        Set<Long> back = walk(new int[]{c[0], c[1] + 1, c[2] - 4}, fence);
+        assertTrue(reached(back, new int[]{-165, LabyrinthZone.DREAM.floor + 1, 20}), "from the Sloomber's dais a walk gets back to the Sky landing");
         for (String room : List.of("dream_central", "dream_north", "dream_west", "dream_secret"))
             assertTrue(reached(open, anchorIn(room)), "from the Sky landing a walk reaches " + room);
     }
@@ -1358,8 +1372,12 @@ class LabyrinthLayoutTest {
                  "SR2's towers stand: " + layout.dreamTowersBuilt().size() + " of " + LabyrinthLayout.DREAM_TOWERS.length);
         for (int[] t : layout.dreamTowersBuilt()) {
             assertTrue(t[5] + t[4] + 8 < LabyrinthLayout.HEIGHT, "under the world's top: " + java.util.Arrays.toString(t));
-            for (int y = LabyrinthLayout.WALL_FOOT; y <= t[5]; y++)
-                assertNotNull(s.at(t[0], y, t[1]), "the tower rises whole from the cloud sea, at y " + y + ": " + java.util.Arrays.toString(t));
+            // from the cloud sea, or (user 2026-12-20: 「上方有建築就加浮島」) from the floating isle it stands on, a few
+            // blocks down into the isle's rock
+            int foot = LabyrinthLayout.WALL_FOOT;
+            for (int[] i : layout.dreamTowerIsles()) if (i[0] == t[0] && i[2] == t[1]) foot = i[1] - 3;
+            for (int y = foot; y <= t[5]; y++)
+                assertNotNull(s.at(t[0], y, t[1]), "the tower rises whole from the cloud sea or its isle, at y " + y + ": " + java.util.Arrays.toString(t));
             if (t[6] == 1) mills++;
         }
         var hubs = layout.windmillHubs().stream().filter(h -> h.scale() == LabyrinthLayout.DREAM_MILL_SCALE).toList();
