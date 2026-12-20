@@ -1316,7 +1316,10 @@ class LabyrinthLayoutTest {
         int mills = 0;
         assertTrue(layout.dreamRockBlocks() > 200_000, "SR2's rock spires stand round the towers: " + layout.dreamRockBlocks());
         System.out.println("Dreamland towers left out (in an island or bridge): " + layout.dreamTowersLeftOut().stream().map(java.util.Arrays::toString).toList());
-        assertTrue(layout.dreamTowersBuilt().size() >= 8,   // the rest wait for the islands re-laid on SR2's floors
+        // TODO(dreamland re-lay, temporary since 2026-12-20): only 8 while the old three islands still stand in the way;
+        // when the platforms are re-laid on SR2's floors (scripts/sr2/dreamland_walkways.py) put this back to all 39
+        // (LabyrinthLayout.DREAM_TOWERS.length) and drop dreamTowersLeftOut
+        assertTrue(layout.dreamTowersBuilt().size() >= 8,
                  "most of SR2's towers stand: " + layout.dreamTowersBuilt().size());
         for (int[] t : layout.dreamTowersBuilt()) {
             assertTrue(t[5] + t[4] + 8 < LabyrinthLayout.HEIGHT, "under the world's top: " + java.util.Arrays.toString(t));
