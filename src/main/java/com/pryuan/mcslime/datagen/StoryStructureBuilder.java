@@ -1082,8 +1082,12 @@ public final class StoryStructureBuilder implements DataProvider {
      * SsRiftRouteData holds the cave as blocks (SR2 -z is template +x; 0.35 across, 0.5 up). A round hole under the
      * Gordo (sealed till it bursts) drops down a stone shaft hung with blue leaves into a pool on the pit's floor (a
      * double lamp post, two treasure pods); a ramp climbs to the higher cave, a short corridor runs on into the beam
-     * hall (sand underfoot), the beam door stands in a wall of rock across the hall, and past it the fallen wall slabs
-     * climb over the deep pit to the gate's platform. Template cells below; the template is SS_RIFT_SX x SS_RIFT_SZ.
+     * hall, the beam door stands in a wall of rock across the hall, and past it the fallen wall slabs climb over the
+     * deep pit, their last stretch running straight into the gate's arch (user 2026-12-20: the portal faces the way in).
+     * The cave is de-noised (no floating chips, lone stubs or pockets); the beam hall's floor is sunk three, the way in,
+     * the door's landing and the puzzle's pieces on flat daises with stairs; SR2's dressing throughout (capsule lamps in
+     * the walls, stone courses, fallen blocks, pillars, lamp blooms and crystals, pink glow vines, purple mushrooms,
+     * floating stones and star shards over the pit, the hall and the gate). Template cells below; the template is SS_RIFT_SX x SS_RIFT_SZ.
      */
     static final int SS_RIFT_SX = SsRiftRouteData.SX, SS_RIFT_SZ = SsRiftRouteData.SZ;
     static final int SS_PIT_FLOOR = 8, SS_HALL_FLOOR = 16, SS_GATE_FLOOR = 21;
@@ -1201,8 +1205,38 @@ public final class StoryStructureBuilder implements DataProvider {
         // stones standing proud of the face, here and there
         for (int i = 0; i < 6; i++) {
             int row = 2 + r.nextInt(4), x0 = r.nextInt(n - 10);
+            if (row * 6 + 2 <= 20 && x0 + 10 >= 9 && x0 + 1 <= 23) continue;   // not across the crack
             for (int x = x0 + 1; x < x0 + 11; x++) for (int y = row * 6 + 2; y <= row * 6 + 5; y++)
                 g.set(x, y, wz - 1, y == row * 6 + 5 ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone");
+        }
+
+        // the white crack (user 2026-12-20: kept, with no use: it opens on nothing and nothing opens it): fourteen
+        // blocks tall, up to four wide, narrow at the foot and the top, wandering side to side with a ragged lip. Its
+        // first block is open; behind it glowing seal stones fill it three deep, above the Gordo's feet, where its
+        // burst never reaches (RiftWallBurst blows out only the seal under it). Dark rock lines it, seams edge its lip.
+        final int cy0 = 6, cy1 = 19;
+        for (int y = cy0; y <= cy1; y++) {
+            double t = (y - cy0 + 0.5) / (cy1 - cy0 + 1);
+            double cx = 16.0 + 0.7 * Math.sin(y * 0.9 + 0.4) + 0.35 * Math.sin(y * 2.3);
+            double hw = 0.5 + 1.75 * Math.pow(Math.sin(Math.PI * t), 0.6) + 0.3 * Math.sin(y * 1.7 + 1.0);
+            for (int x = 10; x <= 22; x++) for (int z = wz; z <= wz + 3; z++) {
+                double lip = z == wz ? 0.45 * Math.sin(y * 2.9 + (x < cx ? 0.0 : 2.2)) + 0.2 : 0.0;   // the ragged lip
+                if (Math.abs(x + 0.5 - cx) <= hw + lip - 0.3 * (z - wz)) g.set(x, y, z, z == wz ? "minecraft:cave_air" : "mcslime:ss_rift_seal");
+            }
+        }
+        for (int x = 8; x <= 24; x++) for (int y = cy0 - 1; y <= cy1 + 1; y++) for (int z = wz; z <= wz + 4; z++) {
+            if (isCrack(g, x, y, z)) continue;
+            boolean nextToCrack = false;
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, -1}})
+                if (isCrack(g, x + d[0], y + d[1], z + d[2])) nextToCrack = true;
+            if (nextToCrack) g.set(x, y, z, z == wz ? "mcslime:ss_ruin_seam" : "mcslime:ss_cave_rock");
+        }
+        int lipShrooms = 0;   // a few pink glow shrooms on the ledges of its open lip
+        for (int y = cy0 + 3; y <= cy1 - 1 && lipShrooms < 3; y += 3) for (int x = 12; x <= 20; x++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, wz)) || isCrack(g, x, y - 1, wz)) continue;
+            g.set(x, y, wz, "mcslime:starlight_glow_shroom_pink");
+            lipShrooms++;
+            break;
         }
 
         String starBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH;

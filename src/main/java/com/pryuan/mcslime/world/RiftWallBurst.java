@@ -15,13 +15,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SR2's Flutter Gordo: when it bursts, the wall behind it blows open and shows the hidden room with the portal to
- * the Grey Labyrinth. Called when any Gordo pops: every Rift Seal Stone near it is blown out with an explosion's
- * flash, dust and boom (a few dozen blocks, once).
+ * SR2's Flutter Gordo: when it bursts, the seal it sits on blows out and opens the shaft down to SR2's way to the
+ * portal to the Grey Labyrinth. Called when any Gordo pops: every Rift Seal Stone under it is blown out with an
+ * explosion's flash, dust and boom (a few dozen blocks, once).
  */
 public final class RiftWallBurst {
-    /** How far from the Gordo the seal is looked for (it stands right behind the Gordo). */
-    private static final int REACH_XZ = 14, REACH_DOWN = 4, REACH_UP = 16;
+    /**
+     * How far from the Gordo the seal is looked for: the seal under it, never at or above its feet (the white crack in
+     * the wall behind it is the same stone, kept as the wall's look only: user 2026-12-20).
+     */
+    private static final int REACH_XZ = 14, REACH_DOWN = 4, REACH_UP = -1;
 
     private RiftWallBurst() {}
 

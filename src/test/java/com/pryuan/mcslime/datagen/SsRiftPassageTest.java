@@ -77,7 +77,17 @@ class SsRiftPassageTest {
         // the seal under the Gordo: within RiftWallBurst's reach (4 down from the Gordo's feet), round the hole
         List<int[]> seal = g.cellsOf("mcslime:ss_rift_seal");
         assertTrue(!seal.isEmpty(), "no seal under the Gordo");
-        for (int[] c : seal) assertTrue(c[1] >= D + 2 && c[1] <= D + 5 && Math.hypot(c[0] + 0.5 - 16, c[2] + 0.5 - 20.5) < 2, "seal out of place at " + c[0] + "," + c[1] + "," + c[2]);
+        // the rest is the white crack in the wall behind (user 2026-12-20: kept, no use): at or above the Gordo's feet,
+        // out of the burst's reach, and walled in behind its one-deep open lip
+        int feet = (int) Math.floor(StoryStructureBuilder.RIFT_GORDO_Y) + D, wz = StoryStructureBuilder.RIFT_WALL_Z;
+        for (int[] c : seal) {
+            boolean underGordo = c[1] >= D + 2 && c[1] < feet && Math.hypot(c[0] + 0.5 - 16, c[2] + 0.5 - 20.5) < 2;
+            boolean inCrack = c[1] >= feet && c[2] > wz && c[2] <= wz + 3;
+            assertTrue(underGordo || inCrack, "seal out of place at " + c[0] + "," + c[1] + "," + c[2]);
+        }
+        assertTrue(seal.stream().anyMatch(c -> c[1] >= feet), "the white crack is gone from the wall");
+        for (int x = 0; x < g.sx(); x++) for (int y = feet; y < g.sy(); y++)   // nothing open behind the crack
+            assertTrue(!passable(g.idAt(x, y, wz + 4)) || g.idAt(x, y, wz + 4) == null, "the crack opens on something at " + x + "," + y);
         // under it, the shaft is open straight down into the pool
         for (int y = D + 1; y >= StoryStructureBuilder.SS_PIT_FLOOR; y--)
             assertTrue(passable(g.idAt(16, y, 20)) && !String.valueOf(g.idAt(16, y, 20)).startsWith("minecraft:water"), "the shaft is blocked at y " + y);
