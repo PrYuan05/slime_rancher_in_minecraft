@@ -2953,6 +2953,10 @@ public final class LabyrinthLayout {
     private void sky() {
         LabyrinthZone S = LabyrinthZone.SKY;
         int F = 80;
+        // user 2026-12-21 「把 grey labyrinth 完整的復刻」: SR2's whole Impossible Sky (Hub, Hub_B, Hub_C, Hub_Vista) as
+        // voxels first, its OcclusionTrigger on the plaza; the plaza, bridges and mechanisms below are laid over it, so
+        // the ways between the zones stay where they were (scripts/sr2/sr2_area_model.py, sr2_sky_model.bin.gz)
+        sr2Sky = sr2Area(S, "sky");
         islandKeep.add(new int[]{14, 10, 4});   // the cypress and the pods
         islandKeep.add(new int[]{6, 26, 3});
         islandKeep.add(new int[]{-6, 13, 3});
@@ -6151,6 +6155,33 @@ public final class LabyrinthLayout {
         dreamRocks();
     }
 
+    // ------------------------------------------------------------------ SR2 area models (scripts/sr2/sr2_area_model.py)
+
+    /**
+     * Builds an SR2 area model (user 2026-12-21: 「把 grey labyrinth 完整的復刻」) in its zone's palette: rock and brick in
+     * the labyrinth's two-tone stone (a rock's top grassed, a brick's top paved), trims in the second tone, pipes brass,
+     * water and lava as themselves, and the Main Nav floors SR2 has no mesh under as the zone's ground.
+     */
+    private SR2AreaModel sr2Area(LabyrinthZone zone, String area) {
+        SR2AreaModel m = SR2AreaModel.load(area);
+        ZonePalette p = ZonePalette.of(zone);
+        add(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, (x, y, z) -> {
+            int c = m.classAt(x, y, z);
+            if (c == 0) return null;
+            boolean top = m.classAt(x, y + 1, z) == 0;
+            return switch (c) {
+                case SR2AreaModel.ROCK -> top ? p.ground() : hash(x >> 1, y >> 1, z >> 1) < 0.3 ? p.wallBack() : p.wall();
+                case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
+                case SR2AreaModel.TRIM -> p.trim();
+                case SR2AreaModel.PIPE -> Mat.BRASS;
+                case SR2AreaModel.WATER -> p.liquid();
+                case SR2AreaModel.LAVA -> Mat.LAVA;
+                default -> top ? p.ground() : p.wall();
+            };
+        });
+        return m;
+    }
+
     // ------------------------------------------------------------------ Dreamland ground (SR2's floors)
 
     /**
@@ -6164,6 +6195,7 @@ public final class LabyrinthLayout {
     static final String DREAM_GROUND = "/data/mcslime/labyrinth/dream_ground.bin";
     static final String[] DREAM_AREAS = {"dream_central", "dream_north", "dream_west", "dream_secret"};
     private final Map<Long, int[]> dreamGround = new HashMap<>();
+    private SR2AreaModel sr2Sky;
     private final Map<String, List<int[]>> dreamPoints = new java.util.LinkedHashMap<>();
     private final Set<Long> dreamBlooms = new HashSet<>();
 
