@@ -831,10 +831,27 @@ for k in range(4):
             taken.append((p[0], p[1], 3))
             got += 1
     assert got >= (2 if k < 3 else 1), f'only {got} spawn spots in {NAMES[k]}'
-# and one on the isle where the isles' pipes turn west: the Sloomber's knoll is a tile of its own whose spot is too near
-# its south rim, so that rim needs one 16-48 off (the test's coverage, MAX_UNCOVERED_PERCENT)
-assert area[G(-285, -187)] == 1 and rough[G(-285, -187)]
-POINTS.append(('anchor_north', -285, int(top[G(-285, -187)]), -187, 0))
+# and one more on the Sloomber's meadow: the knoll's own tile spot is too near its south rim, so that rim needs one
+# 16-48 off (the test's coverage, MAX_UNCOVERED_PERCENT): the widest open meadow 17-40 from all of the rim
+RIM = [(-308, -204), (-304, -204), (-300, -200), (-300, -204)]
+best = None
+for x in range(SL_X - 20, SL_X + 21):
+    for z in range(SL_Z - 20, SL_Z + 21):
+        g = G(x, z)
+        if area[g] != 1 or towered[g] or paved[g] or rough[g] or pond[g] or (x, z) in blocked:
+            continue
+        d = [np.hypot(x - a, z - c) for a, c in RIM]
+        if min(d) < 17 or max(d) > 40 or np.hypot(x - SL_X, z - SL_Z) < 7:
+            continue
+        if any(area[G(x + a, z + c)] != 1 or towered[G(x + a, z + c)] or abs(int(top[G(x + a, z + c)]) - int(top[g])) > 0
+               for a in (-1, 0, 1) for c in (-1, 0, 1)):
+            continue
+        sc = edged[g]
+        if best is None or sc > best[0]:
+            best = (sc, x, z)
+assert best, 'no meadow spot for the Sloomber rim anchor'
+POINTS.append(('anchor_north', best[1], int(top[G(best[1], best[2])]), best[2], 0))
+print('sloomber rim anchor', best)
 
 bad = 0
 for k in range(4):

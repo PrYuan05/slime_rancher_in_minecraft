@@ -8741,8 +8741,12 @@ public final class StageCaptureHelper {
                 lookAt(-303.5, 108.62, -197.5, -312.5, 108, -196.5),  // close: the Gordo over its hidden pad
                 lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5),        // Dream Land central: the north door's puzzle court
                 lookAt(-283.5, 113, -155.5, -288.5, 106, -190.5),     // the isles and their pipes from the junction (SR2 gBFserwA_E0 0:20)
-                lookAt(-262.5, 118, -176.5, -300.5, 104, -192.5)};    // the isles from the east, the meadow behind
-        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate", "sd_isles", "sd_isles_east"};
+                lookAt(-262.5, 118, -176.5, -300.5, 104, -192.5),     // the isles from the east, the meadow behind
+                lookAt(-226.5, 114, -26.5, -244.5, 99, -42.5),        // the north beam court from above: pedestals, rolling grass
+                lookAt(-234.5, 112, 14.5, -250.5, 99, -3.5),          // the west beam court
+                lookAt(-364.5, 133, -156.5, -378.5, 126, -165.5)};    // Dreamland_C's Regenerator collector over the wind farm
+        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate", "sd_isles", "sd_isles_east",
+                "sd_court_north", "sd_court_west", "sd_regenerator"};
     }
 
     /**
