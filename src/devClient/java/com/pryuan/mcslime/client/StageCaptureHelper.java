@@ -12052,6 +12052,10 @@ public final class StageCaptureHelper {
         return m3Rift(tx, tz, seed);
     }
 
+    private static boolean ssfGrabbed;
+    /** 20 s a shot: the cave shots wait for the client to mesh the sections round them. */
+    private static final int SSF_STEP = 400;
+
     private static void tickSsFlutterRift(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -12068,7 +12072,7 @@ public final class StageCaptureHelper {
             rfrAim(server, cam[0], fy + 26, cam[1], gordo[0], fy + 8, gordo[1]);
         }
         if (t < 400) return;
-        int i = (t - 400) / SSR_STEP, local = (t - 400) % SSR_STEP;
+        int i = (t - 400) / SSF_STEP, local = (t - 400) % SSF_STEP;
         if (i >= SSF_NAMES.length) {
             if (local == 0) mc.stop();
             return;
@@ -12195,12 +12199,20 @@ public final class StageCaptureHelper {
             if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
                     pl.getFirst().level().getBlockState(pl.getFirst().blockPosition()));
         });
-        if (i == 13 && local == SSR_STEP - 22) server.execute(() -> {
+        if (i == 13 && local == SSF_STEP - 22) server.execute(() -> {
             var pl = server.getPlayerList().getPlayers();
             if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] landing dim={} pos={}", pl.getFirst().level().dimension(), pl.getFirst().blockPosition());
         });
-        if (local == (i == 12 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
+        // on the pad: before the dwell (1.5 s) sends the player on. Elsewhere the shot waits (from 7 s on, up to 19 s) for the
+        // client to finish meshing the sections round it: a section still building or fading in shows the sky through
+        // the cave's walls (12-20: the pit and ramp shots, the world itself sealed)
+        if (local == 0) ssfGrabbed = false;
+        if (!ssfGrabbed && (i == 12 ? local == 16
+                : local >= 140 && (mc.levelRenderer.hasRenderedAllSections() || local >= SSF_STEP - 20))) {
+            if (i != 12) McSlimeMod.LOGGER.info("[SsFlutter] shot {} at {} ticks, all sections built {}", SSF_NAMES[i], local, mc.levelRenderer.hasRenderedAllSections());
             grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
+            ssfGrabbed = true;
+        }
     }
 
     /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */
