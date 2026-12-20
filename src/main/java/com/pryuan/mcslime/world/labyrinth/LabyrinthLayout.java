@@ -3670,6 +3670,27 @@ public final class LabyrinthLayout {
     }
 
     /**
+     * The Sloomber Gordo's dais as SR2 has it (gBFserwA_E0, user 2026-12-20): a low round platform of mixed flagstones,
+     * 4.5 across the middle, a darker rim, one step over the purple meadow (dream_ground.bin), the return pad's 3 x 3
+     * in the middle. The same pad and Gordo mechanisms as {@link #gordoDais}.
+     */
+    private void sloomberDais(int cx, int F, int cz) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.DREAM);
+        add(cx - 5, F, cz - 5, cx + 5, F, cz + 5, (x, y, z) -> {
+            int dx = x - cx, dz = z - cz;
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 4.5) return null;
+            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) return dx == 0 && dz == 0 ? Mat.CALCITE : Mat.QUARTZ;
+            if (r > 3.6) return p.band();
+            double h = hash(x >> 1, 521, z >> 1);   // flagstones two blocks across, three greys
+            return h < 0.45 ? Mat.PALE : h < 0.8 ? p.floorAlt() : p.floor();
+        });
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            mechs.add(new Mech(cx + dx, F - 1, cz + dz, MechKind.RETURN_PAD, Dir.NORTH, SLOOMBER_GORDO_FLAG, 0, null, dx + "," + dz + "|" + SLOOMBER_RETURN_PAD));
+        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.NORTH, SLOOMBER_GORDO_FLAG, 0, null, "sloomber"));
+    }
+
+    /**
      * A balcony off one side ({@code s} -1 left, 1 right) of a bridge at {@code u0}: 9 long, 8 out, on a corbel with a
      * warm light under it, its parapet opened onto the deck, a 3 x 3 white plinth with a statue of {@code species}
      * three times a gate statue's size on it, facing the deck. The statue is a decoration: it starts fed (lit) and
@@ -6099,7 +6120,7 @@ public final class LabyrinthLayout {
             throw new IllegalStateException("dream_ground.bin's Sloomber pad " + java.util.Arrays.toString(sl) + " is not SLOOMBER_PAD");
         add(SLOOMBER_PAD[0] - 7, SLOOMBER_PAD[1] + 1, SLOOMBER_PAD[2] - 7, SLOOMBER_PAD[0] + 7, SLOOMBER_PAD[1] + 7, SLOOMBER_PAD[2] + 7,
                 (x, y, z) -> Math.hypot(x - SLOOMBER_PAD[0], z - SLOOMBER_PAD[2]) <= 7.5 ? Mat.AIR : null);
-        gordoDais(SLOOMBER_PAD[0], SLOOMBER_PAD[1], SLOOMBER_PAD[2], SLOOMBER_GORDO_FLAG, SLOOMBER_RETURN_PAD, "sloomber");
+        sloomberDais(SLOOMBER_PAD[0], SLOOMBER_PAD[1], SLOOMBER_PAD[2]);
         // a treasure pod in each part, facing its path
         for (String a : DREAM_AREAS) {
             int[] q = dreamPoint("pod_" + a.substring(6));
@@ -6247,6 +6268,18 @@ public final class LabyrinthLayout {
             if (ed == 1 && Math.floorMod(y, 7) == 3) return p.band();
             return depth < 4 ? p.wall() : p.wallBack();
         });
+        // the round boulders behind the Sloomber's dais (SR2 footage gBFserwA_E0): steep sides, a rounded top, sunk 2
+        for (int[] b : dreamPoints.getOrDefault("boulder", List.of())) {
+            int bx = b[0], bz = b[2], R = b[3], g = dreamGround.get(colKey(bx, bz))[0], H = b[1] - g + 2;
+            add(bx - R - 1, g - 2, bz - R - 1, bx + R + 1, b[1] + 1, bz + R + 1, (x, y, z) -> {
+                double d = Math.hypot(x - bx, z - bz) / (R + 0.5 + 0.6 * (noise2(x / 2.5, z / 2.5, 527) - 0.5));
+                if (d > 1) return null;
+                int h = (int) Math.round(H * Math.sqrt(1 - d * d * d * d));
+                int top = g - 2 + h;
+                if (y > top) return null;
+                return y == top ? p.floor() : Math.floorMod(y + (x + z) / 3, 5) == 0 ? p.band() : p.wall();
+            });
+        }
         // spawn spots, picked by the script where the part can be walked to
         for (String a : DREAM_AREAS)
             for (int[] q : dreamPoints.getOrDefault("anchor_" + a.substring(6), List.of())) anchor(a, q[0], q[1], q[2], 3);

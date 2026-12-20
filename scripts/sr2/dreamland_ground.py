@@ -423,8 +423,34 @@ pad('c_wpad', 0, -259, -238, -13, 7, w_y)               # the west door's beam p
 pad('w_door', 2, -278, -272, -1, 7, w_y)                # past the west door
 pad('w_shadow', 2, -326, -318, 52, 59, s_y)             # before the Shadow door
 pad('s_shadow', 3, -326, -312, 83, 92, s_y)             # past it, and where the shortcut bridge leaves
-pad('sloomber', 1, -319, -305, -204, -190, sl_y)        # the Sloomber Gordo's dais
-POINTS[-1] = ('sloomber', -312, sl_y, -197, 0)
+# the Sloomber Gordo (SR2 GardenWing_WindFarm_Offshoot, (-301.5, 146.7, -511) -> ours (-312, 105, -197)): past the end of
+# SR2's north floor, so its knoll is drawn by hand from the footage (gBFserwA_E0, user 2026-12-20): a low round
+# flagstone dais one step over a purple meadow, rounded boulders behind it, the path coming in from the east
+SL_X, SL_Z, SL_R = -312, -197, 4.5
+for a in range(NX):
+    for c in range(NZ):
+        x, z = a + X0, c + Z0
+        dx, dz = x - SL_X, z - SL_Z
+        r = np.hypot(dx, dz)
+        if r > 19 or virtual[a, c] >= 0 or (area[a, c] >= 0 and area[a, c] != 1):
+            continue
+        th = np.arctan2(dz, dx)
+        if r <= 15 + 2.2 * np.sin(3 * th + 0.7) + 1.4 * np.cos(5 * th + 2.1):
+            area[a, c] = 1
+            if r <= SL_R:                               # the dais: round, paved, level
+                top[a, c] = sl_y
+                paved[a, c] = forced[a, c] = True
+            else:                                       # the meadow a step under it, falling a block every 3 out from 8
+                top[a, c] = sl_y - 1 - int(max(0.0, r - 8) // 3)
+POINTS.append(('sloomber', SL_X, sl_y, SL_Z, 0))
+# the boulders: round outcrops on the far side from the path (x, z, radius, height over the meadow)
+SL_BOULDERS = [(-321, -191, 4, 8), (-323, -201, 4, 10), (-317, -208, 3, 7), (-308, -209, 4, 9), (-320, -184, 3, 6)]
+for bx, bz, br, bh in SL_BOULDERS:
+    POINTS.append(('boulder', bx, int(top[G(bx, bz)]) + bh, bz, br))
+    for a in range(-br - 1, br + 2):
+        for c in range(-br - 1, br + 2):
+            if np.hypot(a, c) <= br + 0.5:
+                towered[G(bx + a, bz + c)] = True       # nothing is put there and no one walks there
 
 def way(k, pts):
     """Waypoints (x, z) with heights from the area's floor round them, clamped so no stretch is steeper than 1 in 2."""
@@ -679,7 +705,7 @@ for k in range(4):
     st = next((x, z) for nm, x, y, z, e in POINTS if nm == FIRST[k])
     seen = walkable(k, st)
     for nm, x, y, z, e in POINTS:
-        if area[G(x, z)] != k or nm.startswith(('pond', 'ledge')):
+        if area[G(x, z)] != k or nm.startswith(('pond', 'ledge', 'boulder')):
             continue
         targets = [(x, z)] if not nm.startswith('pod') else [(x + dx, z + dz) for dx, dz in DIRS]
         if nm.startswith('bloom'):
