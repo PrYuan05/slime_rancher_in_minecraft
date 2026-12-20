@@ -1296,7 +1296,7 @@ class LabyrinthLayoutTest {
         assertTrue(layout.mechs().stream().anyMatch(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.x() == LabyrinthLayout.SC_GEM[0]
                 && m.y() == F + 4 && m.z() == LabyrinthLayout.SC_GEM[1] + 3), "the gem door's Shadow door, set back in the hole");
         assertNull(s.at(LabyrinthLayout.SC_GEM[0], F + 4, LabyrinthLayout.SC_GEM[1] + 4), "the gem door's hole");
-        for (var h : layout.windmillHubs()) {
+        for (var h : strandHubs()) {
             int k = LabyrinthLayout.SC_MILL_HOUSING + 1;
             int cx = h.x() - k * h.facing().dx, cz = h.z() - k * h.facing().dz;
             assertEquals(Mat.COPPER_ROOF, s.at(cx, h.y() + 2, cz), "the dome closes over the axle's root: " + h);
@@ -1306,9 +1306,38 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /** The Strand court's windmills (scale 4); the Dreamland skyline's turn at {@link LabyrinthLayout#DREAM_MILL_SCALE}. */
+    private java.util.List<LabyrinthLayout.WindmillHub> strandHubs() {
+        return layout.windmillHubs().stream().filter(h -> h.scale() == LabyrinthLayout.SC_MILL_SCALE).toList();
+    }
+
+    @Test
+    void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
+        int mills = 0;
+        for (int[] t : LabyrinthLayout.DREAM_TOWERS) {
+            assertTrue(t[3] - LabyrinthZone.DREAM.floor >= 55, "a tower reaches well over the islands: " + java.util.Arrays.toString(t));
+            for (int y = LabyrinthLayout.WALL_FOOT; y <= t[3]; y++)
+                assertNotNull(s.at(t[0], y, t[1]), "the tower rises whole from the cloud sea, at y " + y + ": " + java.util.Arrays.toString(t));
+            if (t[4] == 1) mills++;
+        }
+        var hubs = layout.windmillHubs().stream().filter(h -> h.scale() == LabyrinthLayout.DREAM_MILL_SCALE).toList();
+        assertEquals(mills, hubs.size(), "one rotor per windmill tower: " + hubs);
+        for (var h : hubs) {
+            assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
+            assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
+            int d = (int) Math.ceil(h.reach() + 0.5);
+            for (int ahead = 0; ahead <= 1; ahead++)
+                for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
+                    if (Math.hypot(a, y) > h.reach() + 0.5 || (ahead == 0 && a == 0 && y == 0)) continue;
+                    int x = h.x() + ahead * h.facing().dx + a * h.facing().dz, z = h.z() + ahead * h.facing().dz + a * h.facing().dx;
+                    assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z + ": " + h);
+                }
+        }
+    }
+
     @Test
     void theStrandCourtWindmillsTurnClearOfTheirTowers() {
-        var hubs = layout.windmillHubs();
+        var hubs = strandHubs();
         assertEquals(LabyrinthLayout.SC_MILLS.length, hubs.size(), "the court's three windmills: " + hubs);
         for (var h : hubs) {
             assertEquals(4, h.scale(), "scale 4, 23 across: " + h);

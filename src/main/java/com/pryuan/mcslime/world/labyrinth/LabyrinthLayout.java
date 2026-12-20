@@ -6106,6 +6106,107 @@ public final class LabyrinthLayout {
         gateWall("dream_shadow_door", D, b6, 6, 96, false, 5, MechKind.SUNDIAL_DOOR, DREAM_SUNDIAL, DREAM_SUNDIAL_COUNT);
         landing("dream_shortcut_node", D, -140, 60, 6, 96, SIDE_W | SIDE_S);
         corridor("corridor_6_waterworks", LabyrinthZone.WATER, new Frame(-140, 64, Dir.SOUTH), 179, 96, LabyrinthZone.WATER.floor, true, false);
+        dreamSkyline();
+    }
+
+    // ------------------------------------------------------------------ Dreamland skyline
+
+    /*
+     * User (2026-12-20, after play5): our labyrinth is "not tall enough"; SR2 Dreamland has tall towers, tall domes and
+     * beautiful windmills seen from far off; shapes from the SR2 models, details from what we already settled (ashlar,
+     * trim belts, verdigris roofs on brass ribs, the Strand windmill's rotor). SR2 scene measurements
+     * (dreamland_model_shapes.md): the towers are labyBuildingCylinder drums stretched up, 30-75 across and 90-200 tall
+     * out of the clouds, with trim belts (labyTrim_ring) and rows of 8 x 16 arches (ArchHalf_16m); the windmills
+     * (labyWindmill02, three blades 120 degrees apart) sit on the tallest; bldg02 carries an oblate glass dome 46 across
+     * and 16 tall on crossing ribs. Our zone floor is 92, so the tops reach 150-185: 60-90 over the islands, as the
+     * 81-block dome the user measured in play5.
+     */
+
+    /** The towers {x, z, radius, top y, crown: 0 a verdigris cupola, 1 a windmill, 2 a glass dome}, clear of the islands and bridges. */
+    public static final int[][] DREAM_TOWERS = {
+            {-195, -60, 11, 168, 1},
+            {-330, -60, 20, 160, 2},
+            {-430, -120, 10, 176, 1},
+            {-205, 100, 13, 150, 0},
+            {-375, -300, 9, 184, 1},
+            {-445, 95, 12, 158, 0},
+    };
+    /** The rotors' scale on the Dreamland windmills: 6, about 34 across (SR2 blades 43 long at scale 0.4-1.7). */
+    static final int DREAM_MILL_SCALE = 6;
+    /** Height of one band between trim belts (SR2 ArchHalf_16m: 16 tall arches). */
+    static final int DREAM_BAND = 16;
+
+    private void dreamSkyline() {
+        for (int[] t : DREAM_TOWERS) {
+            int cx = t[0], cz = t[1], R = t[2], top = t[3], crown = t[4];
+            int e = R + 5;
+            add(cx - e, WALL_FOOT, cz - e, cx + e, top + R + 6, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, R, top, crown));
+            if (crown == 1) {
+                int hubY = top + dreamCapHeight(R) / 2;
+                windmillHubs.add(new WindmillHub(cx + R + 2, hubY, cz, Dir.EAST, DREAM_MILL_SCALE, 2.875 * DREAM_MILL_SCALE));
+            }
+        }
+    }
+
+    /** The cap's height over the tower top: a windmill's verdigris cap and a cupola are 0.8 of the radius, a glass dome 0.7 (SR2 bldg02 46 x 16, a little rounder so it reads from below). */
+    static int dreamCapHeight(int R) {
+        return (int) Math.round(R * 0.8);
+    }
+
+    /** One cell of a Dreamland tower, relative to its axis. */
+    static Mat dreamTowerCell(int dx, int y, int dz, int R, int top, int crown) {
+        if (y < WALL_FOOT) return null;
+        double r = Math.hypot(dx, dz);
+        int h = y - top;
+        if (h <= 0) {
+            double Rf = R + Math.max(0, WALL_FOOT + 12 - y) * 0.25;   // a flared foot in the clouds
+            int k = Math.floorMod(top - y, DREAM_BAND);
+            if (k == 0) return r <= Rf + 1.5 ? Mat.ASHLAR_TRIM : null;    // the belts (labyTrim_ring), the top one a cornice
+            if (k == 1) return r <= Rf + 0.7 ? Mat.ASHLAR_TRIM : null;
+            if (r > Rf) return null;
+            if (r <= Rf - 1.5) return Mat.PALE;
+            // the arch row in each band: narrow arched windows of sky glass between pilasters, 7 apart round the drum
+            int n = Math.max(6, (int) Math.round(2 * Math.PI * R / 7));
+            double a = Math.atan2(dz, dx), slot = 2 * Math.PI / n;
+            double lat = Math.abs(Math.IEEEremainder(a, slot)) * r;                  // off the window's axis
+            double edge = Math.abs(Math.IEEEremainder(a + slot / 2, slot)) * r;      // off the pilaster's axis
+            if (edge < 0.6) return Mat.SKY_PILASTER;
+            boolean lowest = top - y > (top - WALL_FOOT) - DREAM_BAND;                // no windows in the clouds
+            if (!lowest && k >= 4 && k <= 12) {
+                double half = k == 4 ? 0.6 : k == 5 ? 1.3 : 1.6;                    // an arched head (k counts down from the top)
+                if (lat < half) return r > Rf - 1 ? Mat.GLASS_SKY : Mat.DARK;
+                if (lat < half + 0.9 && k <= 5) return Mat.ASHLAR_TRIM;           // the arch's ring
+                if (k == 12 && lat < 2.4) return Mat.ASHLAR_TRIM;                  // the sill
+            }
+            return Mat.ASHLAR;
+        }
+        int capH = dreamCapHeight(R);
+        if (crown == 0 || crown == 1) {
+            // a verdigris cap on eight brass ribs (as the Strand windmills' caps), a brass finial
+            if (h > capH + 2) return null;
+            if (h == capH + 1 || h == capH + 2) return r < 0.5 ? Mat.BRASS : null;
+            double f = (h - 0.5) / (capH + 0.5), rr = (R + 0.3) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3;
+            if (crown == 1) {   // the axle out of the cap's east side to the housing; the rotor turns in front of it
+                int hh = h - capH / 2;
+                if (dx == R + 1 && Math.abs(dz) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;
+                if (hh == 0 && dz == 0 && dx >= 0 && dx <= R) return Mat.BRONZE;
+            }
+            if (r > rr) return null;
+            boolean rib = r > rr - 1.2 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) + Math.PI / 8, Math.PI / 4)) * Math.max(r, 1) < 0.6;
+            return h == 1 ? Mat.ASHLAR_TRIM : rib ? Mat.BRASS : Mat.COPPER_ROOF;
+        }
+        // crown 2: an oblate glass dome (SR2 labyCurvedGlassDomeHalf x 2) on brass meridians and two parallels, a lantern on top
+        int domeH = (int) Math.round((R + 1) * 0.7);
+        if (h > domeH + 3) return null;
+        if (h > domeH) return r < 1.5 ? (h == domeH + 3 ? Mat.BRASS : h == domeH + 1 ? Mat.BRONZE : Mat.LIGHT_WARM) : null;
+        double Rd = R + 1, hs = h * Rd / domeH, s = Math.hypot(r, hs);
+        if (s > Rd) return null;
+        if (s <= Rd - 1.2) return h == 1 ? Mat.PALE : null;   // the floor under the dome; inside, open
+        double el = Math.atan2(hs, r);
+        boolean meridian = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 6)) * Math.max(r, 1) < 0.6;
+        boolean parallel = Math.abs(el - Math.toRadians(30)) * s < 0.6 || Math.abs(el - Math.toRadians(60)) * s < 0.6;
+        if (h <= 1) return Mat.ASHLAR_TRIM;
+        return meridian || parallel ? Mat.BRASS : Mat.GLASS;
     }
 
     /**

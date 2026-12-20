@@ -8578,6 +8578,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
+        SHOT_SETS.put("dream_skyline", arg -> dreamSkylineShots());   // labyrinth session: the Dreamland towers, windmills and glass dome over the islands
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
         SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
@@ -8718,6 +8719,21 @@ public final class StageCaptureHelper {
     }
 
     /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
+    /** The Dreamland skyline (MCSLIME_SHOT_SETS=dream_skyline): from the islands looking up and out, and one high view over the zone. */
+    private static void dreamSkylineShots() {
+        l1Shots = new double[][]{
+                lookAt(-215.5, 97, 15.5, -195.5, 150, -60.5),      // central island: the windmill tower to the north-east
+                lookAt(-255.5, 97, -5.5, -330.5, 150, -60.5),      // central island: the glass-domed tower to the north-west
+                lookAt(-230.5, 97, 35.5, -205.5, 130, 100.5),      // central island: the cupola tower to the south
+                lookAt(-290.5, 103, -200.5, -375.5, 160, -300.5),  // north island: the far windmill
+                lookAt(-370.5, 99, 20.5, -430.5, 150, -120.5),     // west island: the north-west windmill
+                lookAt(-160.5, 100, 20.5, -330.5, 120, -60.5),     // arriving over the Sky bridge
+                lookAt(-140.5, 200, 140.5, -310.5, 120, -100.5),   // high over the zone from the south-east
+                lookAt(-322.5, 167, -40.5, -330.5, 160, -60.5)};   // close under the glass dome's rim
+        l1Names = new String[]{"ds_central_ne", "ds_central_nw", "ds_central_s", "ds_north_far", "ds_west_nw",
+                "ds_arrival", "ds_overview", "ds_dome_close"};
+    }
+
     private static void sloomberDaisShots() {
         l1Shots = new double[][]{
                 lookAt(-280.5, 107, -203.5, -300.5, 102, -212.5),     // walking in from the north door's bridge
