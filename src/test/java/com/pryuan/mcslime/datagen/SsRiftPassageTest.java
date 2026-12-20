@@ -86,6 +86,9 @@ class SsRiftPassageTest {
             assertTrue(underGordo || inCrack, "seal out of place at " + c[0] + "," + c[1] + "," + c[2]);
         }
         assertTrue(seal.stream().anyMatch(c -> c[1] >= feet), "the white crack is gone from the wall");
+        // the burst reaches only below the Gordo's feet: the crack's stones never blow
+        assertTrue(com.pryuan.mcslime.world.RiftWallBurst.REACH_UP < 0, "the Gordo's burst reaches up into the white crack");
+        assertTrue(seal.stream().anyMatch(c -> c[1] < feet && c[1] >= feet - com.pryuan.mcslime.world.RiftWallBurst.REACH_DOWN), "the seal under the Gordo is out of the burst's reach");
         for (int x = 0; x < g.sx(); x++) for (int y = feet; y < g.sy(); y++)   // nothing open behind the crack
             assertTrue(!passable(g.idAt(x, y, wz + 4)) || g.idAt(x, y, wz + 4) == null, "the crack opens on something at " + x + "," + y);
         // under it, the shaft is open straight down into the pool

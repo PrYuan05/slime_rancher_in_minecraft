@@ -12016,7 +12016,9 @@ public final class StageCaptureHelper {
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
     private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "hole_open", "shaft_down",
             /* SR2's way down: the pit's floor, the ramp to the higher cave, the beam hall, the slabs, onto the pads, the landing */
-            "pit_floor", "ramp_high_cave", "beam_hall", "slabs_gate", "on_pad", "lab_landing"};
+            "pit_floor", "ramp_high_cave", "beam_hall", "slabs_gate",
+            /* 2026-12-20: the hall's daises from above, the gate straight ahead, the white crack left in the wall */
+            "hall_daises", "gate_front", "white_crack", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -12094,7 +12096,19 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(80.5, 25.5, seed), p = ssfWorld(109.5, 10.5, seed);
                     rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 13, p[1]);
                 }
-                case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
+                case 9 -> {   // the beam hall's daises from above its way in
+                    double[] cam = ssfWorld(54.5, 37.5, seed), p = ssfWorld(63.5, 27.5, seed);
+                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 21, p[1]);
+                }
+                case 10 -> {   // the last slabs, straight on into the arch
+                    double[] cam = ssfWorld(96.5, 10.5, seed), p = ssfWorld(109.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 11, cam[1], p[0], fy - 12, p[1]);
+                }
+                case 11 -> {   // back up in the garden: the white crack still in the wall, shut, after the burst
+                    double[] cam = ssfWorld(16, 3, seed), p = ssfWorld(16, 22, seed);
+                    rfrAim(server, cam[0], fy + 8, cam[1], p[0], fy + 12, p[1]);
+                }
+                case 12 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
                     double[] pad = ssfWorld(109.5, 10.5, seed), out = ssfWorld(95, 12.5, seed);   // facing back out over the cave
                     float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
                     server.execute(() -> {
@@ -12123,16 +12137,16 @@ public final class StageCaptureHelper {
             }
             McSlimeMod.LOGGER.info("[SsFlutter] under the garden: open={} fluid={} seeSky={}", cave, fluid, sky);
         });
-        if (i == 9 && local == 6) server.execute(() -> {
+        if (i == 12 && local == 6) server.execute(() -> {
             var pl = server.getPlayerList().getPlayers();
             if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] on the pad at {} standing on {}", pl.getFirst().blockPosition(),
                     pl.getFirst().level().getBlockState(pl.getFirst().blockPosition()));
         });
-        if (i == 10 && local == SSR_STEP - 22) server.execute(() -> {
+        if (i == 13 && local == SSR_STEP - 22) server.execute(() -> {
             var pl = server.getPlayerList().getPlayers();
             if (!pl.isEmpty()) McSlimeMod.LOGGER.info("[SsFlutter] landing dim={} pos={}", pl.getFirst().level().dimension(), pl.getFirst().blockPosition());
         });
-        if (local == (i == 9 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
+        if (local == (i == 12 ? 16 : SSR_STEP - 20))   // on the pad: before the dwell (1.5 s) sends the player on
             grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
     }
 

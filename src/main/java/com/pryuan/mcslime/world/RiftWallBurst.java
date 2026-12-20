@@ -24,7 +24,7 @@ public final class RiftWallBurst {
      * How far from the Gordo the seal is looked for: the seal under it, never at or above its feet (the white crack in
      * the wall behind it is the same stone, kept as the wall's look only: user 2026-12-20).
      */
-    private static final int REACH_XZ = 14, REACH_DOWN = 4, REACH_UP = -1;
+    public static final int REACH_XZ = 14, REACH_DOWN = 4, REACH_UP = -1;
 
     private RiftWallBurst() {}
 
