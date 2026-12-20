@@ -44,7 +44,9 @@ public class CoplanarFacesTest {
     /** Areas fixed: a model whose path (under models/, no .json) starts with one of these must have no overlap. */
     private static final List<String> FIXED = List.of(
             // lighting session: the Waterworks' hand-wheel valves and water gates
-            "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_"
+            "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_",
+            // textures/models 2026-12-20: the Radiant Projector, straight and 45 degrees
+            "block/radiant_projector"
             // next area: one string per line here
     );
 

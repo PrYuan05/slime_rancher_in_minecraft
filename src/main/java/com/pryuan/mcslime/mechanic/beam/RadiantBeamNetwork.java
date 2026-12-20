@@ -19,6 +19,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Deterministic radiant light-beam raycaster: up to 48 blocks per segment, up to 8 reflections
  * through {@link RadiantProjectorBlock}, charging {@link LightOrbBlockEntity} to 20 ticks for
  * permanent {@code ProgressionSavedData} gate unlock.
+ * <p>
+ * A leg runs straight along an axis or, from a diagonal projector, 45 degrees across, one block in x and z each step.
+ * Only the blocks it steps into are hit (devices, orbs, walls); a diagonal step squeezing between two solid blocks at
+ * its sides is stopped, one solid side lets it through ({@link #squeezed}).
  */
 public final class RadiantBeamNetwork {
     public static final int MAX_SEGMENT_LENGTH = 48;
@@ -30,12 +34,30 @@ public final class RadiantBeamNetwork {
 
     private RadiantBeamNetwork() {}
 
+    /**
+     * Whether a diagonal step from {@code from} by ({@code dx}, {@code dz}) is wedged between solid blocks on both of
+     * its sides (the x neighbour and the z neighbour). A straight step never is.
+     */
+    public static boolean squeezed(BlockPos from, int dx, int dz, java.util.function.Predicate<BlockPos> solid) {
+        if (dx == 0 || dz == 0) return false;
+        return solid.test(from.offset(dx, 0, 0)) && solid.test(from.offset(0, 0, dz));
+    }
+
+    private static boolean blocks(BlockState state) {
+        return state.isSolidRender() && !state.isAir();
+    }
+
     public static List<BeamSegment> traceAndCharge(ServerLevel level, BlockPos sourcePos, Direction initialDir, int chargeStepTicks) {
+        return traceAndCharge(level, sourcePos, new int[]{initialDir.getStepX(), initialDir.getStepY(), initialDir.getStepZ()}, chargeStepTicks);
+    }
+
+    /** As {@link #traceAndCharge(ServerLevel, BlockPos, Direction, int)}, starting along {@code step} = {dx, dy, dz}. */
+    public static List<BeamSegment> traceAndCharge(ServerLevel level, BlockPos sourcePos, int[] initialStep, int chargeStepTicks) {
         List<BeamSegment> segments = new ArrayList<>();
         Set<BlockPos> visitedProjectors = new HashSet<>();
 
         BlockPos origin = sourcePos;
-        Direction dir = initialDir;
+        int[] dir = initialStep;
 
         for (int bounce = 0; bounce <= MAX_BOUNCES; bounce++) {
             // the leg starts here: origin moves on to the projector it hits before the leg is recorded, so keep it
@@ -44,9 +66,14 @@ public final class RadiantBeamNetwork {
             boolean reflected = false;
 
             for (int step = 1; step <= MAX_SEGMENT_LENGTH; step++) {
-                BlockPos cur = origin.relative(dir, step);
+                BlockPos prev = origin.offset(dir[0] * (step - 1), dir[1] * (step - 1), dir[2] * (step - 1));
+                BlockPos cur = origin.offset(dir[0] * step, dir[1] * step, dir[2] * step);
                 if (!level.hasChunkAt(cur)) {
                     endPos = cur;
+                    break;
+                }
+                if (squeezed(prev, dir[0], dir[2], p -> blocks(level.getBlockState(p)))) {
+                    endPos = prev;
                     break;
                 }
                 BlockState state = level.getBlockState(cur);
@@ -61,7 +88,7 @@ public final class RadiantBeamNetwork {
                     endPos = cur;
                     if (visitedProjectors.add(devicePos.immutable())) {
                         origin = cur;
-                        dir = RadiantProjectorBlock.beamDirection(device);
+                        dir = RadiantProjectorBlock.beamStep(device);
                         reflected = true;
                     }
                     break;
@@ -71,7 +98,7 @@ public final class RadiantBeamNetwork {
                     orb.addCharge(level, chargeStepTicks);
                     break;
                 }
-                if (state.isSolidRender() && !state.isAir()) {
+                if (blocks(state)) {
                     endPos = cur;
                     break;
                 }
