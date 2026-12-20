@@ -50,6 +50,8 @@ public class McSlimeMod {
         com.pryuan.mcslime.world.LocalStoneProcessor.LOCAL_STONE.getId();   // story ruins and door frames take the local stone
         com.pryuan.mcslime.world.GordoFacingProcessor.GORDO_FACING.getId();   // load the Gordo facing processor (kit-carved Gordo caves) before the register binds
         com.pryuan.mcslime.world.GroundFitProcessor.PROCESSORS.register(modEventBus);
+        com.pryuan.mcslime.world.FixedTemplateStructure.TYPES.register(modEventBus);   // one never-turned template (the Flutter rift's way to the labyrinth gate)
+        com.pryuan.mcslime.world.FixedTemplateStructure.PIECES.register(modEventBus);
 
         // Mod-bus listeners
         modEventBus.addListener(this::onCommonSetup);

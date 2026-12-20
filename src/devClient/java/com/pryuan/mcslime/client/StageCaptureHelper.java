@@ -12076,32 +12076,32 @@ public final class StageCaptureHelper {
                     rfrAim(server, cam[0], fy + 4, cam[1], p[0], fy - 30, p[1]);
                 }
                 case 5 -> {   // the pit's floor: the pool under the shaft, the lamp post, the pods
-                    // (the template reaches SS_RIFT_DEPTH (32) under the garden: a template y Y stands at fy + Y - 32)
-                    double[] cam = ssfWorld(9.5, 18.5, seed), p = ssfWorld(15, 25, seed);
-                    rfrAim(server, cam[0], fy - 26, cam[1], p[0], fy - 28, p[1]);
+                    // (the template reaches SS_RIFT_DEPTH (36) under the garden: a template y Y stands at fy + Y - 36)
+                    double[] cam = ssfWorld(10.5, 13.5, seed), p = ssfWorld(24, 24, seed);
+                    rfrAim(server, cam[0], fy - 23, cam[1], p[0], fy - 27, p[1]);
                 }
                 case 6 -> {   // up the ramp into the higher cave
                     server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                             .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
-                    double[] cam = ssfWorld(19.5, 27.5, seed), p = ssfWorld(27, 19, seed);
-                    rfrAim(server, cam[0], fy - 25, cam[1], p[0], fy - 21, p[1]);
+                    double[] cam = ssfWorld(19.5, 30.5, seed), p = ssfWorld(36, 27, seed);
+                    rfrAim(server, cam[0], fy - 24, cam[1], p[0], fy - 19, p[1]);
                 }
                 case 7 -> {   // the beam hall, the door open
-                    double[] cam = ssfWorld(28.5, 14, seed), p = ssfWorld(21, 9.5, seed);
-                    rfrAim(server, cam[0], fy - 19.5, cam[1], p[0], fy - 21, p[1]);
+                    double[] cam = ssfWorld(54.5, 30.5, seed), p = ssfWorld(74.5, 26.5, seed);
+                    rfrAim(server, cam[0], fy - 16.5, cam[1], p[0], fy - 18.5, p[1]);
                 }
                 case 8 -> {   // past the door: the fallen slabs over the deep pit, the gate beyond
-                    double[] cam = ssfWorld(20.5, 9.5, seed), p = ssfWorld(7.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 20, cam[1], p[0], fy - 15, p[1]);
+                    double[] cam = ssfWorld(80.5, 25.5, seed), p = ssfWorld(109.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 13, p[1]);
                 }
                 case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
-                    double[] pad = ssfWorld(7.5, 10.5, seed), out = ssfWorld(22, 10.5, seed);   // facing back out over the cave
+                    double[] pad = ssfWorld(109.5, 10.5, seed), out = ssfWorld(95, 12.5, seed);   // facing back out over the cave
                     float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
                     server.execute(() -> {
                         var src = server.createCommandSourceStack().withSuppressedOutput();
                         server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
                         server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
-                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 17.0, pad[1], yaw));   // on top of the pad
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 14.0, pad[1], yaw));   // on top of the pad
                     });
                 }
                 default -> { }

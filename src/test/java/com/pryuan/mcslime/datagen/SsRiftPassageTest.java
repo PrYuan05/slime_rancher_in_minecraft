@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Starlight Strand rift's way to the gate, SR2's (user 2026-12-20 "Compact"): the Gordo sits on seal stones over a
+ * The Starlight Strand rift's way to the gate, SR2's scene files scaled down (user 2026-12-20 "Compact"): the Gordo sits on seal stones over a
  * shaft that drops into a pool; from the pool a player walks, never stepping up more than one block, up to the beam
- * door's hall side; from the door's far side over the fallen slabs to the gate's pads.
+ * door's hall side (and never round the door); from the door's far side over the fallen slabs to the gate's pads.
  */
 class SsRiftPassageTest {
     @BeforeAll
@@ -82,12 +82,12 @@ class SsRiftPassageTest {
                 .filter(c -> PortalNetwork.BEAM_STARLIGHT_LABYRINTH.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
         assertNotNull(door, "no beam door");
         Set<Long> fromPool = walk(g, new int[]{16, StoryStructureBuilder.SS_PIT_FLOOR - 1, 20});
-        assertTrue(fromPool.contains(key(door[0] + 1, door[1], door[2])), "the beam door's hall side cannot be walked to from the pool");
-        assertTrue(!fromPool.contains(key(door[0] - 1, door[1], door[2])), "the way round the beam door is open");
+        assertTrue(fromPool.contains(key(door[0] - 1, door[1], door[2])), "the beam door's hall side cannot be walked to from the pool");
+        assertTrue(!fromPool.contains(key(door[0] + 1, door[1], door[2])), "the way round the beam door is open");
 
         List<int[]> pads = g.cellsOf("mcslime:story_portal");
         assertEquals(9, pads.size(), "one 3 x 3 portal");
-        Set<Long> past = walk(g, new int[]{door[0] - 1, door[1], door[2]});
+        Set<Long> past = walk(g, new int[]{door[0] + 1, door[1], door[2]});
         assertTrue(pads.stream().anyMatch(p -> past.contains(key(p[0], p[1] + 1, p[2]))), "the gate's pads cannot be walked to from the beam door");
         assertTrue(pads.get(4)[1] < D - 10, "the gate stands well under the garden");
     }

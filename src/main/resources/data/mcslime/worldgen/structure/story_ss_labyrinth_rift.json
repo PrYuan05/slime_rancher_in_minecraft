@@ -1,14 +1,13 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "mcslime:fixed_template",
+  "anchor_square": 32,
   "biomes": "mcslime:starlight_strand_pink",
-  "max_distance_from_center": 48,
-  "size": 1,
+  "processors": "mcslime:ss_labyrinth_rift",
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 55
+    "absolute": 50
   },
-  "start_pool": "mcslime:story/ss_labyrinth_rift",
   "step": "surface_structures",
-  "terrain_adaptation": "none",
-  "use_expansion_hack": false
+  "template": "mcslime:story/ss_labyrinth_rift",
+  "terrain_adaptation": "none"
 }
