@@ -1129,10 +1129,10 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(28, SS_PIT_FLOOR, 24, "mcslime:treasure_pod");
         g.set(23, SS_PIT_FLOOR, 26, "mcslime:treasure_pod");
         // soft light all along the way, three above the floor
-        for (int x = 3; x < SsRiftRouteData.SX; x += 6) for (int z = 3; z < SsRiftRouteData.SZ; z += 6)
+        for (int x = 2; x < SsRiftRouteData.SX; x += 4) for (int z = 2; z < SsRiftRouteData.SZ; z += 4)
             for (int y = 1; y < D - 6; y++) {
                 if (!"minecraft:cave_air".equals(g.idAt(x, y, z)) || isOpen(String.valueOf(g.idAt(x, y - 1, z)))) continue;
-                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=11,waterlogged=false]");
+                if ("minecraft:cave_air".equals(g.idAt(x, y + 3, z))) g.set(x, y + 3, z, "minecraft:light[level=13,waterlogged=false]");
                 break;
             }
         return new int[]{SS_GATE_X, SS_GATE_FLOOR, SS_GATE_Z};
@@ -1148,9 +1148,9 @@ public final class StoryStructureBuilder implements DataProvider {
             if (y >= SS_RIFT_DEPTH && z <= RIFT_WALL_Z) continue;   // not out in the garden
             if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) continue;
             String below = g.idAt(x, y - 1, z);
-            if (below == null || !(below.startsWith("mcslime:ss_ruin_stone") || below.equals("mcslime:ss_cave_rock"))) continue;
+            if (below == null || isOpen(below) || below.contains("water") || below.contains("leaves") || below.contains("shroom")) continue;
             boolean edge = false;
-            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if ("mcslime:ss_cave_rock".equals(g.idAt(x + d[0], y, z + d[1]))) edge = true;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { String w = g.idAt(x + d[0], y, z + d[1]); if (w != null && !isOpen(w) && !w.contains("water")) edge = true; }
             if (!edge || Math.floorMod(x * 7 + z * 3 + y, 9) != 0) continue;
             g.set(x, y, z, (k++ & 1) == 0 ? "mcslime:starlight_glow_shroom_blue" : "mcslime:starlight_glow_shroom_pink");
         }
