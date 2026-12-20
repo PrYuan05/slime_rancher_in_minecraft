@@ -74,6 +74,9 @@ SX, SY, SZ = CFG['sr2']
 AX, AY, AZ = CFG['mod']
 BX0, BX1, BZ0, BZ1, BY0, BY1 = CFG['box']
 NX, NZ, NY = BX1 - BX0 + 1, BZ1 - BZ0 + 1, BY1 - BY0 + 1
+# SR2_PROBE=x0,x1,y0,y1,z0,z1 (mod blocks): list every instance whose mesh reaches into that box (which SR2 mesh is that?)
+PROBE = tuple(float(t) for t in os.environ['SR2_PROBE'].split(',')) if os.environ.get('SR2_PROBE') else None
+probe_hits = []
 
 
 def to_mod(P):
@@ -314,6 +317,9 @@ for fn, Z in CFG['scenes']:
                             continue
                         I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
                         fill_instance(Vm[I], c)
+                        if PROBE and not (Vm[:, 0].max() < PROBE[0] or Vm[:, 0].min() > PROBE[1] or Vm[:, 1].max() < PROBE[2]
+                                          or Vm[:, 1].min() > PROBE[3] or Vm[:, 2].max() < PROBE[4] or Vm[:, 2].min() > PROBE[5]):
+                            probe_hits.append((key, nm, cell, CLASS_NAMES[c], [round(float(v), 1) for v in (*Vm.min(0), *Vm.max(0))]))
                         built[CLASS_NAMES[c]] += 1
                         names[c][key] += 1
         if SKIP.search(nm) and not is_nav and not nm.startswith('cell'):   # a cell is never skipped (cellHubSwitchRoom...)
@@ -439,6 +445,8 @@ report['columns'] = len(cols)
 report['spans'] = sum(len(s) for _, _, s in cols)
 report['points'] = [list(p[:4]) + [p[5], p[6]] for p in points]
 json.dump(report, open(os.path.join(OUT, f'{AREA}_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+if PROBE:
+    json.dump(probe_hits, open(os.path.join(OUT, f'{AREA}_probe.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 np.savez_compressed(os.path.join(OUT, f'{AREA}_grid.npz'), grid=grid, nav=navtop, origin=np.array([BX0, BY0, BZ0]))
 
 # plan: the top class, shaded by height; mechanism points ringed

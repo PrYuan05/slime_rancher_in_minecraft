@@ -8741,7 +8741,7 @@ public final class StageCaptureHelper {
 
     private static void sr2SkyShots() {   // LabyrinthLayout.sr2Area(SKY, "sky"): SR2 (1378, 73, -1059) on the plaza (0, 81, 20)
         l1Shots = new double[][]{
-                lookAt(33.5, 124, -32.5, 0.5, 86, 20.5),      // from SR2's switch room door down to the centre (sr2_capture hub_center_from_switchroom)
+                lookAt(42.5, 128.5, -23.5, 0.5, 88, 20.5),    // beside SR2's switch room door (36, 123, -36), the nearest clear view down to the centre (sr2_capture hub_center_from_switchroom)
                 lookAt(110.5, 150, 130.5, 0.5, 85, 0.5),      // high over the Hub from the south-east
                 lookAt(-100.5, 150, -95.5, 10.5, 85, 20.5),   // high over the Hub from the north-west
                 lookAt(0.5, 84, 45.5, 0.5, 92, -20.5),        // standing on the plaza, looking north
