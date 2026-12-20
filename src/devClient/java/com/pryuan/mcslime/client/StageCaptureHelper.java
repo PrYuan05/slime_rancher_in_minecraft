@@ -12109,14 +12109,14 @@ public final class StageCaptureHelper {
                 }
                 case 5 -> {   // the pit's floor: the pool under the shaft, the lamp post, the pods
                     // (the template reaches SS_RIFT_DEPTH (36) under the garden: a template y Y stands at fy + Y - 36)
-                    double[] cam = ssfWorld(10.5, 13.5, seed), p = ssfWorld(24, 24, seed);
+                    double[] cam = ssfWorld(12.5, 17.5, seed), p = ssfWorld(24, 24, seed);   // 12-20: in the de-noised cave's air
                     rfrAim(server, cam[0], fy - 23, cam[1], p[0], fy - 27, p[1]);
                 }
                 case 6 -> {   // up the ramp into the higher cave
                     server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                             .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
-                    double[] cam = ssfWorld(19.5, 30.5, seed), p = ssfWorld(36, 27, seed);
-                    rfrAim(server, cam[0], fy - 24, cam[1], p[0], fy - 19, p[1]);
+                    double[] cam = ssfWorld(22.5, 26.5, seed), p = ssfWorld(36, 27, seed);
+                    rfrAim(server, cam[0], fy - 22, cam[1], p[0], fy - 19, p[1]);
                 }
                 case 7 -> {   // the beam hall, the door open
                     double[] cam = ssfWorld(54.5, 30.5, seed), p = ssfWorld(74.5, 26.5, seed);
