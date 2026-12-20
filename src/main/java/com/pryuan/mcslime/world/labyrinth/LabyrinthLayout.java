@@ -6165,14 +6165,15 @@ public final class LabyrinthLayout {
             if (k == 1) return r <= Rf + 0.7 ? Mat.ASHLAR_TRIM : null;
             if (r > Rf) return null;
             if (r <= Rf - 1.5) return Mat.PALE;
-            // the arch row in each band: narrow arched windows of sky glass between pilasters, 7 apart round the drum
-            int n = Math.max(6, (int) Math.round(2 * Math.PI * R / 7));
+            // user (2026-12-20): "not that many windows" - SR2's drums are plain; one row of arched windows of sky
+            // glass, 12 apart, only in the band under the cornice, between pilasters
+            if (top - y >= DREAM_BAND) return Mat.ASHLAR;
+            int n = Math.max(4, (int) Math.round(2 * Math.PI * R / 12));
             double a = Math.atan2(dz, dx), slot = 2 * Math.PI / n;
             double lat = Math.abs(Math.IEEEremainder(a, slot)) * r;                  // off the window's axis
             double edge = Math.abs(Math.IEEEremainder(a + slot / 2, slot)) * r;      // off the pilaster's axis
             if (edge < 0.6) return Mat.SKY_PILASTER;
-            boolean lowest = top - y > (top - WALL_FOOT) - DREAM_BAND;                // no windows in the clouds
-            if (!lowest && k >= 4 && k <= 12) {
+            if (k >= 4 && k <= 12) {
                 double half = k == 4 ? 0.6 : k == 5 ? 1.3 : 1.6;                    // an arched head (k counts down from the top)
                 if (lat < half) return r > Rf - 1 ? Mat.GLASS_SKY : Mat.DARK;
                 if (lat < half + 0.9 && k <= 5) return Mat.ASHLAR_TRIM;           // the arch's ring
