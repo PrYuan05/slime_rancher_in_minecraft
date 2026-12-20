@@ -1314,6 +1314,7 @@ class LabyrinthLayoutTest {
     @Test
     void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
         int mills = 0;
+        assertTrue(layout.dreamFloorColumns() > 3_000, "SR2's walkable floors are laid: " + layout.dreamFloorColumns());
         assertTrue(layout.dreamRockBlocks() > 200_000, "SR2's rock spires stand round the towers: " + layout.dreamRockBlocks());
         System.out.println("Dreamland towers left out (in an island or bridge): " + layout.dreamTowersLeftOut().stream().map(java.util.Arrays::toString).toList());
         // TODO(dreamland re-lay, temporary since 2026-12-20): only 8 while the old three islands still stand in the way;

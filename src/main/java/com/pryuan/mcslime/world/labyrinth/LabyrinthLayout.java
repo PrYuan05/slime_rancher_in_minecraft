@@ -6107,6 +6107,7 @@ public final class LabyrinthLayout {
         landing("dream_shortcut_node", D, -140, 60, 6, 96, SIDE_W | SIDE_S);
         corridor("corridor_6_waterworks", LabyrinthZone.WATER, new Frame(-140, 64, Dir.SOUTH), 179, 96, LabyrinthZone.WATER.floor, true, false);
         dreamSkyline();
+        dreamFloors();
         dreamRocks();
     }
 
@@ -6238,6 +6239,49 @@ public final class LabyrinthLayout {
             }
             add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
         }
+    }
+
+    /**
+     * SR2 Dreamland's walkable floors (the flat faces of each cell's "Main Nav" collision, scripts/sr2/dreamland_walkways.py,
+     * shrunk and shifted like the towers and rocks) as a 3-deep pale floor (user 2026-12-20: re-lay the paths on SR2's).
+     * This round the old islands, bridges and mechanisms still stand: where they are, and on the towers' roofs, no floor.
+     */
+    static final String DREAM_FLOORS = "/data/mcslime/labyrinth/dream_floors.bin";
+    private int dreamFloorColumns;
+    public int dreamFloorColumns() { return dreamFloorColumns; }
+
+    private void dreamFloors() {
+        java.util.Map<Long, Integer> tops = new HashMap<>();
+        int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE, y0 = Integer.MAX_VALUE, y1 = 0;
+        try (var in = LabyrinthLayout.class.getResourceAsStream(DREAM_FLOORS)) {
+            if (in == null) return;
+            var d = new java.io.DataInputStream(new java.io.BufferedInputStream(in));
+            for (int n = d.readInt(); n > 0; n--) {
+                int x = d.readShort(), z = d.readShort(), y = d.readShort();
+                boolean roof = false;
+                for (int[] t : dreamTowersBuilt) roof |= Math.hypot(x - t[0], z - t[1]) <= Math.max(t[2], Math.max(t[3], t[4])) + 3;
+                if (roof) continue;
+                boolean taken = false;
+                for (Piece p : pieces) {
+                    if (p.y1() < LabyrinthZone.DREAM.floor - 12 || p.x1() - p.x0() > 300 || p.z1() - p.z0() > 300) continue;
+                    if (x >= p.x0() - 2 && x <= p.x1() + 2 && z >= p.z0() - 2 && z <= p.z1() + 2 && y >= p.y0() - 4) { taken = true; break; }
+                }
+                if (taken) continue;
+                tops.put(((long) x << 32) ^ (z & 0xffffffffL), y);
+                x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+                y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        if (tops.isEmpty()) return;
+        dreamFloorColumns = tops.size();
+        ZonePalette pal = ZonePalette.of(LabyrinthZone.DREAM);
+        add(x0, y0 - 4, z0, x1, y1, z1, (x, y, z) -> {
+            Integer t = tops.get(((long) x << 32) ^ (z & 0xffffffffL));
+            if (t == null || y > t - 1 || y < t - 3) return null;
+            return y == t - 1 ? pal.floor() : pal.wall();
+        });
     }
 
     /**
