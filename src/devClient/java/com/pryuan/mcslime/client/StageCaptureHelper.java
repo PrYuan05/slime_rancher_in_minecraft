@@ -67,6 +67,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
                     || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
@@ -174,6 +175,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
                     || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
@@ -592,6 +594,8 @@ public final class StageCaptureHelper {
             tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
+        } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
+            tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -8578,6 +8582,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
+        SHOT_SETS.put("dream_skyline", arg -> dreamSkylineShots());   // labyrinth session: the Dreamland towers, windmills and glass dome over the islands
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
         SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
@@ -8718,13 +8723,34 @@ public final class StageCaptureHelper {
     }
 
     /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
+    /** The Dreamland skyline (MCSLIME_SHOT_SETS=dream_skyline): from the islands looking up and out, and one high view over the zone. */
+    private static void dreamSkylineShots() {   // Dreamland at SR2's 1:1 tower places (LabyrinthLayout DREAM_TOWERS)
+        l1Shots = new double[][]{   // SR2's places shrunk to 0.4 into the zone (LabyrinthLayout dreamTowerShrunk)
+                lookAt(-160.5, 96, 20.5, -230.5, 108, -20.5),      // arriving over the Sky bridge: SR2's entry courtyards
+                lookAt(-222.5, 118, -12.5, -300.5, 112, -130.5),   // over the central court to the north-west: the Garden Wing beyond
+                lookAt(-250.5, 126, -95.5, -340.5, 118, -165.5),   // over the north path: the wind farm
+                lookAt(-380.5, 150, -120.5, -434.5, 175, -142.5),  // the two windmill towers in the west
+                lookAt(-240.5, 138, -22.5, -345.5, 104, 30.5),     // high over the west door: the west part and the maze
+                lookAt(-160.5, 220, 120.5, -318.5, 110, -62.5),   // high over the zone from the south-east
+                lookAt(-310.5, 255, -100.5, -298.5, 90, -51.5),    // straight down over the middle of the zone
+                lookAt(-460.5, 210, 120.5, -288.5, 110, -72.5)};  // high over the zone from the south-west
+        l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_west",
+                "ds_overview", "ds_top", "ds_overview_sw"};
+    }
+
     private static void sloomberDaisShots() {
         l1Shots = new double[][]{
-                lookAt(-280.5, 107, -203.5, -300.5, 102, -212.5),     // walking in from the north door's bridge
-                lookAt(-300.5, 118, -188.5, -300.5, 101, -213.5),     // from above: the dais rings on the island
-                lookAt(-291.5, 103.62, -213.5, -300.5, 103, -212.5),  // close: the Gordo over its hidden pad
-                lookAt(-240.5, 104, 32.5, -240.5, 95, 10.5)};         // Dream Land central, where the gate stood
-        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
+                lookAt(-296.5, 108, -186.5, -312.5, 106, -197.5),     // walking in along the north path (SR2 gBFserwA_E0 0:40)
+                lookAt(-312.5, 123, -180.5, -312.5, 106, -197.5),     // from above: the dais rings on the ground
+                lookAt(-303.5, 108.62, -197.5, -312.5, 108, -196.5),  // close: the Gordo over its hidden pad
+                lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5),        // Dream Land central: the north door's puzzle court
+                lookAt(-283.5, 113, -155.5, -288.5, 106, -190.5),     // the isles and their pipes from the junction (SR2 gBFserwA_E0 0:20)
+                lookAt(-262.5, 118, -176.5, -300.5, 104, -192.5),     // the isles from the east, the meadow behind
+                lookAt(-226.5, 114, -26.5, -244.5, 99, -42.5),        // the north beam court from above: pedestals, rolling grass
+                lookAt(-234.5, 112, 14.5, -250.5, 99, -3.5),          // the west beam court
+                lookAt(-364.5, 133, -156.5, -378.5, 126, -165.5)};    // Dreamland_C's Regenerator collector over the wind farm
+        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate", "sd_isles", "sd_isles_east",
+                "sd_court_north", "sd_court_west", "sd_regenerator"};
     }
 
     /**
@@ -15201,5 +15227,84 @@ public final class StageCaptureHelper {
             }
         }
         if (local == PT_STEP - 20) grab(mc, "playtest_1219_" + String.format("%02d", i + 1) + "_" + PT_NAMES[i] + ".png");
+    }
+
+    // Radiant 斜向（2026-12-20，使用者「投射器要 8 個方向、可以斜放」）：光源 → 斜放投射器 → 斜光束 → 光球，
+    // 一側有石柱照樣通過；另一組兩側都有石柱，光束停在投射器；一排 8 向投射器看斜放模型，旁邊貼著方塊看穿模／z-fighting。
+    // MCSLIME_CAPTURE_STAGE=radiant_diagonal
+    private static final int RD_STEP = 160;
+    private static final String[] RD_NAMES = {"overview", "diagonal_beam_eye", "one_side_wall", "squeezed", "eight_ways", "eight_ways_top", "beside_blocks"};
+    private static BlockPos rdSpot;
+
+    private static void tickStageRadiantDiagonal(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 13500");   // dusk, so the beam reads
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            rdSpot = g;
+            var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            var stone = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -14; dz <= 12; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, grass, 2);
+                for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            var pj = com.pryuan.mcslime.registry.McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState();
+            var ls = com.pryuan.mcslime.registry.McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState();
+            var E = net.minecraft.core.Direction.EAST;
+            // 1) source east -> projector east+diagonal (south-east) -> orb; a pillar at the first step's x side
+            level.setBlock(g.offset(-7, 1, 0), ls.setValue(com.pryuan.mcslime.block.LightSourceBlock.FACING, E), 3);
+            level.setBlock(g.offset(-2, 1, 0), pj.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, E)
+                    .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.DIAGONAL, true), 3);
+            for (int dy = 1; dy <= 2; dy++) level.setBlock(g.offset(-1, dy, 0), stone, 3);
+            level.setBlock(g.offset(4, 1, 6), com.pryuan.mcslime.registry.McSlimeBlocks.LIGHT_ORB.get().defaultBlockState(), 3);
+            // 2) squeezed: source west -> projector west+diagonal (north-west), pillars on both sides of its first step
+            level.setBlock(g.offset(8, 1, -9), ls.setValue(com.pryuan.mcslime.block.LightSourceBlock.FACING, net.minecraft.core.Direction.WEST), 3);
+            level.setBlock(g.offset(4, 1, -9), pj.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, net.minecraft.core.Direction.WEST)
+                    .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.DIAGONAL, true), 3);
+            for (int dy = 1; dy <= 2; dy++) {
+                level.setBlock(g.offset(3, dy, -9), stone, 3);
+                level.setBlock(g.offset(4, dy, -10), stone, 3);
+            }
+            // 3) a row of all eight ways, north .. north-west
+            for (int k = 0; k < 8; k++)
+                level.setBlock(g.offset(-10 + 2 * k, 1, -5), pj.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING,
+                        net.minecraft.core.Direction.from2DDataValue(((k >> 1) + 2) & 3)).setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.DIAGONAL, (k & 1) == 1), 3);
+            // 4) a north-east projector boxed in by blocks on its four sides, to see the turned corners against them
+            level.setBlock(g.offset(-8, 1, 8), pj.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.DIAGONAL, true), 3);
+            for (int[] o : new int[][]{{-7, 8}, {-9, 8}, {-8, 7}, {-8, 9}}) level.setBlock(g.offset(o[0], 1, o[1]), stone, 3);
+            McSlimeMod.LOGGER.info("[RadiantDiagonal] site at {}", g);
+        });
+        if (t == 300) server.execute(() -> {
+            var segs = com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.getAllActiveSegments();
+            for (var sg : segs) McSlimeMod.LOGGER.info("[RadiantDiagonal] beam {} -> {}", sg.from().toShortString(), sg.to().toShortString());
+        });
+        if (t < 320) return;
+        int i = (t - 320) / RD_STEP, local = (t - 320) % RD_STEP;
+        if (i >= RD_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = rdSpot != null ? rdSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x + 2.0, y + 14.0, z + 12.0, x - 1.0, y, z - 1.0);
+                case 1 -> rfrAim(server, x - 6.0, y + 2.4, z + 6.5, x + 1.0, y + 1.2, z + 2.0);
+                case 2 -> rfrAim(server, x - 3.0, y + 3.2, z + 2.6, x - 1.5, y + 1.0, z + 0.2);
+                case 3 -> rfrAim(server, x + 6.5, y + 3.6, z - 5.5, x + 4.0, y + 1.0, z - 9.0);
+                case 4 -> rfrAim(server, x - 3.0, y + 3.0, z - 1.0, x - 3.0, y + 0.8, z - 5.0);
+                case 5 -> rfrAim(server, x - 3.0, y + 8.5, z - 3.8, x - 3.0, y, z - 5.0);
+                case 6 -> rfrAim(server, x - 5.8, y + 2.6, z + 10.4, x - 8.0, y + 0.8, z + 8.0);
+                default -> { }
+            }
+        }
+        if (local == RD_STEP - 20) grab(mc, "radiant_diagonal_" + String.format("%02d", i + 1) + "_" + RD_NAMES[i] + ".png");
     }
 }

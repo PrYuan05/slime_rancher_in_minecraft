@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Craftable SR2 Radiant Projector gadget: intercepts a radiant light beam and reflects it
- * along its {@link #FACING} direction. Right-clicking rotates clockwise by 90 degrees.
+ * along its {@link #FACING} direction, or 45 degrees clockwise of it when {@link #DIAGONAL}.
+ * Right-clicking turns it clockwise by 45 degrees (eight ways, user 2026-12-20: 「投射器要 8 個方向、可以斜放」).
  */
 public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -34,6 +35,20 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
      * Labyrinth's layout sets it. Turning one by hand still turns its facing and leaves it aimed up.
      */
     public static final BooleanProperty AIM_UP = BooleanProperty.create("aim_up");
+    /**
+     * Turned a further 45 degrees clockwise of {@link #FACING} (north + diagonal = north-east). False by default, so
+     * projectors saved before it existed load facing the way they did.
+     */
+    public static final BooleanProperty DIAGONAL = BooleanProperty.create("diagonal");
+
+    /** The beam's step per block from a projector in {@code state}: {dx, dy, dz}, a diagonal one moving in x and z at once. */
+    public static int[] beamStep(BlockState state) {
+        if (state.hasProperty(AIM_UP) && state.getValue(AIM_UP)) return new int[]{0, 1, 0};
+        Direction f = state.getValue(FACING);
+        if (!state.hasProperty(DIAGONAL) || !state.getValue(DIAGONAL)) return new int[]{f.getStepX(), 0, f.getStepZ()};
+        Direction cw = f.getClockWise();
+        return new int[]{f.getStepX() + cw.getStepX(), 0, f.getStepZ() + cw.getStepZ()};
+    }
 
     /** Where a projector in {@code state} sends the beam: up when {@link #AIM_UP}, else along its facing. */
     public static Direction beamDirection(BlockState state) {
@@ -47,17 +62,22 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
                 .sound(SoundType.METAL)
                 .noOcclusion()
                 .lightLevel(s -> 7));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AIM_UP, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AIM_UP, false).setValue(DIAGONAL, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, AIM_UP);
+        builder.add(FACING, AIM_UP, DIAGONAL);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState().setValue(FACING, ctx.getHorizontalDirection()) : null;
+        if (!TallPrismaDevice.hasRoomAbove(ctx)) return null;
+        // eight ways: the nearest 45 degrees to where the player looks; an odd eighth is the facing before it, turned
+        int eighth = net.minecraft.util.Mth.floor(ctx.getRotation() / 45.0F + 0.5F) & 7;
+        return defaultBlockState()
+                .setValue(FACING, Direction.fromYRot((eighth & ~1) * 45.0F))
+                .setValue(DIAGONAL, (eighth & 1) == 1);
     }
 
     @Override
@@ -74,8 +94,11 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            Direction next = state.getValue(FACING).getClockWise();
-            level.setBlock(pos, state.setValue(FACING, next), 3);
+            // 45 degrees clockwise: north -> north-east (diagonal) -> east -> south-east -> ...
+            BlockState next = state.getValue(DIAGONAL)
+                    ? state.setValue(FACING, state.getValue(FACING).getClockWise()).setValue(DIAGONAL, false)
+                    : state.setValue(DIAGONAL, true);
+            level.setBlock(pos, next, 3);
             level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.RADIANT_PROJECTOR_ROTATE.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         }
         return InteractionResult.SUCCESS;
