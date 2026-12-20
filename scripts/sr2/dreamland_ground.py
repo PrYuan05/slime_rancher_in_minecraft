@@ -602,7 +602,7 @@ def bloom_by(k, p, y):
         bx = round(p[0] + np.cos(ang) * (LEDGE_TR + 2.5)) - 1
         bz = round(p[1] + np.sin(ang) * (LEDGE_TR + 2.5)) - 1
         cells_ = [G(bx + i % 2, bz + i // 2) for i in range(4)]
-        if all(area[cc] == k and top[cc] == y and not paved[cc] and R[cc] and not pond[cc] and not towered[cc] for cc in cells_) \
+        if all(area[cc] == k and top[cc] == y and pathd[cc] >= 2 and R[cc] and not pond[cc] and not towered[cc] for cc in cells_) \
                 and all(np.hypot(bx + i % 2 - p[0], bz + i // 2 - p[1]) > LEDGE_TR + 1 for i in range(4)):
             score = min(pathd[cc] for cc in cells_)
             if best is None or score < best[0]:
@@ -657,13 +657,13 @@ for k in range(4):
     blocked.add(p)
     taken.append((p[0], p[1], 4))
 for k in range(4):
-    # one spawn spot per 20 x 20 tile it can be walked to (the spawner fills from 16-48 off: every spot has one in
+    # one spawn spot per 16 x 16 tile it can be walked to (the spawner fills from 16-48 off: every spot has one in
     # that ring), at least two per part
     got = 0
-    for tx in range(X0, X0 + NX, 20):
-        for tz in range(Z0, Z0 + NZ, 20):
+    for tx in range(X0, X0 + NX, 16):
+        for tz in range(Z0, Z0 + NZ, 16):
             tile = np.zeros(area.shape, bool)
-            tile[tx - X0:tx - X0 + 20, tz - Z0:tz - Z0 + 20] = True
+            tile[tx - X0:tx - X0 + 16, tz - Z0:tz - Z0 + 16] = True
             if not (tile & (area == k)).any():
                 continue
             p = pick(k, R & tile & (pathd >= 2) & ~pond & ~terr, 1, 4)
