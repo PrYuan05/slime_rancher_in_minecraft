@@ -6128,14 +6128,59 @@ public final class LabyrinthLayout {
      * SR2's are 30-75 across and stacked from drums of different widths (labyBuildingCylinder Base/Half/Broken), an
      * open arcade (ArchHalf_16m) round the top drum, pale grey-lilac smooth stone; ours were one thin pink chimney each.
      */
-    public static final int[][] DREAM_TOWERS = {
-            {-195, -60, 18, 14, 11, 168, 1},
-            {-330, -60, 26, 22, 20, 160, 2},
-            {-430, -120, 16, 12, 10, 176, 1},
-            {-205, 100, 18, 16, 13, 150, 3},
-            {-375, -300, 14, 11, 9, 184, 1},
-            {-445, 95, 16, 14, 12, 158, 0},
+    public static final int[][] DREAM_TOWERS = {   // from scripts/sr2/dreamland_placements.py (zoneLabyrinthDreamland A/B/C), radii clamped 6..30
+            {-874,-350,30,30,30,207,1},
+            {-848,-408,30,30,30,219,1},
+            {-833,-134,18,9,12,283,0},
+            {-764,-96,9,9,12,234,0},
+            {-739,-448,13,16,18,256,0},
+            {-716,-29,9,9,12,245,0},
+            {-680,-202,6,6,13,143,0},
+            {-679,142,10,11,11,159,0},
+            {-675,124,7,7,10,177,0},
+            {-646,140,26,26,26,173,2},
+            {-637,39,8,8,10,199,0},
+            {-621,47,8,8,10,185,0},
+            {-615,142,8,8,10,216,0},
+            {-551,-417,7,7,9,126,0},
+            {-546,-450,30,30,30,110,0},
+            {-543,125,8,8,10,230,0},
+            {-525,-357,22,22,28,154,0},
+            {-520,138,11,11,16,243,0},
+            {-513,-313,30,30,30,103,0},
+            {-511,-310,30,30,30,140,3},
+            {-489,-351,13,13,18,136,0},
+            {-485,-232,11,11,16,104,0},
+            {-467,-233,9,9,13,99,0},
+            {-455,-446,6,6,13,121,0},
+            {-451,-130,30,30,30,201,0},
+            {-441,-47,8,8,10,176,0},
+            {-428,7,13,13,13,174,0},
+            {-428,23,24,24,24,176,0},
+            {-410,21,11,11,11,176,1},
+            {-408,-388,25,25,30,95,0},
+            {-393,-367,11,11,18,112,0},
+            {-381,-365,8,8,9,129,0},
+            {-380,-313,9,9,18,104,0},
+            {-292,-76,30,19,22,177,2},
+            {-281,-101,16,20,20,178,2},
+            {-242,-13,23,23,23,123,0},
+            {-185,-8,28,28,28,151,0},
+            {-167,-26,11,11,11,149,0},
+            {-159,-14,26,23,23,195,2},
     };
+    /**
+     * SR2 game coordinates to the mod, 1:1 (user 2026-12-20: "擴大 Dream 區 1:1"): SR2's Dreamland entry (cellSkyBridgesEntry,
+     * its east edge) lands on our Dreamland arrival at (-165, 20), its main courtyard's floor on y 92; SR2 north (+z) is our -z.
+     */
+    public static final double DREAM_SR2_DX = -1473.272, DREAM_SR2_DZ = -901.482, DREAM_SR2_DY = -30.5;
+    public static int[] sr2ToDream(double gx, double gy, double gz) {
+        return new int[]{(int) Math.round(gx + DREAM_SR2_DX), (int) Math.round(gy + DREAM_SR2_DY), (int) Math.round(-gz + DREAM_SR2_DZ)};
+    }
+    /** The towers built, and those left out because they would stand in an island, a bridge or another zone's building. */
+    private final List<int[]> dreamTowersBuilt = new ArrayList<>(), dreamTowersLeftOut = new ArrayList<>();
+    public List<int[]> dreamTowersBuilt() { return Collections.unmodifiableList(dreamTowersBuilt); }
+    public List<int[]> dreamTowersLeftOut() { return Collections.unmodifiableList(dreamTowersLeftOut); }
     /** The top drum's height (its arcade in the upper part), and where the foot drum steps in to the middle one. */
     static final int DREAM_TOP_DRUM = 30, DREAM_FOOT_TOP = 92;
     /** The rotors' scale on the Dreamland windmills: 6, about 34 across (SR2 blades 43 long at scale 0.4-1.7). */
@@ -6144,9 +6189,22 @@ public final class LabyrinthLayout {
     static final int DREAM_BAND = 16;
 
     private void dreamSkyline() {
-        for (int[] t : DREAM_TOWERS) {
+        int already = pieces.size();
+        for (int[] row : DREAM_TOWERS) {
+            int[] t = row.clone();
+            t[5] = Math.min(t[5], HEIGHT - t[4] - 12);   // SR2's tallest reach past the world's top
             int cx = t[0], cz = t[1], top = t[5];
             int e = t[2] + 5;
+            // this round leaves the islands, bridges and the mechanisms where they are (the platforms move next round):
+            // a tower that would stand in one of them, or in another zone's building, is left out
+            boolean clash = false;
+            for (int i = 0; i < already && !clash; i++) {
+                Piece p = pieces.get(i);
+                if (p.y1() < LabyrinthZone.DREAM.floor - 12 || p.x1() - p.x0() > 300 || p.z1() - p.z0() > 300) continue;
+                clash = p.x0() <= cx + e && p.x1() >= cx - e && p.z0() <= cz + e && p.z1() >= cz - e;
+            }
+            if (clash) { dreamTowersLeftOut.add(t); continue; }
+            dreamTowersBuilt.add(t);
             add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
             if (t[6] == 1) {
                 int hubY = top + dreamCapHeight(t[4]) / 2;

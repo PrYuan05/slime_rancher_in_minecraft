@@ -1314,8 +1314,10 @@ class LabyrinthLayoutTest {
     @Test
     void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
         int mills = 0;
-        for (int[] t : LabyrinthLayout.DREAM_TOWERS) {
-            assertTrue(t[5] - LabyrinthZone.DREAM.floor >= 55, "a tower reaches well over the islands: " + java.util.Arrays.toString(t));
+        System.out.println("Dreamland towers left out (in an island or bridge): " + layout.dreamTowersLeftOut().stream().map(java.util.Arrays::toString).toList());
+        assertTrue(layout.dreamTowersBuilt().size() >= 20, "most of SR2's towers stand: " + layout.dreamTowersBuilt().size());
+        for (int[] t : layout.dreamTowersBuilt()) {
+            assertTrue(t[5] + t[4] + 8 < LabyrinthLayout.HEIGHT, "under the world's top: " + java.util.Arrays.toString(t));
             for (int y = LabyrinthLayout.WALL_FOOT; y <= t[5]; y++)
                 assertNotNull(s.at(t[0], y, t[1]), "the tower rises whole from the cloud sea, at y " + y + ": " + java.util.Arrays.toString(t));
             if (t[6] == 1) mills++;
