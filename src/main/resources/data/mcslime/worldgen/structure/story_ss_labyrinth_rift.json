@@ -5,7 +5,7 @@
   "size": 1,
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 61
+    "absolute": 55
   },
   "start_pool": "mcslime:story/ss_labyrinth_rift",
   "step": "surface_structures",

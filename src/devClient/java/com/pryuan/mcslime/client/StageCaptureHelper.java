@@ -12014,9 +12014,9 @@ public final class StageCaptureHelper {
 
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
-    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room",
-            /* the walk-through: the beam door open, the climbing passage, the gate's hall, onto the pads, the landing */
-            "passage_tunnel", "stair_upper", "stair_lower", "gate_hall", "on_pad", "lab_landing"};
+    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "hole_open", "shaft_down",
+            /* SR2's way down: the pit's floor, the ramp to the higher cave, the beam hall, the slabs, onto the pads, the landing */
+            "pit_floor", "ramp_high_cave", "beam_hall", "slabs_gate", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
@@ -12068,32 +12068,31 @@ public final class StageCaptureHelper {
                         com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, g.getLinkId());
                         g.discard();
                     }
-                    double[] cam = ssfWorld(16, 6, seed);
-                    rfrAim(server, cam[0], fy + 8, cam[1], gordo[0], fy + 9, gordo[1] + 4);
+                    double[] cam = ssfWorld(16, 14, seed), hole = ssfWorld(16, 20.5, seed);   // the hole open under where it sat
+                    rfrAim(server, cam[0], fy + 13, cam[1], hole[0], fy + 2, hole[1]);
                 });
-                case 4 -> {
-                    double[] cam = ssfWorld(16, 19, seed), p = ssfWorld(16.5, 27.5, seed);
-                    rfrAim(server, cam[0], fy + 8.5, cam[1], p[0], fy + 6.5, p[1]);
+                case 4 -> {   // down the shaft
+                    double[] cam = ssfWorld(16, 19.6, seed), p = ssfWorld(16, 20.6, seed);
+                    rfrAim(server, cam[0], fy + 4, cam[1], p[0], fy - 30, p[1]);
                 }
-                case 5 -> {   // the beam puzzle solved: its flag opens the beam door and lights the gate
+                case 5 -> {   // the pit's floor: the pool under the shaft, the lamp post, the pods
+                    // (the template reaches SS_RIFT_DEPTH (32) under the garden: a template y Y stands at fy + Y - 32)
+                    double[] cam = ssfWorld(9.5, 18.5, seed), p = ssfWorld(15, 25, seed);
+                    rfrAim(server, cam[0], fy - 26, cam[1], p[0], fy - 28, p[1]);
+                }
+                case 6 -> {   // up the ramp into the higher cave
                     server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                             .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
-                    // (the template reaches SS_RIFT_DEPTH under the garden: a template y Y stands at fy + Y - depth)
-                    double[] cam = ssfWorld(21.5, 26.5, seed), p = ssfWorld(28.5, 26.5, seed);
-                    rfrAim(server, cam[0], fy + 7.6, cam[1], p[0], fy + 0.5, p[1]);
+                    double[] cam = ssfWorld(19.5, 27.5, seed), p = ssfWorld(27, 19, seed);
+                    rfrAim(server, cam[0], fy - 25, cam[1], p[0], fy - 21, p[1]);
                 }
-                case 6 -> {
-                    // standing on the stair (StoryStructureBuilder.SS_STAIR's turns), looking down the next stretches
-                    double[] cam = ssfWorld(6, 27, seed), p = ssfWorld(22, 20, seed);   // high in the cave's north-west corner, over it all
-                    rfrAim(server, cam[0], fy - 3, cam[1], p[0], fy - 11, p[1]);
+                case 7 -> {   // the beam hall, the door open
+                    double[] cam = ssfWorld(28.5, 14, seed), p = ssfWorld(21, 9.5, seed);
+                    rfrAim(server, cam[0], fy - 19.5, cam[1], p[0], fy - 21, p[1]);
                 }
-                case 7 -> {
-                    double[] cam = ssfWorld(18.5, 22.5, seed), p = ssfWorld(13, 20.5, seed);
-                    rfrAim(server, cam[0], fy - 8.4, cam[1], p[0], fy - 16, p[1]);
-                }
-                case 8 -> {
-                    double[] cam = ssfWorld(17.5, 10.5, seed), p = ssfWorld(7.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 18.4, cam[1], p[0], fy - 14, p[1]);
+                case 8 -> {   // past the door: the fallen slabs over the deep pit, the gate beyond
+                    double[] cam = ssfWorld(20.5, 9.5, seed), p = ssfWorld(7.5, 10.5, seed);
+                    rfrAim(server, cam[0], fy - 20, cam[1], p[0], fy - 15, p[1]);
                 }
                 case 9 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
                     double[] pad = ssfWorld(7.5, 10.5, seed), out = ssfWorld(22, 10.5, seed);   // facing back out over the cave
@@ -12102,7 +12101,7 @@ public final class StageCaptureHelper {
                         var src = server.createCommandSourceStack().withSuppressedOutput();
                         server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
                         server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
-                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 18.0, pad[1], yaw));   // on top of the pad
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 17.0, pad[1], yaw));   // on top of the pad
                     });
                 }
                 default -> { }

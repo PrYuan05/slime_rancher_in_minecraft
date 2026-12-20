@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Starlight Strand rift's way to the gate (SR2 7:40, t=27605-27636; user: underground, a big cave): from the beam
- * door a player walks, never stepping up more than one block, down through the dark cave and up its terraces to the
- * gate's pads (and so back again); the way is lined in cave rock.
+ * The Starlight Strand rift's way to the gate, SR2's (user 2026-12-20 "Compact"): the Gordo sits on seal stones over a
+ * shaft that drops into a pool; from the pool a player walks, never stepping up more than one block, up to the beam
+ * door's hall side; from the door's far side over the fallen slabs to the gate's pads.
  */
 class SsRiftPassageTest {
     @BeforeAll
@@ -27,7 +27,8 @@ class SsRiftPassageTest {
     private static boolean passable(String id) {
         return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:labyrinth_prism_curtain")
                 || id.contains("lantern") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.contains("shroom")
-                || id.contains("iron_chain") || id.contains("amethyst_bud") || id.contains("amethyst_cluster") || id.startsWith("minecraft:light");
+                || id.contains("iron_chain") || id.contains("amethyst_bud") || id.contains("amethyst_cluster") || id.startsWith("minecraft:light")
+                || id.startsWith("minecraft:water") || id.startsWith("minecraft:candle");
     }
 
     /** Standing at (x, y, z): feet and head free, something solid underfoot (the pads are full blocks: you stand on them). */
@@ -41,31 +42,18 @@ class SsRiftPassageTest {
         return ((long) (x + 64) << 40) | ((long) (y + 64) << 20) | (z + 64);
     }
 
-    @Test
-    void thePassageClimbsToTheGateInSingleSteps() {
-        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift", 0);
-        int[] door = g.cellsOf("mcslime:plort_door[").stream()
-                .filter(c -> PortalNetwork.BEAM_STARLIGHT_LABYRINTH.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
-        assertNotNull(door, "no beam door");
-        List<int[]> pads = g.cellsOf("mcslime:story_portal");
-        assertEquals(9, pads.size(), "one 3 x 3 portal");
-        int doorFoot = g.cellsOf("mcslime:plort_door[").stream().mapToInt(c -> c[1]).min().orElseThrow();
-        int[] start = {door[0] + 1, doorFoot, door[2]};
-        assertTrue(stand(g, start[0], start[1], start[2]), "no standing room just past the beam door at " + start[0] + "," + start[1] + "," + start[2]);
-
+    /** Every place walkable from {@code start} in single steps up (drops of up to three). */
+    private static Set<Long> walk(StoryStructureBuilder.TemplateGrid g, int[] start) {
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(start);
         seen.add(key(start[0], start[1], start[2]));
-        int maxY = start[1];
         while (!q.isEmpty()) {
             int[] c = q.poll();
-            maxY = Math.max(maxY, c[1]);
             for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 int x = c[0] + d[0], z = c[2] + d[1];
                 if (x < 0 || z < 0 || x >= g.sx() || z >= g.sz()) continue;
-                if (x <= door[0] && c[1] >= doorFoot - 2) continue;   // the passage side of the door only (the cave runs on under the room)
-                for (int dy = 1; dy >= -3; dy--) {   // a step up of one block at most; a drop of up to three
+                for (int dy = 1; dy >= -3; dy--) {
                     int y = c[1] + dy;
                     if (dy == 1 && !passable(g.idAt(c[0], c[1] + 2, c[2]))) continue;   // head room for the step up
                     if (!stand(g, x, y, z)) continue;
@@ -74,13 +62,33 @@ class SsRiftPassageTest {
                 }
             }
         }
-        boolean onPads = pads.stream().anyMatch(p -> seen.contains(key(p[0], p[1] + 1, p[2])));
-        assertTrue(onPads, "the gate's pads cannot be walked to from the beam door in single steps (reached up to y " + maxY + ")");
-        int[] mid = pads.get(4);
-        assertTrue(start[1] - mid[1] >= 15, "the way goes well underground to the gate: " + (start[1] - mid[1]));
-        assertTrue(mid[1] - StoryStructureBuilder.SS_CAVE_FLOOR >= 4, "the cave floor climbs in terraces to the gate");
-        assertTrue(mid[1] < StoryStructureBuilder.SS_RIFT_DEPTH - 6, "the gate stands underground, under the garden");
-        long rock = g.cellsOf("mcslime:ss_cave_rock").size();
-        assertTrue(rock > 600, "the passage is lined with dark blue cave rock: " + rock);
+        return seen;
+    }
+
+    @Test
+    void theShaftDropsIntoAPoolAndTheWayClimbsToTheGateInSingleSteps() {
+        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift", 0);
+        final int D = StoryStructureBuilder.SS_RIFT_DEPTH;
+        // the seal under the Gordo: within RiftWallBurst's reach (4 down from the Gordo's feet), round the hole
+        List<int[]> seal = g.cellsOf("mcslime:ss_rift_seal");
+        assertTrue(!seal.isEmpty(), "no seal under the Gordo");
+        for (int[] c : seal) assertTrue(c[1] >= D + 2 && c[1] <= D + 5 && Math.hypot(c[0] + 0.5 - 16, c[2] + 0.5 - 20.5) < 2, "seal out of place at " + c[0] + "," + c[1] + "," + c[2]);
+        // under it, the shaft is open straight down into the pool
+        for (int y = D + 1; y >= StoryStructureBuilder.SS_PIT_FLOOR; y--)
+            assertTrue(passable(g.idAt(16, y, 20)) && !String.valueOf(g.idAt(16, y, 20)).startsWith("minecraft:water"), "the shaft is blocked at y " + y);
+        assertTrue(String.valueOf(g.idAt(16, StoryStructureBuilder.SS_PIT_FLOOR - 1, 20)).startsWith("minecraft:water"), "no pool under the shaft");
+
+        int[] door = g.cellsOf("mcslime:plort_door[").stream()
+                .filter(c -> PortalNetwork.BEAM_STARLIGHT_LABYRINTH.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
+        assertNotNull(door, "no beam door");
+        Set<Long> fromPool = walk(g, new int[]{16, StoryStructureBuilder.SS_PIT_FLOOR - 1, 20});
+        assertTrue(fromPool.contains(key(door[0] + 1, door[1], door[2])), "the beam door's hall side cannot be walked to from the pool");
+        assertTrue(!fromPool.contains(key(door[0] - 1, door[1], door[2])), "the way round the beam door is open");
+
+        List<int[]> pads = g.cellsOf("mcslime:story_portal");
+        assertEquals(9, pads.size(), "one 3 x 3 portal");
+        Set<Long> past = walk(g, new int[]{door[0] - 1, door[1], door[2]});
+        assertTrue(pads.stream().anyMatch(p -> past.contains(key(p[0], p[1] + 1, p[2]))), "the gate's pads cannot be walked to from the beam door");
+        assertTrue(pads.get(4)[1] < D - 10, "the gate stands well under the garden");
     }
 }
