@@ -6207,9 +6207,10 @@ public final class LabyrinthLayout {
             return k != null && x >= m.x0 && x <= m.x1 && y >= m.y0 && y <= m.y1 && z >= m.z0 && z <= m.z1 && k.get(idx(x, y, z));
         }
 
-        /** A liquid voxel held in: something kept under it and on its four sides. */
+        /** A liquid voxel held in: stone (not more liquid: a solid lava volume is a fall, not a pool) under it, something kept on its four sides. */
         boolean held(int x, int y, int z) {
-            return has(x, y - 1, z) && has(x - 1, y, z) && has(x + 1, y, z) && has(x, y, z - 1) && has(x, y, z + 1);
+            int under = has(x, y - 1, z) ? m.classAt(x, y - 1, z) : 0;
+            return under != 0 && under != SR2AreaModel.WATER && under != SR2AreaModel.LAVA && has(x - 1, y, z) && has(x + 1, y, z) && has(x, y, z - 1) && has(x, y, z + 1);
         }
 
         /** A top whose four neighbours are kept at its height with air over them too. */
