@@ -6107,6 +6107,7 @@ public final class LabyrinthLayout {
         landing("dream_shortcut_node", D, -140, 60, 6, 96, SIDE_W | SIDE_S);
         corridor("corridor_6_waterworks", LabyrinthZone.WATER, new Frame(-140, 64, Dir.SOUTH), 179, 96, LabyrinthZone.WATER.floor, true, false);
         dreamSkyline();
+        dreamRocks();
     }
 
     // ------------------------------------------------------------------ Dreamland skyline
@@ -6237,6 +6238,64 @@ public final class LabyrinthLayout {
             }
             add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
         }
+    }
+
+    /**
+     * SR2 Dreamland's rock spires and cliffs (user 2026-12-20: "照模型蓋岩山", the mountains in the scene model), voxelized
+     * from the scene files by scripts/sr2/dreamland_rocks.py with the towers' shrink (0.4 across, 0.55 in height) into
+     * data/mcslime/labyrinth/dream_rocks.bin. The islands, bridges and mechanisms stay as they are this round: in their
+     * boxes the rock only rises to just under them, so it holds them up and never blocks a way.
+     */
+    static final String DREAM_ROCKS = "/data/mcslime/labyrinth/dream_rocks.bin";
+    private int dreamRockBlocks;
+    public int dreamRockBlocks() { return dreamRockBlocks; }
+
+    private void dreamRocks() {
+        java.util.Map<Long, short[]> cols = new HashMap<>();
+        int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE, y1 = 0;
+        try (var in = LabyrinthLayout.class.getResourceAsStream(DREAM_ROCKS)) {
+            if (in == null) return;
+            var d = new java.io.DataInputStream(new java.io.BufferedInputStream(in));
+            for (int n = d.readInt(); n > 0; n--) {
+                int x = d.readShort(), z = d.readShort(), k = d.readUnsignedByte();
+                short[] sp = new short[2 * k];
+                for (int i = 0; i < 2 * k; i++) sp[i] = d.readShort();
+                cols.put(((long) x << 32) ^ (z & 0xffffffffL), sp);
+                x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+                y1 = Math.max(y1, sp[2 * k - 1]);
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        if (cols.isEmpty()) return;
+        int nx = x1 - x0 + 1, nz = z1 - z0 + 1;
+        short[][] grid = new short[nx * nz][];
+        short[] clear = new short[nx * nz];   // the rock stops under this height (an island's, a bridge's or a tower's foot)
+        java.util.Arrays.fill(clear, Short.MAX_VALUE);
+        for (Piece p : pieces) {
+            if (p.y1() < LabyrinthZone.DREAM.floor - 12 || p.x1() - p.x0() > 300 || p.z1() - p.z0() > 300) continue;
+            for (int x = Math.max(x0, p.x0() - 2); x <= Math.min(x1, p.x1() + 2); x++)
+                for (int z = Math.max(z0, p.z0() - 2); z <= Math.min(z1, p.z1() + 2); z++) {
+                    int i = (x - x0) * nz + (z - z0);
+                    clear[i] = (short) Math.min(clear[i], p.y0() - 1);
+                }
+        }
+        for (var en : cols.entrySet()) {
+            int x = (int) (en.getKey() >> 32), z = (int) (long) en.getKey().intValue(), i = (x - x0) * nz + (z - z0);
+            grid[i] = en.getValue();
+            short[] sp = en.getValue();
+            for (int j = 0; j < sp.length; j += 2) dreamRockBlocks += Math.max(0, Math.min(sp[j + 1], clear[i] - 1) - sp[j] + 1);
+        }
+        ZonePalette pal = ZonePalette.of(LabyrinthZone.DREAM);
+        final int fx0 = x0, fz0 = z0, fnz = nz;
+        add(x0, WALL_FOOT, z0, x1, y1, z1, (x, y, z) -> {
+            int i = (x - fx0) * fnz + (z - fz0);
+            short[] sp = grid[i];
+            if (sp == null || y >= clear[i]) return null;
+            for (int j = 0; j < sp.length; j += 2)
+                if (y >= sp[j] && y <= sp[j + 1]) return y == sp[j + 1] && y + 1 < clear[i] ? pal.floor() : pal.wall();
+            return null;
+        });
     }
 
     /** Whether a windmill's blades, facing t[7], sweep clear of the other built towers (their widest drum and their crown). */

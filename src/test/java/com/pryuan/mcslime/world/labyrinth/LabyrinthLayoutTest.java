@@ -1314,6 +1314,7 @@ class LabyrinthLayoutTest {
     @Test
     void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
         int mills = 0;
+        assertTrue(layout.dreamRockBlocks() > 200_000, "SR2's rock spires stand round the towers: " + layout.dreamRockBlocks());
         System.out.println("Dreamland towers left out (in an island or bridge): " + layout.dreamTowersLeftOut().stream().map(java.util.Arrays::toString).toList());
         assertTrue(layout.dreamTowersBuilt().size() >= 12, "most of SR2's towers stand: " + layout.dreamTowersBuilt().size());
         for (int[] t : layout.dreamTowersBuilt()) {
