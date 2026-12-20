@@ -8582,6 +8582,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("lava_pipes", arg -> lavaPipeShots());   // the Lava Depths' spouts as great pipes (labyrinth session)
         SHOT_SETS.put("water_hall", arg -> waterHallShots());   // the Waterworks arrival hall (A1 option B)
         SHOT_SETS.put("sloomber_dais", arg -> sloomberDaisShots());   // spawn audit F: the Sloomber Gordo moved to Dream Land north
+        SHOT_SETS.put("dream_skyline", arg -> dreamSkylineShots());   // labyrinth session: the Dreamland towers, windmills and glass dome over the islands
         SHOT_SETS.put("pipe_fittings", arg -> pipeFittingShots());   // the 2 x 2 pipes' brass caps, grates and wall flanges
         SHOT_SETS.put("pipe_fit_dirs", arg -> pipeFittingDirShots());   // one side-on close-up per fitting kind and direction
         SHOT_SETS.put("pipe_round_check", arg -> pipeRoundCheckShots());   // cap, grate, flange: front, 45 degrees, side, near and 8 blocks
@@ -8722,13 +8723,34 @@ public final class StageCaptureHelper {
     }
 
     /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
+    /** The Dreamland skyline (MCSLIME_SHOT_SETS=dream_skyline): from the islands looking up and out, and one high view over the zone. */
+    private static void dreamSkylineShots() {   // Dreamland at SR2's 1:1 tower places (LabyrinthLayout DREAM_TOWERS)
+        l1Shots = new double[][]{   // SR2's places shrunk to 0.4 into the zone (LabyrinthLayout dreamTowerShrunk)
+                lookAt(-160.5, 96, 20.5, -230.5, 108, -20.5),      // arriving over the Sky bridge: SR2's entry courtyards
+                lookAt(-222.5, 118, -12.5, -300.5, 112, -130.5),   // over the central court to the north-west: the Garden Wing beyond
+                lookAt(-250.5, 126, -95.5, -340.5, 118, -165.5),   // over the north path: the wind farm
+                lookAt(-380.5, 150, -120.5, -434.5, 175, -142.5),  // the two windmill towers in the west
+                lookAt(-240.5, 138, -22.5, -345.5, 104, 30.5),     // high over the west door: the west part and the maze
+                lookAt(-160.5, 220, 120.5, -318.5, 110, -62.5),   // high over the zone from the south-east
+                lookAt(-310.5, 255, -100.5, -298.5, 90, -51.5),    // straight down over the middle of the zone
+                lookAt(-460.5, 210, 120.5, -288.5, 110, -72.5)};  // high over the zone from the south-west
+        l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_west",
+                "ds_overview", "ds_top", "ds_overview_sw"};
+    }
+
     private static void sloomberDaisShots() {
         l1Shots = new double[][]{
-                lookAt(-280.5, 107, -203.5, -300.5, 102, -212.5),     // walking in from the north door's bridge
-                lookAt(-300.5, 118, -188.5, -300.5, 101, -213.5),     // from above: the dais rings on the island
-                lookAt(-291.5, 103.62, -213.5, -300.5, 103, -212.5),  // close: the Gordo over its hidden pad
-                lookAt(-240.5, 104, 32.5, -240.5, 95, 10.5)};         // Dream Land central, where the gate stood
-        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
+                lookAt(-296.5, 108, -186.5, -312.5, 106, -197.5),     // walking in along the north path (SR2 gBFserwA_E0 0:40)
+                lookAt(-312.5, 123, -180.5, -312.5, 106, -197.5),     // from above: the dais rings on the ground
+                lookAt(-303.5, 108.62, -197.5, -312.5, 108, -196.5),  // close: the Gordo over its hidden pad
+                lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5),        // Dream Land central: the north door's puzzle court
+                lookAt(-283.5, 113, -155.5, -288.5, 106, -190.5),     // the isles and their pipes from the junction (SR2 gBFserwA_E0 0:20)
+                lookAt(-262.5, 118, -176.5, -300.5, 104, -192.5),     // the isles from the east, the meadow behind
+                lookAt(-226.5, 114, -26.5, -244.5, 99, -42.5),        // the north beam court from above: pedestals, rolling grass
+                lookAt(-234.5, 112, 14.5, -250.5, 99, -3.5),          // the west beam court
+                lookAt(-364.5, 133, -156.5, -378.5, 126, -165.5)};    // Dreamland_C's Regenerator collector over the wind farm
+        l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate", "sd_isles", "sd_isles_east",
+                "sd_court_north", "sd_court_west", "sd_regenerator"};
     }
 
     /**
