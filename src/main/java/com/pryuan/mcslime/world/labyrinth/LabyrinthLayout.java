@@ -6162,7 +6162,7 @@ public final class LabyrinthLayout {
             double Rf = R + Math.max(0, WALL_FOOT + 12 - y) * 0.25;   // a flared foot in the clouds
             int k = Math.floorMod(top - y, DREAM_BAND);
             if (k == 0) return r <= Rf + 1.5 ? Mat.ASHLAR_TRIM : null;    // the belts (labyTrim_ring), the top one a cornice
-            if (k == 1) return r <= Rf + 0.7 ? Mat.ASHLAR_TRIM : null;
+            if (k == 1) return r <= Rf + 0.7 ? Mat.COPPER : null;            // a thin copper band under each ledge (play5 frames)
             if (r > Rf) return null;
             if (r <= Rf - 1.5) return Mat.PALE;
             // user (2026-12-20): "not that many windows" - SR2's drums are plain; one row of arched windows of sky
@@ -6183,9 +6183,9 @@ public final class LabyrinthLayout {
         }
         int capH = dreamCapHeight(R);
         if (crown == 0 || crown == 1) {
-            // a verdigris cap on eight brass ribs (as the Strand windmills' caps), a brass finial
+            // play5 frames (user: build it as the videos show): a smooth pale stone cap on a copper ring, a copper finial
             if (h > capH + 2) return null;
-            if (h == capH + 1 || h == capH + 2) return r < 0.5 ? Mat.BRASS : null;
+            if (h == capH + 1 || h == capH + 2) return r < 0.5 ? Mat.COPPER : null;
             double f = (h - 0.5) / (capH + 0.5), rr = (R + 0.3) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3;
             if (crown == 1) {   // the axle out of the cap's east side to the housing; the rotor turns in front of it
                 int hh = h - capH / 2;
@@ -6193,8 +6193,7 @@ public final class LabyrinthLayout {
                 if (hh == 0 && dz == 0 && dx >= 0 && dx <= R) return Mat.BRONZE;
             }
             if (r > rr) return null;
-            boolean rib = r > rr - 1.2 && Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) + Math.PI / 8, Math.PI / 4)) * Math.max(r, 1) < 0.6;
-            return h == 1 ? Mat.ASHLAR_TRIM : rib ? Mat.BRASS : Mat.COPPER_ROOF;
+            return h == 1 ? Mat.COPPER : Mat.SKY_SMOOTH;
         }
         // crown 2: an oblate glass dome (SR2 labyCurvedGlassDomeHalf x 2) on brass meridians and two parallels, a lantern on top
         int domeH = (int) Math.round((R + 1) * 0.7);
@@ -6204,10 +6203,11 @@ public final class LabyrinthLayout {
         if (s > Rd) return null;
         if (s <= Rd - 1.2) return h == 1 ? Mat.PALE : null;   // the floor under the dome; inside, open
         double el = Math.atan2(hs, r);
-        boolean meridian = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 6)) * Math.max(r, 1) < 0.6;
-        boolean parallel = Math.abs(el - Math.toRadians(30)) * s < 0.6 || Math.abs(el - Math.toRadians(60)) * s < 0.6;
+        // play5 (the stabilizer tower's cage): a light copper frame, so the glass reads: 8 meridians, one parallel
+        boolean meridian = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 4)) * Math.max(r, 1) < 0.5;
+        boolean parallel = Math.abs(el - Math.toRadians(40)) * s < 0.5;
         if (h <= 1) return Mat.ASHLAR_TRIM;
-        return meridian || parallel ? Mat.BRASS : Mat.GLASS;
+        return meridian || parallel ? Mat.COPPER : Mat.GLASS;
     }
 
     /**
