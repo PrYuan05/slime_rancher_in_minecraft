@@ -8722,24 +8722,24 @@ public final class StageCaptureHelper {
     /** The Dreamland skyline (MCSLIME_SHOT_SETS=dream_skyline): from the islands looking up and out, and one high view over the zone. */
     private static void dreamSkylineShots() {   // Dreamland at SR2's 1:1 tower places (LabyrinthLayout DREAM_TOWERS)
         l1Shots = new double[][]{   // SR2's places shrunk to 0.4 into the zone (LabyrinthLayout dreamTowerShrunk)
-                lookAt(-160.5, 100, 20.5, -270.5, 160, -41.5),     // arriving over the Sky bridge, looking west
-                lookAt(-240.5, 97, 10.5, -300.5, 140, -132.5),     // central island: the towers to the north-west
-                lookAt(-300.5, 103, -230.5, -385.5, 150, -168.5),  // north island: the towers to the west
+                lookAt(-160.5, 96, 20.5, -230.5, 108, -20.5),      // arriving over the Sky bridge: SR2's entry courtyards
+                lookAt(-242.5, 101, -36.5, -300.5, 125, -130.5),   // the north door's puzzle court: the Garden Wing beyond
+                lookAt(-265.5, 104, -110.5, -340.5, 130, -165.5),  // on the north path: the wind farm
                 lookAt(-380.5, 150, -120.5, -434.5, 175, -142.5),  // the two windmill towers in the west
-                lookAt(-300.5, 120, 60.5, -348.5, 150, 67.5),      // the glass-domed tower by the west island
+                lookAt(-280.5, 102, 3.5, -350.5, 118, 40.5),       // past the west door: the lighthouse landing and the maze
                 lookAt(-160.5, 220, 120.5, -318.5, 110, -62.5),   // high over the zone from the south-east
                 lookAt(-310.5, 255, -100.5, -298.5, 90, -51.5),    // straight down over the middle of the zone
                 lookAt(-460.5, 210, 120.5, -288.5, 110, -72.5)};  // high over the zone from the south-west
-        l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_dome",
+        l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_west",
                 "ds_overview", "ds_top", "ds_overview_sw"};
     }
 
     private static void sloomberDaisShots() {
         l1Shots = new double[][]{
-                lookAt(-280.5, 107, -203.5, -300.5, 102, -212.5),     // walking in from the north door's bridge
-                lookAt(-300.5, 118, -188.5, -300.5, 101, -213.5),     // from above: the dais rings on the island
-                lookAt(-291.5, 103.62, -213.5, -300.5, 103, -212.5),  // close: the Gordo over its hidden pad
-                lookAt(-240.5, 104, 32.5, -240.5, 95, 10.5)};         // Dream Land central, where the gate stood
+                lookAt(-293.5, 110, -184.5, -312.5, 107, -197.5),     // walking in along the north path
+                lookAt(-312.5, 123, -180.5, -312.5, 106, -197.5),     // from above: the dais rings on the ground
+                lookAt(-303.5, 108.62, -197.5, -312.5, 108, -196.5),  // close: the Gordo over its hidden pad
+                lookAt(-242.5, 104, -28.5, -242.5, 99, -45.5)};       // Dream Land central: the north door's puzzle court
         l1Names = new String[]{"sd_from_door", "sd_above", "sd_close", "sd_central_no_gate"};
     }
 

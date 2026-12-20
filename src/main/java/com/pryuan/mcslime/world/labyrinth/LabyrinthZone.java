@@ -92,10 +92,10 @@ public enum LabyrinthZone {
     /** Dream Land has three sub-zones (spec 4.4); every other zone is one piece. */
     public enum Subzone { NONE, DREAM_CENTRAL, DREAM_NORTH, DREAM_WEST }
 
-    /** Dream Land's north sub-zone: everything north of this z. */
-    public static final int DREAM_NORTH_Z = -110;
-    /** Dream Land's west sub-zone: everything west of this x (south of the north line). */
-    public static final int DREAM_WEST_X = -320;
+    /** Dream Land's north sub-zone: everything north of this z (SR2's ground: the Garden Wing, its wind farm). */
+    public static final int DREAM_NORTH_Z = -75;
+    /** Dream Land's west sub-zone: everything west of this x, south of the north line (the lighthouse, the maze). */
+    public static final int DREAM_WEST_X = -267;
 
     public static Subzone subzoneAt(int x, int z) {
         if (at(x, z) != DREAM) return Subzone.NONE;
