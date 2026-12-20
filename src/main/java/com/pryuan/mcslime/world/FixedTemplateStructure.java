@@ -120,12 +120,12 @@ public final class FixedTemplateStructure extends Structure {
         private final String processorsId;
 
         Piece(StructureTemplateManager templates, Identifier template, Holder<StructureProcessorList> processors, BlockPos corner) {
-            super(PIECE.get(), 0, templates, template, template.toString(), placeSettings(processors.value()), corner);
+            super(PIECE.get(), 0, templates, template, template.toString(), FixedTemplateStructure.placeSettings(processors.value()), corner);
             this.processorsId = processors.unwrapKey().map(k -> k.identifier().toString()).orElse("");
         }
 
         Piece(StructurePieceSerializationContext context, CompoundTag tag) {
-            super(PIECE.get(), tag, context.structureTemplateManager(), id -> placeSettings(lookup(context, tag.getStringOr("Processors", ""))));
+            super(PIECE.get(), tag, context.structureTemplateManager(), id -> FixedTemplateStructure.placeSettings(lookup(context, tag.getStringOr("Processors", ""))));
             this.processorsId = tag.getStringOr("Processors", "");
         }
 

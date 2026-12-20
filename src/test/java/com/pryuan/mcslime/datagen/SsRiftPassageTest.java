@@ -44,6 +44,11 @@ class SsRiftPassageTest {
 
     /** Every place walkable from {@code start} in single steps up (drops of up to three). */
     private static Set<Long> walk(StoryStructureBuilder.TemplateGrid g, int[] start) {
+        return walk(g, start, Set.of());
+    }
+
+    /** As above, never into the {@code shut} cells (a closed door's opening). */
+    private static Set<Long> walk(StoryStructureBuilder.TemplateGrid g, int[] start, Set<Long> shut) {
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(start);
@@ -56,7 +61,7 @@ class SsRiftPassageTest {
                 for (int dy = 1; dy >= -3; dy--) {
                     int y = c[1] + dy;
                     if (dy == 1 && !passable(g.idAt(c[0], c[1] + 2, c[2]))) continue;   // head room for the step up
-                    if (!stand(g, x, y, z)) continue;
+                    if (!stand(g, x, y, z) || shut.contains(key(x, y, z)) || shut.contains(key(x, y + 1, z))) continue;
                     if (seen.add(key(x, y, z))) q.add(new int[]{x, y, z});
                     break;
                 }
@@ -81,7 +86,12 @@ class SsRiftPassageTest {
         int[] door = g.cellsOf("mcslime:plort_door[").stream()
                 .filter(c -> PortalNetwork.BEAM_STARLIGHT_LABYRINTH.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
         assertNotNull(door, "no beam door");
-        Set<Long> fromPool = walk(g, new int[]{16, StoryStructureBuilder.SS_PIT_FLOOR - 1, 20});
+        // the door shut: its whole 3 x 3 opening (the controller stands at its foot centre, across its axis)
+        boolean acrossX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
+        Set<Long> shut = new HashSet<>();
+        for (int a = -1; a <= 1; a++) for (int h = 0; h <= 2; h++)
+            shut.add(acrossX ? key(door[0] + a, door[1] + h, door[2]) : key(door[0], door[1] + h, door[2] + a));
+        Set<Long> fromPool = walk(g, new int[]{16, StoryStructureBuilder.SS_PIT_FLOOR - 1, 20}, shut);
         assertTrue(fromPool.contains(key(door[0] - 1, door[1], door[2])), "the beam door's hall side cannot be walked to from the pool");
         assertTrue(!fromPool.contains(key(door[0] + 1, door[1], door[2])), "the way round the beam door is open");
 

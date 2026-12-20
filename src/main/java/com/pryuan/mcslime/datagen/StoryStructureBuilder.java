@@ -1316,6 +1316,22 @@ public final class StoryStructureBuilder implements DataProvider {
                 com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND);   // SR2 7:40:36: the thick lintel over square pillars
         LabyrinthGateway.lichen(big, 2, 4, 2, SS_RIFT_SX - 3, D - 6, SS_RIFT_SZ - 3, 0x55AAL, 0.2);
         ssRiftShrooms(big, gateAt);
+        // last, the way sealed in: dark cave rock two deep round anything open under the garden that still meets an
+        // unset cell (the arch's clearance under the roof, the shaft at the wall's edge, the pool's rim), so the cave
+        // never opens into the terrain round it
+        int[][] six = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int pass = 0; pass < 2; pass++) {
+            java.util.List<int[]> add = new java.util.ArrayList<>();
+            for (int x = 0; x < big.sx(); x++) for (int y = 0; y < D - 1; y++) for (int z = 0; z < big.sz(); z++) {
+                String id = big.idAt(x, y, z);
+                if (id == null || !(pass == 0 ? isOpen(id) || id.startsWith("minecraft:water") : id.equals("mcslime:ss_cave_rock"))) continue;
+                for (int[] d : six) {
+                    int ax = x + d[0], ay = y + d[1], az = z + d[2];
+                    if (ax >= 0 && az >= 0 && ax < big.sx() && az < big.sz() && ay >= 0 && ay < D - 1 && big.idAt(ax, ay, az) == null) add.add(new int[]{ax, ay, az});
+                }
+            }
+            for (int[] c : add) big.set(c[0], c[1], c[2], "mcslime:ss_cave_rock");
+        }
         big.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y + D, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
         return big.toNbt();
     }
