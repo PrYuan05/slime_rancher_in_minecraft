@@ -134,7 +134,7 @@ class LabyrinthLayoutTest {
                 {-70, 90, -300, -130, 59, 110},     // Prismacore
                 {170, 430, -80, 170, 40, 100},      // Lava Depths
                 {-290, 10, 150, 390, 50, 95},       // Waterworks
-                {-910, -150, -490, 130, 80, 135},   // Dream Land, widened 2026-12-20 for SR2's towers at 1:1
+                {-470, -150, -330, 130, 80, 135},   // Dream Land
                 {150, 390, -340, -110, 75, 120}};   // Terrarium
         LabyrinthZone[] order = {LabyrinthZone.SKY, LabyrinthZone.CORE, LabyrinthZone.LAVA, LabyrinthZone.WATER, LabyrinthZone.DREAM, LabyrinthZone.TERRARIUM};
         for (int i = 0; i < order.length; i++) {
@@ -1315,7 +1315,7 @@ class LabyrinthLayoutTest {
     void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
         int mills = 0;
         System.out.println("Dreamland towers left out (in an island or bridge): " + layout.dreamTowersLeftOut().stream().map(java.util.Arrays::toString).toList());
-        assertTrue(layout.dreamTowersBuilt().size() >= 20, "most of SR2's towers stand: " + layout.dreamTowersBuilt().size());
+        assertTrue(layout.dreamTowersBuilt().size() >= 12, "most of SR2's towers stand: " + layout.dreamTowersBuilt().size());
         for (int[] t : layout.dreamTowersBuilt()) {
             assertTrue(t[5] + t[4] + 8 < LabyrinthLayout.HEIGHT, "under the world's top: " + java.util.Arrays.toString(t));
             for (int y = LabyrinthLayout.WALL_FOOT; y <= t[5]; y++)

@@ -6184,17 +6184,35 @@ public final class LabyrinthLayout {
     /** The top drum's height (its arcade in the upper part), and where the foot drum steps in to the middle one. */
     static final int DREAM_TOP_DRUM = 30, DREAM_FOOT_TOP = 92;
     /** The rotors' scale on the Dreamland windmills: 6, about 34 across (SR2 blades 43 long at scale 0.4-1.7). */
-    static final int DREAM_MILL_SCALE = 6;
+    static final int DREAM_MILL_SCALE = 8;   // user 2026-12-20: the blades bigger than round 3's 6
     /** Height of one band between trim belts (SR2 ArchHalf_16m: 16 tall arches). */
     static final int DREAM_BAND = 16;
+
+    /**
+     * User (2026-12-20, after seeing 1:1): "整體太大了" - the whole of it shrunk back into the Dream zone: SR2's tower
+     * places kept relative to each other at 0.4 (their east edge on our arrival's side), the drums half as wide, the
+     * heights pressed to 0.55 over y 100 so they still stand tall over the islands.
+     */
+    static final double DREAM_PLACE_SCALE = 0.40, DREAM_RADIUS_SCALE = 0.5, DREAM_HEIGHT_SCALE = 0.55;
+
+    /** A {@link #DREAM_TOWERS} row as built: shrunk into the zone. */
+    static int[] dreamTowerShrunk(int[] row) {
+        int[] t = java.util.Arrays.copyOf(row, 8);   // t[7]: the windmill's facing, an index into DREAM_MILL_FACINGS
+        t[0] = (int) Math.round(-155 + DREAM_PLACE_SCALE * (row[0] + 133));
+        t[1] = (int) Math.round(-100 + DREAM_PLACE_SCALE * (row[1] + 157));
+        for (int i = 2; i <= 4; i++) t[i] = Math.max(5, (int) Math.round(row[i] * DREAM_RADIUS_SCALE));
+        t[5] = (int) Math.round(100 + DREAM_HEIGHT_SCALE * (row[5] - 92));
+        t[5] = Math.min(t[5], HEIGHT - t[4] - 12);
+        return t;
+    }
+
+    static final Dir[] DREAM_MILL_FACINGS = {Dir.EAST, Dir.SOUTH, Dir.WEST, Dir.NORTH};
 
     private void dreamSkyline() {
         int already = pieces.size();
         for (int[] row : DREAM_TOWERS) {
-            int[] t = row.clone();
-            t[5] = Math.min(t[5], HEIGHT - t[4] - 12);   // SR2's tallest reach past the world's top
-            int cx = t[0], cz = t[1], top = t[5];
-            int e = t[2] + 5;
+            int[] t = dreamTowerShrunk(row);
+            int cx = t[0], cz = t[1], e = t[2] + 5;
             // this round leaves the islands, bridges and the mechanisms where they are (the platforms move next round):
             // a tower that would stand in one of them, or in another zone's building, is left out
             boolean clash = false;
@@ -6203,14 +6221,39 @@ public final class LabyrinthLayout {
                 if (p.y1() < LabyrinthZone.DREAM.floor - 12 || p.x1() - p.x0() > 300 || p.z1() - p.z0() > 300) continue;
                 clash = p.x0() <= cx + e && p.x1() >= cx - e && p.z0() <= cz + e && p.z1() >= cz - e;
             }
-            if (clash) { dreamTowersLeftOut.add(t); continue; }
-            dreamTowersBuilt.add(t);
-            add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
-            if (t[6] == 1) {
-                int hubY = top + dreamCapHeight(t[4]) / 2;
-                windmillHubs.add(new WindmillHub(cx + t[4] + 2, hubY, cz, Dir.EAST, DREAM_MILL_SCALE, 2.875 * DREAM_MILL_SCALE));
-            }
+            (clash ? dreamTowersLeftOut : dreamTowersBuilt).add(t);
         }
+        for (int[] t : dreamTowersBuilt) {
+            int cx = t[0], cz = t[1], top = t[5], e = t[2] + 5;
+            if (t[6] == 1) {   // the rotor turns to whichever side its blades sweep clear of the other towers
+                int hubY = top + dreamCapHeight(t[4]) / 2;
+                double reach = 2.875 * DREAM_MILL_SCALE;
+                for (int f = 0; f < 4; f++) {
+                    t[7] = f;
+                    if (dreamSweepClear(t, hubY, reach)) break;
+                }
+                Dir d = DREAM_MILL_FACINGS[t[7]];
+                windmillHubs.add(new WindmillHub(cx + (t[4] + 2) * d.dx, hubY, cz + (t[4] + 2) * d.dz, d, DREAM_MILL_SCALE, reach));
+            }
+            add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
+        }
+    }
+
+    /** Whether a windmill's blades, facing t[7], sweep clear of the other built towers (their widest drum and their crown). */
+    private boolean dreamSweepClear(int[] t, int hubY, double reach) {
+        Dir d = DREAM_MILL_FACINGS[t[7]];
+        for (int ahead = 2; ahead <= 3; ahead++)
+            for (int a = (int) -Math.ceil(reach); a <= reach; a++)
+                for (int b = (int) -Math.ceil(reach); b <= reach; b++) {
+                    if (Math.hypot(a, b) > reach + 1) continue;
+                    double px = t[0] + (t[4] + ahead) * d.dx + a * d.dz, pz = t[1] + (t[4] + ahead) * d.dz + a * d.dx, py = hubY + b;
+                    for (int[] o : dreamTowersBuilt) {
+                        if (o == t) continue;
+                        double R = Math.max(o[2], Math.max(o[3], o[4])) + 1.5;
+                        if (Math.hypot(px - o[0], pz - o[1]) <= R && py <= o[5] + o[4] + 4) return false;
+                    }
+                }
+        return true;
     }
 
     /** The cap's height over the tower top: a windmill's verdigris cap and a cupola are 0.8 of the radius, a glass dome 0.7 (SR2 bldg02 46 x 16, a little rounder so it reads from below). */
@@ -6260,10 +6303,12 @@ public final class LabyrinthLayout {
             if (h > capH + 2) return null;
             if (h == capH + 1 || h == capH + 2) return r < 0.5 ? Mat.COPPER : null;
             double f = (h - 0.5) / (capH + 0.5), rr = (R + 0.3) * Math.sqrt(Math.max(0, 1 - f * f)) + 0.3;
-            if (crown == 1) {   // the axle out of the cap's east side to the housing; the rotor turns in front of it
+            if (crown == 1) {   // the axle out of the cap's side to the housing; the rotor turns in front of it
                 int hh = h - capH / 2;
-                if (dx == R + 1 && Math.abs(dz) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;
-                if (hh == 0 && dz == 0 && dx >= 0 && dx <= R) return Mat.BRONZE;
+                Dir d = DREAM_MILL_FACINGS[t.length > 7 ? t[7] : 0];
+                int u = dx * d.dx + dz * d.dz, v = dx * d.dz + dz * d.dx;   // along the axle, across it
+                if (u == R + 1 && Math.abs(v) <= 1 && Math.abs(hh) <= 1) return Mat.BRONZE;
+                if (hh == 0 && v == 0 && u >= 0 && u <= R) return Mat.BRONZE;
             }
             if (r > rr) return null;
             return h == 1 ? Mat.COPPER : Mat.PALE;
