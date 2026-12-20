@@ -17,7 +17,7 @@ def to_mod(P, part):            # zone-local glTF xyz -> SR2 1:1 mod coords (dre
     else: mx, mz = -x - 857.27, -z - 1029.48
     return mx, y - 30.5, mz
 def shrink(mx, my, mz):
-    return -155 + PLACE * (mx + 133), 100 + VERT * (my - 92), -100 + PLACE * (mz + 157)
+    return -143 + PLACE * (mx + 133), 100 + VERT * (my - 92), -52 + PLACE * (mz + 157)
 cols = {}                       # (x, z) -> list of (y0, y1)
 for fn, part in (('zoneLabyrinthDreamland.glb', 'A'), ('zoneLabyrinthDreamland_B.glb', 'B'), ('zoneLabyrinthDreamland_C.glb', 'C')):
     b = open(SRC + '/' + fn, 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + l])

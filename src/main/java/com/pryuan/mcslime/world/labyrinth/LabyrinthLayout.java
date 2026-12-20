@@ -6199,8 +6199,8 @@ public final class LabyrinthLayout {
     /** A {@link #DREAM_TOWERS} row as built: shrunk into the zone. */
     static int[] dreamTowerShrunk(int[] row) {
         int[] t = java.util.Arrays.copyOf(row, 8);   // t[7]: the windmill's facing, an index into DREAM_MILL_FACINGS
-        t[0] = (int) Math.round(-155 + DREAM_PLACE_SCALE * (row[0] + 133));
-        t[1] = (int) Math.round(-100 + DREAM_PLACE_SCALE * (row[1] + 157));
+        t[0] = (int) Math.round(-143 + DREAM_PLACE_SCALE * (row[0] + 133));   // SR2's entry on our Sky bridge landing (-165, 20)
+        t[1] = (int) Math.round(-52 + DREAM_PLACE_SCALE * (row[1] + 157));
         for (int i = 2; i <= 4; i++) t[i] = Math.max(5, (int) Math.round(row[i] * DREAM_RADIUS_SCALE));
         t[5] = (int) Math.round(100 + DREAM_HEIGHT_SCALE * (row[5] - 92));
         t[5] = Math.min(t[5], HEIGHT - t[4] - 12);

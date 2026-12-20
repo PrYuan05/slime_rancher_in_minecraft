@@ -10,7 +10,7 @@ def to_mod(P, part):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     if part == 'A': mx, mz = -z - 1028.41, x + 523.74
     else: mx, mz = -x - 857.27, -z - 1029.48
-    return -155 + PLACE * (mx + 133), 100 + VERT * (y - 30.5 - 92), -100 + PLACE * (mz + 157)
+    return -143 + PLACE * (mx + 133), 100 + VERT * (y - 30.5 - 92), -52 + PLACE * (mz + 157)
 X0, Z0, NX, NZ = -480, -340, 340, 480
 top = np.full((NX, NZ), -1, np.int32); cellid = np.full((NX, NZ), -1, np.int32); cells = []
 for fn, part in (('zoneLabyrinthDreamland.glb', 'A'), ('zoneLabyrinthDreamland_B.glb', 'B'), ('zoneLabyrinthDreamland_C.glb', 'C')):

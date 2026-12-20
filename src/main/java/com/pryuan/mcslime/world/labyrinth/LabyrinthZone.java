@@ -17,7 +17,7 @@ public enum LabyrinthZone {
     CORE(        -70,   90, -300, -130,  59, 110,  59, 0xC6E2E4),   // light round: bright, clear pale teal-white (was 0x2F264E)
     LAVA(        170,  430,  -80,  170,  40, 100,  61, 0xE48A76),   // #93 round 12: SR2 032/034/035 bright salmon haze (round 10 0x6A3A36, before 0x2A0E2E)
     WATER(      -290,   10,  150,  390,  50,  95,  75, 0x5C7C88),   // light round: cool teal-grey (was indigo 0x3E2F6E)
-    DREAM(      -470, -150, -330,  130,  80, 135,  92, 0xF0C4B6),   // light round: soft peach haze by day (was 0xDE9CC8)
+    DREAM(      -470, -140, -330,  130,  80, 135,  92, 0xF0C4B6),   // light round: soft peach haze by day (was 0xDE9CC8)
     TERRARIUM(   150,  390, -340, -110,  75, 120,  86, 0xCCE4E2);   // light round: bright pale teal-white (was 0x8FA8B4)
 
     /** Main body (inclusive), from the spec table. */
