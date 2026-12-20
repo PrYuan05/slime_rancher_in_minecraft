@@ -6122,15 +6122,22 @@ public final class LabyrinthLayout {
      * 81-block dome the user measured in play5.
      */
 
-    /** The towers {x, z, radius, top y, crown: 0 a verdigris cupola, 1 a windmill, 2 a glass dome}, clear of the islands and bridges. */
+    /**
+     * The towers {x, z, foot radius, middle radius, top radius, top y, crown: 0 a stone cupola, 1 a windmill, 2 a glass
+     * dome, 3 a broken hollow rim}, clear of the islands and bridges. User (2026-12-20, round 3): "not alike enough" -
+     * SR2's are 30-75 across and stacked from drums of different widths (labyBuildingCylinder Base/Half/Broken), an
+     * open arcade (ArchHalf_16m) round the top drum, pale grey-lilac smooth stone; ours were one thin pink chimney each.
+     */
     public static final int[][] DREAM_TOWERS = {
-            {-195, -60, 11, 168, 1},
-            {-330, -60, 20, 160, 2},
-            {-430, -120, 10, 176, 1},
-            {-205, 100, 13, 150, 0},
-            {-375, -300, 9, 184, 1},
-            {-445, 95, 12, 158, 0},
+            {-195, -60, 18, 14, 11, 168, 1},
+            {-330, -60, 26, 22, 20, 160, 2},
+            {-430, -120, 16, 12, 10, 176, 1},
+            {-205, 100, 18, 16, 13, 150, 3},
+            {-375, -300, 14, 11, 9, 184, 1},
+            {-445, 95, 16, 14, 12, 158, 0},
     };
+    /** The top drum's height (its arcade in the upper part), and where the foot drum steps in to the middle one. */
+    static final int DREAM_TOP_DRUM = 30, DREAM_FOOT_TOP = 92;
     /** The rotors' scale on the Dreamland windmills: 6, about 34 across (SR2 blades 43 long at scale 0.4-1.7). */
     static final int DREAM_MILL_SCALE = 6;
     /** Height of one band between trim belts (SR2 ArchHalf_16m: 16 tall arches). */
@@ -6138,12 +6145,12 @@ public final class LabyrinthLayout {
 
     private void dreamSkyline() {
         for (int[] t : DREAM_TOWERS) {
-            int cx = t[0], cz = t[1], R = t[2], top = t[3], crown = t[4];
-            int e = R + 5;
-            add(cx - e, WALL_FOOT, cz - e, cx + e, top + R + 6, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, R, top, crown));
-            if (crown == 1) {
-                int hubY = top + dreamCapHeight(R) / 2;
-                windmillHubs.add(new WindmillHub(cx + R + 2, hubY, cz, Dir.EAST, DREAM_MILL_SCALE, 2.875 * DREAM_MILL_SCALE));
+            int cx = t[0], cz = t[1], top = t[5];
+            int e = t[2] + 5;
+            add(cx - e, WALL_FOOT, cz - e, cx + e, top + t[4] + 8, cz + e, (x, y, z) -> dreamTowerCell(x - cx, y, z - cz, t));
+            if (t[6] == 1) {
+                int hubY = top + dreamCapHeight(t[4]) / 2;
+                windmillHubs.add(new WindmillHub(cx + t[4] + 2, hubY, cz, Dir.EAST, DREAM_MILL_SCALE, 2.875 * DREAM_MILL_SCALE));
             }
         }
     }
@@ -6153,33 +6160,41 @@ public final class LabyrinthLayout {
         return (int) Math.round(R * 0.8);
     }
 
-    /** One cell of a Dreamland tower, relative to its axis. */
-    static Mat dreamTowerCell(int dx, int y, int dz, int R, int top, int crown) {
+    /** One cell of a Dreamland tower {@code t} (see {@link #DREAM_TOWERS}), relative to its axis. */
+    static Mat dreamTowerCell(int dx, int y, int dz, int[] t) {
         if (y < WALL_FOOT) return null;
+        int top = t[5], crown = t[6], R = t[4];
         double r = Math.hypot(dx, dz);
-        int h = y - top;
+        int h = y - top, drum2 = top - DREAM_TOP_DRUM;
         if (h <= 0) {
-            double Rf = R + Math.max(0, WALL_FOOT + 12 - y) * 0.25;   // a flared foot in the clouds
-            int k = Math.floorMod(top - y, DREAM_BAND);
-            if (k == 0) return r <= Rf + 1.5 ? Mat.ASHLAR_TRIM : null;    // the belts (labyTrim_ring), the top one a cornice
-            if (k == 1) return r <= Rf + 0.7 ? Mat.COPPER : null;            // a thin copper band under each ledge (play5 frames)
+            // which drum: the wide foot out of the clouds, the middle one, the top one; a ledge and a copper band at each step
+            int Rd = y <= DREAM_FOOT_TOP ? t[2] : y <= drum2 ? t[3] : t[4];
+            double Rf = Rd + Math.max(0, WALL_FOOT + 12 - y) * 0.25;   // a flared foot in the clouds
+            if (y == DREAM_FOOT_TOP || y == drum2 || y == top) return r <= Rf + 1.5 ? Mat.PALE : null;   // the ledges, the top one a cornice
+            if (y == DREAM_FOOT_TOP - 1 || y == drum2 - 1 || y == top - 1) return r <= Rf + 0.7 ? Mat.COPPER : null;
             if (r > Rf) return null;
-            if (r <= Rf - 1.5) return Mat.PALE;
-            // user (2026-12-20): "not that many windows" - SR2's drums are plain; one row of arched windows of sky
-            // glass, 12 apart, only in the band under the cornice, between pilasters
-            if (top - y >= DREAM_BAND) return Mat.ASHLAR;
-            int n = Math.max(4, (int) Math.round(2 * Math.PI * R / 12));
-            double a = Math.atan2(dz, dx), slot = 2 * Math.PI / n;
-            double lat = Math.abs(Math.IEEEremainder(a, slot)) * r;                  // off the window's axis
-            double edge = Math.abs(Math.IEEEremainder(a + slot / 2, slot)) * r;      // off the pilaster's axis
-            if (edge < 0.6) return Mat.SKY_PILASTER;
-            if (k >= 4 && k <= 12) {
-                double half = k == 4 ? 0.6 : k == 5 ? 1.3 : 1.6;                    // an arched head (k counts down from the top)
-                if (lat < half) return r > Rf - 1 ? Mat.GLASS_SKY : Mat.DARK;
-                if (lat < half + 0.9 && k <= 5) return Mat.ASHLAR_TRIM;           // the arch's ring
-                if (k == 12 && lat < 2.4) return Mat.ASHLAR_TRIM;                  // the sill
+            if (r <= Rf - 3) return Mat.PALE;
+            // the top drum's arcade (SR2 ArchHalf_16m round the drums' tops): piers and round-headed openings 3 deep,
+            // about 7 apart, over a parapet; the rest of the drum plain pale stone (play5: no window rows)
+            int k = top - y;
+            if (k >= 3 && k <= 14) {
+                int n = Math.max(6, (int) Math.round(2 * Math.PI * R / 7));
+                double a = Math.atan2(dz, dx), slot = 2 * Math.PI / n;
+                double pier = Math.abs(Math.IEEEremainder(a + slot / 2, slot)) * r;   // off the pier's axis
+                double open = Math.PI * r / n - 1.2;                                  // half the opening's width here
+                double off = Math.abs(Math.IEEEremainder(a, slot)) * r;
+                if (pier < 1.2) return Mat.BRICK;
+                double head = k <= 5 ? Math.sqrt(Math.max(0, 1 - Math.pow((6 - k) / 3.0, 2))) * open : open;   // a round head
+                if (k >= 4 && k <= 12 && off < head) return k == 12 ? Mat.PALE : null;   // the opening, its sill
+                if (k <= 4 && off < open + 0.6) return Mat.BRICK;                   // the arch ring
+                return Mat.PALE;
             }
-            return Mat.ASHLAR;
+            return Mat.PALE;
+        }
+        if (crown == 3) {   // a broken top (labyBuildingCylinder_Broken): a ragged hollow rim
+            if (r > R || r < R - 2) return null;
+            double rag = 2 + 5 * noise2(Math.atan2(dz, dx) * 3, 0.5, 733);
+            return h <= rag ? Mat.PALE : null;
         }
         int capH = dreamCapHeight(R);
         if (crown == 0 || crown == 1) {
@@ -6193,7 +6208,7 @@ public final class LabyrinthLayout {
                 if (hh == 0 && dz == 0 && dx >= 0 && dx <= R) return Mat.BRONZE;
             }
             if (r > rr) return null;
-            return h == 1 ? Mat.COPPER : Mat.SKY_SMOOTH;
+            return h == 1 ? Mat.COPPER : Mat.PALE;
         }
         // crown 2: an oblate glass dome (SR2 labyCurvedGlassDomeHalf x 2) on brass meridians and two parallels, a lantern on top
         int domeH = (int) Math.round((R + 1) * 0.7);
@@ -6206,7 +6221,7 @@ public final class LabyrinthLayout {
         // play5 (the stabilizer tower's cage): a light copper frame, so the glass reads: 8 meridians, one parallel
         boolean meridian = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx), Math.PI / 4)) * Math.max(r, 1) < 0.5;
         boolean parallel = Math.abs(el - Math.toRadians(40)) * s < 0.5;
-        if (h <= 1) return Mat.ASHLAR_TRIM;
+        if (h <= 1) return Mat.PALE;
         return meridian || parallel ? Mat.COPPER : Mat.GLASS;
     }
 

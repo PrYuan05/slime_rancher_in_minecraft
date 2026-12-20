@@ -1315,10 +1315,10 @@ class LabyrinthLayoutTest {
     void theDreamlandSkylineStandsTallWithItsWindmillsClear() {
         int mills = 0;
         for (int[] t : LabyrinthLayout.DREAM_TOWERS) {
-            assertTrue(t[3] - LabyrinthZone.DREAM.floor >= 55, "a tower reaches well over the islands: " + java.util.Arrays.toString(t));
-            for (int y = LabyrinthLayout.WALL_FOOT; y <= t[3]; y++)
+            assertTrue(t[5] - LabyrinthZone.DREAM.floor >= 55, "a tower reaches well over the islands: " + java.util.Arrays.toString(t));
+            for (int y = LabyrinthLayout.WALL_FOOT; y <= t[5]; y++)
                 assertNotNull(s.at(t[0], y, t[1]), "the tower rises whole from the cloud sea, at y " + y + ": " + java.util.Arrays.toString(t));
-            if (t[4] == 1) mills++;
+            if (t[6] == 1) mills++;
         }
         var hubs = layout.windmillHubs().stream().filter(h -> h.scale() == LabyrinthLayout.DREAM_MILL_SCALE).toList();
         assertEquals(mills, hubs.size(), "one rotor per windmill tower: " + hubs);
