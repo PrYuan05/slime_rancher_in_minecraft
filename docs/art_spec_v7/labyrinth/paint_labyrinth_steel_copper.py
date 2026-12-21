@@ -306,6 +306,39 @@ def sky_smooth():
     return img
 
 
+def sky_coursing():
+    """The Sky's coursed stone: blocks 2 x 1 block (32 x 16 px), staggered by half, mortar as dark across the vertical
+    joints as along the beds; greyer than before, granular stone grain in small clusters (no lengthwise lines).
+    User 2026-12-21: it read as wood -> 「砌石也改」."""
+    def grey(h, k=0.6):
+        r, g, b = hexc(h)
+        l = 0.3 * r + 0.59 * g + 0.11 * b
+        return tuple(round(c + (l - c) * k) for c in (r, g, b))
+    ramp = [grey(h) for h in ('#e7c9ce', '#dec0c9', '#d5b7c4', '#ccaebd', '#bfa2b3', '#a78aa1')]
+    mortar = grey('#91748f', 0.5)
+    grain = wrap_noise(101, 32)
+    img = Image.new('RGB', (N, N))
+    px = img.load()
+    W, H = 32, 16
+    for y in range(N):
+        row = y // H
+        for x in range(N):
+            sx = (x + 16 * (row % 2)) % N
+            lx, ly = sx % W, y % H
+            if ly == H - 1 or lx == W - 1:
+                px[x, y] = mortar
+                continue
+            i = tone(8, (row, sx // W), [(2, 0.4), (3, 0.35), (1, 0.25)])
+            g = grain[y][x]
+            i += -1 if g > 0.68 else (1 if g < 0.32 else 0)
+            if ly == 0 or lx == 0:
+                i -= 1          # lit top-left edge
+            elif ly == H - 2 or lx == W - 2:
+                i += 1          # shaded cushion against the joint
+            px[x, y] = ramp[max(0, min(len(ramp) - 1, i))]
+    return img
+
+
 def main(out):
     st, cs, ct = steel(), copper_side(), copper_top()
     st.save(out + '/labyrinth_steel_ctm.png')
@@ -316,6 +349,9 @@ def main(out):
     gilded().save(out + '/gilded_labyrinth_brick_ctm.png')
     bronze().save(out + '/labyrinth_bronze_ctm.png')
     sky_smooth().save(out + '/labyrinth_sky_smooth_ctm.png')
+    co = sky_coursing()
+    co.save(out + '/labyrinth_sky_coursing_ctm.png')
+    co.crop((24, 0, 40, 16)).save(out + '/labyrinth_sky_coursing.png')
     st.crop((16, 16, 32, 32)).save(out + '/labyrinth_steel.png')
     cs.crop((16, 0, 32, 16)).save(out + '/labyrinth_sky_copper_band.png')
     ct.crop((16, 16, 32, 32)).save(out + '/labyrinth_sky_copper_band_top.png')
