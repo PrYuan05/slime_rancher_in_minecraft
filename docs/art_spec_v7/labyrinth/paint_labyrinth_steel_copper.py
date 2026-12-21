@@ -351,176 +351,36 @@ def sky_smooth_16():
     return img
 
 
-def _coursing_rows():
-    """16 courses (each 8 px = half a block high) wrapping across 128 px; brick widths 16..24 px (1..1.5 blocks,
-    2:1..3:1 aspect) in running bond with every adjacent course's vertical joints offset by >= 6 px (toroidal).
-    Rows 0..1 are anchored so cropping (0, 0, 16, 16) gives a seamless 2-course running-bond 16 px tile."""
-    rows = [
-        # Row 0: first brick spans x=0..15 (w=16, joint at x=15), followed by 16..22 px bricks summing to 128
-        [(0, 16), (16, 20), (36, 18), (54, 22), (76, 16), (92, 18), (110, 18)],
-        # Row 1: joint at x=7 (8 px stagger from row 0's x=127 & x=15), wrapping brick starts at x=120 (w=16)
-        [(120, 16), (8, 20), (28, 18), (46, 20), (66, 16), (82, 20), (102, 18)],
-    ]
-    rng = random.Random(20261221)
-
-    def joints_of(bricks):
-        return sorted(((s + w - 1) % N) for s, w in bricks)
-
-    def bricks_from_joints(joints):
-        js = sorted(j % N for j in joints)
-        out = []
-        for idx, j in enumerate(js):
-            nxt = js[(idx + 1) % len(js)]
-            w = (nxt - j) % N
-            out.append(((j + 1) % N, w))
-        return out
-
-    def min_joint_dist(j1, j2):
-        return min(min((a - b) % N, (b - a) % N) for a in j1 for b in j2)
-
-    for r in range(2, N // 8):
-        prev_j = joints_of(rows[-1])
-        first_j = joints_of(rows[0]) if r == (N // 8) - 1 else None
-        for _attempt in range(4000):
-            # Running bond: place each joint near the midpoint of a previous-course brick (+-3 px jitter)
-            # giving natural 16..24 px widths (1..1.5 blocks, ~2:1..2.5:1 aspect) with zero aligned seams
-            cand = []
-            for idx, j in enumerate(prev_j):
-                nxt = prev_j[(idx + 1) % len(prev_j)]
-                span = (nxt - j) % N
-                mid = (j + span // 2 + rng.randint(-3, 3)) % N
-                cand.append(mid)
-            bs = bricks_from_joints(cand)
-            ws = [w for _, w in bs]
-            if not all(16 <= w <= 24 for w in ws):
-                continue
-            cur_j = joints_of(bs)
-            if min_joint_dist(cur_j, prev_j) < 6:
-                continue
-            if first_j is not None and min_joint_dist(cur_j, first_j) < 6:
-                continue
-            rows.append(bs)
-            break
-        else:
-            raise RuntimeError(f"Could not place running-bond coursing row {r}")
-    return rows
-
-
 def sky_coursing():
-    """The Sky's coursed stone (SR2 parapet/retaining-wall scale): courses 8 px high (half a block, 2 courses per block),
-    blocks 16..24 px wide (1..1.5 blocks, ~2:1..2.5:1 aspect) in staggered running bond, cool mid-grey palette one step
-    darker than smooth, clear 3D top-left lit / bottom-right cushioned bevels and equal-depth vertical + bed mortar,
-    plus short horizontal stone-grain clusters (horizontal color sharing, no noise, no plank streaks)."""
+    """The Sky's coursed stone: blocks 2 x 1 block (32 x 16 px), staggered by half, mortar as dark across the vertical
+    joints as along the beds; greyer than before, granular stone grain in small clusters (no lengthwise lines).
+    User 2026-12-21: it read as wood -> 「砌石也改」."""
+    def grey(h, k=0.6):
+        r, g, b = hexc(h)
+        l = 0.3 * r + 0.59 * g + 0.11 * b
+        return tuple(round(c + (l - c) * k) for c in (r, g, b))
     ramp = [cool(h, lift=-10) for h in ('#e7c9ce', '#dec0c9', '#d5b7c4', '#ccaebd', '#bfa2b3', '#a78aa1')]
     mortar = cool('#91748f', lift=-12)
-    rows = _coursing_rows()
-    H = 8
+    grain = wrap_noise(101, 32)
     img = Image.new('RGB', (N, N))
     px = img.load()
-
-    for r, bricks in enumerate(rows):
-        y0 = r * H
-        prev_base = -1
-        for bi, (sx, w) in enumerate(bricks):
-            # Stable per-brick tone in {1, 2, 3}; keep row 1's x=0..15 crop bricks matched so 16x16 wraps cleanly
-            if r == 1 and bi in (0, 1):
-                base_i = 2
-            elif r == 0 and bi == 0:
-                base_i = 2
-            else:
-                base_i = tone(8, (r, bi), [(2, 0.44), (3, 0.30), (1, 0.26)])
-                if base_i == prev_base and bi > 0:
-                    # nudge occasionally to keep neighbouring bricks distinct
-                    if random.Random(r * 97 + bi * 31).random() < 0.6:
-                        base_i = 1 + ((base_i) % 3)
-            prev_base = base_i
-
-            # Build brick interior (w x 8) with horizontal short-run mineral clusters (2..4 px, never full-width streaks)
-            grid = [[base_i] * w for _ in range(H)]
-            rng = random.Random(r * 1009 + bi * 137 + sx * 17)
-
-            # Interior face: ly in 1..5, lx in 1..w-3
-            inner_w = w - 3
-            for ly in range(1, 6):
-                # 2..3 short horizontal clusters per row, alternating light/dark gently
-                lx = 1 + rng.randint(0, 2)
-                while lx < w - 3:
-                    run_len = rng.randint(2, 4)
-                    if lx + run_len > w - 2:
-                        run_len = (w - 2) - lx
-                    if run_len >= 2:
-                        # Subtle top-to-bottom stone shading bias + organic mineral variation
-                        p_light = 0.55 if ly <= 2 else (0.38 if ly == 3 else 0.22)
-                        p_dark = 0.22 if ly <= 2 else (0.38 if ly == 3 else 0.55)
-                        rv = rng.random()
-                        if rv < p_light:
-                            delta = -1
-                        elif rv < p_light + p_dark:
-                            delta = 1
-                        else:
-                            delta = 0
-                        if delta != 0:
-                            val = max(1, min(4, base_i + delta))
-                            for k in range(run_len):
-                                grid[ly][lx + k] = val
-                    lx += run_len + rng.randint(1, 3)
-
-            # Keep row 1's 16x16 crop seam (x=0 and x=15) matched across wrap for seamless 16px tiling
-            if r == 1 and bi == 0:
-                # brick spans x=120..127, 0..7 -> lx=8 is x=0
-                for ly in range(1, 6):
-                    grid[ly][8] = base_i
-                    grid[ly][9] = base_i if ly != 2 else max(1, base_i - 1)
-            elif r == 1 and bi == 1:
-                # brick spans x=8..27 -> lx=7 is x=15
-                for ly in range(1, 6):
-                    grid[ly][6] = base_i if ly != 2 else max(1, base_i - 1)
-                    grid[ly][7] = base_i
-
-            # 3D bevels and 1-step cushioning around mortar joints
-            for lx in range(w - 1):
-                # Top lit bevel (ly == 0)
-                if lx == 0:
-                    grid[0][lx] = max(0, base_i - 2)
-                elif lx == w - 2:
-                    grid[0][lx] = base_i
-                else:
-                    grid[0][lx] = max(0, base_i - 1)
-                # Bottom cushioned dark bevel (ly == 6)
-                if lx == 0:
-                    grid[6][lx] = base_i
-                elif lx == w - 2:
-                    grid[6][lx] = min(5, base_i + 2)
-                else:
-                    grid[6][lx] = min(5, base_i + 1)
-
-            # Gentle top-bevel highlight cluster (3..5 px on left-mid) for crisp stone lip
-            hl_start = 1 + rng.randint(0, 2)
-            hl_len = min(rng.randint(3, 5), max(0, (w - 4) - hl_start))
-            for k in range(hl_len):
-                grid[0][hl_start + k] = max(0, base_i - 2)
-
-            # Subtle deeper bottom-bevel cushion pocket (3..5 px) to echo stone weight
-            sh_start = 2 + rng.randint(0, max(1, w - 8))
-            sh_len = min(rng.randint(3, 5), max(0, (w - 2) - sh_start))
-            for k in range(sh_len):
-                grid[6][sh_start + k] = min(5, base_i + 2)
-
-            for ly in range(1, 6):
-                # Left lit bevel (lx == 0)
-                grid[ly][0] = max(0, base_i - 1)
-                # Right cushioned dark bevel (lx == w - 2)
-                grid[ly][w - 2] = min(5, base_i + 1 if ly < 4 else base_i + 2)
-
-            # Write brick pixels with toroidal x wrap; mortar on ly == 7 and lx == w - 1
-            for ly in range(H):
-                yy = y0 + ly
-                for lx in range(w):
-                    xx = (sx + lx) % N
-                    if ly == H - 1 or lx == w - 1:
-                        px[xx, yy] = mortar
-                    else:
-                        px[xx, yy] = ramp[grid[ly][lx]]
+    W, H = 32, 16
+    for y in range(N):
+        row = y // H
+        for x in range(N):
+            sx = (x + 16 * (row % 2)) % N
+            lx, ly = sx % W, y % H
+            if ly == H - 1 or lx == W - 1:
+                px[x, y] = mortar
+                continue
+            i = tone(8, (row, sx // W), [(2, 0.4), (3, 0.35), (1, 0.25)])
+            g = grain[y][x]
+            i += -1 if g > 0.68 else (1 if g < 0.32 else 0)
+            if ly == 0 or lx == 0:
+                i -= 1          # lit top-left edge
+            elif ly == H - 2 or lx == W - 2:
+                i += 1          # shaded cushion against the joint
+            px[x, y] = ramp[max(0, min(len(ramp) - 1, i))]
     return img
 
 
@@ -537,7 +397,7 @@ def main(out):
     sky_smooth_16().save(out + '/labyrinth_sky_smooth.png')
     co = sky_coursing()
     co.save(out + '/labyrinth_sky_coursing_ctm.png')
-    co.crop((0, 0, 16, 16)).save(out + '/labyrinth_sky_coursing.png')
+    co.crop((24, 0, 40, 16)).save(out + '/labyrinth_sky_coursing.png')
     st.crop((16, 16, 32, 32)).save(out + '/labyrinth_steel.png')
     cs.crop((16, 0, 32, 16)).save(out + '/labyrinth_sky_copper_band.png')
     ct.crop((16, 16, 32, 32)).save(out + '/labyrinth_sky_copper_band_top.png')
