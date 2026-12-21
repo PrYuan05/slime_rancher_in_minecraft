@@ -8777,7 +8777,18 @@ public final class StageCaptureHelper {
                 lookAt(ox + sx + dSide, cy, cz, cx, cy, cz),                   // side, from the east
                 lookAt(cx, oy + sy + dTop, cz + 0.5, cx, cy, cz),              // straight down
                 lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz)}; // three-quarter, from the south-east, above
+        // six more numbers: a shot inside (camera x y z, looking at x y z, in the structure's own blocks)
+        if (a.length >= 11) {
+            l1Shots = java.util.Arrays.copyOf(l1Shots, l1Shots.length + 1);
+            l1Shots[l1Shots.length - 1] = lookAt(ox + Double.parseDouble(a[5]) + 0.5, oy + Double.parseDouble(a[6]) + 0.5,
+                    oz + Double.parseDouble(a[7]) + 0.5, ox + Double.parseDouble(a[8]) + 0.5, oy + Double.parseDouble(a[9]) + 0.5,
+                    oz + Double.parseDouble(a[10]) + 0.5);
+        }
         l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
+        if (a.length >= 11) {
+            l1Names = java.util.Arrays.copyOf(l1Names, l1Names.length + 1);
+            l1Names[l1Names.length - 1] = "bld_" + name + "_inside";
+        }
         ZONE_PREP.put(l1Names[0], lv -> {
             var tpl = lv.getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElse(null);
             if (tpl == null) { McSlimeMod.LOGGER.warn("[SR2BLD] no structure mcslime:sr2_bld/{}", name); return; }

@@ -23,7 +23,7 @@ from sr2_voxel import conservative
 
 H, V = 0.40, 0.55
 SX, SY, SZ = 1378, 73, -1059          # the Hub's anchor (sr2_area_model AREAS['sky']): SR2 game point -> mod point
-AX, AY, AZ = 0, 81, 20
+AX, AY, AZ = 0, 100, 20   # y100 (coordinator 12-21): at 81 the great windmill (SR2 y -18) fell under the world
 
 
 def Ry(deg):
@@ -55,7 +55,7 @@ PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|(?<!labyrinth)planter|veg|t
                   r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
 # SR2 material -> class (the same classes as sr2_area_model; colours for the views)
 CLASSES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor', 'grass', 'hill', 'darkrock', 'lightrock',
-           'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack', 'soil', 'sand']
+           'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack', 'soil', 'sand', 'moss']
 MAT = [(r'^GoldBlending|NodeMaterialGold', 12), (r'Glass', 15), (r'Pipe', 4), (r'Water|Puddle', 5), (r'Lava', 6),
        (r'greenGrass|blueGrass|FloorBrick01_grass', 8), (r'SteelTrim|MetalTrim|SteelTiling', 13),
        (r'BronzeTrim|BronzeTiling|BrickTrim_bronze', 14), (r'LargeBrick|WallFlatLarge', 17),
@@ -70,7 +70,7 @@ SKIP_MAT = re.compile(r'(?i)SkyClouds|Prisma ?Barrier|^Transparent|DepthOnly|Whi
 COL = np.array([[0, 0, 0], [138, 132, 124], [214, 206, 190], [222, 204, 150], [184, 140, 84], [80, 140, 200],
                 [240, 110, 40], [150, 186, 178], [96, 168, 124], [112, 160, 92], [104, 98, 116], [172, 170, 162],
                 [232, 192, 70], [150, 160, 172], [180, 120, 70], [176, 212, 232], [212, 186, 172], [226, 200, 188],
-                [182, 172, 160], [122, 92, 62], [222, 202, 152]], float)
+                [182, 172, 160], [122, 92, 62], [222, 202, 152], [80, 160, 150]], float)
 PRIORITY = {1: 1, 3: 2, 14: 2, 2: 3, 8: 3, 16: 3, 17: 3, 18: 3, 12: 3, 7: 3, 4: 4, 13: 4, 15: 4, 5: 5, 6: 5}
 
 
@@ -444,6 +444,8 @@ def main():
               if (not keep or any(inside(c, b) for b in keep)) and not any(inside(c, b) for b in drop)}
         parts = [q for q in parts if (q[1], q[0]) in ok]
     name = next((o.split('=', 1)[1] for o in opts if o.startswith('--name=')), cell)
+    if '--full-dome' in opts:   # user: 「現在上方的圓頂要變全部補滿」 - SR2's half glass domes made whole
+        parts = parts + full_domes(parts)
     if not parts:
         sys.exit('no building parts in ' + cell)
     summary = collections.OrderedDict()
@@ -466,6 +468,8 @@ def main():
                               size=np.round(hi - lo).astype(int).tolist(), parts=rows[:12]), ensure_ascii=False))
         return
     grid, org = voxelize(parts)
+    if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
+        roughen(grid)
     json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
                    blocks=int((grid > 0).sum()), parts=rows), open(os.path.join(out, name + '_parts.json'), 'w',
                                                                        encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -487,6 +491,57 @@ def main():
             if extra:
                 print('decor', collections.Counter(v.split('[')[0] for v in extra.values()).most_common())
             print(f'structure {path}: size {list(grid.shape)}')
+
+
+def full_domes(parts):
+    """The other half of each SR2 half glass dome: mirrored across the plane through its apex (its flat side)."""
+    out = []
+    for part, group, mat, c, Tr in parts:
+        if not re.search(r'(?i)GlassDomeHalf', part):
+            continue
+        P = Tr.reshape(-1, 3)
+        ext = np.ptp(P, 0)
+        ax = 0 if ext[0] < ext[2] else 2            # the short side across is the cut one
+        apex = P[P[:, 1].argmax(), ax]
+        M = Tr.copy()
+        M[:, :, ax] = 2 * apex - M[:, :, ax]
+        out.append((part + '_mirror', group, mat, c, M[:, ::-1]))
+    return out
+
+
+def roughen(grid, seed=7):
+    """SR2's grassy hills (class 8, cylinders at 1:1) carved: up to ~3.5 blocks off their sides by a smooth noise, less
+    off their tops (a top is walked on), only where the body is thick; then teal moss runs 0-3 blocks down the sides
+    under each top. Thin class-8 floors and every other class stay as they are."""
+    from scipy import ndimage
+    rng = np.random.default_rng(seed)
+    hill = grid == 8
+    if not hill.any():
+        return
+    dist = ndimage.distance_transform_edt(hill, sampling=(1, 2, 1))   # up and down count double: tops carve less
+    thick = ndimage.maximum_filter(dist, size=13) >= 6
+    sh = grid.shape
+    low = rng.random((sh[0] // 8 + 2, sh[1] // 6 + 2, sh[2] // 8 + 2))
+    noise = ndimage.zoom(low, (sh[0] / (low.shape[0] - 1), sh[1] / (low.shape[1] - 1), sh[2] / (low.shape[2] - 1)),
+                         order=3)[:sh[0], :sh[1], :sh[2]]
+    fine = ndimage.zoom(rng.random((sh[0] // 3 + 2, sh[1] // 3 + 2, sh[2] // 3 + 2)), 3, order=1)[:sh[0], :sh[1], :sh[2]]
+    depth = 0.5 + 3.0 * np.clip(noise * 0.75 + fine * 0.35, 0, 1)
+    cut = hill & thick & (dist <= depth)
+    grid[cut] = 0
+    # moss down the sides: under each column's top hill block, 0-3 blocks of side-open hill turn moss (class 21)
+    hill = grid == 8
+    solid = grid > 0
+    side = np.zeros_like(solid)
+    side[1:-1] |= ~solid[2:] | ~solid[:-2]
+    side[:, :, 1:-1] |= ~solid[:, :, 2:] | ~solid[:, :, :-2]
+    up_open = np.ones_like(solid)
+    up_open[:, :-1] = ~solid[:, 1:]
+    run = np.floor(4 * fine).astype(int)                         # 0..3, in clusters
+    tops = hill & up_open
+    for d in range(1, 4):
+        below = np.zeros_like(tops)
+        below[:, :-d] = tops[:, d:]
+        grid[below & hill & side & (run >= d)] = 21
 
 
 # ---------------------------------------------------------------- decor (Minecraft's way, not SR2's meshes)
@@ -590,7 +645,8 @@ SKY_BLOCK = {2: 'mcslime:labyrinth_sky_smooth', 3: 'mcslime:labyrinth_pale_brick
              5: 'minecraft:water', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_sky_smooth',
              12: 'mcslime:gilded_labyrinth_brick', 13: 'mcslime:labyrinth_steel', 14: 'mcslime:labyrinth_sky_copper_band',
              15: 'minecraft:light_blue_stained_glass', 16: 'mcslime:labyrinth_sky_coursing',
-             17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth', 19: 'mcslime:dream_soil'}
+             17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth', 19: 'mcslime:dream_soil',
+             21: 'mcslime:labyrinth_teal_moss'}
 TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_teal_moss',   # SR2's blue-green grass tops (the footage)
              16: 'mcslime:labyrinth_sky_paving', 17: 'mcslime:labyrinth_sky_paving', 18: 'mcslime:labyrinth_sky_paving'}
 # 1.21.x's format (block 'Name', 'Properties'), which the game upgrades on load like the Gordo shrines'; written
