@@ -49,6 +49,8 @@ public class CoplanarFacesTest {
             "block/radiant_projector",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
+            // textures/models 2026-12-21: Tower B's wall copper gear ring
+            "block/labyrinth_wall_gear_ring", "item/labyrinth_wall_gear_ring"
             // textures/models 2026-12-21: Sky Copper Grate connected border
             "block/labyrinth_sky_copper_grate", "item/labyrinth_sky_copper_grate"
             // next area: one string per line here

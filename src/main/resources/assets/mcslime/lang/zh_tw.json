@@ -1881,5 +1881,6 @@
   "message.mcslime.grey_labyrinth_portal.moved": "灰色迷宮傳送門一次只能有一座，舊的已經收回",
   "message.mcslime.grey_labyrinth_portal.no_room": "灰色迷宮傳送門需要 3×3 的空地（後方還要放得下螢幕）",
   "block.mcslime.labyrinth_moon_ring": "月環石雕",
+  "block.mcslime.labyrinth_wall_gear_ring": "牆面銅齒輪環",
   "block.mcslime.labyrinth_sky_copper_grate": "天空銅格柵"
 }

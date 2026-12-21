@@ -1,0 +1,8 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mcslime:block/labyrinth_wall_gear_ring",
+    "ring": "mcslime:block/labyrinth_wall_gear_ring"
+  },
+  "elements": []
+}
