@@ -1,0 +1,217 @@
+{
+ "building": "prisma_garden",
+ "sr2_cell": "zoneLabyrinthHub/cellHubPrismaRoom",
+ "footprint_filter": "--keep=-80,100,220,400 --drop=88,144,160,216",
+ "origin_mod_y100": [
+  -42,
+  19,
+  159
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進正式 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推算，不確定者已明確標註。",
+ "mechs": [
+  {
+   "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StrandExitDoor (含 StrandExitDoor_UP / StrandExitDoor_DOWN)",
+   "struct": [
+    88,
+    99,
+    -3
+   ],
+   "mod": [
+    46.23,
+    117.92,
+    155.66
+   ],
+   "sr2": [
+    1424.2,
+    90.9,
+    -1194.7
+   ],
+   "sub_nodes": {
+    "StrandExitDoor_UP": {
+     "struct": [
+      88,
+      93,
+      -2
+     ],
+     "mod": [
+      45.64,
+      112.0,
+      156.64
+     ]
+    },
+    "StrandExitDoor_DOWN": {
+     "struct": [
+      88,
+      81,
+      -2
+     ],
+     "mod": [
+      45.64,
+      100.42,
+      156.64
+     ]
+    }
+   },
+   "facing": "不確定（主節點 Unity +z 為 west，上下門片 _UP/_DOWN 為 south；位於 A 北緣接 D 涼亭通道）",
+   "opened_by": "D (strand_exit_courtyard) 的 portal_switch，位於 mod (55, 112, 170) / A 結構 (97, 93, 11)"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner；對應模組方塊 mcslime:stabilizing_gate，待確認是否全數掛進 LabyrinthLayout）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (4)",
+   "struct": [
+    128,
+    100,
+    55
+   ],
+   "mod": [
+    85.56,
+    118.99,
+    213.72
+   ],
+   "sr2": [
+    1463.6,
+    92.0,
+    -1252.7
+   ],
+   "facing": "不確定（節點 Unity +z 為 west；SR2 穩定場本身無單向開門方向）",
+   "links_to": "無（區域穩定場，迷宮穩定後統一開啟／消失）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (5)",
+   "struct": [
+    129,
+    111,
+    85
+   ],
+   "mod": [
+    87.21,
+    129.88,
+    243.98
+   ],
+   "sr2": [
+    1465.2,
+    102.9,
+    -1283.0
+   ],
+   "facing": "不確定（節點 Unity +z 為 west）",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (6)",
+   "struct": [
+    66,
+    104,
+    56
+   ],
+   "mod": [
+    23.65,
+    123.14,
+    215.15
+   ],
+   "sr2": [
+    1401.7,
+    96.1,
+    -1254.2
+   ],
+   "facing": "不確定（節點 Unity +z 為 west）",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (7)",
+   "struct": [
+    97,
+    113,
+    74
+   ],
+   "mod": [
+    55.12,
+    131.9,
+    233.32
+   ],
+   "sr2": [
+    1433.1,
+    104.9,
+    -1272.3
+   ],
+   "facing": "不確定（節點 Unity +z 為 west）",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (8)",
+   "struct": [
+    102,
+    104,
+    61
+   ],
+   "mod": [
+    59.92,
+    122.51,
+    219.99
+   ],
+   "sr2": [
+    1437.9,
+    95.5,
+    -1259.0
+   ],
+   "facing": "不確定（節點 Unity +z 為 west）",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (9)",
+   "struct": [
+    79,
+    96,
+    75
+   ],
+   "mod": [
+    37.28,
+    115.48,
+    234.37
+   ],
+   "sr2": [
+    1415.3,
+    88.5,
+    -1273.4
+   ],
+   "facing": "不確定（節點 Unity +z 為 west）",
+   "links_to": "無（區域穩定場）"
+  }
+ ],
+ "not_found_and_uncertain": {
+  "status": "以下機關在 cellHubPrismaRoom 未找到對應節點，標註為無／不確定",
+  "searched_scenes": [
+   "zoneLabyrinthHub.glb（含 cellHubPrismaRoom 全 18 個群組）",
+   "zoneLabyrinthHub_B.glb（無 cellHubPrismaRoom）",
+   "zoneLabyrinthHub_C.glb（無 cellHubPrismaRoom）"
+  ],
+  "searched_patterns": [
+   "*Switch*",
+   "*Button*",
+   "*Door*",
+   "*Gate*",
+   "*Collector*",
+   "*Dial*",
+   "*Gigi*",
+   "*Portal*",
+   "*Warp*",
+   "*Teleport*",
+   "*Pedestal*",
+   "*Emitter*",
+   "*Receiver*",
+   "*Stabiliz*",
+   "*MapNode*"
+  ],
+  "findings": [
+   "cellHubPrismaRoom 內沒有 labyPortalSwitch（開啟 StrandExitDoor 的按鈕位在相鄰 cellHubEntrance_Courtyard，見 strand_exit_courtyard_mechs.json）",
+   "cellHubPrismaRoom 內沒有 ShadowPlortCollector / ShadowPlortDial、Gigi 投影機、傳送台或往塔 B 的獨立門控節點",
+   "labyBuildingCylinder_HalfDoor / HalfDoor_40 / QuarterDoor_0 皆屬建築弧牆與門洞結構，並非可互動機關"
+  ]
+ },
+ "other_spawners_note": "Sector/Resources 下另有 8 個 YolkySpawner (nestPlain01..7)、8 個 RoyalJelly 蜂巢點、5 個 TinPetal/BlackIndig 礦點，以及 Slimes/Loot 生成點，皆屬生態資源而非建築機關，不列入 mechs。"
+}
