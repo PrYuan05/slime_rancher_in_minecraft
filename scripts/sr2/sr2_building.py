@@ -531,6 +531,21 @@ def main():
                 extra = {**dec, **(extra or {})}
             for mname, at, facing, rx in models:
                 extra = dict(extra or {})
+                if mname == 'moon_ring':
+                    # User 2026-12-21: 「留模型就好」 - strip old pedestal voxels around part 0 and keep a flat teal moss floor underneath
+                    for dy in (0, 1):
+                        for dx in (-1, 0, 1):
+                            for dz in (-1, 0, 1):
+                                c = tuple(int(v) for v in at + [dx, dy, dz] - org)
+                                if all(0 <= c[i] < grid.shape[i] for i in range(3)):
+                                    grid[c] = 0
+                                    extra.pop(c, None)
+                    for dx in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            c = tuple(int(v) for v in at + [dx, -1, dz] - org)
+                            if all(0 <= c[i] < grid.shape[i] for i in range(3)):
+                                grid[c] = 21
+                                extra.pop(c, None)
                 for part, (mx, my, mz) in MODELS[mname].items():
                     dx, dz = {'north': (mx, mz), 'east': (-mz, mx), 'south': (-mx, -mz), 'west': (mz, -mx)}[facing]
                     c = tuple(int(v) for v in at + [dx, my, dz] - org)
