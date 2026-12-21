@@ -162,9 +162,10 @@ def gather(src, scene, cell, groups):
     return out
 
 
-def voxelize(parts):
-    lo = np.floor(np.min([t.reshape(-1, 3).min(0) for *_, t in parts], 0)).astype(int) - 1
-    hi = np.ceil(np.max([t.reshape(-1, 3).max(0) for *_, t in parts], 0)).astype(int) + 1
+def voxelize(parts, bounds_parts=None):
+    bp = bounds_parts if bounds_parts is not None else parts
+    lo = np.floor(np.min([t.reshape(-1, 3).min(0) for *_, t in bp], 0)).astype(int) - 1
+    hi = np.ceil(np.max([t.reshape(-1, 3).max(0) for *_, t in bp], 0)).astype(int) + 1
     shape = tuple(hi - lo + 1)
     grid = np.zeros(shape, np.uint8)
     prio = np.zeros(shape, np.uint8)
@@ -482,7 +483,22 @@ def main():
         n0 = len(parts)
         parts = [q for q in parts if not (rx.search(q[0]) and near(q[4]))]
         print('model', mname, 'drops', n0 - len(parts), 'meshes')
-    grid, org = voxelize(parts)
+    all_parts = parts
+    pipe_segs = []
+    if '--no-round-pipes' not in opts:
+        parts, pipe_segs = extract_round_pipes(parts)
+        if pipe_segs:
+            print('round pipes:', collections.Counter(s['tier'] for s in pipe_segs))
+    grid, org = voxelize(parts, bounds_parts=all_parts)
+    pipe_extra = {}
+    if pipe_segs:
+        pipe_extra = apply_round_pipes(grid, org, pipe_segs)
+    if '--no-round-pipes' not in opts:
+        round_pipe_nozzles(grid, org, all_parts)
+    water_extra = {}
+    if '--tidy-water' in opts:
+        water_extra, wstats = tidy_water(grid)
+        print('tidy water:', wstats)
     if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
         roughen(grid)
     for shaft in next((a[10:].split(',') for a in opts if a.startswith('--columns=')), []):
@@ -496,11 +512,11 @@ def main():
     print(f'{cell}: {len(parts)} meshes in {len(rows)} parts, {int((grid > 0).sum())} blocks, box {org.tolist()} '
           f'+ {list(grid.shape)}')
     if '--views' in opts:
-        sheet(parts, grid, org, os.path.join(out, name + '_views.jpg'), f'{cell}（SR2 對我們的方塊，{H} / {V} 比例）')
+        sheet(all_parts, grid, org, os.path.join(out, name + '_views.jpg'), f'{cell}（SR2 對我們的方塊，{H} / {V} 比例）')
     for o in opts:
         if o.startswith('--nbt='):
             path = o.split('=', 1)[1]
-            extra = None
+            extra = {**pipe_extra, **water_extra} if (pipe_extra or water_extra) else None
             if '--decor' in opts:   # the decor of this building only: kept and dropped by its centre, as the parts
                 tree_extra = []
                 for a in opts:   # --tree=kind:x,y,z - a tree the play shows that SR2 spawns in game (no node), SR2's mango size
@@ -511,7 +527,8 @@ def main():
                 boxes = tree_extra + [b for b in decor_boxes(src, scene, cell)
                          if (not keep or any(inside((b[1] + b[2]) / 2, k) for k in keep))
                          and not any(inside((b[1] + b[2]) / 2, d) for d in drop)]
-                extra = decor_blocks(boxes, grid, org)
+                dec = decor_blocks(boxes, grid, org)
+                extra = {**dec, **(extra or {})}
             for mname, at, facing, rx in models:
                 extra = dict(extra or {})
                 for part, (mx, my, mz) in MODELS[mname].items():
@@ -666,6 +683,264 @@ def roughen(grid, seed=7):
         grid[below & hill & side & (run >= d)] = 21
 
 
+# ---------------------------------------------------------------- round grey pipes (3-tier radius dispatch)
+PIPE_PART_RX = re.compile(r'(?i)(^labyPipe|PipeSystem|CurvedPipes)')
+PIPE_FITTING_RX = re.compile(r'(?i)(Connector|Grate|Support|Cap)')
+
+
+def extract_round_pipes(parts):
+    """Split straight cylindrical pipe meshes (class 13 steel) out of parts so they become clean round grey pipes
+    instead of square conservative-voxelized pillars. Elbows / wall connectors stay in parts."""
+    kept, segs = [], []
+    for q in parts:
+        part, group, mat, c, Tr = q
+        if c != 13 or not PIPE_PART_RX.search(part) or PIPE_FITTING_RX.search(part):
+            kept.append(q)
+            continue
+        P = np.unique(np.round(Tr.reshape(-1, 3), 3), axis=0)
+        if len(P) < 12:
+            kept.append(q)
+            continue
+        mean = P.mean(0)
+        X = P - mean
+        _, vecs = np.linalg.eigh(X.T @ X / len(P))
+        axis = vecs[:, 2]
+        proj = X @ axis
+        t0, t1 = float(proj.min()), float(proj.max())
+        length = t1 - t0
+        perp = X - proj[:, None] * axis[None, :]
+        rad = np.linalg.norm(perp, axis=1)
+        r_med, r_std = float(np.median(rad)), float(rad.std())
+        ax_align = float(np.max(np.abs(axis)))
+        # Straight cylinder test: uniform cross-section radius and elongated along its axis
+        if r_std >= 0.40 or length < max(3.0, 2.0 * r_med):
+            kept.append(q)
+            continue
+        if r_med <= 0.65:
+            tier = 'thin'
+        elif r_med <= 1.30 and ax_align >= 0.85:
+            tier = 'med_2x2'
+        else:
+            tier = 'thick'
+        segs.append(dict(part=part, tier=tier, p0=mean + t0 * axis, p1=mean + t1 * axis,
+                         axis=axis, length=length, r=r_med))
+    return kept, segs
+
+
+def apply_round_pipes(grid, org, segs):
+    """Stamp 3-tier round grey pipes into grid / extra:
+      - thin (r <= 0.65, d <= 1.3m): 1-block andesite_wall (vertical) / light_gray_concrete (horizontal), NEVER solo labyrinth_pipe
+      - med_2x2 (0.65 < r <= 1.3, axis-aligned): 2x2 mcslime:labyrinth_pipe[axis,corner=0..3] + labyrinth_pipe_ring every 5 blocks
+      - thick (r > 1.3, d > 2.6m): circular cross-section mask in class 13 (labyrinth_steel) + flange ring (class 14) every 7 blocks
+    """
+    extra = {}
+    S = np.array(grid.shape)
+    for seg in segs:
+        tier, p0, p1, axis, length, r = seg['tier'], seg['p0'], seg['p1'], seg['axis'], seg['length'], seg['r']
+        if tier == 'thin':
+            n = max(int(math.ceil(length * 2)), 1)
+            blk = 'minecraft:andesite_wall' if abs(axis[1]) >= 0.85 else 'minecraft:light_gray_concrete'
+            for k in range(n + 1):
+                pt = p0 + (p1 - p0) * (k / n)
+                q = np.floor(pt).astype(int) - org
+                if np.all(q >= 0) and np.all(q < S):
+                    grid[tuple(q)] = 0
+                    extra[tuple(q)] = blk
+        elif tier == 'med_2x2':
+            ax_i = int(np.argmax(np.abs(axis)))
+            ax_name = ('x', 'y', 'z')[ax_i]
+            cross = [a for a in (0, 1, 2) if a != ax_i]
+            ctr = (p0 + p1) / 2
+            a0 = int(round(ctr[cross[0]])) - 1
+            b0 = int(round(ctr[cross[1]])) - 1
+            s0 = int(math.floor(min(p0[ax_i], p1[ax_i])))
+            s1 = int(math.ceil(max(p0[ax_i], p1[ax_i]))) - 1
+            for s in range(s0, s1 + 1):
+                is_ring = (s - s0) % 5 == 2 and s0 < s < s1
+                bid = 'mcslime:labyrinth_pipe_ring' if is_ring else 'mcslime:labyrinth_pipe'
+                for da in (0, 1):
+                    for db in (0, 1):
+                        # LabyrinthPipeBlock.state: corner = (da == 0 ? 1 : 0) | (db == 0 ? 2 : 0)
+                        corner = (1 if da == 0 else 0) | (2 if db == 0 else 0)
+                        wp = [0, 0, 0]
+                        wp[ax_i] = s
+                        wp[cross[0]] = a0 + da
+                        wp[cross[1]] = b0 + db
+                        q = np.array(wp, int) - org
+                        if np.all(q >= 0) and np.all(q < S):
+                            grid[tuple(q)] = 0
+                            extra[tuple(q)] = f'{bid}[axis={ax_name},corner={corner}]'
+        else:   # thick (r > 1.3): exact circular cross-section + copper flange ring every 7 blocks
+            pad = r + 1.2
+            lo = np.maximum(np.floor(np.minimum(p0, p1) - pad).astype(int) - org, 0)
+            hi = np.minimum(np.ceil(np.maximum(p0, p1) + pad).astype(int) - org, S - 1)
+            if np.any(lo > hi):
+                continue
+            xs = np.arange(lo[0], hi[0] + 1) + org[0] + 0.5
+            ys = np.arange(lo[1], hi[1] + 1) + org[1] + 0.5
+            zs = np.arange(lo[2], hi[2] + 1) + org[2] + 0.5
+            X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
+            dx, dy, dz = X - p0[0], Y - p0[1], Z - p0[2]
+            t = dx * axis[0] + dy * axis[1] + dz * axis[2]
+            px = dx - t * axis[0]
+            py = dy - t * axis[1]
+            pz = dz - t * axis[2]
+            d = np.sqrt(px * px + py * py + pz * pz)
+            sub = grid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1, lo[2]:hi[2] + 1]
+            in_len = (t >= -0.35) & (t <= length + 0.35)
+            body = in_len & (d <= r)
+            # Flange ring every 7 blocks along straight pipe, slightly proud (+0.55) of the pipe surface
+            ring_band = (t >= 1.5) & (t <= length - 1.5) & (np.abs(((t - 3.5) % 7.0) - 3.5) <= 0.55)
+            flange = ring_band & (d > r - 0.5) & (d <= r + 0.55)
+            sub[body] = 13
+            sub[flange & (sub == 0)] = 14
+            sub[flange & (sub == 13)] = 14
+    return extra
+
+
+def round_pipe_nozzles(grid, org, parts):
+    """Turn blocky labyPipeConnectorWall meshes (like D courtyard's 3 waterfall outlets) into clear circular
+    grey steel spouts (class 13) with a copper flange ring (class 14) so waterfalls clearly exit round pipes."""
+    S = np.array(grid.shape)
+    seen = []
+    for part, group, mat, c, Tr in parts:
+        if c != 13 or not re.search(r'(?i)labyPipeConnectorWall', part):
+            continue
+        P = Tr.reshape(-1, 3)
+        lo_w, hi_w = P.min(0), P.max(0)
+        ctr = (lo_w + hi_w) / 2
+        # Only reshape outlets sitting above a water column (so unrelated interior wall flanges are untouched)
+        cx, cy, cz = int(round(ctr[0])) - org[0], int(round(lo_w[1])) - org[1], int(round(ctr[2])) - org[2]
+        x0, x1 = max(0, cx - 3), min(S[0], cx + 4)
+        z0, z1 = max(0, cz - 3), min(S[2], cz + 4)
+        y0, y1 = max(0, cy - 8), min(S[1], cy + 4)
+        if x0 >= x1 or z0 >= z1 or y0 >= y1:
+            continue
+        if not np.any(grid[x0:x1, y0:y1, z0:z1] == 5):
+            continue
+        # Avoid processing duplicates
+        if any(np.linalg.norm(ctr - s) < 2.0 for s in seen):
+            continue
+        seen.append(ctr)
+        # Water column centre directly beneath this connector
+        wpos = np.argwhere(grid[x0:x1, y0:y1, z0:z1] == 5)
+        wcx = x0 + float(wpos[:, 0].mean()) + 0.5
+        wcz = z0 + float(wpos[:, 2].mean()) + 0.5
+        wy_top = y0 + int(wpos[:, 1].max())
+        # Stamp a clean round vertical steel spout pipe (radius ~2.3, hollow water core radius ~1.0) down to wy_top
+        spout_y0 = max(0, wy_top - 1)
+        spout_y1 = min(S[1] - 1, wy_top + 4)
+        r_out = 2.35
+        r_in = 1.05
+        # Clear old blocky steel cube around the nozzle
+        bx0, bx1 = max(0, int(math.floor(lo_w[0])) - org[0]), min(S[0], int(math.ceil(hi_w[0])) - org[0])
+        by0, by1 = max(0, spout_y0), min(S[1], int(math.ceil(hi_w[1])) - org[1])
+        bz0, bz1 = max(0, int(math.floor(lo_w[2])) - org[2]), min(S[2], int(math.ceil(hi_w[2])) - org[2])
+        if bx0 < bx1 and by0 < by1 and bz0 < bz1:
+            blk = grid[bx0:bx1, by0:by1, bz0:bz1]
+            blk[(blk == 13) | (blk == 14)] = 0
+        # Build cylindrical spout with copper flange ring near the lip
+        for y in range(spout_y0, spout_y1 + 1):
+            is_ring = (y == spout_y0 + 1) or (y == spout_y1)
+            rr = r_out + (0.45 if is_ring else 0.0)
+            for x in range(max(0, int(math.floor(wcx - rr - 1))), min(S[0], int(math.ceil(wcx + rr + 1)))):
+                for z in range(max(0, int(math.floor(wcz - rr - 1))), min(S[2], int(math.ceil(wcz + rr + 1)))):
+                    d = math.hypot((x + 0.5) - wcx, (z + 0.5) - wcz)
+                    if d <= r_in:
+                        grid[x, y, z] = 5 if y <= wy_top else 0
+                    elif d <= rr:
+                        grid[x, y, z] = 14 if is_ring else 13
+
+
+def tidy_water(grid):
+    """Stop Minecraft water from flooding chaotically sideways:
+      - Vertical waterfall runs (>=4 blocks tall): keep water[level=0] ONLY at the top block of the run (wrapped
+        with a steel rim on exposed sides so it cannot spread sideways), and set all falling blocks below to
+        water[level=8] (strictly vertical fall).
+      - Where any water block rests on a solid block (shelf or landing floor), add a 1-block solid rim on any
+        exposed horizontal air neighbor so water is contained instead of spilling over roofs/steps.
+      - Standing puddles (height < 4): trim edge water blocks exposed to horizontal air so pools stay enclosed.
+    Returns (water_extra, stats); clears grid[x,y,z] to 0 where water_extra writes so NBT has zero duplicates."""
+    S = np.array(grid.shape)
+    is_w = (grid == 5)
+    stats = dict(initial=int(is_w.sum()), waterfalls=0, falling=0, rims=0, trimmed=0, final=0)
+    if stats['initial'] == 0:
+        return {}, stats
+
+    def inb(x, y, z):
+        return 0 <= x < S[0] and 0 <= y < S[1] and 0 <= z < S[2]
+
+    dirs4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    wf_src = set()
+    wf_fall = set()
+
+    # 1. Classify contiguous vertical water runs
+    xs, zs = np.nonzero(is_w.any(axis=1))
+    for x, z in zip(xs.tolist(), zs.tolist()):
+        col = is_w[x, :, z]
+        y = 0
+        while y < S[1]:
+            if not col[y]:
+                y += 1
+                continue
+            y0 = y
+            while y < S[1] and col[y]:
+                y += 1
+            y1 = y - 1
+            run_len = y1 - y0 + 1
+            if run_len >= 4:
+                stats['waterfalls'] += 1
+                wf_src.add((x, y1, z))
+                for yy in range(y0, y1):
+                    wf_fall.add((x, yy, z))
+                stats['falling'] += run_len - 1
+                # Enclose top source block horizontally so it can never spread sideways
+                for dx, dz in dirs4:
+                    nx, nz = x + dx, z + dz
+                    if inb(nx, y1, nz) and grid[nx, y1, nz] == 0:
+                        grid[nx, y1, nz] = 13
+                        stats['rims'] += 1
+                # Whenever a waterfall cell hits a solid shelf/floor, enclose exposed sides with a catch rim
+                for yy in range(y0, y1):
+                    if inb(x, yy - 1, z) and grid[x, yy - 1, z] > 0 and grid[x, yy - 1, z] != 5:
+                        for dx, dz in dirs4:
+                            nx, nz = x + dx, z + dz
+                            if inb(nx, yy, nz) and grid[nx, yy, nz] == 0:
+                                grid[nx, yy, nz] = 13
+                                stats['rims'] += 1
+
+    # 2. Trim shallow standing puddles that touch open air horizontally (iterate until no spill edge remains)
+    wf_all = wf_src | wf_fall
+    while True:
+        to_trim = []
+        for x, y, z in zip(*np.nonzero(grid == 5)):
+            p = (int(x), int(y), int(z))
+            if p in wf_all:
+                continue
+            for dx, dz in dirs4:
+                nx, nz = p[0] + dx, p[2] + dz
+                if inb(nx, p[1], nz) and grid[nx, p[1], nz] == 0:
+                    to_trim.append(p)
+                    break
+        if not to_trim:
+            break
+        for p in to_trim:
+            grid[p] = 0
+            stats['trimmed'] += 1
+
+    # 3. Emit explicit water states into water_extra and clear grid[p] to 0 to avoid duplicate NBT entries
+    water_extra = {}
+    for x, y, z in zip(*np.nonzero(grid == 5)):
+        p = (int(x), int(y), int(z))
+        grid[p] = 0
+        if p in wf_fall:
+            water_extra[p] = 'minecraft:water[level=8]'
+        else:
+            water_extra[p] = 'minecraft:water[level=0]'
+    stats['final'] = len(water_extra)
+    return water_extra, stats
+
+
 # ---------------------------------------------------------------- decor (Minecraft's way, not SR2's meshes)
 # a tree is a trunk and a leaf mass the size of SR2's tree; a lamp a hanging lantern; a chain a chain; a pot a pot.
 # Stand-ins (the 待畫清單): the Fields cypress = rf_cypress leaves and log, the Labyrinth's blue trees and bushes cobalt
@@ -677,8 +952,14 @@ DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTre
          (re.compile(r'(?i)^treeMango'), 'mint_mango'), (re.compile(r'(?i)^treePolaricherry'), 'polaricherry'),
          (re.compile(r'(?i)^treePogo'), 'pogofruit')]
 FRUIT = {'mint_mango', 'polaricherry', 'pogofruit', 'prickle_pear', 'cuberry'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
-# block models placed by --model: part -> its block's offset from the base block, model frame (scripts/sr2/moon_ring_model.py)
-MODELS = {'moon_ring': {0: (0, 0, 0), 1: (-1, 2, 0), 2: (1, 2, 0), 3: (-1, 4, 0), 4: (1, 4, 0)}}
+# block models placed by --model: part -> its block's offset from the base block, model frame (north: +x = clockwise right).
+# Verified against LabyrinthMoonRingBlock.OFFSETS = {{0,0},{-1,2},{1,2},{-1,4},{1,4}}.
+# wall_gear_ring: reserved hook for Tower B's 4 wall copper gear rings (mcslime:labyrinth_wall_gear_ring, line C pending;
+# update part offsets to match LabyrinthWallGearRingBlock.OFFSETS once merged into main).
+MODELS = {
+    'moon_ring': {0: (0, 0, 0), 1: (-1, 2, 0), 2: (1, 2, 0), 3: (-1, 4, 0), 4: (1, 4, 0)},
+    'wall_gear_ring': {0: (0, 0, 0)},
+}
 DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
 LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
 
@@ -753,7 +1034,7 @@ def decor_blocks(boxes, grid, org):
                 for dz in (-1, 0, 1):
                     q = np.array([int(np.floor(cx)) + dx, b, int(np.floor(cz)) + dz]) - org
                     if air(q):
-                        put[tuple(q)] = 'mcslime:dream_soil' if dx == dz == 0 else 'mcslime:labyrinth_bronze'
+                        put[tuple(q)] = 'mcslime:dream_soil' if dx == dz == 0 else 'minecraft:waxed_exposed_cut_copper_slab[type=bottom]'
             # a trunk of 2+ blocks out of the pot (a tree whose box starts on the floor had none: the pot took its
             # first block and the trunk's top was under the pot's), the crown over it
             column(cx, cz, b + 1, max(b + 3, lo[1] + 0.45 * h), f'mcslime:{kind}_log')
