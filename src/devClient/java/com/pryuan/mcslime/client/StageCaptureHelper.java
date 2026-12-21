@@ -8596,6 +8596,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
         SHOT_SETS.put("sr2_sky", arg -> sr2SkyShots());   // labyrinth rebuild 2026-12-21: SR2's whole Hub voxelized into the Impossible Sky
+        SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
     }
 
     /**
@@ -8750,6 +8751,55 @@ public final class StageCaptureHelper {
                 lookAt(10.5, 240, 22.5, 10.5, 80, 20.5)};     // straight down over the Hub
         l1Names = new String[]{"sr2s_switchroom", "sr2s_over_se", "sr2s_over_nw", "sr2s_plaza_n", "sr2s_bridge3",
                 "sr2s_west", "sr2s_top"};
+    }
+
+    /**
+     * One SR2 building on its own (user 12-21: 「先一棟一棟蓋好，再放進地圖」): the structure
+     * mcslime:sr2_bld/&lt;name&gt; (scripts/sr2/sr2_building.py --nbt) placed far out in the labyrinth's empty sky, then
+     * front (from the south), side (from the east), straight down and a three-quarter view. arg: "name sx sy sz".
+     */
+    private static void sr2BuildingShots(String arg) {
+        String[] a = arg.trim().split("\\s+");
+        String name = a[0];
+        int sx = Integer.parseInt(a[1]), sy = Integer.parseInt(a[2]), sz = Integer.parseInt(a[3]);
+        int ox = 3000, oy = 130, oz = 3000;
+        double cx = ox + sx / 2.0, cy = oy + sy / 2.0, cz = oz + sz / 2.0;
+        // each view from where the building fills about 4/5 of the frame (16:9, the capture's field of view)
+        double fit = 0.68, wide = 16 / 9.0;
+        double dFront = fit * Math.max(sy, sx / wide), dSide = fit * Math.max(sy, sz / wide), dTop = fit * Math.max(sz, sx / wide);
+        double d = fit * Math.max(sy, Math.max(sx, sz));
+        l1Shots = new double[][]{
+                lookAt(cx, cy, oz + sz + dFront, cx, cy, cz),                  // front, from the south
+                lookAt(ox + sx + dSide, cy, cz, cx, cy, cz),                   // side, from the east
+                lookAt(cx, oy + sy + dTop, cz + 0.5, cx, cy, cz),              // straight down
+                lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz)}; // three-quarter, from the south-east, above
+        l1Names = new String[]{"bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
+        ZONE_PREP.put(l1Names[0], lv -> {
+            var tpl = lv.getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElse(null);
+            if (tpl == null) { McSlimeMod.LOGGER.warn("[SR2BLD] no structure mcslime:sr2_bld/{}", name); return; }
+            net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(ox, oy, oz);
+            // the chunks loaded and generated (kept loaded for the shots) before anything goes in
+            for (int kx = ox >> 4; kx <= (ox + sx) >> 4; kx++) for (int kz = oz >> 4; kz <= (oz + sz) >> 4; kz++) {
+                lv.setChunkForced(kx, kz, true);
+                lv.getChunk(kx, kz);
+            }
+            boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lv.getRandom(), 2);
+            boolean one = lv.setBlock(at.offset(-2, 0, -2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
+            McSlimeMod.LOGGER.info("[SR2BLD] placed {} size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
+                    name, tpl.getSize(), ok, tag.getListOrEmpty("blocks").size(), tag.getListOrEmpty("palette").size(), one,
+                    lv.getBlockState(at.offset(-2, 0, -2)), sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz));
+        });
+        ZONE_PREP.put(l1Names[1], lv -> McSlimeMod.LOGGER.info("[SR2BLD] before the side shot {} blocks there, height {}..{}",
+                sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz), lv.getMinY(), lv.getMaxY()));
+    }
+
+    private static int sr2BuildingCount(ServerLevel lv, int ox, int oy, int oz, int sx, int sy, int sz) {
+        int n = 0;
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = 0; x < sx; x++) for (int y = 0; y < sy; y++) for (int z = 0; z < sz; z++)
+            if (!lv.getBlockState(p.set(ox + x, oy + y, oz + z)).isAir()) n++;
+        return n;
     }
 
     private static void sloomberDaisShots() {

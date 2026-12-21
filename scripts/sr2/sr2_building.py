@@ -1,0 +1,519 @@
+"""One SR2 building, on its own (2026-12-21, user: 「先一棟一棟蓋好，再放進地圖」).
+
+SR2 builds the Hub in cells (cellHubSwitchRoom, cellHub_Tower_A ...); each cell's Sector holds its parts in groups:
+Main Nav (the floors and the building's own shell), Solid Filler (walls, stairs, props), Constructs, Deco, and the
+terrain groups (Cliffs, Mountains, Rocks) and the living things (Flora, Grass, Slimes, Resources ...).
+
+This tool takes one cell's building parts only (no terrain, no plants, no colliders or proxies), and voxelizes each mesh
+by itself, at the Hub's scale (0.4 across, 0.55 up), nothing patched, smoothed or cut:
+  - every face marks the blocks it passes through (the separating-axis test, sr2_voxel.conservative); a level face only
+    the block whose top it is, so floors do not rise a block;
+  - the inside of a closed mesh is filled down each column from an upward face to the face under it.
+Out (in <out>/): <name>_parts.json (every part: name, group, SR2 material, mod-frame box), <name>_grid.npz (grid,
+origin, the same as sr2_area_model's so sr2_area_view can show it), and with --views, front / side / top orthographic
+views of SR2's meshes and of our blocks in one frame (<name>_views.png).
+
+Run: python -I sr2_building.py <SceneHierarchyObject dir> <scene file> <cell> <out dir> [--views] [--groups=A,B,...]
+     [--nbt=<structure .nbt>]   (the building in the Sky's blocks, for StageCaptureHelper's sr2_bld shot set)
+"""
+import sys, os, re, json, math, struct, collections
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sr2_voxel import conservative
+
+H, V = 0.40, 0.55
+SX, SY, SZ = 1378, 73, -1059          # the Hub's anchor (sr2_area_model AREAS['sky']): SR2 game point -> mod point
+AX, AY, AZ = 0, 81, 20
+
+
+def Ry(deg):
+    a = math.radians(deg)
+    M = np.eye(4)
+    M[0, 0], M[0, 2], M[2, 0], M[2, 2] = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+    return M
+
+
+def T(x, y, z):
+    M = np.eye(4)
+    M[:3, 3] = (x, y, z)
+    return M
+
+
+SCENE_FRAME = {'zoneLabyrinthHub': T(-444.86, 0, -1425.22) @ Ry(90)}   # the _B, _C, _Vista files: TB
+TB = T(-616, 0, 128)
+
+# the groups that are the building (the rest is terrain, plants, creatures, lights, loot)
+BUILD_GROUPS = {'Main Nav', 'Solid Filler', 'Constructs', 'Deco'}
+SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|Occlusion|FX|Decal|Particle|Audio|Trigger|Light(?!house)'
+                  r'|Glow|Fog|Card|Hologram|Projector|Beam|Portal|Shadow|Debug|Gadget|SpawnJoint')
+# what is not the building though it sits in its groups: loose rocks and rubble, plants, statues, props
+PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
+                  r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|sign|banner|flag|pot\b|pottery'
+                  # SR2's gadgets: our mechanisms stand there (LabyrinthLayout's mechanism table), not their shells
+                  r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
+# SR2 material -> class (the same classes as sr2_area_model; colours for the views)
+CLASSES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor', 'grass', 'hill', 'darkrock', 'lightrock',
+           'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack', 'soil', 'sand']
+MAT = [(r'^GoldBlending|NodeMaterialGold', 12), (r'Glass', 15), (r'Pipe', 4), (r'Water|Puddle', 5), (r'Lava', 6),
+       (r'greenGrass|blueGrass|FloorBrick01_grass', 8), (r'SteelTrim|MetalTrim|SteelTiling', 13),
+       (r'BronzeTrim|BronzeTiling|BrickTrim_bronze', 14), (r'LargeBrick|WallFlatLarge', 17),
+       (r'WallBrick|LabyBrickTrim', 16), (r'WallDamage', 18), (r'RadiantTile|FloorBrick', 7), (r'Rock|Cliff', 1),
+       (r'WallFlat|Labyrinth|laby', 2)]
+MAT = [(re.compile('(?i)' + p), c) for p, c in MAT]
+SKIP_MAT = re.compile(r'(?i)SkyClouds|Prisma ?Barrier|^Transparent|DepthOnly|WhiteBoxGrid|Portal|EnergyBeam|Light|Fog'
+                      r'|EdgeDecal|Gigi|Lightning|caretaker|MossShell|Billboard|objbarrier|PlortStatue|PlortDoor|Mural'
+                      r'|Pottery|Containers|Gardentools|Lamps|Fountain|Burrow|veggieDirt|DefaultHDMaterial|DefaultMaterial'
+                      r'|ShadowBase|objFields(Trees|Vines|Flowers|Grass)|objLabyTree|Overgrown|TreeBark|TreeLeaves')
+COL = np.array([[0, 0, 0], [138, 132, 124], [214, 206, 190], [222, 204, 150], [184, 140, 84], [80, 140, 200],
+                [240, 110, 40], [150, 186, 178], [96, 168, 124], [112, 160, 92], [104, 98, 116], [172, 170, 162],
+                [232, 192, 70], [150, 160, 172], [180, 120, 70], [176, 212, 232], [212, 186, 172], [226, 200, 188],
+                [182, 172, 160], [122, 92, 62], [222, 202, 152]], float)
+PRIORITY = {1: 1, 3: 2, 14: 2, 2: 3, 8: 3, 16: 3, 17: 3, 18: 3, 12: 3, 7: 3, 4: 4, 13: 4, 15: 4, 5: 5, 6: 5}
+
+
+def load(path):
+    b = open(path, 'rb').read()
+    l = struct.unpack('<I', b[12:16])[0]
+    g = json.loads(b[20:20 + l])
+    b0 = 20 + l
+    bl = struct.unpack('<I', b[b0:b0 + 4])[0]
+    return g, memoryview(b)[b0 + 8:b0 + 8 + bl]
+
+
+def local(n):
+    if 'matrix' in n:
+        return np.array(n['matrix']).reshape(4, 4).T
+    t = n.get('translation', [0, 0, 0])
+    x, y, z, w = n.get('rotation', [0, 0, 0, 1])
+    s = n.get('scale', [1, 1, 1])
+    R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                  [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                  [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    M = np.eye(4)
+    M[:3, :3] = R @ np.diag(s)
+    M[:3, 3] = t
+    return M
+
+
+def accessor(g, BIN, i):
+    a = g['accessors'][i]
+    v = g['bufferViews'][a['bufferView']]
+    n = {'SCALAR': 1, 'VEC3': 3, 'VEC2': 2, 'VEC4': 4}[a['type']]
+    dt = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}[a['componentType']]
+    off = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+    st = v.get('byteStride', 0)
+    isz = np.dtype(dt).itemsize
+    if st and st != n * isz:
+        raw = np.frombuffer(BIN, np.uint8, count=st * a['count'], offset=off).reshape(a['count'], st)
+        return raw[:, :n * isz].copy().view(dt).reshape(a['count'], n)
+    return np.frombuffer(BIN, dt, count=a['count'] * n, offset=off).reshape(a['count'], n)
+
+
+def to_mod(P):
+    return np.stack([AX + H * (-P[:, 0] - SX), AY + V * (P[:, 1] - SY), AZ - H * (P[:, 2] - SZ)], 1)
+
+
+def mat_class(mat):
+    if not mat or SKIP_MAT.search(mat):
+        return None
+    for p, c in MAT:
+        if p.search(mat):
+            return c
+    return 2
+
+
+def gather(src, scene, cell, groups):
+    """[(part name, group, material, class, triangles in mod blocks)] of the cell's building parts."""
+    g, BIN = load(os.path.join(src, scene + '.glb'))
+    Z = SCENE_FRAME.get(scene, TB)
+    out = []
+    stack = [(r, Z, None, None, '') for r in g['scenes'][0]['nodes']]
+    while stack:
+        i, P, incell, group, part = stack.pop()
+        n = g['nodes'][i]
+        nm = n.get('name', '')
+        W = P @ local(n)
+        if incell is None and nm == cell:
+            incell = cell
+        elif incell is not None and group is None and nm in groups:
+            group = nm
+        elif group is not None and not part:
+            part = re.sub(r'\s*\(\d+\)$', '', nm).strip()
+        if incell is not None and (SKIP.search(nm) or (part and PROP.search(part))):
+            continue
+        for c in n.get('children', []):
+            stack.append((c, W, incell, group, part))
+        if 'mesh' not in n or group is None:
+            continue
+        for p in g['meshes'][n['mesh']]['primitives']:
+            if 'indices' not in p or p.get('mode', 4) != 4:
+                continue
+            mi = p.get('material')
+            mat = g['materials'][mi].get('name', '') if mi is not None else ''
+            c = mat_class(mat)
+            if c is None or c == 1:
+                continue
+            Vw = accessor(g, BIN, p['attributes']['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3]
+            I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
+            out.append((part or nm, group, mat, c, to_mod(Vw)[I]))
+    return out
+
+
+def voxelize(parts):
+    lo = np.floor(np.min([t.reshape(-1, 3).min(0) for *_, t in parts], 0)).astype(int) - 1
+    hi = np.ceil(np.max([t.reshape(-1, 3).max(0) for *_, t in parts], 0)).astype(int) + 1
+    shape = tuple(hi - lo + 1)
+    grid = np.zeros(shape, np.uint8)
+    prio = np.zeros(shape, np.uint8)
+
+    def put(Q, c):
+        Q = Q - lo
+        ok = np.all((Q >= 0) & (Q < shape), 1)
+        Q = Q[ok]
+        p = PRIORITY.get(c, 3)
+        m = prio[Q[:, 0], Q[:, 1], Q[:, 2]] <= p
+        grid[Q[m, 0], Q[m, 1], Q[m, 2]] = c
+        prio[Q[m, 0], Q[m, 1], Q[m, 2]] = p
+
+    # where two parts share a block (an inner wall a third of a block behind the shell, at 0.4), the part that wraps
+    # more wins: parts go smallest box first, so the building's outer shell, laid last, is what shows
+    vol = lambda t: float(np.prod(np.ptp(t.reshape(-1, 3), 0) + 0.5))
+    box = collections.defaultdict(float)
+    for part, group, _, _, Tr in parts:
+        box[(group, part)] = max(box[(group, part)], vol(Tr))
+    for _, _, _, c, Tr in sorted(parts, key=lambda q: box[(q[1], q[0])]):
+        nr = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+        ln = np.linalg.norm(nr, axis=1) + 1e-12
+        steep = np.abs(nr[:, 1]) <= 0.7 * ln
+        if steep.any():
+            put(conservative(Tr[steep]), c)
+        flat = Tr[~steep]
+        if len(flat):   # a level face: the block whose top it is (its centre half a block under the face)
+            put(np.floor(_points(flat) - [0, 0.5, 0] + [0, 1e-6, 0]).astype(np.int64) + [0, 0, 0], c)
+        if c != 15:
+            _fill(Tr, c, put)
+    _skin(grid, lo, parts)
+    return grid, lo
+
+
+def _skin(grid, lo, parts):
+    """The material a block shows: where an inner and an outer wall fall in one block (a third of a block apart at
+    0.4), each face of the block open to the air takes the SR2 surface nearest that face, so the outside shows the
+    outer wall and a room shows its own wall. A block with several open faces takes the side faces' vote first."""
+    P, C = [], []
+    for _, _, _, c, Tr in parts:
+        q = _points(Tr, 0.3)
+        P.append(q)
+        C.append(np.full(len(q), c, np.uint8))
+    P, C = np.concatenate(P), np.concatenate(C)
+    Q = np.floor(P).astype(np.int64) - lo
+    ok = np.all((Q >= 0) & (Q < grid.shape), 1)
+    P, C, Q = P[ok], C[ok], Q[ok]
+    S = np.array(grid.shape)
+    key = (Q[:, 0] * S[1] + Q[:, 1]) * S[2] + Q[:, 2]
+    solid = grid > 0
+    pad = np.pad(solid, 1)
+    best = {}
+    # sides first, then top, then bottom: a wall's face reads before its cap
+    for ax, sgn in [(0, 1), (0, -1), (2, 1), (2, -1), (1, 1), (1, -1)]:
+        sl = [slice(1, -1)] * 3
+        sl[ax] = slice(2, None) if sgn > 0 else slice(0, -2)
+        open_ = solid & ~pad[tuple(sl)]                     # this face of the block is in the air
+        o = np.lexsort((sgn * P[:, ax], key))                # per block, the point farthest out last
+        last = np.r_[key[o][1:] != key[o][:-1], True]
+        kk, cc = key[o][last], C[o][last]
+        qi = np.unravel_index(kk, grid.shape)
+        sel = open_[qi]
+        for k, c in zip(kk[sel].tolist(), cc[sel].tolist()):
+            best.setdefault(k, c)
+    if best:
+        k = np.fromiter(best.keys(), np.int64)
+        grid.reshape(-1)[k] = np.fromiter(best.values(), np.uint8)
+
+
+def _points(Tr, step=0.5):
+    e = np.max(np.linalg.norm(Tr - np.roll(Tr, 1, axis=1), axis=2), axis=1)
+    ks = np.clip(np.ceil(e / step), 1, 80).astype(int)
+    out = [Tr.mean(1)]
+    for k in np.unique(ks):
+        S = Tr[ks == k]
+        u, v = np.meshgrid(np.arange(k + 1), np.arange(k + 1))
+        m = u + v <= k
+        a, b = (u[m] / k)[None, :, None], (v[m] / k)[None, :, None]
+        out.append((S[:, 0:1] * (1 - a - b) + S[:, 1:2] * a + S[:, 2:3] * b).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+def _fill(Tr, c, put):
+    """Inside a closed mesh: down each column centre from an upward face to the next face under it."""
+    nrm = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+    keep = np.abs(nrm[:, 1]) > 1e-9
+    Tr, ny = Tr[keep], nrm[keep, 1]
+    if not len(Tr):
+        return
+    rows = []
+    x0 = np.floor(Tr[:, :, 0].min(1) - 0.5).astype(int)
+    x1 = np.floor(Tr[:, :, 0].max(1) - 0.5).astype(int) + 1
+    z0 = np.floor(Tr[:, :, 2].min(1) - 0.5).astype(int)
+    z1 = np.floor(Tr[:, :, 2].max(1) - 0.5).astype(int) + 1
+    w, d = x1 - x0 + 1, z1 - z0 + 1
+    for (ww, dd) in set(zip(w.tolist(), d.tolist())):
+        sel = (w == ww) & (d == dd)
+        S, X0, Z0, NY = Tr[sel], x0[sel], z0[sel], ny[sel]
+        u, v = np.meshgrid(np.arange(ww), np.arange(dd), indexing='ij')
+        cx = X0[:, None] + u.reshape(-1)[None, :] + 0.5
+        cz = Z0[:, None] + v.reshape(-1)[None, :] + 0.5
+        ax, az = S[:, 0, 0][:, None], S[:, 0, 2][:, None]
+        bx, bz = S[:, 1, 0][:, None], S[:, 1, 2][:, None]
+        qx, qz = S[:, 2, 0][:, None], S[:, 2, 2][:, None]
+        den = (bz - qz) * (ax - qx) + (qx - bx) * (az - qz)
+        den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+        l1 = ((bz - qz) * (cx - qx) + (qx - bx) * (cz - qz)) / den
+        l2 = ((qz - az) * (cx - qx) + (ax - qx) * (cz - qz)) / den
+        l3 = 1 - l1 - l2
+        inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+        y = l1 * S[:, 0, 1][:, None] + l2 * S[:, 1, 1][:, None] + l3 * S[:, 2, 1][:, None]
+        ti, ci = np.nonzero(inside)
+        if len(ti):
+            rows.append(np.stack([np.floor(cx[ti, ci]), np.floor(cz[ti, ci]), y[ti, ci], (NY[ti] > 0).astype(float)], 1))
+    if not rows:
+        return
+    h = np.concatenate(rows)
+    h = h[np.lexsort((-h[:, 2], h[:, 1], h[:, 0]))]
+    same_next = np.r_[(h[1:, 0] == h[:-1, 0]) & (h[1:, 1] == h[:-1, 1]), False]
+    ups = np.nonzero((h[:, 3] > 0) & same_next)[0]       # an upward face with a face under it in the same column
+    nxt = h[ups + 1]
+    ups = ups[nxt[:, 3] == 0]                             # ... and that face faces down: inside the mesh
+    if not len(ups):
+        return
+    top, bottom = h[ups, 2], h[ups + 1, 2]
+    y0 = np.ceil(bottom - 0.5).astype(np.int64)
+    y1 = np.floor(top - 0.5).astype(np.int64)
+    n = np.maximum(y1 - y0 + 1, 0)
+    if not n.sum():
+        return
+    rep = np.repeat(np.arange(len(n)), n)
+    off = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+    put(np.stack([h[ups, 0].astype(np.int64)[rep], y0[rep] + off, h[ups, 1].astype(np.int64)[rep]], 1), c)
+
+
+# ---------------------------------------------------------------- views
+def _shade(nrm, base):
+    L = np.array([-0.45, 0.8, 0.4])
+    L /= np.linalg.norm(L)
+    k = 0.55 + 0.45 * np.clip(np.abs(nrm @ L), 0, 1)
+    return np.atleast_2d(base) * k[..., None] if np.ndim(base) == 1 else base * k[..., None]
+
+
+def mesh_view(parts, axis, lo, hi, px):
+    """Orthographic z-buffer of SR2's triangles: axis 'front' (from +z), 'side' (from +x), 'top' (from +y)."""
+    u, v, d, flipu = {'front': (0, 1, 2, False), 'side': (2, 1, 0, True), 'top': (0, 2, 1, False)}[axis]
+    Wd, Ht = int((hi[u] - lo[u]) * px) + 1, int((hi[v] - lo[v]) * px) + 1
+    img = np.full((Ht, Wd, 3), 245.0)
+    zb = np.full((Ht, Wd), -1e9)
+    for _, _, _, c, Tr in parts:
+        nr = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+        nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-12
+        col = _shade(nr, COL[c])
+        U = (Tr[:, :, u] - lo[u]) * px
+        if flipu:
+            U = Wd - 1 - U
+        Vv = (hi[v] - Tr[:, :, v]) * px if axis != 'top' else (Tr[:, :, v] - lo[v]) * px
+        D = Tr[:, :, d]
+        for t in range(len(Tr)):
+            x0, x1 = int(max(U[t].min(), 0)), int(min(U[t].max(), Wd - 1))
+            y0, y1 = int(max(Vv[t].min(), 0)), int(min(Vv[t].max(), Ht - 1))
+            if x1 < x0 or y1 < y0:
+                continue
+            xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            (ax_, bx_, cx_), (ay_, by_, cy_) = U[t], Vv[t]
+            den = (by_ - cy_) * (ax_ - cx_) + (cx_ - bx_) * (ay_ - cy_)
+            if abs(den) < 1e-9:
+                continue
+            l1 = ((by_ - cy_) * (xs - cx_) + (cx_ - bx_) * (ys - cy_)) / den
+            l2 = ((cy_ - ay_) * (xs - cx_) + (ax_ - cx_) * (ys - cy_)) / den
+            l3 = 1 - l1 - l2
+            m = (l1 >= 0) & (l2 >= 0) & (l3 >= 0)
+            if not m.any():
+                continue
+            z = l1 * D[t, 0] + l2 * D[t, 1] + l3 * D[t, 2]
+            sub = zb[y0:y1 + 1, x0:x1 + 1]
+            w = m & (z > sub)
+            sub[w] = z[w]
+            img[y0:y1 + 1, x0:x1 + 1][w] = col[t]
+    return img
+
+
+def voxel_view(grid, org, axis, lo, hi, px):
+    """The same frame over our blocks: the nearest block's face, one shade per face direction, grid lines."""
+    u, v, d, flipu = {'front': (0, 1, 2, False), 'side': (2, 1, 0, True), 'top': (0, 2, 1, False)}[axis]
+    G = np.moveaxis(grid, (u, v, d), (0, 1, 2))
+    solid = G > 0
+    n = G.shape[2]
+    idx = np.where(solid.any(2), n - 1 - np.argmax(solid[:, :, ::-1], 2), -1)   # the nearest block (largest d)
+    cls = np.where(idx >= 0, np.take_along_axis(G, np.maximum(idx, 0)[:, :, None], 2)[:, :, 0], 0)
+    face = {'front': np.array([0, 0, 1.]), 'side': np.array([1., 0, 0]), 'top': np.array([0, 1., 0])}[axis]
+    rgb = _shade(face[None], COL[cls])
+    rgb[cls == 0] = 245
+    # depth shading: farther blocks darker, so the steps read
+    depth = np.where(idx >= 0, idx, 0) / max(n - 1, 1)
+    rgb = rgb * (0.7 + 0.3 * depth[:, :, None])
+    rgb[cls == 0] = 245
+    o_u, o_v = org[u], org[v]
+    Wd, Ht = int((hi[u] - lo[u]) * px) + 1, int((hi[v] - lo[v]) * px) + 1
+    img = np.full((Ht, Wd, 3), 245.0)
+    for j in range(Ht):
+        wv = (hi[v] - (j + 0.5) / px) if axis != 'top' else (lo[v] + (j + 0.5) / px)
+        bj = int(np.floor(wv)) - o_v
+        if not 0 <= bj < G.shape[1]:
+            continue
+        for i0 in range(Wd):
+            wu = lo[u] + (i0 + 0.5) / px
+            if flipu:
+                wu = hi[u] - (i0 + 0.5) / px
+            bi = int(np.floor(wu)) - o_u
+            if 0 <= bi < G.shape[0]:
+                img[j, i0] = rgb[bi, bj]
+    # block grid lines over solid pixels
+    for j in range(Ht):
+        wv = (hi[v] - (j + 0.5) / px) if axis != 'top' else (lo[v] + (j + 0.5) / px)
+        if abs(wv - round(wv)) < 0.5 / px:
+            img[j] *= np.where((img[j] < 244).any(1, keepdims=True), 0.85, 1)
+    for i0 in range(Wd):
+        wu = lo[u] + (i0 + 0.5) / px if not flipu else hi[u] - (i0 + 0.5) / px
+        if abs(wu - round(wu)) < 0.5 / px:
+            img[:, i0] *= np.where((img[:, i0] < 244).any(1, keepdims=True), 0.85, 1)
+    return img
+
+
+def sheet(parts, grid, org, out, title):
+    from PIL import Image, ImageDraw, ImageFont
+    lo = org.astype(float)
+    hi = org + np.array(grid.shape)
+    px = max(3, int(560 / max(hi - lo)))
+    font = ImageFont.truetype('C:/Windows/Fonts/msjh.ttc', 20)
+    rows = []
+    for ax, name in [('front', '正面（從南往北看）'), ('side', '側面（從東往西看）'), ('top', '俯視')]:
+        a = Image.fromarray(np.clip(mesh_view(parts, ax, lo, hi, px), 0, 255).astype(np.uint8))
+        b = Image.fromarray(np.clip(voxel_view(grid, org, ax, lo, hi, px), 0, 255).astype(np.uint8))
+        rows.append((name, a, b))
+    W = max(r[1].width for r in rows) * 2 + 30
+    Ht = sum(r[1].height + 34 for r in rows) + 40
+    S = Image.new('RGB', (W, Ht), (30, 30, 30))
+    dr = ImageDraw.Draw(S)
+    dr.text((8, 6), title, fill=(255, 230, 150), font=font)
+    y = 40
+    for name, a, b in rows:
+        dr.text((8, y), name + '　左：SR2 模型　右：我們的方塊', fill=(255, 230, 150), font=font)
+        S.paste(a, (8, y + 30))
+        S.paste(b, (a.width + 22, y + 30))
+        y += a.height + 34
+    S.save(out, quality=90)
+
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]
+    opts = [x for x in sys.argv[1:] if x.startswith('--')]
+    src, scene, cell, out = a[:4]
+    groups = set(BUILD_GROUPS)
+    for o in opts:
+        if o.startswith('--groups='):
+            groups = set(o.split('=', 1)[1].split(','))
+    os.makedirs(out, exist_ok=True)
+    parts = gather(src, scene, cell, groups)
+    if not parts:
+        sys.exit('no building parts in ' + cell)
+    summary = collections.OrderedDict()
+    for part, group, mat, c, Tr in parts:
+        k = (group, part)
+        s = summary.setdefault(k, dict(group=group, part=part, tris=0, mats=collections.Counter(),
+                                       lo=[1e9] * 3, hi=[-1e9] * 3))
+        s['tris'] += len(Tr)
+        s['mats'][CLASSES[c]] += len(Tr)
+        s['lo'] = np.minimum(s['lo'], Tr.reshape(-1, 3).min(0)).tolist()
+        s['hi'] = np.maximum(s['hi'], Tr.reshape(-1, 3).max(0)).tolist()
+    rows = [dict(group=s['group'], part=s['part'], tris=s['tris'], mats=dict(s['mats']),
+                 at=[round((l + h) / 2, 1) for l, h in zip(s['lo'], s['hi'])],
+                 size=[round(h - l, 1) for l, h in zip(s['lo'], s['hi'])]) for s in summary.values()]
+    rows.sort(key=lambda r: -r['tris'])
+    if '--list' in opts:   # the parts only (the building list), no blocks
+        lo = np.min([t.reshape(-1, 3).min(0) for *_, t in parts], 0)
+        hi = np.max([t.reshape(-1, 3).max(0) for *_, t in parts], 0)
+        print(json.dumps(dict(cell=cell, scene=scene, at=np.round((lo + hi) / 2).astype(int).tolist(),
+                              size=np.round(hi - lo).astype(int).tolist(), parts=rows[:12]), ensure_ascii=False))
+        return
+    grid, org = voxelize(parts)
+    name = cell
+    json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
+                   blocks=int((grid > 0).sum()), parts=rows), open(os.path.join(out, name + '_parts.json'), 'w',
+                                                                       encoding='utf-8'), ensure_ascii=False, indent=1)
+    np.savez_compressed(os.path.join(out, name + '_grid.npz'), grid=grid, origin=org)
+    print(f'{cell}: {len(parts)} meshes in {len(rows)} parts, {int((grid > 0).sum())} blocks, box {org.tolist()} '
+          f'+ {list(grid.shape)}')
+    if '--views' in opts:
+        sheet(parts, grid, org, os.path.join(out, name + '_views.jpg'), f'{cell}（SR2 對我們的方塊，0.4 / 0.55 比例）')
+    for o in opts:
+        if o.startswith('--nbt='):
+            path = o.split('=', 1)[1]
+            write_structure(grid, path)
+            print(f'structure {path}: size {list(grid.shape)}')
+
+
+# ---------------------------------------------------------------- structure file
+# the Sky's blocks for each class (LabyrinthLayout.sr2Area's sky palette, LabyrinthChunkGenerator's blocks): walls
+# cream smooth stone / coursing / ashlar, SR2's gold gilded brick, its bronze trim the copper band, glass light blue;
+# a level top (air over it) is paving, a grass top moss
+SKY_BLOCK = {2: 'mcslime:labyrinth_sky_smooth', 3: 'mcslime:labyrinth_pale_brick', 4: 'mcslime:labyrinth_brass_block',
+             5: 'minecraft:water', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_sky_smooth',
+             12: 'mcslime:gilded_labyrinth_brick', 13: 'mcslime:labyrinth_steel', 14: 'mcslime:labyrinth_sky_copper_band',
+             15: 'minecraft:light_blue_stained_glass', 16: 'mcslime:labyrinth_sky_coursing',
+             17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth'}
+TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving', 8: 'minecraft:moss_block',
+             16: 'mcslime:labyrinth_sky_paving', 17: 'mcslime:labyrinth_sky_paving', 18: 'mcslime:labyrinth_sky_paving'}
+DATA_VERSION = 5023   # Minecraft 26.3 (the generated story structures)
+
+
+def write_structure(grid, path):
+    import gzip
+    solid = grid > 0
+    up_open = np.ones_like(solid)
+    up_open[:, :-1, :] = ~solid[:, 1:, :]
+    palette, blocks = [], []
+    index = {}
+    for x, y, z in zip(*np.nonzero(solid)):
+        c = int(grid[x, y, z])
+        name = TOP_BLOCK.get(c) if up_open[x, y, z] else None
+        name = name or SKY_BLOCK.get(c, 'mcslime:labyrinth_sky_smooth')
+        if name not in index:
+            index[name] = len(palette)
+            palette.append(name)
+        blocks.append((int(x), int(y), int(z), index[name]))
+
+    def s(t):
+        b = t.encode('utf-8')
+        return struct.pack('>H', len(b)) + b
+
+    def named(tag, name):
+        return bytes([tag]) + s(name)
+
+    def int_list(vals):
+        return bytes([3]) + struct.pack('>i', len(vals)) + b''.join(struct.pack('>i', v) for v in vals)
+
+    out = bytearray(named(10, ''))
+    out += named(3, 'DataVersion') + struct.pack('>i', DATA_VERSION)
+    out += named(9, 'size') + int_list(list(grid.shape))
+    out += named(9, 'palette') + bytes([10]) + struct.pack('>i', len(palette))
+    for p in palette:
+        out += named(8, 'id') + s(p) + b'\x00'   # 26.3 block states name the block 'id' (1.21: 'Name')
+    out += named(9, 'blocks') + bytes([10]) + struct.pack('>i', len(blocks))
+    for x, y, z, st in blocks:
+        out += named(9, 'pos') + int_list([x, y, z]) + named(3, 'state') + struct.pack('>i', st) + b'\x00'
+    out += named(9, 'entities') + bytes([10]) + struct.pack('>i', 0)
+    out += b'\x00'
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with gzip.open(path, 'wb') as f:
+        f.write(bytes(out))
+
+
+if __name__ == '__main__':
+    main()
