@@ -286,6 +286,13 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // arrival caves: the grey-purple SR2 soft rock and its light shade (L3 may swap in its own lilac cave rock)
         m.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK.get().defaultBlockState());
         m.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState());
+        // the Sky's soft rock stepped down its slopes' edges (2026-12-21)
+        m.put(Mat.ROCK_SLAB, McSlimeBlocks.SR2_SOFT_ROCK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        BlockState rstair = McSlimeBlocks.SR2_SOFT_ROCK_STAIRS.get().defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
+        m.put(Mat.ROCK_STAIR_N, rstair.setValue(StairBlock.FACING, Direction.NORTH));
+        m.put(Mat.ROCK_STAIR_E, rstair.setValue(StairBlock.FACING, Direction.EAST));
+        m.put(Mat.ROCK_STAIR_S, rstair.setValue(StairBlock.FACING, Direction.SOUTH));
+        m.put(Mat.ROCK_STAIR_W, rstair.setValue(StairBlock.FACING, Direction.WEST));
         m.put(Mat.GLOW_F, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true));
         m.put(Mat.GLOW_C, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true));
         // #93 round 8: dry coral on the Waterworks floors, the Terrarium's flowers and azalea bushes

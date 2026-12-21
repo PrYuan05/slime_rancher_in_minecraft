@@ -166,6 +166,8 @@ public final class LabyrinthLayout {
         PATH_STONE, PATH_CAP,
         // round 8: the paths' boulders as rounded clusters of stone and mossy cobble, its slabs and stairs at their edges
         BOULDER_STONE, BOULDER_SLAB, BOULDER_STAIR_N, BOULDER_STAIR_E, BOULDER_STAIR_S, BOULDER_STAIR_W,
+        // 2026-12-21: SR2's soft rock stepped down its slopes' edges (user: 坡面邊緣自動換半磚/樓梯); a stair's back faces the high side
+        ROCK_SLAB, ROCK_STAIR_N, ROCK_STAIR_E, ROCK_STAIR_S, ROCK_STAIR_W,
         // round 9: the Sky's decks in grey-blue paving (two tones), teal sprouts and roots in its edges and joints
         PAVE, PAVE_ALT, TEAL_SPROUT, TEAL_ROOTS, PAVE_STAIR_N, PAVE_STAIR_E, PAVE_STAIR_S, PAVE_STAIR_W,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
@@ -274,7 +276,7 @@ public final class LabyrinthLayout {
     public static boolean skyNotStone(Mat m) {
         String n = m.name();
         return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
-                || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
+                || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || n.startsWith("ROCK_") || switch (m) {
             case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES, BRASS,
                  FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
                  BRONZE,   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
@@ -6182,7 +6184,7 @@ public final class LabyrinthLayout {
             // v4 (#224 review): each SR2 material on a block of ours; rock in SR2's soft rock (light, its dark for the
             // dark and cave rock) instead of the cream brick, grass on its level tops
             return switch (c) {
-                case SR2AreaModel.ROCK, SR2AreaModel.HILL, SR2AreaModel.LIGHTROCK -> level ? p.ground() : k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT;
+                case SR2AreaModel.ROCK, SR2AreaModel.HILL, SR2AreaModel.LIGHTROCK -> level ? p.ground() : sky && top ? rockEdge(pl, x, y, z, k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT) : k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT;
                 case SR2AreaModel.DARKROCK -> k < 0.2 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
                 case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
                 case SR2AreaModel.GRASS -> top ? (level || hash(x, y, z) < 0.6 ? p.ground() : p.floor()) : p.wall();
@@ -6201,6 +6203,29 @@ public final class LabyrinthLayout {
             };
         });
         return m;
+    }
+
+    /**
+     * A soft-rock top on a slope's edge (user 2026-12-21: 看起來很層 → 坡面邊緣自動換半磚/樓梯): one side a step down and
+     * the other side on, a stair with its back to the high side; a lone nub (three sides or more a step down), a slab.
+     */
+    private static Mat rockEdge(SR2Placed pl, int x, int y, int z, Mat rock) {
+        int[][] d = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};   // N E S W
+        boolean[] down = new boolean[4], on = new boolean[4];
+        int downs = 0;
+        for (int i = 0; i < 4; i++) {
+            int nx = x + d[i][0], nz = z + d[i][1];
+            if (pl.has(nx, y + 1, nz)) return rock;   // a wall beside it: it is a foot, not an edge
+            boolean here = pl.has(nx, y, nz);
+            on[i] = here;
+            down[i] = !here && pl.has(nx, y - 1, nz);
+            if (down[i]) downs++;
+        }
+        if (downs >= 3) return Mat.ROCK_SLAB;
+        if (downs != 1) return rock;
+        for (int i = 0; i < 4; i++)
+            if (down[i] && on[(i + 2) % 4]) return new Mat[]{Mat.ROCK_STAIR_S, Mat.ROCK_STAIR_W, Mat.ROCK_STAIR_N, Mat.ROCK_STAIR_E}[i];
+        return rock;
     }
 
     /** An SR2 area model laid in the layout; {@link #keep} (null while hidden) holds the voxels it shows. */

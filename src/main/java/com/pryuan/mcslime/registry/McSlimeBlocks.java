@@ -273,6 +273,14 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER_LIGHT = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember_light",
             p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** SR2 soft rock's stairs and slab (2026-12-21: the Sky's slope edges; stand-in texture, the soft rock's own). */
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> SR2_SOFT_ROCK_STAIRS =
+            BLOCKS.registerBlock("sr2_soft_rock_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    SR2_SOFT_ROCK.get().defaultBlockState(),
+                    p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> SR2_SOFT_ROCK_SLAB =
+            BLOCKS.registerBlock("sr2_soft_rock_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final DeferredBlock<Block> SR2_SANDSTONE = BLOCKS.registerSimpleBlock("sr2_sandstone",
             p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SAND = BLOCKS.registerSimpleBlock("sr2_sand",

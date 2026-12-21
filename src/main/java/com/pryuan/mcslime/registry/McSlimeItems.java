@@ -314,6 +314,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_DARK_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_dark", McSlimeBlocks.SR2_SOFT_ROCK_DARK);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember", McSlimeBlocks.SR2_SOFT_ROCK_EMBER);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember_light", McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_stairs", McSlimeBlocks.SR2_SOFT_ROCK_STAIRS);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_slab", McSlimeBlocks.SR2_SOFT_ROCK_SLAB);
     public static final DeferredItem<BlockItem> SR2_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem("sr2_sandstone", McSlimeBlocks.SR2_SANDSTONE);
     public static final DeferredItem<BlockItem> SR2_SAND_ITEM = ITEMS.registerSimpleBlockItem("sr2_sand", McSlimeBlocks.SR2_SAND);
     public static final DeferredItem<BlockItem> GORDO_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("gordo_geyser", McSlimeBlocks.GORDO_GEYSER);
