@@ -15396,8 +15396,24 @@ public final class StageCaptureHelper {
                 level.setBlock(g.offset(dx, dy, -18), backs[w], 2);
             var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
             for (int dz = -2; dz <= 13; dz++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(16, dy, dz), smooth, 2);   // the Sky's smooth stone
+            // 16 px smooth derivatives beside the smooth CTM wall (slab, stairs, wall) to verify matching cool grey-white
+            var smoothSlab = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH_SLAB.get().defaultBlockState();
+            var smoothStairs = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH_STAIRS.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST);
+            var smoothWall = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH_WALL.get().defaultBlockState();
+            for (int dz = 2; dz <= 3; dz++) level.setBlock(g.offset(15, 1, dz), smoothSlab, 3);
+            for (int dz = 5; dz <= 6; dz++) level.setBlock(g.offset(15, 1, dz), smoothStairs, 3);
+            for (int dz = 8; dz <= 9; dz++) level.setBlock(g.offset(15, 1, dz), smoothWall, 3);
             var coursing = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState();
             for (int dz = -2; dz <= 13; dz++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(-16, dy, dz), coursing, 2);   // coursed stone
+            // 16 px coursing derivatives beside the coursing CTM wall (kept clear of bands_on_pale at dz=8)
+            var coursingSlab = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COURSING_SLAB.get().defaultBlockState();
+            var coursingStairs = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COURSING_STAIRS.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST);
+            var coursingWall = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COURSING_WALL.get().defaultBlockState();
+            for (int dz = 1; dz <= 2; dz++) level.setBlock(g.offset(-15, 1, dz), coursingSlab, 3);
+            for (int dz = 3; dz <= 4; dz++) level.setBlock(g.offset(-15, 1, dz), coursingStairs, 3);
+            for (int dz = 5; dz <= 6; dz++) level.setBlock(g.offset(-15, 1, dz), coursingWall, 3);
             for (int dx = -15; dx <= -2; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), steel, 2);   // a steel wall
             for (int dx = 2; dx <= 15; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), copper, 2);   // a copper wall
             for (int dx = 2; dx <= 13; dx++) for (int dz = 2; dz <= 11; dz++) level.setBlock(g.offset(dx, 0, dz), copper, 2);   // a copper floor
