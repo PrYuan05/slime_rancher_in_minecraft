@@ -427,6 +427,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_GLASS_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_DISPLAY_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WALL_GEAR_RING_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

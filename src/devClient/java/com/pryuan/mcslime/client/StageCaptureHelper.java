@@ -69,6 +69,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -179,6 +180,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -604,6 +606,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
+            tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15476,5 +15480,62 @@ public final class StageCaptureHelper {
             }
         }
         if (local == MRG_STEP - 20) grab(mc, "moon_ring_" + String.format("%02d", i + 1) + "_" + MRG_NAMES[i] + ".png");
+    }
+
+    // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=wall_gear_ring: Tower B's wall copper gear rings on labyrinth_sky_smooth wall
+    private static final int WGR_STEP = 220;
+    private static final String[] WGR_NAMES = {"front_angled_close", "front_8_blocks", "side_wall_embed", "diagonal_45"};
+    private static BlockPos wgrSpot;
+
+    private static void tickStageWallGearRing(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            wgrSpot = g;
+            var moss = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_TEAL_MOSS.get().defaultBlockState();
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -16; dx <= 16; dx++) for (int dz = -14; dz <= 14; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, moss, 2);
+                for (int dy = 1; dy <= 14; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            // Straight wall (facing=north): smooth wall sits behind the ring center z+1 (embedded into wall).
+            for (int dx = -10; dx <= 2; dx++) for (int dy = 1; dy <= 11; dy++) level.setBlock(g.offset(dx, dy, 1), smooth, 2);
+            com.pryuan.mcslime.block.LabyrinthWallGearRingBlock.place(level, g.offset(-4, 5, 0), net.minecraft.core.Direction.NORTH, false);
+            // 45-degree diagonal wall (facing=north, diagonal=true): front faces (-1, 0, +1), wall behind at (+1, 0, -1).
+            for (int s = -5; s <= 5; s++) for (int dy = 1; dy <= 11; dy++) {
+                level.setBlock(g.offset(6 + s + 1, dy, s - 1), smooth, 2);
+                level.setBlock(g.offset(6 + s + 2, dy, s - 1), smooth, 2);
+                level.setBlock(g.offset(6 + s + 1, dy, s - 2), smooth, 2);
+            }
+            com.pryuan.mcslime.block.LabyrinthWallGearRingBlock.place(level, g.offset(6, 5, 0), net.minecraft.core.Direction.NORTH, true);
+            McSlimeMod.LOGGER.info("[WallGearRing] straight at {}, diagonal at {}", g.offset(-4, 5, 0), g.offset(6, 5, 0));
+        });
+        if (t < 300) return;
+        int i = (t - 300) / WGR_STEP, local = (t - 300) % WGR_STEP;
+        if (i >= WGR_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = wgrSpot != null ? wgrSpot : new BlockPos(0, 70, 72);
+        double sx = s.getX() - 3.5, sy = s.getY() + 5.5, sz = s.getZ() + 0.5;   // straight ring center
+        double dx = s.getX() + 6.5, dy = s.getY() + 5.5, dz = s.getZ() + 0.5;   // diagonal ring center
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, sx - 2.6, sy + 0.4, sz - 4.2, sx, sy, sz);          // front angled close
+                case 1 -> rfrAim(server, sx, sy, sz - 8.0, sx, sy, sz);                      // 8 blocks straight on
+                case 2 -> rfrAim(server, sx + 5.0, sy + 0.2, sz - 1.2, sx, sy, sz + 0.5);    // side view into wall
+                case 3 -> rfrAim(server, dx - 4.0, dy + 0.4, dz + 4.0, dx, dy, dz);          // 45-degree diagonal front
+                default -> { }
+            }
+        }
+        if (local == WGR_STEP - 20) grab(mc, "wall_gear_ring_" + String.format("%02d", i + 1) + "_" + WGR_NAMES[i] + ".png");
     }
 }
