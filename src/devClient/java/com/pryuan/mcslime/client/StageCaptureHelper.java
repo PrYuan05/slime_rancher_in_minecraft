@@ -15353,9 +15353,9 @@ public final class StageCaptureHelper {
 
     // 材質與模型 2026-12-21（使用者「主要是連續啦然後做一點材質變化」）：迷宮鋼板、天空銅帶大片鋪開，看接縫和重複。
     // MCSLIME_CAPTURE_STAGE=steel_copper
-    private static final int SC_STEP = 160;
-    private static final String[] SC_NAMES = {"steel_wall", "steel_wall_far", "copper_wall", "copper_floor", "bands_on_pale"};
-    private static BlockPos scSpot;
+    private static final int STC_STEP = 160;
+    private static final String[] STC_NAMES = {"steel_wall", "steel_wall_far", "copper_wall", "copper_floor", "bands_on_pale"};
+    private static BlockPos stcSpot;
 
     private static void tickStageSteelCopper(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -15367,7 +15367,7 @@ public final class StageCaptureHelper {
             ServerLevel level = server.overworld();
             BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
             if (g == null) g = new BlockPos(0, 70, 72);
-            scSpot = g;
+            stcSpot = g;
             var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
             var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             var steel = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STEEL.get().defaultBlockState();
@@ -15386,12 +15386,12 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[SteelCopper] site at {}", g);
         });
         if (t < 300) return;
-        int i = (t - 300) / SC_STEP, local = (t - 300) % SC_STEP;
-        if (i >= SC_NAMES.length) {
+        int i = (t - 300) / STC_STEP, local = (t - 300) % STC_STEP;
+        if (i >= STC_NAMES.length) {
             if (local == 0) mc.stop();
             return;
         }
-        BlockPos s = scSpot != null ? scSpot : new BlockPos(0, 70, 72);
+        BlockPos s = stcSpot != null ? stcSpot : new BlockPos(0, 70, 72);
         double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;
         if (local == 0 || local == 40) {
             switch (i) {
@@ -15403,6 +15403,6 @@ public final class StageCaptureHelper {
                 default -> { }
             }
         }
-        if (local == SC_STEP - 20) grab(mc, "steel_copper_" + String.format("%02d", i + 1) + "_" + SC_NAMES[i] + ".png");
+        if (local == STC_STEP - 20) grab(mc, "steel_copper_" + String.format("%02d", i + 1) + "_" + STC_NAMES[i] + ".png");
     }
 }
