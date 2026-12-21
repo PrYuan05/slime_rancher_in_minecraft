@@ -8762,7 +8762,8 @@ public final class StageCaptureHelper {
         String[] a = arg.trim().split("\\s+");
         String name = a[0];
         int sx = Integer.parseInt(a[1]), sy = Integer.parseInt(a[2]), sz = Integer.parseInt(a[3]);
-        int ox = 3000, oy = 130, oz = 3000;
+        // a 5th number is the floor's height (a 1:1 building 170 high goes in low, under the dimension's 255 roof)
+        int ox = 3000, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000;
         double cx = ox + sx / 2.0, cy = oy + sy / 2.0, cz = oz + sz / 2.0;
         // each view from where the building fills about 4/5 of the frame (16:9, the capture's field of view)
         double fit = 0.68, wide = 16 / 9.0;

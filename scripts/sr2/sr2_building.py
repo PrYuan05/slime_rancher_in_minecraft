@@ -44,11 +44,12 @@ SCENE_FRAME = {'zoneLabyrinthHub': T(-444.86, 0, -1425.22) @ Ry(90), 'zoneLabStr
 TB = T(-616, 0, 128)
 
 # the groups that are the building (the rest is terrain, plants, creatures, lights, loot)
-BUILD_GROUPS = {'Main Nav', 'Solid Filler', 'Constructs', 'Deco'}
+# (Cliffs and Mountains hold SR2 columns and glass domes too - the Prisma garden's - their rocks are props and rock)
+BUILD_GROUPS = {'Main Nav', 'Solid Filler', 'Constructs', 'Deco', 'Cliffs', 'Mountains'}
 SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|Occlusion|FX|Decal|Particle|Audio|Trigger|Light(?!house)'
                   r'|Glow|Fog|Card|Hologram|Projector|Beam|Portal|Shadow|Debug|Gadget|SpawnJoint')
 # what is not the building though it sits in its groups: loose rocks and rubble, plants, statues, props
-PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
+PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|(?<!labyrinth)planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
                   r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|sign|banner|flag|pot\b|pottery'
                   # SR2's gadgets: our mechanisms stand there (LabyrinthLayout's mechanism table), not their shells
                   r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
@@ -58,12 +59,13 @@ CLASSES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor', 'gr
 MAT = [(r'^GoldBlending|NodeMaterialGold', 12), (r'Glass', 15), (r'Pipe', 4), (r'Water|Puddle', 5), (r'Lava', 6),
        (r'greenGrass|blueGrass|FloorBrick01_grass', 8), (r'SteelTrim|MetalTrim|SteelTiling', 13),
        (r'BronzeTrim|BronzeTiling|BrickTrim_bronze', 14), (r'LargeBrick|WallFlatLarge', 17),
-       (r'WallBrick|LabyBrickTrim', 16), (r'WallDamage', 18), (r'RadiantTile|FloorBrick', 7), (r'Rock|Cliff', 1),
+       (r'WallBrick|LabyBrickTrim', 16), (r'WallDamage', 18), (r'RadiantTile|FloorBrick', 7), (r'veggieDirt|Hills_Dirt', 19),
+       (r'Rock|Cliff|areaHills|envCaves|Magma_DarkRock', 1),
        (r'WallFlat|Labyrinth|laby', 2)]
 MAT = [(re.compile('(?i)' + p), c) for p, c in MAT]
 SKIP_MAT = re.compile(r'(?i)SkyClouds|Prisma ?Barrier|^Transparent|DepthOnly|WhiteBoxGrid|Portal|EnergyBeam|Light|Fog'
                       r'|EdgeDecal|Gigi|Lightning|caretaker|MossShell|Billboard|objbarrier|PlortStatue|PlortDoor|Mural'
-                      r'|Pottery|Containers|Gardentools|Lamps|Fountain|Burrow|veggieDirt|DefaultHDMaterial|DefaultMaterial'
+                      r'|Pottery|Containers|Gardentools|Lamps|Fountain|Burrow|Stabiliz|DefaultHDMaterial|DefaultMaterial'
                       r'|ShadowBase|objFields(Trees|Vines|Flowers|Grass)|objLabyTree|Overgrown|TreeBark|TreeLeaves')
 COL = np.array([[0, 0, 0], [138, 132, 124], [214, 206, 190], [222, 204, 150], [184, 140, 84], [80, 140, 200],
                 [240, 110, 40], [150, 186, 178], [96, 168, 124], [112, 160, 92], [104, 98, 116], [172, 170, 162],
@@ -426,6 +428,22 @@ def main():
             groups = set(o.split('=', 1)[1].split(','))
     os.makedirs(out, exist_ok=True)
     parts = gather(src, scene, cell, groups)
+    # one building out of a cell that holds several (the Prisma room's cell: the garden, a tower, a glass dome): a part
+    # (all its meshes together) stays when its box's centre, across, is in a --keep box and in no --drop box
+    inside = lambda c, b: b[0] <= c[0] <= b[2] and b[1] <= c[2] <= b[3]
+    keep = [[float(t) for t in o.split('=', 1)[1].split(',')] for o in opts if o.startswith('--keep=')]
+    drop = [[float(t) for t in o.split('=', 1)[1].split(',')] for o in opts if o.startswith('--drop=')]
+    if keep or drop:
+        box = {}
+        for part, group, _, _, Tr in parts:
+            P = Tr.reshape(-1, 3)
+            lo_, hi_ = box.get((group, part), (P.min(0), P.max(0)))
+            box[(group, part)] = (np.minimum(lo_, P.min(0)), np.maximum(hi_, P.max(0)))
+        centre = {k: (l + h) / 2 for k, (l, h) in box.items()}
+        ok = {k for k, c in centre.items()
+              if (not keep or any(inside(c, b) for b in keep)) and not any(inside(c, b) for b in drop)}
+        parts = [q for q in parts if (q[1], q[0]) in ok]
+    name = next((o.split('=', 1)[1] for o in opts if o.startswith('--name=')), cell)
     if not parts:
         sys.exit('no building parts in ' + cell)
     summary = collections.OrderedDict()
@@ -448,7 +466,6 @@ def main():
                               size=np.round(hi - lo).astype(int).tolist(), parts=rows[:12]), ensure_ascii=False))
         return
     grid, org = voxelize(parts)
-    name = cell
     json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
                    blocks=int((grid > 0).sum()), parts=rows), open(os.path.join(out, name + '_parts.json'), 'w',
                                                                        encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -460,8 +477,109 @@ def main():
     for o in opts:
         if o.startswith('--nbt='):
             path = o.split('=', 1)[1]
-            write_structure(grid, path)
+            extra = None
+            if '--decor' in opts:   # the decor of this building only: kept and dropped by its centre, as the parts
+                boxes = [b for b in decor_boxes(src, scene, cell)
+                         if (not keep or any(inside((b[1] + b[2]) / 2, k) for k in keep))
+                         and not any(inside((b[1] + b[2]) / 2, d) for d in drop)]
+                extra = decor_blocks(boxes, grid, org)
+            write_structure(grid, path, extra)
+            if extra:
+                print('decor', collections.Counter(v.split('[')[0] for v in extra.values()).most_common())
             print(f'structure {path}: size {list(grid.shape)}')
+
+
+# ---------------------------------------------------------------- decor (Minecraft's way, not SR2's meshes)
+# a tree is a trunk and a leaf mass the size of SR2's tree; a lamp a hanging lantern; a chain a chain; a pot a pot.
+# Stand-ins (the 待畫清單): the Fields cypress = rf_cypress leaves and log, the Labyrinth's blue trees and bushes cobalt
+DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTree01\w*_leaves'), 'crown'),
+         (re.compile(r'(?i)^labyTree01[abc]$'), 'trunk'), (re.compile(r'(?i)^fieldsBush'), 'bush'),
+         (re.compile(r'(?i)^labyLamp(Hanging|01)'), 'lantern'), (re.compile(r'(?i)Chain'), 'chain'),
+         (re.compile(r'(?i)^mesh_labyPottery'), 'pot'), (re.compile(r'(?i)TallGrass|OvergrownGrass'), 'grass'),
+         (re.compile(r'(?i)Flower'), 'flower')]
+DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
+LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
+
+
+def decor_boxes(src, scene, cell):
+    """[(kind, lo, hi)] in mod blocks: each SR2 plant / lamp / chain / pot of the cell, its mesh's box."""
+    g, BIN = load(os.path.join(src, scene + '.glb'))
+    out = []
+    stack = [(r, SCENE_FRAME.get(scene, TB), False, None) for r in g['scenes'][0]['nodes']]
+    while stack:
+        i, P, incell, group = stack.pop()
+        n = g['nodes'][i]
+        nm = n.get('name', '')
+        W = P @ local(n)
+        if not incell and nm == cell:
+            incell = True
+        elif incell and group is None and nm in DECOR_GROUPS:
+            group = nm
+        for c in n.get('children', []):
+            stack.append((c, W, incell, group))
+        if group is None or 'mesh' not in n or re.search(r'(?i)LOD[1-9]', nm):
+            continue
+        base = re.sub(r'(\s*\(\d+\)|_\d+)$', '', nm)
+        kind = next((k for p, k in DECOR if p.search(base)), None)
+        if kind is None:
+            continue
+        lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+        for p in g['meshes'][n['mesh']]['primitives']:
+            a = g['accessors'][p['attributes']['POSITION']]
+            c8 = np.array([[x, y, z] for x in (a['min'][0], a['max'][0]) for y in (a['min'][1], a['max'][1])
+                           for z in (a['min'][2], a['max'][2])]) @ W[:3, :3].T + W[:3, 3]
+            m = to_mod(c8)
+            lo, hi = np.minimum(lo, m.min(0)), np.maximum(hi, m.max(0))
+        out.append((kind, lo, hi))
+    return out
+
+
+def decor_blocks(boxes, grid, org):
+    """{(x, y, z) in the grid: block state}: only into air, a plant only on a solid block."""
+    put = {}
+    S = np.array(grid.shape)
+
+    def air(q):
+        return np.all(q >= 0) and np.all(q < S) and grid[tuple(q)] == 0 and tuple(q) not in put
+
+    def mass(lo, hi, state):   # an ellipsoid filling the box
+        c, r = (lo + hi) / 2, np.maximum((hi - lo) / 2, 0.6)
+        for x in range(int(np.floor(lo[0])), int(np.ceil(hi[0])) + 1):
+            for y in range(int(np.floor(lo[1])), int(np.ceil(hi[1])) + 1):
+                for z in range(int(np.floor(lo[2])), int(np.ceil(hi[2])) + 1):
+                    if (((np.array([x, y, z]) + 0.5 - c) / r) ** 2).sum() <= 1:
+                        q = np.array([x, y, z]) - org
+                        if air(q):
+                            put[tuple(q)] = state
+
+    def column(x, z, y0, y1, state):
+        for y in range(int(np.floor(y0)), int(np.ceil(y1))):
+            q = np.array([int(np.floor(x)), y, int(np.floor(z))]) - org
+            if air(q):
+                put[tuple(q)] = state
+
+    for kind, lo, hi in boxes:
+        cx, cz, h = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, hi[1] - lo[1]
+        if kind == 'cypress':   # a trunk under a tall narrow leaf mass
+            column(cx, cz, lo[1], lo[1] + 0.35 * h, LOG)
+            mass(np.array([lo[0], lo[1] + 0.15 * h, lo[2]]), hi, CYPRESS)
+        elif kind == 'trunk':
+            column(cx, cz, lo[1], hi[1], LOG)
+        elif kind in ('crown', 'bush'):
+            mass(lo, hi, COBALT)
+        elif kind == 'lantern':
+            q = np.array([int(np.floor(cx)), int(np.floor(lo[1] + h / 2)), int(np.floor(cz))]) - org
+            if air(q):
+                put[tuple(q)] = 'minecraft:lantern[hanging=true]'
+        elif kind == 'chain' and max(hi[0] - lo[0], hi[2] - lo[2]) < 3:
+            column(cx, cz, lo[1], hi[1], 'minecraft:iron_chain[axis=y]')
+        elif kind in ('pot', 'grass', 'flower'):
+            q = np.array([int(np.floor(cx)), int(np.floor(lo[1] + 0.3)), int(np.floor(cz))]) - org
+            under = q - [0, 1, 0]
+            if air(q) and np.all(under >= 0) and grid[tuple(under)] > 0:
+                put[tuple(q)] = {'pot': 'minecraft:decorated_pot', 'grass': 'minecraft:short_grass',
+                                 'flower': 'minecraft:cornflower'}[kind]
+    return put
 
 
 # ---------------------------------------------------------------- structure file
@@ -472,13 +590,15 @@ SKY_BLOCK = {2: 'mcslime:labyrinth_sky_smooth', 3: 'mcslime:labyrinth_pale_brick
              5: 'minecraft:water', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_sky_smooth',
              12: 'mcslime:gilded_labyrinth_brick', 13: 'mcslime:labyrinth_steel', 14: 'mcslime:labyrinth_sky_copper_band',
              15: 'minecraft:light_blue_stained_glass', 16: 'mcslime:labyrinth_sky_coursing',
-             17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth'}
-TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving', 8: 'minecraft:moss_block',
+             17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth', 19: 'mcslime:dream_soil'}
+TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_teal_moss',   # SR2's blue-green grass tops (the footage)
              16: 'mcslime:labyrinth_sky_paving', 17: 'mcslime:labyrinth_sky_paving', 18: 'mcslime:labyrinth_sky_paving'}
-DATA_VERSION = 5023   # Minecraft 26.3 (the generated story structures)
+# 1.21.x's format (block 'Name', 'Properties'), which the game upgrades on load like the Gordo shrines'; written
+# as 26.3 (5023) the palette's states were not read back
+DATA_VERSION = 4325
 
 
-def write_structure(grid, path):
+def write_structure(grid, path, extra=None):
     import gzip
     solid = grid > 0
     up_open = np.ones_like(solid)
@@ -489,6 +609,11 @@ def write_structure(grid, path):
         c = int(grid[x, y, z])
         name = TOP_BLOCK.get(c) if up_open[x, y, z] else None
         name = name or SKY_BLOCK.get(c, 'mcslime:labyrinth_sky_smooth')
+        if name not in index:
+            index[name] = len(palette)
+            palette.append(name)
+        blocks.append((int(x), int(y), int(z), index[name]))
+    for (x, y, z), name in (extra or {}).items():
         if name not in index:
             index[name] = len(palette)
             palette.append(name)
@@ -509,7 +634,15 @@ def write_structure(grid, path):
     out += named(9, 'size') + int_list(list(grid.shape))
     out += named(9, 'palette') + bytes([10]) + struct.pack('>i', len(palette))
     for p in palette:
-        out += named(8, 'id') + s(p) + b'\x00'   # 26.3 block states name the block 'id' (1.21: 'Name')
+        bid, _, props = p.partition('[')
+        out += named(8, 'Name') + s(bid)
+        if props:
+            out += named(10, 'Properties')
+            for kv in props.rstrip(']').split(','):
+                k, v = kv.split('=')
+                out += named(8, k) + s(v)
+            out += b'\x00'
+        out += b'\x00'
     out += named(9, 'blocks') + bytes([10]) + struct.pack('>i', len(blocks))
     for x, y, z, st in blocks:
         out += named(9, 'pos') + int_list([x, y, z]) + named(3, 'state') + struct.pack('>i', st) + b'\x00'
