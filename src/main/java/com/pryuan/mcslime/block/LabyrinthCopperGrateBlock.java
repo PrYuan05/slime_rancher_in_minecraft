@@ -42,7 +42,7 @@ public class LabyrinthCopperGrateBlock extends Block {
     }
 
     @Override
-    protected int getLightBlock(BlockState state) {
+    protected int getLightDampening(BlockState state) {
         return 0;
     }
 }
