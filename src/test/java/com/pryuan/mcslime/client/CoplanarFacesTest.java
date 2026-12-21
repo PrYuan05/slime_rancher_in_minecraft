@@ -48,7 +48,10 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-20: the Radiant Projector, straight and 45 degrees
             "block/radiant_projector",
             // textures/models 2026-12-21: Tower B's moon ring
-            "block/labyrinth_moon_ring", "item/labyrinth_moon_ring"
+            "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
+            // round-pipes-3d 2026-12-21: true 3D round pipes (thin 1-block & large 4x4 shell)
+            "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
+            "block/labyrinth_pipe_large", "item/labyrinth_pipe_large"
             // next area: one string per line here
     );
 

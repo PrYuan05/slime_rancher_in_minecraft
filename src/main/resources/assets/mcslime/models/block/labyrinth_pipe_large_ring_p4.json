@@ -1,0 +1,163 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mcslime:block/labyrinth_round_pipe",
+    "pipe": "mcslime:block/labyrinth_round_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        7.8306,
+        -1.4065,
+        0.05
+      ],
+      "to": [
+        12.8306,
+        11.5935,
+        15.95
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          10.3306,
+          5.0935,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.25,
+            5.5,
+            3.5
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            7.5,
+            11.0,
+            10.75
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            8.5,
+            8.0,
+            11.75
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            7.75,
+            12.25,
+            11.0
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            2.5,
+            2.0,
+            6.5
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            11.75,
+            3.25,
+            13.0,
+            7.25
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "from": [
+        11.1403,
+        -2.8632,
+        5.0
+      ],
+      "to": [
+        14.1403,
+        11.1368,
+        11.0
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          12.6403,
+          4.1368,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            12.0,
+            10.0,
+            15.5
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            12.25,
+            5.0,
+            15.75
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            12.5,
+            13.75,
+            16.0
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            4.75,
+            12.0,
+            6.25,
+            15.5
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            15.0,
+            14.0,
+            15.75,
+            15.5
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            9.25,
+            14.5,
+            10.0,
+            16.0
+          ],
+          "texture": "#pipe"
+        }
+      }
+    }
+  ]
+}

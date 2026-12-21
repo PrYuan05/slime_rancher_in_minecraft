@@ -69,6 +69,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes, thin & large with flange rings */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -179,6 +180,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes, thin & large with flange rings */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -604,6 +606,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("round_pipes_3d".equals(CAPTURE_STAGE)) {
+            tickStageRoundPipes3d(mc, server, t);   // true 3D round pipes (MCSLIME_CAPTURE_STAGE=round_pipes_3d)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15492,5 +15496,61 @@ public final class StageCaptureHelper {
             }
         }
         if (local == MRG_STEP - 20) grab(mc, "moon_ring_" + String.format("%02d", i + 1) + "_" + MRG_NAMES[i] + ".png");
+    }
+
+    // ---- round-pipes-3d 2026-12-21, MCSLIME_CAPTURE_STAGE=round_pipes_3d: thin & large 3D round pipes side by side
+    private static final int RP3_STEP = 200;
+    private static final String[] RP3_NAMES = {"three_quarter_close", "three_quarter_8_blocks", "front_close"};
+    private static BlockPos rp3Spot;
+
+    private static void tickStageRoundPipes3d(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            rp3Spot = g;
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, smooth, 2);
+                for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            // Thin pipe run along Z (plain + flange ring), at x = g.x - 3
+            var thin = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_THIN.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.AXIS, net.minecraft.core.Direction.Axis.Z);
+            for (int dz = -2; dz <= 2; dz++) {
+                level.setBlock(g.offset(-3, 2, dz),
+                        thin.setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, dz == 0), 2);
+            }
+            // Large 4x4 hollow pipe run along Z (plain + flange ring), anchored at x = g.x, y = g.y + 1
+            for (int dz = -2; dz <= 2; dz++) {
+                com.pryuan.mcslime.block.LabyrinthPipeLargeBlock.placeSlice(
+                        level, g.offset(0, 1, dz), net.minecraft.core.Direction.Axis.Z, dz == 0);
+            }
+            McSlimeMod.LOGGER.info("[RoundPipes3D] pipes placed near {}", g);
+        });
+        if (t < 300) return;
+        int i = (t - 300) / RP3_STEP, local = (t - 300) % RP3_STEP;
+        if (i >= RP3_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = rp3Spot != null ? rp3Spot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 2.5, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x - 4.5, y + 1.8, z - 5.5, x + 0.5, y, z);
+                case 1 -> rfrAim(server, x - 6.0, y + 2.5, z - 8.0, x + 0.5, y, z);
+                case 2 -> rfrAim(server, x, y + 0.5, z - 6.0, x + 0.5, y, z);
+                default -> { }
+            }
+        }
+        if (local == RP3_STEP - 20) grab(mc, "round_pipes_3d_" + String.format("%02d", i + 1) + "_" + RP3_NAMES[i] + ".png");
     }
 }

@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "axis=z,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin"
+    },
+    "axis=z,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring"
+    },
+    "axis=x,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin",
+      "y": 90
+    },
+    "axis=x,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring",
+      "y": 90
+    },
+    "axis=y,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin",
+      "x": 270
+    },
+    "axis=y,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring",
+      "x": 270
+    }
+  }
+}

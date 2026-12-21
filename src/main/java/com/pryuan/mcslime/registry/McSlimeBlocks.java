@@ -1078,5 +1078,13 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthMoonRingBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion()));
 
+    // --- round-pipes-3d 2026-12-21: Grey Labyrinth true 3D round pipes (1-block thin & 4x4 hollow large)
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeThinBlock> LABYRINTH_PIPE_THIN = BLOCKS.registerBlock("labyrinth_pipe_thin",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeThinBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeLargeBlock> LABYRINTH_PIPE_LARGE = BLOCKS.registerBlock("labyrinth_pipe_large",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+
     private McSlimeBlocks() {}
 }
