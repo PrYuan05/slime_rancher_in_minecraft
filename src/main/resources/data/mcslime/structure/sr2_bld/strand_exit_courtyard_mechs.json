@@ -21,7 +21,7 @@
     85.2,
     -1209.5
    ],
-   "facing": "不確定（節點 z 軸朝 gltf +x，換到 mod 大概朝西）",
+   "facing": "west（節點 Unity 前方 +z 換到世界是 SR2 −x，等於 mod −x；朝 StrandExitDoor 那一側）",
    "links_to": "StrandExitDoor"
   },
   {
