@@ -1,0 +1,72 @@
+{
+ "building": "tower_b",
+ "sr2_cell": "zoneLabyrinthHub/cellHub_Tower_B",
+ "origin_mod_y100": [
+  -37,
+  33,
+  57
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（寶石門：labyDoorShadow_bronze + ShadowPlortDial）",
+   "sr2_node": "ShadowPlortDial / DoorParent",
+   "struct": [
+    45,
+    58,
+    28
+   ],
+   "mod": [
+    8,
+    91,
+    85
+   ],
+   "facing": "south",
+   "links_to": "它自己的門 labyDoorShadow_bronze（同一位置）",
+   "plorts": "不確定，SR2 數量要查"
+  },
+  {
+   "kind": "door（塔門，半圓門 labyBuildingCylinder_HalfDoor）",
+   "sr2_node": "labyBuildingCylinder_HalfDoor_32",
+   "struct": [
+    67,
+    58,
+    37
+   ],
+   "mod": [
+    30,
+    91,
+    94
+   ],
+   "facing": "west",
+   "links_to": "不確定：使用者說從 Prisma 房進塔 B 要按按鈕開門，但模型裡塔 B 內沒有 portal switch 節點"
+  }
+ ],
+ "trees": [
+  {
+   "kind": "mint_mango",
+   "mod": [
+    10,
+    140,
+    113
+   ]
+  },
+  {
+   "kind": "polaricherry",
+   "mod": [
+    7,
+    141,
+    100
+   ]
+  },
+  {
+   "kind": "pogofruit",
+   "mod": [
+    16,
+    141,
+    113
+   ]
+  }
+ ],
+ "unknown": "5 扇石門 labyrinthDoor_solid＋PruneDoor 在 y91：(4,91,124)(-3,91,111)(-2,91,96)(36,91,84)(22,91,80)，用途不確定，先不放"
+}

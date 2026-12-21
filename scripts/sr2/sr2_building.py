@@ -645,7 +645,10 @@ DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTre
          (re.compile(r'(?i)^labyTree01[abc]$'), 'trunk'), (re.compile(r'(?i)^fieldsBush'), 'bush'),
          (re.compile(r'(?i)^labyLamp(Hanging|01)'), 'lantern'), (re.compile(r'(?i)Chain'), 'chain'),
          (re.compile(r'(?i)^mesh_labyPottery'), 'pot'), (re.compile(r'(?i)TallGrass|OvergrownGrass'), 'grass'),
-         (re.compile(r'(?i)Flower'), 'flower')]
+         (re.compile(r'(?i)Flower'), 'flower'),
+         (re.compile(r'(?i)^treeMango'), 'mint_mango'), (re.compile(r'(?i)^treePolaricherry'), 'polaricherry'),
+         (re.compile(r'(?i)^treePogo'), 'pogofruit')]
+FRUIT = {'mint_mango', 'polaricherry', 'pogofruit'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
 DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
 LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
 
@@ -666,11 +669,11 @@ def decor_boxes(src, scene, cell):
             group = nm
         for c in n.get('children', []):
             stack.append((c, W, incell, group))
-        if group is None or 'mesh' not in n or re.search(r'(?i)LOD[1-9]', nm):
+        if not incell or 'mesh' not in n or re.search(r'(?i)LOD[1-9]', nm):
             continue
         base = re.sub(r'(\s*\(\d+\)|_\d+)$', '', nm)
         kind = next((k for p, k in DECOR if p.search(base)), None)
-        if kind is None:
+        if kind is None or (group is None and kind not in FRUIT):   # a fruit tree may sit outside the decor groups
             continue
         lo, hi = np.full(3, 1e9), np.full(3, -1e9)
         for p in g['meshes'][n['mesh']]['primitives']:
@@ -712,6 +715,9 @@ def decor_blocks(boxes, grid, org):
         if kind == 'cypress':   # a trunk under a tall narrow leaf mass
             column(cx, cz, lo[1], lo[1] + 0.35 * h, LOG)
             mass(np.array([lo[0], lo[1] + 0.15 * h, lo[2]]), hi, CYPRESS)
+        elif kind in FRUIT:   # the mod's own fruit tree: a trunk and a round crown, SR2's size
+            column(cx, cz, lo[1], lo[1] + 0.45 * h, f'mcslime:{kind}_log')
+            mass(np.array([lo[0], lo[1] + 0.3 * h, lo[2]]), hi, f'mcslime:{kind}_leaves')
         elif kind == 'trunk':
             column(cx, cz, lo[1], hi[1], LOG)
         elif kind in ('crown', 'bush'):
