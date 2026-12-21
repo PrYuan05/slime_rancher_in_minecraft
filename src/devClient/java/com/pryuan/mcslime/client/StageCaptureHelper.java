@@ -67,6 +67,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -175,6 +176,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -596,6 +598,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("steel_copper".equals(CAPTURE_STAGE)) {
+            tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15345,5 +15349,76 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RD_STEP - 20) grab(mc, "radiant_diagonal_" + String.format("%02d", i + 1) + "_" + RD_NAMES[i] + ".png");
+    }
+
+    // 材質與模型 2026-12-21（使用者「主要是連續啦然後做一點材質變化」）：迷宮鋼板、天空銅帶大片鋪開，看接縫和重複。
+    // MCSLIME_CAPTURE_STAGE=steel_copper
+    private static final int STC_STEP = 160;
+    private static final String[] STC_NAMES = {"steel_wall", "steel_wall_far", "copper_wall", "copper_floor", "bands_on_pale",
+            "brass_wall", "gilded_wall", "bronze_wall", "three_walls", "smooth_wall", "coursing_wall"};
+    private static BlockPos stcSpot;
+
+    private static void tickStageSteelCopper(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            stcSpot = g;
+            var grass = com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            var steel = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STEEL.get().defaultBlockState();
+            var copper = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState();
+            var pale = net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+            for (int dx = -16; dx <= 16; dx++) for (int dz = -22; dz <= 14; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, grass, 2);
+                for (int dy = 1; dy <= 12; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            // brass, gilded brick and bronze walls further back (added 2026-12-21: 「全部」)
+            net.minecraft.world.level.block.state.BlockState[] backs = {
+                    com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRONZE.get().defaultBlockState()};
+            for (int w = 0; w < 3; w++) for (int dx = -15 + 11 * w; dx <= -6 + 11 * w; dx++) for (int dy = 1; dy <= 8; dy++)
+                level.setBlock(g.offset(dx, dy, -18), backs[w], 2);
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            for (int dz = -2; dz <= 13; dz++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(16, dy, dz), smooth, 2);   // the Sky's smooth stone
+            var coursing = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState();
+            for (int dz = -2; dz <= 13; dz++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(-16, dy, dz), coursing, 2);   // coursed stone
+            for (int dx = -15; dx <= -2; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), steel, 2);   // a steel wall
+            for (int dx = 2; dx <= 15; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), copper, 2);   // a copper wall
+            for (int dx = 2; dx <= 13; dx++) for (int dz = 2; dz <= 11; dz++) level.setBlock(g.offset(dx, 0, dz), copper, 2);   // a copper floor
+            for (int dx = -15; dx <= -3; dx++) for (int dy = 1; dy <= 7; dy++)   // a pale wall ringed by one copper and one steel band, as the Sky uses them
+                level.setBlock(g.offset(dx, dy, 8), dy == 3 ? copper : dy == 6 ? steel : pale, 2);
+            McSlimeMod.LOGGER.info("[SteelCopper] site at {}", g);
+        });
+        if (t < 300) return;
+        int i = (t - 300) / STC_STEP, local = (t - 300) % STC_STEP;
+        if (i >= STC_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = stcSpot != null ? stcSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x - 8.5, y + 3.5, z - 1.0, x - 8.5, y + 4.0, z - 8.0);
+                case 1 -> rfrAim(server, x + 1.0, y + 5.0, z + 5.0, x - 8.5, y + 4.0, z - 8.0);
+                case 2 -> rfrAim(server, x + 8.5, y + 3.5, z - 1.0, x + 8.5, y + 4.0, z - 8.0);
+                case 3 -> rfrAim(server, x + 7.5, y + 9.0, z + 15.0, x + 7.5, y, z + 6.0);
+                case 4 -> rfrAim(server, x - 9.0, y + 3.0, z + 14.0, x - 9.0, y + 3.5, z + 8.0);
+                case 5, 6, 7 -> rfrAim(server, x - 10.5 + 11 * (i - 5), y + 3.5, z - 11.5, x - 10.5 + 11 * (i - 5), y + 4.0, z - 18.0);
+                case 8 -> rfrAim(server, x, y + 7.0, z - 9.5, x, y + 3.0, z - 18.0);
+                case 9 -> rfrAim(server, x + 8.0, y + 3.5, z + 5.5, x + 16.0, y + 4.0, z + 5.5);
+                case 10 -> rfrAim(server, x - 8.0, y + 3.5, z + 5.5, x - 16.0, y + 4.0, z + 5.5);
+                default -> { }
+            }
+        }
+        if (local == STC_STEP - 20) grab(mc, "steel_copper_" + String.format("%02d", i + 1) + "_" + STC_NAMES[i] + ".png");
     }
 }
