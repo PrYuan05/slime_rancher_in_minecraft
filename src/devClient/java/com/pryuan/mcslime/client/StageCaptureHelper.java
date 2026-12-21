@@ -70,6 +70,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
+                    || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -181,6 +182,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
+                    || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -608,6 +610,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
             tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
+        } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {
+            tickStageSkyCopperGrate(mc, server, t);   // 5x5 round window in smooth stone (MCSLIME_CAPTURE_STAGE=sky_copper_grate)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15553,5 +15557,73 @@ public final class StageCaptureHelper {
             }
         }
         if (local == WGR_STEP - 20) grab(mc, "wall_gear_ring_" + String.format("%02d", i + 1) + "_" + WGR_NAMES[i] + ".png");
+    }
+
+    // ---- sky copper grate 2026-12-21, MCSLIME_CAPTURE_STAGE=sky_copper_grate: 5x5 round window in sky_smooth tube
+    private static final int SCG_STEP = 220;
+    private static final String[] SCG_NAMES = {"outside_front", "outside_three_quarter", "inside_tube", "inside_close"};
+    private static BlockPos scgSpot;
+
+    private static void tickStageSkyCopperGrate(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            scgSpot = g;
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var band = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState();
+            var grate = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COPPER_GRATE.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                for (int dy = 1; dy <= 14; dy++) level.setBlock(g.offset(dx, dy, dz), air, 2);
+            }
+            // Short tube of sky_smooth with a 5x5 round window of labyrinth_sky_copper_grate at dz = 0
+            for (int dx = -4; dx <= 4; dx++) for (int dy = 1; dy <= 9; dy++) {
+                int rx = dx, ry = dy - 5;
+                int dist2 = rx * rx + ry * ry;
+                if (dist2 <= 5) {
+                    level.setBlock(g.offset(dx, dy, 0), grate, 2);
+                } else if (dist2 <= 8) {
+                    level.setBlock(g.offset(dx, dy, 0), band, 2);
+                } else {
+                    level.setBlock(g.offset(dx, dy, 0), smooth, 2);
+                }
+            }
+            // Side walls / floor / ceiling extending behind (+Z) to form a brief tube interior view
+            for (int dz = 1; dz <= 7; dz++) {
+                for (int dx = -4; dx <= 4; dx++) {
+                    level.setBlock(g.offset(dx, 1, dz), smooth, 2);
+                    level.setBlock(g.offset(dx, 9, dz), smooth, 2);
+                }
+                for (int dy = 1; dy <= 9; dy++) {
+                    level.setBlock(g.offset(-4, dy, dz), smooth, 2);
+                    level.setBlock(g.offset(4, dy, dz), smooth, 2);
+                }
+            }
+            McSlimeMod.LOGGER.info("[SkyCopperGrate] 5x5 round window at {}", g.offset(0, 5, 0));
+        });
+        if (t < 300) return;
+        int i = (t - 300) / SCG_STEP, local = (t - 300) % SCG_STEP;
+        if (i >= SCG_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = scgSpot != null ? scgSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 5.5, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x, y, z - 8.5, x, y, z);
+                case 1 -> rfrAim(server, x - 5.5, y + 1.0, z - 6.5, x, y, z);
+                case 2 -> rfrAim(server, x, y, z + 6.0, x, y, z);
+                case 3 -> rfrAim(server, x, y, z + 3.2, x, y, z);
+                default -> { }
+            }
+        }
+        if (local == SCG_STEP - 20) grab(mc, "sky_copper_grate_" + String.format("%02d", i + 1) + "_" + SCG_NAMES[i] + ".png");
     }
 }

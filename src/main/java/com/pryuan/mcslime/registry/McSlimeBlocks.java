@@ -1082,6 +1082,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallGearRingBlock> LABYRINTH_WALL_GEAR_RING = BLOCKS.registerBlock("labyrinth_wall_gear_ring",
             p -> new com.pryuan.mcslime.block.LabyrinthWallGearRingBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion()));
+    // --- sky copper grate 2026-12-21: cutout ornamental copper lattice replacing vanilla exposed_copper_grate
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGrateBlock> LABYRINTH_SKY_COPPER_GRATE =
+            BLOCKS.registerBlock("labyrinth_sky_copper_grate", com.pryuan.mcslime.block.LabyrinthCopperGrateBlock::new);
 
     private McSlimeBlocks() {}
 }
