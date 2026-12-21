@@ -470,6 +470,8 @@ def main():
     grid, org = voxelize(parts)
     if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
         roughen(grid)
+    if '--full-dome' in opts:   # user: 「上方的圓頂加上六字 然後加上包邊」 - six copper ribs and a copper rim
+        dome_frame(grid, org, parts)
     json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
                    blocks=int((grid > 0).sum()), parts=rows), open(os.path.join(out, name + '_parts.json'), 'w',
                                                                        encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -507,6 +509,39 @@ def full_domes(parts):
         M[:, :, ax] = 2 * apex - M[:, :, ax]
         out.append((part + '_mirror', group, mat, c, M[:, ::-1]))
     return out
+
+
+def dome_frame(grid, org, parts, spokes=6):
+    """Each whole glass dome (a GlassDomeHalf and its mirror): six copper ribs from the crown down (one along the
+    seam the mirror made), a copper ring round the crown, and the rim - a copper band two blocks high round the foot,
+    one block proud of the glass - as SR2's domes are framed (the arcade dome C, the footage's copper-ribbed dome)."""
+    for part, group, mat, c, Tr in parts:
+        if not re.search(r'(?i)GlassDomeHalf', part) or part.endswith('_mirror'):
+            continue
+        P = Tr.reshape(-1, 3)
+        lo, hi = P.min(0), P.max(0)
+        ax = 0 if (hi - lo)[0] < (hi - lo)[2] else 2
+        apex = P[P[:, 1].argmax()]
+        centre = np.array([(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2])
+        centre[0 if ax == 0 else 1] = apex[ax]
+        R = (hi - lo)[2 if ax == 0 else 0] / 2
+        y0, y1 = lo[1], hi[1]
+        X, Y, Z = np.meshgrid(np.arange(grid.shape[0]) + org[0] + 0.5, np.arange(grid.shape[1]) + org[1] + 0.5,
+                              np.arange(grid.shape[2]) + org[2] + 0.5, indexing='ij')
+        dx, dz = X - centre[0], Z - centre[1]
+        r = np.hypot(dx, dz)
+        inside = (r <= R + 2.5) & (Y >= y0 - 1) & (Y <= y1 + 1.5)
+        glass = inside & (grid == 15)
+        seam = 0.0 if ax == 2 else np.pi / 2                 # a rib along the seam
+        th = np.mod(np.arctan2(dz, dx) - seam, np.pi / (spokes / 2))
+        off = np.minimum(th, np.pi / (spokes / 2) - th) * r  # blocks to the nearest rib, round the dome
+        rib = glass & (off <= 0.9)
+        crown = glass & (np.abs(r - 0.18 * R) <= 1.0)
+        foot = glass & (Y <= y0 + 2.0)
+        grid[rib | crown | foot] = 14
+        # the rim proud of the glass: the ring one block outside the foot, where it is air
+        rim = inside & (grid == 0) & (Y >= y0 - 0.5) & (Y <= y0 + 2.0) & (r > R - 0.5) & (r <= R + 1.5)
+        grid[rim] = 14
 
 
 def roughen(grid, seed=7):
