@@ -81,7 +81,7 @@ public class LabyrinthMoonRingBlock extends Block {
         BlockPos base = ctx.getClickedPos();
         for (int p = 1; p < OFFSETS.length; p++) {
             BlockPos q = partPos(base, facing, p);
-            if (!level.isInsideBuildHeight(q.getY()) || !level.getBlockState(q).canBeReplaced(ctx)) return null;
+            if (q.getY() > level.getMaxY() || !level.getBlockState(q).canBeReplaced(ctx)) return null;
         }
         return defaultBlockState().setValue(FACING, facing);
     }
