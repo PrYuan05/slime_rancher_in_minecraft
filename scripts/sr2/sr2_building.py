@@ -52,7 +52,7 @@ SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|Occlusion|FX|Decal
 PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|(?<!labyrinth)planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
                   r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|sign|banner|flag|pot\b|pottery'
                   # SR2's gadgets: our mechanisms stand there (LabyrinthLayout's mechanism table), not their shells
-                  r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
+                  r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|(?<!Half)Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
 # SR2 material -> class (the same classes as sr2_area_model; colours for the views)
 CLASSES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor', 'grass', 'hill', 'darkrock', 'lightrock',
            'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack', 'soil', 'sand', 'moss']
@@ -487,7 +487,13 @@ def main():
             path = o.split('=', 1)[1]
             extra = None
             if '--decor' in opts:   # the decor of this building only: kept and dropped by its centre, as the parts
-                boxes = [b for b in decor_boxes(src, scene, cell)
+                tree_extra = []
+                for a in opts:   # --tree=kind:x,y,z - a tree the play shows that SR2 spawns in game (no node), SR2's mango size
+                    if a.startswith('--tree='):
+                        k, xyz = a[7:].split(':')
+                        x, y, z = map(float, xyz.split(','))
+                        tree_extra.append((k, np.array([x - 2.5, y, z - 2.5]), np.array([x + 2.5, y + 6, z + 2.5])))
+                boxes = tree_extra + [b for b in decor_boxes(src, scene, cell)
                          if (not keep or any(inside((b[1] + b[2]) / 2, k) for k in keep))
                          and not any(inside((b[1] + b[2]) / 2, d) for d in drop)]
                 extra = decor_blocks(boxes, grid, org)
@@ -648,7 +654,7 @@ DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTre
          (re.compile(r'(?i)Flower'), 'flower'),
          (re.compile(r'(?i)^treeMango'), 'mint_mango'), (re.compile(r'(?i)^treePolaricherry'), 'polaricherry'),
          (re.compile(r'(?i)^treePogo'), 'pogofruit')]
-FRUIT = {'mint_mango', 'polaricherry', 'pogofruit'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
+FRUIT = {'mint_mango', 'polaricherry', 'pogofruit', 'prickle_pear', 'cuberry'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
 DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
 LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
 
@@ -715,8 +721,16 @@ def decor_blocks(boxes, grid, org):
         if kind == 'cypress':   # a trunk under a tall narrow leaf mass
             column(cx, cz, lo[1], lo[1] + 0.35 * h, LOG)
             mass(np.array([lo[0], lo[1] + 0.15 * h, lo[2]]), hi, CYPRESS)
-        elif kind in FRUIT:   # the mod's own fruit tree: a trunk and a round crown, SR2's size
-            column(cx, cz, lo[1], lo[1] + 0.45 * h, f'mcslime:{kind}_log')
+        elif kind in FRUIT:   # the mod's own fruit tree in a round bronze pot (the user's 12-20 play), SR2's size
+            b = int(np.floor(lo[1]))
+            while b < lo[1] + 3 and not air(np.array([int(np.floor(cx)), b, int(np.floor(cz))]) - org):
+                b += 1   # the pot stands on the floor
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    q = np.array([int(np.floor(cx)) + dx, b, int(np.floor(cz)) + dz]) - org
+                    if air(q):
+                        put[tuple(q)] = 'mcslime:dream_soil' if dx == dz == 0 else 'mcslime:labyrinth_bronze'
+            column(cx, cz, b + 1, lo[1] + 0.45 * h, f'mcslime:{kind}_log')
             mass(np.array([lo[0], lo[1] + 0.3 * h, lo[2]]), hi, f'mcslime:{kind}_leaves')
         elif kind == 'trunk':
             column(cx, cz, lo[1], hi[1], LOG)

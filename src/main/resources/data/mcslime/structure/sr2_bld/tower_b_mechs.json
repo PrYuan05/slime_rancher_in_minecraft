@@ -39,7 +39,7 @@
     94
    ],
    "facing": "west",
-   "links_to": "不確定：使用者說從 Prisma 房進塔 B 要按按鈕開門，但模型裡塔 B 內沒有 portal switch 節點"
+   "links_to": "未確定"
   }
  ],
  "trees": [
@@ -66,7 +66,38 @@
     141,
     113
    ]
+  },
+  {
+   "kind": "prickle_pear",
+   "mod": [
+    19.5,
+    141,
+    103.5
+   ],
+   "source": "照錄影補（SR2 由 TopTreeSpawners 在遊戲中生成，沒有節點）"
+  },
+  {
+   "kind": "cuberry",
+   "mod": [
+    12.5,
+    141,
+    97.5
+   ],
+   "source": "照錄影補（同上）"
   }
  ],
- "unknown": "5 扇石門 labyrinthDoor_solid＋PruneDoor 在 y91：(4,91,124)(-3,91,111)(-2,91,96)(36,91,84)(22,91,80)，用途不確定，先不放"
+ "unknown": "5 扇石門 labyrinthDoor_solid＋PruneDoor 在 y91：(4,91,124)(-3,91,111)(-2,91,96)(36,91,84)(22,91,80)，用途不確定，先不放",
+ "button_door_search": {
+  "status": "未確定：從 Prisma 房進塔 B 的按鈕門由哪個開關控制，模型裡找不到",
+  "searched": [
+   "zoneLabyrinthHub / _B / _C 的 cellHub_Tower_B 和 cellHubPrismaRoom：labyPortalSwitch*、*Switch*、*Button*、*Door*",
+   "塔 B 內只找到：ShadowPlortDial＋labyDoorShadow_bronze (8,91,85)、labyBuildingCylinder_HalfDoor_32 (30,91,94)、HalfDoor_6 (7,138,117)、HalfDoor_10 (17,138,95)、5 扇 labyrinthDoor_solid＋PruneDoor (y91)",
+   "portal switch 只在 cellHubEntrance_Courtyard（D，開 StrandExitDoor）和 cellHub_Tower_A (1469.1,90.2,−1157.1) 找到"
+  ]
+ },
+ "top_room": {
+  "floor_mod_y": 140,
+  "wall": "labyBuildingCylinder_HalfDoor（之前被當成門道具濾掉，已改成牆），y138–150，兩個開口對得上 SR2",
+  "doors": "HalfDoor_6 (7,138,117)、HalfDoor_10 (17,138,95)"
+ }
 }
