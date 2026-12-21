@@ -20,6 +20,15 @@ import java.util.zip.GZIPInputStream;
  */
 public final class SR2AreaModel {
     public static final int ROCK = 1, BRICK = 2, TRIM = 3, PIPE = 4, WATER = 5, LAVA = 6, FLOOR = 7;
+    /**
+     * v4 (#224 review: 材質照 SR2 網格的材質名): the SR2 material of each mesh part picks a finer class. GRASS a
+     * grass-topped brick (WallFlat greenGrass, FloorBrick grassDetail), HILL SR2's grassy hill rock (areaHills_Green),
+     * DARKROCK its dark and cave rock, LIGHTROCK its field boulders and rubble, GOLD the gold set over the stone
+     * (GoldBlending), STEEL / BRONZE the steel and bronze trims, GLASS a pane or dome (a shell), COURSED the coursed
+     * brick (WallBrick), ASHLAR the large blocks (LargeBrick), CRACK the damaged wall, SOIL the garden beds, SAND sand.
+     */
+    public static final int GRASS = 8, HILL = 9, DARKROCK = 10, LIGHTROCK = 11, GOLD = 12, STEEL = 13, BRONZE = 14, GLASS = 15,
+            COURSED = 16, ASHLAR = 17, CRACK = 18, SOIL = 19, SAND = 20;
 
     public final String area;
     private final Map<Long, short[]> cols = new HashMap<>();   // y0, y1, class, repeated

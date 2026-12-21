@@ -28,8 +28,16 @@ H, V = 0.40, 0.55
 
 # classes (LabyrinthLayout's SR2 area model maps them to the zone's palette)
 AIR, ROCK, BRICK, TRIM, PIPE, WATER, LAVA, FLOOR = 0, 1, 2, 3, 4, 5, 6, 7
-CLASS_NAMES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor']
-PRIORITY = {ROCK: 1, TRIM: 2, BRICK: 3, PIPE: 4, WATER: 5, LAVA: 5, FLOOR: 6}   # a trim shows only where it stands out
+# v4 (#224 review): the SR2 material of each primitive picks a finer class; the old values keep their meaning
+GRASS, HILL, DARKROCK, LIGHTROCK, GOLD, STEEL, BRONZE, GLASS, COURSED, ASHLAR, CRACK, SOIL, SAND = range(8, 21)
+CLASS_NAMES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor',
+               'grass', 'hill', 'darkrock', 'lightrock', 'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack',
+               'soil', 'sand']
+PRIORITY = {ROCK: 1, DARKROCK: 1, LIGHTROCK: 1, HILL: 1, SOIL: 1, SAND: 1, TRIM: 2, BRONZE: 2, BRICK: 3, GRASS: 3,
+            COURSED: 3, ASHLAR: 3, CRACK: 3, GOLD: 3, PIPE: 4, STEEL: 4, GLASS: 4, WATER: 5, LAVA: 5, FLOOR: 6}   # a trim shows only where it stands out
+# thin parts the smoothing leaves as they are (rails, trims, pipes, panes) and what it never fills or empties
+THIN = {TRIM, PIPE, STEEL, BRONZE, GLASS}
+FLUID = {WATER, LAVA}
 
 
 def Ry(deg):
@@ -93,7 +101,7 @@ def game_to_mod(x, y, z):
 # LOD01 stays: many instances (labyBuildingCylinder_Base, labyBlock_Arch_A_01...) have no LOD0 mesh, only LOD01/02
 SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|FX|Decal|Particle|Audio|Trigger|Occlusion|Debug|Gadget|Fog'
                   r'|Shadow Caster|Light(?!house)|Glow|Sky ?Box|God ?Ray|Beam|Portal|Card|Hologram|Projector|Water ?Gate'
-                  r'|veg|tree|bush|plant(?!er)|vine|grass|flower|leaf|leaves|fern|moss|ivy|mushroom|shroom|coral|kelp|weed|reed'
+                  r'|mushroom|shroom|coral|kelp|weed|reed|SpawnJoint'
                   r'|petal|bloom|hive|ResourceNode|^node|Spawner|gordo|slime|plort|switch|statue|bell|collector|stabiliz'
                   r'|harmon|pedestal|emitter|receiver|geyser|windmill|crate|barrel|sign\d|lamp|lantern|torch|chain|rope|banner'
                   r'|flag|cart|bench|table|chair|locker|battery|cannister|wiring|wire|gauge|valve|teleterminal|shower|exchange'
@@ -109,6 +117,50 @@ LAVA_RE = re.compile(r'(?i)lava|magma(?!.*rock)')
 BRICK_RE = re.compile(r'(?i)laby|ruin|design|arch|wall|block|building|pillar|column|stair|step|platform|planter|bridge'
                       r'|floor|tile|cube|ceiling|tower|dome|frame|railing|balust|base|plane|gazebo|museum|temple|shrine'
                       r'|ring|donut|plinth|ledge|slab|support|bracket|cap|corner|half|quarter|hollow')
+
+
+# plants (by node name or SR2 material): not voxels but points the layout plants our own trees and plants on
+VEG_NAME = re.compile(r'(?i)veg(?!gie ?dirt)|tree|bush|plant(?!er)|vine|grass|flower|leaf|leaves|fern|moss(?!y)|ivy|sprout|crop'
+                      r'|seaweed|nest\b')
+VEG_MAT = re.compile(r'(?i)^(objFields(Trees|Vines|Flowers|Grass)|objLabyTree|objOvergrown(Tree(Leaves|Trunk)|Flowers)'
+                     r'|objMagma(Flowers|Trees)|objTree(Bark|Leaves)|objSeaweed|objReefBush|objPopCluster|ObjNest|treeReefSwirl'
+                     r'|carrot|lettuce|heartbeet|pogo|polaricherry|cuberry|mintmango|pomegranite|pricklepear|caretaker_flowers)')
+# materials that are no solid of ours: clouds, fields, cards, beams, decals laid over walls, gadgets' own parts
+SKIP_MAT = re.compile(r'(?i)SkyClouds|Prisma ?Barrier|^Transparent|StabilizingField|DepthOnly|WhiteBoxGrid|PortalCard|PortalTrigger'
+                      r'|EnergyBeam|^NodeMaterial|^plort|^Orb|Light|Fog|EdgeDecal|Gigi|ShadowPlortDial|TechDepositor|Lightning'
+                      r'|caretaker|MossShell|Orbital|Gordo|EnvIntBillboard|RanchTech|MapDevice|objbarrier|PlortStatue|PlortDoor'
+                      r'|objLabyMural|PortalSwitch|Pottery|Containers|Gardentools|GardenLamps|objLabyrinthLamps|Fountain|Geyser'
+                      r'|Burrow|objDecoReef|veggieDirtClod02|DefaultHDMaterial|DefaultMaterial|LabyrinthDonut|ShadowBase')
+MAT_CLASSES = [   # first match wins; a GoldBlending_* material is the gold set over whatever stone it names
+    (r'^GoldBlending', GOLD), (r'NodeMaterialGold', GOLD), (r'Glass', GLASS), (r'Pipe', PIPE),
+    (r'Water|Waterfall|Puddle|Depth Water', WATER), (r'Lava(?!Pool02_emissivePan)|Magma.*Fall', LAVA),
+    (r'greenGrass|blueGrass|FloorBrick01_grass', GRASS),
+    (r'areaHills_(Green|Purple|Rainbow)', HILL),
+    (r'DarkRock|RocksOcean|CavesWalls|MagmaRockHardened|MagmaLavaPool02_emissivePan', DARKROCK),
+    (r'DecoFieldsRocks|RuinRockRubble|MtnRock', LIGHTROCK),
+    (r'SteelTrim|MetalTrim|SteelTiling', STEEL),
+    (r'BronzeTrim|BronzeTiling|BrickTrim_bronze', BRONZE),
+    (r'LargeBrick|WallFlatLarge', ASHLAR),
+    (r'WallBrick|LabyBrickTrim', COURSED),
+    (r'WallDamage', CRACK),
+    (r'veggieDirt|Hills_Dirt|_Dirt', SOIL),
+    (r'Sand', SAND),
+    (r'RadiantTile|FloorBrick', BRICK),
+    (r'WallFlat|Labyrinth', BRICK),
+]
+MAT_CLASSES = [(re.compile('(?i)' + p), c) for p, c in MAT_CLASSES]
+
+
+def material_class(mat):
+    """The class an SR2 material gives, None for a material that builds nothing, -1 for one that says nothing."""
+    if not mat:
+        return -1
+    if SKIP_MAT.search(mat) and not mat.startswith('GoldBlending'):
+        return None
+    for p, c in MAT_CLASSES:
+        if p.search(mat):
+            return c
+    return -1
 
 
 def classify(name):
@@ -244,6 +296,8 @@ def fill_instance(Tr, c):
     """Solid fill of one instance (Tr in mod blocks) plus its surface."""
     P = np.floor(surface_points(Tr, 0.7, 0.5)).astype(np.int64)
     put(P[:, 0] - BX0, P[:, 1] - BY0, P[:, 2] - BZ0, c)
+    if c == GLASS:   # a pane, a dome: its shell, never filled
+        return
     hits = column_hits(Tr)
     if hits is None:
         return
@@ -265,6 +319,38 @@ def fill_instance(Tr, c):
     rep = np.repeat(np.arange(len(n)), n)
     off = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
     put(xs[rep] - BX0, y0[rep] + off - BY0, zs[rep] - BZ0, c)
+
+
+veg_pieces = []          # (kind, colour, min xyz, max xyz) of every plant primitive in the box
+veg_names = collections.defaultdict(collections.Counter)
+mat_names = collections.defaultdict(collections.Counter)
+
+
+def mats_of(g, p):
+    i = p.get('material')
+    return g['materials'][i].get('name', '') if i is not None and i < len(g.get('materials', [])) else ''
+
+
+def veg_kind(s):
+    if re.search(r'(?i)vine|ivy', s):
+        return 'vine'
+    if re.search(r'(?i)carrot|lettuce|heartbeet|sprout|crop', s):
+        return 'crop'
+    if re.search(r'(?i)bush|PopCluster|leafPile|Nest', s):
+        return 'bush'
+    if re.search(r'(?i)tree|trunk|bark|root|log|branch|ReefSwirl|pogo|polaricherry|cuberry|mintmango|pomegranite|pricklepear', s):
+        return 'tree'
+    if re.search(r'(?i)flower', s):
+        return 'flower'
+    return 'grass'
+
+
+def veg_colour(mat):
+    for pat, c in ((r'Blue', 'blue'), (r'Red|Pink|polaricherry|pomegranite', 'pink'), (r'Purple', 'purple'),
+                   (r'Orange|Magma', 'orange'), (r'Gold', 'gold')):
+        if re.search('(?i)' + pat, mat):
+            return c
+    return 'green'
 
 
 cells = collections.Counter()
@@ -303,25 +389,45 @@ for fn, Z in CFG['scenes']:
                             nav[ix[ok], iy[ok], iz[ok]] = True
                             cells[cell] += int(ok.sum())
             elif not SKIP.search(nm):
-                c = classify(key)
-                if c == -1:
-                    unknown[key] += 1
-                elif c is not None:
-                    for p in g['meshes'][n['mesh']]['primitives']:
-                        if 'indices' not in p or p.get('mode', 4) != 4:
-                            continue
-                        Vw = accessor(g, BIN, p['attributes']['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3]
-                        Vm = to_mod(Vw)
-                        if (Vm[:, 0].max() < BX0 or Vm[:, 0].min() > BX1 or Vm[:, 2].max() < BZ0 or Vm[:, 2].min() > BZ1
-                                or Vm[:, 1].max() < BY0 or Vm[:, 1].min() > BY1):
-                            continue
-                        I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
-                        fill_instance(Vm[I], c)
-                        if PROBE and not (Vm[:, 0].max() < PROBE[0] or Vm[:, 0].min() > PROBE[1] or Vm[:, 1].max() < PROBE[2]
-                                          or Vm[:, 1].min() > PROBE[3] or Vm[:, 2].max() < PROBE[4] or Vm[:, 2].min() > PROBE[5]):
-                            probe_hits.append((key, nm, cell, CLASS_NAMES[c], [round(float(v), 1) for v in (*Vm.min(0), *Vm.max(0))]))
-                        built[CLASS_NAMES[c]] += 1
-                        names[c][key] += 1
+                cn = classify(key)
+                veg_name = bool(VEG_NAME.search(key))
+                for p in g['meshes'][n['mesh']]['primitives'] if cn is not None else []:
+                    if 'indices' not in p or p.get('mode', 4) != 4:
+                        continue
+                    mat = mats_of(g, p)
+                    gb = re.match(r'GoldBlending_.*?_[0-9a-f-]{36}_(.*?)(?: \(MaterialBlendSDF\))?$', mat)
+                    if gb and VEG_MAT.search(gb.group(1)):   # gold set over a plant: the plant
+                        mat = gb.group(1)
+                    mc = material_class(mat)
+                    veg = bool(VEG_MAT.search(mat)) or (veg_name and mc == -1)
+                    if veg:
+                        c = None
+                    elif mc is None:
+                        continue
+                    elif cn in (TRIM, PIPE, WATER, LAVA) and mc in (-1, BRICK):
+                        c = cn
+                    else:
+                        c = mc if mc != -1 else cn
+                    if c == -1:
+                        unknown[key] += 1
+                        continue
+                    Vw = accessor(g, BIN, p['attributes']['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3]
+                    Vm = to_mod(Vw)
+                    if (Vm[:, 0].max() < BX0 or Vm[:, 0].min() > BX1 or Vm[:, 2].max() < BZ0 or Vm[:, 2].min() > BZ1
+                            or Vm[:, 1].max() < BY0 or Vm[:, 1].min() > BY1):
+                        continue
+                    if veg:
+                        veg_pieces.append((veg_kind(key + ' ' + mat), veg_colour(mat), Vm.min(0), Vm.max(0)))
+                        veg_names[veg_pieces[-1][0]][key + ' / ' + mat] += 1
+                        continue
+                    I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
+                    fill_instance(Vm[I], c)
+                    if PROBE and not (Vm[:, 0].max() < PROBE[0] or Vm[:, 0].min() > PROBE[1] or Vm[:, 1].max() < PROBE[2]
+                                      or Vm[:, 1].min() > PROBE[3] or Vm[:, 2].max() < PROBE[4] or Vm[:, 2].min() > PROBE[5]):
+                        probe_hits.append((key, nm, cell, CLASS_NAMES[c], mat, [round(float(v), 1) for v in (*Vm.min(0), *Vm.max(0))]))
+                    built[CLASS_NAMES[c]] += 1
+                    names[c][key] += 1
+                    mat_names[c][mat] += 1
         if SKIP.search(nm) and not is_nav and not nm.startswith('cell'):   # a cell is never skipped (cellHubSwitchRoom...)
             continue
         for ch in n.get('children', []):
@@ -337,10 +443,103 @@ for dy in (1, 2):
 empty = grid[ix, iy, iz] == AIR
 grid[ix[empty], iy[empty], iz[empty]] = FLOOR
 
+# ---------------------------------------------------------------- smoothing (v4, #224 review: 「去躁聲」)
+# The voxelized meshes come out with 1-block bumps, dents and staircase jaggies on their walls and hanging rock. Where
+# the stone is at least 3 thick a 3x3x3 majority vote evens it; then (everywhere) a block held by only one face goes and a
+# notch closed on five faces is filled, twice; then the pieces that stick out of what an opening keeps, under SR2_BUMP
+# blocks, go. The floors, the headroom over them, the water and lava, and the thin rails, trims, pipes and panes stay.
+from scipy import ndimage
+SMOOTH = os.environ.get('SR2_SMOOTH', '1') != '0'
+BUMP = int(os.environ.get('SR2_BUMP', '8'))
+smooth_report = {}
+if SMOOTH:
+    thin = np.isin(grid, list(THIN))
+    fluid = np.isin(grid, list(FLUID))
+    floor = grid == FLOOR
+    stone = (grid != AIR) & ~thin & ~fluid & ~floor
+    # never touched: the headroom over every floor (and 1 over it), the block under a floor, the fluids, thin parts
+    fixed = floor | fluid | thin
+    # (the floor block itself and one block round it across, so a 1-wide or diagonal walkway keeps its edges)
+    across = np.zeros((3, 3, 3), bool)
+    across[:, 1, :] = True   # 3 x 3 in x and z, one layer
+    walk = ndimage.binary_dilation(navtop, across)
+    ix, iy, iz = np.nonzero(walk)
+    for dy in (-1, 0, 1, 2, 3):
+        ok = (iy + dy >= 0) & (iy + dy < NY)
+        fixed[ix[ok], iy[ok] + dy, iz[ok]] = True
+    del walk
+    before = int(stone.sum())
+    cube = np.ones((3, 3, 3), bool)
+    thick = ndimage.binary_opening(stone, cube)
+    near = ndimage.binary_dilation(thick, cube)
+    votes = ndimage.uniform_filter(stone.astype(np.float32), 3, mode='constant') * 27
+    maj = votes >= 13.5
+    new = np.where(near & ~fixed, maj, stone)
+    six = np.zeros((3, 3, 3), bool)
+    six[1, 1, :] = six[1, :, 1] = six[:, 1, 1] = True
+    six[1, 1, 1] = False
+    for _ in range(2):
+        held = new | thin | floor
+        n6 = ndimage.convolve(held.astype(np.uint8), six.astype(np.uint8), mode='constant')
+        new = np.where(~fixed & new & (n6 <= 1), False, new)
+        new = np.where(~fixed & ~new & ~fluid & (n6 >= 5), True, new)
+    # the thin stone too (slabs, bridges, walls 1-2 thick, which the vote leaves): per layer, a block hanging under or
+    # sitting on a broad slab with little beside it (a drip, a nub), a 1-high ridge along a wall face, and the matching
+    # holes and grooves
+    def sh(a, dx, dy, dz):
+        out = np.zeros_like(a)
+        xs = slice(max(dx, 0), a.shape[0] + min(dx, 0)); xd = slice(max(-dx, 0), a.shape[0] + min(-dx, 0))
+        ys = slice(max(dy, 0), a.shape[1] + min(dy, 0)); yd = slice(max(-dy, 0), a.shape[1] + min(-dy, 0))
+        zs = slice(max(dz, 0), a.shape[2] + min(dz, 0)); zd = slice(max(-dz, 0), a.shape[2] + min(-dz, 0))
+        out[xd, yd, zd] = a[xs, ys, zs]      # out[p] = a[p + d]
+        return out
+    for _ in range(2):
+        held = new | thin | floor
+        lay = np.rint(ndimage.uniform_filter(held.astype(np.float32), (3, 1, 3), mode='constant') * 9).astype(np.int8) - held
+        up, dn = sh(held, 0, 1, 0), sh(held, 0, -1, 0)
+        lay_up, lay_dn = sh(lay, 0, 1, 0) + up, sh(lay, 0, -1, 0) + dn
+        drop = new & (lay <= 3) & ((~dn & up & (lay_up >= 7)) | (~up & dn & (lay_dn >= 7)))
+        fill = ~new & ~fluid & (lay >= 7) & (up | dn)
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            back, front = sh(held, dx, 0, dz), sh(held, -dx, 0, dz)
+            wall = back & sh(held, dx, 1, dz) & sh(held, dx, -1, dz)
+            drop |= new & ~up & ~dn & wall & ~front & ~sh(held, -dx, 1, dz) & ~sh(held, -dx, -1, dz)
+            fill |= ~new & ~fluid & up & dn & back & ~front & sh(held, 0, 1, 0) & ~sh(held, -dx, 1, dz) & ~sh(held, -dx, -1, dz)
+        new = np.where(~fixed & drop, False, new)
+        new = np.where(~fixed & fill, True, new)
+        del lay, up, dn, lay_up, lay_dn, drop, fill
+    ball = ndimage.generate_binary_structure(3, 1)
+    stick = new & ~ndimage.binary_opening(new, ball) & ~fixed
+    lab_, n_ = ndimage.label(stick, ball)
+    if n_:
+        sz = np.bincount(lab_.ravel())
+        small_ = sz < BUMP
+        small_[0] = False
+        new &= ~small_[lab_]
+    del lab_, stick
+    # the class of a block the smoothing adds: the commonest stone class round it
+    added = new & ~stone
+    if added.any():
+        classes = [c for c in range(1, len(CLASS_NAMES)) if c not in THIN and c not in FLUID and c != FLOOR]
+        best = np.zeros(grid.shape, np.uint8)
+        bestn = np.zeros(grid.shape, np.float32)
+        for c in classes:
+            m = grid == c
+            if not m.any():
+                continue
+            cnt = ndimage.uniform_filter(m.astype(np.float32), 3, mode='constant')
+            upd = added & (cnt > bestn)
+            best[upd] = c
+            bestn[upd] = cnt[upd]
+        grid[added] = np.where(best[added] == 0, ROCK, best[added])
+    removed = stone & ~new
+    grid[removed] = AIR
+    smooth_report = {'stone_before': before, 'added': int(added.sum()), 'removed': int(removed.sum())}
+    del thin, fluid, floor, stone, fixed, thick, near, votes, maj, new, added, removed
+
 # ---------------------------------------------------------------- loose bits
 # a piece under MIN_PIECE blocks touching nothing bigger (a sliver of trim, a chip of rock) would hang loose in the air
 MIN_PIECE = int(os.environ.get('SR2_MIN_PIECE', '64'))
-from scipy import ndimage
 lab, nlab = ndimage.label(grid != AIR)          # 6-connected, as LabyrinthLayoutTest.nothingHangsLooseInTheAir counts
 sizes = np.bincount(lab.ravel())
 small = sizes < MIN_PIECE
@@ -367,6 +566,61 @@ if MECH_JSON:
         seen[base] += 1
         points.append((f"{base}#{seen[base]}", int(math.floor(x)), int(math.floor(y)), int(math.floor(z)), -1, r['cat'], r['cell']))
 
+# ---------------------------------------------------------------- plants (v4): SR2's trees, bushes, vines and flowers as points
+# A tree's trunk, bark, branches and leaves are separate primitives: the ones whose footprints overlap make one tree.
+# Points: veg_tree_<colour>_<height>_<radius>, veg_bush_<colour>_<radius>, veg_vine_<length>, veg_flower_<colour>,
+# veg_grass, veg_crop at the plant's foot (a vine's top); the layout plants its own trees and plants there.
+veg_report = collections.Counter()
+trees = []
+for kind, col, lo, hi in veg_pieces:
+    if kind != 'tree':
+        continue
+    for t in trees:
+        if lo[0] <= t[2][0] + 1 and hi[0] >= t[1][0] - 1 and lo[2] <= t[2][2] + 1 and hi[2] >= t[1][2] - 1 and lo[1] <= t[2][1] + 1 and hi[1] >= t[1][1] - 1:
+            t[1] = np.minimum(t[1], lo)
+            t[2] = np.maximum(t[2], hi)
+            if t[0] == 'green':
+                t[0] = col
+            break
+    else:
+        trees.append([col, lo.copy(), hi.copy()])
+vseen = set()
+for col, lo, hi in trees:
+    cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
+    h = int(round(hi[1] - lo[1]))
+    r = int(round(max(hi[0] - lo[0], hi[2] - lo[2]) / 2))
+    if h < 3:
+        continue
+    k = ('tree', int(cx) // 3, int(cz) // 3)
+    if k in vseen:
+        continue
+    vseen.add(k)
+    points.append((f"veg_tree_{col}_{min(h, 60)}_{min(max(r, 1), 20)}", int(math.floor(cx)), int(round(lo[1])), int(math.floor(cz)), -1, 'veg', ''))
+    veg_report['tree'] += 1
+for kind, col, lo, hi in veg_pieces:
+    if kind == 'tree':
+        continue
+    cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
+    k = (kind, int(math.floor(cx)), int(math.floor(cz)))
+    if k in vseen:
+        continue
+    vseen.add(k)
+    if kind == 'vine':
+        name, y = f"veg_vine_{max(1, min(30, int(round(hi[1] - lo[1]))))}", int(round(hi[1]))
+    elif kind == 'bush':
+        name, y = f"veg_bush_{col}_{max(1, min(6, int(round(max(hi[0] - lo[0], hi[2] - lo[2]) / 2))))}", int(round(lo[1]))
+    elif kind == 'flower':
+        name, y = f"veg_flower_{col}", int(round(lo[1]))
+    else:
+        name, y = f"veg_{kind}", int(round(lo[1]))
+    points.append((name, int(math.floor(cx)), y, int(math.floor(cz)), -1, 'veg', ''))
+    veg_report[kind] += 1
+seenp = collections.Counter()
+for i, p_ in enumerate(points):   # names are unique in the model (the layout keys points by name)
+    if p_[0].startswith('veg_'):
+        seenp[p_[0]] += 1
+        points[i] = (f"{p_[0]}#{seenp[p_[0]]}",) + tuple(p_[1:])
+
 # ---------------------------------------------------------------- walk check (LabyrinthLayoutTest.walk's rules)
 solid = grid != AIR
 standable = np.zeros_like(solid)
@@ -381,7 +635,10 @@ report = {'area': AREA, 'box': CFG['box'], 'anchor': {'sr2': CFG['sr2'], 'mod': 
           'bare_floor_sheets_dropped': {'pieces': BARE[0], 'blocks': BARE[1]},
           'nav_floor_columns': int(navtop.any(1).sum()), 'nav_standable': int(navstand.sum()),
           'cells': cells.most_common(),
-          'built_names': {CLASS_NAMES[c]: n.most_common(40) for c, n in names.items()}}
+          'built_names': {CLASS_NAMES[c]: n.most_common(40) for c, n in names.items()},
+          'built_materials': {CLASS_NAMES[c]: n.most_common(40) for c, n in mat_names.items()},
+          'smoothing': smooth_report, 'plants': dict(veg_report),
+          'plant_names': {k: v.most_common(30) for k, v in veg_names.items()}}
 comps = []
 if navstand.any():
     seen = np.zeros_like(solid)
@@ -456,7 +713,9 @@ try:
     top = np.where(has, NY - 1 - np.argmax(solid[:, ::-1, :], axis=1), 0)
     cls = np.take_along_axis(grid, top[:, None, :], 1)[:, 0, :]
     pal = {ROCK: (150, 140, 128), BRICK: (200, 194, 180), TRIM: (226, 210, 160), PIPE: (190, 150, 90), WATER: (90, 150, 200),
-           LAVA: (240, 110, 40), FLOOR: (120, 170, 110)}
+           LAVA: (240, 110, 40), FLOOR: (120, 170, 110), GRASS: (90, 170, 120), HILL: (110, 160, 90), DARKROCK: (100, 96, 110),
+           LIGHTROCK: (170, 168, 160), GOLD: (230, 190, 60), STEEL: (150, 160, 170), BRONZE: (180, 120, 70), GLASS: (170, 210, 230),
+           COURSED: (210, 196, 170), ASHLAR: (220, 205, 185), CRACK: (180, 170, 160), SOIL: (120, 90, 60), SAND: (220, 200, 150)}
     img = np.full((NZ, NX, 3), 245, np.uint8)
     lo, hi = (np.percentile(top[has], 2), np.percentile(top[has], 98)) if has.any() else (0, 1)
     t = np.clip((top - lo) / max(1, hi - lo), 0, 1)
@@ -468,6 +727,9 @@ try:
     dr = ImageDraw.Draw(im)
     for name, x, y, z, fc, cat, cell in points:
         px, pz = (x - BX0) * 2, (z - BZ0) * 2
+        if cat == 'veg':
+            dr.point((px, pz), fill=(20, 110, 30))
+            continue
         dr.ellipse((px - 3, pz - 3, px + 3, pz + 3), outline=(200, 0, 120), width=2)
     im.save(os.path.join(OUT, f'{AREA}_plan.png'))
 except ImportError:

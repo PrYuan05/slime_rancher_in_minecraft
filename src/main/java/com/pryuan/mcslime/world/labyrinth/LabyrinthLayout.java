@@ -6164,9 +6164,10 @@ public final class LabyrinthLayout {
      */
     private SR2AreaModel sr2Area(LabyrinthZone zone, String area) {
         SR2AreaModel m = SR2AreaModel.load(area);
-        SR2Placed pl = new SR2Placed(m);
+        SR2Placed pl = new SR2Placed(m, zone);
         sr2Placed.add(pl);
         ZonePalette p = ZonePalette.of(zone);
+        boolean sky = zone == LabyrinthZone.SKY;
         add(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, (x, y, z) -> {
             java.util.BitSet keep = pl.keep;
             if (keep == null || !keep.get(pl.idx(x, y, z))) return null;
@@ -6176,9 +6177,23 @@ public final class LabyrinthLayout {
                 return pl.held(x, y, z) ? (c == SR2AreaModel.WATER ? p.liquid() : Mat.LAVA) : null;
             // moss only on a level top (its four sides' tops at the same height), not down a stepped slope or overhang
             boolean level = top && pl.flat(x, y, z);
+            double k = hash(x >> 1, y >> 1, z >> 1);
+            // v4 (#224 review): each SR2 material on a block of ours; rock in SR2's soft rock (light, its dark for the
+            // dark and cave rock) instead of the cream brick, grass on its level tops
             return switch (c) {
-                case SR2AreaModel.ROCK -> level ? p.ground() : hash(x >> 1, y >> 1, z >> 1) < 0.3 ? p.wallBack() : p.wall();
+                case SR2AreaModel.ROCK, SR2AreaModel.HILL, SR2AreaModel.LIGHTROCK -> level ? p.ground() : k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT;
+                case SR2AreaModel.DARKROCK -> k < 0.2 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
                 case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
+                case SR2AreaModel.GRASS -> top ? (level || hash(x, y, z) < 0.6 ? p.ground() : p.floor()) : p.wall();
+                case SR2AreaModel.COURSED -> top ? p.floor() : sky ? Mat.SKY_COURSING : p.wall();
+                case SR2AreaModel.ASHLAR -> top ? p.floor() : sky ? Mat.ASHLAR : p.wall();
+                case SR2AreaModel.CRACK -> top ? p.floor() : k < 0.3 ? Mat.CRACK : p.wall();
+                case SR2AreaModel.GOLD -> top ? (hash(x, y, z) < 0.2 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW) : Mat.GILDED;
+                case SR2AreaModel.STEEL -> Mat.STEEL;
+                case SR2AreaModel.BRONZE -> Mat.BRONZE;
+                case SR2AreaModel.GLASS -> sky ? Mat.GLASS_SKY : Mat.GLASS;
+                case SR2AreaModel.SOIL -> top ? Mat.SOIL : Mat.CAVE_ROCK;
+                case SR2AreaModel.SAND -> Mat.SAND;
                 case SR2AreaModel.TRIM -> p.trim();
                 case SR2AreaModel.PIPE -> Mat.BRASS;
                 default -> top ? p.floor() : p.wall();   // Main Nav floor with no mesh under it: a walkway
@@ -6190,11 +6205,13 @@ public final class LabyrinthLayout {
     /** An SR2 area model laid in the layout; {@link #keep} (null while hidden) holds the voxels it shows. */
     private static final class SR2Placed {
         final SR2AreaModel m;
+        final LabyrinthZone zone;
         final int ny, nz, size;
         volatile java.util.BitSet keep;
 
-        SR2Placed(SR2AreaModel m) {
+        SR2Placed(SR2AreaModel m, LabyrinthZone zone) {
             this.m = m;
+            this.zone = zone;
             ny = m.y1 - m.y0 + 1;
             nz = m.z1 - m.z0 + 1;
             size = (m.x1 - m.x0 + 1) * ny * nz;
@@ -6290,6 +6307,135 @@ public final class LabyrinthLayout {
                 if (tail < SR2_MIN_PIECE) for (int i = 0; i < tail; i++) keep.clear(q[i]);
             }
             pl.keep = keep;
+            sr2Plants(pl);
+        }
+    }
+
+    /** Whether the box keeps clear of every module, mechanism and warp of ours, by the margins sr2Show cuts the model by. */
+    private boolean sr2Clear(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (Module md : modules)
+            if (x1 >= md.x0() - SR2_MARGIN && x0 <= md.x1() + SR2_MARGIN && z1 >= md.z0() - SR2_MARGIN && z0 <= md.z1() + SR2_MARGIN
+                    && y1 >= md.y0() - SR2_BELOW && y0 <= md.y1() + SR2_ABOVE) return false;
+        for (Mech mc : mechs)
+            if (x1 >= mc.x() - 4 && x0 <= mc.x() + 4 && z1 >= mc.z() - 4 && z0 <= mc.z() + 4 && y1 >= mc.y() - 2 && y0 <= mc.y() + 5) return false;
+        for (Warp w : warpList)
+            if (x1 >= w.x() - 6 && x0 <= w.x() + 6 && z1 >= w.z() - 6 && z0 <= w.z() + 6 && y1 >= w.y() - 2 && y0 <= w.y() + 10) return false;
+        return true;
+    }
+
+    /** The top of the model's ground near (x, y, z): its highest kept block from y + 3 down to y - 3 with air over it; MIN_VALUE if none. */
+    private static int sr2Ground(SR2Placed pl, int x, int y, int z) {
+        for (int g = y + 3; g >= y - 3; g--) if (pl.has(x, g, z) && !pl.has(x, g + 1, z) && !pl.has(x, g + 2, z)) return g;
+        return Integer.MIN_VALUE;
+    }
+
+    /**
+     * SR2's plants on an area model (v4, #224 review: 「SR2 的樹／植物物件轉成我們現有的樹與植物」): every plant point
+     * the converter exported (veg_tree_<colour>_<height>_<radius>, veg_bush_<colour>_<radius>, veg_vine_<length>,
+     * veg_flower_<colour>, veg_grass, veg_crop) grown in our own blocks where its foot is on the model's kept ground
+     * and clear of everything of ours: a tall narrow tree as a conifer, a broad one with a round crown; bushes as azalea
+     * or a little leaf mound; vines down the wall beside them; flowers, grass and crops (fern for now) as low plants.
+     */
+    private void sr2Plants(SR2Placed pl) {
+        LabyrinthZone zn = pl.zone;
+        for (var e : pl.m.pointsStarting("veg_")) {
+            String[] t = e.getKey().replaceFirst("#.*$", "").split("_");
+            int[] pt = e.getValue();
+            int x = pt[0], y = pt[1], z = pt[2];
+            String kind = t[1], col = t.length > 2 ? t[2] : "green";
+            if (kind.equals("vine")) {
+                sr2Vine(pl, x, y, z, Integer.parseInt(t[2]));
+                continue;
+            }
+            int g = sr2Ground(pl, x, y, z);
+            if (g == Integer.MIN_VALUE) continue;
+            int under = pl.m.classAt(x, g, z);
+            if (under == SR2AreaModel.WATER || under == SR2AreaModel.LAVA || under == SR2AreaModel.GLASS) continue;
+            Mat leaves = switch (col) {
+                case "blue" -> Mat.COBALT_LEAVES;
+                case "pink", "purple" -> Mat.CHERRY;
+                case "gold", "orange" -> Mat.FLOWER_LEAVES;
+                default -> Mat.LEAVES;
+            };
+            if (zn == LabyrinthZone.LAVA) leaves = Mat.WART;
+            switch (kind) {
+                case "tree" -> sr2Tree(pl, x, g, z, Integer.parseInt(t[3]), Integer.parseInt(t[4]), leaves);
+                case "bush" -> {
+                    int r = Integer.parseInt(t[3]);
+                    if (r <= 1) {
+                        if (sr2Clear(x, g + 1, z, x, g + 1, z)) plantAt(x, g + 1, z, col.equals("green") ? Mat.AZALEA : Mat.AZALEA_FLOWERING);
+                    } else sr2Bush(pl, x, g, z, Math.min(r, 3), leaves);
+                }
+                default -> {
+                    Mat m = switch (kind) {
+                        case "flower" -> switch (col) {
+                            case "blue" -> Mat.BLUE_FLOWER;
+                            case "pink", "purple" -> Mat.PURPLE_FLOWER;
+                            case "gold", "orange" -> Mat.FLOWER_YELLOW;
+                            default -> Mat.FLOWER_WHITE;
+                        };
+                        case "crop" -> Mat.FERN;   // stand-in: SR2's carrot, lettuce and heartbeet beds (待畫)
+                        default -> Mat.SHORT_GRASS;
+                    };
+                    if (zn == LabyrinthZone.LAVA) m = Mat.EMBER_SHRUB;
+                    if (sr2Clear(x, g + 1, z, x, g + 1, z)) plantAt(x, g + 1, z, m);
+                }
+            }
+        }
+    }
+
+    /** A tree on the model's ground g: a trunk, and a cone (tall and narrow, SR2's field pines) or a lumpy round crown. */
+    private void sr2Tree(SR2Placed pl, int x, int g, int z, int h, int r, Mat leaves) {
+        h = Math.max(5, Math.min(h, 40));
+        r = Math.max(2, Math.min(r, 8));
+        boolean cone = h >= 2.5 * r;
+        int top = g + h, rr = r + 1;
+        if (!sr2Clear(x - rr, g + 1, z - rr, x + rr, top + 1, z + rr)) return;
+        for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) if (pl.has(x + a, g + 3, z + c)) return;   // no room
+        final int H = h, R = r, G = g;
+        final int trunk = cone ? h - 3 : (int) Math.round(h * 0.55);
+        final double hc = cone ? 0 : h * 0.62, rv = Math.max(2, h * 0.42);
+        add(x - rr, g + 1, z - rr, x + rr, top + 1, z + rr, (a, y, c) -> {
+            if (pl.has(a, y, c)) return null;
+            int dx = a - x, dz = c - z, dh = y - G;
+            if (dx == 0 && dz == 0 && dh <= trunk) return Mat.LOG;
+            double d = Math.sqrt(dx * dx + dz * dz) + 0.4 * (hash(a >> 1, y >> 1, c >> 1) - 0.5);   // lumps of 2, never a lone leaf
+            if (cone) {
+                if (dh < 3) return null;
+                double tt = (dh - 3) / (double) (H - 2);
+                double rad = (R + 0.4) * Math.pow(Math.max(0, 1 - tt), 0.85) * Math.min(1, (dh - 2) / 2.0);
+                return d <= rad ? leaves : null;
+            }
+            double v = (dh - hc) / rv, q = d / (R + 0.5);
+            return q * q + v * v <= 1 + 0.25 * (hash(a >> 1, y >> 1, c >> 1) - 0.5) ? leaves : null;
+        });
+    }
+
+    /** A little leaf mound (radius r) on the model's ground g. */
+    private void sr2Bush(SR2Placed pl, int x, int g, int z, int r, Mat leaves) {
+        if (!sr2Clear(x - r, g + 1, z - r, x + r, g + r, z + r)) return;
+        final int G = g, R = r;
+        add(x - r, g + 1, z - r, x + r, g + r, z + r, (a, y, c) -> {
+            if (pl.has(a, y, c)) return null;
+            double dx = a - x, dz = c - z, dy = y - G - 0.5;
+            if (!pl.has(a, G, c) && !pl.has(a, y - 1, c) && y > G + 1) return null;   // sits on the ground, never hangs
+            return dx * dx + dz * dz + 2.2 * dy * dy <= R * R + 0.6 * hash(a, y, c) ? leaves : null;
+        });
+    }
+
+    /** A vine of up to {@code len} hanging from (x, top, z) down the face of the model's wall beside it. */
+    private void sr2Vine(SR2Placed pl, int x, int top, int z, int len) {
+        for (int y0 = top; y0 >= top - 2; y0--) {
+            if (pl.has(x, y0, z)) continue;
+            for (Dir d : Dir.values()) {
+                if (!pl.has(x + d.dx, y0, z + d.dz)) continue;
+                int n = 0;
+                for (int y = y0; y > y0 - len && n < 24; y--, n++) {
+                    if (pl.has(x, y, z) || !pl.has(x + d.dx, y, z + d.dz) || !sr2Clear(x, y, z, x, y, z)) break;
+                    if (!plantAt(x, y, z, vine(d))) break;
+                }
+                return;
+            }
         }
     }
 

@@ -19,7 +19,11 @@ d = np.load(npz)
 grid, origin = d['grid'], d['origin']
 NX, NY, NZ = grid.shape
 COL = np.array([[0, 0, 0], [138, 132, 124], [206, 200, 186], [222, 204, 150], [184, 140, 84], [80, 140, 200],
-                [240, 110, 40], [128, 172, 104]], float)
+                [240, 110, 40], [128, 172, 104],
+                # v4 classes: grass, hill, darkrock, lightrock, gold, steel, bronze, glass, coursed, ashlar, crack, soil, sand
+                [96, 168, 124], [112, 160, 92], [104, 98, 116], [172, 170, 162], [232, 192, 70], [150, 160, 172],
+                [180, 120, 70], [176, 212, 232], [212, 198, 172], [222, 208, 188], [182, 172, 160], [122, 92, 62],
+                [222, 202, 152]], float)
 fwd = at - eye
 fwd /= np.linalg.norm(fwd)
 right = np.cross(fwd, [0, 1, 0])
