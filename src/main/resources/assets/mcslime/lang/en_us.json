@@ -1882,5 +1882,7 @@
   "message.mcslime.grey_labyrinth_portal.arrived": "Arrived in the Grey Labyrinth: Impossible Sky",
   "message.mcslime.grey_labyrinth_portal.moved": "Only one Grey Labyrinth Portal at a time: the old one was picked up",
   "message.mcslime.grey_labyrinth_portal.no_room": "The Grey Labyrinth Portal needs a clear 3 x 3 space (and room for its screen behind)",
-  "block.mcslime.labyrinth_moon_ring": "Moon Ring"
+  "block.mcslime.labyrinth_moon_ring": "Moon Ring",
+  "block.mcslime.labyrinth_wall_gear_ring": "Wall Copper Gear Ring",
+  "block.mcslime.labyrinth_sky_copper_grate": "Sky Copper Grate"
 }

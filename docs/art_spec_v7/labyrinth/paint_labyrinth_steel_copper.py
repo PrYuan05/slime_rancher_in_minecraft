@@ -289,11 +289,15 @@ def cool(h, k=0.85, lift=0, tint=(-2, 0, 5)):
     return tuple(max(0, min(255, round(c + (l - c) * k) + lift + t)) for c, t in zip((r, g, b), tint))
 
 
+def _sky_smooth_palette():
+    return {k: cool(v, lift=6) for k, v in dict(hl='#f0d2d2', hi='#e7c9ce', a='#dec0c9', b='#d5b7c4', c='#ccaebd',
+                                                seam='#bfa2b3').items()}
+
+
 def sky_smooth():
     """The Sky's smooth stone: large slabs 4 x 2 blocks, staggered, with only faint seams and gentle tone shifts
     (no speckle). User 2026-12-21: 「smooth石也要有連接」."""
-    P = {k: cool(v, lift=6) for k, v in dict(hl='#f0d2d2', hi='#e7c9ce', a='#dec0c9', b='#d5b7c4', c='#ccaebd',
-                                             seam='#bfa2b3').items()}
+    P = _sky_smooth_palette()
     wr = wear(91)
     img = Image.new('RGB', (N, N))
     px = img.load()
@@ -311,6 +315,39 @@ def sky_smooth():
             elif ly == 0:
                 col = P['hi'] if col != P['hi'] else P['hl']
             px[x, y] = col
+    return img
+
+
+def sky_smooth_16():
+    """16 x 16 companion to sky_smooth_ctm (slab, stairs, wall, keystone, voussoir, arch inner, item):
+    exact same cool pale grey-white palette and seam recipe as sky_smooth_ctm (top hi, right/bottom faint seam),
+    plus soft organic horizontal mineral clouds (no diagonal banding, no single-pixel noise, no warm/pink drift)."""
+    P = _sky_smooth_palette()
+    # 5-tone subset from sky_smooth_ctm (hi, a, b, c, seam) keeps identical average value/hue and <=4 narrow steps
+    grid = [
+        "hhhhhhhhhhhhhhhc",
+        "aaaabbbaaaabbbcs",
+        "aabbbccbaabbbbcs",
+        "abbbccbbbaababcs",
+        "bbbccbbbaaaabbcs",
+        "abbbbaabbbccabcs",
+        "aabbaabbbcccbbcs",
+        "bbbaabbbccbbcbcs",
+        "bbaaaabbbbbccbcs",
+        "bbbccbbbaabbbbcs",
+        "abbccbbbaabccbcs",
+        "abbbbccbbccbabcs",
+        "bbccbbccbbbaabcs",
+        "bccbbbbccbbbaccs",
+        "bcccbbbccccbcccs",
+        "csssssssssssssss",
+    ]
+    lut = {'h': P['hi'], 'a': P['a'], 'b': P['b'], 'c': P['c'], 's': P['seam']}
+    img = Image.new('RGB', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = lut[grid[y][x]]
     return img
 
 
@@ -357,6 +394,7 @@ def main(out):
     gilded().save(out + '/gilded_labyrinth_brick_ctm.png')
     bronze().save(out + '/labyrinth_bronze_ctm.png')
     sky_smooth().save(out + '/labyrinth_sky_smooth_ctm.png')
+    sky_smooth_16().save(out + '/labyrinth_sky_smooth.png')
     co = sky_coursing()
     co.save(out + '/labyrinth_sky_coursing_ctm.png')
     co.crop((24, 0, 40, 16)).save(out + '/labyrinth_sky_coursing.png')
