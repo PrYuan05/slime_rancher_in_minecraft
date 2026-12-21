@@ -561,7 +561,16 @@ def roughen(grid, seed=7):
                          order=3)[:sh[0], :sh[1], :sh[2]]
     fine = ndimage.zoom(rng.random((sh[0] // 3 + 2, sh[1] // 3 + 2, sh[2] // 3 + 2)), 3, order=1)[:sh[0], :sh[1], :sh[2]]
     depth = 0.5 + 3.0 * np.clip(noise * 0.75 + fine * 0.35, 0, 1)
-    cut = hill & thick & (dist <= depth)
+    # never the ground: a top anyone stands on (any class, air over it), the 2 blocks under it, and 1 block round
+    # that across - v2 carved 241 blocks out from under the garden floor and split it in two (the road session's run)
+    solid = grid > 0
+    top = solid.copy()
+    top[:, :-1] &= ~solid[:, 1:]
+    keep = top.copy()
+    for d in (1, 2):
+        keep[:, :-d] |= top[:, d:]
+    keep = ndimage.binary_dilation(keep, structure=np.ones((3, 1, 3), bool))
+    cut = hill & thick & (dist <= depth) & ~keep
     grid[cut] = 0
     # moss down the sides: under each column's top hill block, 0-3 blocks of side-open hill turn moss (class 21)
     hill = grid == 8
