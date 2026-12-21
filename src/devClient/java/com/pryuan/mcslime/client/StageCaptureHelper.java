@@ -67,6 +67,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -175,6 +176,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
+                    || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -596,6 +598,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("moon_ring".equals(CAPTURE_STAGE)) {
+            tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15345,5 +15349,57 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RD_STEP - 20) grab(mc, "radiant_diagonal_" + String.format("%02d", i + 1) + "_" + RD_NAMES[i] + ".png");
+    }
+
+    // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=moon_ring: Tower B's moon ring on teal moss before a smooth wall
+    private static final int MRG_STEP = 220;
+    private static final String[] MRG_NAMES = {"front_close", "three_quarter_close", "side_close", "front_8_blocks",
+            "three_quarter_8_blocks", "from_above", "back_close"};
+    private static BlockPos mrgSpot;
+
+    private static void tickStageMoonRing(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            mrgSpot = g;
+            var moss = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_TEAL_MOSS.get().defaultBlockState();
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, moss, 2);
+                for (int dy = 1; dy <= 12; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            for (int dx = -12; dx <= 12; dx++) for (int dy = 1; dy <= 9; dy++) level.setBlock(g.offset(dx, dy, 9), smooth, 2);   // a room wall behind
+            com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_MOON_RING.get().place(level, g.above(), net.minecraft.core.Direction.NORTH);
+            McSlimeMod.LOGGER.info("[MoonRing] ring at {}", g.above());
+        });
+        if (t < 300) return;
+        int i = (t - 300) / MRG_STEP, local = (t - 300) % MRG_STEP;
+        if (i >= MRG_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = mrgSpot != null ? mrgSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;   // y: the floor the ring stands on
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x, y + 3.0, z - 6.0, x, y + 3.0, z);
+                case 1 -> rfrAim(server, x - 4.5, y + 3.5, z - 4.5, x, y + 2.8, z);
+                case 2 -> rfrAim(server, x + 6.0, y + 3.0, z, x, y + 3.0, z);
+                case 3 -> rfrAim(server, x, y + 3.0, z - 8.0, x, y + 3.0, z);
+                case 4 -> rfrAim(server, x - 5.7, y + 3.5, z - 5.7, x, y + 2.8, z);
+                case 5 -> rfrAim(server, x + 0.5, y + 10.0, z - 3.0, x, y + 1.0, z);
+                case 6 -> rfrAim(server, x + 2.0, y + 3.5, z + 6.0, x, y + 3.0, z);
+                default -> { }
+            }
+        }
+        if (local == MRG_STEP - 20) grab(mc, "moon_ring_" + String.format("%02d", i + 1) + "_" + MRG_NAMES[i] + ".png");
     }
 }
