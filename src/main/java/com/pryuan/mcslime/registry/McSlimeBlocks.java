@@ -1081,5 +1081,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_DISC = BLOCKS.registerBlock("labyrinth_water_disc",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), true));
 
+    /** Tower B's moon ring (SR2 labyWater_platformMoon_01): the open stone ring on its round base in the tower's top room, five
+     *  blocks drawn together (user: 「塔B那個圓弧額外做模型」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthMoonRingBlock> LABYRINTH_MOON_RING = BLOCKS.registerBlock("labyrinth_moon_ring",
+            p -> new com.pryuan.mcslime.block.LabyrinthMoonRingBlock(p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+
     private McSlimeBlocks() {}
 }

@@ -467,6 +467,21 @@ def main():
         print(json.dumps(dict(cell=cell, scene=scene, at=np.round((lo + hi) / 2).astype(int).tolist(),
                               size=np.round(hi - lo).astype(int).tolist(), parts=rows[:12]), ensure_ascii=False))
         return
+    # --model=name:x,y,z,facing:regex - a piece SR2 has that we draw as a block model of its own (user on Tower B's ring:
+    # 「塔B那個圓弧額外做模型」): its meshes (names matching regex, within 3.5 across and -1..7 up of the base block) are not
+    # voxelized; its part blocks go in at the base block and the offsets MODELS gives (model frame, turned to facing)
+    models = []
+    for o in opts:
+        if o.startswith('--model='):
+            mname, xyz, rx = o[8:].split(':', 2)
+            x, y, z, facing = xyz.split(',')
+            models.append((mname, np.array([int(x), int(y), int(z)]), facing, re.compile(rx)))
+    for mname, at, facing, rx in models:
+        near = lambda T: (np.hypot(*(T.reshape(-1, 3).mean(0)[[0, 2]] - (at[[0, 2]] + 0.5))) < 3.5
+                          and at[1] - 1 <= T.reshape(-1, 3).mean(0)[1] <= at[1] + 7)
+        n0 = len(parts)
+        parts = [q for q in parts if not (rx.search(q[0]) and near(q[4]))]
+        print('model', mname, 'drops', n0 - len(parts), 'meshes')
     grid, org = voxelize(parts)
     if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
         roughen(grid)
@@ -497,6 +512,13 @@ def main():
                          if (not keep or any(inside((b[1] + b[2]) / 2, k) for k in keep))
                          and not any(inside((b[1] + b[2]) / 2, d) for d in drop)]
                 extra = decor_blocks(boxes, grid, org)
+            for mname, at, facing, rx in models:
+                extra = dict(extra or {})
+                for part, (mx, my, mz) in MODELS[mname].items():
+                    dx, dz = {'north': (mx, mz), 'east': (-mz, mx), 'south': (-mx, -mz), 'west': (mz, -mx)}[facing]
+                    c = tuple(int(v) for v in at + [dx, my, dz] - org)
+                    grid[c] = 0
+                    extra[c] = f'mcslime:labyrinth_{mname}[facing={facing},part={part}]'
             write_structure(grid, path, extra)
             if extra:
                 print('decor', collections.Counter(v.split('[')[0] for v in extra.values()).most_common())
@@ -655,6 +677,8 @@ DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTre
          (re.compile(r'(?i)^treeMango'), 'mint_mango'), (re.compile(r'(?i)^treePolaricherry'), 'polaricherry'),
          (re.compile(r'(?i)^treePogo'), 'pogofruit')]
 FRUIT = {'mint_mango', 'polaricherry', 'pogofruit', 'prickle_pear', 'cuberry'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
+# block models placed by --model: part -> its block's offset from the base block, model frame (scripts/sr2/moon_ring_model.py)
+MODELS = {'moon_ring': {0: (0, 0, 0), 1: (-1, 2, 0), 2: (1, 2, 0), 3: (-1, 4, 0), 4: (1, 4, 0)}}
 DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
 LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
 
