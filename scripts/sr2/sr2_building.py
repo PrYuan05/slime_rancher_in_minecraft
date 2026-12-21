@@ -39,7 +39,8 @@ def T(x, y, z):
     return M
 
 
-SCENE_FRAME = {'zoneLabyrinthHub': T(-444.86, 0, -1425.22) @ Ry(90)}   # the _B, _C, _Vista files: TB
+# where each scene file sits in SR2's world (sr2_area_model TA / TB / TS); the rest: TB
+SCENE_FRAME = {'zoneLabyrinthHub': T(-444.86, 0, -1425.22) @ Ry(90), 'zoneLabStrandEntrance': T(-1292.1, 0, -449.7)}
 TB = T(-616, 0, 128)
 
 # the groups that are the building (the rest is terrain, plants, creatures, lights, loot)
@@ -416,7 +417,11 @@ def main():
     opts = [x for x in sys.argv[1:] if x.startswith('--')]
     src, scene, cell, out = a[:4]
     groups = set(BUILD_GROUPS)
+    global H, V
     for o in opts:
+        if o.startswith('--scale='):   # blocks per SR2 metre, across and up (the Hub's 0.4 / 0.55; 1 = 1 block a metre)
+            v = [float(t) for t in o.split('=', 1)[1].split(',')]
+            H, V = v[0], v[-1]
         if o.startswith('--groups='):
             groups = set(o.split('=', 1)[1].split(','))
     os.makedirs(out, exist_ok=True)
@@ -451,7 +456,7 @@ def main():
     print(f'{cell}: {len(parts)} meshes in {len(rows)} parts, {int((grid > 0).sum())} blocks, box {org.tolist()} '
           f'+ {list(grid.shape)}')
     if '--views' in opts:
-        sheet(parts, grid, org, os.path.join(out, name + '_views.jpg'), f'{cell}（SR2 對我們的方塊，0.4 / 0.55 比例）')
+        sheet(parts, grid, org, os.path.join(out, name + '_views.jpg'), f'{cell}（SR2 對我們的方塊，{H} / {V} 比例）')
     for o in opts:
         if o.startswith('--nbt='):
             path = o.split('=', 1)[1]
