@@ -50,15 +50,15 @@ CX, CY, CZ = 8.0, 8.0, 8.0
 # Concentric ring specs: (name, mat, r_out, r_in, z0_base, z1_base)
 # Adjacent segments step by 0.5 px using (k % 4) so even wide k vs k+2 never share a plane.
 RINGS = [
-    # Cool light-grey stone backing flange embedded into the wall (split into 2 bands so diagonal fits [-16, 32])
-    ('stone_outer',  'stone',       33.0, 24.0,  9.0, 22.0),
-    ('stone_inner',  'stone',       24.0, 15.0,  9.25, 21.75),
-    # Warm copper/bronze protruding outer rim (sticks out to z=-2.0..-0.5, ~1.1 m from wall)
-    ('copper_outer', 'copper_hi',   25.5, 21.0, -2.0, 18.0),
-    # Recessed middle shadow groove / channel (4 px behind outer rim)
-    ('copper_mid',   'copper_dark', 21.0, 15.5,  2.5, 17.5),
-    # Inner copper hub rib (steps forward again, 2.5 px proud of groove)
-    ('copper_inner', 'copper_mid',  15.5, 10.5,  0.0, 18.5),
+    # Slimmed to match SR2 Tower B proportion (outer stone 3.0 blocks, copper 2.3 blocks, ~0.6 blocks proud of wall)
+    ('stone_outer',  'stone',       24.0, 17.6, 12.0, 20.0),
+    ('stone_inner',  'stone',       17.4, 11.2, 12.25, 19.75),
+    # Warm copper/bronze protruding outer rim (sticks out to z=6.0..7.5, ~0.6 blocks from wall surface z=16)
+    ('copper_outer', 'copper_hi',   18.5, 14.8,  6.0, 18.0),
+    # Recessed middle shadow groove / channel (3 px behind outer rim)
+    ('copper_mid',   'copper_dark', 15.2, 10.8,  9.25, 17.25),
+    # Inner copper hub rib (steps forward again, 1.5 px proud of groove)
+    ('copper_inner', 'copper_mid',  11.0,  7.5,  7.5, 18.25),
 ]
 
 FACE_AXES = {
