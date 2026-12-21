@@ -46,7 +46,9 @@ public class CoplanarFacesTest {
             // lighting session: the Waterworks' hand-wheel valves and water gates
             "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_",
             // textures/models 2026-12-20: the Radiant Projector, straight and 45 degrees
-            "block/radiant_projector"
+            "block/radiant_projector",
+            // textures/models 2026-12-21: Tower B's moon ring
+            "block/labyrinth_moon_ring", "item/labyrinth_moon_ring"
             // next area: one string per line here
     );
 

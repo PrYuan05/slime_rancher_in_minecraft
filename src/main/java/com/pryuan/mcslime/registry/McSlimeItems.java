@@ -694,5 +694,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_WATER_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_gate", McSlimeBlocks.LABYRINTH_WATER_GATE);
     public static final DeferredItem<BlockItem> LABYRINTH_WATER_DISC_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_disc", McSlimeBlocks.LABYRINTH_WATER_DISC);
 
+    public static final DeferredItem<BlockItem> LABYRINTH_MOON_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_moon_ring", McSlimeBlocks.LABYRINTH_MOON_RING);
+
     private McSlimeItems() {}
 }
