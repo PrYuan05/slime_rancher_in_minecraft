@@ -1,4 +1,4 @@
-"""Labyrinth steel plates and sky copper band, as seamless 128 px sheets over 8x8 blocks (position_tiled, cube8).
+"""Labyrinth steel plates, sky copper band, brass, gilded brick and bronze, as seamless 128 px sheets over 8x8 blocks (position_tiled, cube8).
 
 User 2026-12-21: 「主要是連續啦然後做一點材質變化」 ("看起來很雜"). Same colours as before; the structure is new:
 large plates with few seams and rivets only at plate corners, plus soft low-frequency wear (clustered, never noise).
@@ -175,12 +175,121 @@ def copper_top():
     return img
 
 
+def brass():
+    """Brass courses two blocks high: a bright rolled lip on top, the darker body, a dark foot with a little verdigris;
+    a joint every 4 blocks, staggered by 2 each course; each segment its own tone."""
+    P = {k: hexc(v) for k, v in dict(hl='#f7e6b2', lip='#e6c081', top='#d1a264', top2='#c7945a', body='#ad7849',
+                                      body2='#a36c41', foot='#804930', ver='#4b756d', ver2='#729e91').items()}
+    wr = wear(61)
+    img = Image.new('RGB', (N, N))
+    px = img.load()
+
+    def seg(x, y):
+        c = y // 32
+        return c, ((x + 32 * (c % 2)) % N) // 64, (x + 32 * (c % 2)) % 64
+
+    for y in range(N):
+        for x in range(N):
+            ly = y % 32
+            c, k, j = seg(x, y)
+            body = tone(4, (c, k), [(P['body'], 0.55), (P['body2'], 0.45)])
+            if ly == 0:
+                col = P['hl']
+            elif ly < 3:
+                col = P['lip']
+            elif ly < 7:
+                col = P['top'] if wr[y][x] < 0.7 else P['top2']
+            elif ly < 30:
+                col = body if wr[y][x] < 0.86 else P['top2']
+            else:
+                col = P['foot']
+            if j == 0 and 0 < ly < 30:
+                col = P['foot']
+            elif j == 1 and 2 < ly < 30:
+                col = P['top2']
+            px[x, y] = col
+    rng = random.Random(7)   # verdigris: a few short drips down from the foot of a course
+    for _ in range(10):
+        x, c = rng.randrange(N), rng.randrange(4)
+        for d in range(rng.randint(2, 5)):
+            px[x, (c * 32 + 30 + d) % N] = P['ver'] if d < 2 else P['ver2']
+    streaks(img, 17, {P['body2']: P['body'], P['body']: P['top2']}, {P['body']: P['body2']}, 0.08,
+            plate=lambda x, y: 7 < y % 32 < 29 and seg(x, y)[2] > 1)
+    return img
+
+
+def gilded():
+    """Lilac stone courses (bricks two blocks long, staggered) under a gold inlay band, two blocks to a repeat."""
+    P = {k: hexc(v) for k, v in dict(st_hi='#b9aec8', st='#a79fb9', st2='#9590aa', st_lo='#86829a', mortar='#78748b',
+                                      g_hi='#f5e473', g_hi2='#f5d361', g='#dfae47', g2='#c78738', g_lo='#b0642d').items()}
+    wr = wear(71)
+    img = Image.new('RGB', (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            ly = y % 32
+            if ly < 24:   # two stone courses of 12
+                cy = ly // 12
+                row = (y // 32) * 2 + cy
+                bx = (x + 16 * (row % 2)) % N
+                lx, lyy = bx % 32, ly % 12
+                col = tone(5, (row, bx // 32), [(P['st'], 0.5), (P['st2'], 0.35), (P['st_hi'], 0.15)])
+                if lyy == 11 or lx == 31:
+                    col = P['mortar']
+                elif lyy == 0:
+                    col = P['st_hi']
+                elif lyy == 10 or lx == 30:
+                    col = P['st_lo']
+            else:         # the gold band
+                gy = ly - 24
+                col = [P['g_lo'], P['g_hi2'], P['g'], P['g'], P['g2'], P['g2'], P['g_lo'], P['mortar']][gy]
+                if gy in (2, 3) and wr[y][x] > 0.72:
+                    col = P['g_hi']
+            px[x, y] = col
+    return img
+
+
+def bronze():
+    """Bronze plates 4 x 4 blocks, a lit and a shaded bevel, rivets every block along the edges, each plate its own tone."""
+    P = {k: hexc(v) for k, v in dict(hl='#a98762', hi='#8e6c52', b2='#7c5c4a', base='#705144', lo='#5f423c',
+                                      seam='#4e3436').items()}
+    wr = wear(81)
+    img = Image.new('RGB', (N, N))
+    px = img.load()
+    S = 64
+    for y in range(N):
+        for x in range(N):
+            lx, ly = x % S, y % S
+            col = tone(6, (y // S, x // S), [(P['base'], 0.5), (P['b2'], 0.3), (P['lo'], 0.2)])
+            if wr[y][x] > 0.8:
+                col = {P['lo']: P['base'], P['base']: P['b2'], P['b2']: P['hi']}[col]
+            if lx == S - 1 or ly == S - 1:
+                col = P['seam']
+            elif lx == 0 or ly == 0:
+                col = P['hi']
+            elif lx == S - 2 or ly == S - 2:
+                col = P['lo']
+            px[x, y] = col
+    for y in range(N):
+        for x in range(N):
+            lx, ly = x % S, y % S
+            if (ly in (3, S - 5) and lx % 16 == 7) or (lx in (3, S - 5) and ly % 16 == 7):
+                px[x, y] = P['hl']
+                px[(x + 1) % N, (y + 1) % N] = P['seam']
+    streaks(img, 19, {P['base']: P['b2']}, {P['base']: P['lo']}, 0.12,
+            plate=lambda x, y: 4 < x % S < S - 6 and 4 < y % S < S - 6)
+    return img
+
+
 def main(out):
     st, cs, ct = steel(), copper_side(), copper_top()
     st.save(out + '/labyrinth_steel_ctm.png')
     cs.save(out + '/labyrinth_sky_copper_band_ctm.png')
     ct.save(out + '/labyrinth_sky_copper_band_top_ctm.png')
     # the 16 px textures (item, particle, anything still on the plain model): one block of the sheet
+    brass().save(out + '/labyrinth_brass_block_ctm.png')
+    gilded().save(out + '/gilded_labyrinth_brick_ctm.png')
+    bronze().save(out + '/labyrinth_bronze_ctm.png')
     st.crop((16, 16, 32, 32)).save(out + '/labyrinth_steel.png')
     cs.crop((16, 0, 32, 16)).save(out + '/labyrinth_sky_copper_band.png')
     ct.crop((16, 16, 32, 32)).save(out + '/labyrinth_sky_copper_band_top.png')

@@ -1,7 +1,16 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/labyrinth_bronze"
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/cube8",
+      "maps": [
+        {
+          "side": "mcslime:block/labyrinth_bronze_ctm",
+          "top": "mcslime:block/labyrinth_bronze_ctm",
+          "bottom": "mcslime:block/labyrinth_bronze_ctm"
+        }
+      ]
     }
   }
 }
