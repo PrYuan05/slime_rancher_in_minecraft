@@ -66,7 +66,11 @@ AREAS = {
                 # SR2's ways out to the other zones (Waterworks, Lava, Terrarium, Dreamland x2, the switch room), mod frame
                 exits=[('exit_water', -68, 52, 102), ('exit_lava', 101, 40, 33), ('exit_terrarium', 137, 82, -74),
                        ('exit_dream', -140, 82, 7), ('exit_dream_north', -85, 82, -58), ('exit_switchroom', 29, 117, -24)],
-                root=(0, 82, 20)),
+                root=(0, 82, 20),
+                # where our ways to the other zones leave the Hub (LabyrinthLayout.sky(): bridges 7, 3, 5 and 4 start
+                # here, at deck 80): a 7 x 7 pad each, joined to the network like an exit
+                pads=[('pad_core', 0, 81, -104), ('pad_lava', 136, 81, 20), ('pad_dream', -116, 81, 20),
+                      ('pad_water', -10, 81, 136)]),
     'water': dict(scenes=[('zoneLabStrandEntrance', TS), ('zoneLabStrandEntranceMain_B', TB)],
                   sr2=(1192, 74, -1403), mod=(-140, 80, 270), box=(-300, 20, 140, 400, 34, 200), mech='Waterworks'),
     'lava': dict(scenes=[('zoneLabValleyEntrance', TA), ('zoneLabValleyEntrance_B', TB)],
@@ -672,8 +676,16 @@ def lay_walkway(a, b):
                         grid[xx, y + h, zz] = AIR
 
 
+for name, x, y, z in CFG.get('pads', []):
+    gx, gy, gz = x - BX0, y - BY0, z - BZ0
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            if 0 <= gx + dx < NX and 0 <= gz + dz < NZ:
+                grid[gx + dx, gy - 1, gz + dz] = BRICK
+                for h in range(3):
+                    grid[gx + dx, gy + h, gz + dz] = AIR
 if CFG.get('root'):
-    targets = [('root',) + tuple(CFG['root'])] + [tuple(e) for e in CFG.get('exits', [])]
+    targets = [('root',) + tuple(CFG['root'])] + [tuple(e) for e in CFG.get('exits', []) + CFG.get('pads', [])]
     targets += [(pn, px, py, pz) for pn, px, py, pz, fc, cat, cell in points if cat != 'veg']
     st = standable_of(grid)
     lab_w, nw = walk_labels(st)
@@ -794,7 +806,11 @@ if CFG.get('root'):
         lay_walkway(tuple(int(v) for v in q), tuple(int(v) for v in f))
         net_report['walkways'].append([[int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0], [int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0]])
     net_report['strict_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
-    for name, x, y, z in CFG.get('exits', []):
+    # the walkways as point pairs (walkA_i -> walkB_i, feet), so LabyrinthLayout lays them again over whatever it builds
+    for i, (a, b) in enumerate(net_report['walkways']):
+        points.append((f'walkA_{i}', int(a[0]), int(a[1]), int(a[2]), -1, 'walk', ''))
+        points.append((f'walkB_{i}', int(b[0]), int(b[1]), int(b[2]), -1, 'walk', ''))
+    for name, x, y, z in CFG.get('exits', []) + CFG.get('pads', []):
         points.append((name, int(x), int(y), int(z), -1, 'exit', ''))
     print('network:', len(net_report['walkways']), 'walkways; unreached pieces', len(net_report['unreached']))
 
