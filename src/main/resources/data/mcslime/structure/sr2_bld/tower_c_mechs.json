@@ -1,0 +1,43 @@
+{
+ "building": "tower_c",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHub_Tower_C",
+ "origin_mod_y100": [-73, 42, -31],
+ "size": [103, 135, 81],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。與 prisma_garden / D / 塔 B / 塔 A 均 0 重疊、0 漏水、單一連通體。",
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（寶石收集器：objLabyShadowPlortCollector + ShadowPlortDial）",
+   "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
+   "struct": [67, 84, 46],
+   "mod": [-6, 126, 15],
+   "sr2": [-1372.0, 99.2, -1053.5],
+   "facing": "north（fwd=[-0.09,0,-1.0]，朝 -z 推）",
+   "links_to": "塔 C 收集器機關（plorts 數量待查）"
+  },
+  {
+   "kind": "statue_switch（PlortSwitch_shadow / Statue）",
+   "sr2_node": "PlortSwitch_shadow / Statue",
+   "struct": [69, 100, 46],
+   "mod": [-4, 142, 15],
+   "sr2": [-1374.3, 114.7, -1053.9],
+   "facing": "east（fwd=[1,0,0]）",
+   "links_to": "上層房間機關（待核對）"
+  },
+  {
+   "kind": "door（石門 labyrinthDoor_solid）",
+   "sr2_node": "labyDoorSolid_stone / PruneDoor",
+   "struct": [74, 35, 77],
+   "mod": [1, 77, 46],
+   "facing": "south（fwd=[0.18,0,0.73]）",
+   "links_to": "未確定（PruneDoor）"
+  }
+ ],
+ "half_doors_mod": [
+  {"node": "HalfDoor_1", "mod": [-15.0, 100.9, 4.6]},
+  {"node": "HalfDoor_7", "mod": [3.1, 100.8, 23.8]},
+  {"node": "HalfDoor_12", "mod": [7.9, 139.5, 22.1]},
+  {"node": "HalfDoor_14", "mod": [0.0, 148.7, 3.6]}
+ ],
+ "spiral_stairs_mod_y": [100.6, 106.4, 112.3, 118.2],
+ "coursing_note": "目前含 6,646 格 labyrinth_sky_coursing（集中在殘垣／內牆局部），實拍後確認是否要替換為 labyrinth_pale_brick / labyrinth_sky_paving。"
+}
