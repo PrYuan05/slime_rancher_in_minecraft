@@ -104,7 +104,7 @@ public final class LabyrinthLayout {
     /** The Sloomber return pad's own link id; like the Twin's it sends you home to the Conservatory plateau. */
     public static final String SLOOMBER_RETURN_PAD = "portal:labyrinth_sloomber_return";
     /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
-    public static final int[] TWIN_PAD = {28, 115, -24};   // 2026-12-21: SR2's gordotwin (a step under its floor, the Sky's top 115)
+    public static final int[] TWIN_PAD = {28, 115, -15};   // 2026-12-21: by SR2's gordotwin, past the ramp up to it (the Sky's top 115)
     /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
     public static final String TWIN_RETURN_FLAG = "link:labyrinth_twin_return";
     /** The Twin return pad's own link id; it sends you home to the spawn plateau in Rainbow Fields (#79's B pads). */
@@ -2971,9 +2971,9 @@ public final class LabyrinthLayout {
         // 3: east to the Lava Depths' shortcut (the 8 branch leaves it at x 150)
         bridge("bridge_3_lava", S, new Frame(136, 20, Dir.EAST), 36, F, F, 0, 30);
         // 5: west to Dream Land's gate landing
-        bridge("bridge_5_dream", S, new Frame(-116, 20, Dir.WEST), 40, F, LabyrinthZone.DREAM.floor);   // mostly past the Sky now
+        bridge("bridge_5_dream", LabyrinthZone.DREAM, new Frame(-116, 20, Dir.WEST), 40, F, LabyrinthZone.DREAM.floor);   // mostly past the Sky now
         // 4: south to the Waterworks gatehouse
-        bridge("bridge_4_water", S, new Frame(-10, 136, Dir.SOUTH), 31, F, 79);   // mostly past the Sky now
+        bridge("bridge_4_water", LabyrinthZone.WATER, new Frame(-10, 136, Dir.SOUTH), 31, F, 79);   // mostly past the Sky now
         // 8: the branch to the four-pipe building at the Lava / Sky border
         bridge("bridge_8_pipes", S, new Frame(150, 16, Dir.NORTH), 86, F, F);
     }
@@ -2997,7 +2997,7 @@ public final class LabyrinthLayout {
         gordoDais(tx, TF, tz, TWIN_RETURN_FLAG, TWIN_RETURN_PAD, "twin");
         // Twin, Sloomber and Hyper statues by SR2's plortswitch_twin, _sloomber and _shadow: each balcony off the walked
         // floor nearest its switch, {deck x, feet y, deck z, the way out}, out over the emptiest side
-        int[][] statues = {{-22, 96, 49, 1}, {44, 108, 26, 2}, {-3, 103, 17, 2}};   // way out: 0 N, 1 E, 2 S, 3 W
+        int[][] statues = {{-22, 96, 49, 1}, {42, 108, 29, 2}, {-3, 103, 17, 2}};   // way out: 0 N, 1 E, 2 S, 3 W
         Dir[] out = {Dir.NORTH, Dir.EAST, Dir.SOUTH, Dir.WEST};
         String[] species = {"twin", "sloomber", "hyper"};
         for (int i = 0; i < 3; i++) {
@@ -3007,14 +3007,17 @@ public final class LabyrinthLayout {
                 Frame f = new Frame(st[0], st[2], d);
                 if (f.alongV(1) == out[st[3]]) { sf = f; break; }
             }
-            if (false) module("sky_statue_" + species[i], S, "balcony", sf, -4, 4, 0, 12, st[1] - 8, st[1] + 2);   // SR2 clears over it
+            int[] a0 = {sf.x(-4, 1), sf.z(-4, 1)}, a1 = {sf.x(4, 12), sf.z(4, 12)};   // SR2 clears over it
+            sr2ClearBoxes.add(new int[]{Math.min(a0[0], a1[0]), st[1] - 1, Math.min(a0[1], a1[1]), Math.max(a0[0], a1[0]), st[1] + 6, Math.max(a0[1], a1[1])});
             statueBalcony(sf, 0, 1, st[1] - 1, species[i]);
             // the floor from the walked deck to the balcony's opening
             int H = st[1] - 1;
-            local(sf, -2, 2, 0, 3, H, H + 3, (u, v, y) -> y == H ? ZonePalette.of(LabyrinthZone.SKY).floor() : Mat.AIR);
+            local(sf, -2, 2, -3, 4, H, H + 3, (u, v, y) -> y == H ? ZonePalette.of(LabyrinthZone.SKY).floor() : Mat.AIR);
         }
         // the sun-and-moon Shadow door at SR2's labydoorshadow_bronze_0, its vault landing past it
-        int VF = 75, vx = 3, vz0 = 46, vlen = 26;
+        // (SR2's door stands at 3,46 inside the Hub's floors, where its vault would be walked round: moved to the Hub's
+        // south edge, the vault out over the air)
+        int VF = 79, vx = -29, vz0 = 59, vlen = 26;
         Frame vb = new Frame(vx, vz0, Dir.SOUTH);
         bridge("bridge_5_vault", S, vb, vlen, VF, VF, 0, 99);
         shadowGate("sky_sundial_door", vb, 10, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT, true);
@@ -3022,9 +3025,9 @@ public final class LabyrinthLayout {
         landing("sky_shadow_vault", S, vx, vz, 6, VF, SIDE_N);
         for (int[] q : new int[][]{{vx + 4, vz + 2}, {vx - 4, vz + 2}, {vx, vz + 4}}) pod(q[0], VF + 1, q[1], Dir.NORTH);
         // the Sky's other three Shadow doors, each off SR2's portal-switch buttons toward the Hub's edge
-        shadowVault("sky_vault_east", 40, 59, Dir.EAST, 24, 89, SKY_SUNDIAL_EAST, 20);
-        shadowVault("sky_vault_south", 22, 84, Dir.SOUTH, 24, 87, SKY_SUNDIAL_SOUTH, 25);
-        shadowVault("sky_vault_west", -85, -46, Dir.WEST, 24, 94, SKY_SUNDIAL_WEST, 40);
+        shadowVault("sky_vault_east", 42, 63, Dir.EAST, 24, 89, SKY_SUNDIAL_EAST, 20);
+        shadowVault("sky_vault_south", 15, 83, Dir.WEST, 24, 87, SKY_SUNDIAL_SOUTH, 25);
+        shadowVault("sky_vault_west", -102, -15, Dir.NORTH, 24, 75, SKY_SUNDIAL_WEST, 40);
         // where the Grey Labyrinth Portal lands
         int lx = PORTAL_LANDING[0], lz = PORTAL_LANDING[2], F = PORTAL_LANDING[1];
         landing("sky_portal_landing", S, lx, lz, 5, F, SIDE_N | SIDE_E | SIDE_S | SIDE_W);
@@ -6263,6 +6266,7 @@ public final class LabyrinthLayout {
             // over a module's deck (its box's top 4, 4 more over it) and over a mechanism or warp, never the floor round
             // it, so nothing is left in a moat; elsewhere the margins as before
             boolean skyArea = pl.zone == LabyrinthZone.SKY;
+            if (skyArea) for (int[] b : sr2ClearBoxes) pl.cut(keep, b[0], b[1], b[2], b[3], b[4], b[5]);
             for (Module md : modules)
                 if (skyArea) { if (!md.kind().equals("gate")) pl.cut(keep, md.x0(), md.y1() - 3, md.z0(), md.x1(), md.y1() + SR2_ABOVE, md.z1()); }   // a gate's own frame clears its way
                 else pl.cut(keep, md.x0() - SR2_MARGIN, md.y0() - SR2_BELOW, md.z0() - SR2_MARGIN, md.x1() + SR2_MARGIN, md.y1() + SR2_ABOVE, md.z1() + SR2_MARGIN);
@@ -6286,9 +6290,17 @@ public final class LabyrinthLayout {
                 }
             });
             int yz = pl.ny * pl.nz, nx = m.x1 - m.x0 + 1;
-            java.util.BitSet seen = new java.util.BitSet(pl.size);
+            // pieces counted without what stands in the Sky's modules (they cover it), so a bit left beside a platform
+            // is not held on through the platform's own floor
+            java.util.BitSet conn = (java.util.BitSet) keep.clone();
+            if (skyArea) for (Module md : modules) pl.cut(conn, md.x0(), md.y0(), md.z0(), md.x1(), md.y1(), md.z1());
             int[] q = new int[1 << 12];
-            for (int v = keep.nextSetBit(0); v >= 0; v = keep.nextSetBit(v + 1)) {
+            // twice in the Sky: without the modules' cells, then (what is left) with them, so a crumb inside a module's
+            // box that its own floor does not hold goes too
+            for (int pass = skyArea ? 0 : 1; pass < 2; pass++) {
+            if (pass == 1) conn = (java.util.BitSet) keep.clone();
+            java.util.BitSet seen = new java.util.BitSet(pl.size);
+            for (int v = conn.nextSetBit(0); v >= 0; v = conn.nextSetBit(v + 1)) {
                 if (seen.get(v)) continue;
                 int head = 0, tail = 0;
                 q[tail++] = v;
@@ -6305,13 +6317,14 @@ public final class LabyrinthLayout {
                             case 4 -> n = iz > 0 ? c - 1 : -1;
                             default -> n = iz < pl.nz - 1 ? c + 1 : -1;
                         }
-                        if (n < 0 || !keep.get(n) || seen.get(n)) continue;
+                        if (n < 0 || !conn.get(n) || seen.get(n)) continue;
                         seen.set(n);
                         if (tail == q.length) q = java.util.Arrays.copyOf(q, q.length * 2);
                         q[tail++] = n;
                     }
                 }
                 if (tail < SR2_MIN_PIECE) for (int i = 0; i < tail; i++) keep.clear(q[i]);
+            }
             }
             pl.keep = keep;
             sr2Plants(pl);
@@ -6353,7 +6366,7 @@ public final class LabyrinthLayout {
         ZonePalette p = ZonePalette.of(pl.zone);
         Map<String, int[]> pts = pl.m.points();
         // what this pass has forced so far: sample() does not see a force() until the layout is done
-        Map<Long, Mat> done = new HashMap<>();
+        Map<Long, Mat> done = sr2WalkForced;
         java.util.function.BiFunction<int[], Mat, Void> put = (c, m) -> { force(c[0], c[1], c[2], m); done.put(((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1], m); return null; };
         java.util.function.Function<int[], Mat> at = c -> {
             Mat m = done.get(((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1]);
@@ -6373,11 +6386,18 @@ public final class LabyrinthLayout {
                     int xx = x + dx, zz = z + dz;
                     if (nearMech(xx, y, zz)) continue;
                     Mat under = at.apply(new int[]{xx, y - 1, zz});
-                    if ((under == null || !under.supports() || under == Mat.WATER) && !inSkyBuilt(xx, y - 1, zz)) put.apply(new int[]{xx, y - 1, zz}, p.floor());
+                    if ((under == null || !under.supports() || under == Mat.WATER) && !inSkyBuilt(xx, y - 1, zz)) {
+                        put.apply(new int[]{xx, y - 1, zz}, p.floor());
+                        // a second course under it, so a ramp's steps meet face to face and do not hang edgewise
+                        Mat u2 = at.apply(new int[]{xx, y - 2, zz});
+                        if ((u2 == null || u2 == Mat.AIR) && !inSkyBuilt(xx, y - 2, zz)) put.apply(new int[]{xx, y - 2, zz}, p.floor());
+                    }
                     for (int h = 0; h < 3; h++) {
                         Mat m = at.apply(new int[]{xx, y + h, zz});
                         if (m != null && m != Mat.AIR) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);
                     }
+                    Mat top = at.apply(new int[]{xx, y + 3, zz});   // a plant on what the headroom took goes with it
+                    if (top != null && top != Mat.AIR && !top.supports()) put.apply(new int[]{xx, y + 3, zz}, Mat.AIR);
                 }
             }
         }
@@ -6386,7 +6406,8 @@ public final class LabyrinthLayout {
         java.util.Set<Long> laid = new java.util.HashSet<>();
         done.forEach((k, m) -> { if (m != Mat.AIR) laid.add(k); });
         java.util.Set<Long> seen = new java.util.HashSet<>();
-        int[][] six = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        List<int[]> six = new ArrayList<>();   // all 26 round it: a ramp's steps touch only edgewise
+        for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dy != 0 || dz != 0) six.add(new int[]{dx, dy, dz});
         for (long k0 : laid) {
             if (!seen.add(k0)) continue;
             List<Long> comp = new ArrayList<>(List.of(k0));
@@ -6408,11 +6429,11 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * Where the walkways lay no deck: a landing's box (its own floor) or an exit ring's room.
+     * Where the walkways lay no deck: a module's box (its own floors) or an exit ring's room.
      */
     private boolean inSkyBuilt(int x, int y, int z) {
         for (Module m : modules)
-            if (m.kind().equals("landing") && x >= m.x0() && x <= m.x1() && z >= m.z0() && z <= m.z1() && y >= m.y1() - 4 && y <= m.y1() + 3) return true;
+            if (x >= m.x0() && x <= m.x1() && z >= m.z0() && z <= m.z1() && y >= m.y0() && y <= m.y1() + 3) return true;
         for (Warp w : warpList) if (ringRoom(w, x, y, z)) return true;
         return false;
     }
@@ -6546,6 +6567,10 @@ public final class LabyrinthLayout {
     static final String[] DREAM_AREAS = {"dream_central", "dream_north", "dream_west", "dream_secret"};
     private final Map<Long, int[]> dreamGround = new HashMap<>();
     private SR2AreaModel sr2Sky;
+    /** Boxes SR2's voxels give way in, for what is not a module (the statues' balconies): x0 y0 z0 x1 y1 z1. */
+    private final List<int[]> sr2ClearBoxes = new ArrayList<>();
+    /** What sr2Walkways forced (sample() does not see a force() until the layout is done), for the Hub's anchors. */
+    private final Map<Long, Mat> sr2WalkForced = new HashMap<>();
     private final Map<String, List<int[]>> dreamPoints = new java.util.LinkedHashMap<>();
     private final Set<Long> dreamBlooms = new HashSet<>();
 
@@ -8307,6 +8332,12 @@ public final class LabyrinthLayout {
      * Lava Depths' Fire slimes come out. Each is the floor under a walkable spot with room round it (found in the
      * finished layout); {@link #resolveAnchors} still checks it.
      */
+    /** A block as it ends up after sr2Walkways (its forces), else as sampled. */
+    private Mat hubAt(int x, int y, int z) {
+        Mat m = sr2WalkForced.get(((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y);
+        return m != null ? (m == Mat.AIR ? null : m) : sample(x, y, z);
+    }
+
     private void gapAnchors() {
         // Lava Depths: the corridor to the Sky along its lava channel, the corridor from the arrival cave, the arrival
         // cave's lava banks, the hub's river bank
@@ -8337,20 +8368,23 @@ public final class LabyrinthLayout {
                 if (LabyrinthZone.at(x, z) == LabyrinthZone.SKY) anchor("sky_bridge_deck", x, runFloor(u, r.len(), r.f0(), r.f1()), z, 2);
             }
         // SR2's Hub (2026-12-21, its old modules retired): an anchor at each end of the converter's walkways, none
-        // within 20 of another, on the walked floor
+        // within 14 of another, on the walked floor
         List<int[]> hub = new ArrayList<>();
         if (sr2Sky != null) {
             Map<String, int[]> pts = sr2Sky.points();
-            for (int i = 0; pts.containsKey("walkA_" + i); i++)
-                for (String e : new String[]{"walkA_", "walkB_"}) {
-                    int[] q = pts.get(e + i);
-                    if (q == null || hub.stream().anyMatch(h -> Math.abs(h[0] - q[0]) < 20 && Math.abs(h[2] - q[2]) < 20 && Math.abs(h[1] - q[1]) < 8)) continue;
+            // only the ends the converter walked both ways from the plaza (hubok_*)
+            for (int i = 0; pts.containsKey("hubok_" + i); i++) {
+                    int[] q = pts.get("hubok_" + i);
+                    if (q == null || hub.stream().anyMatch(h -> Math.abs(h[0] - q[0]) < 14 && Math.abs(h[2] - q[2]) < 14 && Math.abs(h[1] - q[1]) < 8)) continue;
                     int room = 0;
                     for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-                        Mat f = sample(q[0] + dx, q[1] - 1, q[2] + dz), a1 = sample(q[0] + dx, q[1], q[2] + dz), a2 = sample(q[0] + dx, q[1] + 1, q[2] + dz);
+                        Mat f = hubAt(q[0] + dx, q[1] - 1, q[2] + dz), a1 = hubAt(q[0] + dx, q[1], q[2] + dz), a2 = hubAt(q[0] + dx, q[1] + 1, q[2] + dz);
                         if (f != null && f.supports() && (a1 == null || a1 == Mat.AIR) && (a2 == null || a2 == Mat.AIR)) room++;
                     }
-                    if (room < 30) continue;   // not on a ledge
+                    if (room < 21) continue;   // not on a ledge
+                    Mat f0 = hubAt(q[0], q[1] - 1, q[2]);
+                    if (f0 == null || !f0.supports() || hubAt(q[0], q[1], q[2]) != null || hubAt(q[0], q[1] + 1, q[2]) != null) continue;
+                    if (modules.stream().anyMatch(md -> q[0] >= md.x0() - 2 && q[0] <= md.x1() + 2 && q[2] >= md.z0() - 2 && q[2] <= md.z1() + 2 && q[1] >= md.y0() && q[1] <= md.y1() + 4)) continue;   // a module's own
                     hub.add(q);
                     anchor("sky_hub", q[0], q[1] - 1, q[2], 3);
                 }

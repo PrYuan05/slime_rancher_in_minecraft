@@ -890,6 +890,17 @@ if CFG.get('root'):
         points.append((f'walkB_{i}', int(b[0]), int(b[1]), int(b[2]), -1, 'walk', ''))
     for name, x, y, z in CFG.get('exits', []) + CFG.get('pads', []):
         points.append((name, int(x), int(y), int(z), -1, 'exit', ''))
+    # walkway ends walked both ways from the plaza (out and back), where LabyrinthLayout may put a spawn anchor
+    fwd_reach, _ = strict_walk(start)
+    back_reach = back_walk(start)
+    j = 0
+    for a, b in net_report['walkways']:
+        for q in (a, b):
+            g = (q[0] - BX0, q[1] - BY0, q[2] - BZ0)
+            if g in fwd_reach and g in back_reach:
+                points.append((f'hubok_{j}', int(q[0]), int(q[1]), int(q[2]), -1, 'walk', ''))
+                j += 1
+    net_report['hub_ends'] = j
     print('network:', len(net_report['walkways']), 'walkways; unreached pieces', len(net_report['unreached']))
 
 # ---------------------------------------------------------------- walk check (LabyrinthLayoutTest.walk's rules)
