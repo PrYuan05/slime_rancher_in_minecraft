@@ -2,11 +2,11 @@
 圓斷面、實心石牆加圓窗」 - the Waterworks connection's tube is a solid round stone pipe with round windows in the
 user's play video, though SR2's mesh there is labyCurvedGlassFull).
 
-Along z0..z1 (structure blocks) round the axis (ax, ay): the ring r_in < r <= r_out becomes stone (copper bands kept),
+Along z0..z1 (structure blocks) round the axis (ax, ay): the ring r_in < r <= r_out becomes the wall block (copper bands kept),
 glass anywhere in the section goes, and every `step` blocks a round window (a plus of glass) opens on both sides at
 the axis' height. Nothing inside r_in is touched (the floor, the water channel, the seaweed stay).
 
-Run: python -I sr2_round_tube.py <in.nbt> <out.nbt> ax ay z0 z1 r_in r_out [step]
+Run: python -I sr2_round_tube.py <in.nbt> <out.nbt> ax ay z0 z1 r_in r_out [step] [wall block, default sky smooth]
 """
 import gzip, struct, sys, math
 
@@ -58,6 +58,7 @@ def main():
     ax, ay = float(sys.argv[3]), float(sys.argv[4])
     z0, z1, r_in, r_out = int(sys.argv[5]), int(sys.argv[6]), float(sys.argv[7]), float(sys.argv[8])
     step = int(sys.argv[9]) if len(sys.argv) > 9 else 8
+    wall = sys.argv[10] if len(sys.argv) > 10 else 'mcslime:labyrinth_sky_smooth'   # user 12-21: 「換成smooth石」 (coursing looked like wood)
     root = read(src)[1]
     pal = root['palette'][2]
     names = [p[1].get('Name', p[1].get('id', ('s', '')))[1] for p in pal]
@@ -70,7 +71,7 @@ def main():
     for e in root['blocks'][2]:
         d = e[1]; p = tuple(v[1] for v in d['pos'][2]); blocks[p] = d['state'][1]
     sx, sy, sz = (v[1] for v in root['size'][2])
-    STONE, GLASS = idx('mcslime:labyrinth_sky_coursing'), idx('minecraft:light_blue_stained_glass')
+    STONE, GLASS = idx(wall), idx('minecraft:light_blue_stained_glass')
     keep = {i for i, n in enumerate(names) if 'copper' in n or 'steel' in n}
     glass = {i for i, n in enumerate(names) if 'glass' in n}
     changed = 0
