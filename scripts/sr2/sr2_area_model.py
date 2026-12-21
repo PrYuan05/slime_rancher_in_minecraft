@@ -21,6 +21,9 @@ Run: python -I sr2_area_model.py <SceneHierarchyObject dir> <area> <out dir> [me
 """
 import sys, os, re, json, math, gzip, struct, collections
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sr2_voxel import conservative   # watertight walls (scripts/sr2/sr2_voxel.py)
+import sr2_route                     # walkways routed, not cut straight (scripts/sr2/sr2_route.py)
 
 SRC, AREA, OUT = sys.argv[1:4]
 MECH_JSON = sys.argv[4] if len(sys.argv) > 4 else None
@@ -37,6 +40,9 @@ PRIORITY = {ROCK: 1, DARKROCK: 1, LIGHTROCK: 1, HILL: 1, SOIL: 1, SAND: 1, TRIM:
             COURSED: 3, ASHLAR: 3, CRACK: 3, GOLD: 3, PIPE: 4, STEEL: 4, GLASS: 4, WATER: 5, LAVA: 5, FLOOR: 6}   # a trim shows only where it stands out
 # thin parts the smoothing leaves as they are (rails, trims, pipes, panes) and what it never fills or empties
 THIN = {TRIM, PIPE, STEEL, BRONZE, GLASS}
+# the buildings (user 12-21: 「sr2中是完整建立的房子」): their walls are voxelized watertight (sr2_voxel.conservative) into
+# the shell, which no later step opens but the headroom inside a room and a walkway's own cut (sr2_hole_check.py checks)
+ARCH = {BRICK, TRIM, PIPE, GOLD, STEEL, BRONZE, GLASS, COURSED, ASHLAR, CRACK}
 FLUID = {WATER, LAVA}
 
 
@@ -234,14 +240,18 @@ def accessor(g, BIN, i):
 grid = np.zeros((NX, NY, NZ), np.uint8)          # class per voxel
 prio = np.zeros((NX, NY, NZ), np.uint8)
 nav = np.zeros((NX, NY, NZ), bool)               # Main Nav floor voxels (the block stood on)
+shell = np.zeros((NX, NY, NZ), bool)             # the buildings' walls as SR2 has them (ARCH classes)
+sampled = np.zeros((NX, NY, NZ), bool)           # what the plain sampling fills (no watertight extra): a doorway stays open
 unknown = collections.Counter()
 built = collections.Counter()
 names = collections.defaultdict(collections.Counter)
 
 
-def put(ix, iy, iz, c):
+def put(ix, iy, iz, c, mark=True):
     ok = (ix >= 0) & (ix < NX) & (iy >= 0) & (iy < NY) & (iz >= 0) & (iz < NZ)
     ix, iy, iz = ix[ok], iy[ok], iz[ok]
+    if mark:
+        sampled[ix, iy, iz] = True
     p = PRIORITY[c]
     m = prio[ix, iy, iz] <= p
     grid[ix[m], iy[m], iz[m]] = c
@@ -306,6 +316,19 @@ def fill_instance(Tr, c):
     """Solid fill of one instance (Tr in mod blocks) plus its surface."""
     P = np.floor(surface_points(Tr, 0.7, 0.5)).astype(np.int64)
     put(P[:, 0] - BX0, P[:, 1] - BY0, P[:, 2] - BZ0, c)
+    if c in ARCH:
+        # walls and slopes watertight: every block a face passes through (a level face stays in the block whose top it
+        # is, above, so floors do not rise)
+        nr = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+        steep = np.abs(nr[:, 1]) <= 0.7 * (np.linalg.norm(nr, axis=1) + 1e-12)
+        # a wall, not a stair's riser or a tile's bevel (under half a block high): those fill a stair solid and crust
+        # the floors, and stay sampled as before
+        steep &= (Tr[:, :, 1].max(1) - Tr[:, :, 1].min(1)) >= 0.5
+        Q = np.concatenate([P, conservative(Tr[steep])]) if steep.any() else P
+        ix, iy, iz = Q[:, 0] - BX0, Q[:, 1] - BY0, Q[:, 2] - BZ0
+        ok = (ix >= 0) & (ix < NX) & (iy >= 0) & (iy < NY) & (iz >= 0) & (iz < NZ)
+        put(ix, iy, iz, c, mark=False)
+        shell[ix[ok], iy[ok], iz[ok]] = True
     if c == GLASS:   # a pane, a dome: its shell, never filled
         return
     hits = column_hits(Tr)
@@ -443,15 +466,56 @@ for fn, Z in CFG['scenes']:
         for ch in n.get('children', []):
             stack.append((ch, W, cell, is_nav, re.sub(r'\s*\(\d+\)$', '', nm).strip()))
 
+# SR2_STAGES=1: the grid after each step, to see which one opens a wall (<out>/<area>_stages.npz)
+STAGES = {} if os.environ.get('SR2_STAGES') == '1' else None
+if STAGES is not None:
+    STAGES['raw'] = grid.copy()
+
 # ---------------------------------------------------------------- floors and headroom
 # a nav voxel is the block stood on: keep the highest of each vertical run of nav voxels (a slope rasterizes as a run)
 navtop = nav & ~np.concatenate([nav[:, 1:, :], np.zeros((NX, 1, NZ), bool)], axis=1)
+# a building block the headroom takes (a wall standing on a floor's edge, by rounding) moves out a block, off the
+# floor, so the wall still closes (sr2_hole_check.py counts what is left open)
+# a floor running on under a wall (SR2's floor sheets do): the plain sampling solid 3 high over it is the wall standing
+# on it, not a room, so it is no floor here and the wall stays whole (a doorway's jambs, only touching its column, are
+# no plain-sampled block: the doorway opens)
+ix, iy, iz = np.nonzero(navtop)
+under = np.ones(len(ix), bool)
+for k in (1, 2, 3):
+    yy = np.minimum(iy + k, NY - 1)
+    under &= sampled[ix, yy, iz] & (grid[ix, yy, iz] != AIR)
+navtop[ix[under], iy[under], iz[under]] = False
+print('headroom: floors under a wall dropped', int(under.sum()), 'of', len(ix))
+headc = np.zeros_like(navtop)
 ix, iy, iz = np.nonzero(navtop)
 for dy in (1, 2):
     ok = iy + dy < NY
-    grid[ix[ok], iy[ok] + dy, iz[ok]] = AIR
+    headc[ix[ok], iy[ok] + dy, iz[ok]] = True
+cut = headc & shell & (grid != AIR) & ~navtop
+cx, cy, cz = np.nonzero(cut)
+cls = grid[cx, cy, cz].copy()
+grid[headc & ~navtop] = AIR
+# only a wall that goes on up past the headroom moves; what has nothing over it is the crust a floor tile's bevel leaves
+# (the watertight voxelizer marks every block a face touches) and goes
+wall = np.zeros(len(cx), bool)
+for k in (1, 2, 3):
+    yy = np.minimum(cy + k, NY - 1)
+    wall |= shell[cx, yy, cz] & (grid[cx, yy, cz] != AIR) & ~headc[cx, yy, cz]
+cx, cy, cz, cls = cx[wall], cy[wall], cz[wall], cls[wall]
+moved = 0
+for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+    nx_, nz_ = cx + dx, cz + dz
+    ok = (nx_ >= 0) & (nx_ < NX) & (nz_ >= 0) & (nz_ < NZ)
+    ok[ok] &= ~headc[nx_[ok], cy[ok], nz_[ok]] & ~navtop[nx_[ok], cy[ok], nz_[ok]] & (grid[nx_[ok], cy[ok], nz_[ok]] == AIR)
+    grid[nx_[ok], cy[ok], nz_[ok]] = cls[ok]
+    shell[nx_[ok], cy[ok], nz_[ok]] = True
+    moved += int(ok.sum())
+print('headroom: building blocks cut', int(cut.sum()), 'of them walls', int(wall.sum()), '-> moved off the floor', moved)
 empty = grid[ix, iy, iz] == AIR
 grid[ix[empty], iy[empty], iz[empty]] = FLOOR
+
+if STAGES is not None:
+    STAGES['head'] = grid.copy()
 
 # ---------------------------------------------------------------- smoothing (v4, #224 review: 「去躁聲」)
 # The voxelized meshes come out with 1-block bumps, dents and staircase jaggies on their walls and hanging rock. Where
@@ -468,7 +532,7 @@ if SMOOTH:
     floor = grid == FLOOR
     stone = (grid != AIR) & ~thin & ~fluid & ~floor
     # never touched: the headroom over every floor (and 1 over it), the block under a floor, the fluids, thin parts
-    fixed = floor | fluid | thin
+    fixed = floor | fluid | thin | (shell & (grid != AIR))   # the buildings are as SR2 built them: never smoothed
     # (the floor block itself and one block round it across, so a 1-wide or diagonal walkway keeps its edges)
     across = np.zeros((3, 3, 3), bool)
     across[:, 1, :] = True   # 3 x 3 in x and z, one layer
@@ -547,12 +611,17 @@ if SMOOTH:
     smooth_report = {'stone_before': before, 'added': int(added.sum()), 'removed': int(removed.sum())}
     del thin, fluid, floor, stone, fixed, thick, near, votes, maj, new, added, removed
 
+if STAGES is not None:
+    STAGES['smooth'] = grid.copy()
+
 # ---------------------------------------------------------------- loose bits
 # a piece under MIN_PIECE blocks touching nothing bigger (a sliver of trim, a chip of rock) would hang loose in the air
 MIN_PIECE = int(os.environ.get('SR2_MIN_PIECE', '64'))
 lab, nlab = ndimage.label(grid != AIR)          # 6-connected, as LabyrinthLayoutTest.nothingHangsLooseInTheAir counts
 sizes = np.bincount(lab.ravel())
 small = sizes < MIN_PIECE
+built_n = np.bincount(lab.ravel(), weights=(shell & (grid != AIR)).ravel(), minlength=len(sizes))
+small &= ~((built_n > 0) & (sizes >= 8))     # a bit of building (a lamp bracket, a broken arch) is SR2's, not noise
 small[0] = False
 LOOSE = (int(small.sum()), int(sizes[small].sum()))
 grid[small[lab]] = AIR
@@ -564,6 +633,9 @@ BARE = (int(bare.sum()), int(sizes[bare].sum()))
 grid[bare[lab]] = AIR
 navtop &= grid != AIR
 del lab
+
+if STAGES is not None:
+    STAGES['loose'] = grid.copy()
 
 # ---------------------------------------------------------------- points
 points = []
@@ -656,24 +728,26 @@ def walk_labels(st):
     return ndimage.label(st, k)
 
 
+TRIED = set()   # (from, to) pairs already routed
+ROUTES = []   # every walkway's cells (feet, grid indices), in order: re-laid in two phases at the end, as Java does
+
+
 def lay_walkway(a, b):
-    """Feet a -> feet b (grid indices): a 3-wide deck under the feet, 3 clear over it, height eased along the way."""
-    (ax, ay, az), (bx, by, bz) = a, b
-    n = max(abs(bx - ax), abs(bz - az), 1)
-    for i in range(n + 1):
-        t = i / n
-        x, z = int(round(ax + (bx - ax) * t)), int(round(az + (bz - az) * t))
-        y = int(round(ay + (by - ay) * t))
-        for dx in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                xx, zz = x + dx, z + dz
-                if not (0 <= xx < NX and 0 <= zz < NZ and 1 <= y < NY - 4):
-                    continue
-                if grid[xx, y - 1, zz] in (AIR, WATER, LAVA) or grid[xx, y - 1, zz] in THIN:
-                    grid[xx, y - 1, zz] = BRICK
-                for h in range(0, 3):
-                    if grid[xx, y + h, zz] != FLOOR:
-                        grid[xx, y + h, zz] = AIR
+    """Feet a -> feet b (grid indices): routed by sr2_route (floors, doorways, bridges; a wall cut only when there is no
+    other way), 3 wide where it is open, the middle lane where walls close in. Returns the cells."""
+    a, b = tuple(int(v) for v in a), tuple(int(v) for v in b)
+    path = sr2_route.route(grid, a, b, ARCH, FLUID, reserved=sr2_route.rooms(grid.shape, ROUTES) if ROUTES else None)
+    if path is None:
+        path = sr2_route.raster(a, b)
+        net_report.setdefault('straight', []).append([[a[0] + BX0, a[1] + BY0, a[2] + BZ0], [b[0] + BX0, b[1] + BY0, b[2] + BZ0]])
+    path = [q for q in path if 0 <= q[0] < NX and 0 <= q[2] < NZ and 1 <= q[1] < NY - 4]
+    if len(path) >= 2:   # a run needs two ends
+        ROUTES.append(path)
+        # the grid is always the one Java builds: all the routes so far laid over the grid before them, in two phases
+        grid[...] = PRE_NET
+        sr2_route.lay(grid, ROUTES, ARCH, BRICK)
+    net_report['walkways'].append([[a[0] + BX0, a[1] + BY0, a[2] + BZ0], [b[0] + BX0, b[1] + BY0, b[2] + BZ0]])
+    return path
 
 
 for name, x, y, z in CFG.get('pads', []):
@@ -684,7 +758,9 @@ for name, x, y, z in CFG.get('pads', []):
                 grid[gx + dx, gy - 1, gz + dz] = BRICK
                 for h in range(3):
                     grid[gx + dx, gy + h, gz + dz] = AIR
+PRE_NET = None
 if CFG.get('root'):
+    PRE_NET = grid.copy()
     targets = [('root',) + tuple(CFG['root'])] + [tuple(e) for e in CFG.get('exits', []) + CFG.get('pads', [])]
     targets += [(pn, px, py, pz) for pn, px, py, pz, fc, cat, cell in points if cat != 'veg']
     st = standable_of(grid)
@@ -736,9 +812,7 @@ if CFG.get('root'):
                 best = (dm[j, k], tuple(int(v) for v in Q[j, k]), tuple(int(v) for v in T[j]), c)
         if best is None or best[0] > 260:
             break
-        lay_walkway(best[1], best[2])
-        net_report['walkways'].append([[best[1][0] + BX0, best[1][1] + BY0, best[1][2] + BZ0], [best[2][0] + BX0, best[2][1] + BY0, best[2][2] + BZ0]])
-        line = np.array([[int(round(best[1][q] + (best[2][q] - best[1][q]) * t)) for q in range(3)] for t in np.linspace(0, 1, 40)])
+        line = np.array(lay_walkway(best[1], best[2]), dtype=np.int64).reshape(-1, 3)
         C = np.concatenate([C, comp_pts(best[3]), line])
         want.discard(best[3])
     net_report['unreached'] = sorted(int(c) for c in want)
@@ -791,10 +865,9 @@ if CFG.get('root'):
         t = pending[0]
         P_ = np.argwhere(sta)
         near = P_[np.abs(P_ - t).max(1) <= 6]
-        if not len(near):
-            pending = pending[1:]
-            continue
-        f = near[np.argmin(np.abs(near - t).sum(1))]
+        # nothing to stand on near it (an exit in the air, a point in the rock): the route ends on the point itself,
+        # its deck and room laid there
+        f = near[np.argmin(np.abs(near - t).sum(1))] if len(near) else np.array([int(v) for v in t])
         d, i = treeR.query(f * [1, 2, 1], k=40)
         Q = R[np.minimum(i, len(R) - 1)]
         dxz = np.maximum(np.abs(Q[:, 0] - f[0]), np.abs(Q[:, 2] - f[2]))
@@ -803,8 +876,13 @@ if CFG.get('root'):
             pending = pending[1:] + [t] if rnd < len(targets) else pending[1:]
             continue
         q = Q[np.nonzero(ok)[0][0]]
-        lay_walkway(tuple(int(v) for v in q), tuple(int(v) for v in f))
-        net_report['walkways'].append([[int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0], [int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0]])
+        key = (tuple(int(v) for v in q), tuple(int(v) for v in f))
+        if key in TRIED:   # the same way again would change nothing: leave the target to the report
+            net_report.setdefault('gave_up', []).append([int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0, int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0])
+            pending = pending[1:]
+            continue
+        TRIED.add(key)
+        lay_walkway(*key)
     net_report['strict_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
 
     # third pass: the way back. SR2 drops up to 3 where it climbs 1, so a place the plaza walks down to may not walk up
@@ -868,10 +946,9 @@ if CFG.get('root'):
         sta = standable_of(grid)
         P_ = np.argwhere(sta)
         near = P_[np.abs(P_ - t).max(1) <= 6]
-        if not len(near):
-            pending = pending[1:]
-            continue
-        f = near[np.argmin(np.abs(near - t).sum(1))]
+        # nothing to stand on near it (an exit in the air, a point in the rock): the route ends on the point itself,
+        # its deck and room laid there
+        f = near[np.argmin(np.abs(near - t).sum(1))] if len(near) else np.array([int(v) for v in t])
         d, i = treeB.query(f * [1, 2, 1], k=60)
         Q = Bk[np.minimum(i, len(Bk) - 1)]
         dxz = np.maximum(np.abs(Q[:, 0] - f[0]), np.abs(Q[:, 2] - f[2]))
@@ -880,28 +957,59 @@ if CFG.get('root'):
             pending = pending[1:]
             continue
         q = Q[np.nonzero(ok)[0][0]]
-        lay_walkway(tuple(int(v) for v in f), tuple(int(v) for v in q))
-        net_report['walkways'].append([[int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0], [int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0]])
+        key = (tuple(int(v) for v in f), tuple(int(v) for v in q))
+        if key in TRIED:
+            net_report.setdefault('gave_up_back', []).append([int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0])
+            pending = pending[1:]
+            continue
+        TRIED.add(key)
+        lay_walkway(*key)
         net_report['back_walkways'] += 1
     net_report['back_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
-    # the walkways as point pairs (walkA_i -> walkB_i, feet), so LabyrinthLayout lays them again over whatever it builds
-    for i, (a, b) in enumerate(net_report['walkways']):
-        points.append((f'walkA_{i}', int(a[0]), int(a[1]), int(a[2]), -1, 'walk', ''))
-        points.append((f'walkB_{i}', int(b[0]), int(b[1]), int(b[2]), -1, 'walk', ''))
+    # all the routes laid again over the grid as it was before them, in two phases (every headroom, then every deck),
+    # exactly as LabyrinthLayout.sr2Walkways lays the exported runs over whatever it builds
+    if STAGES is not None:
+        STAGES['pre_net'] = PRE_NET
+    grid[...] = PRE_NET
+    sr2_route.lay(grid, ROUTES, ARCH, BRICK)
+    # every route checked walked both ways, step by step, on the final grid
+    broken = []
+    for ri, path in enumerate(ROUTES):
+        bad = sr2_route.check(grid, path, tuple(FLUID))
+        if bad:
+            q = path[bad[0]]
+            broken.append([ri, len(bad), [int(q[0] + BX0), int(q[1] + BY0), int(q[2] + BZ0)]])
+    net_report['broken_routes'] = broken
+    print('routes not walked both ways:', len(broken), broken[:12])
+    # the routes as straight runs (walkA_i -> walkB_i, feet) that rasterize back to exactly their cells
+    i = 0
+    for path in ROUTES:
+        for a, b in sr2_route.segments(path):
+            points.append((f'walkA_{i}', int(a[0] + BX0), int(a[1] + BY0), int(a[2] + BZ0), -1, 'walk', ''))
+            points.append((f'walkB_{i}', int(b[0] + BX0), int(b[1] + BY0), int(b[2] + BZ0), -1, 'walk', ''))
+            i += 1
+    net_report['runs'] = i
     for name, x, y, z in CFG.get('exits', []) + CFG.get('pads', []):
         points.append((name, int(x), int(y), int(z), -1, 'exit', ''))
     # walkway ends walked both ways from the plaza (out and back), where LabyrinthLayout may put a spawn anchor
     fwd_reach, _ = strict_walk(start)
     back_reach = back_walk(start)
     j = 0
-    for a, b in net_report['walkways']:
-        for q in (a, b):
-            g = (q[0] - BX0, q[1] - BY0, q[2] - BZ0)
+    for path in ROUTES:
+        for g in (path[0], path[-1]):
+            q = (g[0] + BX0, g[1] + BY0, g[2] + BZ0)
             if g in fwd_reach and g in back_reach:
                 points.append((f'hubok_{j}', int(q[0]), int(q[1]), int(q[2]), -1, 'walk', ''))
                 j += 1
     net_report['hub_ends'] = j
-    print('network:', len(net_report['walkways']), 'walkways; unreached pieces', len(net_report['unreached']))
+    fin = [np.array(t[1:]) - [BX0, BY0, BZ0] for t in targets]
+    Rf = np.array(sorted(fwd_reach))
+    Bf = np.array(sorted(back_reach))
+    tf, tb = cKDTree(Rf * [1, 2, 1]), cKDTree(Bf * [1, 2, 1])
+    net_report['final_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in fin if tf.query(t * [1, 2, 1])[0] > 7]
+    net_report['final_back_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in fin if tb.query(t * [1, 2, 1])[0] > 7]
+    print('network:', len(ROUTES), 'routes,', i, 'runs,', len(net_report.get('straight', [])), 'straight; unreached pieces',
+          len(net_report['unreached']), 'final unreached', net_report['final_unreached'], 'back', net_report['final_back_unreached'])
 
 # ---------------------------------------------------------------- walk check (LabyrinthLayoutTest.walk's rules)
 solid = grid != AIR
@@ -958,6 +1066,12 @@ if navstand.any():
     report['walk_components'] = comps[:12]
     report['nav_in_largest'] = comps[0][0] / max(1, int(navstand.sum()))
 
+if STAGES is not None:
+    STAGES['net'] = grid.copy()
+    STAGES['shell'] = shell
+    os.makedirs(OUT, exist_ok=True)
+    np.savez_compressed(os.path.join(OUT, f'{AREA}_stages.npz'), origin=np.array([BX0, BY0, BZ0]), **STAGES)
+
 # ---------------------------------------------------------------- write
 os.makedirs(OUT, exist_ok=True)
 cols = []
@@ -986,7 +1100,8 @@ report['points'] = [list(p[:4]) + [p[5], p[6]] for p in points]
 json.dump(report, open(os.path.join(OUT, f'{AREA}_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 if PROBE:
     json.dump(probe_hits, open(os.path.join(OUT, f'{AREA}_probe.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
-np.savez_compressed(os.path.join(OUT, f'{AREA}_grid.npz'), grid=grid, nav=navtop, origin=np.array([BX0, BY0, BZ0]))
+RT = np.array([[ri, q[0], q[1], q[2]] for ri, pth in enumerate(ROUTES) for q in pth], dtype=np.int32).reshape(-1, 4)
+np.savez_compressed(os.path.join(OUT, f'{AREA}_grid.npz'), grid=grid, nav=navtop, shell=shell, routes=RT, origin=np.array([BX0, BY0, BZ0]))
 
 # plan: the top class, shaded by height; mechanism points ringed
 try:

@@ -1484,6 +1484,46 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ nothing floats
 
     /**
+     * The SR2 Hub's buildings stand whole in the mod (user 2026-12-21: 「看到很多漏洞，sr2中是完整建立的房子」): every
+     * block of SR2's walls, trims, pipes, gold, metal and glass the converter kept (sr2_area_model.py's watertight shell;
+     * sr2_hole_check.py checks the converter's side) is still a block in the layout, but where one of our modules or
+     * mechanisms stands, and the headroom over a walked floor. Prints the biggest openings, so a failure says where.
+     */
+    @Test
+    void sr2BuildingsStandWhole() {
+        SR2AreaModel m = SR2AreaModel.load("sky");
+        java.util.Set<Integer> arch = java.util.Set.of(SR2AreaModel.BRICK, SR2AreaModel.TRIM, SR2AreaModel.PIPE, SR2AreaModel.GOLD,
+                SR2AreaModel.STEEL, SR2AreaModel.BRONZE, SR2AreaModel.GLASS, SR2AreaModel.COURSED, SR2AreaModel.ASHLAR, SR2AreaModel.CRACK);
+        List<int[]> boxes = new ArrayList<>();
+        for (Module md : layout.modules()) boxes.add(new int[]{md.x0() - 1, md.y0() - 1, md.z0() - 1, md.x1() + 1, md.y1() + 4, md.z1() + 1});
+        int[] total = {0}, open = {0};
+        Map<Long, Integer> bins = new HashMap<>();
+        m.forEachSpan((x, z, y0, y1, c) -> {
+            if (!arch.contains(c)) return;
+            for (int y = y0; y <= y1; y++) {
+                final int yy = y;
+                if (boxes.stream().anyMatch(b -> x >= b[0] && x <= b[3] && yy >= b[1] && yy <= b[4] && z >= b[2] && z <= b[5])) continue;
+                if (mechCells.contains(key(x, y, z))) continue;
+                total[0]++;
+                if (s.at(x, y, z) != null) continue;
+                boolean headroom = false;   // over a floor someone stands on
+                for (int d = 1; d <= 3 && !headroom; d++) {
+                    Mat f = s.at(x, y - d, z);
+                    if (f != null && f.supports()) headroom = d <= 2;
+                    if (f != null) break;
+                }
+                if (headroom) continue;
+                open[0]++;
+                bins.merge(key(Math.floorDiv(x, 8) * 8, Math.floorDiv(y, 8) * 8, Math.floorDiv(z, 8) * 8), 1, Integer::sum);
+            }
+        });
+        List<String> worst = bins.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12)
+                .map(e -> { long k = e.getKey(); return ((k >> 40) - 4096) + "," + (k & 0xffff) + "," + (((k >> 16) & 0xffffff) - 4096) + " x" + e.getValue(); }).toList();
+        System.out.println("[LabSR2Holes] open " + open[0] + " of " + total[0] + " building blocks; worst 8-block cells: " + worst);
+        assertTrue(open[0] * 1000L <= total[0] * 5L, "SR2's buildings have holes: " + open[0] + " of " + total[0] + " open; worst at " + worst);
+    }
+
+    /**
      * #77's grounded scan, adapted to a place where everything floats on purpose: within each module's window (plus a
      * margin), every block must belong to a connected piece of at least 40 blocks or touch the window edge. Small
      * loose groups are debris hanging in the air (a lamp past its post, a leaf puff off its island).
@@ -1937,7 +1977,8 @@ class LabyrinthLayoutTest {
     void theSkyHasPiercedBalustradesDriftingStonesAndCleanWalkways() {
         int posts = 0, arches = 0;
         for (int z = -12; z <= 52; z++) for (int x = -32; x <= 32; x++) {
-            if (s.at(x, 81, z) == Mat.PALE) posts++;
+            Mat pm = s.at(x, 81, z);   // 2026-12-21: SR2's walls are the cream smooth stone now (user: 不喜歡現在的牆壁材質)
+            if (pm == Mat.PALE || pm == Mat.SKY_SMOOTH || pm == Mat.ASHLAR || pm == Mat.SKY_COURSING) posts++;
             Mat m = s.at(x, 82, z);
             if (m != null && m.name().startsWith("PSTAIR_T") && (s.at(x, 81, z) == null || s.at(x, 81, z) == Mat.AIR)) arches++;
         }
@@ -1991,8 +2032,10 @@ class LabyrinthLayoutTest {
         }
         assertTrue(stray.isEmpty(), "Sky blocks neither its stone nor plainly something else: " + stray);
         // 2026-12-21: the ring wall's PATH_STONE / ASHLAR / KEYSTONE retired with it; SR2's Hub classes stand instead
-        // (gold trim, cracked stone, bronze and steel)
-        assertTrue(seen.contains(Mat.GILDED) && seen.contains(Mat.CRACK) && seen.contains(Mat.BRONZE) && seen.contains(Mat.STEEL), "the sample missed the Sky's walls: " + seen);
+        // (gold trim, cracked stone, steel, the cream smooth walls, and SR2's bronze trim as copper bands: user 12-21
+        // 「我不喜歡現在的牆壁材質」, the planks-like bronze retired from the Sky)
+        assertTrue(seen.contains(Mat.GILDED) && seen.contains(Mat.CRACK) && seen.contains(Mat.COPPER) && seen.contains(Mat.STEEL)
+                && seen.contains(Mat.SKY_SMOOTH), "the sample missed the Sky's walls: " + seen);
     }
 
     @Test

@@ -6186,20 +6186,23 @@ public final class LabyrinthLayout {
             return switch (c) {
                 case SR2AreaModel.ROCK, SR2AreaModel.HILL, SR2AreaModel.LIGHTROCK -> level ? p.ground() : sky && top ? rockEdge(pl, x, y, z, k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT) : k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT;
                 case SR2AreaModel.DARKROCK -> k < 0.2 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
-                case SR2AreaModel.BRICK -> top ? p.floor() : p.wall();
-                case SR2AreaModel.GRASS -> top ? (level || hash(x, y, z) < 0.6 ? p.ground() : p.floor()) : p.wall();
-                case SR2AreaModel.COURSED -> top ? p.floor() : sky ? Mat.SKY_COURSING : p.wall();
-                case SR2AreaModel.ASHLAR -> top ? p.floor() : sky ? Mat.ASHLAR : p.wall();
-                case SR2AreaModel.CRACK -> top ? p.floor() : k < 0.3 ? Mat.CRACK : p.wall();
+                // 2026-12-21 (user: 不喜歡現在的牆壁材質; SR2 footage: the Hub's houses are cream plaster over big blocks,
+                // copper bands): in the Sky the walls are the cream smooth stone, its courses and big blocks where SR2 has
+                // them, paving only on a level floor (not every wall's top)
+                case SR2AreaModel.BRICK -> sky ? (level ? p.floor() : Mat.SKY_SMOOTH) : top ? p.floor() : p.wall();
+                case SR2AreaModel.GRASS -> top ? (level || hash(x, y, z) < 0.6 ? p.ground() : p.floor()) : sky ? Mat.SKY_SMOOTH : p.wall();
+                case SR2AreaModel.COURSED -> sky ? (level ? p.floor() : Mat.SKY_COURSING) : top ? p.floor() : p.wall();
+                case SR2AreaModel.ASHLAR -> sky ? (level ? p.floor() : Mat.ASHLAR) : top ? p.floor() : p.wall();
+                case SR2AreaModel.CRACK -> sky ? (level ? p.floor() : k < 0.3 ? Mat.CRACK : Mat.SKY_SMOOTH) : top ? p.floor() : k < 0.3 ? Mat.CRACK : p.wall();
                 case SR2AreaModel.GOLD -> top ? (hash(x, y, z) < 0.2 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW) : Mat.GILDED;
                 case SR2AreaModel.STEEL -> Mat.STEEL;
-                case SR2AreaModel.BRONZE -> Mat.BRONZE;
+                case SR2AreaModel.BRONZE -> sky ? Mat.COPPER : Mat.BRONZE;   // SR2's bronze trim is copper-orange, not planks
                 case SR2AreaModel.GLASS -> sky ? Mat.GLASS_SKY : Mat.GLASS;
                 case SR2AreaModel.SOIL -> top ? Mat.SOIL : Mat.CAVE_ROCK;
                 case SR2AreaModel.SAND -> Mat.SAND;
                 case SR2AreaModel.TRIM -> p.trim();
                 case SR2AreaModel.PIPE -> Mat.BRASS;
-                default -> top ? p.floor() : p.wall();   // Main Nav floor with no mesh under it: a walkway
+                default -> top ? p.floor() : sky ? Mat.SKY_SMOOTH : p.wall();   // Main Nav floor with no mesh under it: a walkway
             };
         });
         return m;
@@ -6226,6 +6229,24 @@ public final class LabyrinthLayout {
         for (int i = 0; i < 4; i++)
             if (down[i] && on[(i + 2) % 4]) return new Mat[]{Mat.ROCK_STAIR_S, Mat.ROCK_STAIR_W, Mat.ROCK_STAIR_N, Mat.ROCK_STAIR_E}[i];
         return rock;
+    }
+
+    /** SR2's building classes (sr2_area_model.ARCH): a walkway's side lane leaves them standing. */
+    private static boolean sr2Keep(int cls) {
+        return switch (cls) {
+            case SR2AreaModel.BRICK, SR2AreaModel.TRIM, SR2AreaModel.PIPE, SR2AreaModel.GOLD, SR2AreaModel.STEEL, SR2AreaModel.BRONZE,
+                 SR2AreaModel.GLASS, SR2AreaModel.COURSED, SR2AreaModel.ASHLAR, SR2AreaModel.CRACK -> true;
+            default -> false;
+        };
+    }
+
+    /** A piece holding some of SR2's building (wall, trim, metal, glass): SR2's own, kept down to 8 blocks like the converter. */
+    private static boolean sr2Built(SR2AreaModel m, int[] q, int n, int yz, SR2Placed pl) {
+        for (int i = 0; i < n; i++) {
+            int c = q[i], ix = c / yz, r = c - ix * yz, iy = r / pl.nz, iz = r - iy * pl.nz;
+            if (sr2Keep(m.classAt(m.x0 + ix, m.y0 + iy, m.z0 + iz))) return true;
+        }
+        return false;
     }
 
     /** An SR2 area model laid in the layout; {@link #keep} (null while hidden) holds the voxels it shows. */
@@ -6348,7 +6369,10 @@ public final class LabyrinthLayout {
                         q[tail++] = n;
                     }
                 }
-                if (tail < SR2_MIN_PIECE) for (int i = 0; i < tail; i++) keep.clear(q[i]);
+                // a bit of SR2's building (8 blocks or more) stays, but near one of our modules (the windows
+                // nothingHangsLooseInTheAir scans), where what the module's room cut off is a crumb
+                if (tail < SR2_MIN_PIECE && !(tail >= 8 && sr2Built(m, q, tail, yz, pl) && !nearModule(m.x0 + q[0] / yz, m.y0 + (q[0] % yz) / pl.nz, m.z0 + q[0] % pl.nz)))
+                    for (int i = 0; i < tail; i++) keep.clear(q[i]);
             }
             }
             pl.keep = keep;
@@ -6397,32 +6421,81 @@ public final class LabyrinthLayout {
             Mat m = done.get(((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1]);
             return m != null ? m : sample(c[0], c[1], c[2]);
         };
+        // the converter's routes (scripts/sr2/sr2_route.py: along floors, through doorways, over bridges; a wall cut only
+        // when there is no other way) as straight runs that rasterize back to their cells; laid as it lays them, in two
+        // phases (every headroom, then every deck but in a middle lane's headroom), the side lanes leaving SR2's
+        // buildings and marked floors standing (2026-12-21, user: 「你現在要做好可以用的工具」)
+        List<int[]> cells = new ArrayList<>();
+        List<Integer> chainStart = new ArrayList<>();   // a run that does not start where the last ended starts a new route
+        java.util.Set<Long> midBody = new java.util.HashSet<>();
+        int[] lastEnd = null;
         for (int i = 0; pts.containsKey("walkA_" + i); i++) {
             int[] a = pts.get("walkA_" + i), b = pts.get("walkB_" + i);
             if (b == null) continue;
+            if (lastEnd == null || !java.util.Arrays.equals(lastEnd, a)) chainStart.add(cells.size());
+            lastEnd = b;
             int n = Math.max(1, Math.max(Math.abs(b[0] - a[0]), Math.abs(b[2] - a[2])));
             for (int k = 0; k <= n; k++) {
                 double t = k / (double) n;
-                // Math.rint: half to even, as Python's round() in sr2_area_model.py laid them (Math.round put a tie a
-                // block lower and cut the converter's own deck)
+                // Math.rint: half to even, as Python's round() in sr2_route.raster
                 int x = (int) Math.rint(a[0] + (b[0] - a[0]) * t), z = (int) Math.rint(a[2] + (b[2] - a[2]) * t);
                 int y = (int) Math.rint(a[1] + (b[1] - a[1]) * t);
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                    int xx = x + dx, zz = z + dz;
-                    if (nearMech(xx, y, zz)) continue;
-                    Mat under = at.apply(new int[]{xx, y - 1, zz});
-                    if ((under == null || !under.supports() || under == Mat.WATER) && !inSkyBuilt(xx, y - 1, zz)) {
-                        put.apply(new int[]{xx, y - 1, zz}, p.floor());
-                        // a second course under it, so a ramp's steps meet face to face and do not hang edgewise
-                        Mat u2 = at.apply(new int[]{xx, y - 2, zz});
-                        if ((u2 == null || u2 == Mat.AIR) && !inSkyBuilt(xx, y - 2, zz)) put.apply(new int[]{xx, y - 2, zz}, p.floor());
-                    }
-                    for (int h = 0; h < 3; h++) {
-                        Mat m = at.apply(new int[]{xx, y + h, zz});
-                        if (m != null && m != Mat.AIR && !inSkyBuilt(xx, y + h, zz)) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);   // our modules' own rails stay
-                    }
-                    Mat top = at.apply(new int[]{xx, y + 3, zz});   // a plant on what the headroom took goes with it
-                    if (top != null && top != Mat.AIR && !top.supports()) put.apply(new int[]{xx, y + 3, zz}, Mat.AIR);
+                int[] last = cells.isEmpty() || (k == 0 && chainStart.get(chainStart.size() - 1) == cells.size()) ? null : cells.get(cells.size() - 1);
+                if (last == null || last[0] != x || last[1] != y || last[2] != z) cells.add(new int[]{x, y, z});
+            }
+        }
+        // the room a walker needs: feet and head over every cell, a third block where a step climbs from it or drops into
+        // it (sr2_route.lay); no deck goes there
+        java.util.Set<Integer> starts = new java.util.HashSet<>(chainStart);
+        for (int i = 0; i < cells.size(); i++) {
+            int[] c = cells.get(i);
+            long k0 = ((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16);
+            midBody.add(k0 | c[1]);
+            midBody.add(k0 | (c[1] + 1));
+            boolean prev = i > 0 && !starts.contains(i), next = i + 1 < cells.size() && !starts.contains(i + 1);
+            if ((prev && cells.get(i - 1)[1] != c[1]) || (next && cells.get(i + 1)[1] != c[1])) midBody.add(k0 | (c[1] + 2));
+        }
+        // a diagonal step is walked through its corners: no side deck goes in a corner's way, from the lower end's feet to
+        // over the higher's head (sr2_route.lay, over the runs as one sequence)
+        java.util.Set<Long> corner = new java.util.HashSet<>();
+        for (int i = 1; i < cells.size(); i++) {
+            if (starts.contains(i)) continue;
+            int[] a = cells.get(i - 1), b = cells.get(i);
+            if (Math.abs(b[0] - a[0]) != 1 || Math.abs(b[2] - a[2]) != 1 || Math.abs(b[1] - a[1]) > 1) continue;
+            for (int[] c : new int[][]{{b[0], a[2]}, {a[0], b[2]}})
+                for (int yy = Math.min(a[1], b[1]); yy < Math.max(a[1], b[1]) + 3; yy++)
+                    corner.add(((long) (c[0] + 4096) << 40) | ((long) (c[1] + 4096) << 16) | yy);
+        }
+        for (int[] c : cells) {
+            int x = c[0], y = c[1], z = c[2];
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (nearMech(xx, y, zz)) continue;
+                for (int h = 0; h < 3; h++) {
+                    int cls = pl.m.classAt(xx, y + h, zz);
+                    if (cls == SR2AreaModel.FLOOR || ((dx != 0 || dz != 0) && sr2Keep(cls))) continue;
+                    Mat m = at.apply(new int[]{xx, y + h, zz});
+                    if (m != null && m != Mat.AIR && !inSkyBuilt(xx, y + h, zz)) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);   // our modules' own rails stay
+                }
+                Mat top = at.apply(new int[]{xx, y + 3, zz});   // a plant on what the headroom took goes with it
+                if (top != null && top != Mat.AIR && !top.supports()) put.apply(new int[]{xx, y + 3, zz}, Mat.AIR);
+            }
+        }
+        for (int[] c : cells) {
+            int x = c[0], y = c[1], z = c[2];
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (nearMech(xx, y, zz)) continue;
+                long dk = ((long) (xx + 4096) << 40) | ((long) (zz + 4096) << 16) | (y - 1);
+                if (midBody.contains(dk) || ((dx != 0 || dz != 0) && corner.contains(dk))) continue;
+                Mat under = at.apply(new int[]{xx, y - 1, zz});
+                if ((under == null || !under.supports() || under == Mat.WATER) && !inSkyBuilt(xx, y - 1, zz)) {
+                    put.apply(new int[]{xx, y - 1, zz}, p.floor());
+                    // a second course under it, so a ramp's steps meet face to face and do not hang edgewise
+                    Mat u2 = at.apply(new int[]{xx, y - 2, zz});
+                    if ((u2 == null || u2 == Mat.AIR) && !inSkyBuilt(xx, y - 2, zz)
+                            && !midBody.contains(dk - 1) && !corner.contains(dk - 1))
+                        put.apply(new int[]{xx, y - 2, zz}, p.floor());
                 }
             }
         }
@@ -6449,8 +6522,70 @@ public final class LabyrinthLayout {
                 }
             }
             if (!held && comp.size() <= 8)   // a ramp meets the floor at its ends only edgewise: just the crumbs go
-                for (long k : comp) force((int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096, Mat.AIR);
+                for (long k : comp) {
+                    force((int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096, Mat.AIR);
+                    done.put(k, Mat.AIR);
+                }
         }
+        // what a headroom cut off: a piece of SR2's stone or a vine left under 40 blocks (6 ways, as
+        // nothingHangsLooseInTheAir counts) beside a cut goes too; never one with our own blocks in it
+        java.util.Set<Long> big = new java.util.HashSet<>(), gone = new java.util.HashSet<>();
+        int[][] six6 = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        List<int[]> seeds = new ArrayList<>();
+        done.forEach((k, m) -> {
+            if (m != Mat.AIR) return;
+            int cx = (int) (k >> 40) - 4096, cz = (int) ((k >> 16) & 0xffffff) - 4096, cy = (int) (k & 0xffff);
+            for (int[] d0 : six6) seeds.add(new int[]{cx + d0[0], cy + d0[1], cz + d0[2]});
+        });
+        for (int[] s0 : seeds) {
+            {
+                long k0 = ((long) (s0[0] + 4096) << 40) | ((long) (s0[2] + 4096) << 16) | s0[1];
+                if (big.contains(k0) || gone.contains(k0)) continue;
+                Mat m0 = at.apply(s0);
+                if (m0 == null || m0 == Mat.AIR || m0 == Mat.CLOUD) continue;
+                List<Long> comp = new ArrayList<>(List.of(k0));
+                java.util.Set<Long> in = new java.util.HashSet<>(comp);
+                boolean ours = false;
+                for (int i = 0; i < comp.size() && comp.size() < 40; i++) {
+                    long k = comp.get(i);
+                    int x = (int) (k >> 40) - 4096, z = (int) ((k >> 16) & 0xffffff) - 4096, y = (int) (k & 0xffff);
+                    Mat mk = at.apply(new int[]{x, y, z});
+                    // our own: a block that is not SR2's, any solid block in a module's box (a module's floor stands on
+                    // SR2's cells), or the ground a mechanism stands on; a vine or a tuft there is not
+                    if (mk.supports() && ((pl.m.classAt(x, y, z) == 0 && !done.containsKey(k)) || inModuleBox(x, y, z) || nearMech(x, y, z))) ours = true;
+                    for (int[] d : six6) {
+                        int[] c = {x + d[0], y + d[1], z + d[2]};
+                        long kk = ((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1];
+                        if (in.contains(kk)) continue;
+                        if (big.contains(kk)) { comp.add(kk); in.add(kk); break; }
+                        Mat m = at.apply(c);
+                        if (m == null || m == Mat.AIR || m == Mat.CLOUD) continue;
+                        comp.add(kk);
+                        in.add(kk);
+                    }
+                }
+                if (comp.size() >= 40 || ours) { big.addAll(comp); continue; }
+                for (long k : comp) {
+                    force((int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096, Mat.AIR);
+                    done.put(k, Mat.AIR);
+                    gone.add(k);
+                }
+            }
+        }
+    }
+
+    /** Within a module's loose-scan window (4 round it, 18 under and over). */
+    private boolean nearModule(int x, int y, int z) {
+        for (Module m : modules)
+            if (x >= m.x0() - 4 && x <= m.x1() + 4 && z >= m.z0() - 4 && z <= m.z1() + 4 && y >= m.y0() - 18 && y <= m.y1() + 18) return true;
+        return false;
+    }
+
+    /** In one of our modules' boxes (its floor to 3 over its top). */
+    private boolean inModuleBox(int x, int y, int z) {
+        for (Module m : modules)
+            if (x >= m.x0() && x <= m.x1() && z >= m.z0() && z <= m.z1() && y >= m.y0() && y <= m.y1() + 3) return true;
+        return false;
     }
 
     /**
