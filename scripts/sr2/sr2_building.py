@@ -470,6 +470,8 @@ def main():
     grid, org = voxelize(parts)
     if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
         roughen(grid)
+    for name in next((a[10:].split(',') for a in opts if a.startswith('--columns=')), []):
+        print('columns', name, columns(grid, org, parts, name))   # user on D's gazebo: 「柱子感覺不太對」
     if '--full-dome' in opts:   # user: 「上方的圓頂加上六字 然後加上包邊」 - six copper ribs and a copper rim
         dome_frame(grid, org, parts)
     json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
@@ -542,6 +544,45 @@ def dome_frame(grid, org, parts, spokes=6):
         # the rim proud of the glass: the ring one block outside the foot, where it is air
         rim = inside & (grid == 0) & (Y >= y0 - 0.5) & (Y <= y0 + 2.0) & (r > R - 0.5) & (r <= R + 1.5)
         grid[rim] = 14
+
+
+def columns(grid, org, parts, name, rmax=2.0):
+    """Round shafts a part's thin columns lost in voxelizing: per 1 m band its vertices cluster in xz;
+    a cluster no wider than rmax that comes back in 2+ bands is a column, filled round from the
+    colonnade's lowest band to its highest where the grid is air (D's gazebo kept a few blocks of its six)."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    P = np.concatenate([Tr.reshape(-1, 3) for p, _, _, c, Tr in parts if p == name])
+    found = {}
+    for y in range(int(np.floor(P[:, 1].min())), int(np.ceil(P[:, 1].max()))):
+        Q = np.unique(np.round(P[(P[:, 1] >= y) & (P[:, 1] < y + 1)][:, [0, 2]], 2), axis=0)
+        if len(Q) < 4:
+            continue
+        L = fcluster(linkage(Q, 'single'), 1.0, 'distance')
+        for k in np.unique(L):
+            S = Q[L == k]
+            c = S.mean(0)
+            r = np.linalg.norm(S - c, axis=1).max()
+            if r <= rmax and len(S) >= 4:
+                key = tuple(np.round(c))
+                f = found.setdefault(key, [c, r, y, y, 0])
+                f[1], f[2], f[3], f[4] = min(f[1], r), min(f[2], y), max(f[3], y), f[4] + 1   # the shaft: its narrowest band
+    done = []
+    cols = [f for f in found.values() if f[4] >= 2]
+    if not cols:
+        return done
+    Y0, Y1 = min(f[2] for f in cols), max(f[3] for f in cols)   # one colonnade: its columns share base and capital
+    for c, r, y0, y1, nb in cols:
+        y0, y1 = Y0, Y1
+        for x in range(int(c[0] - r - 1), int(c[0] + r + 2)):
+            for z in range(int(c[1] - r - 1), int(c[1] + r + 2)):
+                if np.hypot(x + 0.5 - c[0], z + 0.5 - c[1]) > r + 0.2:
+                    continue
+                i, k = x - org[0], z - org[2]
+                if 0 <= i < grid.shape[0] and 0 <= k < grid.shape[2]:
+                    col = grid[i, max(y0 - org[1], 0):y1 + 1 - org[1], k]
+                    col[col == 0] = 2
+        done.append((round(float(c[0]), 1), round(float(c[1]), 1), round(float(r), 2), y0, y1))
+    return done
 
 
 def roughen(grid, seed=7):
