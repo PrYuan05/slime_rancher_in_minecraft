@@ -470,8 +470,8 @@ def main():
     grid, org = voxelize(parts)
     if '--rough' in opts:   # user: the hills 「看起來太平整」 - carved, moss down their sides
         roughen(grid)
-    for name in next((a[10:].split(',') for a in opts if a.startswith('--columns=')), []):
-        print('columns', name, columns(grid, org, parts, name))   # user on D's gazebo: 「柱子感覺不太對」
+    for shaft in next((a[10:].split(',') for a in opts if a.startswith('--columns=')), []):
+        print('columns', shaft, columns(grid, org, parts, shaft))   # user on D's gazebo: 「柱子感覺不太對」
     if '--full-dome' in opts:   # user: 「上方的圓頂加上六字 然後加上包邊」 - six copper ribs and a copper rim
         dome_frame(grid, org, parts)
     json.dump(dict(cell=cell, scene=scene, origin=org.tolist(), shape=list(grid.shape),
@@ -573,14 +573,23 @@ def columns(grid, org, parts, name, rmax=2.0):
     Y0, Y1 = min(f[2] for f in cols), max(f[3] for f in cols)   # one colonnade: its columns share base and capital
     for c, r, y0, y1, nb in cols:
         y0, y1 = Y0, Y1
-        for x in range(int(c[0] - r - 1), int(c[0] + r + 2)):
-            for z in range(int(c[1] - r - 1), int(c[1] + r + 2)):
-                if np.hypot(x + 0.5 - c[0], z + 0.5 - c[1]) > r + 0.2:
-                    continue
+        # a shaft 2-3 m across is a plus of 5 blocks round its block (the coordinator: a square section
+        # reads wrong); the rest of the 2 m round it is cleared, so a 4x3 lump or two shafts run together go
+        cx, cz = int(np.floor(c[0])), int(np.floor(c[1]))
+        ci, ck = cx - org[0], cz - org[2]
+        open_ = [y for y in range(y0, y1 + 1)   # bands where the column stands free: base, capital and the ring they carry stay
+                 if (grid[max(ci - 3, 0):ci + 4, y - org[1], max(ck - 3, 0):ck + 4] > 0).mean() < 0.4]
+        for x in range(cx - 2, cx + 3):
+            for z in range(cz - 2, cz + 3):
                 i, k = x - org[0], z - org[2]
-                if 0 <= i < grid.shape[0] and 0 <= k < grid.shape[2]:
-                    col = grid[i, max(y0 - org[1], 0):y1 + 1 - org[1], k]
+                if not (0 <= i < grid.shape[0] and 0 <= k < grid.shape[2]):
+                    continue
+                col = grid[i, max(y0 - org[1], 0):y1 + 1 - org[1], k]
+                if abs(x - cx) + abs(z - cz) <= (1 if r < 1.6 else 2):
                     col[col == 0] = 2
+                elif np.hypot(x + 0.5 - c[0], z + 0.5 - c[1]) <= 2.0:
+                    for y in open_:
+                        grid[i, y - org[1], k] = 0
         done.append((round(float(c[0]), 1), round(float(c[1]), 1), round(float(r), 2), y0, y1))
     return done
 
