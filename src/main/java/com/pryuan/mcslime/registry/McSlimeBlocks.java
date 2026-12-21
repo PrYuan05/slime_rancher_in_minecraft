@@ -1086,5 +1086,16 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGrateBlock> LABYRINTH_SKY_COPPER_GRATE =
             BLOCKS.registerBlock("labyrinth_sky_copper_grate", com.pryuan.mcslime.block.LabyrinthCopperGrateBlock::new);
 
+    // --- round-pipes-3d 2026-12-21: Grey Labyrinth true 3D round pipes (1x1 thin, 3x3 med & 5x5 hollow large)
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeThinBlock> LABYRINTH_PIPE_THIN = BLOCKS.registerBlock("labyrinth_pipe_thin",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeThinBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeMedBlock> LABYRINTH_PIPE_MED = BLOCKS.registerBlock("labyrinth_pipe_med",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeMedBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeLargeBlock> LABYRINTH_PIPE_LARGE = BLOCKS.registerBlock("labyrinth_pipe_large",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+
     private McSlimeBlocks() {}
 }
