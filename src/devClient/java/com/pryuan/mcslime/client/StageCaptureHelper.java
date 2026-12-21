@@ -15355,7 +15355,7 @@ public final class StageCaptureHelper {
     // MCSLIME_CAPTURE_STAGE=steel_copper
     private static final int STC_STEP = 160;
     private static final String[] STC_NAMES = {"steel_wall", "steel_wall_far", "copper_wall", "copper_floor", "bands_on_pale",
-            "brass_wall", "gilded_wall", "bronze_wall", "three_walls"};
+            "brass_wall", "gilded_wall", "bronze_wall", "three_walls", "smooth_wall"};
     private static BlockPos stcSpot;
 
     private static void tickStageSteelCopper(Minecraft mc, IntegratedServer server, int t) {
@@ -15386,6 +15386,8 @@ public final class StageCaptureHelper {
                     com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRONZE.get().defaultBlockState()};
             for (int w = 0; w < 3; w++) for (int dx = -15 + 11 * w; dx <= -6 + 11 * w; dx++) for (int dy = 1; dy <= 8; dy++)
                 level.setBlock(g.offset(dx, dy, -18), backs[w], 2);
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            for (int dz = -2; dz <= 13; dz++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(16, dy, dz), smooth, 2);   // the Sky's smooth stone
             for (int dx = -15; dx <= -2; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), steel, 2);   // a steel wall
             for (int dx = 2; dx <= 15; dx++) for (int dy = 1; dy <= 8; dy++) level.setBlock(g.offset(dx, dy, -8), copper, 2);   // a copper wall
             for (int dx = 2; dx <= 13; dx++) for (int dz = 2; dz <= 11; dz++) level.setBlock(g.offset(dx, 0, dz), copper, 2);   // a copper floor
@@ -15410,6 +15412,7 @@ public final class StageCaptureHelper {
                 case 4 -> rfrAim(server, x - 9.0, y + 3.0, z + 14.0, x - 9.0, y + 3.5, z + 8.0);
                 case 5, 6, 7 -> rfrAim(server, x - 10.5 + 11 * (i - 5), y + 3.5, z - 11.5, x - 10.5 + 11 * (i - 5), y + 4.0, z - 18.0);
                 case 8 -> rfrAim(server, x, y + 7.0, z - 9.5, x, y + 3.0, z - 18.0);
+                case 9 -> rfrAim(server, x + 8.0, y + 3.5, z + 5.5, x + 16.0, y + 4.0, z + 5.5);
                 default -> { }
             }
         }

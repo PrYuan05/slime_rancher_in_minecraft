@@ -281,6 +281,31 @@ def bronze():
     return img
 
 
+def sky_smooth():
+    """The Sky's smooth stone: large slabs 4 x 2 blocks, staggered, with only faint seams and gentle tone shifts
+    (no speckle). User 2026-12-21: 「smooth石也要有連接」."""
+    P = {k: hexc(v) for k, v in dict(hl='#f0d2d2', hi='#e7c9ce', a='#dec0c9', b='#d5b7c4', c='#ccaebd',
+                                      seam='#bfa2b3').items()}
+    wr = wear(91)
+    img = Image.new('RGB', (N, N))
+    px = img.load()
+    W, H = 64, 32
+    for y in range(N):
+        for x in range(N):
+            row = y // H
+            sx = (x + 32 * (row % 2)) % N
+            lx, ly = sx % W, y % H
+            col = tone(7, (row, sx // W), [(P['b'], 0.45), (P['a'], 0.35), (P['c'], 0.2)])
+            if wr[y][x] > 0.8:
+                col = {P['c']: P['b'], P['b']: P['a'], P['a']: P['hi']}[col]   # soft lighter clouds, one step
+            if ly == H - 1 or lx == W - 1:
+                col = P['seam']
+            elif ly == 0:
+                col = P['hi'] if col != P['hi'] else P['hl']
+            px[x, y] = col
+    return img
+
+
 def main(out):
     st, cs, ct = steel(), copper_side(), copper_top()
     st.save(out + '/labyrinth_steel_ctm.png')
@@ -290,6 +315,7 @@ def main(out):
     brass().save(out + '/labyrinth_brass_block_ctm.png')
     gilded().save(out + '/gilded_labyrinth_brick_ctm.png')
     bronze().save(out + '/labyrinth_bronze_ctm.png')
+    sky_smooth().save(out + '/labyrinth_sky_smooth_ctm.png')
     st.crop((16, 16, 32, 32)).save(out + '/labyrinth_steel.png')
     cs.crop((16, 0, 32, 16)).save(out + '/labyrinth_sky_copper_band.png')
     ct.crop((16, 16, 32, 32)).save(out + '/labyrinth_sky_copper_band_top.png')
