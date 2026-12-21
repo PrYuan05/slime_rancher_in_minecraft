@@ -62,7 +62,11 @@ TS = T(-1292.1, 0, -449.7)
 # x0 x1 z0 z1 y0 y1), and the area's name in the mechanism table
 AREAS = {
     'sky': dict(scenes=[('zoneLabyrinthHub', TA), ('zoneLabyrinthHub_B', TB), ('zoneLabyrinthHub_C', TB), ('zoneLabyrinthHub_Vista', TB)],
-                sr2=(1378, 73, -1059), mod=(0, 81, 20), box=(-120, 140, -110, 140, 34, 200), mech='Impossible Sky (Hub)'),
+                sr2=(1378, 73, -1059), mod=(0, 81, 20), box=(-120, 140, -110, 140, 34, 200), mech='Impossible Sky (Hub)',
+                # SR2's ways out to the other zones (Waterworks, Lava, Terrarium, Dreamland x2, the switch room), mod frame
+                exits=[('exit_water', -68, 52, 102), ('exit_lava', 101, 40, 33), ('exit_terrarium', 137, 82, -74),
+                       ('exit_dream', -140, 82, 7), ('exit_dream_north', -85, 82, -58), ('exit_switchroom', 29, 117, -24)],
+                root=(0, 82, 20)),
     'water': dict(scenes=[('zoneLabStrandEntrance', TS), ('zoneLabStrandEntranceMain_B', TB)],
                   sr2=(1192, 74, -1403), mod=(-140, 80, 270), box=(-300, 20, 140, 400, 34, 200), mech='Waterworks'),
     'lava': dict(scenes=[('zoneLabValleyEntrance', TA), ('zoneLabValleyEntrance_B', TB)],
@@ -98,12 +102,14 @@ def game_to_mod(x, y, z):
 
 
 # ---------------------------------------------------------------- mesh classes
+# v4: SR2 keeps real walls in groups named Colliders (towerColliders), the switch room's outside in hubswitch_exterior
+# and the big windmill as visible meshes: none of those is skipped by its name any more.
 # LOD01 stays: many instances (labyBuildingCylinder_Base, labyBlock_Arch_A_01...) have no LOD0 mesh, only LOD01/02
-SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|FX|Decal|Particle|Audio|Trigger|Occlusion|Debug|Gadget|Fog'
+SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collision|Proxy|FX|Decal|Particle|Audio|Trigger|Occlusion|Debug|Gadget|Fog'
                   r'|Shadow Caster|Light(?!house)|Glow|Sky ?Box|God ?Ray|Beam|Portal|Card|Hologram|Projector|Water ?Gate'
                   r'|mushroom|shroom|coral|kelp|weed|reed|SpawnJoint'
-                  r'|petal|bloom|hive|ResourceNode|^node|Spawner|gordo|slime|plort|switch|statue|bell|collector|stabiliz'
-                  r'|harmon|pedestal|emitter|receiver|geyser|windmill|crate|barrel|sign\d|lamp|lantern|torch|chain|rope|banner'
+                  r'|petal|bloom|hive|ResourceNode|^node|Spawner|gordo|slime|plort|(?<!hub)switch|statue|bell|collector|stabiliz'
+                  r'|harmon|pedestal|emitter|receiver|geyser|crate|barrel|sign\d|lamp|lantern|torch|chain|rope|banner'
                   r'|flag|cart|bench|table|chair|locker|battery|cannister|wiring|wire|gauge|valve|teleterminal|shower|exchange'
                   r'|prismacore|core ?shell|core ?shield|tarr|sludge|meteor|label|text|arrow|marker|icon'
                   r'|labyrinthDoor_(?!frame)|labyDoor(?!.*frame)|BigDoors|DoorBlocker|LabHubDoor|HubMainPathDoors|caveDoor'
@@ -621,6 +627,177 @@ for i, p_ in enumerate(points):   # names are unique in the model (the layout ke
         seenp[p_[0]] += 1
         points[i] = (f"{p_[0]}#{seenp[p_[0]]}",) + tuple(p_[1:])
 
+# ---------------------------------------------------------------- the network (full rebuild, user 12-21 「全拆，照 SR2 重排」)
+# SR2's Hub is crossed by geysers, launchers and jumps; ours is walked. From the walkable piece at the area's root, every
+# piece holding NET_MIN Main Nav floors, and the pieces at each exit and mechanism, are joined by 3-wide walkways
+# (BRICK, so paved on top; never steeper than 1 up per block across; 3 clear over them, cut through the stone if need be),
+# nearest first. The exits are exported as points (exit_*), each on the network.
+from scipy.spatial import cKDTree
+NET_MIN = int(os.environ.get('SR2_NET_MIN', '150'))
+net_report = {'walkways': [], 'unreached': []}
+
+
+def standable_of(gr):
+    so = gr != AIR
+    st = np.zeros_like(so)
+    st[:, 1:-2, :] = so[:, :-3, :] & ~so[:, 1:-2, :] & ~so[:, 2:-1, :] & ~np.isin(gr[:, :-3, :], list(FLUID))
+    return st
+
+
+def walk_labels(st):
+    k = np.zeros((3, 3, 3), bool)
+    for dy in range(3):
+        k[0, dy, 1] = k[2, dy, 1] = k[1, dy, 0] = k[1, dy, 2] = True
+    k[1, 1, 1] = True
+    return ndimage.label(st, k)
+
+
+def lay_walkway(a, b):
+    """Feet a -> feet b (grid indices): a 3-wide deck under the feet, 3 clear over it, height eased along the way."""
+    (ax, ay, az), (bx, by, bz) = a, b
+    n = max(abs(bx - ax), abs(bz - az), 1)
+    for i in range(n + 1):
+        t = i / n
+        x, z = int(round(ax + (bx - ax) * t)), int(round(az + (bz - az) * t))
+        y = int(round(ay + (by - ay) * t))
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                xx, zz = x + dx, z + dz
+                if not (0 <= xx < NX and 0 <= zz < NZ and 1 <= y < NY - 4):
+                    continue
+                if grid[xx, y - 1, zz] in (AIR, WATER, LAVA) or grid[xx, y - 1, zz] in THIN:
+                    grid[xx, y - 1, zz] = BRICK
+                for h in range(0, 3):
+                    if grid[xx, y + h, zz] != FLOOR:
+                        grid[xx, y + h, zz] = AIR
+
+
+if CFG.get('root'):
+    targets = [('root',) + tuple(CFG['root'])] + [tuple(e) for e in CFG.get('exits', [])]
+    targets += [(pn, px, py, pz) for pn, px, py, pz, fc, cat, cell in points if cat != 'veg']
+    st = standable_of(grid)
+    lab_w, nw = walk_labels(st)
+    navst = np.zeros_like(st)
+    navst[:, 1:, :] = navtop[:, :-1, :]
+    navcount = np.bincount(lab_w[navst & st], minlength=nw + 1)
+    pts_all = np.argwhere(st)
+    lab_pts = lab_w[tuple(pts_all.T)]
+    tree_all = cKDTree(pts_all * [1, 2, 1])
+
+    def comp_near(x, y, z, r=6):
+        d, i = tree_all.query([(x - BX0), (y - BY0) * 2, (z - BZ0)], distance_upper_bound=r)
+        return 0 if not np.isfinite(d) else int(lab_pts[i])
+    root = comp_near(*CFG['root'], r=20)
+    want = set(np.nonzero(navcount >= NET_MIN)[0].tolist())
+    for t in targets:
+        c = comp_near(*t[1:])
+        if c:
+            want.add(c)
+    want.discard(0)
+    want.discard(root)
+    order = np.argsort(lab_pts, kind='stable')
+    starts_ = np.searchsorted(lab_pts[order], np.arange(nw + 2))
+
+    def comp_pts(c):
+        return pts_all[order[starts_[c]:starts_[c + 1]]]
+    samples = {}
+    for c in want:
+        T = comp_pts(c)
+        if len(T) > 400:
+            T = T[np.random.default_rng(c).choice(len(T), 400, replace=False)]
+        samples[c] = T
+    C = comp_pts(root) if root else np.zeros((0, 3), int)
+    while root and want:
+        treeC = cKDTree(C * [1, 2, 1])
+        best = None
+        for c in want:
+            T = samples[c]
+            d, i = treeC.query(T * [1, 2, 1], k=6)
+            Q = C[np.minimum(i, len(C) - 1)]                      # (n, k, 3)
+            dxz = np.maximum(np.abs(Q[..., 0] - T[:, None, 0]), np.abs(Q[..., 2] - T[:, None, 2]))
+            ok = np.isfinite(d) & (np.abs(Q[..., 1] - T[:, None, 1]) <= dxz)
+            if not ok.any():
+                continue
+            dm = np.where(ok, d, np.inf)
+            j, k = np.unravel_index(np.argmin(dm), dm.shape)
+            if best is None or dm[j, k] < best[0]:
+                best = (dm[j, k], tuple(int(v) for v in Q[j, k]), tuple(int(v) for v in T[j]), c)
+        if best is None or best[0] > 260:
+            break
+        lay_walkway(best[1], best[2])
+        net_report['walkways'].append([[best[1][0] + BX0, best[1][1] + BY0, best[1][2] + BZ0], [best[2][0] + BX0, best[2][1] + BY0, best[2][2] + BZ0]])
+        line = np.array([[int(round(best[1][q] + (best[2][q] - best[1][q]) * t)) for q in range(3)] for t in np.linspace(0, 1, 40)])
+        C = np.concatenate([C, comp_pts(best[3]), line])
+        want.discard(best[3])
+    net_report['unreached'] = sorted(int(c) for c in want)
+
+    # second pass, by LabyrinthLayoutTest.walk's own rules (step up 1 with room over the head, drop up to 3 past a
+    # clear edge): every target the plaza still cannot walk to gets a walkway from the nearest place it can
+    def strict_walk(start):
+        so = grid != AIR
+        sta = standable_of(grid)
+        seen = {start}
+        dq = collections.deque([start])
+        while dq:
+            x, y, z = dq.popleft()
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx_, nz_ = x + dx, z + dz
+                if not (0 <= nx_ < NX and 0 <= nz_ < NZ):
+                    continue
+                for dy in (0, 1, -1, -2, -3):
+                    ny_ = y + dy
+                    if not (1 <= ny_ < NY - 2):
+                        continue
+                    if dy == 1 and so[x, y + 2, z]:
+                        continue
+                    if dy < 0 and (so[nx_, y, nz_] or so[nx_, y + 1, nz_]):
+                        continue
+                    if sta[nx_, ny_, nz_]:
+                        if (nx_, ny_, nz_) not in seen:
+                            seen.add((nx_, ny_, nz_))
+                            dq.append((nx_, ny_, nz_))
+                        break
+        return seen, sta
+
+    rt = np.array(CFG['root']) - [BX0, BY0, BZ0]
+    sta = standable_of(grid)
+    P_ = np.argwhere(sta)
+    start = tuple(int(v) for v in P_[np.argmin(np.abs(P_ - rt).sum(1))])
+    pending = [np.array(t[1:]) - [BX0, BY0, BZ0] for t in targets]
+    for rnd in range(len(pending) + 1):
+        reach, sta = strict_walk(start)
+        R = np.array(sorted(reach))
+        treeR = cKDTree(R * [1, 2, 1])
+        left = []
+        for t in pending:
+            d, _ = treeR.query(t * [1, 2, 1])
+            if d > 7:
+                left.append(t)
+        pending = left
+        if not pending:
+            break
+        t = pending[0]
+        P_ = np.argwhere(sta)
+        near = P_[np.abs(P_ - t).max(1) <= 6]
+        if not len(near):
+            pending = pending[1:]
+            continue
+        f = near[np.argmin(np.abs(near - t).sum(1))]
+        d, i = treeR.query(f * [1, 2, 1], k=40)
+        Q = R[np.minimum(i, len(R) - 1)]
+        dxz = np.maximum(np.abs(Q[:, 0] - f[0]), np.abs(Q[:, 2] - f[2]))
+        ok = np.abs(Q[:, 1] - f[1]) <= dxz
+        if not ok.any():
+            pending = pending[1:] + [t] if rnd < len(targets) else pending[1:]
+            continue
+        q = Q[np.nonzero(ok)[0][0]]
+        lay_walkway(tuple(int(v) for v in q), tuple(int(v) for v in f))
+        net_report['walkways'].append([[int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0], [int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0]])
+    net_report['strict_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
+    for name, x, y, z in CFG.get('exits', []):
+        points.append((name, int(x), int(y), int(z), -1, 'exit', ''))
+    print('network:', len(net_report['walkways']), 'walkways; unreached pieces', len(net_report['unreached']))
+
 # ---------------------------------------------------------------- walk check (LabyrinthLayoutTest.walk's rules)
 solid = grid != AIR
 standable = np.zeros_like(solid)
@@ -637,7 +814,7 @@ report = {'area': AREA, 'box': CFG['box'], 'anchor': {'sr2': CFG['sr2'], 'mod': 
           'cells': cells.most_common(),
           'built_names': {CLASS_NAMES[c]: n.most_common(40) for c, n in names.items()},
           'built_materials': {CLASS_NAMES[c]: n.most_common(40) for c, n in mat_names.items()},
-          'smoothing': smooth_report, 'plants': dict(veg_report),
+          'smoothing': smooth_report, 'plants': dict(veg_report), 'network': net_report,
           'plant_names': {k: v.most_common(30) for k, v in veg_names.items()}}
 comps = []
 if navstand.any():
