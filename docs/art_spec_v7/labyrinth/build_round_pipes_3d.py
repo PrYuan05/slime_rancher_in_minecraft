@@ -1,23 +1,39 @@
-"""Grey Labyrinth true 3D round pipes: mcslime:labyrinth_pipe_thin (1-block 16-gon) and
-mcslime:labyrinth_pipe_large (4x4 hollow 16-gon shell, 12 outer blocks).
+"""Grey Labyrinth true 3D round pipes:
+  - mcslime:labyrinth_pipe_thin  (1x1 16-gon, 14px barrel / 16px ring; straight + horizontal/vertical 45-deg slopes)
+  - mcslime:labyrinth_pipe_med   (3x3 hollow 16-gon shell, 8 outer blocks, 44px barrel / 47px ring)
+  - mcslime:labyrinth_pipe_large (5x5 hollow 16-gon shell, 16 outer blocks, 76px barrel / 80px ring)
+
+Texture palette strictly matches the mod's existing labyrinth pipes:
+  - Body (labyrinth_pipe.png):                #2a2738 #3c3d52 #4e4c65 #615c78 #756d8b #897f9e
+  - Flange (labyrinth_pipe_trough_side_collar.png): #7a3b27 #8f5233 #a36c41 #b78552 #cca066 #e0bc7b
 
 Conventions (matching build_moon_ring.py and CoplanarFacesTest.java):
   - Canonical model space: pipe axis runs along Z (x, y are cross-section axes).
-    Blockstate rotations:
+    Blockstate rotations for straight pipes:
       axis=z -> no rotation          (dx, dy, dz) = (du, dv, 0)
       axis=x -> y = 90               (dx, dy, dz) = (0, dv, du)
       axis=y -> x = 270              (dx, dy, dz) = (du, 0, dv)
   - 16-gon segments are bars turned 0 / 22.5 / 45 / -22.5 degrees (valid MC block model rotations).
+  - Thin 45-degree diagonal/slope models use stacked horizontal slabs approximating a round cross-section,
+    all sharing a single 45-degree rotation around Y (horiz diag) or X (vertical slope), so MC's single-axis
+    element rotation constraint is satisfied while keeping a smooth round silhouette.
   - Adjacent faces never share a plane with an overlapping face (stagger >= 0.05 px > 0.01 px PLANE_EPS).
   - Shared 64x64 texture (1 UV unit = 4 texels = 4 model px -> exact 1:1 texel density, 16 texel/block).
     UVs snapped to 0.25 (1 texel) so inspect_model_uv.py reports 0 problems.
 
-labyrinth_pipe_large part layout (4x4 cross-section in (du, dv)):
-    dv=3:  [ 9] [ 8] [ 7] [ 6]
-    dv=2:  [10]  .    .   [ 5]
-    dv=1:  [11]  .    .   [ 4]
-    dv=0:  [ 0] [ 1] [ 2] [ 3]
-           du=0 du=1 du=2 du=3
+labyrinth_pipe_med part layout (3x3 cross-section in (du, dv)):
+    dv=2:  [ 6] [ 5] [ 4]
+    dv=1:  [ 7]  .   [ 3]
+    dv=0:  [ 0] [ 1] [ 2]
+           du=0 du=1 du=2
+
+labyrinth_pipe_large part layout (5x5 cross-section in (du, dv)):
+    dv=4:  [12] [11] [10] [ 9] [ 8]
+    dv=3:  [13]  .    .    .   [ 7]
+    dv=2:  [14]  .    .    .   [ 6]
+    dv=1:  [15]  .    .    .   [ 5]
+    dv=0:  [ 0] [ 1] [ 2] [ 3] [ 4]
+           du=0 du=1 du=2 du=3 du=4
 
 Usage:
     python -I docs/art_spec_v7/labyrinth/build_round_pipes_3d.py
@@ -37,24 +53,39 @@ ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'mcslime')
 TEX_NAME = 'labyrinth_round_pipe'
 TEX_REF = 'mcslime:block/' + TEX_NAME
 
-# 12 outer blocks of the 4x4 ring (du, dv), matching LabyrinthPipeLargeBlock.OFFSETS
-LARGE_PARTS = [
-    (0, 0), (1, 0), (2, 0), (3, 0),
-    (3, 1), (3, 2),
-    (3, 3), (2, 3), (1, 3), (0, 3),
-    (0, 2), (0, 1),
+# 8 outer blocks of the 3x3 ring (du, dv), matching LabyrinthPipeMedBlock.OFFSETS
+MED_PARTS = [
+    (0, 0), (1, 0), (2, 0),
+    (2, 1),
+    (2, 2), (1, 2), (0, 2),
+    (0, 1),
 ]
 
-# Thin pipe radii (model px, 16 px = 1 block)
-THIN_R_BARREL = 7.0       # diameter 14 px (within 12..14 px)
-THIN_R_RING = 8.0         # diameter 16 px (+1.0 px proud)
+# 16 outer blocks of the 5x5 ring (du, dv), matching LabyrinthPipeLargeBlock.OFFSETS
+LARGE_PARTS = [
+    (0, 0), (1, 0), (2, 0), (3, 0), (4, 0),
+    (4, 1), (4, 2), (4, 3),
+    (4, 4), (3, 4), (2, 4), (1, 4), (0, 4),
+    (0, 3), (0, 2), (0, 1),
+]
 
-# Large 4x4 pipe radii (model px, slice center at (32, 32))
-LARGE_CX, LARGE_CY = 32.0, 32.0
-LARGE_R_OUT = 31.0        # outer diameter 62 px (~3.875 blocks)
-LARGE_R_IN = 26.0         # inner diameter 52 px (~3.25 blocks), 5 px wall
-LARGE_R_RING_OUT = 32.5   # flange outer diameter 65 px (+1.5 px proud)
-LARGE_R_RING_IN = 29.5    # 3 px thick flange, overlaps barrel by 1.5 px
+# Thin 1x1 pipe radii (model px, 16 px = 1 block)
+THIN_R_BARREL = 7.0       # diameter 14 px (0.875 blocks)
+THIN_R_RING = 8.0         # diameter 16 px (1.0 block, +1.0 px proud)
+
+# Med 3x3 pipe radii (model px, slice center at (24, 24))
+MED_CX, MED_CY = 24.0, 24.0
+MED_R_OUT = 22.0          # outer diameter 44 px (2.75 blocks)
+MED_R_IN = 17.0           # inner diameter 34 px (2.125 blocks), 5 px wall, 1x1 hollow open
+MED_R_RING_OUT = 23.5     # flange outer diameter 47 px (2.94 blocks, +1.5 px proud)
+MED_R_RING_IN = 20.5      # 3 px thick flange, overlaps barrel by 1.5 px
+
+# Large 5x5 pipe radii (model px, slice center at (40, 40))
+LARGE_CX, LARGE_CY = 40.0, 40.0
+LARGE_R_OUT = 38.0        # outer diameter 76 px (4.75 blocks)
+LARGE_R_IN = 32.0         # inner diameter 64 px (4.0 blocks), 6 px wall, 3x3 hollow open
+LARGE_R_RING_OUT = 40.0   # flange outer diameter 80 px (5.0 blocks, +2.0 px proud)
+LARGE_R_RING_IN = 36.5    # 3.5 px thick flange, overlaps barrel by 1.5 px
 
 FACE_AXES = {
     'north': (0, 1, 2, 0),
@@ -88,17 +119,17 @@ class Box:
 
 def uv_for_face(box, face, seed):
     """Whole-texel UV on 64x64 texture (1 UV unit = 4 px), snapped to integer texels.
-    Steel uses y=0..47 (v=0..12); bronze uses y=48..63 (v=12..16)."""
+    Indigo pipe body uses y=0..43 (v=0..11); warm brass flange uses y=44..63 (v=11..16)."""
     u_ax, v_ax, _, _ = FACE_AXES[face]
     w_px = abs(box.to[u_ax] - box.frm[u_ax])
     h_px = abs(box.to[v_ax] - box.frm[v_ax])
     tw = max(1, round(w_px))
     th = max(1, round(h_px))
     rng = random.Random(seed)
-    if box.mat == 'steel':
-        max_w, v_min, v_max = 64, 0, 48
+    if box.mat == 'body':
+        max_w, v_min, v_max = 64, 0, 44
     else:
-        max_w, v_min, v_max = 64, 48, 64
+        max_w, v_min, v_max = 64, 44, 64
     max_h = v_max - v_min
     tw = min(tw, max_w)
     th = min(th, max_h)
@@ -108,10 +139,11 @@ def uv_for_face(box, face, seed):
 
 
 def box_to_element(box, ox, oy, oz, seed):
-    e = {
-        'from': [r4(box.frm[0] - ox), r4(box.frm[1] - oy), r4(box.frm[2] - oz)],
-        'to': [r4(box.to[0] - ox), r4(box.to[1] - oy), r4(box.to[2] - oz)],
-    }
+    lo = [r4(box.frm[0] - ox), r4(box.frm[1] - oy), r4(box.frm[2] - oz)]
+    hi = [r4(box.to[0] - ox), r4(box.to[1] - oy), r4(box.to[2] - oz)]
+    if not all(-16.0 <= v <= 32.0 for v in lo + hi):
+        raise SystemExit(f'Element out of [-16, 32] bounds: {lo}..{hi}')
+    e = {'from': lo, 'to': hi}
     if box.axis is not None and abs(box.angle) > 1e-6:
         e['rotation'] = {
             'angle': box.angle,
@@ -150,14 +182,71 @@ def thin_cylinder_bars(r, z0, z1, mat, stagger=0.05):
 
 
 def build_thin_boxes(ring=False):
-    boxes = thin_cylinder_bars(THIN_R_BARREL, 0.0, 16.0, 'steel', stagger=0.05)
+    boxes = thin_cylinder_bars(THIN_R_BARREL, 0.0, 16.0, 'body', stagger=0.05)
     if ring:
-        boxes += thin_cylinder_bars(THIN_R_RING, 5.5, 10.5, 'bronze', stagger=0.05)
+        boxes += thin_cylinder_bars(THIN_R_RING, 5.5, 10.5, 'brass', stagger=0.05)
     return boxes
 
 
-def large_ring_segments(r_in, r_out, z0, z1, stagger, mat, seg_l_override=None):
-    """16 tangential arc segments around (LARGE_CX, LARGE_CY) along Z.
+def thin_angled_slabs(r, z0, z1, mat, rot_axis, rot_angle, y_offset=0.0, stagger=0.05):
+    """Round cross-section approximated by 7 stacked horizontal slabs (integer px heights for clean UVs),
+    all tilted by a single 45-deg rotation around rot_axis ('y' for horiz diag, 'x' for vert slope)."""
+    # Heights sum to 14 px (r=7) centered at y=8: [1..2, 2..4, 4..6, 6..10, 10..12, 12..14, 14..15]
+    slices = [
+        ( 1.0,  2.0, 4.0),
+        ( 2.0,  4.0, 5.5),
+        ( 4.0,  6.0, 6.6),
+        ( 6.0, 10.0, 7.0),
+        (10.0, 12.0, 6.6),
+        (12.0, 14.0, 5.5),
+        (14.0, 15.0, 4.0),
+    ]
+    out = []
+    for i, (y0, y1, hw) in enumerate(slices):
+        dz = stagger * (i % 2)
+        out.append(Box(
+            [8.0 - hw, y0, z0 + dz],
+            [8.0 + hw, y1, z1 - dz],
+            mat,
+            axis=rot_axis,
+            angle=rot_angle,
+            origin=[8.0, 8.0, 8.0],
+        ))
+    return out
+
+
+def build_thin_angled_boxes(rot_axis, rot_angle, ring=False):
+    # Bridge corner-to-corner across 1 block: 16 * sqrt(2) = 22.63 px -> z in [-3.32, 19.32]
+    half_len = 8.0 * math.sqrt(2.0) + 0.05
+    z0, z1 = 8.0 - half_len, 8.0 + half_len
+    boxes = thin_angled_slabs(THIN_R_BARREL, z0, z1, 'body', rot_axis, rot_angle, stagger=0.05)
+    if ring:
+        # Heights sum to 16 px (r=8), ALL integers, y boundaries {0,3,5,7,9,11,13,16} completely
+        # disjoint from barrel boundaries {1,2,4,6,10,12,14,15} -> 0 coplanar & 0 UV rounding issues!
+        ring_slices = [
+            ( 0.0,  3.0, 5.8),
+            ( 3.0,  5.0, 7.2),
+            ( 5.0,  7.0, 7.9),
+            ( 7.0,  9.0, 8.0),
+            ( 9.0, 11.0, 7.9),
+            (11.0, 13.0, 7.2),
+            (13.0, 16.0, 5.8),
+        ]
+        for i, (y0, y1, hw) in enumerate(ring_slices):
+            dz = 0.05 * (i % 2)
+            boxes.append(Box(
+                [8.0 - hw, y0, 5.5 + dz],
+                [8.0 + hw, y1, 10.5 - dz],
+                'brass',
+                axis=rot_axis,
+                angle=rot_angle,
+                origin=[8.0, 8.0, 8.0],
+            ))
+    return boxes
+
+
+def ring_segments(cx0, cy0, r_in, r_out, z0, z1, stagger, mat, seg_l_override=None):
+    """16 tangential arc segments around (cx0, cy0) along Z.
     Alternating Z offsets prevent adjacent segments from sharing north/south planes."""
     rm = (r_in + r_out) / 2.0
     thick = r_out - r_in
@@ -165,8 +254,8 @@ def large_ring_segments(r_in, r_out, z0, z1, stagger, mat, seg_l_override=None):
     out = []
     for k in range(16):
         th = 22.5 * k  # degrees from top (+Y) clockwise toward +X
-        cx = LARGE_CX + rm * math.sin(math.radians(th))
-        cy = LARGE_CY + rm * math.cos(math.radians(th))
+        cx = cx0 + rm * math.sin(math.radians(th))
+        cy = cy0 + rm * math.cos(math.radians(th))
         dz = 0.0 if (k % 2 == 0) else stagger
         za, zb = z0 + dz, z1 - dz
         # Keep model rotation strictly within [-45, +45]
@@ -183,33 +272,47 @@ def large_ring_segments(r_in, r_out, z0, z1, stagger, mat, seg_l_override=None):
     return out
 
 
-def assign_large_part(cx, cy):
+def assign_part(cx, cy, grid_n, part_list):
     """Assign a segment to the outer ring block (du, dv) containing its center."""
-    du = max(0, min(3, int(cx // 16.0)))
-    dv = max(0, min(3, int(cy // 16.0)))
-    # If a segment center ever lands inside the 2x2 hollow, snap to nearest outer ring block
-    if (du, dv) not in LARGE_PARTS:
-        du, dv = min(LARGE_PARTS, key=lambda p: (cx - (p[0] * 16 + 8)) ** 2 + (cy - (p[1] * 16 + 8)) ** 2)
-    return LARGE_PARTS.index((du, dv))
+    du = max(0, min(grid_n - 1, int(cx // 16.0)))
+    dv = max(0, min(grid_n - 1, int(cy // 16.0)))
+    if (du, dv) not in part_list:
+        du, dv = min(part_list, key=lambda p: (cx - (p[0] * 16 + 8)) ** 2 + (cy - (p[1] * 16 + 8)) ** 2)
+    return part_list.index((du, dv))
 
 
-def build_large_parts(ring=False):
-    parts = [[] for _ in LARGE_PARTS]
-    segs = large_ring_segments(LARGE_R_IN, LARGE_R_OUT, 0.0, 16.0, 0.05, 'steel', seg_l_override=13.0)
+def build_shell_parts(grid_n, part_list, cx0, cy0, r_in, r_out, r_ring_in, r_ring_out, barrel_l, ring_l, ring=False):
+    parts = [[] for _ in part_list]
+    segs = ring_segments(cx0, cy0, r_in, r_out, 0.0, 16.0, 0.05, 'body', seg_l_override=barrel_l)
     if ring:
-        # Wider chord (14.0 vs 13.0) prevents bronze flange side faces from sharing planes with steel barrel sides
-        segs += large_ring_segments(LARGE_R_RING_IN, LARGE_R_RING_OUT, 4.5, 11.5, 0.5, 'bronze', seg_l_override=14.0)
+        # Wider chord prevents brass flange side faces from sharing planes with body barrel sides
+        segs += ring_segments(cx0, cy0, r_ring_in, r_ring_out, 4.5, 11.5, 0.5, 'brass', seg_l_override=ring_l)
     for cx, cy, box in segs:
-        p = assign_large_part(cx, cy)
-        du, dv = LARGE_PARTS[p]
+        p = assign_part(cx, cy, grid_n, part_list)
+        du, dv = part_list[p]
         ox, oy = 16.0 * du, 16.0 * dv
-        # Check Minecraft [-16, 32] element bounds
         lo = [box.frm[0] - ox, box.frm[1] - oy, box.frm[2]]
         hi = [box.to[0] - ox, box.to[1] - oy, box.to[2]]
         if not all(-16.0 <= v <= 32.0 for v in lo + hi):
-            raise SystemExit(f'Segment out of [-16, 32] bounds in part {p} {(du, dv)}: {lo}..{hi}')
+            raise SystemExit(f'Segment out of [-16, 32] bounds in {grid_n}x{grid_n} part {p} {(du, dv)}: {lo}..{hi}')
         parts[p].append(box)
     return parts
+
+
+def build_med_parts(ring=False):
+    return build_shell_parts(
+        3, MED_PARTS, MED_CX, MED_CY,
+        MED_R_IN, MED_R_OUT, MED_R_RING_IN, MED_R_RING_OUT,
+        barrel_l=9.0, ring_l=10.0, ring=ring,
+    )
+
+
+def build_large_parts(ring=False):
+    return build_shell_parts(
+        5, LARGE_PARTS, LARGE_CX, LARGE_CY,
+        LARGE_R_IN, LARGE_R_OUT, LARGE_R_RING_IN, LARGE_R_RING_OUT,
+        barrel_l=16.0, ring_l=17.0, ring=ring,
+    )
 
 
 def make_model(elements, extra=None):
@@ -236,9 +339,7 @@ def make_item_model_from_boxes(boxes, scale, cx, cy, cz, y_shift=0.0):
             [cx + (b.origin[0] - cx) * scale, cy + (b.origin[1] - cy) * scale + y_shift, cz + (b.origin[2] - cz) * scale],
             b.skip,
         )
-        e = box_to_element(sb, cx - 8.0, cy - 8.0, cz - 8.0, 900 + i)
-        # Keep the item model UV at 1:1 relative to the scaled box so inspect_model_uv reports 0 problems
-        els.append(e)
+        els.append(box_to_element(sb, cx - 8.0, cy - 8.0, cz - 8.0, 900 + i))
     return make_model(els, {
         'parent': 'minecraft:block/block',
         'display': {
@@ -254,23 +355,25 @@ def hexc(h):
 
 
 def build_texture():
-    """64x64 seamless-friendly brushed cold steel (y=0..47) + warm antique bronze strip (y=48..63).
-    Colors match paint_labyrinth_steel_copper.py (steel & bronze palettes), low-frequency wear + soft horizontal brush."""
-    steel_deep = hexc('#3c4a57')
-    steel_low = hexc('#4a5b66')
-    steel_mid_lo = hexc('#50636c')
-    steel_base = hexc('#556a71')
-    steel_mid = hexc('#5f767b')
-    steel_edge = hexc('#6e878a')
+    """64x64 seamless-friendly texture strictly matching existing Grey Labyrinth pipes:
+      - y=0..47:  cool indigo-purple grey pipe body from labyrinth_pipe.png
+      - y=48..63: warm antique brass flange from labyrinth_pipe_trough_side_collar.png
+    """
+    body_deep = hexc('#2a2738')
+    body_low = hexc('#3c3d52')
+    body_base = hexc('#4e4c65')
+    body_mid = hexc('#615c78')
+    body_hi = hexc('#756d8b')
+    body_edge = hexc('#897f9e')
 
-    brz_hl = hexc('#a98762')
-    brz_hi = hexc('#8e6c52')
-    brz_b2 = hexc('#7c5c4a')
-    brz_base = hexc('#705144')
-    brz_lo = hexc('#5f423c')
-    brz_seam = hexc('#4e3436')
+    brass_seam = hexc('#7a3b27')
+    brass_low = hexc('#8f5233')
+    brass_base = hexc('#a36c41')
+    brass_mid = hexc('#b78552')
+    brass_hi = hexc('#cca066')
+    brass_hl = hexc('#e0bc7b')
 
-    rng = random.Random(20261221)
+    rng = random.Random(20261222)
     N = 64
     cells = 12
     lat = [[rng.random() for _ in range(cells)] for _ in range(cells)]
@@ -293,63 +396,71 @@ def build_texture():
         for x in range(N):
             n = 0.6 * sample(lat, cells, x, y) + 0.4 * sample(fine, 24, x, y)
 
-            if y < 48:
-                if n < 0.24:
-                    col = steel_low
-                elif n < 0.44:
-                    col = steel_mid_lo
+            if y < 44:
+                # Distribution matches labyrinth_pipe.png (#4e4c65 dominant, #615c78 mid, #3c3d52 low)
+                if n < 0.14:
+                    col = body_deep
+                elif n < 0.30:
+                    col = body_low
                 elif n < 0.64:
-                    col = steel_base
-                elif n < 0.84:
-                    col = steel_mid
+                    col = body_base
+                elif n < 0.86:
+                    col = body_mid
                 else:
-                    col = steel_edge
-                # Subtle horizontal seam every 24 px
-                ly = y % 24
+                    col = body_hi
+                # Subtle horizontal panel seam every 22 px
+                ly = y % 22
                 if ly == 0:
-                    col = steel_edge
-                elif ly == 23:
-                    col = steel_deep
+                    col = body_edge if n > 0.45 else body_hi
+                elif ly == 21:
+                    col = body_deep
                 px[x, y] = col
             else:
-                ly = y - 48
+                ly = y - 44
                 if ly == 0:
-                    col = brz_hl
+                    col = brass_hl
                 elif ly == 1:
-                    col = brz_hi
-                elif ly == 15:
-                    col = brz_seam
-                elif ly == 14:
-                    col = brz_lo
+                    col = brass_hi
+                elif ly == 19:
+                    col = brass_seam
+                elif ly == 18:
+                    col = brass_low
                 else:
-                    col = brz_b2 if n > 0.60 else (brz_lo if n < 0.30 else brz_base)
+                    if n < 0.28:
+                        col = brass_low
+                    elif n < 0.66:
+                        col = brass_base
+                    elif n < 0.88:
+                        col = brass_mid
+                    else:
+                        col = brass_hi
                 px[x, y] = col
 
-    # Horizontal brushed-metal streaks inside steel (short runs, shared tone)
+    # Horizontal brushed-metal streaks inside indigo pipe body
     for _ in range(210):
-        x, y, ln = rng.randrange(N), rng.randrange(1, 47), rng.randint(4, 12)
-        if y % 24 in (0, 23):
+        x, y, ln = rng.randrange(N), rng.randrange(1, 43), rng.randint(4, 12)
+        if y % 22 in (0, 21):
             continue
         up = rng.random() < 0.5
         for d in range(ln):
             q = ((x + d) % N, y)
             c = px[q]
             if up:
-                px[q] = {steel_low: steel_mid_lo, steel_mid_lo: steel_base, steel_base: steel_mid, steel_mid: steel_edge}.get(c, c)
+                px[q] = {body_deep: body_low, body_low: body_base, body_base: body_mid, body_mid: body_hi}.get(c, c)
             else:
-                px[q] = {steel_edge: steel_mid, steel_mid: steel_base, steel_base: steel_mid_lo, steel_mid_lo: steel_low}.get(c, c)
+                px[q] = {body_hi: body_mid, body_mid: body_base, body_base: body_low, body_low: body_deep}.get(c, c)
 
-    # Horizontal brushed streaks inside bronze
-    for _ in range(65):
-        x, y, ln = rng.randrange(N), rng.randrange(50, 62), rng.randint(4, 10)
+    # Horizontal brushed streaks inside warm brass flange
+    for _ in range(70):
+        x, y, ln = rng.randrange(N), rng.randrange(46, 62), rng.randint(4, 10)
         up = rng.random() < 0.5
         for d in range(ln):
             q = ((x + d) % N, y)
             c = px[q]
             if up:
-                px[q] = {brz_lo: brz_base, brz_base: brz_b2}.get(c, c)
+                px[q] = {brass_low: brass_base, brass_base: brass_mid, brass_mid: brass_hi}.get(c, c)
             else:
-                px[q] = {brz_b2: brz_base, brz_base: brz_lo}.get(c, c)
+                px[q] = {brass_hi: brass_mid, brass_mid: brass_base, brass_base: brass_low}.get(c, c)
 
     return img
 
@@ -488,23 +599,29 @@ def write_json(path, data):
         f.write('\n')
 
 
-def verify_all(models_by_name, large_models_plain, large_models_ring):
+def verify_all(models_by_name, med_plain, med_ring, large_plain, large_ring):
     errors = 0
     for name, md in models_by_name.items():
         bad = find_coplanar(collect_faces(md, name))
         if bad:
             print(f'FAIL coplanar single {name}: {len(bad)} e.g. {bad[0]}')
             errors += 1
-    for tag, grp in (('large_assembled_plain', large_models_plain), ('large_assembled_ring', large_models_ring)):
+    assemblies = (
+        ('med_assembled_plain', med_plain, MED_PARTS),
+        ('med_assembled_ring', med_ring, MED_PARTS),
+        ('large_assembled_plain', large_plain, LARGE_PARTS),
+        ('large_assembled_ring', large_ring, LARGE_PARTS),
+    )
+    for tag, grp, plist in assemblies:
         all_faces = []
-        for p, (du, dv) in enumerate(LARGE_PARTS):
+        for p, (du, dv) in enumerate(plist):
             all_faces.extend(collect_faces(grp[p], f'{tag}_p{p}', (du, dv, 0)))
         bad = find_coplanar(all_faces)
         if bad:
             print(f'FAIL coplanar {tag}: {len(bad)} e.g. {bad[0]}')
             errors += 1
         else:
-            print(f'OK coplanar {tag}: 0 overlaps across {len(all_faces)} faces (12 blocks)')
+            print(f'OK coplanar {tag}: 0 overlaps across {len(all_faces)} faces ({len(plist)} blocks)')
     return errors
 
 
@@ -518,37 +635,65 @@ def main():
 
     models_by_name = {}
 
-    # --- 1) labyrinth_pipe_thin ---
+    # --- 1) labyrinth_pipe_thin (straight + horiz 45 deg diag + vert 45 deg slope) ---
     thin_plain_boxes = build_thin_boxes(ring=False)
     thin_ring_boxes = build_thin_boxes(ring=True)
-    thin_plain = make_model([box_to_element(b, 0, 0, 0, 100 + i) for i, b in enumerate(thin_plain_boxes)])
-    thin_ring = make_model([box_to_element(b, 0, 0, 0, 200 + i) for i, b in enumerate(thin_ring_boxes)])
-    thin_item = make_item_model_from_boxes(thin_ring_boxes, 1.0, 8.0, 8.0, 8.0)
+    thin_diag_plain_boxes = build_thin_angled_boxes('y', 45.0, ring=False)
+    thin_diag_ring_boxes = build_thin_angled_boxes('y', 45.0, ring=True)
+    thin_slope_plain_boxes = build_thin_angled_boxes('x', 45.0, ring=False)
+    thin_slope_ring_boxes = build_thin_angled_boxes('x', 45.0, ring=True)
 
-    models_by_name['block/labyrinth_pipe_thin'] = thin_plain
-    models_by_name['block/labyrinth_pipe_thin_ring'] = thin_ring
-    models_by_name['item/labyrinth_pipe_thin'] = thin_item
+    models_by_name['block/labyrinth_pipe_thin'] = make_model([box_to_element(b, 0, 0, 0, 100 + i) for i, b in enumerate(thin_plain_boxes)])
+    models_by_name['block/labyrinth_pipe_thin_ring'] = make_model([box_to_element(b, 0, 0, 0, 200 + i) for i, b in enumerate(thin_ring_boxes)])
+    models_by_name['block/labyrinth_pipe_thin_diag'] = make_model([box_to_element(b, 0, 0, 0, 300 + i) for i, b in enumerate(thin_diag_plain_boxes)])
+    models_by_name['block/labyrinth_pipe_thin_diag_ring'] = make_model([box_to_element(b, 0, 0, 0, 400 + i) for i, b in enumerate(thin_diag_ring_boxes)])
+    models_by_name['block/labyrinth_pipe_thin_slope'] = make_model([box_to_element(b, 0, 0, 0, 500 + i) for i, b in enumerate(thin_slope_plain_boxes)])
+    models_by_name['block/labyrinth_pipe_thin_slope_ring'] = make_model([box_to_element(b, 0, 0, 0, 600 + i) for i, b in enumerate(thin_slope_ring_boxes)])
+    models_by_name['item/labyrinth_pipe_thin'] = make_item_model_from_boxes(thin_ring_boxes, 1.0, 8.0, 8.0, 8.0)
 
-    # --- 2) labyrinth_pipe_large ---
+    # --- 2) labyrinth_pipe_med (3x3 hollow 16-gon, 8 blocks) ---
+    med_plain_boxes = build_med_parts(ring=False)
+    med_ring_boxes = build_med_parts(ring=True)
+    med_models_plain = []
+    med_models_ring = []
+    for p in range(len(MED_PARTS)):
+        du, dv = MED_PARTS[p]
+        mp = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 1000 + p * 30 + i) for i, b in enumerate(med_plain_boxes[p])])
+        mr = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 2000 + p * 30 + i) for i, b in enumerate(med_ring_boxes[p])])
+        med_models_plain.append(mp)
+        med_models_ring.append(mr)
+        models_by_name[f'block/labyrinth_pipe_med_p{p}'] = mp
+        models_by_name[f'block/labyrinth_pipe_med_ring_p{p}'] = mr
+
+    all_med_ring_boxes = [b for grp in med_ring_boxes for b in grp]
+    med_item = make_item_model_from_boxes(all_med_ring_boxes, 0.60, MED_CX, MED_CY, 8.0)
+    med_item['display'] = {
+        'gui': {'rotation': [25, 225, 0], 'translation': [0, 0, 0], 'scale': [0.46, 0.46, 0.46]},
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.28, 0.28, 0.28]},
+        'fixed': {'rotation': [0, 180, 0], 'scale': [0.46, 0.46, 0.46]},
+    }
+    models_by_name['item/labyrinth_pipe_med'] = med_item
+
+    # --- 3) labyrinth_pipe_large (5x5 hollow 16-gon, 16 blocks) ---
     large_plain_boxes = build_large_parts(ring=False)
     large_ring_boxes = build_large_parts(ring=True)
     large_models_plain = []
     large_models_ring = []
     for p in range(len(LARGE_PARTS)):
         du, dv = LARGE_PARTS[p]
-        mp = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 1000 + p * 30 + i) for i, b in enumerate(large_plain_boxes[p])])
-        mr = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 2000 + p * 30 + i) for i, b in enumerate(large_ring_boxes[p])])
+        mp = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 3000 + p * 30 + i) for i, b in enumerate(large_plain_boxes[p])])
+        mr = make_model([box_to_element(b, 16 * du, 16 * dv, 0, 4000 + p * 30 + i) for i, b in enumerate(large_ring_boxes[p])])
         large_models_plain.append(mp)
         large_models_ring.append(mr)
         models_by_name[f'block/labyrinth_pipe_large_p{p}'] = mp
         models_by_name[f'block/labyrinth_pipe_large_ring_p{p}'] = mr
 
     all_large_ring_boxes = [b for grp in large_ring_boxes for b in grp]
-    large_item = make_item_model_from_boxes(all_large_ring_boxes, 0.65, LARGE_CX, LARGE_CY, 8.0)
+    large_item = make_item_model_from_boxes(all_large_ring_boxes, 0.38, LARGE_CX, LARGE_CY, 8.0)
     large_item['display'] = {
-        'gui': {'rotation': [25, 225, 0], 'translation': [0, 0, 0], 'scale': [0.40, 0.40, 0.40]},
+        'gui': {'rotation': [25, 225, 0], 'translation': [0, 0, 0], 'scale': [0.42, 0.42, 0.42]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.24, 0.24, 0.24]},
-        'fixed': {'rotation': [0, 180, 0], 'scale': [0.40, 0.40, 0.40]},
+        'fixed': {'rotation': [0, 180, 0], 'scale': [0.42, 0.42, 0.42]},
     }
     models_by_name['item/labyrinth_pipe_large'] = large_item
 
@@ -560,15 +705,41 @@ def main():
             out_dir = mdir_block if sub == 'block' else mdir_item
             write_json(os.path.join(out_dir, base + '.json'), md)
 
-        # Blockstates
+        # Thin blockstate: axis={x,y,z} x angle={straight,diag,slope_pos,slope_neg} x ring={false,true}
         thin_variants = {}
-        for axis, rot in (('z', {}), ('x', {'y': 90}), ('y', {'x': 270})):
-            for ring in (False, True):
-                v = {'model': 'mcslime:block/labyrinth_pipe_thin_ring' if ring else 'mcslime:block/labyrinth_pipe_thin'}
-                v.update(rot)
-                thin_variants[f'axis={axis},ring={str(ring).lower()}'] = v
+        for axis in ('z', 'x', 'y'):
+            for angle in ('straight', 'diag', 'slope_pos', 'slope_neg'):
+                for ring in (False, True):
+                    suf = '_ring' if ring else ''
+                    if angle == 'straight':
+                        mname = f'mcslime:block/labyrinth_pipe_thin{suf}'
+                        rot = {'z': {}, 'x': {'y': 90}, 'y': {'x': 270}}[axis]
+                    elif angle == 'diag':
+                        mname = f'mcslime:block/labyrinth_pipe_thin_diag{suf}'
+                        rot = {'z': {}, 'x': {'y': 90}, 'y': {}}[axis]
+                    elif angle == 'slope_pos':
+                        mname = f'mcslime:block/labyrinth_pipe_thin_slope{suf}'
+                        rot = {'z': {}, 'x': {'y': 90}, 'y': {}}[axis]
+                    else:  # slope_neg
+                        mname = f'mcslime:block/labyrinth_pipe_thin_slope{suf}'
+                        rot = {'z': {'y': 180}, 'x': {'y': 270}, 'y': {'y': 180}}[axis]
+                    v = {'model': mname}
+                    v.update(rot)
+                    thin_variants[f'angle={angle},axis={axis},ring={str(ring).lower()}'] = v
         write_json(os.path.join(bs_dir, 'labyrinth_pipe_thin.json'), {'variants': thin_variants})
 
+        # Med blockstate (3x3, 8 parts)
+        med_variants = {}
+        for axis, rot in (('z', {}), ('x', {'y': 90}), ('y', {'x': 270})):
+            for p in range(len(MED_PARTS)):
+                for ring in (False, True):
+                    mname = f'mcslime:block/labyrinth_pipe_med_ring_p{p}' if ring else f'mcslime:block/labyrinth_pipe_med_p{p}'
+                    v = {'model': mname}
+                    v.update(rot)
+                    med_variants[f'axis={axis},part={p},ring={str(ring).lower()}'] = v
+        write_json(os.path.join(bs_dir, 'labyrinth_pipe_med.json'), {'variants': med_variants})
+
+        # Large blockstate (5x5, 16 parts)
         large_variants = {}
         for axis, rot in (('z', {}), ('x', {'y': 90}), ('y', {'x': 270})):
             for p in range(len(LARGE_PARTS)):
@@ -580,12 +751,12 @@ def main():
         write_json(os.path.join(bs_dir, 'labyrinth_pipe_large.json'), {'variants': large_variants})
 
         # Item definitions (26.3 items/*.json)
-        for nm in ('labyrinth_pipe_thin', 'labyrinth_pipe_large'):
+        for nm in ('labyrinth_pipe_thin', 'labyrinth_pipe_med', 'labyrinth_pipe_large'):
             write_json(os.path.join(items_dir, nm + '.json'), {'model': {'type': 'minecraft:model', 'model': 'mcslime:item/' + nm}})
 
-        print(f'Wrote {len(models_by_name)} models, 2 blockstates, 2 item defs, and {os.path.relpath(tex_path, ROOT)}')
+        print(f'Wrote {len(models_by_name)} models, 3 blockstates, 3 item defs, and {os.path.relpath(tex_path, ROOT)}')
 
-    errs = verify_all(models_by_name, large_models_plain, large_models_ring)
+    errs = verify_all(models_by_name, med_models_plain, med_models_ring, large_models_plain, large_models_ring)
     if errs:
         print(f'Coplanar check FAILED with {errs} errors.')
         return 1

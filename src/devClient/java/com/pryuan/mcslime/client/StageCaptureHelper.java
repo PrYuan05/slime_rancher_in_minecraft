@@ -69,7 +69,9 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
-                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes, thin & large with flange rings */
+                    || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
+                    || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
+                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -180,7 +182,9 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
-                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes, thin & large with flange rings */
+                    || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
+                    || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
+                    || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
@@ -606,8 +610,12 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
+            tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
+        } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {
+            tickStageSkyCopperGrate(mc, server, t);   // 5x5 round window in smooth stone (MCSLIME_CAPTURE_STAGE=sky_copper_grate)
         } else if ("round_pipes_3d".equals(CAPTURE_STAGE)) {
-            tickStageRoundPipes3d(mc, server, t);   // true 3D round pipes (MCSLIME_CAPTURE_STAGE=round_pipes_3d)
+            tickStageRoundPipes3d(mc, server, t);   // true 3D round pipes: thin/2x2/med/large + 45-deg (MCSLIME_CAPTURE_STAGE=round_pipes_3d)
         } else if ("playtest_1219".equals(CAPTURE_STAGE)) {
             tickStagePlaytest1219(mc, server, t);   // crop poses, irregular wild fields, teleporter sphere (MCSLIME_CAPTURE_STAGE=playtest_1219)
         } else if ("nest_soil".equals(CAPTURE_STAGE)) {
@@ -15498,9 +15506,134 @@ public final class StageCaptureHelper {
         if (local == MRG_STEP - 20) grab(mc, "moon_ring_" + String.format("%02d", i + 1) + "_" + MRG_NAMES[i] + ".png");
     }
 
-    // ---- round-pipes-3d 2026-12-21, MCSLIME_CAPTURE_STAGE=round_pipes_3d: thin & large 3D round pipes side by side
+    // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=wall_gear_ring: Tower B's wall copper gear rings on labyrinth_sky_smooth wall
+    private static final int WGR_STEP = 220;
+    private static final String[] WGR_NAMES = {"front_angled_close", "front_8_blocks", "side_wall_embed", "diagonal_45"};
+    private static BlockPos wgrSpot;
+
+    private static void tickStageWallGearRing(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            wgrSpot = g;
+            var moss = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_TEAL_MOSS.get().defaultBlockState();
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -16; dx <= 16; dx++) for (int dz = -14; dz <= 14; dz++) {
+                BlockPos q = g.offset(dx, 0, dz);
+                level.setBlock(q, moss, 2);
+                for (int dy = 1; dy <= 14; dy++) level.setBlock(q.above(dy), air, 2);
+            }
+            // Straight wall (facing=north): smooth wall sits behind the ring center z+1 (embedded into wall).
+            for (int dx = -10; dx <= 2; dx++) for (int dy = 1; dy <= 11; dy++) level.setBlock(g.offset(dx, dy, 1), smooth, 2);
+            com.pryuan.mcslime.block.LabyrinthWallGearRingBlock.place(level, g.offset(-4, 5, 0), net.minecraft.core.Direction.NORTH, false);
+            // 45-degree diagonal wall (facing=north, diagonal=true): front faces (-1, 0, +1), wall behind at (+1, 0, -1).
+            for (int s = -5; s <= 5; s++) for (int dy = 1; dy <= 11; dy++) {
+                level.setBlock(g.offset(6 + s + 1, dy, s - 1), smooth, 2);
+                level.setBlock(g.offset(6 + s + 2, dy, s - 1), smooth, 2);
+                level.setBlock(g.offset(6 + s + 1, dy, s - 2), smooth, 2);
+            }
+            com.pryuan.mcslime.block.LabyrinthWallGearRingBlock.place(level, g.offset(6, 5, 0), net.minecraft.core.Direction.NORTH, true);
+            McSlimeMod.LOGGER.info("[WallGearRing] straight at {}, diagonal at {}", g.offset(-4, 5, 0), g.offset(6, 5, 0));
+        });
+        if (t < 300) return;
+        int i = (t - 300) / WGR_STEP, local = (t - 300) % WGR_STEP;
+        if (i >= WGR_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = wgrSpot != null ? wgrSpot : new BlockPos(0, 70, 72);
+        double sx = s.getX() - 3.5, sy = s.getY() + 5.5, sz = s.getZ() + 0.5;   // straight ring center
+        double dx = s.getX() + 6.5, dy = s.getY() + 5.5, dz = s.getZ() + 0.5;   // diagonal ring center
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, sx - 2.6, sy + 0.4, sz - 4.2, sx, sy, sz);          // front angled close
+                case 1 -> rfrAim(server, sx, sy, sz - 8.0, sx, sy, sz);                      // 8 blocks straight on
+                case 2 -> rfrAim(server, sx + 5.0, sy + 0.2, sz - 1.2, sx, sy, sz + 0.5);    // side view into wall
+                case 3 -> rfrAim(server, dx - 4.0, dy + 0.4, dz + 4.0, dx, dy, dz);          // 45-degree diagonal front
+                default -> { }
+            }
+        }
+        if (local == WGR_STEP - 20) grab(mc, "wall_gear_ring_" + String.format("%02d", i + 1) + "_" + WGR_NAMES[i] + ".png");
+    }
+
+    // ---- sky copper grate 2026-12-21, MCSLIME_CAPTURE_STAGE=sky_copper_grate: 5x5 round window in sky_smooth tube
+    private static final int SCG_STEP = 220;
+    private static final String[] SCG_NAMES = {"outside_front", "outside_three_quarter", "inside_tube", "inside_close"};
+    private static BlockPos scgSpot;
+
+    private static void tickStageSkyCopperGrate(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            scgSpot = g;
+            var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+            var band = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState();
+            var grate = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_COPPER_GRATE.get().defaultBlockState();
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                for (int dy = 1; dy <= 14; dy++) level.setBlock(g.offset(dx, dy, dz), air, 2);
+            }
+            // Short tube of sky_smooth with a 5x5 round window of labyrinth_sky_copper_grate at dz = 0
+            for (int dx = -4; dx <= 4; dx++) for (int dy = 1; dy <= 9; dy++) {
+                int rx = dx, ry = dy - 5;
+                int dist2 = rx * rx + ry * ry;
+                if (dist2 <= 5) {
+                    level.setBlock(g.offset(dx, dy, 0), grate, 2);
+                } else if (dist2 <= 8) {
+                    level.setBlock(g.offset(dx, dy, 0), band, 2);
+                } else {
+                    level.setBlock(g.offset(dx, dy, 0), smooth, 2);
+                }
+            }
+            // Side walls / floor / ceiling extending behind (+Z) to form a brief tube interior view
+            for (int dz = 1; dz <= 7; dz++) {
+                for (int dx = -4; dx <= 4; dx++) {
+                    level.setBlock(g.offset(dx, 1, dz), smooth, 2);
+                    level.setBlock(g.offset(dx, 9, dz), smooth, 2);
+                }
+                for (int dy = 1; dy <= 9; dy++) {
+                    level.setBlock(g.offset(-4, dy, dz), smooth, 2);
+                    level.setBlock(g.offset(4, dy, dz), smooth, 2);
+                }
+            }
+            McSlimeMod.LOGGER.info("[SkyCopperGrate] 5x5 round window at {}", g.offset(0, 5, 0));
+        });
+        if (t < 300) return;
+        int i = (t - 300) / SCG_STEP, local = (t - 300) % SCG_STEP;
+        if (i >= SCG_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos s = scgSpot != null ? scgSpot : new BlockPos(0, 70, 72);
+        double x = s.getX() + 0.5, y = s.getY() + 5.5, z = s.getZ() + 0.5;
+        if (local == 0 || local == 40) {
+            switch (i) {
+                case 0 -> rfrAim(server, x, y, z - 8.5, x, y, z);
+                case 1 -> rfrAim(server, x - 5.5, y + 1.0, z - 6.5, x, y, z);
+                case 2 -> rfrAim(server, x, y, z + 6.0, x, y, z);
+                case 3 -> rfrAim(server, x, y, z + 3.2, x, y, z);
+                default -> { }
+            }
+        }
+        if (local == SCG_STEP - 20) grab(mc, "sky_copper_grate_" + String.format("%02d", i + 1) + "_" + SCG_NAMES[i] + ".png");
+    }
+
+    // ---- round-pipes-3d 2026-12-21, MCSLIME_CAPTURE_STAGE=round_pipes_3d: thin(1x1), ref(2x2), med(3x3), large(5x5) + 45-deg
     private static final int RP3_STEP = 200;
-    private static final String[] RP3_NAMES = {"three_quarter_close", "three_quarter_8_blocks", "front_close"};
+    private static final String[] RP3_NAMES = {"family_angled_close", "family_8_blocks", "front_cross_sections", "thin_angles_45"};
     private static BlockPos rp3Spot;
 
     private static void tickStageRoundPipes3d(Minecraft mc, IntegratedServer server, int t) {
@@ -15516,24 +15649,63 @@ public final class StageCaptureHelper {
             rp3Spot = g;
             var smooth = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
             var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+            for (int dx = -16; dx <= 16; dx++) for (int dz = -14; dz <= 14; dz++) {
                 BlockPos q = g.offset(dx, 0, dz);
                 level.setBlock(q, smooth, 2);
-                for (int dy = 1; dy <= 10; dy++) level.setBlock(q.above(dy), air, 2);
+                for (int dy = 1; dy <= 12; dy++) level.setBlock(q.above(dy), air, 2);
             }
-            // Thin pipe run along Z (plain + flange ring), at x = g.x - 3
+            // 1) 1x1 thin pipe along Z (plain + brass flange)
             var thin = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_THIN.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.AXIS, net.minecraft.core.Direction.Axis.Z);
             for (int dz = -2; dz <= 2; dz++) {
-                level.setBlock(g.offset(-3, 2, dz),
+                level.setBlock(g.offset(-10, 2, dz),
                         thin.setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, dz == 0), 2);
             }
-            // Large 4x4 hollow pipe run along Z (plain + flange ring), anchored at x = g.x, y = g.y + 1
+            // 2) Existing 2x2 labyrinth_pipe + labyrinth_pipe_ring baseline along Z
+            var refPipe = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE.get();
+            var refRing = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_RING.get();
+            for (int dz = -2; dz <= 2; dz++) {
+                var blk = dz == 0 ? refRing : refPipe;
+                for (int da = 0; da <= 1; da++) for (int db = 0; db <= 1; db++) {
+                    level.setBlock(g.offset(-7 + da, 1 + db, dz),
+                            com.pryuan.mcslime.block.LabyrinthPipeBlock.state(blk, net.minecraft.core.Direction.Axis.Z, da, db), 2);
+                }
+            }
+            // 3) 3x3 hollow 16-gon med pipe along Z + vertical med column behind
+            for (int dz = -2; dz <= 2; dz++) {
+                com.pryuan.mcslime.block.LabyrinthPipeMedBlock.placeSlice(
+                        level, g.offset(-3, 1, dz), net.minecraft.core.Direction.Axis.Z, dz == 0);
+            }
+            for (int dy = 1; dy <= 5; dy++) {
+                com.pryuan.mcslime.block.LabyrinthPipeMedBlock.placeSlice(
+                        level, g.offset(-3, dy, 5), net.minecraft.core.Direction.Axis.Y, dy == 3);
+            }
+            // 4) 5x5 hollow 16-gon giant pipe along Z (3x3 hollow open)
             for (int dz = -2; dz <= 2; dz++) {
                 com.pryuan.mcslime.block.LabyrinthPipeLargeBlock.placeSlice(
-                        level, g.offset(0, 1, dz), net.minecraft.core.Direction.Axis.Z, dz == 0);
+                        level, g.offset(2, 1, dz), net.minecraft.core.Direction.Axis.Z, dz == 0);
             }
-            McSlimeMod.LOGGER.info("[RoundPipes3D] pipes placed near {}", g);
+            // 5) 45-degree thin pipe angle showcase (horiz diag NE-SW/NW-SE + vert slopes)
+            level.setBlock(g.offset(-10, 2, 6), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.DIAG)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, true), 2);
+            level.setBlock(g.offset(-9, 2, 7), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.DIAG)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, false), 2);
+            level.setBlock(g.offset(-7, 2, 6), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.AXIS, net.minecraft.core.Direction.Axis.X)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.DIAG)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, true), 2);
+            level.setBlock(g.offset(-12, 2, 6), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.SLOPE_POS)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, false), 2);
+            level.setBlock(g.offset(-12, 3, 5), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.SLOPE_POS)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, true), 2);
+            level.setBlock(g.offset(-14, 2, 6), thin
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.ANGLE, com.pryuan.mcslime.block.LabyrinthPipeThinBlock.PipeAngle.SLOPE_NEG)
+                    .setValue(com.pryuan.mcslime.block.LabyrinthPipeThinBlock.RING, true), 2);
+            McSlimeMod.LOGGER.info("[RoundPipes3D] pipes (thin/2x2/med/large + 45-deg) placed near {}", g);
         });
         if (t < 300) return;
         int i = (t - 300) / RP3_STEP, local = (t - 300) % RP3_STEP;
@@ -15542,12 +15714,13 @@ public final class StageCaptureHelper {
             return;
         }
         BlockPos s = rp3Spot != null ? rp3Spot : new BlockPos(0, 70, 72);
-        double x = s.getX() + 0.5, y = s.getY() + 2.5, z = s.getZ() + 0.5;
+        double x = s.getX() + 0.5, y = s.getY() + 3.0, z = s.getZ() + 0.5;
         if (local == 0 || local == 40) {
             switch (i) {
-                case 0 -> rfrAim(server, x - 4.5, y + 1.8, z - 5.5, x + 0.5, y, z);
-                case 1 -> rfrAim(server, x - 6.0, y + 2.5, z - 8.0, x + 0.5, y, z);
-                case 2 -> rfrAim(server, x, y + 0.5, z - 6.0, x + 0.5, y, z);
+                case 0 -> rfrAim(server, x - 9.0, y + 3.2, z - 8.5, x - 1.5, y, z);
+                case 1 -> rfrAim(server, x - 10.5, y + 4.5, z - 12.5, x - 1.5, y, z + 0.5);
+                case 2 -> rfrAim(server, x - 2.0, y + 0.8, z - 11.5, x - 2.0, y + 0.2, z);
+                case 3 -> rfrAim(server, x - 10.5, y + 2.2, z + 1.5, x - 10.5, y - 0.5, z + 6.0);
                 default -> { }
             }
         }

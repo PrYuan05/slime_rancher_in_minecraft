@@ -1078,9 +1078,20 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthMoonRingBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion()));
 
-    // --- round-pipes-3d 2026-12-21: Grey Labyrinth true 3D round pipes (1-block thin & 4x4 hollow large)
+    // --- textures/models 2026-12-21: Tower B's wall copper gear ring (SR2 labyPillar_Center01 + labyWater_platformMoon_01 (1)), seven blocks
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallGearRingBlock> LABYRINTH_WALL_GEAR_RING = BLOCKS.registerBlock("labyrinth_wall_gear_ring",
+            p -> new com.pryuan.mcslime.block.LabyrinthWallGearRingBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+    // --- sky copper grate 2026-12-21: cutout ornamental copper lattice replacing vanilla exposed_copper_grate
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGrateBlock> LABYRINTH_SKY_COPPER_GRATE =
+            BLOCKS.registerBlock("labyrinth_sky_copper_grate", com.pryuan.mcslime.block.LabyrinthCopperGrateBlock::new);
+
+    // --- round-pipes-3d 2026-12-21: Grey Labyrinth true 3D round pipes (1x1 thin, 3x3 med & 5x5 hollow large)
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeThinBlock> LABYRINTH_PIPE_THIN = BLOCKS.registerBlock("labyrinth_pipe_thin",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeThinBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeMedBlock> LABYRINTH_PIPE_MED = BLOCKS.registerBlock("labyrinth_pipe_med",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeMedBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeLargeBlock> LABYRINTH_PIPE_LARGE = BLOCKS.registerBlock("labyrinth_pipe_large",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
