@@ -8769,12 +8769,15 @@ public final class StageCaptureHelper {
         double fit = 0.68, wide = 16 / 9.0;
         double dFront = fit * Math.max(sy, sx / wide), dSide = fit * Math.max(sy, sz / wide), dTop = fit * Math.max(sz, sx / wide);
         double d = fit * Math.max(sy, Math.max(sx, sz));
+        // a big building (a 1:1 one, a million blocks) is still meshing when the first shot is taken: a first,
+        // throwaway shot from the three-quarter view gives the chunks time
         l1Shots = new double[][]{
+                lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz), // warm-up (not used)
                 lookAt(cx, cy, oz + sz + dFront, cx, cy, cz),                  // front, from the south
                 lookAt(ox + sx + dSide, cy, cz, cx, cy, cz),                   // side, from the east
                 lookAt(cx, oy + sy + dTop, cz + 0.5, cx, cy, cz),              // straight down
                 lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz)}; // three-quarter, from the south-east, above
-        l1Names = new String[]{"bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
+        l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
         ZONE_PREP.put(l1Names[0], lv -> {
             var tpl = lv.getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElse(null);
             if (tpl == null) { McSlimeMod.LOGGER.warn("[SR2BLD] no structure mcslime:sr2_bld/{}", name); return; }
@@ -8791,7 +8794,7 @@ public final class StageCaptureHelper {
                     name, tpl.getSize(), ok, tag.getListOrEmpty("blocks").size(), tag.getListOrEmpty("palette").size(), one,
                     lv.getBlockState(at.offset(-2, 0, -2)), sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz));
         });
-        ZONE_PREP.put(l1Names[1], lv -> McSlimeMod.LOGGER.info("[SR2BLD] before the side shot {} blocks there, height {}..{}",
+        ZONE_PREP.put(l1Names[2], lv -> McSlimeMod.LOGGER.info("[SR2BLD] before the side shot {} blocks there, height {}..{}",
                 sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz), lv.getMinY(), lv.getMaxY()));
     }
 
