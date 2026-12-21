@@ -281,11 +281,19 @@ def bronze():
     return img
 
 
+def cool(h, k=0.85, lift=0, tint=(-2, 0, 5)):
+    """Pull a colour towards neutral grey (k of the way), lift it, then add a faint cool lavender tint:
+    SR2's Sky stone in daylight is a cool pale grey-white, not pink (sky_material_table.md, 2026-12-21)."""
+    r, g, b = hexc(h)
+    l = 0.3 * r + 0.59 * g + 0.11 * b
+    return tuple(max(0, min(255, round(c + (l - c) * k) + lift + t)) for c, t in zip((r, g, b), tint))
+
+
 def sky_smooth():
     """The Sky's smooth stone: large slabs 4 x 2 blocks, staggered, with only faint seams and gentle tone shifts
     (no speckle). User 2026-12-21: 「smooth石也要有連接」."""
-    P = {k: hexc(v) for k, v in dict(hl='#f0d2d2', hi='#e7c9ce', a='#dec0c9', b='#d5b7c4', c='#ccaebd',
-                                      seam='#bfa2b3').items()}
+    P = {k: cool(v, lift=6) for k, v in dict(hl='#f0d2d2', hi='#e7c9ce', a='#dec0c9', b='#d5b7c4', c='#ccaebd',
+                                             seam='#bfa2b3').items()}
     wr = wear(91)
     img = Image.new('RGB', (N, N))
     px = img.load()
@@ -314,8 +322,8 @@ def sky_coursing():
         r, g, b = hexc(h)
         l = 0.3 * r + 0.59 * g + 0.11 * b
         return tuple(round(c + (l - c) * k) for c in (r, g, b))
-    ramp = [grey(h) for h in ('#e7c9ce', '#dec0c9', '#d5b7c4', '#ccaebd', '#bfa2b3', '#a78aa1')]
-    mortar = grey('#91748f', 0.5)
+    ramp = [cool(h, lift=-10) for h in ('#e7c9ce', '#dec0c9', '#d5b7c4', '#ccaebd', '#bfa2b3', '#a78aa1')]
+    mortar = cool('#91748f', lift=-12)
     grain = wrap_noise(101, 32)
     img = Image.new('RGB', (N, N))
     px = img.load()
