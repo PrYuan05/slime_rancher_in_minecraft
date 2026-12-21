@@ -1,7 +1,16 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/gilded_labyrinth_brick"
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/cube8",
+      "maps": [
+        {
+          "side": "mcslime:block/gilded_labyrinth_brick_ctm",
+          "top": "mcslime:block/gilded_labyrinth_brick_ctm",
+          "bottom": "mcslime:block/gilded_labyrinth_brick_ctm"
+        }
+      ]
     }
   }
 }
