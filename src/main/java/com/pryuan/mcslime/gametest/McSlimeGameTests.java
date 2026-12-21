@@ -2722,7 +2722,10 @@ public final class McSlimeGameTests {
         int seen = 0;
         for (int[] q : probes) {
             var m = smp.at(q[0], q[1], q[2]);
-            if (m == null || !(m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.PALE || m.name().startsWith("PSTAIR_T"))) continue;
+            if (m == null || !(m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.PALE || m.name().startsWith("PSTAIR_T")
+                    // 2026-12-21: SR2's walls round the plaza are the cream smooth stone, its courses and big blocks now
+                    || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SKY_SMOOTH || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.ASHLAR
+                    || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SKY_COURSING)) continue;
             seen++;
             var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, q[0], q[1], q[2]);
             var id = st == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
