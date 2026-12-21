@@ -2731,7 +2731,7 @@ public final class McSlimeGameTests {
                 return;
             }
         }
-        if (lay.skyDebris().size() < 2 || seen < 100) {
+        if (seen < 100) {   // the drifting stones retired 2026-12-21 (SR2's Hub drifts its own); any left still take the tones
             helper.fail("the Sky has " + lay.skyDebris().size() + " drifting stones and " + seen + " balustrade blocks");
             return;
         }

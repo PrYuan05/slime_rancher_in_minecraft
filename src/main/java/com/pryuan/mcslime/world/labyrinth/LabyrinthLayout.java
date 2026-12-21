@@ -277,7 +277,10 @@ public final class LabyrinthLayout {
                 || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
             case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES, BRASS,
                  FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
-                 BRONZE -> true;   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
+                 BRONZE,   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
+                 // v4 (#224): SR2 Hub materials (gold set, damaged wall, steel, field rock, garden soil, sand) and its plants
+                 GILDED, CRACK, STEEL, CAVE_ROCK_LIGHT, SOIL, SAND, CHERRY, COBALT_LEAVES, FLOWER_WHITE, FLOWER_YELLOW,
+                 AZALEA, AZALEA_FLOWERING -> true;
             default -> false;
         };
     }
