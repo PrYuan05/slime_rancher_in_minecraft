@@ -806,6 +806,84 @@ if CFG.get('root'):
         lay_walkway(tuple(int(v) for v in q), tuple(int(v) for v in f))
         net_report['walkways'].append([[int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0], [int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0]])
     net_report['strict_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
+
+    # third pass: the way back. SR2 drops up to 3 where it climbs 1, so a place the plaza walks down to may not walk up
+    # again; every target the plaza cannot be walked back to from gets a walkway up to the nearest place that can
+    def fwd_moves(sta, so, a):
+        x, y, z = a
+        out = []
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx_, nz_ = x + dx, z + dz
+            if not (0 <= nx_ < NX and 0 <= nz_ < NZ):
+                continue
+            for dy in (0, 1, -1, -2, -3):
+                ny_ = y + dy
+                if not (1 <= ny_ < NY - 2):
+                    continue
+                if dy == 1 and so[x, y + 2, z]:
+                    continue
+                if dy < 0 and (so[nx_, y, nz_] or so[nx_, y + 1, nz_]):
+                    continue
+                if sta[nx_, ny_, nz_]:
+                    out.append((nx_, ny_, nz_))
+                    break
+        return out
+
+    def back_walk(goal):
+        so = grid != AIR
+        sta = standable_of(grid)
+        seen = {goal}
+        dq = collections.deque([goal])
+        while dq:
+            b = dq.popleft()
+            bx, by, bz = b
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ax, az = bx - dx, bz - dz
+                if not (0 <= ax < NX and 0 <= az < NZ):
+                    continue
+                for dy in (0, 1, -1, -2, -3):
+                    ay = by - dy
+                    if not (1 <= ay < NY - 2) or (ax, ay, az) in seen or not sta[ax, ay, az]:
+                        continue
+                    if b in fwd_moves(sta, so, (ax, ay, az)):
+                        seen.add((ax, ay, az))
+                        dq.append((ax, ay, az))
+        return seen
+
+    pending = [np.array(t[1:]) - [BX0, BY0, BZ0] for t in targets]
+    net_report['back_walkways'] = 0
+    for rnd in range(len(pending) + 1):
+        back = back_walk(start)
+        Bk = np.array(sorted(back))
+        treeB = cKDTree(Bk * [1, 2, 1])
+        left = []
+        for t in pending:
+            d, _ = treeB.query(t * [1, 2, 1])
+            if d > 7:
+                left.append(t)
+        pending = left
+        if not pending:
+            break
+        t = pending[0]
+        sta = standable_of(grid)
+        P_ = np.argwhere(sta)
+        near = P_[np.abs(P_ - t).max(1) <= 6]
+        if not len(near):
+            pending = pending[1:]
+            continue
+        f = near[np.argmin(np.abs(near - t).sum(1))]
+        d, i = treeB.query(f * [1, 2, 1], k=60)
+        Q = Bk[np.minimum(i, len(Bk) - 1)]
+        dxz = np.maximum(np.abs(Q[:, 0] - f[0]), np.abs(Q[:, 2] - f[2]))
+        ok = np.abs(Q[:, 1] - f[1]) <= dxz
+        if not ok.any():
+            pending = pending[1:]
+            continue
+        q = Q[np.nonzero(ok)[0][0]]
+        lay_walkway(tuple(int(v) for v in f), tuple(int(v) for v in q))
+        net_report['walkways'].append([[int(f[0]) + BX0, int(f[1]) + BY0, int(f[2]) + BZ0], [int(q[0]) + BX0, int(q[1]) + BY0, int(q[2]) + BZ0]])
+        net_report['back_walkways'] += 1
+    net_report['back_unreached'] = [[int(t[0]) + BX0, int(t[1]) + BY0, int(t[2]) + BZ0] for t in pending]
     # the walkways as point pairs (walkA_i -> walkB_i, feet), so LabyrinthLayout lays them again over whatever it builds
     for i, (a, b) in enumerate(net_report['walkways']):
         points.append((f'walkA_{i}', int(a[0]), int(a[1]), int(a[2]), -1, 'walk', ''))
