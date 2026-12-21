@@ -6394,7 +6394,7 @@ public final class LabyrinthLayout {
                     }
                     for (int h = 0; h < 3; h++) {
                         Mat m = at.apply(new int[]{xx, y + h, zz});
-                        if (m != null && m != Mat.AIR) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);
+                        if (m != null && m != Mat.AIR && !inSkyBuilt(xx, y + h, zz)) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);   // our modules' own rails stay
                     }
                     Mat top = at.apply(new int[]{xx, y + 3, zz});   // a plant on what the headroom took goes with it
                     if (top != null && top != Mat.AIR && !top.supports()) put.apply(new int[]{xx, y + 3, zz}, Mat.AIR);
