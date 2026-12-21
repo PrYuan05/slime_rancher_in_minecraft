@@ -1,0 +1,90 @@
+{
+  "variants": {
+    "angle=straight,axis=z,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin"
+    },
+    "angle=straight,axis=z,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring"
+    },
+    "angle=diag,axis=z,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag"
+    },
+    "angle=diag,axis=z,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag_ring"
+    },
+    "angle=slope_pos,axis=z,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope"
+    },
+    "angle=slope_pos,axis=z,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring"
+    },
+    "angle=slope_neg,axis=z,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope",
+      "y": 180
+    },
+    "angle=slope_neg,axis=z,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring",
+      "y": 180
+    },
+    "angle=straight,axis=x,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin",
+      "y": 90
+    },
+    "angle=straight,axis=x,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring",
+      "y": 90
+    },
+    "angle=diag,axis=x,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag",
+      "y": 90
+    },
+    "angle=diag,axis=x,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag_ring",
+      "y": 90
+    },
+    "angle=slope_pos,axis=x,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope",
+      "y": 90
+    },
+    "angle=slope_pos,axis=x,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring",
+      "y": 90
+    },
+    "angle=slope_neg,axis=x,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope",
+      "y": 270
+    },
+    "angle=slope_neg,axis=x,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring",
+      "y": 270
+    },
+    "angle=straight,axis=y,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin",
+      "x": 270
+    },
+    "angle=straight,axis=y,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_ring",
+      "x": 270
+    },
+    "angle=diag,axis=y,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag"
+    },
+    "angle=diag,axis=y,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_diag_ring"
+    },
+    "angle=slope_pos,axis=y,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope"
+    },
+    "angle=slope_pos,axis=y,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring"
+    },
+    "angle=slope_neg,axis=y,ring=false": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope",
+      "y": 180
+    },
+    "angle=slope_neg,axis=y,ring=true": {
+      "model": "mcslime:block/labyrinth_pipe_thin_slope_ring",
+      "y": 180
+    }
+  }
+}
