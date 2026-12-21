@@ -730,8 +730,10 @@ def decor_blocks(boxes, grid, org):
                     q = np.array([int(np.floor(cx)) + dx, b, int(np.floor(cz)) + dz]) - org
                     if air(q):
                         put[tuple(q)] = 'mcslime:dream_soil' if dx == dz == 0 else 'mcslime:labyrinth_bronze'
-            column(cx, cz, b + 1, lo[1] + 0.45 * h, f'mcslime:{kind}_log')
-            mass(np.array([lo[0], lo[1] + 0.3 * h, lo[2]]), hi, f'mcslime:{kind}_leaves')
+            # a trunk of 2+ blocks out of the pot (a tree whose box starts on the floor had none: the pot took its
+            # first block and the trunk's top was under the pot's), the crown over it
+            column(cx, cz, b + 1, max(b + 3, lo[1] + 0.45 * h), f'mcslime:{kind}_log')
+            mass(np.array([lo[0], max(lo[1] + 0.3 * h, b + 2), lo[2]]), np.maximum(hi, [0, b + 5, 0]), f'mcslime:{kind}_leaves')
         elif kind == 'trunk':
             column(cx, cz, lo[1], hi[1], LOG)
         elif kind in ('crown', 'bush'):
