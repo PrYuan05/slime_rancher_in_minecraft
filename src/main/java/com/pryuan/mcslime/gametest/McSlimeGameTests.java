@@ -2196,14 +2196,23 @@ public final class McSlimeGameTests {
         var ms = layout.mechs().stream()
                 .filter(m -> m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_BEAM_GATE)).toList();
         int minX = ms.stream().mapToInt(m -> m.x()).min().orElseThrow();
+        int maxX = ms.stream().mapToInt(m -> m.x()).max().orElseThrow();
         int minY = ms.stream().mapToInt(m -> m.y()).min().orElseThrow();
         int minZ = ms.stream().mapToInt(m -> m.z()).min().orElseThrow();
+        int maxZ = ms.stream().mapToInt(m -> m.z()).max().orElseThrow();
+        // Centre the puzzle on the test arena (padding 16) so every block stays inside the cleared test bounds and
+        // within block-ticking range of the forced test chunk regardless of random GameTestServer origin alignment.
+        int midX = Math.floorDiv(minX + maxX, 2);
+        int midZ = Math.floorDiv(minZ + maxZ, 2);
         java.util.List<BlockPos> doors = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.world.level.ChunkPos> forcedChunks = new java.util.ArrayList<>();
         BlockPos src = null;
         net.minecraft.core.Direction srcDir = null;
         java.util.Map<BlockPos, net.minecraft.core.Direction> projectors = new java.util.HashMap<>();
         for (var m : ms) {
-            BlockPos abs = helper.absolutePos(new BlockPos(m.x() - minX + 1, m.y() - minY + 2, m.z() - minZ + 1));
+            BlockPos abs = helper.absolutePos(new BlockPos(m.x() - midX, m.y() - minY + 2, m.z() - midZ));
+            var cp = net.minecraft.world.level.ChunkPos.containing(abs);
+            if (level.setChunkForced(cp.x(), cp.z(), true)) forcedChunks.add(cp);
             var copy = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech(m.x(), m.y(), m.z(), m.kind(), m.facing(), gate, m.count(), m.solution());
             com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, abs, copy, false);
             switch (m.kind()) {
@@ -2218,9 +2227,18 @@ public final class McSlimeGameTests {
                 default -> { }
             }
         }
-        if (src == null || projectors.size() != 2 || doors.size() != 1) { helper.fail("beam room is incomplete: " + doors.size() + " doors, " + projectors.size() + " projectors"); return; }
+        if (src == null || projectors.size() != 2 || doors.size() != 1) {
+            for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
+            helper.fail("beam room is incomplete: " + doors.size() + " doors, " + projectors.size() + " projectors");
+            return;
+        }
         for (int i = 0; i < 6; i++) com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, src, srcDir, 5);
-        if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) { helper.fail("the beam room must not open before the projectors are turned"); return; }
+        if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) {
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(src);
+            for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
+            helper.fail("the beam room must not open before the projectors are turned");
+            return;
+        }
         // the player right-clicks each projector, which turns it clockwise, until it points the right way
         for (var e : projectors.entrySet()) {
             var st = level.getBlockState(e.getKey());
@@ -2230,6 +2248,7 @@ public final class McSlimeGameTests {
             level.setBlock(e.getKey(), st, 3);
         }
         // from here the light source's own ticker charges the orb and the door block entities open
+        final BlockPos srcPos = src;
         helper.succeedWhen(() -> {
             helper.assertTrue(com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate), "the orb should unlock the gate");
             for (BlockPos d : doors) {
@@ -2239,6 +2258,9 @@ public final class McSlimeGameTests {
                 for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(d, ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 3, 3))
                     helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "every cell of the opened slab should let the player through");
             }
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos);
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos.above());
+            for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
         });
     }
 

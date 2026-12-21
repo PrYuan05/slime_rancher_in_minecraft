@@ -96,6 +96,7 @@ public class LightSourceBlock extends Block implements EntityBlock, TallPrismaDe
         public void setRemoved() {
             super.setRemoved();
             RadiantBeamNetwork.clearSource(worldPosition);
+            RadiantBeamNetwork.clearSource(worldPosition.above());
         }
     }
 

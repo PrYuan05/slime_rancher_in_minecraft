@@ -1,0 +1,237 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_down"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_east"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_west"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/n_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_up"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_down"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_north"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_south"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/w_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/u_north"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/u_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/u_west"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/u_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/d_north"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/d_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/d_west"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_sky_copper_grate_frame/d_west",
+        "y": 180
+      }
+    }
+  ]
+}

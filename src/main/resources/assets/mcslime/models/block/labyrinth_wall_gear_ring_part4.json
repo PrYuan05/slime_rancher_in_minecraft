@@ -1,0 +1,240 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mcslime:block/labyrinth_wall_gear_ring",
+    "ring": "mcslime:block/labyrinth_wall_gear_ring"
+  },
+  "elements": [
+    {
+      "from": [
+        13.8306,
+        6.5294,
+        9.5
+      ],
+      "to": [
+        22.8306,
+        19.6576,
+        21.5
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          18.3306,
+          13.0935,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            4.25,
+            7.75,
+            7.5
+          ],
+          "texture": "#ring"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            0.25,
+            6.5,
+            3.5
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            2.25,
+            4.75,
+            5.5
+          ],
+          "texture": "#ring"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            0.5,
+            5.25,
+            3.75
+          ],
+          "texture": "#ring"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            1.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#ring"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            2.75,
+            3.25,
+            5.75
+          ],
+          "texture": "#ring"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5884,
+        -0.6525,
+        10.0
+      ],
+      "to": [
+        18.7167,
+        8.3475,
+        21.0
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          12.1525,
+          3.8475,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.0,
+            7.5,
+            2.25
+          ],
+          "texture": "#ring"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            0.0,
+            3.75,
+            2.25
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            5.0,
+            4.0,
+            7.25
+          ],
+          "texture": "#ring"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            1.0,
+            5.75,
+            3.25
+          ],
+          "texture": "#ring"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.75,
+            3.25,
+            5.5
+          ],
+          "texture": "#ring"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            0.75,
+            4.0,
+            3.5
+          ],
+          "texture": "#ring"
+        }
+      }
+    },
+    {
+      "from": [
+        -3.6576,
+        -6.8306,
+        10.5
+      ],
+      "to": [
+        9.4706,
+        2.1694,
+        20.5
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          2.9065,
+          -2.3306,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            3.5,
+            7.5,
+            5.75
+          ],
+          "texture": "#ring"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            4.0,
+            5.5,
+            6.25
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            1.5,
+            6.75,
+            3.75
+          ],
+          "texture": "#ring"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.75,
+            6.5,
+            5.0
+          ],
+          "texture": "#ring"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0.75,
+            3.75,
+            3.25
+          ],
+          "texture": "#ring"
+        },
+        "down": {
+          "uv": [
+            1.75,
+            2.0,
+            5.0,
+            4.5
+          ],
+          "texture": "#ring"
+        }
+      }
+    }
+  ]
+}
