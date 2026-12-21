@@ -1,0 +1,49 @@
+{
+ "building": "strand_exit_courtyard",
+ "sr2_cell": "zoneLabyrinthHub/cellHubEntrance_Courtyard",
+ "origin_mod_y100": [
+  6,
+  58,
+  115
+ ],
+ "note": "結構座標 = mod − origin；mod 用錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "mechs": [
+  {
+   "kind": "portal_switch",
+   "sr2_node": "labyPortalSwitch_pedestal / _button",
+   "struct": [
+    49,
+    54,
+    56
+   ],
+   "sr2": [
+    1432.8,
+    85.2,
+    -1209.5
+   ],
+   "facing": "不確定（節點 z 軸朝 gltf +x，換到 mod 大概朝西）",
+   "links_to": "StrandExitDoor"
+  },
+  {
+   "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
+   "sr2_node": "StrandExitDoor（屬 cellHubPrismaRoom，在 A 的北緣）",
+   "struct": [
+    40,
+    60,
+    41
+   ],
+   "a_struct": [
+    88,
+    99,
+    -3
+   ],
+   "sr2": [
+    1424.2,
+    90.9,
+    -1194.7
+   ],
+   "facing": "不確定",
+   "opened_by": "portal_switch"
+  }
+ ]
+}
