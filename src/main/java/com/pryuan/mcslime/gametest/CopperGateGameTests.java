@@ -85,7 +85,7 @@ final class CopperGateGameTests {
         for (int eighth = 0; eighth < 8; eighth++) {
             float yaw = 45 * eighth - 180;
             arena(level, c);
-            int turn = Math.floorMod(-eighth, 4), want = turn % 2 == 0 ? 14 : 12;
+            int turn = Math.floorMod(-eighth, 4), want = turn % 2 == 0 ? 14 : 10;
             BlockPos taken = c.above(2);
             level.setBlock(taken, Blocks.STONE.defaultBlockState(), 3);
             put(helper, c, yaw);
@@ -166,7 +166,7 @@ final class CopperGateGameTests {
             if (pressed.size() != 1) { helper.fail("the switch should be heard once: " + pressed); return; }
             for (BlockState s : found(level, c).values()) if (s.getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("a cell is still " + s); return; }
             for (Vec3 w : ways) if (!room(level, w)) { helper.fail("an open gate should let a player through at " + w); return; }
-            if (found(level, c).size() != 14 + 12 + 14) { helper.fail("the open gates should still be there"); return; }
+            if (found(level, c).size() != 14 + 10 + 14) { helper.fail("the open gates should still be there"); return; }
             arena(level, c);
             helper.succeed();
         });

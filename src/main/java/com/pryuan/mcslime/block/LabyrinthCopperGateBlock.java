@@ -113,9 +113,9 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
         return Vec3.atBottomCenterOf(origin).add(last).scale(0.5).add(0, HEIGHT / 2.0, 0);
     }
 
-    /** Whether a gate turned so has a cell {@code part}. */
+    /** Whether a gate turned so has a cell {@code part}: the two at the ends of the top row are left to the wall, where the arch leaves room for its corners. */
     public static boolean has(int turn, int part) {
-        return turn % 2 == 0 ? part != 4 * HEIGHT - 4 && part != 4 * HEIGHT - 1 : part < 3 * HEIGHT;
+        return turn % 2 == 0 ? part != 4 * HEIGHT - 4 && part != 4 * HEIGHT - 1 : part < 3 * HEIGHT && part != 3 * HEIGHT - 3 && part != 3 * HEIGHT - 1;
     }
 
     /** All its cells, shut, from the bottom row's first. */
