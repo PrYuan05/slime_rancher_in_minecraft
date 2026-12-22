@@ -12,6 +12,7 @@
   87
  ],
  "build_opts": "--scale=1.0 --name=main_bridge --decor  '--with=BlockPile|ruinRail|RotatingSlime|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green|PlortSwitch'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs|ring' --paths --one-piece --vines  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --minus=tower_a",
+ "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub_C cellHub_MainBridge main_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（281 格）"],
  "note": "塔 A 北側平台到塔 D 寶石門的上層橋，橋面頂 y=114（腳底 115），中間圓台立著 Sloomber 雕像的高柱。北端接塔 D 寶石門前平台（SR2 地面 y≈115）。和塔 A 重疊的 532 格留給塔 A。",
  "mechs": [
   {

@@ -260,8 +260,41 @@ class Arch:
                 self.cells[a, q, k].append({'from': [x0, y0, 0], 'to': [x1, y1, 16], 'shade_direction_override': 'up', 'faces': faces})
 
 
+def in_the_way(g):
+    """[(a, q)] of a gate, along and up: the cells its ring, its opening over the feet and its coves lie in. No whole stone belongs
+    there, whatever put it there."""
+    out = set()
+    for a in range(math.floor(min(r[0] - r[3] / 16 for r in g['ring'])), math.ceil(max(r[0] + r[3] / 16 for r in g['ring']))):
+        for q in range(g['row'] - 3, math.ceil(max(r[1] + r[3] / 16 for r in g['ring']))):
+            x, z = np.meshgrid(np.arange(16) + 0.5 + a * 16, np.arange(16) + 0.5 + q * 16)
+            on = np.zeros((16, 16), bool)
+            for u, y, r0, r1, lo, hi in g['ring']:      # each half its own side; a broken ring has no other
+                d = (np.degrees(np.arctan2(z - y * 16, x - u * 16)) + 90) % 360 - 90
+                on |= (np.hypot(x - u * 16, z - y * 16) <= r1) & (d >= max(lo, 0)) & (d <= min(hi, 180)) & (z >= y * 16)
+            for u, y, side, edge in g['coves']:
+                s = (x - u * 16) * side
+                on |= (z <= y * 16 + 4) & (z >= y * 16 - 24) & (s <= np.sqrt(np.clip(24 ** 2 - np.minimum(z - y * 16, 0) ** 2, 0, None))) & (s >= min(0, (edge - u) * side * 16))
+            if on.mean() > 0.1:
+                out.add((a, q))
+    return out
+
+
 def gate(blocks, own, g):
     arch = Arch(blocks, own, g['b'], g['along'], g['deep'])
+    # the low walls run into the gates: a stone of theirs in the gate's own room gives way as the arch's own stone does, or it
+    # would stand right through the ring and the hollow of the foot
+    taken = {arch.pos(a, q, k) for a, q in in_the_way(g) for k in range(arch.n)}
+    for p in taken:
+        if 'leaves' in blocks.get(p, ''):
+            blocks.pop(p)
+    for u, y, side, edge in g['coves']:                 # over the hollow, up to where the ring begins: SR2's foot ends at the hollow's side
+        for q in range(math.ceil(y), g['row']):
+            a = math.floor(u + side * 1.5)
+            part = (u + side * 1.5 - a) if side > 0 else (a + 1 - u - side * 1.5)
+            for k in range(arch.n):
+                if part > 0.5 and blocks.get(arch.pos(a, q, k)) in OPEN:
+                    blocks.pop(arch.pos(a, q, k))
+    arch.own = own = own | {p for p in taken if blocks.get(p) in OPEN}
     first = 0
     for c in g['coves']:
         arch.cove(*c)

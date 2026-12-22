@@ -1251,7 +1251,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
         event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
-                new TestData<>(env, Level.OVERWORLD, emptyStructure, 160, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
 
     /**
@@ -3622,7 +3622,18 @@ public final class McSlimeGameTests {
             cows.add(cow);
         }
         double[] low = {99, 99, 99, 99, 99}, bounced = new double[5];
+        // later, while the jet rests: one that is set down on the grate and stands still is thrown up all the same
+        var still = new java.util.concurrent.atomic.AtomicReference<net.minecraft.world.entity.animal.cow.Cow>();
+        double[] stillTop = {0};
         helper.onEachTick(() -> {
+            if (still.get() != null) stillTop[0] = Math.max(stillTop[0], still.get().getY() - mid.getY());
+            else if (helper.getTick() > 125 && !LabyrinthGeyserBlockEntity.spouting(level, mid) && !LabyrinthGeyserBlockEntity.burst(level.getGameTime() + 10, mid)) {
+                var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                cow.goalSelector.removeAllGoals(g -> true);
+                cow.setPos(mid.getX() + 0.5, mid.getY() + com.pryuan.mcslime.block.LabyrinthGeyserBlock.TOP, mid.getZ() + 0.5);
+                level.addFreshEntity(cow);
+                still.set(cow);
+            }
             for (int i = 0; i < 5; i++) {
                 double y = cows.get(i).getY() - mid.getY();
                 low[i] = Math.min(low[i], y);
@@ -3630,7 +3641,6 @@ public final class McSlimeGameTests {
             }
         });
         helper.runAfterDelay(120, () -> {
-            for (var cp : forced) level.setChunkForced(cp.x(), cp.z(), false);
             for (int i = 0; i < 5; i++) {
                 if (low[i] >= 2) { helper.fail(names[i] + ": the cow never came down, lowest " + low[i] + ", chunk runs entities: " + level.isPositionEntityTicking(cows.get(i).blockPosition())); return; }
                 float lost = 40 - cows.get(i).getHealth();
@@ -3639,6 +3649,12 @@ public final class McSlimeGameTests {
                 if (up != (i < 2 || i == 3)) { helper.fail(names[i] + ": thrown to " + bounced[i]); return; }
             }
             cows.forEach(net.minecraft.world.entity.Entity::discard);
+        });
+        helper.runAfterDelay(280, () -> {
+            for (var cp : forced) level.setChunkForced(cp.x(), cp.z(), false);
+            if (still.get() == null) { helper.fail("the jet never rested"); return; }
+            still.get().discard();
+            if (stillTop[0] <= 15) { helper.fail("standing still while the jet rests: thrown to " + stillTop[0]); return; }
             helper.succeed();
         });
     }

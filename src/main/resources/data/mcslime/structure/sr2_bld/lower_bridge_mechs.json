@@ -12,6 +12,7 @@
   30
  ],
  "build_opts": "--scale=1.0 --name=lower_bridge --decor  '--with=BlockPile|ruinRail|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines  '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp01' '--flora=mcslime:ember_teal_tuft=decoFieldsTallGrass|decoOvergrownGrass'  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --put=air@46,100,6 --put=air@62,100,6 '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,7' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,8' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,9' --minus=tower_c",
+ "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub cellHub_LowerBridge lower_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（116 格）"],
  "note": "塔 C 東側開口到塔 D 的橋，橋面頂 y=99（腳底 100）。西端接塔 C（中間鋪半磚）；東南的旋轉樓梯往下接塔 D 環形步道（SR2 地面 y≈93）。不碰塔 A、塔 E。和塔 C 重疊的 516 格留給塔 C。SR2 這一段沒有開關、門、雕像、噴泉。",
  "mechs": [],
  "spawners": [
