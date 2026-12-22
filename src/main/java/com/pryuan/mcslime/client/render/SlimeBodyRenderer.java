@@ -287,6 +287,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape, far);
     }
 
+    /** 臉的貼花最多浮在外殼上多高（身體像素）：Saber 口吻、Hyper 墨鏡、Hunter 薄片嘴比較高。 */
+    static float faceLift(CubeSlimeRenderState state) {
+        float lift = 0.25F;
+        for (com.pryuan.mcslime.slime.SlimeSpecies sp : new com.pryuan.mcslime.slime.SlimeSpecies[]{state.species, state.secondarySpecies}) {
+            if (sp == com.pryuan.mcslime.slime.SlimeSpecies.SABER || sp == com.pryuan.mcslime.slime.SlimeSpecies.HYPER) lift = Math.max(lift, 1.15F);
+            else if (sp == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER) lift = Math.max(lift, 0.5F);
+        }
+        return lift;
+    }
+
     /**
      * 遠處的臉：大塊貼花只切 2×2（近處維持 4×4 原樣），頂點約少 4 倍（協調 #6 史萊姆太多會卡；使用者：近距離原樣、遠距離再改）。
      * 距離 &gt; 16 格 × 體型；Saber 不切粗（FaceSurface.farAllowed）。切粗後嘴、陰影多陷下去的量在這個距離
@@ -317,6 +327,17 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     && near(m.m00(), 1) && near(m.m11(), 1) && near(m.m22(), 1) && near(m.m01(), 0) && near(m.m02(), 0) && near(m.m12(), 0);
             double r = 1.5D * scale + 0.5D;
             return new View(world, distSq > r * r);
+        }
+
+        /**
+         * 臉上轉到身體背面、一定看不到的貼花先拿掉。不確定鏡頭在哪裡、鏡頭貼著身體，或開了「改良的透明」
+         * （半透明外殼不寫深度，背面的臉會透過來）時照舊全部留著。
+         */
+        java.util.List<float[]> face(java.util.List<float[]> quads, SlimeBodyMesh.FaceSurface surf, PoseStack poseStack, float lift) {
+            if (!world || !outside || SlimeBodyMesh.Sink.debugSendAll) return quads;
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null && mc.gameRenderer.useImprovedTransparency()) return quads;
+            return surf.facing(quads, poseStack.last(), lift);
         }
 
         private static boolean near(double a, double b) { return Math.abs(a - b) < 1.0e-3D; }
@@ -492,10 +513,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         false, state.isNight, state.shellParams, 0.0F, 0.0F, state.lightCoords, overlay, null);
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
-                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, saberLargo, false);
+                    java.util.List<float[]> allQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, saberLargo, false);
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
-                SlimeFace.Surface surface = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale)).decal(saberFace, 0.0F);
+                    final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
+                    SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
+                    final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
                     view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
                                     SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
@@ -742,7 +765,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                 final boolean hyperLargo = state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         && state.species != com.pryuan.mcslime.slime.SlimeSpecies.HYPER && !saberLargo;   // 戴 Hyper 墨鏡的 Largo：眼睛、嘴照 Hyper 的位置
-                java.util.List<float[]> faceQuads = SlimeFace.build(hyperLargo ? SlimeFace.hyperLayout(state.faceParams) : state.faceParams,
+                java.util.List<float[]> allQuads = SlimeFace.build(hyperLargo ? SlimeFace.hyperLayout(state.faceParams) : state.faceParams,
                         facePal, distSq > 24.0D * 24.0D,
                         saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
@@ -752,6 +775,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
                 SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
+                final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
                 // Hyper：眼睛畫在墨鏡鏡片上（SR2 圖示：深褐鏡片裡兩個黑色橢圓眼），往外推到鏡片前面，不然被不透明的墨鏡蓋住
                 final boolean hyperShades = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;

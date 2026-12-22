@@ -1945,6 +1945,52 @@ public final class SlimeBodyMesh {
             };
         }
 
+        // 臉轉到背面時看不到的部分不送：每 2 px 一個檢查點，用到才算
+        private static final int FN = 7;                        // fx、fy 各 −6..6
+        private final byte[] turned = new byte[FN * FN];        // 0 還沒算、1 看得到、2 背對鏡頭
+        private final org.joml.Matrix4f inv = new org.joml.Matrix4f();
+        private final org.joml.Vector3f eye = new org.joml.Vector3f();
+
+        /**
+         * 只留下可能看得到的貼花（順序不變）。貼花浮在外殼上最多 lift 像素，所在的那塊外殼要背對鏡頭夠多、
+         * 一定被身體擋住才拿掉；拿不準的（側面、斜後方輪廓上的鬍鬚和嘴）都留著。
+         * @param pose 臉用的 pose，鏡頭在它的原點；臉大致朝著鏡頭時直接回傳原本的清單
+         */
+        public java.util.List<float[]> facing(java.util.List<float[]> quads, PoseStack.Pose pose, float lift) {
+            pose.pose().invert(inv);
+            inv.transformPosition(0f, 0f, 0f, eye);
+            float ey = eye.y - 6f, len = (float) Math.sqrt(eye.x * eye.x + ey * ey + eye.z * eye.z);
+            if (-eye.z > 0.55f * len) return quads;
+            java.util.Arrays.fill(turned, (byte) 0);
+            // 離中心 6 px 的球面上方 lift 的點，視線要偏過 acos(−margin) 才被球擋住；再留一點給身體變形和走路晃動
+            float k = 6f / (6f + lift), margin = (float) Math.sqrt(1f - k * k) + 0.07f + 2.4f / Math.max(len - 6f, 1f);
+            java.util.ArrayList<float[]> kept = new java.util.ArrayList<>(quads.size());
+            for (float[] q : quads) if (!turnedAway(q, margin)) kept.add(q);
+            return kept;
+        }
+
+        private boolean turnedAway(float[] q, float margin) {
+            float x0 = q[1], x1 = x0, y0 = q[2], y1 = y0;
+            for (int o = 7; o < 25; o += 6) {
+                x0 = Math.min(x0, q[o]); x1 = Math.max(x1, q[o]); y0 = Math.min(y0, q[o + 1]); y1 = Math.max(y1, q[o + 1]);
+            }
+            int i1 = node((float) Math.ceil(x1 / 2f)), j0 = node((float) Math.floor(y0 / 2f)), j1 = node((float) Math.ceil(y1 / 2f));
+            for (int i = node((float) Math.floor(x0 / 2f)); i <= i1; i++)
+                for (int j = j0; j <= j1; j++) {
+                    int n = i * FN + j;
+                    if (turned[n] == 0) {
+                        faceBasis(i * 2f - 6f, j * 2f - 6f, bp, shape, b, p, r, d);
+                        float ex = eye.x - b[0], ey = eye.y - b[1], ez = eye.z - b[2];
+                        float dot = b[3] * ex + b[4] * ey + b[5] * ez;
+                        turned[n] = (byte) (dot < -margin * (float) Math.sqrt(ex * ex + ey * ey + ez * ez) ? 2 : 1);
+                    }
+                    if (turned[n] == 1) return false;
+                }
+            return true;
+        }
+
+        private static int node(float v) { return Math.max(0, Math.min(FN - 1, (int) v + 3)); }
+
         void map(float fx, float fy, float dz, float[] out) {
             if (shape == Shape.SABER) dz += saberMuzzle(fx, fy, null);   // = facePoint（Saber 平滑吻部沿法線凸出）
             int o = slot(fx, fy) * 6;
