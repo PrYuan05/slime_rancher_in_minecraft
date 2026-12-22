@@ -713,7 +713,7 @@ final class CreativePlacementStage {
                 return;
             }
             if (held) {
-                if (tabIcons(mc, server) || heldTick(mc, server)) return;
+                if (tabIcons(mc, server) || iconPages(mc, server) || heldTick(mc, server)) return;
                 write("held.json", HELD_OUT);
                 mc.stop();
                 return;
@@ -856,6 +856,15 @@ final class CreativePlacementStage {
             return false;
         }
         iconStep++;
+        try {   // the game's idea of the mouse into the corner (not the real one): no tooltip over the icons
+            for (String n : new String[]{"xpos", "ypos"}) {
+                var f = net.minecraft.client.MouseHandler.class.getDeclaredField(n);
+                f.setAccessible(true);
+                f.setDouble(mc.mouseHandler, 0);
+            }
+        } catch (ReflectiveOperationException e) {
+            McSlimeMod.LOGGER.warn("[CPLACE] the mouse stays", e);
+        }
         if (local == 0) server.execute(() -> {
             var box = new net.minecraft.world.SimpleContainer(54);
             for (int i = 0; i < 54 && page * 54 + i < STACKS.size(); i++) box.setItem(i, STACKS.get(page * 54 + i).copy());

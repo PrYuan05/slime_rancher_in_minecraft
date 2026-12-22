@@ -108,6 +108,34 @@ public final class McSlimeM3Data {
         return parentOnly(id + "_full");
     }
 
+    /**
+     * The item's own model: the full node, turned, moved and shrunk to fill its inventory slot (they are up to 45 px
+     * across, far more than the slot's 16). Reckoned from the {@code _full} models' corners: look again when those change.
+     */
+    private static JsonObject itemModel(String id) {
+        float[] view = switch (id) {   // turn, right, up, scale
+            case "resource_node_mineral" -> new float[] {225, -1.01F, 0.5F, 0.357F};
+            case "resource_node_geyser" -> new float[] {225, 0.82F, -0.35F, 0.295F};
+            case "resource_node_hive" -> new float[] {45, -0.09F, -1.04F, 0.411F};
+            default -> new float[] {225, 0.44F, 2.02F, 0.578F};
+        };
+        JsonObject gui = new JsonObject();
+        gui.add("rotation", numbers(30, view[0], 0));
+        gui.add("translation", numbers(view[1], view[2], 0));
+        gui.add("scale", numbers(view[3], view[3], view[3]));
+        JsonObject display = new JsonObject();
+        display.add("gui", gui);
+        JsonObject m = parentOnly(id);
+        m.add("display", display);
+        return m;
+    }
+
+    private static com.google.gson.JsonArray numbers(float... n) {
+        com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+        for (float f : n) a.add(f);
+        return a;
+    }
+
     private static JsonObject part(String model, JsonObject when) {
         JsonObject p = new JsonObject();
         JsonObject apply = new JsonObject();
@@ -231,9 +259,7 @@ public final class McSlimeM3Data {
                 // Full sculpted 3D node model (used by the item)
                 futures.add(DataProvider.saveStable(cache, buildNodeModel(id), blockModels.json(res)));
 
-                JsonObject im = new JsonObject();
-                im.addProperty("parent", blockModelRef);
-                futures.add(DataProvider.saveStable(cache, im, itemModels.json(res)));
+                futures.add(DataProvider.saveStable(cache, itemModel(id), itemModels.json(res)));
 
                 JsonObject ci = new JsonObject();
                 JsonObject modelObj = new JsonObject();
@@ -271,9 +297,7 @@ public final class McSlimeM3Data {
                 futures.add(DataProvider.saveStable(cache, parentOnly(id + "_shell"), blockModels.json(McSlimeMod.id(id + "_base"))));
                 futures.add(DataProvider.saveStable(cache, parentOnly(id + "_cnt"), blockModels.json(McSlimeMod.id(id + "_contents"))));
                 futures.add(DataProvider.saveStable(cache, parentOnly(id + "_full"), blockModels.json(res)));
-                JsonObject im = new JsonObject();
-                im.addProperty("parent", ref);
-                futures.add(DataProvider.saveStable(cache, im, itemModels.json(res)));
+                futures.add(DataProvider.saveStable(cache, itemModel(id), itemModels.json(res)));
                 JsonObject ci = new JsonObject();
                 JsonObject modelObj = new JsonObject();
                 modelObj.addProperty("type", "minecraft:model");

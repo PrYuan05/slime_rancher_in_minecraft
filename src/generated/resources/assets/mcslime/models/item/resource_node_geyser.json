@@ -1,3 +1,22 @@
 {
-  "parent": "mcslime:block/resource_node_geyser"
+  "parent": "mcslime:block/resource_node_geyser",
+  "display": {
+    "gui": {
+      "rotation": [
+        30.0,
+        225.0,
+        0.0
+      ],
+      "scale": [
+        0.295,
+        0.295,
+        0.295
+      ],
+      "translation": [
+        0.82,
+        -0.35,
+        0.0
+      ]
+    }
+  }
 }
