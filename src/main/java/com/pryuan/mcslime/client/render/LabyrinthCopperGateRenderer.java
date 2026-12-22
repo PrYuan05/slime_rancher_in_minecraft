@@ -95,15 +95,14 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
             {{0, 1, 1}, {0, 0, 1}, {1, 0, 1}, {1, 1, 1}}, {{1, 1, 0}, {1, 0, 0}, {0, 0, 0}, {0, 1, 0}},
             {{1, 1, 1}, {1, 0, 1}, {1, 0, 0}, {1, 1, 0}}, {{0, 1, 0}, {0, 0, 0}, {0, 0, 1}, {0, 1, 1}},
             {{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}, {{0, 0, 1}, {0, 0, 0}, {1, 0, 0}, {1, 0, 1}}};
-    private static final float[][] NORMALS = {{0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
 
     /**
-     * Draws the part of the model over the level {@code floor} (px): every face cut along it. A face gets the brightness it has in
-     * the shut gate's block model, by the side of the world it looks to, or the gate would change its look as it sets off; the
-     * normal straight up keeps the entity shader from shading it again.
+     * Draws the part of the model over the level {@code floor} (px): every face cut along it. The gate's light and dark are painted
+     * in its texture, so its block models shade every face as one that looks up ("shade_direction_override"): the same here, with
+     * every normal straight up, or the gate would turn darker as it sets off.
      */
     private static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, RenderState s, float floor) {
-        double a = Math.toRadians(45 * s.turn);
+        int colour = ARGB.gray(s.shade.byFace(Direction.UP));
         for (PartModel.Box b : model.boxes()) {
             int light = s.light[(b.y0() + b.y1()) / 2 * SIZE < 40.0F ? 0 : 1];
             for (int f = 0; f < 6; f++) {
@@ -117,8 +116,6 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
                 }
                 List<float[]> cut = cut(face, floor);
                 if (cut.size() < 3) continue;
-                float[] n = turned(b.rot(), new float[3], NORMALS[f][0], NORMALS[f][1], NORMALS[f][2]);
-                int colour = ARGB.gray(s.shade.byFace(side(n[0] * Math.cos(a) + n[2] * Math.sin(a), n[1], n[2] * Math.cos(a) - n[0] * Math.sin(a))));
                 for (int i = 1; i + 1 < cut.size(); i += 2) {
                     for (float[] v : List.of(cut.getFirst(), cut.get(i), cut.get(i + 1), cut.get(Math.min(i + 2, cut.size() - 1)))) {
                         vc.addVertex(pose, v[0] * SIZE / 16.0F, v[1] * SIZE / 16.0F, v[2] * SIZE / 16.0F).setColor(colour).setUv(v[3], v[4])
@@ -127,14 +124,6 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
                 }
             }
         }
-    }
-
-    /** The side of the world a face looks to most, as FaceBakery picks it for a block model: of two as near, north or south. */
-    private static Direction side(double x, double y, double z) {
-        double ax = Math.abs(x) - 1.0E-3, ay = Math.abs(y), az = Math.abs(z);
-        if (ay >= az && ay >= ax) return y < 0 ? Direction.DOWN : Direction.UP;
-        if (az >= ax) return z < 0 ? Direction.NORTH : Direction.SOUTH;
-        return x < 0 ? Direction.WEST : Direction.EAST;
     }
 
     private static float[] turned(float @Nullable [] m, float[] o, float x, float y, float z) {
