@@ -4,6 +4,7 @@ import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity;
 import com.pryuan.mcslime.block.PortalSwitchFlow;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -21,10 +22,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** The barred copper gate: put down whole, straight or askew, shut to a player, and opened by a switch (sky buildings, 2026-12-23). */
 final class CopperGateGameTests {
@@ -95,7 +100,7 @@ final class CopperGateGameTests {
             BlockPos origin = LabyrinthCopperGateBlock.originOf(is.get(c), c);
             if (!is.equals(gate().cells(origin, turn)) || !(level.getBlockEntity(origin) instanceof LabyrinthCopperGateBlockEntity)) { helper.fail("the cells of a gate turned " + turn + " are not where it says"); return; }
             // nobody slips past it, between its cells either: all along its line there is no room for a player
-            Vec3 middle = Vec3.atBottomCenterOf(origin).add(Vec3.atBottomCenterOf(origin.offset(0, 0, 0)).vectorTo(end(origin, turn)).scale(0.5));
+            Vec3 middle = LabyrinthCopperGateBlock.middle(origin, turn).subtract(0, LabyrinthCopperGateBlock.HEIGHT / 2.0, 0);
             for (double t = -1.9; t <= 1.9; t += 0.1) {
                 if (room(level, middle.add(along(turn).scale(t)))) { helper.fail("there is a way through a shut gate turned " + turn + ", " + t + " from its middle"); return; }
             }
@@ -123,11 +128,6 @@ final class CopperGateGameTests {
         helper.succeed();
     }
 
-    /** The middle of the foot of the gate's last column. */
-    private static Vec3 end(BlockPos origin, int turn) {
-        return Vec3.atBottomCenterOf(origin).add(new Vec3(Math.round(along(turn).x), 0, Math.round(along(turn).z)).scale(LabyrinthCopperGateBlock.columns(turn) - 1));
-    }
-
     static void opens(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 134, 0)), straight = c.offset(-8, 0, 0), askew = c.offset(6, 0, 1), third = c.offset(0, 0, 11);
@@ -138,6 +138,12 @@ final class CopperGateGameTests {
         BlockPos button = c.offset(0, 0, -8);
         level.setBlock(button, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState(), 3);
         for (Vec3 w : ways) if (room(level, w)) { helper.fail("a gate should be shut at first"); return; }
+        List<Vec3> heard = new ArrayList<>();
+        Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
+            if (e.getLevel() == level && e.getSound() != null && e.getSound().value() == McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get()
+                    && e.getPosition().distanceTo(Vec3.atCenterOf(c)) < 20) heard.add(e.getPosition());
+        };
+        NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, ear);
         PortalSwitchFlow.press(level, button);
         // a redstone signal opens one too
         gate().cells(third, 2).forEach((p, s) -> level.setBlock(p, s, 3));
@@ -152,6 +158,9 @@ final class CopperGateGameTests {
             }
         });
         helper.runAfterDelay(LabyrinthCopperGateBlockEntity.SINK + 4, () -> {
+            NeoForge.EVENT_BUS.unregister(ear);
+            List<Vec3> from = List.of(LabyrinthCopperGateBlock.middle(straight, 0), LabyrinthCopperGateBlock.middle(askew, 1), LabyrinthCopperGateBlock.middle(third, 2));
+            if (heard.size() != 3 || from.stream().anyMatch(m -> heard.stream().noneMatch(h -> h.distanceTo(m) < 0.01))) { helper.fail("three gates should be heard once each, from their middles " + from + ": " + heard); return; }
             for (BlockState s : found(level, c).values()) if (s.getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("a cell is still " + s); return; }
             for (Vec3 w : ways) if (!room(level, w)) { helper.fail("an open gate should let a player through at " + w); return; }
             if (found(level, c).size() != 14 + 12 + 14) { helper.fail("the open gates should still be there"); return; }

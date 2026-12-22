@@ -85,6 +85,13 @@ public class GeyserBlock extends Block {
         return GeyserGround.GEYSER_SHAPE;
     }
 
+    /** The jet's rumble (client only, about every few ticks near the player): the sound side keeps asking from then on. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        BlockPos p = pos.immutable();
+        GeyserSounds.near(level, p, () -> level.getBlockState(p).is(this) && level.getBlockState(p).getValue(ERUPTING));
+    }
+
     private static final java.util.Map<Long, Long> LAST_BOOST_SOUND = new java.util.HashMap<>();
 
     /** The SR2 launch clip runs 1-2 s: one per geyser per second, however often something lands on it. */

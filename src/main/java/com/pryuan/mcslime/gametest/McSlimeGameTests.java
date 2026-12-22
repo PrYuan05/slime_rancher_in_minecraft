@@ -1273,6 +1273,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
         register(event, env, emptyStructure, "copper_gate_by_hand", FN_COPPER_GATE_BY_HAND.key());
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
+        // Labyrinth doors: one sound a move, from the middle
+        register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
+        register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
     }
 
     /**
@@ -3842,4 +3845,10 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_OPENS =
             TEST_FUNCTIONS.register("copper_gate_opens", () -> CopperGateGameTests::opens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WHEEL_DOOR_SOUND =
+            TEST_FUNCTIONS.register("wheel_door_sound", () -> MechanismSoundGameTests::wheelDoor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
+            TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
 }

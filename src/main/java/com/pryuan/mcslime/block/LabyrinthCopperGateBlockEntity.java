@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -8,11 +9,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -50,7 +53,14 @@ public class LabyrinthCopperGateBlockEntity extends BlockEntity {
         if (start != NOT_YET) return;
         start = level.getGameTime();
         setChanged();
+        Vec3 middle = middle();                              // once, for the whole gate: its second thud falls where it comes to rest
+        level.playSound(null, middle.x, middle.y, middle.z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 1.5F, 1.0F);
         set(level, 0, LabyrinthCopperGateBlock.HEIGHT, LabyrinthCopperGateBlock.Gate.SINKING);
+    }
+
+    /** The middle of the whole gate as it stands shut. */
+    public Vec3 middle() {
+        return LabyrinthCopperGateBlock.middle(worldPosition, getBlockState().getValue(LabyrinthCopperGateBlock.TURN));
     }
 
     void serverTick(ServerLevel level) {

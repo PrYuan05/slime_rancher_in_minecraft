@@ -1,9 +1,11 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -78,6 +80,8 @@ public class LabyrinthWaterGateBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, LabyrinthWaterGateBlockEntity be) {
+        if (LabyrinthWaterGateBlock.startsMoving(pos, level.getGameTime()))
+            level.playSound(null, pos.above(LabyrinthWaterGateBlock.MIDDLE), McSlimeSounds.LABYRINTH_WATER_GATE_MOVE.get(), SoundSource.BLOCKS, 1.5F, 1.0F);   // 24 blocks
         int step = step(pos, level.getGameTime());
         if (step == be.faceStep) return;
         if (setFace(level, pos, state.getValue(LabyrinthWaterGateBlock.FACING), state.getValue(LabyrinthWaterGateBlock.FLIP), step))

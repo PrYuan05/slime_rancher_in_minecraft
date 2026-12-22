@@ -173,6 +173,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         return (l, p, s, be) -> {
             if (!(be instanceof LabyrinthGeyserBlockEntity geyser)) return;
             geyser.tickJet(l);
+            GeyserSounds.near(l, p, geyser);
             double q = scale();
             var random = l.getRandom();
             if (geyser.height(1.0F) < 0.3F) {               // 沒在噴：偶爾冒一點熱氣

@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -104,6 +105,12 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
     public static BlockPos originOf(BlockState state, BlockPos pos) {
         int turn = state.getValue(TURN), n = columns(turn), part = state.getValue(PART);
         return step(pos, turn, -(part % n)).below(part / n);
+    }
+
+    /** The middle of a gate whose first cell is {@code origin}. */
+    public static Vec3 middle(BlockPos origin, int turn) {
+        Vec3 last = Vec3.atBottomCenterOf(step(origin, turn, columns(turn) - 1));
+        return Vec3.atBottomCenterOf(origin).add(last).scale(0.5).add(0, HEIGHT / 2.0, 0);
     }
 
     /** Whether a gate turned so has a cell {@code part}. */
