@@ -2,7 +2,10 @@
  "ambientocclusion": false,
  "textures": {
   "stone": "mcslime:block/labyrinth_sky_smooth",
-  "ledge": "mcslime:block/labyrinth_sky_smooth_ledge",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
   "particle": "mcslime:block/labyrinth_sky_smooth"
  },
  "elements": [
@@ -25,7 +28,7 @@
       13.595,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "north": {
      "uv": [
@@ -34,7 +37,7 @@
       15.86,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "south": {
      "uv": [
@@ -43,7 +46,7 @@
       15.86,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "up": {
      "uv": [
@@ -63,7 +66,8 @@
     ],
     "axis": "y",
     "angle": -22.5
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -84,7 +88,7 @@
       10.595,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "north": {
      "uv": [
@@ -93,7 +97,7 @@
       15.9,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "south": {
      "uv": [
@@ -102,7 +106,7 @@
       15.9,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "up": {
      "uv": [
@@ -122,7 +126,8 @@
     ],
     "axis": "y",
     "angle": -45.0
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -143,7 +148,7 @@
       11.98,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "north": {
      "uv": [
@@ -152,7 +157,7 @@
       15.86,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "south": {
      "uv": [
@@ -161,7 +166,7 @@
       15.86,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "up": {
      "uv": [
@@ -181,7 +186,8 @@
     ],
     "axis": "y",
     "angle": -67.5
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -202,7 +208,7 @@
       12.737,
       12
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "north": {
      "uv": [
@@ -211,7 +217,7 @@
       15.238,
       12
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "south": {
      "uv": [
@@ -220,7 +226,7 @@
       15.238,
       12
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "west": {
      "uv": [
@@ -229,7 +235,7 @@
       12.737,
       12
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "up": {
      "uv": [
@@ -249,7 +255,8 @@
     ],
     "axis": "y",
     "angle": -22.5
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -270,7 +277,7 @@
       8.737,
       12
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "north": {
      "uv": [
@@ -279,7 +286,7 @@
       15.278,
       12
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "south": {
      "uv": [
@@ -288,7 +295,7 @@
       15.278,
       12
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "west": {
      "uv": [
@@ -297,7 +304,7 @@
       8.737,
       12
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "up": {
      "uv": [
@@ -317,7 +324,8 @@
     ],
     "axis": "y",
     "angle": -45.0
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -338,7 +346,7 @@
       9.657,
       12
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "north": {
      "uv": [
@@ -347,7 +355,7 @@
       15.238,
       12
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "south": {
      "uv": [
@@ -356,7 +364,7 @@
       15.238,
       12
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "west": {
      "uv": [
@@ -365,7 +373,7 @@
       9.657,
       12
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "up": {
      "uv": [
@@ -385,7 +393,8 @@
     ],
     "axis": "y",
     "angle": -67.5
-   }
+   },
+   "shade_direction_override": "up"
   }
  ]
 }

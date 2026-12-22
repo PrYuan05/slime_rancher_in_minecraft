@@ -2,11 +2,15 @@
  "ambientocclusion": false,
  "textures": {
   "stone": "mcslime:block/labyrinth_sky_smooth",
-  "ledge": "mcslime:block/labyrinth_sky_smooth_ledge",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
   "particle": "mcslime:block/labyrinth_sky_smooth"
  },
  "elements": [
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.4,
@@ -30,6 +34,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.4,
@@ -53,6 +58,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.4,
@@ -76,6 +82,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.35,
@@ -108,6 +115,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.35,
@@ -140,6 +148,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.35,
@@ -172,6 +181,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.3,
@@ -204,6 +214,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.3,
@@ -236,6 +247,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.3,
@@ -268,6 +280,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.25,
@@ -300,6 +313,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.25,
@@ -332,6 +346,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.25,
@@ -364,6 +379,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.2,
@@ -396,6 +412,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.2,
@@ -428,6 +445,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.2,
@@ -460,6 +478,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.15,
@@ -492,6 +511,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.15,
@@ -524,6 +544,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.15,
@@ -556,6 +577,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.1,
@@ -588,6 +610,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.1,
@@ -620,6 +643,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.1,
@@ -652,6 +676,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     -11.133,
     13.05,
@@ -684,6 +709,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     1.622,
     13.05,
@@ -716,6 +742,7 @@
    }
   },
   {
+   "shade_direction_override": "up",
    "from": [
     14.378,
     13.05,

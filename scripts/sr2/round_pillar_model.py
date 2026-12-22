@@ -31,7 +31,12 @@ LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky
 # where one face is cut in two at a cell's border, one part goes on UNDER_LAP under the other, UNDER deep: a look in along
 # the face slips between them from atan(UNDER_LAP / UNDER) = 88 degrees off (at 0.1 and 0.1 it did from 45, seen in game)
 UNDER, UNDER_LAP = 0.02, 0.47
-THIN, LEDGE = 1.0, 0.72   # px; a level top is lit 1.0, the sides 0.6 and 0.8
+THIN = 1.0    # px
+# The light is painted in and the game's own left out (shade_direction_override up = 1.0; 26.3 no longer reads "shade").
+# By itself the game lights a face by the way it looks (up 1.0, north and south 0.8, east and west 0.6, down 0.5), so
+# where a wedge shows a hair of its side at a seam, or a ledge is thinner than a pixel, that hair was lit unlike the
+# face beside it: dots and dashes. Here everything of one wedge that can show as a hair is as bright as its face.
+SHADES = {'a': 0.6, 'm': 0.7, 'b': 0.8, 'under': 0.5}   # a: looks more or less east (this model's), m: 45 degrees, b: south
 CELLS = [(x, z) for x in (-1, 0, 1) for z in (-1, 0, 1)]
 R16 = math.cos(math.radians(11.25))
 
@@ -80,6 +85,7 @@ def wedge(k, y0, y1, r, below, above, corner):
     d = STAGGER[k % 4] + (LAP / 2 if under else 0)
     w = s1 - s0
     off = max(0, (k % 4 * 5) % max(1, int(17 - 2 * half)) + s0 + half)
+    lit = '#' + ('m' if k == 2 else 'b' if k == 3 else 'a')
     v1 = 16 - y0 % 16
     v0 = v1 - (y1 - y0)
     e = {'from': [round(lo, 3), round(y0 - d, 3), round(cz + s0, 3)], 'to': [round(cx + ap - under, 3), round(y1 - d, 3), round(cz + s1, 3)],
@@ -93,10 +99,12 @@ def wedge(k, y0, y1, r, below, above, corner):
         e['faces']['west'] = face(off, v0, off + w, v1)
     if above < r:
         e['faces']['up'] = face(0, off, L, off + w)
-        if above and r - above < THIN:                  # a top this narrow is a dashed bright line from afar: in the sides' light
-            e['faces']['up']['texture'] = '#ledge'
     if below < r:
         e['faces']['down'] = face(0, off, L, off + w)
+    e['shade_direction_override'] = 'up'
+    for s, f in e['faces'].items():
+        wide = s == 'up' and not (above and r - above < THIN) or s == 'down' and not (below and r - below < THIN)
+        f['texture'] = ('#stone' if s == 'up' else '#under') if wide else lit
     return e
 
 
@@ -125,7 +133,7 @@ def cap(prof):
     for k in range(8):
         for s in (-1, 0, 1):
             a, b = 8 + (s - 0.5) * r * 2 / 3, 8 + (s + 0.5) * r * 2 / 3
-            e = {'from': [round(a, 3), round(y - 1 - 0.05 * k, 3), round(8 - w, 3)], 'to': [round(b, 3), round(y - 0.05 * k, 3), round(8 + w, 3)],
+            e = {'shade_direction_override': 'up', 'from': [round(a, 3), round(y - 1 - 0.05 * k, 3), round(8 - w, 3)], 'to': [round(b, 3), round(y - 0.05 * k, 3), round(8 + w, 3)],
                  'faces': {'up': face(0, 0, b - a, 2 * w)}}
             if k:
                 e['rotation'] = {'origin': [8, 8, 8], 'axis': 'y', 'angle': 22.5 * k if k <= 4 else 22.5 * k - 180}
@@ -197,11 +205,19 @@ def dump(path, d):
         f.write('\n')
 
 
+def shades(turned):
+    """The painted light of a side or corner model, as it stands or turned a quarter (its east then looks south)."""
+    t = {k: f'{TEX}_shade{round(v * 100)}' for k, v in SHADES.items()}
+    if turned:
+        t['a'], t['b'] = t['b'], t['a']
+    return t
+
+
 def model(els):
     for e in els:
         for a, b in zip(e['from'], e['to']):
             assert -16 <= a < b <= 32, e
-    return {'ambientocclusion': False, 'textures': {'stone': TEX, 'ledge': TEX + '_ledge', 'particle': TEX}, 'elements': els}
+    return {'ambientocclusion': False, 'textures': {'stone': TEX, **shades(False), 'particle': TEX}, 'elements': els}
 
 
 def small(prof, with_ring):
@@ -212,7 +228,8 @@ def small(prof, with_ring):
 
     def shrink(e, off):
         q = {'from': [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(e['from'], off))],
-             'to': [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(e['to'], off))], 'faces': e['faces']}
+             'to': [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(e['to'], off))],
+             'faces': {s: dict(f, texture='#stone') for s, f in e['faces'].items()}}   # an item is lit by its own light
         if 'rotation' in e:
             r = dict(e['rotation'])
             r['origin'] = [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(r['origin'], off))]
@@ -229,17 +246,16 @@ def small(prof, with_ring):
     if with_ring:
         for (L, dx, dz), els in ring_cells(0, range(9, 18)).items():
             out += [shrink(e, (16 * dx, 16 * L, 16 * dz)) for e in els]
-    return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'ledge': TEX + '_ledge', 'particle': TEX}, 'elements': out}
+    return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'particle': TEX}, 'elements': out}
 
 
-def ledge_texture():
-    """The stone as bright on a level face as it is on the pillar's sides."""
+def shade_textures():
+    """The stone in each painted light."""
     from PIL import Image
     tex = os.path.join(ROOT, 'textures', *TEX.split(':')[1].split('/'))
-    im = Image.open(tex + '.png').convert('RGBA')
-    im = im.crop((0, 0, 16, 16))
-    r, g, b, a = im.split()
-    Image.merge('RGBA', [c.point(lambda v: round(v * LEDGE)) for c in (r, g, b)] + [a]).save(tex + '_ledge.png')
+    r, g, b, a = Image.open(tex + '.png').convert('RGBA').crop((0, 0, 16, 16)).split()
+    for f in SHADES.values():
+        Image.merge('RGBA', [c.point(lambda v: round(v * f)) for c in (r, g, b)] + [a]).save(f'{tex}_shade{round(f * 100)}.png')
 
 
 def write(name, prof, turns):
@@ -254,8 +270,9 @@ def write(name, prof, turns):
             if key not in seen:
                 seen[key] = f'{name}/{"corner" if corner else "layer"}{L}'
                 dump(f'models/block/{seen[key]}.json', model(els))
+                dump(f'models/block/{seen[key]}_turned.json', {'parent': f'mcslime:block/{seen[key]}', 'textures': shades(True)})
             for s, y in turned[corner].items():
-                a = {'model': f'mcslime:block/{seen[key]}'}
+                a = {'model': f'mcslime:block/{seen[key]}' + ('_turned' if y % 180 else '')}
                 if y:
                     a['y'] = y
                 parts.append({'when': {'layer': str(L), 'cell': s}, 'apply': a})
@@ -280,6 +297,6 @@ def write(name, prof, turns):
 
 if __name__ == '__main__':
     assert len(TAPERED) == 13 * 4 and len(RINGED) == 21 * 4, (len(TAPERED), len(RINGED))
-    ledge_texture()
+    shade_textures()
     write('labyrinth_pillar_tapered', TAPERED, False)
     write('labyrinth_pillar_ringed', RINGED, True)

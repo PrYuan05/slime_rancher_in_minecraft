@@ -2,7 +2,10 @@
  "ambientocclusion": false,
  "textures": {
   "stone": "mcslime:block/labyrinth_sky_smooth",
-  "ledge": "mcslime:block/labyrinth_sky_smooth_ledge",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
   "particle": "mcslime:block/labyrinth_sky_smooth"
  },
  "elements": [
@@ -25,7 +28,7 @@
       12.307,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "north": {
      "uv": [
@@ -34,7 +37,7 @@
       14.374,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "south": {
      "uv": [
@@ -43,7 +46,7 @@
       14.374,
       16
      ],
-     "texture": "#stone"
+     "texture": "#a"
     }
    },
    "rotation": {
@@ -54,7 +57,8 @@
     ],
     "axis": "y",
     "angle": -22.5
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -75,7 +79,7 @@
       8.307,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "north": {
      "uv": [
@@ -84,7 +88,7 @@
       14.414,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     },
     "south": {
      "uv": [
@@ -93,7 +97,7 @@
       14.414,
       16
      ],
-     "texture": "#stone"
+     "texture": "#m"
     }
    },
    "rotation": {
@@ -104,7 +108,8 @@
     ],
     "axis": "y",
     "angle": -45.0
-   }
+   },
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -125,7 +130,7 @@
       8.996,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "north": {
      "uv": [
@@ -134,7 +139,7 @@
       14.374,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "south": {
      "uv": [
@@ -143,7 +148,7 @@
       14.374,
       16
      ],
-     "texture": "#stone"
+     "texture": "#b"
     }
    },
    "rotation": {
@@ -154,7 +159,8 @@
     ],
     "axis": "y",
     "angle": -67.5
-   }
+   },
+   "shade_direction_override": "up"
   }
  ]
 }

@@ -82,8 +82,8 @@ def build():
                 OUT.append((np.array([mx, 13 - d, mz]), (length / 2, 1.6, 3.0), 0.0, yaw,
                             {q: 'metal' for q in 'up north south east west down'.split()}, n + 5 * i, 0))
             x, n = nx, n + 1
-    # the water under the grate: four squares 22.5 degrees and 0.3 px apart, each in nine pieces
-    for turn, y in ((0, 10.8), (45, 10.5), (22.5, 10.2), (67.5, 9.9)):
+    # the water, never level with the grate's underside (11, 10.8, 10.6): four squares 22.5 degrees and 0.2 px apart, each in nine pieces
+    for turn, y in ((0, 10.9), (45, 10.7), (22.5, 10.5), (67.5, 10.3)):
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
                 OUT.append((R(0, turn) @ np.array([11.8 * i, y - 0.5, 11.8 * j]), (5.9, 0.5, 5.9), 0.0, turn, {'up': 'water'}, 0, 12))
@@ -138,12 +138,13 @@ def cell_no(dx, dz):
 
 def textures():
     from PIL import Image
-    # light to dark: copper after labyrinth_sky_copper_band (Tower E's trim), warmer as in the recording; patina after labyrinth_steel
-    pal = {'copper': ['#E3B998', '#D39F80', '#C68C70', '#B87B64', '#A66A5A', '#8E574F', '#744544'],
-           'patina': ['#93ADA2', '#7F9C93', '#6E8B85', '#5F7B78', '#526B6B', '#465A5E', '#3A4A52']}
-    rows = ['0111100011112110', '1122211122221111', '2211122221112222', '2222211122222112', '3222233332222233',
-            '2233322223333222', '3332223333222333', '3333443332233334', '2333334443333322', '4433333344433344',
-            '3344443333334443', '4443333444443334', '4455544433445544', '5544445554444555', '4455555544455554', '5566655555566655']
+    # light to dark, two near tones a band: SR2's rose copper (labyrinth_sky_copper_band beside it) and its green patina
+    pal = {'copper': ['#ECBC98', '#E4B08C', '#D9A07D', '#D09472', '#C08268', '#B6785F', '#A2685A', '#965F53'],
+           'patina': ['#A6C6B2', '#9ABCA8', '#87AD9A', '#7CA391', '#699084', '#5F867C', '#52746F', '#4A6A67']}
+    # soft worn patches, wider than high, wrapping round; no streaks along the row (they read as wood)
+    rows = ['0000111100001111', '0001111100000111', '1001122110000111', '2222233222111222', '2233333222222233', '2233332222233333',
+            '3222222233333322', '3344422333332224', '4444444455544444', '5444444555544445', '5544445555444455', '4455544444444554',
+            '4666554446655444', '6666667766666666', '6677777766666677', '7777766666667777']
     for n, p in pal.items():
         c = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in p]
         im = Image.new('RGB', (16, 16))
