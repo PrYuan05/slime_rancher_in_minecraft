@@ -1,23 +1,28 @@
 {
  "building": "tower_a",
  "sr2_cell": "zoneLabyrinthHub/cellHub_Tower_A",
- "origin_mod_y100": [45, 66, 88],
- "size": [99, 120, 98],
+ "origin_mod_y100": [45, 66, 87],
+ "size": [79, 120, 99],
+ "build_opts": "--scale=1.0 --name=tower_a --decor --drop=108,146,142,158 '--with=ruinPlanter|BlockPile|rockFields0[5-9]|labyDoorSimple|labyLamp04|labyGeyser' '--without=Weather_Rain|labyrinthDoor_simple|Waterfall|Pond' '--as=16:CircularShape|labyBlock_Arch_A|labyDoorSimple' --paths '--trim=Arch|Cylinder|Cube|frame|lanter' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' --plain-tops --one-piece --vines '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --put=minecraft:shroomlight@68,119,120 --put=minecraft:shroomlight@68,120,120 --put=minecraft:shroomlight@78,119,132 --put=minecraft:shroomlight@78,120,132 --put=minecraft:decorated_pot@73,116,118 --put=minecraft:decorated_pot@83,116,101 --put=minecraft:decorated_pot@81,116,128 --put=minecraft:decorated_pot@84,116,100 --put=minecraft:decorated_pot@100,147,113 --put=minecraft:decorated_pot@101,147,112 --put=mcslime:ss_blue_tuft@73,117,118 --put=mcslime:ss_blue_tuft@83,117,101 --put=mcslime:ss_pink_tuft@81,117,128 --put=mcslime:ss_pink_tuft@84,117,100 --put=mcslime:ss_blue_tuft@101,148,112",
  "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
  "mechs": [
   {
    "kind": "portal_switch（labySwitchSimple / labyPortalSwitch_button）",
    "sr2_node": "labySwitchSimple / labyPortalSwitch_button",
-   "struct": [46, 51, 30],
+   "struct": [46, 51, 31],
    "mod": [91, 117, 118],
    "sr2": [-1469.1, 90.2, -1157.1],
    "facing": "east（節點 fwd=[1,0,0]，朝 +x 推；實機待核對）",
+   "place_mod": [91, 115, 118],
+   "place_note": "mod 的 y=117 是 SR2 按鈕中心；那裡的地面頂在 y=114，portal_switch 的台座要放 y=115。",
    "links_to": "塔 A 外部可開關柵欄門：HubMainPathDoors_A (90,116,99) / HubMainPathDoors_B (76,115,125)"
   },
   {
    "kind": "toggleable_gate_door（塔 A 外部可開關直柵拱門，由按鈕啟動）",
    "sr2_node": "HubMainPathDoors_A / labyrinthDoor_simple",
-   "struct": [45, 50, 11],
+   "struct": [45, 50, 12],
+   "leaf_box_mod": [[85.6, 115.9, 97.1], [94.8, 124.8, 99.6]],
+   "block": "mcslime 目前沒有這種可開關的銅柵拱門；待畫（預覽先用 minecraft:waxed_copper_bars 填滿門洞）",
    "mod": [90, 116, 99],
    "facing": "north（fwd=[0.15,0,-0.99]）",
    "location_note": "使用者確認：3_tower_a_door_pipe.jpg 的拱門銅柵欄位於塔 A 外部，且柵欄是可開關的，必須套用按鈕啟動的可開關門（非靜態牆／非水閘門）",
@@ -26,7 +31,9 @@
   {
    "kind": "toggleable_gate_door（塔 A 外部可開關門 B，由按鈕啟動）",
    "sr2_node": "HubMainPathDoors_B / labyrinthDoor_simple",
-   "struct": [31, 49, 37],
+   "struct": [31, 49, 38],
+   "leaf_box_mod": [[71.9, 115.8, 120.4], [78.7, 125.7, 128.8]],
+   "block": "同 HubMainPathDoors_A",
    "mod": [76, 115, 125],
    "facing": "east（fwd=[0.79,0,-0.61]）",
    "links_to": "labySwitchSimple (91,117,118)（與 _A 同開關群組，實際配線待核對）"
@@ -34,10 +41,28 @@
   {
    "kind": "map_node（地圖節點 MapHologram）",
    "sr2_node": "nodeMapEntry_Hub / MapHologram",
-   "struct": [49, 53, 22],
+   "struct": [49, 53, 23],
    "mod": [94, 119, 110],
    "facing": "east",
    "links_to": "Sky Hub 地圖解鎖"
+  },
+  {
+   "kind": "geyser（下層噴泉，把人往上推）",
+   "sr2_node": "labyGeyser (1)",
+   "struct": [31, 53, 23],
+   "mod": [76, 119, 110],
+   "sr2_centre_mod": [76.4, 118.3, 110.3],
+   "block": "mcslime:geyser",
+   "height_note": "SR2 要從這裡上到中層水盆（盆緣 y=131.4，要升約 12.4 格）。照程式算 geyser（1.25）約升 8.8 格，不夠；mcslime:gordo_geyser（2.1）約升 21.8 格，夠。兩個數字都是算的，還沒在遊戲裡量。共用方塊沒有改，改用哪一個等協調者決定。"
+  },
+  {
+   "kind": "geyser（中層水盆噴泉，把人往上推）",
+   "sr2_node": "labyGeyser",
+   "struct": [51, 67, 37],
+   "mod": [96, 133, 124],
+   "sr2_centre_mod": [96.4, 132.6, 124.0],
+   "block": "mcslime:geyser",
+   "height_note": "SR2 要從這裡上到頂層草地（y=146，要升約 13 格）。geyser 約 8.8 格不夠，gordo_geyser 約 21.8 格夠；同上，等協調者決定。"
   }
  ],
  "shadow_plort_nodes": [
@@ -53,6 +78,6 @@
   {"kind": "polaricherry", "mod": [90.9, 149.1, 99.4]}
  ],
  "water_fix_note": "使用者確認「下層沒有水」：已清除塔 A 下層 y=115 全部 700 格水方塊（牆下 434 格補實為 labyrinth_sky_smooth、開放地面 262 格改空氣露乾地板 y=114）並移除室內瀑布柱 69 格（y=114 4 格補實為 sky_smooth），避免水流重淹下層地板。SR2 Waterfall_Thin_Long 原始位置 mod (100..101, 114..133, 110..112) 已記錄，若後續要在塔外獨立小水槽重現可再補。",
- "overlaps_note": "獨立檢視版保留完整底座；實際放進世界時須扣除與已定案建築的重疊底座：prisma_garden=712（x=82..91,y=102..110,z=161..183）、strand_exit_courtyard=32,695（x=46..82,y=66..112,z=116..154）、tower_b=1,334（x=46..73,y=76..116,z=91..137）。",
+ "overlaps_note": "獨立檢視版保留完整底座；實際放進世界時須扣除與已定案建築的重疊底座：prisma_garden=712（x=82..91,y=102..110,z=161..183）、strand_exit_courtyard=32,810（x=46..82,y=66..112,z=116..154）、tower_b=1,355（x=46..73,y=76..116,z=91..137）。",
  "pipes_note": "目前 SR2 Pipes 轉成 labyrinth_steel 實心柱體（8,250 格），可評估改用 PR #231 3D 圓水管（labyrinth_pipe_med/large）。"
 }

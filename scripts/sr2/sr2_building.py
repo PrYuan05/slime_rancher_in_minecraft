@@ -14,6 +14,7 @@ origin, the same as sr2_area_model's so sr2_area_view can show it), and with --v
 views of SR2's meshes and of our blocks in one frame (<name>_views.png).
 
 Run: python -I sr2_building.py <SceneHierarchyObject dir> <scene file> <cell> <out dir> [--views] [--groups=A,B,...]
+     [--with=<regex>] [--without=<regex>] [--as=<class>:<regex>] [--vines] [--paths] [--trim=<regex>] [--plain-tops] [--one-piece] [--pool=x,y,z,r] [--flora=<block>=<regex>] [--put=<state>@x,y,z]
      [--nbt=<structure .nbt>]   (the building in the Sky's blocks, for StageCaptureHelper's sr2_bld shot set)
 """
 import sys, os, re, json, math, struct, collections
@@ -52,7 +53,7 @@ SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|Occlusion|FX|Decal
 PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|(?<!labyrinth)planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
                   r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|sign|banner|flag|pot\b|pottery'
                   # SR2's gadgets: our mechanisms stand there (LabyrinthLayout's mechanism table), not their shells
-                  r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|(?<!Half)Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
+                  r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|(?<!Half)(?<!Quarter)Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
 # SR2 material -> class (the same classes as sr2_area_model; colours for the views)
 CLASSES = ['air', 'rock', 'brick', 'trim', 'pipe', 'water', 'lava', 'floor', 'grass', 'hill', 'darkrock', 'lightrock',
            'gold', 'steel', 'bronze', 'glass', 'coursed', 'ashlar', 'crack', 'soil', 'sand', 'moss']
@@ -125,8 +126,9 @@ def mat_class(mat):
     return 2
 
 
-def gather(src, scene, cell, groups):
-    """[(part name, group, material, class, triangles in mod blocks)] of the cell's building parts."""
+def gather(src, scene, cell, groups, keep_rx=None, cut_rx=None):
+    """[(part name, group, material, class, triangles in mod blocks)] of the cell's building parts. keep_rx: parts taken
+    though PROP names them; cut_rx: nodes and materials left out."""
     g, BIN = load(os.path.join(src, scene + '.glb'))
     Z = SCENE_FRAME.get(scene, TB)
     out = []
@@ -142,7 +144,8 @@ def gather(src, scene, cell, groups):
             group = nm
         elif group is not None and not part:
             part = re.sub(r'\s*\(\d+\)$', '', nm).strip()
-        if incell is not None and (SKIP.search(nm) or (part and PROP.search(part))):
+        if incell is not None and (SKIP.search(nm) or (part and PROP.search(part) and not (keep_rx and keep_rx.search(part)))
+                                   or (cut_rx and cut_rx.search(nm))):
             continue
         for c in n.get('children', []):
             stack.append((c, W, incell, group, part))
@@ -154,7 +157,8 @@ def gather(src, scene, cell, groups):
             mi = p.get('material')
             mat = g['materials'][mi].get('name', '') if mi is not None else ''
             c = mat_class(mat)
-            if c is None or c == 1:
+            kept = keep_rx and keep_rx.search(part or '')
+            if c is None or (c == 1 and not kept) or (cut_rx and cut_rx.search(mat)):
                 continue
             Vw = accessor(g, BIN, p['attributes']['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3]
             I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
@@ -428,7 +432,17 @@ def main():
         if o.startswith('--groups='):
             groups = set(o.split('=', 1)[1].split(','))
     os.makedirs(out, exist_ok=True)
-    parts = gather(src, scene, cell, groups)
+    # --with=<regex>: parts PROP would drop that are the building here (stone planters, block piles, a door's stone frame);
+    # --without=<regex>: nodes or materials to leave out (a door's leaf, SR2's rain puddles)
+    rx = lambda key: next((re.compile(o.split('=', 1)[1]) for o in opts if o.startswith(key)), None)
+    parts = gather(src, scene, cell, groups, rx('--with='), rx('--without='))
+    # --as=<class>:<regex>: parts of plain wall stone (class 2) shown in another class's block, so a ledge or a cornice
+    # reads against the wall behind it as SR2's light worn edges make it do
+    for o in opts:
+        if o.startswith('--as='):
+            k, r = o[5:].split(':', 1)
+            r = re.compile(r)
+            parts = [(q[0], q[1], q[2], int(k) if q[3] == 2 and r.search(q[0]) else q[3], q[4]) for q in parts]
     # one building out of a cell that holds several (the Prisma room's cell: the garden, a tower, a glass dome): a part
     # (all its meshes together) stays when its box's centre, across, is in a --keep box and in no --drop box
     inside = lambda c, b: b[0] <= c[0] <= b[2] and b[1] <= c[2] <= b[3]
@@ -529,6 +543,42 @@ def main():
                          and not any(inside((b[1] + b[2]) / 2, d) for d in drop)]
                 dec = decor_blocks(boxes, grid, org)
                 extra = {**dec, **(extra or {})}
+            extra = dict(extra or {})
+            if '--one-piece' in opts:
+                one_piece(grid)
+            if '--paths' in opts:
+                paint_paths(src, scene, cell, grid, org)
+            for a in opts:
+                if a.startswith('--trim='):
+                    trim_lines(src, scene, cell, grid, org, 22, re.compile(a[7:]))
+            for a in opts:   # --pool=x,y,z,r: still water at that level, from that block out to its rim; none if it would run out
+                if a.startswith('--pool='):
+                    pool(grid, org, extra, *map(int, a[7:].split(',')))
+            if '--vines' in opts:
+                extra.update(vine_blocks(src, scene, cell, grid, org, extra))
+            for a in opts:   # --flora=<block>=<regex of a plant's material>: one on the open top under each such plant's middle
+                if a.startswith('--flora='):
+                    st, r = a[8:].rsplit('=', 1)
+                    n = 0
+                    for nm, mat, Tr, _ in cell_tris(src, scene, cell):
+                        if not re.search(r, mat) or re.search('(?i)vine', nm):
+                            continue
+                        x, y, z = (np.floor((Tr.min((0, 1)) + Tr.max((0, 1))) / 2).astype(int) - org).tolist()
+                        for yy in (y, y - 1, y + 1, y - 2):
+                            if all(0 <= q < m for q, m in zip((x, yy, z), grid.shape)) and yy and not grid[x, yy, z] \
+                                    and (x, yy, z) not in extra and grid[x, yy - 1, z] in (1, 2, 7, 8, 21):
+                                extra[(x, yy, z)] = st
+                                n += 1
+                                break
+                    print(f'flora: {n} {st}')
+            for a in opts:   # --put=<block state>@x,y,z: one block, over what is there (a lamp in its niche; a preview's mechanism)
+                if a.startswith('--put='):
+                    st, xyz = a[6:].rsplit('@', 1)
+                    c = tuple(int(v) - int(o_) for v, o_ in zip(xyz.split(','), org))
+                    grid[c] = 0
+                    extra.pop(c, None)
+                    if st != 'air':
+                        extra[c] = st
             for mname, at, facing, rx in models:
                 extra = dict(extra or {})
                 if mname == 'moon_ring':
@@ -551,7 +601,7 @@ def main():
                     c = tuple(int(v) for v in at + [dx, my, dz] - org)
                     grid[c] = 0
                     extra[c] = f'mcslime:labyrinth_{mname}[facing={facing},part={part}]'
-            write_structure(grid, path, extra)
+            write_structure(grid, path, extra, '--plain-tops' in opts)
             if extra:
                 print('decor', collections.Counter(v.split('[')[0] for v in extra.values()).most_common())
             print(f'structure {path}: size {list(grid.shape)}')
@@ -1012,6 +1062,147 @@ def decor_boxes(src, scene, cell):
     return out
 
 
+def pool(grid, org, extra, x, y, z, r):
+    """Still water on one level: the air reached from (x, y, z) within r. Left dry, and said so, if any of it has no floor
+    or it reaches r (no rim there), as in game it would then run over the building."""
+    cells, todo = set(), [(x, z)]
+    solid = lambda *q: (lambda c: all(0 <= c[i] < grid.shape[i] for i in range(3)) and (grid[c] > 0 or c in extra))(
+        tuple(int(q[i] - org[i]) for i in range(3)))
+    while todo:
+        q = todo.pop()
+        if q in cells or solid(q[0], y, q[1]):
+            continue
+        if max(abs(q[0] - x), abs(q[1] - z)) > r or not solid(q[0], y - 1, q[1]):
+            print(f'pool {x},{y},{z}: would run out at {q}, left dry')
+            return
+        cells.add(q)
+        todo += [(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)]
+    for q in cells:
+        extra[(int(q[0] - org[0]), int(y - org[1]), int(q[1] - org[2]))] = 'minecraft:water[level=0]'
+    print(f'pool {x},{y},{z}: {len(cells)} water')
+
+
+def cell_tris(src, scene, cell):
+    """(node name, material, triangles in mod blocks, their corners' colours or None) of all the cell's meshes at LOD0."""
+    g, BIN = load(os.path.join(src, scene + '.glb'))
+    stack = [(r, SCENE_FRAME.get(scene, TB), False) for r in g['scenes'][0]['nodes']]
+    while stack:
+        i, P, incell = stack.pop()
+        n = g['nodes'][i]
+        nm = n.get('name', '')
+        W = P @ local(n)
+        incell = incell or nm == cell
+        if incell and re.search(r'(?i)LOD0?[1-9]|Proxy|Collider', nm):
+            continue
+        stack += [(c, W, incell) for c in n.get('children', [])]
+        if not incell or 'mesh' not in n:
+            continue
+        for p in g['meshes'][n['mesh']]['primitives']:
+            a = p['attributes']
+            if 'indices' not in p:
+                continue
+            I = accessor(g, BIN, p['indices']).reshape(-1).astype(np.int64).reshape(-1, 3)
+            V = to_mod(accessor(g, BIN, a['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3])
+            C = accessor(g, BIN, a['COLOR_0']).astype(np.float64)[I] if 'COLOR_0' in a else None
+            yield nm, g['materials'][p['material']].get('name', '') if 'material' in p else '', V[I], C
+
+
+def one_piece(grid):
+    """Only the largest 6-connected body stays: a loose rock or a pipe's far end does not hang in the air."""
+    left, best = {tuple(c) for c in np.argwhere(grid > 0).tolist()}, set()
+    while len(left) > len(best):
+        seed = left.pop()
+        body, todo = {seed}, [seed]
+        while todo:
+            x, y, z = todo.pop()
+            for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+                if q in left:
+                    left.discard(q)
+                    body.add(q)
+                    todo.append(q)
+        best = max(best, body, key=len)
+    n = int((grid > 0).sum()) - len(best)
+    on = np.zeros(grid.shape, bool)
+    on[tuple(np.array(list(best)).T)] = True
+    grid[~on] = 0
+    print(f'one piece: {n} loose blocks taken out')
+
+
+def paint_paths(src, scene, cell, grid, org):
+    """SR2 paints the stone paths over its grass floors in the vertices' red (0 stone, 255 grass): those tops to paving."""
+    S, tot, cnt = np.array(grid.shape), np.zeros(grid.shape), np.zeros(grid.shape)
+    k = 12
+    u, v = np.meshgrid(np.arange(k + 1), np.arange(k + 1))
+    m = u + v <= k
+    w = np.stack([k - u[m] - v[m], u[m], v[m]], 1) / k
+    for nm, mat, Tr, C in cell_tris(src, scene, cell):
+        if C is None or not re.search('(?i)grass', mat):
+            continue
+        N = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+        up = np.abs(N[:, 1]) > 0.8 * (np.linalg.norm(N, axis=1) + 1e-12)
+        q = np.floor(np.einsum('pw,twc->tpc', w, Tr[up]).reshape(-1, 3) - [0, 0.5, 0]).astype(int) - org
+        r = np.einsum('pw,tw->tp', w, C[up][:, :, 0]).reshape(-1)
+        ok = np.all((q >= 0) & (q < S), 1)
+        np.add.at(tot, tuple(q[ok].T), r[ok])
+        np.add.at(cnt, tuple(q[ok].T), 1)
+    n = 0
+    for x, y, z in zip(*np.nonzero((cnt > 0) & (tot < 150 * cnt))):
+        for yy in (y, y + 1, y - 1):
+            if 0 <= yy < S[1] and grid[x, yy, z] == 8 and (yy + 1 == S[1] or not grid[x, yy + 1, z]):
+                grid[x, yy, z] = 7
+                n += 1
+                break
+    print(f'paths: {n} grass tops to paving')
+
+
+def trim_lines(src, scene, cell, grid, org, cls, rx):
+    """SR2's light worn edge lines (its EdgeDecal strips, on the nodes rx names) in class cls's block. The strips are
+    wider than the line drawn on them, so only the stone with air beside it in the part's top or bottom row, or at an open rim."""
+    S, cells, ends = np.array(grid.shape), set(), set()   # ends: on its part's own top or bottom row
+    for nm, mat, Tr, _ in cell_tris(src, scene, cell):
+        if 'EdgeDecal' in mat and 'normalsOnly' not in mat and rx.search(nm):
+            N = np.cross(Tr[:, 1] - Tr[:, 0], Tr[:, 2] - Tr[:, 0])
+            N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
+            for t, nn in zip(Tr, N):
+                q = np.unique(np.floor(_points(t[None], 0.3) - nn * 0.3).astype(int) - org, axis=0)
+                cells |= {tuple(c) for c in q.tolist()}
+                lo, hi = (np.floor(v) - org[1] for v in (Tr[..., 1].min() + 0.1, Tr[..., 1].max() - 0.1))
+                ends |= {tuple(c) for c in q[(q[:, 1] == lo) | (q[:, 1] == hi)].tolist()}
+    air = np.pad(grid, 1) == 0
+    at = lambda x, y, z: air[x + 1, y + 1, z + 1]
+    rim = [c for c in cells if all(0 <= c[i] < S[i] for i in range(3)) and grid[c] in (2, 16, 17, 18)
+           and (c in ends or at(c[0], c[1] + 1, c[2]) or at(c[0], c[1] - 1, c[2]))
+           and any(at(c[0] + dx, c[1], c[2] + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for c in rim:
+        grid[c] = cls
+    print(f'trim: {len(rim)} blocks')
+
+
+def vine_blocks(src, scene, cell, grid, org, extra):
+    """{(x, y, z): vine state}: the air SR2's vine meshes pass through, on the wall beside it; a strand hanging free goes
+    on under the vine over it. What has neither (SR2's ropes across a gap) is left out: a vine would drop there."""
+    S, cells = np.array(grid.shape), set()
+    for nm, mat, Tr, _ in cell_tris(src, scene, cell):
+        if re.search(r'(?i)vine', nm):
+            q = np.unique(np.floor(_points(Tr, 0.35)).astype(int) - org, axis=0)
+            cells |= {tuple(c) for c in q[np.all((q >= 0) & (q < S), 1)].tolist()}
+    out, free = {}, 0
+    sides = {'east': (1, 0), 'north': (0, -1), 'south': (0, 1), 'west': (-1, 0)}
+    for c in sorted(cells, key=lambda c: -c[1]):
+        if grid[c] or c in extra:
+            continue
+        on = [f for f, (dx, dz) in sides.items()
+              if 0 <= c[0] + dx < S[0] and 0 <= c[2] + dz < S[2] and grid[c[0] + dx, c[1], c[2] + dz]]
+        over = out.get((c[0], c[1] + 1, c[2]), [])
+        on = on or over
+        if on:
+            out[c] = on
+        else:
+            free += 1
+    print(f'vines: {len(out)} blocks, {free} cells with nothing to hang on')
+    return {c: 'minecraft:vine[' + ','.join(f'{f}=true' for f in on) + ']' for c, on in out.items()}
+
+
 def decor_blocks(boxes, grid, org):
     """{(x, y, z) in the grid: block state}: only into air, a plant only on a solid block."""
     put = {}
@@ -1077,12 +1268,12 @@ def decor_blocks(boxes, grid, org):
 # the Sky's blocks for each class (LabyrinthLayout.sr2Area's sky palette, LabyrinthChunkGenerator's blocks): walls
 # cream smooth stone / coursing / ashlar, SR2's gold gilded brick, its bronze trim the copper band, glass light blue;
 # a level top (air over it) is paving, a grass top moss
-SKY_BLOCK = {2: 'mcslime:labyrinth_sky_smooth', 3: 'mcslime:labyrinth_pale_brick', 4: 'mcslime:labyrinth_brass_block',
+SKY_BLOCK = {1: 'minecraft:andesite', 2: 'mcslime:labyrinth_sky_smooth', 3: 'mcslime:labyrinth_pale_brick', 4: 'mcslime:labyrinth_brass_block',
              5: 'minecraft:water', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_sky_smooth',
              12: 'mcslime:gilded_labyrinth_brick', 13: 'mcslime:labyrinth_steel', 14: 'mcslime:labyrinth_sky_copper_band',
              15: 'minecraft:light_blue_stained_glass', 16: 'mcslime:labyrinth_sky_coursing',
              17: 'mcslime:labyrinth_sky_ashlar', 18: 'mcslime:labyrinth_sky_smooth', 19: 'mcslime:dream_soil',
-             21: 'mcslime:labyrinth_teal_moss'}
+             21: 'mcslime:labyrinth_teal_moss', 22: 'mcslime:labyrinth_cream_brick'}   # 22: --trim's lines
 TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving', 8: 'mcslime:labyrinth_teal_moss',   # SR2's blue-green grass tops (the footage)
              16: 'mcslime:labyrinth_sky_paving', 17: 'mcslime:labyrinth_sky_paving', 18: 'mcslime:labyrinth_sky_paving'}
 # 1.21.x's format (block 'Name', 'Properties'), which the game upgrades on load like the Gordo shrines'; written
@@ -1090,7 +1281,8 @@ TOP_BLOCK = {2: 'mcslime:labyrinth_sky_paving', 7: 'mcslime:labyrinth_sky_paving
 DATA_VERSION = 4325
 
 
-def write_structure(grid, path, extra=None):
+def write_structure(grid, path, extra=None, plain=False):
+    """plain: the stone's level tops stay its own block, not paving (ledges and rims; the floors have their own class)."""
     import gzip
     solid = grid > 0
     up_open = np.ones_like(solid)
@@ -1099,7 +1291,7 @@ def write_structure(grid, path, extra=None):
     index = {}
     for x, y, z in zip(*np.nonzero(solid)):
         c = int(grid[x, y, z])
-        name = TOP_BLOCK.get(c) if up_open[x, y, z] else None
+        name = TOP_BLOCK.get(c) if up_open[x, y, z] and not (plain and c in (2, 16, 17, 18)) else None
         name = name or SKY_BLOCK.get(c, 'mcslime:labyrinth_sky_smooth')
         if name not in index:
             index[name] = len(palette)
