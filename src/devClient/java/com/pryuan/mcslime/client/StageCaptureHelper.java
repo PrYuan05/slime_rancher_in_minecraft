@@ -15861,7 +15861,7 @@ public final class StageCaptureHelper {
         plortStatue(level, pos, PSS_WALL[i], i != 1);
         if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
             be.setScale(PSS_SCALE[i]);
-            be.setShift(i == 0 ? 0.1F : 0.6F);
+            be.setShift(i == 0 ? 0.3F : 0.6F);
             be.setTilt(PSS_TILT[i]);
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
