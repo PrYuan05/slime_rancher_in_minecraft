@@ -377,7 +377,7 @@ public final class SlimeFace {
         }
 
         public FaceParams update(Expr target, float squash01, float lookX, float lookY) {
-            long now = System.nanoTime();
+            long now = SlimeBodyRenderer.now();
             float dt = lastNanos < 0 ? 0 : Math.min((now - lastNanos) / 1e9f, 0.25f);
             lastNanos = now;
             current = current.lerp(target.params, 1 - (float) Math.exp(-12 * dt));
@@ -392,7 +392,7 @@ public final class SlimeFace {
         public FaceParams snap(Expr target, float squash01) {
             current = target.params;
             blinkT = -1;
-            lastNanos = System.nanoTime();
+            lastNanos = SlimeBodyRenderer.now();
             float widen = 1f + 0.08f * clamp(squash01);
             return current.withMotion(1f, widen, 0f, 0f);
         }
@@ -446,8 +446,11 @@ public final class SlimeFace {
                                   int minLayer, int maxLayer, Surface surface, boolean twoSided, boolean litUp) {
         final float upY = LIT_UP_Y;
         float[] m = new float[3];
-        float[] tmp = new float[6], gridPos = new float[25 * 3], gridCol = new float[25 * 4];   // n ≤ 4：最多 5×5 個格點
-        int[] corner = new int[4];
+        float[] tmp = new float[6], gridPos = new float[25 * 3];   // n ≤ 4：最多 5×5 個格點
+        int[] corner = new int[4], gridArgb = new int[25];
+        final int front = SlimeBodyMesh.Draw.front();
+        final org.joml.Vector3f t = new org.joml.Vector3f();
+        float lny = Float.NaN, lnz = 0f, nx = 0f, nY = 0f, nz = 0f;   // 法線整層都一樣，換了才重新轉
         final int sub = Math.max(1, Math.min(4, surface.maxSubdiv()));
         for (float[] q : quads) {
             int layer = (int) q[0];
@@ -462,16 +465,23 @@ public final class SlimeFace {
             // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖；
             // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫。遠處的臉切 2 段（surface.maxSubdiv）
             int n = subdivFor(q, sub);
+            float lz = glint || litUp ? 0 : -1;
+            if (ny != lny || lz != lnz) {
+                pose.transformNormal(0, ny, lz, t);
+                nx = t.x; nY = t.y; nz = t.z; lny = ny; lnz = lz;
+            }
             if (n == 1) {
                 for (int v = 0; v < 4; v++) {
                     int o = 1 + v * 6;
                     surface.map(q[o], q[o + 1], z, m);
-                    vc.addVertex(pose, m[0], m[1], m[2])
-                      .setColor(q[o + 2], q[o + 3], q[o + 4], q[o + 5])
-                      .setUv(0.5f, 0.5f)
-                      .setOverlay(OverlayTexture.NO_OVERLAY)
-                      .setLight(lt)
-                      .setNormal(pose, 0, ny, glint || litUp ? 0 : -1);
+                    pose.pose().transformPosition(m[0], m[1], m[2], t);
+                    gridPos[v * 3] = t.x; gridPos[v * 3 + 1] = t.y; gridPos[v * 3 + 2] = t.z;
+                }
+                if (SlimeBodyMesh.Draw.hidden(gridPos, 0, 3, 6, 9, front)) continue;
+                for (int v = 0; v < 4; v++) {
+                    int o = 1 + v * 6;
+                    vc.addVertex(gridPos[v * 3], gridPos[v * 3 + 1], gridPos[v * 3 + 2], SlimeBodyMesh.argb(q[o + 2], q[o + 3], q[o + 4], q[o + 5]),
+                            0.5f, 0.5f, OverlayTexture.NO_OVERLAY, lt, nx, nY, nz);
                 }
                 continue;
             }
@@ -482,8 +492,9 @@ public final class SlimeFace {
                     bilerp(q, gi / (float) n, gj / (float) n, tmp);
                     surface.map(tmp[0], tmp[1], z, m);
                     int g = gi * w + gj;
-                    gridPos[g * 3] = m[0]; gridPos[g * 3 + 1] = m[1]; gridPos[g * 3 + 2] = m[2];
-                    gridCol[g * 4] = tmp[2]; gridCol[g * 4 + 1] = tmp[3]; gridCol[g * 4 + 2] = tmp[4]; gridCol[g * 4 + 3] = tmp[5];
+                    pose.pose().transformPosition(m[0], m[1], m[2], t);
+                    gridPos[g * 3] = t.x; gridPos[g * 3 + 1] = t.y; gridPos[g * 3 + 2] = t.z;
+                    gridArgb[g] = SlimeBodyMesh.argb(tmp[2], tmp[3], tmp[4], tmp[5]);
                 }
             }
             for (int i = 0; i < n; i++) {
@@ -491,19 +502,28 @@ public final class SlimeFace {
                     corner[0] = i * w + j; corner[1] = (i + 1) * w + j; corner[2] = (i + 1) * w + j + 1; corner[3] = i * w + j + 1;
                     // 雙面：曲面上切細的小塊若因曲率翻面也不會被剔除成破洞
                     for (int pass = 0; pass < (twoSided ? 2 : 1); pass++) {
+                        if (SlimeBodyMesh.Draw.hidden(gridPos, corner[pass * 3] * 3, corner[1 + pass] * 3, corner[2 - pass] * 3, corner[3 - pass * 3] * 3, front)) continue;
                         for (int v = 0; v < 4; v++) {
                             int g = corner[pass == 0 ? v : 3 - v];
-                            vc.addVertex(pose, gridPos[g * 3], gridPos[g * 3 + 1], gridPos[g * 3 + 2])
-                              .setColor(gridCol[g * 4], gridCol[g * 4 + 1], gridCol[g * 4 + 2], gridCol[g * 4 + 3])
-                              .setUv(0.5f, 0.5f)
-                              .setOverlay(OverlayTexture.NO_OVERLAY)
-                              .setLight(lt)
-                              .setNormal(pose, 0, ny, glint || litUp ? 0 : -1);
+                            vc.addVertex(gridPos[g * 3], gridPos[g * 3 + 1], gridPos[g * 3 + 2], gridArgb[g],
+                                    0.5f, 0.5f, OverlayTexture.NO_OVERLAY, lt, nx, nY, nz);
                         }
                     }
                 }
             }
         }
+    }
+
+    /** 這些貼花用到哪些圖層（第 n 位 = 圖層 n）：沒有內容的圖層就不用送。 */
+    static int layerMask(List<float[]> quads) {
+        int m = 0;
+        for (float[] q : quads) m |= 1 << (int) q[0];
+        return m;
+    }
+
+    /** minLayer..maxLayer 之間有沒有內容。 */
+    static boolean hasLayers(int mask, int minLayer, int maxLayer) {
+        return (mask >> minLayer & (1 << maxLayer - minLayer + 1) - 1) != 0;
     }
 
     /** 四邊形 a→b→c→d 的雙線性內插（s 沿 a→b，t 沿 a→d），含顏色。 */
