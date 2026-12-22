@@ -116,8 +116,8 @@ public final class PlortStatueMesh {
         for (int s : new int[]{-1, 1}) {                                // the eyes' sockets
             double u = s * x - 0.90, v = y - 1.565, d = Math.hypot(u / 0.80, v);
             if (hunter) {
-                double a = 0.94 * u + 0.34 * v, b = 0.94 * v - 0.34 * u;
-                d = Math.min(d, 0.245 + (Math.abs(b) - 0.20 * (1 - Math.pow(a / (a < 0 ? 0.32 : 0.42), 2))) * 0.9);
+                double a = (LID_COS * u / 0.86 + LID_SIN * v), b = LID_COS * v - LID_SIN * u / 0.86, l = Math.hypot(a, b);
+                d = l < 1e-6 ? 0 : 0.275 * l / lens(a / l, b / l);
             }
             z -= 0.10 * (1 - smooth(0.20, 0.29, d));
             shade *= 1 - 0.42 * (1 - smooth(0.21, 0.28, d)) + 0.10 * bump((d - 0.31) / 0.04);
@@ -224,23 +224,31 @@ public final class PlortStatueMesh {
             double[] out = norm(s * 0.62, 0.22, 0.76), up = norm(cross(out, new double[]{0.76 * s, 0, -0.62}));
             if (up[1] < 0) up = mul(up, -1);
             lids(s);
-            gem(twin && s > 0 ? Slot.EYE_B : Slot.EYE, new double[]{s * 0.90, 1.565, 1.075}, norm(cross(out, up)), out, up, 0.205, 0.145);
+            gem(twin && s > 0 ? Slot.EYE_B : Slot.EYE, new double[]{s * 0.90, 1.565, 1.075}, norm(cross(out, up)), out, up, hunter ? 0.235 : 0.205, 0.145);
         }
+    }
+
+    /** Hunter's lids, round as an eye drawn wide open (user 2026-12-22): half as long and half as high, and their slight tilt up and outward. */
+    private static final double LID_LONG = 0.35, LID_HIGH = 0.262, LID_SIN = 0.12, LID_COS = 0.993;
+
+    /** How far Hunter's lids' edge is from the eye's middle in the direction (x, y): two arcs, meeting in a corner on either side. */
+    private static double lens(double x, double y) {
+        double r = (LID_LONG * LID_LONG + LID_HIGH * LID_HIGH) / (2 * LID_HIGH), c = (r - LID_HIGH) * Math.abs(y);
+        return -c + Math.sqrt(c * c + r * r - (r - LID_HIGH) * (r - LID_HIGH));
     }
 
     /** The carved ridge round an eye. */
     private void lids(int s) {
-        int cols = detail == 1 ? 32 : 14;
+        int cols = detail == 1 ? hunter ? 48 : 32 : hunter ? 20 : 14;
         double[][] rows = {{0.90, -0.03, 0.62}, {0.97, 0.014, 1.05}, {1.06, 0.022, 1.12}, {1.16, -0.02, 1.0}};
         double[][][] p = new double[rows.length][cols + 1][];
         double[][] shade = new double[rows.length][cols + 1];
         for (int c = 0; c <= cols; c++) {
             double a = 2 * Math.PI * (c % cols) / cols, u = 0.275 * Math.cos(a), v = 0.275 * Math.sin(a);
-            if (hunter) {       // drawn out to a point at both corners, tilted up and outward
-                double w = (u < 0 ? -0.09 : 0.19) * Math.pow(Math.abs(Math.cos(a)), 6), k = 1 - 0.15 * Math.pow(Math.abs(Math.cos(a)), 2);
-                double x = u + w, y = v * k;
-                u = 0.94 * x - 0.34 * y;
-                v = 0.94 * y + 0.34 * x;
+            if (hunter) {
+                double l = lens(Math.cos(a), Math.sin(a)), x = l * Math.cos(a), y = l * Math.sin(a);
+                u = LID_COS * x - LID_SIN * y;
+                v = LID_COS * y + LID_SIN * x;
             }
             for (int r = 0; r < rows.length; r++) {
                 double x = s * (0.90 + u * 0.86 * rows[r][0]), y = 1.565 + v * rows[r][0], q = radius(y);
