@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthArchCornerBlock;
+import com.pryuan.mcslime.block.LabyrinthArchPostBlock;
 import com.pryuan.mcslime.block.LabyrinthBoulderBlock;
 import com.pryuan.mcslime.block.LabyrinthIvyBlock;
 import com.pryuan.mcslime.block.LabyrinthLampBlock;
@@ -66,8 +67,15 @@ final class SkyLampStage {
         }
         Shot shot = SHOTS.get(i);
         if (local == 0 || local == 40) server.execute(() -> look(server, shot));
+        if (local == 40) server.execute(() -> relight(server.overworld(), shot.set));
         if (local == STEP - 15) Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
                 msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
+    }
+
+    /** The sets are built while nobody is near and their chunks go again before the light is worked out: it is done once more here. */
+    private static void relight(ServerLevel level, int set) {
+        BlockPos o = middle(set);
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-11, 0, -7), o.offset(11, HIGH, 12))) if (level.getBlockState(p).getLightEmission() > 0) level.getChunkSource().getLightEngine().checkBlock(p.immutable());
     }
 
     private static void command(IntegratedServer server, String line) {
@@ -133,10 +141,13 @@ final class SkyLampStage {
             else if (!open) level.setBlock(o.offset(x, y, z), stone, 2);
         }
         for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) for (int y = 0; y < 7; y++) {
-            if (Math.abs(x - z) > 2 || Math.abs(x + z) > 9 || y < 4 && Math.abs(x + z) <= 2) continue;
+            if (Math.abs(x - z) > 2 || Math.abs(x + z) > 9 || y < 4 && Math.abs(x + z) <= (y < 3 ? 3 : 2)) continue;     // beside the arch's legs the wall steps back, as at Tower A
             level.setBlock(b.offset(x, y, z), stone, 2);
         }
-        for (int k = -1; k <= 1; k += 2) level.setBlock(b.offset(k, 3, k), McSlimeBlocks.LABYRINTH_SKY_ARCH_CORNER.get().defaultBlockState().setValue(LabyrinthArchCornerBlock.TURN, k < 0 ? 7 : 3), 2);
+        for (int k = -1; k <= 1; k += 2) {
+            level.setBlock(b.offset(k, 3, k), McSlimeBlocks.LABYRINTH_SKY_ARCH_CORNER.get().defaultBlockState().setValue(LabyrinthArchCornerBlock.TURN, k < 0 ? 7 : 3), 2);
+            for (int y = 0; y < 2; y++) level.setBlock(b.offset(2 * k, y, k), McSlimeBlocks.LABYRINTH_SKY_ARCH_POST.get().defaultBlockState().setValue(LabyrinthArchPostBlock.FACING, k < 0 ? Direction.EAST : Direction.WEST), 2);
+        }
 
         // a basin's rim with round corners, and the end of a wall
         o = middle(5);

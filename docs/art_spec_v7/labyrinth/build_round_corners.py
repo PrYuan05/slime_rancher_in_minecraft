@@ -6,6 +6,8 @@ Step 0:
                           and one down. A second one is for an opening at 45 degrees, 3 cells that touch at their corners: a panel
                           10 px thick in the gate's plane that runs on into the stone's edge, for the wall may stand on one side of
                           it only
+            arch post     a block's height of the leg that the slanted arch stands on. SR2's doors have a stone frame of their own
+                          (labyrinthDoor_frame) with two legs down to the floor; in a straight wall its blocks are the legs
             round corner  a block or a slab whose one upright edge is a quarter round, for a wall's end; and one 2 blocks wide, for
                           the rim of a basin (D), where a corner is a step of one block
   made of   the wall's own stone, without the frame that labyrinth_sky_smooth has on a single block: the walls round it are drawn
@@ -29,11 +31,11 @@ R, RIM = 32, 3                                                  # the arch's rad
 LEFT = (-22.5, -45.0, -67.5)                                    # the left half's slanted sides, degrees from upright
 
 
-def level(mid, r, x0, stop, y1=16):
+def level(mid, r, x0, stop, y1=16, sides=LEFT):
     """The flat stone between the corner and the rim in level strips (x0, x1, y0, y1) from y1 down, each as high as it can be: its lower corner
     stays out of the opening and its upper one under the rim. Cut every 16 px, where a texture ends. stop: nothing is wanted left
     of it."""
-    sides = [(math.sin(math.radians(a)), math.cos(math.radians(a))) for a in LEFT]
+    sides = [(math.sin(math.radians(a)), math.cos(math.radians(a))) for a in sides]
     at = lambda y, far: max(mid[0] + (far - (y - mid[1]) * c) / s for s, c in sides)
     out = []
     while y1 > -16 and at(y1, r + RIM) > stop:
@@ -67,28 +69,45 @@ def arch_corner():
     return finish('labyrinth_sky_arch_corner', e)
 
 
+DEEP, WIDE = 5, 24 * math.sqrt(2)                               # at 45 degrees: half the panel's thickness, half the opening's width
+
+
+def askew(e, mid, a, wide, s0, s1, deep, faces, tag):
+    """A bar of the slanted opening's edge on its side at a degrees from upright, from s0 to s1 along it."""
+    out, up = np.array([math.sin(math.radians(a)), math.cos(math.radians(a))]), np.array([math.cos(math.radians(a)), -math.sin(math.radians(a))])
+    e.append(El((*(mid + out * (WIDE + wide / 2) + up * (s0 + s1) / 2), 8), (s1 - s0, wide, 2 * (DEEP + deep)), rot(z=-a), 'wall', faces, tag=tag))
+
+
 def arch_corner_diagonal():
     """The same for an opening at 45 degrees, 3 cells that touch at their corners: a panel 10 px thick in the gate's plane, for the
-    wall may stand on one side of it only. Its arch is as wide as the opening, 1.9 px more than the gate, its lowest side runs on
-    into the wall's edge, and its top lies 1 px under the opening's: a slanted wall leaves cells open above it, where anything that
-    reaches higher would show."""
-    r, half = 24 * math.sqrt(2), 5
-    mid, e = np.array([8 + 16 * math.sqrt(2), 15 - r]), []
-
-    def bar(a, wide, s0, s1, deep, faces, tag):
-        out, up = np.array([math.sin(math.radians(a)), math.cos(math.radians(a))]), np.array([math.cos(math.radians(a)), -math.sin(math.radians(a))])
-        e.append(El((*(mid + out * (r + wide / 2) + up * (s0 + s1) / 2), 8), (s1 - s0, wide, 2 * (half + deep)), rot(z=-a), 'wall', faces, tag=tag))
-    for a, wide, s0, s1, deep in ((LEFT[0], RIM, -7.9, 2.1, STEP), (LEFT[0], 2, 1.5, 4.5, 2 * STEP), (LEFT[1], RIM, -7.5, 7.5, 2 * STEP), (LEFT[2], RIM, -6, 8, STEP), (LEFT[2], RIM, -20, -6, STEP)):
-        bar(a, wide, s0, s1, deep, 'south north', 'rim')
-    for a, s0, s1, deep in ((LEFT[0], -7, 7, -STEP), (LEFT[1], -7, 7, -2 * STEP), (LEFT[2], -6, 7, -STEP), (LEFT[2], -20, -6, -STEP)):
-        bar(a, 1, s0, s1, 0, 'down', 'under')
-        bar(a, 1, s0, s1, deep, 'south north', 'edge')
+    wall may stand on one side of it only. Its arch is as wide as the opening, 1.9 px more than the gate, and goes over into the
+    post below it; its top lies 1 px under the opening's: a slanted wall leaves cells open above it, where anything that reaches
+    higher would show."""
+    mid, e = np.array([8 + 16 * math.sqrt(2), 15 - WIDE]), []
+    foot = -16 - mid[1]                                         # the upright side's end, at the model's lowest
+    for a, wide, s0, s1, deep in ((LEFT[0], RIM, -7.9, 2.1, STEP), (LEFT[0], 2, 1.5, 4.5, 2 * STEP), (LEFT[1], RIM, -7.5, 7.5, 2 * STEP), (LEFT[2], RIM, -7, 8, STEP), (-90.0, RIM, foot, foot + 5, 2 * STEP)):
+        askew(e, mid, a, wide, s0, s1, deep, 'south north', 'rim')
+    for a, s0, s1, deep in ((LEFT[0], -7, 7, -STEP), (LEFT[1], -7, 7, -2 * STEP), (LEFT[2], -7, 7, -STEP), (-90.0, foot, foot + 4, -2 * STEP)):
+        askew(e, mid, a, 1, s0, s1, 0, 'down', 'under')
+        askew(e, mid, a, 1, s0, s1, deep, 'south north', 'edge')
         e[-1].keep = True
-    e.append(box(mid[0] - 7, mid[0], 15, 16, 8 - half, 8 + half, 'wall', 'south north up down', tag='edge'))
-    for x0, x1, y0, y1 in [(-9, 7, 15, 16), (7, 23, 15, 16)] + level(mid, r, -9, 8 - 8 * math.sqrt(2) - half, 15):
-        e.append(box(x0, x1, y0, y1, 8 - half, 8 + half, 'wall', 'south north' + ' up' * (y1 == 16)))
+    e.append(box(mid[0] - 7, mid[0], 15, 16, 8 - DEEP, 8 + DEEP, 'wall', 'south north up down', tag='edge'))
+    for x0, x1, y0, y1 in [(-9, 7, 15, 16), (7, 23, 15, 16)] + level(mid, WIDE, -9, 8 - 8 * math.sqrt(2) - DEEP, 15, (*LEFT, -90.0)):
+        e.append(box(x0, x1, y0, y1, 8 - DEEP, 8 + DEEP, 'wall', 'south north' + ' up' * (y1 == 16)))
         e[-1].tile, e[-1].slip = STONE, np.array([9.0, 0, 0])
     return finish('labyrinth_sky_arch_corner_diagonal', e)
+
+
+def arch_post():
+    """A block's height of the leg under it. It is drawn from the opening's own column, but the gate fills that: the block stands in
+    the cell beside it. Most of it lies in the wall, so its ends lie a hair inside the block: the wall's top may be open."""
+    x, e = 8 + 16 * math.sqrt(2) - WIDE, []
+    for x0, x1, deep, faces, tag in ((x - RIM, x, DEEP + 2 * STEP, 'south north east', 'rim'), (x - RIM - 3, x - RIM, DEEP, 'south north', '')):
+        for y0, y1, f in ((0, 16, faces), (15 - STEP, 16 - STEP, 'up'), (STEP, 1 + STEP, 'down')):
+            e.append(box(x0, x1, y0, y1, 8 - deep, 8 + deep, 'wall', f, tag=tag))
+            if not tag:
+                e[-1].tile, e[-1].slip = STONE, np.array([RIM + 3 - x, 0, 0])
+    return finish('labyrinth_sky_arch_post', e)
 
 
 def finish(name, e):
@@ -173,7 +192,7 @@ ROUND = {f'{base}_{kind}_corner{slab}': (size, h, base, side, end) for size, kin
 
 
 def things():
-    return [arch_corner(), arch_corner_diagonal()]
+    return [arch_corner(), arch_corner_diagonal(), arch_post()]
 
 
 def shade(model):
@@ -195,6 +214,17 @@ def files(ts):
                     e['faces'][f]['cullface'] = f
     name = ts[0].name                                           # turn: the opening's middle lies that many eighths round from east, by way of north-east
     out[f'blockstates/{name}.json'] = {'variants': {f'turn={e}': {'model': f'mcslime:block/{ts[e % 2].name}', **({'y': y} if (y := -90 * (e // 2) % 360) else {})} for e in range(8)}}
+    post, v = ts[2], {}                                         # facing: where the opening's own column stands; right: the wall is on that side of it
+    for right, cell, first in ((False, (0, 0, 1), 0), (True, (-1, 0, 0), 1)):
+        model = post.name + '_right' * right
+        out[f'models/block/{model}.json'] = m = post.grid([cell], 45.0)[cell]
+        shade(m)
+        for e in m['elements']:
+            for f in e['faces'].keys() & {'up', 'down'}:
+                e['faces'][f]['cullface'] = f
+        v |= {f'facing={f},right={str(right).lower()}': {'model': f'mcslime:block/{model}', **({'y': y} if (y := 90 * (i - first) % 360) else {})} for i, f in enumerate(('north', 'east', 'south', 'west'))}
+    out[f'blockstates/{post.name}.json'] = {'variants': v}
+    out[f'models/item/{post.name}.json'] = post.item(turn=(20, 25, 0))
     out[f'textures/block/{STONE}.png'] = plain()
     for (size, h) in {v[:2]: 0 for v in ROUND.values()}:
         out |= {f'models/block/round_corner_{size}{"_slab" * (h == 8)}_{k}.json': m for k, m in enumerate(round_corner(size, h))}
@@ -207,7 +237,7 @@ def files(ts):
         out[f'blockstates/{k}.json'] = {'variants': v}
         out[f'models/item/{k}.json'] = whole(size, h, maps)
     out[f'models/item/{name}.json'] = ts[0].item(turn=(-18, -28, 0))
-    return out | {f'items/{k}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{k}'}} for k in (name, *ROUND)}
+    return out | {f'items/{k}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{k}'}} for k in (name, post.name, *ROUND)}
 
 
 if __name__ == '__main__':
