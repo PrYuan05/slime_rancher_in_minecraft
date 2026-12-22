@@ -1158,6 +1158,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "progression_gordo_link", FN_PROGRESSION_GORDO_LINK.key());
         register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
         register(event, env, emptyStructure, "waterfall_statue_gate", FN_WATERFALL_STATUE_GATE.key());
+        register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
+        register(event, env, emptyStructure, "plort_statue_resize", FN_PLORT_STATUE_RESIZE.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
         register(event, env, emptyStructure, "labyrinth_dual_portal_preload", FN_LABYRINTH_DUAL_PORTAL_PRELOAD.key());
         register(event, env, emptyStructure, "cloud_sea_rescue_and_fallback", FN_CLOUD_SEA_RESCUE_FALLBACK.key());
@@ -1249,9 +1251,17 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        // written 2026-12-19 but never registered, so it had never run
+        register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
         event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        // Blocks of several cells placed by hand: whole, sized and turned like the map's (user 2026-12-22)
+        register(event, env, emptyStructure, "hand_placed_pipes", FN_HAND_PLACED_PIPES.key());
+        register(event, env, emptyStructure, "hand_placed_pipes_blocked", FN_HAND_PLACED_PIPES_BLOCKED.key());
+        register(event, env, emptyStructure, "hand_placed_door_and_windmill", FN_HAND_PLACED_DOOR_AND_WINDMILL.key());
+        register(event, env, emptyStructure, "hand_placed_facing", FN_HAND_PLACED_FACING.key());
+        register(event, env, emptyStructure, "hand_placed_sundial_door", FN_HAND_PLACED_SUNDIAL_DOOR.key());
     }
 
     /**
@@ -3658,4 +3668,134 @@ public final class McSlimeGameTests {
             helper.succeed();
         });
     }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_TILT =
+            TEST_FUNCTIONS.register("plort_statue_tilt", () -> McSlimeGameTests::testPlortStatueTilt);
+
+    /**
+     * A leaning plort statue (user 2026-12-22: the plort statues' placing should follow SR2's too): its Tilt is saved, a
+     * statue saved without one stands as before, and Tower E's big Twin, 39 degrees down, still takes a Twin plort
+     * thrown at its mouth, out of reach of the block itself - but no other plort, and none lying well before it.
+     */
+    private static void testPlortStatueTilt(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 2, 3), abs = helper.absolutePos(rel);
+        helper.setBlock(rel, McSlimeBlocks.PLORT_STATUE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING, net.minecraft.core.Direction.EAST));
+        var be = (com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(abs);
+        be.configure("twin", "gate:gametest_statue_tilt", "twin", java.util.Set.of("twin"));
+        for (float k : new float[]{2.5F, 6.0F}) {       // the lava statue's (its mouth 0.775 up), Tower E's
+            be.setScale(k);
+            if (be.mouth().distanceTo(new net.minecraft.world.phys.Vec3(abs.getX() + 0.5 + 0.41 * k, abs.getY() + 0.31 * k, abs.getZ() + 0.5)) > 0.001) {
+                helper.fail("an upright statue's mouth is 0.41 out and 0.31 up times its scale, got " + be.mouth() + " at " + k); return;
+            }
+        }
+        var upright = be.mouth();
+        net.minecraft.nbt.CompoundTag old = be.saveWithoutMetadata(level.registryAccess());
+        if (old.contains("Tilt")) { helper.fail("an upright statue should save no Tilt"); return; }
+        be.setTilt(39.0F);
+        var mouth = be.mouth();
+        if (mouth.y >= upright.y || mouth.x >= upright.x) { helper.fail("leaning forward should bring the mouth down and in: " + upright + " -> " + mouth); return; }
+        net.minecraft.nbt.CompoundTag saved = be.saveWithoutMetadata(level.registryAccess());
+        for (var c : java.util.List.of(java.util.Map.entry(old, 0.0F), java.util.Map.entry(saved, 39.0F))) {
+            var copy = new com.pryuan.mcslime.block.PlortStatueBlockEntity(abs, level.getBlockState(abs));
+            copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), c.getKey()));
+            if (copy.getTilt() != c.getValue()) { helper.fail("loaded a tilt of " + copy.getTilt() + ", want " + c.getValue()); return; }
+        }
+
+        ItemEntity wrong = floatingDrop(level, mouth.add(0.3, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.PINK));
+        ItemEntity away = floatingDrop(level, mouth.add(3.0, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.TWIN));
+        helper.runAfterDelay(12, () -> {
+            if (!wrong.isAlive() || !away.isAlive() || level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)) {
+                helper.fail("the statue took a plort it should not have"); return;
+            }
+            away.discard();
+            ItemEntity right = floatingDrop(level, mouth.add(0.6, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.TWIN));
+            if (right.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(abs).inflate(0.85))) { helper.fail("the plort is in the block's own reach, which tests nothing"); return; }
+            helper.runAfterDelay(12, () -> {
+                wrong.discard();
+                if (right.isAlive() || !level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)) {
+                    helper.fail("a Twin plort at the leaning statue's mouth should feed it"); return;
+                }
+                helper.succeed();
+            });
+        });
+    }
+
+    /** One item hanging still in the air at {@code at}. */
+    private static ItemEntity floatingDrop(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.item.Item item) {
+        ItemEntity e = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(item), 0, 0, 0);
+        e.setNoGravity(true);
+        level.addFreshEntity(e);
+        return e;
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_RESIZE =
+            TEST_FUNCTIONS.register("plort_statue_resize", () -> McSlimeGameTests::testPlortStatueResize);
+
+    /**
+     * A creative player crouching with empty hands steps a plort statue's size 1, 2.5, 3 and round (user 2026-12-22, on
+     * the placement test), saved, a statue of any other size keeping it, feeding nothing and touching nothing else; not in survival,
+     * not standing, not with something in hand.
+     */
+    private static void testPlortStatueResize(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rel = new BlockPos(3, 1, 3), abs = helper.absolutePos(rel);
+        String gateId = "gate:gametest_statue_resize";
+        helper.setBlock(rel, McSlimeBlocks.PLORT_STATUE.get());
+        var be = (com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(abs);
+        be.configure("boom", gateId, "boom", java.util.Set.of("boom"));
+        be.setShift(0.4F);
+        be.setTilt(12.0F);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var creative = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        var survival = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        if (be.getScale() != 1.0F) { helper.fail("a statue placed by hand should be size 1, is " + be.getScale()); return; }
+
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a click standing up should not resize it"); return; }
+        creative.setShiftKeyDown(true);
+        survival.setShiftKeyDown(true);
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, survival, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a survival player should not resize it"); return; }
+        ItemStack stick = new ItemStack(net.minecraft.world.item.Items.STICK);
+        creative.setItemInHand(hand, stick);
+        level.getBlockState(abs).useItemOn(stick, level, creative, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a click with something in hand should not resize it"); return; }
+        creative.setItemInHand(hand, ItemStack.EMPTY);
+
+        for (float want : new float[]{2.5F, 3.0F, 1.0F, 2.5F}) {
+            level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+            if (be.getScale() != want) { helper.fail("expected size " + want + " next, got " + be.getScale()); return; }
+        }
+        var copy = new com.pryuan.mcslime.block.PlortStatueBlockEntity(abs, level.getBlockState(abs));
+        copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(),
+                be.saveWithoutMetadata(level.registryAccess())));
+        if (copy.getScale() != 2.5F) { helper.fail("the size should be saved, loaded " + copy.getScale()); return; }
+        be.setScale(6.0F);
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+        if (be.getScale() != 6.0F) { helper.fail("a statue of any other size should keep it, got " + be.getScale()); return; }
+        if (level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)
+                || com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) { helper.fail("resizing should feed nothing"); return; }
+        if (!be.getRequiredSpecies().equals("boom") || !be.getGateId().equals(gateId) || be.getTilt() != 12.0F || be.getShift() != 0.4F) {
+            helper.fail("resizing should change the size alone"); return;
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPES =
+            TEST_FUNCTIONS.register("hand_placed_pipes", () -> HandPlacementGameTests::pipes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPES_BLOCKED =
+            TEST_FUNCTIONS.register("hand_placed_pipes_blocked", () -> HandPlacementGameTests::pipesBlocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_DOOR_AND_WINDMILL =
+            TEST_FUNCTIONS.register("hand_placed_door_and_windmill", () -> HandPlacementGameTests::doorAndWindmill);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_FACING =
+            TEST_FUNCTIONS.register("hand_placed_facing", () -> HandPlacementGameTests::facing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_SUNDIAL_DOOR =
+            TEST_FUNCTIONS.register("hand_placed_sundial_door", () -> HandPlacementGameTests::sundialDoor);
 }

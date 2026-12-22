@@ -95,6 +95,15 @@ public class PlortStatueBlock extends Block implements EntityBlock {
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
         if (!(sl.getBlockEntity(pos) instanceof PlortStatueBlockEntity be)) return InteractionResult.PASS;
+        // building: a creative player crouching with empty hands steps the statue's size, and nothing else
+        if (player.isCreative() && player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
+            boolean stepped = be.stepScale();
+            if (stepped) sl.sendBlockUpdated(pos, state, state, 3);
+            if (player instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer())
+                sp.sendOverlayMessage(!stepped ? Component.translatable("message.mcslime.plort_statue_scale_fixed")
+                        : Component.translatable("message.mcslime.plort_statue_scale", be.getScale() == 2.5F ? "2.5" : String.valueOf((int) be.getScale())));
+            return InteractionResult.SUCCESS;
+        }
         if (state.getValue(ACTIVATED)) return InteractionResult.SUCCESS;
 
         if (be.matchesPlort(stack)) {
@@ -113,23 +122,22 @@ public class PlortStatueBlock extends Block implements EntityBlock {
 
     /**
      * A pouring statue (the Lava arrival cave's) drips lava at its mouth, so the lava in the cell before its face reads
-     * as coming out of it. The mouth is where PlortStatueRenderer draws it: its face SIZE / 2 out, its mouth
-     * (8 + MOUTH_Y) / 16 of SIZE up, both times the statue's scale.
+     * as coming out of it: {@link PlortStatueBlockEntity#mouth}, 0.41 out and 0.31 up times the statue's scale when it
+     * stands upright.
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (!(level.getBlockEntity(pos) instanceof PlortStatueBlockEntity be) || !be.pours()) return;
         Direction f = state.getValue(FACING);
-        double out = 0.5 * 1.15 * be.getScale() + be.getShift() - 0.05, up = (8 - 0.9) / 16.0 * 1.15 * be.getScale();
+        net.minecraft.world.phys.Vec3 m = be.mouth();
         for (int k = 0; k < 2; k++) {
             double side = (random.nextDouble() - 0.5) * 0.5;
-            double x = pos.getX() + 0.5 + f.getStepX() * out + f.getStepZ() * side;
-            double z = pos.getZ() + 0.5 + f.getStepZ() * out + f.getStepX() * side;
-            double y = pos.getY() + up + (random.nextDouble() - 0.5) * 0.3;
+            double x = m.x + f.getStepZ() * side;
+            double z = m.z + f.getStepX() * side;
+            double y = m.y + (random.nextDouble() - 0.5) * 0.3;
             level.addParticle(net.minecraft.core.particles.ParticleTypes.DRIPPING_LAVA, x, y, z, 0, 0, 0);
         }
         if (random.nextInt(4) == 0)
-            level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, pos.getX() + 0.5 + f.getStepX() * out,
-                    pos.getY() + up, pos.getZ() + 0.5 + f.getStepZ() * out, 0, 0, 0);
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, m.x, m.y, m.z, 0, 0, 0);
     }
 }

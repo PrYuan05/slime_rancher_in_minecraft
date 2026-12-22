@@ -13,7 +13,7 @@
 
 | 要丟的寶石 | 哪一棟／哪一區 | SR2 座標 | 朝向 | 開什麼 | 出處 | 我們的狀態 |
 |---|---|---|---|---|---|---|
-| **Twin** | 塔 E 塔頂內側（Hub_Tower_E） | (1327, 99, -1131) | 西（朝塔心） | 和 Shadow、Sloomber 一起開塔 D 的寶石門 (1469, 88, -1057) | 場景檔 Hub_C `PlortSwitch_twin`＋錄影（使用者的塔 E 截圖）；開門：天空區路線筆記 | **已放**，mod (-55, 125, 91)，朝西，Scale 6.0、Shift -0.3 |
+| **Twin** | 塔 E 塔頂內側（Hub_Tower_E） | (1327, 99, -1131) | 西（朝塔心） | 和 Shadow、Sloomber 一起開塔 D 的寶石門 (1469, 88, -1057) | 場景檔 Hub_C `PlortSwitch_twin`＋錄影（使用者的塔 E 截圖）；開門：天空區路線筆記 | **已放**，mod (-55, 125, 91)，朝西，Scale 6.0、Shift -0.3、Tilt 39 |
 | **Shadow** | 塔 C 塔頂（Hub_Tower_C） | (1374, 115, -1054) | 西 | 同上，三座一組 | 場景檔 Hub_C `PlortSwitch_shadow`；開門：天空區路線筆記 | **已定位**，mod (-4, 142, 14)，朝西，Scale 3.0 |
 | **Sloomber** | 塔 A 上層（場景檔歸在 Hub_MainBridge） | (1468, 125, -1098) | 東（會旋轉，這是場景檔裡的初始方向） | 同上，三座一組 | 場景檔 Hub_C `PlortSwitch_sloomber`；開門：天空區路線筆記 | 還沒放，換算 mod (90, 152, 59) |
 | **Rock** | Waterworks 上層通道（WaterWorks_UpperPassage） | (1159, 66, -1410) | 南 | 未確認。最近的 plort 門 `objLabyrinthPlortDoor02Small` (1159, 53, -1404)，14 格；節點名稱帶 TowerDoor | 場景檔 StrandEntrance `PlortSwitch_rock_TowerDoor` | 不在天空區，還沒對位 |
@@ -45,7 +45,7 @@
 | Boom 火河 | 0° | 1.11 | 正放 |
 | Shadow、Angler 和 Boom（Waterworks 下層隧道） | 0° | 1.00 | 正放 |
 
-`Tilt` 欄位由負責材質與模型的 session 加在分支 `claude/plort-statue-sr2`，還沒合進 main，合進來才能填。塔 E 的 Twin 填 39，其他各座等該區對位時照表填。填的時候注意（數字來自那個 session）：
+`Tilt` 已填：塔 E 的 Twin 39；Waterworks 往天空的門 Rock 12、Batty 16；Lava 往天空的門三座 Rock 依序 35（FinalDoor）、0（A）、-4（B）；其他正放。地圖資料的第七欄就是角度（`LabyrinthLayout.statues`）。Lava 入口吐岩漿的 Boom 往前移 0.4，嘴唇剛好碰到岩漿。其他區的雕像對位時再照表填，填的時候注意（數字來自材質與模型 session）：
 
 - 只能前後傾，沒有左右歪，所以 Rock B 只填後仰 4°。範圍 -90～90。
 - 表裡的縮放是 SR2 節點的，不能直接當 `Scale`。`Scale` 1 的身體寬 0.98 格，SR2 縮放 1 約寬 3.2 公尺，1 公尺 1 格時 `Scale` 約是縮放 × 3.3，上限 6（Twin 算出來 6.4，所以填 6）。

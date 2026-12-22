@@ -1897,5 +1897,7 @@
   "block.mcslime.ruin_slime_statue_shattered": "Shattered Stone Slime",
   "block.mcslime.ruin_slime_statue_cracked": "Cracked Stone Slime",
   "block.mcslime.labyrinth_geyser": "Labyrinth Geyser",
-  "block.mcslime.labyrinth_bridge_arch": "Labyrinth Bridge Arch"
+  "block.mcslime.labyrinth_bridge_arch": "Labyrinth Bridge Arch",
+  "message.mcslime.plort_statue_scale": "Statue size: %sx",
+  "message.mcslime.plort_statue_scale_fixed": "This statue's size is fixed"
 }

@@ -2942,14 +2942,18 @@ public final class LabyrinthLayout {
         return Dir.of(dx, dz);
     }
 
-    /** Statues that open {@code gate} together; each is fed its own species (spec 3). */
-    private void statues(String gate, Dir facing, int y, String[] species, int[][] at) {
+    /**
+     * Statues that open {@code gate} together; each is fed its own species (spec 3). {@code tilt}: how far each leans
+     * forward, degrees, as SR2's own does (docs STATUES.md).
+     */
+    private void statues(String gate, Dir facing, int y, String[] species, int[] tilt, int[][] at) {
         String[] parts = new String[species.length];
         for (int i = 0; i < species.length; i++) parts[i] = species[i] + "_" + (i + 1);
         String all = String.join(",", parts);
         for (int i = 0; i < species.length; i++) {
             block(at[i][0], y - 1, at[i][1], Mat.PALE);
-            mechs.add(new Mech(at[i][0], y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null, species[i] + "|" + parts[i] + "|" + all));
+            mechs.add(new Mech(at[i][0], y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null,
+                    species[i] + "|" + parts[i] + "|" + all + (tilt[i] == 0 ? "" : "||||" + tilt[i])));
         }
     }
 
@@ -5725,12 +5729,13 @@ public final class LabyrinthLayout {
         // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave. SR2's
         // is its Boom switch (PlortSwitch_boom_terrariumtunnel: the magma spills from it; docs STATUES.md)
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
-                arrival.alongV(1), "", 0, null, "boom|boom||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
+                arrival.alongV(1), "", 0, null, "boom|boom||2.5|0.4|lava"));   // its lips just into the lava cell, drips at the mouth
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
         for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -15), hub.z(us[i], -15)};
-        statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"}, at);
+        statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"},
+                new int[]{35, 0, -4, 0}, at);   // PlortSwitch_rock_FinalDoor, _rock_A, _rock_B, _Underground
         gateWall("lava_statue_door", L, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, LAVA_STATUE_GATE, 0);
         roomAt(L, hub, 0, +1, FH, RoomKind.UNSTABLE_VAULT);
         roomAt(L, hub, -17, -1, FH, RoomKind.TREASURE);
@@ -6071,7 +6076,8 @@ public final class LabyrinthLayout {
         int[][] at = new int[4][];
         int[] us = {8, 12, 16, 20};
         for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -13), hub.z(us[i], -13)};
-        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "boom", "angler", "batty"}, at);
+        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "boom", "angler", "batty"},
+                new int[]{12, 0, 0, 16}, at);   // PlortSwitch_rock_TowerDoor, _boom, _angler_Waterworks, _batty
         Frame c2 = new Frame(-118, 265, Dir.EAST);
         corridor("water_corridor_east", W, c2, 102, FH, FH, false, false);
         gateWall("water_statue_door", W, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, WATER_STATUE_GATE, 0);

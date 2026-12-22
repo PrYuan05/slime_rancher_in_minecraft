@@ -34,7 +34,7 @@
     -1130.6
    ],
    "facing": "west（眼睛 x=-55.2..-54.5、寶石口 x=-54.9，都在塔心那側；只照模型和參考截圖判斷）",
-   "block_nbt": "RequiredSpecies=twin、Scale=6.0、Shift=-0.3、Tilt=39（SR2 雕像約 6×6×6，低頭 39°；Tilt 要等 plort_statue 加上這個欄位才有作用）",
+   "block_nbt": "RequiredSpecies=twin、Scale=6.0、Shift=-0.3、Tilt=39（SR2 雕像約 6×6×6，低頭 39°）",
    "links_to": "不確定（節點名 RotatingPlortStatue，SR2 可能會轉動；塔 D 寶石門的三雕像之一）",
    "place_note": "放在 x=-54 時大半縮在牆裡，實拍看起來只有約 2 格寬；往塔心移到 x=-55。方塊跟牆隔 1 格，是懸空的，身體會蓋住空隙。"
   },

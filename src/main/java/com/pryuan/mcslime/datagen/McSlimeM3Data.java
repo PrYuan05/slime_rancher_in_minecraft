@@ -117,6 +117,18 @@ public final class McSlimeM3Data {
         return p;
     }
 
+    /** The model for each way the block faces: as modelled for south, turned with it for the others. */
+    private static void turned(com.google.gson.JsonArray multipart, String model, JsonObject when) {
+        for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[] {net.minecraft.core.Direction.SOUTH,
+                net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST}) {
+            JsonObject w = when.deepCopy();
+            w.addProperty("facing", d.getSerializedName());
+            JsonObject p = part(model, w);
+            if (d != net.minecraft.core.Direction.SOUTH) p.getAsJsonObject("apply").addProperty("y", (int) d.toYRot());
+            multipart.add(p);
+        }
+    }
+
     public static final class AssetsProvider implements DataProvider {
         private final PackOutput output;
 
@@ -170,7 +182,7 @@ public final class McSlimeM3Data {
                     JsonObject hanging = new JsonObject();
                     hanging.addProperty("half", "lower");
                     hanging.addProperty("hanging", "true");
-                    multipart.add(part(blockModelRef + "_hanging", hanging));
+                    turned(multipart, blockModelRef + "_hanging", hanging);
                     futures.add(DataProvider.saveStable(cache, parentOnly(id + "_hanging_shell"),
                             blockModels.json(McSlimeMod.id(id + "_hanging"))));
                 }
@@ -187,6 +199,8 @@ public final class McSlimeM3Data {
                     multipart.add(part(blockModelRef + "_flat", flat));
                     futures.add(DataProvider.saveStable(cache, parentOnly(id + "_flat_shell"),
                             blockModels.json(McSlimeMod.id(id + "_flat"))));
+                } else if (id.equals("resource_node_hive")) {
+                    turned(multipart, blockModelRef + "_base", lowerOnly);
                 } else {
                     multipart.add(part(blockModelRef + "_base", lowerOnly));
                 }

@@ -961,6 +961,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             // fifth: drawn this far forward (blocks); sixth "lava": lava pours from its mouth (the Lava arrival cave's)
             if (d.length > 4 && !d[4].isEmpty()) statue.setShift(Float.parseFloat(d[4]));
             if (d.length > 5) statue.setPours("lava".equals(d[5]));
+            // seventh: degrees it leans forward
+            if (d.length > 6 && !d[6].isEmpty()) statue.setTilt(Float.parseFloat(d[6]));
         }
         else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
             // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set

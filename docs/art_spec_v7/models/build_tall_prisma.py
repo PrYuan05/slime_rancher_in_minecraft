@@ -377,7 +377,8 @@ def main():
     sb.render_preview(cv, PREVIEW / 'harmonizer_base.png', f'harmonizer_base {W}x{H} faces={len(rects)} culled={len(removed)}', center=(8, 16, 8), span=40, px_per_unit=6)
     for c in HARMONIZER_COLORS:
         out[f'blockstates/harmonizer_{c}.json'] = {'variants': {
-            'active=false': {'model': f'{B}harmonizer_base'}, 'active=true': {'model': f'{B}harmonizer_base'}}}
+            f'active={a},facing={d}': {'model': f'{B}harmonizer_base', **({'y': y} if y else {})}
+            for a in ('false', 'true') for d, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270))}}
         spin = None
         for st in ('off', 'on'):
             spin, scv = bake_spin(c, st)
