@@ -217,6 +217,7 @@
     "mcslime:ruin_slime_statue_startled",
     "mcslime:ruin_slime_statue_shattered",
     "mcslime:ruin_slime_statue_cracked",
-    "mcslime:labyrinth_geyser"
+    "mcslime:labyrinth_geyser",
+    "mcslime:labyrinth_bridge_arch"
   ]
 }

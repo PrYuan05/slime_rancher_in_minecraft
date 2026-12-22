@@ -1129,5 +1129,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserBlock> LABYRINTH_GEYSER =
             BLOCKS.registerBlock("labyrinth_geyser", com.pryuan.mcslime.block.LabyrinthGeyserBlock::new);
 
+    /** The round arches of the two sky bridges, one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBridgeArchBlock> LABYRINTH_BRIDGE_ARCH = BLOCKS.registerBlock("labyrinth_bridge_arch",
+            p -> new com.pryuan.mcslime.block.LabyrinthBridgeArchBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion().noLootTable()));
+
     private McSlimeBlocks() {}
 }

@@ -1435,7 +1435,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_north_turned",
     "y": 90
    }
   },
@@ -1456,7 +1456,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_middle_turned",
     "y": 90
    }
   },
@@ -1477,7 +1477,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_10_south_turned",
     "y": 90
    }
   },
@@ -1498,7 +1498,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north_west_turned",
     "y": 90
    }
   },
@@ -1519,7 +1519,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_west_turned",
     "y": 90
    }
   },
@@ -1540,7 +1540,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south_west_turned",
     "y": 90
    }
   },
@@ -1561,7 +1561,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north_turned",
     "y": 90
    }
   },
@@ -1582,7 +1582,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_middle_turned",
     "y": 90
    }
   },
@@ -1603,7 +1603,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south_turned",
     "y": 90
    }
   },
@@ -1624,7 +1624,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_north_east_turned",
     "y": 90
    }
   },
@@ -1645,7 +1645,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_east_turned",
     "y": 90
    }
   },
@@ -1666,7 +1666,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_11_south_east_turned",
     "y": 90
    }
   },
@@ -1687,7 +1687,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_north_west_turned",
     "y": 90
    }
   },
@@ -1708,7 +1708,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_west_turned",
     "y": 90
    }
   },
@@ -1729,7 +1729,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_south_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_south_west_turned",
     "y": 90
    }
   },
@@ -1750,7 +1750,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_north_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_north_east_turned",
     "y": 90
    }
   },
@@ -1771,7 +1771,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_east_turned",
     "y": 90
    }
   },
@@ -1792,7 +1792,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_12_south_east_turned",
     "y": 90
    }
   },
@@ -1813,7 +1813,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_north_west_turned",
     "y": 90
    }
   },
@@ -1834,7 +1834,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_west_turned",
     "y": 90
    }
   },
@@ -1855,7 +1855,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_south_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_south_west_turned",
     "y": 90
    }
   },
@@ -1876,7 +1876,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_north_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_north_east_turned",
     "y": 90
    }
   },
@@ -1897,7 +1897,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_east_turned",
     "y": 90
    }
   },
@@ -1918,7 +1918,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_13_south_east_turned",
     "y": 90
    }
   },
@@ -1939,7 +1939,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north_west_turned",
     "y": 90
    }
   },
@@ -1960,7 +1960,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_west_turned",
     "y": 90
    }
   },
@@ -1981,7 +1981,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south_west_turned",
     "y": 90
    }
   },
@@ -2002,7 +2002,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north_turned",
     "y": 90
    }
   },
@@ -2023,7 +2023,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_middle_turned",
     "y": 90
    }
   },
@@ -2044,7 +2044,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south_turned",
     "y": 90
    }
   },
@@ -2065,7 +2065,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_north_east_turned",
     "y": 90
    }
   },
@@ -2086,7 +2086,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_east_turned",
     "y": 90
    }
   },
@@ -2107,7 +2107,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_14_south_east_turned",
     "y": 90
    }
   },
@@ -2128,7 +2128,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north_west_turned",
     "y": 90
    }
   },
@@ -2149,7 +2149,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_west_turned",
     "y": 90
    }
   },
@@ -2170,7 +2170,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south_west_turned",
     "y": 90
    }
   },
@@ -2191,7 +2191,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north_turned",
     "y": 90
    }
   },
@@ -2212,7 +2212,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_middle_turned",
     "y": 90
    }
   },
@@ -2233,7 +2233,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south_turned",
     "y": 90
    }
   },
@@ -2254,7 +2254,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_north_east_turned",
     "y": 90
    }
   },
@@ -2275,7 +2275,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_east_turned",
     "y": 90
    }
   },
@@ -2296,7 +2296,7 @@
     "turn": "3"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring0_15_south_east_turned",
     "y": 90
    }
   },
@@ -2317,7 +2317,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_north_turned",
     "y": 90
    }
   },
@@ -2338,7 +2338,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_middle_turned",
     "y": 90
    }
   },
@@ -2359,7 +2359,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_10_south_turned",
     "y": 90
    }
   },
@@ -2380,7 +2380,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_west_turned",
     "y": 90
    }
   },
@@ -2401,7 +2401,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_north_turned",
     "y": 90
    }
   },
@@ -2422,7 +2422,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_middle_turned",
     "y": 90
    }
   },
@@ -2443,7 +2443,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_south_turned",
     "y": 90
    }
   },
@@ -2464,7 +2464,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_11_east_turned",
     "y": 90
    }
   },
@@ -2485,7 +2485,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_north_west_turned",
     "y": 90
    }
   },
@@ -2506,7 +2506,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_west_turned",
     "y": 90
    }
   },
@@ -2527,7 +2527,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_east_turned",
     "y": 90
    }
   },
@@ -2548,7 +2548,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_12_south_east_turned",
     "y": 90
    }
   },
@@ -2569,7 +2569,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_north_west_turned",
     "y": 90
    }
   },
@@ -2590,7 +2590,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_west_turned",
     "y": 90
    }
   },
@@ -2611,7 +2611,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_east_turned",
     "y": 90
    }
   },
@@ -2632,7 +2632,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_13_south_east_turned",
     "y": 90
    }
   },
@@ -2653,7 +2653,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_north_west_turned",
     "y": 90
    }
   },
@@ -2674,7 +2674,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_west_turned",
     "y": 90
    }
   },
@@ -2695,7 +2695,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_north_turned",
     "y": 90
    }
   },
@@ -2716,7 +2716,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_middle_turned",
     "y": 90
    }
   },
@@ -2737,7 +2737,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_south_turned",
     "y": 90
    }
   },
@@ -2758,7 +2758,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_east_turned",
     "y": 90
    }
   },
@@ -2779,7 +2779,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_14_south_east_turned",
     "y": 90
    }
   },
@@ -2800,7 +2800,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_west_turned",
     "y": 90
    }
   },
@@ -2821,7 +2821,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_north_turned",
     "y": 90
    }
   },
@@ -2842,7 +2842,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_middle_turned",
     "y": 90
    }
   },
@@ -2863,7 +2863,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_south_turned",
     "y": 90
    }
   },
@@ -2884,7 +2884,7 @@
     "turn": "4"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring1_15_east_turned",
     "y": 90
    }
   },
@@ -2905,7 +2905,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_west_turned",
     "y": 90
    }
   },
@@ -2926,7 +2926,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_middle_turned",
     "y": 90
    }
   },
@@ -2947,7 +2947,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_10_east_turned",
     "y": 90
    }
   },
@@ -2968,7 +2968,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_west_turned",
     "y": 90
    }
   },
@@ -2989,7 +2989,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_north_turned",
     "y": 90
    }
   },
@@ -3010,7 +3010,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_middle_turned",
     "y": 90
    }
   },
@@ -3031,7 +3031,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_south_turned",
     "y": 90
    }
   },
@@ -3052,7 +3052,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_11_east_turned",
     "y": 90
    }
   },
@@ -3073,7 +3073,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_north_west_turned",
     "y": 90
    }
   },
@@ -3094,7 +3094,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_north_turned",
     "y": 90
    }
   },
@@ -3115,7 +3115,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_south_turned",
     "y": 90
    }
   },
@@ -3136,7 +3136,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_12_south_east_turned",
     "y": 90
    }
   },
@@ -3157,7 +3157,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_north_west_turned",
     "y": 90
    }
   },
@@ -3178,7 +3178,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_north_turned",
     "y": 90
    }
   },
@@ -3199,7 +3199,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_south_turned",
     "y": 90
    }
   },
@@ -3220,7 +3220,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_13_south_east_turned",
     "y": 90
    }
   },
@@ -3241,7 +3241,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_north_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_north_west_turned",
     "y": 90
    }
   },
@@ -3262,7 +3262,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_west_turned",
     "y": 90
    }
   },
@@ -3283,7 +3283,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_north_turned",
     "y": 90
    }
   },
@@ -3304,7 +3304,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_middle_turned",
     "y": 90
    }
   },
@@ -3325,7 +3325,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_south_turned",
     "y": 90
    }
   },
@@ -3346,7 +3346,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_east_turned",
     "y": 90
    }
   },
@@ -3367,7 +3367,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_south_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_14_south_east_turned",
     "y": 90
    }
   },
@@ -3388,7 +3388,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_west",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_west_turned",
     "y": 90
    }
   },
@@ -3409,7 +3409,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_north",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_north_turned",
     "y": 90
    }
   },
@@ -3430,7 +3430,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_middle",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_middle_turned",
     "y": 90
    }
   },
@@ -3451,7 +3451,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_south",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_south_turned",
     "y": 90
    }
   },
@@ -3472,7 +3472,7 @@
     "turn": "5"
    },
    "apply": {
-    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_east",
+    "model": "mcslime:block/labyrinth_pillar_ringed/ring2_15_east_turned",
     "y": 90
    }
   }

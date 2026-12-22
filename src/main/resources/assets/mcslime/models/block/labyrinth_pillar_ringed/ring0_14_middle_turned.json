@@ -1,0 +1,9 @@
+{
+ "parent": "mcslime:block/labyrinth_pillar_ringed/ring0_14_middle",
+ "textures": {
+  "a": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50"
+ }
+}

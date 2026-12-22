@@ -3564,6 +3564,11 @@ public final class McSlimeGameTests {
     private static void testGeysersDoNotHurt(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 2));
+        // the Gordo vent is 6 blocks off: where that is another chunk, its cow only falls if the chunk runs entities too
+        var forced = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
+            for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
@@ -3614,8 +3619,10 @@ public final class McSlimeGameTests {
                 if (low[i] < 2) bounced[i] = Math.max(bounced[i], y);
             }
         });
-        helper.runAfterDelay(100, () -> {
+        helper.runAfterDelay(120, () -> {
+            for (var cp : forced) level.setChunkForced(cp.x(), cp.z(), false);
             for (int i = 0; i < 5; i++) {
+                if (low[i] >= 2) { helper.fail(names[i] + ": the cow never came down, lowest " + low[i] + ", chunk runs entities: " + level.isPositionEntityTicking(cows.get(i).blockPosition())); return; }
                 float lost = 40 - cows.get(i).getHealth();
                 boolean up = bounced[i] > 15;
                 if (i < 4 ? lost != 0 : lost < 15) { helper.fail(names[i] + ": lost " + lost); return; }

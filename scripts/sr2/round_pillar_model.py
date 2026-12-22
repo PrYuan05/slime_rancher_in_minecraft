@@ -9,7 +9,7 @@ cells, the pillar runs into it without a gap. Neighbouring wedges stand at diffe
 share a plane. The ring of the second pillar is 16 bars round a level axis, turned 0..150 degrees round the pillar in
 30 degree steps, three slices thick; each slice is drawn by the cell its middle is in.
 
-Run: python scripts/sr2/round_pillar_model.py   (models, blockstates, item models; checks bounds)
+Run: python scripts/sr2/round_pillar_model.py   (models, blockstates, item models; checks bounds), then check_hairlines.py
 """
 import json
 import math
@@ -32,11 +32,13 @@ LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky
 # the face slips between them from atan(UNDER_LAP / UNDER) = 88 degrees off (at 0.1 and 0.1 it did from 45, seen in game)
 UNDER, UNDER_LAP = 0.02, 0.47
 THIN = 1.0    # px
+RIM = 1.8     # px: over (or under) a level part the wedges' sides show for as much as they differ in height (STAGGER, 1.2; the lid lies 1.6 down)
 # The light is painted in and the game's own left out (shade_direction_override up = 1.0; 26.3 no longer reads "shade").
 # By itself the game lights a face by the way it looks (up 1.0, north and south 0.8, east and west 0.6, down 0.5), so
 # where a wedge shows a hair of its side at a seam, or a ledge is thinner than a pixel, that hair was lit unlike the
 # face beside it: dots and dashes. Here everything of one wedge that can show as a hair is as bright as its face.
 SHADES = {'a': 0.6, 'm': 0.7, 'b': 0.8, 'under': 0.5}   # a: looks more or less east (this model's), m: 45 degrees, b: south
+PLAIN = [12.2, 1.2, 12.8, 1.8]   # uv of texels in the stone's mean colour: a hair must not show the texture's dark border
 CELLS = [(x, z) for x in (-1, 0, 1) for z in (-1, 0, 1)]
 R16 = math.cos(math.radians(11.25))
 
@@ -58,7 +60,7 @@ def face(u0, v0, u1, v1):
 
 def wedge(k, y0, y1, r, below, above, corner):
     """Wedge k (0..4: 0, 22.5, 45, 67.5, 90 degrees from east towards south) of the east side cell or the south-east corner
-    cell: the part of its outside in that cell (they meet at z = 8 px from the axis). None if there is none."""
+    cell: the part of its outside in that cell (they meet at z = 8 px from the axis), in one to three pieces up the height."""
     ap, half = r * R16, r * math.sin(math.radians(11.25))
     a = 22.5 * k
     s0, s1 = -half, half                                # along the face, towards south
@@ -72,7 +74,7 @@ def wedge(k, y0, y1, r, below, above, corner):
         cut = (8 - ap * math.sin(math.radians(22.5))) / math.cos(math.radians(22.5))
         s0, s1 = -half, -max(-half, min(half, cut))
     if s1 - s0 < 0.05:
-        return None
+        return []
     under = 0.0
     if corner and k != 2:                               # the cut-off part goes on a little under the side cell's part of the face
         under = UNDER
@@ -102,10 +104,30 @@ def wedge(k, y0, y1, r, below, above, corner):
     if below < r:
         e['faces']['down'] = face(0, off, L, off + w)
     e['shade_direction_override'] = 'up'
+    top, foot = above < r and not (above and r - above < THIN), below < r and not (below and r - below < THIN)
     for s, f in e['faces'].items():
-        wide = s == 'up' and not (above and r - above < THIN) or s == 'down' and not (below and r - below < THIN)
-        f['texture'] = ('#stone' if s == 'up' else '#under') if wide else lit
-    return e
+        f['texture'] = '#stone' if s == 'up' and top else '#under' if s == 'down' and foot else lit
+        if s == 'up' and not top or s == 'down' and not foot:
+            f['uv'] = PLAIN
+    # beside a wide level part the sides are as bright as that part, not as the outside: a rim of its own
+    out = []
+    ya, yb = e['from'][1], e['to'][1]
+    cuts = [ya] + [round(ya + RIM, 3)] * foot + [round(yb - RIM, 3)] * top + [yb]
+    for a0, a1 in zip(cuts, cuts[1:]):
+        q = {**e, 'from': [e['from'][0], a0, e['from'][2]], 'to': [e['to'][0], a1, e['to'][2]], 'faces': {}}
+        side = '#stone' if top and a1 == yb else '#under' if foot and a0 == ya else lit
+        for s, f in e['faces'].items():
+            if s == 'up' and a1 != yb or s == 'down' and a0 != ya or s == 'west' and a1 != yb:
+                continue
+            f = dict(f)
+            if s not in ('up', 'down'):
+                u0, w0, u1, w1 = f['uv']
+                f['uv'] = [u0, round(w1 - (a1 - ya), 3), u1, round(w1 - (a0 - ya), 3)]
+                if s != 'east':
+                    f = {'uv': PLAIN, 'texture': side}
+            q['faces'][s] = f
+        out.append(q)
+    return out
 
 
 def column(prof, corner):
@@ -117,9 +139,7 @@ def column(prof, corner):
         above = S[i + 1][2] if i + 1 < len(S) and S[i + 1][0] == y1 else 0
         L = y0 // 16
         for k in ((1, 2, 3) if corner else (-1, 0, 1)):
-            e = wedge(k, y0 - 16 * L, y1 - 16 * L, r, below, above, corner)
-            if e:
-                out.setdefault(L, []).append(e)
+            out.setdefault(L, []).extend(wedge(k, y0 - 16 * L, y1 - 16 * L, r, below, above, corner))
     return out
 
 
@@ -151,6 +171,15 @@ def ring(turn):
     out = []
     R = RING
 
+    def light(theta, s):
+        """The game's light for side s of a bar turned theta, as a texture of the painted ones: the nearest axis, up and down first."""
+        a, b = math.radians(theta), math.radians(yaw)
+        x, y, z = {'up': (0, 1, 0), 'down': (0, -1, 0), 'east': (1, 0, 0), 'west': (-1, 0, 0), 'south': (0, 0, 1), 'north': (0, 0, -1)}[s]
+        y, z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+        x, z = x * math.cos(b) + z * math.sin(b), z * math.cos(b) - x * math.sin(b)
+        k = max(range(3), key=lambda i: round((abs(y), abs(z), abs(x))[i], 4))
+        return '#' + (('stone' if y > 0 else 'under'), 'b', 'a')[k]
+
     def bar(theta, r0, r1, wide, thick, slot, ends, cap):
         t = math.radians(theta)                         # round x: +y towards +z
         rm = (r0 + r1) / 2
@@ -168,7 +197,12 @@ def ring(turn):
             if s == 2:
                 f['east'] = face(*u)
             if ends or s != 1:                          # neighbouring bars differ in thickness: the step between them has a side
-                f['north'] = f['south'] = face(0, 0, tk, r1 - r0)
+                f['north'], f['south'] = face(0, 0, tk, r1 - r0), face(0, 0, tk, r1 - r0)
+            for q in f:                                 # that step is as bright as the flat face it stands on
+                hair = q in ('north', 'south') and not ends
+                f[q]['texture'] = light(theta, ('west', 'east')[s // 2] if hair else q)
+                if hair:
+                    f[q]['uv'] = PLAIN
             h = (tk / 2 + lap, (r1 - r0) / 2 - under, wide / 2 + (-under if ends else LAP / 2))
             out.append((c, dict(h=h, faces=f, rot=(theta, yaw))))
 
@@ -192,7 +226,7 @@ def ring_cells(turn, layers):
         p = (c[0] - 16 * dx, c[1] - 16 * L, c[2] - 16 * dz)
         out.setdefault((L, dx, dz), []).append({
             'from': [round(p[j] - b['h'][j], 3) for j in range(3)], 'to': [round(p[j] + b['h'][j], 3) for j in range(3)],
-            'rotation': {'origin': [round(v, 3) for v in p], 'x': round(b['rot'][0], 3), 'y': round(b['rot'][1], 3), 'z': 0},
+            'shade_direction_override': 'up', 'rotation': {'origin': [round(v, 3) for v in p], 'x': round(b['rot'][0], 3), 'y': round(b['rot'][1], 3), 'z': 0},
             'faces': b['faces']})
     return out
 
@@ -285,9 +319,10 @@ def write(name, prof, turns):
         for (L, dx, dz), els in sorted(ring_cells(t, range(9, 18)).items()):
             f = f'{name}/ring{t}_{L}_{cellname[dx, dz]}'
             dump(f'models/block/{f}.json', model(els))
+            dump(f'models/block/{f}_turned.json', {'parent': f'mcslime:block/{f}', 'textures': shades(True)})
             n += 1
             parts.append({'when': {'layer': str(L), 'cell': cellname[dx, dz], 'turn': str(t)}, 'apply': {'model': f'mcslime:block/{f}'}})
-            parts.append({'when': {'layer': str(L), 'cell': cellname[-dz, dx], 'turn': str(t + 3)}, 'apply': {'model': f'mcslime:block/{f}', 'y': 90}})
+            parts.append({'when': {'layer': str(L), 'cell': cellname[-dz, dx], 'turn': str(t + 3)}, 'apply': {'model': f'mcslime:block/{f}_turned', 'y': 90}})
     dump(f'blockstates/{name}.json', {'multipart': parts})
     dump(f'models/item/{name}.json', small(prof, turns))
     dump(f'items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}})

@@ -20,6 +20,7 @@
     18.76,
     14.878
    ],
+   "shade_direction_override": "up",
    "rotation": {
     "origin": [
      -0.126,
@@ -38,7 +39,7 @@
       14.7,
       15.656
      ],
-     "texture": "#stone"
+     "texture": "#a"
     },
     "down": {
      "uv": [
@@ -47,7 +48,7 @@
       14.7,
       15.656
      ],
-     "texture": "#stone"
+     "texture": "#a"
     }
    }
   },
@@ -62,6 +63,7 @@
     10.289,
     14.878
    ],
+   "shade_direction_override": "up",
    "rotation": {
     "origin": [
      5.535,
@@ -80,7 +82,7 @@
       14.85,
       13.656
      ],
-     "texture": "#stone"
+     "texture": "#under"
     },
     "down": {
      "uv": [

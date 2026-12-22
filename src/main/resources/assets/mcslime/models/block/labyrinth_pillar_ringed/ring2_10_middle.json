@@ -20,6 +20,7 @@
     20.54,
     14.48
    ],
+   "shade_direction_override": "up",
    "rotation": {
     "origin": [
      8.0,
@@ -38,7 +39,7 @@
       14.0,
       14.0
      ],
-     "texture": "#stone"
+     "texture": "#under"
     },
     "north": {
      "uv": [
@@ -47,7 +48,7 @@
       14.0,
       15.3
      ],
-     "texture": "#stone"
+     "texture": "#b"
     },
     "south": {
      "uv": [
@@ -56,7 +57,7 @@
       14.0,
       15.3
      ],
-     "texture": "#stone"
+     "texture": "#b"
     }
    }
   }

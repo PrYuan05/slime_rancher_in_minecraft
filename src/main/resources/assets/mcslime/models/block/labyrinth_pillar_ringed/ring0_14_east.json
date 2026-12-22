@@ -20,6 +20,7 @@
     15.219,
     14.878
    ],
+   "shade_direction_override": "up",
    "rotation": {
     "origin": [
      10.465,
@@ -47,7 +48,7 @@
       14.85,
       15.656
      ],
-     "texture": "#stone"
+     "texture": "#under"
     }
    }
   },
@@ -62,6 +63,7 @@
     20.88,
     14.878
    ],
+   "shade_direction_override": "up",
    "rotation": {
     "origin": [
      1.993,
@@ -89,7 +91,7 @@
       14.55,
       13.656
      ],
-     "texture": "#stone"
+     "texture": "#under"
     }
    }
   }
