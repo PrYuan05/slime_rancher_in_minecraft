@@ -44,7 +44,7 @@ mcslime 是在 Minecraft 26.3（NeoForge 26.3.0.118、Java 25、Gradle 9.2.1）�
 ## 跑遊戲和 gradle
 - build、test、runClient、runData、runGameTestServer 都要先拿**遊戲鎖** `docs/collab/locks/game.lock`（主 checkout 底下的目錄，用 `mkdir` 搶）。
   - `scripts/capture/` 的腳本會自動處理拿鎖和放鎖。
-- 拍照**只用環境變數**：`MCSLIME_CAPTURE_STAGE=<stage> ./gradlew.bat runClient`。
+- 拍照**只用環境變數**：`MCSLIME_CAPTURE_STAGE=<stage> ./gradlew.bat runClient`。測試用的遊戲要**靜音**，用 `scripts/capture/capture.sh` 會自動處理。
   - 不要用 `-Dmcslime.captureStage`。它會寫進 `build/moddev/clientRunVmArgs.txt`，使用者從 IntelliJ 開遊戲時就會自己跑拍照。
 - 遊戲卡在載入畫面 **5 分鐘**：殺掉自己 worktree 的 java，放鎖，重試一次，不用問。
   - 第二次又卡住，就停下來回報。
