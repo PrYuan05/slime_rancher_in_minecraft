@@ -45,6 +45,12 @@
 
 方塊只有一種大小，倍率 1.48、0.7 和斜放的那幾座放進地圖前要另外決定。檔名有 DESIGN、LabyrinthAudio、LabyrinthNavigation 的場景檔讀不出來，沒有查。
 
+## 小噴泉 `mcslime:labyrinth_geyser_small`
+
+3 格寬的同一座噴泉，給縮成 70% 的建築用（使用者 2026-12-23：「做小噴泉」）。大小是 5 格寬那座的 0.6 倍，高 9/16 格，不用跳就走得上去。`cell` 是 0..8（中心 4），`patina` 一樣。什麼時候噴、把人噴多高都和大的相同，水柱照比例變細變矮。貼圖共用大噴泉的，模型由 `scripts/sr2/labyrinth_geyser_small_model.py` 產生。
+
+還沒放進任何專案裡的建築。GameTest `small_labyrinth_geyser` 寫好了，還沒跑過。
+
 ## mesh_labyGeyser02（待畫）
 
 另一款（還有 `_stoneTrim`、`_alphas` 兩個零件），只有 Prisma 核心 `CoreBase/cellPrismacore` 用，共 8 座。還沒做。

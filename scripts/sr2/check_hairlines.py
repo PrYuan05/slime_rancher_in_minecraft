@@ -42,9 +42,18 @@ def geyser(patina):
     return 'labyrinth_geyser', [((c % 5 - 2, 0, c // 5 - 2), {'cell': str(c), 'patina': patina}) for c in range(25)]
 
 
+def small_geyser(patina):
+    return 'labyrinth_geyser_small', [((c % 3 - 1, 0, c // 3 - 1), {'cell': str(c), 'patina': patina}) for c in range(9)]
+
+
 OBJECTS = {'pillar_tapered': pillar('labyrinth_pillar_tapered', 13), 'pillar_ringed': pillar('labyrinth_pillar_ringed', 21, 0),
            'pillar_ringed_1': pillar('labyrinth_pillar_ringed', 21, 1), 'geyser_copper': geyser('false'), 'geyser_patina': geyser('true'),
-           'lower_bridge_arches': ('labyrinth_bridge_arch', 'lower_bridge'), 'main_bridge_arches': ('labyrinth_bridge_arch', 'main_bridge')}
+           'lower_bridge_arches': ('labyrinth_bridge_arch', 'lower_bridge'), 'main_bridge_arches': ('labyrinth_bridge_arch', 'main_bridge'),
+           'geyser_small_copper': small_geyser('false'), 'geyser_small_patina': small_geyser('true')}
+
+# the small geyser is the big one at 0.6: looked at from as much nearer, so both fill the picture alike and share a limit
+# (at one distance the smaller has more edge for its area: 80 against 48, and the big one drawn as small has 87)
+ZOOM = {'labyrinth_geyser_small': 1 / 0.6}
 
 
 def built(root, block, name):
@@ -211,7 +220,7 @@ def check(name, root=ROOT, png=None):
         B += [(LIGHT[ax, sg], np.full((16, 16), 0.78), (0, 0, 16, 16), 0) for _, ax, sg in cubes]
     total, seen, worst = 0, 0, (0, None)
     for i, (yaw, pitch, at, scale) in enumerate(views(Q, spots=spots)):
-        who, lum, edge_on = draw(Q, B, yaw, pitch, at, scale, 420)
+        who, lum, edge_on = draw(Q, B, yaw, pitch, at, scale * ZOOM.get(block, 1), 420)
         h = hairs(who, lum) & ~edge_on & (who < own)                  # a real ledge seen from the side is a thin line too, and should be
         total, seen = total + int(h.sum()), seen + int(((who >= 0) & (who < own)).sum())
         if h.sum() > worst[0]:

@@ -1270,6 +1270,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_pipe_kit", FN_HAND_PLACED_PIPE_KIT.key());
         register(event, env, emptyStructure, "hand_placed_pipe_kit_joins", FN_HAND_PLACED_PIPE_KIT_JOINS.key());
         register(event, env, emptyStructure, "hand_placed_pots", FN_HAND_PLACED_POTS.key());
+        register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
     }
 
     /**
@@ -3830,4 +3831,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_POTS =
             TEST_FUNCTIONS.register("hand_placed_pots", () -> PipeKitGameTests::pots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SMALL_LABYRINTH_GEYSER =
+            TEST_FUNCTIONS.register("small_labyrinth_geyser", () -> PipeKitGameTests::smallGeyser);
 }

@@ -1912,6 +1912,7 @@
   "block.mcslime.labyrinth_pot_round": "Round Clay Pot",
   "block.mcslime.labyrinth_pot_tall": "Tall Clay Pot",
   "block.mcslime.labyrinth_planter": "Stone Planter",
+  "block.mcslime.labyrinth_geyser_small": "Small Labyrinth Geyser",
   "message.mcslime.plort_statue_scale": "Statue size: %sx",
   "message.mcslime.plort_statue_scale_fixed": "This statue's size is fixed"
 }

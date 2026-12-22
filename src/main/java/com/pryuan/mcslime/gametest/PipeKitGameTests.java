@@ -1,5 +1,7 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
+import com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock;
 import com.pryuan.mcslime.block.LabyrinthPipeKitBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
@@ -197,6 +199,42 @@ final class PipeKitGameTests {
         if (!level.getBlockState(c).getValue(BlockStateProperties.EAST) || !level.getBlockState(c.east()).getValue(BlockStateProperties.WEST)) { helper.fail("two planters side by side should join"); return; }
         level.destroyBlock(c.east(), false);
         if (level.getBlockState(c).getValue(BlockStateProperties.EAST)) { helper.fail("a planter left alone should close its side"); return; }
+        arena(level, c);
+        helper.succeed();
+    }
+
+    /** The 3-wide geyser goes down and comes up whole, not where a cell is taken, and throws up from its grate but not from its collar. */
+    static void smallGeyser(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 124, 0));
+        LabyrinthGeyserSmallBlock geyser = McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get();
+        arena(level, c);
+        level.setBlock(c.offset(1, 0, 1), Blocks.STONE.defaultBlockState(), 3);
+        use(helper, geyser, c.below(), Direction.UP, Direction.NORTH);
+        if (!found(level, c, geyser).isEmpty()) { helper.fail("a small geyser should not go down where a cell is taken"); return; }
+        level.setBlock(c.offset(1, 0, 1), Blocks.AIR.defaultBlockState(), 3);
+        boolean used = use(helper, geyser, c.below(), Direction.UP, Direction.NORTH);
+        Map<BlockPos, BlockState> is = found(level, c, geyser);
+        if (!used || is.size() != 9 || new HashSet<>(is.values()).size() != 9 || !(level.getBlockEntity(c) instanceof LabyrinthGeyserBlockEntity)) {
+            helper.fail("a small geyser should be 9 cells round its jet, got " + is.size());
+            return;
+        }
+        for (BlockPos p : is.keySet()) {
+            double high = is.get(p).getCollisionShape(level, p).max(Direction.Axis.Y);
+            if (high > 0.6) { helper.fail("the small geyser should be walked onto without a jump, it is " + high + " high"); return; }
+        }
+        double[][] stands = {{0, 0}, {0.7, 0}, {0, -0.7}, {1.2, 0}, {0.9, 0.9}};
+        for (int i = 0; i < stands.length; i++) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setPos(c.getX() + 0.5 + stands[i][0], c.getY() + geyser.top(), c.getZ() + 0.5 + stands[i][1]);
+            player.setDeltaMovement(Vec3.ZERO);
+            BlockPos on = BlockPos.containing(player.getX(), c.getY() + 0.1, player.getZ());
+            geyser.stepOn(level, on, level.getBlockState(on), player);
+            if ((player.getDeltaMovement().y > 1.0) != (i < 3)) { helper.fail("standing " + stands[i][0] + ", " + stands[i][1] + " off the middle: thrown up at " + player.getDeltaMovement().y); return; }
+        }
+        level.destroyBlock(c.offset(-1, 0, 0), false);
+        int left = found(level, c, geyser).size();
+        if (left != 0) { helper.fail("a broken small geyser should go whole, " + left + " cells are left"); return; }
         arena(level, c);
         helper.succeed();
     }

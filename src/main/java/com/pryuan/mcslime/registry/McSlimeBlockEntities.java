@@ -260,7 +260,7 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity>> LABYRINTH_GEYSER =
             BLOCK_ENTITIES.register("labyrinth_geyser", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity::new,
-                    McSlimeBlocks.LABYRINTH_GEYSER.get()
+                    McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get()
             ));
 
     private McSlimeBlockEntities() {}

@@ -1177,5 +1177,9 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPlanterBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable()));
 
+    /** The labyrinth geyser at 3 cells wide, for the buildings at 70 % (user 2026-12-23). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock> LABYRINTH_GEYSER_SMALL =
+            BLOCKS.registerBlock("labyrinth_geyser_small", com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock::new);
+
     private McSlimeBlocks() {}
 }

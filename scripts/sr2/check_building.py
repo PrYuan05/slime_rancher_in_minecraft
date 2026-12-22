@@ -161,7 +161,8 @@ def pool_faults(mechs, at, water):
     for e in mechs.get('mechs', ()):
         if 'labyrinth_geyser' in e.get('block', ''):
             x, y, z = e['mod']
-            wet = [q for q in water if abs(q[0] - x) <= 3 and abs(q[2] - z) <= 3 and y <= q[1] <= y + 1]
+            r = 2 if 'geyser_small' in e['block'] else 3
+            wet = [q for q in water if abs(q[0] - x) <= r and abs(q[2] - z) <= r and y <= q[1] <= y + 1]
             if wet:
                 bad.append(f'geyser at {e["mod"]} flooded')
     return bad

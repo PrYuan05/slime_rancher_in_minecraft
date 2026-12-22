@@ -1912,6 +1912,7 @@
   "block.mcslime.labyrinth_pot_round": "迷宮圓陶盆",
   "block.mcslime.labyrinth_pot_tall": "迷宮高陶盆",
   "block.mcslime.labyrinth_planter": "迷宮石花槽",
+  "block.mcslime.labyrinth_geyser_small": "迷宮小噴泉",
   "message.mcslime.plort_statue_scale": "雕像大小：%s 倍",
   "message.mcslime.plort_statue_scale_fixed": "這座雕像的大小是固定的"
 }

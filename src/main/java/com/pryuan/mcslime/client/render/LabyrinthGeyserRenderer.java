@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -29,6 +30,8 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         public float time;
         /** 0..1: how far the jet has risen. */
         public float height;
+        /** The geyser's size against the 5-wide one's. */
+        public float scale = 1.0F;
     }
 
     @Override
@@ -53,6 +56,7 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         state.time = be.getLevel() == null ? 0 : (be.getLevel().getGameTime() % 24000L) + partialTick;
         state.height = be.height(partialTick);
+        state.scale = be.getBlockState().getBlock() instanceof LabyrinthGeyserBlock geyser ? (float) geyser.scale() : 1.0F;
     }
 
     @Override
@@ -62,12 +66,12 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            float dy = HEIGHT * s.height / BANDS, wide = 0.5F + 0.5F * s.height;
+            float dy = HEIGHT * s.height * s.scale / BANDS, wide = (0.5F + 0.5F * s.height) * s.scale;
             for (int k = 0; k < SIDES; k++) {
                 double a0 = (k - 0.5) * Math.PI * 2 / SIDES, a1 = (k + 0.5) * Math.PI * 2 / SIDES;
                 float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
                 for (int b = 0; b < BANDS; b++) {
-                    float y0 = BOTTOM + b * dy, y1 = y0 + dy;
+                    float y0 = BOTTOM * s.scale + b * dy, y1 = y0 + dy;
                     // each side's streaks run up at the same speed, shifted from its neighbours'
                     float w0 = streak(b, k, s.time), w1 = streak(b + 1, k, s.time);
                     float r0 = radius(b) * wide, r1 = radius(b + 1) * wide;

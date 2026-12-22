@@ -74,7 +74,7 @@ def build():
         topped(a, HOLE, DISC, 8 + d, 15 - d, w(DISC), 'metal', 'south north', seed=k + 2)
     for s in SLABS:
         for side in (-1, 1):
-            a, d = s + side * 7.25, 0.1 * (side > 0)
+            a, d = s + side * 7.25, STEP / 2 * (side > 0)
             t = math.tan(math.radians(7.25))
             w = 2 * SLAB * t + 0.12
             seam, end = ('west', 'east') if side > 0 else ('east', 'west')      # the slab's two halves meet at one side only
@@ -98,8 +98,8 @@ def build():
                     OUT.append((np.array([mx, (top + under) / 2 - d, mz]), (length / 2, (top - under) / 2, 3.0), 0.0, yaw,
                                 {q: 'metal' for q in sides.split()}, n + 5 * i, 0))
             x, n = nx, n + 1
-    # the water, never level with the grate's underside (11, 10.8, 10.6): four squares 22.5 degrees and 0.2 px apart, each in nine pieces
-    for turn, y in ((0, 10.9), (45, 10.7), (22.5, 10.5), (67.5, 10.3)):
+    # the water, never level with the grate's underside (11, 10.8, 10.6): four squares 22.5 degrees and STEP apart, each in nine pieces
+    for turn, y in ((0, 10.9), (45, 10.9 - STEP), (22.5, 10.9 - 2 * STEP), (67.5, 10.9 - 3 * STEP)):
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
                 OUT.append((R(0, turn) @ np.array([11.8 * i, y - 0.5, 11.8 * j]), (5.9, 0.5, 5.9), 0.0, turn, {'up': 'water'}, 0, 12))
