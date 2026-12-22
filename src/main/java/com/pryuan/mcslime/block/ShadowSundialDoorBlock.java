@@ -3,13 +3,16 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -108,6 +111,41 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(OPEN, PART, AXIS, STYLE);
+    }
+
+    /** The 30 cells of a whole Shadow vault door, 5 wide and 6 high, whose bottom middle cell is {@code foot}. */
+    private java.util.Map<BlockPos, BlockState> wholeDoor(BlockPos foot, Direction.Axis axis) {
+        java.util.Map<BlockPos, BlockState> cells = new java.util.LinkedHashMap<>();
+        for (int part = 1; part <= 30; part++) {
+            cells.put(foot.relative(axis, (part - 1) % 5 - 2).above(5 - (part - 1) / 5),
+                    defaultBlockState().setValue(PART, part).setValue(AXIS, axis).setValue(STYLE, Style.VAULT));
+        }
+        return cells;
+    }
+
+    /**
+     * By hand a whole vault door goes down, across the player's view and up from the clicked cell, or nothing does. The
+     * plain one-block door (part 0) is only the map's.
+     */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return HandPlacement.stateIfFits(ctx, wholeDoor(ctx.getClickedPos(), ctx.getHorizontalDirection().getClockWise().getAxis()));
+    }
+
+    /**
+     * The rest of the door, its cells joined as the map joins them: one door id and count. The id is this door's alone,
+     * as opening an id is remembered for good and would open every other door that has it. A copied door keeps its own.
+     */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (level.isClientSide() || state.getValue(PART) != 28 || !(level.getBlockEntity(pos) instanceof ShadowSundialDoorBlockEntity clicked)) return;
+        String id = stack.has(DataComponents.BLOCK_ENTITY_DATA) ? clicked.getDoorId()
+                : "sundial:placed_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ() + "_" + level.getGameTime();
+        java.util.Map<BlockPos, BlockState> cells = wholeDoor(pos, state.getValue(AXIS));
+        HandPlacement.placeRest(level, pos, cells);
+        for (BlockPos p : cells.keySet()) {
+            if (level.getBlockEntity(p) instanceof ShadowSundialDoorBlockEntity cell) cell.configure(id, clicked.getRequiredCount());
+        }
     }
 
     @Override

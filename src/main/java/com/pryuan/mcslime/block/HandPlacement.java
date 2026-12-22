@@ -1,0 +1,56 @@
+package com.pryuan.mcslime.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Map;
+
+/**
+ * Placing a block of several cells by hand (user 2026-12-22: 「擺下去不夠完整」): the whole thing goes down in one click, or
+ * nothing does. Only {@code getStateForPlacement} and {@code setPlacedBy} come here; world generation writes its block
+ * states directly and never does.
+ */
+final class HandPlacement {
+    private HandPlacement() {}
+
+    /**
+     * The low corner of an {@code n} x {@code n} section across the clicked face's axis. The clicked cell is its
+     * bottom row's middle (left of middle for even {@code n}): on a wall the section goes up from there, on a floor or
+     * a ceiling it goes away from the player, so it never sinks into the ground or closes round the player.
+     */
+    static BlockPos lowCorner(BlockPlaceContext ctx, int n) {
+        Direction face = ctx.getClickedFace();
+        Direction into = face.getAxis().isVertical() ? ctx.getHorizontalDirection() : face.getOpposite();
+        Direction up = face.getAxis().isVertical() ? into : Direction.UP;
+        BlockPos a = ctx.getClickedPos().relative(into.getClockWise(), -((n - 1) / 2));
+        return BlockPos.min(a, a.relative(into.getClockWise(), n - 1).relative(up, n - 1));
+    }
+
+    /** The clicked cell's state if every cell is free (and no one stands in it), else null: nothing is placed. */
+    static @Nullable BlockState stateIfFits(BlockPlaceContext ctx, Map<BlockPos, BlockState> cells) {
+        Level level = ctx.getLevel();
+        CollisionContext who = CollisionContext.placementContext(ctx.getPlayer());
+        for (Map.Entry<BlockPos, BlockState> e : cells.entrySet()) {
+            BlockPos p = e.getKey();
+            if (p.getY() < level.getMinY() || p.getY() > level.getMaxY() || !level.getWorldBorder().isWithinBounds(p)
+                    || !level.getBlockState(p).canBeReplaced(ctx) || !level.isUnobstructed(e.getValue(), p, who)) {
+                return null;
+            }
+        }
+        return cells.get(ctx.getClickedPos());
+    }
+
+    /** Puts down the cells other than the clicked one, which is there already. Never replaces a solid block. */
+    static void placeRest(Level level, BlockPos clicked, Map<BlockPos, BlockState> cells) {
+        if (level.isClientSide()) return;
+        cells.forEach((p, state) -> {
+            if (!p.equals(clicked) && level.getBlockState(p).canBeReplaced()) level.setBlock(p, state, Block.UPDATE_ALL);
+        });
+    }
+}

@@ -79,6 +79,7 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         public float time;
         public float phase;
         public boolean hanging;
+        public float yaw;
     }
 
     @Override
@@ -92,8 +93,8 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         if (be.getBlockState().getBlock() instanceof ResourceNodeBlock n && n.getKind() == NodeKind.GEYSER) {
             return new AABB(p.getX() - 1, p.getY(), p.getZ() - 1, p.getX() + 2, p.getY() + 3, p.getZ() + 2);
         }
-        return hanging ? new AABB(p.getX() - 0.5, p.getY() - 2, p.getZ() - 0.5, p.getX() + 1.6, p.getY() + 1, p.getZ() + 1.5)
-                : new AABB(p.getX() - 0.5, p.getY() - 1, p.getZ() - 0.5, p.getX() + 1.6, p.getY() + 2, p.getZ() + 1.5);
+        return hanging ? new AABB(p.getX() - 0.5, p.getY() - 2, p.getZ() - 0.5, p.getX() + 1.6, p.getY() + 1, p.getZ() + 1.6)
+                : new AABB(p.getX() - 0.5, p.getY() - 1, p.getZ() - 0.5, p.getX() + 1.6, p.getY() + 2, p.getZ() + 1.6);
     }
 
     @Override
@@ -108,6 +109,7 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         state.charged = bs.hasProperty(ResourceNodeBlock.CHARGED) && bs.getValue(ResourceNodeBlock.CHARGED);
         state.resource = bs.hasProperty(ResourceNodeBlock.RESOURCE) ? bs.getValue(ResourceNodeBlock.RESOURCE) : NodeResource.UNSET;
         state.hanging = bs.hasProperty(ResourceNodeBlock.HANGING) && bs.getValue(ResourceNodeBlock.HANGING);
+        state.yaw = state.kind == NodeKind.HIVE ? -bs.getValue(ResourceNodeBlock.HIVE_FACING).toYRot() : 0.0F;   // like its blockstate
         long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = (gt % 72000L + partialTick) / 20.0F;
         state.phase = (float) ((be.getBlockPos().asLong() * 0x9E3779B97F4A7C15L >>> 40) & 0xFF) / 255.0F * Mth.TWO_PI;
@@ -229,8 +231,9 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         float t = s.time;
         poseStack.pushPose();
         if (s.hanging) poseStack.translate(0.0, -HANG_DROP / 16.0, 0.0);
-        // 以頂梗（吊點）為軸輕輕擺動（±3°）
+        // 以頂梗（吊點）為軸輕輕擺動（±3°），先照朝向轉
         poseStack.translate(0.5, HIVE_HANG_Y / 16.0, 0.5);
+        poseStack.rotateDegrees(Axis.YP, s.yaw);
         poseStack.rotateDegrees(Axis.XP, Mth.sin(t * 0.9F + s.phase) * 3.0F);
         poseStack.rotateDegrees(Axis.ZP, Mth.sin(t * 0.7F + s.phase * 1.3F) * 3.0F);
         poseStack.translate(-0.5, -HIVE_HANG_Y / 16.0, -0.5);

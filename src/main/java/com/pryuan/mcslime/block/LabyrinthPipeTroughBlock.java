@@ -3,8 +3,11 @@ package com.pryuan.mcslime.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -16,8 +19,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -151,10 +156,52 @@ public class LabyrinthPipeTroughBlock extends Block {
         builder.add(FACING, PART, UPPER, COLLAR);
     }
 
+    /**
+     * The six cells of a 2-wide channel's section, 4 across and 2 high, open on top: {@code corner} is the bottom corner
+     * piece that faces {@code across}.
+     */
+    private Map<BlockPos, BlockState> slice(BlockPos corner, Direction across) {
+        Map<BlockPos, BlockState> cells = new LinkedHashMap<>();
+        for (int i = 0; i < 4; i++) {
+            BlockState piece = defaultBlockState().setValue(FACING, i < 2 ? across : across.getOpposite());
+            boolean edge = i == 0 || i == 3;
+            cells.put(corner.relative(across, i), piece.setValue(PART, edge ? Part.CORNER : Part.BOTTOM));
+            if (edge) cells.put(corner.relative(across, i).above(), piece.setValue(PART, Part.SIDE));
+        }
+        return cells;
+    }
+
+    /** The bottom corner piece on the side of {@code state} at {@code pos}, a 2-wide channel's lower half. */
+    private static BlockPos corner(BlockState state, BlockPos pos) {
+        return switch (state.getValue(PART)) {
+            case SIDE -> pos.below();
+            case BOTTOM -> pos.relative(state.getValue(FACING).getOpposite());
+            default -> pos;
+        };
+    }
+
+    /**
+     * By hand a whole section goes down, its bottom on the clicked cell. It runs out from a clicked wall, or away from
+     * the player on a floor, and goes on in line from a channel whose end was clicked.
+     */
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // the run goes away from the player, the pipe's centre line to their right
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        BlockPos at = context.getClickedPos(), behind = at.relative(face.getOpposite());
+        BlockState there = context.getLevel().getBlockState(behind);
+        if (face.getAxis().isHorizontal() && there.is(this) && !there.getValue(UPPER)
+                && there.getValue(PART).ordinal() <= Part.BOTTOM.ordinal()
+                && there.getValue(FACING).getAxis() != face.getAxis()) {
+            return HandPlacement.stateIfFits(context, slice(corner(there, behind).relative(face), there.getValue(FACING)));
+        }
+        Direction run = face.getAxis().isHorizontal() ? face.getOpposite() : context.getHorizontalDirection();
+        Direction across = run.getClockWise();
+        return HandPlacement.stateIfFits(context, slice(at.relative(across.getOpposite()), across));
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        HandPlacement.placeRest(level, pos, slice(corner(state, pos), state.getValue(FACING)));
     }
 
     @Override

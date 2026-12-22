@@ -5,6 +5,40 @@
         "model": "mcslime:block/resource_node_hive_hanging"
       },
       "when": {
+        "facing": "south",
+        "half": "lower",
+        "hanging": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_hanging",
+        "y": 90
+      },
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hanging": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_hanging",
+        "y": 180
+      },
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hanging": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_hanging",
+        "y": 270
+      },
+      "when": {
+        "facing": "east",
         "half": "lower",
         "hanging": "true"
       }
@@ -14,6 +48,40 @@
         "model": "mcslime:block/resource_node_hive_base"
       },
       "when": {
+        "facing": "south",
+        "half": "lower",
+        "hanging": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_base",
+        "y": 90
+      },
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "hanging": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_base",
+        "y": 180
+      },
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "hanging": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_hive_base",
+        "y": 270
+      },
+      "when": {
+        "facing": "east",
         "half": "lower",
         "hanging": "false"
       }
