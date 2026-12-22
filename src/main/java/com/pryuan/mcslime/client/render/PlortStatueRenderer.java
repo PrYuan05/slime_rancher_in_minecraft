@@ -84,7 +84,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         public float scale = 1.0F;
         /** Close enough for the finely cut mesh. */
         public boolean near = true;
-        public float shiftX, shiftZ;
+        public float shiftX, shiftZ, tilt;
         public final net.minecraft.client.renderer.item.ItemStackRenderState plort = new net.minecraft.client.renderer.item.ItemStackRenderState();
     }
 
@@ -107,6 +107,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         state.scale = be.getScale();
         double far = 24.0 * Math.max(1.0F, state.scale);
         state.near = cameraPos.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) < far * far;
+        state.tilt = be.getTilt();
         state.shiftX = facing.getStepX() * be.getShift();
         state.shiftZ = facing.getStepZ() * be.getShift();
         state.plort.clear();
@@ -116,7 +117,12 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
                     new net.minecraft.world.item.ItemStack(item), net.minecraft.world.item.ItemDisplayContext.FIXED, be.getLevel(), null, 0);
         }
         // the block is solid, so its own cell is dark: light the slime with the air it sits in
-        if (be.getLevel() != null) state.lightCoords = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
+        if (be.getLevel() != null) {
+            state.lightCoords = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
+            // a leaning one may be set in a wall, with stone over it: the air before its mouth lights it then
+            if (state.tilt != 0.0F) state.lightCoords = LightCoordsUtil.max(state.lightCoords, LightCoordsUtil.getLightCoords(be.getLevel(),
+                    net.minecraft.core.BlockPos.containing(be.mouth().add(facing.getStepX() * 0.7, 0.0, facing.getStepZ() * 0.7))));
+        }
     }
 
     @Override
@@ -130,13 +136,17 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
             poseStack.scale(s.scale, s.scale, s.scale);
             poseStack.translate(-0.5, 0.0, -0.5);
         }
-        submitStatue(poseStack, collector, s.species, s.yaw, s.active, s.plort.isEmpty() ? null : s.plort, s.lightCoords, s.scale, s.near ? 1 : 0);
+        submitStatue(poseStack, collector, s.species, s.yaw, s.active, s.plort.isEmpty() ? null : s.plort, s.lightCoords, s.scale, s.tilt, s.near ? 1 : 0);
         poseStack.popPose();
     }
 
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(PlortStatueBlockEntity be) {
         var p = be.getBlockPos();
+        if (be.getTilt() != 0.0F) {     // leaning, any part of it may come round to any side of its middle
+            double k = Math.max(1.0, be.getScale()), d = k * 1.45 + Math.abs(be.getShift()), y = p.getY() + PlortStatueBlockEntity.MIDDLE * be.getScale();
+            return new net.minecraft.world.phys.AABB(p.getX() + 0.5 - d, y - d, p.getZ() + 0.5 - d, p.getX() + 0.5 + d, y + d, p.getZ() + 0.5 + d);
+        }
         double r = Math.max(1.0, be.getScale()) * 1.3 + Math.abs(be.getShift());     // Hunter's tail reaches 1.28 back
         return new net.minecraft.world.phys.AABB(p.getX() + 0.5 - r, p.getY(), p.getZ() + 0.5 - r,
                 p.getX() + 0.5 + r, p.getY() + 1.6 * Math.max(1.0, be.getScale()), p.getZ() + 0.5 + r);
@@ -145,10 +155,11 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
     /**
      * The statue in block space (0..1, standing on y 0, centred in x and z) facing {@code yaw}; shared by the block
      * and its inventory icon ({@link PlortStatueSpecialRenderer}). {@code plort}, when given, sits in the frame.
-     * {@code scale} is what the pose already carries, so the stone stays at 16 texels to a block.
+     * {@code scale} is what the pose already carries, so the stone stays at 16 texels to a block. It leans {@code tilt}
+     * degrees forward round its middle, plort, eyes and all.
      */
     public static void submitStatue(PoseStack poseStack, SubmitNodeCollector collector, SlimeSpecies sp, float yaw, boolean fed,
-                                    net.minecraft.client.renderer.item.@Nullable ItemStackRenderState plort, int light, float scale, int detail) {
+                                    net.minecraft.client.renderer.item.@Nullable ItemStackRenderState plort, int light, float scale, float tilt, int detail) {
         final Look look = look(sp);
         final PlortStatueMesh mesh = PlortStatueMesh.of(look.kind(), detail);
         final int overlay = OverlayTexture.NO_OVERLAY;
@@ -156,6 +167,11 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, 180.0F - yaw);
+        if (tilt != 0.0F) {
+            poseStack.translate(0.0F, PlortStatueBlockEntity.MIDDLE, 0.0F);
+            poseStack.rotateDegrees(Axis.XP, -tilt);     // still looking along -z here
+            poseStack.translate(0.0F, -PlortStatueBlockEntity.MIDDLE, 0.0F);
+        }
 
         if (look.kind() == PlortStatueMesh.Kind.PLAIN && sp != SlimeSpecies.PINK && sp != SlimeSpecies.SHADOW) {
             // SR2 has no statue of it: its ears, horns, crystals ... from the slime's own trait meshes, in the same stone
@@ -177,9 +193,9 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         });
         final int lit = LightCoordsUtil.lightCoordsWithEmission(light, fed ? 15 : look.lit());
         collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE), look.eye(), fed ? 0.45F : 0.12F, lit);
-            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE_B), look.eyeB(), fed ? 0.45F : 0.12F, lit);
-            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.GLOW), GLOW, 0.0F, lit);
+            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE), look.eye(), fed ? 0.45F : 0.12F, lit, tilt);
+            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE_B), look.eyeB(), fed ? 0.45F : 0.12F, lit, tilt);
+            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.GLOW), GLOW, 0.0F, lit, tilt);
         });
 
         // fed: the plort sits in the frame, softly lit
@@ -209,14 +225,15 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         }
     }
 
-    /** Eyes and cracks: one colour, whiter by {@code white} in the middle; lit evenly, so their normals all point up. */
-    private static void glow(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc, float[] q, int rgb, float white, int light) {
+    /** Eyes and cracks: one colour, whiter by {@code white} in the middle; lit evenly, so their normals all point up, however the statue leans. */
+    private static void glow(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc, float[] q, int rgb, float white, int light, float tilt) {
         final float r = (rgb >> 16 & 255) / 255.0F, g = (rgb >> 8 & 255) / 255.0F, b = (rgb & 255) / 255.0F;
+        final float ny = (float) Math.cos(Math.toRadians(tilt)), nz = (float) -Math.sin(Math.toRadians(tilt));
         for (int i = 0; i < q.length; i += PlortStatueMesh.STRIDE) {
             float shade = 0.45F + 0.55F * q[i + 6], w = white * Math.max(0.0F, 2.0F * q[i + 6] - 1.0F);
             vc.addVertex(pose, q[i], q[i + 1], q[i + 2])
                     .setColor((r + (1 - r) * w) * shade, (g + (1 - g) * w) * shade, (b + (1 - b) * w) * shade, 1.0F).setUv(0.5F, 0.5F)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0F, ny, nz);
         }
     }
 }

@@ -1157,6 +1157,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "progression_gordo_link", FN_PROGRESSION_GORDO_LINK.key());
         register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
         register(event, env, emptyStructure, "waterfall_statue_gate", FN_WATERFALL_STATUE_GATE.key());
+        register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
         register(event, env, emptyStructure, "labyrinth_dual_portal_preload", FN_LABYRINTH_DUAL_PORTAL_PRELOAD.key());
         register(event, env, emptyStructure, "cloud_sea_rescue_and_fallback", FN_CLOUD_SEA_RESCUE_FALLBACK.key());
@@ -3487,5 +3488,61 @@ public final class McSlimeGameTests {
         }
         com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcAbs);
         helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_TILT =
+            TEST_FUNCTIONS.register("plort_statue_tilt", () -> McSlimeGameTests::testPlortStatueTilt);
+
+    /**
+     * A leaning plort statue (user 2026-12-22: the plort statues' placing should follow SR2's too): its Tilt is saved, a
+     * statue saved without one stands as before, and Tower E's big Twin, 39 degrees down, still takes a Twin plort
+     * thrown at its mouth, out of reach of the block itself - but no other plort, and none lying well before it.
+     */
+    private static void testPlortStatueTilt(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 2, 3), abs = helper.absolutePos(rel);
+        helper.setBlock(rel, McSlimeBlocks.PLORT_STATUE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING, net.minecraft.core.Direction.EAST));
+        var be = (com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(abs);
+        be.configure("twin", "gate:gametest_statue_tilt", "twin", java.util.Set.of("twin"));
+        be.setScale(6.0F);
+        var upright = be.mouth();
+        net.minecraft.nbt.CompoundTag old = be.saveWithoutMetadata(level.registryAccess());
+        if (old.contains("Tilt")) { helper.fail("an upright statue should save no Tilt"); return; }
+        be.setTilt(39.0F);
+        var mouth = be.mouth();
+        if (mouth.y >= upright.y || mouth.x >= upright.x) { helper.fail("leaning forward should bring the mouth down and in: " + upright + " -> " + mouth); return; }
+        net.minecraft.nbt.CompoundTag saved = be.saveWithoutMetadata(level.registryAccess());
+        for (var c : java.util.List.of(java.util.Map.entry(old, 0.0F), java.util.Map.entry(saved, 39.0F))) {
+            var copy = new com.pryuan.mcslime.block.PlortStatueBlockEntity(abs, level.getBlockState(abs));
+            copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), c.getKey()));
+            if (copy.getTilt() != c.getValue()) { helper.fail("loaded a tilt of " + copy.getTilt() + ", want " + c.getValue()); return; }
+        }
+
+        ItemEntity wrong = floatingDrop(level, mouth.add(0.3, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.PINK));
+        ItemEntity away = floatingDrop(level, mouth.add(3.0, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.TWIN));
+        helper.runAfterDelay(12, () -> {
+            if (!wrong.isAlive() || !away.isAlive() || level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)) {
+                helper.fail("the statue took a plort it should not have"); return;
+            }
+            away.discard();
+            ItemEntity right = floatingDrop(level, mouth.add(0.6, 0, 0), com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(SlimeSpecies.TWIN));
+            if (right.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(abs).inflate(0.85))) { helper.fail("the plort is in the block's own reach, which tests nothing"); return; }
+            helper.runAfterDelay(12, () -> {
+                wrong.discard();
+                if (right.isAlive() || !level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)) {
+                    helper.fail("a Twin plort at the leaning statue's mouth should feed it"); return;
+                }
+                helper.succeed();
+            });
+        });
+    }
+
+    /** One item hanging still in the air at {@code at}. */
+    private static ItemEntity floatingDrop(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.item.Item item) {
+        ItemEntity e = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(item), 0, 0, 0);
+        e.setNoGravity(true);
+        level.addFreshEntity(e);
+        return e;
     }
 }

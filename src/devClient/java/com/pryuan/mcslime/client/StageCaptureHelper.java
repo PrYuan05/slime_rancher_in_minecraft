@@ -15759,6 +15759,7 @@ public final class StageCaptureHelper {
                         be.setShift(shift[i]);
                         level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
                     }
+                    pssWall(level, i);
                     for (int dy = 0; dy < 6; dy++)      // a yardstick, a block a step
                         level.setBlock(pos.offset(5, dy, 0), (dy % 2 == 0 ? net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK : net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 3);
                 }
@@ -15767,7 +15768,7 @@ public final class StageCaptureHelper {
         int at = t - 40;
         if (at < 0) return;
         int shot = at / PSS_STEP, local = at % PSS_STEP;
-        if (shot >= 3 * n + 6) {
+        if (shot >= 3 * n + 6 + 2 * PSS_WALL.length) {
             mc.stop();
             return;
         }
@@ -15777,6 +15778,11 @@ public final class StageCaptureHelper {
             BlockPos pos = pssPos(i, view == 2 ? 1 : 0);
             if (local == 0) pssCamera(server, pos, view == 0 ? 28 : view == 1 ? 150 : -20, 2.1, 1.15, 0.55);
             name = String.format("pss_%02d_%s_%s.png", i, all[i].name().toLowerCase(java.util.Locale.ROOT), view == 0 ? "front" : view == 1 ? "back" : "fed");
+        } else if (shot >= 3 * n + 6) {     // set in a wall, looking down: from below before it, and from the side
+            int i = (shot - 3 * n - 6) / 2, side = (shot - 3 * n) % 2;
+            double k = PSS_SCALE[i];
+            if (local == 0) pssCamera(server, new BlockPos(40, y + 5, -20 + 20 * i), side == 0 ? 12 : 72, 3.2 * k, side == 0 ? -1.2 * k : 0.2 * k, 0.4 * k);
+            name = "pss_wall_" + PSS_WALL[i] + (side == 0 ? "_below.png" : "_side.png");
         } else {
             int i = (shot - 3 * n) / 2, side = (shot - 3 * n) % 2;
             double k = new double[]{2.5, 3.0, 6.0}[i];
@@ -15784,6 +15790,23 @@ public final class StageCaptureHelper {
             name = "pss_big_" + new String[]{"boom_2_5", "shadow_3", "twin_6"}[i] + (side == 0 ? "_front.png" : "_side.png");
         }
         if (local == PSS_STEP - 1) grab(mc, name);
+    }
+
+    // SR2's leaning statues: Tower E's Twin, the final door's Rock, the ice corridor's Angler
+    private static final String[] PSS_WALL = {"twin", "rock", "angler"};
+    private static final float[] PSS_SCALE = {6.0F, 1.5F, 1.5F}, PSS_TILT = {39.0F, 35.0F, 21.0F};
+
+    private static void pssWall(net.minecraft.server.level.ServerLevel level, int i) {
+        BlockPos pos = new BlockPos(40, groundY + 5, -20 + 20 * i);
+        for (int dx = -7; dx <= 7; dx++) for (int dy = -5; dy <= 8; dy++) for (int dz = 0; dz <= 1; dz++)
+            level.setBlock(pos.offset(dx, dy, -dz), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 2);
+        plortStatue(level, pos, PSS_WALL[i], i != 1);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.setScale(PSS_SCALE[i]);
+            be.setShift(i == 0 ? -0.3F : 0.6F);
+            be.setTilt(PSS_TILT[i]);
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+        }
     }
 
     private static BlockPos pssPos(int i, int fed) {

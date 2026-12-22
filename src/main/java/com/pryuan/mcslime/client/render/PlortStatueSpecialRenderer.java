@@ -28,7 +28,7 @@ public class PlortStatueSpecialRenderer implements NoDataSpecialModelRenderer {
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         // facing north, like a furnace's front: the side the block item's GUI view shows
-        PlortStatueRenderer.submitStatue(poseStack, collector, species, 180.0F, false, null, light, 1.0F, 1);
+        PlortStatueRenderer.submitStatue(poseStack, collector, species, 180.0F, false, null, light, 1.0F, 0.0F, 1);
     }
 
     @Override

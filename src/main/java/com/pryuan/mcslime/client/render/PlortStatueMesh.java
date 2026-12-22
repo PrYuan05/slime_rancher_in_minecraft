@@ -142,7 +142,9 @@ public final class PlortStatueMesh {
                 if (mouth(dx * m, 1 + dy * m) < 0) lo = m; else hi = m;
             }
             for (int r = 0; r < rows.length; r++) {
-                double x = dx * lo * rows[r][0], y = 1 + dy * lo * rows[r][0];
+                // under the upper lip's dip the hollow goes up behind it, clear of the frame's top corner (seen from below)
+                double k = lo * rows[r][0] + (r == 4 || r == 5 ? Math.max(0, 0.70 / (Math.abs(dx) + Math.abs(dy)) - lo * 0.93) : 0);
+                double x = dx * k, y = 1 + dy * k;
                 p[r][c] = new double[]{x, y, r < 4 ? face(x, y) + rows[r][1] : rows[r][1]};
                 shade[r][c] = rows[r][2];
             }
