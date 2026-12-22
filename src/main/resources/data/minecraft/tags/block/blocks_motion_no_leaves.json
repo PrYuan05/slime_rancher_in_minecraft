@@ -220,6 +220,19 @@
     "mcslime:labyrinth_geyser",
     "mcslime:labyrinth_bridge_arch",
     "mcslime:labyrinth_water_disc",
-    "mcslime:labyrinth_water_disc_part"
+    "mcslime:labyrinth_water_disc_part",
+    "mcslime:labyrinth_pipe_elbow",
+    "mcslime:labyrinth_pipe_s_long",
+    "mcslime:labyrinth_pipe_s_short",
+    "mcslime:labyrinth_pipe_elbow45",
+    "mcslime:labyrinth_pipe_slant",
+    "mcslime:labyrinth_pipe_end_cap",
+    "mcslime:labyrinth_pipe_round_grate",
+    "mcslime:labyrinth_pipe_wall_seat",
+    "mcslime:labyrinth_pipe_round_support",
+    "mcslime:labyrinth_pot_low",
+    "mcslime:labyrinth_pot_round",
+    "mcslime:labyrinth_pot_tall",
+    "mcslime:labyrinth_planter"
   ]
 }
