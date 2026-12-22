@@ -31,6 +31,8 @@ public final class PlortStatueMesh {
     private static final PlortStatueMesh[][] CACHE = new PlortStatueMesh[2][Kind.values().length];
 
     private final Map<Slot, Buf> bufs = new EnumMap<>(Slot.class);
+    /** What would reach under the statue's foot is laid flat here, a hair over the ground, and closes the shape from below. */
+    private double ground = 0.005;
     /** 1 close by, 0 from afar. */
     private final int detail;
     /** Hunter's eyes sit in almond lids. */
@@ -136,7 +138,7 @@ public final class PlortStatueMesh {
     private void maw() {
         int cols = detail == 1 ? 72 : 32;
         // {how far out from the middle against the edge, off the skin (or the depth itself, in the last two), shade}
-        double[][] rows = {{1.065, -0.02, 1.0}, {1.045, 0.018, 1.10}, {1.015, 0.028, 1.12}, {0.985, 0.008, 0.90}, {0.955, 1.13, 0.42}, {0.93, 1.09, 0.50}, {0, 1.075, 0.60}};
+        double[][] rows = {{1.065, -0.02, 1.0}, {1.045, 0.018, 1.10}, {1.015, 0.028, 1.12}, {0.985, 0.008, 0.90}, {0.955, 1.13, 0.42}, {0.93, 1.09, 0.50}, {0, 0.95, 0.60}};     // its floor falls away behind the pit: no two faces side by side
         double[][][] p = new double[rows.length][cols + 1][];
         double[][] shade = new double[rows.length][cols + 1];
         for (int c = 0; c <= cols; c++) {
@@ -154,7 +156,7 @@ public final class PlortStatueMesh {
             }
         }
         grid(Slot.STONE, p, shade, true, false, null);
-        double[][] ring = {{0.645, 1.06, 0.30}, {0.62, 1.215, 0.72}, {0.595, 1.24, 1.0}, {0.52, 1.24, 1.0}, {0.495, 1.215, 0.60}, {0.47, 1.085, 0.24}};
+        double[][] ring = {{0.658, 0.98, 0.08}, {0.62, 1.215, 0.72}, {0.595, 1.24, 1.0}, {0.52, 1.24, 1.0}, {0.495, 1.215, 0.60}, {0.47, 1.085, 0.24}};
         double[][] dir = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
         for (int k = 0; k < 4; k++) {
             double[] a = dir[k], b = dir[(k + 1) % 4];
@@ -163,7 +165,7 @@ public final class PlortStatueMesh {
                 quad(Slot.STONE, new double[][]{{a[0] * u[0], PLORT_Y + a[1] * u[0], u[1]}, {b[0] * u[0], PLORT_Y + b[1] * u[0], u[1]},
                         {b[0] * v[0], PLORT_Y + b[1] * v[0], v[1]}, {a[0] * v[0], PLORT_Y + a[1] * v[0], v[1]}}, null, new double[]{u[2], u[2], v[2], v[2]});
             }
-            // the pit: four facets that would run to a point, stood just before the mouth's floor
+            // the pit: four facets that would run to a point, clear of the mouth's floor behind them
             double[] m = {0, PLORT_Y, 1.0775}, e = {a[0] * 0.475, PLORT_Y + a[1] * 0.475, 1.09}, g = {b[0] * 0.475, PLORT_Y + b[1] * 0.475, 1.09};
             double q = k % 2 == 0 ? 0.54 : 0.46;
             quad(Slot.STONE, new double[][]{m, e, g, g}, null, new double[]{q * 0.7, q, q, q});
@@ -273,7 +275,9 @@ public final class PlortStatueMesh {
         double[][] puffs = {{-0.53, 0.71, -0.81, 1.25, 0.97, 1.15, 0.87}, {0.89, 0.47, -0.57, 0.91, 0.80, 1.11, 0.62}, {-1.52, 0.42, 0.22, 0.46, 0.55, 0.69, 0.18},
                 {-0.96, 0.15, 1.07, 0.36, 0.35, 0.25, -0.28}, {1.40, 0.28, 0.0, 0.28, 0.50, 0.80, -0.31}, {1.18, 0.30, 0.95, 0.53, 0.48, 0.41, 0.55},
                 {0.55, 0.08, 1.31, 0.40, 0.26, 0.18, 0.31}, {-1.30, 0.22, 0.72, 0.34, 0.36, 0.40, 0.1}};
+        ground = 0.01;              // the body's own foot
         for (double[] q : puffs) {
+            ground += 0.004;        // each on its own, or the undersides of two that meet would share a plane
             double c = Math.cos(q[6]), s = Math.sin(q[6]);
             ellipsoid(Slot.STONE, new double[]{q[0], q[1], q[2]}, new double[]{c, 0, -s}, new double[]{0, 1, 0}, new double[]{s, 0, c}, q[3], q[4], q[5], 2);
         }
@@ -373,8 +377,8 @@ public final class PlortStatueMesh {
                 {{148, 1.12, 0.030}, {150, 0.92, 0.024}, {142, 0.74, 0.006}}, {{-120, 0.86, 0.006}, {-134, 0.76, 0.032}, {-150, 0.86, 0.030}, {-166, 0.74, 0.006}}, {{-62, 1.62, 0.006}, {-70, 1.76, 0.030}, {-64, 1.92, 0.034}, {-74, 2.08, 0.006}}};
         for (double[][] v : veins) vein(v);
         // and from a spark down in the plort's pit, over the frame to the lip: {x, y, depth, half width}
-        double[][] v = {{-0.10, 1.24, 1.10, 0.004}, {-0.10, 1.10, 1.10, 0.022}, {-0.09, 1.00, 1.10, 0.060}, {0.06, 0.985, 1.10, 0.026}, {0.20, 0.92, 1.102, 0.018}, {0.325, 0.855, 1.105, 0.022},
-                {0.36, 0.845, 1.262, 0.022}, {0.415, 0.82, 1.262, 0.022}, {0.45, 0.81, 1.105, 0.022}, {0.58, 0.815, 1.105, 0.020}, {0.70, 0.825, 1.115, 0.024}};
+        double[][] v = {{-0.10, 1.24, 1.12, 0.004}, {-0.10, 1.10, 1.12, 0.022}, {-0.09, 1.00, 1.115, 0.060}, {0.06, 0.985, 1.115, 0.026}, {0.20, 0.92, 1.12, 0.018}, {0.325, 0.855, 1.125, 0.022},
+                {0.36, 0.845, 1.273, 0.022}, {0.415, 0.82, 1.273, 0.022}, {0.45, 0.81, 1.105, 0.022}, {0.58, 0.815, 1.105, 0.020}, {0.70, 0.825, 1.115, 0.024}};
         for (int k = 0; k + 1 < v.length; k++) for (int h = 0; h < 2; h++) {
             double[][] p = new double[4][];         // wound to be seen from the front: the game lights the other side as a back
             for (int c = 0; c < 4; c++) {
@@ -403,7 +407,7 @@ public final class PlortStatueMesh {
 
     /** A point just over the carved body, {@code deg} round from the front at height {@code y}. */
     private double[] onBody(double deg, double y) {
-        double a = Math.toRadians(deg), q = radius(y) + 0.018, x = q * Math.sin(a), z = q * Math.cos(a);
+        double a = Math.toRadians(deg), q = radius(y) + 0.033, x = q * Math.sin(a), z = q * Math.cos(a);
         if (z > 0.2) z += (front(x, y, z)[0] - z) * smooth(0.2, 0.5, z);
         return new double[]{x, y, z};
     }
@@ -430,7 +434,6 @@ public final class PlortStatueMesh {
         }
     }
 
-    /** Two tall rabbit ears and a round tail. */
     /**
      * Not one of SR2's: the slime's own two flat tusks, grown from under the upper lip's corners and bent in at the tips, one on
      * either side of the plort so that they never hide it, and the two marks over its eyes.
@@ -445,6 +448,7 @@ public final class PlortStatueMesh {
         }
     }
 
+    /** Two tall rabbit ears and a round tail. */
     private void cotton() {
         double[][] mid = {{0.36, 2.40, -0.06, 0.24}, {0.35, 2.74, -0.07, 0.31}, {0.39, 2.96, -0.09, 0.34}, {0.44, 3.18, -0.11, 0.37}, {0.47, 3.40, -0.13, 0.39}, {0.50, 3.62, -0.15, 0.405}, {0.52, 3.84, -0.18, 0.405},
                 {0.53, 4.06, -0.21, 0.395}, {0.54, 4.28, -0.24, 0.365}, {0.54, 4.50, -0.29, 0.30}, {0.54, 4.66, -0.34, 0.20}, {0.54, 4.75, -0.38, 0.05}};
@@ -717,14 +721,13 @@ public final class PlortStatueMesh {
     private void quad(Slot slot, double[][] p, double[][] n, double[] shade) {
         double[] f = cross(add(p[2], mul(p[0], -1)), add(p[3], mul(p[1], -1)));
         if (Math.sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]) < 1e-9) return;
-        if (Math.max(Math.max(p[0][1], p[1][1]), Math.max(p[2][1], p[3][1])) <= 0.0) return;
         double[] a = {Math.abs(f[0]), Math.abs(f[1]), Math.abs(f[2])};
         int side = a[1] >= a[0] && a[1] >= a[2] ? 1 : a[0] >= a[2] ? 0 : 2;
         Buf b = bufs.computeIfAbsent(slot, k -> new Buf());
         for (int i = 0; i < 4; i++) {
             double[] m = norm(n == null ? f : n[i]);
             b.add(p[i][0]);
-            b.add(Math.max(0.005, p[i][1]));
+            b.add(Math.max(ground, p[i][1]));
             b.add(p[i][2]);
             for (int k = 0; k < 3; k++) b.add(m[k]);
             b.add(shade[i]);

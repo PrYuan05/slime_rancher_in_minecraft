@@ -176,6 +176,11 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         if (look.kind() == PlortStatueMesh.Kind.PLAIN && sp != SlimeSpecies.PINK) {
             // SR2 has no statue of it: its ears, horns, crystals ... from the slime's own trait meshes, in the same stone
             poseStack.pushPose();
+            if (sp == SlimeSpecies.DERVISH) {       // the statue's mouth is lower than the slime's: its ring dips a little more in front, under the plort
+                poseStack.translate(0.0F, 0.43F, 0.0F);
+                poseStack.rotateDegrees(Axis.XP, -9.0F);
+                poseStack.translate(0.0F, -0.43F, 0.0F);
+            }
             float xz = TRAITS * SlimeTraitMeshes.speciesScaleXZ(sp), y = TRAITS * SlimeTraitMeshes.speciesScaleY(sp);
             poseStack.scale(xz / 16.0F, y / 16.0F, xz / 16.0F);
             SlimeTraitMeshes.nextStatue = 1.0F;
@@ -193,7 +198,8 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         });
         final int lit = LightCoordsUtil.lightCoordsWithEmission(light, fed ? Math.min(15, look.lit() + 6) : look.lit());
         final float white = (fed ? 0.45F : 0.12F) * look.lit() / 15.0F;     // eyes of stone (Hunter, Shadow) stay stone
-        collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE), (pose, vc) -> {
+        // culled: the cracks stand off the stone, and those on its far side would peep past its outline
+        collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE), look.eye(), white, lit, tilt);
             glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE_B), look.eyeB(), white, lit, tilt);
             glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.GLOW), GLOW, 0.0F, lit, tilt);
@@ -206,7 +212,12 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
             poseStack.scale(PLORT_SCALE, PLORT_SCALE, PLORT_DEPTH);
             poseStack.rotateDegrees(Axis.YP, 180.0F);
             poseStack.rotateDegrees(Axis.ZP, 45.0F);   // the plort turned point-down, like the diamond frame
-            plort.submit(poseStack, collector, LightCoordsUtil.lightCoordsWithEmission(light, 10), overlay, 0);
+            PlortOutlineSpecialRenderer.hidden = true;
+            try {
+                plort.submit(poseStack, collector, LightCoordsUtil.lightCoordsWithEmission(light, 10), overlay, 0);
+            } finally {
+                PlortOutlineSpecialRenderer.hidden = false;
+            }
             poseStack.popPose();
         }
         poseStack.popPose();

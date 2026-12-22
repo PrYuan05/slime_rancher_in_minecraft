@@ -15769,12 +15769,17 @@ public final class StageCaptureHelper {
         int at = t - 40;
         if (at < 0) return;
         int shot = at / PSS_STEP, local = at % PSS_STEP;
-        if (shot >= 3 * n + 6 + 2 * PSS_WALL.length + 4) {
+        final int still = 3 * n + 6 + 2 * PSS_WALL.length + 4;
+        if (shot >= still + 3 * PSS_FAR.length) {
             mc.stop();
             return;
         }
         String name;
-        if (shot < 3 * n) {
+        if (shot >= still) {        // from eight blocks off, three frames a hand's breadth apart: nothing on the stone may flicker
+            int i = (shot - still) / 3, frame = (shot - still) % 3;
+            if (local == 0) pssCamera(server, pssPos(PSS_FAR[i].ordinal(), 0), 40 + 0.35 * frame, 7.8, 1.6, 0.5);
+            name = "pss_far_" + PSS_FAR[i].name().toLowerCase(java.util.Locale.ROOT) + "_" + (frame + 1) + ".png";
+        } else if (shot < 3 * n) {
             int i = shot / 3, view = shot % 3;          // front, back, fed
             BlockPos pos = pssPos(i, view == 2 ? 1 : 0);
             if (local == 0) pssCamera(server, pos, view == 0 ? 28 : view == 1 ? 150 : -20, 2.1, 1.15, 0.55);
@@ -15799,6 +15804,8 @@ public final class StageCaptureHelper {
 
     // SR2's leaning statues: Tower E's Twin, the final door's Rock, the ice corridor's Angler
     private static final String[] PSS_WALL = {"twin", "rock", "angler"};
+    private static final com.pryuan.mcslime.slime.SlimeSpecies[] PSS_FAR = {com.pryuan.mcslime.slime.SlimeSpecies.BOOM, com.pryuan.mcslime.slime.SlimeSpecies.TWIN,
+            com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER, com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER, com.pryuan.mcslime.slime.SlimeSpecies.HONEY};
     private static final float[] PSS_SCALE = {6.0F, 1.5F, 1.5F}, PSS_TILT = {39.0F, 35.0F, 21.0F};
 
     private static void pssWall(net.minecraft.server.level.ServerLevel level, int i) {
@@ -15808,7 +15815,7 @@ public final class StageCaptureHelper {
         plortStatue(level, pos, PSS_WALL[i], i != 1);
         if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
             be.setScale(PSS_SCALE[i]);
-            be.setShift(i == 0 ? -0.3F : 0.6F);
+            be.setShift(i == 0 ? 0.1F : 0.6F);
             be.setTilt(PSS_TILT[i]);
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
