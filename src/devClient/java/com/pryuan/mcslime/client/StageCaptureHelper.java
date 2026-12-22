@@ -279,6 +279,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session：每種史萊姆的 10 個表情
             } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
+            } else if ("review_plain_plorts".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: plorts on the ground, in a frame and in hand keep their coloured line
             } else if ("review_plort_statues_sr2".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: every slime's statue after SR2's own
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
@@ -484,6 +486,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
             tickStageMapNodeHeight(mc, server, t);
+        } else if ("review_plain_plorts".equals(CAPTURE_STAGE)) {
+            tickStagePlainPlorts(mc, server, t);
         } else if ("review_plort_statues_sr2".equals(CAPTURE_STAGE)) {
             tickStagePlortStatuesSr2(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
@@ -15729,6 +15733,48 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RP3_STEP - 20) grab(mc, "round_pipes_3d_" + String.format("%02d", i + 1) + "_" + RP3_NAMES[i] + ".png");
+    }
+
+    // 材質 session: four plorts lying beside a fed Pink statue, the same four in item frames, then one in hand: only the
+    // statue's own plort goes without the coloured line, MCSLIME_CAPTURE_STAGE=review_plain_plorts
+    private static void tickStagePlainPlorts(Minecraft mc, IntegratedServer server, int t) {
+        final int y = groundY;
+        final var species = new com.pryuan.mcslime.slime.SlimeSpecies[]{com.pryuan.mcslime.slime.SlimeSpecies.PINK, com.pryuan.mcslime.slime.SlimeSpecies.BOOM,
+                com.pryuan.mcslime.slime.SlimeSpecies.ANGLER, com.pryuan.mcslime.slime.SlimeSpecies.TWIN};
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                for (int dx = -4; dx <= 4; dx++) for (int dy = 0; dy < 4; dy++)
+                    level.setBlock(new BlockPos(dx, y + dy, -3), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 3);
+                plortStatue(level, new BlockPos(0, y, 0), "pink", true);
+                for (int i = 0; i < 4; i++) {
+                    var stack = new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(species[i]));
+                    double x = new double[]{-1.9, -0.9, 1.9, 2.9}[i];
+                    var drop = new net.minecraft.world.entity.item.ItemEntity(level, x, y + 0.1, 0.9, stack, 0, 0, 0);
+                    drop.setNeverPickUp();
+                    drop.setUnlimitedLifetime();
+                    level.addFreshEntity(drop);
+                    var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, new BlockPos(new int[]{-2, -1, 1, 2}[i], y + 2, -2), net.minecraft.core.Direction.SOUTH);
+                    frame.setItem(stack.copy(), false);
+                    level.addFreshEntity(frame);
+                }
+                if (!server.getPlayerList().getPlayers().isEmpty()) {
+                    ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.getInventory().clearContent();
+                    p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(species[1])));
+                }
+            });
+        }
+        if (t == 50) setCamera(server, 0.5, y + 1.4 - 1.62, 4.2, 180, 14);
+        if (t == 80) grab(mc, "plain_plorts_1_ground.png");
+        if (t == 84) setCamera(server, 0.5, y + 2.4 - 1.62, 1.6, 180, 0);
+        if (t == 110) grab(mc, "plain_plorts_2_frames.png");
+        if (t == 114 && mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        if (t == 116) setCamera(server, 0.5, y + 1.4 - 1.62, 4.2, 180, 5);
+        if (t == 150) grab(mc, "plain_plorts_3_hand.png");
+        if (t >= 160) mc.stop();
     }
 
     // 材質 session: each slime's statue waiting (front and back) and fed, then the big ones on their real scales
