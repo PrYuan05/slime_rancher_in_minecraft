@@ -15,6 +15,7 @@ views of SR2's meshes and of our blocks in one frame (<name>_views.png).
 
 Run: python -I sr2_building.py <SceneHierarchyObject dir> <scene file> <cell> <out dir> [--views] [--groups=A,B,...]
      [--with=<regex>] [--without=<regex>] [--as=<class>:<regex>] [--vines] [--paths] [--trim=<regex>] [--plain-tops] [--one-piece] [--pool=x,y,z,r] [--flora=<block>=<regex>] [--put=<state>@x,y,z]
+     [--shape=<block>[~d]=<regex>] [--ivy=<block>=<regex>]
      [--nbt=<structure .nbt>]   (the building in the Sky's blocks, for StageCaptureHelper's sr2_bld shot set)
 """
 import sys, os, re, json, math, struct, collections
@@ -554,8 +555,31 @@ def main():
             for a in opts:   # --pool=x,y,z,r: still water at that level, from that block out to its rim; none if it would run out
                 if a.startswith('--pool='):
                     pool(grid, org, extra, *map(int, a[7:].split(',')))
+            for a in opts:   # --shape=<block>[~d]=<regex of a prop's name or material>: those props as round bodies of that block, over
+                # the wall they sit in (a carved head); ~d moves each d blocks toward the middle of them all, out of a wall that
+                # the voxels made thicker
+                if a.startswith('--shape='):
+                    st, r = a[8:].rsplit('=', 1)
+                    st, _, d = st.partition('~')
+                    T_ = [Tr.reshape(-1, 3) for nm, mat, Tr, _ in cell_tris(src, scene, cell) if re.search(r, nm + ' ' + mat)]
+                    box = [((t.min(0) + t.max(0)) / 2, (t.max(0) - t.min(0)) / 2) for t in T_]
+                    mid, n = np.mean([c for c, _ in box], 0) if box else None, 0
+                    for c, h in box:
+                        v = (mid - c) * [1, 0, 1]
+                        c = c + v / (np.linalg.norm(v) + 1e-9) * float(d or 0)
+                        q = np.stack(np.meshgrid(*(np.arange(int(l), int(u) + 1) for l, u in zip(np.floor(c - h), np.ceil(c + h))),
+                                                 indexing='ij'), -1).reshape(-1, 3)
+                        for t in map(tuple, (q[(((q + 0.5 - c) / h) ** 2).sum(1) <= 1.0] - org).tolist()):
+                            if all(0 <= x_ < m for x_, m in zip(t, grid.shape)):
+                                grid[t] = 0
+                                extra[t] = st
+                                n += 1
+                    print(f'shape: {len(box)} in {n} {st}')
+            ivy = [a[6:].rsplit('=', 1) for a in opts if a.startswith('--ivy=')]
+            for st, r in ivy:   # --ivy=<block>=<regex of a material>: SR2's coloured ivy as leaf blocks on the wall, where it is dense
+                extra.update(ivy_blocks(src, scene, cell, grid, org, extra, st, re.compile(r)))
             if '--vines' in opts:
-                extra.update(vine_blocks(src, scene, cell, grid, org, extra))
+                extra.update(vine_blocks(src, scene, cell, grid, org, extra, [re.compile(r) for _, r in ivy]))
             for a in opts:   # --flora=<block>=<regex of a prop's name or material>: one on the open top under each such prop's middle
                 if a.startswith('--flora='):
                     st, r = a[8:].rsplit('=', 1)
@@ -1182,12 +1206,33 @@ def trim_lines(src, scene, cell, grid, org, cls, rx):
     print(f'trim: {len(rim)} blocks')
 
 
-def vine_blocks(src, scene, cell, grid, org, extra):
+def ivy_blocks(src, scene, cell, grid, org, extra, state, rx, dense=9):
+    """{(x, y, z): state}: the air cells the ivy's leaves fill well (its thin stems are left out) that reach a wall."""
+    S, hits = np.array(grid.shape), collections.Counter()
+    for nm, mat, Tr, _ in cell_tris(src, scene, cell):
+        if rx.search(mat):
+            q = np.floor(_points(Tr, 0.35)).astype(int) - org
+            for c in q[np.all((q >= 0) & (q < S), 1)].tolist():
+                hits[tuple(c)] += 1
+    want = {c for c, n in hits.items() if n >= dense and not grid[c] and c not in extra}
+    near = lambda c: [(c[0] + i, c[1] + j, c[2] + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    todo = [c for c in want if any(all(0 <= v < m for v, m in zip(d, S)) and grid[d] for d in near(c))]
+    out = set(todo)
+    while todo:   # on from the wall, leaf to leaf, so none floats
+        for d in near(todo.pop()):
+            if d in want and d not in out:
+                out.add(d)
+                todo.append(d)
+    print(f'ivy: {len(out)} {state}, {len(want) - len(out)} cells away from any wall')
+    return {c: state for c in sorted(out)}
+
+
+def vine_blocks(src, scene, cell, grid, org, extra, skip=()):
     """{(x, y, z): vine state}: the air SR2's vine meshes pass through, on the wall beside it; a strand hanging free goes
     on under the vine over it. What has neither (SR2's ropes across a gap) is left out: a vine would drop there."""
     S, cells = np.array(grid.shape), set()
     for nm, mat, Tr, _ in cell_tris(src, scene, cell):
-        if re.search(r'(?i)vine', nm):
+        if re.search(r'(?i)vine', nm) and not any(r.search(mat) for r in skip):
             q = np.unique(np.floor(_points(Tr, 0.35)).astype(int) - org, axis=0)
             cells |= {tuple(c) for c in q[np.all((q >= 0) & (q < S), 1)].tolist()}
     out, free = {}, 0
@@ -1248,7 +1293,7 @@ def decor_blocks(boxes, grid, org):
             # a trunk of 2+ blocks out of the pot (a tree whose box starts on the floor had none: the pot took its
             # first block and the trunk's top was under the pot's), the crown over it
             column(cx, cz, b + 1, max(b + 3, lo[1] + 0.45 * h), f'mcslime:{kind}_log')
-            mass(np.array([lo[0], max(lo[1] + 0.3 * h, b + 2), lo[2]]), np.maximum(hi, [0, b + 5, 0]), f'mcslime:{kind}_leaves')
+            mass(np.array([lo[0], max(lo[1] + 0.3 * h, b + 2), lo[2]]), np.maximum(hi, [hi[0], b + 5, hi[2]]), f'mcslime:{kind}_leaves')
         elif kind == 'trunk':
             column(cx, cz, lo[1], hi[1], LOG)
         elif kind in ('crown', 'bush'):
