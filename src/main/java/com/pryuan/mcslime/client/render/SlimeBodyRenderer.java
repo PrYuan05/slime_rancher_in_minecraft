@@ -287,12 +287,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape, far);
     }
 
-    /** 臉的貼花最多浮在外殼上多高（身體像素）：Saber 口吻、Hyper 墨鏡、Hunter 薄片嘴比較高。 */
+    /** 臉的貼花最多浮在外殼上多高（身體像素）：Saber 口吻、Hyper 墨鏡、Hunter 口鼻和薄片嘴比較高。 */
     static float faceLift(CubeSlimeRenderState state) {
         float lift = 0.25F;
         for (com.pryuan.mcslime.slime.SlimeSpecies sp : new com.pryuan.mcslime.slime.SlimeSpecies[]{state.species, state.secondarySpecies}) {
             if (sp == com.pryuan.mcslime.slime.SlimeSpecies.SABER || sp == com.pryuan.mcslime.slime.SlimeSpecies.HYPER) lift = Math.max(lift, 1.15F);
-            else if (sp == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER) lift = Math.max(lift, 0.5F);
+            else if (sp == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER) lift = Math.max(lift, 1.0F);   // 口鼻往前凸 0.95
         }
         return lift;
     }

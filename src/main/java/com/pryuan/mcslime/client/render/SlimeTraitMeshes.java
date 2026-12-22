@@ -348,19 +348,19 @@ public final class SlimeTraitMeshes {
                     if (hasRingtail) {
                         if (isLargo) {
                             float[] tMain = speciesMainRgb(primary, RING_MAIN);
-                            SlimeBodyMesh.Sink.closed(vc, 1, () -> emitRingtailTail(pose, vc, shellP, animSec, stone, mix(tMain, RT_STONE, stone),
-                                    mix(darken(tMain, 0.62f), RT_STONE_DK, stone), bodyLight, overlay, 0f, 1f, false));
+                            emitRingtailTail(pose, vc, shellP, animSec, stone, mix(tMain, RT_STONE, stone),
+                                    mix(darken(tMain, 0.62f), RT_STONE_DK, stone), bodyLight, overlay, 0f, 1f, false);
                         }
                     } else if (hasTabby) {
                         if (isLargo) {
                             float tailH = hasCotton ? 0.34f : 0.25f;
                             float[] tailMain = darken(speciesMainRgb(primary, TABBY_MAIN), 0.92f);
-                            SlimeBodyMesh.Sink.closed(vc, 1, () -> emitTabbyTailRound(pose, vc, shellP, tailH, animSec, tailMain, darken(tailMain, 0.86f), bodyLight, overlay, false));
+                            emitTabbyTailRound(pose, vc, shellP, tailH, animSec, tailMain, darken(tailMain, 0.86f), bodyLight, overlay, false);
                         }
                     } else if (hasLucky) {
                         // 使用者「lucky slime 要有尾巴」：SR2 Lucky 借 Tabby 的耳朵，尾巴同樣借 Tabby 的圓尾（tabby_tail），淡灰＋和身體一樣的灰條紋
                         float tailH = hasCotton ? 0.34f : 0.25f;
-                        SlimeBodyMesh.Sink.closed(vc, 1, () -> emitTabbyTailRound(pose, vc, shellP, tailH, animSec, LUCKY_MAIN, LUCKY_TAIL_BAND, bodyLight, overlay, false));
+                        emitTabbyTailRound(pose, vc, shellP, tailH, animSec, LUCKY_MAIN, LUCKY_TAIL_BAND, bodyLight, overlay, false);
                     } else if (hasHunter) {
                         float tailH = hasCotton ? 0.34f : 0.25f;
                         float[] tailMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
@@ -378,7 +378,7 @@ public final class SlimeTraitMeshes {
             final float tabTailH = hasCotton ? 0.34f : 0.25f;
             geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
                 if (tabEars) emitTabbyEarsCup(pose, vc, shellP, tabAz, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
-                if (!hasRingtail) SlimeBodyMesh.Sink.closed(vc, 1, () -> emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true));
+                if (!hasRingtail) emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
             });
         }
 
@@ -389,7 +389,7 @@ public final class SlimeTraitMeshes {
             if (stone < 0.999f)
                 geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(RT_PARTS_TEX), (pose, vc) -> {
                     if (rtEars) emitRingtailEars(pose, vc, shellP, az, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, 0f, 1f, true);
-                    SlimeBodyMesh.Sink.closed(vc, 1, () -> emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, 0f, 1f, true));
+                    emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, 0f, 1f, true);
                 });
             if (stone > 0.01f) {
                 final boolean full = stone >= 0.999f;
@@ -398,7 +398,7 @@ public final class SlimeTraitMeshes {
                 geo(view, collector.order(full ? 2 : 3), statue, poseStack,
                         full ? RenderTypes.entityCutout(RT_PARTS_STONE_TEX) : RenderTypes.entityTranslucent(RT_PARTS_STONE_TEX), (pose, vc) -> {
                     if (rtEars) emitRingtailEars(pose, vc, shellP, az, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, inf, a, true);
-                    SlimeBodyMesh.Sink.closed(vc, 1, () -> emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, inf, a, true));
+                    emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, inf, a, true);
                 });
             }
         }
@@ -3834,7 +3834,7 @@ public final class SlimeTraitMeshes {
     private static void emitDoubleQuad(PoseStack.Pose pose, VertexConsumer vc,
                                        float[] a, float[] b, float[] c, float[] d,
                                        float[] col, float alpha, int light, int overlay) {
-        if (!SlimeBodyMesh.Sink.onlyLast(vc, a, b, c, d)) putQuadAutoNormal(pose, vc, a, b, c, d, col, alpha, light, overlay);
+        putQuadAutoNormal(pose, vc, a, b, c, d, col, alpha, light, overlay);
         SlimeBodyMesh.Sink.flip(vc);
         putQuadAutoNormal(pose, vc, d, c, b, a, col, alpha, light, overlay);
         SlimeBodyMesh.Sink.flip(vc);
@@ -3843,7 +3843,7 @@ public final class SlimeTraitMeshes {
     /** 有貼圖座標的雙面四邊形（顏色白色，交給貼圖）。 */
     private static void emitDoubleQuadUV(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
                                          float[] ua, float[] ub, float[] uc, float[] ud, float alpha, int light, int overlay) {
-        if (!SlimeBodyMesh.Sink.onlyLast(vc, a, b, c, d)) putQuadUV(pose, vc, a, b, c, d, ua, ub, uc, ud, alpha, light, overlay);
+        putQuadUV(pose, vc, a, b, c, d, ua, ub, uc, ud, alpha, light, overlay);
         SlimeBodyMesh.Sink.flip(vc);
         putQuadUV(pose, vc, d, c, b, a, ud, uc, ub, ua, alpha, light, overlay);
         SlimeBodyMesh.Sink.flip(vc);

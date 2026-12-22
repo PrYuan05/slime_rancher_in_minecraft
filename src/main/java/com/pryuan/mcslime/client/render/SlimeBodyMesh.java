@@ -880,11 +880,10 @@ public final class SlimeBodyMesh {
     /**
      * 頂點轉送器：把史萊姆各層的頂點一次一個四邊形送進遊戲的緩衝區。送出去的位元跟直接寫 {@code vc} 完全一樣，
      * 只是不為每個頂點建立向量物件、一次寫完整個頂點（遊戲的快速路徑），很多史萊姆同時在畫面裡時省很多時間。
-     * <p>另外可以不送看不到的四邊形，只有這三種情況：
+     * <p>另外可以不送看不到的四邊形，只有這兩種情況：
      * <ul>
      * <li>這一層的渲染方式本來就會由顯示卡丟掉背面（{@link #of}），先丟掉結果一樣。</li>
      * <li>{@link #closed}：不透明又封閉的零件（內核、金屬殼、岩石…），背面永遠被自己的正面擋住。</li>
-     * <li>{@link #onlyLast}：同一片正反各送一次的不透明零件（耳朵、尾巴），先送的那一份一定被後送的蓋掉。</li>
      * </ul>
      * 半透明的外殼、翅膀、葉子、鬍鬚一律全送。「背對鏡頭」用最後的 pose（縮放、壓扁、旋轉、殘影都算進去），
      * 只有確定鏡頭在 pose 空間原點（worldCam，見 SlimeBodyRenderer.View）時才會丟。
@@ -919,7 +918,12 @@ public final class SlimeBodyMesh {
          */
         static VertexConsumer of(net.minecraft.client.renderer.rendertype.RenderType type, VertexConsumer vc, boolean worldCam, boolean outside) {
             boolean solid = !type.hasBlending();
-            return new Sink(vc, solid, worldCam, outside, worldCam && !solid && !debugSendAll && type.pipeline().isCull() ? 1 : 0);
+            return of(vc, solid, !solid && type.pipeline().isCull(), worldCam, outside);
+        }
+
+        /** solid 不透明層；gpuCull 顯示卡會丟背面的半透明層。 */
+        static Sink of(VertexConsumer vc, boolean solid, boolean gpuCull, boolean worldCam, boolean outside) {
+            return new Sink(vc, solid, worldCam, outside, worldCam && gpuCull && !debugSendAll ? 1 : 0);
         }
 
         /** part 是封閉的不透明零件；dir = 1 從外面看逆時針、-1 順時針。別的層（半透明、鏡頭在裡面）照樣全送。 */
@@ -931,22 +935,6 @@ public final class SlimeBodyMesh {
                 s.front = was;
             } else part.run();
         }
-
-        /**
-         * 同一片正反各送一次的零件（耳朵、尾巴），在不透明層只要送後面那一份：兩份位置相同，深度一樣時後畫的蓋掉先畫的，
-         * 而不透明層兩面都畫，所以從哪一邊看到的本來就都是後面那一份。半透明層兩份會疊色，照舊都送。
-         * 四個點不在同一平面時（尾巴），兩份切成三角形的對角線不同、不會完全重疊，也照舊都送。
-         */
-        static boolean onlyLast(VertexConsumer vc, float[] a, float[] b, float[] c, float[] d) {
-            if (!(vc instanceof Sink s) || !s.solid || s.sendAll) return false;
-            float ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
-            float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;   // 兩條對角線的公垂線
-            float gap = nx * (b[0] - a[0]) + ny * (b[1] - a[1]) + nz * (b[2] - a[2]);       // 兩條對角線的距離 × |n|
-            return gap * gap <= FLAT * FLAT * (nx * nx + ny * ny + nz * nz);
-        }
-
-        /** 算「平的」的容許誤差（身體像素，1/16 格）。 */
-        private static final float FLAT = 0.0005f;
 
         /** closed 零件裡正反各送一次時，後送的那一份繞向相反。 */
         static void flip(VertexConsumer vc) {
