@@ -713,7 +713,7 @@ final class CreativePlacementStage {
                 return;
             }
             if (held) {
-                if (heldTick(mc, server)) return;
+                if (tabIcons(mc, server) || heldTick(mc, server)) return;
                 write("held.json", HELD_OUT);
                 mc.stop();
                 return;
@@ -812,6 +812,41 @@ final class CreativePlacementStage {
     private static final JsonArray BIG_OUT = new JsonArray();
     private static final List<Scene> ON_FLOOR = List.of(Scene.TURN_S, Scene.TURN_W, Scene.TURN_N, Scene.TURN_E);
     private static final List<Scene> ON_WALL = List.of(Scene.ROOM_S, Scene.ROOM_W, Scene.ROOM_N, Scene.ROOM_E);
+
+    private static int tabStep;
+
+    /** The items put into the creative tab on 2026-12-22, their icons on one page (cplace_held_tab_icons.png) and whether they are in it. */
+    private static boolean tabIcons(Minecraft mc, IntegratedServer server) {
+        if (tabStep > 20) return false;
+        List<ItemStack> ten = STACKS.stream().filter(s -> idOf(s).matches("mcslime:(labyrinth_(bounce_bloom|lamp_bloom|warp_pad|lilac_moss|lilac_moss_carpet)|"
+                + "dream_soil|chiseled_labyrinth_brick|starlight_violet_leaves|scarecrow|harvester|ss_rift_seal)")).toList();
+        switch (tabStep++) {
+            case 0 -> server.execute(() -> {
+                var box = new net.minecraft.world.SimpleContainer(54);
+                int k = 0;
+                for (ItemStack s : ten) if (!idOf(s).endsWith("ss_rift_seal")) box.setItem(k++, s.copy());
+                server.getPlayerList().getPlayers().getFirst().openMenu(new net.minecraft.world.SimpleMenuProvider(
+                        (id, inv, pl) -> net.minecraft.world.inventory.ChestMenu.sixRows(id, inv, box), net.minecraft.network.chat.Component.literal("+10")));
+            });
+            case 14 -> shot(mc, "cplace_held_tab_icons");
+            case 16 -> {
+                for (CreativeModeTab tab : CreativeModeTabs.allTabs()) for (ItemStack s : ten)
+                    if (tab.getType() == CreativeModeTab.Type.CATEGORY && tab.getDisplayItems().stream().anyMatch(q -> q.is(s.getItem())))
+                        McSlimeMod.LOGGER.info("[CPLACE] tab {} has {} ({})", BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab), idOf(s), s.getHoverName().getString());
+                mc.player.closeContainer();
+            }
+            default -> { }
+        }
+        return true;
+    }
+
+    /** Whether something the size of a player standing in front of {@code cell} walks through it, going {@code way}. */
+    static boolean walks(ServerLevel lv, BlockPos cell, Direction way) {
+        var body = new net.minecraft.world.entity.decoration.ArmorStand(lv, cell.getX() + 0.5 - way.getStepX() * 1.2, cell.getY() + 0.02, cell.getZ() + 0.5 - way.getStepZ() * 1.2);
+        Vec3 from = body.position();
+        body.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(way.getStepX() * 2.0, 0, way.getStepZ() * 2.0));
+        return body.position().distanceTo(from) > 1.95;
+    }
 
     /** Every block item's inventory icon, 54 to a chest page (cplace_icons_N.png, order as in registry.json). */
     private static boolean iconPages(Minecraft mc, IntegratedServer server) {
@@ -1054,7 +1089,11 @@ final class CreativePlacementStage {
                 JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
                 server.execute(() -> camera(p, lv, s, at, o.get("back").getAsDouble(), o.get("tall").getAsDouble(), 35));
             }
-            case 33 -> shot(mc, name + "_side");
+            case 33 -> {
+                shot(mc, name + "_side");
+                JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
+                server.execute(() -> o.addProperty("walkThrough", walks(lv, at, s.look())));
+            }
             case 34 -> server.execute(() -> {   // one cell away: the far one of a large block, the door's own of a plort door (its parts come back)
                 BlockPos gone = idOf(proto).endsWith("plort_door") ? at : heldCells.stream().max(java.util.Comparator.comparingDouble(q -> q.distSqr(at))).orElse(at);
                 // brass rings: looking west or east the break is a sneaking one (one cell); looking north another ring stands beside it
@@ -1070,6 +1109,8 @@ final class CreativePlacementStage {
             });
             case 40 -> {
                 shot(mc, name + "_broken");
+                JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
+                server.execute(() -> o.addProperty("walkThroughAfter", walks(lv, at, s.look())));
                 server.execute(() -> heldLeft = placed(lv, s).size());
             }
             case 43 -> {
