@@ -208,6 +208,14 @@
     "mcslime:labyrinth_sky_copper_grate",
     "mcslime:labyrinth_pipe_thin",
     "mcslime:labyrinth_pipe_med",
-    "mcslime:labyrinth_pipe_large"
+    "mcslime:labyrinth_pipe_large",
+    "mcslime:labyrinth_pillar_tapered",
+    "mcslime:labyrinth_pillar_ringed",
+    "mcslime:ruin_slime_statue_laughing",
+    "mcslime:ruin_slime_statue_smiling",
+    "mcslime:ruin_slime_statue_sleeping",
+    "mcslime:ruin_slime_statue_startled",
+    "mcslime:ruin_slime_statue_shattered",
+    "mcslime:ruin_slime_statue_cracked"
   ]
 }

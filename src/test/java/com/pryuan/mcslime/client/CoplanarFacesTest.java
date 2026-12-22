@@ -56,7 +56,9 @@ public class CoplanarFacesTest {
             // round-pipes-3d 2026-12-21: true 3D round pipes (thin 1x1, med 3x3 & large 5x5 shell)
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
-            "block/labyrinth_pipe_large", "item/labyrinth_pipe_large"
+            "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // sky buildings 2026-12-22: the round stone pillars
+            "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/"
             // next area: one string per line here
     );
 

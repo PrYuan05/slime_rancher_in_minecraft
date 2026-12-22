@@ -1,0 +1,243 @@
+"""The labyrinth's round stone pillars (SR2 cellHub_Tower_E: labyrinthPillar02 and labyrinthPillar01C with its
+labyPillar_Center02 ring), as block models. User (2026-12-22) on Tower E's voxel ones: 「這部分應該是柱子」.
+
+A pillar is 3 x 3 blocks across, one layer a block high. Each 16-sided slice (up to 4 a layer, radii measured on SR2's
+mesh every 0.25 m) is 16 wedges turned in 22.5 degree steps. Every cell draws just the outside that lies in it: a side
+cell (north, east, south, west) the middle wedge and the near part of the two beside it, a corner cell the slanting
+wedge and the rest of those two, each with one model turned by the blockstate. So where a wall stands in one of the
+cells, the pillar runs into it without a gap. Neighbouring wedges stand at different heights, so no two level faces
+share a plane. The ring of the second pillar is 16 bars round a level axis, turned 0..150 degrees round the pillar in
+30 degree steps, three slices thick; each slice is drawn by the cell its middle is in.
+
+Run: python scripts/sr2/round_pillar_model.py   (models, blockstates, item models; checks bounds)
+"""
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime')
+TEX = 'mcslime:block/labyrinth_sky_smooth'
+# circumradius in px (1/16 block), bottom up, 4 a layer: SR2's profile
+TAPERED = [34.4, 34.4, 30.4, 32.6, 32.6, 30.1, 26.5, 27.1, 27.5, 27.5, 25.6, 25.2, 24.9, 24.4, 23.9, 23.3,
+           22.8, 22.3, 21.8, 21.3, 20.8, 20.3, 19.7, 19.2, 18.7, 18.2, 17.7, 17.2, 17.0, 16.8, 16.5, 16.3,
+           16.1, 15.8, 15.6, 15.3, 15.1, 14.9, 14.6, 14.4, 16.8, 18.3, 18.0, 17.3, 19.0, 20.3, 30.5, 31.8,
+           31.3, 32.5, 33.8, 34.7]
+RINGED = ([36.7, 36.0, 33.5, 28.0, 22.3, 22.3, 22.3] + [18.6] * 33 + [18.9, 20.8, 21.3, 21.9, 21.9, 19.7] + [0] * 14
+          + [18.1, 21.3, 21.9, 21.6, 21.0, 20.5] + [18.6] * 5 + [24.5, 25.0, 25.2, 25.4, 26.6, 32.2, 33.4, 34.2, 31.9, 35.1, 35.9, 36.7, 37.6])
+RING = dict(y=13.285 * 16, r_in=17.9, r_out=35.0, thick=45.0, lobe=47.3)
+STAGGER = [0.4 * k for k in (0, 2, 1, 3)]     # by wedge number mod 4: neighbours 0.4 px or more apart
+LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky shows through it now and then
+CELLS = [(x, z) for x in (-1, 0, 1) for z in (-1, 0, 1)]
+R16 = math.cos(math.radians(11.25))
+
+
+def slices(prof):
+    """(y0, y1, r) per layer: equal radii in a layer run together."""
+    out = []
+    for i, r in enumerate(prof):
+        if r and out and out[-1][1] == i * 4 and out[-1][2] == r and i % 4:
+            out[-1][1] = i * 4 + 4
+        elif r:
+            out.append([i * 4, i * 4 + 4, r])
+    return out
+
+
+def face(u0, v0, u1, v1):
+    return {'uv': [round(max(0, min(16, t)), 3) for t in (u0, v0, u1, v1)], 'texture': '#stone'}
+
+
+def wedge(k, y0, y1, r, below, above, corner):
+    """Wedge k (0..4: 0, 22.5, 45, 67.5, 90 degrees from east towards south) of the east side cell or the south-east corner
+    cell: the part of its outside in that cell (they meet at z = 8 px from the axis). None if there is none."""
+    ap, half = r * R16, r * math.sin(math.radians(11.25))
+    a = 22.5 * k
+    s0, s1 = -half, half                                # along the face, towards south
+    if abs(k) == 1:                                     # 22.5 degrees: cut where it crosses from the side cell to the corner
+        cut = (8 - ap * math.sin(math.radians(22.5))) / math.cos(math.radians(22.5))
+        cut = max(-half, min(half, cut))
+        s0, s1 = (cut, half) if corner else (-half, cut)
+        if k < 0:
+            s0, s1 = -s1, -s0
+    if k == 3:                                          # the mirror image, across the corner cell
+        cut = (8 - ap * math.sin(math.radians(22.5))) / math.cos(math.radians(22.5))
+        s0, s1 = -half, -max(-half, min(half, cut))
+    if s1 - s0 < 0.05:
+        return None
+    under = 0.0
+    if corner and k != 2:                               # the cut-off part goes on a little under the side cell's part of the face
+        under = LAP
+        s0, s1 = (s0 - LAP, s1 + LAP / 2) if k == 1 else (s0 - LAP / 2, s1 + LAP)
+    else:
+        s0, s1 = s0 - (LAP / 2 if s0 == -half else 0), s1 + (LAP / 2 if s1 == half else 0)
+    cx, cz = -8.0, -8.0 if corner else 8.0              # the pillar's axis from this cell's corner
+    inner = max(half + 2 * LAP, ap - 15.9)              # short of the axis: a quarter turn on, the wedge at the same height begins
+    lo = cx + inner
+    d = STAGGER[k % 4] + under / 2
+    w = s1 - s0
+    off = max(0, (k % 4 * 5) % max(1, int(17 - 2 * half)) + s0 + half)
+    v1 = 16 - y0 % 16
+    v0 = v1 - (y1 - y0)
+    e = {'from': [round(lo, 3), round(y0 - d, 3), round(cz + s0, 3)], 'to': [round(cx + ap - under, 3), round(y1 - d, 3), round(cz + s1, 3)],
+         'faces': {'east': face(off, v0, off + w, v1)}}
+    if a:
+        e['rotation'] = {'origin': [cx, 8, cz], 'axis': 'y', 'angle': -a}
+    L = ap - inner
+    if above < r:
+        e['faces']['up'] = face(0, off, L, off + w)
+    if below < r:
+        e['faces']['down'] = face(0, off, L, off + w)
+    return e
+
+
+def column(prof, corner):
+    """layer -> elements of the east side cell, or of the south-east corner cell."""
+    S = slices(prof)
+    out = {}
+    for i, (y0, y1, r) in enumerate(S):
+        below = S[i - 1][2] if i and S[i - 1][1] == y0 else 0
+        above = S[i + 1][2] if i + 1 < len(S) and S[i + 1][0] == y1 else 0
+        L = y0 // 16
+        for k in ((1, 2, 3) if corner else (-1, 0, 1)):
+            e = wedge(k, y0 - 16 * L, y1 - 16 * L, r, below, above, corner)
+            if e:
+                out.setdefault(L, []).append(e)
+    return out
+
+
+def ring(turn):
+    """[(centre from the middle cell's layer 0 corner, element)] of the ring whose axis points 30 * turn degrees clockwise
+    from +z seen from above. Modelled with its axis along x: turned round x first, then round y (the game's order)."""
+    psi = math.radians(30 * turn)                       # axis (sin -> x): +z turned clockwise goes to -x
+    ax = (-math.sin(psi), math.cos(psi))                # x, z of the axis
+    yaw = math.degrees(math.atan2(-ax[1], ax[0]))       # the y turn that takes +x onto the axis (x -> x cos, -sin z)
+    side = (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))   # where +z goes
+    out = []
+    R = RING
+
+    def bar(theta, r0, r1, wide, thick, slot, ends, cap):
+        t = math.radians(theta)                         # round x: +y towards +z
+        rm = (r0 + r1) / 2
+        for s in range(3):
+            tk = thick / 3
+            o = (s - 1) * tk
+            lap = LAP if s == 1 else 0                  # the middle slice goes on a little under the outer two
+            c = [8 + ax[0] * o + side[0] * rm * math.sin(t), R['y'] + rm * math.cos(t), 8 + ax[1] * o + side[1] * rm * math.sin(t)]
+            f = {'up': face(0, slot, tk, slot + wide)}
+            if cap:
+                f['down'] = face(0, slot, tk, slot + wide)
+            u = (0, 16 - (r1 - r0), wide, 16)
+            if s == 0:
+                f['west'] = face(*u)
+            if s == 2:
+                f['east'] = face(*u)
+            if ends:
+                f['north'] = f['south'] = face(0, 0, tk, r1 - r0)
+            h = (tk / 2 + lap, (r1 - r0) / 2 - lap, wide / 2 + (-lap if ends else LAP / 2))
+            out.append((c, dict(h=h, faces=f, rot=(theta, yaw))))
+
+    for i in range(16):
+        w = 2 * R['r_out'] * math.sin(math.radians(11.25))
+        # the flat faces of neighbouring bars lie over each other near the hole: four thicknesses
+        bar(22.5 * i, R['r_in'], R['r_out'] * R16, w, R['thick'] - (0, .9, .45, 1.35)[i % 4], i % 3, False, True)
+    for th in (0, 180):
+        bar(th, R['r_out'] - 3, R['lobe'], 13.0, R['thick'] - 3.0, 1, True, False)
+        bar(th + 22.5, R['r_out'] - 5, R['r_out'] + 6, 9.0, R['thick'] - 3.6, 2, True, False)
+        bar(th - 22.5, R['r_out'] - 5, R['r_out'] + 6, 9.0, R['thick'] - 4.2, 2, True, False)
+    return out
+
+
+def ring_cells(turn, layers):
+    """(layer, dx, dz) -> elements: every slice of a bar in the cell its middle is in (the nearest of the 3 x 3)."""
+    out = {}
+    for c, b in ring(turn):
+        L = max(min(layers), min(max(layers), int(c[1] // 16)))
+        dx, dz = (max(-1, min(1, int(c[i] // 16))) for i in (0, 2))
+        p = (c[0] - 16 * dx, c[1] - 16 * L, c[2] - 16 * dz)
+        out.setdefault((L, dx, dz), []).append({
+            'from': [round(p[j] - b['h'][j], 3) for j in range(3)], 'to': [round(p[j] + b['h'][j], 3) for j in range(3)],
+            'rotation': {'origin': [round(v, 3) for v in p], 'x': round(b['rot'][0], 3), 'y': round(b['rot'][1], 3), 'z': 0},
+            'faces': b['faces']})
+    return out
+
+
+def dump(path, d):
+    p = os.path.join(ROOT, *path.split('/'))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8', newline='\r\n') as f:
+        json.dump(d, f, indent=1)
+        f.write('\n')
+
+
+def model(els):
+    for e in els:
+        for a, b in zip(e['from'], e['to']):
+            assert -16 <= a < b <= 32, e
+    return {'ambientocclusion': False, 'textures': {'stone': TEX, 'particle': TEX}, 'elements': els}
+
+
+def small(prof, with_ring):
+    """The item: the whole pillar at 1/n size, every wedge in one model."""
+    n = len(prof) / 4 / 16 * 16
+    k = 1 / n
+    out = []
+
+    def shrink(e, off):
+        q = {'from': [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(e['from'], off))],
+             'to': [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(e['to'], off))], 'faces': e['faces']}
+        if 'rotation' in e:
+            r = dict(e['rotation'])
+            r['origin'] = [round(8 + (v + o - 8) * k if i != 1 else (v + o) * k, 4) for i, (v, o) in enumerate(zip(r['origin'], off))]
+            q['rotation'] = r
+        return q
+    for corner in (False, True):
+        for L, els in column(prof, corner).items():
+            for e in els:
+                for t in range(4):
+                    a = e.get('rotation', {}).get('angle', 0) - 90 * t
+                    f = dict(e, rotation={'origin': [-8, 8, -8 if corner else 8], 'axis': 'y', 'angle': (a + 180) % 360 - 180})
+                    out.append(shrink(f, (16, 16 * L, 16 if corner else 0)))
+    if with_ring:
+        for (L, dx, dz), els in ring_cells(0, range(9, 18)).items():
+            out += [shrink(e, (16 * dx, 16 * L, 16 * dz)) for e in els]
+    return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'particle': TEX}, 'elements': out}
+
+
+def write(name, prof, turns):
+    turned = {False: {'east': 0, 'south': 90, 'west': 180, 'north': 270},
+              True: {'south_east': 0, 'south_west': 90, 'north_west': 180, 'north_east': 270}}
+    parts = [{'apply': {'model': f'mcslime:block/{name}/core'}}]
+    dump(f'models/block/{name}/core.json', {'textures': {'particle': TEX}})
+    seen = {}
+    for corner in (False, True):
+        for L, els in sorted(column(prof, corner).items()):
+            key = json.dumps(els)
+            if key not in seen:
+                seen[key] = f'{name}/{"corner" if corner else "layer"}{L}'
+                dump(f'models/block/{seen[key]}.json', model(els))
+            for s, y in turned[corner].items():
+                a = {'model': f'mcslime:block/{seen[key]}'}
+                if y:
+                    a['y'] = y
+                parts.append({'when': {'layer': str(L), 'cell': s}, 'apply': a})
+    cellname = {(0, 0): 'middle', (1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north',
+                (1, 1): 'south_east', (-1, 1): 'south_west', (1, -1): 'north_east', (-1, -1): 'north_west'}
+    n = 0
+    for t in range(3 if turns else 0):
+        for (L, dx, dz), els in sorted(ring_cells(t, range(9, 18)).items()):
+            f = f'{name}/ring{t}_{L}_{cellname[dx, dz]}'
+            dump(f'models/block/{f}.json', model(els))
+            n += 1
+            parts.append({'when': {'layer': str(L), 'cell': cellname[dx, dz], 'turn': str(t)}, 'apply': {'model': f'mcslime:block/{f}'}})
+            parts.append({'when': {'layer': str(L), 'cell': cellname[-dz, dx], 'turn': str(t + 3)}, 'apply': {'model': f'mcslime:block/{f}', 'y': 90}})
+    dump(f'blockstates/{name}.json', {'multipart': parts})
+    dump(f'models/item/{name}.json', small(prof, turns))
+    dump(f'items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}})
+    print(name, len(prof) / 4, 'layers,', len(seen), 'layer models,', n, 'ring models')
+    print('  layer radii px:', [int(max(prof[i:i + 4])) for i in range(0, len(prof), 4)])
+
+
+if __name__ == '__main__':
+    assert len(TAPERED) == 13 * 4 and len(RINGED) == 21 * 4, (len(TAPERED), len(RINGED))
+    write('labyrinth_pillar_tapered', TAPERED, False)
+    write('labyrinth_pillar_ringed', RINGED, True)

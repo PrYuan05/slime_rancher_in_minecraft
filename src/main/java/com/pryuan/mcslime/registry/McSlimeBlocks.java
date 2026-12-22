@@ -1105,5 +1105,25 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion()));
 
+    // --- sky buildings 2026-12-22: the labyrinth's round stone pillars (SR2 labyrinthPillar02 / labyrinthPillar01C), 3 x 3 blocks across
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_TAPERED = BLOCKS.registerBlock("labyrinth_pillar_tapered",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.Tapered(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_RINGED = BLOCKS.registerBlock("labyrinth_pillar_ringed",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.Ringed(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
+    // the carved stone slimes that take no plort (SR2 ruinSlimeStatue01..06), decor only
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_LAUGHING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.LAUGHING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SMILING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SMILING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SLEEPING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SLEEPING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_STARTLED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.STARTLED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SHATTERED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SHATTERED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_CRACKED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.CRACKED);
+
+    private static DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face face) {
+        return BLOCKS.registerBlock(face.id(), p -> new com.pryuan.mcslime.block.RuinSlimeStatueBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE)
+                .strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion(), face));
+    }
+
     private McSlimeBlocks() {}
 }

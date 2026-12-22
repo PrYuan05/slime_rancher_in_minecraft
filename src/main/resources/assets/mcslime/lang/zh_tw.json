@@ -1887,5 +1887,13 @@
   "block.mcslime.labyrinth_sky_copper_grate": "天空銅格柵",
   "block.mcslime.labyrinth_pipe_thin": "迷宮細圓水管",
   "block.mcslime.labyrinth_pipe_med": "迷宮中圓水管",
-  "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管"
+  "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管",
+  "block.mcslime.labyrinth_pillar_tapered": "迷宮圓石柱",
+  "block.mcslime.labyrinth_pillar_ringed": "迷宮石環圓柱",
+  "block.mcslime.ruin_slime_statue_laughing": "石雕史萊姆（大笑）",
+  "block.mcslime.ruin_slime_statue_smiling": "石雕史萊姆（微笑）",
+  "block.mcslime.ruin_slime_statue_sleeping": "石雕史萊姆（睡著）",
+  "block.mcslime.ruin_slime_statue_startled": "石雕史萊姆（驚訝）",
+  "block.mcslime.ruin_slime_statue_shattered": "石雕史萊姆（破損）",
+  "block.mcslime.ruin_slime_statue_cracked": "石雕史萊姆（裂痕）"
 }

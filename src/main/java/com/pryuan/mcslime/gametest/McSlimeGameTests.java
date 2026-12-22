@@ -1248,6 +1248,7 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
     }
 
     /**
@@ -3490,5 +3491,63 @@ public final class McSlimeGameTests {
         }
         com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcAbs);
         helper.succeed();
+    }
+
+    /** Sky buildings 2026-12-22. */
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_PILLAR_AND_RUIN_STATUE =
+            TEST_FUNCTIONS.register("round_pillar_and_ruin_statue", () -> McSlimeGameTests::testRoundPillarAndRuinStatue);
+
+    /**
+     * A round stone pillar goes up whole and comes down whole whichever cell goes, and turning a cell four times brings it
+     * back. A carved stone slime (user 2026-12-22: 「不用丟plort的statue」) keeps its size and tilt and leaves a plort alone.
+     */
+    private static void testRoundPillarAndRuinStatue(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(2, 1, 2));
+        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED)) {
+            var pillar = holder.get();
+            net.minecraft.world.level.block.state.BlockState foot = pillar.defaultBlockState();
+            level.setBlock(base, foot, 3);
+            pillar.setPlacedBy(level, base, foot, null, ItemStack.EMPTY);
+            int cells = pillar.height() * 9, n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, pillar.height() - 1, 1))) if (level.getBlockState(q).is(pillar)) n++;
+            if (n != cells) { helper.fail(holder.getId() + ": " + n + " of " + cells + " cells placed"); return; }
+            BlockPos corner = base.offset(1, 5, -1);
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(corner), r = s;
+            for (int i = 0; i < 4; i++) r = r.rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+            if (r != s || !pillar.basePos(corner, s).equals(base)) { helper.fail(holder.getId() + ": a cell lost its place: " + s + " / " + r); return; }
+            level.removeBlock(corner, false);
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, pillar.height() - 1, 1)))
+                if (level.getBlockState(q).is(pillar)) { helper.fail(holder.getId() + ": a piece was left at " + q.toShortString()); return; }
+        }
+        BlockPos rel = new BlockPos(2, 1, 2);
+        helper.setBlock(rel, McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get());
+        var be = (com.pryuan.mcslime.block.RuinSlimeStatueBlockEntity) level.getBlockEntity(base);
+        be.setScale(5.1F);
+        be.setTilt(35.0F);
+        var tag = be.saveWithoutMetadata(level.registryAccess());
+        if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F) { helper.fail("size and tilt not saved: " + tag); return; }
+        // set by the face clicked: a floor, a ceiling, each wall (looking out of it)
+        var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestStatue"));
+        for (var side : net.minecraft.core.Direction.values()) {
+            var at = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(base), side, base, false);
+            var set = McSlimeBlocks.RUIN_SLIME_STATUE_SMILING.get().getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(setter,
+                    net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(McSlimeBlocks.RUIN_SLIME_STATUE_SMILING.get()), at));
+            var pose = set == null ? null : set.getValue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.POSE);
+            var want = side == net.minecraft.core.Direction.UP ? com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.FLOOR
+                    : side == net.minecraft.core.Direction.DOWN ? com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.CEILING : com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.WALL;
+            if (pose != want || side.getAxis().isHorizontal() && set.getValue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.ROTATION) * 22.5F != side.toYRot()) {
+                helper.fail("a statue set on the " + side + " face: " + set);
+                return;
+            }
+        }
+        var plort = new net.minecraft.world.entity.item.ItemEntity(level, base.getX() + 0.5, base.getY() + 1.1, base.getZ() + 0.5, new ItemStack(McSlimeItems.ROCK_PLORT.get()));
+        plort.setDeltaMovement(0, 0, 0);
+        level.addFreshEntity(plort);
+        helper.runAfterDelay(30, () -> {
+            if (!plort.isAlive() || plort.getItem().getCount() != 1) helper.fail("the decor statue took a plort");
+            else if (!helper.getBlockState(rel).is(McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get())) helper.fail("the decor statue changed");
+            else helper.succeed();
+        });
     }
 }

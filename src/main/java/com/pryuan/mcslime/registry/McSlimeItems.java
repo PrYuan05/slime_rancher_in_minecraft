@@ -704,5 +704,14 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_med", McSlimeBlocks.LABYRINTH_PIPE_MED);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_large", McSlimeBlocks.LABYRINTH_PIPE_LARGE);
 
+    public static final DeferredItem<BlockItem> LABYRINTH_PILLAR_TAPERED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pillar_tapered", McSlimeBlocks.LABYRINTH_PILLAR_TAPERED);
+    public static final DeferredItem<BlockItem> LABYRINTH_PILLAR_RINGED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pillar_ringed", McSlimeBlocks.LABYRINTH_PILLAR_RINGED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_LAUGHING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_laughing", McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SMILING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_smiling", McSlimeBlocks.RUIN_SLIME_STATUE_SMILING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SLEEPING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_sleeping", McSlimeBlocks.RUIN_SLIME_STATUE_SLEEPING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_STARTLED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_startled", McSlimeBlocks.RUIN_SLIME_STATUE_STARTLED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SHATTERED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_shattered", McSlimeBlocks.RUIN_SLIME_STATUE_SHATTERED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_CRACKED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_cracked", McSlimeBlocks.RUIN_SLIME_STATUE_CRACKED);
+
     private McSlimeItems() {}
 }

@@ -24,7 +24,7 @@ import java.util.Set;
  *   <li>1 Ember gate -> Lava arrival hall (300, 71, 240) -> corridor north down to the Lava hub (300, 61, 40) ->
  *       Rock / Boom statue door -> corridor west up to Y80 -> 3: bridge west to the Sky plaza.</li>
  *   <li>2 Starlight rift -> Waterworks arrival hall (-140, 79, 450) -> corridor north to the Waterworks hub
- *       (-140, 75, 265) -> Angler / Puddle / Tabby statue door -> corridor east, junction, corridor north to the
+ *       (-140, 75, 265) -> Rock / Boom / Angler / Batty statue door -> corridor east, junction, corridor north to the
  *       gatehouse (-10, 79, 175) -> 4: bridge north to the Sky plaza.</li>
  *   <li>Impossible Sky: the plaza island (0, 80, 20). 7: bridge north down to the Prisma Core terrace (core at
  *       (0, 59, -215)). 5: bridge west to the Dream gate landing (2-projector beam door) and Dream Land's central
@@ -212,7 +212,9 @@ public final class LabyrinthLayout {
         // the open half-pipe turned upside down (labyrinth_pipe_trough upper=true): over a half-pipe it closes a round
         // pipe, the sluices' 4 x 4 great pipes round their 2 x 2 water (user: 「可以容下2*2的water的水管」)
         TROUGH_USIDE_N, TROUGH_USIDE_E, TROUGH_USIDE_S, TROUGH_USIDE_W, TROUGH_UCORNER_N, TROUGH_UCORNER_E, TROUGH_UCORNER_S, TROUGH_UCORNER_W,
-        TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W;
+        TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W,
+        // a wall nobody sees (a barrier): it holds the lava statue's lava in where stone would show in its open mouth
+        UNSEEN;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -249,7 +251,7 @@ public final class LabyrinthLayout {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
                     && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY && this != AZALEA && this != AZALEA_FLOWERING
-                    && this != EMBER_SHRUB && this != COBALT_LEAVES && !name().startsWith("TROUGH_");
+                    && this != EMBER_SHRUB && this != COBALT_LEAVES && this != UNSEEN && !name().startsWith("TROUGH_");
         }
     }
 
@@ -2072,11 +2074,11 @@ public final class LabyrinthLayout {
         final int B = BASIN_H;
         int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
         // the statue's body (scale 2.5, ~2.9 high, its face ~1.4 out) on a plinth that lifts it clear of the basins'
-        // rims; its mouth is ~1.3 over its foot (PlortStatueRenderer MOUTH_Y), so its lava starts in the cell against
-        // the face at STATUE_H + 1 (SR2 t=33040 / t=33094: the lava leaves the open mouth)
+        // rims; its mouth is 0.3-1.2 over its foot, so its lava starts in the cell against the face at STATUE_H, the
+        // statue's own height (SR2 t=33040 / t=33094: the lava leaves the open mouth; one higher it left the forehead)
         // the cell behind the mouth's source, inside the statue's model: solid, or the lava ran back over the plinth and
-        // off its sides onto the floor beside the stair (the pool in the oblique shots)
-        if (du == 0 && dv == 1 && h == STATUE_H + 1) return p.trim();
+        // off its sides onto the floor beside the stair (the pool in the oblique shots); unseen, as it shows in the mouth
+        if (du == 0 && dv == 1 && h == STATUE_H) return Mat.UNSEEN;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
         if (adu > 1) return null;
@@ -2088,8 +2090,8 @@ public final class LabyrinthLayout {
         Mat side = trough(TROUGH_NARROW + TROUGH_SIDE, toCentre), corner = trough(TROUGH_NARROW + TROUGH_CORNER, toCentre);
         Mat bottom = trough(TROUGH_NARROW + TROUGH_BOTTOM, f.alongU(1));
         if (dv == 2 && h > B) {
-            if (du == 0) return h == STATUE_H + 1 ? Mat.LAVA : h <= STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
-            return h == STATUE_H + 1 ? side : h <= STATUE_H ? p.wall() : Mat.AIR;
+            if (du == 0) return h == STATUE_H ? Mat.LAVA : h < STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
+            return h == STATUE_H ? side : h < STATUE_H ? p.wall() : Mat.AIR;
         }
         if (dv >= 2 && dv <= 4) {                                                            // the upper step
             if (h == B) return du == 0 ? Mat.LAVA : side;
@@ -2997,11 +2999,11 @@ public final class LabyrinthLayout {
         int tx = TWIN_PAD[0], tz = TWIN_PAD[2], TF = TWIN_PAD[1];
         landing("sky_twin_dais", S, tx, tz, 7, TF, SIDE_N | SIDE_E | SIDE_S | SIDE_W);
         gordoDais(tx, TF, tz, TWIN_RETURN_FLAG, TWIN_RETURN_PAD, "twin");
-        // Twin, Sloomber and Hyper statues by SR2's plortswitch_twin, _sloomber and _shadow: each balcony off the walked
+        // Twin, Sloomber and Shadow statues by SR2's plortswitch_twin, _sloomber and _shadow: each balcony off the walked
         // floor nearest its switch, {deck x, feet y, deck z, the way out}, out over the emptiest side
         int[][] statues = {{-22, 96, 49, 1}, {42, 108, 29, 2}, {-3, 103, 17, 2}};   // way out: 0 N, 1 E, 2 S, 3 W
         Dir[] out = {Dir.NORTH, Dir.EAST, Dir.SOUTH, Dir.WEST};
-        String[] species = {"twin", "sloomber", "hyper"};
+        String[] species = {"twin", "sloomber", "shadow"};
         for (int i = 0; i < 3; i++) {
             int[] st = statues[i];
             Frame sf = null;
@@ -5714,15 +5716,16 @@ public final class LabyrinthLayout {
         greatPipeCollar(arrival, 14, ARRIVAL_SPOUT_V + 1, FE + ARRIVAL_SPOUT_H);
         wallRing(arrival, new int[]{14}, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H, RING_R, Mat.BRASS, Mat.BRASS);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
-        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
+        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
         channelGuard(arrival, STATUE_U - 2, STATUE_U + 2, STATUE_V - 1, STATUE_V + 8, FE, FE + STATUE_H + 3);
         // coordinator: no wall or roof fall within 8 of the stair either (one 5 off still looked like it touched it)
         int[] g = channelGuards.get(channelGuards.size() - 1);
         fallKeepOff.add(new int[]{g[0], g[2], g[3], g[5]});
-        // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
+        // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave. SR2's
+        // is its Boom switch (PlortSwitch_boom_terrariumtunnel: the magma spills from it; docs STATUES.md)
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
-                arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
+                arrival.alongV(1), "", 0, null, "boom|boom||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
@@ -6063,11 +6066,12 @@ public final class LabyrinthLayout {
         waterHall("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
-        // Angler, Puddle and Tabby statues by the east door open the way to the Impossible Sky
-        int[][] at = new int[3][];
-        int[] us = {12, 16, 20};
-        for (int i = 0; i < 3; i++) at[i] = new int[]{hub.x(us[i], -13), hub.z(us[i], -13)};
-        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"angler", "puddle", "tabby"}, at);
+        // SR2's four Waterworks statues, Rock, Boom, Angler and Batty (docs STATUES.md; user 2026-12-22: 「不同的地方都照 SR2 改」),
+        // by the east door open the way to the Impossible Sky
+        int[][] at = new int[4][];
+        int[] us = {8, 12, 16, 20};
+        for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -13), hub.z(us[i], -13)};
+        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "boom", "angler", "batty"}, at);
         Frame c2 = new Frame(-118, 265, Dir.EAST);
         corridor("water_corridor_east", W, c2, 102, FH, FH, false, false);
         gateWall("water_statue_door", W, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, WATER_STATUE_GATE, 0);

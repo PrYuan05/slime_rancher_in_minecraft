@@ -334,6 +334,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         }
         m.put(Mat.KELP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, false));
         m.put(Mat.KELP_TIP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, true));
+        m.put(Mat.UNSEEN, Blocks.BARRIER.defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }

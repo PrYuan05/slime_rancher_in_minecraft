@@ -8617,6 +8617,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
         SHOT_SETS.put("sr2_sky", arg -> sr2SkyShots());   // labyrinth rebuild 2026-12-21: SR2's whole Hub voxelized into the Impossible Sky
         SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
+        SHOT_SETS.put("plort_statues", arg -> plortStatueShots());   // every plort statue of the map, by the gate it opens
     }
 
     /**
@@ -8771,6 +8772,26 @@ public final class StageCaptureHelper {
                 lookAt(10.5, 240, 22.5, 10.5, 80, 20.5)};     // straight down over the Hub
         l1Names = new String[]{"sr2s_switchroom", "sr2s_over_se", "sr2s_over_nw", "sr2s_plaza_n", "sr2s_bridge3",
                 "sr2s_west", "sr2s_top"};
+    }
+
+    /** Every plort statue in the labyrinth's map: one shot a door's group, one each for the decorations (sky buildings 2026-12-22). */
+    private static void plortStatueShots() {
+        var groups = new java.util.LinkedHashMap<String, java.util.List<com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech>>();
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
+            if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE)
+                groups.computeIfAbsent(m.id().isEmpty() ? "deco_" + m.data().split("\\|")[0] : m.id().substring(m.id().indexOf(':') + 1), k -> new java.util.ArrayList<>()).add(m);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var e : groups.entrySet()) {
+            var l = e.getValue();
+            double x = l.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, y = l.get(0).y(), z = l.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
+            int fx = l.get(0).facing().dx, fz = l.get(0).facing().dz;
+            double out = l.size() > 1 ? 9 : 7;
+            shots.add(lookAt(x + fx * out - fz * 2, y + 2.5, z + fz * out + fx * 2, x, y + 0.8, z));
+            names.add("statues_" + e.getKey());
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
     }
 
     /**

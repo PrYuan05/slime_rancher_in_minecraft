@@ -386,6 +386,14 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_VOUSSOIR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_KEYSTONE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_MOON_RING_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PILLAR_TAPERED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PILLAR_RINGED_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_LAUGHING_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_SMILING_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_SLEEPING_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_STARTLED_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_SHATTERED_ITEM.get());
+                        out.accept(McSlimeItems.RUIN_SLIME_STATUE_CRACKED_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_THIN_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_MED_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_LARGE_ITEM.get());

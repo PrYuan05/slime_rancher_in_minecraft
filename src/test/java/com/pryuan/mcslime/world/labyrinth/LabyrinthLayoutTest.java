@@ -246,7 +246,7 @@ class LabyrinthLayoutTest {
     /**
      * SR2's route (user: 「照 SR2 改」, docs/reference/slime_rancher_wiki/Locations/the_grey_labyrinth_*): the Starlight
      * Strand's Flutter rift lands in the Waterworks and the Ember Valley's Boom gate in the Lava Depths, never straight
-     * in the Impossible Sky, which is only walked into through each zone's plort statue door (Angler, Puddle, Tabby to
+     * in the Impossible Sky, which is only walked into through each zone's plort statue door (Rock, Boom, Angler, Batty to
      * the Waterworks gatehouse and bridge 4; three Rock and a Boom to bridge 3).
      */
     @Test
@@ -636,6 +636,7 @@ class LabyrinthLayoutTest {
         for (LabyrinthLayout.Mech m : layout.mechs())
             if (m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && m.id().isEmpty() && Math.abs(m.z() - 226) < 6 && m.x() < 300) statue = m;
         assertNotNull(statue, "a lava statue in the arrival cave");
+        assertEquals("boom", statue.data().split("\\|")[0], "SR2's lava statue is its Boom switch");
         int basin = 0;
         for (int x = statue.x() + 1; x <= statue.x() + 8; x++) for (int z = statue.z() - 2; z <= statue.z() + 2; z++)
             for (int y = F; y <= statue.y() + 3; y++) if (s.at(x, y, z) == Mat.LAVA || s.at(x, y, z) == Mat.FALL_LAVA) basin++;
@@ -647,6 +648,15 @@ class LabyrinthLayoutTest {
         assertEquals(0, mouth, "round ring mouths now, no bronze square");
         assertTrue(basin >= 10, "lava from the statue's mouth through its basins: " + basin);
         assertTrue(s.at(statue.x(), statue.y(), statue.z()) == null || s.at(statue.x(), statue.y(), statue.z()) == Mat.AIR, "the statue's cell is clear");
+        // coordinator 2026-12-22: the lava leaves the mouth (0.3-1.2 over the foot at 2.5 times), not the forehead
+        int sx = statue.x(), sy = statue.y(), sz = statue.z(), dx = statue.facing().dx, dz = statue.facing().dz;
+        assertEquals(Mat.LAVA, s.at(sx + 2 * dx, sy, sz + 2 * dz), "the lava's source is at the mouth's height");
+        assertTrue(s.at(sx + 2 * dx, sy + 1, sz + 2 * dz) == null || s.at(sx + 2 * dx, sy + 1, sz + 2 * dz) == Mat.AIR, "no lava before the eyes");
+        assertEquals(Mat.FALL_LAVA, s.at(sx + 2 * dx, sy - 1, sz + 2 * dz), "it falls from the mouth");
+        assertEquals(Mat.UNSEEN, s.at(sx + dx, sy, sz + dz), "nothing shows inside the mouth, and no lava runs back through it");
+        for (int side = -1; side <= 1; side += 2)
+            assertTrue(solid(s.at(sx + 2 * dx + side * dz, sy, sz + 2 * dz + side * dx)), "a wall beside the mouth's lava");
+        assertTrue(Mat.values().length <= 255, "Sampler keeps a Mat in one byte, 255 is empty");
         assertTrue(pave > 20, "the broken bridge in grey-blue paving: " + pave);
     }
 
@@ -1916,7 +1926,7 @@ class LabyrinthLayoutTest {
     void statueDoorsAskForTheSpecsSpecies() {
         Map<String, List<String>> want = Map.of(
                 LabyrinthLayout.LAVA_STATUE_GATE, List.of("boom", "rock", "rock", "rock"),
-                LabyrinthLayout.WATER_STATUE_GATE, List.of("angler", "puddle", "tabby"));
+                LabyrinthLayout.WATER_STATUE_GATE, List.of("angler", "batty", "boom", "rock"));
         for (var e : want.entrySet()) {
             List<Mech> st = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().equals(e.getKey())).toList();
             assertEquals(e.getValue(), st.stream().map(m -> m.data().split("\\|")[0]).sorted().toList(), e.getKey());
@@ -2184,7 +2194,7 @@ class LabyrinthLayoutTest {
         // (the Lava arrival cave's lava statue is gateless too, and not one of the avenue's)
         List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()
                 && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).toList();
-        assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
+        assertEquals(List.of("shadow", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
         for (Mech m : deco) {
             assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
             assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");

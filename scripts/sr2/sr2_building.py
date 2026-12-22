@@ -15,7 +15,7 @@ views of SR2's meshes and of our blocks in one frame (<name>_views.png).
 
 Run: python -I sr2_building.py <SceneHierarchyObject dir> <scene file> <cell> <out dir> [--views] [--groups=A,B,...]
      [--with=<regex>] [--without=<regex>] [--as=<class>:<regex>] [--vines] [--paths] [--trim=<regex>] [--plain-tops] [--one-piece] [--pool=x,y,z,r] [--flora=<block>=<regex>] [--put=<state>@x,y,z]
-     [--shape=<block>[~d]=<regex>] [--ivy=<block>=<regex>]
+     [--shape=<block>[~d]=<regex>] [--ivy=<block>=<regex>] [--pillar=<tapered|ringed>@x,y,z[,turn]]
      [--nbt=<structure .nbt>]   (the building in the Sky's blocks, for StageCaptureHelper's sr2_bld shot set)
 """
 import sys, os, re, json, math, struct, collections
@@ -546,7 +546,13 @@ def main():
                 extra = {**dec, **(extra or {})}
             extra = dict(extra or {})
             if '--one-piece' in opts:
+                # what stands on a round pillar is held by it, so the pillars count as stone here
+                held = [c for c, *_ in pillar_cells(opts, org) if not grid[c]]
+                for c in held:
+                    grid[c] = 1
                 one_piece(grid)
+                for c in held:
+                    grid[c] = 0
             if '--paths' in opts:
                 paint_paths(src, scene, cell, grid, org)
             for a in opts:
@@ -607,6 +613,17 @@ def main():
                     extra.pop(c, None)
                     if st != 'air':
                         extra[c] = st
+            # --pillar=<tapered|ringed>@x,y,z[,turn]: a round stone pillar (LabyrinthRoundPillarBlock), its foot's middle there;
+            # drop SR2's own with --without. Where the pillar is thin, a wall or beam it meets keeps its blocks
+            kept = 0
+            for c, state, thin in pillar_cells(opts, org):
+                if thin and grid[c]:
+                    kept += 1
+                    continue
+                grid[c] = 0
+                extra[c] = state
+            if kept:
+                print(f'pillars: {kept} wall blocks kept')
             for mname, at, facing, rx in models:
                 extra = dict(extra or {})
                 if mname == 'moon_ring':
@@ -1053,6 +1070,8 @@ MODELS = {
     'moon_ring': {0: (0, 0, 0), 1: (-1, 2, 0), 2: (1, 2, 0), 3: (-1, 4, 0), 4: (1, 4, 0)},
     'wall_gear_ring': {0: (0, 0, 0)},
 }
+PILLAR_CELLS = {(0, 0): 'middle', (0, -1): 'north', (1, -1): 'north_east', (1, 0): 'east', (1, 1): 'south_east', (0, 1): 'south',
+                (-1, 1): 'south_west', (-1, 0): 'west', (-1, -1): 'north_west'}
 DECOR_GROUPS = {'Flora', 'Lights', 'Deco', 'Grass'}
 LOG, CYPRESS, COBALT = 'mcslime:rf_cypress_log', 'mcslime:rf_cypress_leaves', 'mcslime:labyrinth_cobalt_leaves'
 
@@ -1133,6 +1152,22 @@ def cell_tris(src, scene, cell):
             V = to_mod(accessor(g, BIN, a['POSITION']).astype(np.float64) @ W[:3, :3].T + W[:3, 3])
             C = accessor(g, BIN, a['COLOR_0']).astype(np.float64)[I] if 'COLOR_0' in a else None
             yield nm, g['materials'][p['material']].get('name', '') if 'material' in p else '', V[I], C
+
+
+def pillar_cells(opts, org):
+    """Every cell of the --pillar options' pillars: (grid cell, state, whether a wall there wins)."""
+    # each layer's radius in 1/16 block, as LabyrinthRoundPillarBlock's; the ringed one's layers 11..14 are its stone ring
+    radii = {'tapered': (34, 32, 27, 24, 22, 20, 18, 17, 16, 15, 18, 31, 34),
+             'ringed': (36, 22, 18, 18, 18, 18, 18, 18, 18, 18, 21, 26, 26, 26, 26, 21, 21, 24, 26, 34, 37)}
+    for a in opts:
+        if a.startswith('--pillar='):
+            kind, xyz = a[9:].split('@')
+            x, y, z, turn = (list(map(int, xyz.split(','))) + [0])[:4]
+            for l, r in enumerate(radii[kind]):
+                for (dx, dz), cell in PILLAR_CELLS.items():
+                    thin = dx and dz or (dx or dz) and r <= 24 and not (kind == 'ringed' and 10 <= l <= 16)
+                    yield ((x + dx - int(org[0]), y + l - int(org[1]), z + dz - int(org[2])),
+                           f'mcslime:labyrinth_pillar_{kind}[cell={cell},layer={l}' + (f',turn={turn}]' if kind == 'ringed' else ']'), bool(thin))
 
 
 def one_piece(grid):
@@ -1345,12 +1380,13 @@ def write_structure(grid, path, extra=None, plain=False):
         if name not in index:
             index[name] = len(palette)
             palette.append(name)
-        blocks.append((int(x), int(y), int(z), index[name]))
+        blocks.append((int(x), int(y), int(z), index[name], ''))
     for (x, y, z), name in (extra or {}).items():
+        name, _, data = name.partition('{')   # <state>{id:<block entity>,Key:1.5}: a block entity's id and numbers
         if name not in index:
             index[name] = len(palette)
             palette.append(name)
-        blocks.append((int(x), int(y), int(z), index[name]))
+        blocks.append((int(x), int(y), int(z), index[name], data.rstrip('}')))
 
     def s(t):
         b = t.encode('utf-8')
@@ -1377,8 +1413,15 @@ def write_structure(grid, path, extra=None, plain=False):
             out += b'\x00'
         out += b'\x00'
     out += named(9, 'blocks') + bytes([10]) + struct.pack('>i', len(blocks))
-    for x, y, z, st in blocks:
-        out += named(9, 'pos') + int_list([x, y, z]) + named(3, 'state') + struct.pack('>i', st) + b'\x00'
+    for x, y, z, st, data in blocks:
+        out += named(9, 'pos') + int_list([x, y, z]) + named(3, 'state') + struct.pack('>i', st)
+        if data:
+            out += named(10, 'nbt')
+            for kv in data.split(','):
+                k, v = kv.split(':', 1)
+                out += named(8, k) + s(v) if k == 'id' else named(5, k) + struct.pack('>f', float(v))
+            out += b'\x00'
+        out += b'\x00'
     out += named(9, 'entities') + bytes([10]) + struct.pack('>i', 0)
     out += b'\x00'
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
