@@ -1261,6 +1261,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_bounce_bloom", FN_HAND_PLACED_BOUNCE_BLOOM.key());
         register(event, env, emptyStructure, "hand_placed_water_disc", FN_HAND_PLACED_WATER_DISC.key());
         register(event, env, emptyStructure, "hand_placed_creative_tab", FN_HAND_PLACED_CREATIVE_TAB.key());
+        // Labyrinth doors: one sound a move, from the middle
+        register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
+        register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
     }
 
     /**
@@ -3646,4 +3649,10 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_CREATIVE_TAB =
             TEST_FUNCTIONS.register("hand_placed_creative_tab", () -> HandPlacementGameTests::creativeTab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WHEEL_DOOR_SOUND =
+            TEST_FUNCTIONS.register("wheel_door_sound", () -> MechanismSoundGameTests::wheelDoor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
+            TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
 }
