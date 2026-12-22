@@ -16027,8 +16027,8 @@ public final class StageCaptureHelper {
     // 史萊姆少送頂點的實機逐像素比對（MCSLIME_CAPTURE_STAGE=slime_cull_pixels）。灰色房間擋住會動的草、雲，先 tick freeze
     // 再放史萊姆，動畫停在同一格；同一個鏡頭輪流拍「全部送」（a0 a1 a2）和「少送」（b0 b1 b2）。眨眼跟真實時間走，
     // 所以各拍三次：a 之中有兩張相同、而且和某一張 b 相同，就是零差異。切換之後至少畫過 4 幀才拍。
-    private static final double[][] SCP_CAM = {{0.0, -0.9, 2.3, 180.0, 8.0}, {1.5, -0.35, 1.7, 139.0, 20.0}, {-1.6, 0.1, -1.7, -43.0, 28.0}};
-    private static final String[] SCP_VIEW = {"front", "q34", "back"};
+    private static final double[][] SCP_CAM = {{0.0, -0.9, 2.3, 180.0, 8.0}, {2.4, -0.75, 0.0, 90.0, 8.0}, {0.0, -0.5, -2.6, 0.0, 10.0}, {1.5, -0.1, 1.7, 139.0, 26.0}};
+    private static final String[] SCP_VIEW = {"front", "side", "back", "q34"};
     private static final java.util.List<String> scpSubjects = new java.util.ArrayList<>();
     private static int scpSubject = -1, scpView, scpShot, scpWait;
     private static volatile int scpFrames;
@@ -16039,7 +16039,8 @@ public final class StageCaptureHelper {
             setTime(server, 6000);
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> scpFrames++);
             for (var sp : com.pryuan.mcslime.slime.SlimeSpecies.values()) scpSubjects.add(sp.getId());
-            java.util.Collections.addAll(scpSubjects, "pink+saber", "saber+tabby", "rock+cotton", "pink+hunter", "pink*", "tabby*", "saber*");   // * = 光輝版
+            java.util.Collections.addAll(scpSubjects, "pink+saber", "saber+tabby", "rock+cotton", "pink+hunter", "pink*", "tabby*", "saber*", "ringtail#",
+                    "gui_saber", "gui_gold", "gui_pink", "gui_phosphor", "pedia");   // * 光輝版、# 石像、gui_ 用物品欄的方法畫、pedia 圖鑑
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 server.getPlayerList().getPlayers().getFirst().getInventory().clearContent();
@@ -16063,14 +16064,16 @@ public final class StageCaptureHelper {
                 return;
             }
             final String id = scpSubjects.get(scpSubject);
+            mc.gui.setScreen(id.startsWith("gui_") ? new ScpScreen(id.substring(4)) : id.equals("pedia")
+                    ? new com.pryuan.mcslime.client.screen.SlimepediaScreen(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.SLIMES) : null);
             server.execute(() -> scpSpawn(server, id, gy));
             scpAim(server, gy);
-            scpWait = 30;
+            scpWait = 24;
             return;
         }
         if (scpFrames < 4) return;
         if (scpShot > 0) {
-            grab(mc, "scp_" + scpSubjects.get(scpSubject).replace('+', '-').replace("*", "_radiant") + "_" + SCP_VIEW[scpView] + "_"
+            grab(mc, "scp_" + scpSubjects.get(scpSubject).replace('+', '-').replace("*", "_radiant").replace("#", "_stone") + "_" + SCP_VIEW[scpView] + "_"
                     + (scpShot % 2 == 1 ? "a" : "b") + (scpShot - 1) / 2 + ".png");
         }
         if (++scpShot <= 6) {
@@ -16092,8 +16095,9 @@ public final class StageCaptureHelper {
     private static void scpSpawn(IntegratedServer server, String id, double gy) {
         ServerLevel lv = server.overworld();
         for (var e : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
-        boolean radiant = id.endsWith("*");
-        String[] p = id.replace("*", "").split("\\+");
+        if (id.startsWith("gui_") || id.equals("pedia")) return;
+        boolean radiant = id.endsWith("*"), stone = id.endsWith("#");
+        String[] p = id.replace("*", "").replace("#", "").split("\\+");
         var sp = com.pryuan.mcslime.slime.SlimeSpecies.byId(p[0]);
         BaseSlimeEntity s;
         if (p.length > 1) {
@@ -16105,7 +16109,26 @@ public final class StageCaptureHelper {
         } else s = McSlimeEntities.getSlimeType(sp).create(lv, EntitySpawnReason.COMMAND);
         if (s == null) return;
         if (radiant) s.setRadiant(true);
-        s.setExpression(SlimeExpression.NEUTRAL);
+        s.setExpression(stone ? SlimeExpression.SLEEPING : SlimeExpression.NEUTRAL);
+        if (stone) s.setPetrified(true);
         perfPlace(lv, s, 0.0, gy, 0.0);
+    }
+
+    /** 物品欄、圖鑑那種畫法（沒有世界鏡頭）的史萊姆：這裡一個頂點都不該少送。角度跟著 scpView 換。 */
+    private static final class ScpScreen extends net.minecraft.client.gui.screens.Screen {
+        private final BaseSlimeEntity slime;
+
+        ScpScreen(String id) {
+            super(net.minecraft.network.chat.Component.literal(id));
+            slime = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.byId(id)).create(Minecraft.getInstance().level, EntitySpawnReason.COMMAND);
+        }
+
+        @Override public boolean isPauseScreen() { return false; }
+
+        @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float pt) {
+            g.fill(0, 0, width, height, 0xFF808080);
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsAngle(g, 0, 0, width, height,
+                    height / 3, 0.0F, scpView * 3.0F, scpView == 3 ? -1.0F : 0.0F, slime);
+        }
     }
 }
