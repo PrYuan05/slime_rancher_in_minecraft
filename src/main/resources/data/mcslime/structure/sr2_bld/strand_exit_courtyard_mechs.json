@@ -28,22 +28,62 @@
    "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
    "sr2_node": "StrandExitDoor（屬 cellHubPrismaRoom，在 A 的北緣）",
    "struct": [
-    40,
+    49,
     60,
-    41
+    40
    ],
+   "mod": [
+    55,
+    118,
+    155
+   ],
+   "place_note": "struct／mod 是門洞中心（門洞 x 50～59、y 115～121、z 154～156）。SR2 節點在 mod (46.2,117.9,155.7)，是沒有模型的空節點，照它放會嵌進西側牆裡。",
    "a_struct": [
-    88,
+    97,
     99,
-    -3
+    -4
    ],
    "sr2": [
     1424.2,
     90.9,
     -1194.7
    ],
-   "facing": "不確定",
+   "facing": "south（朝按鈕房；實機截圖 1d_button_room_pavilion 從南邊看，門正對按鈕。模型裡沒有門片，門的大小不確定）",
    "opened_by": "portal_switch"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubEntrance_Courtyard/Sector/Constructs/StabilizingFieldSpawner (2)",
+   "struct": [
+    49,
+    56,
+    19
+   ],
+   "mod": [
+    55.6,
+    114.3,
+    134.0
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHubEntrance_Courtyard/Sector/Constructs/StabilizingFieldSpawner (3)",
+   "struct": [
+    48,
+    58,
+    55
+   ],
+   "mod": [
+    54.8,
+    116.6,
+    170.8
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
   }
  ]
 }

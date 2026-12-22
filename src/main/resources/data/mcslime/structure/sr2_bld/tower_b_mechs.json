@@ -9,8 +9,9 @@
  "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
  "mechs": [
   {
-   "kind": "shadow_plort_collector（寶石門：labyDoorShadow_bronze + ShadowPlortDial）",
+   "kind": "door（暗影寶石門 labyDoorShadow_bronze + ShadowPlortDial，會擋路，餵滿 Shadow plort 才開）",
    "sr2_node": "ShadowPlortDial / DoorParent",
+   "block": "mcslime:shadow_sundial_door[style=vault,axis=x]（5×6 門圖，part 1..30；專案裡就是照 labyDoorShadow_bronze 做的。原本寫成 shadow_plort_collector，但那是不擋路的 3×3×3 收集器）",
    "struct": [
     45,
     58,
@@ -21,25 +22,136 @@
     91,
     85
    ],
-   "facing": "south",
+   "sr2_size": "門片約寬 5.6、高 5.9（mod y 91.3～97.2），門框約寬 7.3；中心 (8.3, 94.2, 85.0)",
+   "facing": "north（實際北偏西約 30°，法線 (-0.5,0,-0.87)，轉盤和投入口朝塔外。原本寫 south 是看反；只照模型判斷，沒有實機截圖）",
+   "place_note": "SR2 的門斜 30°，直直一排放在 z=85 時東側 x≥11 會留空隙，可以繞過去；放的時候要補牆或照斜線錯開。",
    "links_to": "它自己的門 labyDoorShadow_bronze（同一位置）",
    "plorts": "不確定，SR2 數量要查"
   },
   {
-   "kind": "door（塔門，半圓門 labyBuildingCylinder_HalfDoor）",
+   "kind": "doorway（塔 B 入口門洞，labyBuildingCylinder_HalfDoor；沒有門片，不是機關，牆已在 nbt 裡）",
    "sr2_node": "labyBuildingCylinder_HalfDoor_32",
    "struct": [
-    67,
+    53,
     58,
-    37
+    41
    ],
    "mod": [
+    16,
+    91,
+    98
+   ],
+   "node_mod": [
     30,
     91,
     94
    ],
-   "facing": "west",
-   "links_to": "未確定"
+   "node_note": "node_mod 是零件原點，不是門洞；原本把它當成門的位置。",
+   "sr2_size": "約寬 4.7",
+   "facing": "west（實際西偏北約 35°；只照模型判斷）",
+   "links_to": "門洞裡有穩定閘門 StabilizingGate (5)，見下面"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定閘門 StabilizingGate）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingGate (5)",
+   "struct": [
+    51,
+    61,
+    39
+   ],
+   "mod": [
+    14.2,
+    94.7,
+    96.8
+   ],
+   "facing": "門洞方向：西偏北約 35°，前後一樣",
+   "sr2_size": "約 6 格高、5～6 格寬，擋在 HalfDoor_32 的門洞",
+   "links_to": "不確定"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner",
+   "struct": [
+    70,
+    79,
+    31
+   ],
+   "mod": [
+    33.2,
+    112.6,
+    88.8
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 4",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (3)",
+   "struct": [
+    96,
+    74,
+    48
+   ],
+   "mod": [
+    59.5,
+    108.0,
+    105.2
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (4)",
+   "struct": [
+    48,
+    113,
+    49
+   ],
+   "mod": [
+    11.0,
+    146.7,
+    106.4
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (5)",
+   "struct": [
+    61,
+    110,
+    38
+   ],
+   "mod": [
+    24.2,
+    143.1,
+    95.5
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (6)",
+   "struct": [
+    49,
+    99,
+    68
+   ],
+   "mod": [
+    12.5,
+    132.4,
+    125.5
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 2.9",
+   "links_to": "無（區域穩定場）"
   }
  ],
  "trees": [

@@ -13,11 +13,17 @@
    "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StrandExitDoor (含 StrandExitDoor_UP / StrandExitDoor_DOWN)",
    "struct": [
-    88,
+    97,
     99,
-    -3
+    -4
    ],
    "mod": [
+    55,
+    118,
+    155
+   ],
+   "place_note": "struct／mod 是門洞中心（門洞 x 50～59、y 115～121、z 154～156）。SR2 節點在 mod (46.2,117.9,155.7)，是沒有模型的空節點，照它放會嵌進西側牆裡。",
+   "node_mod": [
     46.23,
     117.92,
     155.66
@@ -53,7 +59,7 @@
      ]
     }
    },
-   "facing": "不確定（主節點 Unity +z 為 west，上下門片 _UP/_DOWN 為 south；位於 A 北緣接 D 涼亭通道）",
+   "facing": "south（朝按鈕房；實機截圖 1d_button_room_pavilion 從南邊看，門正對按鈕。模型裡沒有門片，門的大小不確定）",
    "opened_by": "D (strand_exit_courtyard) 的 portal_switch，位於 mod (55, 112, 170) / A 結構 (97, 93, 11)"
   },
   {

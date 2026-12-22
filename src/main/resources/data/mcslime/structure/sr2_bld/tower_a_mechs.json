@@ -67,7 +67,8 @@
    "target_y": 146,
    "height_note": "取代噴口頂面那格。目標：頂層邊緣 y=147（腳底）。SR2 中心 z=124.0；為了讓玩家踩得上頂層，往北移到 122（實測）。z=122 周圍 3×3 正上方都通到天空。",
    "measured": "遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=154.77。z=122 往北疾跑兩次都踩上頂層（落在邊緣 z≈115.1～115.3、腳底 y=147），扣 4 點血。直上直下落回噴口扣 18 點，再彈一次就昏倒送回牧場。z=123 時差不到半格踩不上。"
-  }
+  },
+  {"kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）", "sr2_node": "cellHub_Tower_A/Sector/Constructs/StabilizingFieldSpawner", "struct": [40, 83, 30], "mod": [85.6, 149.4, 117.5], "facing": "無方向（SR2 是球形，沒有正反面）", "sr2_size": "球，直徑約 4", "links_to": "無（區域穩定場）"}
  ],
  "shadow_plort_nodes": [
   [90.8, 146.3, 104.3],
