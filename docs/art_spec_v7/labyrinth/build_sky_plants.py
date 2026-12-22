@@ -29,12 +29,12 @@ from leaf_kit import Leaf, NONE, Sheet, Sprite, ramp, rot, table  # noqa: E402
 
 GREEN = ramp('#173f39', '#1d5345', '#276a53', '#358261', '#4a9a6e', '#6cb37c', '#95cb8b')
 CRIMSON = ramp('#3b1430', '#541c3b', '#702846', '#8d3852', '#a84d60', '#c26a70', '#d88f87')
-TEAL = ramp('#143c47', '#1a4d58', '#22636b', '#2e7b7f', '#439492', '#66aea5', '#93c9ba')
-VIOLET = ramp('#26153f', '#341d55', '#44296d', '#573886', '#6d4c9f', '#8767b6', '#a78bcd')
+SAGE = ramp('#23424a', '#2f575c', '#406d6f', '#558582', '#6f9e95', '#90b8aa', '#b7d3c1')      # greyer than the broad leaves, as in the user's daylight recording
+VIOLET = ramp('#1f1238', '#2b1a4a', '#392460', '#4a3076', '#5e428d', '#785ba7', '#9a80c3')
 WINE = ramp('#35122f', '#4a193b', '#612447', '#7a3054', '#944263', '#ae5d77', '#c98391')
-PINK = ramp('#7a2148', '#a02f5b', '#c6456f', '#e06a89', '#f09bab', '#f9c8cb')
-AMBER = ramp('#8f5423', '#b5752b', '#d99a3a', '#efbb54', '#f9d67b', '#fdeaa9')
-PLUME = ramp('#3f2347', '#562d55', '#703b66', '#8f4f7a', '#b06f93', '#cf98b0', '#e8c4c6')
+PINK = ramp('#9a4560', '#bd5f78', '#de8092', '#f29ca6', '#f9b9bd', '#fddad8')
+AMBER = ramp('#8a4a22', '#b06a28', '#d58d36', '#ebae4d', '#f6c969', '#fbe09a')
+PLUME = ramp('#6b4248', '#8a5a55', '#ab7765', '#c8967a', '#dfb493', '#efcfae', '#f9e6ca')
 BELL = ramp('#93424f', '#b65c61', '#d47b77', '#e99c91', '#f6bfae', '#fcdccb')
 
 
@@ -111,12 +111,12 @@ def broad(colours):
 
 def rosette():
     sp = {}
-    two(sp, 'low', blade([4, 4, 4, 4, 3, 3], TEAL, 3, foot=1.4, tip=0), TEAL)
-    two(sp, 'high', blade([1, 2, 3, 3, 4, 4, 4], TEAL, 3, foot=0, tip=1), TEAL)
-    two(sp, 'in', blade([1, 2, 3, 4, 4, 4, 4, 4, 3, 3], TEAL, 4, foot=1.6, tip=1), TEAL)
-    stems(sp, '33232222111111', TEAL, 14, 11)
-    bud = Sprite(3, 5).put(table('4.4', '343', '232'), PINK).put(table('343', '.2.'), TEAL, 0, 3)
-    sp['bud'], sp['shut'] = bud, Sprite(3, 4).put(table('.4.', '343'), PINK).put(table('343', '.2.'), TEAL, 0, 2)
+    two(sp, 'low', blade([4, 4, 4, 4, 3, 3], SAGE, 3, foot=1.4, tip=0), SAGE)
+    two(sp, 'high', blade([1, 2, 3, 3, 4, 4, 4], SAGE, 3, foot=0, tip=1), SAGE)
+    two(sp, 'in', blade([1, 2, 3, 4, 4, 4, 4, 4, 3, 3], SAGE, 4, foot=1.6, tip=1), SAGE)
+    stems(sp, '33232222111111', SAGE, 14, 11)
+    bud = Sprite(3, 5).put(table('4.4', '343', '232'), PINK).put(table('343', '.2.'), SAGE, 0, 3)
+    sp['bud'], sp['shut'] = bud, Sprite(3, 4).put(table('.4.', '343'), PINK).put(table('343', '.2.'), SAGE, 0, 2)
     els = []
     for i, yaw in enumerate((4, 57, 106, 158, 214, 262, 315)):
         els += bent(sp, 'low', 'high', at(1.0, yaw), yaw, (40, 50, 44, 52, 42, 48, 46)[i], (62, 74, 66, 76, 64, 72, 70)[i])
@@ -130,11 +130,11 @@ def rosette():
 
 def buds():
     sp = {}
-    two(sp, 'thin', blade([1, 1, 2, 2, 2, 2, 2, 1, 1], TEAL, 3, foot=1.4, tip=1, rib=False), TEAL)
-    two(sp, 'thin2', blade([1, 1, 2, 2, 2, 2], TEAL, 3, foot=.8, tip=1, rib=False), TEAL)
-    two(sp, 'sheath', blade([1, 2, 2, 2, 1], TEAL, 4, foot=1, tip=1, rib=False), TEAL)
-    stems(sp, '3323232222111', TEAL, 13)
-    sp['bud'] = Sprite(3, 5).put(table('..4', '.43', '342', '231'), AMBER).put(table('.3.'), TEAL, 0, 4)
+    two(sp, 'thin', blade([1, 1, 2, 2, 2, 2, 2, 1, 1], SAGE, 3, foot=1.4, tip=1, rib=False), SAGE)
+    two(sp, 'thin2', blade([1, 1, 2, 2, 2, 2], SAGE, 3, foot=.8, tip=1, rib=False), SAGE)
+    two(sp, 'sheath', blade([1, 2, 2, 2, 1], SAGE, 4, foot=1, tip=1, rib=False), SAGE)
+    stems(sp, '3323232222111', SAGE, 13)
+    sp['bud'] = Sprite(3, 5).put(table('..4', '.43', '342', '231'), AMBER).put(table('.3.'), SAGE, 0, 4)
     els = []
     for i, yaw in enumerate((10, 85, 150, 228, 300)):
         els += bent(sp, 'thin', 'thin2', at(.7, yaw), yaw, (20, 32, 16, 28, 36)[i], (48, 60, 40, 66, 58)[i])
@@ -145,9 +145,9 @@ def buds():
 
 def plume():
     sp = {}
-    two(sp, 'thin', blade([1, 1, 2, 2, 2, 2, 2, 2, 1, 1], TEAL, 3, foot=1.4, tip=1, rib=False), TEAL)
-    two(sp, 'thin2', blade([1, 1, 1, 2, 2, 2, 2], TEAL, 3, foot=.6, tip=1, rib=False), TEAL)
-    stems(sp, '2323232222211111', TEAL, 16, 15, 14, 12, 10)
+    two(sp, 'thin', blade([1, 1, 2, 2, 2, 2, 2, 2, 1, 1], SAGE, 3, foot=1.4, tip=1, rib=False), SAGE)
+    two(sp, 'thin2', blade([1, 1, 1, 2, 2, 2, 2], SAGE, 3, foot=.6, tip=1, rib=False), SAGE)
+    stems(sp, '2323232222211111', SAGE, 16, 15, 14, 12, 10)
     one(sp, 'head', table('.6.', '56.', '.54', '45.', '.43', '43.', '.32', '32.', '.2.'), PLUME)
     one(sp, 'headb', table('.6.', '.55', '44.', '.43', '33.', '.32', '.2.'), PLUME)
     els = []
