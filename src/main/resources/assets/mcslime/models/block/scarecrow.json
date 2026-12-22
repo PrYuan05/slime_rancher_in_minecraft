@@ -5121,23 +5121,7 @@
     "particle": "mcslime:block/scarecrow"
   },
   "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        -0.0,
-        -0.0,
-        -0.0
-      ],
-      "scale": [
-        0.55,
-        0.55,
-        0.55
-      ]
-    },
+    "gui": {"rotation": [30, 225, 0], "translation": [0.0, -2.18, 0], "scale": [0.588, 0.588, 0.588]},
     "ground": {
       "rotation": [
         0,

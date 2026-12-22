@@ -1097,5 +1097,10 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion()));
 
+    /** The solid, unseen cells round the centre of a round water gate placed by hand. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterDiscPartBlock> LABYRINTH_WATER_DISC_PART = BLOCKS.registerBlock("labyrinth_water_disc_part",
+            p -> new com.pryuan.mcslime.block.LabyrinthWaterDiscPartBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

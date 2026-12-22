@@ -19,6 +19,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+
 /**
  * 一比一開關台中央的白石立方體（審查者 session 2026-12-11）：看不見、只給碰撞和點擊，按它等於按下面那格的 {@link PortalSwitchBlock}。
  * 由開關台放置時（或結構生成後第一次 tick）補上，開關台被移除時一起移除；不掉落、不能破壞。
@@ -48,6 +50,14 @@ public class PortalSwitchTopBlock extends Block {
         BlockState b = level.getBlockState(below);
         if (!(b.getBlock() instanceof PortalSwitchBlock)) return InteractionResult.PASS;
         return b.useWithoutItem(level, player, hit.withPosition(below));
+    }
+
+    /** Breaking the top part breaks the switch (creative only, neither can be broken in survival); alone it would come back. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos below = pos.below();
+        if (level.getBlockState(below).getBlock() instanceof PortalSwitchBlock) HandPlacement.breakRest(level, pos, List.of(below));
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     /** Puts the top part above a switch when that spot is free. */

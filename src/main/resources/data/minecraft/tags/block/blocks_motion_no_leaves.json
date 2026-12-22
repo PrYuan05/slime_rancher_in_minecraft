@@ -208,6 +208,8 @@
     "mcslime:labyrinth_sky_copper_grate",
     "mcslime:labyrinth_pipe_thin",
     "mcslime:labyrinth_pipe_med",
-    "mcslime:labyrinth_pipe_large"
+    "mcslime:labyrinth_pipe_large",
+    "mcslime:labyrinth_water_disc",
+    "mcslime:labyrinth_water_disc_part"
   ]
 }

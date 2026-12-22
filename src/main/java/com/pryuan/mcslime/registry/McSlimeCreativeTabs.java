@@ -432,6 +432,17 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.TERRARIUM_GLASS_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_DISPLAY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_WALL_GEAR_RING_ITEM.get());
+                        // had an item but no place in a tab (ss_rift_seal stays out: it is a story wall)
+                        out.accept(McSlimeItems.LABYRINTH_BOUNCE_BLOOM_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LAMP_BLOOM_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WARP_PAD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_MOSS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_MOSS_CARPET_ITEM.get());
+                        out.accept(McSlimeItems.DREAM_SOIL_ITEM.get());
+                        out.accept(McSlimeItems.CHISELED_LABYRINTH_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_VIOLET_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.SCARECROW_ITEM.get());
+                        out.accept(McSlimeItems.HARVESTER_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

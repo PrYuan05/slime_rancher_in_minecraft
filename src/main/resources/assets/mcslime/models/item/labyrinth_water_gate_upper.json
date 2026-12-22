@@ -1,23 +1,7 @@
 {
  "parent": "mcslime:part/labyrinth_water_gate_upper",
  "display": {
-  "gui": {
-   "rotation": [
-    0,
-    180,
-    0
-   ],
-   "translation": [
-    0,
-    0,
-    0
-   ],
-   "scale": [
-    0.45,
-    0.45,
-    0.45
-   ]
-  },
+  "gui": {"rotation": [0, 180, 0], "translation": [-3.65, 2.99, 0], "scale": [0.456, 0.456, 0.456]},
   "ground": {
    "rotation": [
     0,

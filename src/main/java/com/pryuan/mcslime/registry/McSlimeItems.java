@@ -692,7 +692,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> WILD_TILLED_SOIL_ITEM = ITEMS.registerSimpleBlockItem("wild_tilled_soil", McSlimeBlocks.WILD_TILLED_SOIL);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_VALVE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_valve", McSlimeBlocks.LABYRINTH_PIPE_VALVE);
     public static final DeferredItem<BlockItem> LABYRINTH_WATER_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_gate", McSlimeBlocks.LABYRINTH_WATER_GATE);
-    public static final DeferredItem<BlockItem> LABYRINTH_WATER_DISC_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_disc", McSlimeBlocks.LABYRINTH_WATER_DISC);
+    public static final DeferredItem<BlockItem> LABYRINTH_WATER_DISC_ITEM = ITEMS.registerItem("labyrinth_water_disc",
+            p -> new com.pryuan.mcslime.item.LabyrinthWaterDiscItem(McSlimeBlocks.LABYRINTH_WATER_DISC.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> LABYRINTH_MOON_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_moon_ring", McSlimeBlocks.LABYRINTH_MOON_RING);
     public static final DeferredItem<BlockItem> LABYRINTH_WALL_GEAR_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_wall_gear_ring", McSlimeBlocks.LABYRINTH_WALL_GEAR_RING);

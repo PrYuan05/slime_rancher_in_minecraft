@@ -8628,6 +8628,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
+        SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
     }
 
     /**
@@ -9251,6 +9252,73 @@ public final class StageCaptureHelper {
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * The map's brass rings and bounce bloom, and its first rectangular water gate (MCSLIME_SHOT_SETS=placement_check25):
+     * while c25_gate_wait* are up the gate goes through its own cycle and {@link #c25Gate} walks at it, once shut and once
+     * open; for c25_gate_gone it is shut and taken away. Results in the log as [C25].
+     */
+    private static void placementCheck25Shots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.Set<Integer> sizes = new java.util.HashSet<>();
+        for (int[] r : lay.strandRings()) {   // one of each size
+            if (!sizes.add(r[4])) continue;
+            var f = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.values()[r[3]];
+            double d = r[4] * 1.1 + 2, my = r[1] + r[4] / 2.0;
+            shots.add(lookAt(r[0] + 0.5 + f.dx * d, my - 0.5, r[2] + 0.5 + f.dz * d, r[0] + 0.5, my - 1.0, r[2] + 0.5));
+            names.add("c25_ring_d" + r[4]);
+        }
+        var bl = lay.ledges().getFirst();
+        shots.add(lookAt(bl.bx() + 4.6, bl.floor() + 4.2, bl.bz() + 3.4, bl.bx() + 1, bl.floor() + 1.4, bl.bz() + 1));
+        names.add("c25_bloom");
+        var g = com.pryuan.mcslime.world.labyrinth.LabyrinthWaterGatePlacer.gates().stream().filter(x -> !x.disc()).findFirst().orElseThrow();
+        for (String n : new String[]{"wait1", "wait2", "wait3", "wait4", "gone"}) {
+            shots.add(lookAt(g.x() + 0.5 + g.facing().getStepX() * 15.0, g.y() + 6.6, g.z() + 0.5 + g.facing().getStepZ() * 15.0, g.x() + 0.5, g.y() + 6.6, g.z() + 0.5));
+            names.add("c25_gate_" + n);
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    private static boolean c25Shut, c25Open;
+
+    /** One server look at the map's first rectangular gate, see {@link #placementCheck25Shots}. */
+    private static void c25Gate(ServerLevel lv, boolean gone) {
+        var g = com.pryuan.mcslime.world.labyrinth.LabyrinthWaterGatePlacer.gates().stream().filter(x -> !x.disc()).findFirst().orElseThrow();
+        BlockPos at = new BlockPos(g.x(), g.y(), g.z());
+        if (!lv.hasChunkAt(at) || !(lv.getBlockState(at).getBlock() instanceof com.pryuan.mcslime.block.LabyrinthWaterGateBlock)) return;
+        net.minecraft.core.Direction side = g.facing().getClockWise();
+        java.util.function.Supplier<String> walk = () -> {   // in front of each foot column, a player-sized thing walked at the wall behind
+            StringBuilder b = new StringBuilder();
+            for (int a = -6; a <= 6; a++) b.append(CreativePlacementStage.walks(lv, at.relative(side, a), g.facing().getOpposite()) ? 'o' : '#');
+            return b.toString();
+        };
+        if (!gone) {
+            int step = com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.step(at, lv.getGameTime());
+            if (step == 0 && !c25Shut) { c25Shut = true; McSlimeMod.LOGGER.info("[C25] gate {} shut by itself, foot columns {}", at, walk.get()); }
+            if (step == 17 && !c25Open) { c25Open = true; McSlimeMod.LOGGER.info("[C25] gate {} open by itself, foot columns {}", at, walk.get()); }
+            return;
+        }
+        com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity.setFace(lv, at, g.facing(), g.flip(), 0);
+        java.util.function.Supplier<int[]> barriers = () -> {   // in the face; anywhere else round it
+            int in = 0, out = 0;
+            for (int a = -10; a <= 10; a++) for (int b = -3; b <= 22; b++) for (int k = -4; k <= 4; k++) {
+                if (!lv.getBlockState(at.relative(side, a).above(b).relative(g.facing(), k)).is(net.minecraft.world.level.block.Blocks.BARRIER)) continue;
+                if (k == 0 && Math.abs(a) <= 6 && b >= 0 && b < 17) in++; else out++;
+            }
+            return new int[]{in, out};
+        };
+        BlockPos beside = at.relative(g.facing(), 2).relative(side, 6).above(4);   // one barrier in front of the face that is not the gate's
+        lv.setBlock(beside, net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 2);
+        int[] was = barriers.get();
+        String shut = walk.get();
+        lv.destroyBlock(at, false);
+        int[] left = barriers.get();
+        McSlimeMod.LOGGER.info("[C25] gate {} taken away shut: barriers in its face {} -> {}, elsewhere {} -> {}, foot columns {} -> {}",
+                at, was[0], left[0], was[1], left[1], shut, walk.get());
     }
 
     private static void shadowVaultShots() {
@@ -9927,6 +9995,10 @@ public final class StageCaptureHelper {
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 0 && name.contains("_wg_")) com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer.captureOpen =   // 光影 session: water gate shots
                 name.endsWith("_open") ? 1F : name.endsWith("_half") ? 0.5F : name.endsWith("_shut") ? 0F : -1F;
+        if (name.contains("_c25_gate_") && local > 200 && (name.endsWith("gone") ? local == 262 : local % 5 == 0)) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv != null) c25Gate(lv, name.endsWith("gone"));
+        });
         if (local == 260) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
             if (lv == null) { McSlimeMod.LOGGER.info("[M4] {} labyrinth NOT loaded", name); return; }
