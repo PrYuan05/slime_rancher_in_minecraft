@@ -13,6 +13,7 @@ import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.ResourceNodeBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.item.LabyrinthWaterDiscItem;
 import com.pryuan.mcslime.registry.McSlimeCreativeTabs;
@@ -28,10 +29,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -578,6 +582,16 @@ final class HandPlacementGameTests {
                 }
             }
             if (!cells.contains(c)) { helper.fail("you could walk under the round gate's foot"); return; }
+            for (BlockPos p : cells) {
+                BlockState at = level.getBlockState(p);
+                if (!at.getCloneItemStack(level, p, false).is(block.asItem())) { helper.fail("picking " + p.subtract(centre) + " should give the round gate"); return; }
+                for (Direction push : Direction.values()) {
+                    if (PistonBaseBlock.isPushable(at, level, p, push, true, push)) { helper.fail("a piston should not move " + at); return; }
+                }
+            }
+            level.explode(null, c.getX() + 0.5, c.getY() + 3.5, c.getZ() + 0.5, 6.0F, Level.ExplosionInteraction.TNT);
+            if (left(level, cells, part).size() != cells.size() - 1 || !level.getBlockState(centre).is(block)) { helper.fail("an explosion should not harm the round gate"); return; }
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);   // the ground may have gone
             // another one right behind it stays when the first goes, whichever cell is broken
             BlockPos behind = c.relative(look);
             level.setBlock(behind.below(), Blocks.STONE.defaultBlockState(), 3);
@@ -593,7 +607,7 @@ final class HandPlacementGameTests {
                     return;
                 }
             }
-            level.setBlock(centre.relative(look), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.destroyBlock(centre.relative(look), false);
             if (cells.stream().anyMatch(p -> !level.getBlockState(p.relative(look)).isAir())) { helper.fail("a removed round gate leaves unseen solid cells"); return; }
             // no room in any one cell: nothing is placed or used up
             for (BlockPos taken : cells) {
@@ -612,6 +626,27 @@ final class HandPlacementGameTests {
             if (!level.getBlockState(centre).is(block)) { helper.fail("a round gate under a ceiling should hang from it"); return; }
         }
         clearFor(level, c);
+        // it only turns: nothing ticks it, so its solid cells never open; and the part is no item
+        if (block.defaultBlockState().getTicker(level, McSlimeBlockEntities.LABYRINTH_WATER_GATE.get()) != null) { helper.fail("the round gate should not open and shut"); return; }
+        if (part.asItem() != Items.AIR) { helper.fail("the unseen part should have no item"); return; }
+        // the rectangular gate of the same class: its foot on the clicked cell, a thin plate to aim at, no collision, no parts
+        Block tall = McSlimeBlocks.LABYRINTH_WATER_GATE.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);
+            boolean used = use(helper, tall, c.below(), Direction.UP, look);
+            BlockState s = level.getBlockState(c);
+            VoxelShape plate = s.getShape(level, c);
+            double thick = Math.min(plate.max(Direction.Axis.X) - plate.min(Direction.Axis.X), plate.max(Direction.Axis.Z) - plate.min(Direction.Axis.Z));
+            if (!used || !s.is(tall) || s.getValue(LabyrinthWaterGateBlock.FACING) != look.getOpposite() || thick != 0.125
+                    || !s.getCollisionShape(level, c).isEmpty() || s.getTicker(level, McSlimeBlockEntities.LABYRINTH_WATER_GATE.get()) == null) {
+                helper.fail("the rectangular gate looking " + look + " should be as it was: " + s + ", " + thick + " thick");
+                return;
+            }
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 20, 10))) {
+                if (level.getBlockState(p).is(part)) { helper.fail("the rectangular gate has no parts"); return; }
+            }
+            clearFor(level, c);
+        }
         helper.succeed();
     }
 

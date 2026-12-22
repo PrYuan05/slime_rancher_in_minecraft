@@ -2,7 +2,9 @@ package com.pryuan.mcslime.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -23,6 +25,13 @@ public class LabyrinthWaterDiscPartBlock extends Block {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    /** Picked, it is the gate; the part itself has no item. */
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        BlockPos gate = LabyrinthWaterGateBlock.discOf(level, pos);
+        return gate != null ? level.getBlockState(gate).getCloneItemStack(level, gate, includeData) : ItemStack.EMPTY;
     }
 
     @Override
