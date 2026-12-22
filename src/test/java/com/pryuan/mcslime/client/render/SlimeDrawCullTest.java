@@ -55,23 +55,44 @@ class SlimeDrawCullTest {
         return new SlimeBodyMesh.Frame().compute(p, p, shape);
     }
 
+    /** 直接寫入的網格，送出去的每個數字都要跟逐項寫 VertexConsumer 一樣。 */
     @Test
-    void sinkSendsTheSameVertices() {
+    void meshSendsTheSameVertices() {
         PoseStack.Pose pose = pose(3, 1, 35);
         SlimeBodyMesh.Frame f = frame(SQUASH, SlimeBodyMesh.Shape.STANDARD);
-        for (int k = 0; k < 4; k++) {
-            Rec a = new Rec(), b = new Rec();
-            VertexConsumer sink = SlimeBodyMesh.Sink.of(b, k == 1, false, true, true);
-            for (VertexConsumer vc : new VertexConsumer[]{a, sink}) {
-                switch (k) {
-                    case 0 -> SlimeBodyMesh.emitShell(pose, vc, f, 0xF000F0, 0);
-                    case 1 -> SlimeBodyMesh.emitCore(pose, vc, f, 0xA000F0, 0);
-                    case 2 -> SlimeBodyMesh.emitSheen(pose, vc, f, 0xF000F0);
-                    default -> SlimeBodyMesh.emitHalo(pose, vc, f, 0, 0, 1, 1);
-                }
-            }
-            assertFalse(a.v.isEmpty());
-            assertArrayEquals(a.all(), b.all(), "layer " + k);
+        SlimeBodyMesh.Base m = SlimeBodyMesh.SHELL;
+        Rec a = new Rec(), b = new Rec();
+        for (int q = 0; q < m.quadCount() * 4; q++) {
+            int i = m.quads[q] * 3;
+            a.addVertex(pose, f.spos[i], f.spos[i + 1], f.spos[i + 2]).setColor(1f, 1f, 1f, 1f).setUv(m.uv[q * 2] / 64f, m.uv[q * 2 + 1] / 64f)
+             .setOverlay(0).setLight(0xA000F0).setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
+        }
+        SlimeBodyMesh.emitShell(pose, b, f, 0xA000F0, 0);
+        assertArrayEquals(a.all(), b.all());
+    }
+
+    /** 顏色換算跟遊戲的 setColor(float…) 一樣，超出範圍的值也是。 */
+    @Test
+    void colourPacksLikeTheGame() {
+        for (float v = -0.2f; v < 1.3f; v += 0.0071f) {
+            Rec r = new Rec();
+            r.addVertex(0, 0, 0).setColor(v, 1 - v, v * 0.5f, v * v);
+            int c = SlimeBodyMesh.argb(v, 1 - v, v * 0.5f, v * v);
+            assertEquals(c >>> 16, r.v.get(0)[3], "" + v);
+            assertEquals(c & 0xFFFF, r.v.get(0)[4], "" + v);
+        }
+    }
+
+    /** 事先算好靜止係數的變形，跟原本的算式逐位元相同。 */
+    @Test
+    void restDeformIsBitIdentical() {
+        SlimeBodyMesh.Rest rest = new SlimeBodyMesh.Rest(SlimeBodyMesh.SHELL.pos);
+        for (SlimeBodyMesh.Shape shape : SlimeBodyMesh.Shape.values()) for (int k = 0; k < 40; k++) {
+            SlimeBodyMesh.Params p = new SlimeBodyMesh.Params(0.02f * k - 0.1f, 0.03f * (k % 21) - 0.3f, k % 3 * 0.5f, 0.37f * k, SlimeBodyMesh.WOB_AMP);
+            float[] a = new float[SlimeBodyMesh.SHELL.pos.length], b = a.clone();
+            SlimeBodyMesh.deform(SlimeBodyMesh.SHELL.pos, p, shape, a);
+            SlimeBodyMesh.deform(rest, p, shape, b);
+            assertArrayEquals(a, b, shape + " " + k);
         }
     }
 
@@ -83,8 +104,7 @@ class SlimeDrawCullTest {
             PoseStack.Pose pose = pose(3, 1.2, rot);
             Rec full = new Rec(), cut = new Rec();
             SlimeBodyMesh.emitCore(pose, full, f, 0, 0);
-            VertexConsumer s = SlimeBodyMesh.Sink.of(cut, true, false, true, true);
-            SlimeBodyMesh.Sink.closed(s, 1, () -> SlimeBodyMesh.emitCore(pose, s, f, 0, 0));
+            SlimeBodyMesh.Draw.layer(true, false, true, true, () -> SlimeBodyMesh.Draw.closed(1, () -> SlimeBodyMesh.emitCore(pose, cut, f, 0, 0)));
             int front = 0, at = 0;
             for (int q = 0; q < full.v.size(); q += 4) {
                 boolean kept = at < cut.v.size() && Arrays.equals(full.v.get(q), cut.v.get(at)) && Arrays.equals(full.v.get(q + 2), cut.v.get(at + 2));
@@ -98,10 +118,12 @@ class SlimeDrawCullTest {
         PoseStack.Pose pose = pose(3, 1.2, 40);
         for (boolean[] k : new boolean[][]{{true, false, true}, {true, true, false}, {false, true, true}}) {   // 不透明、世界鏡頭、在外面
             Rec r = new Rec();
-            VertexConsumer s = SlimeBodyMesh.Sink.of(r, k[0], false, k[1], k[2]);
-            SlimeBodyMesh.Sink.closed(s, 1, () -> SlimeBodyMesh.emitCore(pose, s, f, 0, 0));
+            SlimeBodyMesh.Draw.layer(k[0], false, k[1], k[2], () -> SlimeBodyMesh.Draw.closed(1, () -> SlimeBodyMesh.emitCore(pose, r, f, 0, 0)));
             assertEquals(SlimeBodyMesh.CORE.quadCount() * 4, r.v.size(), Arrays.toString(k));
         }
+        Rec after = new Rec();
+        SlimeBodyMesh.emitCore(pose, after, f, 0, 0);
+        assertEquals(SlimeBodyMesh.CORE.quadCount() * 4, after.v.size(), "nothing is dropped outside a layer");
     }
 
     /** 三角形正面朝向原點時 > 0。 */

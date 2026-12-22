@@ -307,7 +307,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     public static int debugFaceLod = -1;
 
     /** 拍照比對用：true = 照舊送出全部頂點（少送之前的樣子）。 */
-    public static void debugSendAll(boolean on) { SlimeBodyMesh.Sink.debugSendAll = on; }
+    public static void debugSendAll(boolean on) { SlimeBodyMesh.Draw.debugSendAll = on; }
 
     static boolean faceFar(double distSq, float scale) {
         if (debugFaceLod >= 0) return debugFaceLod == 1;
@@ -316,7 +316,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     }
 
     /**
-     * 這隻史萊姆從哪裡看過來，決定哪些看不到的面可以不送（見 SlimeBodyMesh.Sink）。
+     * 這隻史萊姆從哪裡看過來，決定哪些看不到的面可以不送（見 SlimeBodyMesh.Draw）。
      * @param world 真的在世界裡、鏡頭就在 pose 空間的原點。物品欄、圖鑑、手上拿的史萊姆 pose 不同，一律 false＝照舊全送。
      * @param outside 鏡頭離身體夠遠（不在身體或飾件裡面）
      */
@@ -337,7 +337,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
          * （半透明外殼不寫深度，背面的臉會透過來）時照舊全部留著。
          */
         java.util.List<float[]> face(java.util.List<float[]> quads, SlimeBodyMesh.FaceSurface surf, PoseStack poseStack, float lift) {
-            if (!world || !outside || SlimeBodyMesh.Sink.debugSendAll) return quads;
+            if (!world || !outside || SlimeBodyMesh.Draw.debugSendAll) return quads;
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             if (mc != null && mc.gameRenderer.useImprovedTransparency()) return quads;
             return surf.facing(quads, poseStack.last(), lift);
@@ -348,7 +348,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         void layer(net.minecraft.client.renderer.OrderedSubmitNodeCollector to, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
                    SubmitNodeCollector.CustomGeometryRenderer r) {
             final boolean w = world, o = outside;
-            to.submitCustomGeometry(poseStack, type, (pose, vc) -> r.render(pose, SlimeBodyMesh.Sink.of(type, vc, w, o)));
+            to.submitCustomGeometry(poseStack, type, (pose, vc) -> SlimeBodyMesh.Draw.layer(type, w, o, () -> r.render(pose, vc)));
         }
     }
 
@@ -507,7 +507,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.rotateDegrees(Axis.YP, rotDeg);
                 poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
                 view.layer(collector.order(0), poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.RINGTAIL_STONE_TEX),
-                        (pose, vc) -> SlimeBodyMesh.Sink.closed(vc, 1, () -> SlimeBodyMesh.emitShell(pose, vc, frame, state.lightCoords, overlay)));   // 石像：不透明的封閉外殼
+                        (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> SlimeBodyMesh.emitShell(pose, vc, frame, state.lightCoords, overlay)));   // 石像：不透明的封閉外殼
                 // 耳朵、尾巴用同一套特徵網格畫成石頭（尾巴捲到頭頂上，SR2 石像姿勢）；Largo 另一半的特徵一起刻成石頭
                 SlimeTraitMeshes.nextStoneCoat = 1.0F;
                 SlimeTraitMeshes.nextView = view;
@@ -591,7 +591,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 final float[] jellyTint = secStyle != null ? secStyle.bounceRgb() : null;
                 final int jellyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // 果凍會微微發光
                 view.layer(collector.order(0), poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.Sink.closed(vc, 1, () -> MosaicGlass.emitJelly(pose, vc, mosaicP, jellyLight, overlay, jellyTint)));
+                        (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> MosaicGlass.emitJelly(pose, vc, mosaicP, jellyLight, overlay, jellyTint)));
                 view.layer(collector.order(1), poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                         (pose, vc) -> MosaicGlass.emitGlass(pose, vc, mosaicP, mosaicCam[0], mosaicCam[1], mosaicCam[2],
                                 bodyLight, overlay, 1.0F, 1.0F));
@@ -601,7 +601,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 final float goldT = state.ageInTicks / 20.0F;   // 液態金流動
                 final int goldLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 13);   // SR2 的金史萊姆自己會發光
                 view.layer(collector.order(1), poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.Sink.closed(vc, 1, () -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam, goldT)));
+                        (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> SlimeBodyMesh.emitGoldMetal(pose, vc, frame, goldLight, overlay, goldCam, goldT)));
             } else {
             // 1. Opaque inner jelly core (order 0)
             final net.minecraft.resources.Identifier coreTex = (colorSp == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
@@ -611,7 +611,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             final boolean hyperBright = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER && state.secondarySpecies == null;
             view.layer(collector.order(0), poseStack, RenderTypes.entityCutout(coreTex),
                     (pose, vc) -> {
-                        SlimeBodyMesh.Sink.closed(vc, 1, () -> {
+                        SlimeBodyMesh.Draw.closed(1, () -> {
                             if (hyperBright) SlimeBodyMesh.emitCoreLit(pose, vc, frame, coreLight, overlay, HYPER_BODY_UP);
                             else SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay);
                         });
