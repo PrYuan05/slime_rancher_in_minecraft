@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 史萊姆少送頂點之後，看得到的東西不能少：背面、轉到背後的臉、Saber 口吻的合併網格。 */
+/** 史萊姆少送頂點之後，看得到的東西不能少：背面、轉到背後的臉、Saber 口吻的合併網格、遠處的身體。 */
 class SlimeDrawCullTest {
     /** 記下每個頂點的 12 個數：位置、顏色（ARGB 位元）、uv、overlay、光、法線。 */
     static final class Rec implements VertexConsumer {
@@ -62,7 +62,7 @@ class SlimeDrawCullTest {
         SlimeBodyMesh.Frame f = frame(SQUASH, SlimeBodyMesh.Shape.STANDARD);
         for (int k = 0; k < 4; k++) {
             Rec a = new Rec(), b = new Rec();
-            VertexConsumer sink = SlimeBodyMesh.Sink.of(b, k == 1, false, true, true);
+            VertexConsumer sink = SlimeBodyMesh.Sink.of(b, k == 1, false, true, true, false);
             for (VertexConsumer vc : new VertexConsumer[]{a, sink}) {
                 switch (k) {
                     case 0 -> SlimeBodyMesh.emitShell(pose, vc, f, 0xF000F0, 0);
@@ -84,7 +84,7 @@ class SlimeDrawCullTest {
             PoseStack.Pose pose = pose(3, 1.2, rot);
             Rec full = new Rec(), cut = new Rec();
             SlimeBodyMesh.emitCore(pose, full, f, 0, 0);
-            VertexConsumer s = SlimeBodyMesh.Sink.of(cut, true, false, true, true);
+            VertexConsumer s = SlimeBodyMesh.Sink.of(cut, true, false, true, true, false);
             SlimeBodyMesh.Sink.closed(s, 1, () -> SlimeBodyMesh.emitCore(pose, s, f, 0, 0));
             int front = 0, at = 0;
             for (int q = 0; q < full.v.size(); q += 4) {
@@ -99,7 +99,7 @@ class SlimeDrawCullTest {
         PoseStack.Pose pose = pose(3, 1.2, 40);
         for (boolean[] k : new boolean[][]{{true, false, true}, {true, true, false}, {false, true, true}}) {   // 不透明、世界鏡頭、在外面
             Rec r = new Rec();
-            VertexConsumer s = SlimeBodyMesh.Sink.of(r, k[0], false, k[1], k[2]);
+            VertexConsumer s = SlimeBodyMesh.Sink.of(r, k[0], false, k[1], k[2], false);
             SlimeBodyMesh.Sink.closed(s, 1, () -> SlimeBodyMesh.emitCore(pose, s, f, 0, 0));
             assertEquals(SlimeBodyMesh.CORE.quadCount() * 4, r.v.size(), Arrays.toString(k));
         }
@@ -151,7 +151,7 @@ class SlimeDrawCullTest {
 
     private static boolean blocked(SlimeBodyMesh.Frame f, float[] m, Vector3f eye) {
         Vector3f o = new Vector3f(m[0], m[1], m[2]), d = new Vector3f(eye).sub(o);
-        int[] q = SlimeBodyMesh.SHELL.quads;
+        int[] q = f.shell.quads;
         for (int i = 0; i < q.length; i += 4)
             if (hit(f.spos, o, d, q[i], q[i + 1], q[i + 2]) || hit(f.spos, o, d, q[i + 2], q[i + 3], q[i])) return true;
         return false;
@@ -175,7 +175,7 @@ class SlimeDrawCullTest {
     @Test
     void saberMuzzleGridHasNoGaps() {
         final int w = SlimeTraitMeshes.MuzzleGrid.W;
-        for (SlimeTraitMeshes.MuzzleGrid g : new SlimeTraitMeshes.MuzzleGrid[]{SlimeTraitMeshes.MuzzleGrid.NEAR}) {
+        for (SlimeTraitMeshes.MuzzleGrid g : new SlimeTraitMeshes.MuzzleGrid[]{SlimeTraitMeshes.MuzzleGrid.NEAR, SlimeTraitMeshes.MuzzleGrid.FAR}) {
             int area = 0, want = 0;
             Map<Long, Integer> edges = new HashMap<>();
             for (int q = 0; q < g.quads.length; q += 4)
@@ -229,5 +229,37 @@ class SlimeDrawCullTest {
             }
         }
         assertTrue(worst < 0.02f, "worst " + worst);
+    }
+
+    /** 遠處的身體：封閉、四邊形是 1/4，頂點和近處的同一點；水窪維持原本的網格。 */
+    @Test
+    void farBodyIsClosedAndSitsOnTheNearBody() {
+        SlimeBodyMesh.Frame f = new SlimeBodyMesh.Frame();
+        f.far = true;
+        for (SlimeBodyMesh.Shape shape : SlimeBodyMesh.Shape.values()) {
+            f.compute(SQUASH, SQUASH, shape);
+            boolean puddle = shape == SlimeBodyMesh.Shape.PUDDLE || shape == SlimeBodyMesh.Shape.YOLK;
+            assertEquals(SlimeBodyMesh.SHELL.quadCount() / (puddle ? 1 : 4), f.shell.quadCount(), shape.toString());
+            Map<Long, Integer> edges = new HashMap<>();
+            int[] q = f.shell.quads;
+            for (int i = 0; i < q.length; i++) edges.merge((long) q[i] << 32 | q[i / 4 * 4 + (i + 1) % 4], 1, Integer::sum);
+            for (long e : edges.keySet()) assertTrue(edges.containsKey((e & 0xFFFFFFFFL) << 32 | e >>> 32), "open edge " + shape);
+            float[] near = frame(SQUASH, shape).spos;
+            for (int i = 0; i < f.spos.length; i += 3) {
+                float best = 9;
+                for (int k = 0; k < near.length; k += 3) best = Math.min(best, Math.abs(near[k] - f.spos[i]) + Math.abs(near[k + 1] - f.spos[i + 1]) + Math.abs(near[k + 2] - f.spos[i + 2]));
+                assertTrue(best < 1e-4f, shape + " vertex off the near body by " + best);
+            }
+        }
+    }
+
+    /** 站在切換距離上小幅前後移動，不會一直切來切去。 */
+    @Test
+    void lodSwitchHasHysteresis() {
+        double b = 24;
+        assertFalse(SlimeBodyRenderer.beyond(23.9 * 23.9, b, false));
+        assertTrue(SlimeBodyRenderer.beyond(24.1 * 24.1, b, false));
+        assertTrue(SlimeBodyRenderer.beyond(23.9 * 23.9, b, true));
+        assertFalse(SlimeBodyRenderer.beyond(22.4 * 22.4, b, true));
     }
 }

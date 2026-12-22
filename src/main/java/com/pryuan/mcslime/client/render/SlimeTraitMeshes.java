@@ -1311,6 +1311,18 @@ public final class SlimeTraitMeshes {
      */
     private static void emitRingGrid(PoseStack.Pose pose, VertexConsumer vc, float[][][] P, float[][] C, float[][][] col,
                                      int light, int overlay, boolean outwardCcw, float upBias) {
+        if (SlimeBodyMesh.Sink.far(vc) && (P[0].length >= 8 && P[0].length % 2 == 0 || P.length >= 7)) {   // 遠處：每兩圈、每兩條取一條
+            boolean around = P[0].length >= 8 && P[0].length % 2 == 0;
+            int sj = around ? 2 : 1, si = P.length >= 7 ? 2 : 1, n = (P.length - 1 + si - 1) / si + 1, w = P[0].length / sj;
+            float[][][] p = new float[n][w][], c = new float[n][w][];
+            float[][] m = new float[n][];
+            for (int i = 0; i < n; i++) {
+                int k = Math.min(P.length - 1, i * si);   // 頭尾兩圈一定留著
+                m[i] = C[k];
+                for (int j = 0; j < w; j++) { p[i][j] = P[k][j * sj]; c[i][j] = col[k][j * sj]; }
+            }
+            P = p; C = m; col = c;
+        }
         int ni = P.length, nj = P[0].length;
         float[][][] N = new float[ni][nj][];
         for (int i = 0; i < ni; i++) {
@@ -2885,7 +2897,7 @@ public final class SlimeTraitMeshes {
     private static void emitSaberMuzzleFace(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                             SlimeBodyMesh.Shape shape, float[] skin, float[] patch, float[] brow, int light, int overlay,
                                             SlimeBodyRenderer.View view) {
-        MuzzleGrid g = MuzzleGrid.NEAR;
+        MuzzleGrid g = view.far() ? MuzzleGrid.FAR : MuzzleGrid.NEAR;
         // 身體轉過去、口吻在背面時看不到的格子不送（判斷方式和臉的貼花一樣）
         boolean[] turned = view.canHideFace() ? new boolean[g.used] : null;
         float[] P = MuzzleGrid.surface(shellP, shape, g.point, g.point.length, turned, turned == null ? null : pose);
@@ -3060,6 +3072,8 @@ public final class SlimeTraitMeshes {
 
         /** 近處：形狀差 ≤ 0.008 px（1/2000 格）、顏色差 ≤ 3/255。 （要用到上面的表，所以放在這裡。）*/
         static final MuzzleGrid NEAR = new MuzzleGrid(0.008f, 0.03f, 3f / 255f);
+        /** 遠處（24 格 × 體型以外，1 px 大約是 1080p 畫面的 1.6 個像素）。 */
+        static final MuzzleGrid FAR = new MuzzleGrid(0.10f, 0.25f, 24f / 255f);
 
         private static void cubic(int n, int step, int m, int[] base, float[] w) {
             for (int i = 0; i <= n; i++) {
@@ -3523,7 +3537,8 @@ public final class SlimeTraitMeshes {
     /** Translucent textured cloud ellipsoid puff with spherical UVs and gentle pastel shading (no harsh white blowout). */
     private static void emitSmoothPuff(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
                                        float[] under, float[] top, float alpha, float uvDrift, int light, int overlay) {
-        final int LAT = 8, LON = 12;
+        final boolean far = SlimeBodyMesh.Sink.far(vc);
+        final int LAT = far ? 4 : 8, LON = far ? 6 : 12;
         for (int i = 0; i < LAT; i++) {
             double t0 = Math.PI * i / LAT - Math.PI / 2, t1 = Math.PI * (i + 1) / LAT - Math.PI / 2;
             float v0 = i / (float) LAT, v1 = (i + 1) / (float) LAT;
@@ -4201,7 +4216,7 @@ public final class SlimeTraitMeshes {
                             net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer r) {
         if (statue <= 0) view.layer(c, poseStack, type, r);
         else c.submitCustomGeometry(poseStack, type, (pose, vc) ->
-                r.render(pose, SlimeBodyMesh.Sink.of(type, new StoneTintConsumer(vc, 1 - statue), view.world(), view.outside())));
+                r.render(pose, SlimeBodyMesh.Sink.of(type, new StoneTintConsumer(vc, 1 - statue), view.world(), view.outside(), view.far())));
     }
 
     private static float[] mix(float[] a, float[] b, float t) {

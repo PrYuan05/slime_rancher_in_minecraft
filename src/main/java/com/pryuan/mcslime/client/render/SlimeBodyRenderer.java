@@ -306,6 +306,34 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
     public static int debugFaceLod = -1;
 
+    /**
+     * 遠處的身體和飾件用較少的面：距離 > 24 格 × 體型（和臉的細節同一個 24 格）。這個距離一隻史萊姆在 1080p 大約 25 個像素寬。
+     */
+    public static final double BODY_LOD_BLOCKS = 24.0D;
+    /** 已經切到遠處的，要再靠近 6% 才切回來，站在邊界上不會一直來回跳。 */
+    static final double LOD_RETURN = 0.94D;
+
+    static boolean beyond(double distSq, double blocks, boolean wasFar) {
+        double d = wasFar ? blocks * LOD_RETURN : blocks;
+        return distSq > d * d;
+    }
+
+    /** 這隻的臉要不要用遠處的切法（faceFar 加上遲滯）。 */
+    private static boolean faceFar(CubeSlimeRenderState state, double distSq, float scale) {
+        SlimeBodyMesh.FaceSurface s = state.faceSurface;
+        boolean far = faceFar(s != null && s.wasFar ? distSq / (LOD_RETURN * LOD_RETURN) : distSq, scale);
+        if (s != null) s.wasFar = far;
+        return far;
+    }
+
+    /** 臉的細節（SlimeFace.build 的 far）：24 格，加上遲滯。 */
+    private static boolean facePlain(CubeSlimeRenderState state, double distSq) {
+        SlimeBodyMesh.FaceSurface s = state.faceSurface;
+        boolean far = beyond(distSq, 24.0D, s != null && s.wasPlain);
+        if (s != null) s.wasPlain = far;
+        return far;
+    }
+
     static boolean faceFar(double distSq, float scale) {
         if (debugFaceLod >= 0) return debugFaceLod == 1;
         double d = FACE_LOD_BLOCKS * Math.max(scale, 0.01F);
@@ -316,17 +344,18 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
      * 這隻史萊姆從哪裡看過來，決定哪些看不到的面可以不送（見 SlimeBodyMesh.Sink）。
      * @param world 真的在世界裡、鏡頭就在 pose 空間的原點。物品欄、圖鑑、手上拿的史萊姆 pose 不同，一律 false＝照舊全送。
      * @param outside 鏡頭離身體夠遠（不在身體或飾件裡面）
+     * @param far 遠到身體和飾件可以用較少的面（BODY_LOD_BLOCKS）；物品欄、圖鑑一律 false
      */
-    record View(boolean world, boolean outside) {
-        static final View UNKNOWN = new View(false, false);
+    record View(boolean world, boolean outside, boolean far) {
+        static final View UNKNOWN = new View(false, false, false);
 
-        static View of(CubeSlimeRenderState state, PoseStack poseStack, CameraRenderState camera, double distSq, float scale) {
+        static View of(CubeSlimeRenderState state, PoseStack poseStack, CameraRenderState camera, double distSq, float scale, boolean wasFar) {
             org.joml.Matrix4f m = poseStack.last().pose();
             // 世界裡的實體：pose 只有「實體位置 − 鏡頭位置」的平移，沒有縮放和旋轉
             boolean world = near(m.m30(), state.x - camera.pos.x) && near(m.m31(), state.y - camera.pos.y) && near(m.m32(), state.z - camera.pos.z)
                     && near(m.m00(), 1) && near(m.m11(), 1) && near(m.m22(), 1) && near(m.m01(), 0) && near(m.m02(), 0) && near(m.m12(), 0);
             double r = 1.5D * scale + 0.5D;
-            return new View(world, distSq > r * r);
+            return new View(world, distSq > r * r, world && beyond(distSq, BODY_LOD_BLOCKS * Math.max(scale, 0.01F), wasFar) && !SlimeBodyMesh.Sink.debugSendAll);
         }
 
         /**
@@ -347,8 +376,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
 
         void layer(net.minecraft.client.renderer.OrderedSubmitNodeCollector to, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
                    SubmitNodeCollector.CustomGeometryRenderer r) {
-            final boolean w = world, o = outside;
-            to.submitCustomGeometry(poseStack, type, (pose, vc) -> r.render(pose, SlimeBodyMesh.Sink.of(type, vc, w, o)));
+            final boolean w = world, o = outside, f = far;
+            to.submitCustomGeometry(poseStack, type, (pose, vc) -> r.render(pose, SlimeBodyMesh.Sink.of(type, vc, w, o, f)));
         }
     }
 
@@ -377,7 +406,6 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
                     : null;
             SlimeBodyMesh.Shape bodyShape = saberLargo ? SlimeBodyMesh.Shape.SABER : bodyStyle.shape();
-            SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
             int overlay = state.hasRedOverlay
                     ? OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(true))
                     : LivingEntityRenderer.getOverlayCoords(state, 0.0F);
@@ -388,7 +416,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             double cy = camera.pos.y - (state.y + 0.375D * scale);
             double cz = camera.pos.z - state.z;
             double distSq = cx * cx + cy * cy + cz * cz;
-            final View view = View.of(state, poseStack, camera, distSq, scale);
+            final View view = View.of(state, poseStack, camera, distSq, scale, state.bodyFrame.far);
+            state.bodyFrame.far = view.far();
+            SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
 
             SlimeFace.Palette facePal = SlimeFace.Palette.forSpecies(colorSp);
             boolean hasHoney = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY
@@ -516,10 +546,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         false, state.isNight, state.shellParams, 0.0F, 0.0F, state.lightCoords, overlay, null);
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
-                    java.util.List<float[]> allQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, saberLargo, false);
+                    java.util.List<float[]> allQuads = SlimeFace.build(state.faceParams, facePal, facePlain(state, distSq), saberLargo, false);
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
-                    final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
+                    final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(state, distSq, scale));
                     SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
                     final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
                     if (SlimeFace.hasLayers(SlimeFace.layerMask(faceQuads), SlimeFace.L_LINE, SlimeFace.L_EYE)) view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
@@ -769,14 +799,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 final boolean hyperLargo = state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         && state.species != com.pryuan.mcslime.slime.SlimeSpecies.HYPER && !saberLargo;   // 戴 Hyper 墨鏡的 Largo：眼睛、嘴照 Hyper 的位置
                 java.util.List<float[]> allQuads = SlimeFace.build(hyperLargo ? SlimeFace.hyperLayout(state.faceParams) : state.faceParams,
-                        facePal, distSq > 24.0D * 24.0D,
+                        facePal, facePlain(state, distSq),
                         saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
                         SlimeFace.hasCatEars(facePal) || saberLargo
                                 || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
-                final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
+                final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(state, distSq, scale));
                 SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
                 final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
                 final int faceMask = SlimeFace.layerMask(faceQuads);   // 沒有內容的圖層不送
@@ -797,8 +827,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 if (SlimeTraitMeshes.hasHunterSheetMouth(state.species, state.secondarySpecies)
                         && SlimeFace.hasLayers(faceMask, SlimeFace.L_LINE, SlimeFace.L_LINE)) {
                     float thick = 0.24F;
-                    for (int k = 1; k <= 5; k++) {
-                        final float off = thick * k / 5.0F;
+                    final int sheets = view.far() ? 1 : 5;   // 遠處厚度不到半個像素，只留最外面那片
+                    for (int k = 1; k <= sheets; k++) {
+                        final float off = thick * k / sheets;
                         SlimeFace.Surface sheet = faceSurf.lifted(off);
                         view.layer(collector.order(5), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                                 (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
