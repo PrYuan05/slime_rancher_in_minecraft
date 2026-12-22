@@ -1,0 +1,139 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "metal": "mcslime:block/labyrinth_geyser_copper",
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "water": "mcslime:block/labyrinth_pipe_port_water",
+  "particle": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -7.038,
+    0.0,
+    -3.281
+   ],
+   "to": [
+    8.677,
+    4.4,
+    4.919
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      10,
+      15.715,
+      14.4
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      0,
+      7,
+      15.715,
+      15.2
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      15.715,
+      12.2
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      2,
+      6,
+      10.2,
+      10.4
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      2,
+      6,
+      10.2,
+      10.4
+     ],
+     "texture": "#metal"
+    }
+   },
+   "rotation": {
+    "origin": [
+     0.819,
+     2.2,
+     0.819
+    ],
+    "axis": "y",
+    "angle": 45.0
+   }
+  },
+  {
+   "from": [
+    -6.503,
+    7.922,
+    -0.713
+   ],
+   "to": [
+    8.477,
+    8.922,
+    2.687
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      6,
+      15.98,
+      9.4
+     ],
+     "texture": "#stone"
+    },
+    "east": {
+     "uv": [
+      6,
+      14,
+      9.4,
+      15.0
+     ],
+     "texture": "#stone"
+    },
+    "west": {
+     "uv": [
+      6,
+      14,
+      9.4,
+      15.0
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      1,
+      14,
+      15.98,
+      15.0
+     ],
+     "texture": "#stone"
+    }
+   },
+   "rotation": {
+    "origin": [
+     0.987,
+     8.422,
+     0.987
+    ],
+    "x": 60,
+    "y": 45.0,
+    "z": 0
+   }
+  }
+ ]
+}

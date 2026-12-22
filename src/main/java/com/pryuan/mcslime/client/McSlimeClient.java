@@ -422,6 +422,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.RUIN_SLIME_STATUE.get(),
                 com.pryuan.mcslime.client.render.RuinSlimeStatueRenderer::new
         );
+        // the labyrinth geyser's water jet (sky buildings, 2026-12-22)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_GEYSER.get(),
+                com.pryuan.mcslime.client.render.LabyrinthGeyserRenderer::new
+        );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get(),

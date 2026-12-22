@@ -713,5 +713,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SHATTERED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_shattered", McSlimeBlocks.RUIN_SLIME_STATUE_SHATTERED);
     public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_CRACKED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_cracked", McSlimeBlocks.RUIN_SLIME_STATUE_CRACKED);
 
+    public static final DeferredItem<BlockItem> LABYRINTH_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_geyser", McSlimeBlocks.LABYRINTH_GEYSER);
+
     private McSlimeItems() {}
 }

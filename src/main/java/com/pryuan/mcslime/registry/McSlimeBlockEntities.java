@@ -256,5 +256,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.RUIN_SLIME_STATUE_CRACKED.get()
             ));
 
+    /** Grey Labyrinth geyser: only gives its middle cell the water jet (LabyrinthGeyserRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity>> LABYRINTH_GEYSER =
+            BLOCK_ENTITIES.register("labyrinth_geyser", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_GEYSER.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

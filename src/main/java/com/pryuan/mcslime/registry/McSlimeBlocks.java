@@ -1125,5 +1125,9 @@ public final class McSlimeBlocks {
                 .strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion(), face));
     }
 
+    /** The labyrinth's own geyser (SR2 mesh_labyGeyser01), 5 x 5 blocks: a stone collar round a wave-patterned metal grate. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserBlock> LABYRINTH_GEYSER =
+            BLOCKS.registerBlock("labyrinth_geyser", com.pryuan.mcslime.block.LabyrinthGeyserBlock::new);
+
     private McSlimeBlocks() {}
 }

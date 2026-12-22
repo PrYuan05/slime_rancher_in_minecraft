@@ -1249,6 +1249,8 @@ public final class McSlimeGameTests {
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
+        event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 160, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
 
     /**
@@ -3548,6 +3550,79 @@ public final class McSlimeGameTests {
             if (!plort.isAlive() || plort.getItem().getCount() != 1) helper.fail("the decor statue took a plort");
             else if (!helper.getBlockState(rel).is(McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get())) helper.fail("the decor statue changed");
             else helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEYSERS_DO_NOT_HURT =
+            TEST_FUNCTIONS.register("geysers_do_not_hurt", () -> McSlimeGameTests::testGeysersDoNotHurt);
+
+    /**
+     * User 2026-12-22: falling back on a geyser's vent does not hurt, on the Gordo geyser and on the labyrinth's own;
+     * landing beside one still does, and the vent throws one up again. The labyrinth geyser goes up and comes down whole,
+     * is not set where a cell is taken, and throws up from anywhere on its grate but not from its collar.
+     */
+    private static void testGeysersDoNotHurt(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 2));
+        for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
+        for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+        BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
+        var geyser = McSlimeBlocks.LABYRINTH_GEYSER.get();
+        var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGeyser"));
+        var ctx = new net.minecraft.world.item.context.BlockPlaceContext(setter, net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(geyser),
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(mid), net.minecraft.core.Direction.UP, floor, false));
+        level.setBlock(mid.offset(2, 0, -2), Blocks.STONE.defaultBlockState(), 3);
+        if (geyser.getStateForPlacement(ctx) != null) { helper.fail("set where a corner cell is taken"); return; }
+        level.setBlock(mid.offset(2, 0, -2), Blocks.AIR.defaultBlockState(), 3);
+        var state = geyser.getStateForPlacement(ctx);
+        if (state == null) { helper.fail("not set on an open floor"); return; }
+        for (int round = 0; round < 2; round++) {
+            level.setBlock(mid, state, 3);
+            geyser.setPlacedBy(level, mid, state, null, ItemStack.EMPTY);
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, 0, -2), mid.offset(2, 0, 2))) if (level.getBlockState(q).is(geyser)) n++;
+            if (n != 25) { helper.fail("the geyser has " + n + " of 25 cells"); return; }
+            if (level.getBlockEntity(mid) == null || level.getBlockEntity(mid.east()) != null) { helper.fail("only the middle cell carries the jet"); return; }
+            if (round == 1) break;
+            var corner = level.getBlockState(mid.offset(-2, 0, 1));
+            var turned = corner;
+            for (int i = 0; i < 4; i++) turned = turned.rotate(Rotation.CLOCKWISE_90);
+            if (turned != corner) { helper.fail("a cell turned four times is another cell"); return; }
+            level.removeBlock(mid.offset(-2, 0, 1), false);
+            for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, 0, -2), mid.offset(2, 0, 2)))
+                if (level.getBlockState(q).is(geyser)) { helper.fail("a piece was left at " + q.toShortString()); return; }
+        }
+        level.setBlock(gordo, McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
+        // from the top of a launch (22 blocks): on the grate's middle and near its edge, on the collar, on the Gordo vent, beside it
+        String[] names = {"grate", "grate edge", "collar", "gordo vent", "floor"};
+        double[][] at = {{0.5, 0.5}, {0.5, -0.6}, {-1.4, 0.5}, {6.5, 0.5}, {8.5, 2.5}};
+        var cows = new java.util.ArrayList<net.minecraft.world.entity.animal.cow.Cow>();
+        for (double[] p : at) {
+            var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            cow.goalSelector.removeAllGoals(g -> true);
+            cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(40);
+            cow.setHealth(40);
+            cow.setPos(mid.getX() + p[0], mid.getY() + 23, mid.getZ() + p[1]);
+            level.addFreshEntity(cow);
+            cows.add(cow);
+        }
+        double[] low = {99, 99, 99, 99, 99}, bounced = new double[5];
+        helper.onEachTick(() -> {
+            for (int i = 0; i < 5; i++) {
+                double y = cows.get(i).getY() - mid.getY();
+                low[i] = Math.min(low[i], y);
+                if (low[i] < 2) bounced[i] = Math.max(bounced[i], y);
+            }
+        });
+        helper.runAfterDelay(100, () -> {
+            for (int i = 0; i < 5; i++) {
+                float lost = 40 - cows.get(i).getHealth();
+                boolean up = bounced[i] > 15;
+                if (i < 4 ? lost != 0 : lost < 15) { helper.fail(names[i] + ": lost " + lost); return; }
+                if (up != (i < 2 || i == 3)) { helper.fail(names[i] + ": thrown to " + bounced[i]); return; }
+            }
+            cows.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
         });
     }
 }

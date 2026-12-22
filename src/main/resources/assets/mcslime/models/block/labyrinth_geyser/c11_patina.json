@@ -1,0 +1,6 @@
+{
+ "parent": "mcslime:block/labyrinth_geyser/c11",
+ "textures": {
+  "metal": "mcslime:block/labyrinth_geyser_patina"
+ }
+}

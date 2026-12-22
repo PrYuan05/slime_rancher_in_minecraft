@@ -394,6 +394,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RUIN_SLIME_STATUE_STARTLED_ITEM.get());
                         out.accept(McSlimeItems.RUIN_SLIME_STATUE_SHATTERED_ITEM.get());
                         out.accept(McSlimeItems.RUIN_SLIME_STATUE_CRACKED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_GEYSER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_THIN_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_MED_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_LARGE_ITEM.get());

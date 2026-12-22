@@ -58,7 +58,9 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
             // sky buildings 2026-12-22: the round stone pillars
-            "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/"
+            "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
+            // sky buildings 2026-12-22: the labyrinth geyser
+            "block/labyrinth_geyser/", "item/labyrinth_geyser"
             // next area: one string per line here
     );
 

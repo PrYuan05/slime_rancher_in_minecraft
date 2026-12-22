@@ -3,7 +3,7 @@
  "sr2_cell": "zoneLabyrinthHub/cellHub_Tower_A",
  "origin_mod_y100": [45, 66, 87],
  "size": [79, 120, 99],
- "build_opts": "--scale=1.0 --name=tower_a --decor --drop=108,146,142,158 '--with=ruinPlanter|BlockPile|rockFields0[5-9]|labyDoorSimple|labyLamp04|labyGeyser' '--without=Weather_Rain|labyrinthDoor_simple|Waterfall|Pond' '--as=16:CircularShape|labyBlock_Arch_A|labyDoorSimple' --paths '--trim=Arch|Cylinder|Cube|frame|lanter' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' --plain-tops --one-piece --vines '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --put=minecraft:shroomlight@68,119,120 --put=minecraft:shroomlight@68,120,120 --put=minecraft:shroomlight@78,119,132 --put=minecraft:shroomlight@78,120,132 --put=minecraft:decorated_pot@73,116,118 --put=minecraft:decorated_pot@83,116,101 --put=minecraft:decorated_pot@81,116,128 --put=minecraft:decorated_pot@84,116,100 --put=minecraft:decorated_pot@100,147,113 --put=minecraft:decorated_pot@101,147,112 --put=mcslime:ss_blue_tuft@73,117,118 --put=mcslime:ss_blue_tuft@83,117,101 --put=mcslime:ss_pink_tuft@81,117,128 --put=mcslime:ss_pink_tuft@84,117,100 --put=mcslime:ss_blue_tuft@101,148,112",
+ "build_opts": "--scale=1.0 --name=tower_a --decor --drop=108,146,142,158 '--with=ruinPlanter|BlockPile|rockFields0[5-9]|labyDoorSimple|labyLamp04' '--without=Weather_Rain|labyrinthDoor_simple|Waterfall|Pond' '--as=16:CircularShape|labyBlock_Arch_A|labyDoorSimple' --paths '--trim=Arch|Cylinder|Cube|frame|lanter' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' --plain-tops --one-piece --vines --flora=mcslime:ev_amber_tuft=objFieldsFlowers01 --put=minecraft:shroomlight@68,119,120 --put=minecraft:shroomlight@68,120,120 --put=minecraft:shroomlight@78,119,132 --put=minecraft:shroomlight@78,120,132 --put=minecraft:decorated_pot@73,116,118 --put=minecraft:decorated_pot@83,116,101 --put=minecraft:decorated_pot@81,116,128 --put=minecraft:decorated_pot@84,116,100 --put=minecraft:decorated_pot@100,147,113 --put=minecraft:decorated_pot@101,147,112 --put=mcslime:ss_blue_tuft@73,117,118 --put=mcslime:ss_blue_tuft@83,117,101 --put=mcslime:ss_pink_tuft@81,117,128 --put=mcslime:ss_pink_tuft@84,117,100 --put=mcslime:ss_blue_tuft@101,148,112 --put=mcslime:labyrinth_sky_smooth@74,117,109 --put=mcslime:labyrinth_sky_smooth@74,117,110 --put=mcslime:labyrinth_sky_smooth@74,117,111 --put=mcslime:labyrinth_cream_brick@75,117,107 --put=mcslime:labyrinth_sky_smooth@75,117,108 --put=mcslime:labyrinth_sky_smooth@75,117,109 --put=mcslime:labyrinth_sky_smooth@75,117,110 --put=mcslime:labyrinth_sky_smooth@75,117,111 --put=mcslime:labyrinth_sky_smooth@75,117,112 --put=mcslime:labyrinth_cream_brick@76,117,107 --put=mcslime:labyrinth_sky_smooth@76,117,108 --put=mcslime:labyrinth_sky_smooth@76,117,109 --put=mcslime:labyrinth_sky_smooth@76,117,110 --put=mcslime:labyrinth_sky_smooth@76,117,111 --put=mcslime:labyrinth_sky_smooth@76,117,112 --put=mcslime:labyrinth_cream_brick@77,117,107 --put=mcslime:labyrinth_sky_smooth@77,117,108 --put=mcslime:labyrinth_sky_smooth@77,117,109 --put=mcslime:labyrinth_sky_smooth@77,117,110 --put=mcslime:labyrinth_sky_smooth@77,117,111 --put=mcslime:labyrinth_sky_smooth@77,117,112 --put=mcslime:labyrinth_sky_smooth@78,117,108 --put=mcslime:labyrinth_sky_smooth@78,117,109 --put=mcslime:labyrinth_sky_smooth@78,117,110 --put=mcslime:labyrinth_sky_smooth@78,117,111 --put=mcslime:labyrinth_cream_brick@93,131,123 --put=mcslime:labyrinth_cream_brick@93,131,124 --put=mcslime:labyrinth_cream_brick@93,131,125 --put=mcslime:labyrinth_sky_smooth@94,131,121 --put=mcslime:labyrinth_sky_smooth@94,131,122 --put=mcslime:labyrinth_sky_smooth@94,131,123 --put=mcslime:labyrinth_sky_smooth@94,131,124 --put=mcslime:labyrinth_sky_smooth@94,131,125 --put=mcslime:labyrinth_cream_brick@94,131,126 --put=mcslime:labyrinth_sky_smooth@95,131,121 --put=mcslime:labyrinth_sky_smooth@95,131,122 --put=mcslime:labyrinth_sky_smooth@95,131,123 --put=mcslime:labyrinth_sky_smooth@95,131,124 --put=mcslime:labyrinth_sky_smooth@95,131,125 --put=mcslime:labyrinth_cream_brick@95,131,126 --put=mcslime:labyrinth_cream_brick@96,131,120 --put=mcslime:labyrinth_sky_smooth@96,131,121 --put=mcslime:labyrinth_sky_smooth@96,131,122 --put=mcslime:labyrinth_sky_smooth@96,131,123 --put=mcslime:labyrinth_sky_smooth@96,131,124 --put=mcslime:labyrinth_sky_smooth@96,131,125 --put=mcslime:labyrinth_cream_brick@96,131,126 --put=mcslime:labyrinth_sky_smooth@97,131,121 --put=mcslime:labyrinth_sky_smooth@97,131,122 --put=mcslime:labyrinth_sky_smooth@97,131,123 --put=mcslime:labyrinth_sky_smooth@97,131,124 --put=mcslime:labyrinth_sky_smooth@97,131,125 --put=mcslime:labyrinth_sky_smooth@98,131,121 --put=mcslime:labyrinth_sky_smooth@98,131,122 --put=mcslime:labyrinth_sky_smooth@98,131,123 --put=mcslime:labyrinth_sky_smooth@98,131,124 --put=mcslime:labyrinth_cream_brick@99,131,122 --put=mcslime:labyrinth_cream_brick@99,131,123",
  "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
  "mechs": [
   {
@@ -47,26 +47,34 @@
    "links_to": "Sky Hub 地圖解鎖"
   },
   {
-   "kind": "gordo_geyser（下層噴泉，把人往上推）",
+   "kind": "labyrinth_geyser（迷宮噴泉 5×5，把人往上推）",
    "sr2_node": "labyGeyser (1)",
    "struct": [31, 52, 23],
    "mod": [76, 118, 110],
    "sr2_centre_mod": [76.4, 118.3, 110.3],
-   "block": "mcslime:gordo_geyser",
+   "block": "mcslime:labyrinth_geyser[cell=12,patina=true]",
+   "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
+   "skip_cells_mod": [[74, 118, 108]],
+   "skip_note": "這一格是塔的牆，留牆不放噴泉（SR2 的噴泉在這一角也埋進牆裡）。",
    "target_y": 131.4,
-   "height_note": "取代噴口頂面那格岩石，噴口邊跟周圍岩面齊平。目標：中層水盆緣 y=131.4，約 12.4～13 格。正上方 3×3 通到天空，沒有東西擋。",
-   "measured": "遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=140.77。滯空時橫移約 7 格，離中層水盆緣約 17 格，走路飛不到。直上直下落回噴口：這座測到不扣血，但中層那座同樣落回扣 18 點，原因不確定，不能當成安全。"
+   "height_note": "放在地面上，格柵頂面比地面高 0.94 格，走得上去；起跳高度和 gordo_geyser 一樣。",
+   "fall_note": "落在噴泉上不扣血（使用者 2026-12-22）；落在旁邊照原本扣血。",
+   "measured": "換成迷宮噴泉後還沒進遊戲重測。換之前（gordo_geyser，中心 [76, 118, 110]）的實測：遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=140.77。滯空時橫移約 7 格，離中層水盆緣約 17 格，走路飛不到。直上直下落回噴口：這座測到不扣血，但中層那座同樣落回扣 18 點，原因不確定，不能當成安全。"
   },
   {
-   "kind": "gordo_geyser（中層水盆噴泉，把人往上推）",
+   "kind": "labyrinth_geyser（迷宮噴泉 5×5，把人往上推）",
    "sr2_node": "labyGeyser",
-   "struct": [51, 66, 35],
-   "mod": [96, 132, 122],
+   "struct": [51, 66, 36],
+   "mod": [96, 132, 123],
    "sr2_centre_mod": [96.4, 132.6, 124.0],
-   "block": "mcslime:gordo_geyser",
+   "block": "mcslime:labyrinth_geyser[cell=12,patina=true]",
+   "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
+   "skip_cells_mod": [[98, 132, 125]],
+   "skip_note": "這一格是塔的牆，留牆不放噴泉（SR2 的噴泉在這一角也埋進牆裡）。",
    "target_y": 146,
-   "height_note": "取代噴口頂面那格。目標：頂層邊緣 y=147（腳底）。SR2 中心 z=124.0；為了讓玩家踩得上頂層，往北移到 122（實測）。z=122 周圍 3×3 正上方都通到天空。",
-   "measured": "遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=154.77。z=122 往北疾跑兩次都踩上頂層（落在邊緣 z≈115.1～115.3、腳底 y=147），扣 4 點血。直上直下落回噴口扣 18 點，再彈一次就昏倒送回牧場。z=123 時差不到半格踩不上。"
+   "height_note": "放在地面上，格柵頂面比地面高 0.94 格，走得上去；起跳高度和 gordo_geyser 一樣。",
+   "fall_note": "落在噴泉上不扣血（使用者 2026-12-22）；落在旁邊照原本扣血。",
+   "measured": "換成迷宮噴泉後還沒進遊戲重測。換之前（gordo_geyser，中心 [96, 132, 122]）的實測：遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=154.77。z=122 往北疾跑兩次都踩上頂層（落在邊緣 z≈115.1～115.3、腳底 y=147），扣 4 點血。直上直下落回噴口扣 18 點，再彈一次就昏倒送回牧場。z=123 時差不到半格踩不上。"
   },
   {"kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）", "sr2_node": "cellHub_Tower_A/Sector/Constructs/StabilizingFieldSpawner", "struct": [40, 83, 30], "mod": [85.6, 149.4, 117.5], "facing": "無方向（SR2 是球形，沒有正反面）", "sr2_size": "球，直徑約 4", "links_to": "無（區域穩定場）"}
  ],
