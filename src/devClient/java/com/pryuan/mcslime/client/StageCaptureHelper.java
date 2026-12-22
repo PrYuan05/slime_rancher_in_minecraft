@@ -73,7 +73,6 @@ public final class StageCaptureHelper {
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
-                    || "slime_cull_pixels".equals(CAPTURE_STAGE) /* slimes: every vertex sent vs hidden ones skipped, same frame */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
                     || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
@@ -187,7 +186,6 @@ public final class StageCaptureHelper {
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
                     || "radiant_diagonal".equals(CAPTURE_STAGE) /* Radiant 45-degree projectors and beams */
-                    || "slime_cull_pixels".equals(CAPTURE_STAGE) /* slimes: every vertex sent vs hidden ones skipped, same frame */
                     || "gordo_walls".equals(CAPTURE_STAGE) /* terrain: Gordo caves' flat walls */
                     || "crop_sway_distance".equals(CAPTURE_STAGE) /* crops sway near, still far (GPU grass on) */
                     || "grass_wall".equals(CAPTURE_STAGE) /* GPU tufts beside raised blocks, vanilla short grass size */
@@ -16025,8 +16023,8 @@ public final class StageCaptureHelper {
     }
 
     // 史萊姆少送頂點的實機逐像素比對（MCSLIME_CAPTURE_STAGE=slime_cull_pixels）。灰色房間擋住會動的草、雲，先 tick freeze
-    // 再放史萊姆，動畫停在同一格；同一個鏡頭輪流拍「全部送」（a0 a1 a2）和「少送」（b0 b1 b2）。眨眼跟真實時間走，
-    // 所以各拍三次：a 之中有兩張相同、而且和某一張 b 相同，就是零差異。切換之後至少畫過 4 幀才拍。
+    // 再放史萊姆，動畫停在同一格；同一個鏡頭輪流拍「全部送」（a0 a1 a2）和「少送」（b0 b1 b2）。呼吸、眨眼跟真實時間走，
+    // 用 debugFreezeTime 停住；各拍三次，a 之中有兩張相同、而且和某一張 b 相同，就是零差異。切換之後至少畫過 4 幀才拍。
     private static final double[][] SCP_CAM = {{0.0, -0.9, 2.3, 180.0, 8.0}, {2.4, -0.75, 0.0, 90.0, 8.0}, {0.0, -0.5, -2.6, 0.0, 10.0}, {1.5, -0.1, 1.7, 139.0, 26.0}};
     private static final String[] SCP_VIEW = {"front", "side", "back", "q34"};
     private static final java.util.List<String> scpSubjects = new java.util.ArrayList<>();
@@ -16059,6 +16057,7 @@ public final class StageCaptureHelper {
         if (scpWait > 0) { scpWait--; scpFrames = 0; return; }
         if (scpSubject < 0 || scpView == SCP_CAM.length) {
             com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugSendAll(false);
+            com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFreezeTime(false);
             scpView = 0; scpShot = 0;
             if (++scpSubject >= scpSubjects.size()) {
                 if (scpSubject == scpSubjects.size()) mc.stop();
@@ -16072,6 +16071,7 @@ public final class StageCaptureHelper {
             scpWait = 24;
             return;
         }
+        if (scpShot == 0 && scpView == 0) com.pryuan.mcslime.client.render.SlimeBodyRenderer.debugFreezeTime(true);
         if (scpFrames < 4) return;
         if (scpShot > 0) {
             grab(mc, "scp_" + scpSubjects.get(scpSubject).replace('+', '-').replace("*", "_radiant").replace("#", "_stone") + "_" + SCP_VIEW[scpView] + "_"
@@ -16122,6 +16122,7 @@ public final class StageCaptureHelper {
         ScpScreen(String id) {
             super(net.minecraft.network.chat.Component.literal(id));
             slime = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.byId(id)).create(Minecraft.getInstance().level, EntitySpawnReason.COMMAND);
+            slime.setId(-1);   // 沒放進世界的實體沒有編號，動畫表用得到
         }
 
         @Override public boolean isPauseScreen() { return false; }
