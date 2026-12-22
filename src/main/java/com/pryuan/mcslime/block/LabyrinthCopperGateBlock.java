@@ -95,8 +95,8 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
         return turn % 2 == 0 ? 4 : 3;
     }
 
-    /** One cell on along the line of a gate turned {@code eighth} times 45 degrees, 0..7: from 4 on the line runs backwards. */
-    private static BlockPos step(BlockPos from, int eighth, int n) {
+    /** The cell {@code n} on from {@code from} along the line of a gate turned {@code eighth} times 45 degrees, 0..7: from 4 on the line runs backwards. */
+    public static BlockPos step(BlockPos from, int eighth, int n) {
         double a = Math.toRadians(45 * eighth);
         return from.offset(n * (int) Math.round(Math.cos(a)), 0, -n * (int) Math.round(Math.sin(a)));
     }

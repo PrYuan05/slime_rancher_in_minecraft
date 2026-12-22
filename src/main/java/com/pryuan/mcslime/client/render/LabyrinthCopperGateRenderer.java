@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -13,7 +14,12 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +43,9 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
         public boolean sinking;
         public int turn;
         public float depth;
+        /** The light the shut gate's models get: those of the lower and of the upper half. */
+        public final int[] light = new int[2];
+        public CardinalLighting shade = CardinalLighting.DEFAULT;
     }
 
     @Override
@@ -61,6 +70,11 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
         state.sinking = be.getBlockState().getValue(LabyrinthCopperGateBlock.GATE) == LabyrinthCopperGateBlock.Gate.SINKING;
         state.turn = be.getBlockState().getValue(LabyrinthCopperGateBlock.TURN);
         state.depth = be.depthNow(partialTick);
+        if (be.getLevel() == null) return;
+        BlockPos second = LabyrinthCopperGateBlock.step(be.getBlockPos(), state.turn, 1);
+        state.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), second.above());
+        state.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), second.above(3));
+        if (be.getLevel() instanceof ClientLevel level) state.shade = level.cardinalLighting();
     }
 
     @Override
@@ -72,7 +86,7 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
         poseStack.rotateDegrees(Axis.YP, 45.0F * s.turn);
         poseStack.translate(-0.5 * SIZE, 0.0, -0.5 * SIZE);
         PartModel model = PartModel.get(PART);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE), (pose, vc) -> above(model, pose, vc, s.lightCoords, 16.0F * s.depth / SIZE));
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE), (pose, vc) -> above(model, pose, vc, s, 16.0F * s.depth / SIZE));
         poseStack.popPose();
     }
 
@@ -83,9 +97,15 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
             {{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}, {{0, 0, 1}, {0, 0, 0}, {1, 0, 0}, {1, 0, 1}}};
     private static final float[][] NORMALS = {{0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
 
-    /** Draws the part of the model over the level {@code floor} (px): every face cut along it. */
-    private static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, int light, float floor) {
+    /**
+     * Draws the part of the model over the level {@code floor} (px): every face cut along it. A face gets the brightness it has in
+     * the shut gate's block model, by the side of the world it looks to, or the gate would change its look as it sets off; the
+     * normal straight up keeps the entity shader from shading it again.
+     */
+    private static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, RenderState s, float floor) {
+        double a = Math.toRadians(45 * s.turn);
         for (PartModel.Box b : model.boxes()) {
+            int light = s.light[(b.y0() + b.y1()) / 2 * SIZE < 40.0F ? 0 : 1];
             for (int f = 0; f < 6; f++) {
                 float[] uv = b.uv()[f];
                 if (uv == null) continue;
@@ -98,14 +118,23 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
                 List<float[]> cut = cut(face, floor);
                 if (cut.size() < 3) continue;
                 float[] n = turned(b.rot(), new float[3], NORMALS[f][0], NORMALS[f][1], NORMALS[f][2]);
+                int colour = ARGB.gray(s.shade.byFace(side(n[0] * Math.cos(a) + n[2] * Math.sin(a), n[1], n[2] * Math.cos(a) - n[0] * Math.sin(a))));
                 for (int i = 1; i + 1 < cut.size(); i += 2) {
                     for (float[] v : List.of(cut.getFirst(), cut.get(i), cut.get(i + 1), cut.get(Math.min(i + 2, cut.size() - 1)))) {
-                        vc.addVertex(pose, v[0] * SIZE / 16.0F, v[1] * SIZE / 16.0F, v[2] * SIZE / 16.0F).setColor(0xFFFFFFFF).setUv(v[3], v[4])
-                                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                        vc.addVertex(pose, v[0] * SIZE / 16.0F, v[1] * SIZE / 16.0F, v[2] * SIZE / 16.0F).setColor(colour).setUv(v[3], v[4])
+                                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
                     }
                 }
             }
         }
+    }
+
+    /** The side of the world a face looks to most, as FaceBakery picks it for a block model: of two as near, north or south. */
+    private static Direction side(double x, double y, double z) {
+        double ax = Math.abs(x) - 1.0E-3, ay = Math.abs(y), az = Math.abs(z);
+        if (ay >= az && ay >= ax) return y < 0 ? Direction.DOWN : Direction.UP;
+        if (az >= ax) return z < 0 ? Direction.NORTH : Direction.SOUTH;
+        return x < 0 ? Direction.WEST : Direction.EAST;
     }
 
     private static float[] turned(float @Nullable [] m, float[] o, float x, float y, float z) {
