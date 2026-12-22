@@ -10,7 +10,7 @@
 | `door_laby_watergate_open_01`（4 秒） | `labyrinth_water_gate_move_01`（11.1 秒） | `labyrinth_water_gate.move` | 13×17 大水閘門開始打開、開始關上時各一次，從門面中央，24 格內聽得到 | 只有檔名對得上。SR2 有 `labyWater_gate01` 和 `objLaby_waterGateDoor01` 兩種水閘，不確定原本給哪一種 |
 | `geyser_continuous_01`（4.8 秒） | `geyser_spout_loop`（3 秒循環） | `geyser.spout` | 間歇泉噴水期間 | 檔名；和下一列是一對。錄影比對分數 7.6，不算數 |
 | `geyser_end_01` | `geyser_spout_end_01`（1.5 秒） | `geyser.spout_end` | 聽得到的間歇泉停下來時一次 | **錄影確認**：123.7、321.8、549.1 秒 |
-| `door_laby_glass_dissolve_open_01`（暫定） | `labyrinth_wheel_door_open_01`（2.8 秒） | `labyrinth_wheel_door.open` | 輪盤門打開時一次，從整扇門中央，32 格內聽得到 | **查不到依據，等使用者選**：玻璃消散／`ornate`／`runes` |
+| `door_laby_glass_dissolve_open_01`（暫定） | `labyrinth_wheel_door_open_01`（2.8 秒） | `labyrinth_wheel_door.open` | 輪窗門打開時一次，從整扇門中央，32 格內聽得到 | **查不到依據，等使用者選**：玻璃消散／`ornate`／`runes` |
 | `door_laby_heavy_open_01`（暫定） | `labyrinth_grate_door_move_01`（6.5 秒） | `labyrinth_grate_door.move` | 銅柵拱門下沉或升起時一次。方塊還沒進 main，先備好事件 | **查不到依據，等使用者選**：`heavy`／`lavagrate` |
 
 「錄影確認」是拿音檔的波形去比對使用者 2026-12-20 03:32 的 SR2 螢幕錄製。真的播過的會得到 14 到 150 分，沒播過的在 8 分以下。同一段錄影也確認球形開關用的是 `portal_switch_activate`（300.3、391.1 秒），模組原本就用對了。
@@ -48,7 +48,7 @@ level.playSound(null, x, y, z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), So
 - 用 `heavy` 時門走 65 到 70 刻，停下時剛好對到第二聲撞擊（約 3.4 秒）。用 `lavagrate` 時走約 180 刻。
 - 升起時用同一個事件，pitch 0.95。
 
-**輪盤門**：不用接。門被旗標打開時，第一格會找出整扇門，只從中央播一次。讀檔時早就開著的門不會出聲。
+**輪窗門**：不用接。門被旗標打開時，第一格會找出整扇門，只從中央播一次。讀檔時早就開著的門不會出聲。
 
 ## 測試
 - 單元測試：`GeyserMixTest`（停止後循環會結束、每次只有一個結束聲、同時數量）、`MechanismSoundsTest`（每次移動一聲、聲音和門一樣長、中英文字幕）。
