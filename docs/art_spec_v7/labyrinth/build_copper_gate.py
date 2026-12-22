@@ -10,7 +10,8 @@ Step 0:
   frames    sky_material_refs/3_tower_a_door_pipe.jpg (the gate by day), labyrinthDoor_simple's mesh for the shape
 
 SR2's gate is 8.69 x 9.04 m; Tower A at 70% has openings of 4 x 4 blocks, so this one is 64 x 64 px with SR2's proportions: a round
-arch, 2 blocks in radius, on two uprights. labyrinth_sky_arch_corner fills what the arch leaves of the opening's top corners.
+arch, 2 blocks in radius, on two uprights. labyrinth_sky_arch_corner fills what the arch leaves of the opening's top corners. An
+opening at 45 degrees is 3.9 px wider than the gate: there a flange round the rim runs in the stone.
 Round parts are bars 22.5 degrees apart (the user, 2026-12-23: decorations stay round).
 
 Writes textures/block/labyrinth_copper_gate.png and models/block/labyrinth_copper_gate/: straight_<column>_<row> for a gate along
@@ -90,6 +91,10 @@ def gate():
         x = mid + sx * 21.6
         e += arc(8.0, 6.05, 10.05, 4.5, 11.5, [-sx * a for a in (0, 22.5, 45, 67.5)], 'copper', side, tag='curl', x=x)
         e.append(El((x - sx * 8.05, 5, 8), (10, 4, 7), rot(z=sx * 90), 'copper', side, tag='curl'))
+    for sx in (-1, 1):                                         # the flange: into the wall's edges, and into the stone arch
+        for x, y, long, turn, deep in ((R + 1.4, 19.5, 39, 0, 2), ((R + 0.5) * math.sin(math.radians(67.5)), spring + (R + 0.5) * math.cos(math.radians(67.5)), 14, sx * 22.5, 2 - 2 * STEP)):
+            e.append(El((mid + sx * x, y, 8), (3, long, deep), rot(z=turn), 'copper', 'south north', tag='flange'))
+            e[-1].like = 'bar'
     return Thing('labyrinth_copper_gate', e, 4, seed=21, extra=worn, patina=green)
 
 
@@ -109,7 +114,7 @@ def cells(t, diagonal=False):
     on the middle one of three cells that touch at their corners, which holds nearly all of it."""
     if diagonal:
         return t.grid([(x, y, -x) for x in (0, 1, -1) for y in (1, 3)], 45.0)
-    return t.grid([(0, 1, 0), (1, 1, 0), (0, 3, 0), (1, 3, 0)], 0.0, (8, 0, 0))
+    return t.grid([(0, 1, 0), (1, 1, 0), (0, 3, 0), (1, 3, 0)], 0.0, (8, 0, 0), 'flange')
 
 
 def things():
