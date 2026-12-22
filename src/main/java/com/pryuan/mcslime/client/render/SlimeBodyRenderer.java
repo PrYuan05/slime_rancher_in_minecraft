@@ -334,10 +334,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
          * （半透明外殼不寫深度，背面的臉會透過來）時照舊全部留著。
          */
         java.util.List<float[]> face(java.util.List<float[]> quads, SlimeBodyMesh.FaceSurface surf, PoseStack poseStack, float lift) {
-            if (!world || !outside || SlimeBodyMesh.Sink.debugSendAll) return quads;
+            return canHideFace() ? surf.facing(quads, poseStack.last(), lift) : quads;
+        }
+
+        boolean canHideFace() {
+            if (!world || !outside || SlimeBodyMesh.Sink.debugSendAll) return false;
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc != null && mc.gameRenderer.useImprovedTransparency()) return quads;
-            return surf.facing(quads, poseStack.last(), lift);
+            return mc == null || !mc.gameRenderer.useImprovedTransparency();
         }
 
         private static boolean near(double a, double b) { return Math.abs(a - b) < 1.0e-3D; }

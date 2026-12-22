@@ -945,6 +945,28 @@ public final class SlimeBodyMesh {
             return gap * gap <= FLAT * FLAT * (nx * nx + ny * ny + nz * nz);
         }
 
+        /**
+         * 這一格切細之後的每一小塊都會因為背對鏡頭被丟掉（這樣就不用算它的顏色）。四邊形裡任何一點的法線都是四個角的法線的混合，
+         * 所以四個角的法線對四個角的位置都背對鏡頭，整格就都背對。pos 是頂點座標，i0..i3 是四個角的起始索引。
+         */
+        static boolean cellAway(VertexConsumer vc, PoseStack.Pose pose, float[] pos, int i0, int i1, int i2, int i3) {
+            if (!(vc instanceof Sink s) || s.front == 0) return false;
+            float[] c = s.nr;   // 還沒開始寫頂點，借來暫存
+            int[] idx = {i0, i1, i2, i3};
+            for (int k = 0; k < 4; k++) {
+                pose.pose().transformPosition(pos[idx[k]], pos[idx[k] + 1], pos[idx[k] + 2], s.tmp);
+                c[k * 3] = s.tmp.x; c[k * 3 + 1] = s.tmp.y; c[k * 3 + 2] = s.tmp.z;
+            }
+            for (int k = 0; k < 4; k++) {
+                int a = k * 3, b = (k + 1) % 4 * 3, e = (k + 3) % 4 * 3;
+                float ux = c[b] - c[a], uy = c[b + 1] - c[a + 1], uz = c[b + 2] - c[a + 2], vx = c[e] - c[a], vy = c[e + 1] - c[a + 1], vz = c[e + 2] - c[a + 2];
+                float nx = (uy * vz - uz * vy) * s.front, ny = (uz * vx - ux * vz) * s.front, nz = (ux * vy - uy * vx) * s.front;
+                float need = EYE_SLACK * (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                for (int j = 0; j < 12; j += 3) if (nx * c[j] + ny * c[j + 1] + nz * c[j + 2] <= need) return false;
+            }
+            return true;
+        }
+
         /** 算「平的」的容許誤差（身體像素，1/16 格）。 */
         private static final float FLAT = 0.0005f;
 
@@ -1110,6 +1132,7 @@ public final class SlimeBodyMesh {
         float[] c = new float[3];
         for (int q = 0; q < SHELL.quadCount(); q++) {
             int i0 = SHELL.quads[q * 4] * 3, i1 = SHELL.quads[q * 4 + 1] * 3, i2 = SHELL.quads[q * 4 + 2] * 3, i3 = SHELL.quads[q * 4 + 3] * 3;
+            if (Sink.cellAway(vc, pose, f.spos, i0, i1, i2, i3)) continue;
             for (int b = 0; b <= S; b++)
                 for (int a = 0; a <= S; a++) {
                     float s0 = (float) a / S, t0 = (float) b / S;
@@ -1948,7 +1971,6 @@ public final class SlimeBodyMesh {
         // 臉轉到背面時看不到的部分不送：每 2 px 一個檢查點，用到才算
         private static final int FN = 7;                        // fx、fy 各 −6..6
         private final byte[] turned = new byte[FN * FN];        // 0 還沒算、1 看得到、2 背對鏡頭
-        private final org.joml.Matrix4f inv = new org.joml.Matrix4f();
         private final org.joml.Vector3f eye = new org.joml.Vector3f();
 
         /**
@@ -1957,16 +1979,29 @@ public final class SlimeBodyMesh {
          * @param pose 臉用的 pose，鏡頭在它的原點；臉大致朝著鏡頭時直接回傳原本的清單
          */
         public java.util.List<float[]> facing(java.util.List<float[]> quads, PoseStack.Pose pose, float lift) {
-            pose.pose().invert(inv);
-            inv.transformPosition(0f, 0f, 0f, eye);
-            float ey = eye.y - 6f, len = (float) Math.sqrt(eye.x * eye.x + ey * ey + eye.z * eye.z);
+            float len = eyeLocal(pose, eye);
             if (-eye.z > 0.55f * len) return quads;
             java.util.Arrays.fill(turned, (byte) 0);
-            // 離中心 6 px 的球面上方 lift 的點，視線要偏過 acos(−margin) 才被球擋住；再留一點給身體變形和走路晃動
-            float k = 6f / (6f + lift), margin = (float) Math.sqrt(1f - k * k) + 0.07f + 2.4f / Math.max(len - 6f, 1f);
+            float margin = hideMargin(len, lift);
             java.util.ArrayList<float[]> kept = new java.util.ArrayList<>(quads.size());
             for (float[] q : quads) if (!turnedAway(q, margin)) kept.add(q);
             return kept;
+        }
+
+        /** 鏡頭（pose 的原點）在身體座標裡的位置，回傳離身體中心多遠。 */
+        static float eyeLocal(PoseStack.Pose pose, org.joml.Vector3f eye) {
+            pose.pose().invert(new org.joml.Matrix4f()).transformPosition(0f, 0f, 0f, eye);
+            float ey = eye.y - 6f;
+            return (float) Math.sqrt(eye.x * eye.x + ey * ey + eye.z * eye.z);
+        }
+
+        /**
+         * 外殼的法線和「往鏡頭的方向」的內積小於 −這個值時，浮在上面 lift 像素的東西一定被身體擋住：離中心 6 px 的球面上方 lift 的點，
+         * 視線要偏過這麼多才被球擋住；再留一點給身體變形和走路晃動（2.4 px ＝ 0.15 格）。
+         */
+        static float hideMargin(float eyeDist, float lift) {
+            float k = 6f / (6f + lift);
+            return (float) Math.sqrt(1f - k * k) + 0.07f + 2.4f / Math.max(eyeDist - 6f, 1f);
         }
 
         private boolean turnedAway(float[] q, float margin) {

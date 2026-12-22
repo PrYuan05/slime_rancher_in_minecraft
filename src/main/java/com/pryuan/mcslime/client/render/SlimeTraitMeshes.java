@@ -422,7 +422,7 @@ public final class SlimeTraitMeshes {
             float[] mBrow = isLargo ? scaleRgb(mSkin, SABER_BROW_K) : SABER_BROW_SPOT_RGB;
             SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Shape.SABER;   // Saber 和它的 Largo 都是 Saber 的身體
             geo(view, collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mPatch, mBrow, bodyLight, overlay));
+                    (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mPatch, mBrow, bodyLight, overlay, view));
         }
 
         // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇 ＋ Quantum 量子幻影分身
@@ -2877,66 +2877,257 @@ public final class SlimeTraitMeshes {
     }
 
     /**
-     * 吻部臉面（平滑重做）：SlimeBodyMesh.saberMuzzle 的解析曲面，fx −5.625..5.625、fy −3.6..4.9，每 0.125 一個頂點。
+     * 吻部臉面（平滑重做）：SlimeBodyMesh.saberMuzzle 的解析曲面，fx −5.625..5.625、fy −3.6..4.9，每 0.125 一個格點。
      * 顏色照區域（SR2 body_stripes_saber 量到的位置）：深棕臉斑（含兩根劍齒中間的下巴）＋兩顆圓眉斑，其他是身體色；
      * alpha = max(隆起淡入, 臉斑)，所以隆起的邊緣透出身體外殼、臉斑本身不透明。
+     * 平的地方把小格併成大格（MuzzleGrid），形狀、顏色和全部用 0.125 的小格畫幾乎一樣，頂點少很多。
      */
     private static void emitSaberMuzzleFace(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                            SlimeBodyMesh.Shape shape, float[] skin, float[] patch, float[] brow, int light, int overlay) {
-        final float X0 = -5.625f, Y0 = -3.6f, ST = 0.125f;
-        final int NX = 90, NY = 68;
-        float[][] P = new float[(NX + 1) * (NY + 1)][];
-        float[][] C = new float[P.length][];
-        float[] A = new float[P.length], info = new float[2];
+                                            SlimeBodyMesh.Shape shape, float[] skin, float[] patch, float[] brow, int light, int overlay,
+                                            SlimeBodyRenderer.View view) {
+        MuzzleGrid g = MuzzleGrid.NEAR;
+        // 身體轉過去、口吻在背面時看不到的格子不送（判斷方式和臉的貼花一樣）
+        boolean[] turned = view.canHideFace() ? new boolean[g.used] : null;
+        float[] P = MuzzleGrid.surface(shellP, shape, g.point, g.point.length, turned, turned == null ? null : pose);
+        int n = g.used;
+        float[] N = new float[n * 3], C = new float[n * 3];
+        for (int v = 0; v < n; v++) {
+            int k = g.point[v];
+            // 三層由下往上疊（over）：隆起的身體色外殼 → 臉斑 → 眉斑。臉斑淡出的邊只淡 alpha、不混身體色，
+            // 不然下巴（沒有隆起、身體本來就比較暗）邊緣會多一圈亮邊
+            float dark = MuzzleGrid.normal(P, v, g.near, k, N);
+            for (int c = 0; c < 3; c++) {
+                float col = skin[c] + (patch[c] - skin[c]) * MuzzleGrid.PATCH[k];
+                C[v * 3 + c] = SlimeFace.clamp((col + (brow[c] - col) * MuzzleGrid.BROW[k]) * MuzzleGrid.DARK[k] * dark);
+            }
+        }
+        for (int q = 0; q < g.quads.length; q++) {
+            int v = g.quads[q], o = v * 3;
+            if (turned != null && (q & 3) == 0 && turned[v] && turned[g.quads[q + 1]] && turned[g.quads[q + 2]] && turned[g.quads[q + 3]]) { q += 3; continue; }
+            vc.addVertex(pose, P[o], P[o + 1], P[o + 2]).setColor(C[o], C[o + 1], C[o + 2], MuzzleGrid.ALPHA[g.point[v]])
+              .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, N[o], N[o + 1], N[o + 2]);
+        }
+    }
 
-        for (int i = 0; i <= NX; i++) {
-            for (int j = 0; j <= NY; j++) {
-                float fx = X0 + i * ST, fy = Y0 + j * ST;
-                float h = SlimeBodyMesh.saberMuzzle(fx, fy, info);
-                float[] p = new float[3];
-                SlimeBodyMesh.facePointRaw(fx, fy, h + 0.06f, shellP, shape, p);   // 抬離身體 0.06，避免和外殼打架出斑點
-                int k = i * (NY + 1) + j;
-                P[k] = p;
-                // 三層由下往上疊（over）：隆起的身體色外殼 → 臉斑 → 眉斑。臉斑淡出的邊只淡 alpha、不混身體色，
-                // 不然下巴（沒有隆起、身體本來就比較暗）邊緣會多一圈亮邊
-                float aS = SlimeBodyMesh.smoothstep(0.01f, 0.20f, h), aP = info[0], aB = info[1];
-                float[] col = skin;
-                float a = aS;
-                float a2 = aP + a * (1f - aP);
-                if (a2 > 1e-4f) col = lerp3(col, patch, aP / a2);
-                float a3 = aB + a2 * (1f - aB);
-                if (a3 > 1e-4f) col = lerp3(col, brow, aB / a3);
-                // SR2 整塊臉斑是同一個顏色（審核 v16：下巴越往下越黑，像黑洞），所以只往下暗一點點
-                C[k] = darken(col, 1f - 0.06f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy));
-                A[k] = a3;
-            }
+    /**
+     * Saber 吻部的網格：0.125 的格點上，形狀、顏色都夠平的地方併成大格（最大 8×8）；大格的邊如果有小格的角，
+     * 就把那個角也放進大格裡，所以大小格相接的地方沒有縫。和鏡頭、動畫無關的部分（凸出量、顏色比例、怎麼併）只算一次。
+     */
+    static final class MuzzleGrid {
+        static final float X0 = -5.625f, Y0 = -3.6f, ST = 0.125f;
+        static final int NX = 90, NY = 68, W = NY + 1, COUNT = (NX + 1) * W;
+        /** 每個格點：離外殼多高、臉斑和眉斑的混合比例、透明度、往下變暗的比例、下巴的程度。 */
+        static final float[] H = new float[COUNT], PATCH = new float[COUNT], BROW = new float[COUNT],
+                ALPHA = new float[COUNT], DARK = new float[COUNT], CHIN = new float[COUNT];
+        static {
+            float[] info = new float[2];
+            for (int i = 0; i <= NX; i++)
+                for (int j = 0; j <= NY; j++) {
+                    int k = i * W + j;
+                    float fx = X0 + i * ST, fy = Y0 + j * ST;
+                    float h = SlimeBodyMesh.saberMuzzle(fx, fy, info);
+                    H[k] = h + 0.06f;   // 抬離身體 0.06，避免和外殼打架出斑點
+                    float aS = SlimeBodyMesh.smoothstep(0.01f, 0.20f, h), aP = info[0], aB = info[1];
+                    float a2 = aP + aS * (1f - aP), a3 = aB + a2 * (1f - aB);
+                    PATCH[k] = a2 > 1e-4f ? aP / a2 : 0f;
+                    BROW[k] = a3 > 1e-4f ? aB / a3 : 0f;
+                    ALPHA[k] = a3;
+                    // SR2 整塊臉斑是同一個顏色（審核 v16：下巴越往下越黑，像黑洞），所以只往下暗一點點
+                    DARK[k] = 1f - 0.06f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy);
+                    CHIN[k] = SlimeBodyMesh.smoothstep(0.8f, -1.6f, fy) * Math.min(1f, a3 * 1.5f);
+                }
         }
-        float[][] N = new float[P.length][];
-        for (int i = 0; i <= NX; i++) {
-            for (int j = 0; j <= NY; j++) {
-                float[] a = P[Math.min(NX, i + 1) * (NY + 1) + j], b = P[Math.max(0, i - 1) * (NY + 1) + j];
-                float[] c = P[i * (NY + 1) + Math.min(NY, j + 1)], d = P[i * (NY + 1) + Math.max(0, j - 1)];
-                float ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2], vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2];
-                float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
-                float[] p = P[i * (NY + 1) + j];
-                if (n[0] * p[0] + n[1] * (p[1] - 6f) + n[2] * p[2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
-                int k = i * (NY + 1) + j;
-                // 下巴（臉斑在唇線以下那段）朝下，照實際法線打光會越往下越黑；法線往上偏，讓整塊臉斑亮度接近上半
-                float chin = SlimeBodyMesh.smoothstep(0.8f, -1.6f, Y0 + j * ST) * Math.min(1f, A[k] * 1.5f);
-                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.18f * n[1] * (1f - chin));   // 唇緣底下背光（下巴不算）
-                if (chin > 0f) n = SlimeBodyMesh.norm(n[0], n[1] + 0.95f * chin, n[2]);
-                N[k] = n;
-            }
+        /** 四邊形（每 4 個一組，指到 point 的順序）；point 前 used 個是頂點，後面是只用來算法線的鄰點。 */
+        final int[] quads, point;
+        final int used;
+        /** 每個頂點左右下上的鄰點（point 裡的順序）：{i+1, i−1, j+1, j−1}。 */
+        final int[] near;
+
+        /** 可以併成的大小（寬、高，小格數），先試大的。 */
+        private static final int[][] SIZES = {{8, 8}, {8, 4}, {4, 8}, {4, 4}, {8, 2}, {2, 8}, {4, 2}, {2, 4}, {8, 1}, {1, 8}, {2, 2}, {4, 1}, {1, 4}, {2, 1}, {1, 2}, {1, 1}};
+
+        MuzzleGrid(float posTol, float nrmTol, float colTol) {
+            int[] all = new int[COUNT];
+            for (int k = 0; k < COUNT; k++) all[k] = k;
+            float[] pos = surface(SlimeBodyMesh.Params.REST, SlimeBodyMesh.Shape.SABER, all, COUNT, null, null), nrm = new float[COUNT * 3], dark = new float[COUNT];
+            int[] nb = neighbours(all, COUNT, null);
+            for (int k = 0; k < COUNT; k++) dark[k] = normal(pos, k, nb, k, nrm);
+            byte[] wide = new byte[NX * NY], tall = new byte[NX * NY];   // 每個小格屬於多大的格（左下角記寬高，其他記 −1；0 = 不畫）
+            boolean[] corner = new boolean[COUNT], drawn = new boolean[NX * NY];
+            for (int i = 0; i < NX; i++)
+                for (int j = 0; j < NY; j++) {
+                    int k = i * W + j;
+                    drawn[i * NY + j] = Math.max(Math.max(ALPHA[k], ALPHA[k + W]), Math.max(ALPHA[k + W + 1], ALPHA[k + 1])) >= 0.004f;
+                }
+            for (int[] wh : SIZES)
+                for (int i = 0; i + wh[0] <= NX; i += wh[0])
+                    for (int j = 0; j + wh[1] <= NY; j += wh[1]) {
+                        int s = wh[0], h = wh[1];
+                        if (!fits(i, j, s, h, wide, drawn, pos, nrm, dark, posTol, nrmTol, colTol)) continue;
+                        for (int x = i; x < i + s; x++) for (int y = j; y < j + h; y++) wide[x * NY + y] = -1;
+                        wide[i * NY + j] = (byte) s;
+                        tall[i * NY + j] = (byte) h;
+                        corner[i * W + j] = corner[(i + s) * W + j] = corner[(i + s) * W + j + h] = corner[i * W + j + h] = true;
+                    }
+            java.util.LinkedHashMap<Integer, Integer> id = new java.util.LinkedHashMap<>();
+            java.util.ArrayList<Integer> out = new java.util.ArrayList<>(), rim = new java.util.ArrayList<>();
+            for (int i = 0; i < NX; i++)
+                for (int j = 0; j < NY; j++) {
+                    int s = wide[i * NY + j], h = tall[i * NY + j];
+                    if (s <= 0) continue;
+                    rim.clear();   // 逆時針一圈，邊上如果有隔壁小格的角也算進來
+                    for (int x = 0; x < s; x++) if (corner[(i + x) * W + j]) rim.add((i + x) * W + j);
+                    for (int y = 0; y < h; y++) if (corner[(i + s) * W + j + y]) rim.add((i + s) * W + j + y);
+                    for (int x = s; x > 0; x--) if (corner[(i + x) * W + j + h]) rim.add((i + x) * W + j + h);
+                    for (int y = h; y > 0; y--) if (corner[i * W + j + y]) rim.add(i * W + j + y);
+                    int n = rim.size();
+                    if (n == 4) out.addAll(rim);
+                    else if (s > 1 && h > 1) {     // 從中心點拉扇形，每一個角都用到
+                        int mid = (i + s / 2) * W + j + h / 2;
+                        for (int q = 0; q < n; q += 2) { out.add(mid); out.add(rim.get(q)); out.add(rim.get((q + 1) % n)); out.add(rim.get(q + 1 < n ? (q + 2) % n : 0)); }
+                    } else {                       // 只有一小格寬：兩條長邊之間來回接
+                        int c1 = rim.indexOf((i + s) * W + j), c2 = rim.indexOf((i + s) * W + j + h), c3 = rim.indexOf(i * W + j + h);
+                        boolean flat = s > 1;                                       // 橫的：下邊和上邊；直的：右邊和左邊
+                        int lo = flat ? 0 : c1, hi = flat ? c1 : c2, p = flat ? c3 : n, end = flat ? c2 : c3;   // 一邊往前數、一邊往回數，方向相同
+                        while (lo < hi || p > end) {
+                            float ta = lo < hi ? along(rim.get(lo + 1), i, j, flat) : 99f, tb = p > end ? along(rim.get((p - 1) % n), i, j, flat) : 99f;
+                            int A = rim.get(lo), B = rim.get(p % n), A2 = ta <= tb ? rim.get(++lo) : A, B2 = tb <= ta ? rim.get(--p % n) : B;
+                            // 兩邊都前進是四邊形，只有一邊前進時其中兩點相同＝三角形
+                            if (flat) { out.add(A); out.add(A2); out.add(B2); out.add(B); }
+                            else { out.add(B); out.add(A); out.add(A2); out.add(B2); }
+                        }
+                    }
+                }
+            quads = new int[out.size()];
+            for (int q = 0; q < quads.length; q++) quads[q] = id.computeIfAbsent(out.get(q), k -> id.size());
+            used = id.size();
+            int[] mine = id.keySet().stream().mapToInt(Integer::intValue).toArray();
+            near = neighbours(mine, used, id);
+            point = id.keySet().stream().mapToInt(Integer::intValue).toArray();
         }
-        for (int i = 0; i < NX; i++) {
-            for (int j = 0; j < NY; j++) {
-                int[] q = {i * (NY + 1) + j, (i + 1) * (NY + 1) + j, (i + 1) * (NY + 1) + j + 1, i * (NY + 1) + j + 1};
-                if (Math.max(Math.max(A[q[0]], A[q[1]]), Math.max(A[q[2]], A[q[3]])) < 0.004f) continue;
-                for (int k : q) {
-                    vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(C[k][0], C[k][1], C[k][2], A[k])
-                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, N[k][0], N[k][1], N[k][2]);
+
+        private static float along(int k, int i, int j, boolean x) { return x ? k / W - i : k % W - j; }
+
+        /** 用四個角（兩個三角形）畫這一大格，裡面每個格點的位置、法線、疊出來的顏色都夠接近才可以併。 */
+        private static boolean fits(int i, int j, int s, int h, byte[] wide, boolean[] drawn, float[] pos, float[] nrm, float[] dark, float posTol, float nrmTol, float colTol) {
+            for (int a = i; a < i + s; a++) for (int b = j; b < j + h; b++) if (!drawn[a * NY + b] || wide[a * NY + b] != 0) return false;
+            if (s * h == 1) return true;
+            int k0 = i * W + j, k1 = (i + s) * W + j, k2 = k1 + h, k3 = k0 + h;
+            for (int a = 0; a <= s; a++)
+                for (int b = 0; b <= h; b++) {
+                    int k = (i + a) * W + j + b;
+                    float u = (float) a / s, v = (float) b / h;
+                    // 三角形 0-1-2（u ≥ v）或 2-3-0
+                    float w0 = 1 - Math.max(u, v), w2 = Math.min(u, v), w1 = Math.max(u - v, 0), w3 = Math.max(v - u, 0);
+                    for (int c = 0; c < 3; c++) {
+                        if (Math.abs(w0 * pos[k0 * 3 + c] + w1 * pos[k1 * 3 + c] + w2 * pos[k2 * 3 + c] + w3 * pos[k3 * 3 + c] - pos[k * 3 + c]) > posTol) return false;
+                        if (Math.abs(w0 * nrm[k0 * 3 + c] + w1 * nrm[k1 * 3 + c] + w2 * nrm[k2 * 3 + c] + w3 * nrm[k3 * 3 + c] - nrm[k * 3 + c]) > nrmTol) return false;
+                    }
+                    float al = w0 * ALPHA[k0] + w1 * ALPHA[k1] + w2 * ALPHA[k2] + w3 * ALPHA[k3];
+                    if (Math.abs(al - ALPHA[k]) > colTol) return false;
+                    for (int c = 0; c < 3; c++) {
+                        float mix = w0 * part(k0, c, dark) + w1 * part(k1, c, dark) + w2 * part(k2, c, dark) + w3 * part(k3, c, dark);
+                        if (Math.abs(mix * al - part(k, c, dark) * ALPHA[k]) > colTol) return false;
+                    }
+                }
+            return true;
+        }
+
+        /** 顏色裡身體色、臉斑、眉斑各佔多少。 */
+        private static float part(int k, int c, float[] dark) {
+            float w = c == 2 ? BROW[k] : (1 - BROW[k]) * (c == 1 ? PATCH[k] : 1 - PATCH[k]);
+            return w * DARK[k] * dark[k];
+        }
+
+        private static int[] neighbours(int[] mine, int n, java.util.Map<Integer, Integer> id) {
+            int[] nb = new int[n * 4];
+            for (int v = 0; v < n; v++) {
+                int i = mine[v] / W, j = mine[v] % W;
+                int[] k = {Math.min(NX, i + 1) * W + j, Math.max(0, i - 1) * W + j, i * W + Math.min(NY, j + 1), i * W + Math.max(0, j - 1)};
+                for (int c = 0; c < 4; c++) nb[v * 4 + c] = id == null ? k[c] : id.computeIfAbsent(k[c], x -> id.size());
+            }
+            return nb;
+        }
+
+        // 外殼本身很圓滑：每 0.625 × 0.5 px 算一次外殼的點和法線，中間用三次內插（差 < 0.002 px），凸出量再逐點加上去
+        private static final int CX = 5, CY = 4, MI = NX / CX + 1, MJ = NY / CY + 1;
+        private static final int[] BX = new int[NX + 1], BY = new int[NY + 1];
+        private static final float[] WX = new float[(NX + 1) * 4], WY = new float[(NY + 1) * 4];
+        static {
+            cubic(NX, CX, MI, BX, WX);
+            cubic(NY, CY, MJ, BY, WY);
+        }
+
+        /** 近處：形狀差 ≤ 0.008 px（1/2000 格）、顏色差 ≤ 3/255。 （要用到上面的表，所以放在這裡。）*/
+        static final MuzzleGrid NEAR = new MuzzleGrid(0.008f, 0.03f, 3f / 255f);
+
+        private static void cubic(int n, int step, int m, int[] base, float[] w) {
+            for (int i = 0; i <= n; i++) {
+                int b = Math.max(0, Math.min(m - 4, i / step - 1));
+                float t = (float) i / step - b;
+                base[i] = b;
+                for (int a = 0; a < 4; a++) {
+                    float l = 1f;
+                    for (int c = 0; c < 4; c++) if (c != a) l *= (t - c) / (a - c);
+                    w[i * 4 + a] = l;
                 }
             }
+        }
+
+        /**
+         * 格點 pts 這一幀的位置（每點 3 個數）。turned 不是 null 時，順便記下前 turned.length 點所在的外殼是不是背對鏡頭
+         * （鏡頭在 pose 的原點）。
+         */
+        static float[] surface(SlimeBodyMesh.Params bp, SlimeBodyMesh.Shape shape, int[] pts, int n, boolean[] turned, PoseStack.Pose pose) {
+            float[] knot = new float[MI * MJ * 6], b = new float[6], p = new float[9], r = new float[3], d = new float[9];
+            for (int i = 0; i < MI; i++)
+                for (int j = 0; j < MJ; j++) {
+                    SlimeBodyMesh.faceBasis(X0 + i * CX * ST, Y0 + j * CY * ST, bp, shape, b, p, r, d);
+                    System.arraycopy(b, 0, knot, (i * MJ + j) * 6, 6);
+                }
+            float[] col = new float[(NX + 1) * MJ * 6];   // 先沿 x 內插
+            for (int i = 0; i <= NX; i++)
+                for (int o = 0; o < MJ * 6; o++) {
+                    int k = BX[i] * MJ * 6 + o, w = i * 4;
+                    col[i * MJ * 6 + o] = WX[w] * knot[k] + WX[w + 1] * knot[k + MJ * 6] + WX[w + 2] * knot[k + 2 * MJ * 6] + WX[w + 3] * knot[k + 3 * MJ * 6];
+                }
+            float[] out = new float[n * 3];
+            org.joml.Vector3f eye = new org.joml.Vector3f();
+            float margin = turned == null ? 0f : SlimeBodyMesh.FaceSurface.hideMargin(SlimeBodyMesh.FaceSurface.eyeLocal(pose, eye), 1.0f);
+            for (int v = 0; v < n; v++) {
+                int i = pts[v] / W, j = pts[v] % W, k = (i * MJ + BY[j]) * 6, w = j * 4;
+                float w0 = WY[w], w1 = WY[w + 1], w2 = WY[w + 2], w3 = WY[w + 3], h = H[pts[v]];
+                for (int c = 0; c < 3; c++)
+                    out[v * 3 + c] = w0 * (col[k + c] + col[k + c + 3] * h) + w1 * (col[k + c + 6] + col[k + c + 9] * h)
+                            + w2 * (col[k + c + 12] + col[k + c + 15] * h) + w3 * (col[k + c + 18] + col[k + c + 21] * h);
+                if (turned != null && v < turned.length) {
+                    float ex = eye.x - out[v * 3], ey = eye.y - out[v * 3 + 1], ez = eye.z - out[v * 3 + 2];
+                    float dot = (w0 * col[k + 3] + w1 * col[k + 9] + w2 * col[k + 15] + w3 * col[k + 21]) * ex
+                            + (w0 * col[k + 4] + w1 * col[k + 10] + w2 * col[k + 16] + w3 * col[k + 22]) * ey
+                            + (w0 * col[k + 5] + w1 * col[k + 11] + w2 * col[k + 17] + w3 * col[k + 23]) * ez;
+                    turned[v] = dot < -margin * (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
+                }
+            }
+            return out;
+        }
+
+        /** 第 v 個頂點（格點 k）的法線寫進 out，回傳唇緣底下背光要乘的亮度（下巴不算）。 */
+        static float normal(float[] P, int v, int[] near, int k, float[] out) {
+            int a = near[v * 4] * 3, b = near[v * 4 + 1] * 3, c = near[v * 4 + 2] * 3, d = near[v * 4 + 3] * 3, o = v * 3;
+            float ux = P[a] - P[b], uy = P[a + 1] - P[b + 1], uz = P[a + 2] - P[b + 2], vx = P[c] - P[d], vy = P[c + 1] - P[d + 1], vz = P[c + 2] - P[d + 2];
+            float x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+            float l = 1f / (float) Math.sqrt(x * x + y * y + z * z);
+            if (x * P[o] + y * (P[o + 1] - 6f) + z * P[o + 2] < 0f) l = -l;
+            x *= l; y *= l; z *= l;
+            // 下巴（臉斑在唇線以下那段）朝下，照實際法線打光會越往下越黑；法線往上偏，讓整塊臉斑亮度接近上半
+            float chin = CHIN[k], dark = y < 0f ? 1f + 0.18f * y * (1f - chin) : 1f;
+            if (chin > 0f) {
+                y += 0.95f * chin;
+                l = 1f / (float) Math.sqrt(x * x + y * y + z * z);
+                x *= l; y *= l; z *= l;
+            }
+            out[o] = x; out[o + 1] = y; out[o + 2] = z;
+            return dark;
         }
     }
 
