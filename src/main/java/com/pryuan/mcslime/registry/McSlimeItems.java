@@ -737,6 +737,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PLANTER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_planter", McSlimeBlocks.LABYRINTH_PLANTER);
     public static final DeferredItem<BlockItem> LABYRINTH_GEYSER_SMALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_geyser_small", McSlimeBlocks.LABYRINTH_GEYSER_SMALL);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_COPPER_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_gate", McSlimeBlocks.LABYRINTH_COPPER_GATE);
 
     private McSlimeItems() {}
 }

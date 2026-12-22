@@ -7,8 +7,8 @@
       "maps": [
         {
           "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
-          "top": "mcslime:block/labyrinth_sky_copper_band_top_ctm",
-          "bottom": "mcslime:block/labyrinth_sky_copper_band_top_ctm"
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
         }
       ]
     },
@@ -19,8 +19,8 @@
       "maps": [
         {
           "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
-          "top": "mcslime:block/labyrinth_sky_copper_band_top_ctm",
-          "bottom": "mcslime:block/labyrinth_sky_copper_band_top_ctm"
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
         }
       ]
     },
@@ -31,8 +31,8 @@
       "maps": [
         {
           "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
-          "top": "mcslime:block/labyrinth_sky_copper_band_top_ctm",
-          "bottom": "mcslime:block/labyrinth_sky_copper_band_top_ctm"
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
         }
       ]
     }

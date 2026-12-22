@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -17,21 +18,39 @@
     13.075
    ],
    "faces": {
+    "north": {
+     "uv": [
+      9.75,
+      10.5,
+      12.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      9.75,
+      10.5,
+      12.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      8.75,
+      0.0,
+      6.6877,
       2.25,
-      11.0,
-      4.75
+      9.2252
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      1.75,
-      1.75,
-      4.0,
-      4.25
+      0.0,
+      6.7748,
+      2.25,
+      9.3123
      ],
      "texture": "#pipe"
     }
@@ -51,29 +70,47 @@
    "from": [
     -4.0453,
     13.0453,
-    9.7874
+    9.7374
    ],
    "to": [
     4.9547,
     18.0453,
-    21.1373
+    21.1873
    ],
    "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      10.5,
+      11.75,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      9.5,
+      10.5,
+      11.75,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      6.75,
-      8.25,
-      9.0,
-      11.0
+      2.25,
+      6.5253,
+      4.5,
+      9.3877
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      0.25,
-      7.5,
-      2.5,
-      10.25
+      2.25,
+      6.6123,
+      4.5,
+      9.4747
      ],
      "texture": "#pipe"
     }
@@ -93,29 +130,47 @@
    "from": [
     -4.0453,
     13.0453,
-    -5.1373
+    -5.1873
    ],
    "to": [
     4.9547,
     18.0453,
-    6.2126
+    6.2626
    ],
    "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      10.5,
+      8.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      10.5,
+      8.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      8.75,
-      6.5,
-      11.0,
-      9.25
+      9.75,
+      6.5253,
+      12.0,
+      9.3877
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      12.75,
-      5.25,
-      15.0,
-      8.0
+      9.75,
+      6.6123,
+      12.0,
+      9.4747
      ],
      "texture": "#pipe"
     }

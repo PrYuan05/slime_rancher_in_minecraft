@@ -41,10 +41,16 @@ public final class PortalSwitchFlow {
 
     /**
      * Presses the switch at {@code pos}: switches it on and unlocks its portal's flag. Returns the flag unlocked, or
-     * null when the switch was on already or has no switch portal near it (the switch still lights).
+     * null when the switch was on already or has no switch portal near it (the switch still lights). A switch with
+     * copper gates near it ({@link LabyrinthCopperGateBlock}, the Grey Labyrinth's) opens those and unlocks no portal.
      */
     public static @Nullable String press(ServerLevel level, BlockPos pos) {
         if (!PortalSwitchBlock.activate(level, pos)) return null;
+        int gates = LabyrinthCopperGateBlock.openNear(level, pos);
+        if (gates > 0) {
+            McSlimeMod.LOGGER.info("[PortalSwitch] {} pressed: {} copper gates", pos.toShortString(), gates);
+            return null;
+        }
         String flag = flagFor(level, pos);
         if (flag == null) {
             McSlimeMod.LOGGER.warn("[PortalSwitch] no switch portal within {} of {}", REACH, pos.toShortString());

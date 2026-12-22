@@ -12,6 +12,10 @@ its middle cell, so any two of them join. Round parts are 16-gons of bars, each 
 A piece is drawn standing: it enters at the bottom through the cells round (0, 0, 0) and leans to +x. Each bar belongs to the
 cell its middle is in. PART is that cell, TURN one of the block state's 24 quarter turns (x, then y, then z).
 
+Textures from docs/art_spec_v7/labyrinth/paint_pipe_kit_textures.py, one texel a px. The metal carries on from bar to bar
+round the pipe and from stretch to stretch along it. Bars that overlap on a plate's face lie a hair apart (STEP), so every
+face can have its own grain and none flickers.
+
   python -I scripts/sr2/labyrinth_pipe_kit.py            writes models, block states and the Java tables
   python -I scripts/sr2/labyrinth_pipe_kit.py --check    says whether the files on disk are what it would write
 """
@@ -33,6 +37,11 @@ _s.loader.exec_module(rp)
 R_IN, R_OUT, RING_IN, RING_OUT = rp.MED_R_IN, rp.MED_R_OUT, rp.MED_R_RING_IN, rp.MED_R_RING_OUT
 T = math.tan(math.radians(11.25))
 N = np.array([0.0, 0.0, 1.0])                 # every canonical bend lies in the x-y plane
+OPEN_STEP = 0.05                             # every other bar's open end stops this much short, so the ends never share a plane
+STEP = 0.05                                  # the same for the bars of a round plate that lie over one another
+TEX = 'mcslime:block/labyrinth_pipe_kit_'
+STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}   # the edge texture: height of a narrow face -> first row
+CUT_ROW = 42                                 # and the pipe wall cut across
 HALF = 8 * math.sqrt(2)                       # half a period of the slanted pipe
 START = np.array([8.0, 0.0, 8.0])             # the middle of the opening a piece starts at
 
@@ -52,9 +61,10 @@ def euler(m):
 class Bar:
     """A box: middle c, half sizes h along the columns of m (across, outward, along the pipe)."""
 
-    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None):
+    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None, at=(0, 0.0)):
         self.c, self.h, self.m, self.mat, self.seed, self.skip = c, h, m, mat, seed, tuple(skip)
-        self.flat, self.within = flat or {}, within          # face -> one-colour texture; keep to cells -n..n across
+        self.flat, self.within = flat or {}, within          # face -> tone of its broad brass texture; keep to cells -n..n across
+        self.at = at                                         # which bar round the pipe, how far along it the bar begins
 
     def cell(self):
         c = [int(math.floor(v / 16 + 1e-6)) for v in self.c]
@@ -62,20 +72,36 @@ class Bar:
             c = [max(-1, min(1, c[0])), 0, max(-1, min(1, c[2]))]
         return tuple(c)
 
-    def element(self, cell):
-        o = self.c - 16.0 * np.array(cell)
-        box = rp.Box(o - self.h, o + self.h, self.mat, skip=self.skip)
-        e = rp.box_to_element(box, 0, 0, 0, self.seed)
+    def face(self, f):
+        """(texture, x0, y0, x1, y1 in texels, the texture's size)."""
+        a, b = {'n': (0, 1), 's': (0, 1), 'e': (2, 1), 'w': (2, 1), 'u': (0, 2), 'd': (0, 2)}[f[0]]
+        w, h = 2 * self.h[a], 2 * self.h[b]
+        if f in self.flat:                                   # the outer edge at the texture's right
+            y = self.seed * 7 % max(1, int(33 - h))
+            return self.flat[f], 32 - w, y, 32, y + h, 32
+        if self.mat == 'body' and f in ('up', 'down'):
+            k, s = self.at
+            x = k * 9 % 48
+            y = (s if f == 'up' else -s - h) % 32
+            return 'pipe', x, y, x + w, y + h, 64
+        row = CUT_ROW if self.mat == 'body' else STRIPS[min(STRIPS, key=lambda v: abs(v - h))]
+        x = self.seed * 11 % max(1, int(65 - w))
+        return 'edge', x, row, x + w, row + h, 64
+
+    def element(self, cell, k=1.0, off=None):
+        o = self.c - 16.0 * np.array(cell) if off is None else self.c * k + off
+        e = rp.box_to_element(rp.Box(o - self.h * k, o + self.h * k, self.mat, skip=self.skip), 0, 0, 0, self.seed)
         x, y, z = (round(v, 3) + 0.0 for v in euler(self.m))
         if x or y or z:
             e['rotation'] = {'origin': [rp.r4(v) for v in o], 'x': x, 'y': y, 'z': z}
-        for f, tone in self.flat.items():
-            if f in e['faces']:
-                e['faces'][f] = {'uv': [7, 7, 8, 8], 'texture': '#' + tone}
+        for f in e['faces']:
+            tex, *uv, size = self.face(f)
+            assert all(-1e-6 <= v <= size + 1e-6 for v in uv), (f, tex, uv)
+            e['faces'][f] = {'uv': [rp.r4(v * 16 / size) for v in uv], 'texture': '#' + tex}
         return e
 
 
-def shell(a, b, deg, turn0, turn1, seed, r_in=R_IN, r_out=R_OUT, wide=9.0, mat='body', shrink=0.0):
+def shell(a, b, deg, turn0, turn1, seed, r_in=R_IN, r_out=R_OUT, wide=9.0, mat='body', shrink=0.0, along=0.0):
     """The 16 bars of a straight stretch from a to b running at deg; turn0/1 = half the turn at each end, None = an open end."""
     d = way(deg)
     u = np.array([d[1], -d[0], 0.0])           # sideways in the bend's plane, towards the inside of a turn to +x
@@ -87,18 +113,18 @@ def shell(a, b, deg, turn0, turn1, seed, r_in=R_IN, r_out=R_OUT, wide=9.0, mat='
         t = np.cross(n, d)
         def past(turn):                         # how far the bar runs on past an end: to the mitre, its far edge covered
             if turn is None:
-                return -0.05 * (k % 2)
+                return -OPEN_STEP * (k % 2)
             q, s = math.tan(math.radians(turn)), math.cos(p)
-            return max(-q * s * r_out, -q * s * r_in) + abs(q) * 0.5 * wide * abs(math.sin(p)) + 0.5 * (q != 0)
+            return max(-q * s * r_out, -q * s * r_in) + abs(q) * 0.5 * wide * abs(math.sin(p)) + (0.5 + STEP * (k % 2)) * (q != 0)
         e0, e1 = past(turn0), past(turn1)
         lo, hi = -e0, ln + e1
         parts = max(1, math.ceil((hi - lo) / 24))
         cuts = [lo + (hi - lo) * i / parts for i in range(parts + 1)]
         for i, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
-            skip = ['east', 'west'] * (mat == 'body') + [f for f, keep in (('north', i == 0 and turn0 is None), ('south', i == parts - 1 and turn1 is None)) if not keep]
+            skip = ['east', 'west'] * (mat == 'body') + [f for f, keep in (('north', i == 0 and turn0 != 0), ('south', i == parts - 1 and turn1 != 0)) if not keep]
             r = (r_in + r_out) / 2 - shrink
             out.append(Bar(a + d * (s0 + s1) / 2 + n * r, np.array([wide / 2, (r_out - r_in) / 2, (s1 - s0) / 2]),
-                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip))
+                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip, at=(k, along + s0)))
     return out
 
 
@@ -109,13 +135,13 @@ def collar(at, deg, seed):
 
 def run(steps, seed, end=None):
     """A bend: steps = [(length, degrees)...] from the bottom opening."""
-    out, p = [], START.copy()
+    out, p, along = [], START.copy(), 0.0
     for i, (ln, deg) in enumerate(steps):
         q = p + way(deg) * ln
         half = lambda j: None if not 0 <= j < len(steps) else (steps[j][1] - deg) / 2
         t0, t1 = half(i - 1), half(i + 1)
-        out += shell(p, q, deg, None if t0 is None else -t0, t1, seed + i, shrink=0.25 * (i % 2))
-        p = q
+        out += shell(p, q, deg, None if t0 is None else -t0, t1, seed + i, shrink=0.25 * (i % 2), along=along)
+        p, along = q, along + ln
     out += collar(START + way(0) * 3.5, 0, seed + 20)
     if end is not False:
         out += collar(p - way(steps[-1][1]) * 3.5, steps[-1][1], seed + 21)
@@ -141,7 +167,7 @@ def slant_tube(p, lo, hi):
     out = []
     for i in range(lo, hi):
         a = p + way(45) * HALF * i
-        out += [(i, b) for b in shell(a, a + way(45) * HALF, 45, 0.0, 0.0, 300 + i % 2)]
+        out += [(i, b) for b in shell(a, a + way(45) * HALF, 45, 0.0, 0.0, 300 + i % 2, along=HALF * (i % 2))]
     return out
 
 
@@ -156,11 +182,17 @@ def way_flat(deg):
     return np.array([math.cos(math.radians(deg)), 0.0, math.sin(math.radians(deg))])
 
 
-def plate(r0, r1, y0, y1, seed, tone='mid', under=False, sides=16):
-    """A round plate or ring lying across the pipe: 16 bars whose outer ends are the 16-gon's sides."""
-    skip = ['north', 'south'] + ['west'] * (r0 == 0) + ['down'] * (not under)
+def plate(r0, r1, y0, y1, seed, tone='mid', faces=('up',), sides=16, inner=False):
+    """A round plate or ring lying across the pipe: bars whose outer ends are the polygon's sides. faces: the broad faces that show."""
+    skip = ['north', 'south'] + ['west'] * (not inner) + [f for f in ('up', 'down') if f not in faces]
     wide = 2 * r1 * math.tan(math.pi / sides)
-    return [spoke(360 / sides * k, r0, r1, y0, y1, wide, seed + k, skip, {'up': tone, 'down': tone}) for k in range(sides)]
+    lies_over = lambda n: r0 < wide / 2 / math.sin(math.pi / sides * n) - 1e-6          # bars n apart overlap
+    levels = next(n for n in range(2, sides // 2 + 1) if sides % n == 0 and not any(lies_over(m) for m in range(n, sides // 2, n)))
+    out = []
+    for k in range(sides):
+        d = STEP * (k % levels)
+        out.append(spoke(360 / sides * k, r0, r1, y0 + d * ('down' in faces), y1 - d * ('up' in faces), wide, seed + k, skip, {f: tone for f in faces}))
+    return out
 
 
 def straight():
@@ -171,17 +203,20 @@ def straight():
 
 
 def fittings():
-    """Drawn as lying on an opening that faces up (cap, grate), or round the pipe's own first cell (seat, support)."""
-    cap = plate(0, 23.5, 0, 8, 600) + plate(0, 15, 8, 12, 620, 'dark') + plate(0, 6, 12, 16, 640, 'light', sides=6)
-    grate = plate(17, 23.5, 0, 5, 660, under=True) + plate(0, 5, 0.5, 4.5, 680, 'dark', under=True)
+    """Drawn as lying on an opening that faces up (cap, grate), or round the pipe's own first cell (seat, support).
+    A cap and a seat are wider than the pipe, so their backs show round it (scripts/sr2/check_missing_faces.py)."""
+    both = ('up', 'down')
+    cap = plate(13, 23.5, 0, 8, 600, faces=both) + plate(5.5, 15, 8, 12, 620, 'dark') + plate(0, 6, 12, 16, 640, 'light', sides=6)
+    cap += plate(0, 18, 1, 6, 650, 'deep', ('down',))                                          # what is seen from inside the pipe
+    grate = plate(17, 23.5, 0, 5, 660, 'mid', both, inner=True) + plate(0, 5, 0.5, 4.5, 680, 'dark', both, sides=8)
     for k in range(4):                                       # SR2's swirl: each blade bends on its way out
-        for deg, r0, r1, z in ((0, 4, 12, 0.0), (22.5, 10.5, 18.5, -4.4)):
-            grate.append(spoke(90 * k + deg, r0, r1, 1, 4, 5, 700 + k, ['north', 'south'][2:], {'up': 'dark', 'down': 'dark', 'north': 'deep', 'south': 'deep'}, z))
-    seat = straight() + plate(21, 34, 0, 5, 720) + plate(21, 29, 5, 9, 740, 'dark')
-    seat += [spoke(45 + 90 * k, 23, 32, 9, 12, 9, 760 + k, ['down'], {'up': 'light'}) for k in range(4)]
-    band = straight() + plate(21, 24.5, 4, 12, 780, under=True)
+        for n, (deg, r0, r1, z) in enumerate(((0, 4, 12, 0.0), (22.5, 10.5, 18.5, -4.4))):
+            grate.append(spoke(90 * k + deg, r0, r1, 1 + STEP * n, 4 - STEP * n, 5, 700 + 2 * k + n, (), {f: 'dark' for f in both}, z))
+    seat = straight() + plate(R_OUT, 34, 0, 5, 720, faces=both) + plate(21, 29, 5, 9, 740, 'dark')
+    seat += [spoke(45 + 90 * k, 23, 32, 9, 12, 9, 760 + k, (), {'up': 'light', 'down': 'dark'}) for k in range(4)]
+    band = straight() + plate(21, 24.5, 4, 12, 780, 'mid', both)
     for z in (-27, 27):
-        band += [spoke(180, 8, 23.9, 4.5, 11.5, 13, 800, (), {'up': 'mid', 'down': 'mid'}, z), spoke(0, -8, -6, 6, 10, 4, 801, ['west'], {'east': 'light'}, z)]
+        band += [spoke(180, 8, 23.9, 4.5, 11.5, 13, 800, (), {f: 'mid' for f in both}, z), spoke(0, -8, -6, 6, 10, 4, 801, ['west'], {'east': 'light'}, z)]
     up, down = (0, 1, 0), (0, -1, 0)
     o = (0, 0, 0)
     return {'end_cap': (cells(cap), [(o, down)]), 'round_grate': (cells(grate), [(o, down)]),
@@ -258,8 +293,8 @@ def bounds(all_bars, cell):
 
 
 def texture_map(bars):
-    tones = sorted({t for b in bars for t in b.flat.values()})
-    return {'particle': rp.TEX_REF, 'pipe': rp.TEX_REF, **{t: f'mcslime:block/labyrinth_brass_flat_{t}' for t in tones}}
+    used = {b.face(f)[0] for b in bars for f in ('north', 'east', 'south', 'west', 'up', 'down') if f not in b.skip}
+    return {'particle': TEX + 'body', **{t: TEX + {'pipe': 'body', 'edge': 'edge'}.get(t, 'brass_' + t) for t in sorted(used)}}
 
 
 def dumps(d, wide=False):
@@ -271,18 +306,7 @@ def item(bars):
     pts = np.concatenate([[b.c + b.m @ (b.h * np.array(s)) for s in itertools.product((-1, 1), repeat=3)] for b in bars])
     lo, hi = pts.min(0), pts.max(0)
     k = 15.0 / max(hi - lo)
-    out = []
-    for b in bars:
-        o = (b.c - (lo + hi) / 2) * k + 8
-        box = rp.Box(o - b.h * k, o + b.h * k, b.mat, skip=b.skip)
-        e = rp.box_to_element(box, 0, 0, 0, b.seed)
-        x, y, z = (round(v, 3) + 0.0 for v in euler(b.m))
-        if x or y or z:
-            e['rotation'] = {'origin': [rp.r4(v) for v in o], 'x': x, 'y': y, 'z': z}
-        for f, tone in b.flat.items():
-            if f in e['faces']:
-                e['faces'][f] = {'uv': [7, 7, 8, 8], 'texture': '#' + tone}
-        out.append(e)
+    out = [b.element(None, k, 8 - (lo + hi) / 2 * k) for b in bars]
     return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': texture_map(bars), 'elements': out}
 
 
@@ -310,8 +334,17 @@ final class LabyrinthPipeKitData {
 """
 
 
-def files():
+def item_kit():
+    """The pieces for the item models: shrunk about ten times, so their open ends are stepped ten times as far."""
+    global OPEN_STEP, STEP
+    OPEN_STEP, STEP = 0.5, 0.15
     kit = build()
+    OPEN_STEP = STEP = 0.05
+    return kit
+
+
+def files():
+    kit, small = build(), item_kit()
     nxt = kit.pop('next')
     out, java = {}, ''
     nums = lambda l: ', '.join(str(int(v)) for v in l)
@@ -329,7 +362,7 @@ def files():
                 var[f'part={n},turn={t}'] = v
         out[f'blockstates/{block}.json'] = dumps({'variants': var})
         out[f'items/{block}.json'] = dumps({'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{block}'}})
-        out[f'models/item/{block}.json'] = dumps(item(bars))
+        out[f'models/item/{block}.json'] = dumps(item([b for l in small[name][0].values() for b in l]))
         java += f"\n    static final Shape {name.upper()} = new Shape(\n            new int[] {{{nums(v for c in cs for v in c)}}},\n" \
                 f"            new int[] {{{nums(v for c in cs for v in bounds(solid, c))}}},\n" \
                 f"            new int[] {{{nums(v for c, d in ports for v in c + d)}}});\n"

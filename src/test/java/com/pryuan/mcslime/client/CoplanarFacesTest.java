@@ -64,7 +64,9 @@ public class CoplanarFacesTest {
             // sky buildings 2026-12-22: the sky bridges' round arches
             "block/labyrinth_bridge_arch/",
             // sky buildings 2026-12-23: the round pipe's bends and fittings, the clay pots and the planter
-            "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/"
+            "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/",
+            // the barred copper gate, the same day
+            "block/labyrinth_copper_gate/"
             // next area: one string per line here
     );
 

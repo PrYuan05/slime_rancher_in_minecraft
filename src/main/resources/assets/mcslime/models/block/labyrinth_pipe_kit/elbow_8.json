@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -17,21 +18,30 @@
     16.3033
    ],
    "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      10.5,
+      9.5,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      13.5,
-      7.0,
-      15.75,
-      10.0
+      10.5,
+      4.9105,
+      12.75,
+      7.9565
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      4.25,
-      4.25,
-      6.5,
-      7.25
+      10.5,
+      0.0435,
+      12.75,
+      3.0895
      ],
      "texture": "#pipe"
     }
@@ -59,21 +69,30 @@
     16.3033
    ],
    "faces": {
+    "south": {
+     "uv": [
+      10.0,
+      10.5,
+      12.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      13.5,
-      7.5,
-      15.75,
-      10.5
+      10.5,
+      7.9565,
+      12.75,
+      11.0024
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      9.75,
-      5.0,
-      12.0,
-      8.0
+      10.5,
+      4.9976,
+      12.75,
+      8.0435
      ],
      "texture": "#pipe"
     }
@@ -93,29 +112,47 @@
    "from": [
     9.9391,
     -0.9391,
-    -4.9738
+    -5.0238
    ],
    "to": [
     18.9391,
     4.0609,
-    16.9425
+    16.9925
    ],
    "faces": {
+    "north": {
+     "uv": [
+      7.0,
+      10.5,
+      9.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      7.0,
+      10.5,
+      9.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      10.0,
-      1.25,
-      12.25,
-      6.75
+      0.75,
+      5.2045,
+      3.0,
+      10.7085
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      10.5,
-      4.0,
-      12.75,
-      9.5
+      0.75,
+      5.2915,
+      3.0,
+      10.7955
      ],
      "texture": "#pipe"
     }

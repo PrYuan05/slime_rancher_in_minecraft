@@ -1185,5 +1185,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_COPPER_BAND_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_slab",
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
 
+    /** SR2's barred copper gate, 4 x 4: sinks into the floor when a switch near it is pressed (user 2026-12-23). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGateBlock> LABYRINTH_COPPER_GATE = BLOCKS.registerBlock("labyrinth_copper_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthCopperGateBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

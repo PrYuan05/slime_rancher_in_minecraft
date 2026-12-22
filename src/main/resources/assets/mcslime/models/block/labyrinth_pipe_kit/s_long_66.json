@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -17,21 +18,30 @@
     13.6876
    ],
    "faces": {
+    "south": {
+     "uv": [
+      10.0,
+      10.5,
+      12.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      1.5,
-      4.25,
-      3.75,
-      8.25
+      4.5,
+      1.4105,
+      6.75,
+      5.4484
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      9.0,
-      5.75,
-      11.25,
-      9.75
+      4.5,
+      2.5516,
+      6.75,
+      6.5895
      ],
      "texture": "#pipe"
     }

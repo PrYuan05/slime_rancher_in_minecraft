@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** The round pipe's bends and fittings, the clay pots and the planter, put down by hand (sky buildings, 2026-12-23). */
 final class PipeKitGameTests {
@@ -36,7 +37,7 @@ final class PipeKitGameTests {
     private record Piece(Block block, int cells) {}
 
     private static List<Piece> all() {
-        return List.of(new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW.get(), 32), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_LONG.get(), 66),
+        return List.of(new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW.get(), 28), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_LONG.get(), 70),
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_SHORT.get(), 60), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get(), 19),
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get(), 12), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_END_CAP.get(), 9),
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE.get(), 9), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT.get(), 8),
@@ -62,11 +63,13 @@ final class PipeKitGameTests {
     }
 
     /** As a player does it: the block that is clicked has the first say, then the item. */
-    private static boolean use(GameTestHelper helper, ItemStack stack, BlockPos on, Direction face, Direction look) {
+    private static boolean use(GameTestHelper helper, ItemStack stack, BlockPos on, Direction face, Direction look, float pitch) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Vec3 at = Vec3.atCenterOf(on).relative(look.getOpposite(), 6);
         player.setPos(at.x, at.y - 1.62, at.z);
         player.setYRot(look.toYRot());
+        player.setXRot(pitch);
+        player.setYHeadRot(look.toYRot());   // the way a player looks is read from the head
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(on).relative(face, 0.5), face, on, false);
         if (!helper.getLevel().getBlockState(on).useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
@@ -76,7 +79,7 @@ final class PipeKitGameTests {
     }
 
     private static boolean use(GameTestHelper helper, Block block, BlockPos on, Direction face, Direction look) {
-        return use(helper, new ItemStack(block), on, face, look);
+        return use(helper, new ItemStack(block), on, face, look, -10);   // a little up: level, which way is next nearest is chance
     }
 
     /** An open end: a cell of it, the way it faces, its middle. */
@@ -147,6 +150,11 @@ final class PipeKitGameTests {
                 use(helper, elbow, c.below(), Direction.UP, look);
                 End end = free(level, c, elbow);
                 if (end == null || end.face != look) { helper.fail(what + ": the bend should open to " + look + ", got " + end); return; }
+                if (piece.block == McSlimeBlocks.LABYRINTH_PIPE_MED_S_LONG.get()
+                        && (use(helper, new ItemStack(piece.block), end.cell, end.face, look, 10) || !found(level, c, piece.block).isEmpty())) {
+                    helper.fail(what + ": leaning down into the floor it should not go in at all");
+                    return;
+                }
                 boolean used = use(helper, piece.block, end.cell, end.face, look);
                 int n = found(level, c, piece.block).size();
                 if (!used || n != piece.cells || !opensOn(level, c, piece.block, end.mid.relative(end.face), end.face.getOpposite())) {
@@ -172,6 +180,31 @@ final class PipeKitGameTests {
                     return;
                 }
             }
+        }
+        // whichever cell of the first length is used, the second goes on the same, and whichever cell is broken a whole length goes
+        Set<BlockPos> same = null;
+        for (int i = 0; i < 12; i++) {
+            String what = "the second slanted length, cell " + i + " used";
+            arena(level, c);
+            use(helper, bend, c.below(), Direction.UP, Direction.NORTH);
+            use(helper, slant, found(level, c, bend).keySet().stream().max(BlockPos::compareTo).orElse(c), Direction.UP, Direction.NORTH);
+            List<BlockPos> first = found(level, c, slant).keySet().stream().sorted().toList();
+            if (first.size() != 12) { helper.fail(what + ": " + first.size() + " cells in the first length"); return; }
+            BlockPos on = first.get(i);
+            Direction open = Stream.of(Direction.UP, Direction.NORTH, Direction.EAST, Direction.WEST).filter(d -> level.getBlockState(on.relative(d)).isAir()).findFirst().orElse(null);
+            if (open == null) { helper.fail(what + ": no open face to use it on"); return; }
+            boolean used = use(helper, slant, on, open, Direction.NORTH);
+            Map<BlockPos, BlockState> is = found(level, c, slant);
+            if (same == null) same = is.keySet();
+            if (!used || is.size() != 24 || !is.keySet().equals(same) || found(level, c, bend).size() != 19) {
+                helper.fail(what + ": used " + used + ", " + is.size() + " slanted cells, the same as from cell 0: " + is.keySet().equals(same));
+                return;
+            }
+            BlockPos hit = is.keySet().stream().sorted().toList().get(2 * i + i % 2);
+            slant.playerWillDestroy(level, hit, is.get(hit), helper.makeMockPlayer(GameType.CREATIVE));
+            level.removeBlock(hit, false);
+            int left = found(level, c, slant).size();
+            if (left != 12) { helper.fail(what + ": breaking one length should leave 12 cells, not " + left); return; }
         }
         arena(level, c);
         helper.succeed();

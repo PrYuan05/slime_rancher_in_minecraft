@@ -263,5 +263,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get()
             ));
 
+    /** The barred copper gate's first cell: when it began to sink (LabyrinthCopperGateRenderer draws it on its way). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity>> LABYRINTH_COPPER_GATE =
+            BLOCK_ENTITIES.register("labyrinth_copper_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

@@ -289,6 +289,12 @@ public abstract class LabyrinthPipeKitBlock extends Block {
         return new Vec3i(LabyrinthPipeKitData.SLANT_NEXT[3 * part], LabyrinthPipeKitData.SLANT_NEXT[3 * part + 1], LabyrinthPipeKitData.SLANT_NEXT[3 * part + 2]);
     }
 
+    /** Where a row of a slanted run has a cell, at {@code at} or one step from it: after a bend half the rows begin a step sooner. */
+    private static BlockPos inRow(BlockGetter level, BlockPos at, Vec3i step, BlockState row) {
+        for (int i : new int[] {0, -1, 1}) if (level.getBlockState(at.offset(step.multiply(i))).equals(row)) return at.offset(step.multiply(i));
+        return at;
+    }
+
     /** One more length of a slanted run: each row of cells goes one further than it has got. */
     private static @Nullable Plan nextSlant(BlockPlaceContext ctx, BlockState there, BlockPos at) {
         LabyrinthPipeKitBlock from = (LabyrinthPipeKitBlock) there.getBlock();
@@ -297,7 +303,8 @@ public abstract class LabyrinthPipeKitBlock extends Block {
         BlockPos origin = from.originOf(there, at);
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         for (int p = 0; p < Kind.SLANT.shape.parts(); p++) {
-            BlockPos q = origin.offset(turned(turn, from.kind() == Kind.SLANT ? Kind.SLANT.cell(p) : next(p)));
+            BlockPos q = from.kind() == Kind.SLANT ? inRow(ctx.getLevel(), origin.offset(turned(turn, Kind.SLANT.cell(p))), step, slantState(p, turn))
+                    : origin.offset(turned(turn, next(p)));
             for (int i = 0; i < 256 && ctx.getLevel().getBlockState(q).getBlock() instanceof Slant; i++) q = q.offset(step);
             out.put(q, slantState(p, turn));
         }
@@ -415,7 +422,8 @@ public abstract class LabyrinthPipeKitBlock extends Block {
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         List<BlockPos> rest = new ArrayList<>();
         cellsAt(originOf(state, pos), state.getValue(TURN)).forEach((p, s) -> {
-            if (level.getBlockState(p).equals(s)) rest.add(p);
+            BlockPos q = kind() == Kind.SLANT ? inRow(level, p, turned(state.getValue(TURN), SLANTED), s) : p;
+            if (level.getBlockState(q).equals(s)) rest.add(q);
         });
         HandPlacement.breakRest(level, pos, rest);
         return super.playerWillDestroy(level, pos, state, player);

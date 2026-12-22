@@ -427,6 +427,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_GEYSER.get(),
                 com.pryuan.mcslime.client.render.LabyrinthGeyserRenderer::new
         );
+        // the barred copper gate on its way into the floor (sky buildings, 2026-12-23)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
+        );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get(),

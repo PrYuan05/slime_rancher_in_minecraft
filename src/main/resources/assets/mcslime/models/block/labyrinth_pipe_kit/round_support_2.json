@@ -1,9 +1,10 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe",
-  "mid": "mcslime:block/labyrinth_brass_flat_mid"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "mid": "mcslime:block/labyrinth_pipe_kit_brass_mid",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -20,37 +21,37 @@
    "faces": {
     "north": {
      "uv": [
-      1.75,
-      7.75,
-      4.0,
-      9.0
+      9.5,
+      10.5,
+      11.75,
+      11.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "south": {
      "uv": [
+      9.5,
+      10.5,
       11.75,
-      6.25,
-      14.0,
-      7.5
+      11.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      9.25,
-      4.5,
-      11.5,
-      8.5
+      1.5,
+      0.0,
+      3.75,
+      4.0
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      11.5,
-      6.75,
-      13.75,
-      10.75
+      1.5,
+      4.0,
+      3.75,
+      8.0
      ],
      "texture": "#pipe"
     }
@@ -69,48 +70,39 @@
   {
    "from": [
     13.544,
-    4.0,
+    4.05,
     8.1449
    ],
    "to": [
     17.044,
-    12.0,
+    11.95,
     17.8916
    ],
    "faces": {
     "east": {
      "uv": [
-      1.5,
-      14.0,
-      4.0,
-      16.0
+      0.0,
+      7.75,
+      2.4367,
+      9.725
      ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      4.0,
-      12.5,
-      6.5,
-      14.5
-     ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      10.5,
+      16.0,
+      15.3734
      ],
      "texture": "#mid"
     },
     "down": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      10.5,
+      16.0,
+      15.3734
      ],
      "texture": "#mid"
     }
@@ -140,37 +132,28 @@
    "faces": {
     "east": {
      "uv": [
-      13.25,
-      13.5,
-      15.75,
-      15.5
+      2.75,
+      7.75,
+      5.1867,
+      9.75
      ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      3.25,
-      14.0,
-      5.75,
-      16.0
-     ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      2.5,
+      16.0,
+      7.3734
      ],
      "texture": "#mid"
     },
     "down": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      2.5,
+      16.0,
+      7.3734
      ],
      "texture": "#mid"
     }
@@ -189,48 +172,39 @@
   {
    "from": [
     1.2317,
-    4.0,
+    4.05,
     -4.1673
    ],
    "to": [
     4.7317,
-    12.0,
+    11.95,
     5.5794
    ],
    "faces": {
     "east": {
      "uv": [
-      4.5,
-      12.0,
-      7.0,
-      14.0
+      5.5,
+      7.75,
+      7.9367,
+      9.725
      ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      8.75,
-      12.5,
-      11.25,
-      14.5
-     ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      6.0,
+      16.0,
+      10.8734
      ],
      "texture": "#mid"
     },
     "down": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      14.25,
+      6.0,
+      16.0,
+      10.8734
      ],
      "texture": "#mid"
     }
@@ -260,55 +234,55 @@
    "faces": {
     "north": {
      "uv": [
-      11.5,
-      14.25,
-      15.5,
-      16.0
+      7.25,
+      5.25,
+      11.225,
+      7.0
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
-      6.5,
-      11.75,
-      9.75,
-      13.5
+      3.0,
+      5.25,
+      6.25,
+      7.0
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "south": {
      "uv": [
-      3.5,
-      11.75,
-      7.5,
-      13.5
+      7.25,
+      5.25,
+      11.225,
+      7.0
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
-      6.5,
-      14.0,
-      9.75,
-      15.75
+      3.0,
+      5.25,
+      6.25,
+      7.0
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      8.05,
+      0.0,
+      16.0,
+      6.5
      ],
      "texture": "#mid"
     },
     "down": {
      "uv": [
-      7,
-      7,
-      8,
-      8
+      8.05,
+      0.0,
+      16.0,
+      6.5
      ],
      "texture": "#mid"
     }

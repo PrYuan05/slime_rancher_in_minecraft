@@ -10147,6 +10147,40 @@ public final class StageCaptureHelper {
         return true;
     }
 
+    /**
+     * A portal switch pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
+     * switch in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
+     * every quarter of the way (_t17, _t34, _t51) and the shot itself once they are down.
+     */
+    private static void tickBldPress(Minecraft mc, IntegratedServer server, String name, int local) {
+        String env = System.getenv("MCSLIME_BLD_PRESS");
+        if (env == null || local < 262) return;
+        for (String one : env.split(";")) {
+            String[] a = one.trim().split("\\s+");
+            if (!name.endsWith("_" + a[0])) continue;
+            BlockPos at = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+            if (local == 307 || local == 324 || local == 341) grab(mc, name + "_t" + (local - 290) + ".png");
+            if (local == 262 || local == 290) server.execute(() -> {
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                if (lv == null) return;
+                if (local == 290) {
+                    com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
+                    return;
+                }
+                int r = com.pryuan.mcslime.block.LabyrinthCopperGateBlock.REACH, n = 0;
+                for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -r, -r), at.offset(r, r, r))) {
+                    var st = lv.getBlockState(p);
+                    if (p.equals(at)) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
+                    if (!(st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthCopperGateBlock)) continue;
+                    lv.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthCopperGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
+                    n++;
+                }
+                McSlimeMod.LOGGER.info("[SR2BLD] {}: {} cells shut again, the switch is {}", name, n, lv.getBlockState(at));
+            });
+        }
+    }
+
     private static int walkAt, walkSince, walkEnd;
 
     /**
@@ -10308,6 +10342,7 @@ public final class StageCaptureHelper {
             if (zl != null) ZONE_PREP.get(names[i]).accept(zl);
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        if (l1) tickBldPress(mc, server, name, local);
         // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
         if (local == 330 && name.contains("lamp_bloom")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);

@@ -1914,6 +1914,7 @@
   "block.mcslime.labyrinth_planter": "Stone Planter",
   "block.mcslime.labyrinth_geyser_small": "Small Labyrinth Geyser",
   "block.mcslime.labyrinth_sky_copper_band_slab": "Sky Copper Band Slab",
+  "block.mcslime.labyrinth_copper_gate": "Labyrinth Copper Gate",
   "message.mcslime.plort_statue_scale": "Statue size: %sx",
   "message.mcslime.plort_statue_scale_fixed": "This statue's size is fixed"
 }

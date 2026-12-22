@@ -1,45 +1,55 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
    "from": [
-    1.3301,
-    -2.1166,
-    1.6409
+    1.3065,
+    -2.1402,
+    1.6242
    ],
    "to": [
-    10.3301,
-    2.8834,
-    18.3904
+    10.3065,
+    2.8598,
+    18.4071
    ],
    "faces": {
+    "north": {
+     "uv": [
+      3.0,
+      10.5,
+      5.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      2.5,
-      6.25,
-      4.75,
-      10.5
+      11.25,
+      5.8251,
+      13.5,
+      10.0208
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      11.75,
-      0.0,
-      14.0,
-      4.25
+      11.25,
+      5.9792,
+      13.5,
+      10.1749
      ],
      "texture": "#pipe"
     }
    },
    "rotation": {
     "origin": [
-     5.8301,
-     0.3834,
+     5.8065,
+     0.3598,
      10.0157
     ],
     "x": 90.0,
@@ -59,21 +69,30 @@
     14.1524
    ],
    "faces": {
+    "north": {
+     "uv": [
+      2.75,
+      10.5,
+      5.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      12.0,
-      2.25,
-      14.25,
-      6.5
+      1.5,
+      5.5312,
+      3.75,
+      9.7131
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      9.0,
-      2.25,
-      11.25,
-      6.5
+      1.5,
+      6.2869,
+      3.75,
+      10.4688
      ],
      "texture": "#pipe"
     }
@@ -103,19 +122,19 @@
    "faces": {
     "up": {
      "uv": [
-      4.5,
-      5.5,
-      6.75,
-      9.75
+      1.5,
+      1.7131,
+      3.75,
+      5.8951
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      11.0,
-      6.5,
-      13.25,
-      10.75
+      1.5,
+      2.1049,
+      3.75,
+      6.2869
      ],
      "texture": "#pipe"
     }

@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -17,21 +18,30 @@
     17.7591
    ],
    "faces": {
+    "north": {
+     "uv": [
+      11.0,
+      10.5,
+      13.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      6.25,
-      6.5,
-      8.5,
-      10.25
+      10.5,
+      4.2964,
+      12.75,
+      7.9819
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      6.25,
-      3.25,
-      8.5,
-      7.0
+      10.5,
+      0.0181,
+      12.75,
+      3.7036
      ],
      "texture": "#pipe"
     }
@@ -59,21 +69,30 @@
     17.7591
    ],
    "faces": {
+    "south": {
+     "uv": [
+      13.75,
+      10.5,
+      16.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      0.0,
-      3.75,
-      2.25,
-      7.5
+      10.5,
+      7.9819,
+      12.75,
+      11.6673
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      7.25,
-      0.0,
-      9.5,
-      3.75
+      10.5,
+      4.3327,
+      12.75,
+      8.0181
      ],
      "texture": "#pipe"
     }
@@ -91,39 +110,48 @@
   },
   {
    "from": [
-    9.6389,
-    10.2615,
-    -1.8011
+    9.6485,
+    10.2846,
+    -1.8261
    ],
    "to": [
-    18.6389,
-    15.2615,
-    14.2318
+    18.6485,
+    15.2846,
+    14.2568
    ],
    "faces": {
+    "south": {
+     "uv": [
+      13.5,
+      10.5,
+      15.75,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      9.75,
-      2.75,
-      12.0,
-      6.75
+      0.75,
+      7.9819,
+      3.0,
+      12.0026
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      6.25,
-      0.5,
-      8.5,
-      4.5
+      0.75,
+      3.9974,
+      3.0,
+      8.0181
      ],
      "texture": "#pipe"
     }
    },
    "rotation": {
     "origin": [
-     14.1389,
-     12.7615,
+     14.1485,
+     12.7846,
      6.2153
     ],
     "x": -90.0,

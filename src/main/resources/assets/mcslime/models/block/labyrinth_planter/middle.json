@@ -2,7 +2,7 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_sky_smooth",
   "stone": "mcslime:block/labyrinth_sky_smooth",
-  "rim": "mcslime:block/labyrinth_sky_copper_band_top",
+  "rim": "mcslime:block/labyrinth_planter_rim",
   "soil": "mcslime:block/dream_soil"
  },
  "elements": [

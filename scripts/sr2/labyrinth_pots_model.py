@@ -22,8 +22,8 @@ _s = importlib.util.spec_from_file_location('kit', os.path.join(ROOT, 'scripts',
 kit = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(kit)
 
-CLAY, SOIL = 'minecraft:block/terracotta', 'mcslime:block/dream_soil'
-STONE, RIM = 'mcslime:block/labyrinth_sky_smooth', 'mcslime:block/labyrinth_sky_copper_band_top'
+CLAY, SOIL = 'mcslime:block/labyrinth_pot_clay', 'mcslime:block/dream_soil'
+STONE, RIM = 'mcslime:block/labyrinth_sky_smooth', 'mcslime:block/labyrinth_planter_rim'
 PLANTS = {'blue': 'mcslime:block/ss_blue_tuft', 'pink': 'mcslime:block/ss_pink_tuft', 'dream': 'mcslime:block/dream_tuft'}
 # (radius, height) of the outside from the foot up, in px; the last band is the lip
 POTS = {'low': [(3.5, 0), (6.8, 4), (7.5, 7), (5.2, 10), (5.6, 12)],
@@ -35,10 +35,13 @@ r3 = lambda v: round(float(v), 3) + 0.0
 
 
 def staves(profile):
-    """Per band 16 tilted slabs: (middle, half sizes, axes, faces drawn, column, band)."""
+    """Per band 16 tilted slabs: (middle, half sizes, axes, faces drawn, column, how far down from the lip it begins)."""
     out = []
+    down = [sum(math.hypot(r1 - r0, y1 - y0) for (r0, y0), (r1, y1) in list(zip(profile, profile[1:]))[i:]) for i in range(1, len(profile))]
     for i, ((r0, y0), (r1, y1)) in enumerate(zip(profile, profile[1:])):
         ln, last = math.hypot(r1 - r0, y1 - y0), i == len(profile) - 2
+        if last:                                                # the lip stands out a little, over the corners of the neck's staves
+            r0, r1 = r0 + 0.35, r1 + 0.35
         for k in range(16):
             a = math.pi / 8 * k
             o = np.array([math.cos(a), 0, math.sin(a)])
@@ -49,16 +52,18 @@ def staves(profile):
             m = np.stack([np.cross(up, n), up, n], 1)
             c = np.array([8.0, 0, 8.0]) + o * (r0 + r1) / 2 + np.array([0, (y0 + y1) / 2, 0]) - n * THICK / 2
             wide = 2 * max(r0, r1) * T16
-            faces = ['south'] + ['north'] * (i >= len(profile) - 3) + ['up'] * last + ['down'] * (i == 0)
-            out.append((c, np.array([wide / 2, ln / 2 + (0 if last else 0.15), THICK / 2]), m, faces, k, i))
+            faces = ['south'] + ['north'] * (i >= len(profile) - 3) + ['up'] * (i >= len(profile) - 3) + ['down'] * (i == 0 or last)
+            out.append((c, np.array([wide / 2, ln / 2 + (0 if last else 0.15), THICK / 2]), m, faces, k, max(0.0, down[i] - (0 if last else 0.15))))
     return out
 
 
 def stave_element(s):
-    c, h, m, faces, k, i = s
+    c, h, m, faces, k, v = s
     w, t = 2 * h[0], 2 * h[1]
-    u, v = min((k * 3) % 13, 16 - w), min((i * 5) % 11, 16 - t)
-    uv = {'south': [u, v, u + w, v + t], 'north': [u, v, u + w, v + t], 'up': [u, v, u + w, v + THICK], 'down': [u, v, u + w, v + THICK]}
+    a = 3 * (15 - k) + 1.5                                      # 3 texels a stave, so the clay's rings run on round the pot
+    u0, u1 = max(0.0, a - w / 2), max(0.0, a - w / 2) + w
+    px = {'south': [u0, v, u1, v + t], 'north': [u1, v, u0, v + t], 'up': [u0, 0, u1, THICK], 'down': [u0, 28, u1, 28 + THICK]}
+    uv = {f: [q / 4 for q in r] for f, r in px.items()}         # the texture is 64 across
     e = {'from': [r3(x) for x in c - h], 'to': [r3(x) for x in c + h]}
     x, y, z = (r3(d) for d in kit.euler(m))
     if x or y or z:

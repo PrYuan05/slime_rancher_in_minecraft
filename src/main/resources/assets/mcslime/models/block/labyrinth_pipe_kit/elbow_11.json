@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -19,28 +20,37 @@
    "faces": {
     "north": {
      "uv": [
+      4.75,
       10.5,
-      9.0,
-      12.75,
-      10.25
+      7.0,
+      11.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      4.75,
+      10.5,
+      7.0,
+      11.75
+     ],
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      6.0,
       7.5,
-      8.25,
-      9.25
+      0.0,
+      9.75,
+      1.6746
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      6.0,
-      7.25,
-      8.25,
-      9.0
+      7.5,
+      6.3254,
+      9.75,
+      8.0
      ],
      "texture": "#pipe"
     }
@@ -60,29 +70,47 @@
    "from": [
     -2.6493,
     9.9882,
-    -1.7741
+    -1.8241
    ],
    "to": [
     6.3507,
     14.9882,
-    14.2047
+    14.2547
    ],
    "faces": {
+    "north": {
+     "uv": [
+      5.75,
+      10.5,
+      8.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      5.75,
+      10.5,
+      8.0,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      5.0,
-      1.5,
-      7.25,
-      5.5
+      5.25,
+      1.9684,
+      7.5,
+      5.9881
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      10.75,
-      5.5,
-      13.0,
-      9.5
+      5.25,
+      2.0119,
+      7.5,
+      6.0316
      ],
      "texture": "#pipe"
     }
@@ -110,21 +138,39 @@
     17.0865
    ],
    "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      10.5,
+      7.75,
+      11.75
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      10.5,
+      7.75,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      12.5,
-      6.75,
-      14.75,
-      10.0
+      7.5,
+      2.3037,
+      9.75,
+      5.6528
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      0.25,
-      2.25,
-      2.5,
-      5.5
+      7.5,
+      2.3472,
+      9.75,
+      5.6963
      ],
      "texture": "#pipe"
     }
@@ -154,57 +200,57 @@
    "faces": {
     "north": {
      "uv": [
-      3.5,
-      12.25,
-      6.0,
-      13.0
+      5.5,
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
-      4.75,
-      14.5,
-      6.0,
-      15.25
+      3.0,
+      0.0,
+      4.225,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "south": {
      "uv": [
-      3.5,
-      12.75,
-      6.0,
-      13.5
+      5.5,
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
-      6.0,
-      11.0,
-      7.25,
-      11.75
+      3.0,
+      0.0,
+      4.225,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      12.0,
-      12.5,
-      14.5,
-      13.75
+      5.5,
+      3.25,
+      8.0,
+      4.475
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "down": {
      "uv": [
-      2.75,
-      11.25,
-      5.25,
-      12.5
+      5.5,
+      3.25,
+      8.0,
+      4.475
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     }
    },
    "rotation": {
@@ -232,57 +278,57 @@
    "faces": {
     "north": {
      "uv": [
-      3.5,
-      12.25,
-      6.0,
-      13.0
+      5.5,
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
-      13.0,
-      13.0,
-      14.25,
-      13.75
+      1.75,
+      0.0,
+      3.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "south": {
      "uv": [
-      4.0,
-      14.25,
-      6.5,
-      15.0
+      5.5,
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
-      13.25,
-      14.25,
-      14.5,
-      15.0
+      1.75,
+      0.0,
+      3.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      10.5,
-      14.25,
-      13.0,
-      15.5
+      5.5,
+      3.25,
+      8.0,
+      4.5
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "down": {
      "uv": [
-      12.75,
-      13.0,
-      15.25,
-      14.25
+      5.5,
+      3.25,
+      8.0,
+      4.5
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     }
    },
    "rotation": {
@@ -310,57 +356,57 @@
    "faces": {
     "north": {
      "uv": [
-      3.0,
-      11.75,
       5.5,
-      12.5
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
-      6.5,
-      13.25,
-      7.75,
-      14.0
+      0.5,
+      0.0,
+      1.725,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "south": {
      "uv": [
-      1.0,
-      14.5,
-      3.5,
-      15.25
+      5.5,
+      0.0,
+      8.0,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
-      5.0,
-      14.5,
-      6.25,
-      15.25
+      0.5,
+      0.0,
+      1.725,
+      0.75
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
-      4.75,
-      13.0,
-      7.25,
-      14.25
+      5.5,
+      3.25,
+      8.0,
+      4.475
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     },
     "down": {
      "uv": [
-      9.25,
-      11.0,
-      11.75,
-      12.25
+      5.5,
+      3.25,
+      8.0,
+      4.475
      ],
-     "texture": "#pipe"
+     "texture": "#edge"
     }
    },
    "rotation": {

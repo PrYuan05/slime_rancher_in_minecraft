@@ -1,8 +1,9 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_round_pipe",
-  "pipe": "mcslime:block/labyrinth_round_pipe"
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
  },
  "elements": [
   {
@@ -19,19 +20,19 @@
    "faces": {
     "up": {
      "uv": [
-      13.75,
-      1.75,
-      16.0,
-      6.0
+      4.5,
+      3.0845,
+      6.75,
+      7.2664
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      8.25,
-      3.0,
-      10.5,
-      7.25
+      4.5,
+      0.7336,
+      6.75,
+      4.9155
      ],
      "texture": "#pipe"
     }
@@ -59,21 +60,30 @@
     14.1524
    ],
    "faces": {
+    "south": {
+     "uv": [
+      9.25,
+      10.5,
+      11.5,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      10.25,
-      5.25,
-      12.5,
-      9.5
+      4.5,
+      7.2664,
+      6.75,
+      11.4484
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      8.0,
-      2.0,
-      10.25,
-      6.25
+      4.5,
+      4.5516,
+      6.75,
+      8.7336
      ],
      "texture": "#pipe"
     }
@@ -91,39 +101,48 @@
   },
   {
    "from": [
-    5.6699,
-    13.1166,
-    1.6409
+    5.6935,
+    13.1402,
+    1.6242
    ],
    "to": [
-    14.6699,
-    18.1166,
-    18.3904
+    14.6935,
+    18.1402,
+    18.4071
    ],
    "faces": {
+    "south": {
+     "uv": [
+      9.0,
+      10.5,
+      11.25,
+      11.75
+     ],
+     "texture": "#edge"
+    },
     "up": {
      "uv": [
-      12.75,
-      1.75,
-      15.0,
-      6.0
+      6.75,
+      6.9587,
+      9.0,
+      11.1544
      ],
      "texture": "#pipe"
     },
     "down": {
      "uv": [
-      8.5,
-      5.0,
-      10.75,
-      9.25
+      6.75,
+      4.8456,
+      9.0,
+      9.0413
      ],
      "texture": "#pipe"
     }
    },
    "rotation": {
     "origin": [
-     10.1699,
-     15.6166,
+     10.1935,
+     15.6402,
      10.0157
     ],
     "x": 90.0,
