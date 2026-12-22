@@ -278,7 +278,7 @@ public abstract class LabyrinthPipeKitBlock extends Block {
     }
 
     private static Slant slant() {
-        return (Slant) McSlimeBlocks.LABYRINTH_PIPE_SLANT.get();
+        return (Slant) McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get();
     }
 
     private static BlockState slantState(int part, int turn) {

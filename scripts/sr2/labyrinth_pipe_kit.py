@@ -4,10 +4,10 @@ Shapes from SR2's labyPipe90_01, labyPipeS_01, labyPipeSupport_01, labyPipeDecoC
 labyPipeGrate_01, sized for the sky buildings at 0.7. Every piece ends in the straight pipe's own 3 x 3 opening, centred on
 its middle cell, so any two of them join. Round parts are 16-gons of bars, each bend a run of 22.5 degree turns.
 
-  labyrinth_pipe_elbow     90 degrees, 4 x 4 x 3 cells
-  labyrinth_pipe_s_long    4 cells sideways in 9; labyrinth_pipe_s_short 3 in 7
-  labyrinth_pipe_elbow45   from a straight pipe into a slanted one
-  labyrinth_pipe_slant     the slanted straight, repeating every cell of (1, 1)
+  labyrinth_pipe_med_elbow     90 degrees, 4 x 4 x 3 cells
+  labyrinth_pipe_med_s_long    4 cells sideways in 9; labyrinth_pipe_med_s_short 3 in 7
+  labyrinth_pipe_med_elbow45   from a straight pipe into a slanted one
+  labyrinth_pipe_med_slant     the slanted straight, repeating every cell of (1, 1)
 
 A piece is drawn standing: it enters at the bottom through the cells round (0, 0, 0) and leans to +x. Each bar belongs to the
 cell its middle is in. PART is that cell, TURN one of the block state's 24 quarter turns (x, then y, then z).
@@ -316,7 +316,7 @@ def files():
     out, java = {}, ''
     nums = lambda l: ', '.join(str(int(v)) for v in l)
     for name, (cs, ports) in kit.items():
-        block = 'labyrinth_pipe_' + name
+        block = 'labyrinth_pipe_med_' + name
         bars = [b for l in cs.values() for b in l]
         solid = bars if name != 'slant' else [b for i, b in slant_tube(START + way(0) * 16, -8, 14)]
         for n, l in enumerate(cs.items()):

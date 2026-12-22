@@ -1140,23 +1140,23 @@ public final class McSlimeBlocks {
                     .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     // --- sky buildings 2026-12-23: the bends and fittings of the 3-wide round pipe, small clay pots and the planter that joins up
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_elbow",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_med_elbow",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Elbow(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_S_LONG = BLOCKS.registerBlock("labyrinth_pipe_s_long",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_S_LONG = BLOCKS.registerBlock("labyrinth_pipe_med_s_long",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.SLong(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_S_SHORT = BLOCKS.registerBlock("labyrinth_pipe_s_short",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_S_SHORT = BLOCKS.registerBlock("labyrinth_pipe_med_s_short",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.SShort(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_ELBOW45 = BLOCKS.registerBlock("labyrinth_pipe_elbow45",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ELBOW45 = BLOCKS.registerBlock("labyrinth_pipe_med_elbow45",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Elbow45(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_SLANT = BLOCKS.registerBlock("labyrinth_pipe_slant",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_SLANT = BLOCKS.registerBlock("labyrinth_pipe_med_slant",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Slant(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_END_CAP = BLOCKS.registerBlock("labyrinth_pipe_end_cap",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_END_CAP = BLOCKS.registerBlock("labyrinth_pipe_med_end_cap",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.EndCap(pipeKit(p, MapColor.COLOR_ORANGE)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_ROUND_GRATE = BLOCKS.registerBlock("labyrinth_pipe_round_grate",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_GRATE = BLOCKS.registerBlock("labyrinth_pipe_med_round_grate",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundGrate(pipeKit(p, MapColor.COLOR_ORANGE)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_WALL_SEAT = BLOCKS.registerBlock("labyrinth_pipe_wall_seat",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_WALL_SEAT = BLOCKS.registerBlock("labyrinth_pipe_med_wall_seat",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.WallSeat(pipeKit(p, MapColor.COLOR_GRAY)));
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_ROUND_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_round_support",
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_med_round_support",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundSupport(pipeKit(p, MapColor.COLOR_GRAY)));
 
     private static net.minecraft.world.level.block.state.BlockBehaviour.Properties pipeKit(net.minecraft.world.level.block.state.BlockBehaviour.Properties p, MapColor color) {

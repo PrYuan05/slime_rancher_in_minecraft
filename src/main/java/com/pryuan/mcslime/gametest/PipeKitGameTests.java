@@ -34,11 +34,11 @@ final class PipeKitGameTests {
     private record Piece(Block block, int cells) {}
 
     private static List<Piece> all() {
-        return List.of(new Piece(McSlimeBlocks.LABYRINTH_PIPE_ELBOW.get(), 32), new Piece(McSlimeBlocks.LABYRINTH_PIPE_S_LONG.get(), 66),
-                new Piece(McSlimeBlocks.LABYRINTH_PIPE_S_SHORT.get(), 60), new Piece(McSlimeBlocks.LABYRINTH_PIPE_ELBOW45.get(), 19),
-                new Piece(McSlimeBlocks.LABYRINTH_PIPE_SLANT.get(), 12), new Piece(McSlimeBlocks.LABYRINTH_PIPE_END_CAP.get(), 9),
-                new Piece(McSlimeBlocks.LABYRINTH_PIPE_ROUND_GRATE.get(), 9), new Piece(McSlimeBlocks.LABYRINTH_PIPE_WALL_SEAT.get(), 8),
-                new Piece(McSlimeBlocks.LABYRINTH_PIPE_ROUND_SUPPORT.get(), 8));
+        return List.of(new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW.get(), 32), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_LONG.get(), 66),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_SHORT.get(), 60), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get(), 19),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get(), 12), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_END_CAP.get(), 9),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE.get(), 9), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT.get(), 8),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT.get(), 8));
     }
 
     private static void arena(ServerLevel level, BlockPos c) {
@@ -135,8 +135,8 @@ final class PipeKitGameTests {
     static void joins(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 84, 0));
-        Block elbow = McSlimeBlocks.LABYRINTH_PIPE_ELBOW.get(), med = McSlimeBlocks.LABYRINTH_PIPE_MED.get(),
-                bend = McSlimeBlocks.LABYRINTH_PIPE_ELBOW45.get(), slant = McSlimeBlocks.LABYRINTH_PIPE_SLANT.get();
+        Block elbow = McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW.get(), med = McSlimeBlocks.LABYRINTH_PIPE_MED.get(),
+                bend = McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get(), slant = McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get();
         for (Direction look : Direction.Plane.HORIZONTAL) {
             for (Piece piece : all()) {
                 if (piece.block == elbow || piece.block == slant) continue;
