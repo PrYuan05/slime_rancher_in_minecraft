@@ -2,6 +2,7 @@ package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -45,8 +46,10 @@ public final class PortalSwitchFlow {
      * copper gates near it ({@link LabyrinthCopperGateBlock}, the Grey Labyrinth's) opens those and unlocks no portal.
      */
     public static @Nullable String press(ServerLevel level, BlockPos pos) {
-        if (!PortalSwitchBlock.activate(level, pos)) return null;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof PortalSwitchBlock) || state.getValue(PortalSwitchBlock.ACTIVE)) return null;
         int gates = LabyrinthCopperGateBlock.openNear(level, pos);
+        PortalSwitchBlock.activate(level, pos, (gates > 0 ? McSlimeSounds.LABYRINTH_SWITCH_PRESS : McSlimeSounds.PORTAL_SWITCH_ACTIVATE).get());
         if (gates > 0) {
             McSlimeMod.LOGGER.info("[PortalSwitch] {} pressed: {} copper gates", pos.toShortString(), gates);
             return null;

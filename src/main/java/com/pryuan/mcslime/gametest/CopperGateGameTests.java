@@ -138,13 +138,15 @@ final class CopperGateGameTests {
         BlockPos button = c.offset(0, 0, -8);
         level.setBlock(button, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState(), 3);
         for (Vec3 w : ways) if (room(level, w)) { helper.fail("a gate should be shut at first"); return; }
-        List<Vec3> heard = new ArrayList<>();
+        List<Vec3> heard = new ArrayList<>(), pressed = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
-            if (e.getLevel() == level && e.getSound() != null && e.getSound().value() == McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get()
-                    && e.getPosition().distanceTo(Vec3.atCenterOf(c)) < 20) heard.add(e.getPosition());
+            if (e.getLevel() != level || e.getSound() == null || e.getPosition().distanceTo(Vec3.atCenterOf(c)) >= 20) return;
+            if (e.getSound().value() == McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get()) heard.add(e.getPosition());
+            if (e.getSound().value() == McSlimeSounds.LABYRINTH_SWITCH_PRESS.get() || e.getSound().value() == McSlimeSounds.PORTAL_SWITCH_ACTIVATE.get()) pressed.add(e.getPosition());
         };
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, ear);
         PortalSwitchFlow.press(level, button);
+        PortalSwitchFlow.press(level, button);               // it is on already: nothing more happens
         // a redstone signal opens one too
         gate().cells(third, 2).forEach((p, s) -> level.setBlock(p, s, 3));
         level.setBlock(third.offset(1, 0, 0), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
@@ -161,6 +163,7 @@ final class CopperGateGameTests {
             NeoForge.EVENT_BUS.unregister(ear);
             List<Vec3> from = List.of(LabyrinthCopperGateBlock.middle(straight, 0), LabyrinthCopperGateBlock.middle(askew, 1), LabyrinthCopperGateBlock.middle(third, 2));
             if (heard.size() != 3 || from.stream().anyMatch(m -> heard.stream().noneMatch(h -> h.distanceTo(m) < 0.01))) { helper.fail("three gates should be heard once each, from their middles " + from + ": " + heard); return; }
+            if (pressed.size() != 1) { helper.fail("the switch should be heard once: " + pressed); return; }
             for (BlockState s : found(level, c).values()) if (s.getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("a cell is still " + s); return; }
             for (Vec3 w : ways) if (!room(level, w)) { helper.fail("an open gate should let a player through at " + w); return; }
             if (found(level, c).size() != 14 + 12 + 14) { helper.fail("the open gates should still be there"); return; }

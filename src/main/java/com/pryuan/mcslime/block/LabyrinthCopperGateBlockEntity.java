@@ -50,7 +50,7 @@ public class LabyrinthCopperGateBlockEntity extends BlockEntity {
     }
 
     void sink(ServerLevel level) {
-        if (start != NOT_YET) return;
+        if (start == level.getGameTime()) return;            // its cells' neighbours ask again while they change
         start = level.getGameTime();
         setChanged();
         Vec3 middle = middle();                              // once, for the whole gate: its second thud falls where it comes to rest
