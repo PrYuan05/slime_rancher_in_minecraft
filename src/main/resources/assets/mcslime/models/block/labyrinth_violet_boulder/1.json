@@ -1,0 +1,12 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_violet_boulder", "particle": "mcslime:block/labyrinth_violet_boulder"},
+ "elements": [
+  {"from": [-1.498, -8.628, 13.557], "to": [26.502, 13.372, 13.557], "rotation": {"origin": [12.502, 2.372, 13.557], "x": -148.595, "y": 86.775, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [7.875, 0, 11.375, 2.75], "texture": "#0"}}},
+  {"from": [-8.518, -5.562, 0.5], "to": [15.482, 19.438, 0.5], "rotation": {"origin": [3.482, 6.938, 0.5], "x": 179.485, "y": -1.661, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [2.5, 0, 5.5, 3.125], "texture": "#0"}}},
+  {"from": [2.921, 8.219, 14.295], "to": [27.921, 23.219, 14.295], "rotation": {"origin": [15.421, 15.719, 14.295], "x": -16.262, "y": 87.552, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [2.875, 5.625, 6, 7.5], "texture": "#0"}}},
+  {"from": [-7.388, -12.732, 7.521], "to": [18.612, 6.268, 7.521], "rotation": {"origin": [5.612, -3.232, 7.521], "x": -110.969, "y": 48.965, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [11.5, 2.5, 14.75, 4.875], "texture": "#0"}}},
+  {"from": [-3.209, 6.274, 1.919], "to": [17.791, 24.274, 1.919], "rotation": {"origin": [7.291, 15.274, 1.919], "x": 152.023, "y": 16.855, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [2.5, 3.25, 5.125, 5.5], "texture": "#0"}}}
+ ]
+}

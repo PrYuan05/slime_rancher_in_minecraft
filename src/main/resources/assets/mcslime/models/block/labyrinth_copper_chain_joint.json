@@ -1,0 +1,10 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_copper_chain_joint", "particle": "mcslime:block/labyrinth_copper_chain_joint"},
+ "elements": [
+  {"from": [7, 0, 7], "to": [9, 1, 9], "shade_direction_override": "up", "faces": {"north": {"uv": [14, 1.5, 15, 2], "texture": "#0"}, "south": {"uv": [14, 2.5, 15, 3], "texture": "#0"}, "east": {"uv": [14, 0.5, 15, 1], "texture": "#0"}, "west": {"uv": [14, 3.5, 15, 4], "texture": "#0"}}},
+  {"from": [7, 5, 7], "to": [9, 16, 9], "shade_direction_override": "up", "faces": {"north": {"uv": [2, 0.5, 3, 6], "texture": "#0"}, "south": {"uv": [3.5, 0.5, 4.5, 6], "texture": "#0"}, "east": {"uv": [0.5, 0.5, 1.5, 6], "texture": "#0"}, "west": {"uv": [5, 0.5, 6, 6], "texture": "#0"}}},
+  {"from": [6, 1, 6], "to": [10, 5, 10], "shade_direction_override": "up", "faces": {"north": {"uv": [9, 6, 11, 8], "texture": "#0"}, "south": {"uv": [11.5, 6, 13.5, 8], "texture": "#0"}, "east": {"uv": [11.5, 3.5, 13.5, 5.5], "texture": "#0"}, "west": {"uv": [3, 6.5, 5, 8.5], "texture": "#0"}, "up": {"uv": [0.5, 6.5, 2.5, 8.5], "texture": "#0"}, "down": {"uv": [9, 3.5, 11, 5.5], "texture": "#0"}}},
+  {"from": [6, 0.7, 6], "to": [10, 5.3, 10], "rotation": {"origin": [8, 3, 8], "axis": "y", "angle": 45}, "shade_direction_override": "up", "faces": {"north": {"uv": [9, 0.5, 11, 3], "texture": "#0"}, "south": {"uv": [11.5, 0.5, 13.5, 3], "texture": "#0"}, "east": {"uv": [6.5, 0.5, 8.5, 3], "texture": "#0"}, "west": {"uv": [6.5, 3.5, 8.5, 6], "texture": "#0"}, "up": {"uv": [8, 8.5, 10, 10.5], "texture": "#0"}, "down": {"uv": [5.5, 6.5, 7.5, 8.5], "texture": "#0"}}}
+ ]
+}

@@ -2,8 +2,12 @@ package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthArchCornerBlock;
+import com.pryuan.mcslime.block.LabyrinthBoulderBlock;
+import com.pryuan.mcslime.block.LabyrinthIvyBlock;
 import com.pryuan.mcslime.block.LabyrinthLampBlock;
+import com.pryuan.mcslime.block.LabyrinthPendantBlock;
 import com.pryuan.mcslime.block.LabyrinthRoundCornerBlock;
+import com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -15,14 +19,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
  * The sky buildings' lamps and the stones that go from square to round (textures/models 2026-12-23, MCSLIME_CAPTURE_STAGE=sky_lamps):
- * six small sets in the air, the lamps by day and by night. An armor stand is there for the size.
+ * ten small sets in the air, the lamps by day and by night; the last four show the ivy, plants, boulders, copper pendants and worn
+ * edges. An armor stand is there for the size.
  */
 final class SkyLampStage {
     private SkyLampStage() {}
@@ -39,7 +46,11 @@ final class SkyLampStage {
             new Shot("slant_22", 2, 6, 2.4, 10.5, 2, 2.4, 0.5, false),
             new Shot("ceiling", 3, 0.5, 2, 9.5, 0.5, 6.4, 0.5, false), new Shot("ceiling_night", 3, 0.5, 2, 9.5, 0.5, 6.4, 0.5, true),
             new Shot("opening", 4, -5.5, 1.8, 8, -6, 2.2, 0, false), new Shot("opening_under", 4, -4, 1, 3.5, -7, 3.6, 0, false), new Shot("opening_askew", 4, -0.5, 1.8, 9.5, 5.5, 2.2, 3.5, false),
-            new Shot("rim", 5, 0, 6, 8.5, 0.5, 0, 0, false), new Shot("rim_low", 5, 7, 2.4, 7, 2, 0.6, 1, false));
+            new Shot("rim", 5, 0, 6, 8.5, 0.5, 0, 0, false), new Shot("rim_low", 5, 7, 2.4, 7, 2, 0.6, 1, false),
+            new Shot("ivy", 6, 0.5, 2.6, 10.5, 0.5, 2.8, 0, false), new Shot("ivy_close", 6, -4, 2, 4.5, -6.5, 2.4, 0, false), new Shot("plants", 6, 0.5, 2.6, 8, 0.5, 0.2, 3, false),
+            new Shot("plants_close", 6, -2.5, 1.7, 6.4, -4.5, 0.3, 3, false), new Shot("boulders", 7, 0.5, 3, 11, 0.5, 1, 0, false), new Shot("boulders_side", 7, -10, 3.4, 5, -1, 1, 0, false),
+            new Shot("pendants", 8, 0.5, 2, 9.5, 0.5, 5.6, 0.5, false), new Shot("pendants_close", 8, 0.5, 4.2, 5, 0.5, 4.6, 0.5, false),
+            new Shot("edges", 9, 0.5, 3.4, 11, 0.5, 2.6, 0, false), new Shot("edges_close", 9, 4.5, 3, 4.5, 2.5, 3, 0, false));
 
     private static BlockPos middle(int set) {
         return new BlockPos(40 * set, 150, 72);
@@ -76,18 +87,18 @@ final class SkyLampStage {
         for (String line : List.of("gamemode spectator @a", "weather clear", "gamerule advance_time false")) command(server, line);
         ServerLevel level = server.overworld();
         BlockState stone = McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState(), band = McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState();
-        for (int set = 0; set < 6; set++) {
+        for (int set = 0; set < 10; set++) {
             BlockPos o = middle(set);
             for (int x = -11; x <= 11; x++) for (int z = -7; z <= 12; z++) {
                 level.setBlock(o.offset(x, -1, z), McSlimeBlocks.LABYRINTH_SKY_PAVING.get().defaultBlockState(), 2);
                 boolean wall = switch (set) {
-                    case 0, 3 -> z < 0 && z > -3;
+                    case 0, 3, 6, 8 -> z < 0 && z > -3;
                     case 1 -> x + z <= 0 && x + z > -4;
                     case 2 -> 2 * z + x <= 0 && 2 * z + x > -6;
                     default -> false;
                 };
                 for (int y = 0; wall && y < HIGH; y++) level.setBlock(o.offset(x, y, z), stone, 2);
-                if (set == 3) level.setBlock(o.offset(x, HIGH, z), stone, 2);
+                if (set == 3 || set == 8) level.setBlock(o.offset(x, HIGH, z), stone, 2);
             }
         }
         Supplier<LabyrinthLampBlock> arch = McSlimeBlocks.LABYRINTH_ARCH_LAMP, niche = McSlimeBlocks.LABYRINTH_NICHE_LAMP, wall = McSlimeBlocks.LABYRINTH_WALL_LAMP;
@@ -109,8 +120,8 @@ final class SkyLampStage {
         chain(level, 3, 6, 0, 3);
         lamp(level, 3, McSlimeBlocks.LABYRINTH_RING_LAMP, 6, HIGH - 5, 0, 1);
         lamp(level, 3, McSlimeBlocks.LABYRINTH_CEILING_LAMP, 2, HIGH - 1, 2, 0);
-        for (int set : new int[]{0, 1, 2, 3, 4, 5}) {
-            BlockPos p = middle(set).offset(set == 0 ? 2 : set == 4 ? -3 : 4, 0, set == 4 ? 3 : 4);
+        for (int set : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}) {
+            BlockPos p = middle(set).offset(set == 0 ? 2 : set == 4 ? -3 : set == 7 ? 1 : 4, 0, set == 4 ? 3 : 4);
             command(server, "summon minecraft:armor_stand " + (p.getX() + 0.5) + " " + p.getY() + " " + (p.getZ() + 0.5));
         }
 
@@ -143,6 +154,56 @@ final class SkyLampStage {
             if (Math.abs(z) == 3 && x != 8) corner(level, o.offset(x, y, z), McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER.get(), x - 8, z);
             else level.setBlock(o.offset(x, y, z), stone, 2);
         }
+        decor(level);
+    }
+
+    /** The ivy, the plants, the boulders, the copper pendants and the worn edges. */
+    private static void decor(ServerLevel level) {
+        BlockPos o = middle(6);
+        var ivies = List.of(McSlimeBlocks.LABYRINTH_IVY, McSlimeBlocks.LABYRINTH_CRIMSON_IVY, McSlimeBlocks.LABYRINTH_BLUE_IVY);
+        for (int x = -10; x <= 10; x++) {
+            int foot = 1 + Math.floorMod(x * 7 + 3, 5) / 2 + (Math.floorMod(x + 10, 7) == 6 ? 9 : 0);
+            for (int y = HIGH - 1; y >= foot; y--) {
+                level.setBlock(o.offset(x, y, 0), ivies.get((x + 10) / 7).get().defaultBlockState().setValue(VineBlock.NORTH, true).setValue(LabyrinthIvyBlock.TIP, y == foot), 2);
+            }
+        }
+        var plants = List.of(McSlimeBlocks.LABYRINTH_BROAD_GRASS, McSlimeBlocks.LABYRINTH_CRIMSON_BROAD_GRASS, McSlimeBlocks.LABYRINTH_ROSETTE_FLOWER, McSlimeBlocks.LABYRINTH_BUD_GRASS,
+                McSlimeBlocks.LABYRINTH_PLUME_GRASS, McSlimeBlocks.LABYRINTH_BELL_FLOWER, McSlimeBlocks.LABYRINTH_VIOLET_GRASS, McSlimeBlocks.LABYRINTH_AMBER_POPPY, McSlimeBlocks.LABYRINTH_VIOLET_PEBBLES);
+        for (int i = 0; i < plants.size(); i++) for (int k = 0; k < 3; k++) level.setBlock(o.offset(2 * i - 8 + k % 2, 0, 2 + k), plants.get(i).get().defaultBlockState(), 2);
+
+        o = middle(7);
+        boulder(level, o.offset(-7, 0, -1), McSlimeBlocks.LABYRINTH_VIOLET_BOULDER.get());
+        boulder(level, o.offset(-3, 0, -1), McSlimeBlocks.LABYRINTH_VIOLET_BOULDER_TALL.get());
+        boulder(level, o.offset(1, 0, -1), McSlimeBlocks.LABYRINTH_VIOLET_BOULDER_WIDE.get());
+        boulder(level, o.offset(6, 0, -1), McSlimeBlocks.LABYRINTH_VIOLET_BOULDER_GROUP.get());
+        for (int x = -8; x <= 8; x += 3) level.setBlock(o.offset(x, 0, 3), McSlimeBlocks.LABYRINTH_VIOLET_PEBBLES.get().defaultBlockState(), 2);
+        for (int x = 9; x <= 11; x++) for (int y = 0; y < 3; y++) level.setBlock(o.offset(x, y, -2), McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get().defaultBlockState(), 2);
+        for (int x = 9; x <= 11; x++) level.setBlock(o.offset(x, 0, -1), McSlimeBlocks.LABYRINTH_VIOLET_ROCK_STAIRS.get().defaultBlockState(), 2);
+
+        var pendants = List.of(McSlimeBlocks.LABYRINTH_COPPER_PENDANT_PLATE, McSlimeBlocks.LABYRINTH_COPPER_PENDANT_KEYHOLE, McSlimeBlocks.LABYRINTH_COPPER_PENDANT_RING, McSlimeBlocks.LABYRINTH_COPPER_PENDANT_FLOWER,
+                McSlimeBlocks.LABYRINTH_COPPER_PENDANT_LOOP);
+        for (int i = 0; i < pendants.size(); i++) {
+            int n = List.of(3, 4, 2, 3, 5).get(i);
+            for (int k = 1; k <= n; k++) {
+                BlockPos p = middle(8).offset(2 * i - 4, HIGH - k, i % 2);
+                level.setBlock(p, McSlimeBlocks.LABYRINTH_COPPER_CHAIN.get().under(level.getBlockState(p.above())), 2);
+            }
+            level.setBlock(middle(8).offset(2 * i - 4, HIGH - 1 - n, i % 2), pendants.get(i).get().defaultBlockState().setValue(LabyrinthPendantBlock.ROTATION, List.of(0, 1, 0, 7, 2).get(i)), 2);
+        }
+
+        // a wall with a worn edge along its top, a ledge half way up and an opening, beside the cream bricks that stand there now
+        o = middle(9);
+        BlockState edge = McSlimeBlocks.LABYRINTH_SKY_EDGE.get().defaultBlockState(), stone = McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+        for (int x = -10; x <= 10; x++) for (int y = 0; y < 7; y++) for (int z = -2; z <= (y < 3 ? 0 : -1); z++) {
+            boolean open = Math.abs(Math.abs(x) - 5) <= 1 && y < 3, top = y == 6 || y == 2 && z == 0, foot = Math.abs(Math.abs(x) - 5) <= 1 && y == 3;
+            if (open || x == 0) continue;
+            BlockState line = x < 0 ? McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState() : edge.setValue(LabyrinthSkyEdgeBlock.HALF, foot ? Half.BOTTOM : Half.TOP);
+            level.setBlock(o.offset(x, y, z), top || foot ? line : stone, 2);
+        }
+    }
+
+    private static void boulder(ServerLevel level, BlockPos first, LabyrinthBoulderBlock block) {
+        block.cells(first, Direction.NORTH).forEach((p, state) -> level.setBlock(p, state, 2));
     }
 
     private static void lamp(ServerLevel level, int set, Supplier<LabyrinthLampBlock> lamp, int x, int y, int z, int rotation) {
