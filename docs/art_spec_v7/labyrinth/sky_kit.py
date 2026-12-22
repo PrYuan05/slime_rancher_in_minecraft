@@ -83,7 +83,10 @@ class El:
         self.seams = (False, False)                            # its top, its foot: cut there, no light or dark row
         self.ends = None                                       # its ends show only as hairs between neighbours: lit like this side of it
         self.tile = None                                       # another block's texture, laid as on that block's own faces
+        self.slip = np.zeros(3)                                # px that texture is moved by, so that the box lies within one of its tiles
         self.deep = 0                                          # px at its back that only the turned models have: they fill a slanted wall's steps
+        self.keep = False                                      # shows only through a hair's breadth: drop_unseen must leave it
+        self.like = None                                       # hardly shows: its faces take their texels from a face as wide of the elements with this tag
 
     def pieces(self, most=32):
         """Itself, or if it stands higher than most px, cut across at multiples of 16 (a model reaches 16 px past its cell)."""
@@ -95,7 +98,7 @@ class El:
         for a, b, s in ((lo, at, (True, self.seams[1])), (at, hi, (self.seams[0], True))):
             f = [q for q in self.faces if not (q == 'up' and s[0]) and not (q == 'down' and s[1])]
             e = El((self.c[0], (a + b) / 2, self.c[2]), (2 * self.h[0], b - a, 2 * self.h[2]), self.m, self.mat, ' '.join(f), self.trim, self.tag)
-            e.seams, e.deep = s, self.deep
+            e.seams, e.deep, e.like = s, self.deep, self.like
             out += e.pieces(most)
         return out
 
@@ -272,6 +275,22 @@ def holes_of(e, pw, ph):
     return np.abs(ii + 0.5 - pw / 2) > (e.trim[0] + (e.trim[1] - e.trim[0]) * (jj + 0.5) / ph) / 2 + slack
 
 
+def within(j):
+    """An element's json turned round another point than its middle, so that its box lies in the 48 px a model may reach over, or None:
+    only the box that is not yet turned has to."""
+    a, b, t = np.array(j['from'], float), np.array(j['to'], float), j.get('rotation')
+    if t is None:
+        return None
+    turns = {'x': 0, 'y': 0, 'z': 0} | ({t['axis']: t['angle']} if 'axis' in t else {k: t[k] for k in 'xyz'})
+    m, c, h = rot(**turns), (a + b) / 2, (b - a) / 2
+    for o in sorted(np.ndindex(7, 7, 7), key=sum):
+        o = 8.0 * np.array(o) - 16
+        q = o + m.T @ (c - o)
+        if (q - h >= -16).all() and (q + h <= 32).all():
+            return j | {'from': [num(v, 4) for v in q - h], 'to': [num(v, 4) for v in q + h], 'rotation': t | {'origin': [num(v) for v in o]}}
+    return None
+
+
 def drop_unseen(els, ppu=3.0):
     """Take off every face that shows from no side at all, and every element left with none."""
     quads, whose = [], []
@@ -289,14 +308,15 @@ def drop_unseen(els, ppu=3.0):
             who = raster(quads, (math.cos(t) * math.sin(b), math.sin(t), math.cos(t) * math.cos(b)), ppu)
             seen[np.unique(who[who >= 0])] = True
     for i, e in enumerate(els):
-        e.faces = [f for (k, f), s in zip(whose, seen) if k == i and s]
+        e.faces = [f for (k, f), s in zip(whose, seen) if k == i and (s or e.keep)]
     return [e for e in els if e.faces]
 
 
 def tiled(e, f):
     """The uv of an unturned element's face when it carries a whole block's texture. It must lie within one cell."""
-    o = 16 * np.floor(e.c / 16)
-    (x0, y0, z0), (x1, y1, z1) = e.c - e.h - o, e.c + e.h - o
+    c = e.c + e.slip
+    o = 16 * np.floor(c / 16)
+    (x0, y0, z0), (x1, y1, z1) = c - e.h - o, c + e.h - o
     uv = {'south': (x0, 16 - y1, x1, 16 - y0), 'north': (16 - x1, 16 - y1, 16 - x0, 16 - y0), 'west': (z0, 16 - y1, z1, 16 - y0),
           'east': (16 - z1, 16 - y1, 16 - z0, 16 - y0), 'up': (x0, z0, x1, z1), 'down': (x0, 16 - z1, x1, 16 - z0)}[f]
     return [num(v) for v in uv]
@@ -349,7 +369,7 @@ def flicker(els, near=0.15, least=0.05):
 def pack(cubes, els):
     """A place of its own for every face, 1 px apart, the materials side by side, in the smallest sheet that holds them."""
     order = {m: i for i, m in enumerate(('wall', 'stone', 'foot', 'copper', 'patina', 'metal', 'glow', 'crystal'))}
-    items = [(c, f, *(max(1, int(round(v))) for v in sb.face_size(c, f))) for c in cubes for f in c.faces if not els[c.idx].tile]
+    items = [(c, f, *(max(1, int(round(v))) for v in sb.face_size(c, f))) for c in cubes for f in c.faces if not els[c.idx].tile and not els[c.idx].like]
     items.sort(key=lambda t: (order[els[t[0].idx].mat], -t[3], -t[2], t[0].idx, t[1]))
     for W, H in ((16, 16), (32, 16), (32, 32), (64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256)):
         sky, rects = [0] * W, []                                # the lowest free row in each column
@@ -394,6 +414,12 @@ class Thing:
         self.rgba = np.dstack([np.clip(np.round(c * 255), 0, 255), np.where(self.cut, 0, 255)]).astype(np.uint8)
         self.uv = {(r.cube.idx, r.face): [num(v, 4) for v in (r.px / self.tw * 16, r.py / self.th * 16, (r.px + r.pw) / self.tw * 16, (r.py + r.ph) / self.th * 16)]
                    for r in self.rects}
+        for c in cubes:
+            e = self.els[c.idx]
+            for f in c.faces if e.like else ():
+                w, h = (int(round(v)) for v in sb.face_size(c, f))
+                r = next(r for r in self.rects if self.els[r.cube.idx].tag == e.like and r.pw == w and r.ph >= h)
+                self.uv[(c.idx, f)] = [num(v, 4) for v in (r.px / self.tw * 16, r.py / self.th * 16, (r.px + w) / self.tw * 16, (r.py + h) / self.th * 16)]
         return self
 
     def soft(self, cell, share):
@@ -504,18 +530,24 @@ class Thing:
                 j['shade_direction_override'] = 'up'
             if e.mat in ('crystal', 'glow'):
                 j['light_emission'] = 15
-            j['faces'] = {f: {'uv': self.short(n, f, e.deep), 'texture': '#0'} for f in e.faces}
+            j['faces'] = {f: {'uv': tiled(e, f), 'texture': '#1'} if e.tile else {'uv': self.short(n, f, e.deep), 'texture': '#0'} for f in e.faces}
             out.append(j)
         show = lambda s, turn=(0, 0, 0), up=0: {'rotation': list(turn), 'translation': [0, up, 0], 'scale': [s, s, s]}
         return {'parent': 'minecraft:block/block', 'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if self.cut.any() else {}),
                 'display': {'gui': show(1.0, turn), 'ground': show(0.6, up=3), 'fixed': show(1.0, (0, 180, 0)), 'thirdperson_righthand': show(0.6, (75, 45, 0), 2.5), 'firstperson_righthand': show(0.6, (0, 45, 0))},
-                'textures': {'0': f'mcslime:block/{self.name}', 'particle': f'mcslime:block/{self.name}'}, 'elements': out}
+                'textures': self.maps(), 'elements': out}
 
-    def grid(self, cells, yaw=0.0, by=(0, 0, 0)):
+    def maps(self):
+        tile = next((e.tile for e in self.els if e.tile), None)
+        return {'0': f'mcslime:block/{self.name}', **({'1': f'mcslime:block/{tile}'} if tile else {}), 'particle': f'mcslime:block/{tile or self.name}'}
+
+    def grid(self, cells, yaw=0.0, by=(0, 0, 0), without=''):
         """{cell: model json} for a thing that stands in more than one column: moved by px, then turned round x = z = 8, each
-        element in the first of the cells (x, y, z) that can hold it."""
+        element in the first of the cells (x, y, z) that can hold it. without: the tag of elements to leave out."""
         out = {tuple(c): [] for c in cells}
         for n, e in enumerate(self.els):
+            if without and e.tag == without:
+                continue
             c = e.c
             e.c = c + np.array(by, float)
             for k in out:
@@ -523,13 +555,13 @@ class Thing:
                 if all(-16 <= v <= 32 for v in j['from'] + j['to']):
                     break
             else:
-                raise SystemExit(f'{self.name}: no cell holds element {n} {e.c} {e.h}')
+                k, j = next(((k, q) for k in out if (q := within(e.json(k, yaw)))), (None, None))
+                if j is None:
+                    raise SystemExit(f'{self.name}: no cell holds element {n} {e.c} {e.h}')
             e.c = c
             j['faces'] = {f: {'uv': tiled(e, f), 'texture': '#1'} if e.tile else {'uv': self.uv[(n, f)], 'texture': '#0'} for f in e.faces}
             out[k].append(j)
-        tile = next((e.tile for e in self.els if e.tile), None)
-        tex = {'0': f'mcslime:block/{self.name}', **({'1': f'mcslime:block/{tile}'} if tile else {}), 'particle': f'mcslime:block/{tile or self.name}'}
-        return {k: {'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if self.cut.any() else {}), 'textures': tex, 'elements': v} for k, v in out.items()}
+        return {k: {'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if self.cut.any() else {}), 'textures': self.maps(), 'elements': v} for k, v in out.items()}
 
     def counts(self):
         return len(self.els), sum(len(e.faces) for e in self.els)
