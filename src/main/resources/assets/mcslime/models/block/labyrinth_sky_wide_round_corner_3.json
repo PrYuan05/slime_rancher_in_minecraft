@@ -1,0 +1,4 @@
+{
+ "parent": "mcslime:block/round_corner_2_3",
+ "textures": {"side": "mcslime:block/labyrinth_sky_round_corner", "end": "mcslime:block/labyrinth_sky_round_corner"}
+}

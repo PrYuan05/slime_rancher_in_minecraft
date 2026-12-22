@@ -1,0 +1,164 @@
+package com.pryuan.mcslime.client;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthArchCornerBlock;
+import com.pryuan.mcslime.block.LabyrinthLampBlock;
+import com.pryuan.mcslime.block.LabyrinthRoundCornerBlock;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * The sky buildings' lamps and the stones that go from square to round (textures/models 2026-12-23, MCSLIME_CAPTURE_STAGE=sky_lamps):
+ * six small sets in the air, the lamps by day and by night. An armor stand is there for the size.
+ */
+final class SkyLampStage {
+    private SkyLampStage() {}
+
+    private static final int START = 300, STEP = 140, HIGH = 9;
+
+    /** One picture: which set, the eye and what it looks at, in blocks from the middle of the set's floor. */
+    private record Shot(String name, int set, double ex, double ey, double ez, double x, double y, double z, boolean night) {}
+
+    private static final List<Shot> SHOTS = List.of(
+            new Shot("wall_day", 0, 0.5, 2.6, 11, 0.5, 2.6, 0, false), new Shot("wall_night", 0, 0.5, 2.6, 11, 0.5, 2.6, 0, true),
+            new Shot("arch_close", 0, -2, 2.2, 5, -4.5, 2, 0, false), new Shot("staffs", 0, 0.5, 1.8, 9.5, -5.5, 1, 5.5, false),
+            new Shot("slant_45", 1, 7.5, 2.4, 8.5, 1, 2.4, 0.5, false), new Shot("slant_45_night", 1, 7.5, 2.4, 8.5, 1, 2.4, 0.5, true),
+            new Shot("slant_22", 2, 6, 2.4, 10.5, 2, 2.4, 0.5, false),
+            new Shot("ceiling", 3, 0.5, 2, 9.5, 0.5, 6.4, 0.5, false), new Shot("ceiling_night", 3, 0.5, 2, 9.5, 0.5, 6.4, 0.5, true),
+            new Shot("opening", 4, -5.5, 1.8, 8, -6, 2.2, 0, false), new Shot("opening_under", 4, -4, 1, 3.5, -7, 3.6, 0, false), new Shot("opening_askew", 4, -0.5, 1.8, 9.5, 5.5, 2.2, 3.5, false),
+            new Shot("rim", 5, 0, 6, 8.5, 0.5, 0, 0, false), new Shot("rim_low", 5, 7, 2.4, 7, 2, 0.6, 1, false));
+
+    private static BlockPos middle(int set) {
+        return new BlockPos(40 * set, 150, 72);
+    }
+
+    static void tick(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> build(server));
+        if (t < START) return;
+        int i = (t - START) / STEP, local = (t - START) % STEP;
+        if (i >= SHOTS.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        Shot shot = SHOTS.get(i);
+        if (local == 0 || local == 40) server.execute(() -> look(server, shot));
+        if (local == STEP - 15) Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
+                msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
+    }
+
+    private static void command(IntegratedServer server, String line) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+    }
+
+    private static void look(IntegratedServer server, Shot s) {
+        if (server.getPlayerList().getPlayers().isEmpty()) return;
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        BlockPos o = middle(s.set);
+        double x = o.getX() + s.ex, y = o.getY() + s.ey - player.getEyeHeight(), z = o.getZ() + s.ez, dx = s.x - s.ex, dy = s.y - s.ey, dz = s.z - s.ez;
+        command(server, "time set " + (s.night ? 18000 : 6000));
+        player.connection.teleport(x, y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+    private static void build(IntegratedServer server) {
+        for (String line : List.of("gamemode spectator @a", "weather clear", "gamerule advance_time false")) command(server, line);
+        ServerLevel level = server.overworld();
+        BlockState stone = McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState(), band = McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState();
+        for (int set = 0; set < 6; set++) {
+            BlockPos o = middle(set);
+            for (int x = -11; x <= 11; x++) for (int z = -7; z <= 12; z++) {
+                level.setBlock(o.offset(x, -1, z), McSlimeBlocks.LABYRINTH_SKY_PAVING.get().defaultBlockState(), 2);
+                boolean wall = switch (set) {
+                    case 0, 3 -> z < 0 && z > -3;
+                    case 1 -> x + z <= 0 && x + z > -4;
+                    case 2 -> 2 * z + x <= 0 && 2 * z + x > -6;
+                    default -> false;
+                };
+                for (int y = 0; wall && y < HIGH; y++) level.setBlock(o.offset(x, y, z), stone, 2);
+                if (set == 3) level.setBlock(o.offset(x, HIGH, z), stone, 2);
+            }
+        }
+        Supplier<LabyrinthLampBlock> arch = McSlimeBlocks.LABYRINTH_ARCH_LAMP, niche = McSlimeBlocks.LABYRINTH_NICHE_LAMP, wall = McSlimeBlocks.LABYRINTH_WALL_LAMP;
+        lamp(level, 0, arch, -5, 0, 0, 0);
+        lamp(level, 0, niche, 0, 0, 0, 0);
+        lamp(level, 0, wall, 5, 1, 0, 0);
+        lamp(level, 0, McSlimeBlocks.LABYRINTH_STAFF_LAMP, -7, 0, 5, 15);
+        lamp(level, 0, McSlimeBlocks.LABYRINTH_STAFF_LAMP_SINGLE, 7, 0, 5, 1);
+        lamp(level, 1, arch, -3, 0, 4, 14);
+        lamp(level, 1, niche, 1, 0, 0, 14);
+        lamp(level, 1, wall, 5, 1, -4, 14);
+        lamp(level, 2, arch, -4, 0, 3, 15);
+        lamp(level, 2, niche, 2, 0, 0, 15);
+        lamp(level, 2, wall, 8, 1, -3, 15);
+        chain(level, 3, -5, 0, 4);
+        lamp(level, 3, McSlimeBlocks.LABYRINTH_HANGING_LAMP, -5, HIGH - 6, 0, 0);
+        chain(level, 3, -2, 1, 2);
+        lamp(level, 3, McSlimeBlocks.LABYRINTH_HANGING_LAMP, -2, HIGH - 4, 1, 0);
+        chain(level, 3, 6, 0, 3);
+        lamp(level, 3, McSlimeBlocks.LABYRINTH_RING_LAMP, 6, HIGH - 5, 0, 1);
+        lamp(level, 3, McSlimeBlocks.LABYRINTH_CEILING_LAMP, 2, HIGH - 1, 2, 0);
+        for (int set : new int[]{0, 1, 2, 3, 4, 5}) {
+            BlockPos p = middle(set).offset(set == 0 ? 2 : set == 4 ? -3 : 4, 0, set == 4 ? 3 : 4);
+            command(server, "summon minecraft:armor_stand " + (p.getX() + 0.5) + " " + p.getY() + " " + (p.getZ() + 0.5));
+        }
+
+        // a wall 3 thick with an opening 4 wide, and one at 45 degrees with an opening of 3 cells that touch at their corners
+        BlockPos o = middle(4), b = o.offset(5, 0, 3);
+        for (int x = -10; x <= -3; x++) for (int y = 0; y < 7; y++) for (int z = -1; z <= 1; z++) {
+            boolean open = x >= -8 && x <= -5 && y < 4, corner = open && y == 3 && (x == -8 || x == -5);
+            if (corner) level.setBlock(o.offset(x, y, z), McSlimeBlocks.LABYRINTH_SKY_ARCH_CORNER.get().defaultBlockState().setValue(LabyrinthArchCornerBlock.TURN, x == -8 ? 0 : 4), 2);
+            else if (!open) level.setBlock(o.offset(x, y, z), stone, 2);
+        }
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) for (int y = 0; y < 7; y++) {
+            if (Math.abs(x - z) > 2 || Math.abs(x + z) > 9 || y < 4 && Math.abs(x + z) <= 2) continue;
+            level.setBlock(b.offset(x, y, z), stone, 2);
+        }
+        for (int k = -1; k <= 1; k += 2) level.setBlock(b.offset(k, 3, k), McSlimeBlocks.LABYRINTH_SKY_ARCH_CORNER.get().defaultBlockState().setValue(LabyrinthArchCornerBlock.TURN, k < 0 ? 7 : 3), 2);
+
+        // a basin's rim with round corners, and the end of a wall
+        o = middle(5);
+        BlockState slab = BuiltInRegistries.BLOCK.getOptional(McSlimeMod.id("labyrinth_sky_copper_band_slab")).map(Block::defaultBlockState).orElse(null);
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+            boolean edge = Math.abs(x) == 4 || Math.abs(z) == 4;
+            level.setBlock(o.offset(x, 0, z), edge ? band : Blocks.WATER.defaultBlockState(), 2);
+            if (edge && slab != null) level.setBlock(o.offset(x, 1, z), slab, 2);
+        }
+        for (int x = -3; x <= 3; x += 6) for (int z = -3; z <= 3; z += 6) {
+            corner(level, o.offset(x, 0, z), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER.get(), x, z);
+            corner(level, o.offset(x, 1, z), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB.get(), x, z);
+        }
+        for (int x = 7; x <= 9; x++) for (int z = -3; z <= 3; z++) for (int y = 0; y < 3; y++) {
+            if (Math.abs(z) == 3 && x != 8) corner(level, o.offset(x, y, z), McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER.get(), x - 8, z);
+            else level.setBlock(o.offset(x, y, z), stone, 2);
+        }
+    }
+
+    private static void lamp(ServerLevel level, int set, Supplier<LabyrinthLampBlock> lamp, int x, int y, int z, int rotation) {
+        lamp.get().place(level, middle(set).offset(x, y, z), rotation);
+    }
+
+    /** n links down from the ceiling. */
+    private static void chain(ServerLevel level, int set, int x, int z, int n) {
+        for (int k = 1; k <= n; k++) {
+            BlockPos p = middle(set).offset(x, HIGH - k, z);
+            level.setBlock(p, McSlimeBlocks.LABYRINTH_LAMP_CHAIN.get().under(level.getBlockState(p.above())), 2);
+        }
+    }
+
+    /** The round's middle at p, its edge towards (x, z). */
+    private static void corner(ServerLevel level, BlockPos p, LabyrinthRoundCornerBlock block, int x, int z) {
+        block.cells(p, x < 0 ? z < 0 ? Direction.WEST : Direction.SOUTH : z < 0 ? Direction.NORTH : Direction.EAST).forEach((q, state) -> level.setBlock(q, state, 2));
+    }
+}

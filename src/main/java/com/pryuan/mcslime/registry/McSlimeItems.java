@@ -703,5 +703,22 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_med", McSlimeBlocks.LABYRINTH_PIPE_MED);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_large", McSlimeBlocks.LABYRINTH_PIPE_LARGE);
 
+    public static final DeferredItem<BlockItem> LABYRINTH_ARCH_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_arch_lamp", McSlimeBlocks.LABYRINTH_ARCH_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_NICHE_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_niche_lamp", McSlimeBlocks.LABYRINTH_NICHE_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_WALL_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_wall_lamp", McSlimeBlocks.LABYRINTH_WALL_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_STAFF_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_staff_lamp", McSlimeBlocks.LABYRINTH_STAFF_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_STAFF_LAMP_SINGLE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_staff_lamp_single", McSlimeBlocks.LABYRINTH_STAFF_LAMP_SINGLE);
+    public static final DeferredItem<BlockItem> LABYRINTH_HANGING_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_hanging_lamp", McSlimeBlocks.LABYRINTH_HANGING_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_RING_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ring_lamp", McSlimeBlocks.LABYRINTH_RING_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_CEILING_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ceiling_lamp", McSlimeBlocks.LABYRINTH_CEILING_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_LAMP_CHAIN_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_chain", McSlimeBlocks.LABYRINTH_LAMP_CHAIN);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_ARCH_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_arch_corner", McSlimeBlocks.LABYRINTH_SKY_ARCH_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_round_corner", McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB);
+
     private McSlimeItems() {}
 }

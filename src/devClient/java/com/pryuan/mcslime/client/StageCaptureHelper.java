@@ -69,6 +69,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -182,6 +183,7 @@ public final class StageCaptureHelper {
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
+                    || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -620,6 +622,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
+            SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
             tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
         } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {

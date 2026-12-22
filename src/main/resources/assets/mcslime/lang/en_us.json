@@ -1894,5 +1894,21 @@
   "block.mcslime.labyrinth_pipe_large": "Large Round Pipe",
   "block.mcslime.labyrinth_water_disc_part": "Labyrinth Round Water Gate",
   "message.mcslime.plort_statue_scale": "Statue size: %sx",
-  "message.mcslime.plort_statue_scale_fixed": "This statue's size is fixed"
+  "message.mcslime.plort_statue_scale_fixed": "This statue's size is fixed",
+  "block.mcslime.labyrinth_arch_lamp": "Labyrinth Arch Lamp",
+  "block.mcslime.labyrinth_niche_lamp": "Labyrinth Niche Lamp",
+  "block.mcslime.labyrinth_wall_lamp": "Labyrinth Long Wall Lamp",
+  "block.mcslime.labyrinth_staff_lamp": "Labyrinth Staff Lamps",
+  "block.mcslime.labyrinth_staff_lamp_single": "Labyrinth Staff Lamp",
+  "block.mcslime.labyrinth_hanging_lamp": "Labyrinth Hanging Lamp",
+  "block.mcslime.labyrinth_ring_lamp": "Labyrinth Ring Lamp",
+  "block.mcslime.labyrinth_ceiling_lamp": "Labyrinth Ceiling Lamp",
+  "block.mcslime.labyrinth_lamp_chain": "Labyrinth Lamp Chain",
+  "block.mcslime.labyrinth_sky_arch_corner": "Sky Smooth Stone Arch Corner",
+  "block.mcslime.labyrinth_sky_round_corner": "Sky Smooth Stone Round Corner",
+  "block.mcslime.labyrinth_sky_copper_band_round_corner": "Sky Copper Band Round Corner",
+  "block.mcslime.labyrinth_sky_copper_band_round_corner_slab": "Sky Copper Band Round Corner Slab",
+  "block.mcslime.labyrinth_sky_wide_round_corner": "Sky Smooth Stone Wide Round Corner",
+  "block.mcslime.labyrinth_sky_copper_band_wide_round_corner": "Sky Copper Band Wide Round Corner",
+  "block.mcslime.labyrinth_sky_copper_band_wide_round_corner_slab": "Sky Copper Band Wide Round Corner Slab"
 }

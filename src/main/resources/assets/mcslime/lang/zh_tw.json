@@ -1894,5 +1894,21 @@
   "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管",
   "block.mcslime.labyrinth_water_disc_part": "迷宮圓形水閘",
   "message.mcslime.plort_statue_scale": "雕像大小：%s 倍",
-  "message.mcslime.plort_statue_scale_fixed": "這座雕像的大小是固定的"
+  "message.mcslime.plort_statue_scale_fixed": "這座雕像的大小是固定的",
+  "block.mcslime.labyrinth_arch_lamp": "迷宮門燈",
+  "block.mcslime.labyrinth_niche_lamp": "迷宮壁龕燈",
+  "block.mcslime.labyrinth_wall_lamp": "迷宮長壁燈",
+  "block.mcslime.labyrinth_staff_lamp": "迷宮雙杖燈",
+  "block.mcslime.labyrinth_staff_lamp_single": "迷宮單杖燈",
+  "block.mcslime.labyrinth_hanging_lamp": "迷宮吊燈",
+  "block.mcslime.labyrinth_ring_lamp": "迷宮環形吊燈",
+  "block.mcslime.labyrinth_ceiling_lamp": "迷宮天花板燈",
+  "block.mcslime.labyrinth_lamp_chain": "迷宮吊燈鍊",
+  "block.mcslime.labyrinth_sky_arch_corner": "天空平滑石拱角",
+  "block.mcslime.labyrinth_sky_round_corner": "天空平滑石圓角",
+  "block.mcslime.labyrinth_sky_copper_band_round_corner": "天空淡銅帶圓角",
+  "block.mcslime.labyrinth_sky_copper_band_round_corner_slab": "天空淡銅帶圓角半磚",
+  "block.mcslime.labyrinth_sky_wide_round_corner": "天空平滑石大圓角",
+  "block.mcslime.labyrinth_sky_copper_band_wide_round_corner": "天空淡銅帶大圓角",
+  "block.mcslime.labyrinth_sky_copper_band_wide_round_corner_slab": "天空淡銅帶大圓角半磚"
 }
