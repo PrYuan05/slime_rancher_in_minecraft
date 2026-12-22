@@ -151,7 +151,7 @@ def pool_faults(mechs, at, water):
         if weak:
             bad.append(f"{pool['name']}: rim or floor not a full block at {sorted(weak)[:4]}")
         lip = min((y + (2 if (x, y + 1, z) in at else 1) for x, y, z in rim), default=0)   # as built, not as written down
-        if any(abs(y + 0.89 - pool['surface_y']) > 0.01 for _, y, _ in cells) or lip != pool['rim_top_y'] or lip <= pool['surface_y']:
+        if any(abs(y + 0.89 - pool['surface_y']) > 0.01 for x, y, z in cells if (x, y + 1, z) not in cells) or lip != pool['rim_top_y'] or lip <= pool['surface_y']:
             bad.append(f"{pool['name']}: water {pool['surface_y']}, lowest rim {lip}, written down {pool['rim_top_y']}")
         print(f"pool {pool['name']}: {len(cells)} water, surface {pool['surface_y']}, lowest rim {lip}, {len(rim)} rim blocks")
     out = water - allowed
