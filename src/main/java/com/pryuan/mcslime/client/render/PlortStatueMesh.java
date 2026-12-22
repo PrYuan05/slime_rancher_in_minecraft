@@ -20,7 +20,7 @@ public final class PlortStatueMesh {
     public enum Slot { STONE, STONE_B, EYE, EYE_B, GLOW }
 
     /** What the statue wears besides the shared body. */
-    public enum Kind { PLAIN, TWIN, SLOOMBER, HUNTER, ANGLER, BOOM, BATTY, ROCK, TABBY, HONEY, FLUTTER, PHOSPHOR, COTTON, RINGTAIL }
+    public enum Kind { PLAIN, SHADOW, TWIN, SLOOMBER, HUNTER, ANGLER, BOOM, BATTY, ROCK, TABBY, HONEY, FLUTTER, PHOSPHOR, COTTON, RINGTAIL }
 
     /**
      * Floats per vertex: position, normal, shade (1 plain stone, darker down in a cut), side the stone is laid from (0 x, 1 y, 2 z),
@@ -35,6 +35,8 @@ public final class PlortStatueMesh {
     private final int detail;
     /** Hunter's eyes sit in almond lids. */
     private final boolean hunter;
+    /** Shadow's paint is still on its crown, thinning down to bare stone by the eyes. */
+    private final boolean crown;
 
     public static PlortStatueMesh of(Kind kind, int detail) {
         PlortStatueMesh m = CACHE[detail][kind.ordinal()];
@@ -60,6 +62,7 @@ public final class PlortStatueMesh {
     private PlortStatueMesh(Kind kind, int detail) {
         this.detail = detail;
         hunter = kind == Kind.HUNTER;
+        crown = kind == Kind.SHADOW;
         body(kind == Kind.TWIN);
         maw();
         eyes(kind == Kind.TWIN);
@@ -77,7 +80,7 @@ public final class PlortStatueMesh {
             case PHOSPHOR -> phosphor();
             case COTTON -> cotton();
             case RINGTAIL -> ringtail();
-            case PLAIN -> { }
+            case PLAIN, SHADOW -> { }
         }
         for (Buf b : bufs.values()) b.a = Arrays.copyOf(b.a, b.n);
     }
@@ -132,7 +135,7 @@ public final class PlortStatueMesh {
     private void maw() {
         int cols = detail == 1 ? 72 : 32;
         // {how far out from the middle against the edge, off the skin (or the depth itself, in the last two), shade}
-        double[][] rows = {{1.065, -0.02, 1.0}, {1.045, 0.018, 1.10}, {1.015, 0.028, 1.12}, {0.985, 0.008, 0.90}, {0.955, 1.13, 0.48}, {0.93, 1.09, 0.38}, {0, 1.075, 0.42}};
+        double[][] rows = {{1.065, -0.02, 1.0}, {1.045, 0.018, 1.10}, {1.015, 0.028, 1.12}, {0.985, 0.008, 0.90}, {0.955, 1.13, 0.42}, {0.93, 1.09, 0.50}, {0, 1.075, 0.60}};
         double[][][] p = new double[rows.length][cols + 1][];
         double[][] shade = new double[rows.length][cols + 1];
         for (int c = 0; c <= cols; c++) {
@@ -161,7 +164,7 @@ public final class PlortStatueMesh {
             }
             // the pit: four facets that would run to a point, stood just before the mouth's floor
             double[] m = {0, PLORT_Y, 1.0775}, e = {a[0] * 0.475, PLORT_Y + a[1] * 0.475, 1.09}, g = {b[0] * 0.475, PLORT_Y + b[1] * 0.475, 1.09};
-            double q = k % 2 == 0 ? 0.42 : 0.31;
+            double q = k % 2 == 0 ? 0.54 : 0.46;
             quad(Slot.STONE, new double[][]{m, e, g, g}, null, new double[]{q * 0.7, q, q, q});
         }
     }
@@ -349,20 +352,28 @@ public final class PlortStatueMesh {
 
     /** Glowing cracks over the stone: {degrees round from the front, height, half width} along each. */
     private void boom() {
+        // SR2's: one long crack down its right side with two forks, a short one over each eye, one out of the mouth
         double[][][] veins = {
-                {{24, 0.62, 0.012}, {34, 0.78, 0.030}, {41, 0.86, 0.040}, {50, 0.84, 0.026}, {58, 0.93, 0.042}, {66, 0.90, 0.028}, {76, 0.98, 0.040}, {88, 0.94, 0.024}, {98, 1.02, 0.036}, {112, 0.97, 0.006}},
-                {{58, 0.93, 0.040}, {54, 1.08, 0.028}, {57, 1.20, 0.022}, {52, 1.30, 0.006}}, {{41, 0.86, 0.036}, {38, 0.70, 0.024}, {42, 0.52, 0.006}}, {{76, 0.98, 0.036}, {80, 1.16, 0.026}, {76, 1.32, 0.030}, {83, 1.50, 0.006}},
-                {{-24, 0.58, 0.012}, {-36, 0.66, 0.032}, {-45, 0.62, 0.026}, {-55, 0.74, 0.042}, {-68, 0.70, 0.028}, {-80, 0.82, 0.036}, {-96, 0.78, 0.006}}, {{-55, 0.74, 0.040}, {-58, 0.92, 0.026}, {-53, 1.08, 0.030}, {-58, 1.22, 0.006}},
-                {{-30, 2.02, 0.006}, {-16, 2.10, 0.036}, {-2, 2.04, 0.048}, {12, 2.12, 0.030}, {30, 2.05, 0.044}, {46, 2.14, 0.028}, {64, 2.06, 0.006}}, {{-2, 2.04, 0.044}, {4, 2.22, 0.030}, {-10, 2.38, 0.040}, {10, 2.52, 0.006}},
-                {{46, 2.14, 0.030}, {54, 1.96, 0.034}, {66, 1.84, 0.026}, {74, 1.70, 0.006}}, {{-100, 1.62, 0.006}, {-114, 1.72, 0.036}, {-130, 1.62, 0.030}, {-146, 1.74, 0.042}, {-162, 1.64, 0.028}, {-180, 1.72, 0.036}, {-196, 1.62, 0.006}},
+                {{-24, 2.22, 0.010}, {-34, 2.24, 0.030}, {-50, 2.28, 0.018}, {-70, 2.36, 0.022}}, {{-73, 2.38, 0.020}, {-71, 2.10, 0.018}, {-74, 1.80, 0.015}, {-86, 1.40, 0.018}, {-74, 1.14, 0.024}, {-66, 0.90, 0.034}, {-69, 0.70, 0.022}, {-73, 0.56, 0.030}, {-60, 0.34, 0.006}},
+                {{-66, 0.90, 0.028}, {-54, 0.90, 0.026}, {-39, 0.86, 0.006}}, {{-70, 2.10, 0.018}, {-54, 2.02, 0.012}, {-44, 2.10, 0.004}}, {{-72, 2.36, 0.022}, {-92, 2.48, 0.020}, {-120, 2.42, 0.006}},
+                {{18, 2.15, 0.004}, {26, 2.17, 0.014}, {35, 2.22, 0.004}}, {{74, 2.16, 0.006}, {67, 2.30, 0.034}, {82, 2.48, 0.020}, {110, 2.56, 0.006}},
+                {{33, 0.80, 0.014}, {40, 0.76, 0.024}, {52, 0.80, 0.022}, {65, 0.98, 0.026}, {62, 1.30, 0.006}}, {{65, 0.98, 0.022}, {78, 0.90, 0.026}, {92, 0.96, 0.006}},
+                {{-9, 0.29, 0.006}, {-16, 0.24, 0.018}, {-24, 0.22, 0.022}, {-28, 0.09, 0.006}},
+                {{-100, 1.62, 0.006}, {-114, 1.72, 0.036}, {-130, 1.62, 0.030}, {-146, 1.74, 0.042}, {-162, 1.64, 0.028}, {-180, 1.72, 0.036}, {-196, 1.62, 0.006}},
                 {{-146, 1.74, 0.038}, {-142, 1.94, 0.028}, {-152, 2.12, 0.034}, {-146, 2.30, 0.006}}, {{120, 1.10, 0.006}, {134, 1.22, 0.034}, {148, 1.12, 0.028}, {162, 1.24, 0.036}, {176, 1.10, 0.006}},
                 {{148, 1.12, 0.030}, {150, 0.92, 0.024}, {142, 0.74, 0.006}}, {{-120, 0.86, 0.006}, {-134, 0.76, 0.032}, {-150, 0.86, 0.030}, {-166, 0.74, 0.006}}, {{-62, 1.62, 0.006}, {-70, 1.76, 0.030}, {-64, 1.92, 0.034}, {-74, 2.08, 0.006}}};
         for (double[][] v : veins) vein(v);
-        // and a spark of it down in the plort's pit
-        for (double[][] q : new double[][][]{{{-0.03, 0.90}, {0.05, 1.20}, {0.10, 1.05}, {0.03, 1.02}}, {{-0.02, 1.02}, {0.03, 0.97}, {0.22, 0.86}, {0.10, 0.98}}, {{0.01, 1.00}, {-0.20, 0.90}, {-0.12, 0.98}, {-0.02, 1.05}}}) {
+        // and from a spark down in the plort's pit, over the frame to the lip: {x, y, depth, half width}
+        double[][] v = {{-0.10, 1.24, 1.10, 0.004}, {-0.10, 1.10, 1.10, 0.022}, {-0.09, 1.00, 1.10, 0.060}, {0.06, 0.985, 1.10, 0.026}, {0.20, 0.92, 1.102, 0.018}, {0.325, 0.855, 1.105, 0.022},
+                {0.36, 0.845, 1.262, 0.022}, {0.415, 0.82, 1.262, 0.022}, {0.45, 0.81, 1.105, 0.022}, {0.58, 0.815, 1.105, 0.020}, {0.70, 0.825, 1.115, 0.024}};
+        for (int k = 0; k + 1 < v.length; k++) for (int h = 0; h < 2; h++) {
             double[][] p = new double[4][];
-            for (int i = 0; i < 4; i++) p[i] = new double[]{q[i][0], q[i][1], 1.105};
-            quad(Slot.GLOW, p, new double[][]{{0, 0, 1}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1}}, new double[]{0.8, 0.7, 1, 1});
+            for (int c = 0; c < 4; c++) {
+                int at = c < 2 ? k : k + 1, a = Math.max(0, at - 1), b = Math.min(v.length - 1, at + 1);
+                double dx = v[b][0] - v[a][0], dy = v[b][1] - v[a][1], l = Math.hypot(dx, dy), off = (c == 0 || c == 3 ? h - 1 : h) * v[at][3];
+                p[c] = new double[]{v[at][0] - dy / l * off, v[at][1] + dx / l * off, v[at][2]};
+            }
+            quad(Slot.GLOW, p, new double[][]{{0, 0, 1}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1}}, new double[]{h == 0 ? 0.6 : 1, h == 0 ? 1 : 0.6, h == 0 ? 1 : 0.6, h == 0 ? 0.6 : 1});
         }
     }
 
@@ -372,11 +383,10 @@ public final class PlortStatueMesh {
         for (int i = 0; i + 1 < v.length; i++) for (int k = i == 0 ? 0 : 1; k <= cuts; k++) {
             double t = (double) k / cuts, a = v[i][0] + (v[i + 1][0] - v[i][0]) * t, y = v[i][1] + (v[i + 1][1] - v[i][1]) * t, w = v[i][2] + (v[i + 1][2] - v[i][2]) * t;
             double da = Math.toRadians(v[i + 1][0] - v[i][0]) * radius(y), dy = v[i + 1][1] - v[i][1], l = Math.hypot(da, dy);
-            w *= 1.55;
             double[][] now = {onBody(a - Math.toDegrees(dy / l * w / radius(y)), y + da / l * w), onBody(a, y), onBody(a + Math.toDegrees(dy / l * w / radius(y)), y - da / l * w)};
             if (last != null) {
                 double[] n0 = norm(last[0][0], (last[0][1] - 1) * 0.8, last[0][2]), n1 = norm(now[0][0], (now[0][1] - 1) * 0.8, now[0][2]);
-                for (int h = 0; h < 2; h++) quad(Slot.GLOW, new double[][]{last[h], last[h + 1], now[h + 1], now[h]}, new double[][]{n0, n0, n1, n1}, new double[]{h, 1 - h, 1 - h, h});
+                for (int h = 0; h < 2; h++) quad(Slot.GLOW, new double[][]{last[h], last[h + 1], now[h + 1], now[h]}, new double[][]{n0, n0, n1, n1}, new double[]{0.6 + 0.4 * h, 1 - 0.4 * h, 1 - 0.4 * h, 0.6 + 0.4 * h});
             }
             last = now;
         }
@@ -701,8 +711,9 @@ public final class PlortStatueMesh {
     }
 
     /** Worn paint: most of it on top, blotches of it lower down. */
-    private static double paint(double x, double y, double z, double up) {
+    private double paint(double x, double y, double z, double up) {
         double n = 0.6 * noise(x * 1.7 + 3, y * 1.7, z * 1.7 - 5) + 0.4 * noise(x * 4.1, y * 4.1 + 9, z * 4.1);
+        if (crown) return smooth(1.55, 2.60, y + 0.5 * (n - 0.5) - 0.12 * z);
         return Math.min(1, 0.85 * smooth(0.35, 1.05, up * 0.75 + 0.7 * (n - 0.35)) + 0.7 * smooth(0.60, 0.72, n));
     }
 

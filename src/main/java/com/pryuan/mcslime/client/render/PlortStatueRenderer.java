@@ -49,17 +49,17 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
     private static final int GREY = 0xFAF2F7, GLOW = 0xFF4D29;
     private static final Map<SlimeSpecies, Look> LOOKS = new EnumMap<>(SlimeSpecies.class);
 
-    /** The looks SR2 has a statue for; seen in SR2 or from its stones, but for the eyes of Shadow, Rock and Tabby to Ringtail. */
+    /** The looks SR2 has a statue for; seen in SR2 or from its stones, but for the eyes of Rock and Tabby to Ringtail. */
     private static Look look(SlimeSpecies sp) {
         return LOOKS.computeIfAbsent(sp, s -> switch (s) {
             case TWIN -> new Look(PlortStatueMesh.Kind.TWIN, 0xFCF0F7, 0xFFB8D6, 0.45F, 0xFF8CA8, 15, 0xE6F2FF, 0x99DBFF, 0x29E6FF);
-            case SHADOW -> new Look(PlortStatueMesh.Kind.PLAIN, 0x9EA3BD, 0x4D6B99, 0.70F, 0x8CB8FF);
+            case SHADOW -> new Look(PlortStatueMesh.Kind.SHADOW, 0xF0EBF2, 0x2B4075, 0.95F, 0x2E4A44, 0, 0xF0EBF2, 0x2B4075, 0x2E4A44);
             case SLOOMBER -> new Look(PlortStatueMesh.Kind.SLOOMBER, 0x6B5E8A, 0x4D3D75, 0.60F, 0xCCB3FF);
             case ROCK -> new Look(PlortStatueMesh.Kind.ROCK, 0xE6F0FF, 0x80A8EB, 0.45F, 0x73C7FF);
-            case BOOM -> new Look(PlortStatueMesh.Kind.BOOM, 0xE6D6DB, 0xFF7361, 0.45F, 0xFF4524);
-            case ANGLER -> new Look(PlortStatueMesh.Kind.ANGLER, GREY, 0xB88FF2, 0.45F, 0xE080FF);
-            case BATTY -> new Look(PlortStatueMesh.Kind.BATTY, 0xE6DEF2, 0x8566BD, 0.45F, 0xFF40EB);
-            case HUNTER -> new Look(PlortStatueMesh.Kind.HUNTER, 0xFFF0E6, 0xDBA899, 0.45F, 0xD65C4F, 9, 0xFFF0E6, 0xDBA899, 0xD65C4F);
+            case BOOM -> new Look(PlortStatueMesh.Kind.BOOM, 0xF5EBF0, 0xFF7361, 0.24F, 0xFF4524);
+            case ANGLER -> new Look(PlortStatueMesh.Kind.ANGLER, GREY, 0xB88FF2, 0.28F, 0xE080FF);
+            case BATTY -> new Look(PlortStatueMesh.Kind.BATTY, 0xF0EBF7, 0x8566BD, 0.28F, 0xFF40EB);
+            case HUNTER -> new Look(PlortStatueMesh.Kind.HUNTER, 0xFFF0E6, 0xDBA899, 0.30F, 0xD65C4F, 9, 0xFFF0E6, 0xDBA899, 0xD65C4F);
             case TABBY -> new Look(PlortStatueMesh.Kind.TABBY, 0xFAF2EB, 0xBDA894, 0.45F, 0xFFB873);
             case PINK -> new Look(PlortStatueMesh.Kind.PLAIN, GREY, 0xFFA8CC, 0.45F, 0xFF85B8);
             case HONEY -> new Look(PlortStatueMesh.Kind.HONEY, 0xFFF2E6, 0xFFAD4D, 0.45F, 0xFFB32E);
@@ -173,7 +173,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
             poseStack.translate(0.0F, -PlortStatueBlockEntity.MIDDLE, 0.0F);
         }
 
-        if (look.kind() == PlortStatueMesh.Kind.PLAIN && sp != SlimeSpecies.PINK && sp != SlimeSpecies.SHADOW) {
+        if (look.kind() == PlortStatueMesh.Kind.PLAIN && sp != SlimeSpecies.PINK) {
             // SR2 has no statue of it: its ears, horns, crystals ... from the slime's own trait meshes, in the same stone
             poseStack.pushPose();
             float xz = TRAITS * SlimeTraitMeshes.speciesScaleXZ(sp), y = TRAITS * SlimeTraitMeshes.speciesScaleY(sp);
@@ -191,10 +191,11 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
             stone(pose, vc, mesh.quads(PlortStatueMesh.Slot.STONE), look.stone(), look.paint(), look.strength(), uv, light);
             stone(pose, vc, mesh.quads(PlortStatueMesh.Slot.STONE_B), look.stoneB(), look.paintB(), look.strength(), uv, light);
         });
-        final int lit = LightCoordsUtil.lightCoordsWithEmission(light, fed ? 15 : look.lit());
+        final int lit = LightCoordsUtil.lightCoordsWithEmission(light, fed ? Math.min(15, look.lit() + 6) : look.lit());
+        final float white = (fed ? 0.45F : 0.12F) * look.lit() / 15.0F;     // eyes of stone (Hunter, Shadow) stay stone
         collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE), look.eye(), fed ? 0.45F : 0.12F, lit, tilt);
-            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE_B), look.eyeB(), fed ? 0.45F : 0.12F, lit, tilt);
+            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE), look.eye(), white, lit, tilt);
+            glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.EYE_B), look.eyeB(), white, lit, tilt);
             glow(pose, vc, mesh.quads(PlortStatueMesh.Slot.GLOW), GLOW, 0.0F, lit, tilt);
         });
 
