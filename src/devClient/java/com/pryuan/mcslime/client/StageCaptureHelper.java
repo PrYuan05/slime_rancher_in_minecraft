@@ -320,6 +320,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
+            } else if ("creative_placement".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
                 server.execute(() -> setupStudioSlime(server,
                         "3_puddle".equals(CAPTURE_STAGE) ? McSlimeEntities.PUDDLE_SLIME.get()
@@ -720,6 +722,8 @@ public final class StageCaptureHelper {
             tickStage2b(mc, server, t);
         } else if ("2".equals(CAPTURE_STAGE)) {
             tickStage2(mc, server, clientSlime, t);
+        } else if ("creative_placement".equals(CAPTURE_STAGE)) {
+            CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {
             tickStage1(mc, server, clientSlime, t);
         }
