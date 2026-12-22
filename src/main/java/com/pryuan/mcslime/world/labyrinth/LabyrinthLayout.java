@@ -2944,16 +2944,19 @@ public final class LabyrinthLayout {
 
     /**
      * Statues that open {@code gate} together; each is fed its own species (spec 3). {@code tilt}: how far each leans
-     * forward, degrees, as SR2's own does (docs STATUES.md).
+     * forward, degrees, as SR2's own does (docs STATUES.md). {@code at}: x, z and, for one that sits on the rock itself
+     * with no plinth, its own y and its scale in tenths.
      */
     private void statues(String gate, Dir facing, int y, String[] species, int[] tilt, int[][] at) {
         String[] parts = new String[species.length];
         for (int i = 0; i < species.length; i++) parts[i] = species[i] + "_" + (i + 1);
         String all = String.join(",", parts);
         for (int i = 0; i < species.length; i++) {
-            block(at[i][0], y - 1, at[i][1], Mat.PALE);
-            mechs.add(new Mech(at[i][0], y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null,
-                    species[i] + "|" + parts[i] + "|" + all + (tilt[i] == 0 ? "" : "||||" + tilt[i])));
+            boolean onRock = at[i].length > 2;
+            if (!onRock) block(at[i][0], y - 1, at[i][1], Mat.PALE);
+            mechs.add(new Mech(at[i][0], onRock ? at[i][2] : y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null,
+                    species[i] + "|" + parts[i] + "|" + all + (onRock ? "|" + at[i][3] / 10.0F + "|||" + tilt[i]
+                            : tilt[i] == 0 ? "" : "||||" + tilt[i])));
         }
     }
 
@@ -5734,6 +5737,15 @@ public final class LabyrinthLayout {
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
         for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -15), hub.z(us[i], -15)};
+        // the first is SR2's big one (user 2026-12-22: keep its 35 degrees, make it bigger): 1.5 of its 3.22 wide body is
+        // 4.9 of ours, on the edge of the rock shelf behind the row, 4 over the floor, looking down as SR2's does from its
+        // wall. Leaning, its foot stands clear of the shelf behind: rock fills that, and it sits half sunk in it
+        int ru = 13, rv = -20, shelf = FH + 5;
+        at[0] = new int[]{hub.x(ru, rv), hub.z(ru, rv), shelf, 49};
+        int[] rise = {1, 2, 3, 3};   // 1 to 4 behind it
+        for (int b = 0; b < rise.length; b++) for (int du = -2; du <= 2; du++)
+            for (int h = 0; h < rise[b] - (Math.abs(du) == 2 ? 1 : 0); h++)
+                block(hub.x(ru + du, rv - 1 - b), shelf + h, hub.z(ru + du, rv - 1 - b), Mat.CAVE_ROCK);
         statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"},
                 new int[]{35, 0, -4, 0}, at);   // PlortSwitch_rock_FinalDoor, _rock_A, _rock_B, _Underground
         gateWall("lava_statue_door", L, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, LAVA_STATUE_GATE, 0);

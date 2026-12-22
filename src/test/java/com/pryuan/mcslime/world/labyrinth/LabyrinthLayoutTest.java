@@ -1922,6 +1922,31 @@ class LabyrinthLayoutTest {
         return false;
     }
 
+    /**
+     * A gate statue over life size, on the rock: the air its body and mouth need is open, no other statue is inside it,
+     * and somebody on the walked floor before it can right-click it (4.5 from the eye) with nothing between.
+     */
+    private static void bigStatue(Mech m, float scale) {
+        int fx = m.facing().dx, fz = m.facing().dz, half = (int) (0.49 * scale), top = (int) (0.94 * scale);
+        for (int out = 0; out <= half; out++) for (int u = -half; u <= half; u++) for (int h = 0; h <= top; h++)
+            assertNull(s.at(m.x() + fx * out - fz * u, m.y() + h, m.z() + fz * out + fx * u), "in the big statue's body: out " + out + " side " + u + " up " + h);
+        for (Mech o : layout.mechs())
+            assertTrue(o == m || Math.abs(o.x() - m.x()) > half || Math.abs(o.z() - m.z()) > half || o.y() < m.y() - 1 || o.y() > m.y() + top, "inside the big statue: " + o);
+        boolean click = false;
+        for (int out = 1; out <= 3 && !click; out++) for (int down = 1; down <= 5 && !click; down++) {
+            int x = m.x() + fx * out, z = m.z() + fz * out, feet = m.y() - down;
+            if (!reached(reachLava, new int[]{x, feet, z})) continue;
+            double ex = x + 0.5, ey = feet + 1.62, ez = z + 0.5, tx = m.x() + 0.5 + fx * 0.47, ty = m.y() + 0.4, tz = m.z() + 0.5 + fz * 0.47;
+            boolean clear = Math.sqrt((ex - tx) * (ex - tx) + (ey - ty) * (ey - ty) + (ez - tz) * (ez - tz)) <= 4.5;
+            for (int i = 0; i < 40 && clear; i++) {
+                double t = i / 40.0;
+                clear = s.at((int) Math.floor(ex + (tx - ex) * t), (int) Math.floor(ey + (ty - ey) * t), (int) Math.floor(ez + (tz - ez) * t)) == null;
+            }
+            click = clear;
+        }
+        assertTrue(click, "nobody on the floor can reach the big statue " + m);
+    }
+
     @Test
     void statueDoorsAskForTheSpecsSpecies() {
         Map<String, List<String>> want = Map.of(
@@ -1937,6 +1962,7 @@ class LabyrinthLayoutTest {
                 assertEquals(st.size(), d[2].split(",").length, "every statue lists all its door's parts");
                 assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");
                 assertNull(s.at(m.x(), m.y(), m.z()), "statue cell is free for the block");
+                if (d.length > 3 && !d[3].isEmpty()) { bigStatue(m, Float.parseFloat(d[3])); continue; }
                 assertTrue(reached(reachLava, new int[]{m.x() + m.facing().dx, m.y() - 1, m.z() + m.facing().dz})
                         || reached(reachLava, new int[]{m.x() + 2 * m.facing().dx, m.y() - 1, m.z() + 2 * m.facing().dz}), "cannot walk up to statue " + m);
             }

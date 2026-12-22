@@ -8797,7 +8797,7 @@ public final class StageCaptureHelper {
         java.util.List<String> names = new java.util.ArrayList<>();
         for (var e : groups.entrySet()) {
             var l = e.getValue();
-            double x = l.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, y = l.get(0).y(), z = l.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
+            double x = l.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, y = l.stream().mapToInt(m -> m.y()).min().orElse(0), z = l.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
             int fx = l.get(0).facing().dx, fz = l.get(0).facing().dz;
             double out = l.size() > 1 ? 9 : 7;
             shots.add(lookAt(x + fx * out - fz * 2, y + 2.5, z + fz * out + fx * 2, x, y + 0.8, z));
@@ -8806,8 +8806,15 @@ public final class StageCaptureHelper {
             for (var m : l) {
                 String[] d = m.data().split("\\|", -1);
                 if (d.length < 7 || d[6].isEmpty()) continue;
-                shots.add(lookAt(m.x() + 0.5 + fx * 1.6 - fz * 2.6, y + 1.0, m.z() + 0.5 + fz * 1.6 + fx * 2.6, m.x() + 0.5, y + 0.4, m.z() + 0.5));
+                double sc = d[3].isEmpty() ? 1 : Float.parseFloat(d[3]), k = Math.max(1, sc * 0.6);
+                shots.add(lookAt(m.x() + 0.5 + (fx * 1.6 - fz * 2.6) * k, m.y() + 1.0, m.z() + 0.5 + (fz * 1.6 + fx * 2.6) * k, m.x() + 0.5, m.y() + 0.4 * sc, m.z() + 0.5));
                 names.add("statues_" + e.getKey() + "_lean_" + d[1]);
+                if (sc == 1) continue;
+                // a big one: its other side, and as somebody on the floor before it sees it
+                shots.add(lookAt(m.x() + 0.5 + (fx * 1.6 + fz * 2.6) * k, m.y() + 1.0, m.z() + 0.5 + (fz * 1.6 - fx * 2.6) * k, m.x() + 0.5, m.y() + 0.4 * sc, m.z() + 0.5));
+                names.add("statues_" + e.getKey() + "_lean2_" + d[1]);
+                shots.add(lookAt(m.x() + 0.5 + fx * 9, m.y() - 2.4, m.z() + 0.5 + fz * 9, m.x() + 0.5, m.y() + 0.35 * sc, m.z() + 0.5));
+                names.add("statues_" + e.getKey() + "_floor_" + d[1]);
             }
             if (l.size() > 1 || !l.get(0).data().endsWith("|lava")) continue;
             // a statue that pours: straight on, along its stair from the side, and down on the plinth behind the mouth
