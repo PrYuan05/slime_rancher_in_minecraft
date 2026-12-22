@@ -7,17 +7,15 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The Grey Labyrinth mechanisms' sounds: played once per move, as long as the move, and captioned in both languages. */
 class MechanismSoundsTest {
-    private static final Path ASSETS = Path.of("src/main/resources/assets/mcslime");
     private static final String[] EVENTS = {"labyrinth_switch.press", "labyrinth_water_gate.move", "labyrinth_wheel_door.open",
             "labyrinth_grate_door.move", "geyser.spout", "geyser.spout_end"};
 
@@ -55,13 +53,21 @@ class MechanismSoundsTest {
         }
     }
 
+    /** From the classpath: Gradle does not run the tests in the project's folder. */
+    private static byte[] asset(String file) throws IOException {
+        try (InputStream in = MechanismSoundsTest.class.getResourceAsStream("/assets/mcslime/" + file)) {
+            assertNotNull(in, "no asset " + file);
+            return in.readAllBytes();
+        }
+    }
+
     private static JsonObject json(String file) throws IOException {
-        return JsonParser.parseString(Files.readString(ASSETS.resolve(file), StandardCharsets.UTF_8)).getAsJsonObject();
+        return JsonParser.parseString(new String(asset(file), StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
     /** Length of a Vorbis file: its last page's sample position over the sample rate in its first page. */
     private static double seconds(String name) throws IOException {
-        byte[] b = Files.readAllBytes(ASSETS.resolve("sounds/" + name + ".ogg"));
+        byte[] b = asset("sounds/" + name + ".ogg");
         ByteBuffer buf = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
         int last = 0;
         for (int i = 0; i + 14 < b.length; i++) if (b[i] == 'O' && b[i + 1] == 'g' && b[i + 2] == 'g' && b[i + 3] == 'S' && b[i + 4] == 0) last = i;
