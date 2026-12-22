@@ -121,7 +121,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         if (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.TWIN)) {
             ClientAnimHolder th = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
             float tgt = state.twinBlue ? 1.0F : 0.0F;
-            long now = System.nanoTime();
+            long now = now();
             if (th.twinBlend < 0.0F) th.twinBlend = tgt;
             float dt = th.twinNanos < 0 ? 0.0F : Math.min(0.1F, (now - th.twinNanos) / 1.0e9F);
             th.twinNanos = now;
@@ -201,7 +201,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.skillFlutterCalm = entity.clientFlutterCalmTicks > 0 ? Math.max(0.0F, entity.clientFlutterCalmTicks - partialTick) : 0.0F;
 
         ClientAnimHolder holder = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
-        long now = System.nanoTime();
+        long now = now();
         float dt = holder.lastNanos < 0L ? 0.0F : Math.min((now - holder.lastNanos) / 1.0e9F, 0.25F);
         holder.lastNanos = now;
 
@@ -305,6 +305,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     public static final double FACE_LOD_BLOCKS = 16.0D;
     /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
     public static int debugFaceLod = -1;
+
+    private static long frozenNanos = 0L;
+
+    /** 拍照比對用：true = 呼吸、眨眼停在這一刻（這些動畫跟真實時間走，tick freeze 停不住）。 */
+    public static void debugFreezeTime(boolean on) { frozenNanos = on ? System.nanoTime() : 0L; }
+
+    /** 動畫用的時間；平常就是 System.nanoTime()。 */
+    static long now() { return frozenNanos != 0L ? frozenNanos : System.nanoTime(); }
 
     /** 拍照比對用：true = 照舊送出全部頂點（少送之前的樣子）。 */
     public static void debugSendAll(boolean on) { SlimeBodyMesh.Draw.debugSendAll = on; }

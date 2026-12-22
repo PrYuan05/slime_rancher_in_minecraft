@@ -377,7 +377,7 @@ public final class SlimeFace {
         }
 
         public FaceParams update(Expr target, float squash01, float lookX, float lookY) {
-            long now = System.nanoTime();
+            long now = SlimeBodyRenderer.now();
             float dt = lastNanos < 0 ? 0 : Math.min((now - lastNanos) / 1e9f, 0.25f);
             lastNanos = now;
             current = current.lerp(target.params, 1 - (float) Math.exp(-12 * dt));
@@ -392,7 +392,7 @@ public final class SlimeFace {
         public FaceParams snap(Expr target, float squash01) {
             current = target.params;
             blinkT = -1;
-            lastNanos = System.nanoTime();
+            lastNanos = SlimeBodyRenderer.now();
             float widen = 1f + 0.08f * clamp(squash01);
             return current.withMotion(1f, widen, 0f, 0f);
         }
