@@ -212,7 +212,7 @@ public abstract class LabyrinthPipeKitBlock extends Block {
     }
 
     /** The middle cell of the open end that the block at {@code pos} has on its {@code face}, or null: of the straight pipe or a piece. */
-    static @Nullable BlockPos openEnd(BlockState state, BlockPos pos, Direction face) {
+    public static @Nullable BlockPos openEnd(BlockState state, BlockPos pos, Direction face) {
         if (state.getBlock() instanceof LabyrinthPipeMedBlock) {
             if (state.getValue(LabyrinthPipeMedBlock.AXIS) != face.getAxis()) return null;
             BlockPos low = pos.subtract(LabyrinthPipeMedBlock.partPos(BlockPos.ZERO, face.getAxis(), state.getValue(LabyrinthPipeMedBlock.PART)));

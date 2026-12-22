@@ -1,0 +1,203 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.block.LabyrinthPipeKitBlock;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** The round pipe's bends and fittings, the clay pots and the planter, put down by hand (sky buildings, 2026-12-23). */
+final class PipeKitGameTests {
+    private PipeKitGameTests() {}
+
+    private static final int R = 14;
+
+    /** A piece and its cells. */
+    private record Piece(Block block, int cells) {}
+
+    private static List<Piece> all() {
+        return List.of(new Piece(McSlimeBlocks.LABYRINTH_PIPE_ELBOW.get(), 32), new Piece(McSlimeBlocks.LABYRINTH_PIPE_S_LONG.get(), 66),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_S_SHORT.get(), 60), new Piece(McSlimeBlocks.LABYRINTH_PIPE_ELBOW45.get(), 19),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_SLANT.get(), 12), new Piece(McSlimeBlocks.LABYRINTH_PIPE_END_CAP.get(), 9),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_ROUND_GRATE.get(), 9), new Piece(McSlimeBlocks.LABYRINTH_PIPE_WALL_SEAT.get(), 8),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_ROUND_SUPPORT.get(), 8));
+    }
+
+    private static void arena(ServerLevel level, BlockPos c) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, 0, -R), c.offset(R, R, R))) {
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, -1, R))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static Map<BlockPos, BlockState> found(ServerLevel level, BlockPos c, Block block) {
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, 0, -R), c.offset(R, R, R))) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(block)) out.put(p.immutable(), s);
+        }
+        return out;
+    }
+
+    /** As a player does it: the block that is clicked has the first say, then the item. */
+    private static boolean use(GameTestHelper helper, ItemStack stack, BlockPos on, Direction face, Direction look) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 at = Vec3.atCenterOf(on).relative(look.getOpposite(), 6);
+        player.setPos(at.x, at.y - 1.62, at.z);
+        player.setYRot(look.toYRot());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(on).relative(face, 0.5), face, on, false);
+        if (!helper.getLevel().getBlockState(on).useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
+            stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        }
+        return player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty();
+    }
+
+    private static boolean use(GameTestHelper helper, Block block, BlockPos on, Direction face, Direction look) {
+        return use(helper, new ItemStack(block), on, face, look);
+    }
+
+    /** An open end: a cell of it, the way it faces, its middle. */
+    private record End(BlockPos cell, Direction face, BlockPos mid) {}
+
+    /** The open end of {@code block} with nothing solid before it, or null. */
+    private static End free(ServerLevel level, BlockPos c, Block block) {
+        for (var e : found(level, c, block).entrySet()) {
+            for (Direction d : Direction.values()) {
+                BlockPos mid = LabyrinthPipeKitBlock.openEnd(e.getValue(), e.getKey(), d);
+                if (mid != null && level.getBlockState(e.getKey().relative(d)).isAir()) return new End(e.getKey(), d, mid);
+            }
+        }
+        return null;
+    }
+
+    private static boolean opensOn(ServerLevel level, BlockPos c, Block block, BlockPos mid, Direction face) {
+        return found(level, c, block).entrySet().stream().anyMatch(e -> mid.equals(LabyrinthPipeKitBlock.openEnd(e.getValue(), e.getKey(), face)));
+    }
+
+    /** Each piece goes down whole on the floor and on a wall, looking all four ways, and breaks whole. */
+    static void whole(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 60, 0));
+        for (Piece piece : all()) {
+            for (Direction look : Direction.Plane.HORIZONTAL) {
+                for (boolean wall : new boolean[] {false, true}) {
+                    String what = piece.block + (wall ? " on a wall" : " on the floor") + " looking " + look;
+                    arena(level, c);
+                    BlockPos on = c.below();
+                    Direction face = Direction.UP;
+                    if (wall) {
+                        on = c.above(6).relative(look);
+                        face = look.getOpposite();
+                        level.setBlock(on, Blocks.STONE.defaultBlockState(), 3);
+                    }
+                    boolean used = use(helper, piece.block, on, face, look);
+                    Map<BlockPos, BlockState> is = found(level, c, piece.block);
+                    Set<BlockState> kinds = new HashSet<>(is.values());
+                    if (!used || is.size() != piece.cells || kinds.size() != piece.cells
+                            || is.values().stream().map(s -> s.getValue(LabyrinthPipeKitBlock.TURN)).distinct().count() != 1) {
+                        helper.fail(what + ": used " + used + ", " + is.size() + " cells of " + piece.cells + ", " + kinds.size() + " different");
+                        return;
+                    }
+                    BlockPos hit = is.keySet().iterator().next();
+                    piece.block.playerWillDestroy(level, hit, is.get(hit), helper.makeMockPlayer(GameType.CREATIVE));
+                    level.removeBlock(hit, false);
+                    int left = found(level, c, piece.block).size();
+                    if (left != 0) { helper.fail(what + ": breaking one cell should break it all, " + left + " are left"); return; }
+                }
+            }
+        }
+        arena(level, c);
+        helper.succeed();
+    }
+
+    /** Pieces and the straight pipe go on from each other's open ends; a slanted run is closed by a second bend. */
+    static void joins(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 84, 0));
+        Block elbow = McSlimeBlocks.LABYRINTH_PIPE_ELBOW.get(), med = McSlimeBlocks.LABYRINTH_PIPE_MED.get(),
+                bend = McSlimeBlocks.LABYRINTH_PIPE_ELBOW45.get(), slant = McSlimeBlocks.LABYRINTH_PIPE_SLANT.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            for (Piece piece : all()) {
+                if (piece.block == elbow || piece.block == slant) continue;
+                String what = piece.block + " on a 90 degree bend looking " + look;
+                arena(level, c);
+                use(helper, elbow, c.below(), Direction.UP, look);
+                End end = free(level, c, elbow);
+                if (end == null || end.face != look) { helper.fail(what + ": the bend should open to " + look + ", got " + end); return; }
+                boolean used = use(helper, piece.block, end.cell, end.face, look);
+                int n = found(level, c, piece.block).size();
+                if (!used || n != piece.cells || !opensOn(level, c, piece.block, end.mid.relative(end.face), end.face.getOpposite())) {
+                    helper.fail(what + " should go on from its open end: used " + used + ", " + n + " cells of " + piece.cells);
+                    return;
+                }
+            }
+            for (int lengths = 1; lengths <= 3; lengths++) {
+                String what = lengths + " slanted lengths looking " + look;
+                arena(level, c);
+                use(helper, bend, c.below(), Direction.UP, look);
+                for (int i = 0; i < lengths; i++) {
+                    BlockPos on = found(level, c, bend).keySet().stream().max((a, b) -> Integer.compare(a.getY(), b.getY())).orElse(c);
+                    if (!use(helper, slant, on, Direction.UP, look)) { helper.fail(what + ": length " + i + " did not go on"); return; }
+                    if (found(level, c, slant).size() != 12 * (i + 1)) { helper.fail(what + ": " + found(level, c, slant).size() + " slanted cells after " + (i + 1)); return; }
+                }
+                BlockPos on = found(level, c, slant).keySet().stream().max((a, b) -> Integer.compare(a.getY(), b.getY())).orElse(c);
+                if (!use(helper, bend, on, Direction.UP, look) || found(level, c, bend).size() != 38) { helper.fail(what + ": the second bend should close it, " + found(level, c, bend).size() + " bend cells"); return; }
+                End end = free(level, c, bend);
+                if (end == null) { helper.fail(what + ": closed, it should have one open end"); return; }
+                if (!use(helper, med, end.cell, end.face, look) || !opensOn(level, c, med, end.mid.relative(end.face), end.face.getOpposite())) {
+                    helper.fail(what + ": the straight pipe should go on in line from " + end);
+                    return;
+                }
+            }
+        }
+        arena(level, c);
+        helper.succeed();
+    }
+
+    /** A pot takes a plant and gives it back; planters side by side join, and part again. */
+    static void pots(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 104, 0));
+        arena(level, c);
+        for (Block pot : List.of(McSlimeBlocks.LABYRINTH_POT_LOW.get(), McSlimeBlocks.LABYRINTH_POT_ROUND.get(), McSlimeBlocks.LABYRINTH_POT_TALL.get(), McSlimeBlocks.LABYRINTH_PLANTER.get())) {
+            level.setBlock(c, Blocks.AIR.defaultBlockState(), 3);
+            use(helper, pot, c.below(), Direction.UP, Direction.NORTH);
+            BlockState empty = level.getBlockState(c);
+            if (!empty.is(pot)) { helper.fail(pot + " should stand on the floor"); return; }
+            for (Block plant : List.of(McSlimeBlocks.SS_BLUE_TUFT.get(), McSlimeBlocks.SS_PINK_TUFT.get(), McSlimeBlocks.DREAM_TUFT.get())) {
+                if (!use(helper, plant, c, Direction.UP, Direction.NORTH) || level.getBlockState(c).equals(empty)) { helper.fail(pot + " should take " + plant); return; }
+                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                level.getBlockState(c).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false));
+                if (!level.getBlockState(c).equals(empty) || !player.getInventory().contains(new ItemStack(plant))) { helper.fail(pot + " should give " + plant + " back"); return; }
+            }
+        }
+        Block planter = McSlimeBlocks.LABYRINTH_PLANTER.get();
+        use(helper, planter, c.east().below(), Direction.UP, Direction.NORTH);
+        if (!level.getBlockState(c).getValue(BlockStateProperties.EAST) || !level.getBlockState(c.east()).getValue(BlockStateProperties.WEST)) { helper.fail("two planters side by side should join"); return; }
+        level.destroyBlock(c.east(), false);
+        if (level.getBlockState(c).getValue(BlockStateProperties.EAST)) { helper.fail("a planter left alone should close its side"); return; }
+        arena(level, c);
+        helper.succeed();
+    }
+}

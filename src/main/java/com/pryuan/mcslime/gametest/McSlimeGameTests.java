@@ -1267,6 +1267,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_bounce_bloom", FN_HAND_PLACED_BOUNCE_BLOOM.key());
         register(event, env, emptyStructure, "hand_placed_water_disc", FN_HAND_PLACED_WATER_DISC.key());
         register(event, env, emptyStructure, "hand_placed_creative_tab", FN_HAND_PLACED_CREATIVE_TAB.key());
+        register(event, env, emptyStructure, "hand_placed_pipe_kit", FN_HAND_PLACED_PIPE_KIT.key());
+        register(event, env, emptyStructure, "hand_placed_pipe_kit_joins", FN_HAND_PLACED_PIPE_KIT_JOINS.key());
+        register(event, env, emptyStructure, "hand_placed_pots", FN_HAND_PLACED_POTS.key());
     }
 
     /**
@@ -3818,4 +3821,13 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_CREATIVE_TAB =
             TEST_FUNCTIONS.register("hand_placed_creative_tab", () -> HandPlacementGameTests::creativeTab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPE_KIT =
+            TEST_FUNCTIONS.register("hand_placed_pipe_kit", () -> PipeKitGameTests::whole);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPE_KIT_JOINS =
+            TEST_FUNCTIONS.register("hand_placed_pipe_kit_joins", () -> PipeKitGameTests::joins);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_POTS =
+            TEST_FUNCTIONS.register("hand_placed_pots", () -> PipeKitGameTests::pots);
 }
