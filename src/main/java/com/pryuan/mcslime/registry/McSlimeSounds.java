@@ -426,6 +426,23 @@ public final class McSlimeSounds {
     /** SR2 geyser launch, when a geyser throws someone up. */
     public static final DeferredHolder<SoundEvent, SoundEvent> GEYSER_BOOST =
             register("block.mcslime.geyser.boost");
+    /** A geyser's jet while it runs (loop, client/GeyserSoundClient), and the jet dying down. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEYSER_SPOUT =
+            register("block.mcslime.geyser.spout");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEYSER_SPOUT_END =
+            register("block.mcslime.geyser.spout_end");
+    /** SR2's plain Labyrinth switch (labySwitchSimple) pressed. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_SWITCH_PRESS =
+            register("block.mcslime.labyrinth_switch.press");
+    /** The big water gate parting or closing: 10 s, its thud as the pieces stop. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_WATER_GATE_MOVE =
+            register("block.mcslime.labyrinth_water_gate.move");
+    /** The Impossible Sky's wheel window opening. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_WHEEL_DOOR_OPEN =
+            register("block.mcslime.labyrinth_wheel_door.open");
+    /** SR2's labyrinthDoor_simple, the bronze grate in an arch, sinking into the floor or rising. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_GRATE_DOOR_MOVE =
+            register("block.mcslime.labyrinth_grate_door.move");
     /** SR2 hydro turret firing its water jet. */
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDRO_TURRET_FIRE =
             register("block.mcslime.hydro_turret.fire");

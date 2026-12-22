@@ -75,6 +75,15 @@ public class LabyrinthWaterGateBlock extends Block implements EntityBlock {
         return openness((now + phase(pos)) % CYCLE);
     }
 
+    /** The middle of the rectangular gate's face, in blocks above its anchor: its sound comes from there. */
+    public static final int MIDDLE = 8;
+
+    /** Whether the gate at {@code pos} begins to part or to close at game time {@code now}: once each a cycle. */
+    public static boolean startsMoving(BlockPos pos, long now) {
+        long t = (now + phase(pos)) % CYCLE;
+        return t == SHUT || t == SHUT + MOVE + OPEN;
+    }
+
     private final boolean disc;
     /** The rectangular gate's anchor: a thin plate on the back face, so it can be aimed at; it has no collision. */
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(0, 0, 14, 16, 16, 16));

@@ -1564,6 +1564,42 @@
       "mcslime:world/player_geyser_boost_04"
     ]
   },
+  "block.mcslime.geyser.spout": {
+    "subtitle": "subtitles.mcslime.geyser.spout",
+    "sounds": [
+      "mcslime:world/geyser_spout_loop"
+    ]
+  },
+  "block.mcslime.geyser.spout_end": {
+    "subtitle": "subtitles.mcslime.geyser.spout_end",
+    "sounds": [
+      "mcslime:world/geyser_spout_end_01"
+    ]
+  },
+  "block.mcslime.labyrinth_switch.press": {
+    "subtitle": "subtitles.mcslime.labyrinth_switch.press",
+    "sounds": [
+      "mcslime:world/labyrinth_switch_press_01"
+    ]
+  },
+  "block.mcslime.labyrinth_water_gate.move": {
+    "subtitle": "subtitles.mcslime.labyrinth_water_gate.move",
+    "sounds": [
+      "mcslime:world/labyrinth_water_gate_move_01"
+    ]
+  },
+  "block.mcslime.labyrinth_wheel_door.open": {
+    "subtitle": "subtitles.mcslime.labyrinth_wheel_door.open",
+    "sounds": [
+      "mcslime:world/labyrinth_wheel_door_open_01"
+    ]
+  },
+  "block.mcslime.labyrinth_grate_door.move": {
+    "subtitle": "subtitles.mcslime.labyrinth_grate_door.move",
+    "sounds": [
+      "mcslime:world/labyrinth_grate_door_move_01"
+    ]
+  },
   "block.mcslime.hydro_turret.fire": {
     "subtitle": "subtitles.mcslime.hydro_turret.fire",
     "sounds": [
