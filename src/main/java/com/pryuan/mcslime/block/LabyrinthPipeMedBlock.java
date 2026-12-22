@@ -3,8 +3,11 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,6 +18,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Grey Labyrinth 3x3 hollow true 3D round pipe (16-gon outer shell made of 8 ring blocks; inner 1x1 is open).
@@ -79,9 +86,34 @@ public class LabyrinthPipeMedBlock extends Block {
         builder.add(AXIS, PART, RING);
     }
 
+    /** The ring of cells of a 3x3 section running along {@code axis} whose low corner is {@code low}. */
+    private Map<BlockPos, BlockState> slice(BlockPos low, Direction.Axis axis) {
+        Map<BlockPos, BlockState> cells = new LinkedHashMap<>();
+        for (int p = 0; p < OFFSETS.length; p++) {
+            cells.put(partPos(low, axis, p), defaultBlockState().setValue(AXIS, axis).setValue(PART, p));
+        }
+        return cells;
+    }
+
+    /** The low corner of the section that {@code state} at {@code pos} is a part of. */
+    private static BlockPos lowCorner(BlockState state, BlockPos pos) {
+        return pos.subtract(partPos(BlockPos.ZERO, state.getValue(AXIS), state.getValue(PART)));
+    }
+
+    /** By hand a whole section goes down: on from the pipe whose end was clicked, else see {@link HandPlacement#lowCorner}. */
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis());
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        BlockPos behind = context.getClickedPos().relative(face.getOpposite());
+        BlockState there = context.getLevel().getBlockState(behind);
+        BlockPos low = there.is(this) && there.getValue(AXIS) == face.getAxis()
+                ? lowCorner(there, behind).relative(face) : HandPlacement.lowCorner(context, 3);
+        return HandPlacement.stateIfFits(context, slice(low, face.getAxis()));
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        HandPlacement.placeRest(level, pos, slice(lowCorner(state, pos), state.getValue(AXIS)));
     }
 
     @Override

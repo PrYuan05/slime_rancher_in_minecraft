@@ -1,6 +1,9 @@
 package com.pryuan.mcslime.block;
 
 import org.jspecify.annotations.Nullable;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.BlockGetter;
@@ -33,6 +36,8 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+    /** The side its ring faces: the player's when placed by hand. South is how it stood before it could turn. */
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private final String colorId;
 
     public HarmonizerBlock(String colorId, MapColor mapColor, BlockBehaviour.Properties properties) {
@@ -43,14 +48,14 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
                 .noOcclusion()
                 .lightLevel(s -> s.getValue(ACTIVE) ? 14 : 5));
         this.colorId = colorId;
-        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(FACING, Direction.SOUTH));
     }
 
     public String getColorId() { return colorId; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ACTIVE);
+        builder.add(ACTIVE, FACING);
     }
 
     @Override
@@ -62,7 +67,8 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState() : null;
+        return TallPrismaDevice.hasRoomAbove(ctx)
+                ? defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()) : null;
     }
 
     @Override

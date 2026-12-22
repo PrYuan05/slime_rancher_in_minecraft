@@ -35,6 +35,7 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
     public static class RenderState extends BlockEntityRenderState {
         public String color = "gold";
         public boolean active;
+        public float yaw;
         public float ticks = -1.0F;
         public float time;
     }
@@ -55,6 +56,7 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
         BlockState bs = be.getBlockState();
         state.color = bs.getBlock() instanceof HarmonizerBlock h ? h.getColorId() : "gold";
         state.active = bs.hasProperty(HarmonizerBlock.ACTIVE) && bs.getValue(HarmonizerBlock.ACTIVE);
+        state.yaw = bs.hasProperty(HarmonizerBlock.FACING) ? -bs.getValue(HarmonizerBlock.FACING).toYRot() : 0.0F;   // like its blockstate
         long now = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = (now % 3600L) + partialTick;
         state.ticks = be.ringTime < 0L ? -1.0F : (now - be.ringTime) + partialTick;
@@ -69,7 +71,7 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
         }
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.rotateDegrees(Axis.YP, Mth.wrapDegrees(angle));
+        poseStack.rotateDegrees(Axis.YP, Mth.wrapDegrees(angle + s.yaw));
         poseStack.translate(-0.5, 0.0, -0.5);
         int light = s.lightCoords;
         Identifier tex = PixelBoxes.blockTexture("harmonizer_spin_" + s.color + (s.active ? "_on" : "_off"));
