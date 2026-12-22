@@ -556,18 +556,22 @@ def main():
                     pool(grid, org, extra, *map(int, a[7:].split(',')))
             if '--vines' in opts:
                 extra.update(vine_blocks(src, scene, cell, grid, org, extra))
-            for a in opts:   # --flora=<block>=<regex of a plant's material>: one on the open top under each such plant's middle
+            for a in opts:   # --flora=<block>=<regex of a prop's name or material>: one on the open top under each such prop's middle
                 if a.startswith('--flora='):
                     st, r = a[8:].rsplit('=', 1)
                     n = 0
                     for nm, mat, Tr, _ in cell_tris(src, scene, cell):
-                        if not re.search(r, mat) or re.search('(?i)vine', nm):
+                        if not re.search(r, nm + ' ' + mat) or re.search('(?i)vine', nm):
                             continue
                         x, y, z = (np.floor((Tr.min((0, 1)) + Tr.max((0, 1))) / 2).astype(int) - org).tolist()
-                        for yy in (y, y - 1, y + 1, y - 2):
-                            if all(0 <= q < m for q, m in zip((x, yy, z), grid.shape)) and yy and not grid[x, yy, z] \
-                                    and (x, yy, z) not in extra and grid[x, yy - 1, z] in (1, 2, 7, 8, 21):
-                                extra[(x, yy, z)] = st
+                        small = lambda c: re.search('short_grass|flower|tuft', extra.get(c, '')) and 'tuft' not in st
+                        for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                            q = next((c for c in ((x + dx, yy, z + dz) for yy in (y, y - 1, y + 1, y - 2))
+                                      if all(0 <= t < m for t, m in zip(c, grid.shape)) and c[1] and not grid[c]
+                                      and (c not in extra or small(c))
+                                      and grid[c[0], c[1] - 1, c[2]] in (1, 2, 3, 7, 8, 14, 16, 17, 18, 21, 22)), None)
+                            if q:   # against a wall or a plant its own cell is taken: the open one beside it
+                                extra[q] = st
                                 n += 1
                                 break
                     print(f'flora: {n} {st}')
