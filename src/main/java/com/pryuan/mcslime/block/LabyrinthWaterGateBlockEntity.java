@@ -59,11 +59,19 @@ public class LabyrinthWaterGateBlockEntity extends BlockEntity {
         super(McSlimeBlockEntities.LABYRINTH_WATER_GATE.get(), pos, state);
     }
 
-    /** A round gate's solid parts go with it, whatever takes it away. */
+    /** What stops you in a gate's face goes with it, whatever takes it away: a round gate's parts, a rectangular one's barriers. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (!(level instanceof ServerLevel sl) || !(state.getBlock() instanceof LabyrinthWaterGateBlock g) || !g.isDisc()) return;
+        if (!(level instanceof ServerLevel sl) || !(state.getBlock() instanceof LabyrinthWaterGateBlock g)) return;
+        if (!g.isDisc()) {
+            Direction side = state.getValue(LabyrinthWaterGateBlock.FACING).getClockWise();
+            for (int a = -HALF; a <= HALF; a++) for (int b = 0; b < HEIGHT; b++) {
+                BlockPos p = pos.relative(side, a).above(b);
+                if (sl.getBlockState(p).is(Blocks.BARRIER)) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            return;
+        }
         for (BlockPos p : LabyrinthWaterGateBlock.discCells(pos, state).keySet()) {
             if (sl.getBlockState(p).getBlock() instanceof LabyrinthWaterDiscPartBlock) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }

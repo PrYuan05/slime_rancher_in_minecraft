@@ -6,6 +6,7 @@ import com.pryuan.mcslime.block.LabyrinthBounceBloomBlock;
 import com.pryuan.mcslime.block.LabyrinthBrassRingBlock;
 import com.pryuan.mcslime.block.LabyrinthPipeBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthWindmillHubBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
@@ -644,6 +645,21 @@ final class HandPlacementGameTests {
             }
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 20, 10))) {
                 if (level.getBlockState(p).is(part)) { helper.fail("the rectangular gate has no parts"); return; }
+            }
+            // shut, half open or open, its barriers go with it, and nothing else in or by its face
+            for (int step : new int[] {0, LabyrinthWaterGateBlockEntity.STEPS / 2, LabyrinthWaterGateBlockEntity.STEPS}) {
+                if (!level.getBlockState(c).is(tall)) use(helper, tall, c.below(), Direction.UP, look);
+                BlockPos stone = c.above(5), beside = c.relative(look).above(3);
+                level.setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
+                level.setBlock(beside, Blocks.BARRIER.defaultBlockState(), 3);
+                LabyrinthWaterGateBlockEntity.setFace(level, c, look.getOpposite(), false, step);
+                int shut = found(level, c, Blocks.BARRIER).size();
+                if (step == 0 && shut < 50) { helper.fail("a shut rectangular gate should be a wall, got " + shut); return; }
+                breakBy(helper, c, false);
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, 0, -10), c.offset(10, 20, 10))) {
+                    if (level.getBlockState(p).is(Blocks.BARRIER) && !p.equals(beside)) { helper.fail("a broken rectangular gate leaves an unseen wall at " + p.subtract(c)); return; }
+                }
+                if (!level.getBlockState(stone).is(Blocks.STONE) || !level.getBlockState(beside).is(Blocks.BARRIER)) { helper.fail("breaking the rectangular gate took a block that is not its own"); return; }
             }
             clearFor(level, c);
         }
