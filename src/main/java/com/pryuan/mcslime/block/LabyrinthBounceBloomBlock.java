@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -24,6 +25,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The Grey Labyrinth's bounce bloom: a big pink-violet flower, 2 x 2 blocks, lying on the grass of the Impossible Sky's
@@ -80,6 +84,20 @@ public class LabyrinthBounceBloomBlock extends Block {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         for (int i = 1; i < 4; i++) level.setBlock(pos.offset(i % 2, 0, i / 2), state.setValue(QUARTER, i), Block.UPDATE_ALL);
+    }
+
+    /** A player who breaks one quarter breaks the whole bloom (the flower is drawn by one quarter, so half a one makes no sense). */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos o = origin(state, pos);
+        List<BlockPos> bloom = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            BlockPos q = o.offset(i % 2, 0, i / 2);
+            BlockState s = level.getBlockState(q);
+            if (s.is(this) && s.getValue(QUARTER) == i) bloom.add(q);
+        }
+        HandPlacement.breakRest(level, pos, bloom);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     /** The north-west block of the bloom this quarter belongs to (it holds the model and the animation frame). */

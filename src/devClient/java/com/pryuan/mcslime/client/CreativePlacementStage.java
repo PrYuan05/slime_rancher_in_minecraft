@@ -1037,8 +1037,8 @@ final class CreativePlacementStage {
                     grow(mc, state, q, d.getX(), d.getY(), d.getZ(), box);
                 }
                 o.add("cells", cells);
-                boolean mill = idOf(proto).contains("windmill"), drawn = idOf(proto).contains("harmonizer") || idOf(proto).contains("plort_door");
-                float tall = Math.max(reach + 1, box[4] < 0 ? 1 : Math.min(box[4], 12));
+                boolean disc = idOf(proto).contains("water_disc"), mill = disc || idOf(proto).contains("windmill"), drawn = idOf(proto).contains("harmonizer") || idOf(proto).contains("plort_door");
+                float tall = disc ? 18 : Math.max(reach + 1, box[4] < 0 ? 1 : Math.min(box[4], 12));
                 double back = mill ? 28 : Math.max(drawn ? 8.5 : 5.5, tall * 1.9 + 3);
                 int side = Math.min(HALF, reach + 3);
                 server.execute(() -> {
@@ -1057,7 +1057,16 @@ final class CreativePlacementStage {
             case 33 -> shot(mc, name + "_side");
             case 34 -> server.execute(() -> {   // one cell away: the far one of a large block, the door's own of a plort door (its parts come back)
                 BlockPos gone = idOf(proto).endsWith("plort_door") ? at : heldCells.stream().max(java.util.Comparator.comparingDouble(q -> q.distSqr(at))).orElse(at);
+                // brass rings: looking west or east the break is a sneaking one (one cell); looking north another ring stands beside it
+                if (proto.getItem() instanceof BlockItem b && b.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBrassRingBlock ring) {
+                    Direction facing = s.look().getOpposite();
+                    if (s == Scene.TURN_N && ring.diameter() <= 7) com.pryuan.mcslime.block.LabyrinthBrassRingBlock.place(lv,
+                            com.pryuan.mcslime.block.BrassFrameGeometry.offset(com.pryuan.mcslime.block.LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(
+                                    at, facing, ring.diameter()), facing, -ring.diameter(), 0), facing, ring, Block.UPDATE_ALL);
+                    p.setShiftKeyDown(s == Scene.TURN_W || s == Scene.TURN_E);
+                }
                 p.gameMode.destroyBlock(gone);
+                p.setShiftKeyDown(false);
             });
             case 40 -> {
                 shot(mc, name + "_broken");

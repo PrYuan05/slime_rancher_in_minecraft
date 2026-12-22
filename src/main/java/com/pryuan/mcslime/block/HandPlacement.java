@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
@@ -13,8 +14,8 @@ import java.util.Map;
 
 /**
  * Placing a block of several cells by hand (user 2026-12-22: 「擺下去不夠完整」): the whole thing goes down in one click, or
- * nothing does. Only {@code getStateForPlacement} and {@code setPlacedBy} come here; world generation writes its block
- * states directly and never does.
+ * nothing does. Only {@code getStateForPlacement}, {@code setPlacedBy} and {@code playerWillDestroy} come here; world
+ * generation writes its block states directly and never does.
  */
 final class HandPlacement {
     private HandPlacement() {}
@@ -52,5 +53,16 @@ final class HandPlacement {
         cells.forEach((p, state) -> {
             if (!p.equals(clicked) && level.getBlockState(p).canBeReplaced()) level.setBlock(p, state, Block.UPDATE_ALL);
         });
+    }
+
+    /**
+     * Takes away the other {@code cells} of what a player breaks at {@code broken}, without drops. Only for
+     * {@code playerWillDestroy}: pistons, explosions, commands and structures never take a whole block of several cells.
+     */
+    static void breakRest(Level level, BlockPos broken, Iterable<BlockPos> cells) {
+        if (level.isClientSide()) return;
+        for (BlockPos p : cells) {
+            if (!p.equals(broken)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        }
     }
 }

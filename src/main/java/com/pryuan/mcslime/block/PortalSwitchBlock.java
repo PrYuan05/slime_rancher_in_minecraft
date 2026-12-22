@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.block;
 
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Map;
 
 /**
  * 開關台（portal_switch，材質 session 2026-12-11）：SR2 去程傳送門的啟動開關——圓形古石台上立著一面圓鏡，鏡面朝向放置的玩家。
@@ -62,9 +65,13 @@ public class PortalSwitchBlock extends Block implements EntityBlock {
         builder.add(FACING, ACTIVE);
     }
 
+    /** Placed by hand only with room for its top part ({@link PortalSwitchTopBlock}), which {@link #onPlace} puts in. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        BlockPos pos = ctx.getClickedPos();
+        return HandPlacement.stateIfFits(ctx, Map.of(
+                pos, defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()),
+                pos.above(), McSlimeBlocks.PORTAL_SWITCH_TOP.get().defaultBlockState()));
     }
 
     @Override
