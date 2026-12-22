@@ -54,21 +54,38 @@ level.playSound(null, x, y, z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), So
 - 單元測試：`GeyserMixTest`（停止後循環會結束、每次只有一個結束聲、同時數量）、`MechanismSoundsTest`（每次移動一聲、聲音和門一樣長、中英文字幕）。
 - GameTest：`wheel_door_sound`、`water_gate_sound`。
 
-## 第二批（只列表，還沒做）
+## 第二批（音檔和試聽影片做好了，等使用者聽）
 
-| SR2 音檔 | 長度 | 建議用在哪 | 依據 |
-|---|---|---|---|
-| `door_laby_waterworks_platform_release_01` | 27.3 秒 | Waterworks 按下球形開關後平台放下 | **錄影確認**：300.3 秒按開關，301.5 秒開始響 |
-| `environment_fountain_01`～`06` | 11.6～19.8 秒 | 水盆、噴水裝飾的循環，每種水盆固定用一個 | 只有檔名 |
-| `environment_lab_pipes_ambient_01`～`03` | 17.9～21.6 秒 | 大水管旁的循環 | 檔名和 SR2 音源名稱對得上 |
-| `environment_lab_pipes_bright_01` | 11.7 秒 | 細銅管旁的循環 | 檔名和 SR2 音源名稱對得上 |
-| `environment_lab_pipes_grate_ambient_01`～`03` | 18.5～24.6 秒 | 有格柵的管口 | 檔名和 SR2 音源名稱對得上 |
-| `environment_lab_aquarium_01`～`03` | 27.7～33.3 秒 | Waterworks 水族箱房間 | 檔名和 SR2 音源名稱對得上 |
-| `env_lamphangingmetal_large_01`～`06`、`small_01`～`05` | 0.6～2.2 秒 | 吊燈偶爾晃動一聲，隨機挑附近一盞 | 只有檔名 |
-| `env_laby_electricity_lamp_01`～`02` | 7.1、8.1 秒 | 燈的電流聲，只給最近一盞，很小聲 | 只有檔名 |
-| `discordantbell_switch_waterworks_01`～`03` | 8.8～15.5 秒 | Waterworks 的大鐘開關 `labySwitchBell`，三段順序不確定 | 檔名和物件名 |
-| `discordantbell_activate_01` | 4.8 秒 | 大鐘啟動 | 只有檔名 |
-| `discordantbell_ringprimary_01a`～`05b`、`ringsecondary_01a`～`05b` | 0.5～2.2 秒 | 大鐘的主音和回音，五種音高 | 只有檔名 |
+還沒接進遊戲，ogg 也還沒放進模組。用 `scripts/audio/build_ambient_sfx.py` 可以重做。
+
+| 編號 | 用在哪 | SR2 音檔 | 模組檔 | 依據 |
+|---|---|---|---|---|
+| 1 | 圓形噴泉 | `environment_waterfall_02` | `labyrinth_fountain_loop` | **錄影確認**：12-20 03:32 那段的 400～401 秒，貼著圓形噴泉跑過時最大聲（相關 0.42），走開就消失 |
+| 2A | 牆上小水盆 | `environment_fountain_02` | `labyrinth_trough_loop_a` | 只有檔名對得上 |
+| 2B（建議） | 牆上小水盆 | `environment_fountain_03` | `labyrinth_trough_loop_b` | 只有檔名對得上 |
+| 3A（建議） | 大水管 | `environment_lab_pipes_ambient_01` | `labyrinth_pipe_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabPipes`） |
+| 3B | 大水管 | `environment_lab_pipes_ambient_02` | `labyrinth_pipe_loop_b` | 同上 |
+| 4 | 細銅管 | `environment_lab_pipes_bright_01` | `labyrinth_pipe_thin_loop` | 檔名和 SR2 音源名稱對得上（`envLabPipesBright`） |
+| 5A（建議） | 格柵管口 | `environment_lab_pipes_grate_ambient_01` | `labyrinth_pipe_grate_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabPipesGrate`） |
+| 5B | 格柵管口 | `environment_lab_pipes_grate_ambient_02` | `labyrinth_pipe_grate_loop_b` | 同上 |
+| 6A | 水族箱 | `environment_lab_aquarium_01` | `labyrinth_aquarium_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabAquarium`） |
+| 6B（建議） | 水族箱 | `environment_lab_aquarium_02` | `labyrinth_aquarium_loop_b` | 同上 |
+| 7 | 大吊燈偶爾晃動，隨機一聲 | `env_lamphangingmetal_large_01`～`06` | `labyrinth_lamp_swing_large_01`～`06` | 只有檔名對得上 |
+| 8 | 小吊燈偶爾晃動，隨機一聲 | `env_lamphangingmetal_small_01`～`05` | `labyrinth_lamp_swing_small_01`～`05` | 只有檔名對得上 |
+| 9A（建議） | 燈的電流聲，只給最近一盞 | `env_laby_electricity_lamp_01` | `labyrinth_lamp_hum_loop_a` | 只有檔名對得上 |
+| 9B | 同上 | `env_laby_electricity_lamp_02` | `labyrinth_lamp_hum_loop_b` | 只有檔名對得上 |
+| 10 | Waterworks 平台放下 | `door_laby_waterworks_platform_release_01` | `labyrinth_waterworks_platform_01` | **錄影確認**：300.3 秒按開關，301.5 秒開始響 |
+| 11A | 大鐘開關 | `discordantbell_switch_waterworks_01` | `labyrinth_bell_switch_a` | 只有檔名對得上。A 和 B 對齊後只差 5 毫秒，是同一段旋律的兩種版本，不是前後順序 |
+| 11B（建議） | 大鐘開關 | `discordantbell_switch_waterworks_02` | `labyrinth_bell_switch_b` | 同上 |
+| 12 | 大鐘，連續敲、越來越小聲 | `discordantbell_switch_waterworks_03` | `labyrinth_bell_switch_c` | 只有檔名對得上，不確定用在哪一刻 |
+| 13 | 大鐘啟動 | `discordantbell_activate_01` | `labyrinth_bell_activate_01` | 只有檔名對得上 |
+| 14 | 大鐘的主音和回音，各五種音高 | `discordantbell_ringprimary_01a`～`05a`、`ringsecondary_01a`～`05a` | `labyrinth_bell_ring_primary_01`～`05`、`…secondary_01`～`05` | 只有檔名對得上 |
+
+- 處理：循環是整段音檔，尾端 2 秒和開頭交叉淡化，並去掉 30 Hz 以下。
+- 音量用感知響度（LUFS）：環境聲 -30，燈的電流聲 -35，機關聲 -20。第一批的機關聲在 -18 到 -23。
+- 拿掉的：`environment_fountain_05` 有明顯的水花聲，會規律重複；`pipes_ambient_03`、`grate_ambient_03`、`aquarium_03` 和同組的其他檔很像；`fountain_01`、`04`、`06` 有零星的突出聲響。
+- 錄影另外確認到 `environment_waterfall_03`（9.7、222.4 秒；03:07 那段的 37.0 秒）和 `environment_waterfall_09`（222.8、383.7 秒），222 秒那次在有粉紅貝殼瀑布的紫色大廳，不確定是哪個水源。
+- 水管、水族箱的聲音在錄影裡比對不出來。它們幾乎都是低音，容易被音樂蓋掉，所以不能當成「SR2 沒有用」。
 
 環境循環會沿用間歇泉的做法：只放最近的幾個，走遠淡出。
 
