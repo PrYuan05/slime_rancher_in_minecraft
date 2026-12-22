@@ -38,6 +38,27 @@ kill_my_game() {
   powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"name='java.exe'\" | Where-Object { \$_.CommandLine -match '$name' -and \$_.CommandLine -notmatch 'GradleDaemon' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }"
 }
 
+# sound_off / sound_on: capture games run muted (user 2026-12-23). The master volume in this worktree's run/options.txt
+# is kept in run/.master_volume while it is 0, so a run that was cut off is put right by the next sound_on.
+sound_off() {
+  local o="$WT/run/options.txt" k="$WT/run/.master_volume" v
+  mkdir -p "$WT/run"; touch "$o"
+  if [ ! -f "$k" ]; then
+    v=$(sed -n 's/^soundCategory_master:\([0-9.]*\).*/\1/p' "$o" | head -1); echo "${v:-1.0}" > "$k"
+  fi
+  set_master 0.0
+}
+sound_on() {
+  local k="$WT/run/.master_volume"
+  [ -f "$k" ] || return 0
+  set_master "$(cat "$k")" && rm -f "$k"
+}
+set_master() {
+  local o="$WT/run/options.txt"
+  if grep -q '^soundCategory_master:' "$o"; then sed -i "s/^soundCategory_master:[0-9.]*/soundCategory_master:$1/" "$o"
+  else echo "soundCategory_master:$1" >> "$o"; fi
+}
+
 # check_vm_args: captures must never leave captureStage in the IntelliJ run args.
 check_vm_args() {
   local f="$WT/build/moddev/clientRunVmArgs.txt" n
