@@ -1181,5 +1181,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock> LABYRINTH_GEYSER_SMALL =
             BLOCKS.registerBlock("labyrinth_geyser_small", com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock::new);
 
+    /** The copper band at half height, for low rims (user 2026-12-23). */
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_COPPER_BAND_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
+
     private McSlimeBlocks() {}
 }
