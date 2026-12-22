@@ -15760,7 +15760,7 @@ public final class StageCaptureHelper {
                         level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
                     }
                     for (int dy = 0; dy < 6; dy++)      // a yardstick, a block a step
-                        level.setBlock(pos.offset(5, dy, 0), (dy % 2 == 0 ? net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK : net.minecraft.world.level.block.Blocks.COPPER_BLOCK).defaultBlockState(), 3);
+                        level.setBlock(pos.offset(5, dy, 0), (dy % 2 == 0 ? net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK : net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 3);
                 }
             });
         }
