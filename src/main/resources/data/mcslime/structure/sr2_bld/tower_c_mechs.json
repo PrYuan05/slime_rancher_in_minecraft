@@ -3,7 +3,7 @@
  "sr2_cell": "zoneLabyrinthHub_C/cellHub_Tower_C",
  "origin_mod_y100": [-73, 42, -31],
  "size": [105, 135, 82],
- "build_opts": "--scale=1.0 --name=tower_c --decor '--with=labyDoorSolid|Planter|LampWall|labyLamp03|rockRubble|rockFields0[5-9]' '--without=Hills_Green|labyrinthDoor_solid|PruneDoor' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp02' --put=air@-5,126,13 --put=air@-5,126,14 --put=air@-5,126,15 --put=minecraft:shroomlight@-24,104,40 --put=minecraft:shroomlight@-41,104,19 '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01'",
+ "build_opts": "--scale=1.0 --name=tower_c --decor '--with=labyDoorSolid|Planter|LampWall|labyLamp03|rockRubble|rockFields0[5-9]' '--without=Hills_Green|labyrinthDoor_solid|PruneDoor' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp02' --put=air@-5,126,13 --put=air@-5,126,14 --put=air@-5,126,15 --put=air@-7,126,11 --put=air@-6,126,11 --put=air@-9,126,12 --put=air@-8,126,12 --put=air@-7,126,12 --put=air@-6,126,12 --put=air@-5,126,12 --put=air@-4,126,12 --put=air@-4,126,13 --put=air@-4,126,14 --put=air@-4,126,15 --put=air@-9,126,16 --put=air@-8,126,16 --put=air@-7,126,16 --put=air@-6,126,16 --put=air@-5,126,16 --put=air@-4,126,16 --put=air@-8,126,17 --put=air@-7,126,17 --put=air@-6,126,17 --put=minecraft:shroomlight@-24,104,40 --put=minecraft:shroomlight@-41,104,19 '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01'",
  "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。與 prisma_garden / D / 塔 B / 塔 A 均 0 重疊、0 漏水、單一連通體。",
  "mechs": [
   {
@@ -13,7 +13,7 @@
    "mod": [-6, 126, 14],
    "block": "mcslime:shadow_plort_collector（3×3×3，中心 x=-6、z=14，底 y=126；SR2 底座外框 [-7.5,126.2,13.0]..[-4.5,129.1,16.0]）",
    "sr2": [-1372.0, 99.2, -1053.5],
-   "facing": "north（fwd=[-0.09,0,-1.0]，朝 -z 推）",
+   "facing": "south（轉盤 ShadowPlortDial 和投入口在 +z 側；SR2 實機玩家朝北看到轉盤。原本寫 north 是把節點 fwd 看反）",
    "links_to": "塔 C 收集器機關（plorts 數量待查）"
   },
   {
@@ -23,7 +23,8 @@
    "mod": [-4, 142, 14],
    "block": "mcslime:plort_statue（地面頂 y=141；SR2 外框 [-5.2,141.7,13.3]..[-2.2,144.4,16.5]，z=16 起是石台）",
    "sr2": [-1374.3, 114.7, -1053.9],
-   "facing": "east（fwd=[1,0,0]）",
+   "facing": "west（眼睛 x=-5.0..-4.6、寶石口 x=-5.1..-4.8 都在 -x 側。原本寫 east 是把節點 fwd 看反）",
+   "block_nbt": "RequiredSpecies=shadow、Scale=3.0（SR2 雕像寬 3.0～3.2、高 2.7；Scale 1 只有約 1 格）",
    "links_to": "上層房間機關（待核對）"
   },
   {
