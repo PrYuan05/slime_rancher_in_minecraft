@@ -614,3 +614,9 @@
 - `nullifier`：45° 手持裝置（照原版 `spyglass`）：淡紫灰迷宮石握柄、青銅柄頭和箍、青銅托住頂端的抵消晶體。模型從 `item/generated` 改成 `item/handheld`，拿在手上和工具同一個角度。
 - 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
 - 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）、`sr2_res_1`～`sr2_res_3`（21 個資源）。
+
+## 手繪定稿的貼圖（2026-12-22）
+
+- 11 張作物和 17 張雞的物品圖示還原成 12/9 `b69eb1980` 之前的版本。那次用 `sr2_icons.py --set food / birds` 重畫，蓋掉了原本的圖。
+- 清單在 [`hand_painted.txt`](../art_spec_v7/hand_painted.txt)。`sr2_icons.py`、`paint_chickens.py`、`paint_foods.py` 遇到清單上的圖會跳過。
+- 合併有動到貼圖的 PR 前跑 `python -I docs/art_spec_v7/hand_painted.py`，它會列出被改過的圖。要改這些圖先問使用者。

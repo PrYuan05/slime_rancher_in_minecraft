@@ -22,6 +22,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent))
+from hand_painted import locked  # noqa: E402  手繪定稿的圖不覆寫
 RES = ROOT / "src/main/resources/assets/mcslime/textures"
 OUT = HERE / "generated"
 CLEAR = (0, 0, 0, 0)
@@ -138,7 +140,8 @@ def install_or_out(name, sub, g):
             im.putpixel((x, y), g[y][x])
     d = (RES / sub) if INSTALL else (OUT / sub)
     d.mkdir(parents=True, exist_ok=True)
-    im.save(d / f"{name}.png")
+    if not locked(d / f"{name}.png"):
+        im.save(d / f"{name}.png")
     return d / f"{name}.png"
 
 
@@ -558,7 +561,8 @@ def save(g, path):
         for x in range(16):
             im.putpixel((x, y), g[y][x])
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path)
+    if not locked(path):
+        im.save(path)
     return path
 
 
