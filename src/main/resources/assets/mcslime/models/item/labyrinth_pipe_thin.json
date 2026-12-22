@@ -1204,23 +1204,7 @@
   ],
   "parent": "minecraft:block/block",
   "display": {
-    "gui": {
-      "rotation": [
-        25,
-        225,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.8,
-        0.8,
-        0.8
-      ]
-    },
+    "gui": {"rotation": [25, 225, 0], "translation": [-0.0, -0.0, 0], "scale": [0.625, 0.625, 0.625]},
     "ground": {
       "rotation": [
         0,

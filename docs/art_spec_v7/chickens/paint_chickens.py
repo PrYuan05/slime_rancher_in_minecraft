@@ -12,10 +12,13 @@ import colorsys
 import math
 import os
 import random
+import sys
 
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'docs', 'art_spec_v7'))
+from hand_painted import locked  # noqa: E402  hand-painted icons are never overwritten
 OUT = os.path.join(ROOT, 'src/main/resources/assets/mcslime/textures/entity/chicken')
 EGG_OUT = os.path.join(ROOT, 'src/main/resources/assets/mcslime/textures/item')
 PREVIEW = os.path.join(os.path.dirname(__file__), 'previews')
@@ -545,6 +548,12 @@ def paint_egg(name, cfg, adult=True):
     return im
 
 
+def save_egg(im, name):
+    p = os.path.join(EGG_OUT, name + '_spawn_egg.png')
+    if not locked(p):
+        im.save(p)
+
+
 def main():
     os.makedirs(PREVIEW, exist_ok=True)
     sheet = Image.new('RGBA', (2 * 520, ((len(BREEDS) + 1) // 2) * 270), (44, 46, 56, 255))
@@ -553,7 +562,7 @@ def main():
         im.save(os.path.join(OUT, name + '.png'))
         sheet.alpha_composite(im.resize((512, 256), Image.NEAREST), ((i % 2) * 520, (i // 2) * 270))
         if name not in ('hen_hen', 'roostro'):
-            paint_egg(name, cfg).save(os.path.join(EGG_OUT, name + '_spawn_egg.png'))
+            save_egg(paint_egg(name, cfg), name)
     sheet.save(os.path.join(PREVIEW, 'adult_textures.png'))
     cs = Image.new('RGBA', (len(CHICKS) * 136, 136), (44, 46, 56, 255))
     for i, (name, cfg) in enumerate(CHICKS.items()):
@@ -561,7 +570,7 @@ def main():
         im.save(os.path.join(OUT, name + '.png'))
         cs.alpha_composite(im.resize((128, 128), Image.NEAREST), (i * 136, 0))
         if name != 'chickadoo':
-            paint_egg(name, dict(CHICK, **cfg), adult=False).save(os.path.join(EGG_OUT, name + '_spawn_egg.png'))
+            save_egg(paint_egg(name, dict(CHICK, **cfg), adult=False), name)
     cs.save(os.path.join(PREVIEW, 'chick_textures.png'))
     print('wrote', len(BREEDS), 'adult +', len(CHICKS), 'chick textures')
 

@@ -1,3 +1,22 @@
 {
-  "parent": "mcslime:block/resource_node_sun_sap"
+  "parent": "mcslime:block/resource_node_sun_sap",
+  "display": {
+    "gui": {
+      "rotation": [
+        30.0,
+        225.0,
+        0.0
+      ],
+      "scale": [
+        0.578,
+        0.578,
+        0.578
+      ],
+      "translation": [
+        0.44,
+        2.02,
+        0.0
+      ]
+    }
+  }
 }

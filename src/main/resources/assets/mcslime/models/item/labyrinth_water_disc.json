@@ -1,23 +1,7 @@
 {
  "parent": "mcslime:part/labyrinth_water_disc",
  "display": {
-  "gui": {
-   "rotation": [
-    0,
-    180,
-    0
-   ],
-   "translation": [
-    0,
-    0,
-    0
-   ],
-   "scale": [
-    0.45,
-    0.45,
-    0.45
-   ]
-  },
+  "gui": {"rotation": [0, 180, 0], "translation": [-3.99, 3.99, 0], "scale": [0.499, 0.499, 0.499]},
   "ground": {
    "rotation": [
     0,

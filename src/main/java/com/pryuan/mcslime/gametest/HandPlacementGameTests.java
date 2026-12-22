@@ -1,14 +1,23 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.BrassRingMath;
 import com.pryuan.mcslime.block.HarmonizerBlock;
+import com.pryuan.mcslime.block.LabyrinthBounceBloomBlock;
+import com.pryuan.mcslime.block.LabyrinthBrassRingBlock;
 import com.pryuan.mcslime.block.LabyrinthPipeBlock;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthWindmillHubBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.ResourceNodeBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.item.LabyrinthWaterDiscItem;
+import com.pryuan.mcslime.registry.McSlimeCreativeTabs;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,13 +27,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -397,6 +411,280 @@ final class HandPlacementGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, plorts);
         helper.getLevel().getBlockState(at).useItemOn(plorts, helper.getLevel(), player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false));
+    }
+
+    /** Breaks the block at {@code at} as a creative player does (ServerPlayerGameMode.destroyBlock's two steps). */
+    private static void breakBy(GameTestHelper helper, BlockPos at, boolean sneaking) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setShiftKeyDown(sneaking);
+        BlockState s = level.getBlockState(at);
+        s.getBlock().playerWillDestroy(level, at, s, player);
+        level.removeBlock(at, false);
+    }
+
+    private static boolean dropped(ServerLevel level, BlockPos c) {
+        return !level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(24)).isEmpty();
+    }
+
+    /** The cells of {@code cells} where {@code block} still is. */
+    private static List<BlockPos> left(ServerLevel level, List<BlockPos> cells, Block block) {
+        return cells.stream().filter(p -> level.getBlockState(p).is(block)).toList();
+    }
+
+    /** Puts a ring down as a structure does, and lists its cells in index order. */
+    private static List<BlockPos> ring(ServerLevel level, LabyrinthBrassRingBlock ring, BlockPos bottomLeft, Direction facing) {
+        LabyrinthBrassRingBlock.place(level, bottomLeft, facing, ring, Block.UPDATE_CLIENTS);
+        return LabyrinthBrassRingBlock.cells(ring.diameter()).stream()
+                .map(c -> com.pryuan.mcslime.block.BrassFrameGeometry.offset(bottomLeft, facing, c[0], c[1])).toList();
+    }
+
+    /**
+     * A player who breaks any cell of a brass ring takes that ring away and no other: not one of the same size touching
+     * it at the side, on top or in front, nor one of another size inside it. Sneaking takes one cell, and so does
+     * everything that is not a player.
+     */
+    static void brassRings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 200, 0));
+        LabyrinthBrassRingBlock small = (LabyrinthBrassRingBlock) McSlimeBlocks.LABYRINTH_BRASS_RING_D2.get();
+        for (int d : BrassRingMath.SIZES) {
+            LabyrinthBrassRingBlock block = McSlimeBlocks.labyrinthBrassRing(d);
+            for (Direction facing : d <= 7 ? Direction.values() : new Direction[] {Direction.NORTH, Direction.EAST, Direction.UP}) {
+                String what = "ring " + d + " facing " + facing;
+                Direction right = com.pryuan.mcslime.block.BrassFrameGeometry.right(facing), up = com.pryuan.mcslime.block.BrassFrameGeometry.up(facing);
+                BlockPos o = c.relative(right, -d / 2);
+                List<BlockPos> others = new java.util.ArrayList<>();
+                others.addAll(ring(level, block, o.relative(right, d), facing));
+                others.addAll(ring(level, block, o.relative(facing), facing));
+                others.addAll(ring(level, block, o.relative(facing, 2), facing.getOpposite()));
+                if (d <= 7) others.addAll(ring(level, block, o.relative(up, d), facing));
+                if (d >= 7) others.addAll(ring(level, small, o.relative(right, d / 2 - 1).relative(up, d / 2 - 1), facing));
+                int all = others.size();
+                List<BlockPos> cells = ring(level, block, o, facing);
+                int n = cells.size();
+                for (int i : new int[] {0, n / 2, n - 1}) {
+                    ring(level, block, o, facing);
+                    breakBy(helper, cells.get(i), true);
+                    if (left(level, cells, block).size() != n - 1) { helper.fail(what + ": sneaking should take cell " + i + " alone, left " + left(level, cells, block).size() + " of " + n); return; }
+                    // with that cell missing the rest is still one ring
+                    breakBy(helper, cells.get((i + 1) % n), false);
+                    if (!left(level, cells, block).isEmpty()) { helper.fail(what + ": broken at " + (i + 1) % n + " leaves " + left(level, cells, block).size()); return; }
+                    if (others.stream().filter(p -> level.getBlockState(p).getBlock() instanceof LabyrinthBrassRingBlock).count() != all) {
+                        helper.fail(what + ": breaking it took some of the rings beside it");
+                        return;
+                    }
+                }
+                ring(level, block, o, facing);
+                level.setBlock(cells.get(0), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.destroyBlock(cells.get(1), true);
+                level.removeBlock(cells.get(2), true);
+                if (left(level, cells, block).size() != n - 3) { helper.fail(what + ": only a player may take the whole ring"); return; }
+                for (List<BlockPos> l : List.of(cells, others)) for (BlockPos p : l) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        if (dropped(level, c)) { helper.fail("a broken ring should drop nothing"); return; }
+        helper.succeed();
+    }
+
+    /** The portal switch needs room for its top part; breaking either half takes both, and it does not come back. */
+    static void portalSwitch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 225, 0));
+        Block block = McSlimeBlocks.PORTAL_SWITCH.get(), top = McSlimeBlocks.PORTAL_SWITCH_TOP.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            arena(level, c);
+            level.setBlock(c.above(), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+            if (use(helper, block, c.below(), Direction.UP, look) || !level.getBlockState(c).isAir() || !level.getBlockState(c.above()).is(Blocks.GOLD_BLOCK)) {
+                helper.fail("a switch with a block over it should not be placed, nor used up");
+                return;
+            }
+            for (BlockPos broken : List.of(c, c.above())) {
+                arena(level, c);
+                boolean used = use(helper, block, c.below(), Direction.UP, look);
+                BlockState s = level.getBlockState(c);
+                if (!used || !s.is(block) || s.getValue(PortalSwitchBlock.FACING) != look.getOpposite() || !level.getBlockState(c.above()).is(top)) {
+                    helper.fail("a switch placed looking " + look + ": " + s + " under " + level.getBlockState(c.above()));
+                    return;
+                }
+                breakBy(helper, broken, false);
+                if (!level.getBlockState(c).isAir() || !level.getBlockState(c.above()).isAir()) {
+                    helper.fail("breaking " + broken.subtract(c) + " should take the whole switch: " + level.getBlockState(c) + " / " + level.getBlockState(c.above()));
+                    return;
+                }
+            }
+        }
+        // after its ticker's turn (every 40 ticks) the top part is still gone
+        helper.runAfterDelay(45, () -> {
+            if (!level.getBlockState(c).isAir() || !level.getBlockState(c.above()).isAir()) { helper.fail("the broken switch came back"); return; }
+            arena(level, c);
+            helper.succeed();
+        });
+    }
+
+    /** A bloom broken at any quarter goes whole, and the one touching it stays; what is not a player takes one quarter. */
+    static void bounceBloom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 240, 0));
+        Block block = McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get();
+        for (int i = 0; i < 4; i++) {
+            arena(level, c);
+            use(helper, block, c.below(), Direction.UP, Direction.NORTH);
+            use(helper, block, c.east(2).below(), Direction.UP, Direction.NORTH);
+            use(helper, block, c.south(2).below(), Direction.UP, Direction.NORTH);
+            if (found(level, c, block).size() != 12) { helper.fail("three blooms should have 12 quarters: " + found(level, c, block)); return; }
+            BlockPos q = c.offset(i % 2, 0, i / 2);
+            if (level.getBlockState(q).getValue(LabyrinthBounceBloomBlock.QUARTER) != i) { helper.fail("quarter " + i + " is " + level.getBlockState(q)); return; }
+            LabyrinthBounceBloomBlock.fling(level, c);   // in the middle of its animation too
+            breakBy(helper, q, false);
+            Map<BlockPos, BlockState> rest = found(level, c, block);
+            if (rest.size() != 8 || rest.keySet().stream().anyMatch(p -> p.getX() < c.getX() + 2 && p.getZ() < c.getZ() + 2)) {
+                helper.fail("breaking quarter " + i + " should take that bloom alone, left " + rest);
+                return;
+            }
+            level.destroyBlock(c.east(2), true);
+            if (found(level, c, block).size() != 7) { helper.fail("only a player may take the whole bloom"); return; }
+        }
+        if (dropped(level, c)) { helper.fail("a broken bloom should drop nothing"); return; }
+        arena(level, c);
+        helper.succeed();
+    }
+
+    /**
+     * The round water gate stands on the clicked cell (or hangs under a clicked ceiling), solid all over (user
+     * 2026-12-22: 「要擋人」), or is not placed. Broken anywhere it goes whole, and leaves the gate behind it alone.
+     */
+    static void waterDisc(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 260, 0));
+        Block block = McSlimeBlocks.LABYRINTH_WATER_DISC.get(), part = McSlimeBlocks.LABYRINTH_WATER_DISC_PART.get();
+        int up = LabyrinthWaterDiscItem.UP;
+        BlockPos centre = c.above(up);
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            Direction side = look.getClockWise();
+            clearFor(level, c);
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);
+            boolean used = use(helper, block, c.below(), Direction.UP, look);
+            BlockState s = level.getBlockState(centre);
+            if (!used || !s.is(block) || s.getValue(LabyrinthWaterGateBlock.FACING) != look.getOpposite()) {
+                helper.fail("a round gate placed looking " + look + ": " + s + " at its centre");
+                return;
+            }
+            List<BlockPos> cells = new java.util.ArrayList<>();
+            for (int a = -10; a <= 10; a++) for (int b = -10; b <= 10; b++) {
+                BlockPos p = centre.relative(side, a).above(b);
+                BlockState at = level.getBlockState(p);
+                double r = Math.hypot(a, b);
+                boolean solid = at.is(block) || at.is(part);
+                if (solid) cells.add(p);
+                if (solid && at.getCollisionShape(level, p).isEmpty() || r <= 8.5 && !solid || r > 9.2 && solid) {
+                    helper.fail("the round gate looking " + look + ", " + a + " across and " + b + " up: " + at);
+                    return;
+                }
+            }
+            if (!cells.contains(c)) { helper.fail("you could walk under the round gate's foot"); return; }
+            for (BlockPos p : cells) {
+                BlockState at = level.getBlockState(p);
+                if (!at.getCloneItemStack(level, p, false).is(block.asItem())) { helper.fail("picking " + p.subtract(centre) + " should give the round gate"); return; }
+                for (Direction push : Direction.values()) {
+                    if (PistonBaseBlock.isPushable(at, level, p, push, true, push)) { helper.fail("a piston should not move " + at); return; }
+                }
+            }
+            level.explode(null, c.getX() + 0.5, c.getY() + 3.5, c.getZ() + 0.5, 6.0F, Level.ExplosionInteraction.TNT);
+            if (left(level, cells, part).size() != cells.size() - 1 || !level.getBlockState(centre).is(block)) { helper.fail("an explosion should not harm the round gate"); return; }
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);   // the ground may have gone
+            // another one right behind it stays when the first goes, whichever cell is broken
+            BlockPos behind = c.relative(look);
+            level.setBlock(behind.below(), Blocks.STONE.defaultBlockState(), 3);
+            use(helper, block, behind.below(), Direction.UP, look);
+            for (BlockPos broken : List.of(c, centre, cells.getFirst(), cells.getLast())) {
+                if (!level.getBlockState(centre).is(block)) use(helper, block, c.below(), Direction.UP, look);
+                if (left(level, cells, part).size() != cells.size() - 1) { helper.fail("a second round gate looking " + look + " is not whole"); return; }
+                breakBy(helper, broken, false);
+                if (cells.stream().anyMatch(p -> !level.getBlockState(p).isAir())) { helper.fail("breaking " + broken.subtract(centre) + " leaves unseen solid cells"); return; }
+                List<BlockPos> second = cells.stream().map(p -> p.relative(look)).toList();
+                if (left(level, second, part).size() != cells.size() - 1 || !level.getBlockState(centre.relative(look)).is(block)) {
+                    helper.fail("breaking one round gate took some of the one behind it");
+                    return;
+                }
+            }
+            level.destroyBlock(centre.relative(look), false);
+            if (cells.stream().anyMatch(p -> !level.getBlockState(p.relative(look)).isAir())) { helper.fail("a removed round gate leaves unseen solid cells"); return; }
+            // no room in any one cell: nothing is placed or used up
+            for (BlockPos taken : cells) {
+                level.setBlock(taken, Blocks.GOLD_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                boolean usedUp = !taken.equals(c) && use(helper, block, c.below(), Direction.UP, look);
+                level.setBlock(taken, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (usedUp || cells.stream().anyMatch(p -> !level.getBlockState(p).isAir())) {
+                    helper.fail("a round gate without room at " + taken.subtract(centre) + " should not be placed");
+                    return;
+                }
+            }
+            clearFor(level, c);
+            BlockPos ceiling = c.above(2 * up + 1);
+            level.setBlock(ceiling, Blocks.STONE.defaultBlockState(), 3);
+            use(helper, block, ceiling, Direction.DOWN, look);
+            if (!level.getBlockState(centre).is(block)) { helper.fail("a round gate under a ceiling should hang from it"); return; }
+        }
+        clearFor(level, c);
+        // it only turns: nothing ticks it, so its solid cells never open; and the part is no item
+        if (block.defaultBlockState().getTicker(level, McSlimeBlockEntities.LABYRINTH_WATER_GATE.get()) != null) { helper.fail("the round gate should not open and shut"); return; }
+        if (part.asItem() != Items.AIR) { helper.fail("the unseen part should have no item"); return; }
+        // the rectangular gate of the same class: its foot on the clicked cell, a thin plate to aim at, no collision, no parts
+        Block tall = McSlimeBlocks.LABYRINTH_WATER_GATE.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);
+            boolean used = use(helper, tall, c.below(), Direction.UP, look);
+            BlockState s = level.getBlockState(c);
+            VoxelShape plate = s.getShape(level, c);
+            double thick = Math.min(plate.max(Direction.Axis.X) - plate.min(Direction.Axis.X), plate.max(Direction.Axis.Z) - plate.min(Direction.Axis.Z));
+            if (!used || !s.is(tall) || s.getValue(LabyrinthWaterGateBlock.FACING) != look.getOpposite() || thick != 0.125
+                    || !s.getCollisionShape(level, c).isEmpty() || s.getTicker(level, McSlimeBlockEntities.LABYRINTH_WATER_GATE.get()) == null) {
+                helper.fail("the rectangular gate looking " + look + " should be as it was: " + s + ", " + thick + " thick");
+                return;
+            }
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 20, 10))) {
+                if (level.getBlockState(p).is(part)) { helper.fail("the rectangular gate has no parts"); return; }
+            }
+            // shut, half open or open, its barriers go with it, and nothing else in or by its face
+            for (int step : new int[] {0, LabyrinthWaterGateBlockEntity.STEPS / 2, LabyrinthWaterGateBlockEntity.STEPS}) {
+                if (!level.getBlockState(c).is(tall)) use(helper, tall, c.below(), Direction.UP, look);
+                BlockPos stone = c.above(5), beside = c.relative(look).above(3);
+                level.setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
+                level.setBlock(beside, Blocks.BARRIER.defaultBlockState(), 3);
+                LabyrinthWaterGateBlockEntity.setFace(level, c, look.getOpposite(), false, step);
+                int shut = found(level, c, Blocks.BARRIER).size();
+                if (step == 0 && shut < 50) { helper.fail("a shut rectangular gate should be a wall, got " + shut); return; }
+                breakBy(helper, c, false);
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, 0, -10), c.offset(10, 20, 10))) {
+                    if (level.getBlockState(p).is(Blocks.BARRIER) && !p.equals(beside)) { helper.fail("a broken rectangular gate leaves an unseen wall at " + p.subtract(c)); return; }
+                }
+                if (!level.getBlockState(stone).is(Blocks.STONE) || !level.getBlockState(beside).is(Blocks.BARRIER)) { helper.fail("breaking the rectangular gate took a block that is not its own"); return; }
+            }
+            clearFor(level, c);
+        }
+        helper.succeed();
+    }
+
+    /** Empties the space of a round gate standing on {@code c}, and of one behind it. */
+    private static void clearFor(ServerLevel level, BlockPos c) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 20, 10))) {
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** The items that were in no creative tab are in the mod's; the story's rift seal is still not. */
+    static void creativeTab(GameTestHelper helper) {
+        var tab = McSlimeCreativeTabs.MCSLIME_TAB.get();
+        tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess()));
+        for (var item : List.of(McSlimeItems.LABYRINTH_BOUNCE_BLOOM_ITEM, McSlimeItems.LABYRINTH_LAMP_BLOOM_ITEM, McSlimeItems.LABYRINTH_WARP_PAD_ITEM,
+                McSlimeItems.LABYRINTH_LILAC_MOSS_ITEM, McSlimeItems.LABYRINTH_LILAC_MOSS_CARPET_ITEM, McSlimeItems.DREAM_SOIL_ITEM,
+                McSlimeItems.CHISELED_LABYRINTH_BRICK_ITEM, McSlimeItems.STARLIGHT_VIOLET_LEAVES_ITEM, McSlimeItems.SCARECROW_ITEM, McSlimeItems.HARVESTER_ITEM)) {
+            if (tab.getDisplayItems().stream().noneMatch(s -> s.is(item.get()))) { helper.fail(item.getId() + " is in no creative tab"); return; }
+        }
+        if (tab.getDisplayItems().stream().anyMatch(s -> s.is(McSlimeItems.SS_RIFT_SEAL_ITEM.get()))) { helper.fail("the rift seal should stay out"); return; }
+        helper.succeed();
     }
 
     /** How far {@code shape} reaches from the cell's middle toward {@code d}. */

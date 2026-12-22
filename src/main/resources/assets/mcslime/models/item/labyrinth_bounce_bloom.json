@@ -1,0 +1,10 @@
+{
+  "parent": "mcslime:block/labyrinth_bounce_bloom_f0",
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [5.93, 2.08, 0],
+      "scale": [0.524, 0.524, 0.524]
+    }
+  }
+}

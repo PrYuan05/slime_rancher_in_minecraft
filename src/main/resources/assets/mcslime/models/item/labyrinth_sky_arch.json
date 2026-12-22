@@ -1,0 +1,10 @@
+{
+  "parent": "mcslime:block/labyrinth_sky_arch_r1",
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [-0.88, -2.74, 0],
+      "scale": [0.625, 0.625, 0.625]
+    }
+  }
+}

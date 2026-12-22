@@ -1,3 +1,22 @@
 {
-  "parent": "mcslime:block/resource_node_hive"
+  "parent": "mcslime:block/resource_node_hive",
+  "display": {
+    "gui": {
+      "rotation": [
+        30.0,
+        45.0,
+        0.0
+      ],
+      "scale": [
+        0.411,
+        0.411,
+        0.411
+      ],
+      "translation": [
+        -0.09,
+        -1.04,
+        0.0
+      ]
+    }
+  }
 }

@@ -147,6 +147,8 @@
     "mcslime:ruin_slime_statue_shattered",
     "mcslime:ruin_slime_statue_cracked",
     "mcslime:labyrinth_geyser",
-    "mcslime:labyrinth_bridge_arch"
+    "mcslime:labyrinth_bridge_arch",
+    "mcslime:labyrinth_water_disc",
+    "mcslime:labyrinth_water_disc_part"
   ]
 }

@@ -1262,6 +1262,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_door_and_windmill", FN_HAND_PLACED_DOOR_AND_WINDMILL.key());
         register(event, env, emptyStructure, "hand_placed_facing", FN_HAND_PLACED_FACING.key());
         register(event, env, emptyStructure, "hand_placed_sundial_door", FN_HAND_PLACED_SUNDIAL_DOOR.key());
+        register(event, env, emptyStructure, "hand_placed_brass_rings", FN_HAND_PLACED_BRASS_RINGS.key());
+        register(event, env, emptyStructure, "hand_placed_portal_switch", FN_HAND_PLACED_PORTAL_SWITCH.key());
+        register(event, env, emptyStructure, "hand_placed_bounce_bloom", FN_HAND_PLACED_BOUNCE_BLOOM.key());
+        register(event, env, emptyStructure, "hand_placed_water_disc", FN_HAND_PLACED_WATER_DISC.key());
+        register(event, env, emptyStructure, "hand_placed_creative_tab", FN_HAND_PLACED_CREATIVE_TAB.key());
     }
 
     /**
@@ -3798,4 +3803,19 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_SUNDIAL_DOOR =
             TEST_FUNCTIONS.register("hand_placed_sundial_door", () -> HandPlacementGameTests::sundialDoor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_BRASS_RINGS =
+            TEST_FUNCTIONS.register("hand_placed_brass_rings", () -> HandPlacementGameTests::brassRings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PORTAL_SWITCH =
+            TEST_FUNCTIONS.register("hand_placed_portal_switch", () -> HandPlacementGameTests::portalSwitch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_BOUNCE_BLOOM =
+            TEST_FUNCTIONS.register("hand_placed_bounce_bloom", () -> HandPlacementGameTests::bounceBloom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_WATER_DISC =
+            TEST_FUNCTIONS.register("hand_placed_water_disc", () -> HandPlacementGameTests::waterDisc);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_CREATIVE_TAB =
+            TEST_FUNCTIONS.register("hand_placed_creative_tab", () -> HandPlacementGameTests::creativeTab);
 }

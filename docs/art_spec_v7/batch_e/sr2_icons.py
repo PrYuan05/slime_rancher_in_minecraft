@@ -34,6 +34,8 @@ from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent))
+from hand_painted import locked  # noqa: E402  手繪定稿的圖不覆寫
 ASSETS = ROOT / 'src/main/resources/assets/mcslime'
 OUT = ASSETS / 'textures/item'
 BACKUP = ROOT / '.texture_backups/2026-12-09_batch_e'
@@ -1688,6 +1690,8 @@ def main():
         return
     for n, im in res.items():
         p, scale = src[n][1], src[n][2]
+        if locked(p):
+            continue
         backup(p)
         if scale != 1:
             im = im.resize((N * scale, N * scale), Image.NEAREST)

@@ -747,23 +747,7 @@
     "particle": "mcslime:block/sprinkler"
   },
   "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        -7.64,
-        0.78,
-        0.45
-      ],
-      "scale": [
-        0.45,
-        0.45,
-        0.45
-      ]
-    },
+    "gui": {"rotation": [30, 225, 0], "translation": [-6.63, 2.98, 0], "scale": [0.625, 0.625, 0.625]},
     "ground": {
       "rotation": [
         0,

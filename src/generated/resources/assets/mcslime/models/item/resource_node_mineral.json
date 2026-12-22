@@ -1,3 +1,22 @@
 {
-  "parent": "mcslime:block/resource_node_mineral"
+  "parent": "mcslime:block/resource_node_mineral",
+  "display": {
+    "gui": {
+      "rotation": [
+        30.0,
+        225.0,
+        0.0
+      ],
+      "scale": [
+        0.357,
+        0.357,
+        0.357
+      ],
+      "translation": [
+        -1.01,
+        0.5,
+        0.0
+      ]
+    }
+  }
 }

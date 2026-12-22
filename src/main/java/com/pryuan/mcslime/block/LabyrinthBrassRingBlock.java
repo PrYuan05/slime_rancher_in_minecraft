@@ -5,7 +5,9 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
@@ -25,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * lying against the back of its cells; only cells the ring passes through exist, numbered row by row from the
  * bottom-left as seen from the front ({@link #cells}).
  * <p>{@link #place} puts a whole ring down; the item places a whole ring with its bottom-middle cell on the clicked
- * spot. Models: docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py ({@code in_ring} there is {@link #inRing} here).
+ * spot. A player who breaks one cell breaks its whole ring, or while sneaking only that cell. Models: docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py ({@code in_ring} there is {@link #inRing} here).
  */
 public class LabyrinthBrassRingBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -138,6 +140,34 @@ public class LabyrinthBrassRingBlock extends Block {
     /** Cell (0, 0)'s position for a ring whose bottom-middle cell is {@code bottomMiddle} (left of middle for even sizes). */
     public static BlockPos bottomLeftFromBottomMiddle(BlockPos bottomMiddle, Direction facing, int d) {
         return BrassFrameGeometry.offset(bottomMiddle, facing, -((d - 1) / 2), 0);
+    }
+
+    /**
+     * The cells still there of the ring that the cell {@code state} at {@code pos} belongs to: the same diameter and
+     * facing, and each with the number its place in this ring has, so a ring touching this one is never counted in.
+     */
+    public List<BlockPos> ringOf(BlockGetter level, BlockPos pos, BlockState state) {
+        List<int[]> cs = cells(diameter);
+        Direction facing = state.getValue(FACING);
+        int[] here = cs.get(state.getValue(cell));
+        BlockPos bottomLeft = BrassFrameGeometry.offset(pos, facing, -here[0], -here[1]);
+        List<BlockPos> out = new ArrayList<>();
+        for (int i = 0; i < cs.size(); i++) {
+            BlockPos p = BrassFrameGeometry.offset(bottomLeft, facing, cs.get(i)[0], cs.get(i)[1]);
+            BlockState s = level.getBlockState(p);
+            if (s.is(this) && s.getValue(FACING) == facing && s.getValue(cell) == i) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && !player.isSecondaryUseActive()) {
+            HandPlacement.breakRest(level, pos, ringOf(level, pos, state));
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     /** See {@link BrassRingMath#cellIndex}. */
