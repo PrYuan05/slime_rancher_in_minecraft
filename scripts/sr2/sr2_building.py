@@ -16,6 +16,7 @@ views of SR2's meshes and of our blocks in one frame (<name>_views.png).
 Run: python -I sr2_building.py <SceneHierarchyObject dir> <scene file> <cell> <out dir> [--views] [--groups=A,B,...]
      [--with=<regex>] [--without=<regex>] [--as=<class>:<regex>] [--vines] [--paths] [--trim=<regex>] [--plain-tops] [--one-piece] [--pool=x,y,z,r] [--flora=<block>=<regex>] [--put=<state>@x,y,z]
      [--shape=<block>[~d]=<regex>] [--ivy=<block>=<regex>] [--pillar=<tapered|ringed>@x,y,z[,turn]]
+     [--minus=<finished building,...>]
      [--nbt=<structure .nbt>]   (the building in the Sky's blocks, for StageCaptureHelper's sr2_bld shot set)
 """
 import sys, os, re, json, math, struct, collections
@@ -646,10 +647,42 @@ def main():
                     c = tuple(int(v) for v in at + [dx, my, dz] - org)
                     grid[c] = 0
                     extra[c] = f'mcslime:labyrinth_{mname}[facing={facing},part={part}]'
+            for a in opts:   # --minus=<name,...>: finished buildings (sr2_bld/<name>.nbt with its _mechs.json) keep the blocks they share
+                if a.startswith('--minus='):
+                    minus(grid, org, extra, a[8:].split(','))
+                    one_piece(grid)   # slivers of a pier that ran into the finished building
             write_structure(grid, path, extra, '--plain-tops' in opts)
             if extra:
                 print('decor', collections.Counter(v.split('[')[0] for v in extra.values()).most_common())
             print(f'structure {path}: size {list(grid.shape)}')
+
+
+def minus(grid, org, extra, names):
+    """Takes out of this building every block another, finished one has too, and the vines left with nothing to hang on."""
+    import check_building as cb
+    for name in names:
+        path = os.path.join(cb.BLD, name + '.nbt')
+        P = cb.load(path)[1] + np.array(cb.origin_of(path)) - org
+        P = P[np.all((P >= 0) & (P < grid.shape), 1)]
+        n = 0
+        for c in map(tuple, P.tolist()):
+            n += bool(grid[c]) or c in extra
+            grid[c] = 0
+            extra.pop(c, None)
+        print(f'minus {name}: {n} blocks')
+    side = dict(north=(0, -1), south=(0, 1), west=(-1, 0), east=(1, 0))
+    gone = 0
+    for c in sorted((c for c, s in extra.items() if s.startswith('minecraft:vine')), key=lambda c: -c[1]):
+        faces = [f for f in side if f + '=true' in extra[c]]
+        up = extra.get((c[0], c[1] + 1, c[2]), '')
+
+        def holds(f):
+            w = (c[0] + side[f][0], c[1], c[2] + side[f][1])
+            return (all(0 <= v < m for v, m in zip(w, grid.shape)) and grid[w]) or (up.startswith('minecraft:vine') and f + '=true' in up)
+        if faces and not any(holds(f) for f in faces):
+            del extra[c]
+            gone += 1
+    print(f'minus: {gone} vines with nothing left to hang on')
 
 
 def full_domes(parts):
