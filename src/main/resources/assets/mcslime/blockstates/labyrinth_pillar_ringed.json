@@ -1411,6 +1411,15 @@
   },
   {
    "when": {
+    "layer": "20",
+    "cell": "middle"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed/cap"
+   }
+  },
+  {
+   "when": {
     "layer": "10",
     "cell": "north",
     "turn": "0"

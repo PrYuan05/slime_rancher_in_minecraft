@@ -1018,6 +1018,15 @@
     "model": "mcslime:block/labyrinth_pillar_tapered/corner12",
     "y": 270
    }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "middle"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_tapered/cap"
+   }
   }
  ]
 }

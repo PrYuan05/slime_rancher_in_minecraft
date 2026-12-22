@@ -28,6 +28,10 @@ RINGED = ([36.7, 36.0, 33.5, 28.0, 22.3, 22.3, 22.3] + [18.6] * 33 + [18.9, 20.8
 RING = dict(y=13.285 * 16, r_in=17.9, r_out=35.0, thick=45.0, lobe=47.3)
 STAGGER = [0.4 * k for k in (0, 2, 1, 3)]     # by wedge number mod 4: neighbours 0.4 px or more apart
 LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky shows through it now and then
+# where one face is cut in two at a cell's border, one part goes on UNDER_LAP under the other, UNDER deep: a look in along
+# the face slips between them from atan(UNDER_LAP / UNDER) = 88 degrees off (at 0.1 and 0.1 it did from 45, seen in game)
+UNDER, UNDER_LAP = 0.02, 0.47
+THIN, LEDGE = 1.0, 0.72   # px; a level top is lit 1.0, the sides 0.6 and 0.8
 CELLS = [(x, z) for x in (-1, 0, 1) for z in (-1, 0, 1)]
 R16 = math.cos(math.radians(11.25))
 
@@ -66,14 +70,14 @@ def wedge(k, y0, y1, r, below, above, corner):
         return None
     under = 0.0
     if corner and k != 2:                               # the cut-off part goes on a little under the side cell's part of the face
-        under = LAP
-        s0, s1 = (s0 - LAP, s1 + LAP / 2) if k == 1 else (s0 - LAP / 2, s1 + LAP)
+        under = UNDER
+        s0, s1 = (s0 - UNDER_LAP, s1 + LAP / 2) if k == 1 else (s0 - LAP / 2, s1 + UNDER_LAP)
     else:
         s0, s1 = s0 - (LAP / 2 if s0 == -half else 0), s1 + (LAP / 2 if s1 == half else 0)
     cx, cz = -8.0, -8.0 if corner else 8.0              # the pillar's axis from this cell's corner
     inner = max(half + 2 * LAP, ap - 15.9)              # short of the axis: a quarter turn on, the wedge at the same height begins
-    lo = cx + inner
-    d = STAGGER[k % 4] + under / 2
+    lo = cx + inner + under
+    d = STAGGER[k % 4] + (LAP / 2 if under else 0)
     w = s1 - s0
     off = max(0, (k % 4 * 5) % max(1, int(17 - 2 * half)) + s0 + half)
     v1 = 16 - y0 % 16
@@ -82,9 +86,15 @@ def wedge(k, y0, y1, r, below, above, corner):
          'faces': {'east': face(off, v0, off + w, v1)}}
     if a:
         e['rotation'] = {'origin': [cx, 8, cz], 'axis': 'y', 'angle': -a}
-    L = ap - inner
+    L = ap - inner - 2 * under
+    # neighbours change radius at different heights (STAGGER): the thicker one shows a bit of its side there
+    e['faces']['north'] = e['faces']['south'] = face(0, v0, L, v1)
+    if not above:                                       # the very top: STAGGER leaves a bit of the inner end standing over the lower neighbours
+        e['faces']['west'] = face(off, v0, off + w, v1)
     if above < r:
         e['faces']['up'] = face(0, off, L, off + w)
+        if above and r - above < THIN:                  # a top this narrow is a dashed bright line from afar: in the sides' light
+            e['faces']['up']['texture'] = '#ledge'
     if below < r:
         e['faces']['down'] = face(0, off, L, off + w)
     return e
@@ -105,6 +115,24 @@ def column(prof, corner):
     return out
 
 
+def cap(prof):
+    """The middle cell's lid under the top slice: the wedges stop short of the axis, so from above one looked into the
+    pillar. Eight bars across, each a little lower than the last, in thirds (no face is longer than the texture)."""
+    y = slices(prof)[-1][1] - 16 * (len(prof) // 4 - 1) - max(STAGGER) - 0.4
+    r = max(0.0, prof[-1] * R16 - 15.9) + 1
+    w = r * math.tan(math.radians(11.25)) + LAP
+    out = []
+    for k in range(8):
+        for s in (-1, 0, 1):
+            a, b = 8 + (s - 0.5) * r * 2 / 3, 8 + (s + 0.5) * r * 2 / 3
+            e = {'from': [round(a, 3), round(y - 1 - 0.05 * k, 3), round(8 - w, 3)], 'to': [round(b, 3), round(y - 0.05 * k, 3), round(8 + w, 3)],
+                 'faces': {'up': face(0, 0, b - a, 2 * w)}}
+            if k:
+                e['rotation'] = {'origin': [8, 8, 8], 'axis': 'y', 'angle': 22.5 * k if k <= 4 else 22.5 * k - 180}
+            out.append(e)
+    return out
+
+
 def ring(turn):
     """[(centre from the middle cell's layer 0 corner, element)] of the ring whose axis points 30 * turn degrees clockwise
     from +z seen from above. Modelled with its axis along x: turned round x first, then round y (the game's order)."""
@@ -121,7 +149,7 @@ def ring(turn):
         for s in range(3):
             tk = thick / 3
             o = (s - 1) * tk
-            lap = LAP if s == 1 else 0                  # the middle slice goes on a little under the outer two
+            lap, under = (UNDER_LAP, UNDER) if s == 1 else (0, 0)   # the middle slice goes on a little under the outer two
             c = [8 + ax[0] * o + side[0] * rm * math.sin(t), R['y'] + rm * math.cos(t), 8 + ax[1] * o + side[1] * rm * math.sin(t)]
             f = {'up': face(0, slot, tk, slot + wide)}
             if cap:
@@ -131,9 +159,9 @@ def ring(turn):
                 f['west'] = face(*u)
             if s == 2:
                 f['east'] = face(*u)
-            if ends:
+            if ends or s != 1:                          # neighbouring bars differ in thickness: the step between them has a side
                 f['north'] = f['south'] = face(0, 0, tk, r1 - r0)
-            h = (tk / 2 + lap, (r1 - r0) / 2 - lap, wide / 2 + (-lap if ends else LAP / 2))
+            h = (tk / 2 + lap, (r1 - r0) / 2 - under, wide / 2 + (-under if ends else LAP / 2))
             out.append((c, dict(h=h, faces=f, rot=(theta, yaw))))
 
     for i in range(16):
@@ -173,7 +201,7 @@ def model(els):
     for e in els:
         for a, b in zip(e['from'], e['to']):
             assert -16 <= a < b <= 32, e
-    return {'ambientocclusion': False, 'textures': {'stone': TEX, 'particle': TEX}, 'elements': els}
+    return {'ambientocclusion': False, 'textures': {'stone': TEX, 'ledge': TEX + '_ledge', 'particle': TEX}, 'elements': els}
 
 
 def small(prof, with_ring):
@@ -197,10 +225,21 @@ def small(prof, with_ring):
                     a = e.get('rotation', {}).get('angle', 0) - 90 * t
                     f = dict(e, rotation={'origin': [-8, 8, -8 if corner else 8], 'axis': 'y', 'angle': (a + 180) % 360 - 180})
                     out.append(shrink(f, (16, 16 * L, 16 if corner else 0)))
+    out += [shrink(e, (0, 16 * (len(prof) // 4 - 1), 0)) for e in cap(prof)]
     if with_ring:
         for (L, dx, dz), els in ring_cells(0, range(9, 18)).items():
             out += [shrink(e, (16 * dx, 16 * L, 16 * dz)) for e in els]
-    return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'particle': TEX}, 'elements': out}
+    return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'ledge': TEX + '_ledge', 'particle': TEX}, 'elements': out}
+
+
+def ledge_texture():
+    """The stone as bright on a level face as it is on the pillar's sides."""
+    from PIL import Image
+    tex = os.path.join(ROOT, 'textures', *TEX.split(':')[1].split('/'))
+    im = Image.open(tex + '.png').convert('RGBA')
+    im = im.crop((0, 0, 16, 16))
+    r, g, b, a = im.split()
+    Image.merge('RGBA', [c.point(lambda v: round(v * LEDGE)) for c in (r, g, b)] + [a]).save(tex + '_ledge.png')
 
 
 def write(name, prof, turns):
@@ -222,6 +261,8 @@ def write(name, prof, turns):
                 parts.append({'when': {'layer': str(L), 'cell': s}, 'apply': a})
     cellname = {(0, 0): 'middle', (1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north',
                 (1, 1): 'south_east', (-1, 1): 'south_west', (1, -1): 'north_east', (-1, -1): 'north_west'}
+    dump(f'models/block/{name}/cap.json', model(cap(prof)))
+    parts.append({'when': {'layer': str(len(prof) // 4 - 1), 'cell': 'middle'}, 'apply': {'model': f'mcslime:block/{name}/cap'}})
     n = 0
     for t in range(3 if turns else 0):
         for (L, dx, dz), els in sorted(ring_cells(t, range(9, 18)).items()):
@@ -239,5 +280,6 @@ def write(name, prof, turns):
 
 if __name__ == '__main__':
     assert len(TAPERED) == 13 * 4 and len(RINGED) == 21 * 4, (len(TAPERED), len(RINGED))
+    ledge_texture()
     write('labyrinth_pillar_tapered', TAPERED, False)
     write('labyrinth_pillar_ringed', RINGED, True)

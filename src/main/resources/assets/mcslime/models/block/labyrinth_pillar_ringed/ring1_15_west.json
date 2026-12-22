@@ -2,19 +2,20 @@
  "ambientocclusion": false,
  "textures": {
   "stone": "mcslime:block/labyrinth_sky_smooth",
+  "ledge": "mcslime:block/labyrinth_sky_smooth_ledge",
   "particle": "mcslime:block/labyrinth_sky_smooth"
  },
  "elements": [
   {
    "from": [
-    5.235,
-    -0.042,
-    -3.193
+    4.865,
+    -0.122,
+    -3.273
    ],
    "to": [
-    19.235,
-    10.758,
-    5.607
+    19.605,
+    10.838,
+    5.687
    ],
    "rotation": {
     "origin": [

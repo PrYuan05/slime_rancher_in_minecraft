@@ -2,6 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "stone": "mcslime:block/labyrinth_sky_smooth",
+  "ledge": "mcslime:block/labyrinth_sky_smooth_ledge",
   "particle": "mcslime:block/labyrinth_sky_smooth"
  },
  "elements": [
@@ -22,6 +23,24 @@
       7.374,
       12,
       10.805,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      0,
+      12,
+      15.9,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      12,
+      15.9,
       16
      ],
      "texture": "#stone"
@@ -67,6 +86,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      12,
+      15.9,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      12,
+      15.9,
+      16
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -95,6 +132,24 @@
       4.95,
       12,
       8.38,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      0,
+      12,
+      15.9,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      12,
+      15.9,
       16
      ],
      "texture": "#stone"
@@ -140,6 +195,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      8,
+      15.9,
+      12
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      15.9,
+      12
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -181,6 +254,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      8,
+      15.9,
+      12
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      15.9,
+      12
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -209,6 +300,24 @@
       4.95,
       8,
       8.338,
+      12
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      0,
+      8,
+      15.9,
+      12
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      15.9,
       12
      ],
      "texture": "#stone"
@@ -254,6 +363,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      4,
+      15.9,
+      8
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      15.9,
+      8
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -295,6 +422,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      4,
+      15.9,
+      8
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      15.9,
+      8
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -323,6 +468,24 @@
       4.95,
       4,
       8.296,
+      8
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      0,
+      4,
+      15.9,
+      8
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      15.9,
       8
      ],
      "texture": "#stone"
@@ -368,6 +531,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      0,
+      15.9,
+      4
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      15.9,
+      4
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -409,6 +590,24 @@
      ],
      "texture": "#stone"
     },
+    "north": {
+     "uv": [
+      0,
+      0,
+      15.9,
+      4
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      15.9,
+      4
+     ],
+     "texture": "#stone"
+    },
     "down": {
      "uv": [
       0,
@@ -437,6 +636,24 @@
       4.95,
       0,
       8.042,
+      4
+     ],
+     "texture": "#stone"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      15.9,
+      4
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      15.9,
       4
      ],
      "texture": "#stone"

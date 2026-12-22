@@ -8789,6 +8789,14 @@ public final class StageCaptureHelper {
             double out = l.size() > 1 ? 9 : 7;
             shots.add(lookAt(x + fx * out - fz * 2, y + 2.5, z + fz * out + fx * 2, x, y + 0.8, z));
             names.add("statues_" + e.getKey());
+            if (l.size() > 1 || !l.get(0).data().endsWith("|lava")) continue;
+            // a statue that pours: straight on, along its stair from the side, and down on the plinth behind the mouth
+            shots.add(lookAt(x + fx * 7, y + 1.2, z + fz * 7, x, y + 1.0, z));
+            names.add("statues_" + e.getKey() + "_front");
+            shots.add(lookAt(x + fx * 4 - fz * 6, y + 1.5, z + fz * 4 + fx * 6, x + fx * 2, y - 1, z + fz * 2));
+            names.add("statues_" + e.getKey() + "_side");
+            shots.add(lookAt(x + fx * 3 + fz * 5, y + 5, z + fz * 3 - fx * 5, x + fx, y - 1, z + fz));
+            names.add("statues_" + e.getKey() + "_over");
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
@@ -9985,6 +9993,8 @@ public final class StageCaptureHelper {
      * blocks, one cell a step, the first one is the start): walks from cell to cell and jumps only where it is held by
      * the step. Every fifth cell, the end and the place where nothing moved on for 3 seconds go to the log as [WALK].
      */
+    private static float walkHealth;
+    private static double walkTop;   // highest feet y, in the STUCK line: a geyser at the path's end throws the walker up
     private static boolean tickBldWalks(Minecraft mc, IntegratedServer server, int k) {
         String env = System.getenv("MCSLIME_BLD_WALKS");
         if (env == null || env.isBlank() || mc.player == null) return false;
@@ -9996,7 +10006,7 @@ public final class StageCaptureHelper {
         int cells = (a.length - 1) / 3;
         var p = mc.player;
         if (local == 0) {
-            walkAt = 1; walkSince = 0; walkEnd = 0;
+            walkAt = 1; walkSince = 0; walkEnd = 0; walkHealth = 0; walkTop = -999;
             double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
@@ -10012,6 +10022,14 @@ public final class StageCaptureHelper {
             });
         }
         if (local < 40 || walkEnd != 0) return true;
+        // what hurt the walker and where it was (a death reads as a blocked way otherwise: the player stands at the spawn)
+        if (p.getHealth() < walkHealth - 0.01F) {
+            var src = p.getLastDamageSource();
+            McSlimeMod.LOGGER.info("[WALK] {} HURT {} -> {} by {} before cell {}, feet {} {} {}", a[0], walkHealth, p.getHealth(), src == null ? "?" : src.getMsgId(), walkAt,
+                    String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()));
+        }
+        walkHealth = p.getHealth();
+        walkTop = Math.max(walkTop, p.getY());
         if (walkSince == 0) walkSince = local;
         double tx = Integer.parseInt(a[1 + walkAt * 3]) + 0.5, ty = Integer.parseInt(a[2 + walkAt * 3]), tz = Integer.parseInt(a[3 + walkAt * 3]) + 0.5;
         double left = Math.hypot(tx - p.getX(), tz - p.getZ());
@@ -10026,8 +10044,8 @@ public final class StageCaptureHelper {
             }
         } else if (stuck) {
             walkEnd = 2;
-            McSlimeMod.LOGGER.info("[WALK] {} result: STUCK before cell {} ({} {} {}), feet {} {} {} on {}", a[0], walkAt, tx, ty, tz, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()),
-                    mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock());
+            McSlimeMod.LOGGER.info("[WALK] {} result: STUCK before cell {} ({} {} {}), feet {} {} {} on {}, highest feet y {}", a[0], walkAt, tx, ty, tz, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()),
+                    mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock(), String.format("%.2f", walkTop));
         }
         boolean go = walkEnd == 0;
         if (go) p.setYRot((float) Math.toDegrees(Math.atan2(-(tx - p.getX()), tz - p.getZ())));
