@@ -15771,7 +15771,10 @@ public final class StageCaptureHelper {
         if (t == 80) grab(mc, "plain_plorts_1_ground.png");
         if (t == 84) setCamera(server, 0.5, y + 2.4 - 1.62, 1.6, 180, 0);
         if (t == 110) grab(mc, "plain_plorts_2_frames.png");
-        if (t == 114 && mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        if (t == 114) {
+            mc.gui.hud.toggle();        // the hand is drawn only with the HUD on
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        }
         if (t == 116) setCamera(server, 0.5, y + 1.4 - 1.62, 4.2, 180, 5);
         if (t == 150) grab(mc, "plain_plorts_3_hand.png");
         if (t >= 160) mc.stop();
