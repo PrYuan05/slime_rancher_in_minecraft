@@ -8797,18 +8797,17 @@ public final class StageCaptureHelper {
                 lookAt(ox + sx + dSide, cy, cz, cx, cy, cz),                   // side, from the east
                 lookAt(cx, oy + sy + dTop, cz + 0.5, cx, cy, cz),              // straight down
                 lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz)}; // three-quarter, from the south-east, above
-        // six more numbers: a shot inside (camera x y z, looking at x y z, in the structure's own blocks)
-        if (a.length >= 11) {
-            l1Shots = java.util.Arrays.copyOf(l1Shots, l1Shots.length + 1);
-            l1Shots[l1Shots.length - 1] = lookAt(ox + Double.parseDouble(a[5]) + 0.5, oy + Double.parseDouble(a[6]) + 0.5,
-                    oz + Double.parseDouble(a[7]) + 0.5, ox + Double.parseDouble(a[8]) + 0.5, oy + Double.parseDouble(a[9]) + 0.5,
-                    oz + Double.parseDouble(a[10]) + 0.5);
+        // each six more numbers: a shot inside (camera x y z, looking at x y z, in the structure's own blocks)
+        int inside = Math.max(0, (a.length - 5) / 6), base = l1Shots.length;
+        l1Shots = java.util.Arrays.copyOf(l1Shots, base + inside);
+        for (int k = 0; k < inside; k++) {
+            double[] v = new double[6];
+            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 1 ? oy : 3000) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;   // ox = oz = 3000
+            l1Shots[base + k] = lookAt(v[0], v[1], v[2], v[3], v[4], v[5]);
         }
         l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
-        if (a.length >= 11) {
-            l1Names = java.util.Arrays.copyOf(l1Names, l1Names.length + 1);
-            l1Names[l1Names.length - 1] = "bld_" + name + "_inside";
-        }
+        l1Names = java.util.Arrays.copyOf(l1Names, base + inside);
+        for (int k = 0; k < inside; k++) l1Names[base + k] = "bld_" + name + "_inside" + (k == 0 ? "" : k + 1);
         ZONE_PREP.put(l1Names[0], lv -> {
             var tpl = lv.getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElse(null);
             if (tpl == null) { McSlimeMod.LOGGER.warn("[SR2BLD] no structure mcslime:sr2_bld/{}", name); return; }
@@ -9895,6 +9894,69 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    private static double flightTop, flightLow;
+    private static boolean flightUp, flightDown;
+
+    /**
+     * After the last shot, a survival player on each geyser vent (MCSLIME_BLD_FLIGHTS="name x y z tx tz;...", world
+     * blocks: the vent and where to steer; tx = x and tz = z goes straight up): the highest feet y, where they come
+     * down and the health lost go to the log as [FLIGHT]. False once all are done (or none asked for).
+     */
+    private static boolean tickBldFlights(Minecraft mc, IntegratedServer server, int k) {
+        String env = System.getenv("MCSLIME_BLD_FLIGHTS");
+        if (env == null || env.isBlank() || mc.player == null) return false;
+        String[] all = env.split(";");
+        final int step = 260;
+        int n = k / step, local = k % step;
+        if (n >= all.length) return false;
+        String[] a = all[n].trim().split("\\s+");
+        double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
+        double tx = Integer.parseInt(a[4]) + 0.5, tz = Integer.parseInt(a[5]) + 0.5;
+        var p = mc.player;
+        double left = Math.hypot(tx - p.getX(), tz - p.getZ());
+        if (local == 0) {
+            flightTop = -999; flightLow = 999; flightUp = false; flightDown = false;
+            float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setHealth(sp.getMaxHealth());
+                sp.setDeltaMovement(0, 0, 0);
+                sp.teleportTo(lv, x, y + 1.2, z, java.util.Set.of(), yaw, 0.0F, false);
+                sp.fallDistance = 0;
+                McSlimeMod.LOGGER.info("[FLIGHT] {} on {} at {} {} {} health {}", a[0], lv.getBlockState(BlockPos.containing(x, y, z)), x, y, z, sp.getHealth());
+            });
+        }
+        if (local < 5) return true;
+        if (!flightUp && p.getDeltaMovement().y > 1 && p.getY() > y + 2) { flightUp = true; McSlimeMod.LOGGER.info("[FLIGHT] {} launched at t={} y={}", a[0], local, p.getY()); }
+        if (flightUp && !flightDown) {
+            flightTop = Math.max(flightTop, p.getY());
+            boolean go = left > 0.8 && p.getY() > y + 2;
+            mc.options.keyUp.setDown(go);
+            mc.options.keySprint.setDown(go);
+            if (local % 5 == 0) McSlimeMod.LOGGER.info("[FLIGHT] {} t={} at {} {} {} left {}", a[0], local, String.format("%.2f", p.getX()),
+                    String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()), String.format("%.1f", left));
+            if (p.onGround()) {
+                flightDown = true;
+                mc.options.keyUp.setDown(false);
+                mc.options.keySprint.setDown(false);
+                McSlimeMod.LOGGER.info("[FLIGHT] {} down at t={} {} {} {} on {}", a[0], local, p.getX(), p.getY(), p.getZ(),
+                        mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock());
+            }
+        }
+        if (flightUp) flightLow = Math.min(flightLow, p.getHealth());
+        if (local == step - 1) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            McSlimeMod.LOGGER.info("[FLIGHT] {} result: vent y {} highest feet y {} rise {} landed {} lowest health {} of {} left {}", a[0], y,
+                    String.format("%.2f", flightTop), String.format("%.2f", flightTop - y - 1), flightDown, flightLow, p.getMaxHealth(), String.format("%.1f", left));
+        }
+        return true;
+    }
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -9924,6 +9986,7 @@ public final class StageCaptureHelper {
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
+            if (l1 && tickBldFlights(mc, server, t - 20 - order.size() * M4_STEP)) return;
             if (local == 0) mc.stop();
             return;
         }
