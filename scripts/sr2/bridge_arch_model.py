@@ -59,7 +59,7 @@ GATES = [
 # between our whole-block pillars (SR2: 5.96 and 6.66 blocks), the crown is SR2's.
 UNDER = [('lower_bridge', 'x', deep, u, 90.5, 88, a0, a1, 96) for deep in ((3, 5), (11, 13))
          for u, a0, a1 in ((35.5, 30, 40), (49.5, 44, 54), (63.5, 58, 68), (77.5, 72, 77))] + [
-    ('lower_bridge', 'x', (3, 5), 21.5, 90.5, 88, 26, 26, 96),
+    ('lower_bridge', 'x', (3, 4), 21.5, 90.5, 88, 26, 26, 96),     # its third row is Tower C's own stone
     ('main_bridge', 'z', (86, 88), 18.5, 105.0, 104, 18, 24, 112), ('main_bridge', 'z', (86, 88), 34.5, 105.0, 104, 28, 40, 112),
     ('main_bridge', 'z', (86, 88), 50.5, 105.0, 104, 44, 50, 108),
     ('main_bridge', 'z', (93, 95), 18.5, 105.0, 104, 18, 24, 112), ('main_bridge', 'z', (93, 95), 34.0, 105.5, 96, 28, 39, 112),
@@ -213,7 +213,7 @@ class Arch:
         old edge."""
         a0, a1 = sorted((u + side * (r + band) / 16, edge))
         for a in range(math.floor(a0), math.ceil(a1)):
-            for q in range(math.floor(y - (r + band) / 16), math.ceil(y)):
+            for q in reversed(range(math.floor(y - (r + band) / 16), math.ceil(y))):
                 x, z = np.meshgrid((np.arange(16) + 0.5 + (a - u) * 16) * side, np.arange(16) + 0.5 + (q - y) * 16)
                 m = r + band / 2
                 solid = np.where(z > 0, x >= r, np.where(x > 0, np.hypot(x, z) >= m, z <= -m))
@@ -222,6 +222,13 @@ class Arch:
         n = max(1, round(math.degrees(math.acos(d / r)) / 22.5)) if d > 0 else 4
         lo, hi = (180, 180 + 22.5 * n) if side < 0 else (360 - 22.5 * n, 360)
         self.curve(u * 16, y * 16, r, r + band, lo, hi, ((-1, self.n * 16 + 1), (-2, self.n * 16 + 2)), True, True, step=22.5)
+        level = math.floor(u + side * d / 32), math.floor(y - r / 16 - 0.01), 0
+        if d < 0 and level in self.cells:               # the foot reaches on past the quarter circle: level from there to its edge
+            depth = (-1, self.n * 16 + 1) if side < 0 else (-2, self.n * 16 + 2)     # the voussoir beside it has the other
+            cuts = [depth[0]] + [16 * k for k in range(1, self.n)] + [depth[1]]
+            for k in range(self.n):
+                self.stone(u * 16 + side * d / 2, y * 16 - r - band / 2, 270, round(-d) + 2, band, cuts[k], cuts[k + 1], k, 7,
+                           {'east' if side < 0 else 'west'}, True, k == 0, k == self.n - 1)
 
     def strips(self, a, q, k, solid, rows, size, keep):
         """The wall left in a cut cell, flush with it: strips `size` px wide, as long as their middle line is solid."""
@@ -247,6 +254,8 @@ class Arch:
                 for f, on in (('west', bare[0] if x0 == 0 else rows), ('east', bare[1] if x1 == 16 else rows)):
                     if on:
                         faces[f] = {'uv': [4, (32 - y1) / 4, 8, (32 - y0) / 4], 'texture': self.shade((1, 0, 0))}
+                if y1 == 16 and (a, q + 1, k) not in self.cells:        # a foot's top round what stands on it
+                    faces['up'] = {'uv': [x0 / 4, 4, x1 / 4, 8], 'texture': self.shade((0, 1, 0))}
             if faces:
                 self.cells[a, q, k].append({'from': [x0, y0, 0], 'to': [x1, y1, 16], 'shade_direction_override': 'up', 'faces': faces})
 

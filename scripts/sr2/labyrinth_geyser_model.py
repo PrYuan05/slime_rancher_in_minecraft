@@ -79,8 +79,8 @@ def build():
             w = 2 * SLAB * t + 0.12
             seam, end = ('west', 'east') if side > 0 else ('east', 'west')      # the slab's two halves meet at one side only
             bar(a, 34, SLAB, 4 + d, 8.8 - d, w, 'stone', f'south up {end} {seam}~south', seed=side + 9)
-            bar(a, SLAB - d - 3.5, SLAB - d, 5.6 - d, 8.8 - d, w + 0.3, 'stone', f'up down south north {end} {seam}~up', tilt=36, seed=side + 4)
-            bar(a, 25.2, 35.3, 7.6 - d, 11.0 - d, 2 * 35.3 * t + 0.12, 'stone', f'up down south north {end} {seam}~up', tilt=11, seed=side + 6)
+            bar(a, SLAB - d - 3.5, SLAB - d, 5.6 - d, 8.8 - d, w + 0.3, 'stone', f'up down south north~up {end} {seam}~up', tilt=36, seed=side + 4)
+            bar(a, 25.2, 35.3, 7.6 - d, 11.0 - d, 2 * 35.3 * t + 0.12, 'stone', f'up down south~up north {end} {seam}~up', tilt=11, seed=side + 6)
     # three wave bars: z = 0.82 m * i + 0.34 m * sin(pi x / 1.24 m)
     for i in (-1, 0, 1):
         f = lambda x: 13.1 * i + 5.4 * math.sin(math.pi * x / 19.8)

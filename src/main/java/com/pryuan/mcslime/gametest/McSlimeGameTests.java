@@ -3,6 +3,7 @@ package com.pryuan.mcslime.gametest;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
 import com.pryuan.mcslime.block.HangingFruitBlock;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.RefineryBlockEntity;
 import com.pryuan.mcslime.economy.EmeraldPouchModel;
 import com.pryuan.mcslime.economy.PlortMarketSavedData;
@@ -3596,6 +3597,15 @@ public final class McSlimeGameTests {
             level.removeBlock(mid.offset(-2, 0, 1), false);
             for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, 0, -2), mid.offset(2, 0, 2)))
                 if (level.getBlockState(q).is(geyser)) { helper.fail("a piece was left at " + q.toShortString()); return; }
+        }
+        // the jet: one burst a period with nobody there, and up for as long as a player stands by
+        long burst = java.util.stream.LongStream.range(0, LabyrinthGeyserBlockEntity.PERIOD).filter(k -> LabyrinthGeyserBlockEntity.burst(k, mid)).count();
+        if (burst != LabyrinthGeyserBlockEntity.BURST) { helper.fail("spouts " + burst + " ticks a period"); return; }
+        var visitor = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        double[][] stands = {{4.5, 0}, {0.5, 0}, {7.5, 0}, {0.5, 20}};      // beside it, on the grate, too far along, far above
+        for (int i = 0; i < stands.length; i++) {
+            visitor.setPos(mid.getX() + 0.5 + stands[i][0], mid.getY() + stands[i][1], mid.getZ() + 0.5);
+            if (LabyrinthGeyserBlockEntity.near(visitor, mid) != (i < 2)) { helper.fail("a player at " + stands[i][0] + ", " + stands[i][1] + " is near: " + (i >= 2)); return; }
         }
         level.setBlock(gordo, McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
         // from the top of a launch (22 blocks): on the grate's middle and near its edge, on the collar, on the Gordo vent, beside it

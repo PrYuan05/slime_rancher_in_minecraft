@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 迷宮噴泉（SR2 {@code mesh_labyGeyser01}：塔 A、塔 E、Dreamland、Waterworks、Terrarium 入口）：5×5×1 的石領圓台，
- * 中間一片波浪紋的金屬格柵，水柱從格柵往上噴。模型由 {@code scripts/sr2/labyrinth_geyser_model.py} 產生。
+ * 中間一片波浪紋的金屬格柵。有人靠近，或每隔一陣子，水柱才從格柵往上噴（{@link LabyrinthGeyserBlockEntity}）。模型由 {@code scripts/sr2/labyrinth_geyser_model.py} 產生。
  *
  * <p>走上格柵的任何一處都會被噴起來，力道和 {@link GordoGeyserBlock} 一樣（約 22 格）；石領和金屬圈只是站得上去的地面。
  * 每一階不到 0.6 格，不用跳就走得上去。落在整座噴泉上都不會摔傷（使用者 2026-12-22）。
@@ -149,7 +149,15 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (!level.isClientSide() || type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
         return (l, p, s, be) -> {
+            if (!(be instanceof LabyrinthGeyserBlockEntity geyser)) return;
+            geyser.tickJet(l);
             var random = l.getRandom();
+            if (geyser.height(1.0F) < 0.3F) {               // 沒在噴：偶爾冒一點熱氣
+                if (random.nextInt(12) == 0)
+                    l.addParticle(ParticleTypes.CLOUD, p.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.4, p.getY() + 0.9, p.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.4,
+                            0.0, 0.03 + random.nextDouble() * 0.03, 0.0);
+                return;
+            }
             double a = random.nextDouble() * Mth.TWO_PI, r = 0.45 + random.nextDouble() * 0.7;
             l.addParticle(ParticleTypes.SPLASH, p.getX() + 0.5 + Math.cos(a) * r, p.getY() + 1.0, p.getZ() + 0.5 + Math.sin(a) * r, 0.0, 0.3, 0.0);
             if (random.nextInt(4) == 0)

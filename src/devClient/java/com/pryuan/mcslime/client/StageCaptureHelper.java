@@ -8855,6 +8855,30 @@ public final class StageCaptureHelper {
         });
         ZONE_PREP.put(l1Names[2], lv -> McSlimeMod.LOGGER.info("[SR2BLD] before the side shot {} blocks there, height {}..{}",
                 sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz), lv.getMinY(), lv.getMaxY()));
+        // the basins: every water block is made to flow once, and the water is counted again at the last shot
+        ZONE_PREP.put(l1Names[3], lv -> sr2BuildingWater(lv, name, "at first", ox, oy, oz, sx, sy, sz));
+        if (inside > 0) ZONE_PREP.put(l1Names[l1Names.length - 1], lv -> sr2BuildingWater(lv, name, "at the last shot", ox, oy, oz, sx, sy, sz));
+    }
+
+    /** Logs the still and the running water in and 8 round the building ([SR2BLD] water ...), and has it all flow. */
+    private static void sr2BuildingWater(ServerLevel lv, String name, String when, int ox, int oy, int oz, int sx, int sy, int sz) {
+        int still = 0, running = 0;
+        java.util.List<String> where = new java.util.ArrayList<>();
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = -8; x < sx + 8; x++) for (int z = -8; z < sz + 8; z++) {
+            if (!lv.hasChunk((ox + x) >> 4, (oz + z) >> 4)) continue;
+            for (int y = -20; y < sy; y++) {
+                var f = lv.getFluidState(p.set(ox + x, oy + y, oz + z));
+                if (f.isEmpty()) continue;
+                if (f.isSource()) still++;
+                else {
+                    running++;
+                    if (where.size() < 6) where.add(x + " " + y + " " + z);
+                }
+                lv.scheduleTick(p.immutable(), f.getType(), 1);
+            }
+        }
+        McSlimeMod.LOGGER.info("[SR2BLD] water {} {}: {} still, {} running {}", name, when, still, running, where);
     }
 
     private static int sr2BuildingCount(ServerLevel lv, int ox, int oy, int oz, int sx, int sy, int sz) {

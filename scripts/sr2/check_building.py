@@ -5,6 +5,9 @@ to the structure file; --origin gives it for a file that has none.
 
   overlap     blocks where another building has a block too (they are taken out of one of them before the map)
   water       bot_air: water over air; side_exp: water with air beside it - both must be 0, or it floods in game
+  pools       <name>_mechs.json's `pools` lists the only cells that may hold water (cells_mod); water anywhere else, a
+              listed cell without water, a rim that is not a full block, a rim no higher than the water, water over a
+              pool or level with a geyser's cells: each is a fault. A file without `pools` gets the water check alone
   duplicates  a position written twice in the file (the game keeps the last one)
   6-conn      pieces that touch by faces; more than one = something floats (small ones are listed with their blocks)
 
@@ -129,6 +132,41 @@ def box(P):
     return ' '.join(f'{n}={lo}..{hi}' for n, lo, hi in zip('xyz', P.min(0), P.max(0)))
 
 
+THIN = ('slab', 'stairs', 'wall', 'fence', 'pane', 'vine', 'tuft', 'pot', 'carpet', 'lantern', 'torch', 'chain', 'bars',
+        'trapdoor', 'door', 'flower', 'geyser', 'bridge_arch', 'round_pillar', 'plate', 'button', 'leaves')
+
+
+def pool_faults(mechs, at, water):
+    """What is wrong with the basins' water (see `pools` above); at: block of each cell, water: the cells that hold water."""
+    bad, allowed = [], set()
+    for pool in mechs['pools']:
+        cells = set(map(tuple, pool['cells_mod']))
+        allowed |= cells
+        dry = cells - water
+        if dry:
+            bad.append(f"{pool['name']}: {len(dry)} cells without water")
+        rim = {(x + dx, y, z + dz) for x, y, z in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - cells
+        floor = {(x, y - 1, z) for x, y, z in cells} - cells
+        weak = [q for q in rim | floor if q not in at or any(w in at[q].split(':')[1] for w in THIN)]
+        if weak:
+            bad.append(f"{pool['name']}: rim or floor not a full block at {sorted(weak)[:4]}")
+        lip = min((y + (2 if (x, y + 1, z) in at else 1) for x, y, z in rim), default=0)   # as built, not as written down
+        if any(abs(y + 0.89 - pool['surface_y']) > 0.01 for _, y, _ in cells) or lip != pool['rim_top_y'] or lip <= pool['surface_y']:
+            bad.append(f"{pool['name']}: water {pool['surface_y']}, lowest rim {lip}, written down {pool['rim_top_y']}")
+        print(f"pool {pool['name']}: {len(cells)} water, surface {pool['surface_y']}, lowest rim {lip}, {len(rim)} rim blocks")
+    out = water - allowed
+    print(f'water outside the pools: {len(out)}')
+    if out:
+        bad.append(f'{len(out)} water outside the pools, first {sorted(out)[:4]}')
+    for e in mechs.get('mechs', ()):
+        if 'labyrinth_geyser' in e.get('block', ''):
+            x, y, z = e['mod']
+            wet = [q for q in water if abs(q[0] - x) <= 3 and abs(q[2] - z) <= 3 and y <= q[1] <= y + 1]
+            if wet:
+                bad.append(f'geyser at {e["mod"]} flooded')
+    return bad
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
@@ -180,6 +218,10 @@ def main():
     print(f'water: {len(W)}  bot_air={under}  side_exp={side}' + (f'  mod {box(M[wet])}' if len(W) else ''))
     if under or side:
         bad.append(f'open water (bot_air {under}, side_exp {side})')
+    mech = path[:-4] + '_mechs.json'
+    mechs = json.load(open(mech, encoding='utf-8')) if os.path.exists(mech) else {}
+    if org is not None and 'pools' in mechs:
+        bad += pool_faults(mechs, {tuple(p): pal[c] for p, c in zip(M.tolist(), C.tolist())}, set(map(tuple, M[wet].tolist())))
 
     from scipy import ndimage
     lab, n = ndimage.label(solid)   # the default structure is the 6 face neighbours

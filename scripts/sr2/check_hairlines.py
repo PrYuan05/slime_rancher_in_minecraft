@@ -23,7 +23,9 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime')
 LIGHT = {(1, 1): 1.0, (1, -1): 0.5, (0, 1): 0.6, (0, -1): 0.6, (2, 1): 0.8, (2, -1): 0.8}
-LIMIT = 30     # hair pixels in 10,000: the pillars had 52 and 113 when the user saw the dots, the geyser 77; real edges leave 6 to 24
+# hair pixels in 10,000 allowed. When the user saw the dots the pillars had 104 and 53 and the geyser 95; real edges and
+# joints leave 14 to 19, 47 and 2 to 4
+LIMIT = {'pillar': 25, 'geyser': 50, 'lower': 10, 'main': 10}
 F = {'east': [(1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)], 'west': [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)],
      'up': [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], 'down': [(0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)],
      'south': [(0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)], 'north': [(1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)]}
@@ -164,16 +166,17 @@ def draw(Q, B, yaw, pitch, at, scale, size):
     return who, lum, (who >= 0) & flat[who] & (abs(pitch) < 12)
 
 
-def hairs(who, lum, step=0.10, same=0.06):
-    """Pixels of a face that stand out, all one way, from both neighbours (left and right, or above and below) that are
-    alike and belong to other faces: a texture's own grain does not count."""
+def hairs(who, lum, step=0.10, same=0.30):
+    """Pixels of a face darker than both neighbours, or lighter than both (left and right, or above and below), that belong
+    to other faces: a texture's own grain does not count. The two sides need not be alike (up to `same` apart): between a
+    slab's top and its slanted edge a dashed line was missed while they had to be."""
     out = np.zeros(lum.shape, bool)
     for ax in (0, 1):
         a, b = np.roll(lum, 1, ax), np.roll(lum, -1, ax)
         full = (a > 0) & (b > 0) & (lum > 0) & (who != np.roll(who, 1, ax)) & (who != np.roll(who, -1, ax))
         m = (a + b) / 2
         with np.errstate(divide='ignore', invalid='ignore'):
-            hit = full & (abs(a - b) < same * m) & (abs(lum - a) > step * m) & (abs(lum - b) > step * m)
+            hit = full & (abs(a - b) < same * m) & ((lum < np.minimum(a, b) - step * m) | (lum > np.maximum(a, b) + step * m))
         edge = [slice(None)] * 2
         edge[ax] = [0, -1]
         hit[tuple(edge)] = False
@@ -227,4 +230,4 @@ if __name__ == '__main__':
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
     names = [a for a in sys.argv[1:] if not a.startswith('--')] or list(OBJECTS)
     got = [check(n, opt.get('assets', ROOT), opt.get('png')) for n in names]
-    sys.exit(any(s > LIMIT or old for s, old in got))
+    sys.exit(any(s > LIMIT[n.split('_')[0]] or old for n, (s, old) in zip(names, got)))

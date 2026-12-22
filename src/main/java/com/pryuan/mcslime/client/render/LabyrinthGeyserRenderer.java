@@ -27,6 +27,8 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
 
     public static class RenderState extends BlockEntityRenderState {
         public float time;
+        /** 0..1: how far the jet has risen. */
+        public float height;
     }
 
     @Override
@@ -50,15 +52,17 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
                                    @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         state.time = be.getLevel() == null ? 0 : (be.getLevel().getGameTime() % 24000L) + partialTick;
+        state.height = be.height(partialTick);
     }
 
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (s.height < 0.02F) return;
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 13);
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            float dy = HEIGHT / BANDS;
+            float dy = HEIGHT * s.height / BANDS, wide = 0.5F + 0.5F * s.height;
             for (int k = 0; k < SIDES; k++) {
                 double a0 = (k - 0.5) * Math.PI * 2 / SIDES, a1 = (k + 0.5) * Math.PI * 2 / SIDES;
                 float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
@@ -66,7 +70,7 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
                     float y0 = BOTTOM + b * dy, y1 = y0 + dy;
                     // each side's streaks run up at the same speed, shifted from its neighbours'
                     float w0 = streak(b, k, s.time), w1 = streak(b + 1, k, s.time);
-                    float r0 = radius(b), r1 = radius(b + 1);
+                    float r0 = radius(b) * wide, r1 = radius(b + 1) * wide;
                     // outside faces only: the far side stays culled, so no two layers of water cross
                     vertex(pose, vc, c1 * r0, y0, s1 * r0, w0, alpha(b), light);
                     vertex(pose, vc, c0 * r0, y0, s0 * r0, w0, alpha(b), light);

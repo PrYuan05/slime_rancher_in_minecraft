@@ -32,6 +32,7 @@ LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky
 # the face slips between them from atan(UNDER_LAP / UNDER) = 88 degrees off (at 0.1 and 0.1 it did from 45, seen in game)
 UNDER, UNDER_LAP = 0.02, 0.47
 THIN = 1.0    # px
+DEEP = 4.0    # px: an underside less deep is not seen, but the wedges' sides over it are, from above: they stay as light as the outside
 RIM = 1.8     # px: over (or under) a level part the wedges' sides show for as much as they differ in height (STAGGER, 1.2; the lid lies 1.6 down)
 # The light is painted in and the game's own left out (shade_direction_override up = 1.0; 26.3 no longer reads "shade").
 # By itself the game lights a face by the way it looks (up 1.0, north and south 0.8, east and west 0.6, down 0.5), so
@@ -112,10 +113,11 @@ def wedge(k, y0, y1, r, below, above, corner):
     # beside a wide level part the sides are as bright as that part, not as the outside: a rim of its own
     out = []
     ya, yb = e['from'][1], e['to'][1]
-    cuts = [ya] + [round(ya + RIM, 3)] * foot + [round(yb - RIM, 3)] * top + [yb]
+    dark = foot and r - below >= DEEP
+    cuts = [ya] + [round(ya + RIM, 3)] * dark + [round(yb - RIM, 3)] * top + [yb]
     for a0, a1 in zip(cuts, cuts[1:]):
         q = {**e, 'from': [e['from'][0], a0, e['from'][2]], 'to': [e['to'][0], a1, e['to'][2]], 'faces': {}}
-        side = '#stone' if top and a1 == yb else '#under' if foot and a0 == ya else lit
+        side = '#stone' if top and a1 == yb else '#under' if dark and a0 == ya else lit
         for s, f in e['faces'].items():
             if s == 'up' and a1 != yb or s == 'down' and a0 != ya or s == 'west' and a1 != yb:
                 continue
