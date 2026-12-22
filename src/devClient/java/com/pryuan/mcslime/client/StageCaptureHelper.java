@@ -15733,7 +15733,7 @@ public final class StageCaptureHelper {
 
     // 材質 session: each slime's statue waiting (front and back) and fed, then the big ones on their real scales
     // (lava statue 2.5, tower C 3, tower E 6), MCSLIME_CAPTURE_STAGE=review_plort_statues_sr2
-    private static final int PSS_STEP = 9;
+    private static final int PSS_STEP = 14;
 
     private static void tickStagePlortStatuesSr2(Minecraft mc, IntegratedServer server, int t) {
         var all = com.pryuan.mcslime.slime.SlimeSpecies.values();
@@ -15760,6 +15760,7 @@ public final class StageCaptureHelper {
                         level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
                     }
                     pssWall(level, i);
+                    if (i < 2) pssPour(level, pssLava(i), i == 0 ? 0.1F : 0.4F);
                     for (int dy = 0; dy < 6; dy++)      // a yardstick, a block a step
                         level.setBlock(pos.offset(5, dy, 0), (dy % 2 == 0 ? net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK : net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 3);
                 }
@@ -15768,7 +15769,7 @@ public final class StageCaptureHelper {
         int at = t - 40;
         if (at < 0) return;
         int shot = at / PSS_STEP, local = at % PSS_STEP;
-        if (shot >= 3 * n + 6 + 2 * PSS_WALL.length) {
+        if (shot >= 3 * n + 6 + 2 * PSS_WALL.length + 4) {
             mc.stop();
             return;
         }
@@ -15778,10 +15779,14 @@ public final class StageCaptureHelper {
             BlockPos pos = pssPos(i, view == 2 ? 1 : 0);
             if (local == 0) pssCamera(server, pos, view == 0 ? 28 : view == 1 ? 150 : -20, 2.1, 1.15, 0.55);
             name = String.format("pss_%02d_%s_%s.png", i, all[i].name().toLowerCase(java.util.Locale.ROOT), view == 0 ? "front" : view == 1 ? "back" : "fed");
+        } else if (shot >= 3 * n + 6 + 2 * PSS_WALL.length) {     // the lava statue, shifted 0.1 and 0.4 toward its lava
+            int s = shot - 3 * n - 6 - 2 * PSS_WALL.length, i = s / 2, side = s % 2;
+            if (local == 0) pssCamera(server, pssLava(i), side == 0 ? 35 : 90, side == 0 ? 6.5 : 5, side == 0 ? 2.6 : 1.2, 0.8);
+            name = "pss_lava_shift_0_" + (i == 0 ? "1" : "4") + (side == 0 ? "_front.png" : "_side.png");
         } else if (shot >= 3 * n + 6) {     // set in a wall, looking down: from below before it, and from the side
             int i = (shot - 3 * n - 6) / 2, side = (shot - 3 * n) % 2;
             double k = PSS_SCALE[i];
-            if (local == 0) pssCamera(server, new BlockPos(40, y + 5, -20 + 20 * i), side == 0 ? 12 : 72, 3.2 * k, side == 0 ? -1.2 * k : 0.2 * k, 0.4 * k);
+            if (local == 0) pssCamera(server, new BlockPos(40, y + 9, -20 + 20 * i), side == 0 ? 12 : 72, 3.2 * k, side == 0 ? -1.2 * k : 0.2 * k, 0.4 * k);
             name = "pss_wall_" + PSS_WALL[i] + (side == 0 ? "_below.png" : "_side.png");
         } else {
             int i = (shot - 3 * n) / 2, side = (shot - 3 * n) % 2;
@@ -15797,7 +15802,7 @@ public final class StageCaptureHelper {
     private static final float[] PSS_SCALE = {6.0F, 1.5F, 1.5F}, PSS_TILT = {39.0F, 35.0F, 21.0F};
 
     private static void pssWall(net.minecraft.server.level.ServerLevel level, int i) {
-        BlockPos pos = new BlockPos(40, groundY + 5, -20 + 20 * i);
+        BlockPos pos = new BlockPos(40, groundY + 9, -20 + 20 * i);
         for (int dx = -7; dx <= 7; dx++) for (int dy = -5; dy <= 8; dy++) for (int dz = 0; dz <= 1; dz++)
             level.setBlock(pos.offset(dx, dy, -dz), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 2);
         plortStatue(level, pos, PSS_WALL[i], i != 1);
@@ -15805,6 +15810,25 @@ public final class StageCaptureHelper {
             be.setScale(PSS_SCALE[i]);
             be.setShift(i == 0 ? -0.3F : 0.6F);
             be.setTilt(PSS_TILT[i]);
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+        }
+    }
+
+    private static BlockPos pssLava(int i) { return new BlockPos(0, groundY + 2, 50 + 14 * i); }
+
+    // the Lava arrival cave's pouring Boom as statueBasins sets it: a barrier before it, then the lava source at its foot's height
+    private static void pssPour(net.minecraft.server.level.ServerLevel level, BlockPos pos, float shift) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 2; dz++) for (int dy = -2; dy < 0; dy++)
+            level.setBlock(pos.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+        for (int dx = -1; dx <= 1; dx += 2)
+            level.setBlock(pos.offset(dx, 0, 2), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
+        level.setBlock(pos.south(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
+        level.setBlock(pos.south(2), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        plortStatue(level, pos, "boom", false);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.setScale(2.5F);
+            be.setShift(shift);
+            be.setPours(true);
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
     }

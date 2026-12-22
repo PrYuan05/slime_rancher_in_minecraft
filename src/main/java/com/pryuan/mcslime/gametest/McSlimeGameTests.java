@@ -3505,7 +3505,12 @@ public final class McSlimeGameTests {
                 .setValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING, net.minecraft.core.Direction.EAST));
         var be = (com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(abs);
         be.configure("twin", "gate:gametest_statue_tilt", "twin", java.util.Set.of("twin"));
-        be.setScale(6.0F);
+        for (float k : new float[]{2.5F, 6.0F}) {       // the lava statue's (its mouth 0.775 up), Tower E's
+            be.setScale(k);
+            if (be.mouth().distanceTo(new net.minecraft.world.phys.Vec3(abs.getX() + 0.5 + 0.41 * k, abs.getY() + 0.31 * k, abs.getZ() + 0.5)) > 0.001) {
+                helper.fail("an upright statue's mouth is 0.41 out and 0.31 up times its scale, got " + be.mouth() + " at " + k); return;
+            }
+        }
         var upright = be.mouth();
         net.minecraft.nbt.CompoundTag old = be.saveWithoutMetadata(level.registryAccess());
         if (old.contains("Tilt")) { helper.fail("an upright statue should save no Tilt"); return; }
