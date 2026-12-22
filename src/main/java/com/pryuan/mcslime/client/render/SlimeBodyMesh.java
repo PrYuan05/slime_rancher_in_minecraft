@@ -518,6 +518,69 @@ public final class SlimeBodyMesh {
         deform(p0, bp, Shape.STANDARD, out);
     }
 
+    /**
+     * 一組固定的靜止點，和變形算式裡只跟靜止位置有關的部分（每幀不用重算，正弦也只算一次一個高度）。
+     * {@link #deform(Rest, Params, Shape, float[])} 算出來跟 {@link #deform(float[], Params, Shape, float[])} 逐位元相同。
+     */
+    static final class Rest {
+        final float[] p;
+        private final float[] sag, foot, dome, lift, saber, ys;
+        private final int[] yi;
+
+        Rest(float[] p) {
+            this.p = p;
+            int n = p.length / 3;
+            sag = new float[n]; foot = new float[n]; dome = new float[n]; lift = new float[n]; saber = new float[n]; yi = new int[n];
+            java.util.Map<Integer, Integer> seen = new java.util.HashMap<>();
+            float[] u = new float[n];
+            for (int k = 0, i = 0; k < n; k++, i += 3) {
+                float x = p[i], y = p[i + 1], z = p[i + 2];
+                float h = clamp(y / BODY_H, 0, 1);
+                sag[k] = sagProfile(h);
+                foot[k] = 1 - smoothstep(0, FOOT_H * 2, h);
+                float wd = smoothstep(DOME_H, 1, h);
+                dome[k] = 1 - DOME_IN * wd;
+                lift[k] = DOME_UP * wd * (1 - clamp((x * x + z * z) / 36f, 0, 1));
+                saber[k] = saberBulge(x, z, h);
+                Integer at = seen.putIfAbsent(Float.floatToRawIntBits(y), seen.size());
+                yi[k] = at != null ? at : seen.size() - 1;
+                u[yi[k]] = y;
+            }
+            ys = java.util.Arrays.copyOf(u, seen.size());
+        }
+    }
+
+    static void deform(Rest r, Params bp, Shape shape, float[] out) {
+        if (shape == Shape.PUDDLE || shape == Shape.YOLK) { deform(r.p, bp, shape, out); return; }
+        float hm = (1 + bp.stretch()) / (1 + VOL * bp.sag());
+        float vol = 1 / (float) Math.sqrt(1 + Math.max(bp.stretch(), 0));
+        float[] wob = new float[r.ys.length];
+        for (int k = 0; k < wob.length; k++) wob[k] = 1 + bp.wobble() * (float) Math.sin(bp.t() * WOB_W + r.ys[k] * WOB_K);
+        final float[] p = r.p;
+        for (int i = 0, k = 0; i < p.length; i += 3, k++) {
+            float s = 1 + bp.sag() * r.sag[k] * SAG_K;
+            float foot = r.foot[k] * bp.ground();
+            s *= 1 + FOOT_W * foot;
+            s *= r.dome[k];
+            s *= wob[r.yi[k]];
+            s *= vol;
+            out[i] = p[i] * s;
+            out[i + 1] = (p[i + 1] * (1 - FOOT_PRESS * foot) + r.lift[k]) * hm;
+            out[i + 2] = p[i + 2] * s;
+        }
+        if (shape == Shape.SABER) for (int i = 0, k = 0; i < p.length; i += 3, k++) out[i] *= r.saber[k];
+        else if (shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER || shape == Shape.GOLD) reshape(p, shape, out);
+    }
+
+    /** Saber 側邊鼓起的倍率：以高 5（h≈0.42）為中心，越朝正側面鼓越多。 */
+    private static float saberBulge(float x, float z, float h) {
+        float dh = h - 0.42f;
+        float g = 0.30f * (float) Math.exp(-dh * dh / (2f * 0.14f * 0.14f));
+        float rx2 = x * x, rz2 = z * z;
+        float side = rx2 + rz2 > 1e-4f ? rx2 / (rx2 + rz2) : 0f;
+        return 1f + g * side * (float) Math.sqrt(side);
+    }
+
     /** 依體型變形：STANDARD 為標準果凍圓頂，PUDDLE 為寬裙擺液態水窪＋圓潤水滴頭（對照 IMG_4609 / IMG_4610）。 */
     public static void deform(float[] p0, Params bp, Shape shape, float[] out) {
         if (shape == Shape.PUDDLE || shape == Shape.YOLK) {
@@ -610,12 +673,7 @@ public final class SlimeBodyMesh {
             float h = clamp(p0[i + 1] / BODY_H, 0, 1);
             float x = out[i], y = out[i + 1], z = out[i + 2];
             if (shape == Shape.SABER) {
-                // 側邊鼓起：以高 5（h≈0.42）為中心，越朝正側面鼓越多
-                float dh = h - 0.42f;
-                float g = 0.30f * (float) Math.exp(-dh * dh / (2f * 0.14f * 0.14f));
-                float rx2 = p0[i] * p0[i], rz2 = p0[i + 2] * p0[i + 2];
-                float side = rx2 + rz2 > 1e-4f ? rx2 / (rx2 + rz2) : 0f;
-                x *= 1f + g * side * (float) Math.sqrt(side);
+                x *= saberBulge(p0[i], p0[i + 2], h);
                 // 吻部不在這裡捏（身體網格太粗）：改由 saberMuzzle 高度場＋SlimeTraitMeshes 的細網格臉面做
             } else if (shape == Shape.HUNTER) {
                 // 獵手：嘴巴一帶從身體輕輕捏出一個小口鼻（不是另外黏上的球）
@@ -845,6 +903,8 @@ public final class SlimeBodyMesh {
         }
     }
 
+    private static final Rest SHELL_REST = new Rest(SHELL.pos), CORE_REST = new Rest(CORE.pos), SHELL_FAR_REST = new Rest(SHELL_FAR.pos), CORE_FAR_REST = new Rest(CORE_FAR.pos);
+
     /** 一幀的變形結果（每個實體各一份，重複使用陣列，不要每幀 new）。 */
     public static final class Frame {
         private final float[] nsp = new float[SHELL.pos.length], nsn = new float[SHELL.pos.length], ncp = new float[CORE.pos.length], ncn = new float[CORE.pos.length];
@@ -864,9 +924,9 @@ public final class SlimeBodyMesh {
             this.shell = coarse ? SHELL_FAR : SHELL;
             this.core = coarse ? CORE_FAR : CORE;
             spos = coarse ? fsp : nsp; snrm = coarse ? fsn : nsn; cpos = coarse ? fcp : ncp; cnrm = coarse ? fcn : ncn;
-            deform(this.shell.pos, shell, shape, spos);
+            deform(coarse ? SHELL_FAR_REST : SHELL_REST, shell, shape, spos);
             normals(spos, this.shell.quads, snrm);
-            deform(this.core.pos, core, shape, cpos);
+            deform(coarse ? CORE_FAR_REST : CORE_REST, core, shape, cpos);
             containCore(cpos, spos);
             normals(cpos, this.core.quads, cnrm);
             return this;
@@ -892,68 +952,83 @@ public final class SlimeBodyMesh {
     }
 
     // ---- 3. 送出頂點 ------------------------------------------------------------
+    /** 顏色 0..1 → ARGB，跟遊戲 VertexConsumer.setColor(float…) 的換算一樣。 */
+    static int argb(float r, float g, float b, float a) {
+        return ((int) (a * 255.0f) & 255) << 24 | ((int) (r * 255.0f) & 255) << 16 | ((int) (g * 255.0f) & 255) << 8 | (int) (b * 255.0f) & 255;
+    }
+
     /**
-     * 頂點轉送器：把史萊姆各層的頂點一次一個四邊形送進遊戲的緩衝區。送出去的位元跟直接寫 {@code vc} 完全一樣，
-     * 只是不為每個頂點建立向量物件、一次寫完整個頂點（遊戲的快速路徑），很多史萊姆同時在畫面裡時省很多時間。
-     * <p>另外可以不送看不到的四邊形，只有這三種情況：
+     * 把四邊形直接寫進遊戲的緩衝區：每個格點只轉換一次、一次寫完整個頂點（遊戲的快速路徑），送出去的位元跟逐項寫 {@code vc} 完全一樣。
+     * 中間不能再包一層逐頂點的轉送器：實機量過，轉送花的時間會吃掉少送頂點省下的全部時間。
+     * <p>看不到的四邊形在轉換法線、寫入之前就跳過，只有這三種情況：
      * <ul>
-     * <li>這一層的渲染方式本來就會由顯示卡丟掉背面（{@link #of}），先丟掉結果一樣。</li>
+     * <li>這一層的渲染方式本來就會由顯示卡丟掉背面（{@link #layer}），先丟掉結果一樣。</li>
      * <li>{@link #closed}：不透明又封閉的零件（內核、金屬殼、岩石…），背面永遠被自己的正面擋住。</li>
      * <li>{@link #onlyLast}：同一片正反各送一次的不透明零件（耳朵、尾巴），先送的那一份一定被後送的蓋掉。</li>
      * </ul>
      * 半透明的外殼、翅膀、葉子、鬍鬚一律全送。「背對鏡頭」用最後的 pose（縮放、壓扁、旋轉、殘影都算進去），
-     * 只有確定鏡頭在 pose 空間原點（worldCam，見 SlimeBodyRenderer.View）時才會丟。
+     * 只有確定鏡頭在 pose 空間原點（world，見 SlimeBodyRenderer.View）時才會丟；不在 layer 裡面時全送。
      */
-    static final class Sink implements VertexConsumer {
+    static final class Draw {
         /** 走路晃動會讓真正的鏡頭離原點一點點（格）：四邊形要背對這個半徑裡的每一點才丟。 */
         static final float EYE_SLACK = 0.15f;
-        private final VertexConsumer out;
         /** 拍照、測試比對用：照舊全部送出。 */
         static boolean debugSendAll = false;
-        private final boolean solid, worldCam, outside, far, sendAll = debugSendAll;
+        private static final ThreadLocal<Draw> STATE = ThreadLocal.withInitial(Draw::new);
+
+        /** 這一層不透明、鏡頭在外面：closed 有用。 */
+        private boolean solid;
         /** 0 全送；1 丟掉看起來順時針的（正面逆時針）；-1 丟掉看起來逆時針的（emitRingGrid 舊繞向的零件）。 */
         private int front;
-        private int n;
-        private PoseStack.Pose pose;
-        private final float[] p = new float[12], uv = new float[8], nr = new float[12];
-        private final int[] col = new int[4], over = new int[4], lit = new int[4];
-        private final boolean[] posed = new boolean[4];
-        private final org.joml.Vector3f tmp = new org.joml.Vector3f(), tn = new org.joml.Vector3f();
-        private float lx = Float.NaN, ly, lz;     // 上一個算過的法線（臉的法線整層都一樣，不用重算）
-        private PoseStack.Pose lpose;
-
-        private Sink(VertexConsumer out, boolean solid, boolean worldCam, boolean outside, boolean far, int front) {
-            this.out = out; this.solid = solid; this.worldCam = worldCam; this.outside = outside; this.far = far; this.front = front;
-        }
+        /** 遠處：零件可以用較少的面。 */
+        private boolean far;
+        private float[] p = new float[0], n = p;      // 轉換過的位置、法線
+        private int[] pAt = new int[0], nAt = pAt;    // 第幾張格點轉換的（省得每次清空）
+        private int turn;
+        private final float[] cell = new float[12];
+        private final org.joml.Vector3f t = new org.joml.Vector3f();
 
         /**
-         * 依渲染方式決定：顯示卡本來就不畫背面的（entityTranslucentCull、eyes）直接丟背面；不透明的預設全送，
+         * 畫一層。顯示卡本來就不畫背面的（entityTranslucentCull、eyes）直接丟背面；不透明的預設全送，
          * 零件自己用 closed 標出可以丟的部分；其他半透明的全送。
-         * @param worldCam 鏡頭在 pose 空間的原點（世界裡的史萊姆；物品欄、圖鑑的不是）
+         * @param world 鏡頭在 pose 空間的原點（世界裡的史萊姆；物品欄、圖鑑的不是）
          * @param outside 鏡頭在史萊姆外面（在裡面時看得到零件的內側，不丟）
-         * @param far 遠處：零件可以用較少的面（見 {@link #far(VertexConsumer)}）
+         * @param far 遠處：零件可以用較少的面（見 {@link #far()}）
          */
-        static VertexConsumer of(net.minecraft.client.renderer.rendertype.RenderType type, VertexConsumer vc, boolean worldCam, boolean outside, boolean far) {
+        static void layer(net.minecraft.client.renderer.rendertype.RenderType type, boolean world, boolean outside, boolean far, Runnable draw) {
             boolean solid = !type.hasBlending();
-            return of(vc, solid, !solid && type.pipeline().isCull(), worldCam, outside, far);
+            layer(solid, !solid && type.pipeline().isCull(), world, outside, far, draw);
         }
 
         /** solid 不透明層；gpuCull 顯示卡會丟背面的半透明層。 */
-        static Sink of(VertexConsumer vc, boolean solid, boolean gpuCull, boolean worldCam, boolean outside, boolean far) {
-            return new Sink(vc, solid, worldCam, outside, far, worldCam && gpuCull && !debugSendAll ? 1 : 0);
+        static void layer(boolean solid, boolean gpuCull, boolean world, boolean outside, boolean far, Runnable draw) {
+            Draw s = STATE.get();
+            boolean wasSolid = s.solid, wasFar = s.far;
+            int was = s.front;
+            boolean on = world && !debugSendAll;
+            s.solid = on && solid && outside;
+            s.far = far;
+            s.front = on && gpuCull ? 1 : 0;
+            try {
+                draw.run();
+            } finally {
+                s.solid = wasSolid;
+                s.far = wasFar;
+                s.front = was;
+            }
         }
 
         /** 遠處的史萊姆：零件用較少的面。 */
-        static boolean far(VertexConsumer vc) { return vc instanceof Sink s && s.far; }
+        static boolean far() { return STATE.get().far; }
 
         /** part 是封閉的不透明零件；dir = 1 從外面看逆時針、-1 順時針。別的層（半透明、鏡頭在裡面）照樣全送。 */
-        static void closed(VertexConsumer vc, int dir, Runnable part) {
-            if (vc instanceof Sink s && s.solid && s.worldCam && s.outside && !s.sendAll) {
-                int was = s.front;
-                s.front = dir;
-                part.run();
-                s.front = was;
-            } else part.run();
+        static void closed(int dir, Runnable part) {
+            Draw s = STATE.get();
+            if (!s.solid) { part.run(); return; }
+            int was = s.front;
+            s.front = dir;
+            part.run();
+            s.front = was;
         }
 
         /**
@@ -961,8 +1036,8 @@ public final class SlimeBodyMesh {
          * 而不透明層兩面都畫，所以從哪一邊看到的本來就都是後面那一份。半透明層兩份會疊色，照舊都送。
          * 四個點不在同一平面時（尾巴），兩份切成三角形的對角線不同、不會完全重疊，也照舊都送。
          */
-        static boolean onlyLast(VertexConsumer vc, float[] a, float[] b, float[] c, float[] d) {
-            if (!(vc instanceof Sink s) || !s.solid || s.sendAll) return false;
+        static boolean onlyLast(float[] a, float[] b, float[] c, float[] d) {
+            if (!STATE.get().solid) return false;
             float ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
             float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;   // 兩條對角線的公垂線
             float gap = nx * (b[0] - a[0]) + ny * (b[1] - a[1]) + nz * (b[2] - a[2]);       // 兩條對角線的距離 × |n|
@@ -973,13 +1048,14 @@ public final class SlimeBodyMesh {
          * 這一格切細之後的每一小塊都會因為背對鏡頭被丟掉（這樣就不用算它的顏色）。四邊形裡任何一點的法線都是四個角的法線的混合，
          * 所以四個角的法線對四個角的位置都背對鏡頭，整格就都背對。pos 是頂點座標，i0..i3 是四個角的起始索引。
          */
-        static boolean cellAway(VertexConsumer vc, PoseStack.Pose pose, float[] pos, int i0, int i1, int i2, int i3) {
-            if (!(vc instanceof Sink s) || s.front == 0) return false;
-            float[] c = s.nr;   // 還沒開始寫頂點，借來暫存
+        static boolean cellAway(PoseStack.Pose pose, float[] pos, int i0, int i1, int i2, int i3) {
+            Draw s = STATE.get();
+            if (s.front == 0) return false;
+            float[] c = s.cell;
             int[] idx = {i0, i1, i2, i3};
             for (int k = 0; k < 4; k++) {
-                pose.pose().transformPosition(pos[idx[k]], pos[idx[k] + 1], pos[idx[k] + 2], s.tmp);
-                c[k * 3] = s.tmp.x; c[k * 3 + 1] = s.tmp.y; c[k * 3 + 2] = s.tmp.z;
+                pose.pose().transformPosition(pos[idx[k]], pos[idx[k] + 1], pos[idx[k] + 2], s.t);
+                c[k * 3] = s.t.x; c[k * 3 + 1] = s.t.y; c[k * 3 + 2] = s.t.z;
             }
             for (int k = 0; k < 4; k++) {
                 int a = k * 3, b = (k + 1) % 4 * 3, e = (k + 3) % 4 * 3;
@@ -995,75 +1071,110 @@ public final class SlimeBodyMesh {
         private static final float FLAT = 0.0005f;
 
         /** closed 零件裡正反各送一次時，後送的那一份繞向相反。 */
-        static void flip(VertexConsumer vc) {
-            if (vc instanceof Sink s && s.solid) s.front = -s.front;
+        static void flip() {
+            Draw s = STATE.get();
+            if (s.solid) s.front = -s.front;
         }
 
-        @Override public VertexConsumer addVertex(PoseStack.Pose pose, float x, float y, float z) {
-            this.pose = pose;
-            pose.pose().transformPosition(x, y, z, tmp);
-            return addVertex(tmp.x, tmp.y, tmp.z);
-        }
+        static int front() { return STATE.get().front; }
 
-        @Override public VertexConsumer addVertex(float x, float y, float z) {
-            int o = n * 3;
-            p[o] = x; p[o + 1] = y; p[o + 2] = z;
-            return this;
-        }
-
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) {
-            col[n] = (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | (b & 255);
-            return this;
-        }
-
-        @Override public VertexConsumer setColor(int argb) { col[n] = argb; return this; }
-        @Override public VertexConsumer setUv(float u, float v) { uv[n * 2] = u; uv[n * 2 + 1] = v; return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { over[n] = (u & 0xFFFF) | (v & 0xFFFF) << 16; return this; }
-        @Override public VertexConsumer setOverlay(int packed) { over[n] = packed; return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { lit[n] = (u & 0xFFFF) | (v & 0xFFFF) << 16; return this; }
-        @Override public VertexConsumer setLight(int packed) { lit[n] = packed; return this; }
-        @Override public VertexConsumer setUv3(float u, float v) { return this; }      // 實體頂點格式沒有這兩項
-        @Override public VertexConsumer setLineWidth(float w) { return this; }
-
-        @Override public VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z) {
-            this.pose = pose;
-            posed[n] = true;
-            return end(x, y, z);
-        }
-
-        @Override public VertexConsumer setNormal(float x, float y, float z) {
-            posed[n] = false;
-            return end(x, y, z);
-        }
-
-        /** 法線是每個頂點的最後一項；湊滿 4 個就送出一個四邊形。 */
-        private VertexConsumer end(float x, float y, float z) {
-            int o = n * 3;
-            nr[o] = x; nr[o + 1] = y; nr[o + 2] = z;
-            if (++n == 4) {
-                n = 0;
-                if (front == 0 || !(away(0, 3, 6) && away(6, 9, 0))) flush();
+        private void room(int count) {
+            if (pAt.length < count) {
+                p = new float[count * 3];
+                n = new float[count * 3];
+                pAt = new int[count];
+                nAt = new int[count];
+                turn = 0;
             }
-            return this;
+            if (++turn == 0) { java.util.Arrays.fill(pAt, 0); java.util.Arrays.fill(nAt, 0); turn = 1; }
         }
 
-        private void flush() {
-            for (int v = 0; v < 4; v++) {
-                int o = v * 3;
-                float x = nr[o], y = nr[o + 1], z = nr[o + 2];
-                if (posed[v]) {
-                    if (x != lx || y != ly || z != lz || pose != lpose) {
-                        pose.transformNormal(x, y, z, tn);
-                        lx = x; ly = y; lz = z; lpose = pose;
-                    }
-                    x = tn.x; y = tn.y; z = tn.z;
+        /**
+         * 一張格點網格。quads 每 4 個是一個四邊形的格點編號；col 每個格點的顏色（null = 全部用 flat）；
+         * uv 每個角的貼圖座標（像素／64；null = 0.5, 0.5）；a 不是 null 時，四個角的 a 都小於 minA 的四邊形不送。
+         */
+        static void mesh(PoseStack.Pose pose, VertexConsumer vc, int[] quads, float[] pos, float[] nrm, int[] col, int flat, float[] uv,
+                         int light, int overlay, float[] a, float minA) {
+            Draw s = STATE.get();
+            s.room(pos.length / 3);
+            final float[] p = s.p, n = s.n;
+            final int[] pAt = s.pAt, nAt = s.nAt;
+            final int turn = s.turn, front = s.front;
+            final org.joml.Matrix4f m = pose.pose();
+            final org.joml.Vector3f t = s.t;
+            for (int q = 0; q < quads.length; q += 4) {
+                if (a != null && Math.max(Math.max(a[quads[q]], a[quads[q + 1]]), Math.max(a[quads[q + 2]], a[quads[q + 3]])) < minA) continue;
+                for (int v = 0; v < 4; v++) {
+                    int k = quads[q + v];
+                    if (pAt[k] == turn) continue;
+                    pAt[k] = turn;
+                    int i = k * 3;
+                    m.transformPosition(pos[i], pos[i + 1], pos[i + 2], t);
+                    p[i] = t.x; p[i + 1] = t.y; p[i + 2] = t.z;
                 }
-                out.addVertex(p[o], p[o + 1], p[o + 2], col[v], uv[v * 2], uv[v * 2 + 1], over[v], lit[v], x, y, z);
+                if (hidden(p, quads[q] * 3, quads[q + 1] * 3, quads[q + 2] * 3, quads[q + 3] * 3, front)) continue;
+                for (int v = 0; v < 4; v++) {
+                    int k = quads[q + v], i = k * 3;
+                    if (nAt[k] != turn) {
+                        nAt[k] = turn;
+                        pose.transformNormal(nrm[i], nrm[i + 1], nrm[i + 2], t);
+                        n[i] = t.x; n[i + 1] = t.y; n[i + 2] = t.z;
+                    }
+                    vc.addVertex(p[i], p[i + 1], p[i + 2], col != null ? col[k] : flat,
+                            uv != null ? uv[(q + v) * 2] / 64f : 0.5f, uv != null ? uv[(q + v) * 2 + 1] / 64f : 0.5f,
+                            overlay, light, n[i], n[i + 1], n[i + 2]);
+                }
             }
+        }
+
+        private static final float[] MID = {0.5f, 0.5f};
+
+        /** 單一個四邊形，一個顏色、一個法線。 */
+        static void quad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d, int col,
+                         float nx, float ny, float nz, int light, int overlay) {
+            quad(pose, vc, a, b, c, d, MID, MID, MID, MID, col, col, col, col, nx, ny, nz, light, overlay);
+        }
+
+        static void quad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d, int ca, int cb, int cc, int cd,
+                         float nx, float ny, float nz, int light, int overlay) {
+            quad(pose, vc, a, b, c, d, MID, MID, MID, MID, ca, cb, cc, cd, nx, ny, nz, light, overlay);
+        }
+
+        static void quad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
+                         float[] ua, float[] ub, float[] uc, float[] ud, int ca, int cb, int cc, int cd,
+                         float nx, float ny, float nz, int light, int overlay) {
+            Draw s = STATE.get();
+            s.room(4);
+            final float[] p = s.p;
+            final org.joml.Matrix4f m = pose.pose();
+            final org.joml.Vector3f t = s.t;
+            m.transformPosition(a[0], a[1], a[2], t); p[0] = t.x; p[1] = t.y; p[2] = t.z;
+            m.transformPosition(b[0], b[1], b[2], t); p[3] = t.x; p[4] = t.y; p[5] = t.z;
+            m.transformPosition(c[0], c[1], c[2], t); p[6] = t.x; p[7] = t.y; p[8] = t.z;
+            m.transformPosition(d[0], d[1], d[2], t); p[9] = t.x; p[10] = t.y; p[11] = t.z;
+            if (hidden(p, 0, 3, 6, 9, s.front)) return;
+            pose.transformNormal(nx, ny, nz, t);
+            vc.addVertex(p[0], p[1], p[2], ca, ua[0], ua[1], overlay, light, t.x, t.y, t.z);
+            vc.addVertex(p[3], p[4], p[5], cb, ub[0], ub[1], overlay, light, t.x, t.y, t.z);
+            vc.addVertex(p[6], p[7], p[8], cc, uc[0], uc[1], overlay, light, t.x, t.y, t.z);
+            vc.addVertex(p[9], p[10], p[11], cd, ud[0], ud[1], overlay, light, t.x, t.y, t.z);
+        }
+
+        /** 單一個頂點，一律送出（薄片、半透明的零件）。 */
+        static void vert(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float r, float g, float b, float a,
+                         float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            org.joml.Vector3f p = pose.pose().transformPosition(x, y, z, new org.joml.Vector3f());
+            org.joml.Vector3f n = pose.transformNormal(nx, ny, nz, new org.joml.Vector3f());
+            vc.addVertex(p.x, p.y, p.z, argb(r, g, b, a), u, v, overlay, light, n.x, n.y, n.z);
+        }
+
+        /** 四邊形（p 裡的 4 個位移，順序同送出）的兩個三角形都背對鏡頭；front = 0 時一律 false。 */
+        static boolean hidden(float[] p, int a, int b, int c, int d, int front) {
+            return front != 0 && away(p, a, b, c, front) && away(p, c, d, a, front);
         }
 
         /** 這個三角形背對鏡頭（鏡頭在原點，容許 EYE_SLACK 的誤差）；面積 0 的三角形什麼都不會畫，也算。 */
-        private boolean away(int a, int b, int c) {
+        private static boolean away(float[] p, int a, int b, int c, int front) {
             float ax = p[a], ay = p[a + 1], az = p[a + 2];
             float ux = p[b] - ax, uy = p[b + 1] - ay, uz = p[b + 2] - az, vx = p[c] - ax, vy = p[c + 1] - ay, vz = p[c + 2] - az;
             float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -1151,39 +1262,45 @@ public final class SlimeBodyMesh {
         float[] H2 = norm(vx - 0.55f * upx - 0.6f * lx, vy - 0.55f * upy, vz - 0.55f * upz - 0.6f * lz);    // 第二個反光：右下（SR2 圖下半右邊的亮點）
         float[] ctx = {vx, vy, vz, upx, upy, upz, H[0], H[1], H[2], H2[0], H2[1], H2[2], time};
         // 身體網格每格約 11°，條紋和高光在這麼粗的格子上會變成鋸齒三角形：每格切成 GOLD_SUB×GOLD_SUB 小格，每個小格點各算一次顏色
-        final int S = GOLD_SUB;
-        float[] gp = new float[(S + 1) * (S + 1) * 6];
-        float[] c = new float[3];
+        final int S = GOLD_SUB, W = S + 1;
+        float[] gp = new float[W * W * 6], c = new float[3];
+        Draw d = Draw.STATE.get();
+        d.room(W * W);
+        float[] p = d.p;
+        int[] col = new int[W * W];
+        pose.transformNormal(0f, 1f, 0f, d.t);
+        final float nx = d.t.x, ny = d.t.y, nz = d.t.z;
         for (int q = 0; q < f.shell.quadCount(); q++) {
             int i0 = f.shell.quads[q * 4] * 3, i1 = f.shell.quads[q * 4 + 1] * 3, i2 = f.shell.quads[q * 4 + 2] * 3, i3 = f.shell.quads[q * 4 + 3] * 3;
-            if (Sink.cellAway(vc, pose, f.spos, i0, i1, i2, i3)) continue;
+            if (Draw.cellAway(pose, f.spos, i0, i1, i2, i3)) continue;
             for (int b = 0; b <= S; b++)
                 for (int a = 0; a <= S; a++) {
                     float s0 = (float) a / S, t0 = (float) b / S;
                     float w0 = (1 - s0) * (1 - t0), w1 = s0 * (1 - t0), w2 = s0 * t0, w3 = (1 - s0) * t0;
-                    int o = (b * (S + 1) + a) * 6;
-                    for (int j = 0; j < 3; j++) {
-                        gp[o + j] = w0 * f.spos[i0 + j] + w1 * f.spos[i1 + j] + w2 * f.spos[i2 + j] + w3 * f.spos[i3 + j];
-                        gp[o + 3 + j] = w0 * f.snrm[i0 + j] + w1 * f.snrm[i1 + j] + w2 * f.snrm[i2 + j] + w3 * f.snrm[i3 + j];
-                    }
-                    float nl = (float) Math.sqrt(gp[o + 3] * gp[o + 3] + gp[o + 4] * gp[o + 4] + gp[o + 5] * gp[o + 5]);
-                    if (nl > 1e-5f) { gp[o + 3] /= nl; gp[o + 4] /= nl; gp[o + 5] /= nl; }
+                    int g = b * W + a, o = g * 6;
+                    for (int j = 0; j < 3; j++) gp[o + j] = w0 * f.spos[i0 + j] + w1 * f.spos[i1 + j] + w2 * f.spos[i2 + j] + w3 * f.spos[i3 + j];
+                    pose.pose().transformPosition(gp[o], gp[o + 1], gp[o + 2], d.t);
+                    p[g * 3] = d.t.x; p[g * 3 + 1] = d.t.y; p[g * 3 + 2] = d.t.z;
                 }
-            float[] gc = new float[(S + 1) * (S + 1) * 3];
-            for (int g = 0; g < (S + 1) * (S + 1); g++) {
-                goldColor(gp, g * 6, ctx, c);
-                gc[g * 3] = c[0]; gc[g * 3 + 1] = c[1]; gc[g * 3 + 2] = c[2];
-            }
+            int done = 0;                                                    // 顏色很貴：看得到的小格用到哪個點才算哪個點
             for (int b = 0; b < S; b++)
                 for (int a = 0; a < S; a++) {
-                    int[] corner = {b * (S + 1) + a, b * (S + 1) + a + 1, (b + 1) * (S + 1) + a + 1, (b + 1) * (S + 1) + a};
-                    for (int g : corner)
-                        vc.addVertex(pose, gp[g * 6], gp[g * 6 + 1], gp[g * 6 + 2])
-                          .setColor(gc[g * 3], gc[g * 3 + 1], gc[g * 3 + 2], 1f)
-                          .setUv(0.5f, 0.5f)
-                          .setOverlay(overlay)
-                          .setLight(light)
-                          .setNormal(pose, 0f, 1f, 0f);
+                    int g0 = b * W + a, g1 = g0 + 1, g2 = g1 + W, g3 = g0 + W;
+                    if (Draw.hidden(p, g0 * 3, g1 * 3, g2 * 3, g3 * 3, d.front)) continue;
+                    for (int v = 0; v < 4; v++) {
+                        int g = v == 0 ? g0 : v == 1 ? g1 : v == 2 ? g2 : g3, o = g * 6;
+                        if ((done >> g & 1) == 0) {
+                            done |= 1 << g;
+                            float s0 = (float) (g % W) / S, t0 = (float) (g / W) / S;
+                            float w0 = (1 - s0) * (1 - t0), w1 = s0 * (1 - t0), w2 = s0 * t0, w3 = (1 - s0) * t0;
+                            for (int j = 0; j < 3; j++) gp[o + 3 + j] = w0 * f.snrm[i0 + j] + w1 * f.snrm[i1 + j] + w2 * f.snrm[i2 + j] + w3 * f.snrm[i3 + j];
+                            float nl = (float) Math.sqrt(gp[o + 3] * gp[o + 3] + gp[o + 4] * gp[o + 4] + gp[o + 5] * gp[o + 5]);
+                            if (nl > 1e-5f) { gp[o + 3] /= nl; gp[o + 4] /= nl; gp[o + 5] /= nl; }
+                            goldColor(gp, o, ctx, c);
+                            col[g] = argb(c[0], c[1], c[2], 1f);
+                        }
+                        vc.addVertex(p[g * 3], p[g * 3 + 1], p[g * 3 + 2], col[g], 0.5f, 0.5f, overlay, light, nx, ny, nz);
+                    }
                 }
         }
     }
@@ -1226,40 +1343,23 @@ public final class SlimeBodyMesh {
     /** 量子史萊姆專用：平移縮放的同網格半透明殘影複製（取代舊版方塊殘影）。 */
     public static void emitShellOffset(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                        float dx, float dy, float dz, float scale, float r, float g, float b, float alpha) {
-        Base m = f.shell;
-        float[] pos = f.spos, nrm = f.snrm;
-        for (int q = 0; q < m.quadCount(); q++) {
-            for (int v = 0; v < 4; v++) {
-                int i = m.quads[q * 4 + v] * 3;
-                vc.addVertex(pose, pos[i] * scale + dx, pos[i + 1] * scale + dy, pos[i + 2] * scale + dz)
-                  .setColor(r, g, b, alpha)
-                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
-            }
-        }
+        float[] pos = new float[f.spos.length];
+        for (int i = 0; i < pos.length; i += 3) { pos[i] = f.spos[i] * scale + dx; pos[i + 1] = f.spos[i + 1] * scale + dy; pos[i + 2] = f.spos[i + 2] * scale + dz; }
+        Draw.mesh(pose, vc, f.shell.quads, pos, f.snrm, null, argb(r, g, b, alpha), f.shell.uv, light, overlay, null, 0f);
     }
 
     /** 菲涅耳外層：越接近輪廓（法線和視線越垂直）越不透明，正面中間透明。Boom 用來讓黃色燃料中心柔和過渡到紅橘邊緣。
      *  (tx,ty,tz)＝身體局部座標裡指向相機的單位向量；繞身體中心 (0,cy0,0) 放大 scale 倍，不和外殼共面。 */
     public static void emitShellFresnel(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                         float tx, float ty, float tz, float cy0, float scale, float r, float g, float b, float maxA, float pw) {
-        Base m = f.shell;
-        float[] pos = f.spos, nrm = f.snrm;
-        for (int q = 0; q < m.quadCount(); q++) {
-            for (int v = 0; v < 4; v++) {
-                int i = m.quads[q * 4 + v] * 3;
-                float nd = Math.max(0f, nrm[i] * tx + nrm[i + 1] * ty + nrm[i + 2] * tz);
-                float a = maxA * (float) Math.pow(1f - nd, pw);
-                vc.addVertex(pose, pos[i] * scale, cy0 + (pos[i + 1] - cy0) * scale, pos[i + 2] * scale)
-                  .setColor(r, g, b, a)
-                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
-            }
+        float[] pos = new float[f.spos.length], nrm = f.snrm;
+        int[] argb = new int[f.shell.vertexCount()];
+        for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
+            float nd = Math.max(0f, nrm[i] * tx + nrm[i + 1] * ty + nrm[i + 2] * tz);
+            argb[k] = argb(r, g, b, maxA * (float) Math.pow(1f - nd, pw));
+            pos[i] = f.spos[i] * scale; pos[i + 1] = cy0 + (f.spos[i + 1] - cy0) * scale; pos[i + 2] = f.spos[i + 2] * scale;
         }
+        Draw.mesh(pose, vc, f.shell.quads, pos, nrm, argb, 0, f.shell.uv, light, overlay, null, 0f);
     }
 
     /** Twin 換色：由下往上擴散的漸變遮罩（blend 0..1）；core=true 畫內核，否則畫外殼。 */
@@ -1270,19 +1370,27 @@ public final class SlimeBodyMesh {
         float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
         for (int i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
         float span = Math.max(1e-3f, hi - lo);
-        for (int q = 0; q < m.quadCount(); q++) {
-            for (int v = 0; v < 4; v++) {
-                int i = m.quads[q * 4 + v] * 3;
-                float t = (pos[i + 1] - lo) / span;
-                float a = Math.max(0f, Math.min(1f, blend * 1.8f - t * 0.8f));
-                vc.addVertex(pose, pos[i] * scale, pos[i + 1] * scale, pos[i + 2] * scale)
-                  .setColor(1f, 1f, 1f, a)
-                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
-            }
+        float[] out = new float[pos.length];
+        int[] argb = new int[m.vertexCount()];
+        for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
+            float t = (pos[i + 1] - lo) / span;
+            argb[k] = argb(1f, 1f, 1f, Math.max(0f, Math.min(1f, blend * 1.8f - t * 0.8f)));
+            out[i] = pos[i] * scale; out[i + 1] = pos[i + 1] * scale; out[i + 2] = pos[i + 2] * scale;
         }
+        Draw.mesh(pose, vc, m.quads, out, nrm, argb, 0, m.uv, light, overlay, null, 0f);
+    }
+
+    /** 身體的四邊形反過來排（近處、遠處）；和一整顆身體都一樣的法線。 */
+    private static final int[] SHELL_INSIDE_OUT = insideOut(SHELL.quads), SHELL_FAR_INSIDE_OUT = insideOut(SHELL_FAR.quads);
+    private static final float[] AURA_NORMAL = new float[SHELL.pos.length];
+    static {
+        for (int i = 0; i < AURA_NORMAL.length; i += 3) { AURA_NORMAL[i + 1] = 1f; AURA_NORMAL[i + 2] = -0.35f; }
+    }
+
+    private static int[] insideOut(int[] quads) {
+        int[] q = new int[quads.length];
+        for (int i = 0; i < q.length; i++) q[i] = quads[i ^ 3];
+        return q;
     }
 
     /**
@@ -1297,40 +1405,34 @@ public final class SlimeBodyMesh {
         int n = m.vertexCount();
         for (int i = 0; i < n; i++) { cx += pos[i * 3]; cy += pos[i * 3 + 1]; cz += pos[i * 3 + 2]; }
         cx /= n; cy /= n; cz /= n;
-        for (int q = 0; q < m.quadCount(); q++) {
-            for (int vv = 0; vv < 4; vv++) {
-                int v = 3 - vv; // reversed winding: with back-face culling only the far side shows -> a rim around the silhouette
-                int i = m.quads[q * 4 + v] * 3;
-                float px = pos[i] - cx, py = pos[i + 1] - cy, pz = pos[i + 2] - cz;
-                float len = (float) Math.sqrt(px * px + py * py + pz * pz) + 1e-4f;
-                float ux = px / len, uy = py / len, uz = pz / len;
-                float bump = 0.55f * (float) Math.sin(ux * 4.1f + time * 2.3f) * (float) Math.sin(uz * 3.7f - time * 1.9f)
-                        + 0.35f * (float) Math.sin(uy * 5.3f + ux * 2.0f - time * 3.1f)
-                        + 0.25f * (float) Math.sin((ux + uz) * 7.0f + time * 4.2f);
-                float bloat = Math.max(0f, bump);
-                float k = 1.13f + 0.08f * bump + 0.26f * bloat * bloat + 0.06f * Math.max(0f, uy);
-                float a = alpha * (0.85f + 0.15f * (float) Math.sin(time * 5.0f + ux * 6.0f + uy * 4.0f));
-                vc.addVertex(pose, cx + px * k, cy + py * k, cz + pz * k)
-                  .setColor(r, g, b, a)
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, 0f, 1f, -0.35f); // flat, evenly lit grey like the icon rim
-            }
+        float[] out = new float[pos.length];
+        int[] argb = new int[n];
+        for (int v = 0, i = 0; v < n; v++, i += 3) {
+            float px = pos[i] - cx, py = pos[i + 1] - cy, pz = pos[i + 2] - cz;
+            float len = (float) Math.sqrt(px * px + py * py + pz * pz) + 1e-4f;
+            float ux = px / len, uy = py / len, uz = pz / len;
+            float bump = 0.55f * (float) Math.sin(ux * 4.1f + time * 2.3f) * (float) Math.sin(uz * 3.7f - time * 1.9f)
+                    + 0.35f * (float) Math.sin(uy * 5.3f + ux * 2.0f - time * 3.1f)
+                    + 0.25f * (float) Math.sin((ux + uz) * 7.0f + time * 4.2f);
+            float bloat = Math.max(0f, bump);
+            float k = 1.13f + 0.08f * bump + 0.26f * bloat * bloat + 0.06f * Math.max(0f, uy);
+            argb[v] = argb(r, g, b, alpha * (0.85f + 0.15f * (float) Math.sin(time * 5.0f + ux * 6.0f + uy * 4.0f)));
+            out[i] = cx + px * k; out[i + 1] = cy + py * k; out[i + 2] = cz + pz * k;
         }
+        // reversed winding: with back-face culling only the far side shows -> a rim around the silhouette
+        // flat, evenly lit grey like the icon rim
+        Draw.mesh(pose, vc, m == SHELL ? SHELL_INSIDE_OUT : SHELL_FAR_INSIDE_OUT, out, AURA_NORMAL, argb, 0, null, light, overlay, null, 0f);
     }
 
     static void emit(PoseStack.Pose pose, VertexConsumer vc, Base m, float[] pos, float[] nrm, int light, int overlay, float a) {
-        for (int q = 0; q < m.quadCount(); q++)
-            for (int v = 0; v < 4; v++) {
-                int i = m.quads[q * 4 + v] * 3;
-                vc.addVertex(pose, pos[i], pos[i + 1], pos[i + 2])
-                  .setColor(1f, 1f, 1f, a)
-                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
-                  .setOverlay(overlay)
-                  .setLight(light)
-                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
-            }
+        Draw.mesh(pose, vc, m.quads, pos, nrm, null, argb(1f, 1f, 1f, a), m.uv, light, overlay, null, 0f);
+    }
+
+    /** 每個頂點沿自己的法線往外 d。 */
+    private static float[] pushed(float[] pos, float[] nrm, float d) {
+        float[] o = new float[pos.length];
+        for (int i = 0; i < o.length; i++) o[i] = pos[i] + nrm[i] * d;
+        return o;
     }
 
     static final float[] SHEEN_DIR2 = norm(-0.36f, 0.52f, -0.78f);
@@ -1339,20 +1441,9 @@ public final class SlimeBodyMesh {
     public static void emitSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, float[] sheenRgb, float[] bounceRgb, float sheenBoost) {
         float[] a = new float[f.shell.vertexCount()], col = new float[f.shell.vertexCount() * 3];
         sheen(f.spos, f.snrm, a, col, sheenRgb, bounceRgb, sheenBoost);
-        for (int q = 0; q < f.shell.quadCount(); q++) {
-            float mx = 0;
-            for (int v = 0; v < 4; v++) mx = Math.max(mx, a[f.shell.quads[q * 4 + v]]);
-            if (mx < 0.004f) continue;
-            for (int v = 0; v < 4; v++) {
-                int k = f.shell.quads[q * 4 + v], i = k * 3;
-                vc.addVertex(pose, f.spos[i] + f.snrm[i] * 0.01f, f.spos[i + 1] + f.snrm[i + 1] * 0.01f, f.spos[i + 2] + f.snrm[i + 2] * 0.01f)
-                  .setColor(col[i], col[i + 1], col[i + 2], a[k])
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(light)
-                  .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
-            }
-        }
+        int[] argb = new int[a.length];
+        for (int k = 0; k < a.length; k++) argb[k] = argb(col[k * 3], col[k * 3 + 1], col[k * 3 + 2], a[k]);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.01f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
     }
 
     public static void emitSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, float[] sheenRgb, float[] bounceRgb) {
@@ -1406,20 +1497,9 @@ public final class SlimeBodyMesh {
             float lower = 1.0f - 0.52f * smoothstep(0.35f, 0.92f, h);
             a[k] = clamp(0.46f * feral * front * lower, 0f, 0.52f);
         }
-        for (int q = 0; q < f.shell.quadCount(); q++) {
-            float mx = 0;
-            for (int v = 0; v < 4; v++) mx = Math.max(mx, a[f.shell.quads[q * 4 + v]]);
-            if (mx < 0.004f) continue;
-            for (int v = 0; v < 4; v++) {
-                int k = f.shell.quads[q * 4 + v], i = k * 3;
-                vc.addVertex(pose, f.spos[i] + f.snrm[i] * 0.018f, f.spos[i + 1] + f.snrm[i + 1] * 0.018f, f.spos[i + 2] + f.snrm[i + 2] * 0.018f)
-                  .setColor(shadeRgb[0], shadeRgb[1], shadeRgb[2], a[k])
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(light)
-                  .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
-            }
-        }
+        int[] argb = new int[a.length];
+        for (int k = 0; k < a.length; k++) argb[k] = argb(shadeRgb[0], shadeRgb[1], shadeRgb[2], a[k]);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.018f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
     }
 
     /**
@@ -1523,35 +1603,19 @@ public final class SlimeBodyMesh {
 
     private static void putQuad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
                                 float[] rgb, int light, int overlay, float nx, float ny, float nz) {
-        float[][] pts = {a, b, c, d};
-        for (float[] p : pts) {
-            vc.addVertex(pose, p[0], p[1], p[2])
-              .setColor(rgb[0], rgb[1], rgb[2], 1f)
-              .setUv(0.5f, 0.5f)
-              .setOverlay(overlay)
-              .setLight(light)
-              .setNormal(pose, nx, ny, nz);
-        }
+        Draw.quad(pose, vc, a, b, c, d, argb(rgb[0], rgb[1], rgb[2], 1f), nx, ny, nz, light, overlay);
     }
 
     static final float[] HALO_RGB = {0xFF / 255f, 0x86 / 255f, 0xB4 / 255f};
 
     /** 光暈：Minecraft 26.3 的 RenderTypes.eyes(WHITE)（depthWrite=false）輪廓柔光。glow：夜間 1、Radiant 1.5。 */
     public static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow, float[] haloRgb) {
-        for (int q = 0; q < f.shell.quadCount(); q++) {
-            for (int k = 0; k < 4; k++) {
-                int i = f.shell.quads[q * 4 + k] * 3;
-                float nx = f.snrm[i], ny = f.snrm[i + 1], nz = f.snrm[i + 2];
-                float rim = haloRim(nx * toCamX + ny * toCamY + nz * toCamZ);
-                float alpha = clamp(rim * 0.58f * glow, 0f, 0.88f);
-                vc.addVertex(pose, f.spos[i] + nx * HALO_OUT, f.spos[i + 1] + ny * HALO_OUT, f.spos[i + 2] + nz * HALO_OUT)
-                  .setColor(haloRgb[0], haloRgb[1], haloRgb[2], alpha)
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(LightCoordsUtil.FULL_BRIGHT)
-                  .setNormal(pose, nx, ny, nz);
-            }
+        int[] argb = new int[f.shell.vertexCount()];
+        for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
+            float rim = haloRim(f.snrm[i] * toCamX + f.snrm[i + 1] * toCamY + f.snrm[i + 2] * toCamZ);
+            argb[k] = argb(haloRgb[0], haloRgb[1], haloRgb[2], clamp(rim * 0.58f * glow, 0f, 0.88f));
         }
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, HALO_OUT), f.snrm, argb, 0, null, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0f);
     }
 
     public static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow) {
@@ -1569,7 +1633,7 @@ public final class SlimeBodyMesh {
      * 完全移除整片紫綠塑膠油膜與低模斜線反光，讓純黑焦油本體成為主角。
      */
     public static void emitTarrOilSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light) {
-        int n = SHELL.vertexCount();
+        int n = f.shell.vertexCount();
         float[] a = new float[n];
         for (int k = 0; k < n; k++) {
             int i = k * 3;
@@ -1578,20 +1642,9 @@ public final class SlimeBodyMesh {
             // 僅左上方小塊柔光，alpha 上限 0.22，不搶走深黑本體與發光嘴部對比
             a[k] = 0.22f * smoothstep(0.78f, 0.98f, nd);
         }
-        for (int q = 0; q < SHELL.quadCount(); q++) {
-            float mx = 0;
-            for (int v = 0; v < 4; v++) mx = Math.max(mx, a[SHELL.quads[q * 4 + v]]);
-            if (mx < 0.01f) continue;
-            for (int v = 0; v < 4; v++) {
-                int k = SHELL.quads[q * 4 + v], i = k * 3;
-                vc.addVertex(pose, f.spos[i] + f.snrm[i] * 0.012f, f.spos[i + 1] + f.snrm[i + 1] * 0.012f, f.spos[i + 2] + f.snrm[i + 2] * 0.012f)
-                  .setColor(0.88f, 0.84f, 0.96f, a[k])
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(light)
-                  .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
-            }
-        }
+        int[] argb = new int[n];
+        for (int k = 0; k < n; k++) argb[k] = argb(0.88f, 0.84f, 0.96f, a[k]);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.012f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.01f);
     }
 
     /**
@@ -1603,10 +1656,10 @@ public final class SlimeBodyMesh {
     public static void emitTarrRainbowStreaks(PoseStack.Pose pose, VertexConsumer vc, Frame f, float t) {
         float scrollU = (t * 0.045f) % 1.0f;
         float scrollV = (t * 0.020f) % 1.0f;
-        for (int q = 0; q < SHELL.quadCount(); q++) {
+        for (int q = 0; q < f.shell.quadCount(); q++) {
             for (int v = 0; v < 4; v++) {
-                int k = SHELL.quads[q * 4 + v], i = k * 3;
-                float x0 = SHELL.pos[i], y0 = SHELL.pos[i + 1], z0 = SHELL.pos[i + 2];
+                int k = f.shell.quads[q * 4 + v], i = k * 3;
+                float x0 = f.shell.pos[i], y0 = f.shell.pos[i + 1], z0 = f.shell.pos[i + 2];
                 // 避開嘴巴正中央，筆觸集中於上半身、額頭與側面輪廓
                 float mouthClear = 1f - (1f - smoothstep(3.6f, 5.2f, Math.abs(x0)))
                         * (1f - smoothstep(1.6f, 3.0f, Math.abs(y0 - 4.8f)))
@@ -1623,15 +1676,8 @@ public final class SlimeBodyMesh {
 
                 float uu = (ang / (float) (2.0 * Math.PI) + 0.5f + scrollU) % 1.0f;
                 float vv = (y0 / BODY_H + scrollV) % 1.0f;
-                vc.addVertex(pose,
-                        f.spos[i] + f.snrm[i] * 0.022f,
-                        f.spos[i + 1] + f.snrm[i + 1] * 0.022f,
-                        f.spos[i + 2] + f.snrm[i + 2] * 0.022f)
-                  .setColor(r, g, b, 1.0f)
-                  .setUv(uu, vv)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(LightCoordsUtil.FULL_BRIGHT)
-                  .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
+                Draw.vert(pose, vc, f.spos[i] + f.snrm[i] * 0.022f, f.spos[i + 1] + f.snrm[i + 1] * 0.022f, f.spos[i + 2] + f.snrm[i + 2] * 0.022f, r, g, b, 1.0f,
+                        uu, vv, OverlayTexture.NO_OVERLAY, LightCoordsUtil.FULL_BRIGHT, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
             }
         }
     }
@@ -1733,16 +1779,8 @@ public final class SlimeBodyMesh {
     private static void putColoredFaceQuad(PoseStack.Pose pose, VertexConsumer vc,
                                            float[] a, float[] b, float[] c, float[] d,
                                            float[] ca, float[] cb, float[] cc, float[] cd, float alpha) {
-        float[][] pts = {a, b, c, d};
-        float[][] cols = {ca, cb, cc, cd};
-        for (int i = 0; i < 4; i++) {
-            vc.addVertex(pose, pts[i][0], pts[i][1], pts[i][2])
-              .setColor(cols[i][0], cols[i][1], cols[i][2], alpha)
-              .setUv(0.5f, 0.5f)
-              .setOverlay(OverlayTexture.NO_OVERLAY)
-              .setLight(LightCoordsUtil.FULL_BRIGHT)
-              .setNormal(pose, 0f, 1f, 0f);
-        }
+        Draw.quad(pose, vc, a, b, c, d, argb(ca[0], ca[1], ca[2], alpha), argb(cb[0], cb[1], cb[2], alpha),
+                argb(cc[0], cc[1], cc[2], alpha), argb(cd[0], cd[1], cd[2], alpha), 0f, 1f, 0f, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 
     /**
@@ -1824,15 +1862,7 @@ public final class SlimeBodyMesh {
 
     private static void putFaceQuad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
                                     float[] rgb, float alpha) {
-        float[][] pts = {a, b, c, d};
-        for (float[] p : pts) {
-            vc.addVertex(pose, p[0], p[1], p[2])
-              .setColor(rgb[0], rgb[1], rgb[2], alpha)
-              .setUv(0.5f, 0.5f)
-              .setOverlay(OverlayTexture.NO_OVERLAY)
-              .setLight(LightCoordsUtil.FULL_BRIGHT)
-              .setNormal(pose, 0f, 1f, 0f);
-        }
+        Draw.quad(pose, vc, a, b, c, d, argb(rgb[0], rgb[1], rgb[2], alpha), 0f, 1f, 0f, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 
     // ---- 4. 臉貼在變形後的正面（§2.6A.3）------------------------------------------
@@ -1920,20 +1950,30 @@ public final class SlimeBodyMesh {
 
     /** 臉空間 (fx, fy) → 外殼表面點 b[0..2] 和單位法線 b[3..5]（點 = 表面點 + 法線 × dz）。p、r、d 是暫存陣列（9、3、9）。 */
     static void faceBasis(float fx, float fy, Params bp, Shape shape, float[] b, float[] p, float[] r, float[] d) {
+        faceRest(fx, fy, shape, p, 0, r);
+        deform(p, bp, shape, d);
+        faceBasis(d, 0, b);
+    }
+
+    /** 靜止身體上的三個點（表面點、往 +x、往 +y 各 0.05）→ p[o..o+8]。 */
+    static void faceRest(float fx, float fy, Shape shape, float[] p, int o, float[] r) {
         // 水窪：臉在圓頂正面中段（圓身體的 y≈10 對應到圓頂高 4.8 一帶）
         boolean flat = shape == Shape.PUDDLE || shape == Shape.YOLK;
         float cx = flat ? clamp(-fx, -5.6f, 5.6f) : clamp(-fx, -6, 6);
         float cy = flat ? clamp(10.0f + fy * 0.85f, 7.0f, 11.7f) : clamp(6 + fy, 0, 12);
         float e = 0.05f;
-        roundPoint(cx, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
-        roundPoint(cx + e, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 3, 3);
-        roundPoint(cx, cy + e, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, 6, 3);
-        deform(p, bp, shape, d);
-        float ax = d[6] - d[0], ay = d[7] - d[1], az = d[8] - d[2];     // ∂/∂y
-        float bx = d[3] - d[0], by = d[4] - d[1], bz = d[5] - d[2];     // ∂/∂x
+        roundPoint(cx, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, o, 3);
+        roundPoint(cx + e, cy, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, o + 3, 3);
+        roundPoint(cx, cy + e, -6, FACE_LO, FACE_HI, RADII_SHELL, r); System.arraycopy(r, 0, p, o + 6, 3);
+    }
+
+    /** 變形後的三個點 d[o..o+8] → 表面點和單位法線。 */
+    static void faceBasis(float[] d, int o, float[] b) {
+        float ax = d[o + 6] - d[o], ay = d[o + 7] - d[o + 1], az = d[o + 8] - d[o + 2];     // ∂/∂y
+        float bx = d[o + 3] - d[o], by = d[o + 4] - d[o + 1], bz = d[o + 5] - d[o + 2];     // ∂/∂x
         float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-        b[0] = d[0]; b[1] = d[1]; b[2] = d[2]; b[3] = nx / l; b[4] = ny / l; b[5] = nz / l;
+        b[0] = d[o]; b[1] = d[o + 1]; b[2] = d[o + 2]; b[3] = nx / l; b[4] = ny / l; b[5] = nz / l;
     }
 
     /**

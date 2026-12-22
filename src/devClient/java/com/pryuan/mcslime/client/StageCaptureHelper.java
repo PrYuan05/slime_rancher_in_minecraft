@@ -16044,6 +16044,7 @@ public final class StageCaptureHelper {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 server.getPlayerList().getPlayers().getFirst().getInventory().clearContent();
+                server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);   // 不會卡進地板變成爬行，也沒有手和遮罩
                 var wall = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
                 int y0 = (int) gy;
                 for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) {
