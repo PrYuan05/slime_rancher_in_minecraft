@@ -24,6 +24,8 @@ public class PlortOutlineSpecialRenderer implements NoDataSpecialModelRenderer {
     /** Cube is 4..12 px; the hull adds this many px on every side. */
     private static final float W = 0.85f;
     private static final float LO = (4 - W) / 16f, HI = (12 + W) / 16f;
+    /** True while a statue holds its plort (render thread only): SR2's sits in the frame without a line round it. */
+    static boolean hidden;
     private final float r, g, b;
 
     public PlortOutlineSpecialRenderer(int color) {
@@ -44,6 +46,7 @@ public class PlortOutlineSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
+        if (hidden) return;
         float l = LO, h = HI;
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             face(pose, vc, new float[][]{{l, h, l}, {l, h, h}, {h, h, h}, {h, h, l}}, overlay);   // up

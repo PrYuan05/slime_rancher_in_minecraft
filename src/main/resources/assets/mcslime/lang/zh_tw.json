@@ -1885,5 +1885,7 @@
   "block.mcslime.labyrinth_sky_copper_grate": "天空銅格柵",
   "block.mcslime.labyrinth_pipe_thin": "迷宮細圓水管",
   "block.mcslime.labyrinth_pipe_med": "迷宮中圓水管",
-  "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管"
+  "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管",
+  "message.mcslime.plort_statue_scale": "雕像大小：%s 倍",
+  "message.mcslime.plort_statue_scale_fixed": "這座雕像的大小是固定的"
 }
