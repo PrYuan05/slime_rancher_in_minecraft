@@ -1250,6 +1250,12 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        // Blocks of several cells placed by hand: whole, sized and turned like the map's (user 2026-12-22)
+        register(event, env, emptyStructure, "hand_placed_pipes", FN_HAND_PLACED_PIPES.key());
+        register(event, env, emptyStructure, "hand_placed_pipes_blocked", FN_HAND_PLACED_PIPES_BLOCKED.key());
+        register(event, env, emptyStructure, "hand_placed_door_and_windmill", FN_HAND_PLACED_DOOR_AND_WINDMILL.key());
+        register(event, env, emptyStructure, "hand_placed_facing", FN_HAND_PLACED_FACING.key());
+        register(event, env, emptyStructure, "hand_placed_sundial_door", FN_HAND_PLACED_SUNDIAL_DOOR.key());
     }
 
     /**
@@ -3605,4 +3611,19 @@ public final class McSlimeGameTests {
         }
         helper.succeed();
     }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPES =
+            TEST_FUNCTIONS.register("hand_placed_pipes", () -> HandPlacementGameTests::pipes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPES_BLOCKED =
+            TEST_FUNCTIONS.register("hand_placed_pipes_blocked", () -> HandPlacementGameTests::pipesBlocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_DOOR_AND_WINDMILL =
+            TEST_FUNCTIONS.register("hand_placed_door_and_windmill", () -> HandPlacementGameTests::doorAndWindmill);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_FACING =
+            TEST_FUNCTIONS.register("hand_placed_facing", () -> HandPlacementGameTests::facing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_SUNDIAL_DOOR =
+            TEST_FUNCTIONS.register("hand_placed_sundial_door", () -> HandPlacementGameTests::sundialDoor);
 }

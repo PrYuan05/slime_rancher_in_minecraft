@@ -3,6 +3,10 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -54,7 +58,21 @@ public class PlortDoorBlock extends Block implements EntityBlock {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getClockWise().getAxis());
+        BlockState state = defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getClockWise().getAxis());
+        if (ctx.getItemInHand().has(DataComponents.BLOCK_ENTITY_DATA)) return state;   // a copied door keeps its own size
+        java.util.Map<BlockPos, BlockState> cells = new java.util.LinkedHashMap<>();
+        for (BlockPos p : PlortDoorBlockEntity.cells(ctx.getClickedPos(), state.getValue(AXIS), PlortDoorBlockEntity.LABYRINTH_SIZE,
+                PlortDoorBlockEntity.LABYRINTH_SIZE)) cells.put(p, state);
+        return HandPlacement.stateIfFits(ctx, cells);
+    }
+
+    /** By hand it is the labyrinth's 3 x 3 door, up from the clicked cell (user 2026-12-22); structures give their own size. */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (!stack.has(DataComponents.BLOCK_ENTITY_DATA) && level.getBlockEntity(pos) instanceof PlortDoorBlockEntity be) {
+            be.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
+            if (level instanceof ServerLevel sl) be.syncParts(sl, state);
+        }
     }
 
     /** A quarter turn (a structure placed turned) swaps the axis the slab spans, so it still closes its doorway. */

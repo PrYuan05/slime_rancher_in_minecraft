@@ -82,7 +82,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
     }
 
     /** Puts a part in every free cell of the slab and sets them all open / shut like the controller. */
-    private void syncParts(ServerLevel level, BlockState state) {
+    void syncParts(ServerLevel level, BlockState state) {
         boolean open = state.getValue(PlortDoorBlock.OPEN);
         BlockState part = McSlimeBlocks.PLORT_DOOR_PART.get().defaultBlockState().setValue(PlortDoorPartBlock.OPEN, open);
         for (BlockPos p : cells(worldPosition, state.getValue(PlortDoorBlock.AXIS), width, height)) {

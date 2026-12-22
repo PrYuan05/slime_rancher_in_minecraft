@@ -38,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -104,6 +105,11 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
      * 站立時照舊，副格在主格上面（地上沒有東西可以吊時，用木架立著）。
      */
     public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
+    /**
+     * Hives only (other nodes have no such property): the side its front faces, the player's when placed by hand, its
+     * post to the viewer's right. South is how every hive stood before it could turn.
+     */
+    public static final EnumProperty<Direction> HIVE_FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final int RECHARGE_TICKS = 1200;
 
     // 形狀（像素座標，和 docs/art_spec_v7/models/rebuild_resource_nodes.py 的幾何對應）
@@ -112,9 +118,11 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     private static final VoxelShape GEYSER_LOWER = Block.box(1, 0, 1, 15, 7, 15);
     private static final VoxelShape GEYSER_COLUMN_LOWER = Shapes.or(GEYSER_LOWER, Block.box(5, 7, 5, 11, 16, 11));
     private static final VoxelShape GEYSER_COLUMN_UPPER = Block.box(4, 0, 4, 12, 13, 12);
-    private static final VoxelShape HIVE_LOWER = Shapes.or(Block.box(11, 0, 5, 16, 2, 12),
-            Block.box(13, 0, 7, 16, 16, 10), Block.box(3, 6, 3, 13, 16, 13));
-    private static final VoxelShape HIVE_UPPER = Shapes.or(Block.box(5, 0, 7, 16, 12, 10), Block.box(3, 0, 3, 13, 7, 13));
+    // 木架在 +x 那邊＝正面朝南；依「正面的反方向」查表（NORTH＝沒轉）
+    private static final Map<Direction, VoxelShape> HIVE_LOWER = Shapes.rotateHorizontal(Shapes.or(Block.box(11, 0, 5, 16, 2, 12),
+            Block.box(13, 0, 7, 16, 16, 10), Block.box(3, 6, 3, 13, 16, 13)));
+    private static final Map<Direction, VoxelShape> HIVE_UPPER = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(5, 0, 7, 16, 12, 10), Block.box(3, 0, 3, 13, 7, 13)));
     // 吊掛：主格是柄＋蜂巢上半（蜂巢的吊點在主格 y=12），副格是蜂巢下半
     private static final VoxelShape HIVE_HANGING_MAIN = Shapes.or(Block.box(6, 12, 6, 10, 16, 10), Block.box(3, 0, 3, 13, 12, 13));
     private static final VoxelShape HIVE_HANGING_AUX = Block.box(4, 10, 4, 12, 16, 12);
@@ -122,12 +130,13 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     private final NodeKind kind;
 
     public ResourceNodeBlock(NodeKind kind, Properties properties) {
+        this.kind = kind;   // before super(): createBlockStateDefinition runs in there and reads it
         super(properties.strength(2.0F)
                 .lightLevel(s -> s.getValue(HALF) == DoubleBlockHalf.LOWER && s.getValue(CHARGED) ? 6 : 0)
                 .noOcclusion().randomTicks());
-        this.kind = kind;
-        registerDefaultState(stateDefinition.any().setValue(CHARGED, true).setValue(RESOURCE, NodeResource.UNSET)
-                .setValue(HALF, DoubleBlockHalf.LOWER).setValue(HANGING, false));
+        BlockState state = stateDefinition.any().setValue(CHARGED, true).setValue(RESOURCE, NodeResource.UNSET)
+                .setValue(HALF, DoubleBlockHalf.LOWER).setValue(HANGING, false);
+        registerDefaultState(kind == NodeKind.HIVE ? state.setValue(HIVE_FACING, Direction.SOUTH) : state);
     }
 
     public NodeKind getKind() {
@@ -137,6 +146,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(CHARGED, RESOURCE, HALF, HANGING);
+        if (kind == NodeKind.HIVE) builder.add(HIVE_FACING);
     }
 
     @Override
@@ -144,6 +154,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
         BlockPos pos = ctx.getClickedPos();
         Level level = ctx.getLevel();
         BlockState base = defaultBlockState().setValue(RESOURCE, rollFor(level, pos, level.getRandom()));
+        if (kind == NodeKind.HIVE) base = base.setValue(HIVE_FACING, ctx.getHorizontalDirection().getOpposite());
         // 蜂巢優先吊在上方的方塊（樹葉、原木或任何實心方塊）下面；上方是空的才用木架立著
         if (kind == NodeKind.HIVE && canHangAt(level, pos) && level.getBlockState(pos.below()).canBeReplaced(ctx)) {
             return base.setValue(HANGING, true);
@@ -251,7 +262,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
         return switch (kind) {
             case MINERAL -> upper ? (charged ? MINERAL_UPPER : Shapes.empty()) : MINERAL_LOWER;
             case GEYSER -> upper ? (charged ? GEYSER_COLUMN_UPPER : Shapes.empty()) : (charged ? GEYSER_COLUMN_LOWER : GEYSER_LOWER);
-            case HIVE -> state.getValue(HANGING) ? (upper ? HIVE_HANGING_AUX : HIVE_HANGING_MAIN) : (upper ? HIVE_UPPER : HIVE_LOWER);
+            case HIVE -> state.getValue(HANGING) ? (upper ? HIVE_HANGING_AUX : HIVE_HANGING_MAIN) : (upper ? HIVE_UPPER : HIVE_LOWER).get(state.getValue(HIVE_FACING).getOpposite());
             case SAP -> Shapes.block();   // SunSapNodeBlock 依朝向覆寫
         };
     }

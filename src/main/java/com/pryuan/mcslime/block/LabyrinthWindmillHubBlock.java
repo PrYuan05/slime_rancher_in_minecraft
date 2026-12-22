@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,6 +32,15 @@ public class LabyrinthWindmillHubBlock extends LabyrinthWallMountBlock implement
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(SCALE);
+    }
+
+    /** By hand it is as big as the Impossible Sky's mills (user 2026-12-22); the map gives its own scale. */
+    public static final int HAND_SCALE = 4;
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        return state == null ? null : state.setValue(SCALE, HAND_SCALE);
     }
 
     @Override
