@@ -15791,7 +15791,7 @@ public final class StageCaptureHelper {
         } else {
             int i = (shot - 3 * n) / 2, side = (shot - 3 * n) % 2;
             double k = new double[]{2.5, 3.0, 6.0}[i];
-            if (local == 0) pssCamera(server, new BlockPos(-40, y, -20 + 20 * i), side == 0 ? 15 : 90, 2.4 * k, 0.6 * k, 0.45 * k);
+            if (local == 0) pssCamera(server, new BlockPos(-40, y, -20 + 20 * i), side == 0 ? 15 : -90 /* the yardstick stands on the other side */, 2.4 * k, 0.6 * k, 0.45 * k);
             name = "pss_big_" + new String[]{"boom_2_5", "shadow_3", "twin_6"}[i] + (side == 0 ? "_front.png" : "_side.png");
         }
         if (local == PSS_STEP - 1) grab(mc, name);

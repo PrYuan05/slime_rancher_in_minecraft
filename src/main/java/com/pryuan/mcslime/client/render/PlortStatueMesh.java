@@ -20,7 +20,7 @@ public final class PlortStatueMesh {
     public enum Slot { STONE, STONE_B, EYE, EYE_B, GLOW }
 
     /** What the statue wears besides the shared body. */
-    public enum Kind { PLAIN, SHADOW, TWIN, SLOOMBER, HUNTER, ANGLER, BOOM, BATTY, ROCK, TABBY, HONEY, FLUTTER, PHOSPHOR, COTTON, RINGTAIL }
+    public enum Kind { PLAIN, SHADOW, TWIN, SLOOMBER, HUNTER, ANGLER, BOOM, BATTY, ROCK, TABBY, HONEY, FLUTTER, PHOSPHOR, COTTON, RINGTAIL, SABER }
 
     /**
      * Floats per vertex: position, normal, shade (1 plain stone, darker down in a cut), side the stone is laid from (0 x, 1 y, 2 z),
@@ -80,6 +80,7 @@ public final class PlortStatueMesh {
             case PHOSPHOR -> phosphor();
             case COTTON -> cotton();
             case RINGTAIL -> ringtail();
+            case SABER -> saber();
             case PLAIN, SHADOW -> { }
         }
         for (Buf b : bufs.values()) b.a = Arrays.copyOf(b.a, b.n);
@@ -375,13 +376,13 @@ public final class PlortStatueMesh {
         double[][] v = {{-0.10, 1.24, 1.10, 0.004}, {-0.10, 1.10, 1.10, 0.022}, {-0.09, 1.00, 1.10, 0.060}, {0.06, 0.985, 1.10, 0.026}, {0.20, 0.92, 1.102, 0.018}, {0.325, 0.855, 1.105, 0.022},
                 {0.36, 0.845, 1.262, 0.022}, {0.415, 0.82, 1.262, 0.022}, {0.45, 0.81, 1.105, 0.022}, {0.58, 0.815, 1.105, 0.020}, {0.70, 0.825, 1.115, 0.024}};
         for (int k = 0; k + 1 < v.length; k++) for (int h = 0; h < 2; h++) {
-            double[][] p = new double[4][];
+            double[][] p = new double[4][];         // wound to be seen from the front: the game lights the other side as a back
             for (int c = 0; c < 4; c++) {
                 int at = c < 2 ? k : k + 1, a = Math.max(0, at - 1), b = Math.min(v.length - 1, at + 1);
-                double dx = v[b][0] - v[a][0], dy = v[b][1] - v[a][1], l = Math.hypot(dx, dy), off = (c == 0 || c == 3 ? h - 1 : h) * v[at][3];
+                double dx = v[b][0] - v[a][0], dy = v[b][1] - v[a][1], l = Math.hypot(dx, dy), off = (c == 0 || c == 3 ? h : h - 1) * v[at][3];
                 p[c] = new double[]{v[at][0] - dy / l * off, v[at][1] + dx / l * off, v[at][2]};
             }
-            quad(Slot.GLOW, p, new double[][]{{0, 0, 1}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1}}, new double[]{h == 0 ? 0.6 : 1, h == 0 ? 1 : 0.6, h == 0 ? 1 : 0.6, h == 0 ? 0.6 : 1});
+            quad(Slot.GLOW, p, new double[][]{{0, 0, 1}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1}}, new double[]{h == 0 ? 1 : 0.6, h == 0 ? 0.6 : 1, h == 0 ? 0.6 : 1, h == 0 ? 1 : 0.6});
         }
     }
 
@@ -430,6 +431,20 @@ public final class PlortStatueMesh {
     }
 
     /** Two tall rabbit ears and a round tail. */
+    /**
+     * Not one of SR2's: the slime's own two flat tusks, grown from under the upper lip's corners and bent in at the tips, one on
+     * either side of the plort so that they never hide it, and the two marks over its eyes.
+     */
+    private void saber() {
+        for (int s : new int[]{-1, 1}) {
+            tube(Slot.STONE, s, new double[][]{{0.55, 1.58, 1.20, 0.13, 0.05}, {0.56, 1.44, 1.32, 0.155, 0.075}, {0.58, 1.24, 1.45, 0.155, 0.085}, {0.585, 1.01, 1.515, 0.125, 0.08},
+                    {0.56, 0.78, 1.525, 0.075, 0.058}, {0.52, 0.55, 1.50, 0.014, 0.014}}, norm(0.38, 0, 0.92));
+            double x = s * 0.50, y = 2.06, q = radius(y);
+            double[] out = norm(x, 0.87, Math.sqrt(q * q - x * x)), along = norm(cross(out, norm(s * 0.35, 1, 0)));
+            ellipsoid(Slot.STONE, new double[]{x, y, Math.sqrt(q * q - x * x)}, along, norm(cross(out, along)), out, 0.125, 0.18, 0.06, 1);
+        }
+    }
+
     private void cotton() {
         double[][] mid = {{0.36, 2.40, -0.06, 0.24}, {0.35, 2.74, -0.07, 0.31}, {0.39, 2.96, -0.09, 0.34}, {0.44, 3.18, -0.11, 0.37}, {0.47, 3.40, -0.13, 0.39}, {0.50, 3.62, -0.15, 0.405}, {0.52, 3.84, -0.18, 0.405},
                 {0.53, 4.06, -0.21, 0.395}, {0.54, 4.28, -0.24, 0.365}, {0.54, 4.50, -0.29, 0.30}, {0.54, 4.66, -0.34, 0.20}, {0.54, 4.75, -0.38, 0.05}};

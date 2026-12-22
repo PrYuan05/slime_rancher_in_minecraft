@@ -67,7 +67,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
             case PHOSPHOR -> new Look(PlortStatueMesh.Kind.PHOSPHOR, GREY, 0x9E80EB, 0.45F, 0x9E99FF);
             case COTTON -> new Look(PlortStatueMesh.Kind.COTTON, 0xFFFAFA, 0xD1EBFF, 0.45F, 0x9EDBFF);
             case RINGTAIL -> new Look(PlortStatueMesh.Kind.RINGTAIL, 0xFAF0E6, 0xB38F75, 0.45F, 0xFFB866);
-            default -> new Look(PlortStatueMesh.Kind.PLAIN, GREY, s.getOuterColor(), 0.35F, pale(s.getOuterColor()));
+            default -> new Look(s == SlimeSpecies.SABER ? PlortStatueMesh.Kind.SABER : PlortStatueMesh.Kind.PLAIN, GREY, s.getOuterColor(), 0.35F, pale(s.getOuterColor()));
         });
     }
 
