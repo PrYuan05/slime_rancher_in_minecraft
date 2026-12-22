@@ -506,6 +506,18 @@ public final class SlimeFace {
         }
     }
 
+    /** 這些貼花用到哪些圖層（第 n 位 = 圖層 n）：沒有內容的圖層就不用送。 */
+    static int layerMask(List<float[]> quads) {
+        int m = 0;
+        for (float[] q : quads) m |= 1 << (int) q[0];
+        return m;
+    }
+
+    /** minLayer..maxLayer 之間有沒有內容。 */
+    static boolean hasLayers(int mask, int minLayer, int maxLayer) {
+        return (mask >> minLayer & (1 << maxLayer - minLayer + 1) - 1) != 0;
+    }
+
     /** 四邊形 a→b→c→d 的雙線性內插（s 沿 a→b，t 沿 a→d），含顏色。 */
     private static void bilerp(float[] q, float s, float t, float[] out) {
         for (int k = 0; k < 6; k++) {

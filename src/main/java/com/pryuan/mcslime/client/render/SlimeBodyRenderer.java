@@ -519,7 +519,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
                     SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
                     final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
-                    view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
+                    if (SlimeFace.hasLayers(SlimeFace.layerMask(faceQuads), SlimeFace.L_LINE, SlimeFace.L_EYE)) view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, StoneTintConsumer.carved(vc, 0x6E6C84), state.lightCoords, faceQuads,
                                     SlimeFace.L_LINE, SlimeFace.L_EYE, surface));   // 石像的臉：刻進石頭的線（SR2 石像閉眼）
                 }
@@ -776,18 +776,23 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(distSq, scale));
                 SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
                 final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
+                final int faceMask = SlimeFace.layerMask(faceQuads);   // 沒有內容的圖層不送
                 // Hyper：眼睛畫在墨鏡鏡片上（SR2 圖示：深褐鏡片裡兩個黑色橢圓眼），往外推到鏡片前面，不然被不透明的墨鏡蓋住
                 final boolean hyperShades = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
                 SlimeFace.Surface eyeSurface = hyperShades ? faceSurf.decal(saberFace, HYPER_EYE_LIFT) : surface;
+                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_SHADE, SlimeFace.L_BLUSH))
                 view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
+                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE))
                 view.layer(collector.order(4), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE, surface)); // 口腔獨立一層，不和底色混排
+                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_LINE, SlimeFace.L_LINE))
                 view.layer(collector.order(5), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
                 // 嘴做成貼在捏出口吻上的薄片（Saber 稍微突出、Hunter W 形薄片）：把嘴的圖層往外疊出厚度
-                if (SlimeTraitMeshes.hasHunterSheetMouth(state.species, state.secondarySpecies)) {
+                if (SlimeTraitMeshes.hasHunterSheetMouth(state.species, state.secondarySpecies)
+                        && SlimeFace.hasLayers(faceMask, SlimeFace.L_LINE, SlimeFace.L_LINE)) {
                     float thick = 0.24F;
                     for (int k = 1; k <= 5; k++) {
                         final float off = thick * k / 5.0F;
@@ -796,17 +801,20 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                                 (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
                     }
                 }
+                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE))
                 view.layer(collector.order(6), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
+                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_EYE, SlimeFace.L_EYE))
                 view.layer(collector.order(7), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, eyeSurface, false,
                                 facePal == SlimeFace.Palette.HUNTER));   // Hunter：亮黃貓眼不受正面光照壓暗
                 for (int r = 0; r < 5; r++) {
                     final int ringLayer = SlimeFace.L_RING0 + r;
+                    if (SlimeFace.hasLayers(faceMask, ringLayer, ringLayer))
                     view.layer(collector.order(8 + r), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, ringLayer, ringLayer, eyeSurface));
                 }
-                if (!hyperShades)   // SR2 Hyper 的眼睛是鏡片上的黑色橢圓，沒有白色亮點
+                if (!hyperShades && SlimeFace.hasLayers(faceMask, SlimeFace.L_GLINT, SlimeFace.L_GLINT))   // SR2 Hyper 的眼睛是鏡片上的黑色橢圓，沒有白色亮點
                 view.layer(collector.order(13), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }

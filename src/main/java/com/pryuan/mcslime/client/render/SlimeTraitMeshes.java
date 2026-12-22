@@ -243,8 +243,10 @@ public final class SlimeTraitMeshes {
 
         // 0. （Mosaic 的身體改由 MosaicGlass 畫：玻璃磁磚殼＋暖色果凍；舊的彩虹多面體核心已拿掉）
 
-        // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）
-        geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+        // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）；沒有任何飾件會畫在這層時不送
+        final boolean ownParts = hasCotton || hasBatty || hasHunter || hasRock || hasAngler || hasTangle || hasSaber || hasDervish || hasYolky
+                || hasHyper || hasLucky || hasTwin || hasFlutter || hasPhosphor || (isLargo && (hasTabby || hasRingtail));
+        if (ownParts) geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                 (pose, vc) -> {
                     // EARS 槽位優先序：Cotton > Batty > Hunter > Tabby > Ringtail（SHAPE_WIN_TINT_LOSE）
                     if (hasCotton) {
@@ -480,8 +482,7 @@ public final class SlimeTraitMeshes {
         }
 
         // 4. 加法光暈層（order 14，RenderTypes.eyes）：發光、火焰冠、旋風氣流、閃爍星芒
-        if (hasPhosphor || hasAngler || hasBoom || hasRad || hasCrystal
-                || hasFire || hasQuantum || hasDervish || hasMosaic || hasYolky || hasTwin || hasSloomber || hasHyper) {
+        if ((hasPhosphor && !hasFlutter) || hasAngler || hasBoom || hasRad || (hasFire && !fireOut)) {   // 其他種族這層現在沒有東西
             float glowAlpha = isNight ? 0.84f : 0.56f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
             geo(view, collector.order(14), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
