@@ -279,6 +279,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session：每種史萊姆的 10 個表情
             } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
+            } else if ("review_plain_plorts".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: plorts on the ground, in a frame and in hand keep their coloured line
+            } else if ("review_plort_statues_sr2".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: every slime's statue after SR2's own
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
             } else if ("review_portal_switch".equals(CAPTURE_STAGE)) {
@@ -484,6 +488,10 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
             tickStageMapNodeHeight(mc, server, t);
+        } else if ("review_plain_plorts".equals(CAPTURE_STAGE)) {
+            tickStagePlainPlorts(mc, server, t);
+        } else if ("review_plort_statues_sr2".equals(CAPTURE_STAGE)) {
+            tickStagePlortStatuesSr2(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
             tickStagePlortStatues(mc, server, t);
         } else if ("review_portal_switch".equals(CAPTURE_STAGE)) {
@@ -15772,5 +15780,169 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RP3_STEP - 20) grab(mc, "round_pipes_3d_" + String.format("%02d", i + 1) + "_" + RP3_NAMES[i] + ".png");
+    }
+
+    // 材質 session: four plorts lying beside a fed Pink statue, the same four in item frames, then one in hand: only the
+    // statue's own plort goes without the coloured line, MCSLIME_CAPTURE_STAGE=review_plain_plorts
+    private static void tickStagePlainPlorts(Minecraft mc, IntegratedServer server, int t) {
+        final int y = groundY;
+        final var species = new com.pryuan.mcslime.slime.SlimeSpecies[]{com.pryuan.mcslime.slime.SlimeSpecies.PINK, com.pryuan.mcslime.slime.SlimeSpecies.BOOM,
+                com.pryuan.mcslime.slime.SlimeSpecies.ANGLER, com.pryuan.mcslime.slime.SlimeSpecies.TWIN};
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                for (int dx = -4; dx <= 4; dx++) for (int dy = 0; dy < 4; dy++)
+                    level.setBlock(new BlockPos(dx, y + dy, -3), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 3);
+                plortStatue(level, new BlockPos(0, y, 0), "pink", true);
+                for (int i = 0; i < 4; i++) {
+                    var stack = new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(species[i]));
+                    double x = new double[]{-1.9, -0.9, 1.9, 2.9}[i];
+                    var drop = new net.minecraft.world.entity.item.ItemEntity(level, x, y + 0.1, 0.9, stack, 0, 0, 0);
+                    drop.setNeverPickUp();
+                    drop.setUnlimitedLifetime();
+                    level.addFreshEntity(drop);
+                    var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, new BlockPos(new int[]{-2, -1, 1, 2}[i], y + 2, -2), net.minecraft.core.Direction.SOUTH);
+                    frame.setItem(stack.copy(), false);
+                    level.addFreshEntity(frame);
+                }
+                if (!server.getPlayerList().getPlayers().isEmpty()) {
+                    ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.getInventory().clearContent();
+                    p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(species[1])));
+                }
+            });
+        }
+        if (t == 50) setCamera(server, 0.5, y + 1.4 - 1.62, 4.2, 180, 14);
+        if (t == 80) grab(mc, "plain_plorts_1_ground.png");
+        if (t == 84) setCamera(server, 0.5, y + 2.4 - 1.62, 1.6, 180, 0);
+        if (t == 110) grab(mc, "plain_plorts_2_frames.png");
+        if (t == 114) {
+            mc.gui.hud.toggle();        // the hand is drawn only with the HUD on
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        }
+        if (t == 116) setCamera(server, 0.5, y + 1.4 - 1.62, 4.2, 180, 5);
+        if (t == 150) grab(mc, "plain_plorts_3_hand.png");
+        if (t >= 160) mc.stop();
+    }
+
+    // 材質 session: each slime's statue waiting (front and back) and fed, then the big ones on their real scales
+    // (lava statue 2.5, tower C 3, tower E 6), MCSLIME_CAPTURE_STAGE=review_plort_statues_sr2
+    private static final int PSS_STEP = 14;
+
+    private static void tickStagePlortStatuesSr2(Minecraft mc, IntegratedServer server, int t) {
+        var all = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        final int n = all.length, y = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamemode spectator @a");   // eyes low, feet in the floor
+                for (int i = 0; i < n; i++) for (int fed = 0; fed <= 1; fed++) {
+                    BlockPos pos = pssPos(i, fed);
+                    for (int dx = -3; dx <= 3; dx++) for (int dy = 0; dy < 4; dy++)
+                        level.setBlock(pos.offset(dx, dy, -5), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 3);
+                    plortStatue(level, pos, all[i].name().toLowerCase(java.util.Locale.ROOT), fed == 1);
+                }
+                String[] sp = {"boom", "shadow", "twin"};
+                float[] scale = {2.5F, 3.0F, 6.0F}, shift = {0, 0, -0.3F};
+                for (int i = 0; i < 3; i++) {
+                    BlockPos pos = new BlockPos(-40, y, -20 + 20 * i);
+                    plortStatue(level, pos, sp[i], i > 0);
+                    if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+                        be.setScale(scale[i]);
+                        be.setShift(shift[i]);
+                        level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+                    }
+                    pssWall(level, i);
+                    if (i < 2) pssPour(level, pssLava(i), i == 0 ? 0.1F : 0.4F);
+                    for (int dy = 0; dy < 6; dy++)      // a yardstick, a block a step
+                        level.setBlock(pos.offset(5, dy, 0), (dy % 2 == 0 ? net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK : net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 3);
+                }
+            });
+        }
+        int at = t - 40;
+        if (at < 0) return;
+        int shot = at / PSS_STEP, local = at % PSS_STEP;
+        final int still = 3 * n + 6 + 2 * PSS_WALL.length + 4;
+        if (shot >= still + 3 * PSS_FAR.length) {
+            mc.stop();
+            return;
+        }
+        String name;
+        if (shot >= still) {        // from eight blocks off, three frames a hand's breadth apart: nothing on the stone may flicker
+            int i = (shot - still) / 3, frame = (shot - still) % 3;
+            if (local == 0) pssCamera(server, pssPos(PSS_FAR[i].ordinal(), 0), 40 + 0.35 * frame, 7.8, 1.6, 0.5);
+            name = "pss_far_" + PSS_FAR[i].name().toLowerCase(java.util.Locale.ROOT) + "_" + (frame + 1) + ".png";
+        } else if (shot < 3 * n) {
+            int i = shot / 3, view = shot % 3;          // front, back, fed
+            BlockPos pos = pssPos(i, view == 2 ? 1 : 0);
+            if (local == 0) pssCamera(server, pos, view == 0 ? 28 : view == 1 ? 150 : -20, 2.1, 1.15, 0.55);
+            name = String.format("pss_%02d_%s_%s.png", i, all[i].name().toLowerCase(java.util.Locale.ROOT), view == 0 ? "front" : view == 1 ? "back" : "fed");
+        } else if (shot >= 3 * n + 6 + 2 * PSS_WALL.length) {     // the lava statue, shifted 0.1 and 0.4 toward its lava
+            int s = shot - 3 * n - 6 - 2 * PSS_WALL.length, i = s / 2, side = s % 2;
+            if (local == 0) pssCamera(server, pssLava(i), side == 0 ? 35 : 90, side == 0 ? 6.5 : 5, side == 0 ? 2.6 : 1.2, 0.8);
+            name = "pss_lava_shift_0_" + (i == 0 ? "1" : "4") + (side == 0 ? "_front.png" : "_side.png");
+        } else if (shot >= 3 * n + 6) {     // set in a wall, looking down: from below before it, and from the side
+            int i = (shot - 3 * n - 6) / 2, side = (shot - 3 * n) % 2;
+            double k = PSS_SCALE[i];
+            if (local == 0) pssCamera(server, new BlockPos(40, y + 9, -20 + 20 * i), side == 0 ? 12 : 72, 3.2 * k, side == 0 ? -1.2 * k : 0.2 * k, 0.4 * k);
+            name = "pss_wall_" + PSS_WALL[i] + (side == 0 ? "_below.png" : "_side.png");
+        } else {
+            int i = (shot - 3 * n) / 2, side = (shot - 3 * n) % 2;
+            double k = new double[]{2.5, 3.0, 6.0}[i];
+            if (local == 0) pssCamera(server, new BlockPos(-40, y, -20 + 20 * i), side == 0 ? 15 : -90 /* the yardstick stands on the other side */, 2.4 * k, 0.6 * k, 0.45 * k);
+            name = "pss_big_" + new String[]{"boom_2_5", "shadow_3", "twin_6"}[i] + (side == 0 ? "_front.png" : "_side.png");
+        }
+        if (local == PSS_STEP - 1) grab(mc, name);
+    }
+
+    // SR2's leaning statues: Tower E's Twin, the final door's Rock, the ice corridor's Angler
+    private static final String[] PSS_WALL = {"twin", "rock", "angler"};
+    private static final com.pryuan.mcslime.slime.SlimeSpecies[] PSS_FAR = {com.pryuan.mcslime.slime.SlimeSpecies.BOOM, com.pryuan.mcslime.slime.SlimeSpecies.TWIN,
+            com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER, com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER, com.pryuan.mcslime.slime.SlimeSpecies.HONEY};
+    private static final float[] PSS_SCALE = {6.0F, 1.5F, 1.5F}, PSS_TILT = {39.0F, 35.0F, 21.0F};
+
+    private static void pssWall(net.minecraft.server.level.ServerLevel level, int i) {
+        BlockPos pos = new BlockPos(40, groundY + 9, -20 + 20 * i);
+        for (int dx = -7; dx <= 7; dx++) for (int dy = -5; dy <= 8; dy++) for (int dz = 0; dz <= 1; dz++)
+            level.setBlock(pos.offset(dx, dy, -dz), net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState(), 2);
+        plortStatue(level, pos, PSS_WALL[i], i != 1);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.setScale(PSS_SCALE[i]);
+            be.setShift(i == 0 ? 0.3F : 0.6F);
+            be.setTilt(PSS_TILT[i]);
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+        }
+    }
+
+    private static BlockPos pssLava(int i) { return new BlockPos(0, groundY + 2, 50 + 14 * i); }
+
+    // the Lava arrival cave's pouring Boom as statueBasins sets it: a barrier before it, then the lava source at its foot's height
+    private static void pssPour(net.minecraft.server.level.ServerLevel level, BlockPos pos, float shift) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 2; dz++) for (int dy = -2; dy < 0; dy++)
+            level.setBlock(pos.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+        for (int dx = -1; dx <= 1; dx += 2)
+            level.setBlock(pos.offset(dx, 0, 2), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
+        level.setBlock(pos.south(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
+        level.setBlock(pos.south(2), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        plortStatue(level, pos, "boom", false);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.setScale(2.5F);
+            be.setShift(shift);
+            be.setPours(true);
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+        }
+    }
+
+    private static BlockPos pssPos(int i, int fed) {
+        return new BlockPos(-14 + 7 * (i % 7), groundY, 24 - 12 * (i / 7) - 60 * fed);
+    }
+
+    /** Looks at a point {@code aim} over the statue's foot from {@code dist} away, {@code deg} round from its front (toward +x), eyes {@code up} over the foot. */
+    private static void pssCamera(IntegratedServer server, BlockPos pos, double deg, double dist, double up, double aim) {
+        double a = Math.toRadians(deg);
+        setCamera(server, pos.getX() + 0.5 + dist * Math.sin(a), pos.getY() + up - 1.62, pos.getZ() + 0.5 + dist * Math.cos(a), (float) (180 - deg), (float) Math.toDegrees(Math.atan2(up - aim, dist)));
     }
 }

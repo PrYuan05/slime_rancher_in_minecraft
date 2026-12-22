@@ -29,6 +29,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
@@ -48,6 +49,10 @@ public class PlortStatueBlockEntity extends BlockEntity {
     private float scale = 1.0F;
     /** How far the statue is drawn forward along its facing, in blocks (the Lava arrival cave's pouring statue). */
     private float shift = 0.0F;
+    /** Degrees the statue leans forward round its middle, -90..90 (SR2's high on a wall look down at the room). */
+    private float tilt = 0.0F;
+    /** The statue's middle over its foot, which it leans round, and its mouth's middle up and out from its foot: blocks at scale 1. */
+    public static final float MIDDLE = 0.42F, MOUTH_UP = 0.31F, MOUTH_OUT = 0.41F;
     /** Whether lava pours from its mouth: drips of lava there (PlortStatueBlock.animateTick). */
     private boolean pours = false;
     /** Ticks until the door's completion jingle plays, after the last statue's note (0: none pending). Not saved. */
@@ -66,10 +71,30 @@ public class PlortStatueBlockEntity extends BlockEntity {
     public String getPartId() { return partId; }
     public float getScale() { return scale; }
     public void setScale(float scale) { this.scale = Math.max(0.25F, Math.min(scale, 6.0F)); setChanged(); }
+    /**
+     * The next size a builder may give it: 1, 2.5, 3 and round again. A statue of any other size (Tower E's Twin at 6)
+     * keeps it, since stepping could not bring it back: false then.
+     */
+    public boolean stepScale() {
+        if (scale != 1.0F && scale != 2.5F && scale != 3.0F) return false;
+        setScale(scale == 1.0F ? 2.5F : scale == 2.5F ? 3.0F : 1.0F);
+        return true;
+    }
     public float getShift() { return shift; }
     public void setShift(float shift) { this.shift = Math.max(-1.0F, Math.min(shift, 1.0F)); setChanged(); }
+    public float getTilt() { return tilt; }
+    public void setTilt(float tilt) { this.tilt = Math.max(-90.0F, Math.min(tilt, 90.0F)); setChanged(); }
     public boolean pours() { return pours; }
     public void setPours(boolean pours) { this.pours = pours; setChanged(); }
+
+    /** Where the middle of the statue's mouth is in the world: its scale, shift and tilt taken in, as PlortStatueRenderer draws it. */
+    public Vec3 mouth() {
+        BlockState state = getBlockState();
+        Direction f = state.hasProperty(PlortStatueBlock.FACING) ? state.getValue(PlortStatueBlock.FACING) : Direction.NORTH;
+        double a = Math.toRadians(tilt), sin = Math.sin(a), cos = Math.cos(a), over = MOUTH_UP - MIDDLE;
+        double out = (MOUTH_OUT * cos + over * sin) * scale + shift, up = (MIDDLE + over * cos - MOUTH_OUT * sin) * scale;
+        return new Vec3(worldPosition.getX() + 0.5 + f.getStepX() * out, worldPosition.getY() + up, worldPosition.getZ() + 0.5 + f.getStepZ() * out);
+    }
 
     public void configure(String requiredSpecies, String gateId, String partId, Set<String> requiredParts) {
         this.requiredSpecies = requiredSpecies == null ? "pink" : requiredSpecies.toLowerCase(Locale.ROOT);
@@ -141,6 +166,12 @@ public class PlortStatueBlockEntity extends BlockEntity {
         AABB scan = new AABB(pos).inflate(0.85D);
         List<ItemEntity> drops = sl.getEntitiesOfClass(ItemEntity.class, scan,
                 e -> e.isAlive() && be.matchesPlort(e.getItem()));
+        // a leaning statue's mouth may be well off its block, which often sits in the wall: look round the mouth too
+        if (drops.isEmpty() && be.tilt != 0.0F) {
+            Vec3 m = be.mouth();
+            double r = 0.5D + 0.2D * be.scale;
+            drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(m, m).inflate(r), e -> e.isAlive() && be.matchesPlort(e.getItem()));
+        }
         if (!drops.isEmpty()) {
             ItemEntity drop = drops.get(0);
             ItemStack stack = drop.getItem();
@@ -182,8 +213,9 @@ public class PlortStatueBlockEntity extends BlockEntity {
         }
         if (anyNear && !fed) {
             Direction f = state.hasProperty(PlortStatueBlock.FACING) ? state.getValue(PlortStatueBlock.FACING) : Direction.NORTH;
-            sl.sendParticles(ParticleTypes.WAX_ON,
-                    worldPosition.getX() + 0.5 + f.getStepX() * 0.55, worldPosition.getY() + 0.45, worldPosition.getZ() + 0.5 + f.getStepZ() * 0.55,
+            Vec3 m = tilt != 0.0F ? mouth().add(f.getStepX() * 0.12, 0.0, f.getStepZ() * 0.12)
+                    : new Vec3(worldPosition.getX() + 0.5 + f.getStepX() * 0.55, worldPosition.getY() + 0.45, worldPosition.getZ() + 0.5 + f.getStepZ() * 0.55);
+            sl.sendParticles(ParticleTypes.WAX_ON, m.x, m.y, m.z,
                     2, 0.12, 0.08, 0.12, 0.0);
         }
     }
@@ -197,6 +229,7 @@ public class PlortStatueBlockEntity extends BlockEntity {
         out.putString("RequiredParts", requiredPartsCsv);
         if (scale != 1.0F) out.putFloat("Scale", scale);
         if (shift != 0.0F) out.putFloat("Shift", shift);
+        if (tilt != 0.0F) out.putFloat("Tilt", tilt);
         if (pours) out.putBoolean("Pours", true);
     }
 
@@ -209,6 +242,7 @@ public class PlortStatueBlockEntity extends BlockEntity {
         requiredPartsCsv = in.getStringOr("RequiredParts", partId);
         scale = in.getFloatOr("Scale", 1.0F);
         shift = in.getFloatOr("Shift", 0.0F);
+        tilt = Math.max(-90.0F, Math.min(in.getFloatOr("Tilt", 0.0F), 90.0F));
         pours = in.getBooleanOr("Pours", false);
     }
 

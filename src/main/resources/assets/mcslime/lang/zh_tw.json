@@ -1886,5 +1886,7 @@
   "block.mcslime.labyrinth_pipe_thin": "迷宮細圓水管",
   "block.mcslime.labyrinth_pipe_med": "迷宮中圓水管",
   "block.mcslime.labyrinth_pipe_large": "迷宮巨圓水管",
-  "block.mcslime.labyrinth_water_disc_part": "迷宮圓形水閘"
+  "block.mcslime.labyrinth_water_disc_part": "迷宮圓形水閘",
+  "message.mcslime.plort_statue_scale": "雕像大小：%s 倍",
+  "message.mcslime.plort_statue_scale_fixed": "這座雕像的大小是固定的"
 }
