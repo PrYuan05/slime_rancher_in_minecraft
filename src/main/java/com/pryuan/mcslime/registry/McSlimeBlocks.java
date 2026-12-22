@@ -1209,6 +1209,8 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthLampChainBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthArchCornerBlock> LABYRINTH_SKY_ARCH_CORNER = BLOCKS.registerBlock("labyrinth_sky_arch_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthArchCornerBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthArchPostBlock> LABYRINTH_SKY_ARCH_POST = BLOCKS.registerBlock("labyrinth_sky_arch_post",
+            p -> new com.pryuan.mcslime.block.LabyrinthArchPostBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_round_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner",

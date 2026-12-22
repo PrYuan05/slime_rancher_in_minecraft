@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.block.LabyrinthArchCornerBlock;
+import com.pryuan.mcslime.block.LabyrinthArchPostBlock;
 import com.pryuan.mcslime.block.LabyrinthLampBlock;
 import com.pryuan.mcslime.block.LabyrinthLampChainBlock;
 import com.pryuan.mcslime.block.LabyrinthLampChainBlock.Piece;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -196,8 +198,16 @@ final class SkyLampGameTests {
             BlockState s = level.getBlockState(c.above(5 - k));
             if (!s.is(chain) || s.getValue(LabyrinthLampChainBlock.PIECE) != want.get(k)) { helper.fail("link " + k + " of a chain should be a " + want.get(k) + " and is " + s); return; }
         }
+        // and a lamp lights what is round it, not only itself
         arena(level, c);
-        helper.succeed();
+        use(helper, McSlimeBlocks.LABYRINTH_STAFF_LAMP_SINGLE.get(), c.below(), Direction.UP, 0);
+        BlockPos lit = found(level, c, McSlimeBlocks.LABYRINTH_STAFF_LAMP_SINGLE.get()).entrySet().stream().filter(e -> e.getValue().getLightEmission() == 15).findFirst().orElseThrow().getKey();
+        helper.runAfterDelay(40, () -> {
+            int beside = level.getBrightness(LightLayer.BLOCK, lit.east()), far = level.getBrightness(LightLayer.BLOCK, lit.east(4));
+            arena(level, c);
+            if (beside != 14 || far != 11) helper.fail("beside a lamp the light is " + beside + " and four blocks off " + far + ", and should be 14 and 11");
+            else helper.succeed();
+        });
     }
 
     /** Turned and mirrored as a structure is, each lamp is one again and looks where it should; what is solid of it stays near it. */
@@ -257,6 +267,27 @@ final class SkyLampGameTests {
             if (turn % 2 != 0) continue;
             Vec3 open = along(turn).scale(0.45);
             if (!solid(level, s, 0.5 - open.x, 0.1, 0.5 - open.z) || solid(level, s, 0.5 + open.x, 0.5, 0.5 + open.z) || !solid(level, s, 0.5 + open.x, 0.9, 0.5 + open.z)) { helper.fail(s + " is solid in the wrong places"); return; }
+        }
+        // the arch's leg: the player looks at the opening, the wall is on one side or the other, and the arch's own foot is in no leg's way
+        LabyrinthArchPostBlock post = McSlimeBlocks.LABYRINTH_SKY_ARCH_POST.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) for (boolean right : new boolean[]{false, true}) {
+            Direction side = right ? look.getClockWise() : look.getCounterClockWise();
+            arena(level, c);
+            level.setBlock(c.relative(side), Blocks.STONE.defaultBlockState(), 3);
+            use(helper, post, c.below(), Direction.UP, look.toYRot());
+            BlockState s = level.getBlockState(c);
+            if (!s.is(post) || s.getValue(LabyrinthArchPostBlock.FACING) != look || s.getValue(LabyrinthArchPostBlock.RIGHT) != right) { helper.fail("looking " + look + " with a wall on the " + side + " a leg became " + s); return; }
+            Vec3 in = of(look).add(of(side)).scale(0.4);
+            if (!solid(level, s, 0.5 + in.x, 0.5, 0.5 + in.z) || solid(level, s, 0.5 - in.x, 0.5, 0.5 - in.z) || solid(level, s, 0.5, 0.5, 0.5)) { helper.fail(s + " is solid in the wrong places"); return; }
+            for (Rotation r : Rotation.values()) for (Mirror m : Mirror.values()) {
+                BlockState now = s.mirror(m).rotate(r);
+                Direction to = now.getValue(LabyrinthArchPostBlock.FACING), wall = now.getValue(LabyrinthArchPostBlock.RIGHT) ? to.getClockWise() : to.getCounterClockWise();
+                if (of(to).dot(turned(of(look), m, r)) < 0.999 || of(wall).dot(turned(of(side), m, r)) < 0.999) { helper.fail(s + " is " + now + " when it is " + m + " and " + r); return; }
+            }
+            arena(level, c);
+            level.setBlock(c.relative(look).above(), arch.defaultBlockState().setValue(LabyrinthArchCornerBlock.TURN, 1), 3);
+            use(helper, post, c.below(), Direction.UP, look.toYRot());
+            if (level.getBlockState(c).is(post)) { helper.fail("a leg stands in the arch's own foot"); return; }
         }
         for (LabyrinthRoundCornerBlock block : List.of(McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB.get(),
                 McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB.get())) {

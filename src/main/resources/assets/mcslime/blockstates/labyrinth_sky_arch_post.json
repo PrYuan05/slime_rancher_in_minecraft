@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "facing=north,right=false": {"model": "mcslime:block/labyrinth_sky_arch_post"},
+  "facing=east,right=false": {"model": "mcslime:block/labyrinth_sky_arch_post", "y": 90},
+  "facing=south,right=false": {"model": "mcslime:block/labyrinth_sky_arch_post", "y": 180},
+  "facing=west,right=false": {"model": "mcslime:block/labyrinth_sky_arch_post", "y": 270},
+  "facing=north,right=true": {"model": "mcslime:block/labyrinth_sky_arch_post_right", "y": 270},
+  "facing=east,right=true": {"model": "mcslime:block/labyrinth_sky_arch_post_right"},
+  "facing=south,right=true": {"model": "mcslime:block/labyrinth_sky_arch_post_right", "y": 90},
+  "facing=west,right=true": {"model": "mcslime:block/labyrinth_sky_arch_post_right", "y": 180}
+ }
+}
