@@ -1158,6 +1158,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
         register(event, env, emptyStructure, "waterfall_statue_gate", FN_WATERFALL_STATUE_GATE.key());
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
+        register(event, env, emptyStructure, "plort_statue_resize", FN_PLORT_STATUE_RESIZE.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
         register(event, env, emptyStructure, "labyrinth_dual_portal_preload", FN_LABYRINTH_DUAL_PORTAL_PRELOAD.key());
         register(event, env, emptyStructure, "cloud_sea_rescue_and_fallback", FN_CLOUD_SEA_RESCUE_FALLBACK.key());
@@ -3549,5 +3550,59 @@ public final class McSlimeGameTests {
         e.setNoGravity(true);
         level.addFreshEntity(e);
         return e;
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_RESIZE =
+            TEST_FUNCTIONS.register("plort_statue_resize", () -> McSlimeGameTests::testPlortStatueResize);
+
+    /**
+     * A creative player crouching with empty hands steps a plort statue's size 1, 2.5, 3 and round (user 2026-12-22, on
+     * the placement test), saved, from any other size to 1, feeding nothing and touching nothing else; not in survival,
+     * not standing, not with something in hand.
+     */
+    private static void testPlortStatueResize(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rel = new BlockPos(3, 1, 3), abs = helper.absolutePos(rel);
+        String gateId = "gate:gametest_statue_resize";
+        helper.setBlock(rel, McSlimeBlocks.PLORT_STATUE.get());
+        var be = (com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(abs);
+        be.configure("boom", gateId, "boom", java.util.Set.of("boom"));
+        be.setShift(0.4F);
+        be.setTilt(12.0F);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var creative = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        var survival = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        if (be.getScale() != 1.0F) { helper.fail("a statue placed by hand should be size 1, is " + be.getScale()); return; }
+
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a click standing up should not resize it"); return; }
+        creative.setShiftKeyDown(true);
+        survival.setShiftKeyDown(true);
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, survival, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a survival player should not resize it"); return; }
+        ItemStack stick = new ItemStack(net.minecraft.world.item.Items.STICK);
+        creative.setItemInHand(hand, stick);
+        level.getBlockState(abs).useItemOn(stick, level, creative, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("a click with something in hand should not resize it"); return; }
+        creative.setItemInHand(hand, ItemStack.EMPTY);
+
+        for (float want : new float[]{2.5F, 3.0F, 1.0F, 2.5F}) {
+            level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+            if (be.getScale() != want) { helper.fail("expected size " + want + " next, got " + be.getScale()); return; }
+        }
+        var copy = new com.pryuan.mcslime.block.PlortStatueBlockEntity(abs, level.getBlockState(abs));
+        copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(),
+                be.saveWithoutMetadata(level.registryAccess())));
+        if (copy.getScale() != 2.5F) { helper.fail("the size should be saved, loaded " + copy.getScale()); return; }
+        be.setScale(6.0F);
+        level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
+        if (be.getScale() != 1.0F) { helper.fail("from any other size it should go to 1, got " + be.getScale()); return; }
+        if (level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)
+                || com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) { helper.fail("resizing should feed nothing"); return; }
+        if (!be.getRequiredSpecies().equals("boom") || !be.getGateId().equals(gateId) || be.getTilt() != 12.0F || be.getShift() != 0.4F) {
+            helper.fail("resizing should change the size alone"); return;
+        }
+        helper.succeed();
     }
 }

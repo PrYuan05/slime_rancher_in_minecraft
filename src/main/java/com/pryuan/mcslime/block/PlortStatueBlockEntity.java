@@ -71,6 +71,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
     public String getPartId() { return partId; }
     public float getScale() { return scale; }
     public void setScale(float scale) { this.scale = Math.max(0.25F, Math.min(scale, 6.0F)); setChanged(); }
+    /** The next size a builder may give it, as the maps' own: 1, 2.5, 3 and round again; from any other size to 1. */
+    public void stepScale() { setScale(scale == 1.0F ? 2.5F : scale == 2.5F ? 3.0F : 1.0F); }
     public float getShift() { return shift; }
     public void setShift(float shift) { this.shift = Math.max(-1.0F, Math.min(shift, 1.0F)); setChanged(); }
     public float getTilt() { return tilt; }

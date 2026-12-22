@@ -1885,5 +1885,6 @@
   "block.mcslime.labyrinth_sky_copper_grate": "Sky Copper Grate",
   "block.mcslime.labyrinth_pipe_thin": "Thin Round Pipe",
   "block.mcslime.labyrinth_pipe_med": "Medium Round Pipe",
-  "block.mcslime.labyrinth_pipe_large": "Large Round Pipe"
+  "block.mcslime.labyrinth_pipe_large": "Large Round Pipe",
+  "message.mcslime.plort_statue_scale": "Statue size: %sx"
 }
