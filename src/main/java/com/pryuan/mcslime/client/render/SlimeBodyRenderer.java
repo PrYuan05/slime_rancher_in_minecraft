@@ -306,6 +306,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
     public static int debugFaceLod = -1;
 
+    /** 拍照比對用：true = 照舊送出全部頂點（少送之前的樣子）。 */
+    public static void debugSendAll(boolean on) { SlimeBodyMesh.Sink.debugSendAll = on; }
+
     /**
      * 遠處的身體和飾件用較少的面：距離 > 24 格 × 體型（和臉的細節同一個 24 格）。這個距離一隻史萊姆在 1080p 大約 25 個像素寬。
      */
