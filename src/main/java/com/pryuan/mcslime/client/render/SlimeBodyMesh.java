@@ -877,6 +877,157 @@ public final class SlimeBodyMesh {
     }
 
     // ---- 3. 送出頂點 ------------------------------------------------------------
+    /**
+     * 頂點轉送器：把史萊姆各層的頂點一次一個四邊形送進遊戲的緩衝區。送出去的位元跟直接寫 {@code vc} 完全一樣，
+     * 只是不為每個頂點建立向量物件、一次寫完整個頂點（遊戲的快速路徑），很多史萊姆同時在畫面裡時省很多時間。
+     * <p>另外可以不送看不到的四邊形，只有這三種情況：
+     * <ul>
+     * <li>這一層的渲染方式本來就會由顯示卡丟掉背面（{@link #of}），先丟掉結果一樣。</li>
+     * <li>{@link #closed}：不透明又封閉的零件（內核、金屬殼、岩石…），背面永遠被自己的正面擋住。</li>
+     * <li>{@link #onlyLast}：同一片正反各送一次的不透明零件（耳朵、尾巴），先送的那一份一定被後送的蓋掉。</li>
+     * </ul>
+     * 半透明的外殼、翅膀、葉子、鬍鬚一律全送。「背對鏡頭」用最後的 pose（縮放、壓扁、旋轉、殘影都算進去），
+     * 只有確定鏡頭在 pose 空間原點（worldCam，見 SlimeBodyRenderer.View）時才會丟。
+     */
+    static final class Sink implements VertexConsumer {
+        /** 走路晃動會讓真正的鏡頭離原點一點點（格）：四邊形要背對這個半徑裡的每一點才丟。 */
+        static final float EYE_SLACK = 0.15f;
+        private final VertexConsumer out;
+        /** 拍照、測試比對用：照舊全部送出。 */
+        static boolean debugSendAll = false;
+        private final boolean solid, worldCam, outside, sendAll = debugSendAll;
+        /** 0 全送；1 丟掉看起來順時針的（正面逆時針）；-1 丟掉看起來逆時針的（emitRingGrid 舊繞向的零件）。 */
+        private int front;
+        private int n;
+        private PoseStack.Pose pose;
+        private final float[] p = new float[12], uv = new float[8], nr = new float[12];
+        private final int[] col = new int[4], over = new int[4], lit = new int[4];
+        private final boolean[] posed = new boolean[4];
+        private final org.joml.Vector3f tmp = new org.joml.Vector3f(), tn = new org.joml.Vector3f();
+        private float lx = Float.NaN, ly, lz;     // 上一個算過的法線（臉的法線整層都一樣，不用重算）
+        private PoseStack.Pose lpose;
+
+        private Sink(VertexConsumer out, boolean solid, boolean worldCam, boolean outside, int front) {
+            this.out = out; this.solid = solid; this.worldCam = worldCam; this.outside = outside; this.front = front;
+        }
+
+        /**
+         * 依渲染方式決定：顯示卡本來就不畫背面的（entityTranslucentCull、eyes）直接丟背面；不透明的預設全送，
+         * 零件自己用 closed 標出可以丟的部分；其他半透明的全送。
+         * @param worldCam 鏡頭在 pose 空間的原點（世界裡的史萊姆；物品欄、圖鑑的不是）
+         * @param outside 鏡頭在史萊姆外面（在裡面時看得到零件的內側，不丟）
+         */
+        static VertexConsumer of(net.minecraft.client.renderer.rendertype.RenderType type, VertexConsumer vc, boolean worldCam, boolean outside) {
+            boolean solid = !type.hasBlending();
+            return new Sink(vc, solid, worldCam, outside, worldCam && !solid && !debugSendAll && type.pipeline().isCull() ? 1 : 0);
+        }
+
+        /** part 是封閉的不透明零件；dir = 1 從外面看逆時針、-1 順時針。別的層（半透明、鏡頭在裡面）照樣全送。 */
+        static void closed(VertexConsumer vc, int dir, Runnable part) {
+            if (vc instanceof Sink s && s.solid && s.worldCam && s.outside && !s.sendAll) {
+                int was = s.front;
+                s.front = dir;
+                part.run();
+                s.front = was;
+            } else part.run();
+        }
+
+        /**
+         * 同一片正反各送一次的零件（耳朵、尾巴），在不透明層只要送後面那一份：兩份位置相同，深度一樣時後畫的蓋掉先畫的，
+         * 而不透明層兩面都畫，所以從哪一邊看到的本來就都是後面那一份。半透明層兩份會疊色，照舊都送。
+         * 四個點不在同一平面時（尾巴），兩份切成三角形的對角線不同、不會完全重疊，也照舊都送。
+         */
+        static boolean onlyLast(VertexConsumer vc, float[] a, float[] b, float[] c, float[] d) {
+            if (!(vc instanceof Sink s) || !s.solid || s.sendAll) return false;
+            float ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
+            float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;   // 兩條對角線的公垂線
+            float gap = nx * (b[0] - a[0]) + ny * (b[1] - a[1]) + nz * (b[2] - a[2]);       // 兩條對角線的距離 × |n|
+            return gap * gap <= FLAT * FLAT * (nx * nx + ny * ny + nz * nz);
+        }
+
+        /** 算「平的」的容許誤差（身體像素，1/16 格）。 */
+        private static final float FLAT = 0.0005f;
+
+        /** closed 零件裡正反各送一次時，後送的那一份繞向相反。 */
+        static void flip(VertexConsumer vc) {
+            if (vc instanceof Sink s && s.solid) s.front = -s.front;
+        }
+
+        @Override public VertexConsumer addVertex(PoseStack.Pose pose, float x, float y, float z) {
+            this.pose = pose;
+            pose.pose().transformPosition(x, y, z, tmp);
+            return addVertex(tmp.x, tmp.y, tmp.z);
+        }
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) {
+            int o = n * 3;
+            p[o] = x; p[o + 1] = y; p[o + 2] = z;
+            return this;
+        }
+
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) {
+            col[n] = (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | (b & 255);
+            return this;
+        }
+
+        @Override public VertexConsumer setColor(int argb) { col[n] = argb; return this; }
+        @Override public VertexConsumer setUv(float u, float v) { uv[n * 2] = u; uv[n * 2 + 1] = v; return this; }
+        @Override public VertexConsumer setUv1(int u, int v) { over[n] = (u & 0xFFFF) | (v & 0xFFFF) << 16; return this; }
+        @Override public VertexConsumer setOverlay(int packed) { over[n] = packed; return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { lit[n] = (u & 0xFFFF) | (v & 0xFFFF) << 16; return this; }
+        @Override public VertexConsumer setLight(int packed) { lit[n] = packed; return this; }
+        @Override public VertexConsumer setUv3(float u, float v) { return this; }      // 實體頂點格式沒有這兩項
+        @Override public VertexConsumer setLineWidth(float w) { return this; }
+
+        @Override public VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z) {
+            this.pose = pose;
+            posed[n] = true;
+            return end(x, y, z);
+        }
+
+        @Override public VertexConsumer setNormal(float x, float y, float z) {
+            posed[n] = false;
+            return end(x, y, z);
+        }
+
+        /** 法線是每個頂點的最後一項；湊滿 4 個就送出一個四邊形。 */
+        private VertexConsumer end(float x, float y, float z) {
+            int o = n * 3;
+            nr[o] = x; nr[o + 1] = y; nr[o + 2] = z;
+            if (++n == 4) {
+                n = 0;
+                if (front == 0 || !(away(0, 3, 6) && away(6, 9, 0))) flush();
+            }
+            return this;
+        }
+
+        private void flush() {
+            for (int v = 0; v < 4; v++) {
+                int o = v * 3;
+                float x = nr[o], y = nr[o + 1], z = nr[o + 2];
+                if (posed[v]) {
+                    if (x != lx || y != ly || z != lz || pose != lpose) {
+                        pose.transformNormal(x, y, z, tn);
+                        lx = x; ly = y; lz = z; lpose = pose;
+                    }
+                    x = tn.x; y = tn.y; z = tn.z;
+                }
+                out.addVertex(p[o], p[o + 1], p[o + 2], col[v], uv[v * 2], uv[v * 2 + 1], over[v], lit[v], x, y, z);
+            }
+        }
+
+        /** 這個三角形背對鏡頭（鏡頭在原點，容許 EYE_SLACK 的誤差）；面積 0 的三角形什麼都不會畫，也算。 */
+        private boolean away(int a, int b, int c) {
+            float ax = p[a], ay = p[a + 1], az = p[a + 2];
+            float ux = p[b] - ax, uy = p[b + 1] - ay, uz = p[b + 2] - az, vx = p[c] - ax, vy = p[c + 1] - ay, vz = p[c + 2] - az;
+            float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            float nn = nx * nx + ny * ny + nz * nz;
+            if (nn == 0f) return true;
+            float d = (nx * ax + ny * ay + nz * az) * front;
+            return d > 0f && d * d > EYE_SLACK * EYE_SLACK * nn;
+        }
+    }
+
     /** 內核：RenderTypes.entityCutout(TEX)（26.3 無背面剔除 cutout）。 */
     public static void emitCore(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
         emit(pose, vc, CORE, f.cpos, f.cnrm, light, overlay, 1f);
