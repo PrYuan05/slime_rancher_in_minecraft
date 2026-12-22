@@ -18,12 +18,12 @@
    "kind": "statue_switch（PlortSwitch_twin / Statue）",
    "sr2_node": "RotatingPlortStatue/PlortSwitch_twin",
    "struct": [
-    41,
+    40,
     105,
     29
    ],
    "mod": [
-    -54,
+    -55,
     125,
     91
    ],
@@ -34,8 +34,9 @@
     -1130.6
    ],
    "facing": "west（眼睛 x=-55.2..-54.5、寶石口 x=-54.9，都在塔心那側；只照模型和參考截圖判斷）",
-   "block_nbt": "RequiredSpecies=twin、Scale=5.2、Shift=-0.8（SR2 雕像約 6×6×6；待實機核對）",
-   "links_to": "不確定（節點名 RotatingPlortStatue，SR2 可能會轉動；塔 D 寶石門的三雕像之一）"
+   "block_nbt": "RequiredSpecies=twin、Scale=6.0、Shift=-0.3（SR2 雕像約 6×6×6）",
+   "links_to": "不確定（節點名 RotatingPlortStatue，SR2 可能會轉動；塔 D 寶石門的三雕像之一）",
+   "place_note": "放在 x=-54 時大半縮在牆裡，實拍看起來只有約 2 格寬；往塔心移到 x=-55。方塊跟牆隔 1 格，是懸空的，身體會蓋住空隙。"
   },
   {
    "kind": "gordo_geyser（中央噴泉，把人往上推）",
@@ -56,7 +57,8 @@
     91.4
    ],
    "block": "mcslime:gordo_geyser",
-   "height_note": "取代噴口頂面那格。周圍 3×3 往上到 y=131 都是空的；圓筒牆頂約 y=114，可以落在上面。落點和摔傷還沒實測。"
+   "height_note": "取代噴口頂面那格。圓筒頂的平台腳底 y=113。",
+   "measured": "遊戲內實測（生存、無噴射背包）：升 21.77 格，最高腳底 y=121.77，上方沒有擋到。往東、北、西疾跑都踩上圓筒頂（腳底 y=113），各扣 5 點血。直直落回噴口扣 18 點（剩 2 點）。"
   },
   {
    "kind": "doorway（塔 E 入口門洞，labyBuildingCylinder_HalfDoor_26；沒有門片）",
@@ -72,7 +74,7 @@
     77
    ],
    "facing": "西偏北約 34°（PortalCard 法線 (-0.83,0,-0.56)）",
-   "note": "牆和藤蔓已在 nbt 裡；離線走路檢查可以從門口走到中央噴泉。"
+   "note": "牆和藤蔓已在 nbt 裡。遊戲內實測可以從門口走到中央噴泉。"
   },
   {
    "kind": "gigi_projector（nodeProjector，Gigi 投影）",

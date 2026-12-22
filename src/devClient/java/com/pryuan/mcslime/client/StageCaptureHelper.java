@@ -9957,6 +9957,64 @@ public final class StageCaptureHelper {
         return true;
     }
 
+    private static int walkAt, walkSince, walkEnd;
+
+    /**
+     * After the flights, a survival player on foot along a path (MCSLIME_BLD_WALKS="name x y z x y z ...;...", world
+     * blocks, one cell a step, the first one is the start): walks from cell to cell and jumps only where it is held by
+     * the step. Every fifth cell, the end and the place where nothing moved on for 3 seconds go to the log as [WALK].
+     */
+    private static boolean tickBldWalks(Minecraft mc, IntegratedServer server, int k) {
+        String env = System.getenv("MCSLIME_BLD_WALKS");
+        if (env == null || env.isBlank() || mc.player == null) return false;
+        String[] all = env.split(";");
+        final int step = 1300;
+        int n = k / step, local = k % step;
+        if (n >= all.length) return false;
+        String[] a = all[n].trim().split("\\s+");
+        int cells = (a.length - 1) / 3;
+        var p = mc.player;
+        if (local == 0) {
+            walkAt = 1; walkSince = 0; walkEnd = 0;
+            double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setHealth(sp.getMaxHealth());
+                sp.setDeltaMovement(0, 0, 0);
+                sp.teleportTo(lv, x, y, z, java.util.Set.of(), 0.0F, 0.0F, false);
+                sp.fallDistance = 0;
+                McSlimeMod.LOGGER.info("[WALK] {} starts at {} {} {}, {} cells", a[0], x, y, z, cells);
+            });
+        }
+        if (local < 40 || walkEnd != 0) return true;
+        if (walkSince == 0) walkSince = local;
+        double tx = Integer.parseInt(a[1 + walkAt * 3]) + 0.5, ty = Integer.parseInt(a[2 + walkAt * 3]), tz = Integer.parseInt(a[3 + walkAt * 3]) + 0.5;
+        double left = Math.hypot(tx - p.getX(), tz - p.getZ());
+        boolean stuck = local - walkSince > 60 || local == step - 1;
+        if (left < 0.35 && Math.abs(p.getY() - ty) < 0.6 && p.onGround()) {
+            if (walkAt % 5 == 0) McSlimeMod.LOGGER.info("[WALK] {} cell {} feet {} {} {}", a[0], walkAt, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()));
+            walkAt++;
+            walkSince = local;
+            if (walkAt >= cells) {
+                walkEnd = 1;
+                McSlimeMod.LOGGER.info("[WALK] {} result: arrived, feet {} {} {} at t={} health {}", a[0], String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()), local, p.getHealth());
+            }
+        } else if (stuck) {
+            walkEnd = 2;
+            McSlimeMod.LOGGER.info("[WALK] {} result: STUCK before cell {} ({} {} {}), feet {} {} {} on {}", a[0], walkAt, tx, ty, tz, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()),
+                    mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock());
+        }
+        boolean go = walkEnd == 0;
+        if (go) p.setYRot((float) Math.toDegrees(Math.atan2(-(tx - p.getX()), tz - p.getZ())));
+        mc.options.keyUp.setDown(go && left > 0.15);
+        mc.options.keyJump.setDown(go && p.horizontalCollision && ty > p.getY() + 0.1);
+        return true;
+    }
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -9986,7 +10044,10 @@ public final class StageCaptureHelper {
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
-            if (l1 && tickBldFlights(mc, server, t - 20 - order.size() * M4_STEP)) return;
+            int after = t - 20 - order.size() * M4_STEP;
+            if (l1 && tickBldFlights(mc, server, after)) return;
+            String fl = System.getenv("MCSLIME_BLD_FLIGHTS");
+            if (l1 && tickBldWalks(mc, server, after - (fl == null || fl.isBlank() ? 0 : fl.split(";").length * 260))) return;
             if (local == 0) mc.stop();
             return;
         }
