@@ -306,6 +306,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     /** 拍照比對用：-1 依距離、0 一律近處（4×4）、1 一律遠處（2×2）。 */
     public static int debugFaceLod = -1;
 
+    /** 拍照比對用：true = 照舊送出全部頂點（少送之前的樣子）。 */
+    public static void debugSendAll(boolean on) { SlimeBodyMesh.Sink.debugSendAll = on; }
+
     static boolean faceFar(double distSq, float scale) {
         if (debugFaceLod >= 0) return debugFaceLod == 1;
         double d = FACE_LOD_BLOCKS * Math.max(scale, 0.01F);
