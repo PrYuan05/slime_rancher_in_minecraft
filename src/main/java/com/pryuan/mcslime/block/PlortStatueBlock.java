@@ -97,10 +97,11 @@ public class PlortStatueBlock extends Block implements EntityBlock {
         if (!(sl.getBlockEntity(pos) instanceof PlortStatueBlockEntity be)) return InteractionResult.PASS;
         // building: a creative player crouching with empty hands steps the statue's size, and nothing else
         if (player.isCreative() && player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
-            be.stepScale();
-            sl.sendBlockUpdated(pos, state, state, 3);
+            boolean stepped = be.stepScale();
+            if (stepped) sl.sendBlockUpdated(pos, state, state, 3);
             if (player instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer())
-                sp.sendOverlayMessage(Component.translatable("message.mcslime.plort_statue_scale", be.getScale() == 2.5F ? "2.5" : String.valueOf((int) be.getScale())));
+                sp.sendOverlayMessage(!stepped ? Component.translatable("message.mcslime.plort_statue_scale_fixed")
+                        : Component.translatable("message.mcslime.plort_statue_scale", be.getScale() == 2.5F ? "2.5" : String.valueOf((int) be.getScale())));
             return InteractionResult.SUCCESS;
         }
         if (state.getValue(ACTIVATED)) return InteractionResult.SUCCESS;

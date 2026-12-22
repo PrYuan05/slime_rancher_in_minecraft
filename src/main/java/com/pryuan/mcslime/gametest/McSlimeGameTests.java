@@ -3557,7 +3557,7 @@ public final class McSlimeGameTests {
 
     /**
      * A creative player crouching with empty hands steps a plort statue's size 1, 2.5, 3 and round (user 2026-12-22, on
-     * the placement test), saved, from any other size to 1, feeding nothing and touching nothing else; not in survival,
+     * the placement test), saved, a statue of any other size keeping it, feeding nothing and touching nothing else; not in survival,
      * not standing, not with something in hand.
      */
     private static void testPlortStatueResize(GameTestHelper helper) {
@@ -3597,7 +3597,7 @@ public final class McSlimeGameTests {
         if (copy.getScale() != 2.5F) { helper.fail("the size should be saved, loaded " + copy.getScale()); return; }
         be.setScale(6.0F);
         level.getBlockState(abs).useItemOn(ItemStack.EMPTY, level, creative, hand, hit);
-        if (be.getScale() != 1.0F) { helper.fail("from any other size it should go to 1, got " + be.getScale()); return; }
+        if (be.getScale() != 6.0F) { helper.fail("a statue of any other size should keep it, got " + be.getScale()); return; }
         if (level.getBlockState(abs).getValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED)
                 || com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) { helper.fail("resizing should feed nothing"); return; }
         if (!be.getRequiredSpecies().equals("boom") || !be.getGateId().equals(gateId) || be.getTilt() != 12.0F || be.getShift() != 0.4F) {
