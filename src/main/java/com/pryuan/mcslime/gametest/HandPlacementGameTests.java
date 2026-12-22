@@ -545,37 +545,81 @@ final class HandPlacementGameTests {
         helper.succeed();
     }
 
-    /** The round water gate stands on the clicked cell (or hangs under a clicked ceiling), or is not placed. */
+    /**
+     * The round water gate stands on the clicked cell (or hangs under a clicked ceiling), solid all over (user
+     * 2026-12-22: 「要擋人」), or is not placed. Broken anywhere it goes whole, and leaves the gate behind it alone.
+     */
     static void waterDisc(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = helper.absolutePos(new BlockPos(0, 255, 0));
-        Block block = McSlimeBlocks.LABYRINTH_WATER_DISC.get();
-        BlockPos centre = c.above(LabyrinthWaterDiscItem.UP);
+        BlockPos c = helper.absolutePos(new BlockPos(0, 260, 0));
+        Block block = McSlimeBlocks.LABYRINTH_WATER_DISC.get(), part = McSlimeBlocks.LABYRINTH_WATER_DISC_PART.get();
+        int up = LabyrinthWaterDiscItem.UP;
+        BlockPos centre = c.above(up);
         for (Direction look : Direction.Plane.HORIZONTAL) {
-            arena(level, c);
-            level.setBlock(centre, Blocks.AIR.defaultBlockState(), 3);
+            Direction side = look.getClockWise();
+            clearFor(level, c);
+            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), 3);
             boolean used = use(helper, block, c.below(), Direction.UP, look);
             BlockState s = level.getBlockState(centre);
-            if (!used || !level.getBlockState(c).isAir() || !s.is(block) || s.getValue(LabyrinthWaterGateBlock.FACING) != look.getOpposite()) {
-                helper.fail("a round gate placed looking " + look + ": " + level.getBlockState(c) + " with " + s + " at its centre");
+            if (!used || !s.is(block) || s.getValue(LabyrinthWaterGateBlock.FACING) != look.getOpposite()) {
+                helper.fail("a round gate placed looking " + look + ": " + s + " at its centre");
                 return;
             }
-            level.setBlock(centre, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
-            if (use(helper, block, c.below(), Direction.UP, look) || !level.getBlockState(centre).is(Blocks.GOLD_BLOCK) || !level.getBlockState(c).isAir()) {
-                helper.fail("a round gate whose centre is taken should not be placed, nor used up");
-                return;
+            List<BlockPos> cells = new java.util.ArrayList<>();
+            for (int a = -10; a <= 10; a++) for (int b = -10; b <= 10; b++) {
+                BlockPos p = centre.relative(side, a).above(b);
+                BlockState at = level.getBlockState(p);
+                double r = Math.hypot(a, b);
+                boolean solid = at.is(block) || at.is(part);
+                if (solid) cells.add(p);
+                if (solid && at.getCollisionShape(level, p).isEmpty() || r <= 8.5 && !solid || r > 9.2 && solid) {
+                    helper.fail("the round gate looking " + look + ", " + a + " across and " + b + " up: " + at);
+                    return;
+                }
             }
-            level.setBlock(centre, Blocks.STONE.defaultBlockState(), 3);
-            level.setBlock(centre.below(), Blocks.AIR.defaultBlockState(), 3);
-            BlockPos hung = centre.below(1 + LabyrinthWaterDiscItem.UP);
-            level.setBlock(hung, Blocks.AIR.defaultBlockState(), 3);
-            use(helper, block, centre, Direction.DOWN, look);
-            if (!level.getBlockState(hung).is(block)) { helper.fail("a round gate under a ceiling should hang from it: " + level.getBlockState(hung)); return; }
-            level.setBlock(hung, Blocks.AIR.defaultBlockState(), 3);
+            if (!cells.contains(c)) { helper.fail("you could walk under the round gate's foot"); return; }
+            // another one right behind it stays when the first goes, whichever cell is broken
+            BlockPos behind = c.relative(look);
+            level.setBlock(behind.below(), Blocks.STONE.defaultBlockState(), 3);
+            use(helper, block, behind.below(), Direction.UP, look);
+            for (BlockPos broken : List.of(c, centre, cells.getFirst(), cells.getLast())) {
+                if (!level.getBlockState(centre).is(block)) use(helper, block, c.below(), Direction.UP, look);
+                if (left(level, cells, part).size() != cells.size() - 1) { helper.fail("a second round gate looking " + look + " is not whole"); return; }
+                breakBy(helper, broken, false);
+                if (cells.stream().anyMatch(p -> !level.getBlockState(p).isAir())) { helper.fail("breaking " + broken.subtract(centre) + " leaves unseen solid cells"); return; }
+                List<BlockPos> second = cells.stream().map(p -> p.relative(look)).toList();
+                if (left(level, second, part).size() != cells.size() - 1 || !level.getBlockState(centre.relative(look)).is(block)) {
+                    helper.fail("breaking one round gate took some of the one behind it");
+                    return;
+                }
+            }
+            level.setBlock(centre.relative(look), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (cells.stream().anyMatch(p -> !level.getBlockState(p.relative(look)).isAir())) { helper.fail("a removed round gate leaves unseen solid cells"); return; }
+            // no room in any one cell: nothing is placed or used up
+            for (BlockPos taken : cells) {
+                level.setBlock(taken, Blocks.GOLD_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                boolean usedUp = !taken.equals(c) && use(helper, block, c.below(), Direction.UP, look);
+                level.setBlock(taken, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (usedUp || cells.stream().anyMatch(p -> !level.getBlockState(p).isAir())) {
+                    helper.fail("a round gate without room at " + taken.subtract(centre) + " should not be placed");
+                    return;
+                }
+            }
+            clearFor(level, c);
+            BlockPos ceiling = c.above(2 * up + 1);
+            level.setBlock(ceiling, Blocks.STONE.defaultBlockState(), 3);
+            use(helper, block, ceiling, Direction.DOWN, look);
+            if (!level.getBlockState(centre).is(block)) { helper.fail("a round gate under a ceiling should hang from it"); return; }
         }
-        level.setBlock(centre, Blocks.AIR.defaultBlockState(), 3);
-        arena(level, c);
+        clearFor(level, c);
         helper.succeed();
+    }
+
+    /** Empties the space of a round gate standing on {@code c}, and of one behind it. */
+    private static void clearFor(ServerLevel level, BlockPos c) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 20, 10))) {
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     /** The items that were in no creative tab are in the mod's; the story's rift seal is still not. */

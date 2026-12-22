@@ -3,6 +3,8 @@ package com.pryuan.mcslime.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -22,6 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -37,7 +40,8 @@ import java.util.Map;
  *       way: 「照 SR2 放在真正的通道上」): the invisible wall in its face follows its pieces, so you walk through
  *       where they have parted ({@link LabyrinthWaterGateBlockEntity#serverTick}).</li>
  *   <li>{@code labyrinth_water_disc} (ours, not in SR2): a round carved brass and glass gate 15 blocks across, the
- *       anchor at its centre, turning once in 40 s.</li>
+ *       anchor at its centre, turning once in 40 s. Placed by hand it is solid (user 2026-12-22: 「要擋人」): the
+ *       other cells of its face are {@link LabyrinthWaterDiscPartBlock}s, and the whole gate goes when any is broken.</li>
  * </ul>
  */
 public class LabyrinthWaterGateBlock extends Block implements EntityBlock {
@@ -72,13 +76,45 @@ public class LabyrinthWaterGateBlock extends Block implements EntityBlock {
     }
 
     private final boolean disc;
-    /** A thin plate on the back face, so the anchor can be aimed at; it has no collision. */
+    /** The rectangular gate's anchor: a thin plate on the back face, so it can be aimed at; it has no collision. */
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(0, 0, 14, 16, 16, 16));
 
     public LabyrinthWaterGateBlock(BlockBehaviour.Properties properties, boolean disc) {
         super(properties);
         this.disc = disc;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FLIP, false));
+    }
+
+    /** How far the round gate's brass collar reaches from its centre, in blocks. */
+    private static final double DISC_REACH = 9.15;
+
+    /** Whether the round gate covers the middle of the cell {@code a} across and {@code b} up from its centre. */
+    private static boolean discCovers(int a, int b) {
+        return a * a + b * b <= DISC_REACH * DISC_REACH;
+    }
+
+    /** The cells of the face of the round gate {@code state} centred at {@code centre}: itself there, solid parts round it. */
+    static Map<BlockPos, BlockState> discCells(BlockPos centre, BlockState state) {
+        Map<BlockPos, BlockState> out = new java.util.HashMap<>();
+        Direction side = state.getValue(FACING).getClockWise();
+        int n = (int) DISC_REACH;
+        for (int a = -n; a <= n; a++) for (int b = -n; b <= n; b++) {
+            if (discCovers(a, b)) out.put(centre.relative(side, a).above(b), McSlimeBlocks.LABYRINTH_WATER_DISC_PART.get().defaultBlockState());
+        }
+        out.put(centre, state);
+        return out;
+    }
+
+    /** The centre of the round gate that the part at {@code part} belongs to, or null. */
+    static @Nullable BlockPos discOf(BlockGetter level, BlockPos part) {
+        int n = (int) DISC_REACH;
+        for (Direction side : new Direction[] {Direction.EAST, Direction.SOUTH}) for (int a = -n; a <= n; a++) for (int b = -n; b <= n; b++) {
+            if (!discCovers(a, b)) continue;
+            BlockPos p = part.relative(side, a).above(b);
+            BlockState s = level.getBlockState(p);
+            if (s.getBlock() instanceof LabyrinthWaterGateBlock g && g.disc && s.getValue(FACING).getAxis() != side.getAxis()) return p;
+        }
+        return null;
     }
 
     /** True for the round gate (ours), false for SR2's rectangular one. */
@@ -91,12 +127,12 @@ public class LabyrinthWaterGateBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return disc ? Shapes.block() : SHAPES.get(state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.empty();
+        return disc ? Shapes.block() : Shapes.empty();
     }
 
     @Override
@@ -106,7 +142,14 @@ public class LabyrinthWaterGateBlock extends Block implements EntityBlock {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        BlockState state = this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return disc ? HandPlacement.stateIfFits(context, discCells(context.getClickedPos(), state)) : state;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (disc) HandPlacement.placeRest(level, pos, discCells(pos, state));
     }
 
     @Override

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Places the round water gate standing on the clicked spot instead of sunk half into the ground: the block is the
  * gate's centre, so it goes {@link #UP} blocks over the clicked cell (under it when a ceiling is clicked). Nothing is
- * placed when that cell is taken.
+ * placed unless every cell of its face is free.
  */
 public class LabyrinthWaterDiscItem extends BlockItem {
     /** From the cell the gate stands on to its centre: the brass collar round it reaches 9.15 blocks from the centre. */
