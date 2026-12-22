@@ -81,6 +81,16 @@ public class PlortDoorBlockEntity extends BlockEntity {
         return out;
     }
 
+    /** The door taken away takes its unseen parts with it: they are solid, and nobody could find or break them. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (!(level instanceof ServerLevel sl) || !state.hasProperty(PlortDoorBlock.AXIS)) return;
+        for (BlockPos p : cells(pos, state.getValue(PlortDoorBlock.AXIS), width, height)) {
+            if (sl.getBlockState(p).getBlock() instanceof PlortDoorPartBlock) sl.removeBlock(p, false);
+        }
+    }
+
     /** Puts a part in every free cell of the slab and sets them all open / shut like the controller. */
     void syncParts(ServerLevel level, BlockState state) {
         boolean open = state.getValue(PlortDoorBlock.OPEN);

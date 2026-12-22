@@ -147,7 +147,8 @@ final class CreativePlacementStage {
             String only = System.getenv().getOrDefault("MCSLIME_CPLACE_ONLY", "");
             clicksFirst = only.trim().equals("CLIENT");   // the clicks first; the server passes go on from the run before
             onlyServer = !only.isBlank() && !clicksFirst;
-            boolean photos = only.trim().startsWith("BIG");   // icons and photos alone, from the server pass of the run before
+            held = only.trim().startsWith("HELD:");   // HELD:plort_door|...: the held right click of these from each side, by hand
+            boolean photos = held || only.trim().startsWith("BIG");   // icons and photos alone, from the server pass of the run before
             boolean lab = only.trim().equals("LAB");   // the labyrinth's server pass alone
             onlyServer &= !photos;
             JsonArray before = clicksFirst || photos ? readServerPass() : new JsonArray();
@@ -166,7 +167,7 @@ final class CreativePlacementStage {
             if (photos) {
                 first.units.clear();
                 b.clear();
-                String some = only.trim().substring(3);   // BIG:refinery|silo... photos of these only
+                String some = only.trim().substring(held ? 4 : 3);   // BIG:refinery|silo... photos of these only
                 if (some.startsWith(":")) {
                     BIG.clear();
                     for (int i = 0; i < STACKS.size(); i++) if (idOf(STACKS.get(i)).matches("mcslime:(" + some.substring(1) + ")")) BIG.add(i);
@@ -711,6 +712,12 @@ final class CreativePlacementStage {
                 server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick rate 60"));
                 return;
             }
+            if (held) {
+                if (heldTick(mc, server)) return;
+                write("held.json", HELD_OUT);
+                mc.stop();
+                return;
+            }
             if (iconPages(mc, server) || bigTick(mc, server)) return;
             McSlimeMod.LOGGER.info("[CPLACE] done");
             write(System.getenv("MCSLIME_CPLACE_ONLY") != null && System.getenv("MCSLIME_CPLACE_ONLY").contains(":") ? "big_more.json" : "big.json", BIG_OUT);
@@ -938,6 +945,174 @@ final class CreativePlacementStage {
         }
         if (local == 7) shot(mc, "cplace_big_" + String.format("%03d", item) + "_" + idOf(proto).replace("mcslime:", "") + u[2] + "_" + s.name());
         return true;
+    }
+
+    // ------------------------------------------------------------------ 5. HELD: one press, a broken cell, a long press, no room
+
+    private static boolean held;
+    private static int heldIndex, heldStep;
+    private static List<Object[]> heldUnits;
+    private static final JsonArray HELD_OUT = new JsonArray();
+    private static volatile List<BlockPos> heldCells = List.of();
+    private static volatile int heldLeft;
+
+    /** What stands in the arena that the player's item put there. */
+    private static List<BlockPos> placed(ServerLevel lv, Scene s) {
+        return dirty(lv, s).stream().filter(p -> !lv.getBlockState(p).is(Blocks.SMOOTH_STONE) && !lv.getBlockState(p).is(Blocks.OAK_PLANKS)
+                && !lv.getBlockState(p).is(Blocks.GOLD_BLOCK) && !lv.getBlockState(p).isAir()).toList();
+    }
+
+    /** Clean arena, the player standing on a floor three blocks from the click (for a wall, on a ledge), the item in hand. */
+    private static void ready(IntegratedServer server, Scene s, ItemStack proto, BlockPos taken, boolean survival) {
+        ServerLevel lv = server.overworld();
+        ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+        restore(lv, s);
+        sweep(lv);
+        BlockPos c = centre(lv, s);
+        double[] at = stand(lv, s);
+        if (s.room()) {
+            Direction back = s.look().getOpposite(), side = back.getClockWise();
+            for (int b = 2; b <= 5; b++) for (int k = -1; k <= 1; k++)
+                lv.setBlock(c.relative(back, b).relative(side, k).above(2), Blocks.SMOOTH_STONE.defaultBlockState(), QUIET);
+            at[1] = c.getY() + 3.0;
+            at[4] = -Math.toDegrees(Math.atan2(c.getY() + 5.5 - (at[1] + 1.62), 3.0));
+        }
+        if (taken != null) lv.setBlock(taken, Blocks.GOLD_BLOCK.defaultBlockState(), QUIET);
+        p.setGameMode(survival ? net.minecraft.world.level.GameType.SURVIVAL : net.minecraft.world.level.GameType.CREATIVE);
+        p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+        p.connection.teleport(at[0], at[1], at[2], (float) at[3], (float) at[4]);
+        p.setItemInHand(InteractionHand.MAIN_HAND, proto.copyWithCount(1));
+    }
+
+    private static void press(Minecraft mc, boolean down) {
+        mc.options.keyUse.setDown(down);
+        if (down) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    private static boolean heldTick(Minecraft mc, IntegratedServer server) {
+        if (heldUnits == null) {
+            heldUnits = new ArrayList<>();
+            for (int i : BIG) {
+                String id = idOf(STACKS.get(i));
+                List<Scene> on = new ArrayList<>(id.matches(".*pipe(_med|_large)?") || id.contains("windmill") ? ON_WALL : ON_FLOOR);
+                if (id.matches(".*pipe(_med|_large)?")) on.add(Scene.TURN_N);
+                for (Scene s : on) heldUnits.add(new Object[]{i, s});
+            }
+        }
+        if (heldIndex >= heldUnits.size()) return false;
+        int item = (Integer) heldUnits.get(heldIndex)[0], st = heldStep++;
+        Scene s = (Scene) heldUnits.get(heldIndex)[1];
+        ItemStack proto = STACKS.get(item);
+        ServerLevel lv = server.overworld();
+        BlockPos at = hit(lv, s).getBlockPos().relative(hit(lv, s).getDirection());
+        String name = "cplace_held_" + String.format("%03d", item) + "_" + idOf(proto).replace("mcslime:", "") + "_" + s.name();
+        ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+        switch (st) {
+            case 0 -> server.execute(() -> ready(server, s, proto, null, false));
+            case 8 -> {
+                JsonObject o = new JsonObject();
+                o.addProperty("label", label(proto));
+                o.addProperty("scene", s.name());
+                o.addProperty("aim", mc.hitResult instanceof BlockHitResult b && b.getBlockPos().equals(hit(lv, s).getBlockPos())
+                        ? "ok " + b.getDirection() : "MISSED " + mc.hitResult);
+                o.addProperty("onFoot", mc.player.onGround());
+                HELD_OUT.add(o);
+                press(mc, true);
+            }
+            case 10 -> press(mc, false);
+            case 13 -> server.execute(() -> heldCells = placed(lv, s));
+            case 15 -> {
+                JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
+                o.addProperty("onePress", heldCells.size());
+                JsonArray cells = new JsonArray();
+                float[] box = {99, 99, 99, -99, -99, -99};
+                int reach = 0;
+                Direction right = s.look().getClockWise();
+                for (BlockPos q : heldCells) {
+                    BlockPos d = q.subtract(at);
+                    BlockState state = mc.level.getBlockState(q);
+                    cells.add(d.toShortString() + " " + state);
+                    reach = Math.max(reach, Math.max(Math.abs(d.getX() * right.getStepX() + d.getZ() * right.getStepZ()), d.getY()));
+                    grow(mc, state, q, d.getX(), d.getY(), d.getZ(), box);
+                }
+                o.add("cells", cells);
+                boolean mill = idOf(proto).contains("windmill"), drawn = idOf(proto).contains("harmonizer") || idOf(proto).contains("plort_door");
+                float tall = Math.max(reach + 1, box[4] < 0 ? 1 : Math.min(box[4], 12));
+                double back = mill ? 28 : Math.max(drawn ? 8.5 : 5.5, tall * 1.9 + 3);
+                int side = Math.min(HALF, reach + 3);
+                server.execute(() -> {
+                    for (BlockPos q : dirty(lv, s)) if (lv.getBlockState(q).is(Blocks.SMOOTH_STONE)) lv.setBlock(q, Blocks.AIR.defaultBlockState(), QUIET);
+                    lv.setBlock(at.relative(right, side), Blocks.OAK_PLANKS.defaultBlockState(), QUIET);
+                    camera(p, lv, s, at, back, tall, 0);
+                });
+                o.addProperty("back", back);
+                o.addProperty("tall", tall);
+            }
+            case 25 -> {
+                shot(mc, name + "_front");
+                JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
+                server.execute(() -> camera(p, lv, s, at, o.get("back").getAsDouble(), o.get("tall").getAsDouble(), 35));
+            }
+            case 33 -> shot(mc, name + "_side");
+            case 34 -> server.execute(() -> {   // one cell away: the far one of a large block, the door's own of a plort door (its parts come back)
+                BlockPos gone = idOf(proto).endsWith("plort_door") ? at : heldCells.stream().max(java.util.Comparator.comparingDouble(q -> q.distSqr(at))).orElse(at);
+                p.gameMode.destroyBlock(gone);
+            });
+            case 40 -> {
+                shot(mc, name + "_broken");
+                server.execute(() -> heldLeft = placed(lv, s).size());
+            }
+            case 43 -> {
+                HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject().addProperty("leftAfterOneBroken", heldLeft);
+                server.execute(() -> ready(server, s, proto, null, false));
+            }
+            case 51 -> press(mc, true);
+            case 63 -> {
+                shot(mc, name + "_long");
+                press(mc, false);
+            }
+            case 66 -> server.execute(() -> heldLeft = placed(lv, s).size());
+            case 68 -> {
+                HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject().addProperty("longPress", heldLeft);
+                if (heldCells.size() < 2) heldStep = 91;
+                else {
+                    BlockPos taken = heldCells.stream().max(java.util.Comparator.comparingDouble(q -> q.distSqr(at))).orElseThrow();
+                    server.execute(() -> ready(server, s, proto, taken, true));
+                }
+            }
+            case 76 -> press(mc, true);
+            case 86 -> {
+                shot(mc, name + "_noroom");
+                press(mc, false);
+            }
+            case 88 -> server.execute(() -> heldLeft = placed(lv, s).size() * 100 + p.getMainHandItem().getCount());
+            case 90 -> {
+                JsonObject o = HELD_OUT.get(HELD_OUT.size() - 1).getAsJsonObject();
+                o.addProperty("noRoomCells", heldLeft / 100);
+                o.addProperty("noRoomItemsKept", heldLeft % 100);
+            }
+            case 91 -> server.execute(() -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                restore(lv, s);
+                sweep(lv);
+            });
+            case 93 -> {
+                heldStep = 0;
+                heldIndex++;
+                write("held.json", HELD_OUT);
+            }
+            default -> { }
+        }
+        return true;
+    }
+
+    /** Flies the player to where the direction photos are taken from, {@code turn} degrees round to the right. */
+    private static void camera(ServerPlayer p, ServerLevel lv, Scene s, BlockPos at, double back, double tall, double turn) {
+        fly(p);
+        double yaw = s.yaw() - turn, rad = Math.toRadians(yaw), y = at.getY() + (s.room() ? 0.5 : 1.5) + back * 0.12;
+        double pitch = Math.toDegrees(Math.atan2(y + 1.62 - (at.getY() + 0.5 + Math.min(tall, 17) * 0.35), back));
+        p.connection.teleport(at.getX() + 0.5 + Math.sin(rad) * back, y, at.getZ() + 0.5 - Math.cos(rad) * back, (float) yaw, (float) pitch);
     }
 
     private static void addShape(net.minecraft.world.phys.shapes.VoxelShape shape, BlockPos d, float[] box) {

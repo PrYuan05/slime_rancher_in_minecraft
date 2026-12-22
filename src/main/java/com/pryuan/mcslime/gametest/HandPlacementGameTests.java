@@ -197,6 +197,8 @@ final class HandPlacementGameTests {
                 if (p.getY() < c.getY() || !p.equals(c) && !parts.containsKey(p)) { helper.fail("the door looking " + look + " misses " + p.subtract(c)); return; }
             }
             if (parts.size() != 8) { helper.fail("a 3 x 3 door has 8 parts, got " + parts.size()); return; }
+            level.destroyBlock(c, false);
+            if (!found(level, c, part).isEmpty()) { helper.fail("a broken door leaves unseen solid parts"); return; }
             for (BlockPos cell : parts.keySet()) {
                 arena(level, c);
                 level.setBlock(cell, Blocks.GOLD_BLOCK.defaultBlockState(), 3);

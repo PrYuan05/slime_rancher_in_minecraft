@@ -8619,6 +8619,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
+        SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
     }
 
     /**
@@ -9202,6 +9203,48 @@ public final class StageCaptureHelper {
     }
 
     /** SR2's Hub and Terrarium Shadow doors (MCSLIME_SHOT_SETS=shadow_vaults): the gate, the vault from outside, its room. */
+    /** The map's own harmonizers, hives, plort doors, vault door, pipes and windmills (MCSLIME_SHOT_SETS=placement_check). */
+    private static void placementCheckShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        shadowVaultShots();
+        for (int k = 0; k < l1Names.length && shots.isEmpty(); k++) if (l1Names[k].endsWith("_close")) { shots.add(l1Shots[k]); names.add("pc_vault_door"); }
+        pipeRingShots();
+        shots.add(l1Shots[0]);
+        names.add("pc_pipes");
+        dreamSkylineShots();
+        shots.add(l1Shots[3]);
+        names.add("pc_windmills");
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.Map<String, int[]> spots = new java.util.LinkedHashMap<>();
+        for (var m : lay.mechs()) {
+            if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) spots.putIfAbsent("pc_harmonizer", new int[]{m.x(), m.y(), m.z()});
+            if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_DOOR) spots.putIfAbsent("pc_plort_door", new int[]{m.x(), m.y() + 1, m.z()});
+        }
+        for (var f : com.pryuan.mcslime.world.labyrinth.LabyrinthForage.get())
+            if (f.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthForage.Kind.HIVE) spots.putIfAbsent("pc_hive", new int[]{f.x(), f.y(), f.z()});
+        int[][] dirs = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+        for (var e : spots.entrySet()) {
+            int[] at = e.getValue(), best = dirs[0];
+            int far = -1;
+            for (int[] d : dirs) {   // from the side with the most room
+                int n = 0;
+                while (n < 6) {
+                    var a = sc.at(at[0] + d[0] * (n + 1), at[1] + 1, at[2] + d[1] * (n + 1));
+                    if (a != null && !a.passable()) break;
+                    n++;
+                }
+                if (n > far) { far = n; best = d; }
+            }
+            double b = Math.max(2, far - 0.5);
+            shots.add(lookAt(at[0] + 0.5 + best[0] * b, at[1] + 2.0, at[2] + 0.5 + best[1] * b, at[0] + 0.5, at[1] + 1.0, at[2] + 0.5));
+            names.add(e.getKey());
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void shadowVaultShots() {
         java.util.List<double[]> shots = new java.util.ArrayList<>();
         java.util.List<String> names = new java.util.ArrayList<>();
