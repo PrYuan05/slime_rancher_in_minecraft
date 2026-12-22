@@ -1,0 +1,11 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {"particle": "#side"},
+ "elements": [
+  {"from": [0, 0, 0], "to": [6.4, 16, 16], "faces": {"up": {"uv": [0, 0, 6.4, 16], "texture": "#end", "cullface": "up"}, "down": {"uv": [0, 0, 6.4, 16], "texture": "#end", "cullface": "down"}, "west": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "west"}, "south": {"uv": [0, 0, 6.4, 16], "texture": "#side"}}},
+  {"from": [6.4, 0, 0], "to": [16, 16, 10], "faces": {"up": {"uv": [6.4, 0, 16, 10], "texture": "#end", "cullface": "up"}, "down": {"uv": [6.4, 6, 16, 16], "texture": "#end", "cullface": "down"}}},
+  {"from": [4.598, 0, 7.793], "to": [17.598, 16, 13.793], "rotation": {"origin": [11.098, 8, 10.793], "axis": "y", "angle": 22.5}, "faces": {"south": {"uv": [0, 0, 13, 16], "texture": "#side"}}},
+  {"from": [4.598, 0.2, 7.793], "to": [17.598, 15.8, 13.793], "rotation": {"origin": [11.098, 8, 10.793], "axis": "y", "angle": 22.5}, "faces": {"up": {"uv": [0, 10, 13, 16], "texture": "#end"}, "down": {"uv": [0, 0, 13, 6], "texture": "#end"}}}
+ ]
+}

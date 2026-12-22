@@ -165,6 +165,22 @@
     "mcslime:labyrinth_planter",
     "mcslime:labyrinth_geyser_small",
     "mcslime:labyrinth_sky_copper_band_slab",
-    "mcslime:labyrinth_copper_gate"
+    "mcslime:labyrinth_copper_gate",
+    "mcslime:labyrinth_arch_lamp",
+    "mcslime:labyrinth_niche_lamp",
+    "mcslime:labyrinth_wall_lamp",
+    "mcslime:labyrinth_staff_lamp",
+    "mcslime:labyrinth_staff_lamp_single",
+    "mcslime:labyrinth_hanging_lamp",
+    "mcslime:labyrinth_ring_lamp",
+    "mcslime:labyrinth_ceiling_lamp",
+    "mcslime:labyrinth_lamp_chain",
+    "mcslime:labyrinth_sky_arch_corner",
+    "mcslime:labyrinth_sky_round_corner",
+    "mcslime:labyrinth_sky_copper_band_round_corner",
+    "mcslime:labyrinth_sky_copper_band_round_corner_slab",
+    "mcslime:labyrinth_sky_wide_round_corner",
+    "mcslime:labyrinth_sky_copper_band_wide_round_corner",
+    "mcslime:labyrinth_sky_copper_band_wide_round_corner_slab"
   ]
 }

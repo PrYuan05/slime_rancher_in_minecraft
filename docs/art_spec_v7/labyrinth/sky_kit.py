@@ -5,7 +5,7 @@ A thing is a list of El (a box: middle, half sizes, turn, material, the faces dr
 its lowest cell, its front to +z. Sizes are whole px (16 texels a block); only the places and turns are free. Every drawn face
 has its own spot in the atlas (tools/ssbrush_baker.py) and is painted once, unturned, with its light in it: the crystal lights
 the stone round it, which the game's light by the axes cannot do and which would differ between the 16 ways a lamp can face.
-So the models carry shade_direction_override up. The turned models (22.5, 45, 67.5 degrees) share the atlas.
+So the models carry shade_direction_override up. The turned models (22.5, 45, -22.5 degrees) share the atlas.
 """
 import json
 import math
@@ -83,6 +83,7 @@ class El:
         self.seams = (False, False)                            # its top, its foot: cut there, no light or dark row
         self.ends = None                                       # its ends show only as hairs between neighbours: lit like this side of it
         self.tile = None                                       # another block's texture, laid as on that block's own faces
+        self.deep = 0                                          # px at its back that only the turned models have: they fill a slanted wall's steps
 
     def pieces(self, most=32):
         """Itself, or if it stands higher than most px, cut across at multiples of 16 (a model reaches 16 px past its cell)."""
@@ -94,15 +95,16 @@ class El:
         for a, b, s in ((lo, at, (True, self.seams[1])), (at, hi, (self.seams[0], True))):
             f = [q for q in self.faces if not (q == 'up' and s[0]) and not (q == 'down' and s[1])]
             e = El((self.c[0], (a + b) / 2, self.c[2]), (2 * self.h[0], b - a, 2 * self.h[2]), self.m, self.mat, ' '.join(f), self.trim, self.tag)
-            e.seams = s
+            e.seams, e.deep = s, self.deep
             out += e.pieces(most)
         return out
 
-    def json(self, cell=(0, 0, 0), yaw=0.0, shift=0.0):
-        r = rot(y=yaw)
-        c = r @ (self.c + np.array([0, 0, shift]) - AX) + AX - 16.0 * np.array(cell)
+    def json(self, cell=(0, 0, 0), yaw=0.0, shift=0.0, less=0.0):
+        """less: px taken off its back."""
+        r, h = rot(y=yaw), self.h - np.array([0, 0, less / 2])
+        c = r @ (self.c + np.array([0, 0, shift + less / 2]) - AX) + AX - 16.0 * np.array(cell)
         turns = [num(v) for v in euler(r @ self.m)]
-        e = {'from': [num(v) for v in c - self.h], 'to': [num(v) for v in c + self.h]}
+        e = {'from': [num(v) for v in c - h], 'to': [num(v) for v in c + h]}
         axes = [(k, v) for k, v in zip('xyz', turns) if v]
         if axes:
             e['rotation'] = {'origin': [num(v) for v in c], **({'axis': axes[0][0], 'angle': axes[0][1]} if len(axes) == 1 else dict(zip('xyz', turns)))}
@@ -301,8 +303,8 @@ def tiled(e, f):
 
 
 def flicker(els, near=0.15, least=0.05):
-    """Pairs of faces that look the same way, lie within near px of one plane and cover each other by more than least px2: they
-    would flicker. [(element, face, element, face, px apart, px2)]."""
+    """Pairs of faces that look the same way, lie within near px of one plane and cover each other by more than least px2, or in one
+    plane by any sliver (CoplanarFacesTest): they would flicker. [(element, face, element, face, px apart, px2)]."""
     fs = []
     for i, e in enumerate(els):
         for f in e.faces:
@@ -329,15 +331,16 @@ def flicker(els, near=0.15, least=0.05):
     bad = []
     for x, (i, f, n, p) in enumerate(fs):
         for j, g, m, q in fs[x + 1:]:
-            if n @ m < 0.9999 or abs((q[0] - p[0]) @ n) >= near:
+            apart = abs((q[0] - p[0]) @ n)
+            if n @ m < 0.9999 or apart >= near:
                 continue
             u = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0])
             B = np.array([u, np.cross(n, u)])
             a, b = [B @ t for t in p], [B @ t for t in q]
             flip = lambda w: w if sum(s[0] * t[1] - s[1] * t[0] for s, t in zip(w, w[1:] + w[:1])) > 0 else w[::-1]
             area = cover(flip(a), flip(b))
-            if area > least:
-                bad.append((i, f, j, g, round(abs((q[0] - p[0]) @ n), 3), round(area, 2)))
+            if area > (least if apart > 0.011 else 1e-5):
+                bad.append((i, f, j, g, round(apart, 3), round(area, 4)))
     return bad
 
 
@@ -458,27 +461,55 @@ class Thing:
 
     # -------------------------------------------------------------------------------------------- models
 
-    def models(self, yaws=(0.0, 22.5, 45.0, 67.5), shifts=(0, 0, 0, 0)):
-        """{(yaw number, cell): model json}. Each element goes to the cell its middle is in, or the nearest that can hold it."""
+    def models(self, yaws=(0.0, 22.5, 45.0, -22.5), shifts=(0, 0, 0, 0)):
+        """{(yaw number, cell): model json}. Each element goes to the cell its middle is in, or the nearest that can hold it.
+        shifts: how far it stands out of its cell's back at each yaw, px. Unturned it goes without its elements' deep backs."""
         out = {}
         for i, (yaw, sh) in enumerate(zip(yaws, shifts)):
             cells = {k: [] for k in range(self.cells)}
             for n, e in enumerate(self.els):
-                at = int(math.floor(e.c[1] / 16)) - self.first
+                at, less = int(math.floor(e.c[1] / 16)) - self.first, 0 if yaw else e.deep
                 for k in sorted(cells, key=lambda q: abs(q - at)):
-                    j = e.json((0, k + self.first, 0), yaw, sh)
+                    j = e.json((0, k + self.first, 0), yaw, sh, less)
                     if all(-16 <= v <= 32 for v in j['from'] + j['to']):
                         break
                 else:
                     raise SystemExit(f'{self.name}: no cell holds element {n} {e.c} {e.h}')
-                j['faces'] = {f: {'uv': self.uv[(n, f)], 'texture': '#0'} for f in e.faces}
-                if 'north' in j['faces'] and 'rotation' not in j and j['from'][2] == 0:
+                j['faces'] = {f: {'uv': self.short(n, f, less), 'texture': '#0'} for f in e.faces}
+                if 'north' in j['faces'] and j.get('rotation', {'axis': 'z'}).get('axis') == 'z' and j['from'][2] <= 0:
                     j['faces']['north']['cullface'] = 'north'   # hidden by the wall it hangs on
                 cells[k].append(j)
             for k, els in cells.items():
                 tex = {'0': f'mcslime:block/{self.name}', 'particle': f'mcslime:block/{self.name}'}
                 out[(i, k)] = {'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if self.cut.any() else {}), 'textures': tex, 'elements': els}
         return out
+
+    def short(self, n, f, less):
+        """The uv of element n's face f with less px taken off its back."""
+        (a, b, c, d), u, v = self.uv[(n, f)], less / self.tw * 16, less / self.th * 16
+        return [num(x, 4) for x in {'west': (a + u, b, c, d), 'east': (a, b, c - u, d), 'up': (a, b + v, c, d), 'down': (a, b, c, d - v)}.get(f, (a, b, c, d))]
+
+    def item(self, size=15.0, turn=(12, 25, 0)):
+        """The whole thing in one model, made as small as an item: size px at its longest."""
+        p = np.concatenate([[e.c + e.m @ (e.h * np.array(s)) for s in np.ndindex(2, 2, 2) for s in [2 * np.array(s) - 1]] for e in self.els])
+        lo, hi = p.min(0), p.max(0)
+        k, mid, out = size / (hi - lo).max(), (lo + hi) / 2, []
+        for n, e in enumerate(self.els):
+            c, h = 8 + k * (e.c + np.array([0, 0, e.deep / 2]) - mid), k * (e.h - np.array([0, 0, e.deep / 2]))
+            turns = [num(v) for v in euler(e.m)]
+            j = {'from': [num(v, 4) for v in c - h], 'to': [num(v, 4) for v in c + h]}
+            if any(turns):
+                j['rotation'] = {'origin': [num(v, 4) for v in c], 'x': turns[0], 'y': turns[1], 'z': turns[2]}
+            if e.mat != 'wall':
+                j['shade_direction_override'] = 'up'
+            if e.mat in ('crystal', 'glow'):
+                j['light_emission'] = 15
+            j['faces'] = {f: {'uv': self.short(n, f, e.deep), 'texture': '#0'} for f in e.faces}
+            out.append(j)
+        show = lambda s, turn=(0, 0, 0), up=0: {'rotation': list(turn), 'translation': [0, up, 0], 'scale': [s, s, s]}
+        return {'parent': 'minecraft:block/block', 'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if self.cut.any() else {}),
+                'display': {'gui': show(1.0, turn), 'ground': show(0.6, up=3), 'fixed': show(1.0, (0, 180, 0)), 'thirdperson_righthand': show(0.6, (75, 45, 0), 2.5), 'firstperson_righthand': show(0.6, (0, 45, 0))},
+                'textures': {'0': f'mcslime:block/{self.name}', 'particle': f'mcslime:block/{self.name}'}, 'elements': out}
 
     def grid(self, cells, yaw=0.0, by=(0, 0, 0)):
         """{cell: model json} for a thing that stands in more than one column: moved by px, then turned round x = z = 8, each

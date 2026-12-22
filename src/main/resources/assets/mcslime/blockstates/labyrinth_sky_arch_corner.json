@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "turn=0": {"model": "mcslime:block/labyrinth_sky_arch_corner"},
+  "turn=1": {"model": "mcslime:block/labyrinth_sky_arch_corner_diagonal"},
+  "turn=2": {"model": "mcslime:block/labyrinth_sky_arch_corner", "y": 270},
+  "turn=3": {"model": "mcslime:block/labyrinth_sky_arch_corner_diagonal", "y": 270},
+  "turn=4": {"model": "mcslime:block/labyrinth_sky_arch_corner", "y": 180},
+  "turn=5": {"model": "mcslime:block/labyrinth_sky_arch_corner_diagonal", "y": 180},
+  "turn=6": {"model": "mcslime:block/labyrinth_sky_arch_corner", "y": 90},
+  "turn=7": {"model": "mcslime:block/labyrinth_sky_arch_corner_diagonal", "y": 90}
+ }
+}
