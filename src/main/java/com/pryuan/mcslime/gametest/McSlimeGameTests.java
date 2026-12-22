@@ -1253,6 +1253,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_pipes_blocked", FN_HAND_PLACED_PIPES_BLOCKED.key());
         register(event, env, emptyStructure, "hand_placed_door_and_windmill", FN_HAND_PLACED_DOOR_AND_WINDMILL.key());
         register(event, env, emptyStructure, "hand_placed_facing", FN_HAND_PLACED_FACING.key());
+        register(event, env, emptyStructure, "hand_placed_sundial_door", FN_HAND_PLACED_SUNDIAL_DOOR.key());
     }
 
     /**
@@ -3505,4 +3506,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_FACING =
             TEST_FUNCTIONS.register("hand_placed_facing", () -> HandPlacementGameTests::facing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_SUNDIAL_DOOR =
+            TEST_FUNCTIONS.register("hand_placed_sundial_door", () -> HandPlacementGameTests::sundialDoor);
 }

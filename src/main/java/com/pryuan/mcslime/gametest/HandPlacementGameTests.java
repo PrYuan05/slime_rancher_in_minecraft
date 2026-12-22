@@ -7,7 +7,9 @@ import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
 import com.pryuan.mcslime.block.ResourceNodeBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlock;
+import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -231,13 +233,13 @@ final class HandPlacementGameTests {
         helper.succeed();
     }
 
-    /** Harmonizers, hives (standing and hanging) and the sundial door follow the player; old saves and other nodes do not change. */
+    /** Harmonizers and hives (standing and hanging) follow the player; old saves and other nodes do not change. */
     static void facing(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 100, 0));
         List<Block> harmonizers = BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof HarmonizerBlock).toList();
         if (harmonizers.size() != 5) { helper.fail("expected 5 harmonizers, got " + harmonizers); return; }
-        Block hive = McSlimeBlocks.RESOURCE_NODE_HIVE.get(), sundial = McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
+        Block hive = McSlimeBlocks.RESOURCE_NODE_HIVE.get();
         for (Direction look : Direction.Plane.HORIZONTAL) {
             Direction front = look.getOpposite();
             for (Block h : harmonizers) {
@@ -280,15 +282,6 @@ final class HandPlacementGameTests {
             level.setBlock(c.above(), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
             level.setBlock(c, Blocks.AIR.defaultBlockState(), 3);
             if (use(helper, hive, c.below(), Direction.UP, look) || !level.getBlockState(c).isAir()) { helper.fail("a hive should need two free cells"); return; }
-
-            arena(level, c);
-            use(helper, sundial, c.below(), Direction.UP, look);
-            BlockState door = level.getBlockState(c);
-            if (!door.is(sundial) || door.getValue(ShadowSundialDoorBlock.AXIS) != look.getClockWise().getAxis()
-                    || !Block.isShapeFullBlock(door.getCollisionShape(level, c))) {
-                helper.fail("a sundial door placed looking " + look + ": " + door);
-                return;
-            }
         }
         // saved before they could turn: no facing in the data, and they stand as they did
         for (Block b : List.of(harmonizers.get(0), hive)) {
@@ -311,6 +304,97 @@ final class HandPlacementGameTests {
         }
         arena(level, c);
         helper.succeed();
+    }
+
+    /**
+     * A whole 5 x 6 vault door each way, or none without room. Plorts fed into any of its cells count for all; a full
+     * door opens in every cell, and only that door: the others, and one placed afterwards, stay shut.
+     */
+    static void sundialDoor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Block block = McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
+        Map<Direction, BlockPos> feet = new HashMap<>();
+        int y = 120;
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            BlockPos c = helper.absolutePos(new BlockPos(0, y, 0));
+            y += 15;
+            feet.put(look, c);
+            Direction.Axis across = look.getClockWise().getAxis();
+            arena(level, c);
+            boolean used = use(helper, block, c.below(), Direction.UP, look);
+            Map<BlockPos, BlockState> door = found(level, c, block);
+            HashSet<Integer> parts = new HashSet<>();
+            HashSet<String> ids = new HashSet<>();
+            for (var e : door.entrySet()) {
+                BlockState s = e.getValue();
+                BlockPos off = e.getKey().subtract(c);
+                int part = s.getValue(ShadowSundialDoorBlock.PART);
+                parts.add(part);
+                ids.add(((ShadowSundialDoorBlockEntity) level.getBlockEntity(e.getKey())).getDoorId());
+                if (s.getValue(ShadowSundialDoorBlock.AXIS) != across || s.getValue(ShadowSundialDoorBlock.STYLE) != ShadowSundialDoorBlock.Style.VAULT
+                        || part != (5 - off.getY()) * 5 + off.get(across) + 3 || part > 5 && s.getCollisionShape(level, e.getKey()).isEmpty()) {
+                    helper.fail("sundial door looking " + look + ", wrong cell at " + off + ": " + s);
+                    return;
+                }
+            }
+            if (!used || door.size() != 30 || parts.size() != 30 || ids.size() != 1) {
+                helper.fail("sundial door looking " + look + ": used " + used + ", " + door.size() + " cells, " + parts.size() + " parts, ids " + ids);
+                return;
+            }
+            for (BlockPos cell : door.keySet()) {
+                if (cell.equals(c)) continue;
+                arena(level, c);
+                level.setBlock(cell, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+                if (use(helper, block, c.below(), Direction.UP, look) || !found(level, c, block).isEmpty()) {
+                    helper.fail("a sundial door without room at " + cell.subtract(c) + " should not be placed");
+                    return;
+                }
+            }
+            arena(level, c);
+            use(helper, block, c.below(), Direction.UP, look);
+            // 2 plorts into the foot, and for the doors north and east 3 more into the cell beside it: 5 in all
+            feed(helper, c, 2);
+            if (look == Direction.NORTH || look == Direction.EAST) feed(helper, c.relative(across, 1), 3);
+            int want = look == Direction.NORTH || look == Direction.EAST ? 5 : 2;
+            for (BlockPos p : door.keySet()) {
+                int got = ((ShadowSundialDoorBlockEntity) level.getBlockEntity(p)).getDepositedCount();
+                if (got != want) { helper.fail("the door looking " + look + " counts " + got + " at " + p.subtract(c) + ", expected " + want); return; }
+            }
+        }
+        if (block.defaultBlockState().getValue(ShadowSundialDoorBlock.PART) != 0) { helper.fail("the map's plain door should still be the default"); return; }
+        BlockPos later = helper.absolutePos(new BlockPos(0, y, 0));
+        helper.runAfterDelay(12, () -> {
+            arena(level, later);
+            use(helper, block, later.below(), Direction.UP, Direction.NORTH);
+        });
+        helper.runAfterDelay(30, () -> {
+            for (var e : feet.entrySet()) {
+                boolean open = e.getKey() == Direction.NORTH || e.getKey() == Direction.EAST;
+                Map<BlockPos, BlockState> door = found(level, e.getValue(), block);
+                if (door.size() != 30 || door.entrySet().stream().anyMatch(d -> d.getValue().getValue(ShadowSundialDoorBlock.OPEN) != open
+                        || open && !d.getValue().getCollisionShape(level, d.getKey()).isEmpty())) {
+                    helper.fail("the whole door looking " + e.getKey() + " should be " + (open ? "open" : "shut") + ": " + door);
+                    return;
+                }
+                arena(level, e.getValue());
+            }
+            Map<BlockPos, BlockState> last = found(level, later, block);
+            if (last.size() != 30 || last.values().stream().anyMatch(s -> s.getValue(ShadowSundialDoorBlock.OPEN))) {
+                helper.fail("a door placed after another was opened should be whole and shut: " + last);
+                return;
+            }
+            arena(level, later);
+            helper.succeed();
+        });
+    }
+
+    /** Uses {@code count} Shadow plorts on the door cell at {@code at}. */
+    private static void feed(GameTestHelper helper, BlockPos at, int count) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack plorts = new ItemStack(McSlimeItems.SHADOW_PLORT.get(), count);
+        player.setItemInHand(InteractionHand.MAIN_HAND, plorts);
+        helper.getLevel().getBlockState(at).useItemOn(plorts, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false));
     }
 
     /** How far {@code shape} reaches from the cell's middle toward {@code d}. */
