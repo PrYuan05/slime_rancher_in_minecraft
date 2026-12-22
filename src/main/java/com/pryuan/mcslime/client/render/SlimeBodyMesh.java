@@ -919,7 +919,12 @@ public final class SlimeBodyMesh {
          */
         static VertexConsumer of(net.minecraft.client.renderer.rendertype.RenderType type, VertexConsumer vc, boolean worldCam, boolean outside) {
             boolean solid = !type.hasBlending();
-            return new Sink(vc, solid, worldCam, outside, worldCam && !solid && !debugSendAll && type.pipeline().isCull() ? 1 : 0);
+            return of(vc, solid, !solid && type.pipeline().isCull(), worldCam, outside);
+        }
+
+        /** solid 不透明層；gpuCull 顯示卡會丟背面的半透明層。 */
+        static Sink of(VertexConsumer vc, boolean solid, boolean gpuCull, boolean worldCam, boolean outside) {
+            return new Sink(vc, solid, worldCam, outside, worldCam && gpuCull && !debugSendAll ? 1 : 0);
         }
 
         /** part 是封閉的不透明零件；dir = 1 從外面看逆時針、-1 順時針。別的層（半透明、鏡頭在裡面）照樣全送。 */

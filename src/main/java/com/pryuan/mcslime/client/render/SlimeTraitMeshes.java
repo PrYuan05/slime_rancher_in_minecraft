@@ -3049,7 +3049,7 @@ public final class SlimeTraitMeshes {
             return nb;
         }
 
-        // 外殼本身很圓滑：每 0.625 × 0.5 px 算一次外殼的點和法線，中間用三次內插（差 < 0.002 px），凸出量再逐點加上去
+        // 外殼本身很圓滑：每 0.625 × 0.5 px 算一次外殼的點和法線，中間用三次內插（看得到的地方最多差 0.016 px ＝ 1/1000 格，在幾乎透明的最外圈），凸出量再逐點加上去
         private static final int CX = 5, CY = 4, MI = NX / CX + 1, MJ = NY / CY + 1;
         private static final int[] BX = new int[NX + 1], BY = new int[NY + 1];
         private static final float[] WX = new float[(NX + 1) * 4], WY = new float[(NY + 1) * 4];
