@@ -12,7 +12,24 @@
    "mod": [91, 117, 118],
    "sr2": [-1469.1, 90.2, -1157.1],
    "facing": "east（節點 fwd=[1,0,0]，朝 +x 推；實機待核對）",
-   "links_to": "HubMainPathDoors_A (90,116,99) / HubMainPathDoors_B (76,115,125)（待核對）"
+   "links_to": "塔 A 外部可開關柵欄門：HubMainPathDoors_A (90,116,99) / HubMainPathDoors_B (76,115,125)"
+  },
+  {
+   "kind": "toggleable_gate_door（塔 A 外部可開關直柵拱門，由按鈕啟動）",
+   "sr2_node": "HubMainPathDoors_A / labyrinthDoor_simple",
+   "struct": [45, 50, 11],
+   "mod": [90, 116, 99],
+   "facing": "north（fwd=[0.15,0,-0.99]）",
+   "location_note": "使用者確認：3_tower_a_door_pipe.jpg 的拱門銅柵欄位於塔 A 外部，且柵欄是可開關的，必須套用按鈕啟動的可開關門（非靜態牆／非水閘門）",
+   "links_to": "labySwitchSimple (91,117,118)"
+  },
+  {
+   "kind": "toggleable_gate_door（塔 A 外部可開關門 B，由按鈕啟動）",
+   "sr2_node": "HubMainPathDoors_B / labyrinthDoor_simple",
+   "struct": [31, 49, 37],
+   "mod": [76, 115, 125],
+   "facing": "east（fwd=[0.79,0,-0.61]）",
+   "links_to": "labySwitchSimple (91,117,118)（與 _A 同開關群組，實際配線待核對）"
   },
   {
    "kind": "map_node（地圖節點 MapHologram）",
@@ -21,22 +38,6 @@
    "mod": [94, 119, 110],
    "facing": "east",
    "links_to": "Sky Hub 地圖解鎖"
-  },
-  {
-   "kind": "door（主路徑門 A）",
-   "sr2_node": "HubMainPathDoors_A / labyrinthDoor_simple",
-   "struct": [45, 50, 11],
-   "mod": [90, 116, 99],
-   "facing": "north（fwd=[0.15,0,-0.99]）",
-   "links_to": "labySwitchSimple（待核對）"
-  },
-  {
-   "kind": "door（主路徑門 B）",
-   "sr2_node": "HubMainPathDoors_B / labyrinthDoor_simple",
-   "struct": [31, 49, 37],
-   "mod": [76, 115, 125],
-   "facing": "east（fwd=[0.79,0,-0.61]）",
-   "links_to": "labySwitchSimple（待核對）"
   }
  ],
  "shadow_plort_nodes": [
@@ -51,6 +52,7 @@
   {"kind": "polaricherry", "mod": [95.3, 95.2, 96.5]},
   {"kind": "polaricherry", "mod": [90.9, 149.1, 99.4]}
  ],
+ "water_fix_note": "使用者確認「下層沒有水」：已清除塔 A 下層 y=115 全部 700 格水方塊（牆下 434 格補實為 labyrinth_sky_smooth、開放地面 262 格改空氣露乾地板 y=114）並移除室內瀑布柱 69 格（y=114 4 格補實為 sky_smooth），避免水流重淹下層地板。SR2 Waterfall_Thin_Long 原始位置 mod (100..101, 114..133, 110..112) 已記錄，若後續要在塔外獨立小水槽重現可再補。",
  "overlaps_note": "獨立檢視版保留完整底座；實際放進世界時須扣除與已定案建築的重疊底座：prisma_garden=712（x=82..91,y=102..110,z=161..183）、strand_exit_courtyard=32,695（x=46..82,y=66..112,z=116..154）、tower_b=1,334（x=46..73,y=76..116,z=91..137）。",
- "pipes_note": "目前 SR2 Pipes 轉成 labyrinth_steel 實心柱體（8,250 格），若使用者想升級部分外牆直管為 PR #231 3D 圓水管（labyrinth_pipe_med/large）可再替換。"
+ "pipes_note": "目前 SR2 Pipes 轉成 labyrinth_steel 實心柱體（8,250 格），可評估改用 PR #231 3D 圓水管（labyrinth_pipe_med/large）。"
 }
