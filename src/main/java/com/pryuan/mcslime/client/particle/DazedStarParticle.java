@@ -28,6 +28,7 @@ public class DazedStarParticle extends SingleQuadParticle {
         this.lifetime = Integer.MAX_VALUE;
         this.xd = this.yd = this.zd = 0;
         this.quadSize = 0.0F;
+        this.roll = this.oRoll = (star - 1) * 0.26F;   // the picture is upright: one leans left, one stands, one leans right
         circle();
         this.xo = x;
         this.yo = y;
