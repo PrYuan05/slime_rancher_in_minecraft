@@ -1255,6 +1255,13 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        // beams take hold of a device beside them (user 2026-12-23)
+        register(event, env, emptyStructure, "radiant_beam_takes_hold", FN_RADIANT_BEAM_TAKES_HOLD.key());
+        register(event, env, emptyStructure, "radiant_beam_picks_one", FN_RADIANT_BEAM_PICKS_ONE.key());
+        register(event, env, emptyStructure, "radiant_beam_not_through_walls", FN_RADIANT_BEAM_NOT_THROUGH_WALLS.key());
+        register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
+        register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
+        register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -2280,7 +2287,7 @@ public final class McSlimeGameTests {
         }
         for (int i = 0; i < 6; i++) com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, src, srcDir, 5);
         if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) {
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(src);
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, src);
             for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
             helper.fail("the beam room must not open before the projectors are turned");
             return;
@@ -2304,8 +2311,8 @@ public final class McSlimeGameTests {
                 for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(d, ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 3, 3))
                     helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "every cell of the opened slab should let the player through");
             }
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos);
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos.above());
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos);
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos.above());
             for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
         });
     }
@@ -3534,7 +3541,7 @@ public final class McSlimeGameTests {
             helper.fail("between walls on both sides the diagonal beam should stop at the projector, it reached " + end.toShortString());
             return;
         }
-        com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcAbs);
+        com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcAbs);
         helper.succeed();
     }
 
@@ -3902,4 +3909,22 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_TAKES_HOLD =
+            TEST_FUNCTIONS.register("radiant_beam_takes_hold", () -> RadiantBeamGameTests::takesHold);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PICKS_ONE =
+            TEST_FUNCTIONS.register("radiant_beam_picks_one", () -> RadiantBeamGameTests::picksOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_NOT_THROUGH_WALLS =
+            TEST_FUNCTIONS.register("radiant_beam_not_through_walls", () -> RadiantBeamGameTests::notThroughWalls);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_NEVER_BACK =
+            TEST_FUNCTIONS.register("radiant_beam_never_back", () -> RadiantBeamGameTests::neverBack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_BY_LEVEL =
+            TEST_FUNCTIONS.register("radiant_beam_by_level", () -> RadiantBeamGameTests::byLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
+            TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
 }
