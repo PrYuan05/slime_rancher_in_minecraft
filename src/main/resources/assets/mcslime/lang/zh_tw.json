@@ -1982,5 +1982,7 @@
   "block.mcslime.labyrinth_copper_pendant_flower": "迷宮銅花環吊飾",
   "block.mcslime.labyrinth_copper_pendant_loop": "迷宮銅長環吊飾",
   "block.mcslime.labyrinth_floor_button": "迷宮地面圓按鈕",
-  "block.mcslime.labyrinth_floor_button_rune": "迷宮符號地面圓按鈕"
+  "block.mcslime.labyrinth_floor_button_rune": "迷宮符號地面圓按鈕",
+  "message.mcslime.labyrinth_map.replaced": "灰色迷宮換成新地圖了。舊迷宮裡的東西沒有刪除，備份在這個世界資料夾的 %s。已經解鎖的進度都還在。",
+  "message.mcslime.labyrinth_map.failed": "灰色迷宮有新地圖，但舊地圖沒辦法備份，所以沒有更換。在換好之前先不要進迷宮，不然新舊地圖會混在一起。請關掉遊戲和正在使用這個世界資料夾的程式，再重新打開這個世界。"
 }

@@ -89,6 +89,8 @@ public class McSlimeMod {
         NeoForge.EVENT_BUS.addListener(McSlimeMod::onCreateWorldSpawn);
         NeoForge.EVENT_BUS.addListener(McSlimeMod::logArchipelagoCheck);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.world.archipelago.SpawnPlateau::onServerStarted);
+        // worlds whose Grey Labyrinth was laid with an older map: set it aside and lay today's
+        com.pryuan.mcslime.world.labyrinth.LabyrinthMapUpdate.register(NeoForge.EVENT_BUS);
 
         // Synced Config (Cozy mode Tarr toggle, Radiant bag multiplier, market volatility — synced server -> client)
         modContainer.registerConfig(ModConfig.Type.SYNCED, McSlimeConfig.SPEC);

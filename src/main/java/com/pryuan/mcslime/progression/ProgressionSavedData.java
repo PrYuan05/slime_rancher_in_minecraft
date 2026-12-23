@@ -217,6 +217,14 @@ public class ProgressionSavedData extends SavedData {
         return complete;
     }
 
+    /** Forgets the pieces of a gate that are not among {@code parts}: its statues are others since its map changed. */
+    public void retainGateParts(String gateId, Set<String> parts) {
+        Set<String> current = gateId == null ? null : gateConditions.get(gateId.trim().toLowerCase(Locale.ROOT));
+        if (current != null && current.retainAll(parts)) {
+            setDirty();
+        }
+    }
+
     public Set<String> getGateParts(String gateId) {
         if (gateId == null) {
             return Set.of();
