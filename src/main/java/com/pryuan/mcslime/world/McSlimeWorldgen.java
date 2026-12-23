@@ -582,7 +582,8 @@ public final class McSlimeWorldgen {
     /**
      * Places one natural charged SR2 ResourceNodeBlock on solid non-fluid terrain, never within
      * {@link #NODE_SPACING} blocks of another node of any kind (the geyser, mineral and hive features used to land on
-     * the same spot, and each placed a pair two blocks apart, so nodes stood in clumps of three or four).
+     * the same spot, and each placed a pair two blocks apart, so nodes stood in clumps of three or four). A hive hangs
+     * from a tree's leaves where one stands close by (SR2's wild hives do), else it stands on the ground.
      */
     public record ResourceNodePatchFeature(Block block) implements Feature {
         /** No two wild nodes closer than this (blocks, horizontally). */
@@ -598,6 +599,14 @@ public final class McSlimeWorldgen {
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) return false;
             BlockState state = block.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true);
+            if (((com.pryuan.mcslime.block.ResourceNodeBlock) block).getKind() == com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.HIVE) {
+                BlockPos hang = hangingSpot(level, random, origin);
+                if (hang != null) {
+                    if (nodeNearby(level, hang)) return false;
+                    level.setBlock(hang, state.setValue(com.pryuan.mcslime.block.ResourceNodeBlock.HANGING, true), 2);
+                    return true;
+                }
+            }
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos pos = origin.above(dy);
                 BlockState below = level.getBlockState(pos.below());
@@ -609,6 +618,36 @@ public final class McSlimeWorldgen {
                 }
             }
             return false;
+        }
+
+        /** How far round the spot a hive looks for a tree, and how high over the ground it may hang (still in reach of a jump and the Vacpack). */
+        public static final int HANG_REACH = 6, HANG_HIGH = 10;
+
+        /**
+         * A random spot right under a tree's leaves near {@code origin} with room for the hive's two blocks and at least
+         * two open ones under it, or null where no tree stands close by.
+         */
+        private static BlockPos hangingSpot(WorldGenLevel level, RandomSource random, BlockPos origin) {
+            java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int dx = -HANG_REACH; dx <= HANG_REACH; dx++) {
+                for (int dz = -HANG_REACH; dz <= HANG_REACH; dz++) {
+                    int open = 0;
+                    for (int dy = 0; dy <= HANG_HIGH + 1; dy++) {
+                        q.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                        if (isReplaceableAir(level, q)) {
+                            open++;
+                            continue;
+                        }
+                        if (open >= 4 && level.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                            BlockPos p = q.below();
+                            if (com.pryuan.mcslime.block.ResourceNodeBlock.canHangAt(level, p) && !isOnLandmark(level, p)) spots.add(p);
+                        }
+                        open = 0;
+                    }
+                }
+            }
+            return spots.isEmpty() ? null : spots.get(random.nextInt(spots.size()));
         }
 
         /**
@@ -630,13 +669,13 @@ public final class McSlimeWorldgen {
             return true;
         }
 
-        /** True when another resource node stands within {@link #NODE_SPACING} blocks (and 4 up or down) of {@code pos}. */
+        /** True when another resource node stands within {@link #NODE_SPACING} blocks of {@code pos}, up to a hanging hive's height over or under it. */
         private static boolean nodeNearby(WorldGenLevel level, BlockPos pos) {
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int dx = -NODE_SPACING; dx <= NODE_SPACING; dx++) {
                 for (int dz = -NODE_SPACING; dz <= NODE_SPACING; dz++) {
                     if (dx * dx + dz * dz > NODE_SPACING * NODE_SPACING) continue;
-                    for (int dy = -4; dy <= 4; dy++) {
+                    for (int dy = -HANG_HIGH - 4; dy <= HANG_HIGH + 4; dy++) {
                         q.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
                         if (level.getBlockState(q).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock) return true;
                     }
