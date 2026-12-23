@@ -4,7 +4,7 @@ The raw shell (build_opts in tower_e_mechs.json) has SR2's walls, but the room i
 gold rings come out as loose blocks, ivy fills the doorway. The room is round, so everything in it is laid again from circles
 round one middle block, at SR2's own heights and radii at 70%:
 
-  1 shell     copper back to stone, no lone blocks, short light edges off
+  1 shell     copper back to stone, no lone blocks, each storey of the outside in one circle and one stone
   2 room      the round room with its ledge and dished ceiling, the two stone rings round the geyser, the door
   3 bands     SR2's copper trims, the windows' frames, the two gold rings on the ceiling
   4 fittings  round pillars, carved slime heads, lamps, copper pendants, pots, ivy, rocks, plants, the small tree on the ledge
@@ -42,21 +42,6 @@ solid = lambda p: G.get(p) in SOLID
 DISC = [(a, b) for a in range(-19, 20) for b in range(-19, 20)]
 
 
-def runs(cells):
-    """the cells of one height that touch, corners too"""
-    left = set(cells)
-    while left:
-        todo = [left.pop()]
-        run = set(todo)
-        while todo:
-            x, y, z = todo.pop()
-            near = {(x + a, y, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left
-            left -= near
-            run |= near
-            todo += near
-        yield run
-
-
 def corner(a, b):
     """the facing of a quarter round in a notch of a round's outline (LabyrinthRoundCornerBlock)"""
     return {(1, 0): 'north', (1, 1): 'east', (0, 1): 'south', (0, 0): 'west'}[int(a > 0), int(b > 0)]
@@ -64,13 +49,43 @@ def corner(a, b):
 
 # --- 1 shell ---
 
-def edges():
-    """The light worn edges are drawn as whole lines only: a short piece of one is a patch."""
-    for run in runs({p for p, v in G.items() if v == L + 'cream_brick'}):
-        if len(run) < 10:
-            for p in run:
-                G[p] = SMOOTH
-                log['odd edges'] += 1
+# SR2's outside from the bottom up, each storey one circle so that no block stands out of the wall by itself (SR2 at 70%:
+# 16.9 blocks, the skirt 17.9, the eaves 17.5; a step between two storeys is a whole block here, or it comes out ragged)
+WALL, WIDE = 17.6, 18.5
+STOREYS = [(44, 61, WALL, BRICK), (62, 86, WIDE, SMOOTH), (87, 112, WALL, BRICK), (113, 130, WALL, SMOOTH), (131, 137, WALL, BRICK), (138, 138, WALL, SMOOTH),
+           (139, 144, WIDE, SMOOTH)] + [(145 + n, 145 + n, r, SMOOTH) for n, r in enumerate((17.6, 16.8, 16.3, 15.7, 14.9, 14.0, 12.4, 10.5, 8.7, 6.0))]
+on_ledge = lambda p: p[2] < 56 and -48 < p[0] < -35 and 126 <= p[1] <= 131        # the small tree's
+
+
+def outline():
+    """Every storey of the outside in its circle and its one stone (a plain course under a copper trim); ivy outside moves with the wall."""
+    ivy = [p for p, v in G.items() if ':vine' in v and out(p) > 14]
+    for p in ivy:
+        del G[p]
+    for y0, y1, r, stone in STOREYS:
+        for y in range(y0, y1 + 1):
+            for a, b in DISC:
+                p = at(a, y, b)
+                if out(p) > r:
+                    if solid(p) and not on_ledge(p):
+                        del G[p]
+                        log['wall off'] += 1
+                elif out(p) > r - 1.6:
+                    log['wall on'] += not solid(p)
+                    G[p] = SMOOTH if y in (97, 112) else stone
+    for a, b in DISC:                               # the step before the door: SR2 stands two pots on it
+        p = at(a, 98, b)
+        turn = abs(np.degrees(np.arctan2(p[2] + .5 - AXIS[1], p[0] + .5 - AXIS[0]) - DOOR) % 360)
+        if WALL < out(p) <= WIDE + .4 and min(turn, 360 - turn) <= 24:
+            G[p] = PAVING
+            G[add(p, (0, -1, 0))] = SMOOTH
+    for p in ivy:
+        spots = [q for i in (-1, 0, 1) for j in (-1, 0, 1) for q in [add(p, (i, 0, j))] if G.get(q) is None and any(solid(add(q, (i, 0, j))) for i, j in FLAT)]
+        if spots:
+            q = min(spots, key=lambda q: (abs(q[0] - p[0]) + abs(q[2] - p[2]), q))
+            on = {SIDE[d] for d in FLAT if solid(add(q, (d[0], 0, d[1])))}
+            G[q] = 'minecraft:vine[' + ','.join(f'{w}={str(w in on).lower()}' for w in ('east', 'north', 'south', 'up', 'west')) + ']'
+            log['vines'] += 1
 
 
 # --- 2 room ---
@@ -270,12 +285,39 @@ def ivy(leaves):
                  if q[1] >= 99 and rad(q) <= ROOM and q not in G and any(solid(add(q, d)) for d in IVY_WAYS.values())]
         if spots:
             hung.setdefault(min(spots, key=lambda q: (sum(abs(q[k] - p[k]) for k in range(3)), q)), colour)
+    hangable = lambda q: q[1] >= 99 and rad(q) <= ROOM and q not in G and any(solid(add(q, d)) for d in IVY_WAYS.values())
+    for p in sorted(hung):                          # nothing shorter than three
+        if add(p, (0, 1, 0)) in hung:
+            continue
+        run = [p]
+        while add(run[-1], (0, -1, 0)) in hung:
+            run.append(add(run[-1], (0, -1, 0)))
+        for step in (-1, 1):
+            q = add(run[-1] if step < 0 else p, (0, step, 0))
+            while len(run) < 3 and hangable(q) and q not in hung:
+                hung[q] = hung[p]
+                run.append(q)
+                q = add(q, (0, step, 0))
     for _ in range(2):                              # no holes in a hanging
         for p in list(hung):
             q = add(p, (0, -2, 0))
             m = add(p, (0, -1, 0))
             if hung.get(q) == hung[p] and m not in hung and m not in G and any(solid(add(m, d)) for d in IVY_WAYS.values()):
                 hung[m] = hung[p]
+    left = set(hung)
+    while left:                                     # no lone tufts of it either
+        todo = [left.pop()]
+        piece = set(todo)
+        while todo:
+            p = todo.pop()
+            near = {q for i in (-1, 0, 1) for h in (-1, 0, 1) for j in (-1, 0, 1) for q in [add(p, (i, h, j))] if q in left and hung[q] == hung[p]}
+            left -= near
+            piece |= near
+            todo += near
+        if len(piece) < 3:
+            for p in piece:
+                del hung[p]
+                log['lone ivy off'] += 1
     for p, colour in hung.items():
         faces = {w: solid(add(p, d)) for w, d in IVY_WAYS.items()}
         tip = hung.get(add(p, (0, -1, 0))) != colour
@@ -318,7 +360,7 @@ def small_things():
         G[c] = f'{L}pot_{shape}[plant={plant}]'
         log['pots'] += 1
     for q in ROCKS:
-        c = kit.nearest(at70(*q), free)
+        c = kit.nearest(at70(*q), free, 4)
         if c:
             G[c] = L + 'violet_pebbles'
         log['rocks' if c else 'no place for a rock'] += 1
@@ -419,7 +461,7 @@ def main():
         elif not solid(p) and ':vine' not in v:
             del G[p]
     kit.clean_shell()
-    edges()
+    outline()
     room()
     ring(99, 103, True)
     ring(106, 108, False)
