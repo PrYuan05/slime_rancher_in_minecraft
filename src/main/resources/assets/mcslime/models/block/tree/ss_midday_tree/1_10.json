@@ -2,6 +2,11 @@
  "ambientocclusion": false,
  "textures": {"0": "mcslime:block/tree/ss_midday_tree_0", "particle": "mcslime:block/ss_mangrove_wood"},
  "elements": [
-  {"from": [-6.53, -14.735, 14.549], "to": [24.47, 16.265, 14.549], "rotation": {"origin": [8.97, 0.765, 14.549], "x": -159.644, "y": 32.027, "z": -154.829}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.55, 0.01786, 4.9375, 0.57143], "texture": "#0"}}}
+  {"from": [1.238, -3.918, 5.863], "to": [16.238, 11.082, 5.863], "rotation": {"origin": [8.738, 3.582, 5.863], "x": -159.213, "y": 33.143, "z": -153.276}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.28125, 14.05, 0.51562, 14.2375], "texture": "#0"}}},
+  {"from": [4.08, -11.025, 9.28], "to": [19.08, -3.025, 9.28], "rotation": {"origin": [11.58, -7.025, 9.28], "x": -159.213, "y": 33.143, "z": -153.276}, "shade_direction_override": "up", "faces": {"south": {"uv": [14.09375, 14.6, 14.32812, 14.7], "texture": "#0"}}},
+  {"from": [12.185, -13.994, 11.883], "to": [16.185, -9.994, 11.883], "rotation": {"origin": [14.185, -11.994, 11.883], "x": -159.213, "y": 33.143, "z": -153.276}, "shade_direction_override": "up", "faces": {"south": {"uv": [1.21875, 14.0375, 1.28125, 14.0875], "texture": "#0"}}},
+  {"from": [15.176, -12.487, 14.07], "to": [19.176, -8.487, 14.07], "rotation": {"origin": [17.176, -10.487, 14.07], "x": -159.213, "y": 33.143, "z": -153.276}, "shade_direction_override": "up", "faces": {"south": {"uv": [1.21875, 14.1125, 1.28125, 14.1625], "texture": "#0"}}},
+  {"from": [14.307, -13.46, 16.715], "to": [30.307, 17.54, 16.715], "rotation": {"origin": [22.307, 2.04, 16.715], "x": -159.213, "y": 33.143, "z": -153.276}, "shade_direction_override": "up", "faces": {"south": {"uv": [3.70312, 1.25, 3.95312, 1.6375], "texture": "#0"}}},
+  {"from": [-2.481, 10.894, 6.591], "to": [25.519, 25.894, 6.591], "rotation": {"origin": [11.519, 18.394, 6.591], "x": -158.528, "y": 34.595, "z": -153.345}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.40625, 14.0375, 9.84375, 14.225], "texture": "#0"}}}
  ]
 }

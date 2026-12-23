@@ -383,38 +383,105 @@ class Big(Tree):
         return self
 
 
-def one_big(job):
-    """A big tree (big.py): plates round it, solid wood inside, and what blocks the way between the two."""
-    kind, log, bark, name, first = job
-    lines, crown, _ = big.SHAPES[name]()
-    els, runs = big.plates(lines, curve, crown)
+def still(els, name):
+    """The plates of a big tree, moved a hair where two of them would flicker."""
     for turn in range(40):
         bad = close(els)
         if not bad:
-            break
+            return els
         for b in {max(b[0], b[2]) for b in bad}:
             if els[b].skin[8] == 4:
                 els[b].h = els[b].h - np.array([.1, .07, .1])
             else:
                 els[b].c = els[b].c - els[b].m[:, 2] * 0.17
-    if bad:
-        raise SystemExit(f'{kind} {name}: {len(bad)} faces flicker')
+    raise SystemExit(f'{name}: {len(bad)} faces flicker')
+
+
+def place(e):
+    """The cell a plate hangs on."""
+    return tuple(int(v) for v in np.floor((e.c - e.m[:, 2] * (0 if e.skin[8] == 4 else 0.5)) / 16))
+
+
+def fits(j):
+    return min(j['from'] + j['to']) >= -16 and max(j['from'] + j['to']) <= 32
+
+
+def home(e, cells):
+    """The cell among these that a plate can hang on: its own or the nearest; None if it reaches too far from all of them."""
+    c = place(e)
+    if c in cells and fits(e.json(c)):
+        return c
+    x, y, z = c
+    near = [q for q in ((x + i, y + j, z + k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)) if q in cells and fits(e.json(q))]
+    return min(near, key=lambda q: (math.dist(np.array(q) * 16. + 8, e.c), q), default=None)
+
+
+def halves(e):
+    """A plate cut across its longer side, each half with its part of the bark."""
+    bar = e.skin[8] == 4
+    k = 0 if e.h[0] >= e.h[1] and not bar else 1
+    size = 2 * e.h[k]
+    one, out = round(size / 2), []
+    a, b, lo, hi, flip, *rest = e.skin
+    for n, at in ((one, 0), (size - one, one)):
+        go = at + n / 2 - size / 2
+        full = 2 * e.h
+        full[k] = n
+        q = El(e.c + e.m[:, k] * go, tuple(full), e.m, 'stone', ' '.join(e.faces), tag=e.tag)
+        q.line, q.skin = e.line, e.skin
+        if bar:
+            q.side = e.side
+        if k:
+            up = go / rest[1] * (hi - lo)
+            q.skin = (a, b, lo + up, hi + up, flip, *rest)
+        else:
+            f, g = at / size, (at + n) / size
+            f, g = (1 - g, 1 - f) if flip else (f, g)
+            q.skin = (a + f * (b - a), a + g * (b - a), lo, hi, flip, *rest)
+        out.append(q)
+    return out
+
+
+def one_big(job):
+    """A big tree (big.py): plates round it, solid wood inside, and what blocks the way between the two."""
+    kind, log, bark, name, first = job
+    lines, crown, _ = big.SHAPES[name]()
+    els, runs = big.plates(lines, curve, crown)
+    els = still(els, name)
+    out = {}
+    for e in els:
+        c = place(e)
+        o = out.setdefault(c, [[], np.full(3, 16.), np.zeros(3)])
+        lo, hi = reach(e)
+        base = np.array(c) * 16.
+        o[1], o[2] = np.minimum(o[1], np.clip(lo - base, 0, 16)), np.maximum(o[2], np.clip(hi - base, 0, 16))
+    if name in big.BARK:                                            # other plates to look at, on the same cells
+        els, skins = big.plates(big.BARK[name](lines, curve), curve, crown, True)
+        els = still(els, name)
+        cells, todo, els = [], els[::-1], []
+        while todo:                                                 # what no cell can hold is cut in two
+            e = todo.pop()
+            c = home(e, out)
+            if c is None and 2 * max(e.h) >= 5:
+                todo += halves(e)
+            elif c is None:                                         # a scrap inside another limb or a block under the ground is not missed
+                if big.inside(e.c[None], skins, e.line)[0] > -2 and e.c[1] > -16:
+                    raise SystemExit(f'{kind} {name}: a plate finds no cell')
+            else:
+                els.append(e)
+                cells.append(c)
+    else:
+        cells = [place(e) for e in els]
     t = Big(f'{kind}_{first}', els)
     t.bark = bark
     t.bake()
     dressed(t, bark, first)
-    out, taken = {}, {}
-    for n, e in enumerate(t.els):
-        c = tuple(int(v) for v in np.floor((e.c - e.m[:, 2] * (0 if e.skin[8] == 4 else 0.5)) / 16))
+    for n, (e, c) in enumerate(zip(t.els, cells)):
         j = e.json(c)
-        if min(j['from'] + j['to']) < -16 or max(j['from'] + j['to']) > 32:
+        if not fits(j):
             raise SystemExit(f'{kind} {name}: element {n} does not fit its cell')
         j['faces'] = {f: {'uv': t.uv[(n, f)], 'texture': '#0'} for f in e.faces}
-        o = out.setdefault(c, [[], np.full(3, 16.), np.zeros(3)])
-        o[0].append(j)
-        lo, hi = reach(e)
-        base = np.array(c) * 16.
-        o[1], o[2] = np.minimum(o[1], np.clip(lo - base, 0, 16)), np.maximum(o[2], np.clip(hi - base, 0, 16))
+        out[c][0].append(j)
     pts = np.concatenate(runs)
     lo, hi = np.floor((pts[:, :3] - pts[:, 3:]).min(0) / 16).astype(int), np.ceil((pts[:, :3] + pts[:, 3:]).max(0) / 16).astype(int)
     lo[1] = max(lo[1], -4)
@@ -423,11 +490,17 @@ def one_big(job):
     deep = {tuple(map(int, c)): float(d) for c, d in zip(grid, far)}
     core = sorted(c for c, d in deep.items() if d < -14.5 and c not in out)
     fill = sorted(c for c, d in deep.items() if -14.5 <= d < -1 and c not in out)
+    if name in big.BARK:                                            # the solid wood must not look out of the other bark
+        ends = np.array([[(x + a, y + b, z + c) for a in (0, 1) for b in (0, 1) for c in (0, 1)] for x, y, z in core if y >= 0]).reshape(-1, 3) * 16.
+        out_ = big.inside(ends, skins).max()
+        print(f'{kind} {name}: solid wood ends {-out_:.1f} px under the bark, {sum(not o[0] for o in out.values())} cells without bark')
+        if out_ > -0.5:
+            raise SystemExit(f'{kind} {name}: solid wood shows')
     files = {f'textures/block/tree/{t.name}.png': t.rgba}
     maps = {'0': f'mcslime:block/tree/{t.name}', 'particle': f'mcslime:block/{log}'}
     cells = []
     for i, (c, (js, a, b)) in enumerate(sorted(out.items(), key=lambda q: (q[0][1], q[0]))):
-        files[f'models/block/tree/{kind}/{first}_{i}.json'] = {'ambientocclusion': False, 'textures': maps, 'elements': js}
+        files[f'models/block/tree/{kind}/{first}_{i}.json'] = {'ambientocclusion': False, 'textures': maps, 'elements': js} if js else {'textures': {'particle': maps['particle']}}
         a, b = np.floor(a).astype(int), np.ceil(b).astype(int)
         if deep.get(c, 9) < 0:
             a, b = np.zeros(3, int), np.full(3, 16)

@@ -69,6 +69,15 @@ class LabyrinthGatewayTest {
         }
     }
 
+    /** A world whose gate is only half generated goes on with the old template; among the generated files runData would delete it. */
+    @Test
+    void theOldGatesTemplatesAreKeptForOldWorlds() {
+        for (String old : List.of("ev_labyrinth_gate", "ss_labyrinth_rift")) {
+            assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/data/mcslime/structure/story", old + ".nbt")), old);
+            assertFalse(java.nio.file.Files.exists(java.nio.file.Path.of("src/generated/resources/data/mcslime/structure/story", old + ".nbt")), old);
+        }
+    }
+
     @Test
     void theBeamDoorAloneStandsBetweenTheReceiverAndTheArch() {
         for (Gate gate : GATES) {

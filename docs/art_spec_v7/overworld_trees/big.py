@@ -67,6 +67,23 @@ def midday(seed):
     return lines, crown, 'strand'
 
 
+def flared(lines, curve):
+    """midday()'s lines for the bark alone: each root starts on the trunk's side, runs down it and then bends out, so that the strands go
+    from the trunk into the root. The tree's wood, and what stands in the way, stay as midday() has them."""
+    trunk, roots = curve(np.array(lines[0], float)), lines[-5:]
+    foot = [(*p[:3], p[3] + 0.46 * max(0, 1 - max(0, p[1] - 3) / 4)) for p in trunk[::2].tolist()]     # a little wider where the roots leave it
+    out = [foot] + lines[1:-5]
+    for r in roots:
+        away = np.array([r[0][0], 0, r[0][2]]) / math.hypot(r[0][0], r[0][2])
+        top = []
+        for y, deep, wide in ((6.2, 1.15, 0.9), (4.4, 0.95, 1.1), (2.9, 0.65, 1.3)):
+            at = trunk[np.argmin(np.abs(trunk[:, 1] - y))]
+            p = at[:3] + away * (at[3] - deep)
+            top.append((p[0], y, p[2], wide))
+        out.append(top + r[1:])
+    return out
+
+
 def mangrove(seed):
     """A trunk that stands high on arching roots, with room to walk under it."""
     g = np.random.default_rng(100 + seed)
@@ -100,6 +117,8 @@ def mangrove(seed):
 SHAPES = {'great_1': great, 'midday_1': lambda: midday(0), 'midday_2': lambda: midday(1),
           'mangrove_1': lambda: mangrove(0), 'mangrove_2': lambda: mangrove(1), 'mangrove_3': lambda: mangrove(2)}
 
+BARK = {'midday_1': flared, 'midday_2': flared}                      # their bark follows other lines than their wood
+
 
 def inside(p, runs, skip=None):
     """How far p (in px) is outside the wood: less than 0 is inside."""
@@ -122,8 +141,8 @@ def hidden(p, crown):
     return any((((q - c[:3]) / np.maximum(0.5, np.array(c[3:]) - 1.4)) ** 2).sum(1).max() < 1 for c in crown)
 
 
-def plates(lines, curve, crown):
-    """[El], the lines' runs in px (for inside)."""
+def plates(lines, curve, crown, even=False):
+    """[El], the lines' runs in px (for inside). even: the next ring has as many plates as the last one where it can, so that their edges meet."""
     runs = []
     for p in lines:
         c = curve(np.array(p, float) * 16 + (8, 0, 8, 0))
@@ -150,6 +169,7 @@ def plates(lines, curve, crown):
             F.append((side, np.cross(d, side)))
         rib, turns = (0.10 if big > 30 else 0.0), (3 if big > 50 else 2)
         round_ = max(24, int(round(2 * math.pi * big / 4)) * 4)
+        last = 0
         for k in range(len(P) - 1):
             if max(P[k, 3], P[k + 1, 3]) <= THIN:
                 u, v = P[k, :3], P[k + 1, :3]
@@ -167,6 +187,8 @@ def plates(lines, curve, crown):
                     out.append(e)
                 continue
             n = max(6, math.ceil(2 * math.pi * max(P[k, 3], P[k + 1, 3]) / (PLATE * 16 * (1 if P[k, 3] > 26 else 0.72))))
+            n = last if even and n <= last <= n + 2 else n
+            last = n
             def corner(j, a):
                 r = P[j, 3] * (1 + rib * math.cos(turns * a + cut[j] / 95 + i)) / math.cos(math.pi / n) ** 0.5
                 return P[j, :3] + r * (F[j][0] * math.cos(a) + F[j][1] * math.sin(a))
@@ -192,7 +214,7 @@ def plates(lines, curve, crown):
                 if inside(corners, runs, i).max() < -5 or corners[:, 1].max() < -62 or hidden(corners, crown):
                     continue                                        # shut in another limb, under the ground, or deep in the leaves
                 wide = min(31, math.ceil(max(np.linalg.norm(B - A), np.linalg.norm(C - E)) + 1.4))
-                high = min(31, math.ceil(ln + 1.2))
+                high = min(31, math.ceil(ln + (3.2 if even else 1.2)))
                 e = El(mid - nrm * (0.22 * (k % 2)), (wide, high, 0), np.column_stack([x, up, nrm]), 'stone', 'south', tag='16')
                 e.line, e.skin = i, (a, b, cut[k], cut[k + 1], flip, round_, ln, rib * math.cos(turns * (a + b) / 2 + cut[k] / 95 + i), n)
                 out.append(e)

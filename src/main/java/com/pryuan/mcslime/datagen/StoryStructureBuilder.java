@@ -42,8 +42,8 @@ public final class StoryStructureBuilder implements DataProvider {
             "ev_rock_cavern",
             "ev_batty_lava_cave",
             "ev_waterfall_vault",
-            // _v2: worlds that already hold the old gate name its template (story/ev_labyrinth_gate, kept as it was in
-            // src/main/resources) in their chunks, so the bigger cave has a name of its own
+            // _v2: worlds that already hold an old gate name its template (story/ev_labyrinth_gate, story/ss_labyrinth_rift, kept as
+            // they were in src/main/resources, where runData does not clear them away) in their chunks, so the new ones have names of their own
             "ev_labyrinth_gate_v2",
             "ss_gordo_caves",
             "ss_labyrinth_rift_v2",
