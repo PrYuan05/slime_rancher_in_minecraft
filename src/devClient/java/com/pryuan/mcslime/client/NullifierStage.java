@@ -73,14 +73,23 @@ final class NullifierStage {
         if (t == 410) shot(mc, "nullifier_6_wall");
         if (t == 415) server.execute(() -> toWall(server, 3.0D));
         if (t == 430) server.execute(() -> use(server));
+        if (t == 432) server.execute(() -> {
+            ServerLevel lab = player(server).level();
+            int all = mechs(MechKind.UNSTABLE_WALL).size();
+            if (lab.getBlockState(placed).is(com.pryuan.mcslime.registry.McSlimeBlocks.NULLIFIER.get()) && openBlocks(lab) == all) return;
+            McSlimeMod.LOGGER.error("[NULLIFIER] STOPPED: {} stands at {}, {} of {} wall blocks open", lab.getBlockState(placed), placed.toShortString(), openBlocks(lab), all);
+            mc.execute(mc::stop);
+        });
         if (t == 434) shot(mc, "nullifier_7_opening");
         if (t == 440) server.execute(() -> toWall(server, 5.0D));
         if (t == 480) shot(mc, "nullifier_8_open");
         if (t == 485) { hud(mc, false); server.execute(() -> close(server)); }
         if (t == 505) shot(mc, "nullifier_9_placed");
-        if (t == 510) { hud(mc, true); server.execute(() -> { toWall(server, 5.0D); take(server); }); }
-        if (t == 545) shot(mc, "nullifier_10_closed_again");
-        if (t == 555) mc.stop();
+        if (t == 507) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); server.execute(() -> inTheGap(server)); }
+        if (t == 527) shot(mc, "nullifier_9b_in_the_gap");
+        if (t == 530) { mc.options.setCameraType(CameraType.FIRST_PERSON); hud(mc, true); server.execute(() -> { toWall(server, 5.0D); take(server); }); }
+        if (t == 565) shot(mc, "nullifier_10_closed_again");
+        if (t == 575) mc.stop();
     }
 
     private static void hud(Minecraft mc, boolean shown) { if (mc.gui.hud.isHidden() == shown) mc.gui.hud.toggle(); }
@@ -192,6 +201,13 @@ final class NullifierStage {
     private static void close(IntegratedServer server) {
         Vec3 at = Vec3.atCenterOf(placed);
         look(player(server), at.add(out.scale(2.2D)).add(0, 0.9D, 0), at);
+    }
+
+    /** On the floor where the wall stands when it is closed, looking on into the vault. */
+    private static void inTheGap(IntegratedServer server) {
+        List<Mech> cells = mechs(MechKind.UNSTABLE_WALL);
+        Vec3 eye = new Vec3(cells.stream().mapToInt(Mech::x).average().orElseThrow() + 0.5D, cells.stream().mapToInt(Mech::y).min().orElseThrow() + 1.62D, cells.stream().mapToInt(Mech::z).average().orElseThrow() + 0.5D);
+        look(player(server), eye, eye.subtract(out.scale(5.0D)));
     }
 
     private static void take(IntegratedServer server) {
