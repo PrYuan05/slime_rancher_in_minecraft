@@ -27,8 +27,17 @@ final class RadiantBeamStage {
 
     private static final BlockPos O = new BlockPos(0, 200, 0);
 
-    static void tick(Minecraft mc, IntegratedServer server, int t) {
+    private static int held, drawn, shotAt;
+
+    static void tick(Minecraft mc, IntegratedServer server, int now) {
+        int t = now - held;
+        // the game may tick several times before it draws: in the row of pictures the clock waits for a new one
+        if (t > 520 && t < 570) {
+            if (drawn == shotAt) { held++; return; }
+            shotAt = drawn;
+        }
         if (t == 40) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> drawn++);
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.fov().set(70);
             server.execute(() -> build(server));
@@ -52,12 +61,12 @@ final class RadiantBeamStage {
         if (t == 389) time(server, 18000);
         view(mc, server, t, 410, "radiant_beam_11_night", 3.0, 3.6, 6.0, 9.0, 1.4, 0.5);
         view(mc, server, t, 430, "radiant_beam_12_night_open", 10.0, 9.0, 8.0, 26.0, 1.0, -8.0);
-        // from inside the beam, looking along it: a hand's breadth off its line, and exactly on it (where it has no side to show)
+        // from inside the beam, looking along it: a hand's breadth off its line, and exactly on it
         if (t == 445) time(server, 6000);
-        view(mc, server, t, 450, "radiant_beam_13_in_it_near", 6.0, 1.6, -7.4, 30.0, 1.5, -7.5);
-        view(mc, server, t, 470, "radiant_beam_14_in_it_exactly", 6.0, 1.5, -7.5, 30.0, 1.5, -7.5);
-        view(mc, server, t, 490, "radiant_beam_15_behind_lamp", -3.5, 2.6, -7.5, 30.0, 1.5, -7.5);
-        // a slow walk past it, a picture every tick: what flickers shows from one to the next
+        view(mc, server, t, 450, "radiant_beam_13_in_it_near", 6.0, 2.6, -7.4, 30.0, 2.5, -7.5);
+        view(mc, server, t, 470, "radiant_beam_14_in_it_exactly", 6.0, 2.5, -7.5, 30.0, 2.5, -7.5);
+        view(mc, server, t, 490, "radiant_beam_15_behind_lamp", -3.5, 3.6, -7.5, 30.0, 2.5, -7.5);
+        // a slow walk past it, a picture every time the game draws: what flickers shows from one to the next
         if (t >= 510 && t < 570) server.execute(() -> look(server, 3.0D + (t - 510) * 0.04D, 3.0, 5.0, 9.0D + (t - 510) * 0.04D, 1.5, 1.0));
         if (t >= 520 && t < 570) shot(mc, "radiant_beam_seq_" + (t - 500));
         if (t == 575) mc.stop();

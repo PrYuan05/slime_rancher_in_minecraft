@@ -35,6 +35,8 @@ public final class RadiantBeamRenderer {
     private static final float TILE = 8.0F, FLOW = 3.0F;
     /** The last blocks of a beam in the open, over which it fades out. */
     static final double FADE_BLOCKS = 8.0D;
+    /** The first blocks of a beam, over which it opens from the size of the lens it comes out of, and that size. */
+    static final double OPENING_BLOCKS = 0.6D, OPENING = 0.4D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
 
     private RadiantBeamRenderer() {}
@@ -71,17 +73,24 @@ public final class RadiantBeamRenderer {
         return 0.42D - (t - 0.5D) * 0.16D;
     }
 
+    /** How long a beam {@code length} long takes to open, as a part of its way. */
+    static double openBy(double length) { return Math.min(OPENING_BLOCKS / length, 0.1D); }
+
+    /** What is open of its width {@code t} of its way along. */
+    static double open(double t, double length) { return Math.min(1.0D, OPENING + (1.0D - OPENING) * t / openBy(length)); }
+
     /** Where a beam {@code length} long starts to fade, as a part of its way; 1 if it does not. */
     static double fadeFrom(End end, double length) {
         return end == End.AIR ? Math.max(0.5D, 1.0D - FADE_BLOCKS / length) : 1.0D;
     }
 
-    /** The parts a beam is drawn in: evenly long, with one more cut where the fading starts. */
+    /** The parts a beam is drawn in: evenly long, with one more cut where it is open and one where the fading starts. */
     static double[] cuts(End end, double length) {
         int n = end == End.LINK ? LINK_PARTS : OPEN_PARTS;
-        double fade = fadeFrom(end, length);
+        double open = openBy(length), fade = fadeFrom(end, length);
         java.util.TreeSet<Double> cuts = new java.util.TreeSet<>();
         for (int i = 0; i <= n; i++) if (Math.abs(i / (double) n - fade) > 1.0E-3D) cuts.add(i / (double) n);
+        cuts.add(open);
         cuts.add(fade);
         return cuts.stream().mapToDouble(Double::doubleValue).toArray();
     }
@@ -100,7 +109,7 @@ public final class RadiantBeamRenderer {
         if (from.add(along.scale(nearest)).lengthSqr() > FAR * FAR) return;
         // square to the beam and to the look at it: the same all along a straight line
         Vec3 side = along.cross(from.scale(-1.0D));
-        if (side.lengthSqr() < 1.0E-8D) return;   // looking exactly along it
+        if (side.lengthSqr() < 1.0E-8D) side = along.cross(Math.abs(along.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0));   // the eye is exactly on its line: any side will do
         side = side.normalize();
         double fade = fadeFrom(seg.end(), length);
         double[] cuts = cuts(seg.end(), length);
@@ -111,7 +120,7 @@ public final class RadiantBeamRenderer {
             float v0 = (float) ((t0 * length - flow) / TILE), v1 = (float) ((t1 * length - flow) / TILE);
             float a0 = shown * (t0 <= fade ? 1.0F : (float) ((1.0D - t0) / (1.0D - fade))), a1 = shown * (t1 <= fade ? 1.0F : (float) ((1.0D - t1) / (1.0D - fade)));
             Vec3 p = from.add(along.scale(t0 * length)), q = from.add(along.scale(t1 * length));
-            Vec3 w0 = side.scale(width(seg.end(), t0) / 2.0D), w1 = side.scale(width(seg.end(), t1) / 2.0D);
+            Vec3 w0 = side.scale(width(seg.end(), t0) * open(t0, length) / 2.0D), w1 = side.scale(width(seg.end(), t1) * open(t1, length) / 2.0D);
             // counter-clockwise as the camera sees it; the beam's other side can never be seen
             vertex(vc, pose, p.subtract(w0), u0, v0, a0);
             vertex(vc, pose, p.add(w0), u1, v0, a0);

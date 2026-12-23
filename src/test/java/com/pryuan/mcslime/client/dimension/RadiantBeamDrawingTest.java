@@ -49,13 +49,23 @@ class RadiantBeamDrawingTest {
     }
 
     @Test
+    void aBeamOpensFromTheLensItComesOutOf() {
+        for (double length : new double[]{1, 7.3, 48}) {
+            assertEquals(RadiantBeamRenderer.OPENING, RadiantBeamRenderer.open(0, length), 1e-9);
+            assertEquals(1.0D, RadiantBeamRenderer.open(RadiantBeamRenderer.openBy(length), length), 1e-9);
+            assertEquals(1.0D, RadiantBeamRenderer.open(1, length), 1e-9);
+        }
+        assertEquals(RadiantBeamRenderer.OPENING_BLOCKS, RadiantBeamRenderer.openBy(48) * 48, 1e-9);
+    }
+
+    @Test
     void fewerVerticesThanTheOldNinetySix() {
         for (End end : End.values()) for (double length : new double[]{1, 7.3, 16, 24, 48}) {
             double[] cuts = RadiantBeamRenderer.cuts(end, length);
             assertEquals(0.0D, cuts[0]);
             assertEquals(1.0D, cuts[cuts.length - 1]);
             int vertices = (cuts.length - 1) * 4 + (end.isWall() ? 4 : 0);
-            assertTrue(vertices <= 52, end + " " + length + ": " + vertices);
+            assertTrue(vertices <= 56, end + " " + length + ": " + vertices);
             for (int i = 0; i + 1 < cuts.length; i++) {
                 int strip = RadiantBeamRenderer.strip(end, (cuts[i] + cuts[i + 1]) / 2);
                 assertTrue(end == End.LINK ? strip >= 0 && strip < 4 : strip >= 4 && strip < 16, end + " strip " + strip);
