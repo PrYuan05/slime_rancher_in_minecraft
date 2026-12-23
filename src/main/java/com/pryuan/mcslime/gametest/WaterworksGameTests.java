@@ -155,12 +155,13 @@ final class WaterworksGameTests {
         Identifier id = Identifier.tryParse(name);
         if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) return "no block " + name;
         Block block = BuiltInRegistries.BLOCK.getValue(id);
+        List<String> unknown = new ArrayList<>();
         for (String one : props.split(",")) {
             if (one.isBlank()) continue;
             String[] kv = one.split("=", 2);
             Property<?> p = block.getStateDefinition().getProperty(kv[0].trim());
-            if (p == null || kv.length < 2 || p.getValue(kv[1].trim()).isEmpty()) return name + " has no " + one;
+            if (p == null || kv.length < 2 || p.getValue(kv[1].trim()).isEmpty()) unknown.add(one);
         }
-        return null;
+        return unknown.isEmpty() ? null : name + " has no " + String.join(", ", unknown);
     }
 }
