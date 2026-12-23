@@ -175,12 +175,13 @@ final class NullifierStage {
                 .filter(s -> s.getBlock() instanceof UnstableWallBlock && s.getValue(UnstableWallBlock.OPEN)).count();
     }
 
-    /** As a right click would, on the wall's lowest block at one side: the Nullifier stands before it, out of the way. */
+    /** As a right click would, on the lowest block at one side of the wall's outer layer (it is two thick): the Nullifier stands before it, out of the way. */
     private static void use(IntegratedServer server) {
         ServerPlayer p = player(server);
         ServerLevel lab = p.level();
         Direction face = Direction.getApproximateNearest(out);
-        Mech c = mechs(MechKind.UNSTABLE_WALL).stream().min(java.util.Comparator.comparingInt((Mech m) -> m.y()).thenComparingInt(m -> m.x() + m.z())).orElseThrow();
+        Mech c = mechs(MechKind.UNSTABLE_WALL).stream().filter(m -> lab.getBlockState(new BlockPos(m.x(), m.y(), m.z()).relative(face)).isAir())
+                .min(java.util.Comparator.comparingInt((Mech m) -> m.y()).thenComparingInt(m -> m.x() + m.z())).orElseThrow();
         BlockPos at = new BlockPos(c.x(), c.y(), c.z());
         placed = at.relative(face);
         ItemStack held = p.getMainHandItem();
@@ -195,7 +196,7 @@ final class NullifierStage {
 
     private static void take(IntegratedServer server) {
         ServerLevel lab = player(server).level();
-        lab.destroyBlock(placed, true);
+        if (lab.getBlockState(placed).is(com.pryuan.mcslime.registry.McSlimeBlocks.NULLIFIER.get())) lab.destroyBlock(placed, true);
         McSlimeMod.LOGGER.info("[NULLIFIER] taken away: {} wall blocks open", openBlocks(lab));
     }
 
