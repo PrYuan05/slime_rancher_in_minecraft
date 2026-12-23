@@ -153,7 +153,7 @@ def tones(P, L, N, tags):
     r, a = polar(P)
     near = np.min([np.where(np.cos(np.radians(a - g)) > 0, r * np.abs(np.sin(np.radians(a - g))), 99) for g in GAPS], axis=0) - 0.5
     ends = np.abs(N[..., 0] * (P[..., 0] - 8) + N[..., 2] * (P[..., 2] - 8)) < 0.7 * r      # faces that look along the ring
-    joint = (np.abs(N[..., 1]) < 0.5) & ends & (((tags == 'stone') & (near > 1.2)) | (tags == 'ring') | (tags == 'cap') | (tags == 'collar'))
+    joint = (np.abs(N[..., 1]) < 0.5) & ends & (((tags == 'stone') & (near > 1.2) & (P[..., 1] > TOP - 1)) | (tags == 'ring') | (tags == 'cap') | (tags == 'collar'))
     level, front = (N[..., 1] > 0.9) | joint, (N[..., 1] < 0.6) & ~joint
     out = 0.7 - 0.45 * N[..., 2] + np.where(joint, 1.5, 0) + np.where((tags == 'band') | (tags == 'collar'), 0.35 * np.abs(N[..., 0]), 0.0)
     edge = np.minimum(np.minimum(near, r - IN + 0.4), OUT + 0.4 - r)
