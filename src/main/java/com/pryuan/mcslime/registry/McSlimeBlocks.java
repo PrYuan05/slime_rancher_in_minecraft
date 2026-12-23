@@ -1300,6 +1300,17 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.EmberRedVineBlock(p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberStalactiteBlock> EMBER_STALACTITE = BLOCKS.registerBlock("ember_stalactite",
             p -> new com.pryuan.mcslime.block.EmberStalactiteBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    // 星光海岸迷宮入口（SR2 zoneStrandLabyrinthGate 的 70%）：大白拱的圓邊、鐘形大菇叢、平頂大菇、傘樹、粗根
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandArchBlock> STRAND_ARCH = BLOCKS.registerBlock("strand_arch",
+            p -> new com.pryuan.mcslime.block.StrandArchBlock(p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_BELL_SHROOMS = BLOCKS.registerBlock("strand_bell_shrooms",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.BELL, p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.FUNGUS).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_SHELF_SHROOM = BLOCKS.registerBlock("strand_shelf_shroom",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.SHELF, p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.FUNGUS).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_TREE = BLOCKS.registerBlock("strand_tree",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.TREE, p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_ROOTS = BLOCKS.registerBlock("strand_roots",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.ROOTS, p.mapColor(MapColor.COLOR_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
 
     private McSlimeBlocks() {}
 }

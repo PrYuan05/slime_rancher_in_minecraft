@@ -216,6 +216,11 @@
     "mcslime:labyrinth_floating_stone",
     "mcslime:ember_dead_tree",
     "mcslime:ember_red_vine",
-    "mcslime:ember_stalactite"
+    "mcslime:ember_stalactite",
+    "mcslime:strand_arch",
+    "mcslime:strand_bell_shrooms",
+    "mcslime:strand_shelf_shroom",
+    "mcslime:strand_tree",
+    "mcslime:strand_roots"
   ]
 }

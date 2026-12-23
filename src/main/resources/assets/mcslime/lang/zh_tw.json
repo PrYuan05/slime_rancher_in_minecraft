@@ -1988,5 +1988,10 @@
   "block.mcslime.labyrinth_floating_stone": "迷宮浮空石",
   "block.mcslime.ember_dead_tree": "焦黑枯樹",
   "block.mcslime.ember_red_vine": "餘燼粗紅藤",
-  "block.mcslime.ember_stalactite": "餘燼鐘乳石"
+  "block.mcslime.ember_stalactite": "餘燼鐘乳石",
+  "block.mcslime.strand_arch": "星光大白拱",
+  "block.mcslime.strand_bell_shrooms": "星光鐘形大菇",
+  "block.mcslime.strand_shelf_shroom": "星光平頂大菇",
+  "block.mcslime.strand_tree": "星光傘樹樹幹",
+  "block.mcslime.strand_roots": "星光垂根"
 }

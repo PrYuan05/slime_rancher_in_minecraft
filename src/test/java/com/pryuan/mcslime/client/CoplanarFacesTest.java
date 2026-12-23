@@ -86,7 +86,10 @@ public class CoplanarFacesTest {
             "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
             // Ember Valley's labyrinth entrance 2026-12-23: the round arch, the floating stone, the dead tree, the stalactite
             "block/labyrinth_lilac_arch", "block/labyrinth_wine_ring/", "block/labyrinth_floating_stone", "block/ember_dead_tree", "block/ember_stalactite", "block/ember_red_vine",
-            "item/labyrinth_floating_stone", "item/ember_dead_tree", "item/ember_stalactite"
+            "item/labyrinth_floating_stone", "item/ember_dead_tree", "item/ember_stalactite",
+            // Starlight Strand's labyrinth entrance 2026-12-23: the pale arches' round edge, the mushrooms, the tree, the roots
+            "block/strand_arch/", "block/strand_bell_shrooms/", "block/strand_shelf_shroom/", "block/strand_tree/", "block/strand_roots/",
+            "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots"
             // next area: one string per line here
     );
 

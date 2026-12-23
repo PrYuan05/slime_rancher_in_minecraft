@@ -46,6 +46,8 @@ public final class RainbowArch {
      * +d), a capping lintel over both.</li>
      * <li>{@link #EMBER_WIDE}, the same frame at 70 % of SR2's size (12 x 14), for the way in from Ember Valley: opening
      * 9 x 11, 13 wide and 14 high over all.</li>
+     * <li>{@link #STRAND_WIDE}, the Strand's at 70 % of SR2's size (13 x 14), for the way in from Starlight Strand: opening
+     * 7 x 11, round at head and foot, 11 wide between its lintel's ends 15.</li>
      * </ul>
      * Fields: the opening's half width and height, the inner jamb's {@code a} (the opening's edge plus one), the outer
      * frame's {@code a}, the lintel's rows, its overhang past the outer frame, and whether the frame steps back.
@@ -53,7 +55,8 @@ public final class RainbowArch {
     public enum Style {
         STRAND(2, 8, 3, 3, 3, 1, false),
         EMBER(3, 9, 4, 5, 2, 0, true),
-        EMBER_WIDE(4, 11, 5, 6, 2, 0, true);
+        EMBER_WIDE(4, 11, 5, 6, 2, 0, true),
+        STRAND_WIDE(3, 11, 4, 5, 2, 2, false);
 
         public final int halfOpen, openH, jambA, outerA, lintelRows, overhang, lintelH, topH, span, plinthA;
         public final boolean stepped;
@@ -75,6 +78,7 @@ public final class RainbowArch {
         /** The opening's half width at height {@code h}: one less on the foot and top rows (the cut corners), -1 outside. */
         public int halfWidth(int h) {
             if (h < 1 || h > openH) return -1;
+            if (this == STRAND_WIDE) return h == openH ? 1 : h == openH - 1 || h == 1 ? 2 : halfOpen;
             return h == 1 || h == openH ? halfOpen - 1 : halfOpen;
         }
 

@@ -12534,15 +12534,22 @@ public final class StageCaptureHelper {
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
     private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "hole_open", "shaft_down",
-            /* SR2's way down: the pit's floor, the ramp to the higher cave, the beam hall, the slabs, onto the pads, the landing */
-            "pit_floor", "ramp_high_cave", "beam_hall", "slabs_gate",
-            /* 2026-12-20: the hall's daises from above, the gate straight ahead, the white crack left in the wall */
-            "hall_daises", "gate_front", "white_crack", "on_pad", "lab_landing"};
+            /* SR2's way down: the pit's floor, the sandy cave, the beam hall, the slabs, onto the pads, the landing */
+            "pit_floor", "sand_cave", "beam_hall", "slabs_gate",
+            /* 2026-12-20: the hall back from its door, the gate straight ahead, the white crack left in the wall */
+            "hall_back", "gate_front", "white_crack", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
         if (ss != null) return ss.riftWorld(tx, tz);
         return m3Rift(tx, tz, seed);
+    }
+
+    /** Looks from one of StrandGate's cells (u, y, z) at another. */
+    private static void ssfAim(IntegratedServer server, double u, double y, double z, double u1, double y1, double z1, long seed) {
+        double fy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y - 56;
+        double[] cam = ssfWorld(15.5 - u, z + 0.5, seed), p = ssfWorld(15.5 - u1, z1 + 0.5, seed);
+        rfrAim(server, cam[0], fy + y, cam[1], p[0], fy + y1, p[1]);
     }
 
     private static boolean ssfGrabbed;
@@ -12600,45 +12607,39 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(16, 19.6, seed), p = ssfWorld(16, 20.6, seed);
                     rfrAim(server, cam[0], fy + 4, cam[1], p[0], fy - 30, p[1]);
                 }
-                case 5 -> {   // the pit's floor: the pool under the shaft, the lamp post, the pods
-                    // (the template reaches SS_RIFT_DEPTH (36) under the garden: a template y Y stands at fy + Y - 36)
-                    double[] cam = ssfWorld(12.5, 17.5, seed), p = ssfWorld(24, 24, seed);   // 12-20: in the de-noised cave's air
-                    rfrAim(server, cam[0], fy - 23, cam[1], p[0], fy - 27, p[1]);
+                // the way to the gate, StrandGate's own cells: (u past the hole, y, z)
+                case 5 -> {   // the pit: the pool under the shaft, the great mushrooms and trees
+                    ssfAim(server, -14, 12.7, 38, 8, 20, 22, seed);
                 }
-                case 6 -> {   // up the ramp into the higher cave
+                case 6 -> {   // the sandy cave: the round arches on to the hall
                     server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                             .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
-                    double[] cam = ssfWorld(22.5, 26.5, seed), p = ssfWorld(36, 27, seed);
-                    rfrAim(server, cam[0], fy - 22, cam[1], p[0], fy - 19, p[1]);
+                    ssfAim(server, 36, 20.7, 44, 62, 21, 43, seed);
                 }
-                case 7 -> {   // the beam hall, the door open
-                    double[] cam = ssfWorld(54.5, 30.5, seed), p = ssfWorld(74.5, 26.5, seed);
-                    rfrAim(server, cam[0], fy - 16.5, cam[1], p[0], fy - 18.5, p[1]);
+                case 7 -> {   // the beam hall, the round door open
+                    ssfAim(server, 79, 21.7, 41, 115, 25, 40, seed);
                 }
-                case 8 -> {   // past the door: the fallen slabs over the deep pit, the gate beyond
-                    double[] cam = ssfWorld(80.5, 25.5, seed), p = ssfWorld(109.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 13, p[1]);
+                case 8 -> {   // past the door: the slabs over the void under the great pale arches
+                    ssfAim(server, 137, 21.7, 57, 165, 25, 58, seed);
                 }
-                case 9 -> {   // the beam hall's daises from above its way in
-                    double[] cam = ssfWorld(57.5, 36.5, seed), p = ssfWorld(63.5, 27.5, seed);
-                    rfrAim(server, cam[0], fy - 14, cam[1], p[0], fy - 20, p[1]);
+                case 9 -> {   // the beam hall back from the door
+                    ssfAim(server, 104, 24, 44, 80, 26, 36, seed);
                 }
-                case 10 -> {   // the last slabs, straight on into the arch
-                    double[] cam = ssfWorld(96.5, 10.5, seed), p = ssfWorld(109.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 11, cam[1], p[0], fy - 12, p[1]);
+                case 10 -> {   // the last slabs, straight on into the gate
+                    ssfAim(server, 179, 22.7, 58, 193, 27, 58, seed);
                 }
                 case 11 -> {   // back up in the garden: the white crack still in the wall, shut, after the burst
                     double[] cam = ssfWorld(16, 13, seed), p = ssfWorld(16, 22, seed);
                     rfrAim(server, cam[0], fy + 12, cam[1], p[0], fy + 13, p[1]);
                 }
                 case 12 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
-                    double[] pad = ssfWorld(109.5, 10.5, seed), out = ssfWorld(95, 12.5, seed);   // facing back out over the cave
+                    double[] pad = ssfWorld(15.5 - 193, 58.5, seed), out = ssfWorld(15.5 - 175, 57.5, seed);   // facing back out over the cave
                     float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
                     server.execute(() -> {
                         var src = server.createCommandSourceStack().withSuppressedOutput();
                         server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
                         server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
-                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 14.0, pad[1], yaw));   // on top of the pad
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 34.0, pad[1], yaw));   // on top of the pad
                     });
                 }
                 default -> { }
@@ -12652,7 +12653,7 @@ public final class StageCaptureHelper {
                 double[] w = ssfWorld(tx + 0.5, tz + 0.5, seed);
                 BlockPos col = BlockPos.containing(w[0], fy, w[1]);
                 level.getChunk(col.getX() >> 4, col.getZ() >> 4);
-                for (int y = (int) fy - 27; y < (int) fy; y++) {
+                for (int y = (int) fy - 46; y < (int) fy; y++) {
                     var st = level.getBlockState(col.atY(y));
                     if (!st.getFluidState().isEmpty()) fluid++;
                     if (st.isAir()) { cave++; if (level.canSeeSky(col.atY(y))) sky++; }
@@ -12663,16 +12664,16 @@ public final class StageCaptureHelper {
         if (i == 6 && local == 10) server.execute(() -> {   // the way's rock where the world has it: any cell the template walls
             // in (lilac brick, cave rock) that the world shows as air, per chunk (a chunk the piece never reached)
             ServerLevel level = server.overworld();
-            var tpl = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse("mcslime:story/ss_labyrinth_rift"));
+            var tpl = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse("mcslime:story/ss_labyrinth_rift_v2"));
             if (tpl.isEmpty()) { McSlimeMod.LOGGER.info("[SsFlutter] rock check: no template"); return; }
             java.util.Map<Long, int[]> perChunk = new java.util.TreeMap<>();
             for (String id : new String[]{"mcslime:labyrinth_lilac_brick", "mcslime:ss_cave_rock"}) {
                 var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(id));
                 for (var info : tpl.get().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), block)) {
                     BlockPos tp = info.pos();
-                    if (tp.getY() >= 35) continue;
-                    double[] w = ssfWorld(tp.getX() + 0.5, tp.getZ() + 0.5, seed);
-                    BlockPos wp = BlockPos.containing(w[0], fy + tp.getY() - 36, w[1]);
+                    if (tp.getY() >= 55) continue;   // (the garden stands 198 blocks in, 56 up)
+                    double[] w = ssfWorld(tp.getX() - 198 + 0.5, tp.getZ() + 0.5, seed);
+                    BlockPos wp = BlockPos.containing(w[0], fy + tp.getY() - 56, w[1]);
                     long key = net.minecraft.world.level.ChunkPos.pack(wp.getX() >> 4, wp.getZ() >> 4);
                     int[] c = perChunk.computeIfAbsent(key, k -> new int[2]);
                     c[0]++;

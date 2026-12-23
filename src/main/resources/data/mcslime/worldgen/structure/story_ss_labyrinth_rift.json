@@ -1,13 +1,15 @@
 {
   "type": "mcslime:fixed_template",
+  "anchor_chunk_x": 6,
   "anchor_square": 32,
   "biomes": "mcslime:starlight_strand_pink",
+  "offset_x": -198,
   "processors": "mcslime:ss_labyrinth_rift",
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 50
+    "absolute": 30
   },
   "step": "surface_structures",
-  "template": "mcslime:story/ss_labyrinth_rift",
+  "template": "mcslime:story/ss_labyrinth_rift_v2",
   "terrain_adaptation": "none"
 }
