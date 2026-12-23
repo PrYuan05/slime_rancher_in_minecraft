@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.item;
 
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
 import com.pryuan.mcslime.network.McSlimeNetwork;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData;
@@ -313,7 +314,8 @@ public class RanchZoningToolItem extends Item {
                 } else {
                     player.sendOverlayMessage(Component.translatable("message.mcslime.zoning.bound",
                             zoneBe.getBlockState().getBlock().getName(),
-                            zoneBe.getTier().getLevel(), zoneBe.getTier().getMaxRadius()));
+                            zoneBe.getTier().getLevel(), zoneBe.getTier().getMaxRadius(),
+                            KeyHint.use(), KeyHint.sneak(), KeyHint.use()));
                 }
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_READY.get(), 0.7F, 1.0F);
             }
