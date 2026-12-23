@@ -2,13 +2,16 @@ package com.pryuan.mcslime.client;
 
 /** Where the message card goes and which text colours it uses: plain numbers, in GUI pixels. */
 final class MessagePopupLayout {
-    static final int LINE = 10, PAD = 8, BADGE = 20;
+    /** The height of a line, and that of every line of a message with key pictures in it. */
+    static final int LINE = 10, KEY_LINE = 15, PAD = 8, BADGE = 20;
     static final int TOP = 6, GAP = 5, SLIDE_TICKS = 8;
     static final int CARD = 0xF6EBCB;
 
-    /** ExplorationHudOverlay's panel (x 8-174, y 48-78) and TargetInfoHud's purse and clock (right 112 px, to y 44). */
-    private static final int LEFT_PANEL_X1 = 180, LEFT_PANEL_Y0 = 46, CORNER_W = 112, CORNER_Y1 = 46;
+    /** TargetInfoHud's purse and clock (right 112 px, to y 44). */
+    private static final int CORNER_W = 112, CORNER_Y1 = 46;
     private static final int MAX_W = 240, MIN_W = 160, EDGE = 6;
+    /** Half the width of the widest of the weather card, the target card and the boss bars, and some air around a card. */
+    private static final int CARDS_HALF = 108, AIR = 3;
     /** The crosshair's arms and a little air. */
     private static final int CROSSHAIR = 10;
 
@@ -25,28 +28,32 @@ final class MessagePopupLayout {
         return guiWidth - 2 * EDGE - 2 * PAD - BADGE;
     }
 
-    static int height(int lines) {
-        return Math.max(24, lines * LINE + 10);
+    static int height(int lines, boolean keys) {
+        return Math.max(24, keys ? lines * KEY_LINE + 8 : lines * LINE + 10);
     }
 
-    static boolean tooTall(int lines, int guiHeight) {
-        return TOP + height(lines) > guiHeight / 2 - CROSSHAIR;
+    static boolean tooTall(int lines, boolean keys, int guiHeight) {
+        return TOP + height(lines, keys) > guiHeight / 2 - CROSSHAIR;
     }
 
     /**
      * The card at rest. under = the lowest edge of what is already at the top middle (weather card, target card, boss
      * bars), 0 when nothing is. It never reaches the crosshair, even if it then has to cover one of those.
      */
-    static Box place(int guiWidth, int guiHeight, int textWidth, int lines, int under) {
-        int w = textWidth + 2 * PAD + BADGE, h = height(lines);
+    static Box place(int guiWidth, int guiHeight, int textWidth, int lines, boolean keys, int under) {
+        int w = textWidth + 2 * PAD + BADGE, h = height(lines, keys);
         int y0 = under > 0 ? Math.max(TOP, under + GAP) : TOP;
         int x0 = (guiWidth - w) / 2;
-        if (y0 + h > LEFT_PANEL_Y0) {   // beside the panel on the left; then below the clock if it would reach that
-            x0 = Math.max(x0, Math.min(LEFT_PANEL_X1, guiWidth - EDGE - w));
-            if (x0 + w > guiWidth - CORNER_W) y0 = Math.max(y0, CORNER_Y1);
-        }
+        if (x0 + w > guiWidth - CORNER_W) y0 = Math.max(y0, CORNER_Y1);   // so wide that it would reach the clock: below it
         y0 = Math.max(TOP, Math.min(y0, guiHeight / 2 - CROSSHAIR - h));
         return new Box(x0, y0, x0 + w, y0 + h);
+    }
+
+    /** cards = the lowest edge of the cards above the message, 0 for none; message = its card at rest, null for none. */
+    static boolean covers(int guiWidth, int cards, Box message, float x0, float y0, float x1, float y1) {
+        int mid = guiWidth / 2;
+        if (cards > 0 && y0 < cards + AIR && x0 < mid + CARDS_HALF && x1 > mid - CARDS_HALF) return true;
+        return message != null && y0 < message.y1() + AIR && x0 < message.x1() + AIR && x1 > message.x0() - AIR;
     }
 
     /** 0 = above the screen, 1 = in place. In while the message has time left, out in its last ticks; a refresh turns it round. */
