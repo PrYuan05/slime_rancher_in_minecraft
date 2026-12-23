@@ -52,7 +52,12 @@ final class SkyLampStage {
             new Shot("ivy", 6, 0.5, 2.6, 10.5, 0.5, 2.8, 0, false), new Shot("ivy_close", 6, -4, 2, 4.5, -6.5, 2.4, 0, false), new Shot("plants", 6, 0.5, 2.6, 8, 0.5, 0.2, 3, false),
             new Shot("plants_close", 6, -2.5, 1.7, 6.4, -4.5, 0.3, 3, false), new Shot("boulders", 7, 0.5, 3, 11, 0.5, 1, 0, false), new Shot("boulders_side", 7, -10, 3.4, 5, -1, 1, 0, false),
             new Shot("pendants", 8, 0.5, 2, 9.5, 0.5, 5.6, 0.5, false), new Shot("pendants_close", 8, 0.5, 4.2, 5, 0.5, 4.6, 0.5, false),
-            new Shot("edges", 9, 0.5, 3.4, 11, 0.5, 2.6, 0, false), new Shot("edges_close", 9, 4.5, 3, 4.5, 2.5, 3, 0, false));
+            new Shot("edges", 9, 0.5, 3.4, 11, 0.5, 2.6, 0, false), new Shot("edges_close", 9, 4.5, 3, 4.5, 2.5, 3, 0, false),
+            // close by, to set beside SR2's recording
+            new Shot("niche_close", 0, 1.6, 1.7, 3.6, 0.5, 1.3, 0, false), new Shot("wall_lamp_close", 0, 6.8, 3.2, 4.4, 5.5, 3.4, 0, false),
+            new Shot("staff_close", 0, -4.4, 1.6, 8.2, -6.6, 1, 5.5, false), new Shot("hanging_close", 3, -3.6, 3.6, 4.2, -4.5, 4, 0.5, false),
+            new Shot("ring_close", 3, 7.4, 4.4, 3.6, 6.5, 4.9, 0.5, false), new Shot("ceiling_close", 3, 3, 5.6, 5.2, 2.5, 8.3, 2.5, false),
+            new Shot("plants_close_2", 6, 3, 1.8, 7, 4.5, 0.3, 3, false), new Shot("boulders_close", 7, -3.5, 2.6, 5.5, -3.5, 1, 0, false));
 
     private static BlockPos middle(int set) {
         return new BlockPos(40 * set, 150, 72);
@@ -207,6 +212,9 @@ final class SkyLampStage {
             }
             level.setBlock(middle(8).offset(2 * i - 4, HIGH - 1 - n, i % 2), pendants.get(i).get().defaultBlockState().setValue(LabyrinthPendantBlock.ROTATION, List.of(0, 1, 0, 7, 2).get(i)), 2);
         }
+
+        lamp(level, 8, McSlimeBlocks.LABYRINTH_CEILING_LAMP, -3, HIGH - 1, 4, 0);
+        lamp(level, 8, McSlimeBlocks.LABYRINTH_CEILING_LAMP, 4, HIGH - 1, 4, 0);
 
         // a wall with a worn edge along its top, a ledge half way up and an opening, beside the cream bricks that stand there now
         o = middle(9);
