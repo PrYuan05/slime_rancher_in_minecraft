@@ -18,32 +18,37 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
 /**
- * 塔 B 頂層房間中央的月環（SR2 labyWater_platformMoon_01 和它的底座）：一個直立、右上方開口、兩端內捲的石環，
- * 外徑約 4.4 格，立在圓形花台、銅環和圓台上，總高約 5.5 格。使用者 2026-12-21：「塔B那個圓弧額外做模型」。
+ * 塔 B 頂層房間中央的月環（SR2 labyWater_platformMoon_01 和它的底座），70%：一個直立、右上方開口、兩端內捲的石環，
+ * 外徑約 3 格，立在圓石盤、銅環和一圈石台上，總高約 3.9 格。使用者 2026-12-21：「塔B那個圓弧額外做模型」。
  *
- * <p>五格拼成：{@link #PART} 0 在底座，1／2 在左／右一格、上兩格，3／4 在左／右一格、上四格（「右」是 {@link #FACING}
- * 順時針那一邊）。每格只畫自己那段，模型元素伸出本格最多一格（{@code docs/art_spec_v7/labyrinth/build_moon_ring.py}）。
- * 中間的空格是環的開口，不放方塊。任何一格不見了，其他四格一起消失。
+ * <p>四格拼成：{@link #PART} 0 是底座，1 在它正上方三格（環頂），2／3 在左／右一格、上兩格（「右」是 {@link #FACING} 順時針那一邊）。
+ * 每格的模型和碰撞都伸出本格不到一格（{@code docs/art_spec_v7/labyrinth/build_moon_ring.py}）；遊戲只在隔壁格找得到伸出來的碰撞，
+ * 斜對角的找不到，所以環頂自己佔一格。環的洞可以走過去。任何一格不見了，其他三格一起消失。
  */
 public class LabyrinthMoonRingBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 4);
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
     /** 每一格相對底座的位置：{往右, 往上}。 */
-    public static final int[][] OFFSETS = {{0, 0}, {-1, 2}, {1, 2}, {-1, 4}, {1, 4}};
+    public static final int[][] OFFSETS = {{0, 0}, {0, 3}, {-1, 2}, {1, 2}};
 
-    private static final VoxelShape[] SHAPE_NORTH = {
-            Block.box(0, 0, 0, 16, 16, 16),                      // the pedestal and the post
-            Block.box(0, 0, 4, 16, 16, 12), Block.box(0, 0, 4, 16, 16, 12),
-            Block.box(0, 0, 4, 16, 16, 12), Block.box(0, 0, 4, 16, 16, 12)};
-    private static final VoxelShape[] SHAPE_EAST = {
-            Block.box(0, 0, 0, 16, 16, 16),
-            Block.box(4, 0, 0, 12, 16, 16), Block.box(4, 0, 0, 12, 16, 16),
-            Block.box(4, 0, 0, 12, 16, 16), Block.box(4, 0, 0, 12, 16, 16)};
+    /** 石環：環心離地、外半徑、內半徑、捲頭半徑，px；兩個捲頭的中心相對環心；開口從頂端往右幾度到幾度。 */
+    private static final double MID = 37.5, OUT = 24.4, IN = 20, ROLL = 4;
+    private static final double[][] ROLLS = {{9.3, 18.2}, {19.5, 5.9}};
+    private static final double OPEN = Math.tan(Math.toRadians(27.1)), CLOSE = Math.tan(Math.toRadians(73.2));
+    /** 底座三層（石台、銅環、石盤）的半徑和頂面高，px。 */
+    private static final double[][] BASE = {{17.4, 5.5}, {13.5, 7.9}, {12, 11.1}};
+    private static final List<Map<Direction, VoxelShape>> SHAPES = IntStream.range(0, OFFSETS.length).mapToObj(part -> Shapes.rotateHorizontal(shape(part))).toList();
 
     public LabyrinthMoonRingBlock(Properties properties) {
         super(properties);
@@ -55,9 +60,46 @@ public class LabyrinthMoonRingBlock extends Block {
         builder.add(FACING, PART);
     }
 
+    /** 朝北時某一格的形狀：照環和底座的輪廓切成 2 px 寬的直條，每一條歸本格或隔壁格的方塊。 */
+    private static VoxelShape shape(int part) {
+        VoxelShape s = Shapes.empty();
+        for (int x = -30; x < 30; x += 2) {
+            double at = x + 1, out = half(OUT, at), in = half(IN, at), low = at > 0 ? at / CLOSE : OUT, high = at > 0 ? at / OPEN : OUT;
+            for (double[] step : BASE) s = add(s, part, x, 0, step[1], half(step[0], at));
+            s = add(s, part, x, MID - out, MID - in, 3);
+            s = add(s, part, x, MID + in, MID + Math.min(out, low), 3);            // 上半環到開口為止
+            s = add(s, part, x, MID + Math.max(in, high), MID + out, 3);           // 開口的另一邊
+            for (double[] roll : ROLLS) s = add(s, part, x, MID + roll[1] - half(ROLL, at - roll[0]), MID + roll[1] + half(ROLL, at - roll[0]), 3);
+            if (Math.abs(at) > IN && Math.abs(at) < 28.3) s = add(s, part, x, MID - 2.5, MID + 3.5, 2);      // 側面的軸頭
+        }
+        return s.optimize();
+    }
+
+    /** 半徑 r 的圓在離圓心 at 處的一半弦長。 */
+    private static double half(double r, double at) {
+        return Math.sqrt(Math.max(0, r * r - at * at));
+    }
+
+    /** 往右 column 格、往上 row 格的那一小塊歸哪一格管：本格或隔壁格，沒有就是 -1。 */
+    private static int owner(int column, int row) {
+        for (int p = 0; p < OFFSETS.length; p++) if (Math.abs(column - OFFSETS[p][0]) + Math.abs(row - OFFSETS[p][1]) <= 1) return p;
+        return -1;
+    }
+
+    /** 加一條：離底座中線 x 到 x + 2，高 y0 到 y1（離地），前後各 deep，px；只加歸 part 管的部分，換成那格自己的座標。 */
+    private static VoxelShape add(VoxelShape s, int part, int x, double y0, double y1, double deep) {
+        for (int row = 0; row < 4; row++) {
+            double low = Math.max(y0, 16 * row), high = Math.min(y1, 16 * row + 16);
+            if (high - low < 0.05 || deep < 0.25 || owner(Math.floorDiv(8 + x, 16), row) != part) continue;
+            double left = 8 + x - 16 * OFFSETS[part][0], down = 16 * OFFSETS[part][1];
+            s = Shapes.joinUnoptimized(s, Block.box(left, low - down, 8 - deep, left + 2, high - down, 8 + deep), BooleanOp.OR);
+        }
+        return s;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return (state.getValue(FACING).getAxis() == Direction.Axis.Z ? SHAPE_NORTH : SHAPE_EAST)[state.getValue(PART)];
+        return SHAPES.get(state.getValue(PART)).get(state.getValue(FACING));
     }
 
     /** 某一格的位置：從底座往 {@code facing} 的順時針那邊走 {@code right} 格、往上 {@code up} 格。 */
@@ -73,7 +115,7 @@ public class LabyrinthMoonRingBlock extends Block {
         return pos.relative(right, -o[0]).below(o[1]);
     }
 
-    /** 手放：點的那格是底座，面向玩家；另外四格要能放。 */
+    /** 手放：點的那格是底座，面向玩家；其他格要能放。 */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Level level = ctx.getLevel();
