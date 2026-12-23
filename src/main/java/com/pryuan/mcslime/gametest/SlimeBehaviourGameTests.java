@@ -536,14 +536,15 @@ final class SlimeBehaviourGameTests {
         List<String> mine = new ArrayList<>();
         try {
             in(helper, 12, c -> {
-                // two side by side, the neighbour first: then its wall is the one that is looked at first
-                for (var zone : List.of(square(c, 3.5D, -3.5D, 10.5D, 3.5D), square(c, -3.5D, -3.5D, 3.5D, 3.5D))) {
+                // three side by side, theirs in the middle: the wall of one neighbour is looked at before their own, that of the other one after it
+                for (var zone : List.of(square(c, 3.5D, -3.5D, 10.5D, 3.5D), square(c, -3.5D, -3.5D, 3.5D, 3.5D), square(c, -10.5D, -3.5D, -3.5D, 3.5D))) {
                     corrals.addZone(zone);
                     mine.add(zone.id());
                 }
                 List<String> bad = new ArrayList<>();
                 rollCorral(helper, c, bad);
                 leapCorral(helper, c, bad);
+                othersCorral(helper, c, bad);
                 report(helper, bad);
             });
         } finally { mine.forEach(corrals::removeZone); }
@@ -592,6 +593,38 @@ final class SlimeBehaviourGameTests {
             tally(bad, kind, rolls, 60, out, gone);
             if (longest > 2) bad.add(kind + " went on rolling against the wall for " + longest + " ticks");
             herd.forEach(Entity::discard);
+        }
+    }
+
+    /** A Tarr stays in as well, and only what the Vacpack shoots gets in: for its first 20 ticks. */
+    private static void othersCorral(GameTestHelper helper, BlockPos c, List<String> bad) {
+        int out = 0, gone = 0;
+        for (int k = 0; k < 16; k++) {
+            int sx = k % 2 * 2 - 1, sz = k / 2 % 2 * 2 - 1;
+            var tarr = put(helper, McSlimeEntities.TARR_SLIME.get().create(helper.getLevel(), EntitySpawnReason.EVENT), c, sx * (2.8D - k / 4 * 0.4D), sz * (2.8D - k / 4 * 0.4D));
+            tarr.tickCount = 20;
+            for (int t = 0; t < 60; t++) {
+                tarr.tickCount++;
+                tarr.setDeltaMovement(sx * 0.35D, tarr.getDeltaMovement().y, sz * 0.35D);
+                tarr.travel(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(tarr, tarr.tickCount < 20);
+                if (!penned(c, tarr)) out++;
+            }
+            if (!penned(c, tarr)) gone++;
+            tarr.discard();
+        }
+        tally(bad, "Tarr", 16, 16, out, gone);
+        for (boolean shot : new boolean[]{true, false}) for (int side = -1; side <= 1; side += 2) {
+            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 0, side * 5.0D);
+            pink.tickCount = shot ? 0 : 20;
+            for (int t = 0; t < 12; t++) {
+                pink.tickCount++;
+                pink.setDeltaMovement(0, 0, side * -0.4D);
+                pink.travel(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(pink, pink.tickCount < 20);
+            }
+            if (penned(c, pink) != shot) bad.add(shot ? "a Pink shot at the corral did not get in" : "a Pink walked into the corral through its wall");
+            pink.discard();
         }
     }
 

@@ -78,4 +78,37 @@ class BodyScaleCorralTest {
             }
         }
     }
+
+    /** 圍欄排在一起時，隔壁的牆先擋到也不能把牠推出自己的圍欄；清單順序不該有差。 */
+    @Test
+    void noCornerLetsASlimeOutBetweenNeighbours() {
+        // 兩個、四個圍欄排在一起（正的和斜的），清單順序正反都要；照遊戲的做法：逐個圍欄檢查，第一個擋到的算數
+        for (double tilt : new double[]{0.0, 0.4}) for (int many : new int[]{2, 4}) for (boolean turned : new boolean[]{false, true}) {
+            List<CorralZoneSavedData.CorralZone> zones = new java.util.ArrayList<>();
+            for (int k = 0; k < many; k++) {
+                List<CorralZoneSavedData.Vertex2D> v = new java.util.ArrayList<>();
+                for (int[] at : new int[][]{{0, 0}, {1, 0}, {1, 1}, {0, 1}}) {
+                    double px = 7.0 * (at[0] + k % 2), pz = 7.0 * (at[1] + k / 2);
+                    v.add(new CorralZoneSavedData.Vertex2D(px * Math.cos(tilt) - pz * Math.sin(tilt), px * Math.sin(tilt) + pz * Math.cos(tilt)));
+                }
+                zones.add(CorralZoneSavedData.CorralZone.polygon(v, 64.0, 1, false, false, false));
+            }
+            List<CorralZoneSavedData.CorralZone> order = turned ? zones.reversed() : zones;
+            for (var own : zones) for (double w : new double[]{NORMAL, LARGO}) for (double speed : new double[]{0.28, 0.85}) for (int deg = 0; deg < 360; deg += 5) {
+                double x = own.midX(), z = own.midZ(), vx = 0, vz = 0;
+                for (int t = 0; t < 40; t++) {
+                    vx = speed * Math.cos(Math.toRadians(deg));
+                    vz = speed * Math.sin(Math.toRadians(deg));
+                    for (int look = 0; look < 2; look++) {   // 跨出那一步之前看一次，之後再看一次
+                        for (var zone : order) {
+                            var s = CorralZoneSavedData.enforceAmong(order, zone, q -> 64.0, x, 64.0, z, vx, vz, w / 2, false, 64.0);
+                            if (s.blocked()) { x = s.newX(); z = s.newZ(); vx = s.newVx(); vz = s.newVz(); break; }
+                        }
+                        if (look == 0) { x += vx; z += vz; }
+                        assertTrue(CorralZoneSavedData.isInsideHorizontally(own, x, z), many + " 個相鄰圍欄（斜 " + tilt + "，順序反過來 " + turned + "），寬 " + w + "，速度 " + speed + "，方向 " + deg + "°，第 " + t + " 刻跑出自己的圍欄");
+                    }
+                }
+            }
+        }
+    }
 }

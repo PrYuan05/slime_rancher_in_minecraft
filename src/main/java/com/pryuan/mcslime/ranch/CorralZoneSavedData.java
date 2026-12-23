@@ -545,6 +545,19 @@ public class CorralZoneSavedData extends SavedData {
         return new BarrierResult(true, hx, hz, hvx, hvz);
     }
 
+    /** enforceZone for one corral out of several: side by side, its wall may push a mob onto another wall of the corral that mob is in. */
+    public static BarrierResult enforceAmong(List<CorralZone> all, CorralZone zone, java.util.function.ToDoubleFunction<CorralZone> baseOf,
+            double x, double y, double z, double vx, double vz, double entityRadius, boolean vacShotGrace, double localBase) {
+        BarrierResult res = enforceZone(zone, x, y, z, vx, vz, entityRadius, vacShotGrace, localBase);
+        if (!res.blocked()) return res;
+        for (CorralZone own : all) {
+            if (own == zone || !own.circle() && own.vertices().size() < 3 || !isInsideHorizontally(own, x, z)) continue;
+            double base = baseOf.applyAsDouble(own);
+            if (y >= base - 1.5 && y < base + own.wallHeight() + (own.incinerator() ? 0.6 : 0.0)) res = holdInside(own, x, z, res, entityRadius);
+        }
+        return res;
+    }
+
     /**
      * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity, and by SlimeBehaviours before a fast step.
      * True when a corral wall held it back this tick.
@@ -568,14 +581,9 @@ public class CorralZoneSavedData extends SavedData {
                 }
             }
             double localBase = baseAt(zone, ys, mob.getX(), mob.getZ());
-            BarrierResult res = enforceZone(zone, mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
+            BarrierResult res = enforceAmong(data.zones, zone, z -> baseAt(z, postBaseYs(serverLevel, z), mob.getX(), mob.getZ()),
+                    mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
             if (res.blocked()) {
-                // corrals side by side: the wall of the next one may have pushed it onto another wall of its own
-                for (CorralZone own : data.zones) {
-                    if (own == zone || !own.circle() && own.vertices().size() < 3 || !isInsideHorizontally(own, mob.getX(), mob.getZ())) continue;
-                    double base = baseAt(own, postBaseYs(serverLevel, own), mob.getX(), mob.getZ());
-                    if (mob.getY() >= base - 1.5 && mob.getY() < base + own.wallHeight()) res = holdInside(own, mob.getX(), mob.getZ(), res, radius);
-                }
                 mob.setPos(res.newX(), mob.getY(), res.newZ());
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
                 return true;
