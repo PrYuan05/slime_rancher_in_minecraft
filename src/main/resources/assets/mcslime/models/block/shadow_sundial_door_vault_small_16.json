@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/shadow_sundial_door_vault_small", "particle": "mcslime:block/shadow_sundial_door_vault_small"},
+ "elements": [
+  {"from": [13, 0, 3], "to": [16, 16, 13], "shade_direction_override": "up", "faces": {"south": {"uv": [15.5, 3.125, 15.875, 5.125], "texture": "#0"}, "north": {"uv": [14.875, 3.125, 15.25, 5.125], "texture": "#0"}, "west": {"uv": [2.625, 2.875, 1.375, 4.875], "texture": "#0"}, "down": {"uv": [5.5, 6.5, 5.125, 7.75], "texture": "#0", "cullface": "down"}, "east": {"uv": [4.125, 2.875, 2.875, 4.875], "texture": "#0"}}},
+  {"from": [6, 0, 4], "to": [13, 16, 12], "shade_direction_override": "up", "faces": {"south": {"uv": [10.5, 3.125, 11.375, 5.125], "texture": "#0"}, "north": {"uv": [9.375, 3.125, 10.25, 5.125], "texture": "#0"}, "west": {"uv": [5.375, 2.875, 4.375, 4.875], "texture": "#0"}, "down": {"uv": [10.125, 6.875, 9.25, 7.875], "texture": "#0", "cullface": "down"}}}
+ ]
+}
