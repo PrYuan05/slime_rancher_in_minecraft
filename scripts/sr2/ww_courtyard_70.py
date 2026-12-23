@@ -507,13 +507,15 @@ def light():
 
 
 def sanctuary_arch():
-    """The door to the Sanctuary of Water is an arch, as in SR2: its two top corners are quarter rounds of 2 blocks,
-    on both faces of the wall. The unstable wall stands between them, whole, so nothing shows past its corners."""
+    """The door to the Sanctuary of Water is a round arch, as in SR2, cut in straight edges of 22.5 degrees (the user's choice):
+    one corner of 3 blocks to each side, on both faces of the wall. Between the two faces the ceiling stays flat, and the
+    unstable wall stands whole, so nothing of it shows past the corners."""
     for x in (-190, -187):
-        for z, turn in ((225, 6), (230, 2)):
-            p = (x, 64, z)
-            assert p not in G and full(add(p, (0, 1, 0))) and full(add(p, (0, 0, -1 if turn == 6 else 1))), ('arch corner', p)
-            G[p] = f'{L}sky_arch_corner[turn={turn}]'
+        for z, inward, facing in ((225, 1, 'south'), (230, -1, 'north')):
+            assert full((x, 65, z)) and full((x, 65, z + inward)) and full((x, 64, z - inward)) and full((x, 63, z - inward)), ('arch corner', x, z)
+            for part, p in enumerate(((x, 64, z), (x, 64, z + inward), (x, 63, z))):
+                assert p not in G, ('in the way of the arch', p, G.get(p))
+                G[p] = f'{L}pale_wide_arch_corner[facing={facing},part={part}]'
 
 
 def mechanisms():
@@ -549,7 +551,7 @@ def write_mechs(path, lo, size):
     spout = 'SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。'
     short = '井高 37 格，mod 的噴泉只能把人送高約 22 格，所以井壁半路加了小平台和一座小噴泉接著推。'
     mechs = [
-        entry('不穩定牆 2（後面是水之聖所）', '不穩定牆 2', [-188, 59, 225], (1112, 18, -1356), block='mcslime:unstable_wall', cells='6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有圓角石 labyrinth_sky_arch_corner，不是門的一部分', links_to='水之聖所'),
+        entry('不穩定牆 2（後面是水之聖所）', '不穩定牆 2', [-188, 59, 225], (1112, 18, -1356), block='mcslime:unstable_wall', cells='6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有直邊圓拱角 labyrinth_pale_wide_arch_corner（每個 3 格），不是門的一部分', links_to='水之聖所'),
         entry('地板格柵 FloorDoor', 'FloorDoor', [-153, 83, 228], (1160.3, 50, -1356.9), block='暫代：mcslime:labyrinth_sky_copper_grate', cells='圓形，直徑 5，中心格在 mod', note=unknown),
         entry('暗影收集器 TankBooster（在格柵下面，台座會升 2.4）', 'TankBooster', [-153, 81, 228], (1160, 47, -1357), block='mcslime:shadow_plort_collector[facing=west]', note='升起來的動作還沒有方塊可用。'),
         entry('拱門閘 Geyser_GateSwitch（擋東側圓井）', 'Geyser_GateSwitch', None, (1168.5, 50.6, -1354.3), block='缺：現在是開的門洞', note=unknown),

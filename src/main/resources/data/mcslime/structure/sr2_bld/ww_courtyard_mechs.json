@@ -39,7 +39,7 @@
     227.9
    ],
    "block": "mcslime:unstable_wall",
-   "cells": "6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有圓角石 labyrinth_sky_arch_corner，不是門的一部分",
+   "cells": "6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有直邊圓拱角 labyrinth_pale_wide_arch_corner（每個 3 格），不是門的一部分",
    "links_to": "水之聖所"
   },
   {
