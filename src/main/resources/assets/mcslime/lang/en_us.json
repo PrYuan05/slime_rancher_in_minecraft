@@ -1660,6 +1660,7 @@
   "message.mcslime.console_harmonizers_missing": "Harmonizers still to ring (%s): %s",
   "message.mcslime.console_battle_running": "Purification battle: %s/%s Tarr Growths washed away",
   "message.mcslime.list_separator": ", ",
+  "message.mcslime.list_separator_wrap": ", ",
   "harmonizer.mcslime.gold": "Light (Gold)",
   "harmonizer.mcslime.blue": "Water (Blue)",
   "harmonizer.mcslime.red": "Fire (Red)",
