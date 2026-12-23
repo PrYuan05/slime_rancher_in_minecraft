@@ -37,15 +37,15 @@
    "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
    "struct": [
     47,
-    59,
+    60,
     32
    ],
    "mod": [
     -4,
-    118,
+    119,
     16
    ],
-   "block": "mcslime:shadow_plort_collector（現有的是 3×3×3，SR2 的 70% 只有 2.1 寬，等小尺寸；中心 x=-4、z=16，底 y=118，站在圓台上）",
+   "block": "mcslime:shadow_plort_collector（現有的是 3×3×3，SR2 的 70% 只有 2.1 寬，等小尺寸；主格在正中間 (-4,119,16)，高 y 118.3～120.4，站在圓台上）",
    "sr2": [
     -1372.0,
     99.2,
