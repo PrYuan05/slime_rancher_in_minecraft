@@ -158,6 +158,9 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("upgrade_blueprint_tiers", () -> UpgradeBlueprintGameTests::tiersWaitForTheirBlueprints);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GLP_OLD_ITEM =
             TEST_FUNCTIONS.register("grey_labyrinth_portal_old_item", () -> GreyLabyrinthPortalGameTests::oldItemStacksLoadAsThePortal);
+    // a labyrinth laid again agrees with the progress made in the old one
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_MAP_PROGRESS =
+            TEST_FUNCTIONS.register("labyrinth_map_progress", () -> LabyrinthMapGameTests::newMapShowsOldProgress);
 
     /**
      * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
@@ -1133,6 +1136,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "grey_labyrinth_portal_blueprint_give", FN_GLP_BLUEPRINT_GIVE.key());
         register(event, env, emptyStructure, "upgrade_blueprint_tiers", FN_UPGRADE_BLUEPRINTS.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
+        register(event, env, emptyStructure, "labyrinth_map_progress", FN_LABYRINTH_MAP_PROGRESS.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());

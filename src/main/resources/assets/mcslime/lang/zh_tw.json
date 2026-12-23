@@ -1994,5 +1994,7 @@
   "block.mcslime.strand_bell_shrooms": "星光鐘形大菇",
   "block.mcslime.strand_shelf_shroom": "星光平頂大菇",
   "block.mcslime.strand_tree": "星光傘樹樹幹",
-  "block.mcslime.strand_roots": "星光垂根"
+  "block.mcslime.strand_roots": "星光垂根",
+  "message.mcslime.labyrinth_map.replaced": "灰色迷宮換成新地圖了。舊迷宮裡的東西沒有刪除，備份在這個世界資料夾的 %s。已經解鎖的進度都還在。",
+  "message.mcslime.labyrinth_map.failed": "灰色迷宮有新地圖，但舊地圖沒辦法備份，所以沒有更換。在換好之前先不要進迷宮，不然新舊地圖會混在一起。請關掉遊戲和正在使用這個世界資料夾的程式，再重新打開這個世界。"
 }
