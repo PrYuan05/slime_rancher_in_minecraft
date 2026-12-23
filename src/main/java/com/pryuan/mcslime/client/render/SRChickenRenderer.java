@@ -17,8 +17,12 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import org.joml.Vector3f;
 
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -51,6 +55,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
 
     public static class SRChickenState extends ChickenRenderState {
         public String srVariant = SRChickenEntity.HEN_HEN;
+        public boolean unstable;
         public com.pryuan.mcslime.vacpack.VacSuction.Look vac = com.pryuan.mcslime.vacpack.VacSuction.Look.NONE;
     }
 
@@ -249,6 +254,31 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     }
 
     /**
+     * The unstable hen: she glows all over, so every face is lit as if it faced the sky, however her head, wings and legs
+     * are turned, and no side of her is shaded.
+     */
+    static class GlowingHenModel extends SRRoundHenModel {
+        private final Map<ModelPart.Cube, Vector3f> skyward = new IdentityHashMap<>();
+        private final PoseStack walk = new PoseStack();
+
+        GlowingHenModel(ModelPart root) {
+            super(root);
+            root.visit(walk, (pose, path, index, cube) -> {
+                Vector3f up = new Vector3f();
+                skyward.put(cube, up);
+                for (int i = 0; i < cube.polygons.length; i++) cube.polygons[i] = new ModelPart.Polygon(cube.polygons[i].vertices(), up);
+            });
+        }
+
+        @Override
+        public void setupAnim(ChickenRenderState state) {
+            super.setupAnim(state);
+            // a model's up is -y; turned back by each part's own pose
+            root().visit(walk, (pose, path, index, cube) -> pose.normal().transformTranspose(skyward.get(cube).set(0.0F, -1.0F, 0.0F)));
+        }
+    }
+
+    /**
      * SR2-shaped round chick (Chickadoo and the breed chicks): a small ball with a feather tuft on top, big eyes wrapping round the
      * head's front corners, a tiny beak and drop wattle, and wing / tail tufts. Thin parts are cut-out planes
      * like the round hens. Baked into {@link SRRoundHenModel} (same part names, damped head turn).
@@ -292,15 +322,19 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     }
 
     private static final Identifier BABY_FALLBACK = McSlimeMod.id("textures/entity/chicken/chickadoo.png");
+    /** SR2 has one look for all unstable meat, dead or alive. Texture: docs/art_spec_v7/unstable/build_unstable.py. */
+    private static final Identifier UNSTABLE_HEN = McSlimeMod.id("textures/entity/chicken/unstable_hen.png");
 
     private final Map<String, ChickenModel> adultModels = new LinkedHashMap<>();
     private final Map<String, ChickenModel> chickModels = new LinkedHashMap<>();
+    private final ChickenModel glowingHen;
 
     public SRChickenRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new SRRoundHenModel(ctx.bakeLayer(HEN_LAYER)), 0.30F);
         ADULT_LAYERS.forEach((v, layer) -> adultModels.put(v, SRRoundHenModel.ROUND.contains(v)
                 ? new SRRoundHenModel(ctx.bakeLayer(layer)) : new SRAdultChickenModel(ctx.bakeLayer(layer))));
         CHICK_LAYERS.forEach((v, layer) -> chickModels.put(v, new SRRoundHenModel(ctx.bakeLayer(layer))));
+        glowingHen = new GlowingHenModel(ctx.bakeLayer(HEN_LAYER));
     }
 
     @Override
@@ -311,7 +345,9 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     @Override
     public void extractRenderState(SRChickenEntity entity, SRChickenState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        state.srVariant = entity.getVariant();
+        state.unstable = entity.isUnstable();
+        state.srVariant = state.unstable ? SRChickenEntity.HEN_HEN : entity.getVariant();   // SR2: one look for all unstable meat
+        if (state.unstable) state.lightCoords = 0x00F000F0;   // it glows
         state.isBaby = entity.isBabyChickadoo();
         state.vac = com.pryuan.mcslime.vacpack.VacSuction.look(entity.level(), entity.getVacPullerId(), entity,
                 partialTick, entity.tickCount + partialTick);
@@ -325,7 +361,8 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     @Override
     public void submit(SRChickenState state, PoseStack poseStack, SubmitNodeCollector collector,
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
-        this.model = state.isBaby ? chickModels.getOrDefault(state.srVariant, chickModels.get(SRChickenEntity.CHICKADOO))
+        this.model = state.unstable ? glowingHen
+                : state.isBaby ? chickModels.getOrDefault(state.srVariant, chickModels.get(SRChickenEntity.CHICKADOO))
                 : adultModels.getOrDefault(state.srVariant, adultModels.get(SRChickenEntity.HEN_HEN));
         super.submit(state, poseStack, collector, camera);
     }
@@ -344,6 +381,12 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         }
     }
 
+    /** The unstable hen's faces all look up ({@link GlowingHenModel}); drawn from the back as well, one would be lit from below. */
+    @Override
+    protected RenderType getRenderType(SRChickenState state, boolean visible, boolean ghost, boolean outlined) {
+        return state.unstable && visible ? RenderTypes.entityCutoutCull(UNSTABLE_HEN) : super.getRenderType(state, visible, ghost, outlined);
+    }
+
     @Override
     protected float getShadowRadius(SRChickenState state) {
         return (state.isBaby ? 0.20F : 0.30F) * state.vac.shrink();
@@ -351,6 +394,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
 
     @Override
     public Identifier getTextureLocation(SRChickenState state) {
+        if (state.unstable) return UNSTABLE_HEN;
         if (state.srVariant == null || state.srVariant.isEmpty()) return BABY_FALLBACK;
         return McSlimeMod.id("textures/entity/chicken/" + state.srVariant + ".png");
     }
