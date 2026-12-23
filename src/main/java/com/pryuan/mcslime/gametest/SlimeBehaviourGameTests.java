@@ -619,17 +619,23 @@ final class SlimeBehaviourGameTests {
         for (int round = 0; round < 2; round++) {
             if (round == 1) pen(helper, c);
             for (boolean large : new boolean[]{false, true}) {
-                int gone = 0, dashes = 0;
+                int gone = 0, dashes = 0, longest = 0;
                 for (int k = 0; k < (round == 0 ? 60 : 20); k++) {
                     double dx = round == 0 ? (k % 12) * 1.83D - 10 : k % 5 - 2, dz = round == 0 ? (k / 12) * 4.27D - 8.5D : k / 5 - 2;
                     BaseSlimeEntity s = make(helper, SlimeSpecies.COTTON, large, c, dx, dz);
                     for (int i = 0; i < 100 && !s.behaviour.moving(); i++) { s.behaviour.hurry(); drive(helper, s, 1); }
                     if (s.behaviour.moving()) dashes++;
-                    drive(helper, s, SlimeBehaviours.WIND_UP + SlimeBehaviours.DASH_TICKS + 30);
+                    for (int i = 0, spot = 0; i < SlimeBehaviours.WIND_UP + SlimeBehaviours.DASH_TICKS + 30; i++) {
+                        Vec3 from = s.position();
+                        drive(helper, s, 1);
+                        spot = s.behaviour.moving() && !s.behaviour.windingUp() && flatDistance(from, s.position()) < 0.05D ? spot + 1 : 0;
+                        longest = Math.max(longest, spot);
+                    }
                     if (round == 0 ? fell(s, c) : escaped(s, c)) gone++;
                     s.discard();
                 }
                 if (gone > 0) bad.add((large ? "Largo: " : "Cotton: ") + gone + " of " + dashes + " dashes ended " + (round == 0 ? "off the island" : "outside the pen"));
+                if (longest > 25) bad.add((large ? "Largo" : "Cotton") + " hopped on the spot for " + longest + " ticks in front of a fence");
                 if (dashes < 10) bad.add((large ? "Largo" : "Cotton") + " hardly dashed: " + dashes);
             }
         }

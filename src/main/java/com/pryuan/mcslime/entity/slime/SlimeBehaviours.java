@@ -82,6 +82,8 @@ public final class SlimeBehaviours {
         private Move move = Move.NONE;
         private int next = -1, wind = 0, left = 0, clock = 0, target = -1;
         private boolean touched = false;
+        /** Where its last dash hop began (null = none yet). */
+        private Vec3 hopFrom = null;
         /** Who this roll has knocked aside already. */
         private final java.util.Set<Entity> bumped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         private Vec3 dir = Vec3.ZERO;
@@ -549,6 +551,8 @@ public final class SlimeBehaviours {
         if (!s.onGround()) return;
         boolean step = s.blockAhead(b.dir);
         if ((s.horizontalCollision && !step) || !groundAhead(s, level, b.dir)) { stop(b); return; }
+        if (s.horizontalCollision && b.hopFrom != null && Math.hypot(s.getX() - b.hopFrom.x, s.getZ() - b.hopFrom.z) < 0.3D) { stop(b); return; }   // too high to climb: no hopping on the spot
+        b.hopFrom = s.position();
         b.air = 0;
         s.setDeltaMovement(b.dir.x * 0.48D, step ? BaseSlimeEntity.CLIMB_VY : 0.26D, b.dir.z * 0.48D);
         s.needsSync = true;
@@ -593,6 +597,7 @@ public final class SlimeBehaviours {
         b.move = m;
         b.clock = 0;
         b.touched = false;
+        b.hopFrom = null;
         b.target = m == Move.POUNCE && prey != null ? prey.getId() : -1;
         b.dir = m == Move.POUNCE && prey != null ? flat(prey.position().subtract(s.position())) : clearestHeading(s, level);
         b.wind = m == Move.ROLL ? REV_TICKS : WIND_UP;
