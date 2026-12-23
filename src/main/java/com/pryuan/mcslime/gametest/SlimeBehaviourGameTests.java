@@ -693,6 +693,36 @@ final class SlimeBehaviourGameTests {
         helper.succeed();
     }
 
+    /** Water holds a Quantum's swaps and a Mosaic's glints back for exactly 20 seconds, and nobody else's powers; afterwards a Quantum swaps places again. */
+    static void water(GameTestHelper helper) { in(helper, 6, c -> water(helper, c)); }
+
+    private static void water(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        for (SlimeSpecies species : List.of(SlimeSpecies.MOSAIC, SlimeSpecies.PINK, SlimeSpecies.BOOM, SlimeSpecies.RAD, SlimeSpecies.QUANTUM)) {
+            BaseSlimeEntity s = slime(helper, species, c, 0, 0);
+            s.splashWithWater();
+            boolean holds = species != SlimeSpecies.PINK;
+            if (s.behaviour.waterPause != (holds ? SlimeBehaviours.WATER_PAUSE : 0)) { helper.fail(species + " after a splash: " + s.behaviour.waterPause); return; }
+            if (holds) {
+                for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { s.tickCount++; SlimeAbilities.tick(s, level); }
+                if (s.behaviour.waterPause != 1) { helper.fail(species + " should still be soaked for one tick: " + s.behaviour.waterPause); return; }
+                s.tickCount++;
+                SlimeAbilities.tick(s, level);
+                if (s.behaviour.waterPause != 0) { helper.fail(species + " should be dry after 20 seconds"); return; }
+            }
+            if (species == SlimeSpecies.QUANTUM) {
+                s.splashWithWater();
+                Vec3 at = s.position();
+                for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                if (flatDistance(at, s.position()) > 0.01D) { helper.fail("a soaked Quantum should not swap places"); return; }
+                for (int i = 0; i < 3000 && flatDistance(at, s.position()) < 0.01D; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                if (flatDistance(at, s.position()) < 0.01D) { helper.fail("a dry Quantum should swap places, it did not in 3000 ticks"); return; }
+            }
+            s.discard();
+        }
+        helper.succeed();
+    }
+
     /** Every species with a new behaviour, and Largos of them, lives through a minute in company without an error. */
     static void minute(GameTestHelper helper) { in(helper, 10, c -> minute(helper, c)); }
 
