@@ -208,6 +208,7 @@ final class BigBellGameTests {
         AABB room = new AABB(main).inflate(12);
         FakePlayer p = new FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "BellShooter"));
         int[] heard = {0};
+        StringBuilder path = new StringBuilder();   // where the shot was, seen from the bell's main block
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
             if (e.getLevel() == level && e.getSound() != null && room.contains(e.getPosition())
                     && (e.getSound().value() == McSlimeSounds.LABYRINTH_BELL_ACTIVATE.get() || e.getSound().value() == McSlimeSounds.LABYRINTH_BELL_RING_PRIMARY.get())) heard[0]++;
@@ -218,6 +219,7 @@ final class BigBellGameTests {
             lay(level, main, BellColor.EMERALD, 3);
             p.getInventory().clearContent();
             heard[0] = 0;
+            path.setLength(0);
         };
         PrismaPlortGameTests.whenLive(helper, helper.relativePos(main), () -> { NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, ear); reset.run(); }, (t, done) -> {
             int shot = t / EACH, now = t % EACH, plain = SHOTS.size() * 2;
@@ -241,9 +243,13 @@ final class BigBellGameTests {
                 }
                 VacpackItem.shootFromVacpack(level, p);
             }
+            if (now >= 3 && now < 12) for (Entity e : level.getEntitiesOfClass(Entity.class, room, e -> !(e instanceof Player))) {
+                var at = e.position().subtract(main.getX(), main.getY(), main.getZ());
+                path.append(String.format(java.util.Locale.ROOT, " %d:%s(%.2f %.2f %.2f)", now, e.getType().toShortString(), at.x, at.y, at.z));
+            }
             if (now != EACH - 1) return;
             boolean should = !past && !water;
-            helper.assertTrue(heard[0] == (should ? 1 : 0) && rung(level, main) == should, what + ": rang " + heard[0] + " times, " + (rung(level, main) ? "lit" : "dark"));
+            helper.assertTrue(heard[0] == (should ? 1 : 0) && rung(level, main) == should, what + ": rang " + heard[0] + " times, " + (rung(level, main) ? "lit" : "dark") + "; its way:" + path);
             helper.assertTrue(found(level, main).size() == CELLS && BlockPos.betweenClosedStream(new AABB(main).inflate(8)).noneMatch(q -> level.getBlockState(q).is(Blocks.COBBLESTONE)), what + " must not stick to it");
             if (!water) helper.assertTrue(p.getInventory().getItem(VacHotbar.FIRST).isEmpty(), what + " was not shot");
             if (should) helper.assertTrue(level.getEntitiesOfClass(Entity.class, room.expandTowards(0, -40, 0), e -> !(e instanceof Player)).size() == 1, what + " should still be there");
