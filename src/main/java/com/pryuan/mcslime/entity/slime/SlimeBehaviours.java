@@ -98,6 +98,8 @@ public final class SlimeBehaviours {
         public boolean windingUp() { return wind > 0; }
         /** For tests: start the next move at once. */
         public void hurry() { next = 1; }
+        /** A dash or a roll ends where a corral wall stops it, in the air as well: or it would hop at the wall once more after landing. */
+        public void atCorralWall() { if ((move == Move.DASH || move == Move.ROLL) && wind <= 0) left = Math.min(left, 1); }
         /** Tests: the way it dashes or rolls. */
         public void aim(Vec3 way) { dir = way.normalize(); }
         public Vec3 heading() { return dir; }
@@ -116,9 +118,9 @@ public final class SlimeBehaviours {
         if (e instanceof Player) e.syncVelocity = true;
     }
 
-    /** A corral wall is no block, so a roll or a dash never sees it: true when one is in the way of the step it was just given. */
+    /** A corral wall is no block, so a roll or a dash never sees it: true when one is in the way of the step it was just given, which then ends there. */
     private static boolean held(BaseSlimeEntity s) {
-        return s.tickCount >= 20 && CorralZoneSavedData.wallAhead(s, false);
+        return s.tickCount >= 20 && CorralZoneSavedData.shortenStep(s, false);
     }
 
     // ------------------------------------------------------------------ called by SlimeAbilities / BaseSlimeEntity

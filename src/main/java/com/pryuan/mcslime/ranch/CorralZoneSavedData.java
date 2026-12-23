@@ -622,6 +622,13 @@ public class CorralZoneSavedData extends SavedData {
                 m.vx = res.newVx();
                 m.vy = vy;
                 m.vz = res.newVz();
+                // held against its wall it is still inside: or a crowd that keeps it there would make the last spot too old to put it back to
+                for (CorralZone own : zones) {
+                    if (!vacShotGrace && (own.circle() || own.vertices().size() >= 3) && isInsideHorizontally(own, m.x, m.z) && behindWall(own, ground.at(own, m.x, m.z), m.y)) {
+                        m.last = new double[]{m.x, m.y, m.z, own.id().hashCode()};
+                        break;
+                    }
+                }
                 return true;
             }
             if (!vacShotGrace && behindWall(zone, localBase, m.y) && isInsideHorizontally(zone, m.x, m.z)) {
@@ -706,8 +713,8 @@ public class CorralZoneSavedData extends SavedData {
         return false;
     }
 
-    /** {@link #shorten} for the step this mob is about to make; with {@code act} false it only looks. */
-    public static boolean wallAhead(Mob mob, boolean act) {
+    /** {@link #shorten} for the step this mob is about to make; {@code through}: only if it would lead through the wall. */
+    public static boolean shortenStep(Mob mob, boolean through) {
         if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
         CorralZoneSavedData data = get(serverLevel);
         if (data.zones.isEmpty()) return false;
@@ -718,9 +725,9 @@ public class CorralZoneSavedData extends SavedData {
         m.z = mob.getZ();
         m.vx = vel.x;
         m.vz = vel.z;
-        if (act && !stepsThrough(data.zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
+        if (through && !stepsThrough(data.zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
         if (!shorten(data.zones, (zone, x, z) -> baseAt(zone, postBaseYs(serverLevel, zone), x, z), m, Math.max(0.35, mob.getBbWidth() * 0.5))) return false;
-        if (act) mob.setDeltaMovement(m.vx, vel.y, m.vz);
+        mob.setDeltaMovement(m.vx, vel.y, m.vz);
         return true;
     }
 

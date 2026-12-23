@@ -772,7 +772,7 @@ final class SlimeBehaviourGameTests {
                     s.tickCount++;
                     SlimeBehaviours.tick(s, level);
                     s.travel(Vec3.ZERO);
-                    CorralZoneSavedData.enforceForMob(s, false);
+                    if (CorralZoneSavedData.enforceForMob(s, false)) s.behaviour.atCorralWall();   // as in its tick()
                     shake.see(s);
                     moved |= s.behaviour.moving() || s.getY() > c.getY() + 0.2D;
                 }
@@ -821,7 +821,7 @@ final class SlimeBehaviourGameTests {
                         e.tickCount++;
                         SlimeBehaviours.tick(e, level);
                         e.travel(Vec3.ZERO);
-                        CorralZoneSavedData.enforceForMob(e, false);
+                        if (CorralZoneSavedData.enforceForMob(e, false)) e.behaviour.atCorralWall();
                         if (!penned(c, e)) out++;
                     }
                     moved |= s.behaviour.moving() || s.getY() > c.getY() + 0.2D;

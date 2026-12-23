@@ -1060,7 +1060,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     public void travel(Vec3 input) {
         if (!this.level().isClientSide() && !this.isNoAi() && !inVacpackHands() && this.tickCount >= 20 && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
-            com.pryuan.mcslime.ranch.CorralZoneSavedData.wallAhead(this, true);
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.shortenStep(this, true);
         }
         super.travel(input);
     }
@@ -1070,7 +1070,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public void tick() {
         super.tick();
         if (!this.level().isClientSide() && !this.isNoAi()) {
-            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+            if (com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20)) behaviour.atCorralWall();
         }
 
         // Client-side Squash & Stretch animation + Radiant sparkles + skill animation timers

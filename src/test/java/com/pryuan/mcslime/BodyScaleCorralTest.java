@@ -122,7 +122,7 @@ class BodyScaleCorralTest {
         final java.util.Set<Mob> bumped = new java.util.HashSet<>();
     }
 
-    interface Walls { boolean hold(CorralZoneSavedData.Held m, int when); }   // 0 移動後，1 移動前，2 只看會不會撞
+    interface Walls { boolean hold(CorralZoneSavedData.Held m, int when); }   // 0 移動後，1 移動前，2 滾的那一步
 
     /** {在牆外的刻數, 最後跑掉幾隻, 最高跳到多高 ×100}；每 120 刻把一隻放到牆角旁邊。 */
     private static int[] crowd(int many, double width, int rocks, int ticks, long seed, CorralZoneSavedData.CorralZone own, Walls walls) {
@@ -208,10 +208,7 @@ class BodyScaleCorralTest {
     private static boolean hold(List<CorralZoneSavedData.CorralZone> zones, CorralZoneSavedData.Held m, double radius, int when) {
         if (when == 0) return CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, radius, false, false);
         if (when == 1 && !CorralZoneSavedData.stepsThrough(zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
-        double vx = m.vx, vz = m.vz;
-        boolean wall = CorralZoneSavedData.shorten(zones, (zone, x, z) -> 64.0, m, radius);
-        if (when == 2) { m.vx = vx; m.vz = vz; }
-        return wall;
+        return CorralZoneSavedData.shorten(zones, (zone, x, z) -> 64.0, m, radius);
     }
 
     private static CorralZoneSavedData.CorralZone pen(double x0, double x1) {
@@ -297,6 +294,24 @@ class BodyScaleCorralTest {
                 }
                 assertTrue(Math.hypot(now.x - main.x, now.z - main.z) < 1e-6, "寬 " + w + "，方向 " + deg + "°，第 " + t + " 刻：有看和沒看差了 " + Math.hypot(now.x - main.x, now.z - main.z));
             }
+        }
+    }
+
+    /** 一直被推在牆邊，再被擠過共用牆：放回來，不能因為上次的位置太舊就留在隔壁。 */
+    @Test
+    void pressedAgainstTheWallItIsStillFetchedBack() {
+        var own = pen(-3.5, 3.5);
+        List<CorralZoneSavedData.CorralZone> zones = List.of(pen(3.5, 10.5), own);
+        for (double w : new double[]{NORMAL, LARGO}) {
+            var m = new CorralZoneSavedData.Held();
+            m.y = 64;
+            hold(zones, m, w / 2, 0);
+            m.x = 3.3;   // 一下子到牆邊，之後每一刻都被牆擋著
+            for (int t = 0; t < 10; t++) { m.vx = 0.2; hold(zones, m, w / 2, 0); m.x += 0.2; }
+            hold(zones, m, w / 2, 0);
+            m.x = 3.7;
+            hold(zones, m, w / 2, 0);
+            assertTrue(CorralZoneSavedData.isInsideHorizontally(own, m.x, m.z), "寬 " + w + " 的被擠過去要放回來，現在在 " + m.x);
         }
     }
 }
