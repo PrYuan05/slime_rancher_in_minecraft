@@ -545,6 +545,7 @@ final class SlimeBehaviourGameTests {
                 rollCorral(helper, c, bad);
                 leapCorral(helper, c, bad);
                 othersCorral(helper, c, bad);
+                outsideCorral(helper, c, bad);
                 report(helper, bad);
             });
         } finally { mine.forEach(corrals::removeZone); }
@@ -625,6 +626,65 @@ final class SlimeBehaviourGameTests {
             }
             if (penned(c, pink) != shot) bad.add(shot ? "a Pink shot at the corral did not get in" : "a Pink walked into the corral through its wall");
             pink.discard();
+        }
+    }
+
+    /** Longest run of ticks in which somebody went to and fro: every step back against the one before. */
+    private static final class Shake {
+        private Vec3 at, step = Vec3.ZERO;
+        private int run;
+        int longest;
+
+        void see(Entity e) {
+            Vec3 now = e.position();
+            if (at != null) {
+                Vec3 d = new Vec3(now.x - at.x, 0, now.z - at.z);
+                run = d.length() > 0.01D && step.length() > 0.01D && d.dot(step) < 0 ? run + 1 : 0;
+                longest = Math.max(longest, run);
+                step = d;
+            }
+            at = now;
+        }
+    }
+
+    /** From outside (wild ones, or just put down) they leap or roll at the wall: they bounce off it once, and do not tremble there. */
+    private static void outsideCorral(GameTestHelper helper, BlockPos c, List<String> bad) {
+        ServerLevel level = helper.getLevel();
+        for (String kind : List.of("Rock roll", "Cotton dash", "Cotton pounce", "Ringtail pounce", "Hunter pounce", "Saber leap")) for (boolean large : new boolean[]{false, true}) {
+            int moves = 0, in = 0, shaking = 0;
+            for (int k = 0; k < 24; k++) {
+                int side = k % 2 * 2 - 1;
+                BaseSlimeEntity s = make(helper, SlimeSpecies.byId(kind.substring(0, kind.indexOf(' '))), large, c, 0, 0);
+                double x = k / 2 % 3 * 1.6D - 1.6D, z = side * (3.5D + Math.max(0.35D, s.getBbWidth() * 0.5D) + 0.03D + k / 6 * 0.6D);
+                s.setPos(c.getX() + 0.5D + x, c.getY(), c.getZ() + 0.5D + z);
+                s.tickCount = 20;
+                BaseSlimeEntity prey = null;
+                if (!kind.endsWith("roll") && !kind.endsWith("dash")) {
+                    prey = slime(helper, SlimeSpecies.PINK, c, -x / 2, side * 1.5D);
+                    prey.setNoAi(true);
+                }
+                if (kind.startsWith("Saber")) SlimeBehaviours.saberLeap(s, prey);
+                else if (prey != null) SlimeBehaviours.pounce(s, level, prey);
+                Shake shake = new Shake();
+                boolean moved = false;
+                for (int t = 0; t < 110; t++) {
+                    if (prey == null && !moved) s.behaviour.hurry();
+                    if (prey == null && s.behaviour.moving()) s.behaviour.aim(new Vec3(x * 0.2D, 0, -side));
+                    s.tickCount++;
+                    SlimeBehaviours.tick(s, level);
+                    s.travel(Vec3.ZERO);
+                    CorralZoneSavedData.enforceForMob(s, false);
+                    shake.see(s);
+                    moved |= s.behaviour.moving() || s.getY() > c.getY() + 0.2D;
+                }
+                if (moved) moves++;
+                if (penned(c, s)) in++;
+                shaking = Math.max(shaking, shake.longest);
+                s.discard();
+                if (prey != null) prey.discard();
+            }
+            org.slf4j.LoggerFactory.getLogger("corral-corners").info("[corners] from outside, {}{}: {} moves, {} got in, to and fro for {} ticks", kind, large ? " (Largo)" : "", moves, in, shaking);
+            if (moves < 20 || in > 0 || shaking > 2) bad.add("from outside, " + kind + (large ? " (Largo)" : "") + ": " + moves + " moves, " + in + " got in, to and fro for " + shaking + " ticks");
         }
     }
 

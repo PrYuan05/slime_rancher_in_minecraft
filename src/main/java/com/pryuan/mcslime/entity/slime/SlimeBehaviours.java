@@ -99,6 +99,8 @@ public final class SlimeBehaviours {
         public Vec3 heading() { return dir; }
         /** For tests: start the next move at once. */
         public void hurry() { next = 1; }
+        /** Tests: the way it dashes or rolls. */
+        public void aim(Vec3 way) { dir = way.normalize(); }
     }
 
     private static boolean every(BaseSlimeEntity s, int period) {
