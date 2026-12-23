@@ -1,12 +1,13 @@
-"""Radiant beam textures (user-approved sheet, 2026-12-23).  python -I build_beam.py [--check]
+"""Radiant beam textures (user-approved sheet, 2026-12-23; the soft one of two chosen by the user the same day).  python -I build_beam.py [--check]
 
 Step 0 card
   What:    light, not a surface: a yellow core running along an orange glow (SR2's energy beam).
-  Shape:   radiant_beam.png 256x128, 16 strips of 16 px across the beam; along it 128 px repeat every 8 blocks (16 px a block).
+  Shape:   radiant_beam.png 512x256, 16 strips of 32 px across the beam; along it 256 px repeat every 8 blocks (32 px a block,
+           twice the usual 16: soft edges need it, and light is no surface).
            strips 0-3: a linked beam from its end to its middle; strips 4-15: an open beam from the lens to its far end.
            radiant_beam_spots.png 128x64: left the ring where a beam takes hold, right the glow on a wall.
   Colours: core #ffed5c -> #ffc254, glow #ff9947 -> #f25c4d (redder with distance). No black, no outline.
-  Rules:   sizes are powers of two; the core never touches a strip's rim; the pattern repeats without a seam.
+  Rules:   sizes are powers of two; the core never touches a strip's rim; both core and glow end softly, the glow at nothing; the pattern repeats without a seam.
 """
 import math, os, sys
 from PIL import Image
@@ -26,8 +27,16 @@ def mix(a, b, r): return [x + (y - x) * r for x, y in zip(a, b)]
 def px(rgb, a): return tuple(round(255 * c) for c in rgb) + (round(255 * a),)
 
 
+PX = 32
+
+
+def soft(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
+
+
 def beam():
-    im = Image.new('RGBA', (256, 128))
+    im = Image.new('RGBA', (16 * PX, 8 * PX))
     for strip in range(16):
         if strip < 4:
             t = (strip + .5) / 8
@@ -37,14 +46,14 @@ def beam():
             red, glow, core = lerp(t, [(0, 0), (.67, 1), (1, 1)]), lerp(t, [(0, .62), (.33, .58), (.78, .50), (1, .45)]), lerp(t, [(0, 1), (.6, .9), (1, .75)])
         outer = mix((1, .60, .28), (.95, .36, .30), red)
         inner = mix((1, .93, .36), (1, .62, .30), .55 * red)
-        for y in range(128):
-            s = y / 16
-            dash = .62 * abs(math.sin(math.pi * s / 8)) ** .8 + .38 * abs(math.sin(math.pi * s / 4 + 1))
-            half = .10 + .36 * min(1, max(0, dash - .2))
-            for x in range(16):
-                q = (x + .5) / 8 - 1
-                if abs(q - .10 * math.sin(math.pi * s / 4)) < half: im.putpixel((strip * 16 + x, y), px(inner, .95 * core))
-                else: im.putpixel((strip * 16 + x, y), px(outer, glow * (.55 if abs(q) > .9 else 1)))
+        for y in range(8 * PX):
+            s = y / PX
+            half = .12 + .30 * soft(.31 * (1 - math.cos(math.pi * s / 4)) + .19 * (1 - math.cos(math.pi * s / 2 + 1.3)))
+            for x in range(PX):
+                q = (x + .5) / PX * 2 - 1
+                c = .95 * core * soft((half + .10 - abs(q - .10 * math.sin(math.pi * s / 4))) / .20)
+                g = glow * soft((1 - abs(q)) / .42) * (1 - c)
+                im.putpixel((strip * PX + x, y), px(mix(outer, inner, c / max(c + g, 1e-6)), c + g))
     return im
 
 

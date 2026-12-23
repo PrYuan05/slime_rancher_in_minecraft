@@ -36,7 +36,10 @@ public final class RadiantBeamRenderer {
     /** The last blocks of a beam in the open, over which it fades out. */
     static final double FADE_BLOCKS = 8.0D;
     /** The first blocks of a beam, over which it opens from the size of the lens it comes out of, and that size. */
-    static final double OPENING_BLOCKS = 0.6D, OPENING = 0.4D;
+    static final double OPENING_BLOCKS = 1.6D, OPENING = 0.62D;
+    private static final int OPENING_PARTS = 3;
+    /** No beam is wider than this. */
+    private static final double WIDEST = 0.84D;
     /** From how far off its middle line a beam is a band in full, and from how near only the glow of one seen from its end. */
     static final double BESIDE = 0.6D, INSIDE = 0.12D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
@@ -71,16 +74,16 @@ public final class RadiantBeamRenderer {
             double u = Math.abs(t - 0.5D) * 2.0D;   // 1 at the ends, 0 in the middle
             return u > 0.5D ? 0.55D + (u - 0.5D) * 0.5D : 0.42D + u * 0.26D;
         }
-        if (t < 0.25D) return 1.0D - t * 1.36D;
+        if (t < 0.25D) return Math.min(WIDEST, 1.0D - t * 1.36D);
         if (t < 0.5D) return 0.66D - (t - 0.25D) * 0.96D;
         return 0.42D - (t - 0.5D) * 0.16D;
     }
 
     /** How long a beam {@code length} long takes to open, as a part of its way. */
-    static double openBy(double length) { return Math.min(OPENING_BLOCKS / length, 0.1D); }
+    static double openBy(double length) { return Math.min(OPENING_BLOCKS / length, 0.5D); }
 
     /** What is open of its width {@code t} of its way along. */
-    static double open(double t, double length) { return Math.min(1.0D, OPENING + (1.0D - OPENING) * t / openBy(length)); }
+    static double open(double t, double length) { return OPENING + (1.0D - OPENING) * net.minecraft.util.Mth.smoothstep(Math.min(1.0D, t / openBy(length))); }
 
     /** Where a beam {@code length} long starts to fade, as a part of its way; 1 if it does not. */
     static double fadeFrom(End end, double length) {
@@ -96,13 +99,13 @@ public final class RadiantBeamRenderer {
         return (float) (t * t * (3.0D - 2.0D * t));
     }
 
-    /** The parts a beam is drawn in: evenly long, with one more cut where it is open and one where the fading starts. */
+    /** The parts a beam is drawn in: evenly long, with more cuts where it opens and one where the fading starts. */
     static double[] cuts(End end, double length) {
         int n = end == End.LINK ? LINK_PARTS : OPEN_PARTS;
         double open = openBy(length), fade = fadeFrom(end, length);
         java.util.TreeSet<Double> cuts = new java.util.TreeSet<>();
         for (int i = 0; i <= n; i++) if (Math.abs(i / (double) n - fade) > 1.0E-3D) cuts.add(i / (double) n);
-        cuts.add(open);
+        for (int i = 1; i <= OPENING_PARTS; i++) cuts.add(open * i / OPENING_PARTS);
         cuts.add(fade);
         return cuts.stream().mapToDouble(Double::doubleValue).toArray();
     }

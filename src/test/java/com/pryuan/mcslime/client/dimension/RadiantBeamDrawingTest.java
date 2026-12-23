@@ -37,7 +37,7 @@ class RadiantBeamDrawingTest {
         assertEquals(0.8D, RadiantBeamRenderer.width(End.LINK, 1), 1e-9);
         for (End end : End.values()) for (int i = 0; i < 100; i++)
             assertEquals(RadiantBeamRenderer.width(end, i / 100.0D), RadiantBeamRenderer.width(end, (i + 1) / 100.0D), 0.02D, "no step in " + end + " at " + i);
-        for (int i = 0; i < 100; i++) assertTrue(RadiantBeamRenderer.width(End.AIR, i / 100.0D) > RadiantBeamRenderer.width(End.AIR, (i + 1) / 100.0D));
+        for (int i = 0; i < 100; i++) assertTrue(RadiantBeamRenderer.width(End.AIR, i / 100.0D) >= RadiantBeamRenderer.width(End.AIR, (i + 1) / 100.0D));
     }
 
     @Test
@@ -54,6 +54,7 @@ class RadiantBeamDrawingTest {
             assertEquals(RadiantBeamRenderer.OPENING, RadiantBeamRenderer.open(0, length), 1e-9);
             assertEquals(1.0D, RadiantBeamRenderer.open(RadiantBeamRenderer.openBy(length), length), 1e-9);
             assertEquals(1.0D, RadiantBeamRenderer.open(1, length), 1e-9);
+            for (int i = 0; i < 100; i++) assertTrue(RadiantBeamRenderer.open(i / 100.0D, length) <= RadiantBeamRenderer.open((i + 1) / 100.0D, length));
         }
         assertEquals(RadiantBeamRenderer.OPENING_BLOCKS, RadiantBeamRenderer.openBy(48) * 48, 1e-9);
     }
@@ -75,7 +76,7 @@ class RadiantBeamDrawingTest {
             assertEquals(0.0D, cuts[0]);
             assertEquals(1.0D, cuts[cuts.length - 1]);
             int vertices = (cuts.length - 1) * 4 + (end.isWall() ? 4 : 0);
-            assertTrue(vertices <= 56, end + " " + length + ": " + vertices);
+            assertTrue(vertices <= 68, end + " " + length + ": " + vertices);
             for (int i = 0; i + 1 < cuts.length; i++) {
                 int strip = RadiantBeamRenderer.strip(end, (cuts[i] + cuts[i + 1]) / 2);
                 assertTrue(end == End.LINK ? strip >= 0 && strip < 4 : strip >= 4 && strip < 16, end + " strip " + strip);
