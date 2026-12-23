@@ -88,6 +88,11 @@ final class PipeKitGameTests {
         return use(helper, new ItemStack(block), on, face, look, -10);   // a little up: level, which way is next nearest is chance
     }
 
+    /** The highest cell of {@code block} with nothing over it: once a slanted length goes on from a bend, it covers the middle one of the bend's three highest. */
+    private static BlockPos top(ServerLevel level, BlockPos c, Block block) {
+        return found(level, c, block).keySet().stream().filter(p -> level.getBlockState(p.above()).isAir()).max(java.util.Comparator.comparingInt(BlockPos::getY)).orElse(c);
+    }
+
     /** An open end: a cell of it, the way it faces, its middle. */
     private record End(BlockPos cell, Direction face, BlockPos mid) {}
 
@@ -173,11 +178,11 @@ final class PipeKitGameTests {
                 arena(level, c);
                 use(helper, bend, c.below(), Direction.UP, look);
                 for (int i = 0; i < lengths; i++) {
-                    BlockPos on = found(level, c, bend).keySet().stream().max((a, b) -> Integer.compare(a.getY(), b.getY())).orElse(c);
+                    BlockPos on = top(level, c, bend);
                     if (!use(helper, slant, on, Direction.UP, look)) { helper.fail(what + ": length " + i + " did not go on"); return; }
                     if (found(level, c, slant).size() != 12 * (i + 1)) { helper.fail(what + ": " + found(level, c, slant).size() + " slanted cells after " + (i + 1)); return; }
                 }
-                BlockPos on = found(level, c, slant).keySet().stream().max((a, b) -> Integer.compare(a.getY(), b.getY())).orElse(c);
+                BlockPos on = top(level, c, slant);
                 if (!use(helper, bend, on, Direction.UP, look) || found(level, c, bend).size() != 38) { helper.fail(what + ": the second bend should close it, " + found(level, c, bend).size() + " bend cells"); return; }
                 End end = free(level, c, bend);
                 if (end == null) { helper.fail(what + ": closed, it should have one open end"); return; }
