@@ -71,10 +71,17 @@ public class NullifierBlock extends Block implements TallPrismaDevice, EntityBlo
         return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()) : null;
     }
 
-    /** One from a world where it was one block high gets its upper half, once there is room for it. */
+    /**
+     * One from an older world: from when it was one block high it gets its upper half, once there is room for it; and from when its ring
+     * was part of the block it gets the block entity that turns the ring, and the players near see it.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         TallPrismaDevice.ensureUpper(level, pos);
+        if (level.getChunkAt(pos).getBlockEntity(pos, net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK) == null) {
+            level.getBlockEntity(pos);   // makes it
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override

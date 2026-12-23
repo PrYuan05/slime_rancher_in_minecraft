@@ -542,8 +542,13 @@ final class PrismaPlortGameTests {
         helper.assertBlockPresent(Blocks.STONE, at.above());
         helper.setBlock(at.above(), Blocks.AIR);
         helper.assertBlockPresent(McSlimeBlocks.NULLIFIER.get(), at);
+        // and from when it had no block entity: without one nothing would draw its ring while it works
+        var chunk = level.getChunkAt(helper.absolutePos(at));
+        chunk.removeBlockEntity(helper.absolutePos(at));
+        helper.assertTrue(!chunk.getBlockEntities().containsKey(helper.absolutePos(at)), "as the old world has it");
         helper.getBlockState(at).randomTick(level, helper.absolutePos(at), level.getRandom());
         whole(helper, at);
+        helper.assertTrue(chunk.getBlockEntities().get(helper.absolutePos(at)) instanceof com.pryuan.mcslime.block.NullifierBlockEntity, "it should get its block entity");
         helper.assertTrue(helper.getBlockState(at).equals(old) && open(helper, wall), "changed by its upper half: " + helper.getBlockState(at));
         // broken while it still has none
         level.setBlock(helper.absolutePos(at.above()), Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
