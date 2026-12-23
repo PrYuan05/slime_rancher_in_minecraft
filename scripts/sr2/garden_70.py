@@ -184,7 +184,8 @@ WET, RIMS, KEEP = set(), set(), set()                                           
 
 def dome():
     """SR2's glass half dome made whole, as the recording shows it: six dark ribs, a ring and a lamp at its crown, the rim steel inside and
-    copper outside (user on the 1.0 one: 「上方的圓頂加上六字 然後加上包邊」)"""
+    copper outside (user on the 1.0 one: 「上方的圓頂加上六字 然後加上包邊」). The sizes are those of SR2's glassDome, which the scene file
+    keeps 181 blocks further south: ribs every 60 degrees from +x, the ring 11 from the middle, the lamp's drum 4.6"""
     r0, h0, y0 = RADIUS + .6, 17.1, 137
     n = int(r0) + 1
     x, y, z = np.meshgrid(np.arange(-n, n + 1) + int(MID[0]), np.arange(-1, 20) + y0, np.arange(-n, n + 1) + int(MID[1]), indexing='ij')
@@ -196,16 +197,17 @@ def dome():
         core &= np.roll(on, s, a)
     skin = on & ~core & (y >= y0)
     th = np.arctan2(dz, dx) % (np.pi / 3)
-    rib = (np.minimum(th, np.pi / 3 - th) * r <= .9) | (np.abs(r - 5.5) <= .9)
+    rib = (np.minimum(th, np.pi / 3 - th) * r <= .9) | (np.abs(r - 10.7) <= .8)
     for c in np.argwhere(skin):
         c = tuple(c)
         G[int(x[c]), int(y[c]), int(z[c])] = STEEL if rib[c] else GLASS
     body(ring(MID, RADIUS - .4, RADIUS + .6), 136, 138, STEEL)
     body(ring(MID, RADIUS + .6, RADIUS + 1.8), 136, 138, COPPER)
-    body(disc((38, 166), 2.3), 151, 153, STEEL)                                          # the crown's lamp, ivy round it
+    body(disc((38.5, 166.5), 4.6), 151, 153)                                             # the crown's lamp, ivy round it
+    body(ring((38.5, 166.5), 3.6, 4.6), 151, 153, STEEL)
     G[38, 150, 166] = f'{L}ceiling_lamp[rotation=0]'
-    for i in range(-3, 4):
-        for k in range(-3, 4):
+    for i in range(-6, 7):
+        for k in range(-6, 7):
             at = [d for d in FLAT if (38 + i, 151, 166 + k) not in G and G.get((38 + i + d[0], 151, 166 + k + d[1])) == STEEL]
             if len(at) == 1 and (i + k) % 3:
                 for y, tip in ((152, 'false'), (151, 'true')):
@@ -677,8 +679,10 @@ def beside(connection):
 BESIDE = {}                                                                              # the connection, to walk on
 def loose_ends():
     """what the carving left hanging: outside, blocks held by one side only, then all that is joined neither to the rest nor to the connection (two hills stand on its roof)"""
-    for _ in range(4):
-        for p in [p for p, v in G.items() if v in (SMOOTH, MOSS) and not inside(p[0], p[2]) and sum(add(p, d) in G or add(p, d) in BESIDE for d in SIX) < 2]:
+    there = lambda q: q in G or q in BESIDE
+    for _ in range(6):                                                                   # and single ones that stick out under the sky
+        for p in [p for p, v in G.items() if v in (SMOOTH, MOSS) and not inside(p[0], p[2])
+                  and (sum(there(add(p, d)) for d in SIX) < 2 or not there(add(p, (0, 1, 0))) and sum(there((p[0] + a, p[1], p[2] + b)) for a, b in FLAT) < 2)]:
             del G[p]
             log['loose ends'] += 1
     from scipy import ndimage
@@ -689,7 +693,7 @@ def loose_ends():
     part, n = ndimage.label(V)
     size = np.bincount(part[V])
     for p in P[part[tuple((P - lo).T)] != size.argmax()].tolist():
-        if G.get(tuple(p)) in (SMOOTH, MOSS):                                            # the dome's glass touches by its edges only
+        if G.get(tuple(p)) in (SMOOTH, MOSS) and not (inside(p[0], p[2]) and p[1] > 137):         # the dome touches by its edges only
             del G[tuple(p)]
             log['not joined'] += 1
 
