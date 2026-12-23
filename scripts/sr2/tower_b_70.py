@@ -149,6 +149,18 @@ TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), 
 
 BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
 
+def ring_room(at, way, slanted):
+    """(cells that stay free for a gear ring, cells that are stone behind it)"""
+    sign = 1 if way == 'north' else -1              # as in top_room: right is east for north, back is south
+    if not slanted:
+        return [add(at, (a, u, 0)) for a in (-1, 0, 1) for u in (-1, 0, 1)], [add(at, (a, u, sign)) for a in (-1, 0, 1) for u in (-1, 0, 1)]
+    # the ring runs along (1, 1) in x, z; its back is toward (sign, -sign)
+    ring = [(t, t) for t in (-1, 0, 1)]
+    corners = [(sign, 0), (0, -sign)]
+    behind = [(t + sign, t - sign) for t in (-1, 0, 1)]
+    return tuple([add(at, (a, u, b)) for a, b in cells for u in (-1, 0, 1)] for cells in (ring + corners, behind))
+
+
 def top_room():
     fruit = [t[0] for t in TREES]
     for p, v in list(G.items()):                   # the converter's trees and pots, and what stood for the moon ring: laid again below
@@ -168,7 +180,13 @@ def top_room():
         for part, (r, u, b) in enumerate(RING_CELLS[slanted]):
             q = (x + r * sign, y + u, z + b * sign)
             G[q] = f'{L}wall_gear_ring[diagonal={str(slanted).lower()},facing={way},part={part}]'
-            wall((q[0], q[1], q[2] + sign), 'behind a ring') if not kit.full((q[0], q[1], q[2] + sign)) and not slanted else None
+        free, back = ring_room((x, y, z), way, slanted)
+        for q in free:                              # a slanted ring stands across the corners of the wall: they would cover its stone rim
+            if q in G and 'gear_ring' not in G[q]:
+                log['cut free of a ring'] += 1
+                del G[q]
+        for q in back:
+            wall(q, 'behind a ring') if not kit.full(q) else None
     for part, (r, u) in enumerate(MOON):
         G[add(MOON_AT, (0, u, r))] = f'{L}moon_ring[facing=east,part={part}]'
     for x, z in BUSHES:
@@ -241,6 +259,9 @@ def check(pipes):
     assert not lost, ('part of a seat is gone', lost)
     for (x, y, z), way, slanted in RINGS:
         assert sum('wall_gear_ring' in G.get((x + a, y + b, z + c), '') for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)) == 7
+        free, back = ring_room((x, y, z), way, slanted)
+        assert not [q for q in free if q in G and 'gear_ring' not in G[q]], ('a ring stuck in the wall', (x, y, z))
+        assert all(kit.full(q) for q in back), ('open behind a ring', (x, y, z))
     moon = {add(MOON_AT, (0, u, r)): f'{L}moon_ring[facing=east,part={part}]' for part, (r, u) in enumerate(MOON)}
     assert {p: v for p, v in G.items() if 'moon_ring' in v} == moon
     # its stone base stands 0.6 out of its own cell, the ring is 3.5 wide and 3.9 high, and one walks through it: all that stays open
