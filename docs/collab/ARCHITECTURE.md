@@ -214,6 +214,7 @@
   - `vacpack/VacPitchChain`：吸吐時每次升一個半音。
 - **素材**：主 checkout 的 `sr2_resource/Assets/Audio/SFX/*.ogg`，約 2870 個檔案。
 - **刻意保留原版的音效**：村民收購、焚化爐灰燼、樹汁和花蜜、規劃工具、陪伴模式切換、雲海救援、一般流水。
+- **迷宮環境聲**（水管、燈、噴泉、水族箱）：`client/LabyrinthAmbienceClient` 照方塊標籤 `mcslime:ambience/*` 找來源。新的水管或燈把 id 加進標籤就會響；噴泉、水盆、水族箱放隱形的 `mcslime:labyrinth_sound`。做法和對照表在 `docs/collab/mechanism_sounds/MECHANISM_SOUNDS.md`。
 
 ## 8. 拍照工具（`src/devClient/java/…/client/StageCaptureHelper.java`，約 12000 行）
 - stage 用 else-if 串接，每個 stage 有 setup 和 tick 兩段。
