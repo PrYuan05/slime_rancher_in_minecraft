@@ -1276,5 +1276,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_FLOWER = skyPendant("labyrinth_copper_pendant_flower");
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_LOOP = skyPendant("labyrinth_copper_pendant_loop");
 
+    /** An unseen spot one of the Labyrinth's running sounds comes from, where no block of its own stands for the thing (no item: builders place it). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSoundBlock> LABYRINTH_SOUND = BLOCKS.registerBlock("labyrinth_sound",
+            p -> new com.pryuan.mcslime.block.LabyrinthSoundBlock(p.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

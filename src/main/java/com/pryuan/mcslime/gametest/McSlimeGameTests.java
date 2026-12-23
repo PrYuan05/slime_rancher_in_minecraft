@@ -1287,6 +1287,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "sky_decor_plants", FN_SKY_DECOR_PLANTS.key());
         register(event, env, emptyStructure, "sky_decor_boulders", FN_SKY_DECOR_BOULDERS.key());
         register(event, env, emptyStructure, "sky_decor_edges_and_pendants", FN_SKY_DECOR_EDGES_AND_PENDANTS.key());
+        register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
     }
 
     /**
@@ -3886,4 +3887,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_EDGES_AND_PENDANTS =
             TEST_FUNCTIONS.register("sky_decor_edges_and_pendants", () -> SkyDecorGameTests::edgesAndPendants);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
+            TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
 }
