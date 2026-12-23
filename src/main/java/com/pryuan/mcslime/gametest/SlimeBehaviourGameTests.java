@@ -38,7 +38,7 @@ final class SlimeBehaviourGameTests {
     /** An empty 25 x 25 platform; returns the block to stand in at its middle. */
     private static BlockPos arena(GameTestHelper helper, int row) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = helper.absolutePos(new BlockPos(0, 230 + row * 7, 0));
+        BlockPos c = helper.absolutePos(new BlockPos(0, 180 + row * 7, 0));   // row 12 still fits below the top of the world
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, 5, R))) {
             level.setBlock(p, (p.getY() < c.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
         }
@@ -53,6 +53,7 @@ final class SlimeBehaviourGameTests {
     /** Runs a test within one tick and takes everybody away again, mock players above all. */
     private static void in(GameTestHelper helper, int row, Consumer<BlockPos> test) {
         BlockPos c = arena(helper, row);
+        if (!helper.getLevel().getBlockState(c.below()).is(Blocks.STONE)) { helper.fail("no platform at " + c); return; }
         try { test.accept(c); } finally { clear(helper, c); }
     }
 
@@ -357,7 +358,11 @@ final class SlimeBehaviourGameTests {
     private static void battyInTheDark(GameTestHelper helper, BlockPos c, int tries) {
         ServerLevel level = helper.getLevel();
         helper.runAfterDelay(10, () -> {
-            if (tries > 1 && level.getMaxLocalRawBrightness(c.offset(6, 0, 6)) >= 8) { battyInTheDark(helper, c, tries - 1); return; }   // the light has not settled yet
+            if (tries > 1 && level.getMaxLocalRawBrightness(c.offset(6, 0, 6)) >= 8) {   // the light has not settled yet: have it looked at again
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(4, 0, 4), c.offset(8, 4, 8))) level.getChunkSource().getLightEngine().checkBlock(p.immutable());
+                battyInTheDark(helper, c, tries - 1);
+                return;
+            }
             BaseSlimeEntity inside = slime(helper, SlimeSpecies.BATTY, c, 6, 6);
             BaseSlimeEntity outside = slime(helper, SlimeSpecies.BATTY, c, -6, -6);
             BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 6, 6);
@@ -370,7 +375,7 @@ final class SlimeBehaviourGameTests {
             }
             boolean night = level.isDarkOutside();
             for (Entity e : List.of(inside, outside, pink)) e.discard();
-            if (in != 2 || other != 1) helper.fail("in the dark: Batty " + in + ", Pink " + other);
+            if (in != 2 || other != 1) helper.fail("in the dark (light " + level.getMaxLocalRawBrightness(c.offset(6, 0, 6)) + "): Batty " + in + ", Pink " + other);
             else if (out != (night ? 2 : 1)) helper.fail("in the open " + (night ? "at night" : "by day") + ": " + out);
             else helper.succeed();
         });
