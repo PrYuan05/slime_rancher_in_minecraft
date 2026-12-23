@@ -225,8 +225,8 @@ def south_front():
     paint(LILAC, (CX - 17, CX + 17, 84, 103, 145, 146), lambda x, y, z: between(dx(x), 11, 16.5), over=[WALL])
     for y in (83, 103):
         paint(STONE, (CX - 21, CX + 21, y, y + 1, 144, 145), over=[WALL])
-    horseshoe(STEEL, CX, 104, 6.5, 7.5, 143, 145, 101)
-    horseshoe(BRASS, CX, 104, 7.5, 9, 143, 145, 101)
+    horseshoe(STEEL, CX, 104, 6.5, 7.5, 144, 145, 101)
+    paint(AIR, (CX - 10, CX + 10, 104, 114, 138, 144), lambda x, y, z: np.hypot(x - CX, y - 104) < 9.6, over=[ROCK, PINK, DARK])       # no stalactite across it
     horseshoe(STONE, CX, 98, 6.5, 8, 147, 150, 81)
     platform(CX, 143.5, 8.5, 72, 81, slots=(70, 110))           # a block nearer than SR2's: a running leap off the geyser must reach it
     for side in (-1, 1):
@@ -243,9 +243,6 @@ def south_front():
     paint(STEEL, (CX - 9, CX + 9, 87, 88, 154, 163), lambda x, y, z: between(np.hypot(x - CX, z - 163), 7.3, 8.5))
     upright_ring(STEEL, CX, 96.5, 4.4, 5.6, 162, 163, 88)
     paint(LILAC, (CX - 6, CX + 6, 90, 102, 163, 164), lambda x, y, z: np.hypot(x - CX, y - 96.5) < 4.4, over=[WALL])
-    # the gold ring door and the arch round it
-    upright_ring(BRASS, CX, 78, 3.5, 5, 162, 164, 74)
-    upright_ring(BRASS, CX, 77, 6.7, 7.9, 162, 163, 74)
 
 
 def side_walls():
@@ -270,14 +267,13 @@ def portal_cave():
     ground = lambda x, y, z: np.hypot(x - x0, z - z0) < 13.4
     paint(PINK, (-290, -261, 88, 92, 60, 90), ground, over=[AIR])
     paint(SAND, (-290, -261, 91, 92, 60, 90), ground, over=[PINK, ROCK, DARK])
-    drum(BRASS, x0, z0, 8.6, 91, 92, 7.4)
-    drum(FLOOR, x0, z0, 7.4, 91, 92)
+    drum(FLOOR, x0, z0 - .5, 8.6, 91, 92)
     # the arch out to the court
     c = -276.5
     paint(PINK, (c - 9, c + 9, 92, 105, 85, 88), over=[AIR])
-    paint(DUSK, (c - 6, c + 6, 92, 103, 84.5, 88.5), lambda x, y, z: (y < 97) | (np.hypot(x - c, y - 97) < 6))
+    paint(DUSK, (c - 6, c + 6, 92, 103, 84, 89), lambda x, y, z: (y < 97) | (np.hypot(x - c, y - 97) < 6))
     paint(AIR, (c - 4, c + 4, 92, 101, 84, 89), lambda x, y, z: np.where(y < 95.5, np.abs(x - c), np.hypot(x - c, y - 95.5)) < 3.5)
-    horseshoe(BRASS, c, 95.5, 3.5, 4.5, 84, 89, 92)
+    horseshoe(STONE, c, 95.5, 3.5, 4.5, 84, 89, 92)
     # sand runs down from it to the dish's rim
     for a, b, y in ((88, 90, 92), (90, 91.5, 91), (91.5, 93, 90), (93, 94.5, 89), (94.5, 96, 88)):
         a, b = np.floor(a), np.floor(b)
@@ -496,18 +492,45 @@ def boulder(shape, x, y, z, facing='north'):
 GAPS = boulder_gaps()
 
 
-def ring3(x, y, z, side):
-    """labyrinth_brass_ring_d3 on a wall; its cells run from the bottom left as one looks at it (LabyrinthBrassRingBlock.cells)"""
-    d, w, i = 3, 4, 0
-    dx, dz = next(k for k, v in SIDE.items() if v == side)
+def ring(d, middle, facing, rows=0, skip=(), legs=0):
+    """one of the mod's round brass frames, labyrinth_brass_ring_d<d>, against what is behind it; its cells run row by row from the bottom left as
+    one looks at it (LabyrinthBrassRingBlock.cells). rows: leave out those below; cells that something else fills are left out; legs: straight bands below"""
+    w, i, m = {3: 4, 7: 8, 9: 9, 13: 11, 17: 14}[d], 0, d // 2
+    dx, dz = next((k for k, v in SIDE.items() if v == facing), (0, 0))
+    at = lambda cx, cy: (middle[0] + m - cx, middle[1], middle[2] - m + cy) if facing == 'up' else (middle[0] + dz * (cx - m), middle[1] - m + cy, middle[2] - dx * (cx - m))
     for cy in range(d):
         for cx in range(d):
             g = [((2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2) for u in range(16) for v in range(16)]
             if any((2 * (8 * d - w)) ** 2 <= q < (16 * d) ** 2 for q in g):
-                p = (x + dz * (cx - 1), y - 1 + cy, z - dx * (cx - 1))
-                assert p not in G, ('ring', p, G.get(p))
-                G[p] = f'{L}brass_ring_d3[cell={i},facing={side}]'
+                p = at(cx, cy)
+                if cy >= rows and p not in skip:
+                    if p in G:
+                        log[f'ring d{d} cells under something'] += 1
+                    else:
+                        G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
+                        log[f'ring d{d} cells'] += 1
+                        behind = (p[0] - dx, p[1] - (facing == 'up'), p[2] - dz)
+                        if behind not in G:
+                            log[f'ring d{d} cells with nothing behind'] += 1
                 i += 1
+    for k in range(1, legs + 1):
+        for cx, turn in ((0, 1), (d - 1, 3)):
+            p = at(cx, rows - k)
+            assert p not in G, ('leg', p, G.get(p))
+            G[p] = f'{L}brass_band[facing={facing},shape=straight,turn={turn},width={w}]'
+
+
+def rings():
+    """SR2's bronze rings and arches, with the mod's own round frames"""
+    ring(9, (-284, 77, 162), 'north', 1)                      # the ring door; its foot is under the floor, like SR2's under the sand
+    ring(7, (-284, 77, 163), 'south')                         # and in the doorway, for those who come from the corridor
+    ring(13, (-284, 77, 162), 'north', 3)                     # the arch round it
+    ring(17, (-284, 104, 143), 'north', 8)                    # over the great arch, on its pillars
+    ring(9, (-277, 95, 83), 'north', 4, legs=3)               # both faces of the arch out of the portal cave
+    ring(9, (-277, 95, 89), 'south', 4, legs=3)
+    ring(17, (-276, 92, 74), 'up')                            # round the portal cave's plaza
+    under = {(x, 86, z) for x in range(-277, -272) for z in range(102, 107)}
+    ring(17, (-284, 86, 106), 'up', skip=under)               # in the dish, on the bronze that stands in the water; not where the roof's water comes down
 
 
 def ornaments():
@@ -520,7 +543,7 @@ def ornaments():
         G[x, 84, 154] = 'minecraft:pearlescent_froglight'
         d = 1 if side == 'east' else -1
         assert full((x, 84, 153)) and (x + d, 84, 154) not in G, (x, G.get((x, 84, 153)), G.get((x + d, 84, 154)))
-        ring3(x + d, 84, 154, side)
+        ring(3, (x + d, 84, 154), side)
     G[-277, 101, 84] = f'{L}swirl_medallion[facing=north]'
     G[-277, 101, 89] = f'{L}swirl_medallion[facing=south]'
     G[-284, 96, 162] = statue('startled', NORTH, 'wall', 6.4)
@@ -602,7 +625,7 @@ def light(air):
                 if p in ww.INSIDE and p not in G and p not in MECH and p not in GEYSERS and p not in ww.KEEP:
                     G[p] = f'minecraft:light[level=15,waterlogged=false]'
                     log['unseen lights'] += 1
-    for p in ((-277, 97, 85), (-284, 80, 163), (-297, 80, 109)):     # the two doorways and under the dish's west rim
+    for p in ((-277, 97, 85), (-284, 79, 163), (-297, 80, 109)):     # the two doorways and under the dish's west rim
         assert p not in G and p not in MECH, p
         G[p] = 'minecraft:light[level=15,waterlogged=false]'
 
@@ -662,7 +685,7 @@ def write_mechs(path, lo, size):
            'ambient_sounds': [{'sr2_source': n, 'mod': at(*p)} for n, p in sounds],
            'sound_note': 'ambient_sounds 是 SR2 的音源位置，這裡都還沒放音源方塊；水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['大盤到角落平台的粗管：SR2 ⌀4.2，用 ⌀3 的中管（粗管沒有斜段和彎頭）', '吊桿：SR2 是粗鐵桿加大環，用 ⌀0.9 的細管加箍', '大盤的雕花木金圈：黃銅方塊', '南牆菱形飾牌：鋼方塊拼的菱形加漩渦圓牌', '圓壁燈：牆裡的光加 ⌀3 銅環',
+           'stand_ins': ['大盤到角落平台的粗管：SR2 ⌀4.2，用 ⌀3 的中管（粗管沒有斜段和彎頭）', '吊桿：SR2 是粗鐵桿加大環，用 ⌀0.9 的細管加箍', '大盤的雕花木金圈：黃銅方塊上面放 ⌀17 銅環（SR2 寬 2 格、鏤空；銅環寬不到 1 格）', '南牆菱形飾牌：鋼方塊拼的菱形加漩渦圓牌', '圓壁燈：牆裡的光加 ⌀3 銅環',
                          '寬葉海草：現有的兩種海草', '圓柱：天空區圓角 2×2', '噴泉史萊姆臉：石頭史萊姆放大到 6.4 格'],
            'not_built': ['天花板西北 ⌀21 的超大斜管', '破水管和散落的管段', '粗鎖鏈的扣環', '深淵的青色光和霧（現在只有看不見的光源，沒有顏色）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -686,10 +709,12 @@ def build():
     ww.INSIDE.update(tuple(p) for p in (np.argwhere(air) + LO).tolist())
     sand_slope()
     lone_rocks()
+    del G[-284, 86, 113]                                      # a corner of the dish's rim that stands on the water
     s = pipes()
     columns()
     balcony_pool()
     ornaments()
+    rings()
     mechanisms()
     ww.KEEP.update(MECH)
     ww.KEEP.update((x, y, z) for x in range(-285, -282) for y in range(74, 84) for z in range(138, 165))               # ways that stay clear
