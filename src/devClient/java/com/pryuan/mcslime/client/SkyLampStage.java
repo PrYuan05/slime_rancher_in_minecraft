@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
@@ -68,14 +69,19 @@ final class SkyLampStage {
         Shot shot = SHOTS.get(i);
         if (local == 0 || local == 40) server.execute(() -> look(server, shot));
         if (local == 40) server.execute(() -> relight(server.overworld(), shot.set));
+        if (local == 80 && mc.level != null) relight(mc.level, shot.set);
         if (local == STEP - 15) Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
                 msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
     }
 
-    /** The sets are built while nobody is near and their chunks go again before the light is worked out: it is done once more here. */
-    private static void relight(ServerLevel level, int set) {
+    /**
+     * The sets are built while nobody is near and their chunks go again before the light is worked out: it is done once more when
+     * the camera is there. The server does not send light that changes in a chunk near the player, so the client works it out too.
+     */
+    private static void relight(Level level, int set) {
         BlockPos o = middle(set);
-        for (BlockPos p : BlockPos.betweenClosed(o.offset(-11, 0, -7), o.offset(11, HIGH, 12))) if (level.getBlockState(p).getLightEmission() > 0) level.getChunkSource().getLightEngine().checkBlock(p.immutable());
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-11, 0, -7), o.offset(11, HIGH, 12)))
+            if (level.getBlockState(p).getLightEmission() > 0) level.getLightEngine().checkBlock(p);
     }
 
     private static void command(IntegratedServer server, String line) {

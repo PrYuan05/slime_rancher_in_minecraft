@@ -42,6 +42,21 @@ def edge(sheet, low):
     return out.round().astype(np.uint8)
 
 
+def apart(sheet):
+    """大圖的 8 排各自拉開到每 32 px 一排，上下各補 8 px 自己的邊。遊戲在一面的邊界會把貼圖裡隔壁的像素混進來：
+    不拉開的話，每一格的下緣都會混到下一排的亮邊，牆中間就出現一條虛線。"""
+    lines = np.clip(np.arange(-8, 24), 0, 15)
+    return np.concatenate([sheet[16 * row + lines] for row in range(8)])
+
+
+def template(i):
+    """第 i 個窗口：側面取拉開的大圖，上下面照 ctm/cube8 取原本的大圖。"""
+    u, v = 2 * (i % 8), 2 * (i // 8)
+    side, end = [u, v + 0.5, u + 2, v + 1.5], [u, v, u + 2, v + 2]
+    faces = {f: {'uv': end if f in ('up', 'down') else side, 'texture': {'up': '#top', 'down': '#bottom'}.get(f, '#side'), 'cullface': f} for f in ('down', 'up', 'north', 'south', 'west', 'east')}
+    return {'parent': 'minecraft:block/block', 'textures': {'particle': '#side'}, 'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces}]}
+
+
 def files():
     block = kit.ASSETS / 'textures' / 'block'
     wall = np.array(Image.open(block / 'labyrinth_sky_smooth_ctm.png').convert('RGBA'))
@@ -50,9 +65,10 @@ def files():
     name, out, variants = 'labyrinth_sky_edge', {}, {}
     for low, half in enumerate(('top', 'bottom')):
         sheet = f'{name}{"_low" if low else ""}_ctm'
-        out[f'textures/block/{sheet}.png'] = edge(wall, low)
+        out[f'textures/block/{sheet}.png'] = apart(edge(wall, low))
         maps = [{**m, 'side': f'mcslime:block/{sheet}'} for m in state['maps'][:1]]
-        variants[f'half={half}'] = {**state, 'maps': maps}
+        variants[f'half={half}'] = {**state, 'template': 'mcslime:block/ctm/cube8pad', 'maps': maps}
+    out |= {f'models/block/ctm/cube8pad_{i}.json': template(i) for i in range(64)}
     out[f'blockstates/{name}.json'] = {'variants': variants}
     one = edge(wall, 0)[:16, :16]                               # the item, and what breaks off: one block of it
     out[f'textures/block/{name}.png'] = one

@@ -90,7 +90,8 @@ class Leaf(El):
 
 
 class Sheet:
-    """All sprites of one texture, each in a place of its own, 1 px apart; clear texels take their neighbours' colour."""
+    """All sprites of one texture, each in a place of its own with a frame 1 px wide that goes on with its edge (none at the sheet's
+    edge): the game mixes the last texel of a face with the next one in the sheet. Clear texels take their neighbours' colour."""
 
     def __init__(self, texture, sprites):
         self.texture = texture
@@ -101,12 +102,14 @@ class Sheet:
                 best = None
                 for x in range(0, size - s.w + 1):
                     y = max(sky[max(0, x - 1):x + s.w + 1])
+                    y += y > 0
                     if y + s.h <= size and (best is None or y < best[0]):
                         best = (y, x)
                 if best is None:
                     break
                 self.at[name] = (best[1], best[0], s.w, s.h)
-                sky[best[1]:best[1] + s.w] = [best[0] + s.h + 1] * s.w
+                a, b = max(0, best[1] - 1), min(size, best[1] + s.w + 1)
+                sky[a:b] = [best[0] + s.h + 1] * (b - a)
             else:
                 break
         else:
@@ -114,7 +117,9 @@ class Sheet:
         self.size, img, on = size, np.zeros((size, size, 3)), np.zeros((size, size), bool)
         for name, (x, y, w, h) in self.at.items():
             s = sprites[name]
-            img[y:y + h, x:x + w][s.on], on[y:y + h, x:x + w] = s.rgb[s.on], s.on
+            ys, xs = (np.arange(max(0, a - 1), min(size, a + n + 1)) for a, n in ((y, h), (x, w)))
+            at, own = np.ix_(ys, xs), np.ix_(np.clip(ys - y, 0, h - 1), np.clip(xs - x, 0, w - 1))
+            on[at], img[at] = s.on[own], np.where(s.on[own][..., None], s.rgb[own], 0)
         known = on.copy()
         while not known.all():
             for ax, d in ((0, 1), (0, -1), (1, 1), (1, -1)):

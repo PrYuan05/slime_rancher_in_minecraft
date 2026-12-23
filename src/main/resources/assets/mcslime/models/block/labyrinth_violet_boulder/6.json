@@ -3,6 +3,6 @@
  "render_type": "minecraft:cutout",
  "textures": {"0": "mcslime:block/labyrinth_violet_boulder", "particle": "mcslime:block/labyrinth_violet_boulder"},
  "elements": [
-  {"from": [0.686, -0.784, 3.656], "to": [22.686, 16.216, 3.656], "rotation": {"origin": [11.686, 7.716, 3.656], "x": -71.928, "y": -77.531, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [12.375, 5, 15.125, 7.125], "texture": "#0"}}}
+  {"from": [0.686, -0.784, 3.656], "to": [22.686, 16.216, 3.656], "rotation": {"origin": [11.686, 7.716, 3.656], "x": -71.928, "y": -77.531, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [13, 5.25, 15.75, 7.375], "texture": "#0"}}}
  ]
 }
