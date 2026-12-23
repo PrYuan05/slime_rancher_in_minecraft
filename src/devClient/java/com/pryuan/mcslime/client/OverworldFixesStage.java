@@ -368,6 +368,9 @@ final class OverworldFixesStage {
         int gy = lv.getChunk(gx + 26 >> 4, gz + 10 >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx + 26 & 15, gz + 10 & 15);
         aim("tree_ss_great", false, gx + 58, gy + 14, gz + 40, gx, gy + 24, gz);
         aim("tree_ss_great_under", false, gx + 26, gy + 1, gz + 10, gx, gy + 10, gz);
+        tree(lv, "tree_ss_midday", McSlimeBlocks.SS_MIDDAY_TREE.get(), new int[][]{{1389, 1280}}, 26, 11);
+        tree(lv, "tree_ss_mangrove", McSlimeBlocks.SS_MANGROVE_TREE.get(), new int[][]{{1240, 1024}}, 22, 9);
+        tree(lv, "tree_ev_palm_top", McSlimeBlocks.EV_PALM_TREE.get(), new int[][]{{-1200, -1095}}, 8, 9);   // the leaves' roots
         tree(lv, "tree_pb_spruce", McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), new int[][]{{150, -1800}}, 15, 6);
         tree(lv, "tree_pb_magma_palm", McSlimeBlocks.MAGMA_PALM_TREE.get(), new int[][]{{0, -1450}}, 14, 5);
         tree(lv, "tree_pb_redwood", McSlimeBlocks.REDWOOD_TREE.get(), new int[][]{{150, -1800}}, 14, 6);
