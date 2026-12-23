@@ -255,7 +255,6 @@ public final class SlimeAbilities {
             return;
         }
         s.setAgitation(100);
-        if (every(s, 10)) s.setExpression(SlimeExpression.FERAL);
         if (every(s, 30)) level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + s.getBbHeight(), s.getZ(), 2, 0.3, 0.1, 0.3, 0.01);
         Player pl = level.getNearestPlayer(s, 7.0D);
         if (pl == null || pl.isSpectator() || pl.getAbilities().instabuild) return;

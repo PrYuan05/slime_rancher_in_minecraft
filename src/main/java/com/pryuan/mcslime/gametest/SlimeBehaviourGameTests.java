@@ -15,6 +15,7 @@ import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.slime.SlimeExpression;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.ShotDelivery;
 import com.pryuan.mcslime.vacpack.VacHotbar;
@@ -1104,6 +1105,27 @@ final class SlimeBehaviourGameTests {
 
     private static boolean inside(CorralZoneSavedData.CorralZone zone, Entity e) {
         return CorralZoneSavedData.isInsideHorizontally(zone, e.getX(), e.getZ());
+    }
+
+    /** A feral Largo shows the feral face on every tick; it used to change to the angry one and back twice a second. */
+    static void feralFace(GameTestHelper helper) { in(helper, 0, c -> feralFace(helper, c)); }
+
+    private static void feralFace(GameTestHelper helper, BlockPos c) {
+        List<String> bad = new ArrayList<>();
+        for (SlimeSpecies other : List.of(SlimeSpecies.HUNTER, SlimeSpecies.ROCK)) {
+            LargoSlimeEntity s = largo(helper, SlimeSpecies.PINK, other, c, 0, 0);
+            if (other != SlimeSpecies.HUNTER) s.setAgitation(100);   // a Hunter Largo turns feral by itself
+            tick(s, 3);
+            if (!s.isFeral()) bad.add(other + " Largo is not feral");
+            java.util.Map<Object, Integer> faces = new java.util.LinkedHashMap<>();
+            for (int i = 0; i < 60; i++) {
+                tick(s, 1);
+                faces.merge(s.getExpression(), 1, Integer::sum);
+            }
+            if (faces.size() != 1 || !faces.containsKey(SlimeExpression.FERAL)) bad.add(other + " Largo showed " + faces);
+            s.discard();
+        }
+        report(helper, bad);
     }
 
     /** Every species with a new behaviour, and Largos of them, lives through a minute in company without an error. */

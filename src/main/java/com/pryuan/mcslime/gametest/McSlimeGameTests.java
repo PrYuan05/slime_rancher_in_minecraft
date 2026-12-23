@@ -1301,6 +1301,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_minute", FN_SLIME_BEHAVIOUR_MINUTE.key());
         register(event, env, emptyStructure, "slime_behaviour_quantum", FN_SLIME_BEHAVIOUR_QUANTUM.key());
         register(event, env, emptyStructure, "slime_behaviour_hurting", FN_SLIME_BEHAVIOUR_HURTING.key());
+        register(event, env, emptyStructure, "slime_behaviour_feral_face", FN_SLIME_BEHAVIOUR_FERAL_FACE.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_kept", FN_SLIME_BEHAVIOUR_PLORTS_KEPT.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_collected", FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_used", FN_SLIME_BEHAVIOUR_PLORTS_USED.key());
@@ -3958,6 +3959,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_HURTING =
             TEST_FUNCTIONS.register("slime_behaviour_hurting", () -> SlimeBehaviourGameTests::hurting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_FERAL_FACE =
+            TEST_FUNCTIONS.register("slime_behaviour_feral_face", () -> SlimeBehaviourGameTests::feralFace);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_KEPT =
             TEST_FUNCTIONS.register("slime_behaviour_plorts_kept", () -> SlimeBehaviourGameTests::plortsKept);

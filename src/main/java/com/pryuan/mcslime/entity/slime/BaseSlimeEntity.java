@@ -1515,7 +1515,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         // Update 10-state SR2 vector expression (HANDOFF.md Stage 2 #3)
         if (vacSurprisedTicks > 0) {
             setExpression(SlimeExpression.SURPRISED);
-        } else if (isAboutToMutateTarr(level)) {
+        } else if (isFeral() || isAboutToMutateTarr(level)) {   // a feral Largo keeps this one face: a second one set from elsewhere made it flicker
             setExpression(SlimeExpression.FERAL);
         } else if (agitatedTicks > 0 || getAgitation() >= 60) {
             setExpression(SlimeExpression.AGITATED);
