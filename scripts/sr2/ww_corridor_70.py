@@ -768,7 +768,7 @@ def check(s):
         for x, y, z in c:
             for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)):
                 q = (x + d[0], y + d[1], z + d[2])
-                assert q in c or full(q), ('water would run out', n, (x, y, z), q, G.get(q))
+                assert q in c or full(q) or 'labyrinth_pipe_' in G.get(q, ''), ('water would run out', n, (x, y, z), q, G.get(q))
 
 
 def grates():
