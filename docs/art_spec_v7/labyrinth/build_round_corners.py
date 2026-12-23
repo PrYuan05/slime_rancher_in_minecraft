@@ -57,14 +57,16 @@ def arch_corner(low):
     the stone above the opening and beside it: a rim that lay back would show those blocks' edges as dark lines."""
     mid, e = np.array([R, -16.0]), []
 
-    def bar(a, wide, long, deep, faces, tag, s=0.0):
+    def bar(a, wide, long, deep, faces, tag, s=0.0, r=R, z=8.0):
         out, up = np.array([math.sin(math.radians(a)), math.cos(math.radians(a))]), np.array([math.cos(math.radians(a)), -math.sin(math.radians(a))])
-        e.append(El((*(mid + out * (R + wide / 2) + up * s), 8), (long, wide, deep), rot(z=-a), 'wall', faces, tag=tag))
+        e.append(El((*(mid + out * (r + wide / 2) + up * s), z), (long, wide, deep), rot(z=-a), 'wall', faces, tag=tag))
     for i, a in enumerate(LEFT):
-        bar(a, RIM, math.ceil(2 * (R + RIM) * T16), 16 + 2 * STEP * (2 - i % 2), 'south north', 'rim')
+        stands = STEP * (2 - i % 2)
+        bar(a, RIM, math.ceil(2 * (R + RIM) * T16), 16 + 2 * stands, 'south north', 'rim')
         bar(a, 1, math.ceil(2 * R * T16), 16, 'down', 'under')   # right through, so that several in a row leave no gap
-        bar(a, 1, math.ceil(2 * R * T16), 16 - 2 * STEP * (1 + i % 2), 'south north', 'edge')      # closes the slit under the rim
-        e[-1].keep = True
+        for z in (0.5 - stands, 15.5 + stands):                 # and on out to the rim's front, or from below one sees into the wall between
+            bar(a, 1, math.ceil(2 * R * T16), 1, 'down', 'under', r=R + STEP, z=z)      # the two; a hair higher, for there the next one's lies
+            e[-1].keep = True
     bar(0, RIM, 7, 16 + 2 * STEP, 'south north', 'rim', -3.5)    # half a stone over the opening's middle, half a one down its side
     bar(-90, RIM, 7, 16 + 2 * STEP, 'south north', 'rim', 3.5)
     for x0, x1, y0, y1 in level(mid, R, 0, 0):
@@ -91,10 +93,10 @@ def arch_corner_diagonal(low):
     foot = -16 - mid[1]                                         # the upright side's end, at the model's lowest
     for a, wide, s0, s1, deep in ((LEFT[0], RIM, -7.9, 2.1, 2 * STEP), (LEFT[0], 2, 1.5, 4.5, STEP), (LEFT[1], RIM, -7.5, 7.5, STEP), (LEFT[2], RIM, -7.5, 7.5, 2 * STEP), (-90.0, RIM, foot, foot + 5, STEP)):
         askew(e, mid, a, wide, s0, s1, deep, 'south north', 'rim')
-    for a, s0, s1, deep in ((LEFT[0], -7, 7, -STEP), (LEFT[1], -7, 7, -2 * STEP), (LEFT[2], -7, 7, -STEP), (-90.0, foot, foot + 4, -2 * STEP)):
-        askew(e, mid, a, 1, s0, s1, 0, 'down', 'under')
-        askew(e, mid, a, 1, s0, s1, deep, 'south north', 'edge')
-        e[-1].keep = True
+    for a, s0, s1, deep in ((LEFT[0], -7, 7, 2 * STEP), (LEFT[1], -7, 7, STEP), (LEFT[2], -7, 7, 2 * STEP), (-90.0, foot, foot + 4, STEP)):
+        askew(e, mid, a, 1, s0, s1, deep, 'down', 'under')      # as deep as the rim, so that they meet
+        e[-1].true = True
+    askew(e, mid, LEFT[0], 1, 4, 7, -STEP, 'south north', 'edge')      # the front where the rim has run out
     e.append(box(mid[0] - 7, mid[0], 15, 16, 8 - DEEP, 8 + DEEP, 'wall', 'south north up down', tag='edge'))
     for x0, x1, y0, y1 in [(-9, 7, 15, 16), (7, 23, 15, 16)] + level(mid, WIDE, -9, 8 - 8 * math.sqrt(2) - DEEP, 15, (*LEFT, -90.0)):
         e.append(box(x0, x1, y0, y1, 8 - DEEP, 8 + DEEP, 'wall', 'south north' + ' up' * (y1 == 16)))
@@ -148,7 +150,7 @@ def worn(P, L, N, tags, low, mid):
     if level:                                                   # the blocks under it have no worn edge: it fades out over them
         return np.where(joint & (rim | (tags == 'under')), JOINT, np.minimum(out, 0.6 + 0.35 * (y + 16)))
     inside = ~front & ((tags == 'under') | (tags == 'rim')) & (np.abs(N[..., 1]) < 0.99)
-    out = np.where(inside & (np.abs(z - 8) > np.abs(z - 8).max(initial=0, where=inside) - 1), np.where(run(5, 7) < 0.7, RUBBED, 0.6), out)
+    out = np.where(inside & (np.abs(z - 8) > np.abs(z - 8).max(initial=0, where=inside) - 0.9), np.where(run(5, 7) < 0.7, RUBBED, 0.6), out)
     return np.where(joint & (rim | (tags == 'under')), JOINT, out)
 
 
@@ -302,7 +304,7 @@ def files(ts):
         v |= {f'facing={f},right={str(right).lower()}': rows(*(at(m, 90 * (i - first)) for m in both)) for i, f in enumerate(('north', 'east', 'south', 'west'))}
     post = post[0]
     out[f'blockstates/{post.name}.json'] = {'variants': v}
-    out[f'models/item/{post.name}.json'] = post.item(turn=(20, 25, 0))
+    out[f'models/item/{post.name}.json'] = post.item(13.0, (20, 25, 0))
     for (size, h) in {v[:2]: 0 for v in ROUND.values()}:
         out |= {f'models/block/round_corner_{size}{"_slab" * (h == 8)}_{k}.json': m for k, m in enumerate(round_corner(size, h))}
     for k, (size, h, _, side, end) in ROUND.items():
@@ -317,7 +319,7 @@ def files(ts):
                 v[f'facing={f}' + f',part={part}' * (size > 1)] = rows(*both) if end == STONE else both[0]
         out[f'blockstates/{k}.json'] = {'variants': v}
         out[f'models/item/{k}.json'] = whole(size, h, maps)
-    out[f'models/item/{name}.json'] = straight[0].item(turn=(-18, -28, 0))
+    out[f'models/item/{name}.json'] = straight[0].item(13.0, (-18, -28, 0))         # 13 px: turned, its corners stay in the slot
     return out | {f'items/{k}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{k}'}} for k in (name, post.name, *ROUND)}
 
 

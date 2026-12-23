@@ -251,7 +251,7 @@ def wave(mid, ring):
         up = np.array([0.0, 1.0, 0.0]) - d[i] * d[i][1]
         up /= np.linalg.norm(up)
         c = (v[i] + v[i + 1]) / 2 + d[i] * (bend[i + 1] - bend[i]) / 2 + 8 * np.array([1, 0, 1])
-        out.append(El(c, (w, 3, 3), np.column_stack([d[i], up, np.cross(d[i], up)]), 'copper', 'down north south', tag='bar'))
+        out.append(El(c, (w, 3, 3), np.column_stack([d[i], up, np.cross(d[i], up)]), 'copper', 'down north south up', tag='bar'))         # up: seen across the lamp from far away
     return out
 
 
@@ -262,13 +262,14 @@ def ceiling_lamp():
     for i, a in enumerate((0, 45, 90, 135)):
         e.append(El((8, 13.5 - 0.2 * i, 8), (26, 1, 11), rot(y=a), 'glow', 'down'))
     e += wave(-7.7, ri) + wave(0.0, ri) + wave(7.7, ri)
-    foot = lambda P, L, N, tags: np.where((tags == 'bar') & (np.abs(N[..., 1]) < 0.7) & (L[..., 1] < -0.5), -2.8, 0.0)     # the sides' lowest row like the undersides
+    # the lowest row of what stands round the openings is as dark as the undersides
+    foot = lambda P, L, N, tags: np.where((tags == 'bar') & (np.abs(N[..., 1]) < 0.7) & (L[..., 1] < -0.5), -2.8, np.where((tags == 'ring') & (((P - (8, 0, 8)) * N).sum(-1) < 0) & (np.abs(N[..., 1]) < 0.7) & (P[..., 1] < 11), -2.8, 0.0))
     t = Thing('labyrinth_ceiling_lamp', e, 1, [((8, 12, 8), 0.75), ((1, 12, 8), 0.45), ((15, 12, 8), 0.45), ((8, 12, 1), 0.45), ((8, 12, 15), 0.45)], seed=15, reach=6.0, extra=foot)
     return solid(t, (8 - ro, 8 + ro, 10, 16, 1, 15), (1, 15, 10, 16, 8 - ro, 8 + ro), (-4, 20, 10, 16, -4, 20), (0, 16, 6.5, 10, 0, 16))
 
 
 def chain(cap=False, joint=False):
-    e = [box(7, 9, 0, 16, 7, 9, 'metal', 'north south east west')]
+    e = [box(7, 9, 0, 16, 7, 9, 'metal', 'north south east west down')]        # down: the lowest piece may hang free
     if joint:
         e += [box(6, 10, 1, 5, 6, 10, 'metal'), El((8, 3, 8), (4, 3, 4), rot(y=45), 'metal')]
     if cap:
