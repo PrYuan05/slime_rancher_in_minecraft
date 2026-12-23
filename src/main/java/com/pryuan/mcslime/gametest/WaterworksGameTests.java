@@ -44,10 +44,10 @@ final class WaterworksGameTests {
     private record Building(String name, int mechs, int placed, int falls, int pools) {}
 
     private static final List<Building> BUILDINGS = List.of(new Building("ww_corridor", 10, 4, 0, 9),
-            new Building("ww_strand", 8, 5, 7, 2), new Building("ww_courtyard", 11, 7, 6, 9));
+            new Building("ww_strand", 8, 5, 7, 2), new Building("ww_courtyard", 12, 8, 6, 9));
 
     /** Mechanisms are put in by the map, not by the file. */
-    private static final Set<String> LEFT_OUT = Set.of("unstable_wall", "labyrinth_geyser", "labyrinth_copper_gate", "portal_switch", "portal_switch_top",
+    private static final Set<String> LEFT_OUT = Set.of("unstable_wall", "labyrinth_geyser", "labyrinth_geyser_small", "labyrinth_copper_gate", "portal_switch", "portal_switch_top",
             "shadow_plort_collector", "harmonizer_blue", "plort_door", "plort_statue", "labyrinth_water_gate", "labyrinth_prism_curtain");
 
     private static final Pattern BLOCK = Pattern.compile("(mcslime:[a-z0-9_]+)(?:\\[([^\\]]*)\\])?");
@@ -125,7 +125,7 @@ final class WaterworksGameTests {
             if (at.getX() < 0 || at.getY() < 0 || at.getZ() < 0 || at.getX() >= size.getX() || at.getY() >= size.getY() || at.getZ() >= size.getZ()) wrong.add(kind + " is outside the building");
             if (!named) continue;
             placed++;
-            int wide = block.group(1).equals("mcslime:labyrinth_geyser") ? 2 : 0;
+            int wide = switch (block.group(1)) { case "mcslime:labyrinth_geyser" -> 2; case "mcslime:labyrinth_geyser_small" -> 1; default -> 0; };
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-wide, 0, -wide), at.offset(wide, 0, wide)))
                 if (cells.containsKey(p)) wrong.add(kind + ": " + cells.get(p) + " is in its way at " + p.toShortString());
         }
