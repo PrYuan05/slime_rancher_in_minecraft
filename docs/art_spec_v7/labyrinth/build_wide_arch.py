@@ -1,4 +1,5 @@
-"""A quarter of a round arch 3 blocks in radius, in the wall's own bricks. Two make the whole half circle over an opening 6 blocks wide.
+"""A quarter of a round arch 3 blocks in radius, in the wall's own bricks, laid of straight sides. Two make the whole arch over an opening
+6 blocks wide.
 
 Step 0:
   what      three blocks in the opening's top corner: the corner itself (part 0), the next one towards the opening's middle (part 1),
@@ -6,7 +7,9 @@ Step 0:
             their models run on into it
   made of   the wall's own stone. Its front lies level with the wall and shows the very bricks a whole block would show there
             (mcslime:position_tiled), so the wall's joints run on over it. The arch's edge is rubbed light in a band 3 px wide that
-            stands a hair out of the wall; its underside is five slabs of the wall's own floors and ceilings
+            stands a hair out of the wall; its underside is a slab of the wall's own floors and ceilings to every side
+  sides     22.5 degrees from one straight side to the next, as the two sky bridges have them: the user found the round one too round
+            (2026-12-24). The sides touch the circle from outside, so the opening is nowhere narrower or lower than it was
   like      a doorway cut round into a thick wall, its edge worn by hands
   frames    SR2's labyArchway01 (Waterworks, zoneLabStrandEntrance): a half circle 3.3 blocks in radius at 70 % in sides of 12 degrees,
             its middle 3 blocks over the floor. waterworks_ref/frames/002_264.jpg, 001_051.jpg: level with the wall, a thin light
@@ -26,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit as kit  # noqa: E402
 from sky_kit import El, STEP, Thing, box, flicker, hexes, num, rot, save, tiled  # noqa: E402
 
-R, RIM, SIDE = 48, 3, 11.25                                     # the arch's radius and its rubbed band, px; degrees from one side to the next
+R, RIM, SIDE = 48, 3, 22.5                                      # the arch's radius and its rubbed band, px; degrees from one side to the next
 # name: (the wall's 8 x 8 block sheet, its floors', its colours from dark to light with the commonest in the fifth place)
 STONES = {'labyrinth_pale_wide_arch_corner': ('labyrinth_pale_brick_ctm', 'labyrinth_pale_brick_floor_ctm',
                                               hexes('#7f7896', '#938da8', '#a79fba', '#b9aec9', '#c5b8d4', '#d1c1de', '#dfcbe8', '#edd4f1'))}
@@ -34,8 +37,8 @@ STONES = {'labyrinth_pale_wide_arch_corner': ('labyrinth_pale_brick_ctm', 'labyr
 MID, PARTS = np.array([R, 16 - R], float), [(0, 0, 0), (1, 0, 0), (0, -1, 0)]
 TURNS = [-SIDE * k for k in range(round(90 / SIDE) + 1)]        # its sides, degrees from upright; the first and the last are half ones
 PALE, RUBBED = 3.1, 2.1                                         # tones over the stone's: the wall's two lightest
-JOINTS = (1.5 * SIDE, 4.5 * SIDE)                               # where a slab of the underside ends, degrees from the arch's top
-SLABS = ((83, 1), (43, 33), (11, 97))                           # those slabs' first px in the floors' sheet, 29 px wide and high
+CORNER = R * math.tan(math.radians(SIDE / 2))                   # px from a side's middle to where the next one begins
+SLABS = ((83, 1), (43, 33), (11, 97))                           # three slabs of the floors' sheet, their first px; 29 px wide and high
 
 
 def out_up(a):
@@ -94,22 +97,22 @@ def arch(name):
 
 class Arch(Thing):
     def paint(self):
-        """The underside takes its stone from the sheet of the wall's floors, a slab at a time, its runs of colour level."""
+        """Every side's underside is one slab out of the sheet of the wall's floors, a joint at each corner. Up the steep sides the runs
+        of colour lie level, as they do in the wall below."""
         super().paint()
         sheet = np.array(Image.open(kit.ASSETS / f'textures/block/{STONES[self.name][1]}.png').convert('RGB')) / 255
         P, ramp = self.cv.pos, np.array(STONES[self.name][2])
-        a = np.degrees(np.arctan2(np.abs(P[..., 0] - MID[0]), P[..., 1] - MID[1]))
-        under = self.cv.mask & np.array([e.tag.startswith('under') for e in self.els] + [False])[self.cv.owner]
-        for k, (x, y) in enumerate(SLABS):
-            top = (0, *JOINTS)[k]
-            along, deep = np.floor(np.radians(a - top) * R).astype(int), np.floor(P[..., 2]).astype(int)
-            along = 28 - np.abs(28 - np.clip(along, 0, 56))     # the lowest slab is a little longer than those of the sheet
-            u, v = (deep + 6, along) if k == 2 else (along, deep + 6)
-            here = under & (a >= top) & (a < (*JOINTS, 180)[k])
-            self.cv.rgba[here, :3] = sheet[np.clip(y + v, 0, 127), np.clip(x + u, 0, 127)][here]
-        for j in JOINTS:
-            off = np.radians(a - j) * R
-            self.cv.rgba[under & (off >= -1) & (off < 0), :3], self.cv.rgba[under & (off >= 0) & (off < 1), :3] = ramp[2], ramp[6]
+        deep = np.clip(np.floor(P[..., 2]), 0, 15).astype(int) + 6
+        for i, a in enumerate(TURNS):
+            mine = self.cv.mask & np.array([e.tag == f'under {i}' for e in self.els] + [False])[self.cv.owner]
+            along = (P[..., :2] - MID) @ out_up(a)[1]           # px from the side's middle, up towards the arch's top
+            (x, y), run = SLABS[i % 3], np.clip(np.floor(14 - along), 0, 28).astype(int)
+            u, v = (run, deep) if i < 3 else (deep, run)
+            self.cv.rgba[mine, :3] = sheet[y + v, x + u][mine]
+            if i < len(TURNS) - 1:
+                self.cv.rgba[mine & (along < 1 - CORNER), :3] = ramp[2]
+            if i:
+                self.cv.rgba[mine & (along > CORNER - 1), :3] = ramp[6]
 
 
 def worn(P, L, N, tags):

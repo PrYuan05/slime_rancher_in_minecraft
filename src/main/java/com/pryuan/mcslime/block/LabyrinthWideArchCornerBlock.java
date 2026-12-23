@@ -27,10 +27,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A quarter of a round arch, 3 blocks in radius, made of the wall's own bricks: two in the top corners of an opening 6 blocks wide make
- * the whole half circle over it, in every layer of the wall that has them. It is three cells of the opening: the corner itself, the
- * next one towards the opening's middle and the one under the corner. The arch's thin ends, not 3 px thick, lie one cell further on
- * both sides; those two models run on into it, and nothing is solid there.
+ * A quarter of an arch, 3 blocks in radius, made of the wall's own bricks: two in the top corners of an opening 6 blocks wide make the
+ * whole arch over it, in every layer of the wall that has them. It is laid of straight sides that turn 22.5 degrees each and touch the
+ * half circle from outside; what is solid follows the circle itself, nowhere 1 px off them. It is three cells of the opening: the corner
+ * itself, the next one towards the opening's middle and the one under the corner. The arch's thin ends, not 3 px thick, lie one cell
+ * further on both sides; those two models run on into it, and nothing is solid there.
  * docs/art_spec_v7/labyrinth/build_wide_arch.py makes the models.
  */
 public class LabyrinthWideArchCornerBlock extends Block {
