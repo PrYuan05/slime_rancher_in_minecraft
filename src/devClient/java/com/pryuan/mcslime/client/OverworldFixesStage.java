@@ -108,6 +108,14 @@ final class OverworldFixesStage {
             subject(lv, "size_bonsai", new int[][]{{-300, -300}, {-400, -400}}, 6, s -> s.is(McSlimeBlocks.RF_BONSAI_LOG.get()), 24, 6);
             int gy = top(lv, 1058, 1888);
             aim("size_ring_gate", false, 1058.5, gy + 3, 1880.5, 1058.5, gy + 12, 1919.5);
+            // the Ember labyrinth gate at SR2's 70 % (EmberGate; its wall's face at z -736, the cave running south under the hill)
+            aim("ember_gate_wall", false, -1808.5, 97.5, -758.5, -1799.5, 96, -736);
+            aim("ember_gate_hill", false, -1840.5, 125, -760.5, -1799.5, 98, -700);
+            aim("ember_gate_tunnel", false, -1799.5, 92.7, -730, -1799.5, 95, -696);
+            aim("ember_gate_room", false, -1802.5, 95.7, -707, -1799.5, 96.5, -684);
+            aim("ember_gate_hall", false, -1799.5, 95.7, -682, -1799.5, 94, -646);
+            aim("ember_gate_platforms", false, -1789.5, 102, -678, -1805.5, 90, -648);
+            aim("ember_gate_portal", false, -1799.5, 95.7, -649, -1799.5, 100, -630);
             iceCave();
             labyrinthGrass(server.getLevel(LabyrinthDimension.LEVEL));
             write(Path.of("overworld_fixes_shots.txt"));

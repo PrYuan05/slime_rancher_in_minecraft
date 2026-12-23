@@ -44,13 +44,16 @@ public final class RainbowArch {
      * shape), about 1 : 1.3 and some 6 tenths of the frame's width; the frame recessed in two layers toward it. Opening
      * 7 x 9; an inner jamb ring set back one behind the outer frame's face (11 wide, its face toward the traveller,
      * +d), a capping lintel over both.</li>
+     * <li>{@link #EMBER_WIDE}, the same frame at 70 % of SR2's size (12 x 14), for the way in from Ember Valley: opening
+     * 9 x 11, 13 wide and 14 high over all.</li>
      * </ul>
      * Fields: the opening's half width and height, the inner jamb's {@code a} (the opening's edge plus one), the outer
      * frame's {@code a}, the lintel's rows, its overhang past the outer frame, and whether the frame steps back.
      */
     public enum Style {
         STRAND(2, 8, 3, 3, 3, 1, false),
-        EMBER(3, 9, 4, 5, 2, 0, true);
+        EMBER(3, 9, 4, 5, 2, 0, true),
+        EMBER_WIDE(4, 11, 5, 6, 2, 0, true);
 
         public final int halfOpen, openH, jambA, outerA, lintelRows, overhang, lintelH, topH, span, plinthA;
         public final boolean stepped;

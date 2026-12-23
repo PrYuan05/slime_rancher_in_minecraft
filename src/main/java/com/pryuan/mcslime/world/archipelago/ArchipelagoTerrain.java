@@ -190,6 +190,7 @@ public final class ArchipelagoTerrain {
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
+        if (emberGateDist(x, z) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
                 {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
@@ -370,7 +371,22 @@ public final class ArchipelagoTerrain {
             double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
             if (d < 100) w *= smoothstep(44, 100, d);
         }
+        // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
+        // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it)
+        double gate = emberGateDist(x, z);
+        if (gate < 100) w *= smoothstep(44, 100, gate);
         return w;
+    }
+
+    /**
+     * ev_labyrinth_gate: the world x of its cave's middle line and the z it runs over, from the forecourt in front of
+     * the arched wall (north) to the back wall behind the portal (south).
+     */
+    public static final int EMBER_GATE_X = -1800, EMBER_GATE_Z0 = -754, EMBER_GATE_Z1 = -624;
+
+    /** How far (x, z) is from the Ember gate's cave's middle line. */
+    static double emberGateDist(int x, int z) {
+        return Math.hypot(x - EMBER_GATE_X, z - Math.clamp(z, EMBER_GATE_Z0, EMBER_GATE_Z1));
     }
 
     /**

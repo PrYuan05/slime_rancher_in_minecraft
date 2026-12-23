@@ -21,7 +21,7 @@ public final class MapNodeTracker {
                     "link:rf_cotton_portal", "objective.mcslime.rf_cotton_portal"),
             new NodeSpec("node:ember_basin", "biome.mcslime.ember_valley_basin", new BlockPos(-728, 82, -376),
                     "gate:ev_waterfall_vault", "objective.mcslime.ev_waterfall_vault"),
-            new NodeSpec("node:ember_volcano", "biome.mcslime.ember_valley_volcano", new BlockPos(-1784, 96, -696),
+            new NodeSpec("node:ember_volcano", "biome.mcslime.ember_valley_volcano", new BlockPos(-1806, 95, -691),
                     "link:ev_boom_gate", "objective.mcslime.ev_labyrinth_gate"),
             new NodeSpec("node:starlight_coast", "biome.mcslime.starlight_strand_blue", new BlockPos(936, 78, 872),
                     "link:ss_ringtail_return", "objective.mcslime.ss_gordo_caves"),

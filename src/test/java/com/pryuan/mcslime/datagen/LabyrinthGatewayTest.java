@@ -17,11 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * Boom Gordo) and the Starlight Strand rift (behind the Flutter Gordo).
  */
 class LabyrinthGatewayTest {
-    private record Gate(String story, String flag, com.pryuan.mcslime.world.gateway.RainbowArch.Style style) {}
+    private record Gate(String story, String flag, com.pryuan.mcslime.world.gateway.RainbowArch.Style style, int door) {}
 
     private static final List<Gate> GATES = List.of(
-            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER),
-            new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND));
+            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER_WIDE, EmberGate.DOOR),
+            new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND, LabyrinthGateway.DOOR));
 
     @BeforeAll
     static void version() {
@@ -61,7 +61,7 @@ class LabyrinthGatewayTest {
             int[] door = g.cellsOf("mcslime:plort_door[").stream()
                     .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
             assertNotNull(door, gate.story() + ": no beam door for " + gate.flag());
-            assertEquals(LabyrinthGateway.DOOR, g.nbtAt(door[0], door[1], door[2]).getIntOr("Width", 0));
+            assertEquals(gate.door(), g.nbtAt(door[0], door[1], door[2]).getIntOr("Width", 0));
             int[] orb = g.cellsOf("mcslime:light_orb").stream()
                     .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
             assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
@@ -75,10 +75,10 @@ class LabyrinthGatewayTest {
                 assertEquals("mcslime:rainbow_arch_veil", g.nbtAt(v[0], v[1], v[2]).getStringOr("id", ""), gate.story() + ": a curtain cell without the gate's block entity");
             }
             var style = gate.style();
-            boolean ember = style == com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER;
+            boolean ember = style == com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER_WIDE;
             long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells(style).stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
-            // Strand (SR2 7:40:36): 5 x 6 and 3 on the foot and top rows; Ember (9:10:14, wide and stepped): 7 x 7 and 5 + 5
-            assertEquals(ember ? 59 : 36, veilCells, gate.story() + ": the whole opening, its corners cut");
+            // Strand (SR2 7:40:36): 5 x 6 and 3 on the foot and top rows; Ember (9:10:14, wide and stepped, SR2's size at 70 %): 9 x 9 and 7 + 7
+            assertEquals(ember ? 95 : 36, veilCells, gate.story() + ": the whole opening, its corners cut");
             long opening = veil.stream().filter(v -> g.idAt(v[0], v[1], v[2]).contains("side=false")).count();
             assertEquals(3L * style.openH, opening, gate.story() + ": the walk-through is the pads' 3 columns, the opening's height");
             assertTrue(veil.size() >= veilCells, gate.story() + ": the rainbow does not fill the gate's opening");
@@ -86,9 +86,9 @@ class LabyrinthGatewayTest {
             assertEquals(0, stairs.size(), gate.story() + ": the old arch's rounded corners are gone (SR2 7:40:36: the corners are cut)");
             // SR2 7:40:36 and 9:10:14: the prism curtain fills only the frame's opening, it does not run on across the hall
             assertEquals(veilCells - 3L * style.openH, veil.size() - opening, gate.story() + ": the curtain past the walk-through is the opening's outer columns only");
-            if (ember) {   // #122's capsule wall lamps (user): every one of the 12 on a wall, facing out of it
+            if (ember) {   // #122's capsule wall lamps (user): every one of the 16 on a wall, facing out of it
                 List<int[]> lamps = g.cellsOf("mcslime:labyrinth_capsule_lamp");
-                assertEquals(12, lamps.size(), gate.story() + ": the frame's 8, the hall's 2 and the door's 2 lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
+                assertEquals(16, lamps.size(), gate.story() + ": the frame's 8, the hall's 2, the door's 2 + 2 and the room's 2 lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
                 assertEquals(0, g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern")).count(), gate.story() + ": no lantern left");
                 assertEquals(0, g.cellsOf("minecraft:iron_chain").size(), gate.story() + ": no chains");
                 for (int[] l : lamps) {
@@ -131,7 +131,7 @@ class LabyrinthGatewayTest {
 
             boolean alongX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
             Set<Long> shut = new HashSet<>();
-            for (int a = -1; a <= 1; a++) for (int h = 0; h <= 2; h++)
+            for (int a = -gate.door() / 2; a <= gate.door() / 2; a++) for (int h = 0; h < gate.door(); h++)
                 shut.add(key(door[0] + (alongX ? a : 0), door[1] + h, door[2] + (alongX ? 0 : a)));
             int[] size = {g.sx(), g.sy(), g.sz()};
             int[] onPads = {mid[0], mid[1] + 1, mid[2]};
