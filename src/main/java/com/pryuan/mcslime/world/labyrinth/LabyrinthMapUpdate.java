@@ -80,12 +80,12 @@ public final class LabyrinthMapUpdate {
     }
 
     private static void onStarted(ServerStartedEvent event) {
-        if (outcome.result() != LabyrinthMapFiles.Result.RESET) return;
+        if (!outcome.current()) return;
         // teleporter pads that stood in the old labyrinth are gone with it: their partners must not send anyone there
         ServerLevel overworld = event.getServer().overworld();
-        int pads = TeleporterSavedData.get(overworld).forgetLevel(LabyrinthDimension.LEVEL.identifier().toString());
+        int pads = TeleporterSavedData.get(overworld).labyrinthIsOn(LabyrinthLayout.MAP_VERSION, outcome.replaced(), LabyrinthDimension.LEVEL.identifier().toString());
         if (pads == 0) return;
-        overworld.getDataStorage().saveAndJoin();   // now, not at the next autosave: this is only done in the session that sets the old map aside
+        overworld.getDataStorage().saveAndJoin();   // now, not at the next autosave: a pad set in the new labyrinth must not be forgotten if the game is cut off
         McSlimeMod.LOGGER.info("Forgot {} teleporter pads of the old Grey Labyrinth", pads);
     }
 

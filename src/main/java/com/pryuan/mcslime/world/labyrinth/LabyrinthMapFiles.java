@@ -1,11 +1,14 @@
 package com.pryuan.mcslime.world.labyrinth;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 /**
@@ -74,11 +77,11 @@ public final class LabyrinthMapFiles {
         // the new folder is made and marked first, so that all that is left to do is two renames
         Path to = free(world.resolve(BACKUPS), "labyrinth_map" + was + "_" + stamp);
         String name = world.relativize(to).toString().replace('\\', '/');
-        write(next, now, name);
         try {
+            write(next, now, name);
             Files.createDirectories(to.getParent());
             Files.move(labyrinth, to, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException e) {   // a file in it is in use, most likely: nothing has moved
+        } catch (IOException e) {   // the disk is full or a file in it is in use, most likely: nothing has moved
             Files.deleteIfExists(next.resolve(MARKER));
             Files.deleteIfExists(next);
             throw e;
@@ -104,7 +107,11 @@ public final class LabyrinthMapFiles {
 
     private static void write(Path labyrinth, int version, String backup) throws IOException {
         Files.createDirectories(labyrinth);
-        Files.writeString(labyrinth.resolve(MARKER), version + "\n" + (backup == null ? "" : BACKUP_LINE + backup + "\n"), StandardCharsets.UTF_8);
+        byte[] text = (version + "\n" + (backup == null ? "" : BACKUP_LINE + backup + "\n")).getBytes(StandardCharsets.UTF_8);
+        try (FileChannel file = FileChannel.open(labyrinth.resolve(MARKER), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+            for (ByteBuffer left = ByteBuffer.wrap(text); left.hasRemaining(); ) file.write(left);
+            file.force(true);   // on the disk before anything is moved, in case the power goes
+        }
     }
 
     private static Path free(Path folder, String name) {

@@ -67,9 +67,18 @@ class LabyrinthMapUpdateTest {
         data.register(1, lab, new BlockPos(0, 80, 0));
         data.register(2, lab, new BlockPos(5, 80, 5));
         assertTrue(data.findPartner(1, ow, new BlockPos(1, 64, 1)).isPresent());
-        assertEquals(2, data.forgetLevel(lab));
+        assertEquals(2, data.labyrinthIsOn(1, true, lab));
         assertTrue(data.findPartner(1, ow, new BlockPos(1, 64, 1)).isEmpty());
         assertEquals(1, data.countChannel(1));
-        assertEquals(0, data.forgetLevel(lab));
+        assertEquals(0, data.labyrinthIsOn(1, true, lab));
+        // a pad set in the new labyrinth stays, also when the game reads the list again
+        data.know(3, lab, new net.minecraft.core.BlockPos(1, 80, 1));
+        data.know(3, lab, new net.minecraft.core.BlockPos(1, 80, 1));
+        var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+        TeleporterSavedData again = TeleporterSavedData.CODEC.parse(ops, TeleporterSavedData.CODEC.encodeStart(ops, data).getOrThrow()).getOrThrow();
+        int pads = again.countChannel(3);
+        assertEquals(0, again.labyrinthIsOn(1, true, lab));
+        assertEquals(pads, again.countChannel(3));
+        assertEquals(1, again.labyrinthIsOn(2, true, lab), "the next map forgets it");
     }
 }

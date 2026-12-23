@@ -136,6 +136,16 @@ class LabyrinthMapFilesTest {
     }
 
     @Test
+    void whenTheNewFolderCannotBeMarkedNothingMoves() throws IOException {
+        oldLabyrinth();
+        put(lab.resolveSibling("grey_labyrinth_next"), "a file where the new folder should go, as good as a full disk");
+        Map<String, String> old = all(lab);
+        assertThrows(IOException.class, () -> LabyrinthMapFiles.bring(world, lab, 1, "t"));
+        assertEquals(old, all(lab));
+        assertFalse(Files.exists(world.resolve(LabyrinthMapFiles.BACKUPS)));
+    }
+
+    @Test
     void aCutOffResetIsFinishedNextTime() throws IOException {
         // after the first rename: the old map is in the backup, the new folder is still under its waiting name
         put(world.resolve("mcslime_backups/labyrinth_map0_t/region/r.0.0.mca"), "old chunks");

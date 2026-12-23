@@ -26,10 +26,12 @@ public class TeleporterSavedData extends SavedData {
     }
 
     public static final Codec<TeleporterSavedData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            Endpoint.CODEC.listOf().fieldOf("endpoints").forGetter(d -> List.copyOf(d.endpoints))
-    ).apply(inst, list -> {
+            Endpoint.CODEC.listOf().fieldOf("endpoints").forGetter(d -> List.copyOf(d.endpoints)),
+            Codec.INT.optionalFieldOf("labyrinth_map", 0).forGetter(d -> d.labyrinthMap)
+    ).apply(inst, (list, labyrinthMap) -> {
         TeleporterSavedData data = new TeleporterSavedData();
         data.endpoints.addAll(list);
+        data.labyrinthMap = labyrinthMap;
         return data;
     }));
 
@@ -40,6 +42,8 @@ public class TeleporterSavedData extends SavedData {
     );
 
     private final List<Endpoint> endpoints = new ArrayList<>();
+    /** The map of the Grey Labyrinth that its pads in this list stand on. */
+    private int labyrinthMap;
 
     public static TeleporterSavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
@@ -57,10 +61,22 @@ public class TeleporterSavedData extends SavedData {
         }
     }
 
-    /** Forgets every pad of a level that has been laid again; returns how many there were. */
-    public int forgetLevel(String dimensionId) {
+    /** A pad that stands but is not in the list (its labyrinth was put back from a backup) joins it again. */
+    public void know(int channel, String dimensionId, BlockPos pos) {
+        for (Endpoint e : endpoints) if (e.pos().equals(pos) && e.dimensionId().equals(dimensionId)) return;
+        register(channel, dimensionId, pos);
+    }
+
+    /**
+     * The Grey Labyrinth stands on this map now. If it was laid again since the list was last saved ({@code laidAgain}), its old pads are
+     * forgotten: once for each map, also when the game was cut off right after the old labyrinth was set aside. Returns how many there were.
+     */
+    public int labyrinthIsOn(int map, boolean laidAgain, String labyrinthId) {
+        if (labyrinthMap >= map) return 0;
+        labyrinthMap = map;
         int before = endpoints.size();
-        if (endpoints.removeIf(e -> e.dimensionId().equals(dimensionId))) setDirty();
+        if (laidAgain) endpoints.removeIf(e -> e.dimensionId().equals(labyrinthId));
+        setDirty();
         return before - endpoints.size();
     }
 

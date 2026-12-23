@@ -40,12 +40,15 @@ import java.util.TreeSet;
  * <li>{@code open}: opens that saved world (a copy, in this worktree's run folder) and does what {@code new} does.</li>
  * <li>{@code keep}: the same with a copy that is already marked as today's map, so that it is not laid again (LabyrinthMapFiles).</li>
  * </ul>
- * With {@code MCSLIME_SSC_FLAG} the {@code make} world also has that flag unlocked (the Twin's return, say).
+ * The {@code make} world is also given the flags in {@code MCSLIME_SSC_FLAG} (with commas), things in the player's hands, money, upgrades,
+ * a fed statue, a chest and a teleporter in either level; the saved modes report what is left of them. {@code MCSLIME_SSC_UNTIL} ends a saved
+ * mode early: {@code opened} after the look at where the player is, {@code cut} there too but without saving (as if the game was killed),
+ * {@code survey} before the walks.
  * Everything found goes to the log on lines that start with [SkySaveCheck]; scripts/capture/sky_save_check.sh reads them.
  */
 final class SkySaveCheckStage {
     static final String STAGE = "sky_save_check";
-    private static final String MODE = env("MCSLIME_SSC_MODE", "new"), WORLD = env("MCSLIME_SSC_WORLD", "ssc_" + MODE), FLAG = env("MCSLIME_SSC_FLAG", "");
+    private static final String MODE = env("MCSLIME_SSC_MODE", "new"), WORLD = env("MCSLIME_SSC_WORLD", "ssc_" + MODE), FLAG = env("MCSLIME_SSC_FLAG", ""), UNTIL = env("MCSLIME_SSC_UNTIL", "all");
     private static final boolean SAVED = "open".equals(MODE) || "keep".equals(MODE);
     private static final int VIEW = Integer.parseInt(env("MCSLIME_SSC_VIEW", "10"));
 
@@ -61,7 +64,7 @@ final class SkySaveCheckStage {
     /** The plaza's way home stands across x = 0: its two sides. */
     private static final Goal GATE_EAST = new Goal("gate", 3, 20, 1, 80, 84, 90);
 
-    private enum Phase { ARRIVE, LAND, LOAD, SURVEY, WALK, SEAM, MAP, GATE, KEEP, DONE }
+    private enum Phase { ARRIVE, LAND, LOAD, SURVEY, PROGRESS, WALK, SEAM, MAP, GATE, KEEP, DONE }
 
     private static Phase phase = Phase.ARRIVE;
     private static int since, shot, leg, next, still;
@@ -123,6 +126,13 @@ final class SkySaveCheckStage {
                 if (n == 0) mc.options.renderDistance().set(VIEW);
                 if (n == 20 && SAVED) server.execute(() -> opened(server));
                 if (n == 30 && SAVED) grab(mc, "opened");
+                if ("opened".equals(UNTIL) || "cut".equals(UNTIL)) {
+                    if (n == 130) server.execute(() -> stands(server));
+                    if (n == 140) grab(mc, "stands");
+                    if (n == 160 && "cut".equals(UNTIL)) { say("RESULT cut off"); Runtime.getRuntime().halt(9); }
+                    if (n == 160) go(Phase.DONE);
+                    break;
+                }
                 if (n == 40) server.execute(() -> arrive(server));   // once the server has taken the view distance over
                 if (n > 60 && ready && mc.level != null && LabyrinthDimension.LEVEL.equals(mc.level.dimension())) go("make".equals(MODE) ? Phase.KEEP : Phase.LAND);
                 if (n > 2400) { say("RESULT arrived NO"); go(Phase.DONE); }
@@ -141,7 +151,12 @@ final class SkySaveCheckStage {
             }
             case SURVEY -> {
                 if (n == 0) { ready = false; server.execute(() -> survey(server)); }
-                if (n > 0 && ready) { leg = 0; go(Phase.WALK); }
+                if (n > 0 && ready) go(Phase.PROGRESS);
+            }
+            case PROGRESS -> {
+                if (n == 0) { ready = false; server.execute(() -> watch(server)); }
+                if (n == 200) server.execute(() -> progress(server));
+                if (n > 200 && ready) { leg = 0; go("survey".equals(UNTIL) ? Phase.DONE : Phase.WALK); }
             }
             case WALK -> walk(mc, server, n);
             case SEAM -> {
@@ -161,7 +176,7 @@ final class SkySaveCheckStage {
             }
             case GATE -> gate(mc, server, n);
             case KEEP -> {
-                if (n == 0) { ready = false; if (!FLAG.isEmpty()) server.execute(() -> say("unlocked {}: {}", FLAG, com.pryuan.mcslime.progression.LinkNodeManager.unlock(sky(server), FLAG))); }
+                if (n == 0) { ready = false; server.execute(() -> stock(server)); }
                 if (n % 100 == 99) server.execute(() -> settled(server));
                 if (n == 200) grab(mc, "made");
                 if (n > 200 && ready || n > 6000) go(Phase.DONE);
@@ -185,6 +200,7 @@ final class SkySaveCheckStage {
     private static void opened(IntegratedServer server) {
         ServerPlayer p = player(server);
         say("RESULT opened in {} at {} (the portal's landing is {})", p.level().dimension().identifier(), p.blockPosition().toShortString(), LabyrinthDimension.skyLandingPos().toShortString());
+        belongings(server);
         java.nio.file.Path world = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
         try {
             java.nio.file.Path marker = world.resolve("dimensions/mcslime/grey_labyrinth/mcslime_map_version.txt"), backups = world.resolve("mcslime_backups");
@@ -194,6 +210,85 @@ final class SkySaveCheckStage {
         } catch (java.io.IOException e) {
             say("RESULT map marker unreadable: {}", e.toString());
         }
+    }
+
+    private static final String OLD_GATE = "labyrinth:water_sky_shortcut";
+
+    /** Gives the world to be saved something of everything that a reset must keep, and something in the labyrinth that it cannot. */
+    private static void stock(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        for (String flag : FLAG.split(",")) if (!flag.isBlank()) say("unlocked {}: {}", flag, com.pryuan.mcslime.progression.LinkNodeManager.unlock(sky(server), flag.trim()));
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())   // the first statue of the water door, as this version has it
+            if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE && m.id().equals(OLD_GATE)) {
+                String[] d = m.data().split("\\|", -1);
+                com.pryuan.mcslime.progression.LinkNodeManager.submitStatueCondition(sky(server), m.id(), d[1], java.util.Set.of(d[2].split(",")));
+                break;
+            }
+        command(server, "give @a minecraft:diamond 7");
+        command(server, "give @a mcslime:pink_plort 23");
+        p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).setBalance(4321);
+        var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        vac.setTankLevel(2); vac.setHeartModuleLevel(3); vac.setDashBootsLevel(1);
+        ServerLevel overworld = server.overworld();
+        BlockPos spawn = overworld.getRespawnData().pos();
+        overworld.getChunk(spawn);
+        BlockPos home = overworld.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.offset(3, 0, 0)), here = p.blockPosition().offset(2, 0, 0);
+        for (var at : Map.of(overworld, home, sky(server), here).entrySet()) {
+            at.getKey().setBlockAndUpdate(at.getValue(), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState().setValue(com.pryuan.mcslime.block.TeleporterBlock.CHANNEL, 3));
+            BlockPos chest = at.getValue().above(2);
+            at.getKey().setBlockAndUpdate(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            if (at.getKey().getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box) box.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 11));
+        }
+        belongings(server);
+    }
+
+    /** What the player and the overworld have; the same line before and after a reset. */
+    private static void belongings(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        Map<String, Integer> items = new TreeMap<>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            var stack = p.getInventory().getItem(i);
+            if (!stack.isEmpty()) items.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount(), Integer::sum);
+        }
+        var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        var data = com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld());
+        say("RESULT belongings: items {}, money {}, tank {}, heart {}, boots {}", items, p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).getBalance(),
+                vac.getTankLevel(), vac.getHeartModuleLevel(), vac.getDashBootsLevel());
+        say("RESULT progress: flags {}, water door fed {}, teleporters on channel 3: {}", new TreeSet<>(data.getUnlockedFlags().stream().map(Object::toString).toList()), data.getGateParts(OLD_GATE),
+                com.pryuan.mcslime.ranch.TeleporterSavedData.get(server.overworld()).countChannel(3));
+    }
+
+    /** Five seconds after a world was opened, without anything done: is the player on firm ground and clear of blocks? */
+    private static void stands(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        say("RESULT stands in {} at {} {} {}: on the ground {}, clear of blocks {}, on {}", p.level().dimension().identifier(), fmt(p.getX()), fmt(p.getY()), fmt(p.getZ()), p.onGround(), p.level().noCollision(p),
+                p.level().getBlockState(p.getOnPos()).getBlock().getName().getString());
+    }
+
+    /** The devices whose looks follow the progress. */
+    private static List<com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech> followers() {
+        TreeSet<String> flags = new TreeSet<>(List.of(FLAG.split(",")));
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs().stream().filter(m -> switch (m.kind()) {
+            case HARMONIZER -> true;
+            case PLORT_STATUE -> !m.id().isEmpty();
+            case SUNDIAL_DOOR, PLORT_DOOR, SHADOW_COLLECTOR, RETURN_PAD -> flags.contains(m.id()) || m.id().equals(OLD_GATE);
+            default -> false;
+        }).toList();
+    }
+
+    private static void watch(IntegratedServer server) {
+        for (var m : followers()) command(server, "execute in mcslime:grey_labyrinth run forceload add " + m.x() + " " + m.z());
+    }
+
+    private static void progress(IntegratedServer server) {
+        Map<String, Integer> looks = new TreeMap<>();
+        for (var m : followers()) {
+            String state = sky(server).getBlockState(new BlockPos(m.x(), m.y(), m.z())).toString().replaceAll("Block\\{mcslime:|Block\\{minecraft:|\\}|facing=\\w+,?|part=\\w+,?|waterlogged=\\w+,?", "");
+            looks.merge(m.kind() + " " + m.id() + (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE ? " " + m.data().split("\\|", -1)[1] : "") + " is " + state, 1, Integer::sum);
+        }
+        for (var l : looks.entrySet()) say("RESULT look: {} x {}", l.getValue(), l.getKey());
+        belongings(server);
+        ready = true;
     }
 
     /** The way the portal block sends a player: the same call. */
