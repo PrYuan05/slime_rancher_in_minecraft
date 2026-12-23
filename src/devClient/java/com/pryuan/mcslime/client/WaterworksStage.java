@@ -83,7 +83,10 @@ final class WaterworksStage {
             new Shot("3_court_east", -148, 85.7, 228.5, -170, 92, 228.5, false), new Shot("3_court_eave", -160, 85.7, 247, -151.5, 88, 264, true),
             new Shot("3_court_arch", -175, 61.5, 228.5, -187, 61.5, 228, true),
             // close by: the foot of a pipe, and two places where a single block stuck out
-            new Shot("4_pipe_foot", -270, 76, 191.5, -272, 75.3, 188, true), new Shot("4_sand", -277, 90, 91.5, -270, 88, 96, false), new Shot("4_relay", -133, 108, 230.5, -135, 103, 225, true), new Shot("4_pier", -162, 85.7, 239, -157, 85, 242.5, false));
+            new Shot("4_pipe_foot", -270, 76, 191.5, -272, 75.3, 188, true), new Shot("4_sand", -277, 90, 91.5, -270, 88, 96, false), new Shot("4_relay", -133, 108, 230.5, -135, 103, 225, true), new Shot("4_pier", -162, 85.7, 239, -157, 85, 242.5, false),
+            // what SR2 does not have: the shelf beside the dish's geyser, the small geyser half way up the round shaft from below and from above
+            new Shot("4_shelf", -277.5, 80, 127, -284, 75, 118, true), new Shot("4_relay_below", -136.5, 86.7, 231.5, -134.5, 101, 226.5, false),
+            new Shot("4_relay_above", -135.5, 116.5, 231.5, -134.5, 103, 225.5, false));
 
     /** A mechanism: seen from the shot before and after; {@code work} sets it off, {@code done} says what became of it (null: it worked). */
     private record Device(Shot shot, Consumer<ServerLevel> work, Function<ServerLevel, String> done) {}
@@ -150,7 +153,9 @@ final class WaterworksStage {
             new Flight("round_well", new BlockPos(-136, 84, 228), new BlockPos(-132, 103, 226), sprint), new Flight("round_well_relay", new BlockPos(-135, 103, 225), new BlockPos(-128, 122, 226), sprint),
             new Flight("round_well_out", new BlockPos(-136, 84, 228), new BlockPos(-141, 84, 228), sprint),
             // misses: straight up and down again, and short of the dish on the way down
-            new Flight("north_west_miss", new BlockPos(-298, 96, 96), sprint ? new BlockPos(-298, 97, 96) : new BlockPos(-292, 54, 98), sprint))).toList();
+            new Flight("north_west_miss", new BlockPos(-298, 96, 96), sprint ? new BlockPos(-298, 97, 96) : new BlockPos(-292, 54, 98), sprint),
+            // north at once: against the dish from below, down on the shelf beside the mouth
+            new Flight("dish_miss", new BlockPos(-284, 74, 122), new BlockPos(-284, 75, 117), sprint))).toList();
 
     private enum Phase { PLACE, SHOOT, DEVICES, SURVEY, WALK, SWIM, FLY, DONE }
 
