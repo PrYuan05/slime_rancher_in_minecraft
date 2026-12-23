@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -190,6 +191,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -643,6 +645,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("message_popup".equals(CAPTURE_STAGE)) {
+            MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
