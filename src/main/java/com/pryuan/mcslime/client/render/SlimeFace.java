@@ -991,7 +991,7 @@ public final class SlimeFace {
         if (hasCatWhiskers) {
             float halfGap = p.eyeGap() * 0.5f;
             float wy = (p.eyeY() + cy) * 0.5f - 0.15f + p.lookY() * 0.15f;
-            float wxOff = p.lookX() * 0.25f, wOut = 0.75f * smooth01(p.feral());   // 野化：往外移，不疊在眼睛的暗框上
+            float wxOff = p.lookX() * 0.25f, wOut = (saberLayout ? 0.3f : 0.75f) * smooth01(p.feral());   // 野化：往外移，不疊在眼睛的暗框上；劍齒 Largo 移多了根部會掉進口吻邊的凹縫
             float wEnd = Math.min(wOut, Math.max(0f, 5.7f - halfGap - 2.35f)), wMid = (wOut + wEnd) / 2;   // 外端留在臉的範圍（±6）裡，不然尾端會被切齊
             wy -= 0.45f * smooth01(p.feral());
             float[] whiskerCol = (pal == Palette.HUNTER) ? pal.mouthRim : pal.ink;

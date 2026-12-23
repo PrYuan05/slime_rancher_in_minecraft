@@ -133,6 +133,22 @@ class FeralFaceTest {
         });
     }
 
+    /** 野化的鬍鬚往外移，但外端不能超出臉，所以會短一點（一般剩八成、劍齒 Largo 九成）：不能短於平常的四分之三。劍齒 Largo 曾經剩七成，看起來只有一小段鉤子。 */
+    @Test
+    void feralWhiskersKeepTheirLength() {
+        for (String face : new String[]{"TABBY", "HUNTER", "PINK h", "PINK hs", "TABBY s"}) {
+            SlimeFace.Palette pal = face.startsWith("TABBY") ? SlimeFace.Palette.TABBY : face.startsWith("HUNTER") ? SlimeFace.Palette.HUNTER : SlimeFace.Palette.PINK;
+            float[] length = new float[2];
+            for (int wild = 0; wild < 2; wild++) {
+                float in = 9f, out = 0f;
+                for (float[] q : quads(pal, face.substring(face.indexOf(' ') + 1).toLowerCase(java.util.Locale.ROOT).replaceAll("tabby|hunter", ""), blend(SlimeFace.Expr.NEUTRAL, wild))) for (int v = 0; v < 4; v++)
+                    if ((int) q[0] == SlimeFace.L_LINE && q[1 + v * 6] > 2.8f) { in = Math.min(in, q[1 + v * 6]); out = Math.max(out, q[1 + v * 6]); }   // 嘴在 2.8 以內
+                length[wild] = out - in;
+            }
+            assertTrue(length[0] > 1.5f && length[1] >= 0.75f * length[0], face + ": whiskers go from " + length[0] + " to " + length[1] + " px");
+        }
+    }
+
     /** 野化途中，發光眼不能比野化時還大（驚訝的眼睛比較大，以前中間會跳一下）。 */
     @Test
     void feralEyesNeverSwellOnTheWay() {
