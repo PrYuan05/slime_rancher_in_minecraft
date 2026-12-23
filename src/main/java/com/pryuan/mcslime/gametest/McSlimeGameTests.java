@@ -1304,6 +1304,13 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         register(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
         register(event, env, emptyStructure, "prisma_portal_odds", FN_PRISMA_PORTAL_ODDS.key());
+        register(event, env, emptyStructure, "prisma_hurt_pops_unstable", FN_PRISMA_HURT_POPS.key());
+        register(event, env, emptyStructure, "prisma_pops_by_itself", FN_PRISMA_POPS_BY_ITSELF.key());
+        register(event, env, emptyStructure, "prisma_pops_in_tight_spots", FN_PRISMA_POPS_IN_TIGHT_SPOTS.key());
+        register(event, env, emptyStructure, "prisma_blocks_travel", FN_PRISMA_BLOCKS_TRAVEL.key());
+        register(event, env, emptyStructure, "prisma_chickens_turn", FN_PRISMA_CHICKENS_TURN.key());
+        register(event, env, emptyStructure, "prisma_chicken_vanishes", FN_PRISMA_CHICKEN_VANISHES.key());
+        register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
     }
 
     /**
