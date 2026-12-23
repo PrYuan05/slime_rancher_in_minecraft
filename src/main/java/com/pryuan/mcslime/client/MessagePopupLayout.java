@@ -6,9 +6,11 @@ final class MessagePopupLayout {
     static final int TOP = 6, GAP = 5, SLIDE_TICKS = 8;
     static final int CARD = 0xF6EBCB;
 
-    /** ExplorationHudOverlay's panel (x 8-174, y 48-78) and TargetInfoHud's purse and clock (right 112 px, to y 44). */
-    private static final int LEFT_PANEL_X1 = 180, LEFT_PANEL_Y0 = 46, CORNER_W = 112, CORNER_Y1 = 46;
+    /** TargetInfoHud's purse and clock (right 112 px, to y 44). */
+    private static final int CORNER_W = 112, CORNER_Y1 = 46;
     private static final int MAX_W = 240, MIN_W = 160, EDGE = 6;
+    /** Half the width of the widest of the weather card, the target card and the boss bars, and some air around a card. */
+    private static final int CARDS_HALF = 108, AIR = 3;
     /** The crosshair's arms and a little air. */
     private static final int CROSSHAIR = 10;
 
@@ -41,12 +43,16 @@ final class MessagePopupLayout {
         int w = textWidth + 2 * PAD + BADGE, h = height(lines);
         int y0 = under > 0 ? Math.max(TOP, under + GAP) : TOP;
         int x0 = (guiWidth - w) / 2;
-        if (y0 + h > LEFT_PANEL_Y0) {   // beside the panel on the left; then below the clock if it would reach that
-            x0 = Math.max(x0, Math.min(LEFT_PANEL_X1, guiWidth - EDGE - w));
-            if (x0 + w > guiWidth - CORNER_W) y0 = Math.max(y0, CORNER_Y1);
-        }
+        if (x0 + w > guiWidth - CORNER_W) y0 = Math.max(y0, CORNER_Y1);   // so wide that it would reach the clock: below it
         y0 = Math.max(TOP, Math.min(y0, guiHeight / 2 - CROSSHAIR - h));
         return new Box(x0, y0, x0 + w, y0 + h);
+    }
+
+    /** cards = the lowest edge of the cards above the message, 0 for none; message = its card at rest, null for none. */
+    static boolean covers(int guiWidth, int cards, Box message, float x0, float y0, float x1, float y1) {
+        int mid = guiWidth / 2;
+        if (cards > 0 && y0 < cards + AIR && x0 < mid + CARDS_HALF && x1 > mid - CARDS_HALF) return true;
+        return message != null && y0 < message.y1() + AIR && x0 < message.x1() + AIR && x1 > message.x0() - AIR;
     }
 
     /** 0 = above the screen, 1 = in place. In while the message has time left, out in its last ticks; a refresh turns it round. */

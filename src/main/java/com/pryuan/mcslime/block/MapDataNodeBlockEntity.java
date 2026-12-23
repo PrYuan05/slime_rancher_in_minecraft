@@ -17,11 +17,16 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Stores the exploration node id (e.g. {@code node:rainbow_hub}) and drives the 3-second
+ * Stores the exploration node id (e.g. {@code node:rainbow_fields}) and drives the 3-second
  * rainbow beacon particle burst when activated.
  */
 public class MapDataNodeBlockEntity extends BlockEntity {
-    private String nodeId = "node:rainbow_hub";
+    /** What a beacon placed by hand switches on. */
+    public static final String DEFAULT_NODE = "node:rainbow_fields";
+    /** The default until 2026-12-24, a beacon that no building ever held: old blocks placed by hand still carry it. */
+    private static final String REMOVED_NODE = "node:rainbow_hub";
+
+    private String nodeId = DEFAULT_NODE;
     private int beaconTicksRemaining = 0;
 
     public MapDataNodeBlockEntity(BlockPos pos, BlockState state) {
@@ -30,8 +35,12 @@ public class MapDataNodeBlockEntity extends BlockEntity {
 
     public String getNodeId() { return nodeId; }
 
+    static String known(@Nullable String nodeId) {
+        return nodeId == null || nodeId.isEmpty() || nodeId.equals(REMOVED_NODE) ? DEFAULT_NODE : nodeId;
+    }
+
     public void setNodeId(String nodeId) {
-        this.nodeId = (nodeId == null || nodeId.isEmpty()) ? "node:rainbow_hub" : nodeId;
+        this.nodeId = known(nodeId);
         setChanged();
     }
 
@@ -63,7 +72,7 @@ public class MapDataNodeBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        nodeId = in.getStringOr("NodeId", "node:rainbow_hub");
+        nodeId = known(in.getStringOr("NodeId", DEFAULT_NODE));
     }
 
     @Override

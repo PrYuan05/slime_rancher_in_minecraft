@@ -28,12 +28,19 @@ public final class MessagePopup {
     private static int textWidth;
     private static float slide, x, y;
     private static int bossBottom;
+    private static MessagePopupLayout.Box rest;
 
     private MessagePopup() {}
 
     /** For the capture log: where the card is and how far it has slid in. */
     public static String state() {
         return "slide " + slide + ", x " + x + ", y " + y + ", " + lines.size() + " lines, text " + textWidth + " wide";
+    }
+
+    /** Whether the message or another card at the top middle is on this part of the screen (the beacon marker then goes). */
+    public static boolean coversTop(int guiWidth, float x0, float y0, float x1, float y1) {
+        int cards = Math.max(bossBottom, Math.max(WeatherAlertClient.bottom(), TargetInfoHud.bottom()));
+        return MessagePopupLayout.covers(guiWidth, cards, slide > 0.0F ? rest : null, x0, y0, x1, y1);
     }
 
     public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
@@ -62,6 +69,7 @@ public final class MessagePopup {
         slide = MessagePopupLayout.slide(slide, ticksLeft - delta.getGameTimeDeltaPartialTick(false), passed);
         int under = Math.max(bossBottom, Math.max(WeatherAlertClient.bottom(), TargetInfoHud.bottom()));
         MessagePopupLayout.Box box = MessagePopupLayout.place(w, h, textWidth, lines.size(), under);
+        rest = box;
         // glide when a card above comes or goes; a new message starts in its own place
         float follow = fresh ? 1.0F : Math.min(1.0F, passed * 0.4F);
         x += (box.x0() - x) * follow;

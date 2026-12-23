@@ -1593,6 +1593,7 @@
   "screen.mcslime.region_map.wing.4": "Terrarium",
   "hud.mcslime.exploration_nodes": "Map Nodes: %s / %s",
   "hud.mcslime.next_objective": "Next Beacon: %s (%sm)",
+  "hud.mcslime.beacon_distance": "%s m",
   "screen.mcslime.exploration_journal": "Rainbow Archipelago Exploration Journal",
   "screen.mcslime.labyrinth_stabilized": "Grey Labyrinth: Prisma Core Stabilized",
   "screen.mcslime.labyrinth_unstable": "Grey Labyrinth: Unstable Prisma Energy Active",
