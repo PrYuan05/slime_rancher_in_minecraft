@@ -33,7 +33,8 @@ JAVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src
 NAME = 'labyrinth_round_lining'
 STEP = 11.25
 # r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
-# counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP
+# counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
+# lie inside to leave it empty
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3),                       # labyBuildingCylinder_Hollow: 3.81 blocks
     'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
@@ -47,6 +48,8 @@ SECTIONS = {
     'frame88': dict(r=88, cy=0, low=-5, band=8),
     'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
     'arch24': dict(r=24, cy=0, low=0, band=3, step=22.5),          # the garden tower's door and niches, three cells wide
+    'gate40': dict(r=40, cy=8, low=-3, band=6, full=0.97),                     # the button room's round doorway, five cells wide
+    'slab40': dict(r=40, cy=0, low=0, band=3, rim=True),            # the round top of the slab in its fountain
 }
 RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 72, 5, 0))            # the gold ring: from, to px from the middle (1 px into the glass), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
@@ -73,7 +76,7 @@ def cells(name):
                 if s.get('rim') and (d > s['r']).mean() < 0.015:
                     inside.add((a, q))
                     continue
-                (inside if (d < s['r']).mean() > (0.9999 if s.get('glass') else 0.985) else cut).add((a, q))
+                (inside if (d < s['r']).mean() > (0.9999 if s.get('glass') else s.get('full', 0.985)) else cut).add((a, q))
     return cut, inside
 
 
@@ -168,12 +171,13 @@ def models(name, ends, axis, cut):
         if s.get('rim'):
             z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
             uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
-            u0, v0, flat = i * 13 % (arches.SIDE - 14), i * 7 % (arches.SIDE - 24), shade((0, 0, 1), axis)
-            faces = {'up': {'uv': uv(u0, v0, 14, z1 - z0), 'texture': shade((c, y, 0), axis)}, 'down': {'uv': arches.PLAIN, 'texture': flat}}
+            w = 2 * math.ceil(r * half)
+            u0, v0, flat = i * 13 % (arches.SIDE - w), i * 7 % (arches.SIDE - 24), shade((0, 0, 1), axis)
+            faces = {'up': {'uv': uv(u0, v0, w, z1 - z0), 'texture': shade((c, y, 0), axis)}, 'down': {'uv': arches.PLAIN, 'texture': flat}}
             for f, on in (('north', 'l'), ('south', 'h')):
                 if on in ends:
-                    faces[f] = {'uv': uv(u0, v0 + 8, 14, b), 'texture': flat}
-            out[cell].append(turned(cell, s, r - b, r, phi, 14, z0, z1, faces))
+                    faces[f] = {'uv': uv(u0, v0 + 8, w, b), 'texture': flat}
+            out[cell].append(turned(cell, s, r - b, r, phi, w, z0, z1, faces))
             continue
         z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
         w = 2 * math.ceil((r + b if ends else r) * half)
