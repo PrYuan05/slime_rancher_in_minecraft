@@ -20,12 +20,12 @@ import java.util.Map;
  * makes elbows, T joints and crossings alike. {@link #OCTANT} bit 0, 1, 2 set means the joint's centre is on this
  * block's + side along x, y, z; {@link #state} works it out from a block's place in the 2×2×2.
  */
-public class LabyrinthPipeBendBlock extends Block {
+public class LabyrinthPipeBendBlock extends LabyrinthPipeWaterBlock {
     public static final IntegerProperty OCTANT = IntegerProperty.create("octant", 0, 7);
 
     public LabyrinthPipeBendBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(OCTANT, 7));
+        registerDefaultState(stateDefinition.any().setValue(OCTANT, 7).setValue(WATERLOGGED, false));
     }
 
     /** The state for the block at offset ({@code dx}, {@code dy}, {@code dz}), each 0 or 1, from the joint's low corner. */
@@ -36,6 +36,7 @@ public class LabyrinthPipeBendBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(OCTANT);
     }
 
