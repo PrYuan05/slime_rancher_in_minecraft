@@ -1261,6 +1261,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_not_through_walls", FN_RADIANT_BEAM_NOT_THROUGH_WALLS.key());
         register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
         register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
+        register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -3923,4 +3924,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_BY_LEVEL =
             TEST_FUNCTIONS.register("radiant_beam_by_level", () -> RadiantBeamGameTests::byLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
+            TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
 }

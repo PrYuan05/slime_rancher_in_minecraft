@@ -220,9 +220,11 @@ public final class RadiantBeamNetwork {
         return Map.copyOf(ACTIVE.getOrDefault(level.dimension(), Map.of()));
     }
 
+    /** What a player arriving in {@code level} is sent. */
+    public static SyncBeamsPayload allIn(Level level) { return new SyncBeamsPayload(level.dimension(), true, activeIn(level)); }
+
     private static void sendAll(PlayerEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer())
-            PacketDistributor.sendToPlayer(sp, new SyncBeamsPayload(sp.level().dimension(), true, activeIn(sp.level())));
+        if (event.getEntity() instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer()) PacketDistributor.sendToPlayer(sp, allIn(sp.level()));
     }
 
     @SubscribeEvent
