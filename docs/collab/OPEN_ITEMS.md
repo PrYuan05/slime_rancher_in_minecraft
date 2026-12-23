@@ -46,6 +46,7 @@
   - 不穩定傳送門的外觀：現在借用不穩定牆的彩虹貼圖，等重畫（Gigi 說它是「小的金色能量環」）。Nullifier 和其他 Prisma 機關的材質也要重做。
   - 不穩定的水果、蔬菜、肉、plort 各一個外觀：接好了，`items/unstable_{fruit,veggie,meat,plort}.json` 現在都指向代用的 `unstable_prisma_matter`，等重畫。
   - 維基 Unstable Resources 還沒做的：在 Vacpack 裡不定時自己跳出來；Vacpack 裡有不穩定物品時不能傳送。受傷跳出已有，但一次只跳 1～3 個。
+  - 使用者 12-20 的 SR2 錄影另外看出兩個差異，還沒改：不穩定物品在 Vacpack 裡不會消失、落地後幾秒就消失（我們一律 60 秒）；不穩定的食物穿過穩定門不會變（我們會變回普通食物）。
   - 傳送門換到 2 顆的機率：wiki 沒寫，暫定 25%（`PrismaStabilizing.PORTAL_DOUBLE_CHANCE`）。
 
 ## 沒驗證到
