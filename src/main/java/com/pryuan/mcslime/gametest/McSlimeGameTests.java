@@ -1290,6 +1290,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
+        // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "moon_ring_by_hand", FN_MOON_RING_BY_HAND.key());
+        register(event, env, emptyStructure, "moon_ring_shape", FN_MOON_RING_SHAPE.key());
     }
 
     /**
@@ -3898,4 +3901,10 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_BY_HAND =
+            TEST_FUNCTIONS.register("moon_ring_by_hand", () -> MoonRingGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_SHAPE =
+            TEST_FUNCTIONS.register("moon_ring_shape", () -> MoonRingGameTests::shape);
 }
