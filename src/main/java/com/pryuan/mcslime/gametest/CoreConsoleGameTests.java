@@ -27,7 +27,7 @@ import java.util.UUID;
 final class CoreConsoleGameTests {
     private CoreConsoleGameTests() {}
 
-    private static final String ALL_RUNG = "\"mcslime:harmonizer:gold\",\"mcslime:harmonizer:blue\",\"mcslime:harmonizer:red\",\"mcslime:harmonizer:violet\",\"mcslime:harmonizer:emerald\"";
+    private static final String ALL_RUNG = "\"harmonizer:gold\",\"harmonizer:blue\",\"harmonizer:red\",\"harmonizer:violet\",\"harmonizer:emerald\"";
 
     /** A world's progress as its file holds it; what an older world did not write is left out. */
     private static ProgressionSavedData saved(String json) {
@@ -51,7 +51,7 @@ final class CoreConsoleGameTests {
 
     /** Some bells rung: the console starts nothing and names just those that are missing. */
     static void consoleNamesMissingBells(GameTestHelper helper) {
-        ProgressionSavedData data = saved("{\"unlocked_flags\":[\"mcslime:harmonizer:gold\",\"mcslime:harmonizer:blue\",\"mcslime:harmonizer:emerald\"]}");
+        ProgressionSavedData data = saved("{\"unlocked_flags\":[\"harmonizer:gold\",\"harmonizer:blue\",\"harmonizer:emerald\"]}");
         FakePlayer p = player(helper, "ConsoleMissing");
         press(helper, p, false, data, Press.HARMONIZERS_MISSING, false, 0);
         press(helper, p, true, data, Press.HARMONIZERS_MISSING, false, 0);
