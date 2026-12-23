@@ -10,7 +10,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.EntityBlock;
 import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.progression.ProgressionSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -32,7 +35,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Unmineable Grey Labyrinth Harmonizer chime (gold, blue, red, violet, emerald).
- * Ringing all 5 Harmonizers triggers the Prisma Core Purification Battle.
+ * Each lights its line of energy conduits ({@link ConduitLines}). Once all 5 have rung, the Prisma Core's console starts the Purification
+ * Battle ({@link PrismaCoreConsoleBlock}); ringing the last one no longer does.
  */
 public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -75,6 +79,24 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+        if (state.getValue(ACTIVE) && !(oldState.is(this) && oldState.getValue(ACTIVE))) level.scheduleTick(pos, this, 1);
+    }
+
+    /**
+     * Once after it was rung, set down as rung, or loaded with its chunk ({@link HarmonizerBlockEntity#onLoad}): its conduits agree with it.
+     * That is also how the lines of a world where it had already been rung are lit. A tick, so that the chunks round it are there.
+     */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(ACTIVE)) ConduitLines.refreshBell(level, pos);
+        else if (LabyrinthDimension.isLabyrinth(level) && LinkNodeManager.isUnlocked(level, PurificationBattleManager.harmonizerFlag(colorId)))
+            level.setBlock(pos, state.setValue(ACTIVE, true), 3);   // its colour had been rung before it was laid; comes back here
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        ConduitLines.refreshBell(level, pos);
     }
 
     @Override
@@ -103,13 +125,20 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
         if (!state.getValue(ACTIVE)) {
             sl.setBlock(pos, state.setValue(ACTIVE, true), 3);
         }
-        LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
+        boolean first = LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
         sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：C 形環多轉一圈半（HarmonizerRenderer）
         sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.HARMONIZER_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.05);
-        if (actor != null && actor.connection != null && !actor.isFakePlayer()) {
-            actor.sendOverlayMessage(Component.translatable("message.mcslime.harmonizer_rung", colorId));
+        int left = PurificationBattleManager.missingHarmonizers(ProgressionSavedData.get(sl)).size();
+        if (first && left == 0) {
+            for (ServerPlayer sp : sl.getServer().getPlayerList().getPlayers()) tell(sp, Component.translatable("message.mcslime.harmonizers_all_rung"));
+        } else {
+            tell(actor, Component.translatable("message.mcslime.harmonizer_rung", getName(), PurificationBattleManager.HARMONIZER_COLORS.size() - left,
+                    PurificationBattleManager.HARMONIZER_COLORS.size()));
         }
-        PurificationBattleManager.tryActivateBattleIfReady(sl);
+    }
+
+    private static void tell(@Nullable ServerPlayer sp, Component message) {
+        if (sp != null && sp.connection != null && !sp.isFakePlayer()) sp.sendOverlayMessage(message);
     }
 }

@@ -37,14 +37,16 @@ public final class PurificationBattleManager {
     }
 
     public static boolean areAllFiveHarmonizersUnlocked(ProgressionSavedData data) {
-        for (String c : HARMONIZER_COLORS) {
-            if (!data.isFlagUnlocked(harmonizerFlag(c))) return false;
-        }
-        return true;
+        return missingHarmonizers(data).isEmpty();
     }
 
-    public static boolean tryActivateBattleIfReady(ServerLevel level) {
-        ProgressionSavedData data = ProgressionSavedData.get(level);
+    /** The colours that have not been rung yet, in {@link #HARMONIZER_COLORS}' order. */
+    public static List<String> missingHarmonizers(ProgressionSavedData data) {
+        return HARMONIZER_COLORS.stream().filter(c -> !data.isFlagUnlocked(harmonizerFlag(c))).toList();
+    }
+
+    /** Only the Prisma Core's console calls this (user 2026-12-23: the five bells first, then the console, as in SR2). Never starts a battle anew. */
+    public static boolean tryStartBattle(ServerLevel level, ProgressionSavedData data) {
         if (data.isPurificationActive() || data.isLabyrinthStabilized()) return false;
         if (!areAllFiveHarmonizersUnlocked(data)) return false;
 
@@ -54,8 +56,7 @@ public final class PurificationBattleManager {
         return true;
     }
 
-    public static void restartChallenge(ServerLevel level) {
-        ProgressionSavedData data = ProgressionSavedData.get(level);
+    public static void restartChallenge(ServerLevel level, ProgressionSavedData data) {
         data.setPurificationState(true, 0);
         broadcast(level, Component.translatable("message.mcslime.purification_restarted", TARGET_CLEARS));
     }

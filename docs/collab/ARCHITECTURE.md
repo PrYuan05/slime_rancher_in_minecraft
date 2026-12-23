@@ -172,6 +172,7 @@
   - 每 300 tick 跑一次；玩家 48 格內少於 8 隻才補。
   - 生成點在水平 16–48 格，避開玩家正前方 ±40°。
   - 每個點 8 格內最多 4 隻。
+  - 核心淨化戰由控制台開始（`PrismaCoreConsoleBlock.press`）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；戰鬥中再按只顯示進度。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
   - Prisma 擾動期間，20% 機率生成不穩定史萊姆。
   - Prisma Plort（`mechanic/disruption/`）：擾動那一區採到的食物帶不穩定標記（`PrismaDisruptionManager.disrupted`）→ 史萊姆吃了吐不穩定 plort → 穿過穩定門 1 顆換 1 顆，穿過不穩定傳送門有機會換 2 顆（`PrismaStabilizing`）。
   - 不穩定傳送門（`UnstablePortals`、`UnstablePortalBlock`）：擾動時出現在玩家 4～14 格內看得到的地方，用過或 60 秒後消失。

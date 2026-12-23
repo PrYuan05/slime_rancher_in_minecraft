@@ -76,7 +76,8 @@ public class GigiEntity extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         if (data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED)) {
-            sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
+            boolean allRung = com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.areAllFiveHarmonizersUnlocked(data);
+            sendChat(sp, Component.translatable(allRung ? "dialogue.mcslime.gigi.console_hint" : "dialogue.mcslime.gigi.harmonizers_hint"));
             return InteractionResult.SUCCESS;
         }
 

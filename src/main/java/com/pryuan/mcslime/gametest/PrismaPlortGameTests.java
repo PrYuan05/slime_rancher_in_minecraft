@@ -101,7 +101,7 @@ final class PrismaPlortGameTests {
         };
     }
 
-    private static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
+    static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(rel);
         int cx = at.getX() >> 4, cz = at.getZ() >> 4;

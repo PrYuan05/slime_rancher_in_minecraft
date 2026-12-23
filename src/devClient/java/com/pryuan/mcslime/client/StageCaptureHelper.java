@@ -337,6 +337,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioTarr(server));
             } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("core_console".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[CORE] the bells, their conduits and the console");   // CoreConsoleStage goes to the real ones
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
             } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
@@ -757,6 +759,8 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
             PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("core_console".equals(CAPTURE_STAGE)) {
+            CoreConsoleStage.tick(mc, server, t);   // silent, one bell, all five, the battle: core_console_*.png
         } else if ("nullifier".equals(CAPTURE_STAGE)) {
             NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
         } else if ("radiant_beam".equals(CAPTURE_STAGE)) {

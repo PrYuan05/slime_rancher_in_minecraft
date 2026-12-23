@@ -1869,6 +1869,25 @@ class LabyrinthLayoutTest {
         assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.CONSOLE).count());
     }
 
+    /** A rung bell lights the conduits that join it, one through another: that must be all of its own line and nothing of another's. */
+    @Test
+    void everyHarmonizerHasALineOfConduitsOfItsOwn() {
+        Map<net.minecraft.core.BlockPos, String> conduits = new HashMap<>();
+        for (Mech m : layout.mechs()) if (m.kind() == MechKind.CONDUIT) conduits.put(new net.minecraft.core.BlockPos(m.x(), m.y(), m.z()), m.id());
+        int bells = 0;
+        for (Mech m : layout.mechs()) {
+            if (m.kind() != MechKind.HARMONIZER) continue;
+            bells++;
+            var bell = new net.minecraft.core.BlockPos(m.x(), m.y(), m.z());
+            var at = conduits.keySet().stream().filter(c -> com.pryuan.mcslime.block.ConduitLines.hangsOn(c, bell)).toList();
+            assertFalse(at.isEmpty(), "no conduit reaches the " + m.id() + " Harmonizer");
+            Set<net.minecraft.core.BlockPos> own = new HashSet<>();
+            conduits.forEach((p, color) -> { if (color.equals(m.id())) own.add(p); });
+            assertEquals(own, com.pryuan.mcslime.block.ConduitLines.line(at, conduits::containsKey), "the " + m.id() + " line");
+        }
+        assertEquals(5, bells);
+    }
+
     // ------------------------------------------------------------------ puzzles
 
     @Test
@@ -2018,8 +2037,11 @@ class LabyrinthLayoutTest {
         for (Room r : layout.rooms()) {
             MechKind k = fill.get(r.kind());
             if (k == null) continue;
-            long n = layout.mechs().stream().filter(m -> m.kind() == k).count();
-            assertTrue(n >= 13 && n <= 64, r.kind() + " doorway blocks: " + n);
+            // one doorway at a time: the zones will have an unstable wall before every big bell
+            List<List<Mech>> doorways = layout.doorways(k);
+            for (List<Mech> one : doorways) assertTrue(one.size() >= 13 && one.size() <= 64, r.kind() + " doorway blocks: " + one.size() + " at " + one.getFirst());
+            assertEquals(1, doorways.stream().filter(one -> one.stream().anyMatch(m -> Math.abs(m.x() - r.doorFront()[0]) <= 6
+                    && Math.abs(m.y() - r.doorFront()[1]) <= 6 && Math.abs(m.z() - r.doorFront()[2]) <= 6)).count(), "the " + r.kind() + " needs its doorway filled, and once");
             for (Mech m : layout.mechs()) if (m.kind() == k) assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
         assertTrue(layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD).count() >= 12);
