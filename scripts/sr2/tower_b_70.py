@@ -2,9 +2,9 @@
 
 SR2's pipes and wall rings are left out of the raw shell (build_opts in tower_b_mechs.json) and laid here with their own
 blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0 to 3). The Shadow door is the 4 x 4 one
-(style=vault_small); its doorway and arch stones are not laid yet.
+(style=vault_small): only its doorway is laid here, the door itself is LabyrinthLayout's (--door puts it in too, for photos only).
 
-Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
+Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--door=false|true (open)]
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -184,6 +184,30 @@ def top_room():
                 G[q] = f'mcslime:{kind}_leaves[distance=1,persistent=true,waterlogged=false]'
 
 
+DOOR_AT = (4, 94, 65)                               # the door's lower left cell, seen from the south; it runs along x
+DOOR = {part: (DOOR_AT[0] + (part - 1) % 4, DOOR_AT[1] + 3 - (part - 1) // 4, DOOR_AT[2]) for part in range(1, 17)}
+
+def shadow_doorway():
+    """SR2's Shadow door stands askew in the round wall; here it stands straight, so the hole is cut 4 x 4 through the wall: open
+    in front of it and behind, a pier at each side up to the wall, and the arch's two corners in the door's own top corner cells."""
+    x0, y0, z = DOOR_AT
+    for y in range(y0, y0 + 4):
+        for x in range(x0, x0 + 4):
+            for q in ((x, y, z - 2), (x, y, z - 1), (x, y, z), (x, y, z + 1)):
+                if q in G:
+                    del G[q]
+                    log['doorway'] += 1
+        for x in (x0 - 1, x0 + 4):
+            wall((x, y, z), 'door pier')
+    for x in range(x0, x0 + 4):                    # moss up to a stone sill, no wall's foot left in the floor
+        for dz in (-2, -1, 0, 1):
+            if kit.stone((x, y0 - 1, z + dz)):
+                G[x, y0 - 1, z + dz] = L + ('sky_smooth' if dz == 0 else 'teal_moss')
+        G[x, y0 - 1, z] = L + 'sky_smooth'
+    for part, turn in ((1, 0), (4, 4)):
+        G[DOOR[part]] = f'{L}sky_arch_corner[turn={turn}]'
+
+
 def beside_tower_a():
     """Where the two towers meet, the cells are Tower A's."""
     _, P, _, _, _ = check_building.load(kit.OUT)
@@ -206,6 +230,14 @@ def check(pipes):
     room = {add(MOON_AT, (a, 0, b)) for a in (-1, 0, 1) for b in (-1, 0, 1)} | {add(MOON_AT, (a, u, b)) for a in (-1, 0, 1) for u in range(4) for b in range(-2, 3) if a == 0 or abs(b) < 2}
     assert not [p for p in room - set(moon) if p in G], ('in the moon ring', [(p, G[p]) for p in room - set(moon) if p in G])
     assert all(kit.full(add(MOON_AT, (a, -1, b))) for a in (-1, 0, 1) for b in (-1, 0, 1)), 'no floor under the moon ring'
+    x0, y0, z0 = DOOR_AT                            # the door fills its doorway: no way past it, and free to walk on both sides
+    assert all(DOOR[p] not in G for p in range(1, 17) if p not in (1, 4)), 'something in the doorway'
+    for x in range(x0, x0 + 4):
+        assert kit.full((x, y0 + 4, z0)), ('open over the door', x)
+        for z in range(z0 - 2, z0 + 3):
+            assert (z == z0 - 2 or kit.full((x, y0 - 1, z))) and (z == z0 or not any(G.get((x, y, z)) for y in range(y0, y0 + 4))), ('before the door', x, z)
+    for y in range(y0, y0 + 4):
+        assert kit.full((x0 - 1, y, z0)) and kit.full((x0 + 4, y, z0)), ('a way past the door', y)
     for q, v in G.items():                          # still water: nothing open at its sides or under it
         if v.endswith(':water'):
             assert all(G.get(add(q, d)) for d in SIX if d[1] < 1), ('water runs out', q)
@@ -228,11 +260,14 @@ def main():
     tidy()
     puddles()
     top_room()
+    shadow_doorway()
     beside_tower_a()
     for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
         G[44, y, 85] = 'mcslime:rf_cypress_log[axis=y]'
     kit.held_vines()
     check(pipes)
+    if 'door' in opt:
+        G.update({DOOR[p]: f'mcslime:shadow_sundial_door[axis=x,open={opt["door"]},part={p},style=vault_small]' for p in DOOR if p not in (1, 4)})
     print(dict(log), dict(pipes.count))
     cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}
     sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), cells, True)
