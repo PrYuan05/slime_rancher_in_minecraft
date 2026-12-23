@@ -992,6 +992,7 @@ public final class SlimeFace {
             float halfGap = p.eyeGap() * 0.5f;
             float wy = (p.eyeY() + cy) * 0.5f - 0.15f + p.lookY() * 0.15f;
             float wxOff = p.lookX() * 0.25f, wOut = 0.75f * smooth01(p.feral());   // 野化：往外移，不疊在眼睛的暗框上
+            float wEnd = Math.min(wOut, Math.max(0f, 5.7f - halfGap - 2.35f)), wMid = (wOut + wEnd) / 2;   // 外端留在臉的範圍（±6）裡，不然尾端會被切齊
             wy -= 0.45f * smooth01(p.feral());
             float[] whiskerCol = (pal == Palette.HUNTER) ? pal.mouthRim : pal.ink;
             float wLine = p.lineW() * 0.85f;
@@ -999,12 +1000,12 @@ public final class SlimeFace {
             for (int side = -1; side <= 1; side += 2) {
                 // 上根鬍鬚（微向上弧）
                 float[] u0 = P(wxOff + side * (halfGap + 0.55f + wOut), wy + 0.24f);
-                float[] u1 = P(wxOff + side * (halfGap + 1.45f + wOut), wy + 0.46f);
-                float[] u2 = P(wxOff + side * (halfGap + 2.35f + wOut), wy + 0.52f);
+                float[] u1 = P(wxOff + side * (halfGap + 1.45f + wMid), wy + 0.46f);
+                float[] u2 = P(wxOff + side * (halfGap + 2.35f + wEnd), wy + 0.52f);
                 // 下根鬍鬚（微向下弧）
                 float[] d0 = P(wxOff + side * (halfGap + 0.55f + wOut), wy - 0.18f);
-                float[] d1 = P(wxOff + side * (halfGap + 1.45f + wOut), wy - 0.28f);
-                float[] d2 = P(wxOff + side * (halfGap + 2.30f + wOut), wy - 0.48f);
+                float[] d1 = P(wxOff + side * (halfGap + 1.45f + wMid), wy - 0.28f);
+                float[] d2 = P(wxOff + side * (halfGap + 2.30f + wEnd), wy - 0.48f);
                 float[][] upPts = new float[wSeg + 1][];
                 float[][] dnPts = new float[wSeg + 1][];
                 for (int i = 0; i <= wSeg; i++) {
@@ -1031,14 +1032,16 @@ public final class SlimeFace {
             float[] frame = behindLens(lerp3(eyeInk, pal.get(Palette.FRAME), fe), lens);
             float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, (fe > 0 || e.angry > 0) ? e.lidW : 0, side, segEye);
             // 沒有嘴的史萊姆（Puddle／Fire／Yolky）驚訝、害怕：深色瞳孔外一圈白眼（維基 Fire 害怕圖）
-            if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && p.blush() < 0.1f && eo > 0.5f)
-                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.75f, e.ry * 1.55f, rgb(0xFFFFFF), 1f, lod ? 12 : 20, FEATHER * 0.5f);
+            // 從野化變過來時，等暗框快看不見了才漸漸出現
+            final boolean whites = noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && p.blush() < 0.1f && eo > 0.5f;
+            if (whites)
+                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.75f, e.ry * 1.55f, rgb(0xFFFFFF), 1f - fe / 0.05f, lod ? 12 : 20, FEATHER * 0.5f);
             float[][] top = tb[0], bot = tb[1];
             // 量子：黃色發光眼（整張臉由 SlimeBodyRenderer 用全亮光照畫，見 hasGlowEyes），外圈一圈柔和黃光；野化時照常用野化眼
             final boolean glowEyes = pal == Palette.QUANTUM && fe < 0.5f;
             final int eyeLayer = L_EYE;
             if (glowEyes && eo > 0.05f && !(e.angry > 0.5f && eo > 0.35f))
-                ellipse(m, fe > 0.001f ? L_LINE : L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
+                ellipse(m, fe > 0.001f ? L_TONGUE : L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
             final float fk = 0.55f + 0.45f * fe, fs = e.size;   // 暗框、睫毛從圓點大小長出來
             if (fe > 0.001f) {
                 float[][] dark = hunterFeral ? HUNTER_DARK : FERAL_DARK;
@@ -1047,7 +1050,8 @@ public final class SlimeFace {
                         pal.get(Palette.FRAME), 0.55f * fe * (1 - clamp(p.blush() * 4)), lod ? 12 : 20, 0.34f);
                 float[][] pts = new float[dark.length][];
                 for (int i = 0; i < pts.length; i++) pts[i] = feralPt(e, side, dark[i], fs * fk);
-                blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, behindLens(pal.get(Palette.FRAME), lens), fe, fe, DARK_FEATHER);
+                // 遊戲會把同一層的面依遠近重排，疊在一起的會搶深度，出現碎點：有白眼圈時不畫暗框（那時還不到 5%）
+                if (!whites) blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, behindLens(pal.get(Palette.FRAME), lens), fe, fe, DARK_FEATHER);
             }
             if (e.angry > 0.5f && fe < 0.05f && eo > 0.35f) {   // 生氣：斜的短眉線（SR2 Angry 沒有眼珠）；外側高、內側低
                 float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
@@ -1080,7 +1084,7 @@ public final class SlimeFace {
                     if (hunterFeral || !hasCatWhiskers || L != lashes[0])   // 有鬍鬚的（虎斑）外側睫毛會和鬍鬚打架，不畫
                     {
                         // 變化途中眼睛還是大圓點（或閉著的彎線）：睫毛從它的邊緣長出來，不疊在上面（同一層疊在一起會有雜點）
-                        float out = 0.06f + 0.14f * (1 - fe), tall = e.ry * (1 - e.close) + (Math.abs(e.arc) * 0.4f * e.rx + e.hl) * e.close;
+                        float out = 0.06f + 0.22f * (1 - fe), tall = e.ry * (1 - e.close) + (Math.abs(e.arc) * 0.6f * e.rx + e.hl) * e.close;
                         float rootX = L[0][0] * fs * fk / (e.aw + out), rootY = L[0][1] * fs * fk * FERAL_YK / (tall + out);
                         float ls = fs * fk * Math.max(1f, 1f / (float) Math.sqrt(rootX * rootX + rootY * rootY));
                         lash(m, L_EYE, feralPt(e, side, L[0], ls), lashPt(e, side, L, 1, ls, lens > 0), lashPt(e, side, L, 2, ls, lens > 0),

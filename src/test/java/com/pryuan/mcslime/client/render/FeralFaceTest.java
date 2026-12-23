@@ -64,41 +64,73 @@ class FeralFaceTest {
         }
     }
 
-    /** 同一層的兩塊顏色疊在一起會搶深度（雜點、閃動）：野化和變化途中，同一層疊到的地方誰在上面看起來都要一樣。 */
+    /** 遊戲裡會有的臉：色盤，加上另一隻是獵手（h）、劍齒（s）、Hyper（y）的 Largo。 */
+    private static List<float[]> quads(SlimeFace.Palette pal, String with, SlimeFace.FaceParams p) {
+        boolean hunter = with.contains("h") || pal == SlimeFace.Palette.HUNTER, whiskers = hunter || pal == SlimeFace.Palette.TABBY, saber = with.contains("s");
+        return SlimeFace.build(with.contains("y") && !saber ? SlimeFace.hyperLayout(p) : p, pal, false, saber, whiskers, false, whiskers || saber || SlimeFace.hasCatEars(pal), hunter);
+    }
+
+    private interface Face { void look(String name, SlimeFace.Palette pal, String with); }
+
+    private static void everyFace(Face f) {
+        Object[][] all = {{"pink", SlimeFace.Palette.PINK, "", "h", "s", "hs", "y"}, {"tabby", SlimeFace.Palette.TABBY, "", "s", "y"}, {"hunter", SlimeFace.Palette.HUNTER, "", "s", "y"}, {"quantum", SlimeFace.Palette.QUANTUM, "", "h", "s"},
+                {"hyper", SlimeFace.Palette.HYPER, "", "sy"}, {"saber", SlimeFace.Palette.SABER, ""}, {"puddle", SlimeFace.Palette.PUDDLE, ""}, {"fire", SlimeFace.Palette.FIRE, ""}, {"yolky", SlimeFace.Palette.YOLKY, ""}};
+        for (Object[] a : all) for (int i = 2; i < a.length; i++) f.look(a[0] + (a[i].equals("") ? "" : "+" + a[i]), (SlimeFace.Palette) a[1], (String) a[i]);
+    }
+
+    /**
+     * 同一層的兩塊疊在一起會搶深度（碎點、閃動），遊戲又會把同一層的面依遠近重排，誰先畫不一定：
+     * 野化和變化途中疊到的地方，不管誰先畫、哪一塊輸了，看起來都要一樣。最多 0.1 平方像素（嘴線自己轉彎的地方）。
+     */
     @Test
     void noTwoPiecesOfOneLayerFight() {
         StringBuilder bad = new StringBuilder();
-        for (SlimeFace.Palette pal : new SlimeFace.Palette[]{SlimeFace.Palette.PINK, SlimeFace.Palette.TABBY, SlimeFace.Palette.QUANTUM, SlimeFace.Palette.HUNTER, SlimeFace.Palette.HYPER, SlimeFace.Palette.SABER})
-            for (boolean hunter : new boolean[]{false, true}) for (SlimeFace.Expr from : SlimeFace.Expr.values())
-                for (float mix = from == SlimeFace.Expr.FERAL ? 1f : 0.1f; mix <= 1f; mix += 0.1f) {
-                    boolean cat = SlimeFace.hasCatEars(pal) || hunter;
-                    if (pal == SlimeFace.Palette.HUNTER && !hunter) continue;   // 獵手一定用自己的野化臉
-                    int hits = overlaps(SlimeFace.build(blend(from, mix), pal, false, false, cat, false, cat, hunter))
-                            - overlaps(SlimeFace.build(from == SlimeFace.Expr.FERAL ? SlimeFace.Expr.NEUTRAL.params : from.params, pal, false, false, cat, false, cat, hunter));   // 平常就有的（害羞的腮紅斜線）不算
-                    if (hits > 25) bad.append(pal == SlimeFace.Palette.PINK ? "pink" : pal == SlimeFace.Palette.TABBY ? "tabby" : pal == SlimeFace.Palette.QUANTUM ? "quantum" : pal == SlimeFace.Palette.HUNTER ? "hunter" : pal == SlimeFace.Palette.HYPER ? "hyper" : "saber")
-                            .append(' ').append(from).append(' ').append(mix).append(hunter ? " hunter face: " : ": ").append(hits).append(" points\n");
+        everyFace((name, pal, with) -> {
+            for (SlimeFace.Expr from : SlimeFace.Expr.values()) {
+                int plain = overlaps(quads(pal, with, from == SlimeFace.Expr.FERAL ? SlimeFace.Expr.NEUTRAL.params : from.params));   // 平常就有的（害羞的腮紅斜線）不算
+                for (float mix : from == SlimeFace.Expr.FERAL ? new float[]{1f} : new float[]{0.03f, 0.1f, 0.13f, 0.2f, 0.35f, 0.5f, 0.75f, 0.9f}) {
+                    int hits = overlaps(quads(pal, with, blend(from, mix))) - plain;
+                    if (hits > 40) bad.append(name).append(' ').append(from).append(' ').append(mix).append(": ").append(hits).append(" points\n");
                 }
+            }
+        });
         assertTrue(bad.isEmpty(), bad.toString());
     }
 
-    /** 眼睛的暗影、暗框、睫毛：同一層裡兩塊顏色不同又疊在一起的地方有幾點（每 0.05 px 一點）。 */
+    /** 同一層裡有幾點（每 0.05 px 一點）疊了兩塊，而且先畫的那塊蓋掉另一塊時看得出來。 */
     private static int overlaps(List<float[]> quads) {
-        final int w = 161, h = 141;
-        float[][][] under = new float[SlimeFace.L_GLINT + 1][w * h][];
+        final int n = 241;   // −6..6
+        float[][][] under = new float[SlimeFace.L_GLINT + 1][][];
         int hits = 0;
         for (float[] q : quads) {
             int layer = (int) q[0];
-            if (layer != SlimeFace.L_BLUSH && layer != SlimeFace.L_SMOKE && layer != SlimeFace.L_EYE) continue;
+            float[][] last = under[layer] == null ? under[layer] = new float[n * n][] : under[layer];
             float x0 = 9, x1 = -9, y0 = 9, y1 = -9;
             for (int v = 0; v < 4; v++) { x0 = Math.min(x0, q[1 + v * 6]); x1 = Math.max(x1, q[1 + v * 6]); y0 = Math.min(y0, q[2 + v * 6]); y1 = Math.max(y1, q[2 + v * 6]); }
-            for (int i = Math.max(0, (int) ((x0 + 4f) * 20f)); i < w && i <= (x1 + 4f) * 20f; i++) for (int j = Math.max(0, (int) ((y0 + 2f) * 20f)); j < h && j <= (y1 + 2f) * 20f; j++) {
-                float[] c = at(q, i / 20f - 4f, j / 20f - 2f), u = under[layer][j * w + i];
+            for (int i = Math.max(0, (int) ((x0 + 6f) * 20f)); i < n && i <= (x1 + 6f) * 20f; i++) for (int j = Math.max(0, (int) ((y0 + 6f) * 20f)); j < n && j <= (y1 + 6f) * 20f; j++) {
+                float[] c = at(q, i / 20f - 6f, j / 20f - 6f), u = last[j * n + i];
                 if (c == null) continue;
-                if (u != null && (1 - u[3]) * c[3] + c[3] * u[3] * colour(c, u) > 0.15f) hits++;
-                under[layer][j * w + i] = c;
+                if (u != null && Math.max(missing(c, u), missing(u, c)) > 0.35f) hits++;
+                last[j * n + i] = c;
             }
         }
         return hits;
+    }
+
+    /** b 先畫、a 在同一個深度輸掉時，畫面差多少。 */
+    private static float missing(float[] a, float[] b) { return a[3] * (1 - b[3] + b[3] * colour(a, b)); }
+
+    /** 臉只貼得到 ±6 的範圍，再過去會被切齊：以前野化時鬍鬚往外移，尾端就少了一截。 */
+    @Test
+    void nothingReachesPastTheEdgeOfTheFace() {
+        everyFace((name, pal, with) -> {
+            for (SlimeFace.Expr from : SlimeFace.Expr.values()) for (float mix : new float[]{0.3f, 0.6f, 1f}) for (float look : new float[]{-0.45f, 0.45f}) {
+                float[] a = blend(from, mix).arr();
+                a[6] = look;
+                for (float[] q : quads(pal, with, SlimeFace.FaceParams.of(a))) for (int v = 0; v < 4; v++)
+                    assertTrue(Math.abs(q[1 + v * 6]) <= 6f, name + " " + from + " " + mix + ": layer " + (int) q[0] + " reaches " + q[1 + v * 6]);
+            }
+        });
     }
 
     /** 野化途中，發光眼不能比野化時還大（驚訝的眼睛比較大，以前中間會跳一下）。 */
