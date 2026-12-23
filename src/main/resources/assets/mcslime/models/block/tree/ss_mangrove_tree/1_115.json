@@ -1,8 +1,8 @@
 {
  "ambientocclusion": false,
- "textures": {"0": "mcslime:block/tree/ss_mangrove_tree_1", "particle": "mcslime:block/ss_mangrove_wood"},
+ "textures": {"0": "mcslime:block/tree/ss_mangrove_tree_0", "particle": "mcslime:block/ss_mangrove_wood"},
  "elements": [
-  {"from": [-6.37, 1.124, 3.568], "to": [10.55, 18.616, 20.488], "rotation": {"origin": [2.09, 9.87, 12.028], "x": -41.572, "y": -10.932, "z": 95.809}, "shade_direction_override": "up", "faces": {"north": {"uv": [11.0, 7.6562, 11.2656, 7.9219], "texture": "#0"}, "south": {"uv": [11.2969, 7.6562, 11.5625, 7.9219], "texture": "#0"}, "east": {"uv": [10.7031, 7.6562, 10.9688, 7.9219], "texture": "#0"}, "west": {"uv": [11.5938, 7.6562, 11.8594, 7.9219], "texture": "#0"}}},
-  {"from": [-6.22, 1.374, 3.718], "to": [10.4, 18.366, 20.338], "rotation": {"origin": [2.09, 9.87, 12.028], "x": -44.914, "y": 22.663, "z": 65.247}, "shade_direction_override": "up", "faces": {"north": {"uv": [12.1875, 7.6562, 12.4531, 7.9219], "texture": "#0"}, "south": {"uv": [12.4844, 7.6562, 12.75, 7.9219], "texture": "#0"}, "east": {"uv": [11.8906, 7.6562, 12.1562, 7.9219], "texture": "#0"}, "west": {"uv": [12.7812, 7.6562, 13.0469, 7.9219], "texture": "#0"}}}
+  {"from": [-6.37, 1.124, 3.568], "to": [10.55, 18.616, 20.488], "rotation": {"origin": [2.09, 9.87, 12.028], "x": -41.572, "y": -10.932, "z": 95.809}, "shade_direction_override": "up", "faces": {"north": {"uv": [0.359375, 13, 0.625, 13.163462], "texture": "#0"}, "south": {"uv": [0.65625, 13, 0.921875, 13.163462], "texture": "#0"}, "east": {"uv": [0.953125, 13, 1.21875, 13.163462], "texture": "#0"}, "west": {"uv": [1.53125, 13, 1.796875, 13.163462], "texture": "#0"}}},
+  {"from": [-6.22, 1.374, 3.718], "to": [10.4, 18.366, 20.338], "rotation": {"origin": [2.09, 9.87, 12.028], "x": -44.914, "y": 22.663, "z": 65.247}, "shade_direction_override": "up", "faces": {"north": {"uv": [1.828125, 13, 2.09375, 13.163462], "texture": "#0"}, "south": {"uv": [2.125, 13, 2.390625, 13.163462], "texture": "#0"}, "east": {"uv": [2.421875, 13, 2.6875, 13.163462], "texture": "#0"}, "west": {"uv": [2.71875, 13, 2.984375, 13.163462], "texture": "#0"}}}
  ]
 }

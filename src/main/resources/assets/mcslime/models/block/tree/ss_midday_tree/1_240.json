@@ -1,7 +1,7 @@
 {
  "ambientocclusion": false,
- "textures": {"0": "mcslime:block/tree/ss_midday_tree_1", "particle": "mcslime:block/ss_mangrove_wood"},
+ "textures": {"0": "mcslime:block/tree/ss_midday_tree_0", "particle": "mcslime:block/ss_mangrove_wood"},
  "elements": [
-  {"from": [-7.788, -12.48, 4.297], "to": [12.212, 14.52, 4.297], "rotation": {"origin": [2.212, 1.02, 4.297], "x": 87.251, "y": -12.107, "z": -29.213}, "shade_direction_override": "up", "faces": {"south": {"uv": [8.9375, 2.9062, 9.25, 3.3281], "texture": "#0"}}}
+  {"from": [-7.788, -12.48, 4.297], "to": [12.212, 14.52, 4.297], "rotation": {"origin": [2.212, 1.02, 4.297], "x": 87.251, "y": -12.107, "z": -29.213}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.85, 5.982143, 10.1, 6.464286], "texture": "#0"}}}
  ]
 }
