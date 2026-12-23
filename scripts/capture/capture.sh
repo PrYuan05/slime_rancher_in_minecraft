@@ -4,10 +4,13 @@
 # Any other MCSLIME_* variables you export (MCSLIME_SHOT_SETS, MCSLIME_M4_MATCH, MCSLIME_CAPTURE_SEED, ...) pass through.
 # Watchdog: if the game has started but no new screenshot matching <shot-regex> appears for 5 min (or the game never
 # starts within 7 min), it kills only this worktree's java and retries once. Screenshots land in run/screenshots/.
+# The game runs muted; the volume is put back afterwards (sound_off / sound_on in lib.sh).
 set -u
 . "$(dirname "$0")/lib.sh"
 STAGE="$1"; RX="$2"; NAME="${3:-cap_$1}"
 lock_take "capture $STAGE" || exit 3
+trap 'sound_on; lock_give' EXIT
+sound_off
 cd "$WT" && mkdir -p run/screenshots
 ls run/screenshots/ | grep -E "$RX" | while read -r f; do rm -f "run/screenshots/$f"; done
 for try in 1 2; do
@@ -28,6 +31,7 @@ for try in 1 2; do
   echo "$STAGE try $try exit $rc, shots $n, log $LOG"
   [ $stuck -eq 0 ] && break
 done
+sound_on
 lock_give
 grep -E "BUILD|error:|Exception in" "$LOG" | head -6
 ls run/screenshots/ | grep -E "$RX"
