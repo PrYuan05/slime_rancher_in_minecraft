@@ -320,8 +320,9 @@ final class LabyrinthPipeKitData {
      * @param cells the cells, x y z each, in the order of the block's {@code part}
      * @param boxes what each cell is filled with, x0 y0 z0 x1 y1 z1 in px
      * @param ports the openings: the middle cell at the opening, then the way out of it
+     * @param inward the faces of each cell that look into the hollow, a bit each in the order of Direction
      */
-    record Shape(int[] cells, int[] boxes, int[] ports) {
+    record Shape(int[] cells, int[] boxes, int[] ports, int[] inward) {
         int parts() { return cells.length / 3; }
     }
 %s
@@ -332,6 +333,38 @@ final class LabyrinthPipeKitData {
     static final int[] SLANT_NEXT = {%s};
 }
 """
+
+
+FACES = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))   # Direction: down up north south west east
+
+
+def inward(name, cs, ports, nxt):
+    """Which faces of each cell look into the pipe. The piece stands with pipe on every opening, those runs closed at their far ends;
+    what a walk from outside cannot get to is the hollow."""
+    step = lambda a, b, k=1: tuple(int(p + k * q) for p, q in zip(a, b))
+    wall = set(cs)
+    for mid, way_out in ports:
+        for k in (1, 2, 3):
+            m = step(mid, way_out, k)
+            wall |= {q for q in (step(m, d) for d in itertools.product((-1, 0, 1), repeat=3)) if q != m and all(q[i] == m[i] for i in range(3) if way_out[i])}
+        wall.add(step(mid, way_out, 4))
+    slanted = {'slant': (cs, range(-6, 7)), 'elbow45': (nxt, range(6))}.get(name)
+    if slanted:
+        wall |= {step(c, (1, 1, 0), k) for c in slanted[0] for k in slanted[1]}
+        ends = [(7, 7), (7, 8), (7, 9), (8, 7), (8, 8), (8, 9)] + ([(-3, -2), (-3, -3), (-4, -3), (-2, -3), (-3, -4)] if name == 'slant' else [])
+        wall |= {(x, y, 0) for x, y in ends}
+    lo, hi = [min(c[i] for c in wall) - 1 for i in range(3)], [max(c[i] for c in wall) + 1 for i in range(3)]
+    seen, todo = {tuple(lo)}, [tuple(lo)]
+    while todo:
+        c = todo.pop()
+        for d in FACES:
+            q = step(c, d)
+            if q not in wall and q not in seen and all(lo[i] <= q[i] <= hi[i] for i in range(3)):
+                seen.add(q)
+                todo.append(q)
+    out = [sum(1 << i for i, d in enumerate(FACES) if step(c, d) not in wall and step(c, d) not in seen) for c in cs]
+    assert any(out), name + ': its hollow is open'
+    return out
 
 
 def item_kit():
@@ -365,7 +398,8 @@ def files():
         out[f'models/item/{block}.json'] = dumps(item([b for l in small[name][0].values() for b in l]))
         java += f"\n    static final Shape {name.upper()} = new Shape(\n            new int[] {{{nums(v for c in cs for v in c)}}},\n" \
                 f"            new int[] {{{nums(v for c in cs for v in bounds(solid, c))}}},\n" \
-                f"            new int[] {{{nums(v for c, d in ports for v in c + d)}}});\n"
+                f"            new int[] {{{nums(v for c, d in ports for v in c + d)}}},\n" \
+                f"            new int[] {{{nums(inward(name, list(cs), ports, nxt))}}});\n"
     res = {os.path.join(RES, *k.split('/')): v for k, v in out.items()}
     res[os.path.join(ROOT, 'src', 'main', 'java', 'com', 'pryuan', 'mcslime', 'block', 'LabyrinthPipeKitData.java')] = JAVA % (java, nums(v for r in turns() for v in r[3].reshape(-1)), nums(v for c in nxt for v in c))
     return res
