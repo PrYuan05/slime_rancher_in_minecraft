@@ -645,7 +645,7 @@ public class CorralZoneSavedData extends SavedData {
     }
 
     /**
-     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity, by BaseSlimeEntity also before a fast step.
+     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity.
      * True when a corral wall held it back this tick.
      */
     public static boolean enforceForMob(Mob mob, boolean vacShotGrace) {
@@ -668,6 +668,60 @@ public class CorralZoneSavedData extends SavedData {
         if (m.last == null) { if (last != null) LAST_INSIDE.remove(mob); }
         else if (m.last != last) LAST_INSIDE.put(mob, m.last);
         return held;
+    }
+
+    /**
+     * Before a step: true when a corral wall is in the way, and then the speed is cut so that the step ends at the wall. enforce sees only
+     * where a step ended, and one longer than the mob is wide is on the other side by then. ({@link #stepsThrough}: all others are its job.)
+     */
+    public static boolean shorten(List<CorralZone> zones, Ground ground, Held m, double radius) {
+        Held to = new Held();
+        to.x = m.x;
+        to.y = m.y;
+        to.z = m.z;
+        to.vx = m.vx;
+        to.vz = m.vz;
+        if (!enforce(zones, ground, to, radius, false, false)) return false;
+        m.vx = to.x - m.x;
+        m.vz = to.z - m.z;
+        return true;
+    }
+
+    /** Whether the way from one spot to the other leads through the wall of a corral. */
+    public static boolean stepsThrough(List<CorralZone> zones, double x0, double z0, double x1, double z1) {
+        for (CorralZone zone : zones) {
+            if (zone.circle()) {
+                if (isInsideHorizontally(zone, x0, z0) != isInsideHorizontally(zone, x1, z1)) return true;
+                continue;
+            }
+            List<Vertex2D> verts = zone.vertices();
+            for (int i = 0, n = verts.size(); i < n && n >= 3; i++) {
+                Vertex2D a = verts.get(i), b = verts.get((i + 1) % n);
+                double ex = b.x() - a.x(), ez = b.z() - a.z(), dx = x1 - x0, dz = z1 - z0;
+                double from = ex * (z0 - a.z()) - ez * (x0 - a.x()), to = ex * (z1 - a.z()) - ez * (x1 - a.x());
+                double start = dx * (a.z() - z0) - dz * (a.x() - x0), end = dx * (b.z() - z0) - dz * (b.x() - x0);
+                if (from >= 0 != to >= 0 && start * end <= 0) return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@link #shorten} for the step this mob is about to make; with {@code act} false it only looks. */
+    public static boolean wallAhead(Mob mob, boolean act) {
+        if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
+        CorralZoneSavedData data = get(serverLevel);
+        if (data.zones.isEmpty()) return false;
+        Vec3 vel = mob.getDeltaMovement();
+        Held m = new Held();
+        m.x = mob.getX();
+        m.y = mob.getY();
+        m.z = mob.getZ();
+        m.vx = vel.x;
+        m.vz = vel.z;
+        if (act && !stepsThrough(data.zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
+        if (!shorten(data.zones, (zone, x, z) -> baseAt(zone, postBaseYs(serverLevel, zone), x, z), m, Math.max(0.35, mob.getBbWidth() * 0.5))) return false;
+        if (act) mob.setDeltaMovement(m.vx, vel.y, m.vz);
+        return true;
     }
 
     /** A Quantum may swap its way out of the corral it is in, but never into another one, nor onto a wall. */

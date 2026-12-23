@@ -118,7 +118,7 @@ public final class SlimeBehaviours {
 
     /** A corral wall is no block, so a roll or a dash never sees it: true when one is in the way of the step it was just given. */
     private static boolean held(BaseSlimeEntity s) {
-        return CorralZoneSavedData.enforceForMob(s, s.tickCount < 20);
+        return s.tickCount >= 20 && CorralZoneSavedData.wallAhead(s, false);
     }
 
     // ------------------------------------------------------------------ called by SlimeAbilities / BaseSlimeEntity

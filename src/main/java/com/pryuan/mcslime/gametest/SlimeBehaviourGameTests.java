@@ -668,6 +668,48 @@ final class SlimeBehaviourGameTests {
             if (penned(c, s) != how.startsWith("squeezed")) bad.add("a " + (large ? "Largo" : "Pink") + " that was " + how + (penned(c, s) ? " is back in its old corral" : " was not put back"));
             s.discard();
         }
+        for (int side = -1; side <= 1; side += 2) for (boolean large : new boolean[]{false, true}) {
+            String who = large ? "Largo" : "Pink";
+            BaseSlimeEntity shot = make(helper, SlimeSpecies.PINK, large, c, side * 1.5D, 0);   // sucked up and shot into the next corral: that is a new one
+            shot.tickCount = 0;
+            BaseSlimeEntity pushed = make(helper, SlimeSpecies.PINK, large, c, side * 1.5D, 1.0D);
+            pushed.tickCount = 20;
+            tick(pushed, 1);
+            for (int t = 0; t < 80; t++) {
+                if (t < 12) shot.setDeltaMovement(side * 0.5D, 0, 0);
+                pushed.push(side * 0.1D, 0, 0);   // a rancher walks against it all the time
+                for (BaseSlimeEntity s : List.of(shot, pushed)) {
+                    s.tickCount++;
+                    s.travel(Vec3.ZERO);
+                    CorralZoneSavedData.enforceForMob(s, s.tickCount < 20);
+                }
+                if (!penned(c, pushed)) { bad.add("a " + who + " was pushed through the wall"); break; }
+            }
+            if (penned(c, shot)) bad.add("a " + who + " shot into the next corral is back in the old one");
+            shot.discard();
+            pushed.discard();
+            // along the wall at about the speed from which on a step is looked at beforehand
+            BaseSlimeEntity walker = make(helper, SlimeSpecies.PINK, large, c, side * 1.5D, -2.0D);
+            walker.tickCount = 20;
+            tick(walker, 1);
+            walker.setPos(c.getX() + 0.5D + side * 1.5D, c.getY(), c.getZ() - 1.5D);
+            double jump = 0, back = 0;
+            Vec3 last = null;
+            for (int t = 0; t < 40 && walker.getZ() < c.getZ() + 2.0D; t++) {
+                double speed = 0.2D + (t % 3 - 1) * 0.02D;
+                walker.setDeltaMovement(side * speed * 0.8D, walker.getDeltaMovement().y, speed * 0.6D);
+                walker.tickCount++;
+                walker.travel(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(walker, false);
+                if (last != null) {
+                    jump = Math.max(jump, Math.abs(walker.getX() - last.x));
+                    back = Math.max(back, last.z - walker.getZ());
+                }
+                if (Math.abs(walker.getX() - c.getX() - 0.5D) > 3.5D - walker.getBbWidth() * 0.5D - 0.03D) last = walker.position();
+            }
+            if (last == null || jump > 0.03D || back > 0) bad.add("a " + who + " walking along the wall jumps " + jump + " to and from it, " + back + " backwards");
+            walker.discard();
+        }
         for (double speed : new double[]{0.05D, 0.15D}) {
             BaseSlimeEntity s = make(helper, SlimeSpecies.PINK, false, c, 0, 0);
             s.tickCount = 20;

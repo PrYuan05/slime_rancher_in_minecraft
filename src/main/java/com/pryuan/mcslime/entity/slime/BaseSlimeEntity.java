@@ -1059,8 +1059,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
      */
     @Override
     public void travel(Vec3 input) {
-        if (!this.level().isClientSide() && !this.isNoAi() && !inVacpackHands() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
-            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+        if (!this.level().isClientSide() && !this.isNoAi() && !inVacpackHands() && this.tickCount >= 20 && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.wallAhead(this, true);
         }
         super.travel(input);
     }

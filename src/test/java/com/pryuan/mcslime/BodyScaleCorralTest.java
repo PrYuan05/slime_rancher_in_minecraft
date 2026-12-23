@@ -122,7 +122,7 @@ class BodyScaleCorralTest {
         final java.util.Set<Mob> bumped = new java.util.HashSet<>();
     }
 
-    interface Walls { boolean hold(CorralZoneSavedData.Held m, boolean before); }
+    interface Walls { boolean hold(CorralZoneSavedData.Held m, int when); }   // 0 移動後，1 移動前，2 只看會不會撞
 
     /** {在牆外的刻數, 最後跑掉幾隻, 最高跳到多高 ×100}；每 120 刻把一隻放到牆角旁邊。 */
     private static int[] crowd(int many, double width, int rocks, int ticks, long seed, CorralZoneSavedData.CorralZone own, Walls walls) {
@@ -157,7 +157,7 @@ class BodyScaleCorralTest {
                 m.roll--;
                 a.vx = m.dx * 0.28;
                 a.vz = m.dz * 0.28;
-                if (walls.hold(a, true)) m.roll = 0;
+                if (walls.hold(a, 2)) m.roll = 0;
                 else for (Mob o : herd) if (o != m && Math.abs(o.at.x - a.x) < width + 0.3 && Math.abs(o.at.z - a.z) < width + 0.3 && Math.abs(o.at.y - a.y) < width + 0.3 && m.bumped.add(o)) {
                     if (o.ground) o.at.vy += Math.max(0, 0.22 - Math.max(0, o.at.vy));
                     o.at.vx += m.dx * 0.45;
@@ -178,7 +178,7 @@ class BodyScaleCorralTest {
                 }
             }
             // 移動
-            if (Math.hypot(a.vx, a.vz) > 0.2) walls.hold(a, false);
+            if (Math.hypot(a.vx, a.vz) > 0.2) walls.hold(a, 1);
             a.x += a.vx;
             a.y += a.vy;
             a.z += a.vz;
@@ -197,12 +197,21 @@ class BodyScaleCorralTest {
                 o.at.vx += x * pow;
                 o.at.vz += z * pow;
             }
-            walls.hold(a, true);
+            walls.hold(a, 0);
             top = Math.max(top, a.y - 64);
             if (!CorralZoneSavedData.isInsideHorizontally(own, a.x, a.z)) out++;
         }
         for (Mob m : herd) if (!CorralZoneSavedData.isInsideHorizontally(own, m.at.x, m.at.z)) gone++;
         return new int[]{out, gone, (int) (top * 100)};
+    }
+
+    private static boolean hold(List<CorralZoneSavedData.CorralZone> zones, CorralZoneSavedData.Held m, double radius, int when) {
+        if (when == 0) return CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, radius, false, false);
+        if (when == 1 && !CorralZoneSavedData.stepsThrough(zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
+        double vx = m.vx, vz = m.vz;
+        boolean wall = CorralZoneSavedData.shorten(zones, (zone, x, z) -> 64.0, m, radius);
+        if (when == 2) { m.vx = vx; m.vz = vz; }
+        return wall;
     }
 
     private static CorralZoneSavedData.CorralZone pen(double x0, double x1) {
@@ -216,7 +225,7 @@ class BodyScaleCorralTest {
         var own = pen(-3.5, 3.5);
         List<CorralZoneSavedData.CorralZone> zones = List.of(pen(3.5, 10.5), own, pen(-10.5, -3.5));
         for (double w : new double[]{NORMAL, LARGO}) for (int many : new int[]{4, 6}) for (int seed = 0; seed < 5; seed++) {
-            int[] got = crowd(many, w, many, 2400, seed, own, (m, before) -> CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, w / 2, false, false));
+            int[] got = crowd(many, w, many, 2400, seed, own, (m, when) -> hold(zones, m, w / 2, when));
             assertEquals(0, got[0], many + " 隻寬 " + w + " 的岩石，有幾刻在牆外");
             assertEquals(0, got[1], many + " 隻寬 " + w + " 的岩石，跑掉幾隻");
         }
@@ -257,10 +266,36 @@ class BodyScaleCorralTest {
             m.vz = Math.sin(turn) * speed;
             String from = "寬 " + w + " 從 " + m.x + ", " + m.z + " 以 " + m.vx + ", " + m.vz;
             for (int step = 0; step < 3; step++) {
-                CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, w / 2, false, false);
+                if (i % 3 == 0) hold(zones, m, w / 2, 0);
+                else hold(zones, m, w / 2, 1);
                 m.x += m.vx;
                 m.z += m.vz;
                 assertTrue(CorralZoneSavedData.isInsideHorizontally(in, m.x, m.z), from + " 第 " + step + " 步到了牆外");
+            }
+        }
+    }
+
+    /** 速度在 0.2 上下貼著牆走，有沒有在移動前先看圍欄，位置都一樣：不會一跳一跳。 */
+    @Test
+    void walkingAlongTheWallIsSmooth() {
+        for (double w : new double[]{NORMAL, LARGO}) for (int deg = 0; deg <= 80; deg += 10) {
+            List<CorralZoneSavedData.CorralZone> zones = List.of(pen(3.5, 10.5), pen(-3.5, 3.5));
+            var r = new java.util.Random(deg);
+            CorralZoneSavedData.Held now = new CorralZoneSavedData.Held(), main = new CorralZoneSavedData.Held();
+            now.y = main.y = 64;
+            for (int t = 0; t < 200; t++) {
+                double speed = 0.2 + (r.nextDouble() - 0.5) * 0.1, vx = speed * Math.cos(Math.toRadians(deg)), vz = speed * Math.sin(Math.toRadians(deg)) * (t / 10 % 2 * 2 - 1);
+                for (var m : List.of(now, main)) {
+                    m.vx = vx;
+                    m.vz = vz;
+                    if (m == now && speed > 0.2) hold(zones, m, w / 2, 1);
+                    m.x += m.vx;
+                    m.z += m.vz;
+                    m.vx *= 0.546;
+                    m.vz *= 0.546;
+                    hold(zones, m, w / 2, 0);
+                }
+                assertTrue(Math.hypot(now.x - main.x, now.z - main.z) < 1e-6, "寬 " + w + "，方向 " + deg + "°，第 " + t + " 刻：有看和沒看差了 " + Math.hypot(now.x - main.x, now.z - main.z));
             }
         }
     }
