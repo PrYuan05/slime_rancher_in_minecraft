@@ -1,0 +1,14 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {"particle": "#side"},
+ "elements": [
+  {"from": [0, 0, 0], "to": [16, 16, 6.365], "faces": {"up": {"uv": [0, 0, 16, 6.365], "texture": "#end", "cullface": "up"}, "down": {"uv": [0, 9.635, 16, 16], "texture": "#end", "cullface": "down"}, "north": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "north"}, "east": {"uv": [9.635, 0, 16, 16], "texture": "#side"}}},
+  {"from": [0, 15.6, 0], "to": [16, 16, 6.365], "shade_direction_override": "up", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [0, 5.965, 16, 6.365], "texture": "#end"}}},
+  {"from": [0, 0, 0], "to": [16, 0.4, 6.365], "shade_direction_override": "down", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [0, 9.635, 16, 10.035], "texture": "#end"}}},
+  {"from": [0, 0, 6.365], "to": [10, 16, 16], "faces": {"up": {"uv": [0, 6.365, 10, 16], "texture": "#end", "cullface": "up"}, "down": {"uv": [0, 0, 10, 9.635], "texture": "#end", "cullface": "down"}}},
+  {"from": [0, 15.6, 6.365], "to": [10, 16, 16], "shade_direction_override": "up", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [0, 15.6, 10, 16], "texture": "#end"}, "east": {"uv": [9.6, 6.365, 10, 16], "rotation": 90, "texture": "#end"}}},
+  {"from": [0, 0, 6.365], "to": [10, 0.4, 16], "shade_direction_override": "down", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [0, 0, 10, 0.4], "texture": "#end"}, "east": {"uv": [9.6, 0, 10, 9.635], "rotation": 270, "texture": "#end"}}},
+  {"from": [4.408, 0, 8.098], "to": [17.178, 16, 14.098], "rotation": {"origin": [10.793, 8, 11.098], "axis": "y", "angle": 67.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [3, 0, 15.77, 16], "texture": "#side"}}},
+  {"from": [4.408, 0.2, 8.098], "to": [17.178, 15.8, 14.098], "rotation": {"origin": [10.793, 8, 11.098], "axis": "y", "angle": 67.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"up": {"uv": [3, 10, 15.77, 16], "texture": "#end"}, "down": {"uv": [3, 0, 15.77, 6], "texture": "#end"}}}
+ ]
+}

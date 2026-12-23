@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_violet_boulder_tall", "particle": "mcslime:block/labyrinth_violet_boulder_tall"},
+ "elements": [
+
+ ]
+}

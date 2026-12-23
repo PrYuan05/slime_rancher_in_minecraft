@@ -1,0 +1,99 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
+  "particle": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -7.871,
+    6.36,
+    1.122
+   ],
+   "to": [
+    7.619,
+    22.747,
+    14.878
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     -0.126,
+     14.553,
+     8.0
+    ],
+    "x": 67.5,
+    "y": -90.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      14.55,
+      13.656
+     ],
+     "texture": "#a"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      14.55,
+      13.656
+     ],
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    -10.084,
+    -3.634,
+    1.122
+   ],
+   "to": [
+    5.856,
+    12.754,
+    14.878
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     -2.114,
+     4.56,
+     8.0
+    ],
+    "x": 90.0,
+    "y": -90.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1,
+      15.0,
+      14.656
+     ],
+     "texture": "#a"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      15.0,
+      14.656
+     ],
+     "texture": "#a"
+    }
+   }
+  }
+ ]
+}

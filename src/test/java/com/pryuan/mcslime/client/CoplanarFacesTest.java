@@ -56,7 +56,34 @@ public class CoplanarFacesTest {
             // round-pipes-3d 2026-12-21: true 3D round pipes (thin 1x1, med 3x3 & large 5x5 shell)
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
-            "block/labyrinth_pipe_large", "item/labyrinth_pipe_large"
+            "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // sky buildings 2026-12-22: the round stone pillars
+            "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
+            // sky buildings 2026-12-22: the labyrinth geyser
+            "block/labyrinth_geyser/", "item/labyrinth_geyser",
+            // sky buildings 2026-12-22: the sky bridges' round arches
+            "block/labyrinth_bridge_arch/",
+            // sky buildings 2026-12-23: the round pipe's bends and fittings, the clay pots and the planter
+            "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/",
+            // the barred copper gate, the same day
+            "block/labyrinth_copper_gate/",
+            // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
+            "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
+            "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",
+            "block/labyrinth_sky_round_corner", "block/labyrinth_sky_copper_band_round_corner", "block/labyrinth_sky_wide_round_corner",
+            "block/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_sky_round_corner", "item/labyrinth_sky_copper_band_round_corner",
+            "item/labyrinth_sky_wide_round_corner", "item/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_arch_lamp", "item/labyrinth_niche_lamp",
+            "item/labyrinth_wall_lamp", "item/labyrinth_staff_lamp", "item/labyrinth_hanging_lamp", "item/labyrinth_ring_lamp", "item/labyrinth_ceiling_lamp",
+            "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
+            // textures/models 2026-12-23: the sky buildings' ivy, plants, boulders and copper pendants
+            "block/labyrinth_ivy", "block/labyrinth_crimson_ivy", "block/labyrinth_blue_ivy", "block/labyrinth_broad_grass",
+            "block/labyrinth_crimson_broad_grass", "block/labyrinth_rosette_flower", "block/labyrinth_bud_grass", "block/labyrinth_plume_grass",
+            "block/labyrinth_bell_flower", "block/labyrinth_violet_grass", "block/labyrinth_amber_poppy", "block/labyrinth_violet_boulder",
+            "block/labyrinth_violet_pebbles", "block/labyrinth_copper_chain", "block/labyrinth_copper_pendant_", "block/labyrinth_sky_edge", "item/labyrinth_ivy",
+            "item/labyrinth_crimson_ivy", "item/labyrinth_blue_ivy", "item/labyrinth_broad_grass", "item/labyrinth_crimson_broad_grass",
+            "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
+            "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
+            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_"
             // next area: one string per line here
     );
 
