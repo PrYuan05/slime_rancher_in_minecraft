@@ -275,7 +275,7 @@ def beds():
             for h in (1, 2) if not a or not b else (1,):
                 p = (-113 + a, 73 + h, 173 + b)
                 if p not in G and p in ww.INSIDE:
-                    G[p] = 'mcslime:cuberry_leaves[distance=1,persistent=true,waterlogged=false]'
+                    G[p] = 'mcslime:cuberry_leaves[age=0]'
     tree(-167, 85, 174, 1)
     ring(5, (-167, 85, 174), 'up')
     ring(7, (-97, 72, 182), 'up')                             # bronze rims, as on SR2's planters
