@@ -100,26 +100,29 @@ def tidy():
                 log[f'band y {y}'] += 1
 
 
-# SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water
+# SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water.
+# Level with the floor beside them (y 107): a cell lower nobody could step out of them again
 PUDDLES = [((24.2, 73), 9.2), ((27.6, 84), 5), ((24, 89.2), 7)]
 
 
 def puddles():
-    y = 105
+    y = 106
+    for h in (106, 107):                           # a hole a cell wide in the wall beside the water
+        G[18, h, 65] = L + 'sky_smooth'
+    for x in (30, 31):                             # a crossing: at 70% the round platform is 2 cells up from the floor
+        for z in (79, 80, 81):
+            assert G.get((x, 106, z)) is None and kit.full((29, 106, z)) and kit.full((32, 106, z))
+            G[x, 106, z] = L + 'sky_paving'
     wet = {(x, z) for x in range(14, 34) for z in range(63, 98) if any(np.hypot(x + .5 - c[0], z + .5 - c[1]) < r for c, r in PUDDLES)
-           and kit.stone((x, y, z)) and G.get((x, y + 1, z)) is None}
+           and kit.stone((x, y - 1, z)) and G.get((x, y, z)) is None}
     while True:
-        dry = {(x, z) for x, z in wet if not kit.stone((x, y - 1, z)) or any((x + a, z + b) not in wet and not kit.full((x + a, y, z + b)) for a, b in FLAT)}
+        dry = {(x, z) for x, z in wet if any((x + a, z + b) not in wet and not kit.full((x + a, y, z + b)) for a, b in FLAT)}
         if not dry:
             break
         wet -= dry
     for x, z in wet:
         G[x, y, z] = 'minecraft:water'
     log['water'] += len(wet)
-    for x in (30, 31):                             # a slab over the water: at 70% the round platform is 2 cells up from the floor
-        for z in (79, 80, 81):
-            assert G.get((x, 106, z)) is None and kit.full((29, 106, z)) and kit.full((32, 106, z))
-            G[x, 106, z] = L + 'sky_paving'
 
 
 def lay_pipes(pipes):
@@ -274,6 +277,9 @@ def main():
     tidy()
     puddles()
     top_room()
+    G[6, 128, 74] = L + 'cobalt_leaves[distance=1,persistent=true,waterlogged=false]'      # holes one could fall into and not leave
+    for h in (107, 108):
+        G[21, h, 83] = L + 'sky_smooth'
     door_platform()
     shadow_doorway()
     beside_tower_a()
