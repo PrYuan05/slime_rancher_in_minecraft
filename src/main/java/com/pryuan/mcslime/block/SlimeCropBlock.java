@@ -93,7 +93,7 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
                         double oz = (random.nextDouble() - 0.5) * 0.45;
                         var drop = new net.minecraft.world.entity.item.ItemEntity(
                                 level, pos.getX() + 0.5 + ox, pos.getY() + 0.35, pos.getZ() + 0.5 + oz,
-                                new ItemStack(harvestItem.get(), 1));
+                                com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(harvestItem.get(), 1)));
                         drop.setDeltaMovement(ox * 0.25, 0.22, oz * 0.25);
                         level.addFreshEntity(drop);
                     }
@@ -115,7 +115,7 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
             if (!level.isClientSide()) {
                 boolean onNutrient = level.getBlockState(pos.below()).getBlock() instanceof NutrientSoilBlock;
                 int drops = 2 + level.getRandom().nextInt(2) + (onNutrient ? 1 : 0);
-                popResource(level, pos, new ItemStack(harvestItem.get(), drops));
+                popResource(level, pos, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(harvestItem.get(), drops)));
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
                 level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             }

@@ -409,8 +409,12 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("light_orb", com.pryuan.mcslime.block.LightOrbBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.StabilizingGateBlock> STABILIZING_GATE =
             BLOCKS.registerBlock("stabilizing_gate", com.pryuan.mcslime.block.StabilizingGateBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.UnstablePortalBlock> UNSTABLE_PORTAL =
+            BLOCKS.registerBlock("unstable_portal", com.pryuan.mcslime.block.UnstablePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstableWallBlock> UNSTABLE_WALL =
             BLOCKS.registerBlock("unstable_wall", com.pryuan.mcslime.block.UnstableWallBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.NullifierBlock> NULLIFIER =
+            BLOCKS.registerBlock("nullifier", com.pryuan.mcslime.block.NullifierBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_GOLD =
             BLOCKS.registerBlock("harmonizer_gold", p -> new com.pryuan.mcslime.block.HarmonizerBlock("gold", MapColor.GOLD, p));
     public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_BLUE =

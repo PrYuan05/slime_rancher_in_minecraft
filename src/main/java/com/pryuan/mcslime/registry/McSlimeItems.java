@@ -362,8 +362,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> UNSTABLE_PRISMA_MATTER = ITEMS.registerSimpleItem("unstable_prisma_matter");
     public static final DeferredItem<Item> PRISMA_PLORT = ITEMS.registerSimpleItem("prisma_plort");
     public static final DeferredItem<Item> NULLIFIER_MATRIX = ITEMS.registerSimpleItem("nullifier_matrix");
-    public static final DeferredItem<com.pryuan.mcslime.item.NullifierItem> NULLIFIER =
-            ITEMS.registerItem("nullifier", com.pryuan.mcslime.item.NullifierItem::new);
+    /** Put down beside an unstable wall it opens it; the same id as the right-click item it was, so stacks already held become it. */
+    public static final DeferredItem<BlockItem> NULLIFIER = ITEMS.registerSimpleBlockItem("nullifier", McSlimeBlocks.NULLIFIER);
     // 光影 session: the placeable SR2 gadget (same id as #171's right-click item, so stacks already held become it)
     public static final DeferredItem<BlockItem> GREY_LABYRINTH_PORTAL =
             ITEMS.registerSimpleBlockItem("grey_labyrinth_portal", McSlimeBlocks.GREY_LABYRINTH_PORTAL);
@@ -389,6 +389,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);
     public static final DeferredItem<BlockItem> LIGHT_ORB_ITEM = ITEMS.registerSimpleBlockItem("light_orb", McSlimeBlocks.LIGHT_ORB);
     public static final DeferredItem<BlockItem> STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("stabilizing_gate", McSlimeBlocks.STABILIZING_GATE);
+    public static final DeferredItem<BlockItem> UNSTABLE_PORTAL_ITEM = ITEMS.registerSimpleBlockItem("unstable_portal", McSlimeBlocks.UNSTABLE_PORTAL);
     public static final DeferredItem<BlockItem> UNSTABLE_WALL_ITEM = ITEMS.registerSimpleBlockItem("unstable_wall", McSlimeBlocks.UNSTABLE_WALL);
     public static final DeferredItem<BlockItem> HARMONIZER_GOLD_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_gold", McSlimeBlocks.HARMONIZER_GOLD);
     public static final DeferredItem<BlockItem> HARMONIZER_BLUE_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_blue", McSlimeBlocks.HARMONIZER_BLUE);
