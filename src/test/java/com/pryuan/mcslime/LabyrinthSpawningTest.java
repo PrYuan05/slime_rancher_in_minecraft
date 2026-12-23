@@ -106,7 +106,7 @@ class LabyrinthSpawningTest {
         // each zone keeps its own SR2 slimes from its biome JSON
         Map<String, List<String>> keeps = Map.of(
                 "rainbow_fields", List.of("mcslime:pink_slime", "mcslime:cotton_slime", "mcslime:tabby_slime"),
-                "ember_valley_basin", List.of("mcslime:boom_slime", "mcslime:rock_slime", "mcslime:crystal_slime"),
+                "ember_valley_basin", List.of("mcslime:boom_slime", "mcslime:fire_slime", "mcslime:rock_slime", "mcslime:crystal_slime"),
                 "ember_valley_volcano", List.of("mcslime:boom_slime", "mcslime:fire_slime", "mcslime:rock_slime"),
                 "powderfall_bluffs", List.of("mcslime:saber_slime", "mcslime:hunter_slime", "mcslime:rock_slime", "mcslime:boom_slime"),
                 "starlight_strand_blue", List.of("mcslime:angler_slime", "mcslime:honey_slime", "mcslime:flutter_slime"),

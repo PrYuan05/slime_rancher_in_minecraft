@@ -37,6 +37,9 @@ final class OverworldFixesGameTests {
             }
         }
         helper.assertTrue(level.getBlockState(inner).getValue(FruitingLeavesBlock.AGE) == 0, "old fruit inside the crown should go");
+        int fell = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(inner).inflate(4),
+                e -> e.getItem().is(leaves.getFruitItem())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(fell == 1, "the old ripe fruit should drop once, not vanish: " + fell);
         helper.assertTrue(level.getBlockState(top).getValue(FruitingLeavesBlock.AGE) == 0, "no fruit should grow on top of the crown");
         helper.assertTrue(level.getBlockState(side).getValue(FruitingLeavesBlock.AGE) == FruitingLeavesBlock.MAX_AGE, "the outer leaf should ripen");
         // the rosette bush always carries
