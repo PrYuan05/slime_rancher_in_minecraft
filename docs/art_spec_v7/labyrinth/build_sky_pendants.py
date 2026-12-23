@@ -37,7 +37,7 @@ def green(share):
 
 
 def rod(y0, y1=16):
-    return box(7, 9, y0, y1, 7, 9, 'copper', 'north south east west')
+    return box(7, 9, y0, y1, 7, 9, 'copper', 'north south east west down')            # down: the lowest piece may hang free
 
 
 def ball(y, r=2, x=8.0, z=8.0):
@@ -93,7 +93,7 @@ def files():
         out[f'textures/block/{name}.png'] = t.rgba
         out[f'models/block/{name}.json'] = t.models((0.0,))[(0, 0)]
         if piece == 'cap':
-            out['models/item/labyrinth_copper_chain.json'] = t.item()
+            out['models/item/labyrinth_copper_chain.json'] = t.item(14.0)         # as wide as high: turned, it reaches further
             out['items/labyrinth_copper_chain.json'] = {'model': {'type': 'minecraft:model', 'model': 'mcslime:item/labyrinth_copper_chain'}}
     out['blockstates/labyrinth_copper_chain.json'] = {'variants': {f'piece={p}': {'model': 'mcslime:block/labyrinth_copper_chain' + ('' if p == 'rod' else f'_{p}')} for p in ('rod', 'joint', 'cap')}}
     for i, (shape, els) in enumerate(pendants().items()):

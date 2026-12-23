@@ -157,10 +157,12 @@ class Sheet:
         return out
 
     def item(self, els, size=15.0, turn=(20, 30, 0)):
-        """The whole plant as small as an item: size px at its longest."""
+        """The whole plant as small as an item: size px at its longest, or less where it would reach out of the slot once turned."""
         p = np.concatenate([[e.c + e.m @ (e.h * np.array([a, b, 0])) for a in (-1, 1) for b in (-1, 1)] for e in els])
         lo, hi = p.min(0), p.max(0)
-        k, mid, t = min(1.0, size / (hi - lo).max()), (lo + hi) / 2, f'mcslime:block/{self.texture}'
+        mid, t = (lo + hi) / 2, f'mcslime:block/{self.texture}'
+        seen = (p - mid) @ (kit.rot(x=turn[0]) @ kit.rot(y=turn[1]) @ kit.rot(z=turn[2])).T
+        k = min(1.0, size / (hi - lo).max(), 8 / np.abs(seen[:, :2]).max())
         k = 0.9999 if k == 1.0 else k
         show = lambda s, r=(0, 0, 0), up=0: {'rotation': list(r), 'translation': [0, up, 0], 'scale': [s, s, s]}
         return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'render_type': 'minecraft:cutout',
