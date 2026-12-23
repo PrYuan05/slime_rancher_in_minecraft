@@ -30,6 +30,9 @@
     "mcslime:ev_palm_tree",
     "mcslime:magma_palm_tree",
     "mcslime:redwood_tree",
-    "mcslime:aurora_pine_tree"
+    "mcslime:aurora_pine_tree",
+    "mcslime:ss_great_tree",
+    "mcslime:ss_midday_tree",
+    "mcslime:ss_mangrove_tree"
   ]
 }

@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/tree/magma_palm_tree_0", "particle": "mcslime:block/magma_palm_log"},
+ "elements": [
+  {"from": [2.16, 3.419, -11.181], "to": [17.16, 3.419, 16.799], "rotation": {"origin": [9.66, 3.419, 2.809], "x": -100.425, "y": 11.777, "z": -137.845}, "shade_direction_override": "up", "faces": {"up": {"uv": [5.0625, 2, 5.5312, 3.75], "texture": "#0"}, "down": {"uv": [4.5312, 2, 5, 3.75], "texture": "#0"}}}
+ ]
+}

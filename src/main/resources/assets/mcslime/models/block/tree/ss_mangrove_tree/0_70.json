@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/ss_mangrove_tree_0", "particle": "mcslime:block/ss_mangrove_wood"},
+ "elements": [
+  {"from": [-4.793, -6.747, 0.629], "to": [23.783, 22.877, 29.205], "rotation": {"origin": [9.495, 8.065, 14.917], "x": 25.279, "y": 0, "z": 80.699}, "shade_direction_override": "up", "faces": {"north": {"uv": [10.1875, 0.0312, 10.6406, 0.9688], "texture": "#0"}, "south": {"uv": [10.6719, 0.0312, 11.125, 0.9688], "texture": "#0"}, "east": {"uv": [9.7031, 0.0312, 10.1562, 0.9688], "texture": "#0"}, "west": {"uv": [11.1562, 0.0312, 11.6094, 0.9688], "texture": "#0"}}},
+  {"from": [-4.643, -6.497, 0.779], "to": [23.633, 22.627, 29.055], "rotation": {"origin": [9.495, 8.065, 14.917], "x": 33.738, "y": 39.746, "z": 103.824}, "shade_direction_override": "up", "faces": {"north": {"uv": [5.6406, 1.0312, 6.0781, 1.9375], "texture": "#0"}, "south": {"uv": [6.1094, 1.0312, 6.5469, 1.9375], "texture": "#0"}, "east": {"uv": [5.1719, 1.0312, 5.6094, 1.9375], "texture": "#0"}, "west": {"uv": [6.5781, 1.0312, 7.0156, 1.9375], "texture": "#0"}}}
+ ]
+}

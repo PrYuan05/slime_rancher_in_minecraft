@@ -26,11 +26,14 @@ class TreeShapesTest {
                 }
     }
 
-    /** The user, 2026-12-23: a block, half a block or a fence post wide, nothing else. */
+    /** The user, 2026-12-23: a block, half a block or a fence post wide, nothing else; later that day the palms got SR2's own ringed trunk and thin leaves. */
     @Test
     void woodIsAsWideAsVanillaWood() {
         for (TreeShapes.Kind k : TreeShapes.Kind.values())
-            for (TreeShapes.Wood w : k.parts()) assertTrue(w.width() == 16 || w.width() == 8 || w.width() == 4, k + " " + w);
+            for (TreeShapes.Wood w : k.parts()) {
+                boolean palm = k == TreeShapes.Kind.EV_PALM || k == TreeShapes.Kind.MAGMA_PALM;
+                assertTrue(palm ? w.frond() || w.width() > 4 && w.width() <= 20 : w.width() == 16 || w.width() == 8 || w.width() == 4, k + " " + w);
+            }
     }
 
     /** From the foot, wood holds to wood over faces, edges and corners, leaves to wood or leaves over faces. */
@@ -39,7 +42,8 @@ class TreeShapesTest {
         for (TreeShapes.Kind k : TreeShapes.Kind.values())
             for (TreeShapes.Shape t : k.shapes()) {
                 Set<List<Integer>> wood = new HashSet<>(), leaves = new HashSet<>(), on = new HashSet<>();
-                for (TreeShapes.Wood w : t.wood()) wood.add(List.of(w.x(), w.y(), w.z()));
+                for (TreeShapes.Wood w : t.wood()) if (w.y() > -90) wood.add(List.of(w.x(), w.y(), w.z()));   // the big trees' last pieces are no cells of their own
+                for (int[][] more : new int[][][]{t.core(), t.fill()}) for (int[] c : more) wood.add(List.of(c[0], c[1], c[2]));
                 for (int[] c : t.leaves()) leaves.add(List.of(c[0], c[1], c[2]));
                 ArrayDeque<List<Integer>> q = new ArrayDeque<>();
                 for (List<Integer> c : wood) if (c.get(1) <= 0 && on.add(c)) q.add(c);
@@ -63,9 +67,9 @@ class TreeShapesTest {
     void blockstatesHaveEveryPart() throws Exception {
         for (TreeShapes.Kind k : TreeShapes.Kind.values()) {
             JsonObject v = JsonParser.parseString(new String(TreeShapesTest.class.getResourceAsStream("/assets/mcslime/blockstates/" + k.id + ".json").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("variants");
-            assertEquals(4 * k.parts().length, v.size(), k.id);
-            for (String f : new String[]{"north", "east", "south", "west"})
-                for (int p = 0; p < k.parts().length; p++) assertTrue(v.has("facing=" + f + ",part=" + p), k.id + " " + f + " " + p);
+            assertEquals((k.turns() ? 4 : 1) * k.parts().length, v.size(), k.id);
+            for (String f : k.turns() ? new String[]{"facing=north,", "facing=east,", "facing=south,", "facing=west,"} : new String[]{""})
+                for (int p = 0; p < k.parts().length; p++) assertTrue(v.has(f + "part=" + p), k.id + " " + f + " " + p);
         }
     }
 

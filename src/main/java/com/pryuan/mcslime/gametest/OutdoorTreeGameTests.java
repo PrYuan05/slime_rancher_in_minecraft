@@ -26,17 +26,21 @@ final class OutdoorTreeGameTests {
         Map<Block, Block> logs = new java.util.HashMap<>(Map.of(McSlimeBlocks.RF_BONSAI_TREE.get(), McSlimeBlocks.RF_BONSAI_LOG.get(), McSlimeBlocks.EV_CHARWOOD_TREE.get(), McSlimeBlocks.EV_CHARWOOD_LOG.get(),
                 McSlimeBlocks.SS_UMBRELLA_TREE.get(), McSlimeBlocks.SS_PUFFBALL_LOG.get(), McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), McSlimeBlocks.CRIMSON_SPRUCE_LOG.get()));
         logs.putAll(Map.of(McSlimeBlocks.RF_CYPRESS_TREE.get(), McSlimeBlocks.RF_CYPRESS_LOG.get(), McSlimeBlocks.EV_AMBER_TREE.get(), McSlimeBlocks.EV_AMBER_LOG.get(), McSlimeBlocks.EV_PALM_TREE.get(), McSlimeBlocks.EV_PALM_LOG.get(), McSlimeBlocks.MAGMA_PALM_TREE.get(), McSlimeBlocks.MAGMA_PALM_LOG.get(), McSlimeBlocks.REDWOOD_TREE.get(), McSlimeBlocks.REDWOOD_LOG.get(), McSlimeBlocks.AURORA_PINE_TREE.get(), McSlimeBlocks.AURORA_PINE_LOG.get()));
+        for (var big : List.of(McSlimeBlocks.SS_GREAT_TREE, McSlimeBlocks.SS_MIDDAY_TREE, McSlimeBlocks.SS_MANGROVE_TREE)) logs.put(big.get(), McSlimeBlocks.SS_MANGROVE_WOOD.get());
         ItemStack axe = new ItemStack(Items.IRON_AXE);
         for (TreeShapes.Kind kind : TreeShapes.Kind.values()) {
             for (int p = 0; p < kind.parts().length; p++) {
+                if (kind.parts().length > 500 && p % 7 != 0 && p < kind.parts().length - 60) continue;   // the big trees: a sample, and all the odd ones at the end
                 BlockState st = McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | p);
+                helper.assertTrue(st.getFluidState().isEmpty() != kind.parts()[p].wet(), st + " and its water");
                 helper.assertTrue(st.getBlock() instanceof OutdoorTreeBlock b && b.kind() == kind, kind + " is another tree's block: " + st);
                 helper.assertTrue(st.is(BlockTags.LOGS), st + " must hold leaves up (tag logs)");
                 helper.assertTrue(axe.getDestroySpeed(st) > 1.0F, "an axe must be quicker on " + st);
                 boolean thick = kind.parts()[p].thick();
                 List<ItemStack> drops = Block.getDrops(st, level, at, null, null, axe);
                 Block log = logs.get(st.getBlock());
-                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(thick ? log.asItem() : Items.STICK), st + " dropped " + drops);
+                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
+                        : kind == TreeShapes.Kind.EV_PALM ? McSlimeBlocks.EV_PALM_LEAVES.get().asItem() : McSlimeBlocks.MAGMA_PALM_LEAVES.get().asItem()), st + " dropped " + drops);
                 var hit = st.getCollisionShape(level, at);
                 helper.assertTrue(hit.isEmpty() != thick, st + " collision " + hit);
                 if (thick) {

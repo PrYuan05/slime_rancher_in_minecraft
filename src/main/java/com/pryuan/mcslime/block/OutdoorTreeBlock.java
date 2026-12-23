@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -12,6 +14,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,10 +24,15 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 四區戶外樹的木頭：圓的樹幹、樹枝、樹根，一格一格的，每格可以單獨砍。粗細只有原版的三種：整格、半格、柵欄寬。
- * 半格以上的砍下來是那種樹的原木，也會擋人；柵欄寬的細枝掉木棒，可以走過去。{@link #part} 是 {@link TreeShapes.Kind#parts} 裡的第幾格。
+ * 半格以上的砍下來是那種樹的原木，也會擋人；柵欄寬的細枝掉木棒，可以走過去；棕櫚的薄葉片掉樹葉，一碰就掉。{@link #part} 是 {@link TreeShapes.Kind#parts} 裡的第幾格。
  * 只有地形會放（{@code TreeShapes.grow}），沒有自己的物品。
  */
 public class OutdoorTreeBlock extends Block {
@@ -33,14 +41,15 @@ public class OutdoorTreeBlock extends Block {
     private static final ThreadLocal<TreeShapes.Kind> MAKING = new ThreadLocal<>();
 
     private final TreeShapes.Kind kind;
-    private final Supplier<? extends Block> log;
+    private final Supplier<? extends Block> log, leaves;
     private final VoxelShape[][] shapes, holds;
     private IntegerProperty part;
 
-    private OutdoorTreeBlock(TreeShapes.Kind kind, Supplier<? extends Block> log, Properties properties) {
+    private OutdoorTreeBlock(TreeShapes.Kind kind, Supplier<? extends Block> log, Supplier<? extends Block> leaves, Properties properties) {
         super(properties);
         this.kind = kind;
         this.log = log;
+        this.leaves = leaves;
         TreeShapes.Wood[] parts = kind.parts();
         shapes = new VoxelShape[parts.length][4];
         holds = new VoxelShape[parts.length][4];
@@ -51,13 +60,14 @@ public class OutdoorTreeBlock extends Block {
                 holds[i][f] = parts[i].thick() ? held(b) : Shapes.empty();
             }
         }
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(part, 0));
+        registerDefaultState(kind.turns() ? stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(part, 0) : stateDefinition.any().setValue(part, 0));
     }
 
-    public static OutdoorTreeBlock of(TreeShapes.Kind kind, Supplier<? extends Block> log, Properties properties) {
+    /** {@code leaves}：棕櫚的葉片挖下來是什麼；別種樹沒有葉片，用不到。 */
+    public static OutdoorTreeBlock of(TreeShapes.Kind kind, Supplier<? extends Block> log, Supplier<? extends Block> leaves, Properties properties) {
         MAKING.set(kind);
         try {
-            return new OutdoorTreeBlock(kind, log, properties);
+            return new OutdoorTreeBlock(kind, log, leaves, properties);
         } finally {
             MAKING.remove();
         }
@@ -66,7 +76,8 @@ public class OutdoorTreeBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         part = IntegerProperty.create("part", 0, MAKING.get().parts().length - 1);
-        builder.add(FACING, part);
+        if (MAKING.get().turns()) builder.add(FACING);
+        builder.add(part);
     }
 
     /** 順時針轉 {@code f} 次後的範圍。 */
@@ -88,7 +99,8 @@ public class OutdoorTreeBlock extends Block {
 
     /** 地形記的那個數字（{@code Sculpt.tree}）是哪一格。 */
     public BlockState state(int code) {
-        return defaultBlockState().setValue(FACING, Direction.from2DDataValue(TreeShapes.facing(code) + 2 & 3)).setValue(part, TreeShapes.part(code));
+        BlockState st = defaultBlockState().setValue(part, TreeShapes.part(code));
+        return kind.turns() ? st.setValue(FACING, Direction.from2DDataValue(TreeShapes.facing(code) + 2 & 3)) : st;
     }
 
     public TreeShapes.Kind kind() {
@@ -101,7 +113,7 @@ public class OutdoorTreeBlock extends Block {
 
     /** 從北順時針數。 */
     private static int turns(BlockState state) {
-        return state.getValue(FACING).get2DDataValue() + 2 & 3;
+        return state.hasProperty(FACING) ? state.getValue(FACING).get2DDataValue() + 2 & 3 : 0;
     }
 
     @Override
@@ -131,22 +143,45 @@ public class OutdoorTreeBlock extends Block {
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return wood(state).thick() ? super.getDrops(state, params) : List.of(new ItemStack(Items.STICK));
+        TreeShapes.Wood wood = wood(state);
+        return wood.thick() ? super.getDrops(state, params) : List.of(new ItemStack(wood.frond() ? leaves.get() : Items.STICK));
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return wood(state).wet() ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+        if (wood(state).wet()) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random);
+    }
+
+    /** 葉片和樹葉一樣好挖。 */
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return super.getDestroyProgress(state, player, level, pos) * (wood(state).frond() ? 10 : 1);
+    }
+
+    @Override
+    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return wood(state).frond() ? SoundType.GRASS : super.getSoundType(state, level, pos, entity);
     }
 
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(log.get());
+        return new ItemStack(wood(state).frond() ? leaves.get() : log.get());
     }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.hasProperty(FACING) ? state.setValue(FACING, rotation.rotate(state.getValue(FACING))) : state;
     }
 
     /** 樹左右不對稱，鏡射只轉方向；只有地形會放，不會用到。 */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        return state.hasProperty(FACING) ? state.rotate(mirror.getRotation(state.getValue(FACING))) : state;
     }
 }

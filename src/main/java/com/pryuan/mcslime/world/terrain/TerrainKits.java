@@ -475,69 +475,11 @@ public final class TerrainKits {
     }
 
     /**
-     * SR2's magma palm (magmaPalmTree01..03): a bent grey-violet trunk half a block wide, a crown
-     * of green pinnate fronds whose last blocks turn crimson, and a crimson bud on a short stalk in the middle.
-     * {@code dwarf} is the knee-high one (magmaPalmTree03): two blocks of trunk and short fronds.
+     * SR2's magma palm (magmaPalmTree01..03): a bent grey-violet trunk in rings, thick at the foot, under a crown of broad
+     * thin leaves, green with a crimson rim, and a crimson bud on a stalk. {@code dwarf} is the knee-high one (magmaPalmTree03).
      */
     static void magmaPalm(Sculpt s, SplittableRandom r, int x, int y, int z, boolean dwarf) {
-        double[] tip = TreeShapes.grow(s, TreeShapes.Kind.MAGMA_PALM, dwarf ? 2 : r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.MAGMA_PALM_LEAVES);
-        double tx = tip[0], ty = tip[1], tz = tip[2];
-        s.stamp(Shape.ellipsoid(tx, ty + 0.3, tz, 1.3, 0.9, 1.3), Mat.MAGMA_PALM_LEAVES, false);
-        int fronds = 7 + r.nextInt(2);
-        for (int k = 0; k < fronds; k++) {
-            double a = k * Math.PI * 2 / fronds + range(r, -0.25, 0.25);
-            double len = dwarf ? range(r, 3, 4) : range(r, 4.5, 6.5), rise = range(r, 0.7, 1.1);
-            double ux = Math.cos(a), uz = Math.sin(a);
-            double px = tx, py = ty + 0.5, pz = tz;
-            int n = (int) Math.round(len);
-            for (int j = 1; j <= n; j++) {
-                double t = j / len;
-                // the drooping ends turn crimson: the last block of every frond (two on the long ones), none on the stubs
-                Mat m = n >= 3 && (j == n || n >= 5 && j == n - 1) ? Mat.MAGMA_PALM_FROND_TIP : Mat.MAGMA_PALM_LEAVES;
-                double nx = tx + ux * j, nz = tz + uz * j, ny = ty + 0.5 + rise * j - 0.42 * j * j * (0.6 + 0.4 * t);
-                voxelLine(s, px, py, pz, nx, ny, nz, m, false);
-                if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
-                    for (int side = -1; side <= 1; side += 2) {
-                        int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
-                        // traced from the spine so the leaflet shares a face with it instead of hanging beside it
-                        voxelLine(s, nx, ny, nz, lx + 0.5, Math.floor(ny) - (j >= 4 ? 1 : 0) + 0.5, lz + 0.5, m, false);
-                    }
-                }
-                px = nx;
-                py = ny;
-                pz = nz;
-            }
-        }
-        // the bud sits right on the trunk tip (it stood one block above it, over a gap the leaf knot did not always fill)
-        int bx = (int) Math.floor(tx), bz = (int) Math.floor(tz), by = (int) Math.floor(ty);
-        put(s, bx, by + 1, bz, Mat.MAGMA_PALM_FROND_TIP, true);   // the crimson bud over the crown
-        if (!dwarf) put(s, bx, by + 2, bz, Mat.MAGMA_PALM_FROND_TIP, true);
-    }
-
-    /**
-     * A face-connected line of blocks from one point to another (every block shares a face with the one before), for
-     * thin trunks, branches and palm fronds that would otherwise break into blocks touching only at their edges.
-     * {@code hard} overwrites solids (trunks); otherwise only air and plants are filled.
-     */
-    static void voxelLine(Sculpt s, double ax, double ay, double az, double bx, double by, double bz, Mat m, boolean hard) {
-        int steps = (int) Math.ceil(Math.max(Math.abs(bx - ax), Math.max(Math.abs(by - ay), Math.abs(bz - az))) * 2) + 1;
-        int px = (int) Math.floor(ax), py = (int) Math.floor(ay), pz = (int) Math.floor(az);
-        put(s, px, py, pz, m, hard);
-        for (int i = 1; i <= steps; i++) {
-            double t = i / (double) steps;
-            int qx = (int) Math.floor(ax + (bx - ax) * t), qy = (int) Math.floor(ay + (by - ay) * t), qz = (int) Math.floor(az + (bz - az) * t);
-            while (px != qx || py != qy || pz != qz) {   // one axis at a time: horizontal first, then up or down
-                if (px != qx) px += Integer.signum(qx - px);
-                else if (pz != qz) pz += Integer.signum(qz - pz);
-                else py += Integer.signum(qy - py);
-                put(s, px, py, pz, m, hard);
-            }
-        }
-    }
-
-    private static void put(Sculpt s, int x, int y, int z, Mat m, boolean hard) {
-        Mat cur = s.get(x, y, z);
-        if (hard || cur == Mat.AIR || !cur.solid() && !cur.fluid()) s.set(x, y, z, m);
+        TreeShapes.grow(s, TreeShapes.Kind.MAGMA_PALM, dwarf ? 2 : r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.MAGMA_PALM_LEAVES);
     }
 
     // ================================================================== Rainbow Fields
@@ -1990,35 +1932,6 @@ public final class TerrainKits {
             }
         }
 
-        /**
-         * An emerald palm crown: a small knot of leaves over the trunk tip and 7-8 pinnate fronds that arch up and out,
-         * then droop (each a face-connected spine with leaflets on both sides every other block, fronds 4-6 long).
-         */
-        void palmCrown(Sculpt s, SplittableRandom r, double tx, double ty, double tz) {
-            s.stamp(Shape.ellipsoid(tx, ty + 0.3, tz, 1.3, 0.9, 1.3), Mat.EV_PALM_LEAVES, false);
-            int fronds = 7 + r.nextInt(2);
-            for (int k = 0; k < fronds; k++) {
-                double a = k * Math.PI * 2 / fronds + range(r, -0.25, 0.25), len = range(r, 4, 6), rise = range(r, 0.7, 1.1);
-                double ux = Math.cos(a), uz = Math.sin(a);
-                double px = tx, py = ty + 0.5, pz = tz;
-                for (int j = 1; j <= Math.round(len); j++) {
-                    double t = j / len;
-                    double nx = tx + ux * j, nz = tz + uz * j, ny = ty + 0.5 + rise * j - 0.42 * j * j * (0.6 + 0.4 * t);
-                    voxelLine(s, px, py, pz, nx, ny, nz, Mat.EV_PALM_LEAVES, false);
-                    if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
-                        for (int side = -1; side <= 1; side += 2) {
-                            int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
-                            // traced from the spine so the leaflet shares a face with it instead of hanging beside it
-                            voxelLine(s, nx, ny, nz, lx + 0.5, Math.floor(ny) - (j >= 4 ? 1 : 0) + 0.5, lz + 0.5, Mat.EV_PALM_LEAVES, false);
-                        }
-                    }
-                    px = nx;
-                    py = ny;
-                    pz = nz;
-                }
-            }
-        }
-
         /** The caverns inside the plateau walls (their lowest layer holds lava or water). */
         boolean wallCave(int x, int y, int z, double g) {
             if (wallT(x, z) <= 0.55 || y < base + 1 || y > base + 9 || y >= g - 3) return false;
@@ -2097,8 +2010,7 @@ public final class TerrainKits {
                     boolean tall = ground == Mat.TEAL_GRASS || north(x, z) > 0.5;
                     TreeShapes.grow(s, TreeShapes.Kind.EV_AMBER, tall ? 1 : 2 * r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
                 } else if (ground == Mat.TEAL_GRASS) {
-                    double[] tip = TreeShapes.grow(s, TreeShapes.Kind.EV_PALM, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EV_PALM_LEAVES);
-                    palmCrown(s, r, tip[0], tip[1], tip[2]);
+                    TreeShapes.grow(s, TreeShapes.Kind.EV_PALM, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EV_PALM_LEAVES);
                 } else if (volcanoFn != null && (ground == Mat.TUFF || ground == Mat.BASALT)) {
                     if (lavaChannel(x, z) < 6) return;   // no wood beside the lava
                     // SR2's magmaTree01, 02: a tall charred trunk under one or two red puffs
@@ -3292,51 +3204,34 @@ public final class TerrainKits {
             }
         }
 
+        private static final double[] MANGROVE_LIFT = {5.0, 5.5, 4.6};   // big.py's mangrove(): how high each one's trunk begins
+
         /**
          * Starlight mangroves (spec 三.3: 12-18 tall): the trunk stands 4.5-5.5 blocks up on 6-7 arching aerial roots, so
          * a player walks upright under it (3-4 clear blocks between the roots); a wide umbrella crown in its side's
          * colour (blue in the west, pink in the east) with lower side crowns, and thick root walkways slung between
-         * neighbouring trees at crown-base height. They stand in the low marsh.
+         * neighbouring trees at crown-base height. They stand in the low marsh. The wood is baked (big.py).
          */
         java.util.List<double[]> mangroves(Sculpt s) {
             java.util.List<double[]> stand = new java.util.ArrayList<>();   // x, z, ground y, lift, trunk top
             forCells(s, 22, 44, 0x3A9L, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.66) return;
-                double x = Math.floor(ox + range(r, 3, sz - 3)) + 0.5, z = Math.floor(oz + range(r, 3, sz - 3)) + 0.5;
+                // in the middle of its cell, so that two neighbours' crowns do not grow into each other
+                double x = Math.floor(ox + range(r, 8, sz - 8)) + 0.5, z = Math.floor(oz + range(r, 8, sz - 8)) + 0.5;
                 // the real ground (the kit blends into the topology toward the coast, where the marsh is lowest)
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                 if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7)) return;
                 double g = s.blendedGround(ix, iz);
                 if (g > sea + 3.2 || g < sea - 2) return;
                 double y = Math.max(Math.floor(g), sea + 1);
-                double lift = range(r, 4.5, 5.5), h = range(r, 12, 18);
-                int roots = 6 + r.nextInt(2);
-                double a0 = r.nextDouble() * Math.PI * 2;
-                for (int i = 0; i < roots; i++) {   // each root: out and up a little, then a rounded fall to the mud
-                    double a = a0 + i * Math.PI * 2 / roots + range(r, -0.2, 0.2), reach = range(r, 5.5, 7.5);
-                    double ca = Math.cos(a), sa = Math.sin(a);
-                    double[][] pt = {{x + ca * 0.6, y + lift + 0.6, z + sa * 0.6}, {x + ca * reach * 0.38, y + lift + 1.6, z + sa * reach * 0.38},
-                            {x + ca * reach * 0.72, y + lift * 0.7, z + sa * reach * 0.72}, {x + ca * reach, y - 2, z + sa * reach}};
-                    double[] rr = {0.95, 0.85, 0.78, 0.72};
-                    for (int k = 0; k < 3; k++) {
-                        s.stamp(Shape.capsule(pt[k][0], pt[k][1], pt[k][2], pt[k + 1][0], pt[k + 1][1], pt[k + 1][2], rr[k], rr[k + 1]), Mat.CHERRY_WOOD, true);
-                    }
-                }
-                double la = r.nextDouble() * Math.PI * 2, lean = range(r, 0.5, 2);
-                double tx = x + Math.cos(la) * lean, tz = z + Math.sin(la) * lean, ty = y + h - 2.5;
-                s.stamp(Shape.capsule(x, y + lift + 0.5, z, tx, ty, tz, 1.15, 0.8), Mat.CHERRY_WOOD, true);
-                Mat leaf = leaves(tx, tz);
-                double cr = range(r, 6.5, 8.5);   // the wide umbrella: flat below, domed a little above
-                s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(tx, ty + 1.4, tz, cr, 2.3, cr * range(r, 0.85, 1.0), 2.2, 2.4,
-                        r.nextDouble() * Math.PI, 0), n2, 5, 0.9), 0x3AAL, 0.45), leaf, false);
-                for (int k = 0; k < 4; k++) {   // spokes under the umbrella, and lower side crowns on short limbs
-                    double a = la + k * Math.PI / 2 + range(r, -0.4, 0.4), bx = tx + Math.cos(a) * cr * 0.6, bz = tz + Math.sin(a) * cr * 0.6;
-                    s.stamp(Shape.capsule(tx, ty - 1, tz, bx, ty + 0.4, bz, 0.7, 0.5), Mat.CHERRY_WOOD, true);
-                    if (k == 3) continue;
-                    double a2 = a + 0.8, cx2 = tx + Math.cos(a2) * 4.5, cz2 = tz + Math.sin(a2) * 4.5, cy2 = ty - range(r, 3, 4.5);
-                    s.stamp(Shape.capsule(tx, ty - 2, tz, cx2, cy2, cz2, 0.7, 0.55), Mat.CHERRY_WOOD, true);
-                    s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(cx2, cy2 + 0.8, cz2, range(r, 2.8, 3.6), 1.6, range(r, 2.8, 3.6), 2.2, 2.4, 0, 0),
-                            n2, 4, 0.5), 0x3ABL, 0.4), leaf, false);
+                int shape = r.nextInt(3), facing = r.nextInt(4), cx = ix, cz = iz, cy = (int) y;
+                double lift = MANGROVE_LIFT[shape], ty = TreeShapes.grow(s, TreeShapes.Kind.SS_MANGROVE, shape, facing, cx, cy, cz, null)[1];
+                Mat leaf = leaves(x, z);
+                boolean first = true;
+                for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_MANGROVE, shape, facing, cx, cy, cz)) {   // the wide umbrella, then the lower side crowns
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 2.4, 0, 0), n2, first ? 5 : 4, first ? 0.9 : 0.5),
+                            first ? 0x3AAL : 0x3ABL, first ? 0.45 : 0.4), leaf, false);
+                    first = false;
                 }
                 stand.add(new double[]{x, z, y, lift, ty});
             });
@@ -3349,8 +3244,9 @@ public final class TerrainKits {
                     if (hash(0x3ACL, (int) Math.floor(p[0] + q[0]), (int) Math.floor(p[1] + q[1])) > 0.55) continue;   // symmetric in the pair
                     double ya = p[2] + p[3] + 2.5, yb = q[2] + q[3] + 2.5;
                     double mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, my = (ya + yb) / 2 - Math.min(1.8, d * 0.09);
-                    s.stamp(Shape.capsule(p[0], ya, p[1], mx, my, mz, 1.05, 0.95), Mat.CHERRY_WOOD, true);
-                    s.stamp(Shape.capsule(mx, my, mz, q[0], yb, q[1], 0.95, 1.05), Mat.CHERRY_WOOD, true);
+                    double ux = (q[0] - p[0]) / d * 1.9, uz = (q[1] - p[1]) / d * 1.9;   // from bark to bark, not through the trunks
+                    s.stamp(Shape.capsule(p[0] + ux, ya, p[1] + uz, mx, my, mz, 1.05, 0.95), Mat.CHERRY_WOOD, false);
+                    s.stamp(Shape.capsule(mx, my, mz, q[0] - ux, yb, q[1] - uz, 0.95, 1.05), Mat.CHERRY_WOOD, false);
                 }
             }
             return stand;
@@ -3518,7 +3414,7 @@ public final class TerrainKits {
 
             if (!Double.isNaN(heartX)) {
                 if (Math.abs(heartX - (s.x0 + s.x1) * 0.5) < 60 && Math.abs(heartZ - (s.z0 + s.z1) * 0.5) < 60) {
-                    greatTree(s, new SplittableRandom(seed ^ 0x7EA7L), heartX, Math.floor(plain(heartX, heartZ)) + 1, heartZ);
+                    greatTree(s, heartX, Math.floor(plain(heartX, heartZ)) + 1, heartZ);
                 }
             }
             lineMiddayTrees(s);
@@ -3646,56 +3542,18 @@ public final class TerrainKits {
         }
 
         /**
-         * The great tree: a ~60-block trunk on flared roots, four tiers of long rising limbs and a crown of broad
-         * fan canopies. Every leaf takes the colour of its side, so the seam that splits the strand runs on
-         * through the crown: half pink, half blue.
+         * The great tree, after SR2's own (overgrownHeroTree01): a trunk twisted into an S that parts into two arms, on
+         * roots that arch out of the ground and crawl away over it, ~58 blocks high under a crown of round clouds of
+         * leaves. The wood is baked (big.py). Every leaf takes the colour of its side, so the seam that splits the strand
+         * runs on through the crown: half pink, half blue.
          */
-        private void greatTree(Sculpt s, SplittableRandom r, double x, double y, double z) {
-            double h = Math.min(58, HEIGHT - 12 - y);
-            Sculpt.ColumnMat leafMat = (lx, lz) -> leaves(lx, lz);
-            // flared buttress roots
-            for (int i = 0; i < 9; i++) {
-                double a = i * Math.PI * 2 / 9 + range(r, -0.2, 0.2), len = range(r, 15, 22);
-                double mx = x + Math.cos(a) * len * 0.5, mz = z + Math.sin(a) * len * 0.5;
-                s.stamp(Shape.capsule(x + Math.cos(a) * 3, y + 7, z + Math.sin(a) * 3, mx, y + 1, mz, 3.4, 2.2), Mat.CHERRY_WOOD, true);
-                s.stamp(Shape.capsule(mx, y + 1, mz, x + Math.cos(a) * len, y - 2, z + Math.sin(a) * len, 2.2, 1.2), Mat.CHERRY_WOOD, true);
+        private void greatTree(Sculpt s, double x, double y, double z) {
+            double h = 52;
+            int cx = (int) Math.floor(x), cy = (int) y, cz = (int) Math.floor(z);
+            TreeShapes.grow(s, TreeShapes.Kind.SS_GREAT, 0, 0, cx, cy, cz, null);
+            for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_GREAT, 0, 0, cx, cy, cz)) {
+                s.stamp(Shape.wobble(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 2.6, 0, 0), n2, 7, 1.0), (lx, lz) -> leaves(lx, lz), false);
             }
-            // trunk: a slow twist, thick to thin
-            int segs = 10;
-            double[][] pts = new double[segs + 1][];
-            double tw = r.nextDouble() * Math.PI * 2;
-            for (int i = 0; i <= segs; i++) {
-                double t = i / (double) segs, wob = 2.5 * Math.sin(t * Math.PI);
-                pts[i] = new double[]{x + Math.cos(tw + t * 2.2) * wob, y + h * t, z + Math.sin(tw + t * 2.2) * wob};
-            }
-            for (int i = 0; i < segs; i++) {
-                double ra = lerp(7.5, 2.8, i / (double) segs), rb = lerp(7.5, 2.8, (i + 1) / (double) segs);
-                s.stamp(Shape.capsule(pts[i][0], pts[i][1], pts[i][2], pts[i + 1][0], pts[i + 1][1], pts[i + 1][2], ra, rb), Mat.CHERRY_WOOD, true);
-            }
-            // limbs in tiers, each ending in a fan canopy
-            double[] tierT = {0.45, 0.6, 0.75, 0.88};
-            for (int tier = 0; tier < tierT.length; tier++) {
-                double t = tierT[tier];
-                double[] from = pts[(int) Math.round(t * segs)];
-                int limbs = 7 - tier;
-                double off = r.nextDouble() * Math.PI * 2;
-                double reach = lerp(22, 11, tier / 3.0);
-                for (int i = 0; i < limbs; i++) {
-                    double a = off + i * Math.PI * 2 / limbs + range(r, -0.25, 0.25);
-                    double out = reach * range(r, 0.85, 1.1), up = range(r, 5, 9);
-                    double mx = from[0] + Math.cos(a) * out * 0.55, my = from[1] + up * 0.65, mz = from[2] + Math.sin(a) * out * 0.55;
-                    double ex = from[0] + Math.cos(a) * out, ey = from[1] + up, ez = from[2] + Math.sin(a) * out;
-                    double rl = lerp(2.4, 1.4, tier / 3.0);
-                    s.stamp(Shape.capsule(from[0], from[1], from[2], mx, my, mz, rl, rl * 0.75), Mat.CHERRY_WOOD, true);
-                    s.stamp(Shape.capsule(mx, my, mz, ex, ey, ez, rl * 0.75, rl * 0.5), Mat.CHERRY_WOOD, true);
-                    double cr = lerp(11, 7, tier / 3.0);
-                    s.stamp(Shape.wobble(Shape.superquadric(ex, ey + 1.6, ez, cr * range(r, 0.9, 1.1), 2.6, cr * range(r, 0.8, 1.0),
-                            2.2, 3, a, 0), n2, 6, 0.8), leafMat, false);
-                }
-            }
-            // crown
-            double[] top = pts[segs];
-            s.stamp(Shape.wobble(Shape.superquadric(top[0], top[1] + 2.5, top[2], 12, 4.5, 12, 2.2, 2.6, 0, 0), n2, 7, 1.0), leafMat, false);
             shadeLights(s, x, y, z, 26, h);
         }
 
@@ -3759,7 +3617,7 @@ public final class TerrainKits {
 
         /** Whether an umbrella tree at (x, z) would grow into a mangrove, a Midday tree, the giant wall or the rift's garden. */
         private boolean crowded(int x, int z, java.util.List<double[]> stand) {
-            for (double[] m : stand) if (Math.hypot(m[0] - x, m[1] - z) < 9) return true;
+            for (double[] m : stand) if (Math.hypot(m[0] - x, m[1] - z) < 12.5) return true;
             for (int[] m : middayTrees(x - 26, z - 26, x + 26, z + 26)) if (Math.hypot(m[0] - x, m[1] - z) < 25) return true;
             return Math.abs(wallCell(x + 0.5, z + 0.5).d()) < WALL_HALF + 6 || hasRift() && riftEdge(x + 0.5, z + 0.5) < 8;
         }
@@ -3808,35 +3666,12 @@ public final class TerrainKits {
             }
         }
 
-        /** Curved trunk with antler-like branches ending in flat fan crowns, each coloured by its side of the line. */
-        private void middayTree(Sculpt s, SplittableRandom r, double x, double y, double z) {
-            double h = range(r, 24, 30);
-            double la = r.nextDouble() * Math.PI * 2, lean = range(r, 4, 8);
-            double[][] pts = new double[7][];
-            for (int i = 0; i < pts.length; i++) {
-                double t = i / (double) (pts.length - 1);
-                double l = lean * t * t;
-                pts[i] = new double[]{x + Math.cos(la) * l, y + h * t, z + Math.sin(la) * l};
-            }
-            for (int i = 0; i < pts.length - 1; i++) {
-                double ra = lerp(3.4, 1.8, i / 6.0), rb = lerp(3.4, 1.8, (i + 1) / 6.0);
-                s.stamp(Shape.capsule(pts[i][0], pts[i][1], pts[i][2], pts[i + 1][0], pts[i + 1][1], pts[i + 1][2], ra, rb), Mat.CHERRY_WOOD, true);
-            }
-            for (int i = 0; i < 4; i++) {
-                double a = i * Math.PI / 2 + range(r, -0.4, 0.4);
-                s.stamp(Shape.capsule(x, y + 2, z, x + Math.cos(a) * 6, y - 1, z + Math.sin(a) * 6, 1.8, 0.8), Mat.CHERRY_WOOD, true);
-            }
-            int branches = 6;
-            for (int i = 0; i < branches; i++) {
-                double[] from = pts[4 + r.nextInt(3)];
-                double a = i * Math.PI * 2 / branches + range(r, -0.3, 0.3);
-                double out = range(r, 7, 11), up = range(r, 4, 8);
-                double mx = from[0] + Math.cos(a) * out * 0.5, my = from[1] + up * 0.7, mz = from[2] + Math.sin(a) * out * 0.5;
-                double ex = from[0] + Math.cos(a) * out, ey = from[1] + up, ez = from[2] + Math.sin(a) * out;
-                s.stamp(Shape.capsule(from[0], from[1], from[2], mx, my, mz, 1.3, 0.9), Mat.CHERRY_WOOD, true);
-                s.stamp(Shape.capsule(mx, my, mz, ex, ey, ez, 0.9, 0.6), Mat.CHERRY_WOOD, true);
-                s.stamp(Shape.superquadric(ex, ey + 1.2, ez, range(r, 6, 8), 2.2, range(r, 5, 7), 2.2, 3,
-                        r.nextDouble() * Math.PI, 0), leaves(ex, ez), false);
+        /** Curved trunk with antler-like branches ending in flat fan crowns, each coloured by its side of the line; the wood is baked (big.py). */
+        private void middayTree(Sculpt s, SplittableRandom r, int x, int y, int z) {
+            int shape = r.nextInt(2), facing = r.nextInt(4);
+            double h = TreeShapes.grow(s, TreeShapes.Kind.SS_MIDDAY, shape, facing, x, y, z, null)[1] - y;
+            for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_MIDDAY, shape, facing, x, y, z)) {
+                s.stamp(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 3, 0, 0), leaves(c[0], c[2]), false);
             }
             shadeLights(s, x, y, z, 14, h);
         }

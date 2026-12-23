@@ -106,11 +106,19 @@ class TreePlanTest {
             for (TreeShapes.Shape t : TreeShapes.kind(c).shapes()) {
                 if (part < t.first() || part >= t.first() + t.wood().length) continue;
                 TreeShapes.Wood w = t.wood()[part - t.first()];
+                if (w.y() < -90) continue;   // a big tree's shared filling: it does not say where its tree stands
                 int fx = x - r[0] * w.x() - r[1] * w.z(), fy = y - w.y(), fz = z - r[2] * w.x() - r[3] * w.z();
                 trees.computeIfAbsent(List.of(fx, fy, fz, c >> 12, t.first()), k -> {
                     List<int[]> cells = new ArrayList<>();
                     for (int[] l : t.leaves()) cells.add(new int[]{fx + r[0] * l[0] + r[1] * l[2], fy + l[1], fz + r[2] * l[0] + r[3] * l[2]});
-                    for (TreeShapes.Wood l : t.wood()) cells.add(new int[]{fx + r[0] * l.x() + r[1] * l.z(), fy + l.y(), fz + r[2] * l.x() + r[3] * l.z()});
+                    for (TreeShapes.Wood l : t.wood()) if (l.y() > -90) cells.add(new int[]{fx + r[0] * l.x() + r[1] * l.z(), fy + l.y(), fz + r[2] * l.x() + r[3] * l.z()});
+                    int shape = List.of(TreeShapes.kind(c).shapes()).indexOf(t);
+                    for (double[] b : TreeShapes.crown(TreeShapes.kind(c), shape, TreeShapes.facing(c), fx, fy, fz))   // the big trees' clouds of leaves
+                        for (int bx = (int) Math.floor(b[0] - b[3]); bx <= b[0] + b[3]; bx++) for (int by = (int) Math.floor(b[1] - b[4]); by <= b[1] + b[4]; by++)
+                            for (int bz = (int) Math.floor(b[2] - b[5]); bz <= b[2] + b[5]; bz++) {
+                                double ex = (bx + 0.5 - b[0]) / b[3], ey = (by + 0.5 - b[1]) / b[4], ez = (bz + 0.5 - b[2]) / b[5];
+                                if (ex * ex + ey * ey + ez * ez <= 1) cells.add(new int[]{bx, by, bz});
+                            }
                     return cells;
                 });
             }

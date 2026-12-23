@@ -2005,6 +2005,9 @@
   "block.mcslime.magma_palm_tree": "Magma Palm Trunk",
   "block.mcslime.redwood_tree": "Powderfall Redwood Trunk",
   "block.mcslime.aurora_pine_tree": "Aurora Pine Trunk",
+  "block.mcslime.ss_great_tree": "Starlight Great Tree Trunk",
+  "block.mcslime.ss_midday_tree": "Midday Tree Trunk",
+  "block.mcslime.ss_mangrove_tree": "Mangrove Trunk",
   "message.mcslime.labyrinth_map.replaced": "The Grey Labyrinth has a new map. What was in the old one is not deleted: it is backed up in this world's folder, under %s. Everything you unlocked stays unlocked.",
   "message.mcslime.labyrinth_map.failed": "The Grey Labyrinth has a new map, but the old one could not be backed up, so nothing was changed. Stay out of the labyrinth until it has been replaced, or old and new parts will be mixed. Close the game and any program that has the world's folder open, then open this world again."
 }
