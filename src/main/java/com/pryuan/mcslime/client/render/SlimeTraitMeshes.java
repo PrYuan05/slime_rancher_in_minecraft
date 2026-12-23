@@ -67,6 +67,7 @@ public final class SlimeTraitMeshes {
     /** Ringtail 耳朵和尾巴的手繪貼圖（64×32：左半尾巴、右上耳朵正面／背面；paint_ringtail_3d.py 畫）。 */
     private static final net.minecraft.resources.Identifier TAB_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts.png");
     private static final net.minecraft.resources.Identifier ROCK_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts.png");
+    private static final net.minecraft.resources.Identifier ROCK_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts_stone.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts_stone.png");
     private static final float[] WHITE_RGB = {1f, 1f, 1f};
@@ -368,7 +369,9 @@ public final class SlimeTraitMeshes {
 
         // 1a. Rock（含 Largo、Gordo、雕像）的岩塊：石頭貼圖
         if (hasRock) {
-            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(ROCK_PARTS_TEX), (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> {
+            // 雕像、石化的 Largo：StoneTintConsumer 只改頂點顏色，蓋不掉貼圖的藍色 → 換石頭灰的貼圖，不再染色
+            final boolean carved = statue > 0F;
+            geo(view, collector.order(2), 0F, poseStack, RenderTypes.entityCutout(carved ? ROCK_PARTS_STONE_TEX : ROCK_PARTS_TEX), (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> {
                 emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal || hasTangle, bodyLight, overlay);
                 emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay);
             }));
@@ -843,11 +846,10 @@ public final class SlimeTraitMeshes {
         return out;
     }
 
-    // 岩塊貼圖 rock_parts.png（64×32，paint_rock_parts.py 畫的）：每 px 2 個貼圖像素，v 從岩塊頂端往下量，
-    // 所以頂端的亮面和大小無關、四面接得起來。大岩塊側面 5 款 12×12（第 0 列），小石側面 5 款 8×8（第 13 列），
-    // 頂面 4 款 5×5（第 22 列），底面埋在身體裡（和側面最下緣同色，第 27 列）。
-    private static final float ROCK_TEXEL = 2f;
-    private static final int ROCK_FACES = 5, ROCK_TOPS = 4;
+    // 岩塊貼圖 rock_parts.png（64×16，paint_rock_parts.py 畫的）：每 px 1 個貼圖像素（16 texel／格），v 從岩塊頂端往下量，
+    // 所以頂端的亮面和大小無關、四面接得起來。大岩塊側面 8 款 6×6（第 0 列），小石側面 8 款 4×4（第 6 列），
+    // 頂面 4 款 3×3（第 10 列），底面埋在身體裡（和側面最下緣同色，第 13 列）。
+    private static final int ROCK_FACES = 8, ROCK_TOPS = 4;
 
     private static void emitRockSpike(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
                                       float baseR, float tipR, float height, int i, int light, int overlay) {
@@ -857,23 +859,23 @@ public final class SlimeTraitMeshes {
             bot[k] = offsetLocal(origin, basis, sx * baseR, 0f, sz * baseR);
             top[k] = offsetLocal(origin, basis, sx * tipR, height, sz * tipR);
         }
-        float slant = (float) Math.hypot(height, baseR - tipR) * ROCK_TEXEL, wb = baseR * ROCK_TEXEL, wt = tipR * ROCK_TEXEL;
-        boolean big = slant > 8f || wb > 4f;
-        float cell = big ? 12f : 8f, v0 = big ? 0f : 13f;
+        float slant = (float) Math.hypot(height, baseR - tipR), wb = baseR, wt = tipR;
+        boolean big = slant > 4f || wb > 2f;
+        float cell = big ? 6f : 4f, v0 = big ? 0f : 6f;
         for (int k = 0; k < 4; k++) {
             int n = (k + 1) % 4;
-            float mid = ((i * 2 + k * 3) % ROCK_FACES + 0.5f) * cell;
+            float mid = ((i * 3 + k * 5) % ROCK_FACES + 0.5f) * cell;
             putQuadUV(pose, vc, top[k], bot[k], bot[n], top[n], rockUv(mid - wt, v0), rockUv(mid - wb, v0 + slant),
                     rockUv(mid + wb, v0 + slant), rockUv(mid + wt, v0), 1f, light, overlay);
         }
-        float tm = (i % ROCK_TOPS + 0.5f) * 5f;
-        putQuadUV(pose, vc, top[0], top[1], top[2], top[3], rockUv(tm - wt, 24f - wt), rockUv(tm - wt, 24f + wt),
-                rockUv(tm + wt, 24f + wt), rockUv(tm + wt, 24f - wt), 1f, light, overlay);
-        float[] under = rockUv(2f, 29f);
+        float tm = (i % ROCK_TOPS + 0.5f) * 3f, tv = 11.5f;
+        putQuadUV(pose, vc, top[0], top[1], top[2], top[3], rockUv(tm - wt, tv - wt), rockUv(tm - wt, tv + wt),
+                rockUv(tm + wt, tv + wt), rockUv(tm + wt, tv - wt), 1f, light, overlay);
+        float[] under = rockUv(1f, 14f);
         putQuadUV(pose, vc, bot[0], bot[3], bot[2], bot[1], under, under, under, under, 1f, light, overlay);
     }
 
-    private static float[] rockUv(float x, float y) { return new float[]{x / 64f, y / 32f}; }
+    private static float[] rockUv(float x, float y) { return new float[]{x / 64f, y / 16f}; }
 
     // =========================================================================
     //  3. PHOSPHOR — 球頭觸角 ＋ 雙面半透明昆蟲翅 ＋ 螢火蟲自發光核心與光暈
