@@ -436,6 +436,60 @@ def balcony():
                 wall(p, 'lone copper')
 
 
+BALCONY_ROUNDS = [((65, 90), 'west', [(65, 90), (64, 90), (65, 89), (64, 89)]),     # the round's middle; its cells by part
+                  ((69, 90), 'north', [(69, 90), (69, 89), (70, 90), (70, 89)])]
+
+
+def round_the_balcony():
+    """The two corners of the rim were steps of one block: a quarter round 2 x 2 each (user 2026-12-23), so the rim is one curve."""
+    for _, facing, cells in BALCONY_ROUNDS:
+        for part, (x, z) in enumerate(cells):
+            for y, old, new in ((121, 'sky_copper_band', 'sky_copper_band_wide_round_corner'),
+                                (122, 'sky_copper_band_slab[type=bottom]', 'sky_copper_band_wide_round_corner_slab')):
+                was = G.get((x, y, z))
+                assert was == L + old if part < 3 else was is None or 'vine' in was, ('round corner', (x, y, z), was)
+                G[x, y, z] = f'{L}{new}[facing={facing},part={part}]'
+        x, z = cells[3]                                    # ivy hung on the corner that is round now
+        for y in range(120, 100, -1):
+            if 'vine' not in G.get((x, y, z), ''):
+                break
+            del G[x, y, z]
+
+
+def doorways():
+    """The round top corners of both doorways, one in every layer of the wall, and the stone legs the slanted one stands on"""
+    for q in ((61, 115, 73), (61, 116, 73), (62, 116, 73)):    # half an arch is all that would fit in this layer: open up to the lintel instead
+        assert full(q), q
+        del G[q]
+    for x, y, z, turn in ((61, 115, 74, 0), (61, 115, 75, 0), (64, 115, 74, 4), (64, 115, 75, 4), (53, 115, 94, 3), (51, 115, 92, 7)):
+        assert full((x, y, z)) if turn % 2 == 0 else G.get((x, y, z)) is None, ('arch corner', (x, y, z), G.get((x, y, z)))
+        G[x, y, z] = f'{L}sky_arch_corner[turn={turn}]'
+    for x, z, facing in ((50, 92, 'east'), (54, 94, 'west')):  # SR2's stone frame goes down to the floor (user 2026-12-23); the arch reaches y 114 itself
+        assert full((x, 111, z)) and G.get((x, 114, z)) is None, ('leg', x, z)
+        for y in (112, 113):
+            assert G.get((x, y, z)) is None, ('leg', (x, y, z), G.get((x, y, z)))
+            G[x, y, z] = f'{L}sky_arch_post[facing={facing},right=false]'
+    for q in ((54, 115, 94), (51, 115, 91)):                   # two stones hung over the legs and hid the round arch
+        assert full(q), q
+        del G[q]
+
+
+def held_vines():
+    """A vine keeps only the sides it can hang on: whole stone there, or the same side of the vine above. The game drops the others at the first update."""
+    ways = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'up': (0, 1, 0)}
+    stone = lambda q: full(q) and not any(w in G[q] for w in ('pipe', 'corner', 'leaves', 'copper_gate', 'switch', 'water'))
+    for p in sorted((p for p, v in G.items() if ':vine' in v), key=lambda p: -p[1]):       # from the top down
+        above = G.get((p[0], p[1] + 1, p[2]), '')
+        on = [w for w in ways if f'{w}=true' in G[p]]
+        keep = [w for w in on if stone(tuple(a + b for a, b in zip(p, ways[w]))) or (w != 'up' and ':vine' in above and f'{w}=true' in above)]
+        if keep != on:
+            log['vine sides off'] += len(on) - len(keep)
+            if keep:
+                G[p] = 'minecraft:vine[' + ','.join(f'{w}={"true" if w in keep else "false"}' for w in ('east', 'north', 'south', 'up', 'west')) + ']'
+            else:
+                del G[p]
+
+
 def geysers():
     for x, y, z in GEYSERS:
         for i in range(9):
@@ -477,6 +531,9 @@ def main():
     geysers()
     for q in ((53, 115, 94), (51, 115, 92)):        # the slanted gate leaves these two to the wall (LabyrinthCopperGateBlock.has)
         del G[q]
+    round_the_balcony()
+    doorways()
+    held_vines()
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))
         G[x, 113, z] = 'minecraft:water'

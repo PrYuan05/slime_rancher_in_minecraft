@@ -86,7 +86,7 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
         poseStack.rotateDegrees(Axis.YP, 45.0F * s.turn);
         poseStack.translate(-0.5 * SIZE, 0.0, -0.5 * SIZE);
         PartModel model = PartModel.get(PART);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE), (pose, vc) -> above(model, pose, vc, s, 16.0F * s.depth / SIZE));
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(TEXTURE), (pose, vc) -> above(model, pose, vc, s, 16.0F * s.depth / SIZE));
         poseStack.popPose();
     }
 
@@ -99,7 +99,8 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
     /**
      * Draws the part of the model over the level {@code floor} (px): every face cut along it. The gate's light and dark are painted
      * in its texture, so its block models shade every face as one that looks up ("shade_direction_override"): the same here, with
-     * every normal straight up, or the gate would turn darker as it sets off.
+     * every normal straight up, or the gate would turn darker as it sets off. Only the fronts of the faces are drawn, as in a block model:
+     * their backs, far darker, would show as thin black lines between the bars and the frame.
      */
     private static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, RenderState s, float floor) {
         int colour = ARGB.gray(s.shade.byFace(Direction.UP));
