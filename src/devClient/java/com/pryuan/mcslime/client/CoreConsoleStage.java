@@ -33,10 +33,12 @@ final class CoreConsoleStage {
     private static int waited;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null || mc.gui.overlay() != null)) { waited++; return; }
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);   // its box lies over the popups
+            StageCaptureHelper.setLanguage(mc, "zh_tw");
             hud(mc, false);
             mc.options.fov().set(100);
             time(server, 6000);
@@ -70,7 +72,7 @@ final class CoreConsoleStage {
     private static ServerPlayer player(IntegratedServer server) { return server.getPlayerList().getPlayers().getFirst(); }
 
     private static void time(IntegratedServer server, int time) {
-        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set " + time));
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + time));
     }
 
     private static ServerLevel lab(IntegratedServer server) { return server.getLevel(LabyrinthDimension.LEVEL); }
