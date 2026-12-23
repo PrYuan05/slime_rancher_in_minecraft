@@ -149,6 +149,40 @@ final class CoreConsoleGameTests {
         });
     }
 
+    /**
+     * A line that runs over the edge of a chunk: while the chunk beyond is not there only the near part is lit and the bell knows that it is
+     * not done; once it is there the rest lights too, and a look from the far side that does not reach the bell darkens nothing.
+     */
+    static void conduitsAcrossAChunkEdge(GameTestHelper helper) {
+        BlockPos from = helper.absolutePos(new BlockPos(4, 1, 2));
+        int edge = (from.getX() + 15 >> 4) * 16;   // the first block of the next chunk
+        BlockPos bell = new BlockPos(edge - 4, from.getY() + 2, from.getZ());
+        List<BlockPos> near = List.of(bell.offset(1, -2, 0), bell.offset(2, -2, 0), bell.offset(3, -2, 1)), far = List.of(bell.offset(4, -2, 1), bell.offset(5, -2, 2), bell.offset(6, -2, 2));
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;
+        var level = helper.getLevel();
+        java.util.function.BiConsumer<List<BlockPos>, Boolean> must = (line, lit) -> {
+            for (BlockPos p : line) helper.assertTrue(level.getBlockState(p).getValue(EnergyConduitBlock.POWERED) == lit, "conduit " + p.toShortString() + " must be " + (lit ? "lit" : "dark") + ", the edge is at x " + edge);
+        };
+        PrismaPlortGameTests.whenLive(helper, helper.relativePos(bell), () -> {
+            for (List<BlockPos> part : List.of(near, far)) for (BlockPos p : part) level.setBlock(p, McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState(), quiet);
+            level.setBlock(bell, McSlimeBlocks.HARMONIZER_EMERALD.get().defaultBlockState().setValue(HarmonizerBlock.ACTIVE, true), quiet);
+            helper.assertTrue(near.getLast().getX() >> 4 != far.getFirst().getX() >> 4, "the line must cross the edge");
+            helper.assertFalse(com.pryuan.mcslime.block.ConduitLines.refreshBell(level, bell, p -> p.getX() < edge), "a line cut off by a missing chunk is not done");
+            must.accept(near, true);
+            must.accept(far, false);
+            // the far chunk alone: it cannot see the bell, so it must leave what is lit as it is
+            level.setBlock(far.getFirst(), level.getBlockState(far.getFirst()).setValue(EnergyConduitBlock.POWERED, true), quiet);
+            com.pryuan.mcslime.block.ConduitLines.refreshBell(level, far.getLast().above(2), p -> p.getX() >= edge);
+            must.accept(far.subList(0, 1), true);
+            ((HarmonizerBlockEntity) level.getBlockEntity(bell)).onLoad();
+        }, (t, done) -> {
+            if (t != 5) return;
+            must.accept(near, true);
+            must.accept(far, true);
+            done.run();
+        });
+    }
+
     /** An older world: the bell had been rung while nothing lit its conduits. They light when its chunk is loaded, and what is lit is in the saved block. */
     static void conduitsOfAnOldWorld(GameTestHelper helper) {
         int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;   // laid as a chunk is read: no block is told

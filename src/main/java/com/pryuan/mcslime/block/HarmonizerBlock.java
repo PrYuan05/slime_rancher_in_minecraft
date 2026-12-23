@@ -42,6 +42,7 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     /** The side its ring faces: the player's when placed by hand. South is how it stood before it could turn. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final int LOOK_AGAIN = 40;
     private final String colorId;
 
     public HarmonizerBlock(String colorId, MapColor mapColor, BlockBehaviour.Properties properties) {
@@ -84,12 +85,14 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
 
     /**
      * Once after it was rung, set down as rung, or loaded with its chunk ({@link HarmonizerBlockEntity#onLoad}): its conduits agree with it.
-     * That is also how the lines of a world where it had already been rung are lit. A tick, so that the chunks round it are there.
+     * That is also how the lines of a world where it had already been rung are lit. While a line runs on into a chunk that is not there yet,
+     * it looks again every {@link #LOOK_AGAIN} ticks.
      */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(ACTIVE)) ConduitLines.refreshBell(level, pos);
-        else if (LabyrinthDimension.isLabyrinth(level) && LinkNodeManager.isUnlocked(level, PurificationBattleManager.harmonizerFlag(colorId)))
+        if (state.getValue(ACTIVE)) {
+            if (!ConduitLines.refreshBell(level, pos)) level.scheduleTick(pos, this, LOOK_AGAIN);
+        } else if (LabyrinthDimension.isLabyrinth(level) && LinkNodeManager.isUnlocked(level, PurificationBattleManager.harmonizerFlag(colorId)))
             level.setBlock(pos, state.setValue(ACTIVE, true), 3);   // its colour had been rung before it was laid; comes back here
     }
 

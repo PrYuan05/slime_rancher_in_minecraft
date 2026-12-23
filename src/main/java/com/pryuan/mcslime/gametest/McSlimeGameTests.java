@@ -1268,6 +1268,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "core_console_old_save_purified", FN_CORE_CONSOLE_OLD_SAVE_PURIFIED.key());
         registerLive(event, env, emptyStructure, "conduits_follow_their_bell", FN_CONDUITS_FOLLOW_THEIR_BELL.key());
         registerLive(event, env, emptyStructure, "conduits_of_an_old_world", FN_CONDUITS_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -4059,4 +4060,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_OF_AN_OLD_WORLD =
             TEST_FUNCTIONS.register("conduits_of_an_old_world", () -> CoreConsoleGameTests::conduitsOfAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_ACROSS_A_CHUNK_EDGE =
+            TEST_FUNCTIONS.register("conduits_across_a_chunk_edge", () -> CoreConsoleGameTests::conduitsAcrossAChunkEdge);
 }

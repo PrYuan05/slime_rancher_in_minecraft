@@ -48,35 +48,50 @@ public final class ConduitLines {
         return BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1));
     }
 
-    /** Lights or darkens the lines that hang on this bell, or did before it went. */
-    static void refreshBell(ServerLevel level, BlockPos bell) {
-        refreshAll(level, BlockPos.betweenClosed(bell.offset(-1, -2, -1), bell.offset(1, 2, 1)));
+    /** Lights or darkens the lines that hang on this bell, or did before it went. False if one of them runs on into a chunk that is not there yet. */
+    static boolean refreshBell(ServerLevel level, BlockPos bell) {
+        return refreshBell(level, bell, there(level));
+    }
+
+    /** {@code there}: whether the chunk of a spot is loaded; tests say so themselves. */
+    public static boolean refreshBell(ServerLevel level, BlockPos bell, Predicate<BlockPos> there) {
+        return refreshAll(level, BlockPos.betweenClosed(bell.offset(-1, -2, -1), bell.offset(1, 2, 1)), there);
     }
 
     /** The same for the lines a conduit joined, or did before it went. */
     static void refreshConduit(ServerLevel level, BlockPos conduit) {
-        refreshAll(level, around(conduit));
+        refreshAll(level, around(conduit), there(level));
     }
 
-    private static void refreshAll(ServerLevel level, Iterable<BlockPos> spots) {
-        Predicate<BlockPos> conduit = p -> level.isLoaded(p) && level.getBlockState(p).getBlock() instanceof EnergyConduitBlock;
+    private static Predicate<BlockPos> there(ServerLevel level) {
+        return p -> level.hasChunk(p.getX() >> 4, p.getZ() >> 4);
+    }
+
+    private static boolean refreshAll(ServerLevel level, Iterable<BlockPos> spots, Predicate<BlockPos> there) {
+        boolean allThere = true;
+        Predicate<BlockPos> conduit = p -> there.test(p) && level.getBlockState(p).getBlock() instanceof EnergyConduitBlock;
         Set<BlockPos> done = new HashSet<>();
         for (BlockPos p : spots) {
+            if (!there.test(p)) allThere = false;
             if (done.contains(p) || !conduit.test(p)) continue;
             Set<BlockPos> line = line(Set.of(p.immutable()), conduit);
             done.addAll(line);
-            boolean lit = line.stream().anyMatch(c -> onRungBell(level, c));
-            if (!lit && line.size() >= MAX) continue;   // its bell may be further along than was looked
+            boolean whole = true;
+            for (BlockPos c : line) for (BlockPos n : around(c)) if (!there.test(n)) whole = false;
+            allThere &= whole;
+            boolean lit = line.stream().anyMatch(c -> onRungBell(level, c, there));
+            if (!lit && (!whole || line.size() >= MAX)) continue;   // its bell may be further along than was looked
             for (BlockPos c : line) {
                 BlockState now = level.getBlockState(c);
                 if (now.getValue(EnergyConduitBlock.POWERED) != lit) level.setBlock(c, now.setValue(EnergyConduitBlock.POWERED, lit), Block.UPDATE_CLIENTS);
             }
         }
+        return allThere;
     }
 
-    private static boolean onRungBell(ServerLevel level, BlockPos conduit) {
+    private static boolean onRungBell(ServerLevel level, BlockPos conduit, Predicate<BlockPos> there) {
         for (BlockPos p : BlockPos.betweenClosed(conduit.offset(-1, -2, -1), conduit.offset(1, 2, 1))) {
-            if (!level.isLoaded(p)) continue;
+            if (!there.test(p)) continue;
             BlockState s = level.getBlockState(p);
             if (s.getBlock() instanceof HarmonizerBlock && s.getValue(HarmonizerBlock.ACTIVE)) return true;
         }

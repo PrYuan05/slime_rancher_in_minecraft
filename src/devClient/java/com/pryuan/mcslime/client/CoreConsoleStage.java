@@ -39,32 +39,39 @@ final class CoreConsoleStage {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             hud(mc, false);
             mc.options.fov().set(100);
+            time(server, 6000);
             server.execute(() -> above(server));
         }
         if (t == 200) server.execute(() -> { above(server); report(server, "silent", 0, false); });
-        if (t == 220) shot(mc, "core_console_1_silent");
-        if (t == 225) { mc.options.fov().set(70); hud(mc, true); server.execute(() -> { atConsole(server); }); }
-        if (t == 245) server.execute(() -> press(server));
-        if (t == 255) shot(mc, "core_console_2_missing");
-        if (t == 260) server.execute(() -> atBell(server, 0));
+        if (t == 220) { shot(mc, "core_console_1_dark_day"); time(server, 18000); }
+        if (t == 240) { shot(mc, "core_console_1_dark_night"); time(server, 6000); }
+        if (t == 243) { mc.options.fov().set(70); hud(mc, true); server.execute(() -> { atConsole(server); }); }
+        if (t == 263) server.execute(() -> press(server));
+        if (t == 273) shot(mc, "core_console_2_missing");
+        if (t == 276) server.execute(() -> atBell(server, 0));
         if (t == 330) server.execute(() -> ring(server, 0));
         if (t == 340) { shot(mc, "core_console_3_one_rung"); server.execute(() -> report(server, "one rung", 1, false)); }
         if (t == 345) server.execute(() -> { for (int i = 1; i < 4; i++) ring(server, i); atBell(server, 4); });
         if (t == 420) server.execute(() -> ring(server, 4));
         if (t == 430) { shot(mc, "core_console_4_all_rung"); server.execute(() -> report(server, "all rung", 5, false)); }
         if (t == 435) { hud(mc, false); mc.options.fov().set(100); server.execute(() -> above(server)); }
-        if (t == 460) shot(mc, "core_console_5_lines_lit");
-        if (t == 465) { hud(mc, true); mc.options.fov().set(70); server.execute(() -> atConsole(server)); }
-        if (t == 485) server.execute(() -> press(server));
-        if (t == 495) { shot(mc, "core_console_6_battle"); server.execute(() -> report(server, "started", 5, true)); }
-        if (t == 500) server.execute(() -> press(server));
-        if (t == 510) shot(mc, "core_console_7_pressed_again");
-        if (t == 530) mc.stop();
+        if (t == 460) { shot(mc, "core_console_5_lit_day"); time(server, 18000); }
+        if (t == 480) { shot(mc, "core_console_5_lit_night"); time(server, 6000); }
+        if (t == 483) { hud(mc, true); mc.options.fov().set(70); server.execute(() -> atConsole(server)); }
+        if (t == 503) server.execute(() -> press(server));
+        if (t == 513) { shot(mc, "core_console_6_battle"); server.execute(() -> report(server, "started", 5, true)); }
+        if (t == 520) server.execute(() -> press(server));
+        if (t == 530) shot(mc, "core_console_7_pressed_again");
+        if (t == 550) mc.stop();
     }
 
     private static void hud(Minecraft mc, boolean shown) { if (mc.gui.hud.isHidden() == shown) mc.gui.hud.toggle(); }
 
     private static ServerPlayer player(IntegratedServer server) { return server.getPlayerList().getPlayers().getFirst(); }
+
+    private static void time(IntegratedServer server, int time) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set " + time));
+    }
 
     private static ServerLevel lab(IntegratedServer server) { return server.getLevel(LabyrinthDimension.LEVEL); }
 
