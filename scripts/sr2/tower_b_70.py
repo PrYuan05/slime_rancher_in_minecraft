@@ -89,9 +89,10 @@ def tidy():
                 G[x, y, z] = L + 'sky_copper_band'
                 log[f'band y {y}'] += 1
     for reach in (1, 2):                           # stone with nothing over or under it, up to 2 high and a few cells long
+        # (on the round tower only: the treads of the winding stairs east of it hang free too)
         thin = {p for p in G if kit.stone(p) and add(p, (0, reach, 0)) not in G and add(p, (0, -1, 0)) not in G and all(add(p, (0, n, 0)) in G for n in range(reach))}
         for run in runs(thin):
-            if len(run) <= 8 and any(kit.stone((x + a, y, z + b)) for x, y, z in run for a, b in FLAT):
+            if len(run) <= 8 and all(np.hypot(x + .5 - 16, z + .5 - 80) < 23 for x, _, z in run) and any(kit.stone((x + a, y, z + b)) for x, y, z in run for a, b in FLAT):
                 for p in run:
                     for n in range(reach):
                         del G[add(p, (0, n, 0))]
