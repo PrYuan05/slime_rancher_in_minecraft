@@ -357,4 +357,17 @@ class StarlightRouteATest {
             }
         }
     }
+
+    /** The gate's garden has its own blue half and pink half; wherever a world lays it, the ground round it splits in line with it. */
+    @Test
+    void theSeamMeetsTheGatesGardenInEveryWorld() {
+        for (long world : new long[]{777, 1, 2, 3, 4, 5, 12345, -99}) {
+            com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.bind(world);
+            StarlightStrand k = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+            double[] corner = k.riftWorld(0, 0);
+            for (int x = 0; x < 32; x++) for (int z = 0; z < 22; z++) {
+                if (Math.abs(x - 15.5) > 5) assertEquals(x > 15.5, k.side(corner[0] + x + 0.5, corner[1] + z + 0.5) > 0, "seed " + world + " garden cell " + x + "," + z);
+            }
+        }
+    }
 }

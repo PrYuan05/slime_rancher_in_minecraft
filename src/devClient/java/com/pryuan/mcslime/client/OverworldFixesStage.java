@@ -37,7 +37,12 @@ import java.util.function.Predicate;
 final class OverworldFixesStage {
     private OverworldFixesStage() {}
 
-    private static final int STEP = 240;
+    /** Ticks for one shot: from high up a much wider land has to load. */
+    private static int step(Shot s) {
+        return s.name.startsWith("top_") ? 700 : 240;
+    }
+
+    private static int index;
 
     /** {@code lab}: in the Grey Labyrinth, else the overworld. */
     private record Shot(String name, boolean lab, double x, double y, double z, float yaw, float pitch) {}
@@ -78,12 +83,16 @@ final class OverworldFixesStage {
         });
         if (t < 200 || !planned) return;
         if (start < 0) start = t;   // the search can outlast tick 200: count from when it is done
-        int i = (t - start) / STEP, local = (t - start) % STEP;
-        if (i >= SHOTS.size()) {
-            if (local == 0) mc.stop();
+        if (index < SHOTS.size() && t - start >= step(SHOTS.get(index))) {
+            start = t;
+            index++;
+        }
+        if (index >= SHOTS.size()) {
+            if (t == start) mc.stop();
             return;
         }
-        Shot s = SHOTS.get(i);
+        Shot s = SHOTS.get(index);
+        final int STEP = step(s), local = t - start;
         if (local == 0) {
             timing = false;
             FRAMES.clear();
@@ -105,7 +114,7 @@ final class OverworldFixesStage {
                     String.format(Locale.ROOT, "%.2f", java.util.Arrays.stream(f).average().orElse(0) / 1e6),
                     String.format(Locale.ROOT, "%.2f", f[f.length / 2] / 1e6), String.format(Locale.ROOT, "%.2f", f[f.length * 95 / 100] / 1e6));
         }
-        if (local == 0) server.execute(() -> run(server, "time set 6000"));   // the search is long: without this the last photos are at dusk
+        if (local == 0) server.execute(() -> run(server, s.name.endsWith("_night") ? "time set 18000" : "time set 6000"));   // the search is long: without this the last photos are at dusk
         if (local == 0) server.execute(() -> run(server, String.format(Locale.ROOT, "execute in %s run tp @a %.2f %.2f %.2f %.1f %.1f",
                 s.lab ? "mcslime:grey_labyrinth" : "minecraft:overworld", s.x, s.y, s.z, s.yaw, s.pitch)));
         if (local == STEP - 20) {
@@ -126,6 +135,9 @@ final class OverworldFixesStage {
         ServerLevel lv = server.overworld();
         if (replay != null && !replay.isBlank()) {
             read(Path.of(replay.trim()));
+        } else if ("plan".equals(System.getenv("MCSLIME_OWF_SET"))) {   // the tree plan, the great tree by day and night, the Strand's gate
+            plannedLand(lv);
+            write(Path.of("overworld_plan_shots.txt"));
         } else if ("tree_.*".equals(System.getenv("MCSLIME_OWF_ONLY"))) {   // only the trees: no search for the rest
             trees(lv);
             write(Path.of("overworld_tree_shots.txt"));
@@ -161,7 +173,7 @@ final class OverworldFixesStage {
             write(Path.of("overworld_fixes_shots.txt"));
         }
         // only there after the fix: looked for in every run, so the "before" log shows there were none
-        if (!"tree_.*".equals(System.getenv("MCSLIME_OWF_ONLY"))) subject(lv, "new_hanging_hive", new int[][]{{820, 1320}, {1240, 900}, {1300, 900}, {1075, 1700}}, 5,
+        if (!"plan".equals(System.getenv("MCSLIME_OWF_SET")) && !"tree_.*".equals(System.getenv("MCSLIME_OWF_ONLY"))) subject(lv, "new_hanging_hive", new int[][]{{820, 1320}, {1240, 900}, {1300, 900}, {1075, 1700}}, 5,
                 s -> s.is(McSlimeBlocks.RESOURCE_NODE_HIVE.get()) && s.getValue(ResourceNodeBlock.HANGING), 6, -1);
         String only = System.getenv("MCSLIME_OWF_ONLY");
         if (only != null && !only.isBlank()) SHOTS.removeIf(s -> !s.name.matches(only.trim()));
@@ -313,6 +325,34 @@ final class OverworldFixesStage {
                 aim(side < 0 ? "pb_wave_back_north" : "pb_wave_back_south", false, x, g, z, mx - 6, g + 28, mz + side * 6);
             }
         }
+    }
+
+    /** The zones' trees from straight above and across, the great tree by day and night, both sides of the Strand's gate. */
+    private static void plannedLand(ServerLevel lv) {
+        String[] zone = {"rf", "ev", "ss", "pb"};
+        int[][] at = {{-290, -250}, {-1130, -980}, {1200, 900}, {60, -1500}};
+        for (int i = 0; i < 4; i++) {
+            int g = top(lv, at[i][0], at[i][1]);
+            SHOTS.add(new Shot("top_" + zone[i], false, at[i][0] + 0.5, g + 130, at[i][1] + 0.5, 180.0F, 90.0F));
+            SHOTS.add(new Shot("over_" + zone[i], false, at[i][0] + 0.5, g + 42, at[i][1] + 60.5, 180.0F, 32.0F));
+        }
+        // the gate stands at x 1536..1567 with its wall at z 1576; its garden lies north of it
+        int g = top(lv, 1552, 1540);
+        SHOTS.add(new Shot("top_ss_gate", false, 1540.5, g + 110, 1530.5, 180.0F, 90.0F));
+        aim("ss_gate_from_road", false, 1512.5, top(lv, 1512, 1516) + 5, 1516.5, 1552, g + 6, 1576);
+        aim("ss_gate_from_above", false, 1535.5, g + 34, 1488.5, 1550, g + 4, 1560);
+        aim("ss_gate_looking_out", false, 1552.5, g + 12, 1566.5, 1545, g, 1520);
+        trees(lv);
+        int gx = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_X, gz = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_Z;
+        int gy = top(lv, gx + 26, gz + 10);
+        aim("tree_ss_great_far_night", false, gx + 58, gy + 14, gz + 40, gx, gy + 24, gz);
+        aim("tree_ss_great_under_night", false, gx + 26, gy + 1, gz + 10, gx, gy + 10, gz);
+        aim("tree_ss_great_ground", false, gx - 30, gy + 9, gz + 24, gx - 6, gy, gz + 6);
+        aim("tree_ss_great_ground_night", false, gx - 30, gy + 9, gz + 24, gx - 6, gy, gz + 6);
+        aim("tree_ss_great_bark", false, gx + 15, gy + 3, gz + 17, gx + 5, gy + 5, gz + 5);
+        beamDoor();
+        iceWave(lv);
+        ravineWall(lv);
     }
 
     /** Each kind of outdoor tree, looked for in its zone (seed 777); a "before" run replays the cameras written here. */

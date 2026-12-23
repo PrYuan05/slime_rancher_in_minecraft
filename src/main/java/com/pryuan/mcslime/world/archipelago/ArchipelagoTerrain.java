@@ -110,8 +110,8 @@ public final class ArchipelagoTerrain {
                 // The Donut, the amber valley's hollow stone ring
                 .withDonut(-860, -180, 0.6);
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
-        ((TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()])
-                .withSide(ArchipelagoTopology::starlightSide, 1, 0)
+        TerrainKits.StarlightStrand strand = (TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()];
+        strand.withSide((x, z) -> ArchipelagoTopology.starlightSide(x + gateShift(strand, x, z), z), 1, 0)
                 .withHeart(ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z)
                 // golden heights along the north shore (z ~ 220); the Labyrinth's giant wall on the outer rim, broken
                 // open by a cleft around the ss_labyrinth_rift gate room (chunk 96, 98), whose turn is predicted
@@ -131,6 +131,18 @@ public final class ArchipelagoTerrain {
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
                 .withSkyline();
         bound = new Bound(seed, fields);
+    }
+
+    /**
+     * The seam ends in the middle of the Labyrinth gate's garden, and in half of all worlds the garden lies 31 blocks further
+     * west (its old jigsaw turn, {@link com.pryuan.mcslime.world.FixedTemplateStructure}): the ground's colours follow it there.
+     */
+    private static double gateShift(TerrainKits.StarlightStrand strand, double x, double z) {
+        double[] corner = strand.riftWorld(0, 0);
+        double middle = corner[0] + 16, off = ArchipelagoTopology.STARLIGHT_SEAM_END_X - middle;
+        if (off == 0) return 0;
+        double t = Math.clamp((180 - Math.hypot(x - middle, z - corner[1] - 16)) / 120, 0, 1);
+        return off * t * t * (3 - 2 * t);
     }
 
     /** The bound Rainbow Fields kit (arch-kit ruin sites), or null before the world binds. */

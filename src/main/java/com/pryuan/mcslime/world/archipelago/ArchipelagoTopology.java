@@ -119,8 +119,10 @@ public final class ArchipelagoTopology {
         return meander + patches;
     }
 
+    /** Where the seam ends: the middle of the gate's garden where the garden is not moved (ArchipelagoTerrain.gateShift). */
+    public static final int STARLIGHT_SEAM_END_X = 1552;
     /** The seam from the great tree to the middle of the garden before the Labyrinth's gate (world x, z). */
-    private static final double[][] SEAM = {{STARLIGHT_TREE_X, STARLIGHT_TREE_Z}, {1330, 1250}, {1450, 1440}, {1525, 1535}, {1552, 1580}};
+    private static final double[][] SEAM = {{STARLIGHT_TREE_X, STARLIGHT_TREE_Z}, {1330, 1250}, {1450, 1440}, {STARLIGHT_SEAM_END_X, 1535}, {STARLIGHT_SEAM_END_X, 1580}};
 
     private static double seamX(double z) {
         if (z <= SEAM[0][1]) return SEAM[0][0];
