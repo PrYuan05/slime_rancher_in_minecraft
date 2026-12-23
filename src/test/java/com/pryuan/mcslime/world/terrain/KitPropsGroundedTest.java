@@ -40,7 +40,7 @@ class KitPropsGroundedTest {
                 for (int y = 0; y < h; y++) {
                     Mat m = s.get(s.x0 + dx, y, s.z0 + dz);
                     // the aurora bridges are drawn hanging in the sky, and hidden cave lights are invisible
-                    if (m == Mat.AIR || m == Mat.AURORA_BRIDGE || m == Mat.CAVE_LIGHT) continue;
+                    if (m == Mat.AIR || m == Mat.AURORA_BRIDGE || m == Mat.CAVE_LIGHT || m == Mat.SHADE_LIGHT || m == Mat.SHADE_LIGHT_DIM) continue;
                     int i = (y * w + dz) * w + dx;
                     filled.set(i);
                     if (y == 0 || dx == 0 || dz == 0 || dx == w - 1 || dz == w - 1) {

@@ -3696,24 +3696,32 @@ public final class TerrainKits {
             // crown
             double[] top = pts[segs];
             s.stamp(Shape.wobble(Shape.superquadric(top[0], top[1] + 2.5, top[2], 12, 4.5, 12, 2.2, 2.6, 0, 0), n2, 7, 1.0), leafMat, false);
-            shadeLights(s, x, y, z, 34, h);
+            shadeLights(s, x, y, z, 26, h);
         }
 
         /**
-         * Hidden light under a big crown, where its shade was nearly black (user, 2026-12-23: 下方太暗): every eight
-         * blocks out from the trunk, seven over the ground and again every fourteen up to the crown. In open air only.
+         * Daylight falling through a big crown, where its shade was nearly black (user, 2026-12-23: 下方太暗): soft
+         * pools of hidden light in the open air, scattered unevenly, dim round the trunk and brighter toward the
+         * crown's edge, where the sky takes over. The ground between them stays dark, so the night's monsters keep
+         * their places. Higher up, out of the ground's reach, a few more light the trunk and the crown from below.
          */
         private void shadeLights(Sculpt s, double x, double y, double z, double reach, double h) {
-            for (int gx = Math.ceilDiv(Math.max(s.x0, (int) (x - reach)), 8) * 8; gx <= Math.min(s.x1, x + reach); gx += 8) {
-                for (int gz = Math.ceilDiv(Math.max(s.z0, (int) (z - reach)), 8) * 8; gz <= Math.min(s.z1, z + reach); gz += 8) {
+            final int pitch = 10;
+            for (int cx = Math.floorDiv(Math.max(s.x0, (int) (x - reach)), pitch); cx * pitch <= Math.min(s.x1, x + reach); cx++) {
+                for (int cz = Math.floorDiv(Math.max(s.z0, (int) (z - reach)), pitch); cz * pitch <= Math.min(s.z1, z + reach); cz++) {
+                    int gx = cx * pitch + (int) (hash(0x5AD1L, cx, cz) * (pitch - 2)), gz = cz * pitch + (int) (hash(0x5AD2L, cx, cz) * (pitch - 2));
                     double d = Math.hypot(gx - x, gz - z);
-                    if (d > reach) continue;
+                    if (d > reach || gx < s.x0 || gx > s.x1 || gz < s.z0 || gz > s.z1) continue;
                     int foot = (int) Math.max(s.surface(gx, gz).y() + 1, y - 3);
-                    for (int ly = foot + 7; ly < y + h - 6 && (ly == foot + 7 || d < 20); ly += 14) {
-                        if (s.inside(gx, ly, gz) && s.get(gx, ly, gz) == Mat.AIR) s.set(gx, ly, gz, Mat.CAVE_LIGHT);
-                    }
+                    if (s.top(gx, gz) < foot + 6) continue;   // open sky
+                    shadeLight(s, gx, foot + 3 + (int) (hash(0x5AD3L, cx, cz) * 3), gz, d > reach * 0.5 ? Mat.SHADE_LIGHT : Mat.SHADE_LIGHT_DIM);
+                    if (d < 20) for (int ly = foot + 19; ly < y + h - 6; ly += 14) shadeLight(s, gx, ly, gz, Mat.CAVE_LIGHT);
                 }
             }
+        }
+
+        private static void shadeLight(Sculpt s, int x, int y, int z, Mat light) {
+            if (s.inside(x, y, z) && s.get(x, y, z) == Mat.AIR) s.set(x, y, z, light);
         }
 
         private void lineMiddayTrees(Sculpt s) {
