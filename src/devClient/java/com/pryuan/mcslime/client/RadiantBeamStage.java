@@ -32,7 +32,7 @@ final class RadiantBeamStage {
     static void tick(Minecraft mc, IntegratedServer server, int now) {
         int t = now - held;
         // the game may tick several times before it draws: in the row of pictures the clock waits for a new one
-        if (t > 520 && t < 570) {
+        if (t > 520 && t < 570 || t > 720 && t < 820) {
             if (drawn == shotAt) { held++; return; }
             shotAt = drawn;
         }
@@ -71,7 +71,18 @@ final class RadiantBeamStage {
         // a slow walk past it, a picture every time the game draws: what flickers shows from one to the next
         if (t >= 510 && t < 570) server.execute(() -> look(server, 3.0D + (t - 510) * 0.04D, 3.0, 5.0, 9.0D + (t - 510) * 0.04D, 1.5, 1.0));
         if (t >= 520 && t < 570) shot(mc, "radiant_beam_seq_" + (t - 500));
-        if (t == 705) mc.stop();
+        // along it from behind, slowly in from one side, through its middle and out at the other: the band gives way to the glow and comes back
+        if (t >= 710 && t < 820) {
+            double u = Math.max(0, t - 719) / 100.0D, x = 4.0D + 6.0D * u, off = 1.2D * Math.cos(Math.PI * u);
+            server.execute(() -> look(server, x, 2.5D + 0.4D * Math.abs(off), -7.5D + off, x + 12.0D, 2.4D, -7.5D));
+        }
+        if (t >= 720 && t < 820) shot(mc, "radiant_beam_walk_" + (t - 620));
+        // a second beam across it, and the eye where they cross
+        if (t == 822) server.execute(() -> set(server, 10, -12, McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, Direction.SOUTH)));
+        view(mc, server, t, 835, "radiant_beam_17_crossing", 6.0, 4.6, -3.5, 10.5, 2.3, -7.5);
+        view(mc, server, t, 855, "radiant_beam_18_in_the_crossing", 10.5, 2.5, -7.5, 30.0, 2.5, -7.5);
+        view(mc, server, t, 875, "radiant_beam_19_in_the_crossing_aslant", 10.5, 2.5, -7.5, 20.0, 2.3, 2.0);
+        if (t == 900) mc.stop();
     }
 
     private static void view(Minecraft mc, IntegratedServer server, int t, int at, String name, double x, double y, double z, double tx, double ty, double tz) {
