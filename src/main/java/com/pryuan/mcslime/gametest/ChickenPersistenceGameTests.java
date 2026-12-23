@@ -110,6 +110,13 @@ final class ChickenPersistenceGameTests {
             SRChickenEntity wild = make(level, SRChickenEntity.HEN_HEN, far.add(50, 0, 0));
             wild.checkDespawn();
             helper.assertTrue(wild.isRemoved(), "a wild hen this far from every player should be removed, or this test shows nothing");
+            SRChickenEntity mother = spawn(level, SRChickenEntity.HEN_HEN, here), father = spawn(level, SRChickenEntity.ROOSTRO, here);
+            SRChickenEntity wildChick = reload(level, chick(helper, mother, here));
+            mother.discard();
+            father.discard();
+            wildChick.setPos(far.add(50, 0, 0));
+            wildChick.checkDespawn();
+            helper.assertTrue(wildChick.isRemoved(), "a wild hen's chick should be removed as before");
 
             // as an older save has it: in the coop, without the mark, and not ticked yet
             SRChickenEntity hen = reload(level, make(level, SRChickenEntity.HEN_HEN, far));
