@@ -227,5 +227,12 @@ public final class McSlimeAttachments {
                     .copyOnDeath()
                     .build());
 
+    // --- the labyrinth map (LabyrinthLayout.MAP_VERSION) this player last logged in with; 0 = from before the number
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> LABYRINTH_MAP_SEEN =
+            ATTACHMENTS.register("labyrinth_map_seen", () -> AttachmentType.builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT.fieldOf("version"))
+                    .copyOnDeath()
+                    .build());
+
     private McSlimeAttachments() {}
 }

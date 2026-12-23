@@ -95,7 +95,7 @@ public final class ArchipelagoTerrain {
         // the Conservatory is gone: the kit owns the centre too and lays the empty spawn plateau (top block at
         // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
         ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
-                .withSpawnPlateau(0, 0, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
+                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "mcslime:block/nullifier"
+    },
+    "facing=east,lit=false": {
+      "model": "mcslime:block/nullifier",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "mcslime:block/nullifier",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "mcslime:block/nullifier",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "mcslime:block/nullifier"
+    },
+    "facing=east,lit=true": {
+      "model": "mcslime:block/nullifier",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "mcslime:block/nullifier",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "mcslime:block/nullifier",
+      "y": 270
+    }
+  }
+}

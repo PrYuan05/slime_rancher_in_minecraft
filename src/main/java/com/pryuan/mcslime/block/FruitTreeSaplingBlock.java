@@ -220,12 +220,13 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
             }
             level.setBlock(p, st, 3);
         }
-        // fruiting leaves: the crown's underside and outer leaves preferentially carry blossoms and fruit
+        // fruiting leaves: only the crown's underside and its outer sides carry blossoms and fruit (the underside most),
+        // the same rule the leaves grow by (FruitingLeavesBlock.canCarryFruit)
         for (BlockPos p : plan.leaves()) {
             if (!(level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced())) continue;
             boolean exposedBelow = !plan.leaves().contains(p.below());
             int initialAge;
-            if (exposedBelow || random.nextFloat() < 0.4F) {
+            if (carriesFruit(plan, p) && (exposedBelow || random.nextFloat() < 0.4F)) {
                 int roll = random.nextInt(4);
                 initialAge = (roll == 0) ? 1 : (roll == 1 ? 2 : 3);
             } else {
@@ -233,6 +234,19 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
             }
             level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
         }
+    }
+
+    /** True where a planned leaf has no wood or leaf of its own tree below it or on one of its four sides. */
+    public static boolean carriesFruit(Plan plan, BlockPos p) {
+        if (free(plan, p.below())) return true;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (free(plan, p.relative(side))) return true;
+        }
+        return false;
+    }
+
+    private static boolean free(Plan plan, BlockPos p) {
+        return !plan.leaves().contains(p) && !plan.wood().containsKey(p);
     }
 
     /** One root: its heading and length (FruitTreeLogBlock.ROOT / LONG). */
