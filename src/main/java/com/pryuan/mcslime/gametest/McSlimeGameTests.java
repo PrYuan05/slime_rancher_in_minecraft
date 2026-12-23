@@ -3938,4 +3938,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_ODDS =
             TEST_FUNCTIONS.register("prisma_portal_odds", () -> PrismaPlortGameTests::portalOddsForPlayers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_HURT_POPS =
+            TEST_FUNCTIONS.register("prisma_hurt_pops_unstable", () -> PrismaPlortGameTests::hurtPopsUnstable);
 }

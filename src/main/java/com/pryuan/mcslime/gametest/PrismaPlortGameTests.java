@@ -27,6 +27,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -332,6 +333,47 @@ final class PrismaPlortGameTests {
         helper.assertTrue(HopperBlockEntity.addItem(null, be, plain.copy(), null).isEmpty() && HopperBlockEntity.addItem(null, be, marked.copy(), null).isEmpty(), "the chest refused");
         helper.assertTrue(be.getItem(0).getCount() == 4 && be.getItem(1).getCount() == 6 && PrismaDisruptionManager.isUnstable(be.getItem(1))
                 && !PrismaDisruptionManager.isUnstable(be.getItem(0)), "the chest mixed them: " + be.getItem(0) + ", " + be.getItem(1));
+        helper.succeed();
+    }
+
+    /**
+     * A real hit (through the damage event) makes one to three unstable things pop out of the Vacpack at once, still
+     * unstable and not picked straight up again; ordinary ones stay, and hit after hit empties it without losing any.
+     */
+    static void hurtPopsUnstable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 2, 3), abs = helper.absolutePos(at);
+        FakePlayer p = new FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "TestHurtPop")) {
+            @Override
+            public boolean isInvulnerableTo(ServerLevel l, DamageSource s) { return false; }   // other fake players feel nothing
+        };
+        p.getAbilities().invulnerable = false;
+        p.setPos(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5);
+        long expiry = PrismaDisruptionManager.bucketedExpireTick(level.getGameTime());
+        VacHotbar.tryInsert(p, "item:mcslime:pink_plort", 4);
+        helper.assertTrue(p.hurtServer(level, level.damageSources().cactus(), 1.0F), "the hit did not land");
+        helper.assertTrue(drops(helper, at, 3.0D).isEmpty() && p.getInventory().countItem(McSlimeItems.PINK_PLORT.get()) == 4, "ordinary plorts must stay in");
+
+        VacHotbar.tryInsert(p, "item:mcslime:tabby_plort", 5, expiry);
+        VacHotbar.tryInsert(p, "item:mcslime:slime_carrot", 3, expiry);
+        int out = 0;
+        for (int hit = 1; out < 8; hit++) {
+            helper.assertTrue(hit <= 8, "still not empty after 8 hits, out " + out);
+            p.setInvulnerableTime(0);
+            p.setHealth(p.getMaxHealth());
+            helper.assertTrue(p.hurtServer(level, level.damageSources().cactus(), 1.0F), "hit " + hit + " did not land");
+            int now = 0;
+            for (ItemEntity e : drops(helper, at, 3.0D)) {
+                Long left = PrismaDisruptionManager.expiryOf(e.getItem());
+                helper.assertTrue(left != null && left == expiry && e.hasPickUpDelay(), "popped out wrong: " + e.getItem() + " " + left);
+                now += e.getItem().getCount();
+            }
+            int popped = now - out, held = p.getInventory().countItem(McSlimeItems.TABBY_PLORT.get()) + p.getInventory().countItem(McSlimeItems.SLIME_CARROT.get());
+            helper.assertTrue(popped >= 1 && popped <= 3 && held + now == 8, "hit " + hit + " popped " + popped + ", held " + held + ", out " + now);
+            out = now;
+        }
+        helper.assertTrue(p.getInventory().countItem(McSlimeItems.PINK_PLORT.get()) == 4, "ordinary plorts must stay in");
+        for (ItemEntity e : drops(helper, at, 3.0D)) e.discard();
         helper.succeed();
     }
 
