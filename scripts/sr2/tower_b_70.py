@@ -262,6 +262,17 @@ def check(pipes):
     assert not outside, ('outside the box', outside[:5])
 
 
+def lift_chains():
+    """Nothing hangs into the way: a chain or lamp keeps two blocks free over the floor under it (one bumps into them)."""
+    floor = lambda x, y, z: L in G.get((x, y, z), '') and 'chain' not in G[x, y, z]
+    for x, y, z in sorted(p for p, v in G.items() if 'iron_chain' in v or ':lantern' in v):
+        if floor(x, y - 1, z) or floor(x, y - 2, z):
+            v = G.pop((x, y, z))
+            if ':lantern' in v and 'iron_chain' in G.get((x, y + 1, z), ''):
+                G[x, y + 1, z] = v
+            log['chains lifted'] += 1
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
@@ -285,6 +296,11 @@ def main():
     beside_tower_a()
     for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
         G[44, y, 85] = 'mcslime:rf_cypress_log[axis=y]'
+    lift_chains()
+    full = lambda p: any(w in G.get(p, '') for w in ('sky_', 'cream_brick', 'andesite', 'teal_moss'))
+    for p in [p for p, v in G.items() if v in (L + 'sky_smooth', L + 'sky_copper_band') and np.hypot(p[0] + .5 - 16, p[2] + .5 - 80) < 23 and sum(full(add(p, d)) for d in SIX) < 2]:
+        del G[p]                                    # a block by itself, held by one side only
+        log['lone blocks'] += 1
     kit.held_vines()
     check(pipes)
     if 'door' in opt:
