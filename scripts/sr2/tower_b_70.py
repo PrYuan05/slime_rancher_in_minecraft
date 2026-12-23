@@ -75,6 +75,10 @@ def puddles():
     for x, z in wet:
         G[x, y, z] = 'minecraft:water'
     log['water'] += len(wet)
+    for x in (30, 31):                             # a slab over the water: at 70% the round platform is 2 cells up from the floor
+        for z in (79, 80, 81):
+            assert G.get((x, 106, z)) is None and kit.full((29, 106, z)) and kit.full((32, 106, z))
+            G[x, 106, z] = L + 'sky_paving'
 
 
 def lay_pipes(pipes):
