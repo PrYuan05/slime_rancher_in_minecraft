@@ -46,6 +46,8 @@ public class McSlimeClient {
         // the region map's island raster belongs to one world: drop it when leaving
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.map.RegionMapClient.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.reset());
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);

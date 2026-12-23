@@ -1255,6 +1255,13 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        // beams take hold of a device beside them (user 2026-12-23)
+        register(event, env, emptyStructure, "radiant_beam_takes_hold", FN_RADIANT_BEAM_TAKES_HOLD.key());
+        register(event, env, emptyStructure, "radiant_beam_picks_one", FN_RADIANT_BEAM_PICKS_ONE.key());
+        register(event, env, emptyStructure, "radiant_beam_not_through_walls", FN_RADIANT_BEAM_NOT_THROUGH_WALLS.key());
+        register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
+        register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
+        register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -1305,6 +1312,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "nullifier_shuts_nobody_in", FN_NULLIFIER_SHUTS_NOBODY_IN.key());
         register(event, env, emptyStructure, "nullifier_pushed_or_blown_away", FN_NULLIFIER_GONE_ANYHOW.key());
         register(event, env, emptyStructure, "prisma_devices_go_down_by_hand", FN_NULLIFIER_DEVICES_BY_HAND.key());
+        register(event, env, emptyStructure, "nullifier_needs_room_above", FN_NULLIFIER_NEEDS_ROOM.key());
+        register(event, env, emptyStructure, "nullifier_breaks_whole", FN_NULLIFIER_BREAKS_WHOLE.key());
+        register(event, env, emptyStructure, "nullifier_sucked_in_whole", FN_NULLIFIER_SUCKED_IN.key());
+        register(event, env, emptyStructure, "nullifier_from_old_save", FN_NULLIFIER_OLD_SAVE.key());
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
@@ -2312,7 +2323,7 @@ public final class McSlimeGameTests {
         }
         for (int i = 0; i < 6; i++) com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, src, srcDir, 5);
         if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) {
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(src);
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, src);
             for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
             helper.fail("the beam room must not open before the projectors are turned");
             return;
@@ -2336,8 +2347,8 @@ public final class McSlimeGameTests {
                 for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(d, ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 3, 3))
                     helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "every cell of the opened slab should let the player through");
             }
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos);
-            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcPos.above());
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos);
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos.above());
             for (var cp : forcedChunks) level.setChunkForced(cp.x(), cp.z(), false);
         });
     }
@@ -3571,7 +3582,7 @@ public final class McSlimeGameTests {
             helper.fail("between walls on both sides the diagonal beam should stop at the projector, it reached " + end.toShortString());
             return;
         }
-        com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(srcAbs);
+        com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcAbs);
         helper.succeed();
     }
 
@@ -3967,6 +3978,14 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("nullifier_pushed_or_blown_away", () -> PrismaPlortGameTests::nullifierPushedOrBlownAway);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_DEVICES_BY_HAND =
             TEST_FUNCTIONS.register("prisma_devices_go_down_by_hand", () -> PrismaPlortGameTests::devicesGoDownByHand);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_NEEDS_ROOM =
+            TEST_FUNCTIONS.register("nullifier_needs_room_above", () -> PrismaPlortGameTests::nullifierNeedsRoomAbove);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_BREAKS_WHOLE =
+            TEST_FUNCTIONS.register("nullifier_breaks_whole", () -> PrismaPlortGameTests::nullifierBreaksWhole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_SUCKED_IN =
+            TEST_FUNCTIONS.register("nullifier_sucked_in_whole", () -> PrismaPlortGameTests::nullifierSuckedInWhole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_OLD_SAVE =
+            TEST_FUNCTIONS.register("nullifier_from_old_save", () -> PrismaPlortGameTests::nullifierFromOldSave);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
             TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);
@@ -4000,4 +4019,22 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
             TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests.logged("prisma_dropped_food_turns", PrismaPlortGameTests::droppedFoodTurnsUnstable));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_TAKES_HOLD =
+            TEST_FUNCTIONS.register("radiant_beam_takes_hold", () -> RadiantBeamGameTests::takesHold);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PICKS_ONE =
+            TEST_FUNCTIONS.register("radiant_beam_picks_one", () -> RadiantBeamGameTests::picksOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_NOT_THROUGH_WALLS =
+            TEST_FUNCTIONS.register("radiant_beam_not_through_walls", () -> RadiantBeamGameTests::notThroughWalls);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_NEVER_BACK =
+            TEST_FUNCTIONS.register("radiant_beam_never_back", () -> RadiantBeamGameTests::neverBack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_BY_LEVEL =
+            TEST_FUNCTIONS.register("radiant_beam_by_level", () -> RadiantBeamGameTests::byLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
+            TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
 }
