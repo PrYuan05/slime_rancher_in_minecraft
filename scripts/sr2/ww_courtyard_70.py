@@ -258,7 +258,7 @@ def relay():
         for z in range(223, 227):
             for y in (101, 102):
                 if (x, y, z) not in G or not full((x, y, z)):
-                    G[x, y, z] = KIND[STONE]
+                    G[x, y, z] = KIND[INDIGO]
     for a in range(3):
         for b in range(3):
             p = (-136 + a, 103, 224 + b)
