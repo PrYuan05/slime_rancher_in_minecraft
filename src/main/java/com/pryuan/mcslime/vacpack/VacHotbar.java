@@ -210,6 +210,10 @@ public final class VacHotbar {
     // ------------------------------------------------------------------ release
     /** Spawn a stored animal back into the world (used when it can't stay in slots 6-9, or is dropped). */
     public static void release(ServerLevel level, Vec3 at, ItemStack stack) {
+        release(level, at, stack, Vec3.ZERO);
+    }
+
+    public static void release(ServerLevel level, Vec3 at, ItemStack stack, Vec3 motion) {
         String entry = entryOf(stack);
         for (int k = 0; k < stack.getCount(); k++) {
             if (entry.startsWith("slime:")) {
@@ -219,6 +223,7 @@ public final class VacHotbar {
                 s.setSpecies(SlimeSpecies.byId(p[1]));
                 s.setRadiant(p.length >= 3);
                 s.setPos(at.x, at.y, at.z);
+                s.setDeltaMovement(motion);
                 level.addFreshEntity(s);
             } else if (entry.startsWith("chicken:")) {
                 String v = entry.substring(8);
@@ -226,6 +231,8 @@ public final class VacHotbar {
                 if (c == null) continue;
                 c.setVariant(v);
                 c.setPos(at.x, at.y, at.z);
+                c.setDeltaMovement(motion);
+                c.setUnstableUntil(PrismaDisruptionManager.expiryOf(stack));
                 level.addFreshEntity(c);
             }
         }
@@ -244,7 +251,7 @@ public final class VacHotbar {
             ItemStack s = inv.getItem(i);
             if (!isLocked(s)) continue;
             String entry = entryOf(s);
-            int moved = tryInsert(player, entry, s.getCount());
+            int moved = tryInsert(player, entry, s.getCount(), PrismaDisruptionManager.expiryOf(s));
             ItemStack rest = s.copyWithCount(s.getCount() - moved);
             inv.setItem(i, ItemStack.EMPTY);
             if (!rest.isEmpty()) release(player.level(), player.position(), rest);

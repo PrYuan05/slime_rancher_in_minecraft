@@ -45,7 +45,11 @@
   - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `stabilizing_gate[open=true]`，玩家能走過去；預設的 `open=false` 是寶藏室的鎖，會擋玩家。
   - 不穩定傳送門的外觀：現在借用不穩定牆的彩虹貼圖，等重畫（Gigi 說它是「小的金色能量環」）。Nullifier 和其他 Prisma 機關的材質也要重做。
   - 不穩定的水果、蔬菜、肉、plort 各一個外觀：接好了，`items/unstable_{fruit,veggie,meat,plort}.json` 現在都指向代用的 `unstable_prisma_matter`，等重畫。
-  - 維基 Unstable Resources 還沒做的：在 Vacpack 裡不定時自己跳出來；Vacpack 裡有不穩定物品時不能傳送。受傷跳出已有，但一次只跳 1～3 個。
+  - 不穩定的雞：現在是 Hen Hen 的貼圖加藍白色發光（`SRChickenRenderer`），等重畫。SR2 的樣子是整隻藍白色發光，不分品種。
+  - 自己跳出來的間隔：wiki 只說「不定時」，暫定 20～40 秒一個（`PrismaDisruptionManager.POP_MIN_TICKS`／`POP_MAX_TICKS`）。
+  - 玩家自己帶進迷宮的雞：沒找到 SR2 的證據，現在照樣會變不穩定；小雞和雞舍裡的雞不會。
+  - 還長在植物上的食物：wiki 只說「地上的食物」，所以只有採下來時才會變。
+  - 原版的地獄傳送門沒有擋。
   - 使用者 12-20 的 SR2 錄影另外看出兩個差異，還沒改：不穩定物品在 Vacpack 裡不會消失、落地後幾秒就消失（我們一律 60 秒）；不穩定的食物穿過穩定門不會變（我們會變回普通食物）。
   - 傳送門換到 2 顆的機率：wiki 沒寫，暫定 25%（`PrismaStabilizing.PORTAL_DOUBLE_CHANCE`）。
 

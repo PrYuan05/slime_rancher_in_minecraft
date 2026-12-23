@@ -3,6 +3,7 @@ package com.pryuan.mcslime.client;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.SlimeCropBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
@@ -38,7 +39,7 @@ import java.util.Set;
 /**
  * MCSLIME_CAPTURE_STAGE=prisma_plort: the whole way to a Prisma Plort in the real Waterworks during a disruption. Picks
  * its crops with the Vacpack, feeds a Pink slime, takes up its plorts, waits for an unstable portal to turn up by itself
- * and walks into it; last, the vault's Stabilizing Gate. Shots prisma_plort_*.png, log lines [PRISMA].
+ * and walks into it; then hens and dropped food before and in a disruption, a teleporter refusing, and the vault's gate. Shots prisma_plort_*.png, log lines [PRISMA].
  */
 final class PrismaPlortStage {
     private PrismaPlortStage() {}
@@ -83,11 +84,17 @@ final class PrismaPlortStage {
             if (u == 64) server.execute(() -> cross(server));
             if (u == 84) { shot(mc, "prisma_plort_5_prisma"); server.execute(() -> report(server, "crossed")); }
             if (u == 200) server.execute(() -> report(server, "later"));
-            if (u == 201) server.execute(() -> toGate(server));
-            if (u == 202) hud(mc, false);
-            if (u == 340 || u == 370) server.execute(() -> face(server, gate, "the gate"));
-            if (u == 400) shot(mc, "prisma_plort_6_gate");
-            if (u == 420) { hud(mc, true); mc.stop(); }
+            if (u == 201) { hud(mc, false); server.execute(() -> hens(server)); }
+            if (u == 230) shot(mc, "prisma_plort_7_before");
+            if (u == 232) server.execute(() -> disrupt(server, true));
+            if (u == 275) shot(mc, "prisma_plort_8_turned");
+            if (u == 277) { hud(mc, true); server.execute(() -> tryToTravel(server)); }
+            if (u == 285) { shot(mc, "prisma_plort_9_no_travel"); server.execute(() -> report(server, "no travel")); }
+            if (u == 301) server.execute(() -> toGate(server));
+            if (u == 302) hud(mc, false);
+            if (u == 440 || u == 470) server.execute(() -> face(server, gate, "the gate"));
+            if (u == 500) shot(mc, "prisma_plort_6_gate");
+            if (u == 520) { hud(mc, true); mc.stop(); }
         } else if (t > 1600) {
             McSlimeMod.LOGGER.error("[PRISMA] no portal turned up");
             mc.stop();
@@ -273,6 +280,57 @@ final class PrismaPlortStage {
             return;
         }
         McSlimeMod.LOGGER.warn("[PRISMA] nowhere to look at {} from", name);
+    }
+
+    private static void disrupt(IntegratedServer server, boolean on) {
+        ProgressionSavedData.get(player(server).level()).setDisruptionState(on, on ? RainbowIslandBiomes.LABYRINTH_WATERWORKS.identifier() : ProgressionSavedData.NO_ZONE, 4800);
+    }
+
+    /** Before the next disruption: three breeds of hen, a chick and ordinary food on the ground. */
+    private static void hens(IntegratedServer server) {
+        disrupt(server, false);
+        standByCrop(server);
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        Vec3 mid = Vec3.atBottomCenterOf(crop), toMe = p.position().subtract(mid).multiply(1, 0, 1).normalize(), side = new Vec3(-toMe.z, 0, toMe.x);
+        String[] kinds = {SRChickenEntity.HEN_HEN, "stony_hen", "briar_hen", SRChickenEntity.CHICKADOO};
+        for (int i = 0; i < kinds.length; i++) {
+            SRChickenEntity e = McSlimeEntities.getChickenType(kinds[i]).create(lab, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            e.setVariant(kinds[i]);
+            Vec3 at = mid.add(side.scale(i - 1.5D));
+            e.setPos(at.x, at.y, at.z);
+            e.setYRot(p.getYRot() + 180F);
+            e.setYHeadRot(p.getYRot() + 180F);
+            e.setYBodyRot(p.getYRot() + 180F);
+            e.setNoAi(true);
+            lab.addFreshEntity(e);
+        }
+        ItemStack[] food = {new ItemStack(McSlimeItems.SLIME_CARROT.get()), new ItemStack(McSlimeItems.POGOFRUIT.get())};
+        for (int i = 0; i < food.length; i++) {
+            Vec3 at = mid.add(toMe.scale(0.8D)).add(side.scale(i - 0.5D));
+            ItemEntity e = new ItemEntity(lab, at.x, at.y + 0.3D, at.z, food[i], 0, 0, 0);
+            e.setPickUpDelay(400);
+            lab.addFreshEntity(e);
+        }
+    }
+
+    /** With the hens in the pack, using a real teleporter: it must only say why not. */
+    private static void tryToTravel(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        for (SRChickenEntity e : lab.getEntitiesOfClass(SRChickenEntity.class, new AABB(crop).inflate(4))) {
+            McSlimeMod.LOGGER.info("[PRISMA] {} unstable {}", e.getVariant(), e.isUnstable());
+            if (e.isUnstable() && VacHotbar.tryInsert(p, "chicken:" + e.getVariant(), 1, e.unstableUntil()) > 0) e.discard();
+        }
+        Vec3 was = p.position();
+        BlockPos a = p.blockPosition().above(12), b = a.above(3);
+        BlockState wasA = lab.getBlockState(a), wasB = lab.getBlockState(b);
+        lab.setBlock(a, McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+        lab.setBlock(b, McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+        lab.getBlockState(a).useWithoutItem(lab, p, new BlockHitResult(Vec3.atCenterOf(a), net.minecraft.core.Direction.UP, a, false));
+        lab.setBlock(a, wasA, 3);
+        lab.setBlock(b, wasB, 3);
+        McSlimeMod.LOGGER.info("[PRISMA] the teleporter moved the player {} blocks", was.distanceTo(p.position()));
     }
 
     private static void cross(IntegratedServer server) {

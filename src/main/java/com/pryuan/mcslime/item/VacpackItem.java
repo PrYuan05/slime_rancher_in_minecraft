@@ -319,7 +319,8 @@ public class VacpackItem extends Item {
             pulledAny = true;
 
             String entryKey = entryKeyFor(entity);
-            Long expiry = entity instanceof ItemEntity ie ? com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(ie.getItem()) : null;
+            Long expiry = entity instanceof ItemEntity ie ? com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(ie.getItem())
+                    : entity instanceof SRChickenEntity hen ? hen.unstableUntil() : null;
             boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey, expiry);
 
             // Anything that cannot be stored (Largos, or when Vacpack slots are full) hovers steadily in front of the nozzle!
@@ -367,7 +368,7 @@ public class VacpackItem extends Item {
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1, expiry) > 0) {
                         chicken.discard();
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
@@ -783,6 +784,7 @@ public class VacpackItem extends Item {
             SRChickenEntity chicken = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (chicken != null) {
                 chicken.setVariant(variant);
+                chicken.setUnstableUntil(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(one));
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 chicken.needsSync = true;

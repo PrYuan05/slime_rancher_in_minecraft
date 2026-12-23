@@ -139,7 +139,10 @@ public final class McSlimeHudOverlay {
             gui.text(mc.font, Component.literal(cnt), x + CW / 2 - mc.font.width(cnt) / 2, y + CH - 12, 0xFF000000 | darken(col), false);
             if (selected && !empty) {
                 Component name = water ? Component.translatable("block.minecraft.water")
-                        : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st) ? nameFor(entry) : st.getHoverName());
+                        : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st)
+                                ? (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(st)
+                                        ? Component.translatable("item.mcslime.unstable_name", nameFor(entry)) : nameFor(entry))
+                                : st.getHoverName());
                 String txt = name.getString().toUpperCase(java.util.Locale.ROOT);
                 int tw = mc.font.width(txt) + 10;
                 int px = x + CW / 2 - tw / 2;

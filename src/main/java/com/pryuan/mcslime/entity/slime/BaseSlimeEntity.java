@@ -1614,7 +1614,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (dist <= 1.65D) {
             boolean fav = isFavoriteChicken(prey);
             prey.discard();
-            onConsumeFood(fav, null, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, prey.blockPosition(), new ItemStack(net.minecraft.world.item.Items.CHICKEN)));
+            onConsumeFood(fav, null, prey.asFood());
         }
     }
 

@@ -3941,4 +3941,22 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_HURT_POPS =
             TEST_FUNCTIONS.register("prisma_hurt_pops_unstable", () -> PrismaPlortGameTests::hurtPopsUnstable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_BY_ITSELF =
+            TEST_FUNCTIONS.register("prisma_pops_by_itself", () -> PrismaPlortGameTests::popsOutByItself);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_IN_TIGHT_SPOTS =
+            TEST_FUNCTIONS.register("prisma_pops_in_tight_spots", () -> PrismaPlortGameTests::popsOutInTightSpots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_BLOCKS_TRAVEL =
+            TEST_FUNCTIONS.register("prisma_blocks_travel", () -> PrismaPlortGameTests::unstableBlocksTravel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKENS_TURN =
+            TEST_FUNCTIONS.register("prisma_chickens_turn", () -> PrismaPlortGameTests::chickensTurnUnstable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKEN_VANISHES =
+            TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests::unstableChickenVanishes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
+            TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests::droppedFoodTurnsUnstable);
 }

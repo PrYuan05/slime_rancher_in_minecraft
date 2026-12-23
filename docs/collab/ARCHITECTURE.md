@@ -173,6 +173,8 @@
   - Prisma Plort（`mechanic/disruption/`）：擾動那一區採到的食物帶不穩定標記（`PrismaDisruptionManager.disrupted`）→ 史萊姆吃了吐不穩定 plort → 穿過穩定門 1 顆換 1 顆，穿過不穩定傳送門有機會換 2 顆（`PrismaStabilizing`）。
   - 不穩定傳送門（`UnstablePortals`、`UnstablePortalBlock`）：擾動時出現在玩家 4～14 格內看得到的地方，用過或 60 秒後消失。
   - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
+  - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。
+  - 帶著不穩定的東西時，每 20～40 秒跳出一個（`popByItself`），也不能傳送。新增會傳送玩家的東西，要先問 `PrismaDisruptionManager.blocksTravel`；站著等的傳送台用 `PortalNetwork.step`，已經包含。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
 - `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。
   - Yolky 固定點取各區錨點排序後的中間那個，所以**錨點一變，位置就跟著變**。

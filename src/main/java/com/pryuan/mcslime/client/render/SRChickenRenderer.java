@@ -51,6 +51,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
 
     public static class SRChickenState extends ChickenRenderState {
         public String srVariant = SRChickenEntity.HEN_HEN;
+        public boolean unstable;
         public com.pryuan.mcslime.vacpack.VacSuction.Look vac = com.pryuan.mcslime.vacpack.VacSuction.Look.NONE;
     }
 
@@ -311,7 +312,9 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     @Override
     public void extractRenderState(SRChickenEntity entity, SRChickenState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        state.srVariant = entity.getVariant();
+        state.unstable = entity.isUnstable();
+        state.srVariant = state.unstable ? SRChickenEntity.HEN_HEN : entity.getVariant();   // SR2: one look for all unstable meat
+        if (state.unstable) state.lightCoords = 0x00F000F0;   // it glows
         state.isBaby = entity.isBabyChickadoo();
         state.vac = com.pryuan.mcslime.vacpack.VacSuction.look(entity.level(), entity.getVacPullerId(), entity,
                 partialTick, entity.tickCount + partialTick);
@@ -342,6 +345,12 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
             float st = state.vac.stretch();
             poseStack.scale(s / (float) Math.sqrt(st), s * st, s / (float) Math.sqrt(st));
         }
+    }
+
+    /** Stand-in for the unstable hen until it has its own texture: the Hen Hen, glowing pale blue. */
+    @Override
+    protected int getModelTint(SRChickenState state) {
+        return state.unstable ? 0xFF8FD0FF : super.getModelTint(state);
     }
 
     @Override

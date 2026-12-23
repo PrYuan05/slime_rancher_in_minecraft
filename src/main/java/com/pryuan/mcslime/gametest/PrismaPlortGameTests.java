@@ -1,9 +1,13 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.LabyrinthWarpLightBlock;
+import com.pryuan.mcslime.block.LabyrinthWarpPadBlock;
 import com.pryuan.mcslime.block.RefineryBlockEntity;
 import com.pryuan.mcslime.block.SlimeCropBlock;
 import com.pryuan.mcslime.block.StabilizingGateBlock;
+import com.pryuan.mcslime.block.StoryPortalBlock;
 import com.pryuan.mcslime.block.UnstablePortalBlock;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.item.VacpackItem;
@@ -11,6 +15,7 @@ import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import com.pryuan.mcslime.mechanic.disruption.PrismaStabilizing;
 import com.pryuan.mcslime.mechanic.disruption.UnstablePortals;
 import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeDataComponents;
@@ -18,8 +23,10 @@ import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacHotbar;
+import com.pryuan.mcslime.world.archipelago.PortalNetwork;
 import com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -29,19 +36,28 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
@@ -326,6 +342,12 @@ final class PrismaPlortGameTests {
             ItemStack back = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, st).getOrThrow()).getOrThrow();
             helper.assertTrue(ItemStack.matches(st, back) && PrismaStabilizing.isUnstablePlort(back), "lost in saving: " + back);
         }
+        FakePlayer sp = player(helper, "TestOldSave", new BlockPos(2, 2, 2));   // carried, the older one gets the look and name
+        sp.getInventory().setItem(5, older.copy());
+        PrismaDisruptionManager.sweepInventory(level, sp, level.getGameTime());
+        helper.assertTrue(ItemStack.matches(sp.getInventory().getItem(5), marked), "an older plort should look like a new one: " + sp.getInventory().getItem(5).getComponentsPatch());
+        PrismaDisruptionManager.sweepInventory(level, sp, PrismaDisruptionManager.expiryOf(marked));
+        helper.assertTrue(sp.getInventory().getItem(5).isEmpty(), "an older plort should vanish when its time is up");
         BlockPos chest = new BlockPos(2, 2, 5);
         helper.setBlock(chest, Blocks.CHEST);
         ChestBlockEntity be = helper.getBlockEntity(chest, ChestBlockEntity.class);
@@ -375,6 +397,286 @@ final class PrismaPlortGameTests {
         helper.assertTrue(p.getInventory().countItem(McSlimeItems.PINK_PLORT.get()) == 4, "ordinary plorts must stay in");
         for (ItemEntity e : drops(helper, at, 3.0D)) e.discard();
         helper.succeed();
+    }
+
+    /** Left alone, unstable things pop out one at a time, 20 to 40 s apart, keep their time, and land where the player can get them. */
+    static void popsOutByItself(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(4, 2, 4);
+        for (int x = 0; x <= 8; x++) for (int z = 0; z <= 8; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        long expiry = level.getGameTime() + 100000L;
+        FakePlayer p = player(helper, "TestPopOut", at);
+        whenLive(helper, at, () -> {
+            long now = level.getGameTime(), last = now;
+            VacHotbar.tryInsert(p, "item:mcslime:tabby_plort", 4);
+            helper.assertFalse(PrismaDisruptionManager.popByItself(level, p, now), "ordinary plorts must stay in");
+            VacHotbar.tryInsert(p, "item:mcslime:pink_plort", 3, expiry);
+            helper.assertFalse(PrismaDisruptionManager.popByItself(level, p, now), "popped out at once");
+            for (int out = 0; out < 3; ) {
+                now += 20;
+                helper.assertTrue(now - last <= PrismaDisruptionManager.POP_MAX_TICKS + 20, "nothing popped out for " + (now - last) + " ticks");
+                if (!PrismaDisruptionManager.popByItself(level, p, now)) continue;
+                helper.assertTrue(now - last >= PrismaDisruptionManager.POP_MIN_TICKS, "popped out after only " + (now - last) + " ticks");
+                last = now;
+                helper.assertTrue(p.getInventory().countItem(McSlimeItems.PINK_PLORT.get()) == 3 - ++out, "one at a time");
+            }
+            helper.assertFalse(PrismaDisruptionManager.popByItself(level, p, now + 1000), "nothing unstable is left");
+            helper.assertTrue(p.getInventory().countItem(McSlimeItems.TABBY_PLORT.get()) == 4, "ordinary plorts must stay in");
+        }, (t, done) -> {
+            if (t != 60) return;
+            int n = 0;
+            for (ItemEntity e : drops(helper, at, 5.0D)) {
+                Long left = PrismaDisruptionManager.expiryOf(e.getItem());
+                helper.assertTrue(e.getItem().is(McSlimeItems.PINK_PLORT.get()) && left != null && left == expiry, "its time changed: " + left);
+                helper.assertTrue(e.onGround() && e.distanceTo(p) < 5.0F && level.noCollision(e), "landed out of reach, at " + e.position() + " from " + p.position());
+                n += e.getItem().getCount();
+            }
+            helper.assertTrue(n == 3, "3 popped out, " + n + " on the ground");
+            done.run();
+        });
+    }
+
+    /** Walled in, it drops at the player's feet, not into the wall; over lava it stays in the pack. */
+    static void popsOutInTightSpots(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 2, 3), cell = helper.absolutePos(at);
+        for (int x = 2; x <= 4; x++) for (int z = 2; z <= 4; z++) for (int y = 0; y <= 3; y++) {
+            if (x != 3 || z != 3 || y < 2) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        }
+        FakePlayer p = player(helper, "TestPopCell", at);
+        whenLive(helper, at, () -> {
+            VacHotbar.tryInsert(p, "item:mcslime:pink_plort", 2, level.getGameTime() + 100000L);
+            helper.assertTrue(popWithin(level, p, 2000), "nothing popped out in the cell");
+        }, (t, done) -> {
+            if (t != 40) return;
+            List<ItemEntity> out = drops(helper, at, 3.0D);
+            helper.assertTrue(out.size() == 1 && out.getFirst().blockPosition().equals(cell) && level.noCollision(out.getFirst()), "it should lie in the cell: " + out);
+            out.getFirst().discard();
+            helper.setBlock(at.below(), Blocks.LAVA);
+            helper.assertFalse(popWithin(level, p, 3000), "it popped out into the lava");
+            helper.assertTrue(p.getInventory().countItem(McSlimeItems.PINK_PLORT.get()) == 1, "the plort is gone");
+            helper.setBlock(at.below(), Blocks.STONE);
+            helper.assertTrue(popWithin(level, p, 3000), "it should pop out once there is a floor");
+            done.run();
+        });
+    }
+
+    private static boolean popWithin(ServerLevel level, FakePlayer p, int ticks) {
+        long now = level.getGameTime();
+        for (int t = 0; t <= ticks; t += 20) if (PrismaDisruptionManager.popByItself(level, p, now + t)) return true;
+        return false;
+    }
+
+    /** Counts the times something sends it somewhere. */
+    private static final class Traveller extends FakePlayer {
+        int sent;
+
+        Traveller(GameTestHelper helper, BlockPos at) {
+            super(helper.getLevel(), new com.mojang.authlib.GameProfile(UUID.randomUUID(), "TestTraveller"));
+            BlockPos abs = helper.absolutePos(at);
+            setPos(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5);
+        }
+
+        @Override
+        public boolean teleportTo(ServerLevel level, double x, double y, double z, Set<Relative> relatives, float yRot, float xRot, boolean resetCamera) {
+            sent++;
+            return true;
+        }
+    }
+
+    /** No portal sends anyone carrying unstable things, wherever they keep them; once those are gone it works at once. */
+    static void unstableBlocksTravel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Traveller p = new Traveller(helper, new BlockPos(1, 3, 1));
+        ItemStack bad = unstable(helper, McSlimeItems.PINK_PLORT.get(), 1), bundle = new ItemStack(Items.BUNDLE);
+        bundle.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(ItemStackTemplate.fromNonEmptyStack(bad))));
+        p.getInventory().setItem(3, new ItemStack(McSlimeItems.PINK_PLORT.get(), 5));
+        helper.assertFalse(PrismaDisruptionManager.blocksTravel(p), "ordinary plorts must not block it");
+        for (int slot : new int[]{0, VacHotbar.LAST, 20, 40}) {
+            for (ItemStack st : new ItemStack[]{bad, bundle}) {
+                p.getInventory().setItem(slot, st.copy());
+                helper.assertTrue(PrismaDisruptionManager.blocksTravel(p), "missed " + st + " in slot " + slot);
+                p.getInventory().setItem(slot, ItemStack.EMPTY);
+            }
+        }
+        p.containerMenu.setCarried(bad.copy());
+        helper.assertTrue(PrismaDisruptionManager.blocksTravel(p), "missed the one on the cursor");
+        p.containerMenu.setCarried(ItemStack.EMPTY);
+        helper.assertFalse(PrismaDisruptionManager.blocksTravel(p), "nothing unstable is left");
+
+        // the pads one stands on (story, home and Grey Labyrinth portals all count with this)
+        long now = level.getGameTime();
+        for (int t = 1; t <= 5; t++) helper.assertTrue(PortalNetwork.step(p, "test:unstable", now + t) == t, "the pad should count");
+        p.getInventory().setItem(20, bad.copy());
+        for (int t = 6; t <= 60; t++) helper.assertTrue(PortalNetwork.step(p, "test:unstable", now + t) == 0, "the pad still counts");
+        p.getInventory().setItem(20, ItemStack.EMPTY);
+        for (int t = 61; t <= 60 + PortalNetwork.DWELL_TICKS; t++)
+            helper.assertTrue(PortalNetwork.step(p, "test:unstable", now + t) == t - 60, "the pad should count again at once");
+
+        // the message comes back every two seconds, not every tick
+        int told = 0;
+        for (int t = 1000; t < 1100; t++) if (PrismaDisruptionManager.noticeDue(p, now + t)) told++;
+        helper.assertTrue(told == 3, "told " + told + " times in 100 ticks");
+
+        // teleporters
+        BlockPos tp = new BlockPos(1, 2, 1);
+        for (BlockPos q : new BlockPos[]{tp, new BlockPos(1, 2, 6)}) helper.setBlock(q, McSlimeBlocks.TELEPORTER.get());
+        BlockPos abs = helper.absolutePos(tp);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        p.getInventory().setItem(20, bad.copy());
+        level.getBlockState(abs).useWithoutItem(level, p, hit);
+        helper.assertTrue(p.sent == 0, "the teleporter sent them");
+        p.getInventory().setItem(20, ItemStack.EMPTY);
+        level.getBlockState(abs).useWithoutItem(level, p, hit);
+        helper.assertTrue(p.sent == 1, "the teleporter should work once it is gone");
+        helper.setBlock(tp, Blocks.AIR);
+        helper.setBlock(new BlockPos(1, 2, 6), Blocks.AIR);
+
+        // walking through a labyrinth gate
+        BlockPos mid = new BlockPos(5, 1, 3), absMid = helper.absolutePos(mid);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            helper.setBlock(mid.offset(dx, 0, dz), McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState()
+                    .setValue(StoryPortalBlock.PART, LabyrinthWarpPadBlock.partOf(dx, dz)));
+        helper.setBlock(mid.above(), LabyrinthWarpLightBlock.state(McSlimeBlocks.LABYRINTH_WARP_LIGHT.get(), LabyrinthWarpLightBlock.partAt(0, 1), Direction.Axis.X));
+        LabyrinthWarpPadBlock.link(absMid, helper.absolutePos(new BlockPos(10, 1, 10)));
+        try {
+            p.getInventory().setItem(20, bad.copy());
+            helper.assertFalse(walkThrough(level, p, absMid), "the labyrinth gate sent them");
+            p.getInventory().setItem(20, ItemStack.EMPTY);
+            helper.assertTrue(walkThrough(level, p, absMid) && p.sent == 2, "the labyrinth gate should work once it is gone");
+        } finally {
+            LabyrinthWarpPadBlock.unlink(absMid);
+        }
+        helper.succeed();
+    }
+
+    private static boolean walkThrough(ServerLevel level, FakePlayer p, BlockPos mid) {
+        for (double z = mid.getZ() - 0.5; z <= mid.getZ() + 1.5; z += 0.25) {
+            p.setPos(mid.getX() + 0.5, mid.getY() + 1, z);
+            if (LabyrinthWarpPadBlock.playerTick(level, p)) return true;
+        }
+        return false;
+    }
+
+    /** Living chickens turn, but no chicks and none in a coop; the Vacpack, saving and a hit all keep the mark and its time. */
+    static void chickensTurnUnstable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long now = level.getGameTime();
+        BlockPos at = new BlockPos(3, 2, 3), abs = helper.absolutePos(at);
+        SRChickenEntity hen = chicken(helper, SRChickenEntity.HEN_HEN, at), chick = chicken(helper, SRChickenEntity.CHICKADOO, at);
+        SRChickenEntity ranch = chicken(helper, SRChickenEntity.HEN_HEN, new BlockPos(9, 2, 9)), away = chicken(helper, SRChickenEntity.HEN_HEN, new BlockPos(3, 2, 14));
+        BlockPos c = ranch.blockPosition();
+        var coop = CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 2.0, c.getY(), 1, false, false, false)
+                .withFlag(CorralZoneSavedData.CorralZone.COOP, true);
+        CorralZoneSavedData.get(level).addZone(coop);
+        PrismaDisruptionManager.testZone = new AABB(abs).inflate(8.0D);
+        try {
+            for (SRChickenEntity e : new SRChickenEntity[]{hen, chick, ranch, away}) e.checkUnstable(level, now);
+        } finally {
+            PrismaDisruptionManager.testZone = null;
+            CorralZoneSavedData.get(level).removeZone(coop.id());
+        }
+        long expiry = PrismaDisruptionManager.bucketedExpireTick(now);
+        helper.assertTrue(hen.isUnstable() && hen.unstableUntil() == expiry, "the hen should have turned");
+        helper.assertFalse(chick.isUnstable(), "a chick is no food");
+        helper.assertFalse(ranch.isUnstable(), "a coop's hen turned");
+        helper.assertFalse(away.isUnstable(), "a hen outside the area turned");
+        helper.assertTrue(PrismaDisruptionManager.isUnstable(hen.asFood()) && !PrismaDisruptionManager.isUnstable(ranch.asFood()), "eaten, only the unstable one counts");
+        for (SRChickenEntity e : new SRChickenEntity[]{chick, ranch, away}) e.discard();
+
+        // saved and loaded
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        hen.saveWithoutId(out);
+        SRChickenEntity back = McSlimeEntities.getChickenType(SRChickenEntity.HEN_HEN).create(level, EntitySpawnReason.LOAD);
+        back.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+        helper.assertTrue(back.isUnstable() && back.unstableUntil() == expiry, "lost in saving");
+
+        // into the Vacpack and out again
+        FakePlayer p = player(helper, "TestHenVac", at);
+        p.setYRot(0F);
+        p.setXRot(0F);
+        hen.setPos(p.getX(), p.getEyeY() - 0.3, p.getZ() + 1.4);
+        VacpackItem.vacuumPulse(level, p, false);
+        ItemStack held = p.getInventory().getItem(VacHotbar.FIRST);
+        helper.assertTrue(hen.isRemoved() && Long.valueOf(expiry).equals(PrismaDisruptionManager.expiryOf(held)), "sucked in, got " + held);
+        helper.assertTrue(PrismaDisruptionManager.Look.MEAT.model.equals(held.get(DataComponents.ITEM_MODEL)), "it should look like unstable meat");
+        VacHotbar.tryInsert(p, "chicken:hen_hen", 1);
+        helper.assertFalse(PrismaDisruptionManager.isUnstable(p.getInventory().getItem(VacHotbar.FIRST + 1)), "an ordinary hen joined it");
+        VacpackItem.shootFromVacpack(level, p);
+        List<SRChickenEntity> shot = level.getEntitiesOfClass(SRChickenEntity.class, new AABB(abs).inflate(5.0D));
+        helper.assertTrue(shot.size() == 1 && Long.valueOf(expiry).equals(shot.getFirst().unstableUntil()), "shot out: " + shot);
+        shot.getFirst().discard();
+
+        // a hit pops it out as a chicken
+        VacHotbar.tryInsert(p, "chicken:hen_hen", 1, expiry);
+        PrismaDisruptionManager.ejectUnstableOnDamage(level, p);
+        List<SRChickenEntity> popped = level.getEntitiesOfClass(SRChickenEntity.class, new AABB(abs).inflate(5.0D));
+        helper.assertTrue(popped.size() == 1 && Long.valueOf(expiry).equals(popped.getFirst().unstableUntil()) && drops(helper, at, 5.0D).isEmpty(), "popped out: " + popped);
+        helper.assertTrue(p.getInventory().getItem(VacHotbar.FIRST + 1).getCount() == 1, "the ordinary hen must stay in");
+        popped.getFirst().discard();
+        helper.succeed();
+    }
+
+    private static SRChickenEntity chicken(GameTestHelper helper, String variant, BlockPos at) {
+        helper.setBlock(at.below(), Blocks.STONE);
+        SRChickenEntity e = helper.spawn(McSlimeEntities.getChickenType(variant), at);
+        e.setVariant(variant);
+        e.setNoAi(true);
+        return e;
+    }
+
+    /** When its time is up the chicken is gone, by itself; an ordinary one is not. */
+    static void unstableChickenVanishes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 2, 3);
+        SRChickenEntity[] hens = new SRChickenEntity[2];
+        whenLive(helper, at, () -> {
+            for (int i = 0; i < 2; i++) hens[i] = chicken(helper, SRChickenEntity.HEN_HEN, at);
+            hens[0].setUnstableUntil(level.getGameTime() + 30L);
+        }, (t, done) -> {
+            if (t == 25) helper.assertFalse(hens[0].isRemoved(), "gone too early");
+            if (t != 60) return;
+            helper.assertTrue(hens[0].isRemoved() && !hens[1].isRemoved(), "only the unstable hen should be gone");
+            hens[1].discard();
+            done.run();
+        });
+    }
+
+    /** Food on the ground in the area turns, at most {@link PrismaDisruptionManager#TURN_PER_TICK} a tick; nothing else does. */
+    static void droppedFoodTurnsUnstable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long now = level.getGameTime();
+        BlockPos at = new BlockPos(3, 2, 3), abs = helper.absolutePos(at);
+        List<ItemEntity> food = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) food.add(drop(level, abs, new ItemStack(i % 2 == 0 ? McSlimeItems.SLIME_CARROT.get() : McSlimeItems.POGOFRUIT.get(), 2)));
+        ItemEntity plort = drop(level, abs, new ItemStack(McSlimeItems.PINK_PLORT.get())), stone = drop(level, abs, new ItemStack(Items.STONE));
+        ItemEntity away = drop(level, abs.offset(0, 0, 10), new ItemStack(McSlimeItems.SLIME_CARROT.get()));
+        ItemStack first = new ItemStack(McSlimeItems.SLIME_CARROT.get());
+        PrismaDisruptionManager.setExpiry(first, now + 300L);
+        ItemEntity already = drop(level, abs, first);
+        PrismaDisruptionManager.testZone = new AABB(abs).inflate(3.0D);
+        try {
+            for (int twice = 0; twice < 2; twice++) PrismaDisruptionManager.queueDroppedFood(level, new AABB(abs).inflate(16.0D));   // two players near
+        } finally {
+            PrismaDisruptionManager.testZone = null;
+        }
+        int[] want = {16, 16, 8, 0};
+        for (int tick = 0; tick < want.length; tick++) {
+            int n = PrismaDisruptionManager.turnQueuedFood(level, now + tick);
+            helper.assertTrue(n == want[tick], "tick " + tick + " turned " + n);
+        }
+        for (ItemEntity e : food) helper.assertTrue(PrismaDisruptionManager.isUnstable(e.getItem()) && e.getItem().getCount() == 2, "left ordinary: " + e.getItem());
+        for (ItemEntity e : new ItemEntity[]{plort, stone, away}) helper.assertFalse(PrismaDisruptionManager.isUnstable(e.getItem()), "should not turn: " + e.getItem());
+        helper.assertTrue(PrismaDisruptionManager.expiryOf(already.getItem()) == now + 300L, "the time started over");
+        food.addAll(List.of(plort, stone, away, already));
+        food.forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    private static ItemEntity drop(ServerLevel level, BlockPos at, ItemStack stack) {
+        ItemEntity e = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, stack, 0, 0, 0);
+        level.addFreshEntity(e);
+        return e;
     }
 
     /** Two players crossing and two drops thrown at the same moment: every plort converted once, none lost, none left to convert again. */

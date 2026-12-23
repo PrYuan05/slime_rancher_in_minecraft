@@ -1625,6 +1625,7 @@
   "block.mcslime.stabilizing_gate": "Prisma Stabilizing Gate",
   "block.mcslime.unstable_portal": "Unstable Portal",
   "item.mcslime.unstable_name": "Unstable %s",
+  "message.mcslime.unstable_no_travel": "Unstable resources block warping. Drop them, or stabilize plorts at a Stabilizing Gate.",
   "block.mcslime.unstable_wall": "Unstable Prisma Barrier",
   "block.mcslime.harmonizer_gold": "Harmonizer of Light (Gold)",
   "block.mcslime.harmonizer_blue": "Harmonizer of Water (Blue)",
