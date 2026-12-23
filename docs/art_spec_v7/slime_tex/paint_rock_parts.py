@@ -36,10 +36,10 @@ mlmn nmlm nmml mlnm nmmn mmln lnmm mnlm
 onnd dnno nonn onko dnon nnod onnd nkno
 """
 TOP = """
-hhh hhl hhh lhh
-hlh hhh lhh hhh
-hhh hhh hhh hhl
-"""
+hll hhh hhh llh
+hhl hhh lhh hhh
+hhh hll llh hhh
+"""   # 缺一角，不要中間一點：那樣看起來像一圈框
 
 
 def stone(rgb):
