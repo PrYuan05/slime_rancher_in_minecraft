@@ -15958,7 +15958,7 @@ public final class StageCaptureHelper {
     // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=moon_ring: Tower B's moon ring on teal moss before a smooth wall
     private static final int MRG_STEP = 220;
     private static final String[] MRG_NAMES = {"front_close", "three_quarter_close", "side_close", "front_8_blocks",
-            "three_quarter_8_blocks", "from_above", "back_close"};
+            "three_quarter_8_blocks", "from_above", "back_close", "base_close", "ends_close"};
     private static BlockPos mrgSpot;
 
     private static void tickStageMoonRing(Minecraft mc, IntegratedServer server, int t) {
@@ -15994,13 +15994,15 @@ public final class StageCaptureHelper {
         double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;   // y: the floor the ring stands on
         if (local == 0 || local == 40) {
             switch (i) {
-                case 0 -> rfrAim(server, x, y + 3.0, z - 6.0, x, y + 3.0, z);
-                case 1 -> rfrAim(server, x - 4.5, y + 3.5, z - 4.5, x, y + 2.8, z);
-                case 2 -> rfrAim(server, x + 6.0, y + 3.0, z, x, y + 3.0, z);
-                case 3 -> rfrAim(server, x, y + 3.0, z - 8.0, x, y + 3.0, z);
-                case 4 -> rfrAim(server, x - 5.7, y + 3.5, z - 5.7, x, y + 2.8, z);
-                case 5 -> rfrAim(server, x + 0.5, y + 10.0, z - 3.0, x, y + 1.0, z);
-                case 6 -> rfrAim(server, x + 2.0, y + 3.5, z + 6.0, x, y + 3.0, z);
+                case 0 -> rfrAim(server, x, y + 2.0, z - 4.2, x, y + 2.0, z);
+                case 1 -> rfrAim(server, x - 3.2, y + 2.6, z - 3.2, x, y + 1.9, z);
+                case 2 -> rfrAim(server, x + 4.2, y + 2.0, z, x, y + 2.0, z);
+                case 3 -> rfrAim(server, x, y + 2.2, z - 8.0, x, y + 2.2, z);
+                case 4 -> rfrAim(server, x - 5.7, y + 2.8, z - 5.7, x, y + 2.0, z);
+                case 5 -> rfrAim(server, x + 0.5, y + 7.5, z - 2.2, x, y + 0.8, z);
+                case 6 -> rfrAim(server, x + 1.4, y + 2.6, z + 4.2, x, y + 2.0, z);
+                case 7 -> rfrAim(server, x - 1.0, y + 1.7, z - 1.9, x, y + 0.5, z);
+                case 8 -> rfrAim(server, x + 0.4, y + 3.2, z - 1.9, x + 0.9, y + 3.1, z);
                 default -> { }
             }
         }

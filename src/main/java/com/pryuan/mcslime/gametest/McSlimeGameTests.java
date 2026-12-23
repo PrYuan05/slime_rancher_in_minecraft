@@ -1309,6 +1309,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
         register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
         register(event, env, emptyStructure, "sky_round_corners", FN_SKY_ROUND_CORNERS.key());
+        register(event, env, emptyStructure, "wide_arch_corner", FN_WIDE_ARCH_CORNER.key());
         // The sky buildings' ivy, plants, boulders, worn edges and copper pendants (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "sky_decor_ivy", FN_SKY_DECOR_IVY.key());
         register(event, env, emptyStructure, "sky_decor_plants", FN_SKY_DECOR_PLANTS.key());
@@ -1325,6 +1326,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
         register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
+        // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "moon_ring_by_hand", FN_MOON_RING_BY_HAND.key());
+        register(event, env, emptyStructure, "moon_ring_shape", FN_MOON_RING_SHAPE.key());
+
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
         register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
         register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
@@ -3950,6 +3955,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_ROUND_CORNERS =
             TEST_FUNCTIONS.register("sky_round_corners", () -> SkyLampGameTests::roundCorners);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WIDE_ARCH_CORNER =
+            TEST_FUNCTIONS.register("wide_arch_corner", () -> WideArchGameTests::corner);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_IVY =
             TEST_FUNCTIONS.register("sky_decor_ivy", () -> SkyDecorGameTests::ivy);
 
@@ -3994,6 +4002,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
             TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_BY_HAND =
+            TEST_FUNCTIONS.register("moon_ring_by_hand", () -> MoonRingGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_SHAPE =
+            TEST_FUNCTIONS.register("moon_ring_shape", () -> MoonRingGameTests::shape);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_STATES =
             TEST_FUNCTIONS.register("pipe_water_states", () -> PipeWaterGameTests::states);
