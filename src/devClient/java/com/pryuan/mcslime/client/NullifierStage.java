@@ -47,10 +47,12 @@ final class NullifierStage {
             mc.options.fov().set(70);
             server.execute(() -> gigi(server));
         }
+        if (t == 170) server.execute(() -> gigi(server));   // now that the hall is there: from a side where nothing stands before Gigi
         if (t == 200) shot(mc, "nullifier_1_gigi");
         if (t == 205) server.execute(() -> give(server));
         if (t == 210) hud(mc, true);
         if (t == 235) shot(mc, "nullifier_2_in_hand");
+        if (t == 236) server.execute(() -> openFloor(server));
         if (t == 237) { hud(mc, false); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); }
         if (t == 250) shot(mc, "nullifier_3_carried_front");
         if (t == 252) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -97,7 +99,35 @@ final class NullifierStage {
         p.getInventory().clearContent();
         Mech m = mechs(MechKind.GIGI).getFirst();
         Vec3 at = new Vec3(m.x() + 0.5D, m.y() + 1.2D, m.z() + 0.5D);
-        look(p, at.add(0.4D, 0.4D, 3.2D), at);
+        BlockPos g = new BlockPos(m.x(), m.y(), m.z());
+        ServerLevel lab = server.getLevel(LabyrinthDimension.LEVEL);
+        Vec3 way = new Vec3(0, 0, 1);
+        if (lab.isLoaded(g)) for (Direction d : Direction.Plane.HORIZONTAL) if (clear(lab, g, d, 4)) { way = d.getUnitVec3(); break; }
+        look(p, at.add(way.scale(3.0D)).add(0, 0.4D, 0), at);
+    }
+
+    /** Nothing but air over the next {@code n} blocks, as high as a player. */
+    private static boolean clear(ServerLevel lab, BlockPos feet, Direction d, int n) {
+        for (int i = 1; i <= n; i++) if (!lab.getBlockState(feet.relative(d, i)).isAir() || !lab.getBlockState(feet.relative(d, i).above()).isAir()) return false;
+        return true;
+    }
+
+    /** The nearest place in Gigi's hall with room before and behind the player for the camera. */
+    private static void openFloor(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        Mech m = mechs(MechKind.GIGI).getFirst();
+        BlockPos g = new BlockPos(m.x(), m.y(), m.z());
+        for (BlockPos at : BlockPos.withinManhattan(g, 14)) {
+            if (at.getY() != g.getY() || at.distSqr(g) < 25 || !lab.getBlockState(at).isAir() || !lab.getBlockState(at.above()).isAir() || !lab.getBlockState(at.below()).isSolidRender()) continue;
+            for (Direction d : Direction.Plane.HORIZONTAL) if (clear(lab, at, d, 5) && clear(lab, at, d.getOpposite(), 5)) {
+                Vec3 eye = Vec3.atBottomCenterOf(at).add(0, 1.62D, 0);
+                look(p, eye, eye.add(d.getUnitVec3().scale(5)));
+                McSlimeMod.LOGGER.info("[NULLIFIER] carried at {} facing {}", at.toShortString(), d);
+                return;
+            }
+        }
+        McSlimeMod.LOGGER.info("[NULLIFIER] no open floor near Gigi");
     }
 
     /** Three Prisma Plorts to Gigi, then a Nullifier in hand. */
