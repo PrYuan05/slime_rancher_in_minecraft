@@ -129,7 +129,26 @@ final class SlimeBehaviourGameTests {
             best = Math.max(best, far);
         }
         if (best < 8.0D) { helper.fail("the longest of six dashes was only " + best + " blocks"); return; }
+        // Alone, it waits 200 to 400 ticks between two dashes (half that when agitated), a dash takes up to 78 and it may miss its cue
+        // a few times, 40 ticks each: 80 on average is plenty. In 6000 ticks that is 10 to 30 dashes, agitated 16 to 60.
+        int calmly = dashes(cotton, c, 0), upset = dashes(cotton, c, 80);
+        com.pryuan.mcslime.McSlimeMod.LOGGER.info("[slime behaviours] a Cotton alone, 5 minutes: {} dashes calm, {} agitated", calmly, upset);
+        if (calmly < 6000 / (400 + 78 + 80) || calmly > 6000 / 200) { helper.fail("calm, it dashed " + calmly + " times in 5 minutes"); return; }
+        if (upset < 6000 / (200 + 78 + 80) || upset > 6000 / 100) { helper.fail("agitated, it dashed " + upset + " times in 5 minutes"); return; }
         helper.succeed();
+    }
+
+    private static int dashes(BaseSlimeEntity s, BlockPos c, int agitation) {
+        int n = 0;
+        for (int i = 0; i < 6000; i++) {
+            s.setHunger(0);
+            s.setAgitation(agitation);
+            boolean was = s.behaviour.moving();
+            tick(s, 1);
+            if (s.behaviour.moving() && !was) n++;
+            if (!s.behaviour.moving() && Math.max(Math.abs(s.getX() - c.getX()), Math.abs(s.getZ() - c.getZ())) > R - 3) s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+        }
+        return n;
     }
 
     /** Hunter: invisible while it wiggles, then a harmless leap onto its target. */
@@ -231,27 +250,35 @@ final class SlimeBehaviourGameTests {
     /** Batty: hungry twice as fast in the dark. */
     static void batty(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = arena(helper, 6);
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(4, 0, 4), c.offset(8, 4, 8))) {
-            boolean shell = p.getX() == c.getX() + 4 || p.getX() == c.getX() + 8 || p.getZ() == c.getZ() + 4 || p.getZ() == c.getZ() + 8 || p.getY() == c.getY() + 4;
+        BlockPos c = arena(helper, 6), hut = hut(c);
+        for (BlockPos p : BlockPos.betweenClosed(hut.offset(-2, 0, -2), hut.offset(2, 4, 2))) {
+            boolean shell = Math.abs(p.getX() - hut.getX()) == 2 || Math.abs(p.getZ() - hut.getZ()) == 2 || p.getY() == c.getY() + 4;
             if (shell) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
         }
         battyInTheDark(helper, c, 100);
     }
 
+    /** The middle of the hut, all of which stands in the test's own chunk: that one is sure to stay loaded. */
+    private static BlockPos hut(BlockPos c) {
+        return c.offset(Math.clamp(c.getX() & 15, 2, 13) - (c.getX() & 15), 0, Math.clamp(c.getZ() & 15, 2, 13) - (c.getZ() & 15));
+    }
+
     private static void battyInTheDark(GameTestHelper helper, BlockPos c, int tries) {
         ServerLevel level = helper.getLevel();
+        BlockPos hut = hut(c);
         helper.runAfterDelay(10, () -> {
-            if (tries > 1 && level.getMaxLocalRawBrightness(c.offset(6, 0, 6)) >= 8) {   // the light has not settled yet: have it looked at again
-                for (BlockPos p : BlockPos.betweenClosed(c.offset(4, 0, 4), c.offset(8, 4, 8))) level.getChunkSource().getLightEngine().checkBlock(p.immutable());
+            if (tries > 1 && level.getMaxLocalRawBrightness(hut) >= 8) {   // the light has not settled yet: have it looked at again
+                for (BlockPos p : BlockPos.betweenClosed(hut.offset(-2, 0, -2), hut.offset(2, 4, 2))) level.getChunkSource().getLightEngine().checkBlock(p.immutable());
                 battyInTheDark(helper, c, tries - 1);
                 return;
             }
-            int light = level.getMaxLocalRawBrightness(c.offset(6, 0, 6));
-            if (light >= 8) { helper.fail("the hut never got dark, light " + light + ": nothing was tested"); return; }
-            BaseSlimeEntity inside = slime(helper, SlimeSpecies.BATTY, c, 6, 6);
-            BaseSlimeEntity outside = slime(helper, SlimeSpecies.BATTY, c, -6, -6);
-            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 6, 6);
+            int light = level.getMaxLocalRawBrightness(hut);
+            if (light >= 8) { helper.fail("the hut never got dark, nothing was tested: light " + light + ", sees the sky " + level.canSeeSky(hut)
+                    + ", roof " + level.getBlockState(hut.above(4)) + ", chunk loaded " + level.hasChunkAt(hut)); return; }
+            com.pryuan.mcslime.McSlimeMod.LOGGER.info("[slime behaviours] the hut was dark after {} looks", 101 - tries);
+            BaseSlimeEntity inside = slime(helper, SlimeSpecies.BATTY, hut, 0, 0);
+            BaseSlimeEntity outside = slime(helper, SlimeSpecies.BATTY, hut, (hut.getX() & 15) < 8 ? 5 : -5, 0);
+            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, hut, 0, 0);
             int in = 0, out = 0, other = 0;
             for (int i = 0; i < 40; i++) {
                 inside.tickCount++; outside.tickCount++; pink.tickCount++;
@@ -261,7 +288,7 @@ final class SlimeBehaviourGameTests {
             }
             boolean night = level.isDarkOutside();
             for (Entity e : List.of(inside, outside, pink)) e.discard();
-            if (in != 2 || other != 1) helper.fail("in the dark (light " + level.getMaxLocalRawBrightness(c.offset(6, 0, 6)) + "): Batty " + in + ", Pink " + other);
+            if (in != 2 || other != 1) helper.fail("in the dark (light " + level.getMaxLocalRawBrightness(hut) + "): Batty " + in + ", Pink " + other);
             else if (out != (night ? 2 : 1)) helper.fail("in the open " + (night ? "at night" : "by day") + ": " + out);
             else helper.succeed();
         });
@@ -683,7 +710,8 @@ final class SlimeBehaviourGameTests {
             }
         }
         herd.forEach(Entity::discard);
-        // a Cotton dashes every 5 to 20: each of them has to have done it
+        // Only Cottons move by themselves here, Hunters and Ringtails need a rancher to leap at. In the 1000 ticks before the Sloomber comes the first
+        // dash may take 400 ticks to come, flashes cost up to 60 of every 240 and the crowd its cues: one each is certain, two are not.
         List<String> quiet = new ArrayList<>();
         for (BaseSlimeEntity s : herd) {
             int least = s.hasSpecies(SlimeSpecies.COTTON) ? 1 : 0;
