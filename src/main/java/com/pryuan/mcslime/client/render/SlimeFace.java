@@ -579,7 +579,9 @@ public final class SlimeFace {
     /** Hyper 的臉部位置（墨鏡戴在臉上半）：眼睛在鏡片正中、嘴緊貼墨鏡下緣。另一隻親本是 Hyper 的 Largo 也用這個位置（臉色照主親本）。 */
     public static FaceParams hyperLayout(FaceParams p) {
         float[] a = p.arr();
-        a[4] = 3.3f;                    // eyeY：抬到鏡片正中
+        final float f = clamp(p.feral());
+        a[3] -= 0.8f * f;               // 野化的眼睛比較大：往中間收，整顆留在鏡片裡
+        a[4] = 3.3f - 0.15f * f;        // eyeY：抬到鏡片正中
         a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
         a[21] = HYPER_SMIRK;            // 閉嘴時畫得意的翹嘴（見 smirk）；clamp 後是 0，不影響其他用到 mouthWave 的地方
         return FaceParams.of(a);
@@ -587,6 +589,12 @@ public final class SlimeFace {
 
     /** mouthWave 填這個值＝Hyper 的翹嘴（hyperLayout 設定；只在 build 裡辨認）。 */
     static final float HYPER_SMIRK = -7f;
+    /** Hyper 的鏡片色（同 SlimeTraitMeshes.HYPER_LENS），和野化的眼睛混進多少鏡片色（SR2 face_hyper_happy 的眼睛濃度約一般的 0.56）。 */
+    static final float[] LENS = rgb(0xFFA82B);
+    static final float LENS_MIX = 0.44f;
+
+    /** 隔著 Hyper 的鏡片看到的顏色。 */
+    static float[] behindLens(float[] col, float k) { return k <= 0 ? col : lerp3(col, LENS, k); }
 
     /**
      * Hyper 閉嘴：一條粗的深紅褐彎線，左邊低、右邊往上勾（SR2 實機嘴部特寫，使用者：「有點小翹嘴」）。
@@ -633,8 +641,7 @@ public final class SlimeFace {
 
     /** saberLayout：Largo 含劍齒時，臉部排版（眼距、置中貓嘴）沿用 Saber，顏色仍用主種族色盤。 */
     static FaceParams speciesFace(FaceParams p, Palette pal, boolean saberLayout) {
-        if (p.feral() >= 0.5f) return p;
-        if (pal == Palette.SABER || saberLayout) {
+        if (pal == Palette.SABER || saberLayout) {   // 野化也用這個位置（SR2 的野化眼和平常的眼睛在同一處）
             float[] a = p.arr();
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
             a[4] = 2.1f;                    // eyeY：SR2 上唇脊兩端上方
@@ -647,6 +654,7 @@ public final class SlimeFace {
         if (pal == Palette.HYPER) {        // SR2 Hyper：眼睛藏在墨鏡後面（墨鏡在臉上半 7.5～10.2）
             return hyperLayout(p);
         }
+        if (p.feral() >= 0.5f) return p;
         if (pal == Palette.TWIN) {
             float[] a = p.arr();
             if (a[13] > 0.10f) {            // 張嘴時：偏藍紅交界的大圓嘴
@@ -998,7 +1006,8 @@ public final class SlimeFace {
             Eye e = new Eye(pe, side, catEye);
             float fe = e.fe;
             float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
-            float[] frame = lerp3(eyeInk, pal.get(Palette.FRAME), fe);
+            final float lens = p.mouthWave() < HYPER_SMIRK * 0.5f ? LENS_MIX * fe : 0f;   // 戴著 Hyper 墨鏡（hyperLayout）
+            float[] frame = behindLens(lerp3(eyeInk, pal.get(Palette.FRAME), fe), lens);
             float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, (fe > 0 || e.angry > 0) ? e.lidW : 0, side, segEye);
             // 沒有嘴的史萊姆（Puddle／Fire／Yolky）驚訝、害怕：深色瞳孔外一圈白眼（維基 Fire 害怕圖）
             if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && p.blush() < 0.1f && eo > 0.5f)
@@ -1049,7 +1058,7 @@ public final class SlimeFace {
                 for (float[][] L : lashes)
                     if (hunterFeral || !hasCatWhiskers || L != lashes[0])   // 有鬍鬚的（虎斑）外側睫毛會和鬍鬚打架，不畫
                     lash(m, L_EYE, feralPt(e, side, L[0], fs * fk), feralPt(e, side, L[1], fs * fk), feralPt(e, side, L[2], fs * fk),
-                            0.17f * fs, 0.03f, pal.get(Palette.FRAME), la, la * 0.35f, lod ? 4 : 8);
+                            0.17f * fs, 0.03f, behindLens(pal.get(Palette.FRAME), lens), la, la * 0.35f, lod ? 4 : 8);
                 float ga = smooth01(e.fr / 0.5f) * clamp((eo - 0.15f) / 0.35f);
                 int q0 = m.quads.size();
                 if (ga > 0 && hunterFeral) {
@@ -1063,9 +1072,11 @@ public final class SlimeFace {
                                                u -> e.cy + rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
                                                u -> e.cy - rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
                                                x -> e.lid(x) - RIM, e.lidW, side, nr);
-                        fillBetween(m, L_RING0 + i, r[0], r[1], pal.get(RING_C[i]), ga, RING_FEATHER);
+                        fillBetween(m, L_RING0 + i, r[0], r[1], behindLens(pal.get(RING_C[i]), lens), ga, RING_FEATHER);
                     }
                 }
+                if (lens > 0 && hunterFeral)   // 獵手＋Hyper：杏仁眼也隔著鏡片
+                    for (int i = q0; i < m.quads.size(); i++) { float[] q = m.quads.get(i); for (int v = 0; v < 4; v++) for (int c = 0; c < 3; c++) q[3 + v * 6 + c] += (LENS[c] - q[3 + v * 6 + c]) * lens; }
                 sameWinding(m, q0);
             }
             // Boom 爆炸後（使用者附 SR2 圖「眼睛略有 @ 的樣子」）：glint ≥ 5 當旗標 → 深色眼睛上一條淺色螺旋，不畫亮點

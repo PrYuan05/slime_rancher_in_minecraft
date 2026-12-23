@@ -95,6 +95,29 @@ class FeralFaceTest {
             }
     }
 
+    /** 使用者：「saber野化後眼睛跑位了」「hyper…應該要在淡一點」：劍齒用自己平常的眼睛位置；Hyper 收在鏡片裡，顏色混進鏡片色。 */
+    @Test
+    void saberAndHyperKeepTheirOwnEyePlace() {
+        float[] plain = ringBox(SlimeFace.build(SlimeFace.Expr.FERAL.params, SlimeFace.Palette.PINK, false));
+        float[] saber = ringBox(SlimeFace.build(SlimeFace.Expr.FERAL.params, SlimeFace.Palette.PINK, false, true, false));
+        assertTrue(Math.abs((saber[0] + saber[1]) / 2 - 3.2f) < 0.15f && Math.abs((saber[2] + saber[3]) / 2 - 2.1f) < 0.35f, "saber eyes " + Arrays.toString(saber));
+        List<float[]> hyper = SlimeFace.build(SlimeFace.hyperLayout(SlimeFace.Expr.FERAL.params), SlimeFace.Palette.PINK, false);
+        float[] h = ringBox(hyper);
+        assertTrue(h[0] > 1.8f && h[1] < 3.4f && h[2] > 2.2f && h[3] < 3.9f, "hyper eyes " + Arrays.toString(h));
+        assertTrue(plain[4] > 0.95f && h[4] < 0.75f, "hyper rings should be tinted by the lens: blue " + plain[4] + " -> " + h[4]);
+    }
+
+    /** 右眼光圈的 {左, 右, 下, 上, 最亮的藍}。 */
+    private static float[] ringBox(List<float[]> quads) {
+        float[] b = {9, -9, 9, -9, 0};
+        for (float[] q : quads) if (q[0] >= SlimeFace.L_RING0 && q[0] <= SlimeFace.L_RING4 && q[1] > 0)
+            for (int v = 0; v < 4; v++) {
+                b[0] = Math.min(b[0], q[1 + v * 6]); b[1] = Math.max(b[1], q[1 + v * 6]);
+                b[2] = Math.min(b[2], q[2 + v * 6]); b[3] = Math.max(b[3], q[2 + v * 6]); b[4] = Math.max(b[4], q[5 + v * 6]);
+            }
+        return b;
+    }
+
     /** 劍齒的眼睛跨在吻部的彎折上：照遊戲的方式疊起來，後畫的那層不能被先畫的蓋掉（以前光圈下緣會碎掉）。 */
     @Test
     void saberLayersDoNotCutIntoEachOther() {
