@@ -299,7 +299,10 @@ def main():
     lift_chains()
     full = lambda p: any(w in G.get(p, '') for w in ('sky_', 'cream_brick', 'andesite', 'teal_moss'))
     for p in [p for p, v in G.items() if v in (L + 'sky_smooth', L + 'sky_copper_band') and np.hypot(p[0] + .5 - 16, p[2] + .5 - 80) < 23 and sum(full(add(p, d)) for d in SIX) < 2]:
-        del G[p]                                    # a block by itself, held by one side only
+        v = G.pop(p)                                # a block by itself, held by one side only; the band goes on behind it
+        for q in (add(p, (i, 0, j)) for i, j in FLAT):
+            if 'copper' in v and full(q):
+                G[q] = v
         log['lone blocks'] += 1
     kit.held_vines()
     check(pipes)
