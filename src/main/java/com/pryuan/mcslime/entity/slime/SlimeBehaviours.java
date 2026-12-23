@@ -551,7 +551,8 @@ public final class SlimeBehaviours {
         if (!s.onGround()) return;
         boolean step = s.blockAhead(b.dir);
         if ((s.horizontalCollision && !step) || !groundAhead(s, level, b.dir)) { stop(b); return; }
-        if (s.horizontalCollision && b.hopFrom != null && Math.hypot(s.getX() - b.hopFrom.x, s.getZ() - b.hopFrom.z) < 0.3D) { stop(b); return; }   // too high to climb: no hopping on the spot
+        // the last hop got nowhere: too high to climb. Not horizontalCollision: the wall has taken its speed by then, so it is false again on landing.
+        if (b.hopFrom != null && s.getY() - b.hopFrom.y < 0.4D && s.position().subtract(b.hopFrom).dot(b.dir) < 0.5D) { stop(b); return; }
         b.hopFrom = s.position();
         b.air = 0;
         s.setDeltaMovement(b.dir.x * 0.48D, step ? BaseSlimeEntity.CLIMB_VY : 0.26D, b.dir.z * 0.48D);
