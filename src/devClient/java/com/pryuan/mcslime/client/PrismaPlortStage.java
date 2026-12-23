@@ -39,7 +39,8 @@ import java.util.Set;
 /**
  * MCSLIME_CAPTURE_STAGE=prisma_plort: the whole way to a Prisma Plort in the real Waterworks during a disruption. Picks
  * its crops with the Vacpack, feeds a Pink slime, takes up its plorts, waits for an unstable portal to turn up by itself
- * and walks into it; then hens and dropped food before and in a disruption, a teleporter refusing, and the vault's gate. Shots prisma_plort_*.png, log lines [PRISMA].
+ * and walks into it; then hens and dropped food before and in a disruption, a teleporter refusing, and the vault's gate; last the unstable looks by day and by night on a lawn
+ * over the Overworld (the Labyrinth has neither). Shots prisma_plort_*.png, log lines [PRISMA].
  */
 final class PrismaPlortStage {
     private PrismaPlortStage() {}
@@ -49,10 +50,12 @@ final class PrismaPlortStage {
     private static volatile BaseSlimeEntity slime;
     private static volatile int portalSeen = -1;
     private static int portalShot = -1, waited;
+    /** Off to the Overworld for the last pictures. */
+    private static boolean away;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
         // the trip into the Labyrinth takes as long as it takes: the clock stands still until the player sees it
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != (away ? net.minecraft.world.level.Level.OVERWORLD : LabyrinthDimension.LEVEL) || mc.gui.screen() != null)) { waited++; return; }
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -61,7 +64,7 @@ final class PrismaPlortStage {
             server.execute(() -> arrive(server));
         }
         if (t == 260) server.execute(() -> standByCrop(server));
-        if (t >= 290) server.execute(() -> watch(server));
+        if (t >= 290 && !away) server.execute(() -> watch(server));
         if (t == 290) { hud(mc, false); server.execute(() -> byHand(server)); }
         if (t == 300 || t == 325) server.execute(() -> faceDrops(server));
         if (t == 335) shot(mc, "prisma_plort_1_food");
@@ -94,11 +97,106 @@ final class PrismaPlortStage {
             if (u == 302) hud(mc, false);
             if (u == 440 || u == 470) server.execute(() -> face(server, gate, "the gate"));
             if (u == 500) shot(mc, "prisma_plort_6_gate");
-            if (u == 520) { hud(mc, true); mc.stop(); }
+            if (u == 505) { away = true; server.execute(() -> toLawn(server)); }
+            if (u > 505) lawn(mc, server, u - 505);
         } else if (t > 1600) {
             McSlimeMod.LOGGER.error("[PRISMA] no portal turned up");
             mc.stop();
         }
+    }
+
+    private static final BlockPos LAWN = new BlockPos(0, 200, 0);
+
+    /** The unstable looks by day and by night: the four of them on the ground, a hen beside an ordinary one, the Vacpack's cards. */
+    private static void lawn(Minecraft mc, IntegratedServer server, int v) {
+        if (v == 100) { hud(mc, false); time(server, 6000); server.execute(() -> fourOnTheGround(server)); }
+        if (v == 140) { shot(mc, "prisma_plort_10_ground_day"); time(server, 18000); }
+        if (v == 175) { shot(mc, "prisma_plort_11_ground_night"); time(server, 6000); server.execute(() -> twoHens(server)); }
+        if (v == 210) { shot(mc, "prisma_plort_12_hens_day"); time(server, 18000); }
+        if (v == 245) { shot(mc, "prisma_plort_13_hens_night"); time(server, 6000); }
+        if (v == 247) { hud(mc, true); server.execute(() -> fourInThePack(server)); }
+        for (int i = 0; i < 4; i++) {
+            int card = i;
+            if (v == 250 + 15 * i) server.execute(() -> select(server, card));
+            if (v == 262 + 15 * i) shot(mc, "prisma_plort_14_card_" + (card + 1));
+        }
+        if (v == 315) mc.stop();
+    }
+
+    private static void time(IntegratedServer server, int time) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set " + time));
+    }
+
+    private static void toLawn(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel over = server.overworld();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear");
+        for (BlockPos q : BlockPos.betweenClosed(LAWN.offset(-9, 0, -9), LAWN.offset(9, 0, 9)))
+            over.setBlock(q, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        p.teleportTo(over, 0.5, LAWN.getY() + 1.0, 3.9, Set.of(), 180F, 32F, true);
+        p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+    }
+
+    /** The four unstable looks, in their order: fruit, veggie, meat, plort. */
+    private static ItemStack[] four(ServerLevel level) {
+        ItemStack[] out = {new ItemStack(McSlimeItems.POGOFRUIT.get()), new ItemStack(McSlimeItems.SLIME_CARROT.get()),
+                VacHotbar.toStack("chicken:" + SRChickenEntity.HEN_HEN, 1), new ItemStack(McSlimeItems.PINK_PLORT.get())};
+        for (ItemStack st : out) PrismaDisruptionManager.markUnstable(st, level.getGameTime());
+        return out;
+    }
+
+    private static void clearLawn(ServerLevel over) {
+        for (net.minecraft.world.entity.Entity e : over.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(LAWN).inflate(9)))
+            if (!(e instanceof net.minecraft.world.entity.player.Player)) e.discard();
+    }
+
+    private static void fourOnTheGround(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel over = p.level();
+        clearLawn(over);
+        ItemStack[] what = four(over);
+        for (int i = 0; i < what.length; i++) {
+            ItemEntity e = new ItemEntity(over, 0.5 + (i - 1.5D) * 0.9D, LAWN.getY() + 1.1, 1.2, what[i], 0, 0, 0);
+            e.setPickUpDelay(400);
+            over.addFreshEntity(e);
+        }
+        lookAt(p, new Vec3(0.5, LAWN.getY() + 1.0, 3.6), new Vec3(0.5, LAWN.getY() + 1.2, 1.2));
+    }
+
+    /** The unstable hen on the left, an ordinary one on the right, both turned so that a front, a side and the top show. */
+    private static void twoHens(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel over = p.level();
+        clearLawn(over);
+        for (int i = 0; i < 2; i++) {
+            SRChickenEntity e = McSlimeEntities.getChickenType(SRChickenEntity.HEN_HEN).create(over, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            e.setVariant(SRChickenEntity.HEN_HEN);
+            e.setPos(0.5 + (i - 0.5D) * 1.3D, LAWN.getY() + 1.0, 1.3);
+            e.setYRot(40F);
+            e.setYHeadRot(40F);
+            e.setYBodyRot(40F);
+            e.setNoAi(true);
+            if (i == 0) e.setUnstableUntil(over.getGameTime() + 1200);
+            over.addFreshEntity(e);
+        }
+        lookAt(p, new Vec3(0.5, LAWN.getY() + 1.0, 3.6), new Vec3(0.5, LAWN.getY() + 1.4, 1.3));
+    }
+
+    private static void fourInThePack(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        clearLawn(p.level());
+        for (int i = VacHotbar.FIRST; i <= VacHotbar.LAST; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+        for (ItemStack st : four(p.level())) VacHotbar.tryInsert(p, VacHotbar.entryOf(st), 3, PrismaDisruptionManager.expiryOf(st));
+    }
+
+    private static void select(IntegratedServer server, int card) {
+        ServerPlayer p = player(server);
+        var vac = p.getData(McSlimeAttachments.VACPACK_DATA);
+        vac.setPage(0);
+        vac.setSelectedSlot(card);
+        p.syncData(McSlimeAttachments.VACPACK_DATA);
+        McSlimeMod.LOGGER.info("[PRISMA] card {}: {}", card + 1, p.getInventory().getItem(VacHotbar.selectedHotbarIndex(p, vac)));
     }
 
     private static void hud(Minecraft mc, boolean on) {
