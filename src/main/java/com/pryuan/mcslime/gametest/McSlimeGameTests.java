@@ -1296,6 +1296,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "moon_ring_by_hand", FN_MOON_RING_BY_HAND.key());
+        register(event, env, emptyStructure, "moon_ring_shape", FN_MOON_RING_SHAPE.key());
     }
 
     /**
@@ -3941,4 +3944,10 @@ public final class McSlimeGameTests {
             }
         });
     }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_BY_HAND =
+            TEST_FUNCTIONS.register("moon_ring_by_hand", () -> MoonRingGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_SHAPE =
+            TEST_FUNCTIONS.register("moon_ring_shape", () -> MoonRingGameTests::shape);
 }
