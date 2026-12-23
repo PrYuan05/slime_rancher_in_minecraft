@@ -3,6 +3,6 @@
  "render_type": "minecraft:cutout",
  "textures": {"0": "mcslime:block/tree/magma_palm_tree_0", "particle": "mcslime:block/magma_palm_log"},
  "elements": [
-  {"from": [5.464, 12.585, -10.599], "to": [21.464, 12.585, 16.94], "rotation": {"origin": [13.464, 12.585, 3.17], "x": 30.706, "y": -84.731, "z": 45.702}, "shade_direction_override": "up", "faces": {"up": {"uv": [11.28125, 0.035714, 11.78125, 1.035714], "texture": "#0"}, "down": {"uv": [11.84375, 0.035714, 12.34375, 1.035714], "texture": "#0"}}}
+  {"from": [5.464, 12.585, -10.599], "to": [21.464, 12.585, 16.94], "rotation": {"origin": [13.464, 12.585, 3.17], "x": 30.706, "y": -84.731, "z": 45.702}, "shade_direction_override": "up", "faces": {"up": {"uv": [15.125, 0.07692, 15.625, 0.61538], "texture": "#0"}, "down": {"uv": [13.625, 0.76923, 14.125, 1.30769], "texture": "#0"}}}
  ]
 }

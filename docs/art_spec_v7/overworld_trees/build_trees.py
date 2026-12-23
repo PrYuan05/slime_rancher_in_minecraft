@@ -27,6 +27,7 @@ sys.path[:0] = [str(HERE.parent / 'labyrinth'), str(HERE)]
 import bark as paint  # noqa: E402
 import big  # noqa: E402
 import sky_kit as kit  # noqa: E402
+import tight  # noqa: E402
 from sky_kit import El, flicker, rot, save  # noqa: E402
 
 JAVA = ROOT / 'src/main/java/com/pryuan/mcslime/world/terrain/TreeShapesData.java'
@@ -600,6 +601,7 @@ if __name__ == '__main__':
         print(kind, part, 'parts')
     if only:
         sys.exit(0)
+    files = tight.tighten(files)                                    # one sheet for each kind of tree, without the unused half
     known = {p.as_posix() for d in ('models', 'textures') for p in (ROOT / f'src/main/resources/assets/mcslime/{d}/block/tree').rglob('*.*')}
     extra = [p for p in known if p.split('assets/mcslime/')[1] not in files]
     want = java(kinds).replace('\n', '\r\n').encode('utf-8')
