@@ -8,6 +8,7 @@ import com.pryuan.mcslime.block.ShadowPlortCollectorBlock;
 import com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity;
 import com.pryuan.mcslime.block.UnstableWallBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
@@ -52,11 +53,14 @@ import java.util.function.Function;
  * The mechanisms come from structures that are not in the repo. Make them first, for corridor, strand and courtyard:
  * {@code python -I scripts/sr2/ww_corridor_70.py --with-mechs=src/main/resources/data/mcslime/structure/sr2_bld/ww_corridor_preview.nbt}.
  * {@code MCSLIME_WW_ONLY} (place,shoot,devices,walk,swim,fly) runs only those parts. Positions are the "mod" ones of the buildings' lists.
+ * {@code MCSLIME_WW_PICK} (a pattern) keeps only the pictures, mechanisms and walks whose name holds it.
  * Every result is a log line with {@code [Waterworks] RESULT}.
  */
 final class WaterworksStage {
     static final String STAGE = "waterworks_70";
     private static final String ONLY = System.getenv("MCSLIME_WW_ONLY");
+    /** A pattern: only the pictures, mechanisms and walks whose name holds it. */
+    private static final String PICK = System.getenv("MCSLIME_WW_PICK");
 
     /** Where the lists' 0, 0 stands in the world: whole chunks, far from the map. */
     private static final int DX = 3520, DZ = 2880;
@@ -86,16 +90,22 @@ final class WaterworksStage {
             new Shot("4_pipe_foot", -270, 76, 191.5, -272, 75.3, 188, true), new Shot("4_sand", -277, 90, 91.5, -270, 88, 96, false), new Shot("4_relay", -133, 108, 230.5, -135, 103, 225, true), new Shot("4_pier", -162, 85.7, 239, -157, 85, 242.5, false),
             // what SR2 does not have: the shelf beside the dish's geyser, the small geyser half way up the round shaft from below and from above
             new Shot("4_shelf", -277.5, 80, 127, -284, 75, 118, true), new Shot("4_relay_below", -136.5, 86.7, 231.5, -134.5, 101, 226.5, false),
-            new Shot("4_relay_above", -135.5, 116.5, 231.5, -134.5, 103, 225.5, false));
+            new Shot("4_relay_above", -135.5, 116.5, 231.5, -134.5, 103, 225.5, false),
+            // the Sanctuary's door with its wall still standing: from the court and from behind
+            new Shot("5_door_court", -179.5, 60.7, 228, -187, 62, 228, true), new Shot("5_door_back", -196, 60.7, 228, -190, 62, 228, true));
+
+    /** Once the unstable walls are gone: the same door open, from both sides, looking up, and close to the arch's thin ends. */
+    private static final List<Shot> OPENED = List.of(
+            new Shot("6_door_court", -179.5, 60.7, 228, -187, 62, 228, true), new Shot("6_door_back", -196, 60.7, 228, -190, 62, 228, true),
+            new Shot("6_door_up", -184.6, 60.7, 229.2, -188.4, 64.6, 226.4, true), new Shot("6_door_under", -188.5, 60.7, 228.6, -187.2, 64.4, 226.6, true),
+            new Shot("6_door_top_end", -185, 63.2, 228, -187, 64.8, 228, true), new Shot("6_door_side_end", -184.8, 62.6, 228.4, -187, 62.6, 230.9, true));
 
     /** A mechanism: seen from the shot before and after; {@code work} sets it off, {@code done} says what became of it (null: it worked). */
     private record Device(Shot shot, Consumer<ServerLevel> work, Function<ServerLevel, String> done) {}
 
-    private static int gone;
-
     private static final List<Device> DEVICES = List.of(
-            wall("wall_1", new Shot("wall_1", -258.2, 78.7, 228.5, -264, 78.5, 228.5, false), new BlockPos(-265, 77, 227), 18),
-            wall("wall_2", new Shot("wall_2", -179, 60.7, 228, -188, 61.8, 228, false), new BlockPos(-188, 59, 225), 36),
+            wall("wall_1", new Shot("wall_1", -258.2, 78.7, 228.5, -264, 78.5, 228.5, false), new BlockPos(-265, 77, 227), new BlockPos(-264, 79, 229), new BlockPos(-262, 77, 226)),
+            wall("wall_2", new Shot("wall_2", -179, 60.7, 228, -188, 61.8, 228, false), new BlockPos(-188, 59, 225), new BlockPos(-188, 64, 230), new BlockPos(-189, 59, 225)),
             new Device(new Shot("gate", -261.2, 78.7, 228.6, -250, 79.8, 228, false), lv -> LabyrinthCopperGateBlock.open(lv, world(-256, 77, 229)), lv -> {
                 BlockState s = lv.getBlockState(world(-256, 77, 229));
                 return s.getBlock() instanceof LabyrinthCopperGateBlock && s.getValue(LabyrinthCopperGateBlock.GATE) == LabyrinthCopperGateBlock.Gate.OPEN ? null : s.toString();
@@ -107,10 +117,19 @@ final class WaterworksStage {
             collector("collector_1", new Shot("collector_1", -313, 89.6, 143, -321, 88.5, 145.5, false), -321, 88, 145),
             collector("collector_2", new Shot("collector_2", -156.5, 87, 231, -152.5, 81.5, 228.5, false), -153, 81, 228));
 
-    private static Device wall(String name, Shot shot, BlockPos lowest, int cells) {
-        BlockPos at = lowest.offset(DX, 0, DZ);
-        return new Device(shot, lv -> gone = UnstableWallBlock.dissolveConnectedWall(lv, at),
-                lv -> gone != cells ? gone + " cells went, not " + cells : lv.getBlockState(at).isAir() ? null : lv.getBlockState(at).toString());
+    /** Opened as in the game: a Nullifier is put down beside it, and every block between {@code low} and {@code high} has to open. */
+    private static Device wall(String name, Shot shot, BlockPos low, BlockPos high, BlockPos nullifier) {
+        BlockPos put = nullifier.offset(DX, 0, DZ);
+        return new Device(shot, lv -> lv.setBlockAndUpdate(put, McSlimeBlocks.NULLIFIER.get().defaultBlockState()), lv -> {
+            int all = 0, open = 0;
+            for (BlockPos p : BlockPos.betweenClosed(low.offset(DX, 0, DZ), high.offset(DX, 0, DZ))) {
+                BlockState s = lv.getBlockState(p);
+                all++;
+                if (s.getBlock() instanceof UnstableWallBlock && s.getValue(UnstableWallBlock.OPEN)) open++;
+            }
+            say("{}: {} of {} blocks open", name, open, all);
+            return open == all ? null : open + " of " + all + " blocks open, at the Nullifier " + lv.getBlockState(put);
+        });
     }
 
     private static Device collector(String name, Shot shot, int x, int y, int z) {
@@ -157,7 +176,7 @@ final class WaterworksStage {
             // north at once: against the dish from below, down on the shelf beside the mouth
             new Flight("dish_miss", new BlockPos(-284, 74, 122), new BlockPos(-284, 75, 117), sprint))).toList();
 
-    private enum Phase { PLACE, SHOOT, DEVICES, SURVEY, WALK, SWIM, FLY, DONE }
+    private enum Phase { PLACE, SHOOT, DEVICES, OPENED, SURVEY, WALK, SWIM, FLY, DONE }
 
     private static Phase phase = Phase.PLACE;
     private static int since, step, next, still, until, stuck;
@@ -191,6 +210,10 @@ final class WaterworksStage {
         say("{}", to);
     }
 
+    private static <T> List<T> picked(List<T> all, Function<T, String> name) {
+        return PICK == null || PICK.isBlank() ? all : all.stream().filter(e -> java.util.regex.Pattern.compile(PICK.trim()).matcher(name.apply(e)).find()).toList();
+    }
+
     private static boolean wanted(String part) { return ONLY == null || ONLY.isBlank() || Arrays.asList(ONLY.trim().split(",")).contains(part); }
 
     /** Runs {@code job} on the server and waits for it and then for {@code after} game ticks. */
@@ -216,21 +239,30 @@ final class WaterworksStage {
             case PLACE -> place(mc, server);
             case SHOOT -> {
                 int i = n / 100, local = n % 100;
-                if (!wanted("shoot") || i >= SHOTS.size()) { go(Phase.DEVICES); break; }
-                shoot(mc, server, SHOTS.get(i), local);
+                List<Shot> shots = picked(SHOTS, Shot::name);
+                if (!wanted("shoot") || i >= shots.size()) { go(Phase.DEVICES); break; }
+                shoot(mc, server, shots.get(i), local);
             }
             case DEVICES -> {
                 int i = n / 160, local = n % 160;
-                if (!wanted("devices") || i >= DEVICES.size()) { go(Phase.SURVEY); break; }
-                device(mc, server, DEVICES.get(i), local);
+                List<Device> devices = picked(DEVICES, d -> d.shot.name);
+                if (!wanted("devices") || i >= devices.size()) { go(Phase.OPENED); break; }
+                device(mc, server, devices.get(i), local);
+            }
+            case OPENED -> {
+                int i = n / 100, local = n % 100;
+                List<Shot> shots = picked(OPENED, Shot::name);
+                if (!wanted("shoot") || !wanted("devices") || i >= shots.size()) { go(Phase.SURVEY); break; }
+                shoot(mc, server, shots.get(i), local);
             }
             case SURVEY -> {
                 if (n == 0) run(server, 5, WaterworksStage::survey);
                 else go(Phase.WALK);
             }
             case WALK -> {
-                if (!wanted("walk") || step >= LEGS.size()) { go(Phase.SWIM); break; }
-                foot(mc, server, "walk_" + LEGS.get(step).name, n);
+                List<Leg> legs = picked(LEGS, Leg::name);
+                if (!wanted("walk") || step >= legs.size()) { go(Phase.SWIM); break; }
+                foot(mc, server, "walk_" + legs.get(step).name, n);
             }
             case SWIM -> {
                 List<String> names = POOLS.keySet().stream().sorted().toList();
