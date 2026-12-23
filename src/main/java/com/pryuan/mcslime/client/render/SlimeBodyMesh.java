@@ -410,8 +410,10 @@ public final class SlimeBodyMesh {
         int quadCount() { return quads.length / 4; }
     }
 
-    public static final Base SHELL = buildBase(true);
-    public static final Base CORE = buildBase(false);
+    public static final Base SHELL = buildBase(true, 1);
+    public static final Base CORE = buildBase(false, 1);
+    /** 遠處用的身體（SlimeBodyRenderer.BODY_LOD_BLOCKS 以外）：同一顆身體每兩條格線取一條，每面 4×4 格，四邊形是近處的 1/4。 */
+    static final Base SHELL_FAR = buildBase(true, 2), CORE_FAR = buildBase(false, 2);
 
     /** 立方表面上的點 → 圓角立方（橢圓倒角；側、頂、底三種半徑）。= body_mesh.round_point */
     static void roundPoint(float px, float py, float pz, float[] lo, float[] hi, float[] r, float[] out) {
@@ -438,26 +440,28 @@ public final class SlimeBodyMesh {
         };
     }
 
-    static Base buildBase(boolean shell) {
+    static Base buildBase(boolean shell, int step) {
         float[] lo = shell ? new float[]{-6, 0, -6} : new float[]{-4, 1, -4};
         float[] hi = shell ? new float[]{6, 12, 6} : new float[]{4, 9, 4};
-        float[] G = shell ? GRID_SHELL : GRID_CORE;
+        final int N = 8 / step;
+        float[] G = new float[N + 1];
+        for (int i = 0; i <= N; i++) G[i] = (shell ? GRID_SHELL : GRID_CORE)[i * step];
         float[] R = shell ? RADII_SHELL : RADII_CORE;
         int n = shell ? 12 : 8;
         int[][] frame = shell ? SHELL_FRAME : CORE_FRAME, full = shell ? SHELL_FULL : CORE_FULL;
         Map<String, Integer> keys = new HashMap<>();
-        float[] pos = new float[6 * 81 * 3];
+        float[] pos = new float[6 * (N + 1) * (N + 1) * 3];
         int[] vcount = {0};
-        int[] quads = new int[6 * 64 * 4];
-        float[] uv = new float[6 * 64 * 8];
-        byte[] dir = new byte[6 * 64];
+        int[] quads = new int[6 * N * N * 4];
+        float[] uv = new float[6 * N * N * 8];
+        byte[] dir = new byte[6 * N * N];
         float[] tmp = new float[3];
         int q = 0;
         for (int d = 0; d < 6; d++) {
             float[][] f = faceFrame(d, lo, hi);
-            int[][] idx = new int[9][9];
-            for (int i = 0; i < 9; i++)
-                for (int j = 0; j < 9; j++) {
+            int[][] idx = new int[N + 1][N + 1];
+            for (int i = 0; i <= N; i++)
+                for (int j = 0; j <= N; j++) {
                     float a = G[i] / n, b = G[j] / n;
                     float px = f[0][0] + a * (f[1][0] - f[0][0]) + b * (f[2][0] - f[0][0]);
                     float py = f[0][1] + a * (f[1][1] - f[0][1]) + b * (f[2][1] - f[0][1]);
@@ -473,13 +477,15 @@ public final class SlimeBodyMesh {
                     idx[i][j] = id;
                 }
             int fu = frame[d][0], fv = frame[d][1], cu = full[d][0], cv = full[d][1];
-            for (int i = 0; i < 8; i++)
-                for (int j = 0; j < 8; j++) {
+            for (int i = 0; i < N; i++)
+                for (int j = 0; j < N; j++) {
                     boolean ringC = i == 0 || i == 7, ringR = j == 0 || j == 7;
                     float[][] ab = {{G[i], G[j]}, {G[i], G[j + 1]}, {G[i + 1], G[j + 1]}, {G[i + 1], G[j]}};
                     for (int v = 0; v < 4; v++) {
                         float u0, v0;
-                        if (ringC && ringR) {               // 舊方塊的倒角角落沒有 texel → 取同一列相鄰的外圈 texel（單色）
+                        if (step > 1) {                     // 粗格跨過外圈：整面都用 FULL 區，邊上夾住
+                            u0 = cu + clamp(ab[v][0] - 1, 0.5f, n - 2.5f); v0 = cv + clamp(ab[v][1] - 1, 0.5f, n - 2.5f);
+                        } else if (ringC && ringR) {               // 舊方塊的倒角角落沒有 texel → 取同一列相鄰的外圈 texel（單色）
                             u0 = fu + (i == 0 ? 1 : n - 2) + 0.5f; v0 = fv + G[j] + 0.5f;
                         } else if (ringC || ringR) {        // FRAME 區（12×12／8×8 的外圈）
                             u0 = fu + ab[v][0]; v0 = fv + ab[v][1];
@@ -763,7 +769,7 @@ public final class SlimeBodyMesh {
     }
 
     static void deformPuddle(float[] p0, Params bp, float[][] shellProf, float[][] coreProf, float[] out) {
-        boolean core = p0 == CORE.pos;
+        boolean core = p0 == CORE.pos || p0 == CORE_FAR.pos;
         float[][] prof = core ? coreProf : shellProf;
         // 未變形圓身體的幾何（= buildBase）：下半橢圓中心、上半橢圓中心、側／頂／底半徑
         float yLo = core ? 3.6f : 4.2f, yHi = core ? 5.0f : 6.0f;
@@ -897,23 +903,32 @@ public final class SlimeBodyMesh {
         }
     }
 
-    private static final Rest SHELL_REST = new Rest(SHELL.pos), CORE_REST = new Rest(CORE.pos);
+    private static final Rest SHELL_REST = new Rest(SHELL.pos), CORE_REST = new Rest(CORE.pos), SHELL_FAR_REST = new Rest(SHELL_FAR.pos), CORE_FAR_REST = new Rest(CORE_FAR.pos);
 
     /** 一幀的變形結果（每個實體各一份，重複使用陣列，不要每幀 new）。 */
     public static final class Frame {
-        final float[] spos = new float[SHELL.pos.length], snrm = new float[SHELL.pos.length];
-        final float[] cpos = new float[CORE.pos.length], cnrm = new float[CORE.pos.length];
+        private final float[] nsp = new float[SHELL.pos.length], nsn = new float[SHELL.pos.length], ncp = new float[CORE.pos.length], ncn = new float[CORE.pos.length];
+        private final float[] fsp = new float[SHELL_FAR.pos.length], fsn = new float[SHELL_FAR.pos.length], fcp = new float[CORE_FAR.pos.length], fcn = new float[CORE_FAR.pos.length];
+        /** 這一幀用的網格（近處或遠處）和變形後的位置、法線。 */
+        Base shell = SHELL, core = CORE;
+        float[] spos = nsp, snrm = nsn, cpos = ncp, cnrm = ncn;
+        /** 遠處：用較粗的身體。由 SlimeBodyRenderer 在 compute 前決定，記在這裡切換才有遲滯。 */
+        boolean far;
 
         public Frame compute(Params shell, Params core) {
             return compute(shell, core, Shape.STANDARD);
         }
 
         public Frame compute(Params shell, Params core, Shape shape) {
-            deform(SHELL_REST, shell, shape, spos);
-            normals(spos, SHELL.quads, snrm);
-            deform(CORE_REST, core, shape, cpos);
+            boolean coarse = far && shape != Shape.PUDDLE && shape != Shape.YOLK;   // 水窪的肩線、裙擺靠每一圈頂點撐出來，不能取粗
+            this.shell = coarse ? SHELL_FAR : SHELL;
+            this.core = coarse ? CORE_FAR : CORE;
+            spos = coarse ? fsp : nsp; snrm = coarse ? fsn : nsn; cpos = coarse ? fcp : ncp; cnrm = coarse ? fcn : ncn;
+            deform(coarse ? SHELL_FAR_REST : SHELL_REST, shell, shape, spos);
+            normals(spos, this.shell.quads, snrm);
+            deform(coarse ? CORE_FAR_REST : CORE_REST, core, shape, cpos);
             containCore(cpos, spos);
-            normals(cpos, CORE.quads, cnrm);
+            normals(cpos, this.core.quads, cnrm);
             return this;
         }
 
@@ -945,10 +960,11 @@ public final class SlimeBodyMesh {
     /**
      * 把四邊形直接寫進遊戲的緩衝區：每個格點只轉換一次、一次寫完整個頂點（遊戲的快速路徑），送出去的位元跟逐項寫 {@code vc} 完全一樣。
      * 中間不能再包一層逐頂點的轉送器：離線量過，轉送花的時間會吃掉少送頂點省下的大部分時間。
-     * <p>看不到的四邊形在轉換法線、寫入之前就跳過，只有這兩種情況：
+     * <p>看不到的四邊形在轉換法線、寫入之前就跳過，只有這三種情況：
      * <ul>
      * <li>這一層的渲染方式本來就會由顯示卡丟掉背面（{@link #layer}），先丟掉結果一樣。</li>
      * <li>{@link #closed}：不透明又封閉的零件（內核、金屬殼、岩石…），背面永遠被自己的正面擋住。</li>
+     * <li>{@link #onlyLast}：同一片正反各送一次的不透明零件（耳朵、尾巴），先送的那一份一定被後送的蓋掉。</li>
      * </ul>
      * 半透明的外殼、翅膀、葉子、鬍鬚一律全送。「背對鏡頭」用最後的 pose（縮放、壓扁、旋轉、殘影都算進去），
      * 只有確定鏡頭在 pose 空間原點（world，見 SlimeBodyRenderer.View）時才會丟；不在 layer 裡面時全送。
@@ -964,9 +980,12 @@ public final class SlimeBodyMesh {
         private boolean solid;
         /** 0 全送；1 丟掉看起來順時針的（正面逆時針）；-1 丟掉看起來逆時針的（emitRingGrid 舊繞向的零件）。 */
         private int front;
+        /** 遠處：零件可以用較少的面。 */
+        private boolean far;
         private float[] p = new float[0], n = p;      // 轉換過的位置、法線
         private int[] pAt = new int[0], nAt = pAt;    // 第幾張格點轉換的（省得每次清空）
         private int turn;
+        private final float[] cell = new float[12];
         private final org.joml.Vector3f t = new org.joml.Vector3f();
 
         /**
@@ -974,27 +993,33 @@ public final class SlimeBodyMesh {
          * 零件自己用 closed 標出可以丟的部分；其他半透明的全送。
          * @param world 鏡頭在 pose 空間的原點（世界裡的史萊姆；物品欄、圖鑑的不是）
          * @param outside 鏡頭在史萊姆外面（在裡面時看得到零件的內側，不丟）
+         * @param far 遠處：零件可以用較少的面（見 {@link #far()}）
          */
-        static void layer(net.minecraft.client.renderer.rendertype.RenderType type, boolean world, boolean outside, Runnable draw) {
+        static void layer(net.minecraft.client.renderer.rendertype.RenderType type, boolean world, boolean outside, boolean far, Runnable draw) {
             boolean solid = !type.hasBlending();
-            layer(solid, !solid && type.pipeline().isCull(), world, outside, draw);
+            layer(solid, !solid && type.pipeline().isCull(), world, outside, far, draw);
         }
 
         /** solid 不透明層；gpuCull 顯示卡會丟背面的半透明層。 */
-        static void layer(boolean solid, boolean gpuCull, boolean world, boolean outside, Runnable draw) {
+        static void layer(boolean solid, boolean gpuCull, boolean world, boolean outside, boolean far, Runnable draw) {
             Draw s = STATE.get();
-            boolean wasSolid = s.solid;
+            boolean wasSolid = s.solid, wasFar = s.far;
             int was = s.front;
             boolean on = world && !debugSendAll;
             s.solid = on && solid && outside;
+            s.far = far;
             s.front = on && gpuCull ? 1 : 0;
             try {
                 draw.run();
             } finally {
                 s.solid = wasSolid;
+                s.far = wasFar;
                 s.front = was;
             }
         }
+
+        /** 遠處的史萊姆：零件用較少的面。 */
+        static boolean far() { return STATE.get().far; }
 
         /** part 是封閉的不透明零件；dir = 1 從外面看逆時針、-1 順時針。別的層（半透明、鏡頭在裡面）照樣全送。 */
         static void closed(int dir, Runnable part) {
@@ -1005,6 +1030,45 @@ public final class SlimeBodyMesh {
             part.run();
             s.front = was;
         }
+
+        /**
+         * 同一片正反各送一次的零件（耳朵、尾巴），在不透明層只要送後面那一份：兩份位置相同，深度一樣時後畫的蓋掉先畫的，
+         * 而不透明層兩面都畫，所以從哪一邊看到的本來就都是後面那一份。半透明層兩份會疊色，照舊都送。
+         * 四個點不在同一平面時（尾巴），兩份切成三角形的對角線不同、不會完全重疊，也照舊都送。
+         */
+        static boolean onlyLast(float[] a, float[] b, float[] c, float[] d) {
+            if (!STATE.get().solid) return false;
+            float ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
+            float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;   // 兩條對角線的公垂線
+            float gap = nx * (b[0] - a[0]) + ny * (b[1] - a[1]) + nz * (b[2] - a[2]);       // 兩條對角線的距離 × |n|
+            return gap * gap <= FLAT * FLAT * (nx * nx + ny * ny + nz * nz);
+        }
+
+        /**
+         * 這一格切細之後的每一小塊都會因為背對鏡頭被丟掉（這樣就不用算它的顏色）。四邊形裡任何一點的法線都是四個角的法線的混合，
+         * 所以四個角的法線對四個角的位置都背對鏡頭，整格就都背對。pos 是頂點座標，i0..i3 是四個角的起始索引。
+         */
+        static boolean cellAway(PoseStack.Pose pose, float[] pos, int i0, int i1, int i2, int i3) {
+            Draw s = STATE.get();
+            if (s.front == 0) return false;
+            float[] c = s.cell;
+            int[] idx = {i0, i1, i2, i3};
+            for (int k = 0; k < 4; k++) {
+                pose.pose().transformPosition(pos[idx[k]], pos[idx[k] + 1], pos[idx[k] + 2], s.t);
+                c[k * 3] = s.t.x; c[k * 3 + 1] = s.t.y; c[k * 3 + 2] = s.t.z;
+            }
+            for (int k = 0; k < 4; k++) {
+                int a = k * 3, b = (k + 1) % 4 * 3, e = (k + 3) % 4 * 3;
+                float ux = c[b] - c[a], uy = c[b + 1] - c[a + 1], uz = c[b + 2] - c[a + 2], vx = c[e] - c[a], vy = c[e + 1] - c[a + 1], vz = c[e + 2] - c[a + 2];
+                float nx = (uy * vz - uz * vy) * s.front, ny = (uz * vx - ux * vz) * s.front, nz = (ux * vy - uy * vx) * s.front;
+                float need = EYE_SLACK * (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                for (int j = 0; j < 12; j += 3) if (nx * c[j] + ny * c[j + 1] + nz * c[j + 2] <= need) return false;
+            }
+            return true;
+        }
+
+        /** 算「平的」的容許誤差（身體像素，1/16 格）。 */
+        private static final float FLAT = 0.0005f;
 
         /** closed 零件裡正反各送一次時，後送的那一份繞向相反。 */
         static void flip() {
@@ -1123,12 +1187,12 @@ public final class SlimeBodyMesh {
 
     /** 內核：RenderTypes.entityCutout(TEX)（26.3 無背面剔除 cutout）。 */
     public static void emitCore(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
-        emit(pose, vc, CORE, f.cpos, f.cnrm, light, overlay, 1f);
+        emit(pose, vc, f.core, f.cpos, f.cnrm, light, overlay, 1f);
     }
 
     /** 外殼：RenderTypes.entityTranslucent(TEX)（不剔除，背面也畫）。 */
     public static void emitShell(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
-        emit(pose, vc, SHELL, f.spos, f.snrm, light, overlay, 1f);
+        emit(pose, vc, f.shell, f.spos, f.snrm, light, overlay, 1f);
     }
 
     /**
@@ -1136,11 +1200,11 @@ public final class SlimeBodyMesh {
      * 顏色明暗交給貼圖的上下漸層）。
      */
     public static void emitCoreLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
-        emit(pose, vc, CORE, f.cpos, upNormals(f.cnrm, upBias), light, overlay, 1f);
+        emit(pose, vc, f.core, f.cpos, upNormals(f.cnrm, upBias), light, overlay, 1f);
     }
 
     public static void emitShellLit(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float upBias) {
-        emit(pose, vc, SHELL, f.spos, upNormals(f.snrm, upBias), light, overlay, 1f);
+        emit(pose, vc, f.shell, f.spos, upNormals(f.snrm, upBias), light, overlay, 1f);
     }
 
     private static float[] upNormals(float[] nrm, float upBias) {
@@ -1206,8 +1270,9 @@ public final class SlimeBodyMesh {
         int[] col = new int[W * W];
         pose.transformNormal(0f, 1f, 0f, d.t);
         final float nx = d.t.x, ny = d.t.y, nz = d.t.z;
-        for (int q = 0; q < SHELL.quadCount(); q++) {
-            int i0 = SHELL.quads[q * 4] * 3, i1 = SHELL.quads[q * 4 + 1] * 3, i2 = SHELL.quads[q * 4 + 2] * 3, i3 = SHELL.quads[q * 4 + 3] * 3;
+        for (int q = 0; q < f.shell.quadCount(); q++) {
+            int i0 = f.shell.quads[q * 4] * 3, i1 = f.shell.quads[q * 4 + 1] * 3, i2 = f.shell.quads[q * 4 + 2] * 3, i3 = f.shell.quads[q * 4 + 3] * 3;
+            if (Draw.cellAway(pose, f.spos, i0, i1, i2, i3)) continue;
             for (int b = 0; b <= S; b++)
                 for (int a = 0; a <= S; a++) {
                     float s0 = (float) a / S, t0 = (float) b / S;
@@ -1280,7 +1345,7 @@ public final class SlimeBodyMesh {
                                        float dx, float dy, float dz, float scale, float r, float g, float b, float alpha) {
         float[] pos = new float[f.spos.length];
         for (int i = 0; i < pos.length; i += 3) { pos[i] = f.spos[i] * scale + dx; pos[i + 1] = f.spos[i + 1] * scale + dy; pos[i + 2] = f.spos[i + 2] * scale + dz; }
-        Draw.mesh(pose, vc, SHELL.quads, pos, f.snrm, null, argb(r, g, b, alpha), SHELL.uv, light, overlay, null, 0f);
+        Draw.mesh(pose, vc, f.shell.quads, pos, f.snrm, null, argb(r, g, b, alpha), f.shell.uv, light, overlay, null, 0f);
     }
 
     /** 菲涅耳外層：越接近輪廓（法線和視線越垂直）越不透明，正面中間透明。Boom 用來讓黃色燃料中心柔和過渡到紅橘邊緣。
@@ -1288,19 +1353,19 @@ public final class SlimeBodyMesh {
     public static void emitShellFresnel(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                         float tx, float ty, float tz, float cy0, float scale, float r, float g, float b, float maxA, float pw) {
         float[] pos = new float[f.spos.length], nrm = f.snrm;
-        int[] argb = new int[SHELL.vertexCount()];
+        int[] argb = new int[f.shell.vertexCount()];
         for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
             float nd = Math.max(0f, nrm[i] * tx + nrm[i + 1] * ty + nrm[i + 2] * tz);
             argb[k] = argb(r, g, b, maxA * (float) Math.pow(1f - nd, pw));
             pos[i] = f.spos[i] * scale; pos[i + 1] = cy0 + (f.spos[i + 1] - cy0) * scale; pos[i + 2] = f.spos[i + 2] * scale;
         }
-        Draw.mesh(pose, vc, SHELL.quads, pos, nrm, argb, 0, SHELL.uv, light, overlay, null, 0f);
+        Draw.mesh(pose, vc, f.shell.quads, pos, nrm, argb, 0, f.shell.uv, light, overlay, null, 0f);
     }
 
     /** Twin 換色：由下往上擴散的漸變遮罩（blend 0..1）；core=true 畫內核，否則畫外殼。 */
     public static void emitWipe(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                 boolean core, float scale, float blend) {
-        Base m = core ? CORE : SHELL;
+        Base m = core ? f.core : f.shell;
         float[] pos = core ? f.cpos : f.spos, nrm = core ? f.cnrm : f.snrm;
         float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
         for (int i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
@@ -1315,12 +1380,17 @@ public final class SlimeBodyMesh {
         Draw.mesh(pose, vc, m.quads, out, nrm, argb, 0, m.uv, light, overlay, null, 0f);
     }
 
-    /** SHELL 的四邊形反過來排；和一整顆身體都一樣的法線。 */
-    private static final int[] SHELL_INSIDE_OUT = new int[SHELL.quads.length];
+    /** 身體的四邊形反過來排（近處、遠處）；和一整顆身體都一樣的法線。 */
+    private static final int[] SHELL_INSIDE_OUT = insideOut(SHELL.quads), SHELL_FAR_INSIDE_OUT = insideOut(SHELL_FAR.quads);
     private static final float[] AURA_NORMAL = new float[SHELL.pos.length];
     static {
-        for (int i = 0; i < SHELL_INSIDE_OUT.length; i++) SHELL_INSIDE_OUT[i] = SHELL.quads[i ^ 3];
         for (int i = 0; i < AURA_NORMAL.length; i += 3) { AURA_NORMAL[i + 1] = 1f; AURA_NORMAL[i + 2] = -0.35f; }
+    }
+
+    private static int[] insideOut(int[] quads) {
+        int[] q = new int[quads.length];
+        for (int i = 0; i < q.length; i++) q[i] = quads[i ^ 3];
+        return q;
     }
 
     /**
@@ -1329,7 +1399,7 @@ public final class SlimeBodyMesh {
      */
     public static void emitUnstableAura(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
                                         float time, float r, float g, float b, float alpha) {
-        Base m = SHELL;
+        Base m = f.shell;
         float[] pos = f.spos, nrm = f.snrm;
         float cx = 0, cy = 0, cz = 0;
         int n = m.vertexCount();
@@ -1351,7 +1421,7 @@ public final class SlimeBodyMesh {
         }
         // reversed winding: with back-face culling only the far side shows -> a rim around the silhouette
         // flat, evenly lit grey like the icon rim
-        Draw.mesh(pose, vc, SHELL_INSIDE_OUT, out, AURA_NORMAL, argb, 0, null, light, overlay, null, 0f);
+        Draw.mesh(pose, vc, m == SHELL ? SHELL_INSIDE_OUT : SHELL_FAR_INSIDE_OUT, out, AURA_NORMAL, argb, 0, null, light, overlay, null, 0f);
     }
 
     static void emit(PoseStack.Pose pose, VertexConsumer vc, Base m, float[] pos, float[] nrm, int light, int overlay, float a) {
@@ -1369,11 +1439,11 @@ public final class SlimeBodyMesh {
 
     /** 光澤：RenderTypes.entityTranslucentCull(WHITE)，頂點色 = 頂部大片柔光＋濕潤高光點＋鼓起處的地面反光。 */
     public static void emitSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, float[] sheenRgb, float[] bounceRgb, float sheenBoost) {
-        float[] a = new float[SHELL.vertexCount()], col = new float[SHELL.vertexCount() * 3];
+        float[] a = new float[f.shell.vertexCount()], col = new float[f.shell.vertexCount() * 3];
         sheen(f.spos, f.snrm, a, col, sheenRgb, bounceRgb, sheenBoost);
         int[] argb = new int[a.length];
         for (int k = 0; k < a.length; k++) argb[k] = argb(col[k * 3], col[k * 3 + 1], col[k * 3 + 2], a[k]);
-        Draw.mesh(pose, vc, SHELL.quads, pushed(f.spos, f.snrm, 0.01f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.01f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
     }
 
     public static void emitSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, float[] sheenRgb, float[] bounceRgb) {
@@ -1419,7 +1489,7 @@ public final class SlimeBodyMesh {
     /** 野化面容微黑暗影：直接沿外殼 8×8 曲面法線 +0.018 疊加依物種色相偏移的平滑暗影，完美貼合圓角曲面不穿模。 */
     public static void emitFeralShade(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, float feral, float[] shadeRgb) {
         if (feral <= 0.01f) return;
-        float[] a = new float[SHELL.vertexCount()];
+        float[] a = new float[f.shell.vertexCount()];
         for (int k = 0; k < a.length; k++) {
             int i = k * 3;
             float h = clamp(f.spos[i + 1] / BODY_H, 0, 1);
@@ -1429,7 +1499,7 @@ public final class SlimeBodyMesh {
         }
         int[] argb = new int[a.length];
         for (int k = 0; k < a.length; k++) argb[k] = argb(shadeRgb[0], shadeRgb[1], shadeRgb[2], a[k]);
-        Draw.mesh(pose, vc, SHELL.quads, pushed(f.spos, f.snrm, 0.018f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.018f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.004f);
     }
 
     /**
@@ -1540,12 +1610,12 @@ public final class SlimeBodyMesh {
 
     /** 光暈：Minecraft 26.3 的 RenderTypes.eyes(WHITE)（depthWrite=false）輪廓柔光。glow：夜間 1、Radiant 1.5。 */
     public static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow, float[] haloRgb) {
-        int[] argb = new int[SHELL.vertexCount()];
+        int[] argb = new int[f.shell.vertexCount()];
         for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
             float rim = haloRim(f.snrm[i] * toCamX + f.snrm[i + 1] * toCamY + f.snrm[i + 2] * toCamZ);
             argb[k] = argb(haloRgb[0], haloRgb[1], haloRgb[2], clamp(rim * 0.58f * glow, 0f, 0.88f));
         }
-        Draw.mesh(pose, vc, SHELL.quads, pushed(f.spos, f.snrm, HALO_OUT), f.snrm, argb, 0, null, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0f);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, HALO_OUT), f.snrm, argb, 0, null, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0f);
     }
 
     public static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow) {
@@ -1563,7 +1633,7 @@ public final class SlimeBodyMesh {
      * 完全移除整片紫綠塑膠油膜與低模斜線反光，讓純黑焦油本體成為主角。
      */
     public static void emitTarrOilSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light) {
-        int n = SHELL.vertexCount();
+        int n = f.shell.vertexCount();
         float[] a = new float[n];
         for (int k = 0; k < n; k++) {
             int i = k * 3;
@@ -1574,7 +1644,7 @@ public final class SlimeBodyMesh {
         }
         int[] argb = new int[n];
         for (int k = 0; k < n; k++) argb[k] = argb(0.88f, 0.84f, 0.96f, a[k]);
-        Draw.mesh(pose, vc, SHELL.quads, pushed(f.spos, f.snrm, 0.012f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.01f);
+        Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, 0.012f), f.snrm, argb, 0, null, light, OverlayTexture.NO_OVERLAY, a, 0.01f);
     }
 
     /**
@@ -1586,10 +1656,10 @@ public final class SlimeBodyMesh {
     public static void emitTarrRainbowStreaks(PoseStack.Pose pose, VertexConsumer vc, Frame f, float t) {
         float scrollU = (t * 0.045f) % 1.0f;
         float scrollV = (t * 0.020f) % 1.0f;
-        for (int q = 0; q < SHELL.quadCount(); q++) {
+        for (int q = 0; q < f.shell.quadCount(); q++) {
             for (int v = 0; v < 4; v++) {
-                int k = SHELL.quads[q * 4 + v], i = k * 3;
-                float x0 = SHELL.pos[i], y0 = SHELL.pos[i + 1], z0 = SHELL.pos[i + 2];
+                int k = f.shell.quads[q * 4 + v], i = k * 3;
+                float x0 = f.shell.pos[i], y0 = f.shell.pos[i + 1], z0 = f.shell.pos[i + 2];
                 // 避開嘴巴正中央，筆觸集中於上半身、額頭與側面輪廓
                 float mouthClear = 1f - (1f - smoothstep(3.6f, 5.2f, Math.abs(x0)))
                         * (1f - smoothstep(1.6f, 3.0f, Math.abs(y0 - 4.8f)))
@@ -1918,6 +1988,8 @@ public final class SlimeBodyMesh {
         private int[] gens = new int[512];
         private float[] vals = new float[512 * 6];
         private int gen = 1, size, subdiv = 4;
+        /** 上一幀的遠近選擇（切換時的遲滯用）：貼花切 2×2、臉的細節。 */
+        boolean wasFar, wasPlain;
         private final float[] b = new float[6], p = new float[9], r = new float[3], d = new float[9];
 
         /** 這一幀的外殼參數和體型；之前算過的點全部作廢。 */
@@ -1965,7 +2037,6 @@ public final class SlimeBodyMesh {
         // 臉轉到背面時看不到的部分不送：每 2 px 一個檢查點，用到才算
         private static final int FN = 7;                        // fx、fy 各 −6..6
         private final byte[] turned = new byte[FN * FN];        // 0 還沒算、1 看得到、2 背對鏡頭
-        private final org.joml.Matrix4f inv = new org.joml.Matrix4f();
         private final org.joml.Vector3f eye = new org.joml.Vector3f();
 
         /**
@@ -1974,16 +2045,29 @@ public final class SlimeBodyMesh {
          * @param pose 臉用的 pose，鏡頭在它的原點；臉大致朝著鏡頭時直接回傳原本的清單
          */
         public java.util.List<float[]> facing(java.util.List<float[]> quads, PoseStack.Pose pose, float lift) {
-            pose.pose().invert(inv);
-            inv.transformPosition(0f, 0f, 0f, eye);
-            float ey = eye.y - 6f, len = (float) Math.sqrt(eye.x * eye.x + ey * ey + eye.z * eye.z);
+            float len = eyeLocal(pose, eye);
             if (-eye.z > 0.55f * len) return quads;
             java.util.Arrays.fill(turned, (byte) 0);
-            // 離中心 6 px 的球面上方 lift 的點，視線要偏過 acos(−margin) 才被球擋住；再留一點給身體變形和走路晃動
-            float k = 6f / (6f + lift), margin = (float) Math.sqrt(1f - k * k) + 0.07f + 2.4f / Math.max(len - 6f, 1f);
+            float margin = hideMargin(len, lift);
             java.util.ArrayList<float[]> kept = new java.util.ArrayList<>(quads.size());
             for (float[] q : quads) if (!turnedAway(q, margin)) kept.add(q);
             return kept;
+        }
+
+        /** 鏡頭（pose 的原點）在身體座標裡的位置，回傳離身體中心多遠。 */
+        static float eyeLocal(PoseStack.Pose pose, org.joml.Vector3f eye) {
+            pose.pose().invert(new org.joml.Matrix4f()).transformPosition(0f, 0f, 0f, eye);
+            float ey = eye.y - 6f;
+            return (float) Math.sqrt(eye.x * eye.x + ey * ey + eye.z * eye.z);
+        }
+
+        /**
+         * 外殼的法線和「往鏡頭的方向」的內積小於 −這個值時，浮在上面 lift 像素的東西一定被身體擋住：離中心 6 px 的球面上方 lift 的點，
+         * 視線要偏過這麼多才被球擋住；再留一點給身體變形和走路晃動（2.4 px ＝ 0.15 格）。
+         */
+        static float hideMargin(float eyeDist, float lift) {
+            float k = 6f / (6f + lift);
+            return (float) Math.sqrt(1f - k * k) + 0.07f + 2.4f / Math.max(eyeDist - 6f, 1f);
         }
 
         private boolean turnedAway(float[] q, float margin) {
