@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,16 +12,20 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,7 +44,8 @@ import java.util.Map;
  * SR2's round button in the floor (objLabySwitchSimple) at 70 %: a low round platform of stone 4 blocks wide that you can walk
  * onto, with a stone bell in its middle. Using it sinks the disc on the bell's top for good, lights the ring round that disc, and
  * opens the copper gates near it ({@link LabyrinthCopperGateBlock#openNear}).
- * User 2026-12-23, of the switch below Tower A: 「塔Ａ下面用的應該是圓按鈕」.
+ * User 2026-12-23, of the switch below Tower A: 「塔Ａ下面用的應該是圓按鈕」. With {@link #RUNE} it is the one that opens the Waterworks'
+ * rune gate: dark steel for the copper, and a sign on its three plates that lights up when it is down. {@link RuneItem} places that one.
  *
  * <p>It has {@link #PARTS} cells: 4 x 4 on the floor, and over their middle the 2 x 2 that hold the bell's top. {@link #PART}
  * counts them along x, then z, then up, as they lie when it faces north; {@link #FACING} turns the whole of it clockwise.
@@ -52,6 +58,7 @@ public class LabyrinthFloorButtonBlock extends Block {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS - 1);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Press> PRESS = EnumProperty.create("press", Press.class);
+    public static final BooleanProperty RUNE = BooleanProperty.create("rune");
     /** How long the disc stands half way down, in ticks, and how far it sinks, in pixels. */
     public static final int SINK_TICKS = 2;
     public static final int SINK = 2;
@@ -72,12 +79,12 @@ public class LabyrinthFloorButtonBlock extends Block {
 
     public LabyrinthFloorButtonBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(PART, 0).setValue(FACING, Direction.NORTH).setValue(PRESS, Press.UP));
+        registerDefaultState(stateDefinition.any().setValue(PART, 0).setValue(FACING, Direction.NORTH).setValue(PRESS, Press.UP).setValue(RUNE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART, FACING, PRESS);
+        builder.add(PART, FACING, PRESS, RUNE);
     }
 
     // --- its cells
@@ -105,16 +112,16 @@ public class LabyrinthFloorButtonBlock extends Block {
     }
 
     /** All its cells, not pressed, from its low corner. */
-    public Map<BlockPos, BlockState> cells(BlockPos origin, Direction facing) {
+    public Map<BlockPos, BlockState> cells(BlockPos origin, Direction facing, boolean rune) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
-        for (int part = 0; part < PARTS; part++) out.put(origin.offset(offset(part, facing)), defaultBlockState().setValue(PART, part).setValue(FACING, facing));
+        for (int part = 0; part < PARTS; part++) out.put(origin.offset(offset(part, facing)), defaultBlockState().setValue(PART, part).setValue(FACING, facing).setValue(RUNE, rune));
         return out;
     }
 
     /** Those of its cells that are there, however far the button is pressed. */
     private List<BlockPos> standing(BlockGetter level, BlockState state, BlockPos pos) {
         List<BlockPos> out = new ArrayList<>();
-        cells(originOf(state, pos), state.getValue(FACING)).forEach((p, up) -> {
+        cells(originOf(state, pos), state.getValue(FACING), state.getValue(RUNE)).forEach((p, up) -> {
             BlockState found = level.getBlockState(p);
             if (found.is(this) && found.setValue(PRESS, Press.UP) == up) out.add(p);
         });
@@ -214,7 +221,7 @@ public class LabyrinthFloorButtonBlock extends Block {
     private Map<BlockPos, BlockState> planned(BlockPlaceContext ctx) {
         Direction look = ctx.getHorizontalDirection(), face = ctx.getClickedFace(), into = face.getAxis().isVertical() ? look : face;
         BlockPos a = ctx.getClickedPos().relative(into.getClockWise(), -1);
-        return cells(BlockPos.min(a, a.relative(into.getClockWise(), WIDE - 1).relative(into, WIDE - 1)), look.getOpposite());
+        return cells(BlockPos.min(a, a.relative(into.getClockWise(), WIDE - 1).relative(into, WIDE - 1)), look.getOpposite(), ctx.getItemInHand().getItem() instanceof RuneItem);
     }
 
     @Override
@@ -225,12 +232,28 @@ public class LabyrinthFloorButtonBlock extends Block {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        HandPlacement.placeRest(level, pos, cells(originOf(state, pos), state.getValue(FACING)));
+        HandPlacement.placeRest(level, pos, cells(originOf(state, pos), state.getValue(FACING), state.getValue(RUNE)));
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         HandPlacement.breakRest(level, pos, standing(level, state, pos));
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** Places the button with the sign. */
+    public static final class RuneItem extends BlockItem {
+        public RuneItem(Block block, Item.Properties properties) {
+            super(block, properties);
+        }
+
+        /** The block's own item stays the plain button. */
+        @Override
+        public void registerBlocks(Map<Block, Item> map, Item item) {}
+    }
+
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return state.getValue(RUNE) ? new ItemStack(McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get()) : super.getCloneItemStack(level, pos, state, includeData);
     }
 }

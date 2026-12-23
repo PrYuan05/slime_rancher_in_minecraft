@@ -250,14 +250,16 @@ def item(parts, size=15.5, turn=(30, 205, 0)):
 
 def placing(name):
     """What each part of LabyrinthFloorButtonBlock shows, for the four ways it can face: the middle four cells of its lower layer
-    (parts 5, 6, 9, 10) hold the whole step, so the twelve round them show nothing."""
+    (parts 5, 6, 9, 10) hold the whole step, so the twelve round them show nothing. With rune it is the one of steel, its sign lit when it is down."""
     at, out = f'mcslime:block/{name}/', []
     for turn, facing in enumerate(('north', 'east', 'south', 'west')):
         show = lambda part, model, **more: out.append({'when': {'facing': facing, 'part': str(part), **more},
                                                        'apply': {'model': at + model, **({'y': 90 * turn} if turn else {})}})
         for z, x in np.ndindex(2, 2):
-            show(5 + x + 4 * z, f'body_{x}{z}')
-            show(16 + x + 2 * z, f'body_{x}{z}_top')
+            for part, end in ((5 + x + 4 * z, ''), (16 + x + 2 * z, '_top')):
+                show(part, f'body_{x}{z}{end}', rune='false')
+                show(part, f'rune_{x}{z}{end}', rune='true', press='up|half')
+                show(part, f'rune_on_{x}{z}{end}', rune='true', press='down')
         for press in ('up', 'half', 'down'):
             show(16, f'cap_{press}', press=press)
     return {'multipart': out}
