@@ -1265,6 +1265,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
+        register(event, env, emptyStructure, "wild_hive_hangs_from_a_tree", FN_WILD_HIVE_HANGS_FROM_A_TREE.key());
     }
 
     /**
@@ -3659,4 +3660,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WILD_HIVE_HANGS_FROM_A_TREE =
+            TEST_FUNCTIONS.register("wild_hive_hangs_from_a_tree", () -> WildHiveGameTests::hangsFromATree);
 }
