@@ -402,43 +402,211 @@ final class SlimeBehaviourGameTests {
         helper.succeed();
     }
 
-    /** Nobody goes over the edge of an island: dashes stop, pounces across a drop are off, a roar only makes them jump. */
-    static void edges(GameTestHelper helper) { in(helper, 12, c -> edges(helper, c)); }
+    // ---- Each of these six failed before the behaviours were made safe, unless its comment says otherwise. They count every case and report them all.
 
-    private static void edges(GameTestHelper helper, BlockPos c) {
+    /** Lets it move by its own behaviours only (no wandering goals). */
+    private static void drive(GameTestHelper helper, BaseSlimeEntity s, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            s.tickCount++;
+            s.travel(Vec3.ZERO);
+            SlimeBehaviours.tick(s, helper.getLevel());
+        }
+    }
+
+    private static boolean fell(BaseSlimeEntity s, BlockPos c) { return s.getY() < c.getY() - 0.5D; }
+
+    /** A pen of 9 x 9 with stone walls two blocks high, like a basic corral. */
+    private static void pen(GameTestHelper helper, BlockPos c) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-5, 0, -5), c.offset(5, 1, 5))) {
+            if (Math.abs(p.getX() - c.getX()) == 5 || Math.abs(p.getZ() - c.getZ()) == 5) helper.getLevel().setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+    }
+
+    private static boolean escaped(BaseSlimeEntity s, BlockPos c) {
+        return Math.abs(s.getX() - c.getX() - 0.5D) > 5.0D || Math.abs(s.getZ() - c.getZ() - 0.5D) > 5.0D;
+    }
+
+    private static BaseSlimeEntity make(GameTestHelper helper, SlimeSpecies species, boolean large, BlockPos c, double dx, double dz) {
+        return large ? largo(helper, SlimeSpecies.PINK, species, c, dx, dz) : slime(helper, species, c, dx, dz);
+    }
+
+    private static void report(GameTestHelper helper, List<String> bad) {
+        if (bad.isEmpty()) helper.succeed();
+        else helper.fail(bad.size() + " bad: " + String.join("; ", bad));
+    }
+
+    /** No pounce ends beyond the edge of an island or over a two-block wall; on open ground Largos do reach their target. */
+    static void pounceSafe(GameTestHelper helper) { in(helper, 0, c -> pounceSafe(helper, c)); }
+
+    private static void pounceSafe(GameTestHelper helper, BlockPos c) {
         ServerLevel level = helper.getLevel();
-        BaseSlimeEntity cotton = slime(helper, SlimeSpecies.COTTON, c, 9, 0);
-        tick(cotton, 5);
-        for (int round = 0; round < 25; round++) {
-            cotton.setPos(c.getX() + 0.5D + R - 1 - round % 5, c.getY(), c.getZ() + 0.5D);
-            cotton.setDeltaMovement(Vec3.ZERO);
-            calm(cotton);
-            if (!startMove(cotton)) { helper.fail("the Cotton never got ready to dash"); return; }
-            for (int t = 0; cotton.behaviour.moving() && t < 100; t++) tick(cotton, 1);
-            for (int t = 0; !cotton.onGround() && t < 10; t++) cotton.travel(Vec3.ZERO);
-            if (cotton.getY() < c.getY() - 0.5D) { helper.fail("round " + round + ": it dashed off the edge, heading " + cotton.behaviour.heading()); return; }
+        List<String> bad = new ArrayList<>();
+        int ticks = SlimeBehaviours.WIND_UP + SlimeBehaviours.POUNCE_TICKS + 20;
+        for (int round = 0; round < 2; round++) {
+            if (round == 1) pen(helper, c);
+            for (SlimeSpecies species : List.of(SlimeSpecies.HUNTER, SlimeSpecies.RINGTAIL, SlimeSpecies.COTTON)) for (boolean large : new boolean[]{false, true}) {
+                String who = species + (large ? " Largo" : "");
+                for (double far = 3; far <= 6; far++) {
+                    double from = round == 1 ? 3.0D : R - 1.5D;
+                    BaseSlimeEntity s = make(helper, species, large, c, from, 0);
+                    BaseSlimeEntity prey = slime(helper, SlimeSpecies.PINK, c, from + far, 0);
+                    prey.setNoAi(true);
+                    prey.setNoGravity(true);   // hangs in the air past the edge, or waits outside the pen
+                    SlimeBehaviours.pounce(s, level, prey);
+                    drive(helper, s, ticks);
+                    if (round == 0 && fell(s, c)) bad.add(who + " leapt off the island at one " + far + " blocks away");
+                    if (round == 1 && escaped(s, c)) bad.add(who + " leapt out of the pen");
+                    s.discard();
+                    prey.discard();
+                }
+                if (round == 0) {
+                    BaseSlimeEntity s = make(helper, species, large, c, R - 4.5D, 0), prey = slime(helper, SlimeSpecies.PINK, c, R - 0.2D, 0);
+                    prey.setNoAi(true);
+                    SlimeBehaviours.pounce(s, level, prey);
+                    drive(helper, s, ticks);
+                    if (fell(s, c)) bad.add(who + " shot past one standing on the edge");
+                    s.discard();
+                    prey.discard();
+                    if (large) {
+                        s = make(helper, species, true, c, -4, 0);
+                        prey = slime(helper, SlimeSpecies.PINK, c, 0, 0);
+                        double nearest = 99;
+                        SlimeBehaviours.pounce(s, level, prey);
+                        for (int i = 0; i < ticks; i++) { drive(helper, s, 1); nearest = Math.min(nearest, flatDistance(s.position(), prey.position())); }
+                        if (nearest > 2.0D) bad.add(who + " only came within " + nearest + " on open ground");
+                        s.discard();
+                        prey.discard();
+                    }
+                }
+            }
         }
-        cotton.discard();
-        BaseSlimeEntity hunter = slime(helper, SlimeSpecies.HUNTER, c, 9, 0);
-        BaseSlimeEntity bait = slime(helper, SlimeSpecies.PINK, c, R + 3, 0);   // in the air, past the edge
-        bait.setNoGravity(true);
-        Vec3 at = hunter.position();
-        SlimeBehaviours.pounce(hunter, level, bait);
-        for (int i = 0; i < SlimeBehaviours.WIND_UP + 10; i++) {
-            hunter.tickCount++;
-            hunter.travel(Vec3.ZERO);
-            SlimeBehaviours.tick(hunter, level);
+        report(helper, bad);
+    }
+
+    /** A Saber's roar chases nobody off an island or out of a pen. */
+    static void roarSafe(GameTestHelper helper) { in(helper, 1, c -> roarSafe(helper, c)); }
+
+    private static void roarSafe(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        List<String> bad = new ArrayList<>();
+        for (int round = 0; round < 2; round++) {
+            if (round == 1) pen(helper, c);
+            for (boolean large : new boolean[]{false, true}) for (double in = 0; in <= 3; in += 0.5D) {
+                double at = (round == 1 ? 3.4D : R) - in;
+                BaseSlimeEntity saber = make(helper, SlimeSpecies.SABER, large, c, at - 3, 0);
+                BaseSlimeEntity s = make(helper, SlimeSpecies.TABBY, large, c, at, 0);
+                SlimeBehaviours.roar(saber, level);
+                if (s.getDeltaMovement().y < 0.2D) bad.add((large ? "Largo" : "Tabby") + " did not even jump");
+                drive(helper, s, 40);
+                if (round == 0 ? fell(s, c) : escaped(s, c)) bad.add((large ? "Largo " : "Tabby ") + in + (round == 0 ? " blocks from the edge was chased off the island" : " blocks from the wall got out of the pen"));
+                saber.discard();
+                s.discard();
+            }
         }
-        if (hunter.behaviour.moving() || flatDistance(at, hunter.position()) > 0.3D) { helper.fail("it should not pounce across a drop, it is at " + hunter.position().subtract(at)); return; }
-        BaseSlimeEntity saber = slime(helper, SlimeSpecies.SABER, c, R - 3, 3);
-        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, R - 0.5D, 3);
-        SlimeBehaviours.roar(saber, level);
-        if (pink.getDeltaMovement().horizontalDistance() > 0.05D || pink.getDeltaMovement().y < 0.2D) { helper.fail("at the edge a roar should only make it jump: " + pink.getDeltaMovement()); return; }
-        // the Vacpack takes a dazed slime along
-        SlimeBehaviours.daze(pink, 60);
-        pink.onVacuumPulled();
-        if (pink.behaviour.daze > 0) { helper.fail("the Vacpack should pull a dazed slime"); return; }
-        helper.succeed();
+        report(helper, bad);
+    }
+
+    /** Kicking off a two-block wall does not take a Saber over it. */
+    static void wallSafe(GameTestHelper helper) { in(helper, 2, c -> wallSafe(helper, c)); }
+
+    private static void wallSafe(GameTestHelper helper, BlockPos c) {
+        List<String> bad = new ArrayList<>();
+        pen(helper, c);
+        for (boolean large : new boolean[]{false, true}) for (double from = 0; from <= 3; from += 0.5D) {
+            BaseSlimeEntity saber = make(helper, SlimeSpecies.SABER, large, c, from, 0);
+            SRChickenEntity hen = put(helper, McSlimeEntities.HEN_HEN.get().create(helper.getLevel(), EntitySpawnReason.EVENT), c, 7, 0);
+            SlimeBehaviours.saberLeap(saber, hen);
+            double top = 0;
+            boolean out = false;
+            for (int i = 0; i < 60; i++) { drive(helper, saber, 1); top = Math.max(top, saber.getY() - c.getY()); out |= escaped(saber, c); }
+            if (out || top >= 1.95D) bad.add((large ? "Largo" : "Saber") + " from " + (5 - from) + " blocks: " + top + " high" + (out ? ", out of the pen" : ""));
+            saber.discard();
+            hen.discard();
+        }
+        report(helper, bad);
+    }
+
+    /** A dash ends before the edge of the island, wherever it starts, and inside a pen. */
+    static void dashSafe(GameTestHelper helper) { in(helper, 3, c -> dashSafe(helper, c)); }
+
+    private static void dashSafe(GameTestHelper helper, BlockPos c) {
+        List<String> bad = new ArrayList<>();
+        for (int round = 0; round < 2; round++) {
+            if (round == 1) pen(helper, c);
+            for (boolean large : new boolean[]{false, true}) {
+                int gone = 0, dashes = 0;
+                for (int k = 0; k < (round == 0 ? 60 : 20); k++) {
+                    double dx = round == 0 ? (k % 12) * 1.83D - 10 : k % 5 - 2, dz = round == 0 ? (k / 12) * 4.27D - 8.5D : k / 5 - 2;
+                    BaseSlimeEntity s = make(helper, SlimeSpecies.COTTON, large, c, dx, dz);
+                    s.behaviour.hurry();
+                    drive(helper, s, 2);
+                    if (s.behaviour.moving()) dashes++;
+                    drive(helper, s, SlimeBehaviours.WIND_UP + SlimeBehaviours.DASH_TICKS + 30);
+                    if (round == 0 ? fell(s, c) : escaped(s, c)) gone++;
+                    s.discard();
+                }
+                if (gone > 0) bad.add((large ? "Largo: " : "Cotton: ") + gone + " of " + dashes + " dashes ended " + (round == 0 ? "off the island" : "outside the pen"));
+                if (dashes < 10) bad.add((large ? "Largo" : "Cotton") + " hardly dashed: " + dashes);
+            }
+        }
+        report(helper, bad);
+    }
+
+    /** The Vacpack takes a dazed slime as fast as any other, and lifts a dazed Largo as well. */
+    static void vacDazed(GameTestHelper helper) { in(helper, 4, c -> vacDazed(helper, c)); }
+
+    private static void vacDazed(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        List<String> bad = new ArrayList<>();
+        for (boolean large : new boolean[]{false, true}) {
+            double[] took = new double[2];
+            for (int dazed = 0; dazed < 2; dazed++) {
+                BaseSlimeEntity s = make(helper, SlimeSpecies.TABBY, large, c, 5, 0);
+                calm(s);
+                Player player = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 0, 0);
+                player.setYRot(-90.0F);
+                player.setXRot(14.0F);
+                tick(s, 3);
+                s.setPos(c.getX() + 5.5D, c.getY(), c.getZ() + 0.5D);
+                s.setDeltaMovement(Vec3.ZERO);
+                if (dazed == 1) SlimeBehaviours.daze(s, 60);
+                int t = 0;
+                for (; t < 50 && s.isAlive() && (!large || flatDistance(s.position(), player.position()) > 3.2D); t++) {
+                    com.pryuan.mcslime.item.VacpackItem.vacuumPulse(level, player);
+                    tick(s, 1);
+                }
+                took[dazed] = t;
+                s.discard();
+                player.discard();
+            }
+            if (took[0] >= 50) bad.add((large ? "Largo" : "Tabby") + " is not even pulled when awake");
+            if (took[1] > took[0] + 3) bad.add((large ? "Largo" : "Tabby") + " took " + took[1] + " ticks dazed, " + took[0] + " awake");
+        }
+        report(helper, bad);
+    }
+
+    /** Flashes now and then do not keep a slime from getting hungry, so it makes as many plorts. */
+    static void hungerDazed(GameTestHelper helper) { in(helper, 5, c -> hungerDazed(helper, c)); }
+
+    private static void hungerDazed(GameTestHelper helper, BlockPos c) {
+        List<String> bad = new ArrayList<>();
+        for (boolean large : new boolean[]{false, true}) {
+            int[] hunger = new int[2];
+            for (int dazed = 0; dazed < 2; dazed++) {
+                BaseSlimeEntity s = make(helper, SlimeSpecies.TABBY, large, c, 0, 0);
+                calm(s);
+                for (int t = 0; t < 7250; t++) {
+                    if (dazed == 1 && t % 300 == 0) SlimeBehaviours.daze(s, SlimeBehaviours.FLASH_DAZE);
+                    if (t % 20 == 0) { s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D); s.setDeltaMovement(Vec3.ZERO); }
+                    tick(s, 1);
+                }
+                hunger[dazed] = s.getHunger();
+                s.discard();
+            }
+            if (hunger[0] < 30) bad.add("not hungry at all: " + hunger[0]);
+            if (hunger[1] < hunger[0]) bad.add((large ? "Largo" : "Tabby") + " got to hunger " + hunger[1] + " dazed, " + hunger[0] + " otherwise");
+        }
+        report(helper, bad);
     }
 
     /** Dervish: its whirlwind takes a Pink slime along, but no other Dervish. */
