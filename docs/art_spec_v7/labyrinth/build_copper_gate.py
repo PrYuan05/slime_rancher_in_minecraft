@@ -33,16 +33,23 @@ from sky_kit import El, STEP, T16, Thing, arc, flicker, rot, save  # noqa: E402
 W, H, R = 64, 64, 32                             # px; R: the arch's radius, its middle 32 px up
 
 
-def beam(p, q, flat, bevel, mat='copper', tag='', thin=0.0, ends=False):
+def beam(p, q, flat, bevel, mat='copper', tag='', thin=0.0):
     """A bar from p to q (x, y; in the middle of the gate's thickness) with bevelled edges: flat px wide sides, bevel px wide edges.
-    thin: how much further back its front and back lie, for every other one of a row of bars that reach into each other."""
+    thin: how much further back its front and back lie, for every other one of a row of bars that reach into each other. They are
+    wider then and the bevels end at them. The sides meet at their very edges: while the gate sinks, the game draws both sides of
+    every face, and through a slit, or behind an edge that ran on, one sees the bar's dark inside."""
     p, q = np.array(p, float), np.array(q, float)
     long, a = np.linalg.norm(q - p), math.degrees(math.atan2(-(q - p)[0], (q - p)[1]))
     c, m = np.array([*((p + q) / 2), 8.0]), rot(z=a)
-    r, end = flat / 2 + bevel / math.sqrt(2), ' up down' if ends else ''
-    d = (flat / 2 + r) / math.sqrt(2)
-    out = [El(c, (flat, long, 2 * (r - thin)), m, mat, 'south north' + end, tag=tag), El(c, (2 * r, long, flat), m, mat, 'east west', tag=tag)]
-    return out + [El(c, (bevel, long, 2 * d), m @ rot(y=t), mat, 'south north', tag=tag) for t in (45, -45)]
+    r = flat / 2 + bevel / math.sqrt(2)
+    d, less = (flat / 2 + r) / math.sqrt(2), thin * math.sqrt(2)
+    out = [El(c, (flat + 2 * thin, long, 2 * (r - thin)), m, mat, 'south north', tag=tag), El(c, (2 * r, long, flat), m, mat, 'east west', tag=tag)]
+    for t, side in ((45, 1), (-45, -1), (135, -1), (-135, 1)) if thin else ((45, 0), (-45, 0)):      # side: which way along it the bar's side lies
+        turn = m @ rot(y=t)
+        out.append(El(c + turn @ np.array([side * less / 2, 0, 0]), (bevel - less, long, 2 * d), turn, mat, 'south' if thin else 'south north', tag=tag))
+    for q in out:
+        q.true = True
+    return out
 
 
 def cloud(x, y, cell, seed):
@@ -72,9 +79,11 @@ def gate():
     e = []
     for sx in (-1, 1):
         x = mid + sx * (R - k)
-        leg = beam((x, 0), (x, spring + 6), 4, 4, tag='rim')   # up to where the first slanted bar covers its end
+        leg = beam((x, 0), (x, spring + R * T16 + 0.1), 4, 4, tag='rim')       # up to its corner with the first slanted bar, and a hair on
         for q in leg:
             q.seams = (True, False)
+        leg[0].faces.append('up')                              # seen by a hair: the slanted bar's front lies further back
+        leg[0].seams, leg[0].keep = (False, False), True
         e += leg
     for j in range(-3, 4):
         a = math.radians(22.5 * j)

@@ -112,6 +112,9 @@
   | 牆緣的磨損石邊 | `LabyrinthSkyEdgeBlock` | `build_sky_edge.py` |
   | 銅吊鍊、吊飾 5 種 | `LabyrinthLampChainBlock`、`LabyrinthPendantBlock` | `build_sky_pendants.py` |
 - 共用工具：`sky_kit.py`（零件、UV、寫檔）、`leaf_kit.py`（葉片）。貼圖上每一塊外圍都有 1 px 重複自己的邊；少了它，近看會混進隔壁那塊的顏色。
+- 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
+  - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
+- 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
 - 大小是 SR2 的 70%。燈的比例是 `build_sky_lamps.py` 的 `SCALE`；其他的尺寸直接寫在各自的產生器裡。要別的大小就改產生器再重跑，不要縮放模型檔。
 - 石頭和金屬的都打不壞（`vacpack_unmineable`）。藤不能爬，也不會自己長。
