@@ -1,11 +1,13 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.economy.PlortMarketSavedData;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -152,7 +154,8 @@ public class PlortIntakeBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            player.sendOverlayMessage(Component.literal("§e手持任意結晶右鍵即可售出（蹲下右鍵可整組售出）"));
+            player.sendOverlayMessage(Component.translatable("message.mcslime.plort_intake.hint",
+                    KeyHint.use(), KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.YELLOW));
         }
         return InteractionResult.SUCCESS;
     }
