@@ -1,0 +1,6 @@
+{
+ "variants": {
+  "half=top": {"type": "mcslime:position_tiled", "size": 8, "template": "mcslime:block/ctm/cube8pad", "maps": [{"side": "mcslime:block/labyrinth_sky_edge_ctm", "top": "mcslime:block/labyrinth_sky_smooth_ctm", "bottom": "mcslime:block/labyrinth_sky_smooth_ctm"}]},
+  "half=bottom": {"type": "mcslime:position_tiled", "size": 8, "template": "mcslime:block/ctm/cube8pad", "maps": [{"side": "mcslime:block/labyrinth_sky_edge_low_ctm", "top": "mcslime:block/labyrinth_sky_smooth_ctm", "bottom": "mcslime:block/labyrinth_sky_smooth_ctm"}]}
+ }
+}

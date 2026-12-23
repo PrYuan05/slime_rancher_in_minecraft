@@ -286,6 +286,13 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // arrival caves: the grey-purple SR2 soft rock and its light shade (L3 may swap in its own lilac cave rock)
         m.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK.get().defaultBlockState());
         m.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState());
+        // the Sky's soft rock stepped down its slopes' edges (2026-12-21)
+        m.put(Mat.ROCK_SLAB, McSlimeBlocks.SR2_SOFT_ROCK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        BlockState rstair = McSlimeBlocks.SR2_SOFT_ROCK_STAIRS.get().defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
+        m.put(Mat.ROCK_STAIR_N, rstair.setValue(StairBlock.FACING, Direction.NORTH));
+        m.put(Mat.ROCK_STAIR_E, rstair.setValue(StairBlock.FACING, Direction.EAST));
+        m.put(Mat.ROCK_STAIR_S, rstair.setValue(StairBlock.FACING, Direction.SOUTH));
+        m.put(Mat.ROCK_STAIR_W, rstair.setValue(StairBlock.FACING, Direction.WEST));
         m.put(Mat.GLOW_F, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true));
         m.put(Mat.GLOW_C, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true));
         // #93 round 8: dry coral on the Waterworks floors, the Terrarium's flowers and azalea bushes
@@ -327,6 +334,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         }
         m.put(Mat.KELP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, false));
         m.put(Mat.KELP_TIP, McSlimeBlocks.LABYRINTH_HANGING_KELP.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthHangingKelpBlock.TIP, true));
+        m.put(Mat.UNSEEN, Blocks.BARRIER.defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -953,6 +961,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             // fifth: drawn this far forward (blocks); sixth "lava": lava pours from its mouth (the Lava arrival cave's)
             if (d.length > 4 && !d[4].isEmpty()) statue.setShift(Float.parseFloat(d[4]));
             if (d.length > 5) statue.setPours("lava".equals(d[5]));
+            // seventh: degrees it leans forward
+            if (d.length > 6 && !d[6].isEmpty()) statue.setTilt(Float.parseFloat(d[6]));
         }
         else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
             // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set

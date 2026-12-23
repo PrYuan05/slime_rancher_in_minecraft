@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=east": {"model": "mcslime:block/labyrinth_sky_copper_band_round_corner"},
+  "facing=south": {"model": "mcslime:block/labyrinth_sky_copper_band_round_corner", "y": 90, "uvlock": true},
+  "facing=west": {"model": "mcslime:block/labyrinth_sky_copper_band_round_corner", "y": 180, "uvlock": true},
+  "facing=north": {"model": "mcslime:block/labyrinth_sky_copper_band_round_corner", "y": 270, "uvlock": true}
+ }
+}

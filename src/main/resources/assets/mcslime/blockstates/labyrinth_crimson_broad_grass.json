@@ -1,0 +1,5 @@
+{
+ "variants": {
+  "": [{"model": "mcslime:block/labyrinth_crimson_broad_grass_0"}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_0", "y": 90}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_0", "y": 180}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_0", "y": 270}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_1"}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_1", "y": 90}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_1", "y": 180}, {"model": "mcslime:block/labyrinth_crimson_broad_grass_1", "y": 270}]
+ }
+}

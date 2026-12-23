@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_violet_boulder_tall", "particle": "mcslime:block/labyrinth_violet_boulder_tall"},
+ "elements": [
+  {"from": [-0.879, -15.853, 15.637], "to": [30.121, 28.147, 15.637], "rotation": {"origin": [14.621, 6.147, 15.637], "x": -10.715, "y": 90, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [0, 0, 3.875, 5.5], "texture": "#0"}}}
+ ]
+}

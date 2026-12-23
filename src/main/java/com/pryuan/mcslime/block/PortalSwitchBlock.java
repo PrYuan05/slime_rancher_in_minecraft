@@ -130,10 +130,15 @@ public class PortalSwitchBlock extends Block implements EntityBlock {
 
     /** Switches it on: the lit state, and SR2's switch sound. Returns false when it was on already. */
     public static boolean activate(ServerLevel level, BlockPos pos) {
+        return activate(level, pos, McSlimeSounds.PORTAL_SWITCH_ACTIVATE.get());
+    }
+
+    /** The same with another sound: a plain Labyrinth switch, which opens gates, has its own. */
+    public static boolean activate(ServerLevel level, BlockPos pos, net.minecraft.sounds.SoundEvent sound) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PortalSwitchBlock) || state.getValue(ACTIVE)) return false;
         level.setBlock(pos, state.setValue(ACTIVE, true), Block.UPDATE_ALL);
-        level.playSound(null, pos.above(), McSlimeSounds.PORTAL_SWITCH_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos.above(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
         return true;
     }
 }

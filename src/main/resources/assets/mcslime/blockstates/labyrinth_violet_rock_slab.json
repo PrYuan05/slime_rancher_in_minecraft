@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "type=bottom": {"model": "mcslime:block/labyrinth_violet_rock_slab"},
+  "type=double": {"model": "mcslime:block/labyrinth_violet_rock"},
+  "type=top": {"model": "mcslime:block/labyrinth_violet_rock_slab_top"}
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "variants": {
+  "": [{"model": "mcslime:block/labyrinth_bell_flower"}, {"model": "mcslime:block/labyrinth_bell_flower", "y": 90}, {"model": "mcslime:block/labyrinth_bell_flower", "y": 180}, {"model": "mcslime:block/labyrinth_bell_flower", "y": 270}]
+ }
+}

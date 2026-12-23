@@ -1,0 +1,58 @@
+{
+ "variants": {
+  "cell=0,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c0"
+  },
+  "cell=0,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c0_patina"
+  },
+  "cell=1,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c1"
+  },
+  "cell=1,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c1_patina"
+  },
+  "cell=2,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c2"
+  },
+  "cell=2,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c2_patina"
+  },
+  "cell=3,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c3"
+  },
+  "cell=3,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c3_patina"
+  },
+  "cell=4,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c4"
+  },
+  "cell=4,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c4_patina"
+  },
+  "cell=5,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c5"
+  },
+  "cell=5,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c5_patina"
+  },
+  "cell=6,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c6"
+  },
+  "cell=6,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c6_patina"
+  },
+  "cell=7,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c7"
+  },
+  "cell=7,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c7_patina"
+  },
+  "cell=8,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser_small/c8"
+  },
+  "cell=8,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser_small/c8_patina"
+  }
+ }
+}
