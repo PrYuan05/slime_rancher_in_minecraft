@@ -264,7 +264,7 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                         }
                     } else if (st.getBlock() instanceof FruitingLeavesBlock leaves) {
                         int age = st.getValue(FruitingLeavesBlock.AGE);
-                        if (age < FruitingLeavesBlock.MAX_AGE && level.getRandom().nextFloat() < 0.20F * tier.getEfficiencyMultiplier()) {
+                        if (age < FruitingLeavesBlock.MAX_AGE && leaves.canCarryFruit(level, p) && level.getRandom().nextFloat() < 0.20F * tier.getEfficiencyMultiplier()) {
                             level.setBlock(p, st.setValue(FruitingLeavesBlock.AGE, age + 1), 2);
                         } else if (age >= FruitingLeavesBlock.MAX_AGE && tier == RanchZoneTier.TIER_3 && level.getRandom().nextFloat() < 0.35F) {
                             ItemEntity drop = new ItemEntity(level, p.getX() + 0.5, p.getY() - 0.2, p.getZ() + 0.5, new ItemStack(leaves.getFruitItem()));
