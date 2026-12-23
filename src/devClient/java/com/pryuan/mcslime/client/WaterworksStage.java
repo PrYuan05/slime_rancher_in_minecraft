@@ -94,7 +94,7 @@ final class WaterworksStage {
     private static int gone;
 
     private static final List<Device> DEVICES = List.of(
-            wall("wall_1", new Shot("wall_1", -258.2, 78.7, 228.5, -264, 78.5, 228.5, false), new BlockPos(-264, 77, 227), 9),
+            wall("wall_1", new Shot("wall_1", -258.2, 78.7, 228.5, -264, 78.5, 228.5, false), new BlockPos(-265, 77, 227), 18),
             wall("wall_2", new Shot("wall_2", -179, 60.7, 228, -188, 61.8, 228, false), new BlockPos(-188, 59, 225), 36),
             new Device(new Shot("gate", -261.2, 78.7, 228.6, -250, 79.8, 228, false), lv -> LabyrinthCopperGateBlock.open(lv, world(-256, 77, 229)), lv -> {
                 BlockState s = lv.getBlockState(world(-256, 77, 229));

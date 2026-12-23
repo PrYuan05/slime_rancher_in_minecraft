@@ -128,6 +128,13 @@ final class WaterworksGameTests {
             int wide = switch (block.group(1)) { case "mcslime:labyrinth_geyser" -> 2; case "mcslime:labyrinth_geyser_small" -> 1; default -> 0; };
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-wide, 0, -wide), at.offset(wide, 0, wide)))
                 if (cells.containsKey(p)) wrong.add(kind + ": " + cells.get(p) + " is in its way at " + p.toShortString());
+            if (!m.has("cells_mod")) continue;
+            Set<BlockPos> all = new HashSet<>();
+            for (JsonElement c : m.getAsJsonArray("cells_mod")) all.add(cell(c.getAsJsonArray()).subtract(origin));
+            for (BlockPos p : all) if (cells.containsKey(p)) wrong.add(kind + ": " + cells.get(p) + " is in its way at " + p.toShortString());
+            if (!all.contains(at)) wrong.add(kind + ": its place is none of its cells");
+            // LabyrinthLayoutTest's rule for a wall on the map
+            if (block.group(1).equals("mcslime:unstable_wall") && (all.size() < 13 || all.size() > 64)) wrong.add(kind + " has " + all.size() + " cells, 13 to 64 are allowed");
         }
         JsonArray falls = list.has("falls") ? list.getAsJsonArray("falls") : new JsonArray(), pools = list.getAsJsonArray("pools");
         if (mechs.size() != b.mechs || placed != b.placed || falls.size() != b.falls || pools.size() != b.pools)
