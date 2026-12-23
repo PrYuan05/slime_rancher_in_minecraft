@@ -2,7 +2,8 @@ package com.pryuan.mcslime.client;
 
 /** Where the message card goes and which text colours it uses: plain numbers, in GUI pixels. */
 final class MessagePopupLayout {
-    static final int LINE = 10, PAD = 8, BADGE = 20;
+    /** The height of a line, and that of every line of a message with key pictures in it. */
+    static final int LINE = 10, KEY_LINE = 15, PAD = 8, BADGE = 20;
     static final int TOP = 6, GAP = 5, SLIDE_TICKS = 8;
     static final int CARD = 0xF6EBCB;
 
@@ -27,20 +28,20 @@ final class MessagePopupLayout {
         return guiWidth - 2 * EDGE - 2 * PAD - BADGE;
     }
 
-    static int height(int lines) {
-        return Math.max(24, lines * LINE + 10);
+    static int height(int lines, boolean keys) {
+        return Math.max(24, keys ? lines * KEY_LINE + 8 : lines * LINE + 10);
     }
 
-    static boolean tooTall(int lines, int guiHeight) {
-        return TOP + height(lines) > guiHeight / 2 - CROSSHAIR;
+    static boolean tooTall(int lines, boolean keys, int guiHeight) {
+        return TOP + height(lines, keys) > guiHeight / 2 - CROSSHAIR;
     }
 
     /**
      * The card at rest. under = the lowest edge of what is already at the top middle (weather card, target card, boss
      * bars), 0 when nothing is. It never reaches the crosshair, even if it then has to cover one of those.
      */
-    static Box place(int guiWidth, int guiHeight, int textWidth, int lines, int under) {
-        int w = textWidth + 2 * PAD + BADGE, h = height(lines);
+    static Box place(int guiWidth, int guiHeight, int textWidth, int lines, boolean keys, int under) {
+        int w = textWidth + 2 * PAD + BADGE, h = height(lines, keys);
         int y0 = under > 0 ? Math.max(TOP, under + GAP) : TOP;
         int x0 = (guiWidth - w) / 2;
         if (x0 + w > guiWidth - CORNER_W) y0 = Math.max(y0, CORNER_Y1);   // so wide that it would reach the clock: below it

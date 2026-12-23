@@ -2,10 +2,12 @@ package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.economy.PlortMarketCalculator;
 import com.pryuan.mcslime.economy.PlortMarketSavedData;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -127,9 +129,9 @@ public class PlortPriceSignBlock extends Block implements EntityBlock {
                     best = sp;
                 }
             }
-            player.sendOverlayMessage(Component.literal(
-                    "§6今日最高價結晶：§f" + best.getId().toUpperCase() + " §a" + bestPrice
-                            + " 綠寶石 §7（手持結晶右鍵可查詢指定行情）"));
+            player.sendOverlayMessage(Component.translatable("message.mcslime.plort_price_sign.best",
+                    Component.literal(best.getId().toUpperCase()).withStyle(ChatFormatting.WHITE),
+                    Component.literal(String.valueOf(bestPrice)).withStyle(ChatFormatting.GREEN), KeyHint.use()).withStyle(ChatFormatting.GRAY));
         }
         return InteractionResult.SUCCESS;
     }
