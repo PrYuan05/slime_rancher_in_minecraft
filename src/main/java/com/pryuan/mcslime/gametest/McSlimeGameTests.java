@@ -162,6 +162,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_MAP_PROGRESS =
             TEST_FUNCTIONS.register("labyrinth_map_progress", () -> LabyrinthMapGameTests::newMapShowsOldProgress);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_BUILDINGS =
+            TEST_FUNCTIONS.register("waterworks_buildings", () -> WaterworksGameTests::buildingsReadBack);
+
     /**
      * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
      * broken pillars must leave no stone hanging (every block reaches the ground through face-touching blocks), and
@@ -1137,6 +1140,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "upgrade_blueprint_tiers", FN_UPGRADE_BLUEPRINTS.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
         register(event, env, emptyStructure, "labyrinth_map_progress", FN_LABYRINTH_MAP_PROGRESS.key());
+        register(event, env, emptyStructure, "waterworks_buildings", FN_WATERWORKS_BUILDINGS.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());

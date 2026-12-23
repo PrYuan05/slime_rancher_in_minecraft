@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || WaterworksStage.STAGE.equals(CAPTURE_STAGE) /* the three Waterworks buildings together */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -190,6 +191,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || WaterworksStage.STAGE.equals(CAPTURE_STAGE) /* the three Waterworks buildings together */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -651,6 +653,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
         } else if (SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE)) {
             SkySaveCheckStage.tick(mc, server, t);   // an old save opened with a new labyrinth map (MCSLIME_CAPTURE_STAGE=sky_save_check)
+        } else if (WaterworksStage.STAGE.equals(CAPTURE_STAGE)) {
+            WaterworksStage.tick(mc, server, t);   // the three Waterworks buildings: pictures, mechanisms, walks (MCSLIME_CAPTURE_STAGE=waterworks_70)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
