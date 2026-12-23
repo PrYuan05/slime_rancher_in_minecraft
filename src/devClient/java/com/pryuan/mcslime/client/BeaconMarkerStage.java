@@ -33,7 +33,7 @@ import java.util.List;
 final class BeaconMarkerStage {
     private BeaconMarkerStage() {}
 
-    private static final int START = 100, STEP = 60, GRAB = 45;
+    private static final int START = 200, STEP = 60, GRAB = 45;
     /** The nearest beacon from here is the hub's, at (8, 72, 8), to the north; the angles of the shots are from there. */
     private static final BlockPos FLOOR = new BlockPos(8, 95, 98);
     private static final Vec3 BEACON = new Vec3(8.5, 74.0, 8.5);
@@ -72,8 +72,8 @@ final class BeaconMarkerStage {
         // one picture per tick while the message comes and the marker goes, and while it comes back
         if (sinceShown >= 0) {
             McSlimeMod.LOGGER.info("[BeaconMarker] {} tick {}: {}, {}", current.name, sinceShown, ExplorationHudOverlay.state(), MessagePopup.state());
-            grab(mc, String.format("beacon_marker_%s_tick%02d.png", current.name, sinceShown));
-            sinceShown = -1;
+            grab(mc, String.format("beacon_marker_%s_tick%02d_%03d.png", current.name, sinceShown, frame));
+            if (current.with == With.APPROACH) sinceShown = -1;
         }
     }
 
@@ -106,6 +106,7 @@ final class BeaconMarkerStage {
         if (t == 5) {
             NeoForge.EVENT_BUS.addListener(BeaconMarkerStage::onFrame);
             mc.getWindow().setWindowed(1920, 1080);
+            mc.options.renderDistance().set(10);   // enough frames a second for the fades
             onServer(server, () -> build(server));
         }
         if (t < START) return;
@@ -194,7 +195,6 @@ final class BeaconMarkerStage {
         ServerLevel level = server.overworld();
         command(server, "time set 6000");
         command(server, "weather clear");
-        command(server, "forceload add -40 -1740 40 -1630");   // made while the other pictures are taken
         // a walkway to the north, the place where the message card's pictures were taken, and a cleared path to the beacon
         for (BlockPos pos : BlockPos.betweenClosed(FLOOR.offset(-2, 0, 1), FLOOR.offset(5, 0, -20))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, 170, -4), new BlockPos(4, 170, 5))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());

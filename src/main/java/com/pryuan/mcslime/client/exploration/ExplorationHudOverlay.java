@@ -33,6 +33,7 @@ public final class ExplorationHudOverlay {
     private static String label = "";
     private static int labelWidth;
     private static int side;
+    private static boolean below;
     private static float fade, freeTicks;
     private static float alpha, atX, atY;
 
@@ -61,16 +62,18 @@ public final class ExplorationHudOverlay {
         boolean barsRight = McSlimeClientConfig.VAC_HUD_SIDE.get() == McSlimeClientConfig.Side.RIGHT;
         BeaconMarkerLayout.Frame frame = BeaconMarkerLayout.frame(w, h, labelWidth, barsRight);
         BeaconMarkerLayout.Spot spot = BeaconMarkerLayout.place(-d.dot(camera.leftVector()), d.dot(camera.upVector()), d.dot(camera.forwardVector()),
-                camera.getFov(), w, h, frame, side);
-        if (side != 0 && spot.side() != side && spot.ax() != 0) fade = 0.0F;   // it changes edges behind the player: gone here, in again there
+                camera.getFov(), w, h, frame, side, below);
+        // it changes edges behind the player, or goes to the other side of the crosshair: gone here, in again there
+        if (side != 0 && (spot.side() != side && spot.ax() != 0 || spot.below() != below && Math.abs(spot.y() - atY) > 12.0F)) fade = 0.0F;
         side = spot.side();
+        below = spot.below();
 
         BeaconMarkerLayout.Box box = BeaconMarkerLayout.box(spot, labelWidth);
         float passed = delta.getGameTimeDeltaTicks();
         boolean covered = MessagePopup.coversTop(w, box.x0(), box.y0(), box.x1(), box.y1());
         freeTicks = covered ? 0.0F : Math.min(100.0F, freeTicks + passed);
         fade = BeaconMarkerLayout.fade(fade, covered, freeTicks, passed);
-        alpha = fade * BeaconMarkerLayout.near(to.length()) * BeaconMarkerLayout.awayFromCrosshair(box, w, h);
+        alpha = fade * BeaconMarkerLayout.near(to.length());
         atX = spot.x();
         atY = spot.y();
         if (alpha < 0.03F) return;

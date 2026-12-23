@@ -11,7 +11,8 @@ final class BeaconMarkerLayout {
     private static final int TOP = 46, BOTTOM = 78;
     /** StatBarsHud's bars when they are set to the right side. */
     private static final int BARS_W = 98;
-    private static final int CROSSHAIR = 8;
+    /** The marker keeps this far from the middle of the screen; beside that it comes down to its own height over SLOPE pixels. */
+    private static final int CROSSHAIR = 14, SLOPE = 50;
     private static final double NEAR_GONE = 6, NEAR_FULL = 14;
     private static final double BEHIND = Math.toRadians(170);
     static final float FADE_OUT_TICKS = 4, FADE_IN_TICKS = 6, WAIT_TICKS = 4;
@@ -21,8 +22,11 @@ final class BeaconMarkerLayout {
     /** Where the marker's middle may be. */
     record Frame(float x0, float y0, float x1, float y1) {}
 
-    /** The marker's middle; ax, ay = the edge it is held at (-1 left/top, 1 right/bottom, 0 none); side = where the beacon is, left or right. */
-    record Spot(float x, float y, int ax, int ay, int side) {
+    /**
+     * The marker's middle; ax, ay = the edge it is held at (-1 left/top, 1 right/bottom, 0 none); side = where the beacon is,
+     * left or right; below = it is under the crosshair's height, not held above it.
+     */
+    record Spot(float x, float y, int ax, int ay, int side, boolean below) {
         boolean held() {
             return ax != 0 || ay != 0;
         }
@@ -48,8 +52,9 @@ final class BeaconMarkerLayout {
      * right, up, forward = the beacon as the camera sees it. Inside the picture this is the usual perspective. A beacon
      * further to the side is turned about the camera's up axis until it is at the frame's edge: at the edge both give the
      * same place, so the marker slides there without a jump, and one behind the camera stays on the side to turn to.
+     * It never covers the crosshair: a beacon on or just under it has its marker above it, one further down below it.
      */
-    static Spot place(double right, double up, double forward, double fovDegrees, int guiWidth, int guiHeight, Frame f, int lastSide) {
+    static Spot place(double right, double up, double forward, double fovDegrees, int guiWidth, int guiHeight, Frame f, int lastSide, boolean lastBelow) {
         double focal = guiHeight / 2.0 / Math.tan(Math.toRadians(Math.clamp(fovDegrees, 1.0, 170.0)) / 2);
         double level = Math.max(1.0E-4, Math.hypot(right, forward));
         double angle = Math.atan2(right, forward);
@@ -63,15 +68,15 @@ final class BeaconMarkerLayout {
         double a = Math.clamp(angle, left, rightmost);
         double x = guiWidth / 2.0 + focal * Math.tan(a);
         double y = guiHeight / 2.0 - focal * up / (level * Math.cos(a)) - LIFT;
-        return new Spot((float) x, (float) Math.clamp(y, f.y0, f.y1),
-                angle < left ? -1 : angle > rightmost ? 1 : 0, y < f.y0 ? -1 : y > f.y1 ? 1 : 0, side);
-    }
-
-    /** 0 on the crosshair, 1 a little away from it. */
-    static float awayFromCrosshair(Box b, int guiWidth, int guiHeight) {
-        float cx = guiWidth / 2.0F, cy = guiHeight / 2.0F;
-        float dx = Math.max(b.x0 - (cx + CROSSHAIR), cx - CROSSHAIR - b.x1), dy = Math.max(b.y0 - (cy + CROSSHAIR), cy - CROSSHAIR - b.y1);
-        return Math.clamp(Math.max(dx, dy) / 6.0F, 0.0F, 1.0F);
+        double lowest = guiHeight / 2.0 - CROSSHAIR - TIP - BOB, highest = guiHeight / 2.0 + CROSSHAIR + LABEL_TOP + BOB;
+        boolean below = highest <= f.y1 && y >= highest + (lastBelow ? 0 : 8);
+        double bottom = f.y1;
+        if (!below) {
+            double beside = Math.clamp((Math.abs(x - guiWidth / 2.0) - f.x0 - CROSSHAIR) / SLOPE, 0.0, 1.0);
+            bottom = Math.max(f.y0, lowest + (f.y1 - lowest) * beside);
+        }
+        return new Spot((float) x, (float) Math.clamp(y, f.y0, bottom),
+                angle < left ? -1 : angle > rightmost ? 1 : 0, y < f.y0 ? -1 : y > f.y1 ? 1 : 0, side, below);
     }
 
     /** Close to the beacon it goes, so as not to cover it. */

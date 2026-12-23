@@ -26,7 +26,7 @@ class BeaconMarkerLayoutTest {
     }
 
     private static Spot place(int[] s, double fov, Vector3d v, Frame f, int side) {
-        return BeaconMarkerLayout.place(v.x, v.y, v.z, fov, s[0], s[1], f, side);
+        return BeaconMarkerLayout.place(v.x, v.y, v.z, fov, s[0], s[1], f, side, false);
     }
 
     @Test
@@ -39,7 +39,12 @@ class BeaconMarkerLayoutTest {
             Vector3f clip = new Matrix4f().setPerspective((float) Math.toRadians(fov), (float) s[0] / s[1], 0.05F, 1000)
                     .transformProject(new Vector3f((float) v.x, (float) v.y, (float) -v.z));
             assertEquals((clip.x + 1) / 2 * s[0], p.x(), 0.05);
-            assertEquals((1 - clip.y) / 2 * s[1] - BeaconMarkerLayout.LIFT, p.y(), 0.05);
+            double y = (1 - clip.y) / 2 * s[1] - BeaconMarkerLayout.LIFT;
+            if (p.y() < y - 0.05) {   // only ever moved up, and only near the crosshair
+                assertTrue(Math.abs(p.x() - s[0] / 2F) < 110 && y > s[1] / 2F - 33, p + " instead of " + y);
+                continue;
+            }
+            assertEquals(y, p.y(), 0.05);
             checked++;
         }
         assertTrue(checked > 300, "only " + checked + " places in the picture");
@@ -62,7 +67,7 @@ class BeaconMarkerLayoutTest {
             assertEquals(-1, above.ay());
             assertEquals(f.y0(), above.y(), 0.01);
             assertEquals(1, below.ay());
-            assertEquals(f.y1(), below.y(), 0.01);
+            if (s[1] >= 270) assertEquals(f.y1(), below.y(), 0.01);   // a lower screen has no room for it under the crosshair
             for (int sx : new int[]{-1, 1}) for (int sy : new int[]{-1, 1}) {
                 Spot corner = place(s, fov, seen(sx * 80, sy * 200, 5, 0, 0), f, 0);
                 assertEquals(-sx, corner.ax());
@@ -93,16 +98,21 @@ class BeaconMarkerLayoutTest {
             Frame f = BeaconMarkerLayout.frame(s[0], s[1], LABEL, bars);
             for (int height : new int[]{-30, 0, 30}) {
                 Spot last = null;
-                int side = 0;
+                int side = 0, changes = 0;
+                boolean under = false;
                 for (double yaw = -168; yaw <= 168; yaw += 0.05) {
-                    Spot p = place(s, fov, seen(0, height, 80, yaw, pitch), f, side);
+                    Vector3d v = seen(0, height, 80, yaw, pitch);
+                    Spot p = BeaconMarkerLayout.place(v.x, v.y, v.z, fov, s[0], s[1], f, side, under);
                     side = p.side();
-                    if (last != null) {
+                    if (last != null && p.below() != under) changes++;   // the marker fades there
+                    else if (last != null) {
                         double step = Math.hypot(p.x() - last.x(), p.y() - last.y());
                         assertTrue(step < s[1] * 0.012, "jumps " + step + " at yaw " + yaw + ", pitch " + pitch + ", fov " + fov + " on " + s[0] + "x" + s[1]);
                     }
+                    under = p.below();
                     last = p;
                 }
+                assertTrue(changes <= 4, changes + " changes of place in one turn");
             }
         }
     }
@@ -120,17 +130,29 @@ class BeaconMarkerLayoutTest {
                 assertTrue(b.y0() >= 44, "on the purse, the clock or a short message: " + at);
                 assertTrue(b.y1() <= s[1] - 76, "on the Vacpack's cards, its label or the bars: " + at);
                 if (bars) assertFalse(b.meets(s[0] - 98, s[1] / 2F - 22, s[0], s[1]), "on the bars at the right: " + at);
-                if (b.meets(s[0] / 2F - 7, s[1] / 2F - 7, s[0] / 2F + 7, s[1] / 2F + 7)) assertEquals(0, BeaconMarkerLayout.awayFromCrosshair(b, s[0], s[1]), at);
+                assertFalse(b.meets(s[0] / 2F - 8, s[1] / 2F - 8, s[0] / 2F + 8, s[1] / 2F + 8), "on the crosshair: " + at);
             }
         }
     }
 
     @Test
-    void lookingStraightAtTheBeaconShowsItAboveTheCrosshair() {
-        for (int[] s : SCREENS) {
-            Spot p = place(s, 70, seen(0, 0, 80, 0, 0), BeaconMarkerLayout.frame(s[0], s[1], LABEL, false), 0);
-            assertFalse(p.held());
-            assertEquals(1.0F, BeaconMarkerLayout.awayFromCrosshair(BeaconMarkerLayout.box(p, LABEL), s[0], s[1]), "hidden while the player walks towards it");
+    void walkingTowardsTheBeaconItIsAlwaysThere() {
+        for (int[] s : SCREENS) for (double fov : new double[]{48, 70, 110}) for (int height : new int[]{-21, 0, 10}) {
+            Frame f = BeaconMarkerLayout.frame(s[0], s[1], LABEL, false);
+            boolean under = false;
+            int changes = 0;
+            Spot last = null;
+            for (double pitch = -45; pitch <= 45; pitch += 0.05) {   // looking from the sky to the ground, straight at the beacon's side
+                Vector3d v = seen(0, height, 80, 0, pitch);
+                Spot p = BeaconMarkerLayout.place(v.x, v.y, v.z, fov, s[0], s[1], f, 1, under);
+                Box b = BeaconMarkerLayout.box(p, LABEL);
+                assertFalse(b.meets(s[0] / 2F - 8, s[1] / 2F - 8, s[0] / 2F + 8, s[1] / 2F + 8), "on the crosshair: " + b);
+                if (last != null && p.below() != under) changes++;
+                else if (last != null) assertTrue(Math.abs(p.y() - last.y()) < s[1] * 0.012, "jumps at pitch " + pitch);
+                under = p.below();
+                last = p;
+            }
+            assertTrue(changes <= 1, "changes sides " + changes + " times");
         }
     }
 
