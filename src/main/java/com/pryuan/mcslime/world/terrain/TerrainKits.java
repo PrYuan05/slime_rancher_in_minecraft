@@ -1090,20 +1090,21 @@ public final class TerrainKits {
                 skinCave(s, gx - 11, gx + 11, gz - 11, gz + 21, gy - 1, gy + 13, in, this::sr2Cave);
                 lightCave(s, gx - 8, gx + 8, gz - 8, gz + 8, gy + 1, gy + 11, (x, y, z) -> in.at(x, y, z) && Math.hypot(x + 0.5 - gx, z + 0.5 - gz) > 2.5, 5);
             }
-            // fruit trees in groves (not evenly scattered), never on the routes or the plateau
+            // fruit trees in groves (not evenly scattered), never on the routes or the plateau; 5-6 high, like the
+            // planted ones (SR2's wild ones stand 2-6 high; the Cuberry used to grow to 13)
             trees(s, 12, 21, 0.6, Mat.GRASS, (sc, r, x, y, z) -> {
                 if (n2.fbm(x + 404, z - 77, 110, 2) < 0.12 || routeDist(x, z) < ROUTE_HALF_WIDTH + 3 || plateauDist(x, z) < PLATEAU_BLEND) return;
                 if (r.nextDouble() < 0.6) {
-                    int th = 3 + r.nextInt(3);
+                    int th = 3;
                     trunk(sc, x, y, z, th, Mat.CUBERRY_LOG);
-                    double ry = range(r, 4.5, 6.5);
-                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.6, z, range(r, 2.3, 3.0), ry, range(r, 2.3, 3.0), 2, 1.7, 0, 0),
+                    double ry = range(r, 1.7, 2.1);   // a boxy crown, wider than high
+                    sc.stamp(Shape.superquadric(x, y + th + 0.8, z, range(r, 2.1, 2.6), ry, range(r, 2.1, 2.6), 3.5, 3, 0, 0),
                             Mat.CUBERRY_LEAVES, false);
                 } else {
-                    int th = 3 + r.nextInt(2);
+                    int th = 3;
                     trunk(sc, x, y, z, th, Mat.POGO_LOG);
-                    double rad = range(r, 2.6, 3.4);
-                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.POGO_LEAVES, false);
+                    double rad = range(r, 2.0, 2.5);
+                    sc.stamp(Shape.wobble(Shape.ellipsoid(x, y + th + 0.7, z, rad, rad * 0.85, rad), n2, 4, 0.3), Mat.POGO_LEAVES, false);
                 }
             });
             // boulders: a cypress (or a pink bonsai on the highland) on the crown, flower and shrub clusters at the foot
@@ -1112,7 +1113,7 @@ public final class TerrainKits {
                 double crown = r.nextDouble(), kind = r.nextDouble();
                 int h = 10 + r.nextInt(5);   // slender skyline cypress, 10-14 tall
                 // The crown tree is drawn by every window it can reach, not only the one holding its trunk (a bonsai's
-                // pads spread ~15 blocks: drawn by the trunk's chunk alone, its crown was cut off at chunk borders and
+                // pads spread ~7 blocks: drawn by the trunk's chunk alone, its crown was cut off at chunk borders and
                 // hung in broken pieces). Every window must draw the same tree: it reads the raw terrain under the
                 // trunk (as all windows see it) and has its own random stream, split off whether or not it is drawn.
                 SplittableRandom tr = r.split();
@@ -1121,7 +1122,7 @@ public final class TerrainKits {
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
                     if (su.y() > 0 && su.mat() == Mat.GRASS && !su.wet()) {
-                        // a bonsai's crown spreads ~15 blocks: next to a ruin (which clears the trees round it) it would be
+                        // a bonsai's crown spreads ~7 blocks: next to a ruin (which clears the trees round it) it would be
                         // cut and left hanging, so a slim cypress grows there instead
                         if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35 && !nearRuinSite(ix, iz, BONSAI_RUIN_GAP)) bonsai(s, tr, ix, su.y() + 1, iz);
                         else cypress(s, ix, su.y() + 1, iz, main ? h : h - 2);
@@ -1245,19 +1246,24 @@ public final class TerrainKits {
             }
         }
 
+        /**
+         * A pink bonsai, 7-10 high and 10-14 wide, small and large ones mixed (SR2's in the Rainbow Fields: 3-10 high, up
+         * to 14 wide; ours used to be 14 x 20).
+         */
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
-            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.RF_BONSAI_LOG);
-            int pads = 4 + r.nextInt(2);
+            double k0 = range(r, 0.75, 1);
+            double[] tip = curvedTrunk(s, r, x, y, z, 7.4 * k0, range(r, 2, 3.2), 0.9, Mat.RF_BONSAI_LOG);
+            int pads = 3 + r.nextInt(2);
             double reach = 0;
             for (int k = 0; k < pads; k++) {
-                double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 4.5, 7);
-                double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.8 + range(r, -0.6, 0.6), pz = tip[2] + Math.sin(a) * d;
+                double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 2.8, 3.8) * k0;
+                double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.5 + range(r, -0.4, 0.4), pz = tip[2] + Math.sin(a) * d;
                 if (k > 0) branch(s, tip[0], tip[1] - 0.5, tip[2], px, py - 0.8, pz);   // a limb out to the pad, so no pad floats
-                double spread = range(r, 3, 4.6);
+                double spread = range(r, 2, 2.9) * k0;
                 int puffs = 6 + r.nextInt(4);
                 for (int j = 0; j < puffs; j++) {
                     double pa = j * 2.399 + r.nextDouble(), pd = j == 0 ? 0 : spread * Math.sqrt(r.nextDouble());
-                    double rad = range(r, 1.3, 2.3), drop = r.nextDouble() < 0.3 ? range(r, 0.8, 1.8) : range(r, -0.4, 0.6);
+                    double rad = range(r, 1.2, 1.8), drop = r.nextDouble() < 0.3 ? range(r, 0.5, 1.2) : range(r, -0.4, 0.5);
                     double qx = px + Math.cos(pa) * pd, qz = pz + Math.sin(pa) * pd;
                     reach = Math.max(reach, Math.hypot(qx - tip[0], qz - tip[2]) + rad);
                     // a twig from the pad's limb into every outer puff, so no puff (and the vines under it) hangs free
@@ -1279,7 +1285,7 @@ public final class TerrainKits {
                         else if (low != Integer.MIN_VALUE) break;
                     }
                     if (low == Integer.MIN_VALUE) continue;
-                    int len = 2 + (int) (hash(32, vx, vz) * 5);
+                    int len = 1 + (int) (hash(32, vx, vz) * 3);
                     for (int k = 1; k <= len && s.inside(vx, low - k, vz) && s.get(vx, low - k, vz) == Mat.AIR; k++) {
                         s.set(vx, low - k, vz, k == 1 ? Mat.RF_GLOW_VINE_TOP : Mat.RF_GLOW_VINE);   // droops out of the leaves
                     }
@@ -2816,10 +2822,15 @@ public final class TerrainKits {
             return new double[]{gu, wallPerp(runX, gu)};
         }
 
-        /** Gate k stands at (k + 0.5) * 96 blocks along the rim, away from its ends and from the Breach. */
+        /**
+         * Gate k stands at (k + 0.5) * 96 blocks along the rim, away from its ends, from the Breach, and from the straight
+         * stretch of wall around the Breach (that wall stands in front of the rim, so a gate there would be buried in it).
+         */
         boolean gateActive(long k) {
             double ag = (k + 0.5) * 96 / wallR, gx = wallR * Math.cos(ag), gz = wallR * Math.sin(ag);
             if (rimArc(gx, gz) < 0.6) return false;
+            if (hasRift() && Math.abs(gz) >= Math.abs(gx)
+                    && Math.abs(gx - riftWorld(RIFT_N / 2.0, RIFT_WALL_Z)[0]) < RIFT_STRAIGHT_HALF + 14) return false;
             return !hasRift() || riftEdge(gx, gz) > 40;
         }
 
@@ -2929,19 +2940,20 @@ public final class TerrainKits {
         }
 
         /**
-         * A gate on the wall's inner face at (fx, fz), facing -n: three concentric rings of voussoirs (outer 16, then
-         * 12.6, then 9.6 blocks), each standing 1.5 blocks further back than the one before, the lowest part of each
-         * sunk in the platform; inside the smallest ring the wall is cut back 4 blocks into a round recess.
+         * A gate on the wall's inner face at (fx, fz), facing -n: three concentric rings of voussoirs (outer radius
+         * 14, then 11.1, then 8.4), each standing 1.6 blocks further back than the one before, the lowest part of each
+         * sunk in the platform; inside the smallest ring the wall is cut back into a round recess. 28 across: SR2's 40
+         * at the Grey Labyrinth's 70% (it used to be 46).
          */
         void ringGate(Sculpt s, double fx, double fz, double nx, double nz, double yaw, long id) {
-            double base = wallBase(), cy = base + 6;
+            double base = wallBase(), cy = base + 4;
             // SR2's gate rings are the wall's boldest shape: big, each ring standing well proud of the one inside it
-            double[][] rings = {{21, 3.6, 4.5}, {16.5, 3.2, 2.2}, {12.4, 2.6, 0}};   // radius, thickness, how far in front of the face
+            double[][] rings = {{12.7, 2.6, 3.2}, {10, 2.2, 1.6}, {7.5, 1.8, 0}};   // radius, thickness, how far in front of the face
             double ca = Math.cos(yaw), sa = Math.sin(yaw);
             for (int i = 0; i < rings.length; i++) {
                 double R = rings[i][0], t = rings[i][1], off = rings[i][2];
                 double x = fx - nx * (off + 1.5), z = fz - nz * (off + 1.5);
-                int segs = (int) Math.round(2 * Math.PI * R / 4.2);
+                int segs = (int) Math.round(2 * Math.PI * R / 3.2);
                 long ringId = id * 4 + i;
                 Shape ring = new Shape(x, cy, z, yaw, 0, R + t + 1, R + t, R + t + 1) {
                     @Override
@@ -2957,10 +2969,10 @@ public final class TerrainKits {
                 }, 0);
             }
             double rx = fx + nx, rz = fz + nz, floorY = Math.floor(base) + 1;
-            s.carve(new Shape(rx, cy, rz, yaw, 0, 12, 11, 12) {
+            s.carve(new Shape(rx, cy, rz, yaw, 0, 8, 7, 8) {
                 @Override
                 protected double local(double lx, double ly, double lz) {
-                    return Math.max(Math.max(Math.hypot(lz, ly) - 10.6, Math.abs(lx) - 3), floorY - (cy + ly));
+                    return Math.max(Math.max(Math.hypot(lz, ly) - 6.5, Math.abs(lx) - 3), floorY - (cy + ly));
                 }
             });
         }
