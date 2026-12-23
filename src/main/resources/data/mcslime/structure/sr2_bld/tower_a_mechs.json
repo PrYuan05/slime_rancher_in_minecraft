@@ -20,7 +20,7 @@
    "sr2_centre_mod": [63.7, 111.9, 88.6],
    "sr2": [-1469.1, 90.2, -1157.1],
    "facing": "east（節點 fwd=[1,0,0]，朝 +x 推）",
-   "block": "mcslime:portal_switch[facing=east]",
+   "block": "mcslime:portal_switch[facing=east]", "block_note": "暫代。使用者 2026-12-23：「塔Ａ下面用的應該是圓按鈕」。SR2 是 objLabySwitchSimple 地面圓按鈕（錄影 play5 第 0 段 2:22 是這一顆），方塊做好就換。", "round_button_place": "4×2×4，西北下角 mod (61,111,87)，中心 (63,89)。比 SR2 中心往西 0.7 格，避開東邊的牆角 (65,86)、(65,90)；這塊只有草要清掉。",
    "links_to": "兩座銅柵門：HubMainPathDoors_A (61,112,74)、HubMainPathDoors_B (53,112,94)",
    "sound": [
     {
