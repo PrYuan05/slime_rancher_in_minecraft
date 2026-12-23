@@ -1302,6 +1302,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "sky_decor_boulders", FN_SKY_DECOR_BOULDERS.key());
         register(event, env, emptyStructure, "sky_decor_edges_and_pendants", FN_SKY_DECOR_EDGES_AND_PENDANTS.key());
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
+        register(event, env, emptyStructure, "wild_hive_hangs_from_a_tree", FN_WILD_HIVE_HANGS_FROM_A_TREE.key());
+        register(event, env, emptyStructure, "magma_cube_needs_the_dark", FN_MAGMA_CUBE_NEEDS_THE_DARK.key());
+        register(event, env, emptyStructure, "fruit_on_the_crowns_outside", FN_FRUIT_ON_THE_CROWNS_OUTSIDE.key());
+        register(event, env, emptyStructure, "grown_fruit_tree_fruits_outside", FN_GROWN_FRUIT_TREE_FRUITS_OUTSIDE.key());
+        register(event, env, emptyStructure, "no_snow_caps_on_powderfall_leaves", FN_NO_SNOW_CAPS_ON_POWDERFALL_LEAVES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
@@ -3974,6 +3979,21 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WILD_HIVE_HANGS_FROM_A_TREE =
+            TEST_FUNCTIONS.register("wild_hive_hangs_from_a_tree", () -> WildHiveGameTests::hangsFromATree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MAGMA_CUBE_NEEDS_THE_DARK =
+            TEST_FUNCTIONS.register("magma_cube_needs_the_dark", () -> OverworldMonsterGameTests::magmaCubeNeedsTheDark);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FRUIT_ON_THE_CROWNS_OUTSIDE =
+            TEST_FUNCTIONS.register("fruit_on_the_crowns_outside", () -> OverworldFixesGameTests::fruitGrowsOnTheCrownsOutside);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GROWN_FRUIT_TREE_FRUITS_OUTSIDE =
+            TEST_FUNCTIONS.register("grown_fruit_tree_fruits_outside", () -> OverworldFixesGameTests::grownFruitTreeFruitsOutside);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NO_SNOW_CAPS_ON_POWDERFALL_LEAVES =
+            TEST_FUNCTIONS.register("no_snow_caps_on_powderfall_leaves", () -> OverworldFixesGameTests::noSnowCapsOnPowderfallLeaves);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_BY_HAND =
             TEST_FUNCTIONS.register("floor_button_by_hand", () -> FloorButtonGameTests::byHand);
