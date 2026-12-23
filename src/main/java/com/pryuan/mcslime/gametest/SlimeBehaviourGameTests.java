@@ -10,6 +10,7 @@ import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.SlimeAbilities;
 import com.pryuan.mcslime.entity.slime.SlimeBehaviours;
 import com.pryuan.mcslime.item.PlortDecay;
+import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
@@ -829,6 +830,11 @@ final class SlimeBehaviourGameTests {
             // thrown away on purpose
             ItemEntity thrown = player.drop(new ItemStack(plort), true, Prediction.SERVER_ONLY);
             if (thrown == null || !PlortDecay.isLoose(thrown)) { helper.fail("a thrown " + plort + " lies about"); return; }
+            // an unstable one keeps to its own time limit, even thrown
+            ItemStack shaky = new ItemStack(plort);
+            PrismaDisruptionManager.markUnstable(shaky, level.getGameTime());
+            ItemEntity unstable = player.drop(shaky, true, Prediction.SERVER_ONLY);
+            if (unstable == null || PlortDecay.isLoose(unstable) || lasts(unstable, 1400) != -1) { helper.fail("an unstable " + plort + " should not vanish by these rules"); return; }
             clear(helper, c);
         }
         // Fire plorts of a rancher who died in water, against a thrown one

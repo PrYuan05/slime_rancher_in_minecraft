@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.item;
 
+import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -27,9 +28,11 @@ public final class PlortDecay {
         return fleeting(e) && e.getPersistentData().getBooleanOr(LOOSE, false);
     }
 
+    /** Unstable plorts have a time limit of their own ({@link PrismaDisruptionManager}), long enough to reach a stabilizing gate. */
     private static boolean fleeting(ItemEntity e) {
         Item item = e.getItem().getItem();
-        return item instanceof PuddlePlortItem || item instanceof PhosphorPlortItem || item instanceof FirePlortItem;
+        return (item instanceof PuddlePlortItem || item instanceof PhosphorPlortItem || item instanceof FirePlortItem)
+                && !PrismaDisruptionManager.isUnstable(e.getItem());
     }
 
     /** Whether two plorts must not become one pile, since only one of them may vanish. A pile of loose ones gets the longer time left. */
