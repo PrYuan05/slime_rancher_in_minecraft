@@ -1621,6 +1621,8 @@
   "block.mcslime.radiant_projector": "Radiant Projector",
   "block.mcslime.light_orb": "Radiant Light Orb",
   "block.mcslime.stabilizing_gate": "Prisma Stabilizing Gate",
+  "block.mcslime.unstable_portal": "Unstable Portal",
+  "item.mcslime.unstable_name": "Unstable %s",
   "block.mcslime.unstable_wall": "Unstable Prisma Barrier",
   "block.mcslime.harmonizer_gold": "Harmonizer of Light (Gold)",
   "block.mcslime.harmonizer_blue": "Harmonizer of Water (Blue)",

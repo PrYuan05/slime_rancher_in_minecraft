@@ -326,6 +326,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
+            } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -734,6 +736,8 @@ public final class StageCaptureHelper {
             tickStage2b(mc, server, t);
         } else if ("2".equals(CAPTURE_STAGE)) {
             tickStage2(mc, server, clientSlime, t);
+        } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+            PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {

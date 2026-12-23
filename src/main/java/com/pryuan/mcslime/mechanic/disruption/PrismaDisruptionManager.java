@@ -5,7 +5,11 @@ import com.pryuan.mcslime.network.SyncDisruptionPayload;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeDataComponents;
 import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import com.google.common.annotations.VisibleForTesting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +17,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +34,8 @@ public final class PrismaDisruptionManager {
     public static final int IDLE_MAX_TICKS = 14400;
     public static final int ACTIVE_DURATION_TICKS = 4800;
     public static final long UNSTABLE_LIFETIME_TICKS = 1200L;
+    /** What happens when that time is up: true = the item is gone, false = it turns back into an ordinary one. */
+    public static final boolean UNSTABLE_VANISHES = true;
     public static final long BUCKET_TICKS = 100L;
 
     public static final List<Identifier> ELIGIBLE_ZONES = List.of(
@@ -56,8 +65,51 @@ public final class PrismaDisruptionManager {
     }
 
     public static void markUnstable(ItemStack stack, long gameTime) {
+        setExpiry(stack, bucketedExpireTick(gameTime));
+    }
+
+    /** Marks a stack unstable until {@code expireTick}: it shimmers and its name says so. */
+    public static void setExpiry(ItemStack stack, long expireTick) {
         if (stack.isEmpty()) return;
-        stack.set(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get(), bucketedExpireTick(gameTime));
+        if (!isUnstable(stack)) {
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.mcslime.unstable_name", stack.getItemName()));
+            stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        }
+        stack.set(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get(), expireTick);
+    }
+
+    /** The tick this stack pops out of existence, or null for an ordinary stack. */
+    @Nullable
+    public static Long expiryOf(ItemStack stack) {
+        return stack.isEmpty() ? null : stack.get(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
+    }
+
+    /** Takes the unstable mark (and its name and shimmer) off again. */
+    public static void clearUnstable(ItemStack stack) {
+        if (!isUnstable(stack)) return;
+        stack.remove(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
+        stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        stack.set(DataComponents.ITEM_NAME, stack.getPrototype().get(DataComponents.ITEM_NAME));
+    }
+
+    /**
+     * Food taken from a plant (or a chicken eaten) at {@code pos}: unstable while a Prisma Disruption is on in that
+     * area of the Labyrinth (SR2: foods become unstable during a disruption). Returns the same stack.
+     */
+    public static ItemStack disrupted(Level level, BlockPos pos, ItemStack food) {
+        if (level instanceof ServerLevel sl && isDisruptedAt(sl, pos)) markUnstable(food, sl.getGameTime());
+        return food;
+    }
+
+    /** GameTests: a box that counts as disrupted (their level is not the Labyrinth). */
+    @VisibleForTesting
+    @Nullable
+    public static AABB testZone;
+
+    public static boolean isDisruptedAt(ServerLevel level, BlockPos pos) {
+        if (testZone != null && testZone.contains(Vec3.atCenterOf(pos))) return true;
+        return LabyrinthDimension.isLabyrinth(level)
+                && level.getBiome(pos).unwrapKey().map(k -> isDisruptedLabyrinthBiome(level, k.identifier())).orElse(false);
     }
 
     public static boolean isUnstable(ItemStack stack) {
@@ -80,6 +132,7 @@ public final class PrismaDisruptionManager {
         if (now % 20L == 0L) {
             sweepExpiredItems(level, now);
         }
+        UnstablePortals.tick(level);
     }
 
     private static void advanceDisruptionCycle(ServerLevel overworld) {
@@ -114,7 +167,7 @@ public final class PrismaDisruptionManager {
                 ItemStack st = sp.getInventory().getItem(i);
                 if (isExpired(st, now)) {
                     removed += st.getCount();
-                    sp.getInventory().setItem(i, ItemStack.EMPTY);
+                    sp.getInventory().setItem(i, expired(st));
                     level.sendParticles(ParticleTypes.WITCH, sp.getX(), sp.getY() + 1.0, sp.getZ(), 10, 0.4, 0.4, 0.4, 0.04);
                 }
             }
@@ -124,11 +177,20 @@ public final class PrismaDisruptionManager {
                 if (isExpired(ie.getItem(), now)) {
                     removed += ie.getItem().getCount();
                     level.sendParticles(ParticleTypes.WITCH, ie.getX(), ie.getY() + 0.25, ie.getZ(), 8, 0.2, 0.2, 0.2, 0.03);
-                    ie.discard();
+                    ItemStack rest = expired(ie.getItem());
+                    if (rest.isEmpty()) ie.discard(); else ie.setItem(rest);
                 }
             }
         }
         return removed;
+    }
+
+    /** What is left of an unstable stack whose time is up. */
+    private static ItemStack expired(ItemStack stack) {
+        if (UNSTABLE_VANISHES) return ItemStack.EMPTY;
+        ItemStack plain = stack.copy();
+        clearUnstable(plain);
+        return plain;
     }
 
     /**

@@ -451,7 +451,8 @@ public final class SlimeAbilities {
         } else if (target instanceof SRChickenEntity c && s.canEatChicken()) {
             boolean fav = s.isFavoriteChicken(c);
             c.discard();
-            s.onConsumeFood(fav, null, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHICKEN));
+            s.onConsumeFood(fav, null, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, c.blockPosition(),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHICKEN)));
         }
     }
 

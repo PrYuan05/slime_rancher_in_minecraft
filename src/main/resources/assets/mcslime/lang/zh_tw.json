@@ -1621,6 +1621,8 @@
   "block.mcslime.radiant_projector": "輻射光束投影儀",
   "block.mcslime.light_orb": "輻射接收球",
   "block.mcslime.stabilizing_gate": "稜鏡穩定門",
+  "block.mcslime.unstable_portal": "不穩定傳送門",
+  "item.mcslime.unstable_name": "不穩定的%s",
   "block.mcslime.unstable_wall": "不穩定稜鏡波紋牆",
   "block.mcslime.harmonizer_gold": "光之共鳴器（金）",
   "block.mcslime.harmonizer_blue": "水之共鳴器（藍）",

@@ -41,6 +41,11 @@
     - AnglerFountain：Hub_B（−483,104,−1130）。
     - YoungCedaroak：Hub_C（−756,99,−1182）。
 
+- **Prisma Plort 的取得流程**（使用者 2026-12-23）：程式做好了，還差：
+  - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `stabilizing_gate[open=true]`，玩家能走過去；預設的 `open=false` 是寶藏室的鎖，會擋玩家。
+  - 不穩定傳送門的外觀：現在借用不穩定牆的彩虹貼圖，等重畫。Nullifier 和其他 Prisma 機關的材質也要重做。
+  - 傳送門換到 2 顆的機率：wiki 沒寫，暫定 25%（`PrismaStabilizing.PORTAL_DOUBLE_CHANCE`）。
+
 ## 沒驗證到
 - **泥土類腳步聲**：在遊戲裡沒實際播到。
 - **兩個循環音**：`waterfall_loop.ogg`、`lava_fall_loop.ogg` 只量過接縫，沒用耳朵聽。

@@ -1265,6 +1265,15 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
+        register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
+        register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
+        register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
+        register(event, env, emptyStructure, "prisma_portal_converts_and_closes", FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES.key());
+        register(event, env, emptyStructure, "prisma_portal_finds_a_spot", FN_PRISMA_PORTAL_FINDS_A_SPOT.key());
+        register(event, env, emptyStructure, "prisma_nullifier_is_repeatable", FN_PRISMA_NULLIFIER_IS_REPEATABLE.key());
+        register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
+        register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
+        register(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
     }
 
     /**
@@ -3659,4 +3668,31 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
+            TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FEEDING_UNSTABLE_FOOD =
+            TEST_FUNCTIONS.register("prisma_feeding_unstable_food", () -> PrismaPlortGameTests::feedingUnstableFood);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_GATE_GIVES_ONE =
+            TEST_FUNCTIONS.register("prisma_gate_gives_one", () -> PrismaPlortGameTests::gateGivesOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES =
+            TEST_FUNCTIONS.register("prisma_portal_converts_and_closes", () -> PrismaPlortGameTests::portalConvertsAndCloses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_FINDS_A_SPOT =
+            TEST_FUNCTIONS.register("prisma_portal_finds_a_spot", () -> PrismaPlortGameTests::portalFindsASpot);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_IS_REPEATABLE =
+            TEST_FUNCTIONS.register("prisma_nullifier_is_repeatable", () -> PrismaPlortGameTests::nullifierIsRepeatable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
+            TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_MARK_SURVIVES_SAVING =
+            TEST_FUNCTIONS.register("prisma_mark_survives_saving", () -> PrismaPlortGameTests::markSurvivesSavingAndChests);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_TWO_AT_ONCE =
+            TEST_FUNCTIONS.register("prisma_two_at_once", () -> PrismaPlortGameTests::twoAtOnce);
 }
