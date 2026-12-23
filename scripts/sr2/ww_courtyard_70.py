@@ -305,7 +305,11 @@ def pipes():
                 G[into[0]] = KIND[WALL]
                 log['seat bedded'] += 1
     for p, v in s.items():
-        if p in G and G[p] != WATER:
+        if G.get(p) == WATER:                                 # it stands in the water: waterlogged, and still one of the pool's cells
+            log['pipe cells in water'] += 1
+            G[p] = v[:-1] + ',waterlogged=true]'
+            continue
+        if p in G:
             log['stone cut for a pipe'] += 1
         G[p] = v
         for c in POOLS.values():
