@@ -90,6 +90,13 @@ final class OverworldFixesStage {
             if (s.name.equals("ss_beam_open")) server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                     .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
         }
+        if (local > 10 && mc.player != null) {   // a moved mouse turns the player: hold the camera
+            mc.player.setYRot(s.yaw);
+            mc.player.setXRot(s.pitch);
+            mc.player.yRotO = s.yaw;
+            mc.player.xRotO = s.pitch;
+            mc.player.setYHeadRot(s.yaw);
+        }
         if (local == STEP - 120) timing = true;   // five seconds of frames, once the chunks are in
         if (local == STEP - 21) {
             timing = false;
