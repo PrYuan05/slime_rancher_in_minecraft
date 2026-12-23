@@ -129,11 +129,12 @@ final class SkyLampStage {
     /**
      * The sets are built while nobody is near and their chunks go again before the light is worked out: it is done once more when
      * the camera is there. The server does not send light that changes in a chunk near the player, so the client works it out too.
+     * Every block and not only the lamps: under a lintel the daylight was left at 15.
      */
     private static void relight(Level level, int set) {
         BlockPos o = middle(set);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-11, 0, -7), o.offset(11, HIGH, 12)))
-            if (level.getBlockState(p).getLightEmission() > 0) level.getLightEngine().checkBlock(p);
+            if (!level.getBlockState(p).isAir()) level.getLightEngine().checkBlock(p);
     }
 
     private static void command(IntegratedServer server, String line) {

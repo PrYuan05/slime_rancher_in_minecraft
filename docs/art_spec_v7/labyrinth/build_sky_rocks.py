@@ -29,6 +29,7 @@ from leaf_kit import Leaf, Sheet, Sprite, noise, rot  # noqa: E402
 
 ROCK = np.array(kit.fine(kit.hexes('#39406a', '#444e7c', '#515c8c', '#606a9b', '#7178a8', '#8587b4', '#9b98c1', '#b2accf', '#c9c3dd'))) * 255
 SLACK = 0.6                                                     # px a facet's texels may reach past its edges: no gap shows between two
+UNDER = 0.4                                                     # but px that an underside's stay away from an edge to a side that looks up
 # planes (x, y, z, how far out) of the large stones, (middle, size, turns x y z) of the small ones, in px at 70 percent
 BOULDER = [
     (-0.197, -0.978, 0.061, 2.713), (0.852, -0.521, -0.048, 8.232), (-0.029, 0.009, -1, 15.477), (-0.828, 0.554, -0.087, 20.744),
@@ -167,7 +168,8 @@ def painted(facets, key, seed, top):
         s = Sprite(w, h)
         blue, wine = max(0.0, n[1] - 0.45), np.round(3 * np.clip(0.8 - 1.9 * up, 0, 1))[..., None] / 3
         s.rgb = np.clip(ROCK[t] * (1 + blue * np.array([-0.10, 0.03, 0.05])) * (1 + wine * np.array([0.13, -0.05, -0.02])), 0, 255)
-        s.on = edge.min(0) >= -SLACK
+        under = np.array([k < len(facets) and n[1] < 0 < facets[k][0][1] for k in near])       # the dark underside keeps behind the side above it, which reaches over
+        s.on = (edge >= np.where(under, UNDER, -SLACK)[:, None, None]).all(0)
         name = f'{key}{i}'
         sprites[name] = s
         leaves.append(Leaf(name, s, o + (a0 + w / 2) * u + (b1 - h / 2) * v, np.array([u, v, n]).T, 'south'))

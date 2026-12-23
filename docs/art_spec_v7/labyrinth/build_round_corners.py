@@ -211,6 +211,8 @@ def whole(size, h, maps):
     for part, m in enumerate(round_corner(size, h)):
         at = np.array([part % 2, 0, part // 2]) * 16
         for e in m['elements']:
+            if e.get('shade_direction_override') == 'up':       # what closes the steps in the top: an item is lit by its normals, there they are dark dashes
+                continue
             small = lambda v: [num(c, 4) for c in (np.array(v) + at) / size + (0, 8 - 8 / size, 0)]
             turn = {'rotation': e['rotation'] | {'origin': small(e['rotation']['origin'])}} if 'rotation' in e else {}
             els.append({'from': small(e['from']), 'to': small(e['to']), **turn, 'faces': {f: {k: v for k, v in d.items() if k != 'cullface'} for f, d in e['faces'].items()}})
