@@ -32,7 +32,7 @@ final class RadiantBeamStage {
     static void tick(Minecraft mc, IntegratedServer server, int now) {
         int t = now - held;
         // the game may tick several times before it draws: in the row of pictures the clock waits for a new one
-        if (t > 520 && t < 570 || t > 720 && t < 820) {
+        if (t > 520 && t < 570 || t > 720 && t < 820 || t > 915 && t < 945) {
             if (drawn == shotAt) { held++; return; }
             shotAt = drawn;
         }
@@ -82,7 +82,10 @@ final class RadiantBeamStage {
         view(mc, server, t, 835, "radiant_beam_17_crossing", 6.0, 4.6, -3.5, 10.5, 2.3, -7.5);
         view(mc, server, t, 855, "radiant_beam_18_in_the_crossing", 10.5, 2.5, -7.5, 30.0, 2.5, -7.5);
         view(mc, server, t, 875, "radiant_beam_19_in_the_crossing_aslant", 10.5, 2.5, -7.5, 20.0, 2.3, 2.0);
-        if (t == 900) mc.stop();
+        // from far off, where the pattern is finer than the screen: a slow walk again
+        if (t >= 895 && t < 945) server.execute(() -> look(server, 2.0D + (t - 895) * 0.04D, 9.0, 38.0, 9.0D + (t - 895) * 0.04D, 2.0, 1.0));
+        if (t >= 915 && t < 945) shot(mc, "radiant_beam_far_" + (t - 905));
+        if (t == 955) mc.stop();
     }
 
     private static void view(Minecraft mc, IntegratedServer server, int t, int at, String name, double x, double y, double z, double tx, double ty, double tz) {
