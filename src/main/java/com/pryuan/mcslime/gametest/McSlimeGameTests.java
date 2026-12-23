@@ -1301,6 +1301,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_portal_finds_a_spot", FN_PRISMA_PORTAL_FINDS_A_SPOT.key());
         register(event, env, emptyStructure, "prisma_nullifier_is_repeatable", FN_PRISMA_NULLIFIER_IS_REPEATABLE.key());
         register(event, env, emptyStructure, "prisma_nullifier_opens_while_it_stands", FN_PRISMA_NULLIFIER_STANDS.key());
+        register(event, env, emptyStructure, "nullifier_opens_one_whole_wall", FN_NULLIFIER_STAYS_WHOLE.key());
+        register(event, env, emptyStructure, "nullifier_shuts_nobody_in", FN_NULLIFIER_SHUTS_NOBODY_IN.key());
+        register(event, env, emptyStructure, "nullifier_pushed_or_blown_away", FN_NULLIFIER_GONE_ANYHOW.key());
+        register(event, env, emptyStructure, "prisma_devices_go_down_by_hand", FN_NULLIFIER_DEVICES_BY_HAND.key());
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
@@ -3955,6 +3959,14 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("prisma_nullifier_is_repeatable", () -> PrismaPlortGameTests::nullifierIsRepeatable);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_STANDS =
             TEST_FUNCTIONS.register("prisma_nullifier_opens_while_it_stands", () -> PrismaPlortGameTests::nullifierOpensWhileItStands);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_STAYS_WHOLE =
+            TEST_FUNCTIONS.register("nullifier_opens_one_whole_wall", () -> PrismaPlortGameTests::nullifierOpensOneWholeWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_SHUTS_NOBODY_IN =
+            TEST_FUNCTIONS.register("nullifier_shuts_nobody_in", () -> PrismaPlortGameTests::nullifierShutsNobodyIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_GONE_ANYHOW =
+            TEST_FUNCTIONS.register("nullifier_pushed_or_blown_away", () -> PrismaPlortGameTests::nullifierPushedOrBlownAway);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_DEVICES_BY_HAND =
+            TEST_FUNCTIONS.register("prisma_devices_go_down_by_hand", () -> PrismaPlortGameTests::devicesGoDownByHand);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
             TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);

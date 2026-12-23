@@ -337,6 +337,8 @@ final class PrismaPlortGameTests {
         helper.assertTrue(held.isEmpty() || sp.hasInfiniteMaterials(), "still in the hand");
         helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
         helper.assertTrue(open(helper, low) && open(helper, high), "the wall should be open");
+        helper.assertTrue(helper.getBlockState(a).getValue(com.pryuan.mcslime.block.NullifierBlock.LIT), "a working Nullifier should be lit");
+        helper.assertTrue(!helper.getBlockState(far).getValue(com.pryuan.mcslime.block.NullifierBlock.LIT), "lit with no wall by it");
         helper.assertTrue(helper.getBlockState(low).getCollisionShape(helper.getLevel(), wall).isEmpty(), "an open wall still stops players");
         helper.setBlock(b, McSlimeBlocks.NULLIFIER.get());
         helper.setBlock(a, Blocks.AIR);
@@ -346,6 +348,94 @@ final class PrismaPlortGameTests {
         helper.assertTrue(open(helper, low), "closed on a mob");
         pig.discard();
         helper.succeedWhen(() -> helper.assertTrue(!open(helper, low) && !open(helper, high), "the wall should close again"));
+    }
+
+    /** 72 connected blocks open together; the wall next to them, within reach too but not the nearest, stays closed. */
+    static void nullifierOpensOneWholeWall(GameTestHelper helper) {
+        List<BlockPos> big = new java.util.ArrayList<>();
+        for (int x = 0; x < 9; x++) for (int y = 2; y < 10; y++) big.add(new BlockPos(x, y, 3));
+        BlockPos other = new BlockPos(0, 2, 1);
+        for (BlockPos p : big) helper.setBlock(p, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(other, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(new BlockPos(1, 2, 2), McSlimeBlocks.NULLIFIER.get());
+        long open = big.stream().filter(p -> open(helper, p)).count();
+        helper.assertTrue(open == 72, "only " + open + " of 72 blocks are open");
+        helper.assertTrue(!open(helper, other), "the other wall opened too");
+        // a wall an older version dissolved a part of: what is gone stays gone
+        BlockPos gone = big.getLast();
+        helper.setBlock(gone, Blocks.AIR);
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.AIR);
+        helper.assertTrue(big.stream().filter(p -> !p.equals(gone)).noneMatch(p -> open(helper, p)), "part of the wall stayed open");
+        helper.assertBlockPresent(Blocks.AIR, gone);
+        helper.succeed();
+    }
+
+    /** Somebody takes the Nullifier while a player is in the room behind: the wall waits until the player is out. */
+    static void nullifierShutsNobodyIn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 1; x <= 5; x++) for (int y = 1; y <= 5; y++) for (int z = 1; z <= 5; z++)
+            helper.setBlock(new BlockPos(x, y, z), x > 1 && x < 5 && y > 1 && y < 5 && z > 1 && z < 5 ? Blocks.AIR : Blocks.STONE);
+        BlockPos low = new BlockPos(3, 2, 5), high = low.above(), by = new BlockPos(3, 2, 6);
+        helper.setBlock(low, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(high, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(by, McSlimeBlocks.NULLIFIER.get());
+        FakePlayer sp = player(helper, "TestShutIn", new BlockPos(3, 2, 2));
+        level.addNewPlayer(sp);
+        helper.setBlock(by, Blocks.AIR);
+        helper.assertTrue(open(helper, low), "closed at once on a player in the room");
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(open(helper, low) && open(helper, high), "closed on a player in the room");
+            BlockPos out = helper.absolutePos(new BlockPos(3, 2, 8));
+            sp.setPos(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+            helper.succeedWhen(() -> {
+                helper.assertTrue(!open(helper, low) && !open(helper, high), "still open with the room empty");
+                level.removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+            });
+        });
+    }
+
+    /** A piston or a blast takes the Nullifier away like a hand does, and the blast leaves it on the ground. */
+    static void nullifierPushedOrBlownAway(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pushed = new BlockPos(1, 2, 1), blown = new BlockPos(7, 2, 1), lost = new BlockPos(4, 2, 7);
+        for (BlockPos p : List.of(pushed, blown)) {
+            helper.setBlock(p, McSlimeBlocks.UNSTABLE_WALL.get());
+            helper.setBlock(p.south(2), McSlimeBlocks.NULLIFIER.get());
+            helper.assertTrue(open(helper, p), "not open to begin with");
+        }
+        helper.setBlock(pushed.south(), Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.SOUTH));
+        helper.setBlock(pushed.south().west(), Blocks.REDSTONE_BLOCK);
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(blown.south(2)));
+        level.explode(null, at.x, at.y, at.z, 1.8F, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        helper.assertBlockPresent(Blocks.AIR, blown.south(2));
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(blown.south(2))).inflate(4), e -> e.getItem().is(McSlimeItems.NULLIFIER.get())).size() == 1, "the blast lost the Nullifier");
+        // open with no Nullifier near, as when one went while the wall's chunk was away: the next random tick closes it
+        helper.setBlock(lost, McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState().setValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN, true));
+        helper.getBlockState(lost).randomTick(level, helper.absolutePos(lost), level.getRandom());
+        helper.assertTrue(!open(helper, lost), "stayed open with no Nullifier");
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(McSlimeBlocks.NULLIFIER.get(), pushed.south(3));
+            helper.assertTrue(!open(helper, pushed), "open with the Nullifier pushed out of reach");
+            helper.assertTrue(!open(helper, blown), "open with the Nullifier blown up");
+        });
+    }
+
+    /** From the hand onto the floor: the beam's devices and the Nullifier. */
+    static void devicesGoDownByHand(GameTestHelper helper) {
+        FakePlayer sp = player(helper, "TestDevices", new BlockPos(4, 2, 6));
+        var items = List.of(McSlimeItems.RADIANT_PROJECTOR_ITEM.get(), McSlimeItems.LIGHT_SOURCE_ITEM.get(), McSlimeItems.LIGHT_ORB_ITEM.get(), McSlimeItems.NULLIFIER.get());
+        for (int i = 0; i < items.size(); i++) {
+            BlockPos floor = new BlockPos(1 + i * 2, 1, 2);
+            helper.setBlock(floor, Blocks.STONE);
+            helper.setBlock(floor.above(), Blocks.AIR);
+            helper.setBlock(floor.above(2), Blocks.AIR);
+            ItemStack held = new ItemStack(items.get(i));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+            BlockPos on = helper.absolutePos(floor);
+            held.useOn(new net.minecraft.world.item.context.UseOnContext(sp, net.minecraft.world.InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(on).add(0, 0.5, 0), Direction.UP, on, false)));
+            helper.assertBlockPresent(items.get(i).getBlock(), floor.above());
+        }
+        helper.succeed();
     }
 
     private static boolean open(GameTestHelper helper, BlockPos wall) {

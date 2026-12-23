@@ -22,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -31,11 +32,15 @@ import java.util.Set;
 
 /**
  * Unmineable shimmering Prisma barrier wall inside the Grey Labyrinth. A {@link NullifierBlock} within {@link #REACH}
- * of any block of it makes the whole wall (every connected block, up to {@link #MAX_BFS_BLOCKS}) {@link #OPEN}: nothing
- * to see, to touch or to click. With the last one gone it closes again, once nobody stands in it.
+ * of it, and nearer to it than to any other wall, makes the whole wall (all connected blocks) {@link #OPEN}: nothing to
+ * see, to touch or to click. With the last one gone it closes again, once nobody stands in it and no player would be
+ * shut in behind it. Blocks that are gone, as in worlds from when the Nullifier dissolved them, stay gone.
  */
 public class UnstableWallBlock extends Block {
-    public static final int MAX_BFS_BLOCKS = 64;
+    /** Far more than any wall has; only so that a mistake cannot go on forever. */
+    private static final int MAX_BLOCKS = 1024;
+    /** How far a player's surroundings are followed to see whether there is a way out. */
+    private static final int MAX_ROOM = 8000;
     /** How many blocks away a Nullifier may stand, diagonals included. */
     public static final int REACH = 2;
     /** False by default, so walls saved before it existed load closed. */
@@ -102,14 +107,26 @@ public class UnstableWallBlock extends Block {
         if (wall.isEmpty()) return 0;
         AABB box = new AABB(start);
         for (BlockPos p : wall) box = box.minmax(new AABB(p));
-        // part of it, or of where a Nullifier could be, is not loaded: leave it for later
-        if (!level.hasChunksAt(BlockPos.containing(box.minX - REACH, box.minY - REACH, box.minZ - REACH), BlockPos.containing(box.maxX + REACH, box.maxY + REACH, box.maxZ + REACH))) return 0;
-        boolean open = wall.stream().anyMatch(p -> nullifierBy(level, p));
-        List<BlockPos> change = wall.stream().filter(p -> level.getBlockState(p).getValue(OPEN) != open).toList();
+        BlockPos min = BlockPos.containing(box.minX - REACH, box.minY - REACH, box.minZ - REACH), max = BlockPos.containing(box.maxX - 1 + REACH, box.maxY - 1 + REACH, box.maxZ - 1 + REACH);
+        if (!level.hasChunksAt(min, max)) return 0;   // part of it, or of where a Nullifier could be, is away: leave it for later
+        boolean open = false;
+        for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+            BlockState s = level.getBlockState(p);
+            if (!(s.getBlock() instanceof NullifierBlock) || !wall.contains(nearest(level, p))) continue;
+            open = true;
+            if (!s.getValue(NullifierBlock.LIT)) level.setBlock(p, s.setValue(NullifierBlock.LIT, true), Block.UPDATE_ALL);
+        }
+        boolean opens = open;
+        List<BlockPos> change = wall.stream().filter(p -> level.getBlockState(p).getValue(OPEN) != opens).toList();
         if (change.isEmpty()) return 0;
-        if (!open && !level.getEntitiesOfClass(LivingEntity.class, box, e -> !e.isSpectator()).isEmpty()) {
-            level.scheduleTick(start, level.getBlockState(start).getBlock(), 10);   // not on top of somebody
-            return 0;
+        if (!open) {
+            AABB near = box.inflate(48.0D);
+            // not on top of somebody, and not with somebody behind it
+            if (!level.getEntitiesOfClass(LivingEntity.class, box, e -> !e.isSpectator()).isEmpty()
+                    || level.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && near.contains(p.position()) && shutIn(level, wall, p.blockPosition()))) {
+                level.scheduleTick(start, level.getBlockState(start).getBlock(), 20);
+                return 0;
+            }
         }
         for (BlockPos p : change) {
             level.setBlock(p, level.getBlockState(p).setValue(OPEN, open), Block.UPDATE_ALL);
@@ -123,13 +140,44 @@ public class UnstableWallBlock extends Block {
         return level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof UnstableWallBlock;
     }
 
-    private static boolean nullifierBy(ServerLevel level, BlockPos wall) {
-        for (BlockPos p : BlockPos.betweenClosed(wall.offset(-REACH, -REACH, -REACH), wall.offset(REACH, REACH, REACH)))
-            if (level.getBlockState(p).getBlock() instanceof NullifierBlock) return true;
-        return false;
+    /** The wall block a Nullifier at {@code pos} works on: the nearest within {@link #REACH}, if there is one. */
+    private static @Nullable BlockPos nearest(Level level, BlockPos pos) {
+        BlockPos best = null;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-REACH, -REACH, -REACH), pos.offset(REACH, REACH, REACH))) {
+            if (best != null && (p.distSqr(pos) > best.distSqr(pos) || p.distSqr(pos) == best.distSqr(pos) && p.compareTo(best) >= 0)) continue;
+            if (isWall(level, p)) best = p.immutable();
+        }
+        return best;
     }
 
-    /** The wall block at {@code start} and those it touches, one through another, up to {@link #MAX_BFS_BLOCKS}. */
+    /** With {@code wall} closed, is there no way out from {@code from}, and is the wall what stands in the way? */
+    private static boolean shutIn(ServerLevel level, Set<BlockPos> wall, BlockPos from) {
+        BlockPos start = free(level, from) ? from : from.above();   // standing on half a block
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(start.immutable());
+        queue.add(start.immutable());
+        boolean atWall = false;
+        while (!queue.isEmpty()) {
+            BlockPos cur = queue.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos next = cur.relative(d);
+                if (wall.contains(next)) atWall = true;
+                else if (!seen.contains(next) && free(level, next)) {
+                    if (seen.size() >= MAX_ROOM) return false;
+                    seen.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return atWall;
+    }
+
+    private static boolean free(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** The wall block at {@code start} and those it touches, one through another. */
     private static Set<BlockPos> connected(ServerLevel level, BlockPos start) {
         Set<BlockPos> seen = new LinkedHashSet<>();
         if (!isWall(level, start)) return seen;
@@ -139,7 +187,7 @@ public class UnstableWallBlock extends Block {
         while (!queue.isEmpty()) {
             BlockPos cur = queue.poll();
             for (Direction d : Direction.values()) {
-                if (seen.size() >= MAX_BFS_BLOCKS) return seen;
+                if (seen.size() >= MAX_BLOCKS) return seen;
                 BlockPos next = cur.relative(d);
                 if (!seen.contains(next) && isWall(level, next)) {
                     seen.add(next);
