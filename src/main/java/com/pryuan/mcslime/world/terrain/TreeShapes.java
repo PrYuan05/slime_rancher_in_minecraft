@@ -10,7 +10,7 @@ import java.util.List;
 public final class TreeShapes {
     /** 每種樹的木頭方塊。{@link #id} 是方塊的名字。 */
     public enum Kind {
-        RF_BONSAI, EV_CHARWOOD, SS_UMBRELLA, CRIMSON_SPRUCE;
+        RF_BONSAI, EV_CHARWOOD, SS_UMBRELLA, CRIMSON_SPRUCE, RF_CYPRESS, EV_AMBER, EV_PALM, MAGMA_PALM, REDWOOD, AURORA_PINE;
 
         public final String id = name().toLowerCase(java.util.Locale.ROOT) + "_tree";
         private Shape[] shapes;

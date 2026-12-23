@@ -23,8 +23,9 @@ final class OutdoorTreeGameTests {
     static void woodDropsAndAxe(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
-        Map<Block, Block> logs = Map.of(McSlimeBlocks.RF_BONSAI_TREE.get(), McSlimeBlocks.RF_BONSAI_LOG.get(), McSlimeBlocks.EV_CHARWOOD_TREE.get(), McSlimeBlocks.EV_CHARWOOD_LOG.get(),
-                McSlimeBlocks.SS_UMBRELLA_TREE.get(), McSlimeBlocks.SS_PUFFBALL_LOG.get(), McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), McSlimeBlocks.CRIMSON_SPRUCE_LOG.get());
+        Map<Block, Block> logs = new java.util.HashMap<>(Map.of(McSlimeBlocks.RF_BONSAI_TREE.get(), McSlimeBlocks.RF_BONSAI_LOG.get(), McSlimeBlocks.EV_CHARWOOD_TREE.get(), McSlimeBlocks.EV_CHARWOOD_LOG.get(),
+                McSlimeBlocks.SS_UMBRELLA_TREE.get(), McSlimeBlocks.SS_PUFFBALL_LOG.get(), McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), McSlimeBlocks.CRIMSON_SPRUCE_LOG.get()));
+        logs.putAll(Map.of(McSlimeBlocks.RF_CYPRESS_TREE.get(), McSlimeBlocks.RF_CYPRESS_LOG.get(), McSlimeBlocks.EV_AMBER_TREE.get(), McSlimeBlocks.EV_AMBER_LOG.get(), McSlimeBlocks.EV_PALM_TREE.get(), McSlimeBlocks.EV_PALM_LOG.get(), McSlimeBlocks.MAGMA_PALM_TREE.get(), McSlimeBlocks.MAGMA_PALM_LOG.get(), McSlimeBlocks.REDWOOD_TREE.get(), McSlimeBlocks.REDWOOD_LOG.get(), McSlimeBlocks.AURORA_PINE_TREE.get(), McSlimeBlocks.AURORA_PINE_LOG.get()));
         ItemStack axe = new ItemStack(Items.IRON_AXE);
         for (TreeShapes.Kind kind : TreeShapes.Kind.values()) {
             for (int p = 0; p < kind.parts().length; p++) {

@@ -35,6 +35,12 @@ KINDS = {
     'ev_charwood_tree': ('ev_charwood_log', 0.6, ['ash_1', 'ash_2']),
     'ss_umbrella_tree': ('ss_mangrove_wood', -0.6, ['umbrella_1', 'umbrella_2', 'umbrella_3']),
     'crimson_spruce_tree': ('crimson_spruce_log', 0, ['spruce_1', 'spruce_2', 'spruce_3', 'spruce_4']),
+    'rf_cypress_tree': ('rf_cypress_log', 0, ['cypress_1', 'cypress_2', 'cypress_3']),
+    'ev_amber_tree': ('ev_amber_log', 0, ['cypress_1', 'cypress_2', 'cypress_3']),
+    'ev_palm_tree': ('ev_palm_log', 0, ['palm_1', 'palm_2']),
+    'magma_palm_tree': ('magma_palm_log', 0, ['palm_3', 'palm_4', 'dwarf_1']),
+    'redwood_tree': ('redwood_log', 0, ['spire_1', 'spire_2', 'round_1', 'round_2']),
+    'aurora_pine_tree': ('aurora_pine_log', 0, ['aurora_1']),
 }
 DROPS = {'ss_umbrella_tree': 'ss_puffball_log'}                       # the others drop the log they are painted after
 SOLID = {'ev_charwood_tree'}                                      # their leaves hide each other's faces already

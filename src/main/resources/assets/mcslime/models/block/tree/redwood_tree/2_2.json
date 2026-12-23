@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/redwood_tree_2", "particle": "mcslime:block/redwood_log"},
+ "elements": [
+  {"from": [11.326, 1.338, 7.237], "to": [18.376, 16.338, 14.287], "rotation": {"origin": [14.851, 8.838, 10.762], "x": 2.202, "y": 0.529, "z": -16.558}, "shade_direction_override": "up", "faces": {"north": {"uv": [11, 5, 11.875, 8.75], "texture": "#0"}, "south": {"uv": [0.125, 5.5, 1, 9.25], "texture": "#0"}, "east": {"uv": [9.875, 5, 10.75, 8.75], "texture": "#0"}, "west": {"uv": [1.25, 5.5, 2.125, 9.25], "texture": "#0"}}},
+  {"from": [11.476, 1.638, 7.387], "to": [18.226, 16.038, 14.137], "rotation": {"origin": [14.851, 8.838, 10.762], "x": 3.142, "y": 45.486, "z": -14.336}, "shade_direction_override": "up", "faces": {"north": {"uv": [11, 9.25, 11.875, 12.75], "texture": "#0"}, "south": {"uv": [12.125, 9.25, 13, 12.75], "texture": "#0"}, "east": {"uv": [9.875, 9.25, 10.75, 12.75], "texture": "#0"}, "west": {"uv": [13.25, 9.25, 14.125, 12.75], "texture": "#0"}}}
+ ]
+}

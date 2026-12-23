@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/magma_palm_tree_0", "particle": "mcslime:block/magma_palm_log"},
+ "elements": [
+  {"from": [4.256, -7.607, 4.248], "to": [11.656, 10.393, 11.648], "rotation": {"origin": [7.956, 1.393, 7.948], "x": -0.406, "y": 0, "z": 0.341}, "shade_direction_override": "up", "faces": {"north": {"uv": [1.25, 0.125, 2.125, 2.375], "texture": "#0"}, "south": {"uv": [2.375, 0.125, 3.25, 2.375], "texture": "#0"}, "east": {"uv": [0.125, 0.125, 1, 2.375], "texture": "#0"}, "west": {"uv": [3.5, 0.125, 4.375, 2.375], "texture": "#0"}}},
+  {"from": [4.406, -7.307, 4.398], "to": [11.506, 10.093, 11.498], "rotation": {"origin": [7.956, 1.393, 7.948], "x": -0.574, "y": 44.999, "z": -0.065}, "shade_direction_override": "up", "faces": {"north": {"uv": [10.25, 0.125, 11.125, 2.25], "texture": "#0"}, "south": {"uv": [11.375, 0.125, 12.25, 2.25], "texture": "#0"}, "east": {"uv": [9.125, 0.125, 10, 2.25], "texture": "#0"}, "west": {"uv": [12.5, 0.125, 13.375, 2.25], "texture": "#0"}}}
+ ]
+}

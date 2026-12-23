@@ -32,6 +32,8 @@ public final class SunSapHandler {
                 || state.is(McSlimeBlocks.MAGMA_PALM_LOG.get())       // palms in the Terrarium
                 || state.is(McSlimeBlocks.REDWOOD_LOG.get())
                 || state.is(McSlimeBlocks.CRIMSON_SPRUCE_TREE.get())   // the outdoor trees' round trunks
+                || state.is(McSlimeBlocks.MAGMA_PALM_TREE.get())
+                || state.is(McSlimeBlocks.REDWOOD_TREE.get())
                 || state.is(Blocks.SPRUCE_LOG)
                 || state.is(Blocks.JUNGLE_LOG);
     }

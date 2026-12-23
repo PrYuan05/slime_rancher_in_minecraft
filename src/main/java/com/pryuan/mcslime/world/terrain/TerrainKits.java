@@ -424,24 +424,6 @@ public final class TerrainKits {
         for (int k = 0; k < h; k++) s.set(x, y + k, z, log);
     }
 
-    /** A thin, gently curved trunk from (x, y, z) up {@code h} blocks; returns the tip. */
-    static double[] curvedTrunk(Sculpt s, SplittableRandom r, double x, double y, double z, double h,
-                                double lean, double radius, Mat log) {
-        double a = r.nextDouble() * Math.PI * 2;
-        double mx = x + Math.cos(a) * lean * 0.4, mz = z + Math.sin(a) * lean * 0.4;
-        double tx = x + Math.cos(a) * lean, tz = z + Math.sin(a) * lean;
-        if (radius < 0.8) {
-            // a thin leaning capsule voxelises into loose blocks that touch the trunk only at an edge, so a thin trunk is
-            // just its face-connected spine
-            voxelLine(s, x, y, z, mx, y + h * 0.55, mz, log, true);
-            voxelLine(s, mx, y + h * 0.55, mz, tx, y + h, tz, log, true);
-        } else {
-            s.stamp(Shape.capsule(x, y, z, mx, y + h * 0.55, mz, radius, radius), log, true);
-            s.stamp(Shape.capsule(mx, y + h * 0.55, mz, tx, y + h, tz, radius, radius * 0.9), log, true);
-        }
-        return new double[]{tx, y + h, tz};
-    }
-
     /**
      * SR2's Powderfall crimson spruce (icetree01..04): a plum trunk half a block wide under a salmon-red crown
      * that narrows to a spire. {@code sparse} is the tall, half-bare kind (icetree03/04): a few tufts up a long trunk. Sun sap grows on the trunk.
@@ -451,15 +433,12 @@ public final class TerrainKits {
     }
 
     /**
-     * SR2's magma palm (magmaPalmTree01..03): a leaning trunk of stacked grey-violet sheaths with a flared foot, a crown
+     * SR2's magma palm (magmaPalmTree01..03): a bent grey-violet trunk half a block wide, a crown
      * of green pinnate fronds whose last blocks turn crimson, and a crimson bud on a short stalk in the middle.
      * {@code dwarf} is the knee-high one (magmaPalmTree03): two blocks of trunk and short fronds.
      */
     static void magmaPalm(Sculpt s, SplittableRandom r, int x, int y, int z, boolean dwarf) {
-        double h = dwarf ? 1.5 + r.nextInt(2) : 7 + r.nextInt(4);
-        s.stamp(Shape.capsule(x, y, z, x, y + (dwarf ? 0.6 : 1.4), z, dwarf ? 1.0 : 1.25, 0.6),
-                Mat.MAGMA_PALM_LOG, true);
-        double[] tip = curvedTrunk(s, r, x, y, z, h, dwarf ? 0.3 : range(r, 1.4, 2.8), 0.6, Mat.MAGMA_PALM_LOG);
+        double[] tip = TreeShapes.grow(s, TreeShapes.Kind.MAGMA_PALM, dwarf ? 2 : r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.MAGMA_PALM_LEAVES);
         double tx = tip[0], ty = tip[1], tz = tip[2];
         s.stamp(Shape.ellipsoid(tx, ty + 0.3, tz, 1.3, 0.9, 1.3), Mat.MAGMA_PALM_LEAVES, false);
         int fronds = 7 + r.nextInt(2);
@@ -1176,18 +1155,10 @@ public final class TerrainKits {
             }
         }
 
-        /**
-         * A slender teardrop emerald cypress {@code h} tall: a full rounded belly low down that tapers to a sharp
-         * point (SR2's skyline cypress on the dome boulders), on a short mod trunk; emerald cypress leaves, no vanilla.
-         */
+        /** An emerald cypress (SR2's FieldsTree01, 02) as near to {@code h} tall as its three shapes come: 7, 8 or 11 blocks. */
         private void cypress(Sculpt s, int x, int y, int z, int h) {
-            trunk(s, x, y, z, 2, Mat.RF_CYPRESS_LOG);
-            double w = 2.1 + 0.15 * (h - 10), cx = x + 0.5, cz = z + 0.5;
-            Shape belly = Shape.ellipsoid(cx, y + 1 + h * 0.3, cz, w, h * 0.28, w);
-            Shape cone = Shape.spike(cx, y + 1 + h * 0.32, cz, cx, y + 1 + h, cz, w * 0.9, 1.3, 4, 0.05, 0);
-            // ragged edges: sprigs and notches so the voxel teardrop has no flat faces or square shoulders
-            s.stamp(Shape.ragged(Shape.wobble(belly, n2, 3, 0.25), 42, 0.6), Mat.RF_CYPRESS_LEAVES, false);
-            s.stamp(Shape.ragged(cone, 43, 0.4), Mat.RF_CYPRESS_LEAVES, false);
+            int face = (int) (hash(33, x, z) * 4);
+            TreeShapes.grow(s, TreeShapes.Kind.RF_CYPRESS, h >= 12 ? 1 : h >= 10 ? 0 : 2, face, x, y, z, (lx, lz) -> Mat.RF_CYPRESS_LEAVES);
         }
 
         /** How far from its trunk a boulder's crown tree reaches (a bonsai's pads, puffs and vines), in blocks. */
@@ -2064,10 +2035,7 @@ public final class TerrainKits {
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
                 if (nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
                 boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
-                trunk(sc, x, y, z, tall ? 3 : 2, Mat.ACACIA_LOG);
-                double ry = tall ? range(r, 8, 11) : range(r, 5.5, 8);
-                sc.stamp(Shape.superquadric(x, y + (tall ? 3 : 2) + ry * 0.85, z, tall ? 2.3 : 1.9, ry, tall ? 2.3 : 1.9, 2, 1.6, 0, 0),
-                        Mat.EMBER_CYPRESS_LEAVES, false);
+                TreeShapes.grow(sc, TreeShapes.Kind.EV_AMBER, tall ? 1 : 2 * r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
             });
             trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
                 if (north(x, z) > 0.5 || nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
@@ -2078,16 +2046,14 @@ public final class TerrainKits {
             });
             if (volcanoFn != null) waterfalls(s);
             if (volcanoFn != null) {
-                // palms leaning over the north's pools and creeks, tall amber cypress on its teal grass
+                // palms leaning over the north's pools and creeks, amber cypress on its teal grass
                 trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
                     if (nearVault(x, z)) return;
                     if (ridge(x, z) < 0.09 ? r.nextDouble() < 0.9 : r.nextDouble() < 0.7) {   // the north is palm country
-                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 7, 11), range(r, 2, 4), 0.55, Mat.JUNGLE_LOG);
+                        double[] tip = TreeShapes.grow(sc, TreeShapes.Kind.EV_PALM, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EV_PALM_LEAVES);
                         palmCrown(sc, r, tip[0], tip[1], tip[2]);
                     } else {
-                        trunk(sc, x, y, z, 3, Mat.ACACIA_LOG);
-                        double ry = range(r, 8, 11);
-                        sc.stamp(Shape.superquadric(x, y + 3 + ry * 0.85, z, 2.3, ry, 2.3, 2, 1.6, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+                        TreeShapes.grow(sc, TreeShapes.Kind.EV_AMBER, 1, r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
                     }
                 });
                 // twisted ashwood on the volcanic ash: charred trunks, red spiky crowns
@@ -4322,15 +4288,7 @@ public final class TerrainKits {
          * a slightly wider skirt every three blocks, narrowing to a spire.
          */
         private static void columnPine(Sculpt s, int x, int y, int z, int th) {
-            trunk(s, x, y, z, th, Mat.REDWOOD_LOG);
-            int y0 = y + 3, yTop = y + th + 2;
-            double half = (yTop - y0) / 2.0;
-            s.stamp(Shape.superquadric(x, y0 + half, z, 2.2, half, 2.2, 2, 6, 0, 0), Mat.PB_SPIRE_LEAVES, false);
-            for (int ty = y0 + 1; ty < yTop - 2; ty += 3) {
-                double rr = 3.3 - 1.3 * (ty - y0) / (double) (yTop - y0);
-                s.stamp(Shape.superquadric(x, ty, z, rr, 0.9, rr, 2, 2, 0, 0), Mat.PB_SPIRE_LEAVES, false);
-            }
-            s.stamp(Shape.capsule(x, yTop, z, x, yTop + 3, z, 1.3, 0.3), Mat.PB_SPIRE_LEAVES, false);
+            TreeShapes.grow(s, TreeShapes.Kind.REDWOOD, th >= 18 ? 0 : 1, Math.floorMod(x * 31 + z, 4), x, y, z, (lx, lz) -> Mat.PB_SPIRE_LEAVES);
         }
 
         /** 0 at the southern shore, 1 at the northern one. */
@@ -4563,10 +4521,7 @@ public final class TerrainKits {
                 } else if (kind < 0.8) {
                     crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.25);
                 } else {
-                    int th = 3 + r.nextInt(3);
-                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
-                    double rad = range(r, 2.6, 3.6);
-                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.PB_FROST_SHRUB, false);
+                    TreeShapes.grow(sc, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.PB_FROST_SHRUB);
                 }
             });
             plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.PB_FROST_FLOWER, Mat.OXEYE_DAISY);
@@ -4580,15 +4535,9 @@ public final class TerrainKits {
                 if (kind < 0.5) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
                     crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.3);
                 } else if (kind < 0.67) {   // red-crowned shrub
-                    int th = 3 + r.nextInt(3);
-                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
-                    double rad = range(r, 2.4, 3.4);
-                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.PB_FROST_SHRUB, false);
+                    TreeShapes.grow(sc, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.PB_FROST_SHRUB);
                 } else {   // glowing aurora pine
-                    int th = 2 + r.nextInt(2);
-                    trunk(sc, x, y, z, th + 4, Mat.AURORA_PINE_LOG);
-                    double ry = range(r, 4.5, 6);
-                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.55, z, 2.6, ry, 2.6, 2, 1.4, 0, 0), Mat.AURORA_PINE_LEAVES, false);
+                    TreeShapes.grow(sc, TreeShapes.Kind.AURORA_PINE, 0, r.nextInt(4), x, y, z, (lx, lz) -> Mat.AURORA_PINE_LEAVES);
                 }
             });
             for (int x = s.x0; x <= s.x1; x++) {

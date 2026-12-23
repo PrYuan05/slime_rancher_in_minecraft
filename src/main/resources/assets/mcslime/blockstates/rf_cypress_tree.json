@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "facing=east,part=0": {"model": "mcslime:block/tree/rf_cypress_tree/0_0", "y": 90},
+  "facing=east,part=1": {"model": "mcslime:block/tree/rf_cypress_tree/0_1", "y": 90},
+  "facing=east,part=2": {"model": "mcslime:block/tree/rf_cypress_tree/1_0", "y": 90},
+  "facing=east,part=3": {"model": "mcslime:block/tree/rf_cypress_tree/1_1", "y": 90},
+  "facing=east,part=4": {"model": "mcslime:block/tree/rf_cypress_tree/2_0", "y": 90},
+  "facing=east,part=5": {"model": "mcslime:block/tree/rf_cypress_tree/2_1", "y": 90},
+  "facing=north,part=0": {"model": "mcslime:block/tree/rf_cypress_tree/0_0"},
+  "facing=north,part=1": {"model": "mcslime:block/tree/rf_cypress_tree/0_1"},
+  "facing=north,part=2": {"model": "mcslime:block/tree/rf_cypress_tree/1_0"},
+  "facing=north,part=3": {"model": "mcslime:block/tree/rf_cypress_tree/1_1"},
+  "facing=north,part=4": {"model": "mcslime:block/tree/rf_cypress_tree/2_0"},
+  "facing=north,part=5": {"model": "mcslime:block/tree/rf_cypress_tree/2_1"},
+  "facing=south,part=0": {"model": "mcslime:block/tree/rf_cypress_tree/0_0", "y": 180},
+  "facing=south,part=1": {"model": "mcslime:block/tree/rf_cypress_tree/0_1", "y": 180},
+  "facing=south,part=2": {"model": "mcslime:block/tree/rf_cypress_tree/1_0", "y": 180},
+  "facing=south,part=3": {"model": "mcslime:block/tree/rf_cypress_tree/1_1", "y": 180},
+  "facing=south,part=4": {"model": "mcslime:block/tree/rf_cypress_tree/2_0", "y": 180},
+  "facing=south,part=5": {"model": "mcslime:block/tree/rf_cypress_tree/2_1", "y": 180},
+  "facing=west,part=0": {"model": "mcslime:block/tree/rf_cypress_tree/0_0", "y": 270},
+  "facing=west,part=1": {"model": "mcslime:block/tree/rf_cypress_tree/0_1", "y": 270},
+  "facing=west,part=2": {"model": "mcslime:block/tree/rf_cypress_tree/1_0", "y": 270},
+  "facing=west,part=3": {"model": "mcslime:block/tree/rf_cypress_tree/1_1", "y": 270},
+  "facing=west,part=4": {"model": "mcslime:block/tree/rf_cypress_tree/2_0", "y": 270},
+  "facing=west,part=5": {"model": "mcslime:block/tree/rf_cypress_tree/2_1", "y": 270}
+ }
+}

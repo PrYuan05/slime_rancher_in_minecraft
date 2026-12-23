@@ -24,6 +24,12 @@
     "mcslime:rf_bonsai_tree",
     "mcslime:ev_charwood_tree",
     "mcslime:ss_umbrella_tree",
-    "mcslime:crimson_spruce_tree"
+    "mcslime:crimson_spruce_tree",
+    "mcslime:rf_cypress_tree",
+    "mcslime:ev_amber_tree",
+    "mcslime:ev_palm_tree",
+    "mcslime:magma_palm_tree",
+    "mcslime:redwood_tree",
+    "mcslime:aurora_pine_tree"
   ]
 }

@@ -292,6 +292,11 @@ final class OverworldFixesStage {
         tree("tree_ev_charwood", -1250, -1100, 75, 64, 6, 66, 62, 28);
         tree("tree_ss_umbrella", 1240, 1020, 24, 47, 8, 45, 44, 29);
         tree("tree_pb_spruce", 0, -1450, 103, 41, 38, 77, 38, 38);
+        tree("tree_rf_cypress", -290, -190, 45, 78, 25, 25, 76, 25);
+        tree("tree_ev_amber", -1000, -900, 40, 48, 70, 62, 46, 61);
+        tree("tree_ev_palm", -1200, -1095, 61, 63, 78, 75, 60, 64);
+        tree("tree_pb_magma_palm", 0, -1450, 44, 41, 110, 36, 38, 92);
+        tree("tree_pb_aurora_pine", 150, -1800, 53, 43, 44, 31, 40, 44);
     }
 
     /** Eye and target in a 121 block window round (cx, cz), heights as in the terrain sculpt. */

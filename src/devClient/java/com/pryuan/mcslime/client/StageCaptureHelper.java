@@ -12365,7 +12365,7 @@ public final class StageCaptureHelper {
                 evrSsCave = BlockPos.containing(c[0], c[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y, c[2]);
             }
             evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_TREE.get(), -1350, -600, 50);
-            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_LOG.get(), -900, -1080, 60);
+            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_TREE.get(), -900, -1080, 60);
             McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={} charwood={} palm={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm);
         });
         if (t == 40) evrAt(server, -640, -150, 70, -820, -330, 0);   // let the first view's chunks render
@@ -14147,7 +14147,7 @@ public final class StageCaptureHelper {
         if (t == 360) server.execute(() -> {
             ServerLevel lv = server.overworld();
             var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_TREE.get();
-            var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_LOG.get();
+            var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_TREE.get();
             pbtSpruce = pbtTallest(lv, spruce, -20, -1420, 50, false);
             pbtPalm = pbtTallest(lv, palm, -20, -1420, 50, false);
             pbtSnow = pbtTallest(lv, spruce, 20, -1560, 80, true);

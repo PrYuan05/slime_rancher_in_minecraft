@@ -1319,12 +1319,19 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_CHARWOOD_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_CHARWOOD, EV_CHARWOOD_LOG, MapColor.COLOR_BLACK, SoundType.WOOD);
     public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_UMBRELLA_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_UMBRELLA, SS_PUFFBALL_LOG, MapColor.COLOR_LIGHT_GRAY, SoundType.CHERRY_WOOD);
     public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> CRIMSON_SPRUCE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.CRIMSON_SPRUCE, CRIMSON_SPRUCE_LOG, MapColor.TERRACOTTA_PURPLE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> RF_CYPRESS_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.RF_CYPRESS, RF_CYPRESS_LOG, MapColor.TERRACOTTA_BROWN, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_AMBER_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_AMBER, EV_AMBER_LOG, MapColor.TERRACOTTA_ORANGE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_PALM_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_PALM, EV_PALM_LOG, MapColor.TERRACOTTA_YELLOW, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> MAGMA_PALM_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.MAGMA_PALM, MAGMA_PALM_LOG, MapColor.TERRACOTTA_BLUE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> REDWOOD_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.REDWOOD, REDWOOD_LOG, MapColor.TERRACOTTA_RED, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> AURORA_PINE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.AURORA_PINE, AURORA_PINE_LOG, MapColor.COLOR_CYAN, SoundType.WOOD);
 
     private static DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind kind, DeferredBlock<? extends Block> log, MapColor color, SoundType sound) {
         return BLOCKS.registerBlock(kind.id, p -> com.pryuan.mcslime.block.OutdoorTreeBlock.of(kind, log, p.mapColor(color).strength(2.0F).sound(sound).noOcclusion()));
     }
 
-    private static final DeferredBlock<?>[] OUTDOOR_TREES = {RF_BONSAI_TREE, EV_CHARWOOD_TREE, SS_UMBRELLA_TREE, CRIMSON_SPRUCE_TREE};   // in the order of TreeShapes.Kind
+    private static final DeferredBlock<?>[] OUTDOOR_TREES = {RF_BONSAI_TREE, EV_CHARWOOD_TREE, SS_UMBRELLA_TREE, CRIMSON_SPRUCE_TREE,
+            RF_CYPRESS_TREE, EV_AMBER_TREE, EV_PALM_TREE, MAGMA_PALM_TREE, REDWOOD_TREE, AURORA_PINE_TREE};   // in the order of TreeShapes.Kind
 
     /** The block a terrain sculpt's tree wood stands for ({@code Sculpt.tree}). */
     public static net.minecraft.world.level.block.state.BlockState outdoorTree(int code) {

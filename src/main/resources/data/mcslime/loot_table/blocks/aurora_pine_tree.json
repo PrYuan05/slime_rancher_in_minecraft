@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:block",
+ "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "mcslime:aurora_pine_log"}]}],
+ "random_sequence": "mcslime:blocks/aurora_pine_tree"
+}
