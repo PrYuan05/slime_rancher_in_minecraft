@@ -3,7 +3,7 @@ package com.pryuan.mcslime.block;
 /** Written by scripts/sr2/round_lining_model.py: the round openings of {@link LabyrinthRoundLiningBlock} and the cell of each part. */
 final class LabyrinthRoundLiningData {
     /** By section: radius, where in its cell the middle lies (across, up), px; 1 for glass, 2 for rock in water, 3 for the outside of something round. */
-    static final int[][] SECTIONS = {{62, 8, 8, 0}, {71, 8, 8, 1}, {128, 8, 8, 2}, {16, 0, 0, 0}, {40, 8, 0, 0}, {56, 8, 0, 0}, {56, 8, 0, 0}, {72, 8, 0, 0}, {88, 8, 0, 0}, {88, 8, 0, 0}, {136, 8, 0, 3}, {24, 8, 0, 0}, {40, 8, 8, 0}, {40, 8, 0, 3}};
+    static final int[][] SECTIONS = {{62, 8, 8, 0}, {71, 8, 8, 1}, {128, 8, 8, 2}, {16, 0, 0, 0}, {40, 8, 0, 0}, {56, 8, 0, 0}, {56, 8, 0, 0}, {72, 8, 0, 0}, {88, 8, 0, 0}, {88, 8, 0, 0}, {136, 8, 0, 3}, {24, 8, 0, 0}, {39, 8, 8, 0}, {40, 8, 0, 3}};
     /** The parts with a lamp in them. */
     static final int[] LAMPS = {54, 55};
     /** Four numbers a part: its section, 1 if the opening runs along x, its cell across and up from the middle's. */

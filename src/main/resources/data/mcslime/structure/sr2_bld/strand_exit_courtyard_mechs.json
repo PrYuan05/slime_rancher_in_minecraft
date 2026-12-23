@@ -91,7 +91,7 @@
     112,
     114
    ],
-   "place_note": "struct／mod 是門洞的中心格。門洞是 z 114..115 兩格厚、5 格寬的正圓（labyrinth_round_lining 的 gate40）。現在是空的洞，等圓門方塊做好再裝。",
+   "place_note": "struct／mod 是門洞的中心格。門洞是 z 114..115 兩格厚、5 格寬的正圓（labyrinth_round_lining 的 gate39）。現在是空的洞，等圓門方塊做好再裝。",
    "sr2_size": "70% 之後：外框直徑 8.8 不動；中間另一片門扇直徑 5.4，整片移開；開口直徑 4.8",
    "stand_in": "外面一圈 labyrinth_brass_ring_d9、裡面一圈 d7",
    "sr2": [

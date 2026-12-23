@@ -149,11 +149,11 @@ def walls():
 
 
 def door():
-    cut, hole = lining.cells('gate40')
+    cut, hole = lining.cells('gate39')
     for z, end in ((114, 'l'), (115, 'h')):
         empty((38 + a, 112 + q, z) for a, q in hole)
         for a, q in cut:
-            G[38 + a, 112 + q, z] = lining.part('gate40', end, 'z', a, q)
+            G[38 + a, 112 + q, z] = lining.part('gate39', end, 'z', a, q)
 
 
 def steps():

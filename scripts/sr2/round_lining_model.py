@@ -48,7 +48,7 @@ SECTIONS = {
     'frame88': dict(r=88, cy=0, low=-5, band=8),
     'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
     'arch24': dict(r=24, cy=0, low=0, band=3, step=22.5),          # the garden tower's door and niches, three cells wide
-    'gate40': dict(r=40, cy=8, low=-3, band=6, full=0.97),                     # the button room's round doorway, five cells wide
+    'gate39': dict(r=39, cy=8, low=-3, band=6, full=0.9),                       # the button room's round doorway, five cells wide
     'slab40': dict(r=40, cy=0, low=0, band=3, rim=True),            # the round top of the slab in its fountain
 }
 RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 72, 5, 0))            # the gold ring: from, to px from the middle (1 px into the glass), how far it stands out, tone
