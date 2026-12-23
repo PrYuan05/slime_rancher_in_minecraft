@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.entity.npc;
 
+import com.pryuan.mcslime.mechanic.nullifier.GigiTalk;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeItems;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.Level;
  * Gigi, the translucent holographic guardian NPC inside the Grey Labyrinth Prisma Core.
  * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked}, the Nullifier's
  * blueprint: from then on anyone can make Nullifiers at a Refinery, as many as they like.
+ * The Purification Battle starts by talking with her ({@link GigiTalk}).
  */
 public class GigiEntity extends PathfinderMob {
     public static final String FLAG_NULLIFIER_UNLOCKED = "flag:nullifier_unlocked";
@@ -71,17 +73,8 @@ public class GigiEntity extends PathfinderMob {
 
     public InteractionResult interactWithPlayer(ServerLevel sl, ServerPlayer sp, ItemStack held) {
         ProgressionSavedData data = ProgressionSavedData.get(sl);
-        if (data.isLabyrinthStabilized()) {
-            sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));
-            return InteractionResult.SUCCESS;
-        }
-        if (data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED)) {
-            boolean allRung = com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.areAllFiveHarmonizersUnlocked(data);
-            sendChat(sp, Component.translatable(allRung ? "dialogue.mcslime.gigi.console_hint" : "dialogue.mcslime.gigi.harmonizers_hint"));
-            return InteractionResult.SUCCESS;
-        }
-
-        if (held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
+        boolean blueprint = data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED);
+        if (!blueprint && held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
             if (!sp.isCreative()) held.shrink(REQUIRED_PRISMA_PLORTS);
             LinkNodeManager.unlock(sl, FLAG_NULLIFIER_UNLOCKED);
             sl.playSound(null, blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.GIGI_AWARD.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -91,7 +84,9 @@ public class GigiEntity extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
 
-        sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
+        GigiTalk.Talk talk = GigiTalk.talk(sl, sp, data);
+        if (!blueprint && talk != GigiTalk.Talk.BATTLE_RUNNING) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
+        else if (talk == GigiTalk.Talk.HARMONIZERS_MISSING) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
         return InteractionResult.SUCCESS;
     }
 

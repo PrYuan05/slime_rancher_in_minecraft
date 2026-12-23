@@ -647,4 +647,15 @@ public final class McSlimeEvents {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }
+
+    /** An answer to Gigi (mechanic/nullifier/GigiTalk). */
+    @SubscribeEvent
+    public void onAnswerToGigi(net.neoforged.neoforge.event.entity.player.CustomClickActionEvent event) {
+        if (event.getPlayer() != null && com.pryuan.mcslime.mechanic.nullifier.GigiTalk.onClick(event.getPlayer(), event.getIdentifier())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onLogoutForgetGigi(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) com.pryuan.mcslime.mechanic.nullifier.GigiTalk.forget(player);
+    }
 }

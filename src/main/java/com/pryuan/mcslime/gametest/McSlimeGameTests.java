@@ -1266,6 +1266,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
         register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
         register(event, env, emptyStructure, "core_console_old_save_purified", FN_CORE_CONSOLE_OLD_SAVE_PURIFIED.key());
+        register(event, env, emptyStructure, "core_gigi_questions_can_be_sent", FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT.key());
         registerLive(event, env, emptyStructure, "conduits_follow_their_bell", FN_CONDUITS_FOLLOW_THEIR_BELL.key());
         registerLive(event, env, emptyStructure, "conduits_of_an_old_world", FN_CONDUITS_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
@@ -2176,13 +2177,13 @@ public final class McSlimeGameTests {
             harmonizers[i].ring(level, abs, level.getBlockState(abs), sp);
         }
         if (data.isPurificationActive()) {
-            helper.fail("Ringing the fifth Harmonizer must not start the battle: that is the console's (user 2026-12-23)");
+            helper.fail("Ringing the fifth Harmonizer must not start the battle: that takes a yes to Gigi (user 2026-12-24)");
             return;
         }
         BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
-        com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, false);
+        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.answer(level, sp, com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Answer.START, data);
         if (!data.isPurificationActive()) {
-            helper.fail("With all 5 Harmonizers rung the console must start the Prisma Core Purification Battle!");
+            helper.fail("With all 5 Harmonizers rung a yes to Gigi must start the Prisma Core Purification Battle!");
             return;
         }
 
@@ -2194,10 +2195,10 @@ public final class McSlimeGameTests {
             helper.fail("Washing 18 Tarr Growths must complete purification and set labyrinthStabilized=true!");
             return;
         }
-        // Test PrismaCoreConsoleBlock replay toggle
-        com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, false);
+        // the replay, asked of Gigi
+        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.answer(level, sp, com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Answer.REPLAY_ON, data);
         if (!data.isManualReplayDisruption()) {
-            helper.fail("PrismaCoreConsoleBlock must toggle manualReplayDisruption=true after stabilization!");
+            helper.fail("Gigi must turn manualReplayDisruption on after stabilization!");
             return;
         }
         helper.succeed();
@@ -4169,6 +4170,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_OLD_SAVE_PURIFIED =
             TEST_FUNCTIONS.register("core_console_old_save_purified", () -> CoreConsoleGameTests::consoleOldSavePurified);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT =
+            TEST_FUNCTIONS.register("core_gigi_questions_can_be_sent", () -> CoreConsoleGameTests::gigiQuestionsCanBeSent);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_FOLLOW_THEIR_BELL =
             TEST_FUNCTIONS.register("conduits_follow_their_bell", () -> CoreConsoleGameTests::conduitsFollowTheirBell);

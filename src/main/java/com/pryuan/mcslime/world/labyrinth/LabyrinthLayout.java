@@ -327,13 +327,13 @@ public final class LabyrinthLayout {
 
     public enum MechKind {
         LIGHT_SOURCE, PROJECTOR, ORB, PLORT_DOOR, SUNDIAL_DOOR, UNSTABLE_WALL, STABILIZING_GATE,
-        TREASURE_POD, HARMONIZER, CONDUIT, CONSOLE, PLORT_STATUE,
+        TREASURE_POD, HARMONIZER, CONDUIT, PLORT_STATUE,
         // L6: one cell of a Gordo's hidden 3 x 3 story portal (data "dx,dz|linkId", id its unlock flag), and the
         // Gordo itself (data its species, id its link), spawned with its chunk
         RETURN_PAD, GORDO,
         // L6: one cell of the Sky's wheel window door (data "glass" for a pane, else bronze), id its gate flag
         WHEEL_DOOR,
-        // Prisma Core holographic guardian NPC (spawned with her chunk beside the console dais)
+        // Prisma Core holographic guardian NPC (spawned with her chunk on her dais)
         GIGI,
         // SR2's Shadow Plort collector, the middle block of its 3 x 3 x 3 (id its claim flag, count the plorts it
         // takes, data its reward "item:<id>*<n>")
@@ -1528,13 +1528,11 @@ public final class LabyrinthLayout {
                 if (seen.add(((long) qx << 32) ^ (qz & 0xffffffffL))) mech(qx, CORE_FLOOR, qz, MechKind.CONDUIT, Dir.NORTH, NICHE_COLORS[k]);
             }
         }
-        // the console stands on a little dais at the north edge of the arena, outside the tarr spawn square
+        // Gigi stands on a little dais at the north edge of the arena, outside the tarr spawn square
         block(CX, CORE_FLOOR + 1, CZ - 14, Mat.PALE);
         block(CX - 1, CORE_FLOOR + 1, CZ - 14, stair(true, Dir.EAST, false));
         block(CX + 1, CORE_FLOOR + 1, CZ - 14, stair(true, Dir.WEST, false));
-        mech(CX, CORE_FLOOR + 2, CZ - 14, MechKind.CONSOLE, Dir.SOUTH, "");
-        // Gigi hovers beside the console dais (west side, clear of conduits and the tarr spawn square)
-        mech(CX - 3, CORE_FLOOR + 1, CZ - 14, MechKind.GIGI, Dir.SOUTH, "");
+        mech(CX, CORE_FLOOR + 2, CZ - 14, MechKind.GIGI, Dir.SOUTH, "");
     }
 
 
@@ -8510,7 +8508,7 @@ public final class LabyrinthLayout {
     /** Mechanisms a spawn anchor keeps {@value #ANCHOR_DEVICE_CLEAR} blocks from: the player works them, slimes would crowd them. */
     static boolean anchorShy(MechKind k) {
         return switch (k) {
-            case TREASURE_POD, LIGHT_SOURCE, ORB, PROJECTOR, HARMONIZER, CONDUIT, CONSOLE, GORDO, RETURN_PAD, GIGI, SHADOW_COLLECTOR -> true;
+            case TREASURE_POD, LIGHT_SOURCE, ORB, PROJECTOR, HARMONIZER, CONDUIT, GORDO, RETURN_PAD, GIGI, SHADOW_COLLECTOR -> true;
             default -> false;
         };
     }

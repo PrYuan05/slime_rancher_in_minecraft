@@ -1866,7 +1866,6 @@ class LabyrinthLayoutTest {
                     "cannot walk up to the " + m.id() + " Harmonizer");
         }
         assertEquals(Set.of("gold", "blue", "red", "violet", "emerald"), colors);
-        assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.CONSOLE).count());
     }
 
     /** A rung bell lights the conduits that join it, one through another: that must be all of its own line and nothing of another's. */
@@ -2254,7 +2253,7 @@ class LabyrinthLayoutTest {
     }
 
     @Test
-    void gigiStandsInPrismaCoreBesideConsole() {
+    void gigiStandsOnHerDaisInThePrismaCore() {
         List<Mech> gigis = layout.mechs().stream().filter(m -> m.kind() == MechKind.GIGI).toList();
         assertEquals(1, gigis.size(), "one natural Gigi NPC in the Prisma Core");
         Mech g = gigis.get(0);
