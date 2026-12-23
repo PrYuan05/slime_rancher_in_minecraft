@@ -144,6 +144,8 @@ public final class SlimeTraitMeshes {
     public static float nextCamDistPx = 0.0F;
     /** 從哪裡看這隻史萊姆（SlimeBodyRenderer 在 submitAll 前設定，用完還原）：不透明飾件背對鏡頭的面可以不送。沒設定＝全送。 */
     static SlimeBodyRenderer.View nextView = SlimeBodyRenderer.View.UNKNOWN;
+    /** 光輝版的換色表，{@link #submitAll} 送飾件時用；null＝顏色照舊（普通版，和還沒有光輝色的種類）。 */
+    private static RadiantColors radiantColors = null;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -229,6 +231,8 @@ public final class SlimeTraitMeshes {
                 && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber && !hasShadow && !hasHyper && !hasLucky) {
             return;
         }
+
+        radiantColors = isRadiant ? RadiantColors.of(primary, secondary) : null;
 
         // §5.3 跨槽位條件判斷
         boolean hasEars = hasCotton || hasBatty || hasHunter || hasTabby || hasRingtail;
@@ -4199,9 +4203,10 @@ public final class SlimeTraitMeshes {
     /** Submits trait geometry, carved in stone when {@code statue} > 0 (a plort statue of the species). */
     private static void geo(SlimeBodyRenderer.View view, net.minecraft.client.renderer.OrderedSubmitNodeCollector c, float statue, PoseStack poseStack,
                             net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer r) {
-        if (statue <= 0) view.layer(c, poseStack, type, r);
-        else c.submitCustomGeometry(poseStack, type, (pose, vc) ->
+        final RadiantColors colors = radiantColors;
+        if (statue > 0) c.submitCustomGeometry(poseStack, type, (pose, vc) ->
                 SlimeBodyMesh.Draw.layer(type, view.world(), view.outside(), view.far(), () -> r.render(pose, new StoneTintConsumer(vc, 1 - statue))));
+        else view.layer(c, poseStack, type, colors == null ? r : (pose, vc) -> r.render(pose, colors.tint(vc)));
     }
 
     private static float[] mix(float[] a, float[] b, float t) {

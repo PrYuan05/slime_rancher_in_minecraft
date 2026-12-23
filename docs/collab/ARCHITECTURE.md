@@ -197,6 +197,9 @@
   - 加進 `vacpack_unmineable` 和 `blocks_motion_no_leaves` 兩個 tag。
 - **手繪像素圖示的方法**（使用者稱讚過）：`docs/art_spec_v7/batch_e/sr2_icons.py`，形狀表加自動外框加 256 細節層。
 - **SR2 參考圖**放在 `docs/art_spec_v7/references/<主題>/`，對照圖放在 `docs/collab/<主題>/`。
+- **光輝版史萊姆**：和普通版同樣的形狀，只換顏色。換色表在 `client/render/RadiantColors`（從 SR2 的兩張圖示量出來），`DONE` 是已經做好的種類。
+  - 要加一種：把名字加進 `DONE`，`SlimeBodyMesh.Style` 加一份 `X.radiant(…)`，貼圖用 `docs/art_spec_v7/slime_tex/paint_radiant_slimes.py` 產生。
+  - 耳朵、尾巴、翅膀這些零件的顏色在頂點上，`SlimeTraitMeshes.geo` 送出去時換；`RadiantColorsTest` 保證普通版不受影響。
 
 ## 7. 音效
 - **事件註冊**：`registry/McSlimeSounds.java`，用 `register("<id>")`。
@@ -230,6 +233,7 @@
     - `MCSLIME_STORY_EXTRA="名@ex,ey,ez,ax,ay,az;…"`：最多 5 個固定鏡頭。
   - `labyrinth_sky_light`：光影。`MCSLIME_SL_SHOTS`、`MCSLIME_SL_TIME`（6000 中午、18000 午夜、12800 黃昏）。
   - `labyrinth_spawn`：L2。
+  - `radiant_slimes`：光輝版和普通版並排，白天三個角度、晚上一個。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**
 

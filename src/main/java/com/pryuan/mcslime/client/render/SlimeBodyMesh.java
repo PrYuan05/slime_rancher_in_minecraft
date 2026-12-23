@@ -31,6 +31,7 @@ public final class SlimeBodyMesh {
     public static final Identifier ROCK_TEX = McSlimeMod.id("textures/entity/slime/rock_slime.png");
     public static final Identifier PHOSPHOR_TEX = McSlimeMod.id("textures/entity/slime/phosphor_slime.png");
     public static final Identifier COTTON_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime.png");
+    public static final Identifier COTTON_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime_radiant.png");
     public static final Identifier ANGLER_TEX = McSlimeMod.id("textures/entity/slime/angler_slime.png");
     public static final Identifier BATTY_TEX = McSlimeMod.id("textures/entity/slime/batty_slime.png");
     public static final Identifier FLUTTER_TEX = McSlimeMod.id("textures/entity/slime/flutter_slime.png");
@@ -67,6 +68,12 @@ public final class SlimeBodyMesh {
                         boolean hasHoneycombCrown, float sheenBoost, Shape shape) {
         public Style withTex(Identifier t) {
             return new Style(t, sheenRgb, bounceRgb, haloRgb, hasHoneycombCrown, sheenBoost, shape);
+        }
+
+        /** 光輝版：形狀和光澤不變，三個光的顏色照 SR2 的換色表（RadiantColors）。 */
+        private Style radiant(com.pryuan.mcslime.slime.SlimeSpecies species, Identifier t) {
+            RadiantColors c = RadiantColors.ofBody(species);
+            return new Style(t, c.turn(sheenRgb), c.turn(bounceRgb), c.turn(haloRgb), hasHoneycombCrown, sheenBoost, shape);
         }
 
         public static final Style PINK = new Style(
@@ -149,6 +156,7 @@ public final class SlimeBodyMesh {
                 false,
                 1.08f,
                 Shape.STANDARD);
+        public static final Style COTTON_RADIANT = COTTON.radiant(com.pryuan.mcslime.slime.SlimeSpecies.COTTON, COTTON_RADIANT_TEX);
         public static final Style ANGLER = new Style(
                 ANGLER_TEX,
                 new float[]{0xDD / 255f, 0xF4 / 255f, 0xFF / 255f},
@@ -338,7 +346,7 @@ public final class SlimeBodyMesh {
                 case TABBY -> TABBY;
                 case ROCK -> ROCK;
                 case PHOSPHOR -> PHOSPHOR;
-                case COTTON -> COTTON;
+                case COTTON -> radiant ? COTTON_RADIANT : COTTON;
                 case ANGLER -> ANGLER;
                 case BATTY -> BATTY;
                 case FLUTTER -> FLUTTER;

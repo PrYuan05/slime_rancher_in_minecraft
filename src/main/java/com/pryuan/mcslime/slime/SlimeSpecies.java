@@ -113,7 +113,7 @@ public enum SlimeSpecies {
             false,
             0xE6CAA1,   // 暖米色（同身體貼圖）
             0xA26C2E,
-            0xFFE8B8,
+            0xF9AFD0,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE),
             1500,
             3,
