@@ -41,6 +41,7 @@ public final class LabyrinthLayout {
     /**
      * The map's number. Raise it by one when a change moves ways, doors or Gordos: worlds laid with a lower number then get their labyrinth
      * laid again when they are opened, the old one set aside as a backup ({@link LabyrinthMapUpdate}); what players built in it goes along.
+     * So raise it once for a whole batch of finished buildings, not for each one: every step resets the labyrinth of every world.
      * 1: SR2's Impossible Sky (#224). Worlds from before the number count as 0.
      */
     public static final int MAP_VERSION = 1;

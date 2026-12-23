@@ -84,6 +84,11 @@ public final class LabyrinthMapFiles {
         } catch (IOException e) {   // the disk is full or a file in it is in use, most likely: nothing has moved
             Files.deleteIfExists(next.resolve(MARKER));
             Files.deleteIfExists(next);
+            try {
+                if (Files.isDirectory(to.getParent())) Files.delete(to.getParent());   // an empty backup folder would only mislead
+            } catch (IOException otherBackupsInIt) {
+                // a folder with anything in it is not deleted
+            }
             throw e;
         }
         try {

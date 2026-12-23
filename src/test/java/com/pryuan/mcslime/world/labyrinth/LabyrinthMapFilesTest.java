@@ -4,9 +4,12 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthMapFiles.Outcome;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthMapFiles.Result;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -133,6 +136,26 @@ class LabyrinthMapFilesTest {
         assertThrows(IOException.class, () -> LabyrinthMapFiles.bring(world, lab, 1, "t"));
         assertEquals(before, all(world));
         assertFalse(Files.exists(lab.resolveSibling("grey_labyrinth_next")));
+    }
+
+    /** Windows does not move a folder with an open file in it, as when a backup program or a second game reads the world. */
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void aFileInUseKeepsTheWholeLabyrinthInPlace() throws IOException {
+        oldLabyrinth();
+        Map<String, String> before = all(world);
+        try (RandomAccessFile inUse = new RandomAccessFile(lab.resolve("region/r.0.0.mca").toFile(), "rw")) {
+            assertThrows(IOException.class, () -> LabyrinthMapFiles.bring(world, lab, 1, "t"));
+        }
+        assertEquals(before, all(world));
+        assertFalse(Files.exists(lab.resolveSibling("grey_labyrinth_next")), "no empty folder waits");
+        assertFalse(Files.exists(world.resolve(LabyrinthMapFiles.BACKUPS)), "no empty backup folder");
+        assertEquals(Result.RESET, LabyrinthMapFiles.bring(world, lab, 1, "u").result(), "once the file is let go");
+        try (RandomAccessFile inUse = new RandomAccessFile(lab.resolve(LabyrinthMapFiles.MARKER).toFile(), "r")) {
+            put(lab.resolve("region/r.0.0.mca"), "chunks of map 1");
+            assertThrows(IOException.class, () -> LabyrinthMapFiles.bring(world, lab, 2, "v"));
+        }
+        assertTrue(Files.exists(world.resolve("mcslime_backups/labyrinth_map0_u/region/r.0.0.mca")), "an earlier backup stays");
     }
 
     @Test

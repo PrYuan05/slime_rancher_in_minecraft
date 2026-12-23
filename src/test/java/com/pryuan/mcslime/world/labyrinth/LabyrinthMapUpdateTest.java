@@ -8,7 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -57,6 +61,27 @@ class LabyrinthMapUpdateTest {
         for (LabyrinthLayout.MechKind kind : List.of(LabyrinthLayout.MechKind.PLORT_STATUE, LabyrinthLayout.MechKind.HARMONIZER, LabyrinthLayout.MechKind.STABILIZING_GATE))
             assertEquals(LabyrinthLayout.get().mechs().stream().filter(m -> m.kind() == kind && (kind != LabyrinthLayout.MechKind.PLORT_STATUE || !m.id().isEmpty())).count(),
                     shown.stream().filter(m -> m.kind() == kind).count(), kind.toString());
+    }
+
+    /** The game is cut off after the old labyrinth was moved away but before the list of teleporters was saved: the next start clears it. */
+    @Test
+    void aCutOffResetStillForgetsTheOldTeleporters(@TempDir Path world) throws IOException {
+        String id = LabyrinthDimension.LEVEL.identifier().toString();
+        Path lab = world.resolve("dimensions/mcslime/grey_labyrinth"), next = lab.resolveSibling("grey_labyrinth_next");
+        for (boolean betweenTheRenames : new boolean[]{true, false}) {
+            Files.createDirectories(lab.resolve("region"));
+            Files.writeString(lab.resolve("region/r.0.0.mca"), "old chunks");
+            Files.deleteIfExists(lab.resolve(LabyrinthMapFiles.MARKER));
+            assertEquals(LabyrinthMapFiles.Result.RESET, LabyrinthMapFiles.bring(world, lab, 1, "t" + betweenTheRenames).result());
+            if (betweenTheRenames) Files.move(lab, next);   // as it was a moment earlier
+            LabyrinthMapFiles.Outcome nextStart = LabyrinthMapFiles.bring(world, lab, 1, "u");
+            assertEquals(LabyrinthMapFiles.Result.CURRENT, nextStart.result());
+            TeleporterSavedData unsaved = new TeleporterSavedData();
+            unsaved.register(1, "minecraft:overworld", new BlockPos(1, 64, 1));
+            unsaved.register(1, id, new BlockPos(0, 80, 0));
+            assertEquals(1, unsaved.labyrinthIsOn(1, nextStart.replaced(), id));
+            assertTrue(unsaved.findPartner(1, "minecraft:overworld", new BlockPos(1, 64, 1)).isEmpty(), "nobody is sent to where the old pad was");
+        }
     }
 
     @Test
