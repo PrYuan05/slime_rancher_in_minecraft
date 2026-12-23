@@ -66,6 +66,13 @@ class OverworldMonstersTest {
         }
     }
 
+    /** Largos turning Tarr (CONVERSION) and Tarrs splitting (REINFORCEMENT) must still work on the plateau. */
+    @Test
+    void tarrsStillFormOnTheSpawnPlateau() {
+        assertFalse(OverworldMonsterRules.inSafeZone(MobCategory.MONSTER, EntitySpawnReason.CONVERSION, 0, 0));
+        assertFalse(OverworldMonsterRules.inSafeZone(MobCategory.MONSTER, EntitySpawnReason.REINFORCEMENT, 0, 0));
+    }
+
     private static Iterable<JsonElement> monsters(String biome) throws Exception {
         Path root = Path.of("").toAbsolutePath();
         while (root != null && !Files.exists(root.resolve("src/main/resources"))) root = root.getParent();
