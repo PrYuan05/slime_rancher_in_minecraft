@@ -53,7 +53,7 @@ SKIP = re.compile(r'(?i)_?LOD0?[2-9]|Collider|Collision|Proxy|Occlusion|FX|Decal
                   r'|Glow|Fog|Card|Hologram|Projector|Beam|Portal|Shadow|Debug|Gadget|SpawnJoint')
 # what is not the building though it sits in its groups: loose rocks and rubble, plants, statues, props
 PROP = re.compile(r'(?i)rock|rubble|BlockPile|statue|(?<!labyrinth)planter|veg|tree|bush|flower|grass|vine|leaf|leaves|fern|moss'
-                  r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|sign|banner|flag|pot\b|pottery'
+                  r'|mushroom|shroom|crate|barrel|lamp|lantern|torch|bench|table|chair|(?<!de)sign|banner|flag|pot\b|pottery'
                   # SR2's gadgets: our mechanisms stand there (LabyrinthLayout's mechanism table), not their shells
                   r'|Stabiliz|(?<!hub)Switch|Geyser|Battery|Wiring|(?<!Half)(?<!Quarter)Door(?!.*frame)|Gate|Teleport|Pedestal|Emitter|Receiver')
 # SR2 material -> class (the same classes as sr2_area_model; colours for the views)
