@@ -139,6 +139,18 @@ public final class ArchipelagoTerrain {
         return b == null ? null : (TerrainKits.RainbowFields) b.fields[Zone.RAINBOW_FIELDS.ordinal()];
     }
 
+    /** The planned wild fruit trees of a chunk ({@link com.pryuan.mcslime.world.terrain.TreePlan}): only where the zone's kit paints the ground. */
+    public static void fruitTrees(int chunkX, int chunkZ, java.util.function.Consumer<com.pryuan.mcslime.world.terrain.TreePlan.Site> out) {
+        Bound b = bound;
+        if (b == null) return;
+        int x0 = chunkX << 4, z0 = chunkZ << 4;
+        for (Zone zone : Zone.values()) {
+            b.fields[zone.ordinal()].fruitTrees(x0, z0, x0 + 15, z0 + 15, t -> {
+                if (kitZone(t.x(), t.z()) == zone) out.accept(t);
+            });
+        }
+    }
+
     /** The zone kit that paints a column, or null (sea, core edge, unbound). */
     public static Zone kitZone(int x, int z) {
         if (bound == null) return null;

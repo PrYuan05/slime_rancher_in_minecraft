@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mcslime:rainbow_fields",
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano",
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink",
+    "mcslime:powderfall_bluffs"
+  ],
+  "features": "mcslime:planned_fruit_trees",
+  "step": "vegetal_decoration"
+}

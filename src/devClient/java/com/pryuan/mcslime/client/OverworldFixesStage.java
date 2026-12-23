@@ -118,6 +118,9 @@ final class OverworldFixesStage {
         ServerLevel lv = server.overworld();
         if (replay != null && !replay.isBlank()) {
             read(Path.of(replay.trim()));
+        } else if ("tree_.*".equals(System.getenv("MCSLIME_OWF_ONLY"))) {   // only the trees: no search for the rest
+            trees(lv);
+            write(Path.of("overworld_tree_shots.txt"));
         } else {
             view(lv, "rf_slope", -150, -150);
             oblique("ev_volcano", -1560, -980);
@@ -143,14 +146,14 @@ final class OverworldFixesStage {
             aim("ember_gate_hall", false, -1799.5, 95.7, -682, -1799.5, 94, -646);
             aim("ember_gate_platforms", false, -1789.5, 102, -678, -1805.5, 90, -648);
             aim("ember_gate_portal", false, -1799.5, 95.7, -649, -1799.5, 100, -630);
-            trees();
+            trees(lv);
             beamDoor();
             iceCave();
             labyrinthGrass(server.getLevel(LabyrinthDimension.LEVEL));
             write(Path.of("overworld_fixes_shots.txt"));
         }
         // only there after the fix: looked for in every run, so the "before" log shows there were none
-        subject(lv, "new_hanging_hive", new int[][]{{820, 1320}, {1240, 900}, {1300, 900}, {1075, 1700}}, 5,
+        if (!"tree_.*".equals(System.getenv("MCSLIME_OWF_ONLY"))) subject(lv, "new_hanging_hive", new int[][]{{820, 1320}, {1240, 900}, {1300, 900}, {1075, 1700}}, 5,
                 s -> s.is(McSlimeBlocks.RESOURCE_NODE_HIVE.get()) && s.getValue(ResourceNodeBlock.HANGING), 6, -1);
         String only = System.getenv("MCSLIME_OWF_ONLY");
         if (only != null && !only.isBlank()) SHOTS.removeIf(s -> !s.name.matches(only.trim()));
@@ -286,23 +289,56 @@ final class OverworldFixesStage {
         }
     }
 
-    /** The outdoor trees, a place of each zone (seed 777): the same cameras before and after the trees were changed. */
-    private static void trees() {
-        tree("tree_rf_bonsai", -290, -190, 79, 53, 65, 59, 42, 73);
-        tree("tree_ev_charwood", -1250, -1100, 75, 64, 6, 66, 62, 28);
-        tree("tree_ss_umbrella", 1240, 1020, 24, 47, 8, 45, 44, 29);
-        tree("tree_pb_spruce", 0, -1450, 103, 41, 38, 77, 38, 38);
-        tree("tree_rf_cypress", -290, -190, 45, 78, 25, 25, 76, 25);
-        tree("tree_ev_amber", -1000, -900, 40, 48, 70, 62, 46, 61);
-        tree("tree_ev_palm", -1200, -1095, 61, 63, 78, 75, 60, 64);
-        tree("tree_pb_magma_palm", 0, -1450, 44, 41, 110, 36, 38, 92);
-        tree("tree_pb_aurora_pine", 150, -1800, 53, 43, 44, 31, 40, 44);
+    /** Each kind of outdoor tree, looked for in its zone (seed 777); a "before" run replays the cameras written here. */
+    private static void trees(ServerLevel lv) {
+        tree(lv, "tree_rf_bonsai", McSlimeBlocks.RF_BONSAI_TREE.get(), new int[][]{{-290, -190}, {-300, -300}}, 13, 5);
+        tree(lv, "tree_rf_cypress", McSlimeBlocks.RF_CYPRESS_TREE.get(), new int[][]{{-290, -190}, {-300, -300}}, 13, 6);
+        tree(lv, "tree_ev_charwood", McSlimeBlocks.EV_CHARWOOD_TREE.get(), new int[][]{{-1260, -1080}}, 16, 7);
+        tree(lv, "tree_ev_amber", McSlimeBlocks.EV_AMBER_TREE.get(), new int[][]{{-1000, -900}}, 14, 6);
+        tree(lv, "tree_ev_palm", McSlimeBlocks.EV_PALM_TREE.get(), new int[][]{{-1200, -1095}}, 14, 6);
+        tree(lv, "tree_ss_umbrella", McSlimeBlocks.SS_UMBRELLA_TREE.get(), new int[][]{{1200, 980}}, 15, 6);
+        // the Strand's great tree: its trunk and crown from the marsh, and the shade under it (user, 2026-12-23: 下方太暗)
+        int gx = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_X, gz = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_Z;
+        int gy = lv.getChunk(gx + 26 >> 4, gz + 10 >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx + 26 & 15, gz + 10 & 15);
+        aim("tree_ss_great", false, gx + 58, gy + 14, gz + 40, gx, gy + 24, gz);
+        aim("tree_ss_great_under", false, gx + 26, gy + 1, gz + 10, gx, gy + 10, gz);
+        tree(lv, "tree_pb_spruce", McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), new int[][]{{150, -1800}}, 15, 6);
+        tree(lv, "tree_pb_magma_palm", McSlimeBlocks.MAGMA_PALM_TREE.get(), new int[][]{{0, -1450}}, 14, 5);
+        tree(lv, "tree_pb_redwood", McSlimeBlocks.REDWOOD_TREE.get(), new int[][]{{150, -1800}}, 14, 6);
+        tree(lv, "tree_pb_aurora_pine", McSlimeBlocks.AURORA_PINE_TREE.get(), new int[][]{{150, -1800}}, 15, 6);
     }
 
-    /** Eye and target in a 121 block window round (cx, cz), heights as in the terrain sculpt. */
-    private static void tree(String name, int cx, int cz, double x, double y, double z, double tx, double ty, double tz) {
-        int b = ArchipelagoTerrain.BASE_Y;
-        aim(name, false, cx - 60 + x, b + y - 1.62, cz - 60 + z, cx - 60 + tx, b + ty, cz - 60 + tz);
+    /** The lowest wood of the tree with the clearest view round it, of up to a few chunks' trees; aims at half its height. */
+    private static void tree(ServerLevel lv, String name, net.minecraft.world.level.block.Block wood, int[][] spots, int dist, int mid) {
+        BlockPos best = null;
+        double bestOpen = -1, bestAngle = 0;
+        for (int[] s : spots) for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) {
+            var chunk = lv.getChunk((s[0] >> 4) + cx, (s[1] >> 4) + cz);
+            BlockPos p = null;
+            for (int si = 0; si < chunk.getSectionsCount() && p == null; si++) {
+                var sec = chunk.getSection(si);
+                if (sec.hasOnlyAir() || !sec.maybeHas(b -> b.is(wood))) continue;
+                int y0 = chunk.getSectionYFromSectionIndex(si) << 4;
+                for (int i = 0; i < 4096 && p == null; i++)
+                    if (sec.getBlockState(i & 15, i >> 8, i >> 4 & 15).is(wood))
+                        p = new BlockPos(chunk.getPos().getMinBlockX() + (i & 15), y0 + (i >> 8), chunk.getPos().getMinBlockZ() + (i >> 4 & 15));
+            }
+            if (p == null) continue;
+            for (int k = 0; k < 16; k++) {
+                double a = k * Math.PI / 8, open = 0;
+                for (int h = 1; h <= mid * 2; h += 3) for (double d = 6; d <= dist + 1; d++) {   // rays from the camera to the trunk, low to high
+                    double f = d / dist;
+                    BlockPos q = BlockPos.containing(p.getX() + 0.5 + Math.cos(a) * d, p.getY() + h + (mid - 1 - h) * f, p.getZ() + 0.5 + Math.sin(a) * d);
+                    var st = lv.getBlockState(q);
+                    if (!st.isAir() && !st.getCollisionShape(lv, q).isEmpty()) break;
+                    open++;
+                }
+                if (open > bestOpen) { bestOpen = open; bestAngle = a; best = p; }
+            }
+        }
+        McSlimeMod.LOGGER.info("[OWF] {} -> {}", name, best == null ? "none" : best.toShortString());
+        if (best != null) aim(name, false, best.getX() + 0.5 + Math.cos(bestAngle) * dist, best.getY() + mid - 1 - 1.62, best.getZ() + 0.5 + Math.sin(bestAngle) * dist,
+                best.getX() + 0.5, best.getY() + mid, best.getZ() + 0.5);
     }
 
     /** The Strand's round beam door in its hall, shut, then open (StrandGate's cells, as ss_reshape's beam_hall). */

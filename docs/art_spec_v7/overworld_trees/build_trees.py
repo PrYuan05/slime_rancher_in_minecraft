@@ -6,7 +6,7 @@
 3. 參照：SR2 場景檔的樹（FieldsTree、fieldsTreeBonsai、magmaTree、overgrownTree、icetree、magmaPalmTree），70%，1 m = 11.2 px。
    中心線和樹冠佔到的格子存在 trees.json。
 4. 原版基準：粗細只用原版的三種寬度：1 格（16 px）、半格（8 px）、柵欄寬（4 px）。
-色階：每種樹取自它自己的原木貼圖（rf_bonsai_log 等），16 texel／格。
+樹皮：每種樹直接用它自己的原木樹皮（rf_bonsai_log 等，五個深淺的紋），順著樹幹一路接下去，16 texel／格。
 
     python docs/art_spec_v7/overworld_trees/build_trees.py [--check]
 """
@@ -19,6 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -45,6 +46,20 @@ KINDS = {
 DROPS = {'ss_umbrella_tree': 'ss_puffball_log'}                       # the others drop the log they are painted after
 SOLID = {'ev_charwood_tree'}                                      # their leaves hide each other's faces already
 GRAIN = lambda P, L, N, tags: 0.8 * np.sin(np.round(L[..., 0] + L[..., 2]) * 2.1 + 0.25 * np.sin(P[..., 1] * 0.33)) - 0.3
+
+
+def bark(t, log, seed):
+    """The log's own bark on every face, running on along the trunk from bar to bar (the baked tones only had two shades)."""
+    src = np.asarray(Image.open(ROOT / f'src/main/resources/assets/mcslime/textures/block/{log}.png').convert('RGB'))
+    for r in t.rects:
+        e = t.els[r.cube.idx]
+        turn = ('north', 'east', 'south', 'west').index(r.face) if r.face in ('north', 'east', 'south', 'west') else 0
+        if r.face in ('up', 'down'):
+            v = np.arange(-1, r.ph + 1)
+        else:
+            v = np.round(-(e.at + e.h[1]) + np.arange(-1, r.ph + 1)).astype(int)
+        u = np.arange(-1, r.pw + 1) + (turn * 2 + e.side) * 5 + seed * 3
+        t.rgba[r.py - 1:r.py + r.ph + 1, r.px - 1:r.px + r.pw + 1, :3] = src[np.ix_(v % len(src), u % src.shape[1])]
 
 
 def width(r):
@@ -103,7 +118,8 @@ def tube(p, first):
             for k in range(n):
                 P.append(u[:3] + (v[:3] - u[:3]) * (k + 1) / n)
                 W.append(wide)
-    out, side, was = [], None, None
+    out, side = [], None
+    S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(P), axis=0), axis=1))]
     D = [(P[i + 1] - P[i]) / max(np.linalg.norm(P[i + 1] - P[i]), 1e-9) for i in range(len(W))]
     for i, wide in enumerate(W):
         d, ln = D[i], np.linalg.norm(P[i + 1] - P[i])
@@ -121,10 +137,12 @@ def tube(p, first):
         thin = 0.35 * (i % 2)                                       # neighbours' faces never lie in one plane
         if wide == 4:
             out.append(El(at, (4 - thin, L, 4 - thin), m, 'stone', faces, tag='4'))
+            out[-1].at, out[-1].side = (S[i] + S[i + 1]) / 2, 0      # how far along the line, which of the crossed bars: for the bark
             continue
         a = {8: 7.4, 16: 14.8}[wide] - thin
         for b in range(2):
             out.append(El(at, (a - .3 * b, L - .6 * b, a - .3 * b), m @ rot(y=45 * b), 'stone', faces, tag=str(wide)))
+            out[-1].at, out[-1].side = (S[i] + S[i + 1]) / 2, b
     return out
 
 
@@ -218,6 +236,7 @@ def one(job):
     t = ember.made(f'{kind}_{first}', els, log, None, off, 45 + first, GRAIN)
     if ember.BAD:
         raise SystemExit(ember.BAD[0])
+    bark(t, log, first)
     out = {}
     for n, e in enumerate(t.els):
         c = cell(e)

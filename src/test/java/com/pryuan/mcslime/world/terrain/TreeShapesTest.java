@@ -74,8 +74,8 @@ class TreeShapesTest {
     void everyChunkDrawsTheSameTrees() {
         ArchipelagoTerrain.bind(777L);
         same(ArchipelagoTerrain.rainbow(), -304, -240);
-        same(ArchipelagoTerrain.ember(), -1264, -1104);
-        same(ArchipelagoTerrain.starlight(), 1232, 1008);
+        same(ArchipelagoTerrain.ember(), -1184, -944);
+        same(ArchipelagoTerrain.starlight(), 1200, 928);
         same(ArchipelagoTerrain.powderfall(), 0, -1456);
     }
 

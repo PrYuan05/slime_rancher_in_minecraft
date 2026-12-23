@@ -110,6 +110,37 @@ public final class TerrainKits {
             return x == 0 && z == 0;
         }
 
+        /** How the zone's trees are laid out ({@link TreePlan}), or null where they are not planned. */
+        TreePlan.Style treeStyle() {
+            return null;
+        }
+
+        /** Whether a tree may grow at (x, z) at all: away from the routes, the rooms' doors and the landmarks. */
+        public boolean treeMayStand(int x, int z) {
+            return true;
+        }
+
+        /** Where the zone's wild fruit trees stand in [x0, x1] x [z0, z1]; the ground there is for the caller to look at. */
+        public final void fruitTrees(int x0, int z0, int x1, int z1, java.util.function.Consumer<TreePlan.Site> out) {
+            if (treeStyle() == null) return;
+            new TreePlan(seed, treeStyle()).fruits(x0, z0, x1, z1, t -> {
+                if (treeMayStand(t.x(), t.z())) out.accept(t);
+            });
+        }
+
+        /** The plan's woods, on dry ground; trees just outside the window still draw what reaches in. */
+        final void woods(Sculpt s, TreePlan.Spacing spacing, WoodFn fn) {
+            new TreePlan(seed, treeStyle()).woods(s.x0 - WOOD_REACH, s.z0 - WOOD_REACH, s.x1 + WOOD_REACH, s.z1 + WOOD_REACH, spacing, t -> {
+                int x = t.x(), z = t.z();
+                if (s.weight(x, z) < 0.95 || !treeMayStand(x, z)) return;
+                Sculpt.Surface su = s.surface(x, z);
+                if (su.y() >= 0 && !su.wet()) fn.draw(t.random(), t.roll(), x, su.y() + 1, z, su.mat());
+            });
+        }
+
+        /** The widest crown (charwood) from its trunk. */
+        private static final int WOOD_REACH = 9;
+
         /** What curtain wall / plateau landform stands on this column, or null where the zone has none. */
         public Landforms.Kind landform(int x, int z) {
             return null;
@@ -332,6 +363,12 @@ public final class TerrainKits {
                 fn.at(new SplittableRandom(h), (double) cx * size, (double) cz * size, size);
             }
         }
+    }
+
+    /** A tree of the plan's woods; {@code roll} (0 to 1) is the same all over one wood, so that it can be of one kind. */
+    @FunctionalInterface
+    interface WoodFn {
+        void draw(SplittableRandom r, double roll, int x, int y, int z, Mat ground);
     }
 
     @FunctionalInterface
@@ -1021,6 +1058,16 @@ public final class TerrainKits {
         }
 
         @Override
+        TreePlan.Style treeStyle() {
+            return TreePlan.Style.RAINBOW;
+        }
+
+        @Override
+        public boolean treeMayStand(int x, int z) {
+            return routeDist(x, z) >= ROUTE_HALF_WIDTH + 3 && plateauDist(x, z) >= PLATEAU_BLEND;
+        }
+
+        @Override
         void decorate(Sculpt s) {
             // the Gordo geyser grottos' chamber and entrance in SR2 cave rock (the skylight shaft's foot stays as it is)
             for (int[] gr : GROTTOS) {
@@ -1033,24 +1080,9 @@ public final class TerrainKits {
                 skinCave(s, gx - 11, gx + 11, gz - 11, gz + 21, gy - 1, gy + 13, in, this::sr2Cave);
                 lightCave(s, gx - 8, gx + 8, gz - 8, gz + 8, gy + 1, gy + 11, (x, y, z) -> in.at(x, y, z) && Math.hypot(x + 0.5 - gx, z + 0.5 - gz) > 2.5, 5);
             }
-            // fruit trees in groves (not evenly scattered), never on the routes or the plateau; 5-6 high, like the
-            // planted ones (SR2's wild ones stand 2-6 high; the Cuberry used to grow to 13)
-            trees(s, 12, 21, 0.6, Mat.GRASS, (sc, r, x, y, z) -> {
-                if (n2.fbm(x + 404, z - 77, 110, 2) < 0.12 || routeDist(x, z) < ROUTE_HALF_WIDTH + 3 || plateauDist(x, z) < PLATEAU_BLEND) return;
-                if (r.nextDouble() < 0.6) {
-                    int th = 3;
-                    trunk(sc, x, y, z, th, Mat.CUBERRY_LOG);
-                    double ry = range(r, 1.7, 2.1);   // a boxy crown, wider than high
-                    sc.stamp(Shape.superquadric(x, y + th + 0.8, z, range(r, 2.1, 2.6), ry, range(r, 2.1, 2.6), 3.5, 3, 0, 0),
-                            Mat.CUBERRY_LEAVES, false);
-                } else {
-                    int th = 3;
-                    trunk(sc, x, y, z, th, Mat.POGO_LOG);
-                    double rad = range(r, 2.0, 2.5);
-                    sc.stamp(Shape.wobble(Shape.ellipsoid(x, y + th + 0.7, z, rad, rad * 0.85, rad), n2, 4, 0.3), Mat.POGO_LEAVES, false);
-                }
-            });
+            // (the fruit groves are the plan's orchards, planted by the planned_fruit_trees feature)
             // boulders: a cypress (or a pink bonsai on the highland) on the crown, flower and shrub clusters at the foot
+            java.util.List<double[]> cluster = new java.util.ArrayList<>();   // the crowns on this cluster so far: x, z, radius
             loafs(s, (r, x, y, z, rx, ry, rz, yaw, main) -> {
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                 double crown = r.nextDouble(), kind = r.nextDouble();
@@ -1060,14 +1092,19 @@ public final class TerrainKits {
                 // hung in broken pieces). Every window must draw the same tree: it reads the raw terrain under the
                 // trunk (as all windows see it) and has its own random stream, split off whether or not it is drawn.
                 SplittableRandom tr = r.split();
-                if ((main || crown < 0.4)
+                // a bonsai's crown spreads ~7 blocks: next to a ruin (which clears the trees round it) it would be cut and
+                // left hanging, so a slim cypress grows there instead
+                boolean spreads = highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35 && !nearRuinSite(ix, iz, BONSAI_RUIN_GAP);
+                if (main) cluster.clear();
+                boolean grows = main || crown < 0.4;
+                for (double[] t : cluster) grows &= Math.hypot(t[0] - x, t[1] - z) >= t[2] + (spreads ? 9 : 4);   // crowns never meet
+                if (grows) cluster.add(new double[]{x, z, spreads ? 9 : 4});
+                if (grows
                         && Math.abs(ix - Math.max(s.x0, Math.min(s.x1, ix))) <= TREE_REACH
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
                     if (su.y() > 0 && su.mat() == Mat.GRASS && !su.wet()) {
-                        // a bonsai's crown spreads ~7 blocks: next to a ruin (which clears the trees round it) it would be
-                        // cut and left hanging, so a slim cypress grows there instead
-                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35 && !nearRuinSite(ix, iz, BONSAI_RUIN_GAP)) bonsai(s, tr, ix, su.y() + 1, iz);
+                        if (spreads) bonsai(s, tr, ix, su.y() + 1, iz);
                         else cypress(s, ix, su.y() + 1, iz, main ? h : h - 2);
                     }
                 }
@@ -2028,43 +2065,36 @@ public final class TerrainKits {
         }
 
         @Override
+        TreePlan.Style treeStyle() {
+            return TreePlan.Style.EMBER;
+        }
+
+        @Override
+        public boolean treeMayStand(int x, int z) {
+            return !nearVault(x, z) && !nearGrotto(x, z, GROTTO_CAVE_R + 6) && !nearDonut(x, z, 22);
+        }
+
+        @Override
         void decorate(Sculpt s) {
             skinCaves(s);   // lava seams and hidden lights in the grottos; hidden lights in the vault
             if (!Double.isNaN(vaultX)) vaultDecor(s);
 
-            trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
-                boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
-                TreeShapes.grow(sc, TreeShapes.Kind.EV_AMBER, tall ? 1 : 2 * r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
-            });
-            trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (north(x, z) > 0.5 || nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
-                int th = 3 + r.nextInt(2);
-                trunk(sc, x, y, z, th, Mat.PRICKLE_LOG);
-                double rad = range(r, 2.3, 3.0);
-                sc.stamp(Shape.superquadric(x, y + th + rad * 0.5, z, rad * 1.2, rad * 0.8, rad * 1.2, 2, 2, 0, 0), Mat.PRICKLE_LEAVES, false);
-            });
             if (volcanoFn != null) waterfalls(s);
-            if (volcanoFn != null) {
-                // palms leaning over the north's pools and creeks, amber cypress on its teal grass
-                trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
-                    if (nearVault(x, z)) return;
-                    if (ridge(x, z) < 0.09 ? r.nextDouble() < 0.9 : r.nextDouble() < 0.7) {   // the north is palm country
-                        double[] tip = TreeShapes.grow(sc, TreeShapes.Kind.EV_PALM, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EV_PALM_LEAVES);
-                        palmCrown(sc, r, tip[0], tip[1], tip[2]);
-                    } else {
-                        TreeShapes.grow(sc, TreeShapes.Kind.EV_AMBER, 1, r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
-                    }
-                });
-                // twisted ashwood on the volcanic ash: charred trunks, red spiky crowns
-                for (Mat ground : new Mat[]{Mat.TUFF, Mat.BASALT}) {
-                    trees(s, 14, ground == Mat.TUFF ? 45 : 46, 0.45, ground, (sc, r, x, y, z) -> {
-                        if (lavaChannel(x, z) < 6 || nearGrotto(x, z, GROTTO_R)) return;   // no wood beside the lava
-                        // SR2's magmaTree01, 02: a tall charred trunk under one or two red puffs
-                        TreeShapes.grow(sc, TreeShapes.Kind.EV_CHARWOOD, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.RED_SHRUB);
-                    });
+            // the plan's woods: amber cypress on the ember grass; the north is palm country, a quarter of its woods the tall
+            // amber cypress; twisted ashwood on the volcanic ash
+            woods(s, (x, z) -> volcano(x, z) > 0.5 ? 14.5 : north(x, z) > 0.4 ? 15 : 8.5, (r, roll, x, y, z, ground) -> {
+                if (ground == Mat.EMBER_GRASS || ground == Mat.TEAL_GRASS && roll >= 0.75) {
+                    boolean tall = ground == Mat.TEAL_GRASS || north(x, z) > 0.5;
+                    TreeShapes.grow(s, TreeShapes.Kind.EV_AMBER, tall ? 1 : 2 * r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EMBER_CYPRESS_LEAVES);
+                } else if (ground == Mat.TEAL_GRASS) {
+                    double[] tip = TreeShapes.grow(s, TreeShapes.Kind.EV_PALM, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.EV_PALM_LEAVES);
+                    palmCrown(s, r, tip[0], tip[1], tip[2]);
+                } else if (volcanoFn != null && (ground == Mat.TUFF || ground == Mat.BASALT)) {
+                    if (lavaChannel(x, z) < 6) return;   // no wood beside the lava
+                    // SR2's magmaTree01, 02: a tall charred trunk under one or two red puffs
+                    TreeShapes.grow(s, TreeShapes.Kind.EV_CHARWOOD, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.RED_SHRUB);
                 }
-            }
+            });
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int y = s.top(x, z);
@@ -3460,6 +3490,16 @@ public final class TerrainKits {
         }
 
         @Override
+        TreePlan.Style treeStyle() {
+            return TreePlan.Style.STRAND;
+        }
+
+        @Override
+        public boolean treeMayStand(int x, int z) {
+            return !keepClear(x, z) && heartDist(x, z) >= 36;
+        }
+
+        @Override
         void decorate(Sculpt s) {
             // every underground hollow (the caves, their side pockets and breakthroughs) in SR2 cave rock, before
             // anything else stands in it (the caves' own dressing below then adds its shrooms)
@@ -3481,18 +3521,7 @@ public final class TerrainKits {
                 gordoCavesDress(s);
                 lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, 5);   // the glow shrooms alone left them dark (8 apart was still dim)
             }
-            // puffball trees and mint mango trees
-            puffballs(s, Mat.SS_PINK_GRASS, stand);
-            puffballs(s, Mat.SS_BLUE_GRASS, stand);
-            for (Mat g : new Mat[]{Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS}) {
-                trees(s, 19, 54, 0.45, g, (sc, r, x, y, z) -> {
-                    if (keepClear(x, z) || heartDist(x, z) < 34) return;
-                    int th = 3 + r.nextInt(3);
-                    trunk(sc, x, y, z, th, Mat.MANGO_LOG);
-                    sc.stamp(Shape.superquadric(x, y + th + 1.2, z, range(r, 2.8, 3.5), range(r, 2.0, 2.6), range(r, 2.8, 3.5), 2, 2.2, 0, 0),
-                            Mat.MANGO_LEAVES, false);
-                });
-            }
+            umbrellas(s, stand);
 
             // lily pads, flowers and grass: a few SR2 big 2×2 pads on open water, then the single pads
             Mat[] bigPad = {Mat.LILY_PAD_BIG_NW, Mat.LILY_PAD_BIG_NE, Mat.LILY_PAD_BIG_SW, Mat.LILY_PAD_BIG_SE};
@@ -3659,13 +3688,43 @@ public final class TerrainKits {
             // crown
             double[] top = pts[segs];
             s.stamp(Shape.wobble(Shape.superquadric(top[0], top[1] + 2.5, top[2], 12, 4.5, 12, 2.2, 2.6, 0, 0), n2, 7, 1.0), leafMat, false);
+            shadeLights(s, x, y, z, 34, h);
+        }
+
+        /**
+         * Hidden light under a big crown, where its shade was nearly black (user, 2026-12-23: 下方太暗): every eight
+         * blocks out from the trunk, seven over the ground and again every fourteen up to the crown. In open air only.
+         */
+        private void shadeLights(Sculpt s, double x, double y, double z, double reach, double h) {
+            for (int gx = Math.ceilDiv(Math.max(s.x0, (int) (x - reach)), 8) * 8; gx <= Math.min(s.x1, x + reach); gx += 8) {
+                for (int gz = Math.ceilDiv(Math.max(s.z0, (int) (z - reach)), 8) * 8; gz <= Math.min(s.z1, z + reach); gz += 8) {
+                    double d = Math.hypot(gx - x, gz - z);
+                    if (d > reach) continue;
+                    int foot = (int) Math.max(s.surface(gx, gz).y() + 1, y - 3);
+                    for (int ly = foot + 7; ly < y + h - 6 && (ly == foot + 7 || d < 20); ly += 14) {
+                        if (s.inside(gx, ly, gz) && s.get(gx, ly, gz) == Mat.AIR) s.set(gx, ly, gz, Mat.CAVE_LIGHT);
+                    }
+                }
+            }
         }
 
         private void lineMiddayTrees(Sculpt s) {
+            for (int[] t : middayTrees(s.x0 - 45, s.z0 - 45, s.x1 + 45, s.z1 + 45)) {
+                int mx = t[0], mz = t[1];
+                if (s.weight(mx, mz) < 0.95) continue;
+                if (keepClear(mx, mz)) continue;
+                Sculpt.Surface su = s.surface(mx, mz);
+                middayTree(s, new SplittableRandom(seed ^ t[2] * 31L), mx, Math.max(su.y(), sea) + 1, mz);
+            }
+        }
+
+        /** The Midday Trees on the dividing line in [x0, x1] x [z0, z1]: x, z and which one it is. */
+        private java.util.List<int[]> middayTrees(int x0, int z0, int x1, int z1) {
+            java.util.List<int[]> out = new java.util.ArrayList<>();
             // Midday Trees: one every 260 blocks along the dividing line (counted from the great tree, if any)
             double tx = -nz, tz = nx;
             double ox = Double.isNaN(heartX) ? 0 : heartX, oz = Double.isNaN(heartX) ? 0 : heartZ;
-            double along0 = (s.x0 - ox) * tx + (s.z0 - oz) * tz, along1 = (s.x1 - ox) * tx + (s.z1 - oz) * tz;
+            double along0 = (x0 - ox) * tx + (z0 - oz) * tz, along1 = (x1 - ox) * tx + (z1 - oz) * tz;
             double lo = Math.min(along0, along1) - 200, hi = Math.max(along0, along1) + 200;
             for (long k = (long) Math.floor(lo / 260); k * 260 <= hi; k++) {
                 if (k == 0 && !Double.isNaN(heartX)) continue;   // the great tree stands there
@@ -3677,37 +3736,29 @@ public final class TerrainKits {
                 }
                 int mx = (int) Math.round(px + nx * a), mz = (int) Math.round(pz + nz * a);
                 if (Math.abs(side(mx, mz)) > 4) continue;   // the line does not pass near this spot
-                if (mx < s.x0 - 45 || mx > s.x1 + 45 || mz < s.z0 - 45 || mz > s.z1 + 45) continue;
-                if (s.weight(mx, mz) < 0.95) continue;
-                if (keepClear(mx, mz)) continue;
-                Sculpt.Surface su = s.surface(mx, mz);
-                middayTree(s, new SplittableRandom(seed ^ k * 31), mx, Math.max(su.y(), sea) + 1, mz);
+                if (mx >= x0 && mx <= x1 && mz >= z0 && mz <= z1) out.add(new int[]{mx, mz, (int) k});
             }
+            return out;
         }
 
-        /** Whether an umbrella tree at (x, z) would grow into a mango tree, a mangrove, the giant wall or the rift's garden. */
+        /** Whether an umbrella tree at (x, z) would grow into a mangrove, a Midday tree, the giant wall or the rift's garden. */
         private boolean crowded(int x, int z, java.util.List<double[]> stand) {
             for (double[] m : stand) if (Math.hypot(m[0] - x, m[1] - z) < 9) return true;
-            if (Math.abs(wallCell(x + 0.5, z + 0.5).d()) < WALL_HALF + 6 || hasRift() && riftEdge(x + 0.5, z + 0.5) < 8) return true;
-            boolean[] hit = {false};   // where a mango may stand (decorate's own draw), on whatever ground: the same from every window
-            forCells(seed, x, z, x, z, 19, 9, 54, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.45) return;
-                int mx = (int) Math.floor(ox + 1 + r.nextDouble() * (sz - 2)), mz = (int) Math.floor(oz + 1 + r.nextDouble() * (sz - 2));
-                if (Math.hypot(mx - x, mz - z) < 8.5) hit[0] = true;
-            });
-            return hit[0];
+            for (int[] m : middayTrees(x - 26, z - 26, x + 26, z + 26)) if (Math.hypot(m[0] - x, m[1] - z) < 25) return true;
+            return Math.abs(wallCell(x + 0.5, z + 0.5).d()) < WALL_HALF + 6 || hasRift() && riftEdge(x + 0.5, z + 0.5) < 8;
         }
 
-        private void puffballs(Sculpt s, Mat ground, java.util.List<double[]> stand) {
-            trees(s, 13, ground == Mat.SS_PINK_GRASS ? 58 : 59, 0.7, ground, (sc, r, x, y, z) -> {
-                if (keepClear(x, z) || heartDist(x, z) < 34 || crowded(x, z, stand)) return;
+        /** The plan's woods: SR2's umbrella trees, each in the colour of its side. */
+        private void umbrellas(Sculpt s, java.util.List<double[]> stand) {
+            woods(s, (x, z) -> 12, (r, roll, x, y, z, ground) -> {
+                if (ground != Mat.SS_PINK_GRASS && ground != Mat.SS_BLUE_GRASS || crowded(x, z, stand)) return;
                 // SR2's umbrella trees (overgrownTree01..03): a flat crown on a bent trunk that stands on its roots, sunk to
                 // the lowest ground under them so none hangs over a slope
                 int low = y;
-                for (int[] d : new int[][]{{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) low = Math.min(low, sc.surface(x + d[0], z + d[1]).y() + 1);
+                for (int[] d : new int[][]{{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) low = Math.min(low, s.surface(x + d[0], z + d[1]).y() + 1);
                 if (y - low > 2) return;
                 Mat leaf = leaves(x, z);   // a tree on the seam is one colour
-                TreeShapes.grow(sc, TreeShapes.Kind.SS_UMBRELLA, r.nextInt(3), r.nextInt(4), x, low, z, (lx, lz) -> leaf);
+                TreeShapes.grow(s, TreeShapes.Kind.SS_UMBRELLA, r.nextInt(3), r.nextInt(4), x, low, z, (lx, lz) -> leaf);
             });
         }
 
@@ -3771,6 +3822,7 @@ public final class TerrainKits {
                 s.stamp(Shape.superquadric(ex, ey + 1.2, ez, range(r, 6, 8), 2.2, range(r, 5, 7), 2.2, 3,
                         r.nextDouble() * Math.PI, 0), leaves(ex, ez), false);
             }
+            shadeLights(s, x, y, z, 14, h);
         }
     }
 
@@ -4495,6 +4547,16 @@ public final class TerrainKits {
         }
 
         @Override
+        TreePlan.Style treeStyle() {
+            return TreePlan.Style.POWDER;
+        }
+
+        @Override
+        public boolean treeMayStand(int x, int z) {
+            return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
+        }
+
+        @Override
         void decorate(Sculpt s) {
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
             CaveAir ice = (x, y, z) -> iceCave(x, y, z, tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)));
@@ -4512,34 +4574,22 @@ public final class TerrainKits {
                 columnPine(s, p[0], su.y() + 1, p[1], p[2]);
             }
 
-            // the oasis (SR2's cellHotSprings / cellSteamyFalls): magma palms crowd the warm ground, crimson spruces behind them, red-crowned shrubs,
-            // grass and fiery flowers on the ruby grass
-            trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
-                double kind = r.nextDouble();
-                if (kind < 0.45) {
-                    magmaPalm(sc, r, x, y, z, r.nextDouble() < 0.2);
-                } else if (kind < 0.8) {
-                    crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.25);
-                } else {
-                    TreeShapes.grow(sc, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.PB_FROST_SHRUB);
+            // the plan's woods. The oasis (SR2's cellHotSprings / cellSteamyFalls): magma palms on the warm ground round the
+            // springs, crimson spruces behind them. SR2 keeps its magma palms to those cells: the snow has crimson spruces,
+            // red-crowned shrubs and glowing aurora pines, each in woods of its own
+            woods(s, (x, z) -> oasisE(x, z) < 0.8 ? 15 : 9.5, (r, roll, x, y, z, ground) -> {
+                if (ground == Mat.BIOME_GRASS && oasisE(x, z) < 0.75) {
+                    magmaPalm(s, r, x, y, z, r.nextDouble() < 0.2);
+                } else if (ground == Mat.BIOME_GRASS || ground == Mat.SNOW_BLOCK && roll < 0.5) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
+                    crimsonSpruce(s, r, x, y, z, r.nextDouble() < 0.3);
+                } else if (ground == Mat.SNOW_BLOCK && roll < 0.7) {
+                    TreeShapes.grow(s, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.PB_FROST_SHRUB);
+                } else if (ground == Mat.SNOW_BLOCK) {
+                    TreeShapes.grow(s, TreeShapes.Kind.AURORA_PINE, 0, r.nextInt(4), x, y, z, (lx, lz) -> Mat.AURORA_PINE_LEAVES);
                 }
             });
             plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.PB_FROST_FLOWER, Mat.OXEYE_DAISY);
 
-            trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
-                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
-                if (underSkyline(x, z, 3)) return;   // the chiseled ice blocks stand here
-                double kind = r.nextDouble();
-                // SR2 keeps its magma palms to the warm hot-spring and steamy-falls cells (the oasis above); the snow
-                // has only crimson spruces and aurora trees
-                if (kind < 0.5) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
-                    crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.3);
-                } else if (kind < 0.67) {   // red-crowned shrub
-                    TreeShapes.grow(sc, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.PB_FROST_SHRUB);
-                } else {   // glowing aurora pine
-                    TreeShapes.grow(sc, TreeShapes.Kind.AURORA_PINE, 0, r.nextInt(4), x, y, z, (lx, lz) -> Mat.AURORA_PINE_LEAVES);
-                }
-            });
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int top = s.top(x, z);
