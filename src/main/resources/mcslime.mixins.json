@@ -11,6 +11,9 @@
     "MaterialRuleContextMixin",
     "BiomeWarmOasisMixin"
   ],
+  "client": [
+    "client.HudMessageAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
