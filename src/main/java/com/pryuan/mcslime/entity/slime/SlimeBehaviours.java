@@ -196,8 +196,8 @@ public final class SlimeBehaviours {
             b.air = -1;
             puff(s, level, DUST, 4, 0.06D);
         }
-        if (b.hidden && !s.hasEffect(MobEffects.INVISIBILITY)) {
-            b.hidden = false;
+        if (s.hasSpecies(SlimeSpecies.HUNTER) && b.hidden != s.hasEffect(MobEffects.INVISIBILITY)) {   // vanishes or shows itself again
+            b.hidden = !b.hidden;
             puff(s, level, SMOKE, 8, s.getBbHeight() * 0.5D);
         }
     }
@@ -465,8 +465,6 @@ public final class SlimeBehaviours {
         s.setExpression(SlimeExpression.EXCITED);
         SoundEvent wiggle = s.hasSpecies(SlimeSpecies.RINGTAIL) ? McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get() : null;
         if (m == Move.POUNCE && s.hasSpecies(SlimeSpecies.HUNTER)) {   // wiki: invisible while it wiggles
-            puff(s, level, SMOKE, 8, s.getBbHeight() * 0.5D);
-            b.hidden = true;
             s.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, WIND_UP + 12, 0, true, false));
             wiggle = McSlimeSounds.SLIME_HUNTER_VANISH.get();
         }
