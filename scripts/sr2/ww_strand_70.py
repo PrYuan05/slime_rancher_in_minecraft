@@ -28,10 +28,9 @@ OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/ww_strand.nbt'
 LO, HI = np.array((-334, 36, 58)), np.array((-232, 128, 165))
 ww.HI = HI
 CX, CZ = -283.5, 106.5                                       # the court's middle line, and the dish on it
-KIND = ['', ww.WALL, ww.STONE, ww.FLOOR, ww.STEEL, ww.BRASS, ww.SAND, L + 'violet_rock', 'mcslime:sr2_soft_rock', L + 'dusk_brick', L + 'lilac_brick', 'mcslime:sr2_soft_rock_dark', WATER]
-AIR, WALL, STONE, FLOOR, STEEL, BRASS, SAND, ROCK, PINK, DUSK, LILAC, DARK, WET = range(13)
-CUT = {WALL, STONE, FLOOR, BRASS, ROCK, PINK, DUSK, LILAC}   # these have stairs and slabs
-name_of = {BRASS: L + 'brass'}
+KIND = ['', ww.WALL, ww.STONE, ww.FLOOR, ww.STEEL, ww.SAND, L + 'violet_rock', 'mcslime:sr2_soft_rock', L + 'dusk_brick', L + 'lilac_brick', 'mcslime:sr2_soft_rock_dark', WATER]
+AIR, WALL, STONE, FLOOR, STEEL, SAND, ROCK, PINK, DUSK, LILAC, DARK, WET = range(12)
+CUT = {WALL, STONE, FLOOR, ROCK, PINK, DUSK, LILAC}   # these have stairs and slabs
 FALLS = {}                                                   # name -> the cells of falling water
 
 
@@ -160,7 +159,7 @@ def dish():
     paint(DUSK, b, lambda x, y, z: (y > 84) & (y < 85) & within(x, z, 2.3))
     paint(WET, b, lambda x, y, z: (y > 85) & (y < 86) & within(np.floor(x) + .5, np.floor(z) + .5, 2.3))
     paint(AIR, b, lambda x, y, z: (y > 86) & within(x, z, 2.3))
-    drum(BRASS, CX, CZ, 9.6, 85, 86, 7.5, over=[WET])
+    drum(DUSK, CX, CZ, 8.7, 85, 86, 7.4, over=[WET])          # what the bronze ring lies on
     paint(SAND, b, lambda x, y, z: (y > 85) & (y < 86) & (np.hypot((np.floor(x) + .5 - CX + 7.5) / 1.5, np.floor(z) + .5 - 98.5) < 3), over=[WET])
 
 
@@ -313,7 +312,7 @@ def blocks(hull):
                 if len(some) < 4:
                     continue
                 kind = ''
-        G[tuple(int(a) for a in p + LO)] = (name_of.get(k, KIND[k]) if kind else KIND[k]) + kind
+        G[tuple(int(a) for a in p + LO)] = (KIND[k]) + kind
 
 
 def sand_slope():
@@ -492,32 +491,7 @@ def boulder(shape, x, y, z, facing='north'):
 GAPS = boulder_gaps()
 
 
-def ring(d, middle, facing, rows=0, skip=(), legs=0):
-    """one of the mod's round brass frames, labyrinth_brass_ring_d<d>, against what is behind it; its cells run row by row from the bottom left as
-    one looks at it (LabyrinthBrassRingBlock.cells). rows: leave out those below; cells that something else fills are left out; legs: straight bands below"""
-    w, i, m = {3: 4, 7: 8, 9: 9, 13: 11, 17: 14}[d], 0, d // 2
-    dx, dz = next((k for k, v in SIDE.items() if v == facing), (0, 0))
-    at = lambda cx, cy: (middle[0] + m - cx, middle[1], middle[2] - m + cy) if facing == 'up' else (middle[0] + dz * (cx - m), middle[1] - m + cy, middle[2] - dx * (cx - m))
-    for cy in range(d):
-        for cx in range(d):
-            g = [((2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2) for u in range(16) for v in range(16)]
-            if any((2 * (8 * d - w)) ** 2 <= q < (16 * d) ** 2 for q in g):
-                p = at(cx, cy)
-                if cy >= rows and p not in skip:
-                    if p in G:
-                        log[f'ring d{d} cells under something'] += 1
-                    else:
-                        G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
-                        log[f'ring d{d} cells'] += 1
-                        behind = (p[0] - dx, p[1] - (facing == 'up'), p[2] - dz)
-                        if behind not in G:
-                            log[f'ring d{d} cells with nothing behind'] += 1
-                i += 1
-    for k in range(1, legs + 1):
-        for cx, turn in ((0, 1), (d - 1, 3)):
-            p = at(cx, rows - k)
-            assert p not in G, ('leg', p, G.get(p))
-            G[p] = f'{L}brass_band[facing={facing},shape=straight,turn={turn},width={w}]'
+ring = ww.ring
 
 
 def rings():
@@ -530,7 +504,7 @@ def rings():
     ring(9, (-277, 95, 89), 'south', 4, legs=3)
     ring(17, (-276, 92, 74), 'up')                            # round the portal cave's plaza
     under = {(x, 86, z) for x in range(-277, -272) for z in range(102, 107)}
-    ring(17, (-284, 86, 106), 'up', skip=under)               # in the dish, on the bronze that stands in the water; not where the roof's water comes down
+    ring(17, (-284, 86, 106), 'up', skip=under)               # in the dish, on its stone foot in the water; not where the roof's water comes down
 
 
 def ornaments():
@@ -685,7 +659,7 @@ def write_mechs(path, lo, size):
            'ambient_sounds': [{'sr2_source': n, 'mod': at(*p)} for n, p in sounds],
            'sound_note': 'ambient_sounds 是 SR2 的音源位置，這裡都還沒放音源方塊；水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['大盤到角落平台的粗管：SR2 ⌀4.2，用 ⌀3 的中管（粗管沒有斜段和彎頭）', '吊桿：SR2 是粗鐵桿加大環，用 ⌀0.9 的細管加箍', '大盤的雕花木金圈：黃銅方塊上面放 ⌀17 銅環（SR2 寬 2 格、鏤空；銅環寬不到 1 格）', '南牆菱形飾牌：鋼方塊拼的菱形加漩渦圓牌', '圓壁燈：牆裡的光加 ⌀3 銅環',
+           'stand_ins': ['大盤到角落平台的粗管：SR2 ⌀4.2，用 ⌀3 的中管（粗管沒有斜段和彎頭）', '吊桿：SR2 是粗鐵桿加大環，用 ⌀0.9 的細管加箍', '大盤的雕花木金圈：石磚底座上面放 ⌀17 銅環（SR2 寬 2 格、鏤空；銅環寬不到 1 格）', '南牆菱形飾牌：鋼方塊拼的菱形加漩渦圓牌', '圓壁燈：牆裡的光加 ⌀3 銅環',
                          '寬葉海草：現有的兩種海草', '圓柱：天空區圓角 2×2', '噴泉史萊姆臉：石頭史萊姆放大到 6.4 格'],
            'not_built': ['天花板西北 ⌀21 的超大斜管', '破水管和散落的管段', '粗鎖鏈的扣環', '深淵的青色光和霧（現在只有看不見的光源，沒有顏色）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
