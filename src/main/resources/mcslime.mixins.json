@@ -11,6 +11,9 @@
     "MaterialRuleContextMixin",
     "BiomeWarmOasisMixin"
   ],
+  "client": [
+    "client.PipeWaterFaceMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
