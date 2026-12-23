@@ -1,225 +1,140 @@
-"""Tower B's moon ring (SR2 labyWater_platformMoon_01 on its pedestal), as five block models + item model + texture.
+"""Tower B's moon ring (SR2 labyWater_platformMoon_01 on its base) at 70%: one stands in the middle of the garden room.
 
-Measured from zoneLabyrinthHub.glb (cellHub_Tower_B / Main Nav, node 8963 and the pieces under it), SR2 metres = blocks:
-  ring        outer r 2.18, inner r 1.78, 0.53 thick, centre 3.35 above the room floor, open at the top-right
-              (gap about 35-55 degrees from the top), the two ends curl inwards, an axle lug on each side (to r 2.55)
-  pedestal    ruinPlanter01 (r 1.54, 0.58 above the floor), labyTrim_ring03 bronze band (r 1.21, 0.71),
-              labyPlatform_01 (r 1.07, 0.26-0.99), labyBlock_Cube02 post (0.75 wide, 0.61-1.57)
-Frames: play4/seg_003 about 15:14-15:15 (shared notes tower_b_video_frames.jpg): light cool grey stone, warm bronze band.
+Step 0:
+  what      an upright stone ring, open at its upper right, both ends rolled up inwards, a stub of an axle at each side. It stands on
+            a round stone plate, that on a bronze ring, that in a low round wall of six worn stones
+  made of   smooth pale labyrinth stone, soft and even, with a light line along every edge; rose copper under the plate
+  like      the scrolls of an Ionic column; the ring of an old astrolabe
+  vanilla   smooth_stone (how even it is), polished_andesite (its light edge), cut_copper
+  frames    the user's recordings, play4 seg_003 4:12, 4:21 (the whole of it) and 4:22 to 4:24 (a rolled end from near by)
+  shape     zoneLabyrinthHub.glb, node 8963 and the pieces under it, 1 m = 11.2 px, heights above the room's floor:
+              ring   radius 20.0..24.4, 5.9 thick, its middle 37.5 up; the ends' middles at 27.1 and 73.2 degrees, 20.4 from the
+                     ring's middle, radius 3.7; the stubs reach out to 28.3, 6.0 high, 4.0 thick, their ends round
+              base   the wall 12.8..17.4, 5.5 high; the bronze 7.9..13.5, 7.9 high; the plate 12.0, from 8.9 to 11.1, under it a bowl;
+                     a post 7.3 x 4.4 up into the ring
 
-Blocks (facing north; +x = the facing's clockwise side): part 0 at the base, 1 / 2 one block left / right and two up,
-3 / 4 one block left / right and four up. Every element of a part lies within -16..32 of that part's block.
-Round pieces are bars turned 22.5 / 45 degrees; nothing shares a plane with an overlapping face (CoplanarFacesTest).
+It was built at full size on 2026-12-21; the labyrinth's zones are 70% of SR2 now (the user, 2026-12-23), decorations stay round.
+Round parts are bars 22.5 (the small ends 45) degrees apart.
 
-Usage: python -I docs/art_spec_v7/labyrinth/build_moon_ring.py   (writes into src/main/resources/assets/mcslime)
+Writes textures/block/labyrinth_moon_ring.png, models/block/labyrinth_moon_ring_part{0,1,2}.json (the base; one block to the left and
+to the right of it, two up; as in LabyrinthMoonRingBlock.OFFSETS), the item model and the blockstate (facing north; right = +x).
+Usage: python -I docs/art_spec_v7/labyrinth/build_moon_ring.py [--check]
 """
-import json
 import math
-import os
-import random
 import sys
+from pathlib import Path
 
-from PIL import Image
+import numpy as np
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'mcslime')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_floor_button import closed, kept, polar  # noqa: E402  (it also sets the pale stone that both are made of)
+from sky_kit import STEP, El, Thing, arc, box, flicker, lid, rot, save, staves  # noqa: E402
+
 NAME = 'labyrinth_moon_ring'
-TEX = 'mcslime:block/' + NAME
-PARTS = [(0, 0), (-1, 2), (1, 2), (-1, 4), (1, 4)]       # (right, up) in blocks, as in LabyrinthMoonRingBlock.OFFSETS
-
-YC, R_OUT, R_IN = 54.0, 35.0, 28.5                       # ring centre height and radii, px (16 px = 1 m)
-RM, BAND = (R_OUT + R_IN) / 2, R_OUT - R_IN
-SEG_L = 2 * R_OUT * math.tan(math.radians(11.25))         # 16 segments meet at the outer edge
-GAP = {2}                                                 # the segment at 45 degrees is the opening
+CELLS = [(0, 0, 0), (0, 3, 0), (-1, 2, 0), (1, 2, 0)]                    # right and up in blocks, as in LabyrinthMoonRingBlock.OFFSETS
+MID, OUT, IN, HALF = 37.5, 24.4, 20.0, 3                      # the ring: its middle's height, its radii, half its thickness
+ENDS, AWAY, ROLL = (27.1, 73.2), 20.4, 4                      # the rolled ends: degrees from the top, from the ring's middle, their radius
+JOINTS = (19.7, 69.7, 99.7, 189.7, 219.7, 289.7)              # degrees from the front towards +x: where the wall's stones meet
 
 
-def r2(v):
-    return round(v, 4)
-
-
-class Box:
-    def __init__(self, frm, to, mat, axis=None, angle=0.0, origin=None, skip=()):
-        self.frm, self.to, self.mat, self.axis, self.angle = list(frm), list(to), mat, axis, angle
-        self.origin = origin or [(a + b) / 2 for a, b in zip(frm, to)]
-        self.skip = set(skip)
-
-
-def disc(r, y0, y1, mat, skip=('down',)):
-    """A round disc (a 16-gon, r across the flats): eight bars through the centre, one every 22.5 degrees, each 2r long
-    and one 16-gon side wide (their union is the 16-gon); the tops an eighth of a px apart so no two share a plane."""
-    w = r * math.tan(math.radians(11.25))
-    out = []
-    for i, (long_x, a) in enumerate(((True, 0.0), (True, 22.5), (True, 45.0), (False, -22.5),
-                                     (False, 0.0), (False, 22.5), (False, 45.0), (True, -22.5))):
-        hx, hz = (r, w) if long_x else (w, r)
-        out.append(Box([8 - hx, y0, 8 - hz], [8 + hx, y1 - 0.125 * i, 8 + hz], mat, 'y' if a else None, a, [8, y0, 8], skip))
-    return out
+def end(a):
+    return 8 + AWAY * math.sin(math.radians(a)), MID + AWAY * math.cos(math.radians(a))
 
 
 def ring():
-    out = []
-    for k in range(16):
-        if k in GAP:
-            continue
-        th = 22.5 * k                                     # from the top, towards +x
-        cx, cy = 8 + RM * math.sin(math.radians(th)), YC + RM * math.cos(math.radians(th))
-        z0, z1 = (4.0, 12.0) if k % 2 == 0 else (4.5, 11.5)   # neighbours overlap at the inner edge: not one plane
-        a = ((-th + 90) % 180) - 90
-        if abs(a) <= 45:
-            frm, to, b = [cx - SEG_L / 2, cy - BAND / 2, z0], [cx + SEG_L / 2, cy + BAND / 2, z1], a
-        else:
-            frm, to, b = [cx - BAND / 2, cy - SEG_L / 2, z0], [cx + BAND / 2, cy + SEG_L / 2, z1], a - 90 if a > 0 else a + 90
-        out.append(Box(frm, to, 'stone', 'z' if b else None, b, [cx, cy, 8]))
-    for th in (30.0, 60.0):                               # the curled ends, a little proud of the ring's faces
-        cx, cy = 8 + (R_IN - 1) * math.sin(math.radians(th)), YC + (R_IN - 1) * math.cos(math.radians(th))
-        out.append(Box([cx - 4, cy - 4, 3.5], [cx + 4, cy + 4, 12.5], 'stone'))
-        out.append(Box([cx - 4, cy - 4, 3.75], [cx + 4, cy + 4, 12.25], 'stone', 'z', 45.0, [cx, cy, 8]))
-    for s in (1, -1):                                     # axle lugs at the sides
-        x0, x1 = sorted((8 + s * 33, 8 + s * 40))
-        out.append(Box([x0, YC - 4.5, 5], [x1, YC + 4.5, 11], 'stone'))
-    return out
-
-
-def pedestal():
-    out = disc(24, 0, 9, 'stone')                          # the planter
-    out += disc(19, 0, 11, 'bronze')                       # the bronze band
-    out += disc(17, 4, 16, 'stone', skip=('down',))        # the round platform
-    out.append(Box([2, 10, 3], [14, 25, 13], 'stone', skip=('down',)))   # the post into the ring
-    return out
-
-
-FACE_AXES = {'north': (0, 1, 2, 0), 'south': (0, 1, 2, 1), 'west': (2, 1, 0, 0), 'east': (2, 1, 0, 1),
-             'up': (0, 2, 1, 1), 'down': (0, 2, 1, 0)}
-
-
-def uv(box, face, seed):
-    """Stone faces sample the 48 x 48 stone square, bronze faces the 48 x 16 strip below it (texture 64 px: 1 uv = 4 px)."""
-    u_ax, v_ax, _, _ = FACE_AXES[face]
-    w = abs(box.to[u_ax] - box.frm[u_ax]) / 4
-    h = abs(box.to[v_ax] - box.frm[v_ax]) / 4
-    rng = random.Random(seed)
-    if box.mat == 'stone':
-        w, h = min(w, 12), min(h, 12)
-        u0, v0 = rng.uniform(0, 12 - w), rng.uniform(0, 12 - h)
-    else:
-        w, h = min(w, 12), min(h, 4)
-        u0, v0 = rng.uniform(0, 12 - w), 12.0
-    return [r2(u0), r2(v0), r2(u0 + w), r2(v0 + h)]
-
-
-def element(box, dx, dy, seed):
-    ox, oy = 16 * dx, 16 * dy
-    e = {'from': [r2(box.frm[0] - ox), r2(box.frm[1] - oy), r2(box.frm[2])],
-         'to': [r2(box.to[0] - ox), r2(box.to[1] - oy), r2(box.to[2])]}
-    if box.axis:
-        e['rotation'] = {'angle': box.angle, 'axis': box.axis,
-                         'origin': [r2(box.origin[0] - ox), r2(box.origin[1] - oy), r2(box.origin[2])]}
-    e['faces'] = {f: {'uv': uv(box, f, seed * 7 + i), 'texture': '#ring'}
-                  for i, f in enumerate(('north', 'east', 'south', 'west', 'up', 'down')) if f not in box.skip}
+    """Bars from one end round to the other. The two that reach under the ends are cut there."""
+    e = arc(MID, IN, OUT, 8 - HALF, 8 + HALF, [22.5 * i for i in range(-12, 1)], faces='south north up down', tag='ring')
+    for a, x0, x1 in ((22.5, -5, 1), (67.5, 2, 5)):
+        b = arc(MID, IN, OUT, 8 - HALF, 8 + HALF, [a], faces='south north up down', tag='ring')[0]
+        b.c, b.h[0] = b.c + b.m @ np.array([(x0 + x1) / 2, 0, 0]), (x1 - x0) / 2
+        e.append(b)
+    for b in e:
+        b.h[0], b.true = min(b.h[0], OUT * math.tan(math.radians(11.25))), True
+    proud = [b for b in e if b.h[2] == HALF]
+    for b in proud:                                            # their ends show by a hair beside the thinner ones
+        b.faces = b.faces + ['east', 'west']
+    kept(proud)
+    for a in ENDS:
+        (x, y), w, z = end(a), ROLL * math.tan(math.radians(22.5)), HALF + 2 * STEP      # w: half an eighth of the way round
+        r = [box(x - w, x + w, y - ROLL, y + ROLL, 8 - z, 8 + z, tag='end'), box(x - ROLL, x - w, y - w, y + w, 8 - z, 8 + z, faces='north south west up down', tag='end'),
+             box(x + w, x + ROLL, y - w, y + w, 8 - z, 8 + z, faces='north south east up down', tag='end')]
+        r += arc(y, ROLL / 2, ROLL, 8 - z, 8 + z, [45, 135, 225, 315], faces='south north up', x=x, step=45, tag='end')
+        for b in r:
+            b.h[0], b.true = min(b.h[0], w), True
+        e += kept(r)
+    for b in e:
+        b.seams = (True, True)                                 # the light lines are drawn along the whole outline, see tones
     return e
 
 
-def fits(box, dx, dy):
-    lo = [box.frm[0] - 16 * dx, box.frm[1] - 16 * dy, box.frm[2]]
-    hi = [box.to[0] - 16 * dx, box.to[1] - 16 * dy, box.to[2]]
-    return all(-16 <= v <= 32 for v in lo + hi)
+def stubs():
+    """The axle's ends: half round at their tips."""
+    y0, y1, t, e = MID - 2.5, MID + 3.5, 2 * math.tan(math.radians(22.5)), []
+    for s, f in ((1, 'east'), (-1, 'west')):
+        a, b, c = 8 + s * 22.3, 8 + s * (26.3 + t), 8 + s * 28.3
+        e += kept([box(*sorted((a, b)), y0, y1, 6, 10, faces=f'south north up down {f}', tag='stub'),
+                   box(*sorted((b, c)), y0, y1, 8 - t, 8 + t, faces=f'{f} up down south north', tag='stub')])
+        for q in (45, 135):
+            m = rot(y=s * q)
+            e.append(El(np.array([8 + s * 26.3, (y0 + y1) / 2, 8]) + m @ np.array([0, 0, 1.5]), (2 * t, y1 - y0 - 2 * STEP, 1), m, 'stone', 'south up down', tag='stub'))
+    for b in e:
+        b.true = True
+    return e
 
 
-def assign(boxes):
-    parts = [[] for _ in PARTS]
-    for b in boxes:
-        for p, (dx, dy) in enumerate(PARTS):
-            if fits(b, dx, dy):
-                parts[p].append(b)
-                break
-        else:
-            raise SystemExit('no part holds %s..%s' % (b.frm, b.to))
-    return parts
+def base():
+    e = closed(staves(13, 17.4, -0.5, 5.5, span=180, tag='wall')) + closed(staves(10, 13.5, 4.9, 7.9, mat='copper', span=180, tag='bronze'))
+    e += closed(staves(8, 12, 9.1, 11.1, span=180, tag='plate')) + [lid(8.5, 9.1, 11.1, tag='plate')]
+    for b, r in zip(e, [17.4] * 16 + [13.5] * 16 + [12] * 16):
+        b.h[0], b.true = r * math.tan(math.radians(11.25)), True       # exactly a sixteenth of the way round
+    e += staves(8, 10.6, 6.9, 9.4, n=8, faces='south', span=180, tag='bowl')
+    return e + [box(4, 12, 10, 15, 6, 10, faces='south north east west', tag='post')]
 
 
-def model(elements):
-    return {'ambientocclusion': False, 'textures': {'particle': TEX, 'ring': TEX}, 'elements': elements}
+def inside(P):
+    """How far a point of the ring's front lies within its outline (the ends' round ones reckoned in), px."""
+    x, y = P[..., 0] - 8, P[..., 1] - MID
+    r, a = np.hypot(x, y), np.degrees(np.arctan2(x, y))
+    band = np.where((a > ENDS[0]) & (a < ENDS[1]), -9.0, np.minimum(OUT - r, r - IN))
+    return np.max([band] + [ROLL - np.hypot(P[..., 0] - end(t)[0], P[..., 1] - end(t)[1]) for t in ENDS], axis=0)
 
 
-def item_model(boxes):
-    s, cx, cz = 0.175, 8.0, 8.0
-    els = []
-    for i, b in enumerate(boxes):
-        sb = Box([cx + (b.frm[0] - cx) * s, b.frm[1] * s, cz + (b.frm[2] - cz) * s],
-                 [cx + (b.to[0] - cx) * s, b.to[1] * s, cz + (b.to[2] - cz) * s], b.mat, b.axis, b.angle,
-                 [cx + (b.origin[0] - cx) * s, b.origin[1] * s, cz + (b.origin[2] - cz) * s], b.skip)
-        e = element(sb, 0, 0, 900 + i)
-        for f, fc in e['faces'].items():                  # keep the full-size texel sampling
-            fc['uv'] = uv(b, f, 900 * 7 + i)
-        els.append(e)
-    m = model(els)
-    m['parent'] = 'minecraft:block/block'
-    m['display'] = {'gui': {'rotation': [20, 200, 0], 'translation': [0, 1.5, 0], 'scale': [0.9, 0.9, 0.9]},
-                    'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
-                    'fixed': {'rotation': [0, 180, 0], 'scale': [0.9, 0.9, 0.9]}}
-    return m
+def tones(P, L, N, tags):
+    """Light from above, the same from every side, and SR2's light lines along the edges."""
+    r, a = polar(P)
+    front, wall, plate, bronze, hoop = np.abs(N[..., 2]) > 0.9, tags == 'wall', tags == 'plate', tags == 'bronze', (tags == 'ring') | (tags == 'end')
+    joint = (np.abs(N[..., 1]) < 0.5) & (wall | plate | bronze) & (np.abs(N[..., 0] * (P[..., 0] - 8) + N[..., 2] * (P[..., 2] - 8)) < 0.7 * r)      # hairs between two tops
+    level, side = (N[..., 1] > 0.9) | joint, (N[..., 1] < 0.6) & ~joint
+    out = 0.7 - 0.45 * N[..., 2] + np.where(joint, 1.5, 0)
+    out = out + np.where(hoop & front, np.where(inside(P) > 1.15, 0.2, 2.3), 0)
+    out = out + np.where((tags == 'stub') & (np.abs(N[..., 1]) < 0.5), np.where(np.abs(P[..., 1] - MID - 0.5) > 2, 1.3, 0.2), 0)
+    turn = np.radians(a[..., None] - np.array(JOINTS))
+    q = np.where(np.cos(turn) > 0, r[..., None] * np.sin(turn), 99)     # px beside each joint
+    out = out - np.where(wall & (np.abs(q) <= 0.6).any(-1), 1.7, 0) + np.where(wall & ((q > 0.6) & (q < 1.7)).any(-1), 1.2, 0)
+    out = out + np.where(wall & level & (r > 16.4), 1.9, 0) - np.where(wall & level & (r < 14.5), 1.2, 0) - np.where(wall & side, 0.4, 0)
+    out = out + np.where(plate & level & (r > 10.9), 1.9, 0) + np.where(plate & side, 0.6, 0)
+    out = out - np.where(bronze & level, np.select([r > 12.5, r > 11.5], [0.5, 3.4], 4.2), 0) - np.where(bronze & side, 0.8, 0)
+    return out - np.where(tags == 'bowl', 3.4, 0) - np.where((tags == 'post') & (P[..., 1] < 12.1), 0.8, 0)
 
 
-def texture():
-    """Light cool grey stone (soft clusters, no lines) and a brushed warm-bronze strip."""
-    stone = [(226, 224, 229), (218, 215, 221), (209, 206, 213), (200, 198, 205)]
-    bronze = [(169, 135, 98), (142, 108, 82), (124, 92, 74), (112, 81, 68), (95, 66, 60)]
-    rng = random.Random(5)
-    lat = [[rng.random() for _ in range(16)] for _ in range(16)]
-    img = Image.new('RGB', (64, 64))
-    px = img.load()
-    for y in range(64):
-        for x in range(64):
-            gx, gy = x / 4, y / 4
-            x0, y0 = int(gx) % 16, int(gy) % 16
-            fx, fy = gx - int(gx), gy - int(gy)
-            a = lat[y0][x0] + (lat[y0][(x0 + 1) % 16] - lat[y0][x0]) * fx
-            b = lat[(y0 + 1) % 16][x0] + (lat[(y0 + 1) % 16][(x0 + 1) % 16] - lat[(y0 + 1) % 16][x0]) * fx
-            n = a + (b - a) * fy
-            if y < 48:
-                px[x, y] = stone[1] if n < 0.45 else (stone[2] if n < 0.72 else (stone[0] if n > 0.9 else stone[3]))
-            else:
-                ly = y - 48
-                col = bronze[0] if ly == 0 else (bronze[1] if ly < 3 else (bronze[4] if ly == 15 else bronze[3]))
-                if 3 <= ly < 15 and n > 0.6:
-                    col = bronze[2]
-                px[x, y] = col
-    for _ in range(60):                                    # short brushed streaks in the bronze
-        x, y, ln = rng.randrange(64), rng.randrange(52, 62), rng.randint(4, 10)
-        for d in range(ln):
-            px[(x + d) % 64, y] = bronze[2] if px[(x + d) % 64, y] == bronze[3] else px[(x + d) % 64, y]
-    return img
-
-
-def main():
-    boxes = pedestal() + ring()
-    parts = assign(boxes)
-    mdir = os.path.join(ASSETS, 'models', 'block')
-    for p, (dx, dy) in enumerate(PARTS):
-        els = [element(b, dx, dy, 100 * p + i) for i, b in enumerate(parts[p])]
-        with open(os.path.join(mdir, '%s_part%d.json' % (NAME, p)), 'w', encoding='utf-8', newline='\r\n') as f:
-            json.dump(model(els), f, indent=2)
-            f.write('\n')
-        print('part %d: %d elements' % (p, len(els)))
-    with open(os.path.join(ASSETS, 'models', 'item', NAME + '.json'), 'w', encoding='utf-8', newline='\r\n') as f:
-        json.dump(item_model(boxes), f, indent=2)
-        f.write('\n')
-    rot = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-    variants = {}
-    for facing, y in rot.items():
-        for p in range(len(PARTS)):
-            v = {'model': 'mcslime:block/%s_part%d' % (NAME, p)}
-            if y:
-                v['y'] = y
-            variants['facing=%s,part=%d' % (facing, p)] = v
-    with open(os.path.join(ASSETS, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\r\n') as f:
-        json.dump({'variants': variants}, f, indent=2)
-        f.write('\n')
-    with open(os.path.join(ASSETS, 'items', NAME + '.json'), 'w', encoding='utf-8', newline='\r\n') as f:
-        json.dump({'model': {'type': 'minecraft:model', 'model': 'mcslime:item/' + NAME}}, f, indent=2)
-        f.write('\n')
-    texture().save(os.path.join(ASSETS, 'textures', 'block', NAME + '.png'))
+def files(t):
+    out = {f'textures/block/{NAME}.png': t.rgba}
+    for p, m in enumerate(t.grid(CELLS).values()):
+        out[f'models/block/{NAME}_part{p}.json'] = m
+    out[f'blockstates/{NAME}.json'] = {'variants': {
+        f'facing={facing},part={p}': {'model': f'mcslime:block/{NAME}_part{p}', **({'y': 90 * turn} if turn else {})}
+        for turn, facing in enumerate(('north', 'east', 'south', 'west')) for p in range(len(CELLS))}}
+    out[f'models/item/{NAME}.json'] = item = t.item(14.2, (20, 200, 0))
+    item['display']['gui']['translation'] = [0, 0.55, 0]                          # its base is the wide end, and seen from above
+    out[f'items/{NAME}.json'] = {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{NAME}'}}
+    return out
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    made = Thing(NAME, base() + ring() + stubs(), seed=3, extra=tones).bake()
+    print(f'{NAME}: {made.counts()[0]} elements, {made.counts()[1]} faces, atlas {made.tw}x{made.th} ({made.area():.0%} full), '
+          f'in its parts {[len(m["elements"]) for m in made.grid(CELLS).values()]}')
+    bad = flicker(made.els)
+    print(f'  {len(bad)} pairs of faces that would flicker', [(made.els[i].tag, f, made.els[j].tag, g, d, q) for i, f, j, g, d, q in bad[:8]])
+    if save(files(made)) and '--check' in sys.argv:
+        raise SystemExit(1)
