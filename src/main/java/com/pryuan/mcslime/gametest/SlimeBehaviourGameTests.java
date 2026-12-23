@@ -584,9 +584,11 @@ final class SlimeBehaviourGameTests {
                     tick(s, 1);
                     if (s.behaviour.moving() && !was[i]) rolls++;
                     was[i] = s.behaviour.moving();
-                    // the wall holds it one hair further away than its own radius; a roll that ends there is gone a tick later
-                    double wall = 3.5D - Math.max(Math.abs(s.getX() - c.getX() - 0.5D), Math.abs(s.getZ() - c.getZ() - 0.5D)) - Math.max(0.35D, s.getBbWidth() * 0.5D);
-                    atWall[i] = s.behaviour.moving() && !s.behaviour.windingUp() && Math.abs(wall - 0.02D) < 0.005D ? atWall[i] + 1 : 0;
+                    // the wall holds it one hair further away than its own radius; a roll into the wall is gone a tick later (one along it goes on)
+                    double x = s.getX() - c.getX() - 0.5D, z = s.getZ() - c.getZ() - 0.5D, edge = 3.5D - Math.max(0.35D, s.getBbWidth() * 0.5D) - 0.025D;
+                    Vec3 way = s.behaviour.heading().scale(SlimeBehaviours.ROLL_SPEED);
+                    boolean into = Math.abs(x) > edge && way.x * Math.signum(x) > 0.025D || Math.abs(z) > edge && way.z * Math.signum(z) > 0.025D;
+                    atWall[i] = s.behaviour.moving() && !s.behaviour.windingUp() && into ? atWall[i] + 1 : 0;
                     longest = Math.max(longest, atWall[i]);
                     if (!penned(c, s)) out++;
                 }
@@ -615,6 +617,15 @@ final class SlimeBehaviourGameTests {
             tarr.discard();
         }
         tally(bad, "Tarr", 16, 16, out, gone);
+        for (int side = -1; side <= 1; side += 2) {   // squeezed through a shared wall by a crowd: the neighbour does not keep it
+            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, side * 3.0D, 0);
+            pink.tickCount = 20;
+            CorralZoneSavedData.enforceForMob(pink, false);
+            pink.setPos(pink.getX() + side * 0.7D, pink.getY(), pink.getZ());
+            CorralZoneSavedData.enforceForMob(pink, false);
+            if (!penned(c, pink)) bad.add("a Pink squeezed through a shared wall was not put back");
+            pink.discard();
+        }
         for (boolean shot : new boolean[]{true, false}) for (int side = -1; side <= 1; side += 2) {
             BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 0, side * 5.0D);
             pink.tickCount = shot ? 0 : 20;

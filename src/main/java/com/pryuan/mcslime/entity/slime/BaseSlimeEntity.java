@@ -1048,6 +1048,18 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, next ? 1.4F : 0.8F);
     }
 
+    /**
+     * Corral walls are no blocks, and tick() looks at them only after the step: a leap or a shove from next to one was on the other side by
+     * then. So before a fast step they are looked at as well.
+     */
+    @Override
+    public void travel(Vec3 input) {
+        if (!this.level().isClientSide() && !this.isNoAi() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+        }
+        super.travel(input);
+    }
+
     // --- Main Tick Loop ---
     @Override
     public void tick() {

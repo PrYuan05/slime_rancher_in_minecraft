@@ -96,11 +96,11 @@ public final class SlimeBehaviours {
         /** Winding up for, or in the middle of, a dash, a roll or a pounce. */
         public boolean moving() { return move != Move.NONE; }
         public boolean windingUp() { return wind > 0; }
-        public Vec3 heading() { return dir; }
         /** For tests: start the next move at once. */
         public void hurry() { next = 1; }
         /** Tests: the way it dashes or rolls. */
         public void aim(Vec3 way) { dir = way.normalize(); }
+        public Vec3 heading() { return dir; }
     }
 
     private static boolean every(BaseSlimeEntity s, int period) {
@@ -114,13 +114,9 @@ public final class SlimeBehaviours {
         e.push(x, y, z);
         e.needsSync = true;
         if (e instanceof Player) e.syncVelocity = true;
-        if (e instanceof BaseSlimeEntity s) held(s);
     }
 
-    /**
-     * Call it right after giving a slime a fast step: true when a corral wall is in the way, and then the step ends there. The walls are
-     * no blocks and are otherwise looked at only after the step, when a leap from next to one is already on the other side.
-     */
+    /** A corral wall is no block, so a roll or a dash never sees it: true when one is in the way of the step it was just given. */
     private static boolean held(BaseSlimeEntity s) {
         return CorralZoneSavedData.enforceForMob(s, s.tickCount < 20);
     }
@@ -416,7 +412,6 @@ public final class SlimeBehaviours {
             Vec3 away = flat(o.position().subtract(s.position()));
             double k = groundAlong(o, level, o.position().add(away.scale(3.0D))) ? 0.38D : 0.0D;   // at the edge of a drop it only jumps up
             o.setDeltaMovement(away.x * k, 0.34D, away.z * k);
-            held(o);
             o.needsSync = true;
         }
     }
@@ -706,7 +701,6 @@ public final class SlimeBehaviours {
         double far = d.length();
         Vec3 v = far < 1e-3 ? Vec3.ZERO : d.scale(Math.min(0.85D, far / 4.4D) / far);
         s.setDeltaMovement(v.x, up, v.z);
-        held(s);
         s.needsSync = true;
         face(s, v);
     }

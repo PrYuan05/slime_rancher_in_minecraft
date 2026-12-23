@@ -545,6 +545,38 @@ public class CorralZoneSavedData extends SavedData {
         return new BarrierResult(true, hx, hz, hvx, hvz);
     }
 
+    /** Neither above the wall nor well below the ground: the wall counts at this height. */
+    private static boolean behindWall(CorralZone zone, double localBase, double y) {
+        return y >= localBase - 1.5 && y < localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
+    }
+
+    /**
+     * Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the barrier never sees it
+     * cross. If it turns up outside the corral it last stood in (below the wall top, not thrown / sucked out on purpose) it goes straight
+     * back. This comes before the walls: they would push it further out, and a neighbouring corral would keep it.
+     */
+    private static boolean fetchBack(CorralZoneSavedData data, ServerLevel level, Mob mob) {
+        double[] last = LAST_INSIDE.get(mob);
+        if (last == null) return false;
+        for (CorralZone home : data.zones) {
+            if ((long) last[3] != home.id().hashCode()) continue;
+            if (behindWall(home, baseAt(home, postBaseYs(level, home), mob.getX(), mob.getZ()), mob.getY())) {
+                if (isInsideHorizontally(home, mob.getX(), mob.getZ())) return false;
+                if (Math.hypot(mob.getX() - last[0], mob.getZ() - last[2]) < 3.0) {
+                    double dx = home.midX() - last[0], dz = home.midZ() - last[2], dl = Math.hypot(dx, dz);
+                    double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
+                    double vy = mob.getDeltaMovement().y;
+                    mob.setPos(last[0] + dx * nudge, last[1], last[2] + dz * nudge);
+                    mob.setDeltaMovement(0, vy, 0);
+                    return true;
+                }
+            }
+            break;
+        }
+        LAST_INSIDE.remove(mob);   // over the wall, carried far away on purpose (teleport, vac) or the corral is gone: not ours to undo
+        return false;
+    }
+
     /** enforceZone for one corral out of several: side by side, its wall may push a mob onto another wall of the corral that mob is in. */
     public static BarrierResult enforceAmong(List<CorralZone> all, CorralZone zone, java.util.function.ToDoubleFunction<CorralZone> baseOf,
             double x, double y, double z, double vx, double vz, double entityRadius, boolean vacShotGrace, double localBase) {
@@ -553,19 +585,20 @@ public class CorralZoneSavedData extends SavedData {
         for (CorralZone own : all) {
             if (own == zone || !own.circle() && own.vertices().size() < 3 || !isInsideHorizontally(own, x, z)) continue;
             double base = baseOf.applyAsDouble(own);
-            if (y >= base - 1.5 && y < base + own.wallHeight() + (own.incinerator() ? 0.6 : 0.0)) res = holdInside(own, x, z, res, entityRadius);
+            if (behindWall(own, base, y)) res = holdInside(own, x, z, res, entityRadius);
         }
         return res;
     }
 
     /**
-     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity, and by SlimeBehaviours before a fast step.
+     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity, by BaseSlimeEntity also before a fast step.
      * True when a corral wall held it back this tick.
      */
     public static boolean enforceForMob(Mob mob, boolean vacShotGrace) {
         if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
         CorralZoneSavedData data = get(serverLevel);
         if (data.zones.isEmpty()) return false;
+        if (!vacShotGrace && mob.isAlive() && fetchBack(data, serverLevel, mob)) return true;
 
         Vec3 vel = mob.getDeltaMovement();
         double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
@@ -588,30 +621,10 @@ public class CorralZoneSavedData extends SavedData {
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
                 return true;
             }
-            // Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the
-            // barrier above never sees it cross. Remember where it last stood safely inside; if it turns up outside the
-            // wall (below the wall top, not thrown / sucked out on purpose) put it straight back there.
-            if (!vacShotGrace && mob.isAlive()) {
-                double wallTop = localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
-                boolean low = mob.getY() >= localBase - 1.5 && mob.getY() < wallTop;
-                boolean inside = isInsideHorizontally(zone, mob.getX(), mob.getZ());
-                double[] last = LAST_INSIDE.get(mob);
-                if (low && inside) {
-                    if (last == null) last = new double[4];
-                    last[0] = mob.getX(); last[1] = mob.getY(); last[2] = mob.getZ(); last[3] = zone.id().hashCode();
-                    LAST_INSIDE.put(mob, last);
-                } else if (low && last != null && (long) last[3] == zone.id().hashCode()) {
-                    if (Math.hypot(mob.getX() - last[0], mob.getZ() - last[2]) < 3.0) {
-                        double dx = zone.midX() - last[0], dz = zone.midZ() - last[2], dl = Math.hypot(dx, dz);
-                        double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
-                        mob.setPos(last[0] + dx * nudge, last[1], last[2] + dz * nudge);
-                        mob.setDeltaMovement(0, vel.y, 0);
-                    } else {
-                        LAST_INSIDE.remove(mob);   // carried far away on purpose (teleport, vac): not ours to undo
-                    }
-                } else if (!low && last != null) {
-                    LAST_INSIDE.remove(mob);       // legitimately over the wall
-                }
+            // where it last stood safely inside: see fetchBack
+            if (!vacShotGrace && mob.isAlive() && behindWall(zone, localBase, mob.getY()) && isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
+                double[] last = LAST_INSIDE.computeIfAbsent(mob, m -> new double[4]);
+                last[0] = mob.getX(); last[1] = mob.getY(); last[2] = mob.getZ(); last[3] = zone.id().hashCode();
             }
         }
         return false;
