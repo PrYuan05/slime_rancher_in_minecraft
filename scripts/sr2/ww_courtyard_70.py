@@ -335,7 +335,7 @@ def tree(x, y, z, high=2):
     """a small pogofruit tree in a planter"""
     for h in range(high):
         G[x, y + h, z] = 'mcslime:pogofruit_log[axis=y]'
-    leaf = 'mcslime:pogofruit_leaves[distance=1,persistent=true,waterlogged=false]'
+    leaf = 'mcslime:pogofruit_leaves[distance=1,persistent=true]'
     for a in range(-1, 2):
         for b in range(-1, 2):
             for h in (0, 1):
