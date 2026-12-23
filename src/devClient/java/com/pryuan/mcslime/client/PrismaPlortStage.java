@@ -15,6 +15,7 @@ import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacHotbar;
 import com.pryuan.mcslime.world.RainbowIslandBiomes;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthForage;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import com.pryuan.mcslime.world.labyrinth.spawn.GroundScanPointSource;
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ClipContext;
@@ -36,12 +38,13 @@ import java.util.Set;
 /**
  * MCSLIME_CAPTURE_STAGE=prisma_plort: the whole way to a Prisma Plort in the real Waterworks during a disruption. Picks
  * its crops with the Vacpack, feeds a Pink slime, takes up its plorts, waits for an unstable portal to turn up by itself
- * and walks into it. Shots prisma_plort_*.png, log lines [PRISMA].
+ * and walks into it; last, the vault's Stabilizing Gate. Shots prisma_plort_*.png, log lines [PRISMA].
  */
 final class PrismaPlortStage {
     private PrismaPlortStage() {}
 
-    private static volatile BlockPos crop, portal;
+    private static volatile BlockPos crop, portal, gate;
+    private static String seen = "";
     private static volatile BaseSlimeEntity slime;
     private static volatile int portalSeen = -1;
     private static int portalShot = -1, waited;
@@ -57,28 +60,101 @@ final class PrismaPlortStage {
             server.execute(() -> arrive(server));
         }
         if (t == 260) server.execute(() -> standByCrop(server));
-        if (t == 300) server.execute(() -> pick(server));
-        if (t == 310) shot(mc, "prisma_plort_1_food");
-        if (t == 315) server.execute(() -> feed(server));
-        if (t == 365) shot(mc, "prisma_plort_2_plorts");
-        if (t == 370) server.execute(() -> take(server));
-        if (t == 380) shot(mc, "prisma_plort_3_carried");
-        if (t < 390) return;
+        if (t >= 290) server.execute(() -> watch(server));
+        if (t == 290) { hud(mc, false); server.execute(() -> byHand(server)); }
+        if (t == 300 || t == 325) server.execute(() -> faceDrops(server));
+        if (t == 335) shot(mc, "prisma_plort_1_food");
+        if (t == 340) server.execute(() -> { take(server); pick(server); feed(server); });
+        if (t == 350 || t == 375) server.execute(() -> faceDrops(server));
+        if (t == 385) shot(mc, "prisma_plort_2_plorts_slime");
+        if (t == 387) server.execute(() -> slime.discard());   // it stands in front of them, and would eat them
+        if (t == 400) shot(mc, "prisma_plort_2_plorts");
+        if (t == 405) { hud(mc, true); server.execute(() -> take(server)); }
+        if (t == 425) shot(mc, "prisma_plort_3_carried");
+        if (t < 430) return;
         if (portalSeen < 0 && t % 10 == 0) server.execute(() -> look(server, t));
         if (portalSeen >= 0 && portalShot < 0) portalShot = t;
         if (portalShot >= 0) {
-            if (t == portalShot + 1 || t == portalShot + 40) server.execute(() -> facePortal(server));
-            if (t == portalShot + 60) shot(mc, "prisma_plort_4_portal");
-            if (t == portalShot + 62) server.execute(() -> report(server, "just before"));
-            if (t == portalShot + 64) server.execute(() -> cross(server));
-            if (t == portalShot + 84) shot(mc, "prisma_plort_5_prisma");
-            if (t == portalShot + 84) server.execute(() -> report(server, "crossed"));
-            if (t == portalShot + 200) server.execute(() -> report(server, "later"));
-            if (t == portalShot + 210) mc.stop();
+            int u = t - portalShot;
+            if (u == 1) hud(mc, false);
+            if (u == 1 || u == 40) server.execute(() -> face(server, portal, "the portal"));
+            if (u == 60) shot(mc, "prisma_plort_4_portal");
+            if (u == 62) { hud(mc, true); server.execute(() -> report(server, "just before")); }
+            if (u == 64) server.execute(() -> cross(server));
+            if (u == 84) { shot(mc, "prisma_plort_5_prisma"); server.execute(() -> report(server, "crossed")); }
+            if (u == 200) server.execute(() -> report(server, "later"));
+            if (u == 201) server.execute(() -> toGate(server));
+            if (u == 202) hud(mc, false);
+            if (u == 340 || u == 370) server.execute(() -> face(server, gate, "the gate"));
+            if (u == 400) shot(mc, "prisma_plort_6_gate");
+            if (u == 420) { hud(mc, true); mc.stop(); }
         } else if (t > 1600) {
             McSlimeMod.LOGGER.error("[PRISMA] no portal turned up");
             mc.stop();
         }
+    }
+
+    private static void hud(Minecraft mc, boolean on) {
+        if (mc.gui.hud.isHidden() == on) mc.gui.hud.toggle();
+    }
+
+    /** Every change in the number of carrots carried, with what could have caused it. */
+    private static void watch(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        int n = p.getInventory().countItem(McSlimeItems.SLIME_CARROT.get());
+        int ripe = 0, all = 0, lying = 0;
+        for (BlockPos q : BlockPos.betweenClosed(crop.offset(-6, -3, -6), crop.offset(6, 3, 6))) {
+            BlockState st = lab.getBlockState(q);
+            if (st.getBlock() instanceof SlimeCropBlock c) { all++; if (c.isRipe(st)) ripe++; }
+        }
+        for (ItemEntity e : lab.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(8)))
+            if (e.getItem().is(McSlimeItems.SLIME_CARROT.get())) lying += e.getItem().getCount();
+        String now = n + " carried, " + lying + " on the ground, " + ripe + " of " + all + " crops ripe";
+        if (now.equals(seen)) return;
+        seen = now;
+        McSlimeMod.LOGGER.info("[PRISMA] carrots: {}; using an item {}, soil {}", now, p.isUsingItem(), lab.getBlockState(crop.below()).getBlock());
+    }
+
+    /** Two ripe crops by hand: their food falls on the ground. */
+    private static void byHand(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(crop.offset(-1, -1, -1), crop.offset(1, 1, 1))) {
+            BlockState st = lab.getBlockState(q);
+            if (n >= 2 || !(st.getBlock() instanceof SlimeCropBlock)) continue;
+            st = st.setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE);
+            lab.setBlock(q, st, 3);
+            st.useWithoutItem(lab, p, new BlockHitResult(Vec3.atCenterOf(q), net.minecraft.core.Direction.UP, q.immutable(), false));
+            n++;
+        }
+        McSlimeMod.LOGGER.info("[PRISMA] {} crops picked by hand", n);
+    }
+
+    /** Looks down at what lies on the ground, which stays there for the picture. */
+    private static void faceDrops(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        Vec3 sum = Vec3.ZERO;
+        int n = 0;
+        for (ItemEntity e : p.level().getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(6))) {
+            e.setPickUpDelay(200);
+            sum = sum.add(e.position());
+            n++;
+        }
+        McSlimeMod.LOGGER.info("[PRISMA] {} drops on the ground", n);
+        if (n > 0) lookAt(p, p.position(), sum.scale(1.0D / n));
+    }
+
+    /** To a gate of the real vault (the other place that turns Unstable Plorts into Prisma Plorts). */
+    private static void toGate(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        LabyrinthLayout.Mech m = LabyrinthLayout.get().mechs().stream().filter(x -> x.kind() == LabyrinthLayout.MechKind.STABILIZING_GATE).findFirst().orElseThrow();
+        gate = new BlockPos(m.x(), m.y(), m.z());
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        p.connection.teleport(m.x() + 0.5, m.y() + 1.0, m.z() + 0.5, 0F, 0F);
+        McSlimeMod.LOGGER.info("[PRISMA] the vault's gate at {}", gate);
     }
 
     private static ServerPlayer player(IntegratedServer server) { return server.getPlayerList().getPlayers().getFirst(); }
@@ -151,9 +227,10 @@ final class PrismaPlortStage {
             if (slime.feedItem(food, p)) food.shrink(1);
         }
         slime.spitPendingPlorts();
+        McSlimeMod.LOGGER.info("[PRISMA] fed, {} left", food);
     }
 
-    /** What the suction does with each drop, then the slime goes so it does not eat them. */
+    /** What the suction does with each drop. */
     private static void take(IntegratedServer server) {
         ServerPlayer p = player(server);
         ServerLevel lab = p.level();
@@ -162,7 +239,6 @@ final class PrismaPlortStage {
             McSlimeMod.LOGGER.info("[PRISMA] drop {} unstable {}", st, PrismaDisruptionManager.isUnstable(st));
             if (VacHotbar.tryInsert(p, VacHotbar.entryOf(st), st.getCount(), PrismaDisruptionManager.expiryOf(st)) > 0) e.discard();
         }
-        slime.discard();
     }
 
     private static void look(IntegratedServer server, int t) {
@@ -178,20 +254,25 @@ final class PrismaPlortStage {
         }
     }
 
-    /** From a free spot a few blocks off, so that the whole portal is in the picture. */
-    private static void facePortal(IntegratedServer server) {
+    /** From a free spot a few blocks off, so that the whole thing is in the picture. */
+    private static void face(IntegratedServer server, BlockPos what, String name) {
         ServerPlayer p = player(server);
         ServerLevel lab = p.level();
-        Vec3 mid = Vec3.atBottomCenterOf(portal.above());
-        for (BlockPos q : BlockPos.withinManhattan(portal, 6)) {
+        Vec3 mid = Vec3.atCenterOf(what).add(0, lab.getBlockState(what.above()).is(lab.getBlockState(what).getBlock()) ? 0.5D : 0, 0);
+        McSlimeMod.LOGGER.info("[PRISMA] {} is {}", name, lab.getBlockState(what));
+        for (BlockPos q : BlockPos.withinManhattan(what, 7)) {
             Vec3 feet = Vec3.atBottomCenterOf(q);
-            if (feet.distanceTo(mid) < 3.5D || !lab.getBlockState(q).isAir() || !lab.getBlockState(q.above()).isAir() || !GroundScanPointSource.isStandable(lab, q)) continue;
-            if (lab.clip(new ClipContext(feet.add(0, 1.62, 0), mid, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
+            double far = feet.distanceTo(mid);
+            if (far < 3.0D || far > 5.5D || !lab.getBlockState(q).isAir() || !lab.getBlockState(q.above()).isAir() || !GroundScanPointSource.isStandable(lab, q)) continue;
+            BlockHitResult hit = lab.clip(new ClipContext(feet.add(0, 1.62, 0), mid, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            if (hit.getType() != HitResult.Type.MISS && !lab.getBlockState(hit.getBlockPos()).is(lab.getBlockState(what).getBlock())) continue;
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
             lookAt(p, feet, mid);
-            McSlimeMod.LOGGER.info("[PRISMA] looking at the portal from {}", q);
+            McSlimeMod.LOGGER.info("[PRISMA] looking at {} from {}", name, q);
             return;
         }
-        McSlimeMod.LOGGER.warn("[PRISMA] nowhere to look at the portal from");
+        McSlimeMod.LOGGER.warn("[PRISMA] nowhere to look at {} from", name);
     }
 
     private static void cross(IntegratedServer server) {
