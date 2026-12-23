@@ -83,7 +83,12 @@ public class CoplanarFacesTest {
             "item/labyrinth_crimson_ivy", "item/labyrinth_blue_ivy", "item/labyrinth_broad_grass", "item/labyrinth_crimson_broad_grass",
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
-            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_"
+            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // textures/models 2026-12-23: the Waterworks' sea plants
+            "block/labyrinth_broad_seaweed", "block/labyrinth_bubble_seaweed", "block/labyrinth_tall_bubble_seaweed",
+            "block/labyrinth_blue_finger_coral", "block/labyrinth_pink_finger_coral", "block/labyrinth_yellow_finger_coral",
+            "item/labyrinth_broad_seaweed", "item/labyrinth_bubble_seaweed", "item/labyrinth_tall_bubble_seaweed",
+            "item/labyrinth_blue_finger_coral", "item/labyrinth_pink_finger_coral", "item/labyrinth_yellow_finger_coral"
             // next area: one string per line here
     );
 

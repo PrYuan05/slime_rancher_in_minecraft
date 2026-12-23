@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:labyrinth_broad_seaweed"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcslime:blocks/labyrinth_broad_seaweed"
+}

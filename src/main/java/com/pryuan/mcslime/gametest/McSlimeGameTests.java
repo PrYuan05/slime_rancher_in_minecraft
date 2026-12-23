@@ -1290,6 +1290,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
+        // The Waterworks' seaweeds and finger corals (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "sea_plants", FN_SEA_PLANTS.key());
     }
 
     /**
@@ -3898,4 +3900,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SEA_PLANTS =
+            TEST_FUNCTIONS.register("sea_plants", () -> SeaPlantGameTests::plants);
 }
