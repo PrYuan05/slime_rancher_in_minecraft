@@ -40,6 +40,8 @@ public final class SlimeBehaviours {
     /** After a flash a slime's eyes are used to it for a while, or a corral of Anglers would never wake up again. */
     public static final int FLASH_REST = 240;
     public static final int WIND_UP = 18, DASH_TICKS = 60, POUNCE_TICKS = 30;
+    /** From further away than this a pounce would fall short of its target. */
+    public static final double POUNCE_RANGE = 5.0D;
     /** How high above its start a leap with wall kicks may take a Saber. */
     public static final double MAX_CLIMB = 1.5D;
     public static final int NECTAR_AURA = 1200;
@@ -386,7 +388,7 @@ public final class SlimeBehaviours {
         }
         if (can.isEmpty()) return false;
         Move m = can.get(s.getRandom().nextInt(can.size()));
-        if (m == Move.POUNCE && (s.distanceTo(prey) < 1.2F || !canReach(s, level, prey))) return false;
+        if (m == Move.POUNCE && (s.distanceTo(prey) < 1.2F || s.distanceTo(prey) > POUNCE_RANGE || !canReach(s, level, prey))) return false;
         start(s, level, m, prey);
         return true;
     }
