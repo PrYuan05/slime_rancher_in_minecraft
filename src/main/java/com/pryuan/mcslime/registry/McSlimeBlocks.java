@@ -1085,7 +1085,7 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterGateBlock> LABYRINTH_WATER_DISC = BLOCKS.registerBlock("labyrinth_water_disc",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterGateBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noCollision(), true));
 
-    // --- textures/models 2026-12-21: Tower B's moon ring (SR2 labyWater_platformMoon_01 on its pedestal), five blocks
+    // --- textures/models 2026-12-21: Tower B's moon ring (SR2 labyWater_platformMoon_01 on its pedestal), at 70 % since 2026-12-23, four blocks
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthMoonRingBlock> LABYRINTH_MOON_RING = BLOCKS.registerBlock("labyrinth_moon_ring",
             p -> new com.pryuan.mcslime.block.LabyrinthMoonRingBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion()));

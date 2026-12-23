@@ -67,6 +67,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/",
             // the barred copper gate, the same day
             "block/labyrinth_copper_gate/",
+            // textures/models 2026-12-23: Tower B's shadow plort door of 4 x 4 blocks
+            "block/shadow_sundial_door_vault_small",
             // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
             "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
             "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",
