@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The great bell, whole: its seat, which stays still, and three bodies that swing from one point under it, with the region's sign on the
- * middle one, dark until the bell has been rung. The part models {@code part/labyrinth_big_bell_*} are stand-ins
+ * middle one, dark until the bell has been rung. The part models {@code part_models/labyrinth_big_bell_*} are stand-ins
  * (docs/art_spec_v7/labyrinth/build_big_bell.py, which says where they lie).
  */
 public class LabyrinthBigBellRenderer implements BlockEntityRenderer<LabyrinthBigBellBlockEntity, LabyrinthBigBellRenderer.RenderState> {
@@ -82,7 +82,7 @@ public class LabyrinthBigBellRenderer implements BlockEntityRenderer<LabyrinthBi
             turn(poseStack, s.facing);
             part(poseStack, collector, BODIES[i], light);
             if (i == 1) {
-                PartModel sign = PartModel.get("labyrinth_big_bell_sign");
+                PartModel sign = PartModel.large("labyrinth_big_bell_sign");
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> sign.render(pose, vc, s.lit ? LightCoordsUtil.FULL_BRIGHT : light, s.sign));
             }
@@ -97,7 +97,7 @@ public class LabyrinthBigBellRenderer implements BlockEntityRenderer<LabyrinthBi
     }
 
     private static void part(PoseStack poseStack, SubmitNodeCollector collector, String name, int light) {
-        PartModel model = PartModel.get(name);
+        PartModel model = PartModel.large(name);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(TEXTURE), (pose, vc) -> model.render(pose, vc, light, 0xFFFFFFFF));
     }
 }

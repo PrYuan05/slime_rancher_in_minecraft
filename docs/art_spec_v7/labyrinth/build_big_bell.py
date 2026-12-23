@@ -1,12 +1,13 @@
 """STAND-IN for the Labyrinth's great bell (SR2 labySwitchBell at 70 %) until its real model is made.
 
 Writes what LabyrinthBigBellRenderer draws, in pixels from the low north-west corner of the bell's main block, its axis at 8, 8,
-its front to the north, from y 9.4 (the clapper) to 108 (the top of the seat, 6.75 blocks up):
-  models/part/labyrinth_big_bell_seat     stands still
-  models/part/labyrinth_big_bell_upper    these three swing round (8, 100, 8), each a little later than the one over it
-  models/part/labyrinth_big_bell_middle
-  models/part/labyrinth_big_bell_lower
-  models/part/labyrinth_big_bell_sign     swings with the middle one; white, the renderer gives it the region's colour
+its front to the north, from y 9.4 (the clapper) to 108 (the top of the seat, 6.75 blocks up). They are past the -16 to 32 of the
+game's own models, so they lie outside models/, which it reads whole:
+  part_models/labyrinth_big_bell_seat     stands still
+  part_models/labyrinth_big_bell_upper    these three swing round (8, 100, 8), each a little later than the one over it
+  part_models/labyrinth_big_bell_middle
+  part_models/labyrinth_big_bell_lower
+  part_models/labyrinth_big_bell_sign     swings with the middle one; white, the renderer gives it the region's colour
 all but the sign with textures/block/labyrinth_big_bell.png (64 x 64, 16 texels a block), and the item's model.
 Run from the repository's root: python docs/art_spec_v7/labyrinth/build_big_bell.py
 """
@@ -59,9 +60,9 @@ def main():
     for name, rings in PARTS.items():
         els = [e for n, ring in enumerate(rings) for e in octagon(*ring, n)]
         everything += els
-        write(A / f"models/part/labyrinth_big_bell_{name}.json", {"textures": tex, "elements": els})
+        write(A / f"part_models/labyrinth_big_bell_{name}.json", {"textures": tex, "elements": els})
     sign = {"from": [2, 58, 8 - 23.2], "to": [14, 70, 8 - 21.5], "faces": {f: face(12, 12 if f == "north" else 1.7) for f in ("north", "east", "west", "up", "down")}}
-    write(A / "models/part/labyrinth_big_bell_sign.json", {"textures": tex, "elements": [sign]})
+    write(A / "part_models/labyrinth_big_bell_sign.json", {"textures": tex, "elements": [sign]})
     k = 16 / 100                                                        # the item: all of it, small
     small = []
     for e in everything:
