@@ -15,7 +15,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -40,10 +39,8 @@ public final class SlimeAbilities {
         if (s.getSpecies() == SlimeSpecies.FIRE) tickFireLife(s, level);
         if (s.hyperWatchTicks > 0) watchHyper(s, level);
         if (s.hasSpecies(SlimeSpecies.HYPER)) tickHyperLaunch(s, level);
-        if (s.hasSpecies(SlimeSpecies.BOOM) && (s.tickCount + s.getId() * 7 + BaseSlimeEntity.BOOM_CHARGE_TICKS) % 260 == 0)
-            level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_BOOM_CHARGE);   // 爆炸前預警：裂紋漸亮
-        if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
-        if (s.hasSpecies(SlimeSpecies.RAD) && every(s, 100)) radGlow(s, level);
+        boolean soaked = s.behaviour.waterPause > 0;   // fresh water holds Boom, Rad, Quantum and Mosaic back
+        if (s.hasSpecies(SlimeSpecies.RAD) && !soaked && every(s, 100)) radGlow(s, level);
         if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && every(s, 10)) crystalPrick(s, level);
         if (s.crystalPauseTicks > 0) {
             s.crystalPauseTicks--;
@@ -54,38 +51,38 @@ public final class SlimeAbilities {
             com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(level, s);   // SR2：在身邊地上長出晶簇
         }
         if (s.hasSpecies(SlimeSpecies.TANGLE)) tangleVine(s, level);
-        if (s.hasSpecies(SlimeSpecies.DERVISH) && every(s, 120)) dervishWhirl(s, level);
+        if (s.hasSpecies(SlimeSpecies.DERVISH) && every(s, s.getAgitation() >= 50 ? 70 : 160)) dervishWhirl(s, level);
         if (every(s, 100) && s.getAgitation() > 0 && com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, s)) {
             s.setAgitation(s.getAgitation() - 2);   // Solar Shield: shaded slimes calm down
         }
-        if (s.hasSpecies(SlimeSpecies.QUANTUM) && (s.isHungry() || s.getAgitation() >= 50) && every(s, 70)
+        if (s.hasSpecies(SlimeSpecies.QUANTUM) && !soaked && (s.isHungry() || s.getAgitation() >= 50) && every(s, 70)
                 && s.getRandom().nextInt(3) == 0) quantumPhase(s, level);
 
         // Species-distinct ecological behaviors
         if (s.hasSpecies(SlimeSpecies.TABBY) && every(s, 90)) tabbyBoop(s, level);
         if (s.hasSpecies(SlimeSpecies.HUNTER) && every(s, 80)) hunterStealth(s, level);
-        if (s.hasSpecies(SlimeSpecies.ROCK) && every(s, 180)) rockRoll(s, level);
         if (s.hasSpecies(SlimeSpecies.HONEY) && every(s, 110)) honeyAroma(s, level);
-        if (s.hasSpecies(SlimeSpecies.ANGLER) && every(s, 100)) anglerFlash(s, level);
         if (s.hasSpecies(SlimeSpecies.FLUTTER) && every(s, 80)) flutterNectarCalm(s, level);
         if (s.hasSpecies(SlimeSpecies.FIRE) && every(s, 80)) fireHeatJoy(s, level);
-        if (s.hasSpecies(SlimeSpecies.MOSAIC) && every(s, 90)) mosaicGlintLure(s, level);
+        if (s.hasSpecies(SlimeSpecies.MOSAIC) && !soaked && every(s, 90)) mosaicGlintLure(s, level);
         if (s.hasSpecies(SlimeSpecies.SABER) && every(s, 130)) saberPounceRoar(s, level);
         if (s.hasSpecies(SlimeSpecies.YOLKY) && every(s, 100)) yolkyEncourageHens(s, level);
         if (s.hasSpecies(SlimeSpecies.SHADOW) && every(s, 5)) shadowSkitter(s, level);
         if (s.hasSpecies(SlimeSpecies.HYPER) && every(s, 50)) hyperDash(s, level);
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 20)) twinDoubleHop(s, level);
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 300)) twinPortal(s, level);
-        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, 80)) sloomberDreamCalm(s, level);
+        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, s.getAgitation() >= 50 ? 120 : 500)) sloomberDreamCalm(s, level);   // wiki: occasional puffs, far more often when agitated
         if (s.hasSpecies(SlimeSpecies.PINK) && every(s, 120)) pinkCuriousGreet(s, level);
 
         // Wiki gap step 5: signature behaviours
         if (s.hasSpecies(SlimeSpecies.TANGLE) && every(s, 20)) tangleGrowBud(s, level);
-        if (s.hasSpecies(SlimeSpecies.TABBY)) tabbyCarry(s, level);
-        if (s.hasSpecies(SlimeSpecies.TABBY) && every(s, 60)) tabbySteal(s, level);
+        boolean thief = s.hasSpecies(SlimeSpecies.TABBY) || s.hasSpecies(SlimeSpecies.SABER);   // wiki: Sabers pick food up like Tabbies
+        if (thief) tabbyCarry(s, level);
+        if (thief && every(s, 60)) tabbySteal(s, level);
         if (s.hasSpecies(SlimeSpecies.PHOSPHOR) && every(s, 20)) phosphorSun(s, level);
         if (s.hasSpecies(SlimeSpecies.BATTY) && every(s, 20)) battyLight(s, level);
         if (s instanceof LargoSlimeEntity largo) tickFeral(largo, level);
+        SlimeBehaviours.tick(s, level);
     }
 
     // ------------------------------------------------------------------ step 5 behaviours
@@ -164,7 +161,7 @@ public final class SlimeAbilities {
         TABBY_LOOT_TICKS.put(s, 0);
         s.setExpression(SlimeExpression.EXCITED);
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TABBY_BOOP);
-        s.playSound(McSlimeSounds.SLIME_TABBY_STEAL.get(), 0.8F, 1.0F);
+        s.playSound((s.hasSpecies(SlimeSpecies.TABBY) ? McSlimeSounds.SLIME_TABBY_STEAL : McSlimeSounds.SLIME_SABER_WIGGLE).get(), 0.8F, 1.0F);
     }
 
     /** Keeps the loot on the Tabby's head; it scampers away from ranchers, then eats it or drops it somewhere. */
@@ -274,7 +271,7 @@ public final class SlimeAbilities {
         }
     }
 
-    /** Boom: harmless shockwave that knocks nearby creatures back (no block damage). */
+    /** Boom: the shockwave knocks nearby creatures back (no block damage; what it costs a rancher: {@link SlimeBehaviours#blast}). */
     public static void boomShockwave(BaseSlimeEntity s, ServerLevel level) {
         Vec3 c = s.position().add(0, 0.4, 0);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(4.0D), e -> e != s)) {
@@ -282,8 +279,7 @@ public final class SlimeAbilities {
             double len = Math.max(0.3D, d.length());
             double k = (4.5D - len) / 4.5D;
             if (k <= 0) continue;
-            e.push(d.x / len * 0.9D * k, 0.35D * k, d.z / len * 0.9D * k);
-            e.needsSync = true;
+            SlimeBehaviours.shove(e, d.x / len * 0.9D * k, 0.35D * k, d.z / len * 0.9D * k);
         }
         level.sendParticles(McSlimeParticles.SHOCKWAVE.get(), c.x, c.y, c.z, 1, 0, 0, 0, 0);
         level.sendParticles(McSlimeParticles.BOOM_SPARK.get(), c.x, c.y, c.z, 14, 0.3, 0.2, 0.3, 0.25);
@@ -488,7 +484,8 @@ public final class SlimeAbilities {
         s.yBodyRot = s.getYRot();
         s.resetFallDistance();
         for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                s.getBoundingBox().inflate(3.5D, 3.0D, 3.5D), e -> e != s && e.isAlive() && !e.isSpectator())) {
+                s.getBoundingBox().inflate(3.5D, 3.0D, 3.5D), e -> e != s && e.isAlive() && !e.isSpectator()
+                        && !(e instanceof BaseSlimeEntity o && o.hasSpecies(SlimeSpecies.DERVISH)))) {   // wiki: other Dervishes, Largos too, are immune
             if (e instanceof net.minecraft.world.entity.player.Player pl && (pl.isCreative() && pl.getAbilities().flying)) continue;
             Vec3 d = e.position().subtract(s.position());
             double dist = Math.max(0.5D, Math.sqrt(d.x * d.x + d.z * d.z));
@@ -562,22 +559,6 @@ public final class SlimeAbilities {
         }
     }
 
-    /** Rock: curls into a spiny ball and rolls forward, gently nudging non-slime creatures in its path. */
-    private static void rockRoll(BaseSlimeEntity s, ServerLevel level) {
-        if (!s.onGround() || s.isInWater()) return;
-        float yaw = s.getYRot() * (float) (Math.PI / 180.0D);
-        double dx = -Math.sin(yaw), dz = Math.cos(yaw);
-        s.setDeltaMovement(dx * 0.52D, 0.14D, dz * 0.52D);
-        s.needsSync = true;
-        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ROCK_ROLL);
-        s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.70F, 0.92F + s.getRandom().nextFloat() * 0.12F);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(1.5D),
-                e -> e != s && !(e instanceof BaseSlimeEntity))) {
-            e.push(dx * 0.45D, 0.22D, dz * 0.45D);
-            e.needsSync = true;
-        }
-    }
-
     /** Honey: sweet nectar aroma gently attracts & calms nearby slimes. */
     private static void honeyAroma(BaseSlimeEntity s, ServerLevel level) {
         for (BaseSlimeEntity other : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(5.5D),
@@ -585,21 +566,6 @@ public final class SlimeAbilities {
             other.calmDown(3);
         }
         level.sendParticles(McSlimeParticles.HONEY_DRIP.get(), s.getX(), s.getY() + 0.5, s.getZ(), 4, 0.6, 0.3, 0.6, 0.01);
-    }
-
-    /** Angler: flashes its bioluminescent lure when agitated, briefly slowing/blinding nearby hostile mobs. */
-    private static void anglerFlash(BaseSlimeEntity s, ServerLevel level) {
-        if (s.getAgitation() < 35 && s.hurtTime <= 0) return;
-        List<Monster> threats = level.getEntitiesOfClass(Monster.class, s.getBoundingBox().inflate(4.5D));
-        if (threats.isEmpty()) return;
-        for (Monster m : threats) {
-            m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
-            m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false));
-        }
-        level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.9, s.getZ(), 10, 0.5, 0.4, 0.5, 0.03);
-        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ANGLER_FLASH);
-        s.playSound(McSlimeSounds.SLIME_ANGLER_CHARGE.get(), 0.5F, 1.0F);
-        s.playSound(McSlimeSounds.SLIME_ANGLER_FLASH.get(), 0.75F, 1.0F);
     }
 
     /** Flutter: calms down and flutters gently when near flowers. */
@@ -653,14 +619,8 @@ public final class SlimeAbilities {
         List<SRChickenEntity> hens = level.getEntitiesOfClass(SRChickenEntity.class, s.getBoundingBox().inflate(7.5D));
         if (hens.isEmpty()) return;
         SRChickenEntity prey = hens.getFirst();
-        Vec3 d = prey.position().subtract(s.position());
-        double len = Math.max(0.5D, d.length());
-        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_SABER_ROAR);
-        s.playSound(McSlimeSounds.SLIME_SABER_ROAR.get(), 0.75F, 0.95F + s.getRandom().nextFloat() * 0.1F);
-        if (s.onGround()) {
-            s.setDeltaMovement(d.x / len * 0.48D, 0.42D, d.z / len * 0.48D);
-            s.needsSync = true;
-        }
+        SlimeBehaviours.roar(s, level);   // "dibs" on the meal
+        if (s.onGround()) SlimeBehaviours.saberLeap(s, prey);
     }
 
     /** Yolky: hops cheerfully near hens and speeds up their breeding timer! */
@@ -838,7 +798,7 @@ public final class SlimeAbilities {
         s.playSound(SoundEvents.SAND_BREAK, 0.6F, 1.1F);
     }
 
-    public static boolean fireHasHabitat(BaseSlimeEntity s, ServerLevel level) {
+    public static boolean fireHasHabitat(net.minecraft.world.entity.Entity s, ServerLevel level) {
         if (level.dimension() == Level.NETHER) return true;
         BlockPos o = s.blockPosition();
         if (level.getBiome(o).is(FIRE_BIOMES)) return true;

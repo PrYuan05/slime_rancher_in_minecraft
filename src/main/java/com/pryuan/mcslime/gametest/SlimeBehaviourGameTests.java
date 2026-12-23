@@ -1,0 +1,505 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
+import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
+import com.pryuan.mcslime.entity.slime.SlimeAbilities;
+import com.pryuan.mcslime.entity.slime.SlimeBehaviours;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** The SR2 behaviours in SlimeBehaviours, each on a stone platform of its own high above the other tests; time is driven by hand. */
+final class SlimeBehaviourGameTests {
+    private static final int R = 12;
+
+    private SlimeBehaviourGameTests() {}
+
+    // ------------------------------------------------------------------ helpers
+
+    /** An empty 25 x 25 platform; returns the block to stand in at its middle. */
+    private static BlockPos arena(GameTestHelper helper, int row) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 230 + row * 7, 0));
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, 5, R))) {
+            level.setBlock(p, (p.getY() < c.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+        }
+        clear(helper, c);
+        return c;
+    }
+
+    private static void clear(GameTestHelper helper, BlockPos c) {
+        helper.getLevel().getEntities((Entity) null, new AABB(c).inflate(R + 2, 4, R + 2)).forEach(Entity::discard);
+    }
+
+    /** Runs a test within one tick and takes everybody away again, mock players above all. */
+    private static void in(GameTestHelper helper, int row, Consumer<BlockPos> test) {
+        BlockPos c = arena(helper, row);
+        try { test.accept(c); } finally { clear(helper, c); }
+    }
+
+    /** Makes it start its next dash, roll or pounce as soon as it can. */
+    private static boolean startMove(BaseSlimeEntity s) {
+        for (int i = 0; i < 100; i++) {
+            s.behaviour.hurry();
+            tick(s, 1);
+            if (s.behaviour.moving()) return true;
+        }
+        return false;
+    }
+
+    private static BaseSlimeEntity slime(GameTestHelper helper, SlimeSpecies species, BlockPos at, double dx, double dz) {
+        BaseSlimeEntity s = McSlimeEntities.getSlimeType(species).create(helper.getLevel(), EntitySpawnReason.EVENT);
+        return put(helper, s, at, dx, dz);
+    }
+
+    private static LargoSlimeEntity largo(GameTestHelper helper, SlimeSpecies a, SlimeSpecies b, BlockPos at, double dx, double dz) {
+        LargoSlimeEntity s = McSlimeEntities.LARGO_SLIME.get().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        s.setSpecies(a);
+        s.setSecondarySpecies(b);
+        return put(helper, s, at, dx, dz);
+    }
+
+    private static <T extends Entity> T put(GameTestHelper helper, T e, BlockPos at, double dx, double dz) {
+        e.setPos(at.getX() + 0.5D + dx, at.getY(), at.getZ() + 0.5D + dz);
+        e.setOnGround(true);
+        helper.getLevel().addFreshEntity(e);
+        return e;
+    }
+
+    private static void calm(BaseSlimeEntity s) {
+        s.setHunger(0);
+        s.setAgitation(0);
+    }
+
+    private static void tick(BaseSlimeEntity s, int ticks) {
+        for (int i = 0; i < ticks && s.isAlive(); i++) {
+            s.tickCount++;
+            s.tick();
+        }
+    }
+
+    private static double flatDistance(Vec3 a, Vec3 b) { return Math.hypot(a.x - b.x, a.z - b.z); }
+
+    private static ItemEntity drop(GameTestHelper helper, Item item, BlockPos at, double dx, double dz) {
+        ItemEntity it = new ItemEntity(helper.getLevel(), at.getX() + 0.5D + dx, at.getY(), at.getZ() + 0.5D + dz, new ItemStack(item));
+        it.setDeltaMovement(Vec3.ZERO);
+        helper.getLevel().addFreshEntity(it);
+        return it;
+    }
+
+    /** Ticks until the item is gone, or -1 when it still lies there after {@code limit}. */
+    private static int lasts(ItemEntity it, int limit) {
+        for (int i = 1; i <= limit; i++) {
+            it.tickCount++;
+            it.getItem().getItem().onEntityItemUpdate(it.getItem(), it);
+            if (!it.isAlive()) return i;
+        }
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ tests
+
+    /** Boom: starved ones explode up to three times as often, water stops the count, the blast hurts, throws things and dazes the Boom. */
+    static void boom(GameTestHelper helper) { in(helper, 0, c -> boom(helper, c)); }
+
+    private static void boom(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity boom = slime(helper, SlimeSpecies.BOOM, c, 0, 0);
+        boom.setHunger(100);
+        int starved = SlimeBehaviours.boomDelay(boom);
+        calm(boom);
+        int fed = SlimeBehaviours.boomDelay(boom);
+        if (starved * 3 != fed) { helper.fail("a fed Boom should take three times as long: " + starved + " / " + fed); return; }
+        Player player = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 1.3D, 0);
+        float full = player.getHealth();
+        ItemEntity plort = drop(helper, McSlimeItems.PINK_PLORT.get(), c, -2, 0);
+        BaseSlimeEntity companion = slime(helper, SlimeSpecies.BOOM, c, -10, -10);
+        companion.setCompanionMode(true);
+
+        boom.splashWithWater();
+        for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { boom.tickCount++; SlimeAbilities.tick(boom, level); }
+        if (boom.behaviour.boomFuse >= 0 || boom.behaviour.daze > 0) { helper.fail("water should hold the explosion back for 20 seconds"); return; }
+        int waited = 0;
+        while (boom.behaviour.daze <= 0 && waited < 900) { boom.tickCount++; SlimeAbilities.tick(boom, level); waited++; }
+        if (waited < fed * 0.8 || waited > fed * 1.2) { helper.fail("a fed Boom exploded after " + waited + " ticks"); return; }
+        if (player.getHealth() >= full || player.getHealth() < full - 2.0F) { helper.fail("the blast should cost up to a heart: " + full + " -> " + player.getHealth()); return; }
+        if (plort.getDeltaMovement().y < 0.2D || plort.getDeltaMovement().x >= 0) { helper.fail("the blast should throw the plort away: " + plort.getDeltaMovement()); return; }
+        Vec3 at = boom.position();
+        tick(boom, SlimeBehaviours.BOOM_DAZE - 5);
+        if (boom.behaviour.daze <= 0 || flatDistance(at, boom.position()) > 0.6D) { helper.fail("a Boom should sit dazed after its explosion"); return; }
+        tick(boom, 10);
+        if (boom.behaviour.daze > 0) { helper.fail("the daze should be over"); return; }
+        // agitated: 0.6 of the time
+        boom.setAgitation(80);
+        boom.behaviour.boomFuse = 600;
+        waited = 0;
+        while (boom.behaviour.boomFuse > 1 && waited < 900) { boom.tickCount++; boom.setAgitation(80); SlimeAbilities.tick(boom, level); waited++; }
+        if (waited < 330 || waited > 400) { helper.fail("an agitated Boom needed " + waited + " ticks for a fuse of 600"); return; }
+        // a companion's blast neither hurts nor dazes it
+        player.setPos(companion.getX() + 1, companion.getY(), companion.getZ());
+        player.setHealth(full);
+        companion.behaviour.boomFuse = 1;
+        companion.tickCount++;
+        SlimeAbilities.tick(companion, level);
+        if (companion.behaviour.daze > 0 || player.getHealth() < full) { helper.fail("a companion Boom should be harmless"); return; }
+        // Largos explode too
+        LargoSlimeEntity largo = largo(helper, SlimeSpecies.PINK, SlimeSpecies.BOOM, c, 9, 9);
+        largo.behaviour.boomFuse = 1;
+        SlimeAbilities.tick(largo, level);
+        if (largo.behaviour.daze <= 0) { helper.fail("a Boom Largo should explode as well"); return; }
+        helper.succeed();
+    }
+
+    /** Rock: revs up on the spot, then rolls in a straight line; a wall or a splash ends it, whoever it hits is hurt and knocked aside. */
+    static void rock(GameTestHelper helper) { in(helper, 1, c -> rock(helper, c)); }
+
+    private static void rock(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity rock = slime(helper, SlimeSpecies.ROCK, c, 0, 0);
+        calm(rock);
+        tick(rock, 5);
+        if (!startMove(rock) || !rock.behaviour.windingUp()) { helper.fail("the Rock should rev up for a roll"); return; }
+        Vec3 from = rock.position(), dir = rock.behaviour.heading();
+        tick(rock, SlimeBehaviours.REV_TICKS - 3);
+        if (flatDistance(from, rock.position()) > 0.3D) { helper.fail("it should spin on the spot first, moved " + flatDistance(from, rock.position())); return; }
+        Player player = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), BlockPos.containing(from), dir.x * 4, dir.z * 4);
+        float full = player.getHealth();
+        int t = 0;
+        while (rock.behaviour.moving() && t < 80) { tick(rock, 1); t++; }
+        Vec3 way = rock.position().subtract(from);
+        double far = flatDistance(from, rock.position());
+        double off = Math.abs(way.x * dir.z - way.z * dir.x);
+        if (far < 6.0D || off > 1.2D) { helper.fail("it should roll 6+ blocks in a straight line: " + far + " blocks, " + off + " aside, in " + t + " ticks"); return; }
+        if (player.getHealth() > full - 1.5F || player.getHealth() < full - 3.5F) { helper.fail("being rolled over should cost about a heart: " + player.getHealth()); return; }
+        player.discard();
+        // walls all round, three blocks away
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-3, 0, -3), c.offset(3, 2, 3))) {
+            if (Math.abs(p.getX() - c.getX()) == 3 || Math.abs(p.getZ() - c.getZ()) == 3) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        rock.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+        rock.setDeltaMovement(Vec3.ZERO);
+        if (!startMove(rock)) { helper.fail("the Rock should roll again"); return; }
+        t = 0;
+        while (rock.behaviour.moving() && t < 80) { tick(rock, 1); t++; }
+        if (t > SlimeBehaviours.REV_TICKS + 20) { helper.fail("a wall should stop the roll, it went on for " + t + " ticks"); return; }
+        // a splash stops it as well
+        rock.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+        boolean before = startMove(rock);
+        rock.splashWithWater();
+        if (!before || rock.behaviour.moving()) { helper.fail("water should stop the roll"); return; }
+        // standing against it pricks, but not when it is a companion
+        rock.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+        Player near = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 0.4D, 0);
+        for (int i = 0; i < 10; i++) { rock.tickCount++; SlimeAbilities.tick(rock, level); }
+        if (near.getHealth() >= full) { helper.fail("its spikes should prick"); return; }
+        near.discard();
+        Player friend = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 0.4D, 0);
+        rock.setCompanionMode(true);
+        for (int i = 0; i < 10; i++) { rock.tickCount++; SlimeAbilities.tick(rock, level); }
+        if (friend.getHealth() < full) { helper.fail("a companion Rock should not prick"); return; }
+        helper.succeed();
+    }
+
+    /** Cotton: wiggles, then dashes off in quick low hops along one line, and stops at the edge of a drop. */
+    static void cotton(GameTestHelper helper) { in(helper, 2, c -> cotton(helper, c)); }
+
+    private static void cotton(GameTestHelper helper, BlockPos c) {
+        BaseSlimeEntity cotton = slime(helper, SlimeSpecies.COTTON, c, 0, 0);
+        calm(cotton);
+        tick(cotton, 5);
+        double best = 0;
+        for (int round = 0; round < 6; round++) {
+            cotton.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+            cotton.setDeltaMovement(Vec3.ZERO);
+            calm(cotton);
+            if (!startMove(cotton)) { helper.fail("the Cotton never got ready to dash"); return; }
+            Vec3 from = cotton.position(), dir = cotton.behaviour.heading();
+            tick(cotton, SlimeBehaviours.WIND_UP - 2);
+            if (flatDistance(from, cotton.position()) > 0.4D) { helper.fail("it should wiggle on the spot first"); return; }
+            int t = 0;
+            while (cotton.behaviour.moving() && t < 100) { tick(cotton, 1); t++; }
+            Vec3 way = cotton.position().subtract(from);
+            double far = Math.hypot(way.x, way.z), off = Math.abs(way.x * dir.z - way.z * dir.x);
+            if (cotton.getY() < c.getY() - 0.5D) { helper.fail("it dashed off the edge"); return; }
+            if (off > 1.0D || way.x * dir.x + way.z * dir.z < 3) { helper.fail("not one straight line: " + way + " for " + dir); return; }
+            best = Math.max(best, far);
+        }
+        if (best < 8.0D) { helper.fail("the longest of six dashes was only " + best + " blocks"); return; }
+        helper.succeed();
+    }
+
+    /** Hunter: invisible while it wiggles, then a harmless leap onto its target. */
+    static void pounce(GameTestHelper helper) { in(helper, 3, c -> pounce(helper, c)); }
+
+    private static void pounce(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        for (SlimeSpecies species : List.of(SlimeSpecies.HUNTER, SlimeSpecies.RINGTAIL, SlimeSpecies.COTTON)) {
+            for (double far = 2; far <= 6; far += 2) {
+                BaseSlimeEntity s = slime(helper, species, c, -4, 0);
+                calm(s);
+                BaseSlimeEntity prey = slime(helper, SlimeSpecies.PINK, c, -4 + far, 0);
+                float health = prey.getHealth();
+                SlimeBehaviours.pounce(s, level, prey);
+                if (species == SlimeSpecies.HUNTER && !s.hasEffect(MobEffects.INVISIBILITY)) { helper.fail("a Hunter should vanish while it wiggles"); return; }
+                double nearest = 99;
+                for (int i = 0; i < SlimeBehaviours.WIND_UP + SlimeBehaviours.POUNCE_TICKS; i++) {
+                    s.tickCount++;
+                    s.travel(Vec3.ZERO);   // movement without the wandering goals
+                    SlimeBehaviours.tick(s, level);
+                    nearest = Math.min(nearest, flatDistance(s.position(), prey.position()));
+                }
+                if (nearest > 1.3D) { helper.fail(species + " pouncing at " + far + " blocks only came within " + nearest); return; }
+                if (s.behaviour.moving()) { helper.fail(species + " is still pouncing"); return; }
+                if (prey.getHealth() < health) { helper.fail("a pounce should not hurt"); return; }
+                s.discard();
+                prey.discard();
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Angler: the flash dazes slimes, other Anglers too, and hens; once dazed they are safe from flashes for a while. */
+    static void flash(GameTestHelper helper) { in(helper, 4, c -> flash(helper, c)); }
+
+    private static void flash(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity angler = slime(helper, SlimeSpecies.ANGLER, c, 0, 0);
+        BaseSlimeEntity other = slime(helper, SlimeSpecies.ANGLER, c, 2, 2);
+        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, -3, 0);
+        BaseSlimeEntity far = slime(helper, SlimeSpecies.PINK, c, 9, 0);
+        SRChickenEntity hen = put(helper, McSlimeEntities.HEN_HEN.get().create(level, EntitySpawnReason.EVENT), c, 0, 3);
+        for (BaseSlimeEntity s : List.of(angler, other, pink, far)) calm(s);
+        SlimeBehaviours.anglerFlash(angler, level);
+        if (angler.behaviour.daze > 0) { helper.fail("it should not stun itself"); return; }
+        if (other.behaviour.daze <= 0 || pink.behaviour.daze <= 0) { helper.fail("slimes close by, Anglers too, should be stunned"); return; }
+        if (far.behaviour.daze > 0) { helper.fail("a slime 9 blocks away should not be stunned"); return; }
+        if (!hen.hasEffect(MobEffects.SLOWNESS)) { helper.fail("hens should be stunned"); return; }
+        Vec3 at = pink.position();
+        tick(pink, SlimeBehaviours.FLASH_DAZE - 2);
+        if (flatDistance(at, pink.position()) > 0.05D) { helper.fail("a dazed slime should stay put"); return; }
+        SlimeBehaviours.anglerFlash(angler, level);
+        tick(pink, 4);
+        if (pink.behaviour.daze > 0) { helper.fail("a second flash right after should not stun it again"); return; }
+        // it flashes by itself now and then
+        angler.behaviour.flashIn = 2;
+        pink.behaviour.flashRest = 0;
+        for (int i = 0; i < 3; i++) { angler.tickCount++; SlimeAbilities.tick(angler, level); }
+        if (pink.behaviour.daze <= 0) { helper.fail("the Angler should flash by itself"); return; }
+        helper.succeed();
+    }
+
+    /** Flutter: nectar gives it an aura that calms its neighbours. Ringtail: eats on when full, but makes no plorts of it. */
+    static void eating(GameTestHelper helper) { in(helper, 5, c -> eating(helper, c)); }
+
+    private static void eating(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity flutter = slime(helper, SlimeSpecies.FLUTTER, c, 0, 0);
+        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 3, 0);
+        pink.setAgitation(60);
+        flutter.setHunger(80);
+        if (!flutter.feedItem(new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()), null)) { helper.fail("a Flutter should eat nectar"); return; }
+        if (flutter.behaviour.aura != SlimeBehaviours.NECTAR_AURA) { helper.fail("nectar should give it its aura"); return; }
+        for (int i = 0; i < 400; i++) { flutter.tickCount++; SlimeAbilities.tick(flutter, level); }
+        if (pink.getAgitation() > 25) { helper.fail("the aura should have calmed the Pink slime, it is at " + pink.getAgitation()); return; }
+
+        BlockPos corner = c.offset(-9, 0, -9);
+        BaseSlimeEntity ring = slime(helper, SlimeSpecies.RINGTAIL, corner, 0, 0);
+        BaseSlimeEntity full = slime(helper, SlimeSpecies.PINK, corner, 0, 4);
+        ItemStack fruit = new ItemStack(McSlimeItems.POGOFRUIT.get());
+        ring.setHunger(0);
+        full.setHunger(0);
+        if (full.feedItem(fruit, null)) { helper.fail("a full Pink slime should refuse"); return; }
+        AABB around = ring.getBoundingBox().inflate(3);
+        for (int i = 0; i < 3; i++) if (!ring.feedItem(fruit, null)) { helper.fail("a full Ringtail should eat on"); return; }
+        ring.spitPendingPlorts();
+        if (!level.getEntitiesOfClass(ItemEntity.class, around).isEmpty()) { helper.fail("a full Ringtail should make no plorts"); return; }
+        ring.setHunger(90);
+        ring.feedItem(fruit, null);
+        ring.spitPendingPlorts();
+        if (level.getEntitiesOfClass(ItemEntity.class, around).isEmpty()) { helper.fail("a hungry Ringtail should make plorts"); return; }
+
+        // Hunter: notices food from twice as far
+        BaseSlimeEntity hunter = slime(helper, SlimeSpecies.HUNTER, c, 9, 9);
+        if (SlimeBehaviours.foodRange(hunter, 6) != 12 || SlimeBehaviours.foodRange(full, 6) != 6) { helper.fail("a Hunter should notice food from further away"); return; }
+        helper.succeed();
+    }
+
+    /** Batty: hungry twice as fast in the dark. */
+    static void batty(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = arena(helper, 6);
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(4, 0, 4), c.offset(8, 4, 8))) {
+            boolean shell = p.getX() == c.getX() + 4 || p.getX() == c.getX() + 8 || p.getZ() == c.getZ() + 4 || p.getZ() == c.getZ() + 8 || p.getY() == c.getY() + 4;
+            if (shell) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
+        }
+        helper.runAfterDelay(30, () -> {   // the light has settled
+            BaseSlimeEntity inside = slime(helper, SlimeSpecies.BATTY, c, 6, 6);
+            BaseSlimeEntity outside = slime(helper, SlimeSpecies.BATTY, c, -6, -6);
+            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 6, 6);
+            int in = 0, out = 0, other = 0;
+            for (int i = 0; i < 40; i++) {
+                inside.tickCount++; outside.tickCount++; pink.tickCount++;
+                in = SlimeBehaviours.hungerPace(inside, level);
+                out = SlimeBehaviours.hungerPace(outside, level);
+                other = SlimeBehaviours.hungerPace(pink, level);
+            }
+            boolean night = level.isDarkOutside();
+            for (Entity e : List.of(inside, outside, pink)) e.discard();
+            if (in != 2 || other != 1) helper.fail("in the dark: Batty " + in + ", Pink " + other);
+            else if (out != (night ? 2 : 1)) helper.fail("in the open " + (night ? "at night" : "by day") + ": " + out);
+            else helper.succeed();
+        });
+    }
+
+    /** Saber: its roar sends other slimes hopping, and on a leap at a hen it kicks off a wall. */
+    static void saber(GameTestHelper helper) { in(helper, 7, c -> saber(helper, c)); }
+
+    private static void saber(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity saber = slime(helper, SlimeSpecies.SABER, c, 0, 0);
+        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 3, 0);
+        BaseSlimeEntity kin = slime(helper, SlimeSpecies.SABER, c, -3, 0);
+        SlimeBehaviours.roar(saber, level);
+        if (pink.getDeltaMovement().x < 0.2D || pink.getDeltaMovement().y < 0.2D) { helper.fail("the roar should make it hop away: " + pink.getDeltaMovement()); return; }
+        if (kin.getDeltaMovement().horizontalDistance() > 0.05D) { helper.fail("other Sabers should not care"); return; }
+        pink.discard();
+        kin.discard();
+        // a wall three high between it and the hen
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(2, 0, -4), c.offset(2, 3, 4))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        SRChickenEntity hen = put(helper, McSlimeEntities.HEN_HEN.get().create(level, EntitySpawnReason.EVENT), c, 5, 0);
+        SlimeBehaviours.saberLeap(saber, hen);
+        double top = 0;
+        for (int i = 0; i < 40; i++) {
+            saber.tickCount++;
+            saber.travel(Vec3.ZERO);
+            SlimeBehaviours.tick(saber, level);
+            top = Math.max(top, saber.getY() - c.getY());
+        }
+        if (top < 1.6D) { helper.fail("it should kick off the wall and climb, it reached " + top + " with " + saber.behaviour.wallKicks + " kicks left"); return; }
+        helper.succeed();
+    }
+
+    /** Dervish: its whirlwind takes a Pink slime along, but no other Dervish. */
+    static void dervish(GameTestHelper helper) { in(helper, 8, c -> dervish(helper, c)); }
+
+    private static void dervish(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity dervish = slime(helper, SlimeSpecies.DERVISH, c, 0, 0);
+        BaseSlimeEntity kin = slime(helper, SlimeSpecies.DERVISH, c, 2, 0);
+        LargoSlimeEntity large = largo(helper, SlimeSpecies.PINK, SlimeSpecies.DERVISH, c, 0, 2);
+        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, -2, 0);
+        SlimeAbilities.dervishWhirl(dervish, level);
+        SlimeAbilities.tickTornado(dervish, level);
+        if (pink.getDeltaMovement().y <= 0.05D) { helper.fail("the whirlwind should lift the Pink slime"); return; }
+        if (kin.getDeltaMovement().length() > 0.05D || large.getDeltaMovement().length() > 0.05D) { helper.fail("other Dervishes should be immune"); return; }
+        helper.succeed();
+    }
+
+    /** Plorts that do not last: Puddle out of water, Fire away from ash, Phosphor in the sun. */
+    static void plorts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = arena(helper, 11);
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(5, -2, 5), c.offset(7, -1, 7))) {
+            level.setBlock(p, (p.getY() == c.getY() - 2 ? Blocks.STONE : Blocks.WATER).defaultBlockState(), 2);
+        }
+        level.setBlock(c.offset(-6, -1, -6), Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+        ItemEntity dry = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, 0);
+        ItemEntity wet = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c.offset(6, 0, 6), 0, 0);
+        wet.setPos(wet.getX(), c.getY() - 0.6D, wet.getZ());
+        wet.tick();   // notices that it is in water
+        ItemEntity cold = drop(helper, McSlimeItems.FIRE_PLORT.get(), c, 2, 0);
+        ItemEntity warm = drop(helper, McSlimeItems.FIRE_PLORT.get(), c.offset(-6, 0, -6), 0, 0);
+        ItemEntity pink = drop(helper, McSlimeItems.PINK_PLORT.get(), c, 0, 3), shown = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, -3);
+        shown.setUnlimitedLifetime();
+        int d = lasts(dry, 700), w = lasts(wet, 700), k = lasts(cold, 700), h = lasts(warm, 700), p = lasts(pink, 700);
+        if (!level.isRaining() && (d < 580 || d > 640)) { helper.fail("a Puddle plort on dry ground should last 30 seconds, it lasted " + d); return; }
+        if (w != -1) { helper.fail("a Puddle plort in water should last (in water: " + wet.isInWater() + ")"); return; }
+        if (k < 580 || k > 640) { helper.fail("a Fire plort on cold stone should last 30 seconds, it lasted " + k); return; }
+        if (lasts(shown, 700) != -1) { helper.fail("a plort laid out for good should stay"); return; }
+        if (h != -1 || p != -1) { helper.fail("a Fire plort by magma and a Pink plort should last"); return; }
+        helper.runAfterDelay(30, () -> {
+            ItemEntity sun = drop(helper, McSlimeItems.PHOSPHOR_PLORT.get(), c, 0, 0);
+            boolean day = !level.isDarkOutside() && !level.isRaining() && level.canSeeSky(sun.blockPosition());
+            int lasted = lasts(sun, 400);
+            sun.discard();
+            if (day ? lasted < 80 || lasted > 140 : lasted != -1) helper.fail("a Phosphor plort " + (day ? "in the sun" : "without sun") + " lasted " + lasted);
+            else helper.succeed();
+        });
+    }
+
+    /** Rad: ten seconds in the aura are free, then it hurts, and a while away empties the meter. */
+    static void radiation(GameTestHelper helper) {
+        long[] meter = {0, 0};
+        long now = 1000;
+        int first = -1, hits = 0;
+        for (int i = 0; i < 20; i++, now += 20) {
+            if (SlimeBehaviours.radDose(meter, now)) { hits++; if (first < 0) first = i; }
+        }
+        if (first < 9 || first > 11 || hits < 4 || hits > 6) { helper.fail("it should start to hurt after ten seconds, every other second: " + first + ", " + hits); return; }
+        now += 400;
+        if (SlimeBehaviours.radDose(meter, now) || meter[0] > 60) { helper.fail("20 seconds away should empty the meter, it is at " + meter[0]); return; }
+        in(helper, 9, c -> soakedRad(helper, c));
+    }
+
+    private static void soakedRad(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity rad = slime(helper, SlimeSpecies.RAD, c, 0, 0);
+        rad.splashWithWater();
+        if (rad.behaviour.waterPause != SlimeBehaviours.WATER_PAUSE) { helper.fail("water should shut the aura off"); return; }
+        Player player = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 1.5D, 0);
+        for (int i = 0; i < 100; i++) { rad.tickCount++; SlimeAbilities.tick(rad, level); }
+        if (player.hasEffect(MobEffects.GLOWING)) { helper.fail("a soaked Rad should not irradiate anyone"); return; }
+        helper.succeed();
+    }
+
+    /** Every species with a new behaviour, and Largos of them, lives through a minute in company without an error. */
+    static void minute(GameTestHelper helper) { in(helper, 10, c -> minute(helper, c)); }
+
+    private static void minute(GameTestHelper helper, BlockPos c) {
+        List<SlimeSpecies> all = List.of(SlimeSpecies.BOOM, SlimeSpecies.ROCK, SlimeSpecies.ANGLER, SlimeSpecies.COTTON, SlimeSpecies.HUNTER, SlimeSpecies.RINGTAIL,
+                SlimeSpecies.SABER, SlimeSpecies.FLUTTER, SlimeSpecies.BATTY, SlimeSpecies.DERVISH, SlimeSpecies.SLOOMBER, SlimeSpecies.RAD, SlimeSpecies.MOSAIC);
+        List<BaseSlimeEntity> herd = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            herd.add(slime(helper, all.get(i), c, i % 5 * 2 - 4, i / 5 * 2 - 4));
+            herd.add(largo(helper, all.get(i), all.get((i + 1) % all.size()), c, i % 5 * 2 - 4, i / 5 * 2 + 3));
+        }
+        int moves = 0, dazed = 0;
+        for (int t = 0; t < 1200; t++) {
+            for (BaseSlimeEntity s : herd) {
+                if (!s.isAlive()) continue;
+                if (t % 300 == 0) s.setAgitation(t % 600 == 0 ? 0 : 80);
+                boolean was = s.behaviour.moving();
+                s.tickCount++;
+                s.tick();
+                if (s.behaviour.moving() && !was) moves++;
+                if (s.behaviour.daze == SlimeBehaviours.BOOM_DAZE) dazed++;
+                if (Math.abs(s.getX() - c.getX()) > R - 1 || Math.abs(s.getZ() - c.getZ()) > R - 1 || s.getY() < c.getY() - 1) {
+                    s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+                    s.setDeltaMovement(Vec3.ZERO);
+                }
+            }
+        }
+        herd.forEach(Entity::discard);
+        if (moves < 20 || dazed < 2) { helper.fail("too quiet: " + moves + " dashes, rolls and pounces, " + dazed + " explosions"); return; }
+        helper.succeed();
+    }
+}

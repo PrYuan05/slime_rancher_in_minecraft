@@ -34,10 +34,10 @@ public final class McSlimeItems {
     // Plorts
     public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerItem("puddle_plort", com.pryuan.mcslime.item.PuddlePlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerItem("phosphor_plort", com.pryuan.mcslime.item.PhosphorPlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort", p -> p.stacksTo(32));

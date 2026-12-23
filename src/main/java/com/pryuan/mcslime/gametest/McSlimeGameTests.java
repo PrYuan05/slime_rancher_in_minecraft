@@ -1264,6 +1264,18 @@ public final class McSlimeGameTests {
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
+        register(event, env, emptyStructure, "slime_behaviour_boom", FN_SLIME_BEHAVIOUR_BOOM.key());
+        register(event, env, emptyStructure, "slime_behaviour_rock", FN_SLIME_BEHAVIOUR_ROCK.key());
+        register(event, env, emptyStructure, "slime_behaviour_cotton", FN_SLIME_BEHAVIOUR_COTTON.key());
+        register(event, env, emptyStructure, "slime_behaviour_pounce", FN_SLIME_BEHAVIOUR_POUNCE.key());
+        register(event, env, emptyStructure, "slime_behaviour_flash", FN_SLIME_BEHAVIOUR_FLASH.key());
+        register(event, env, emptyStructure, "slime_behaviour_eating", FN_SLIME_BEHAVIOUR_EATING.key());
+        register(event, env, emptyStructure, "slime_behaviour_batty", FN_SLIME_BEHAVIOUR_BATTY.key());
+        register(event, env, emptyStructure, "slime_behaviour_saber", FN_SLIME_BEHAVIOUR_SABER.key());
+        register(event, env, emptyStructure, "slime_behaviour_dervish", FN_SLIME_BEHAVIOUR_DERVISH.key());
+        register(event, env, emptyStructure, "slime_behaviour_plorts", FN_SLIME_BEHAVIOUR_PLORTS.key());
+        register(event, env, emptyStructure, "slime_behaviour_radiation", FN_SLIME_BEHAVIOUR_RADIATION.key());
+        register(event, env, emptyStructure, "slime_behaviour_minute", FN_SLIME_BEHAVIOUR_MINUTE.key());
     }
 
     /**
@@ -3655,4 +3667,40 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
             TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_BOOM =
+            TEST_FUNCTIONS.register("slime_behaviour_boom", () -> SlimeBehaviourGameTests::boom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_ROCK =
+            TEST_FUNCTIONS.register("slime_behaviour_rock", () -> SlimeBehaviourGameTests::rock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_COTTON =
+            TEST_FUNCTIONS.register("slime_behaviour_cotton", () -> SlimeBehaviourGameTests::cotton);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_POUNCE =
+            TEST_FUNCTIONS.register("slime_behaviour_pounce", () -> SlimeBehaviourGameTests::pounce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_FLASH =
+            TEST_FUNCTIONS.register("slime_behaviour_flash", () -> SlimeBehaviourGameTests::flash);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_EATING =
+            TEST_FUNCTIONS.register("slime_behaviour_eating", () -> SlimeBehaviourGameTests::eating);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_BATTY =
+            TEST_FUNCTIONS.register("slime_behaviour_batty", () -> SlimeBehaviourGameTests::batty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_SABER =
+            TEST_FUNCTIONS.register("slime_behaviour_saber", () -> SlimeBehaviourGameTests::saber);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_DERVISH =
+            TEST_FUNCTIONS.register("slime_behaviour_dervish", () -> SlimeBehaviourGameTests::dervish);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS =
+            TEST_FUNCTIONS.register("slime_behaviour_plorts", () -> SlimeBehaviourGameTests::plorts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_RADIATION =
+            TEST_FUNCTIONS.register("slime_behaviour_radiation", () -> SlimeBehaviourGameTests::radiation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_MINUTE =
+            TEST_FUNCTIONS.register("slime_behaviour_minute", () -> SlimeBehaviourGameTests::minute);
 }

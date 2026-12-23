@@ -569,7 +569,7 @@ public class CorralZoneSavedData extends SavedData {
     /** Last safe position (x, y, z, zone hash) of each mob that stood inside a corral. */
     private static final java.util.Map<Mob, double[]> LAST_INSIDE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-    public static boolean isUnderSolarShield(ServerLevel level, Mob mob) {
+    public static boolean isUnderSolarShield(ServerLevel level, net.minecraft.world.entity.Entity mob) {
         for (CorralZone z : get(level).zones) {
             double[] ys = z.solarShield() ? postBaseYs(level, z) : null;
             if (z.solarShield() && mob.getY() >= minOf(ys) - 1 && mob.getY() <= maxOf(ys) + z.wallHeight() + 1
