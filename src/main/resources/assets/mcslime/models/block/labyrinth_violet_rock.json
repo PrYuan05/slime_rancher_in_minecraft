@@ -1,0 +1,4 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {"all": "mcslime:block/labyrinth_violet_rock"}
+}

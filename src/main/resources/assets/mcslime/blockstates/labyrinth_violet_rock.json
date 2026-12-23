@@ -1,0 +1,5 @@
+{
+ "variants": {
+  "": [{"model": "mcslime:block/labyrinth_violet_rock"}, {"model": "mcslime:block/labyrinth_violet_rock", "y": 90}, {"model": "mcslime:block/labyrinth_violet_rock", "y": 180}, {"model": "mcslime:block/labyrinth_violet_rock", "y": 270}]
+ }
+}

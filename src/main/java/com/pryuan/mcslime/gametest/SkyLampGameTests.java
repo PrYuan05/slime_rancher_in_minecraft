@@ -48,17 +48,17 @@ final class SkyLampGameTests {
                 new Lamp(McSlimeBlocks.LABYRINTH_RING_LAMP.get(), 2), new Lamp(McSlimeBlocks.LABYRINTH_CEILING_LAMP.get(), 1));
     }
 
-    private static void fill(ServerLevel level, BlockPos a, BlockPos b, Block block) {
+    static void fill(ServerLevel level, BlockPos a, BlockPos b, Block block) {
         for (BlockPos p : BlockPos.betweenClosed(a, b)) level.setBlock(p, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** An empty box round {@code c} with a stone floor under it. */
-    private static void arena(ServerLevel level, BlockPos c) {
+    static void arena(ServerLevel level, BlockPos c) {
         fill(level, c.offset(-R, 0, -R), c.offset(R, H, R), Blocks.AIR);
         fill(level, c.offset(-R, -1, -R), c.offset(R, -1, R), Blocks.STONE);
     }
 
-    private static Map<BlockPos, BlockState> found(ServerLevel level, BlockPos c, Block block) {
+    static Map<BlockPos, BlockState> found(ServerLevel level, BlockPos c, Block block) {
         Map<BlockPos, BlockState> out = new HashMap<>();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, 0, -R), c.offset(R, H, R))) {
             if (level.getBlockState(p).is(block)) out.put(p.immutable(), level.getBlockState(p));
@@ -67,7 +67,7 @@ final class SkyLampGameTests {
     }
 
     /** Uses one item on {@code face} of {@code on}, looking {@code yaw} degrees round from south; whether it was used up. */
-    private static boolean use(GameTestHelper helper, Block block, BlockPos on, Direction face, float yaw) {
+    static boolean use(GameTestHelper helper, Block block, BlockPos on, Direction face, float yaw) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         double a = Math.toRadians(yaw);
         player.setPos(on.getX() + 0.5 + 5 * Math.sin(a), on.getY(), on.getZ() + 0.5 - 5 * Math.cos(a));
@@ -89,7 +89,7 @@ final class SkyLampGameTests {
         return new Vec3(a.getStepX(), 0, a.getStepZ());
     }
 
-    private static Vec3 turned(Vec3 v, Mirror mirror, Rotation rotation) {
+    static Vec3 turned(Vec3 v, Mirror mirror, Rotation rotation) {
         double x = mirror == Mirror.FRONT_BACK ? -v.x : v.x, z = mirror == Mirror.LEFT_RIGHT ? -v.z : v.z;
         return switch (rotation) {
             case NONE -> new Vec3(x, 0, z);

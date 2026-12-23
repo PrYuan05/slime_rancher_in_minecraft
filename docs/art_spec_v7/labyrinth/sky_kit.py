@@ -87,6 +87,7 @@ class El:
         self.deep = 0                                          # px at its back that only the turned models have: they fill a slanted wall's steps
         self.keep = False                                      # shows only through a hair's breadth: drop_unseen must leave it
         self.like = None                                       # hardly shows: its faces take their texels from a face as wide of the elements with this tag
+        self.true = False                                      # not whole px wide, and still 16 texels a block: what its faces are wider comes out of their pieces' frames
 
     def pieces(self, most=32):
         """Itself, or if it stands higher than most px, cut across at multiples of 16 (a model reaches 16 px past its cell)."""
@@ -98,7 +99,7 @@ class El:
         for a, b, s in ((lo, at, (True, self.seams[1])), (at, hi, (self.seams[0], True))):
             f = [q for q in self.faces if not (q == 'up' and s[0]) and not (q == 'down' and s[1])]
             e = El((self.c[0], (a + b) / 2, self.c[2]), (2 * self.h[0], b - a, 2 * self.h[2]), self.m, self.mat, ' '.join(f), self.trim, self.tag)
-            e.seams, e.deep, e.like = s, self.deep, self.like
+            e.seams, e.deep, e.like, e.keep, e.true = s, self.deep, self.like, self.keep, self.true
             out += e.pieces(most)
         return out
 
@@ -107,10 +108,10 @@ class El:
         r, h = rot(y=yaw), self.h - np.array([0, 0, less / 2])
         c = r @ (self.c + np.array([0, 0, shift + less / 2]) - AX) + AX - 16.0 * np.array(cell)
         turns = [num(v) for v in euler(r @ self.m)]
-        e = {'from': [num(v) for v in c - h], 'to': [num(v) for v in c + h]}
+        e = {'from': [num(v, 5 if self.true else 3) for v in c - h], 'to': [num(v, 5 if self.true else 3) for v in c + h]}
         axes = [(k, v) for k, v in zip('xyz', turns) if v]
         if axes:
-            e['rotation'] = {'origin': [num(v) for v in c], **({'axis': axes[0][0], 'angle': axes[0][1]} if len(axes) == 1 else dict(zip('xyz', turns)))}
+            e['rotation'] = {'origin': [num(v, 5 if self.true else 3) for v in c], **({'axis': axes[0][0], 'angle': axes[0][1]} if len(axes) == 1 else dict(zip('xyz', turns)))}
         if self.mat != 'wall':                                  # what continues a wall is shaded by the game like the wall
             e['shade_direction_override'] = 'up'
         if self.mat in ('crystal', 'glow'):
@@ -417,8 +418,11 @@ class Thing:
                 new = k & ~known
                 c[new], known[new] = n[new], True
         self.rgba = np.dstack([np.clip(np.round(c * 255), 0, 255), np.where(self.cut, 0, 255)]).astype(np.uint8)
-        self.uv = {(r.cube.idx, r.face): [num(v, 4) for v in (r.px / self.tw * 16, r.py / self.th * 16, (r.px + r.pw) / self.tw * 16, (r.py + r.ph) / self.th * 16)]
-                   for r in self.rects}
+        self.uv = {}
+        for r in self.rects:
+            w, h = sb.face_size(r.cube, r.face) if self.els[r.cube.idx].true else (r.pw, r.ph)
+            x, y = r.px + (r.pw - w) / 2, r.py + (r.ph - h) / 2
+            self.uv[(r.cube.idx, r.face)] = [num(v, 4) for v in (x / self.tw * 16, y / self.th * 16, (x + w) / self.tw * 16, (y + h) / self.th * 16)]
         for c in cubes:
             e = self.els[c.idx]
             for f in c.faces if e.like else ():

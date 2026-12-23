@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "rotation=0": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn0"},
+  "rotation=1": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn3"},
+  "rotation=2": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn2", "y": 90},
+  "rotation=3": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn1", "y": 90},
+  "rotation=4": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn0", "y": 90},
+  "rotation=5": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn3", "y": 90},
+  "rotation=6": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn2", "y": 180},
+  "rotation=7": {"model": "mcslime:block/labyrinth_copper_pendant_flower/turn1", "y": 180}
+ }
+}

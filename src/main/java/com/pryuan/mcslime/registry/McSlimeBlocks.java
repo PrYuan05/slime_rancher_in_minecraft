@@ -1223,6 +1223,58 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_wide_round_corner_slab",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    // --- sky decorations 2026-12-23: SR2's ivy, plants, violet rocks, worn stone edges and copper pendants of the sky buildings
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> skyIvy(String name, MapColor colour) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthIvyBlock(p.mapColor(colour).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.VINE)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    }
+
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> skyPlant(String name, MapColor colour, double width, double height) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthPlantBlock(width, height, p.mapColor(colour).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.GRASS)
+                .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    }
+
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> skyPendant(String name) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthPendantBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
+    }
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_IVY = skyIvy("labyrinth_ivy", MapColor.COLOR_GREEN);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_CRIMSON_IVY = skyIvy("labyrinth_crimson_ivy", MapColor.COLOR_RED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_BLUE_IVY = skyIvy("labyrinth_blue_ivy", MapColor.COLOR_BLUE);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BROAD_GRASS = skyPlant("labyrinth_broad_grass", MapColor.PLANT, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_CRIMSON_BROAD_GRASS = skyPlant("labyrinth_crimson_broad_grass", MapColor.COLOR_RED, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_ROSETTE_FLOWER = skyPlant("labyrinth_rosette_flower", MapColor.COLOR_PINK, 14, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BUD_GRASS = skyPlant("labyrinth_bud_grass", MapColor.PLANT, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_PLUME_GRASS = skyPlant("labyrinth_plume_grass", MapColor.COLOR_PURPLE, 14, 16);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BELL_FLOWER = skyPlant("labyrinth_bell_flower", MapColor.COLOR_PINK, 10, 15);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_VIOLET_GRASS = skyPlant("labyrinth_violet_grass", MapColor.COLOR_PURPLE, 14, 10);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_AMBER_POPPY = skyPlant("labyrinth_amber_poppy", MapColor.COLOR_YELLOW, 12, 12);
+    public static final DeferredBlock<Block> LABYRINTH_VIOLET_ROCK = BLOCKS.registerBlock("labyrinth_violet_rock",
+            p -> new Block(p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_VIOLET_ROCK_STAIRS = BLOCKS.registerBlock("labyrinth_violet_rock_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_VIOLET_ROCK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_VIOLET_ROCK_SLAB = BLOCKS.registerBlock("labyrinth_violet_rock_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER = BLOCKS.registerBlock("labyrinth_violet_boulder",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.ROUND, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_TALL = BLOCKS.registerBlock("labyrinth_violet_boulder_tall",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.TALL, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_WIDE = BLOCKS.registerBlock("labyrinth_violet_boulder_wide",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.WIDE, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_GROUP = BLOCKS.registerBlock("labyrinth_violet_boulder_group",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.GROUP, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_VIOLET_PEBBLES = BLOCKS.registerBlock("labyrinth_violet_pebbles",
+            p -> new com.pryuan.mcslime.block.LabyrinthPlantBlock(14, 4, p.mapColor(MapColor.TERRACOTTA_BLUE).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.STONE)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock> LABYRINTH_SKY_EDGE = BLOCKS.registerBlock("labyrinth_sky_edge",
+            p -> new com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampChainBlock> LABYRINTH_COPPER_CHAIN = BLOCKS.registerBlock("labyrinth_copper_chain",
+            p -> new com.pryuan.mcslime.block.LabyrinthLampChainBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_PLATE = skyPendant("labyrinth_copper_pendant_plate");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_KEYHOLE = skyPendant("labyrinth_copper_pendant_keyhole");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_RING = skyPendant("labyrinth_copper_pendant_ring");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_FLOWER = skyPendant("labyrinth_copper_pendant_flower");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_LOOP = skyPendant("labyrinth_copper_pendant_loop");
 
     private McSlimeBlocks() {}
 }

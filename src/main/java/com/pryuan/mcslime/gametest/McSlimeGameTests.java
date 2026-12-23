@@ -1282,6 +1282,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
         register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
         register(event, env, emptyStructure, "sky_round_corners", FN_SKY_ROUND_CORNERS.key());
+        // The sky buildings' ivy, plants, boulders, worn edges and copper pendants (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "sky_decor_ivy", FN_SKY_DECOR_IVY.key());
+        register(event, env, emptyStructure, "sky_decor_plants", FN_SKY_DECOR_PLANTS.key());
+        register(event, env, emptyStructure, "sky_decor_boulders", FN_SKY_DECOR_BOULDERS.key());
+        register(event, env, emptyStructure, "sky_decor_edges_and_pendants", FN_SKY_DECOR_EDGES_AND_PENDANTS.key());
     }
 
     /**
@@ -3869,4 +3874,16 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_ROUND_CORNERS =
             TEST_FUNCTIONS.register("sky_round_corners", () -> SkyLampGameTests::roundCorners);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_IVY =
+            TEST_FUNCTIONS.register("sky_decor_ivy", () -> SkyDecorGameTests::ivy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_PLANTS =
+            TEST_FUNCTIONS.register("sky_decor_plants", () -> SkyDecorGameTests::plants);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_BOULDERS =
+            TEST_FUNCTIONS.register("sky_decor_boulders", () -> SkyDecorGameTests::boulders);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_EDGES_AND_PENDANTS =
+            TEST_FUNCTIONS.register("sky_decor_edges_and_pendants", () -> SkyDecorGameTests::edgesAndPendants);
 }
