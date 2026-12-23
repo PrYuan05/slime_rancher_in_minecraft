@@ -70,7 +70,7 @@ final class PipeWaterStage {
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (mc.player == null || t < 40) return;
-        int n = since++, per = 2 * 60;
+        int n = since++, per = 2 * 50;
         if (n == 0) {
             mc.options.fov().set(75);
             mc.options.bobView().set(false);
@@ -97,9 +97,9 @@ final class PipeWaterStage {
         Shot s = i < SHOTS.size() ? SHOTS.get(i) : after.get(i - SHOTS.size());
         boolean hand = s.name.equals(HAND);
         if (local == 0) server.execute(() -> { if (hand) byHand(level(server)); else wet(level(server), false); look(server, s); });
-        if (local == 57) grab(mc, s.name + "_before");
-        if (local == 60) server.execute(() -> { if (hand) bucket(level(server)); else wet(level(server), true); });
-        if (local == 117) grab(mc, s.name + "_after");
+        if (local == 47) grab(mc, s.name + "_before");
+        if (local == 50) server.execute(() -> { if (hand) bucket(level(server)); else wet(level(server), true); });
+        if (local == 97) grab(mc, s.name + "_after");
     }
 
     private static ServerLevel level(IntegratedServer server) { return server.getLevel(LabyrinthDimension.LEVEL); }
