@@ -73,6 +73,7 @@ public final class StageCaptureHelper {
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || WaterworksStage.STAGE.equals(CAPTURE_STAGE) /* the three Waterworks buildings together */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -192,6 +193,7 @@ public final class StageCaptureHelper {
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || WaterworksStage.STAGE.equals(CAPTURE_STAGE) /* the three Waterworks buildings together */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -337,6 +339,12 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
+            } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("nullifier".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
+            } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BEAM] radiant beam");   // RadiantBeamStage builds its own floor
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -637,6 +645,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("message_popup".equals(CAPTURE_STAGE)) {
+            MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
@@ -753,6 +763,12 @@ public final class StageCaptureHelper {
             tickStage2b(mc, server, t);
         } else if ("2".equals(CAPTURE_STAGE)) {
             tickStage2(mc, server, clientSlime, t);
+        } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+            PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("nullifier".equals(CAPTURE_STAGE)) {
+            NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
+        } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+            RadiantBeamStage.tick(mc, server, t);   // beams taking hold, ending on a wall and in the open: radiant_beam_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {
