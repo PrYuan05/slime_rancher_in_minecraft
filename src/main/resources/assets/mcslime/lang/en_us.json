@@ -1911,6 +1911,8 @@
   "block.mcslime.labyrinth_pipe_large": "Large Round Pipe",
   "block.mcslime.labyrinth_pillar_tapered": "Labyrinth Round Pillar",
   "block.mcslime.labyrinth_pillar_ringed": "Labyrinth Ringed Pillar",
+  "block.mcslime.labyrinth_pillar_tapered_small": "Small Labyrinth Round Pillar",
+  "block.mcslime.labyrinth_pillar_ringed_small": "Small Labyrinth Ringed Pillar",
   "block.mcslime.ruin_slime_statue_laughing": "Laughing Stone Slime",
   "block.mcslime.ruin_slime_statue_smiling": "Smiling Stone Slime",
   "block.mcslime.ruin_slime_statue_sleeping": "Sleeping Stone Slime",

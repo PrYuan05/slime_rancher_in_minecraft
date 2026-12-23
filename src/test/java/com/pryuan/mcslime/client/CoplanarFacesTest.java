@@ -59,6 +59,7 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
             // sky buildings 2026-12-22: the round stone pillars
             "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
+            "block/labyrinth_pillar_tapered_small/", "block/labyrinth_pillar_ringed_small/",
             // sky buildings 2026-12-22: the labyrinth geyser
             "block/labyrinth_geyser/", "item/labyrinth_geyser",
             // sky buildings 2026-12-22: the sky bridges' round arches

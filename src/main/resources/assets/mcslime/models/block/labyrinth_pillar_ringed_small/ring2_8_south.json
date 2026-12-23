@@ -1,0 +1,309 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
+  "particle": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -2.436,
+    1.191,
+    -1.672
+   ],
+   "to": [
+    7.764,
+    12.69,
+    7.988
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     2.664,
+     6.94,
+     3.158
+    ],
+    "x": 202.5,
+    "y": -150.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      10.2,
+      9.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      10.2,
+      9.559
+     ],
+     "texture": "#stone"
+    },
+    "east": {
+     "uv": [
+      0,
+      4.501,
+      9.559,
+      16
+     ],
+     "texture": "#a"
+    },
+    "north": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#a"
+    },
+    "south": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    8.818,
+    5.173,
+    -1.636
+   ],
+   "to": [
+    20.108,
+    16.633,
+    8.024
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     14.463,
+     10.903,
+     3.194
+    ],
+    "x": 225.0,
+    "y": -150.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1,
+      10.35,
+      10.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      10.35,
+      10.559
+     ],
+     "texture": "#stone"
+    }
+   }
+  },
+  {
+   "from": [
+    0.324,
+    5.153,
+    3.539
+   ],
+   "to": [
+    10.674,
+    16.653,
+    13.199
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     5.499,
+     10.903,
+     8.369
+    ],
+    "x": 225.0,
+    "y": -150.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1,
+      10.35,
+      10.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      10.35,
+      10.559
+     ],
+     "texture": "#stone"
+    },
+    "east": {
+     "uv": [
+      0,
+      4.501,
+      9.559,
+      16
+     ],
+     "texture": "#a"
+    },
+    "north": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#a"
+    },
+    "south": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#a"
+    }
+   }
+  },
+  {
+   "from": [
+    7.635,
+    -2.96,
+    -2.894
+   ],
+   "to": [
+    17.875,
+    4.7,
+    3.366
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     12.755,
+     0.87,
+     0.236
+    ],
+    "x": 202.5,
+    "y": -150.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      2,
+      9.3,
+      8.3
+     ],
+     "texture": "#under"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      9.3,
+      7.7
+     ],
+     "texture": "#b"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      9.3,
+      7.7
+     ],
+     "texture": "#b"
+    }
+   }
+  },
+  {
+   "from": [
+    0.051,
+    -2.98,
+    1.736
+   ],
+   "to": [
+    9.351,
+    4.72,
+    8.036
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.701,
+     0.87,
+     4.886
+    ],
+    "x": 202.5,
+    "y": -150.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      2,
+      9.3,
+      8.3
+     ],
+     "texture": "#under"
+    },
+    "east": {
+     "uv": [
+      0,
+      8.3,
+      6.3,
+      16
+     ],
+     "texture": "#a"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      9.3,
+      7.7
+     ],
+     "texture": "#b"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      9.3,
+      7.7
+     ],
+     "texture": "#b"
+    }
+   }
+  }
+ ]
+}

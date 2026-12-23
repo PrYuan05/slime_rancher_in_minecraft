@@ -3549,7 +3549,8 @@ public final class McSlimeGameTests {
     private static void testRoundPillarAndRuinStatue(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos base = helper.absolutePos(new BlockPos(2, 1, 2));
-        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED)) {
+        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED,
+                McSlimeBlocks.LABYRINTH_PILLAR_TAPERED_SMALL, McSlimeBlocks.LABYRINTH_PILLAR_RINGED_SMALL)) {
             var pillar = holder.get();
             net.minecraft.world.level.block.state.BlockState foot = pillar.defaultBlockState();
             level.setBlock(base, foot, 3);
