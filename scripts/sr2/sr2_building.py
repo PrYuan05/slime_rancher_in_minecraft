@@ -1452,7 +1452,7 @@ def write_structure(grid, path, extra=None, plain=False):
             out += named(10, 'nbt')
             for kv in data.split(','):
                 k, v = kv.split(':', 1)
-                out += named(8, k) + s(v) if k == 'id' else named(5, k) + struct.pack('>f', float(v))
+                out += named(8, k) + s(v) if k in ('id', 'RequiredSpecies') else named(5, k) + struct.pack('>f', float(v))
             out += b'\x00'
         out += b'\x00'
     out += named(9, 'entities') + bytes([10]) + struct.pack('>i', 0)
