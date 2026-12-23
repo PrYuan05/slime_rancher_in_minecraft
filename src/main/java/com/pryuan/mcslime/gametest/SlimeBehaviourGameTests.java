@@ -1,17 +1,28 @@
 package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
+import com.pryuan.mcslime.block.PlortStatueBlock;
+import com.pryuan.mcslime.block.PlortStatueBlockEntity;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
+import com.pryuan.mcslime.entity.slime.GordoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.SlimeAbilities;
 import com.pryuan.mcslime.entity.slime.SlimeBehaviours;
+import com.pryuan.mcslime.item.PlortDecay;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.pryuan.mcslime.vacpack.ShotDelivery;
+import com.pryuan.mcslime.vacpack.VacHotbar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -21,11 +32,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** The SR2 behaviours in SlimeBehaviours, each on a stone platform of its own high above the other tests; time is driven by hand. */
@@ -107,6 +120,13 @@ final class SlimeBehaviourGameTests {
         ItemEntity it = new ItemEntity(helper.getLevel(), at.getX() + 0.5D + dx, at.getY(), at.getZ() + 0.5D + dz, new ItemStack(item));
         it.setDeltaMovement(Vec3.ZERO);
         helper.getLevel().addFreshEntity(it);
+        return it;
+    }
+
+    /** The same, but lying about like one a slime made or a rancher threw. */
+    private static ItemEntity loose(GameTestHelper helper, Item item, BlockPos at, double dx, double dz) {
+        ItemEntity it = drop(helper, item, at, dx, dz);
+        PlortDecay.loose(it);
         return it;
     }
 
@@ -675,27 +695,218 @@ final class SlimeBehaviourGameTests {
             level.setBlock(p, (p.getY() == c.getY() - 2 ? Blocks.STONE : Blocks.WATER).defaultBlockState(), 2);
         }
         level.setBlock(c.offset(-6, -1, -6), Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
-        ItemEntity dry = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, 0);
-        ItemEntity wet = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c.offset(6, 0, 6), 0, 0);
+        ItemEntity dry = loose(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, 0);
+        ItemEntity wet = loose(helper, McSlimeItems.PUDDLE_PLORT.get(), c.offset(6, 0, 6), 0, 0);
         wet.setPos(wet.getX(), c.getY() - 0.6D, wet.getZ());
         wet.tick();   // notices that it is in water
         String where = "water " + level.getFluidState(wet.blockPosition()) + ", noticed " + wet.isInWater() + ", at " + (wet.getY() - c.getY()) + " in " + level.getBlockState(wet.blockPosition());
-        ItemEntity cold = drop(helper, McSlimeItems.FIRE_PLORT.get(), c, 2, 0);
-        ItemEntity warm = drop(helper, McSlimeItems.FIRE_PLORT.get(), c.offset(-6, 0, -6), 0, 0);
-        ItemEntity pink = drop(helper, McSlimeItems.PINK_PLORT.get(), c, 0, 3), shown = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, -3);
-        shown.setUnlimitedLifetime();
+        ItemEntity cold = loose(helper, McSlimeItems.FIRE_PLORT.get(), c, 2, 0);
+        ItemEntity warm = loose(helper, McSlimeItems.FIRE_PLORT.get(), c.offset(-6, 0, -6), 0, 0);
+        ItemEntity pink = loose(helper, McSlimeItems.PINK_PLORT.get(), c, 0, 3), shown = drop(helper, McSlimeItems.PUDDLE_PLORT.get(), c, 0, -3);
         int d = lasts(dry, 700), w = lasts(wet, 700), k = lasts(cold, 700), h = lasts(warm, 700), p = lasts(pink, 700);
         if (!level.isRaining() && (d < 580 || d > 640)) { helper.fail("a Puddle plort on dry ground should last 30 seconds, it lasted " + d); return; }
         if (w != -1) { helper.fail("a Puddle plort in water should last (" + where + ", lasted " + w + ")"); return; }
         if (k < 580 || k > 640) { helper.fail("a Fire plort on cold stone should last 30 seconds, it lasted " + k); return; }
-        if (lasts(shown, 700) != -1) { helper.fail("a plort laid out for good should stay"); return; }
+        if (lasts(shown, 700) != -1) { helper.fail("a plort nobody made or threw here should stay"); return; }
         if (h != -1 || p != -1) { helper.fail("a Fire plort by magma and a Pink plort should last"); return; }
         helper.runAfterDelay(30, () -> {
-            ItemEntity sun = drop(helper, McSlimeItems.PHOSPHOR_PLORT.get(), c, 0, 0);
+            ItemEntity sun = loose(helper, McSlimeItems.PHOSPHOR_PLORT.get(), c, 0, 0);
             boolean day = !level.isDarkOutside() && !level.isRaining() && level.canSeeSky(sun.blockPosition());
             int lasted = lasts(sun, 400);
             sun.discard();
             if (day ? lasted < 80 || lasted > 140 : lasted != -1) helper.fail("a Phosphor plort " + (day ? "in the sun" : "without sun") + " lasted " + lasted);
+            else helper.succeed();
+        });
+    }
+
+    /** Boom, Rock and Rad: what they cost by difficulty, nothing in peaceful, creative or spectator, nothing from a companion, and never a block. */
+    static void hurting(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        Difficulty was = helper.getLevel().getDifficulty();
+        try { in(helper, 8, c -> hurting(helper, c)); } finally { server.setDifficulty(was, true); }
+    }
+
+    private static void hurting(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        for (int i = -R; i <= R; i++) {   // fragile things all around
+            level.setBlock(c.offset(i, 0, -10), Blocks.GLASS.defaultBlockState(), 2);
+            level.setBlock(c.offset(i, 0, 10), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+            level.setBlock(c.offset(-2, -1, i), Blocks.GLASS.defaultBlockState(), 2);
+            level.setBlock(c.offset(2, -1, i), Blocks.DIRT.defaultBlockState(), 2);
+        }
+        List<BlockState> before = blocks(level, c);
+        String[] what = {"a Boom's blast", "a Rock's spikes", "a Rock's roll", "a Rad's aura"};
+        float[] normal = {2.0F, 1.0F, 2.0F, 1.0F};
+        for (int kind = 0; kind < 4; kind++) {
+            for (Difficulty d : Difficulty.values()) {
+                level.getServer().setDifficulty(d, true);
+                float want = d == Difficulty.PEACEFUL ? 0 : d == Difficulty.HARD ? normal[kind] * 1.5F : normal[kind];
+                float lost = lost(helper, c, kind, GameType.SURVIVAL, false);
+                if (Math.abs(lost - want) > 0.05F) { helper.fail(what[kind] + " in " + d + " cost " + lost + ", not " + want); return; }
+            }
+            // on hard, where it would show most
+            for (GameType mode : List.of(GameType.CREATIVE, GameType.SPECTATOR)) {
+                float lost = lost(helper, c, kind, mode, false);
+                if (lost != 0) { helper.fail(what[kind] + " cost " + lost + " in " + mode); return; }
+            }
+            float lost = lost(helper, c, kind, GameType.SURVIVAL, true);
+            if (lost != 0) { helper.fail(what[kind] + " cost " + lost + " although it is a companion"); return; }
+        }
+        if (!blocks(level, c).equals(before)) { helper.fail("a block changed"); return; }
+        helper.succeed();
+    }
+
+    private static List<BlockState> blocks(ServerLevel level, BlockPos c) {
+        List<BlockState> all = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, 5, R))) all.add(level.getBlockState(p));
+        return all;
+    }
+
+    /** Health one hit costs a fresh mock player (it never ticks, so it stays invulnerable after the first). */
+    private static float lost(GameTestHelper helper, BlockPos c, int kind, GameType mode, boolean companion) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity s = slime(helper, kind == 0 ? SlimeSpecies.BOOM : kind == 3 ? SlimeSpecies.RAD : SlimeSpecies.ROCK, c, 0, 0);
+        calm(s);
+        double dx = 1.0D, dz = 0;
+        if (kind == 2) {
+            tick(s, 5);
+            if (!startMove(s)) { helper.fail("the Rock should start a roll"); return -1; }
+            dx = s.getX() - c.getX() - 0.5D + s.behaviour.heading().x * 2;
+            dz = s.getZ() - c.getZ() - 0.5D + s.behaviour.heading().z * 2;
+        } else if (kind == 1) dx = 0.4D;
+        s.setCompanionMode(companion);
+        Player p = put(helper, helper.makeMockPlayer(mode), c, dx, dz);
+        float full = p.getHealth();
+        switch (kind) {
+            case 0 -> { s.behaviour.boomFuse = 1; s.tickCount++; SlimeAbilities.tick(s, level); }
+            case 1 -> { for (int i = 0; i < 10; i++) { s.tickCount++; SlimeAbilities.tick(s, level); } }
+            case 2 -> { for (int i = 0; i < 80 && s.behaviour.moving(); i++) tick(s, 1); }
+            default -> { for (int i = 0; i < 20; i++) SlimeBehaviours.radDose(s, level, 2000 + i * 20L); }
+        }
+        float lost = full - p.getHealth();
+        p.discard();
+        s.discard();
+        return lost;
+    }
+
+    /** Only plorts lying about vanish: not what is stored, carried, dropped by a broken chest or a dying rancher, or won from a Gordo. */
+    static void plortsKept(GameTestHelper helper) { in(helper, 9, c -> plortsKept(helper, c)); }
+
+    private static void plortsKept(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        AABB all = new AABB(c).inflate(R, 4, R);
+        for (Item plort : List.of(McSlimeItems.PUDDLE_PLORT.get(), McSlimeItems.PHOSPHOR_PLORT.get(), McSlimeItems.FIRE_PLORT.get())) {
+            // stored: a chest and a Plort Collector, left alone and then broken
+            BlockPos chest = c.offset(-6, 0, -6), collector = c.offset(6, 0, -6);
+            level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
+            level.setBlock(collector, McSlimeBlocks.PLORT_COLLECTOR.get().defaultBlockState(), 2);
+            if (!(level.getBlockEntity(chest) instanceof Container box) || !(level.getBlockEntity(collector) instanceof DynamicZoneBlockEntity tank)) { helper.fail("no chest or collector"); return; }
+            box.setItem(0, new ItemStack(plort, 5));
+            tank.setItem(0, new ItemStack(plort, 5));
+            for (int i = 0; i < 1400; i++) DynamicZoneBlockEntity.serverTick(level, collector, level.getBlockState(collector), tank);
+            if (box.getItem(0).getCount() != 5 || tank.getItem(0).getCount() != 5) { helper.fail("stored " + plort + " should stay: " + box.getItem(0) + ", " + tank.getItem(0)); return; }
+            level.destroyBlock(chest, true);
+            net.minecraft.world.Containers.dropContents(level, collector, tank);   // what taking a collector down does (CorralDevices)
+            tank.clearContent();
+            level.setBlock(collector, Blocks.AIR.defaultBlockState(), 2);
+            // carried: the pack and the Vacpack's slots, then lost by dying, and what does not fit in a full pack
+            Player player = put(helper, helper.makeMockPlayer(GameType.SURVIVAL), c, 0, 6);
+            player.getInventory().setItem(20, new ItemStack(plort, 5));
+            if (VacHotbar.tryInsert(player, VacHotbar.entryOf(new ItemStack(plort)), 5) != 5) { helper.fail("the Vacpack should hold " + plort); return; }
+            for (int i = 0; i < 1400; i++) player.getInventory().tick();
+            if (player.getInventory().countItem(plort) != 10) { helper.fail("carried " + plort + " should stay"); return; }
+            player.getInventory().dropAll();
+            player.drop(new ItemStack(plort, 5), false, Prediction.SERVER_ONLY);
+            List<ItemEntity> kept = level.getEntitiesOfClass(ItemEntity.class, all, e -> e.getItem().is(plort));
+            int count = kept.stream().mapToInt(e -> e.getItem().getCount()).sum();
+            if (count != 25) { helper.fail(count + " of 25 " + plort + " came out"); return; }
+            for (ItemEntity e : kept) if (PlortDecay.isLoose(e) || lasts(e, 1400) != -1) { helper.fail(plort + " from a chest, a collector or a rancher should stay"); return; }
+            // one lying about next to them stays a pile of its own, and is the only one to go
+            ItemEntity mine = drop(helper, plort, c, 9, 9), other = loose(helper, plort, c, 9, 9.2D), third = loose(helper, plort, c, 9, 9.1D);
+            for (int i = 0; i < 45; i++) for (ItemEntity e : List.of(mine, other, third)) if (e.isAlive()) { e.tickCount++; e.tick(); }
+            if (!mine.isAlive() || mine.getItem().getCount() != 1) { helper.fail("a kept " + plort + " should not join loose ones"); return; }
+            if (other.isAlive() == third.isAlive()) { helper.fail("two loose " + plort + " should make one pile"); return; }
+            // thrown away on purpose
+            ItemEntity thrown = player.drop(new ItemStack(plort), true, Prediction.SERVER_ONLY);
+            if (thrown == null || !PlortDecay.isLoose(thrown)) { helper.fail("a thrown " + plort + " lies about"); return; }
+            clear(helper, c);
+        }
+        // Fire plorts of a rancher who died in water, against a thrown one
+        level.setBlock(c.offset(0, -1, 0), Blocks.WATER.defaultBlockState(), 2);
+        ItemEntity lost = drop(helper, McSlimeItems.FIRE_PLORT.get(), c.below(), 0, 0), thrown = loose(helper, McSlimeItems.FIRE_PLORT.get(), c.below(), 0, 0);
+        int kept = lasts(lost, 100), gone = lasts(thrown, 100);
+        level.setBlock(c.offset(0, -1, 0), Blocks.STONE.defaultBlockState(), 2);
+        if (kept != -1 || gone == -1) { helper.fail("water should put out a thrown Fire plort and no other"); return; }
+        // a Gordo's reward
+        GordoSlimeEntity gordo = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.EVENT);
+        gordo.setSpecies(SlimeSpecies.PHOSPHOR);
+        put(helper, gordo, c, 0, 5);
+        gordo.setFedCount(gordo.getFedGoal());
+        GordoSlimeEntity.tickUntilBurst(gordo);
+        List<ItemEntity> prize = level.getEntitiesOfClass(ItemEntity.class, all, e -> e.getItem().is(McSlimeItems.PHOSPHOR_PLORT.get()));
+        if (prize.isEmpty()) { helper.fail("a Phosphor Gordo should leave plorts"); return; }
+        for (ItemEntity e : prize) if (lasts(e, 1400) != -1) { helper.fail("a Gordo's plorts should stay"); return; }
+        clear(helper, c);
+        // what slimes make does lie about, Largos' second plort too
+        for (BaseSlimeEntity s : List.of(slime(helper, SlimeSpecies.PHOSPHOR, c, 4, 4), largo(helper, SlimeSpecies.PINK, SlimeSpecies.PHOSPHOR, c, -4, 4))) {
+            s.setHunger(90);
+            s.feedItem(new ItemStack(McSlimeItems.POGOFRUIT.get()), null);
+            s.spitPendingPlorts();
+            List<ItemEntity> made = level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(2), e -> e.getItem().is(McSlimeItems.PHOSPHOR_PLORT.get()));
+            if (made.isEmpty() || !made.stream().allMatch(PlortDecay::isLoose)) { helper.fail(s.getSpecies() + " made " + made); return; }
+        }
+        helper.succeed();
+    }
+
+    /** A Plort Collector is in time: loose Phosphor and Puddle plorts from every corner of a big corral reach it, none is lost. */
+    static void plortsCollected(GameTestHelper helper) {
+        var corrals = CorralZoneSavedData.get(helper.getLevel());
+        List<String> mine = new ArrayList<>();
+        try { in(helper, 7, c -> plortsCollected(helper, c, corrals, mine)); } finally { mine.forEach(corrals::removeZone); }
+    }
+
+    private static void plortsCollected(GameTestHelper helper, BlockPos c, CorralZoneSavedData corrals, List<String> mine) {
+        ServerLevel level = helper.getLevel();
+        var zone = square(c, -9, -9, 9, 9);
+        corrals.addZone(zone);
+        mine.add(zone.id());
+        BlockPos at = c.offset(10, 0, 0);
+        level.setBlock(at, McSlimeBlocks.PLORT_COLLECTOR.get().defaultBlockState(), 2);
+        if (!(level.getBlockEntity(at) instanceof DynamicZoneBlockEntity tank)) { helper.fail("no collector"); return; }
+        List<ItemEntity> out = new ArrayList<>();
+        for (int dx = -8; dx <= 8; dx += 8) for (int dz = -8; dz <= 8; dz += 8) {
+            out.add(loose(helper, McSlimeItems.PHOSPHOR_PLORT.get(), c, dx, dz));
+            out.add(loose(helper, McSlimeItems.PUDDLE_PLORT.get(), c, dx, dz + 0.5D));
+        }
+        int t = 0;
+        while (out.stream().anyMatch(Entity::isAlive) && t < 700) {
+            t++;
+            DynamicZoneBlockEntity.serverTick(level, at, level.getBlockState(at), tank);
+            for (ItemEntity e : out) if (e.isAlive()) lasts(e, 1);
+        }
+        int stored = 0;
+        for (int i = 0; i < tank.getContainerSize(); i++) stored += tank.getItem(i).getCount();
+        if (stored != out.size() || t > 40) { helper.fail(stored + " of " + out.size() + " plorts collected in " + t + " ticks"); return; }
+        helper.succeed();
+    }
+
+    /** On its way to a statue or a machine: a loose Phosphor plort by a statue is taken in, one flying into the market cannot vanish. */
+    static void plortsUsed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 2, 2), at = helper.absolutePos(rel);
+        helper.setBlock(rel.below(), Blocks.STONE);
+        helper.setBlock(rel, McSlimeBlocks.PLORT_STATUE.get());
+        if (!(level.getBlockEntity(at) instanceof PlortStatueBlockEntity statue)) { helper.fail("no statue"); return; }
+        statue.configure("phosphor", "gate:test_plorts_used", "phosphor", Set.of("phosphor", "never"));
+        ItemEntity shot = loose(helper, McSlimeItems.PHOSPHOR_PLORT.get(), at.above(), 0, 0);
+        int[] arrived = {0};
+        Vec3 from = helper.absoluteVec(new Vec3(5, 4, 2)), to = helper.absoluteVec(new Vec3(5, 4, 6));
+        ShotDelivery.launch(level, from, to, new ItemStack(McSlimeItems.PUDDLE_PLORT.get()), st -> arrived[0] += st.getCount());
+        List<ItemEntity> flying = level.getEntitiesOfClass(ItemEntity.class, new AABB(from, from).inflate(1), e -> e.getItem().is(McSlimeItems.PUDDLE_PLORT.get()));
+        if (flying.size() != 1 || lasts(flying.getFirst(), 1400) != -1) { helper.fail("a plort on its way to a machine should last: " + flying); return; }
+        helper.runAfterDelay(30, () -> {
+            if (shot.isAlive() || !level.getBlockState(at).getValue(PlortStatueBlock.ACTIVATED)) helper.fail("the statue should have taken the plort");
+            else if (arrived[0] != 1) helper.fail("the machine should have got its plort: " + arrived[0]);
             else helper.succeed();
         });
     }
