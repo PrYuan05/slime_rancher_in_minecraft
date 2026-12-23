@@ -24,6 +24,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Messages that name keys: every one has its keys in both languages, and a picture is never parted from what it does. */
 class KeyIconsTest {
+    /** Gradle runs the tests in a folder of its own under build. */
+    private static Path projectRoot() {
+        for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
+            if (Files.isDirectory(cur.resolve("src/main/java"))) return cur;
+        return Path.of("").toAbsolutePath();
+    }
+
     /** Which of a message's parameters are keys: k a mouse button, s a key cap, w the wheel, v a value. */
     private static final Map<String, String> MESSAGES = new TreeMap<>(Map.ofEntries(
             Map.entry("gordo_snare.empty", "k"), Map.entry("slime_bait.status", "vk"), Map.entry("vacpack.equipped", "wswkksk"),
@@ -80,7 +87,7 @@ class KeyIconsTest {
     @Test
     void theCodeSendsWhatTheTextNames() throws Exception {
         Map<String, String> sent = new TreeMap<>();
-        try (var files = Files.walk(Path.of("src/main/java"))) {
+        try (var files = Files.walk(projectRoot().resolve("src/main/java"))) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String code = Files.readString(file);
                 for (var m = Pattern.compile("Component\\.translatable\\(\\s*\"message\\.mcslime\\.([a-z_.]+)\"").matcher(code); m.find(); ) {
