@@ -19,6 +19,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -77,18 +78,22 @@ final class WaterworksGameTests {
 
         // the blocks: known ones, with states that say what the file says
         ListTag palette = file.getListOrEmpty("palette");
-        BlockState[] states = new BlockState[palette.size()];
-        for (int i = 0; i < states.length; i++) {
+        for (int i = 0; i < palette.size(); i++) {
             CompoundTag entry = palette.getCompoundOrEmpty(i);
             String name = entry.getStringOr("Name", ""), props = String.join(",", entry.getCompoundOrEmpty("Properties").keySet().stream()
                     .map(k -> k + "=" + entry.getCompoundOrEmpty("Properties").getStringOr(k, "")).toList());
             String bad = problem(name, props);
             if (bad != null) wrong.add(b.name + ": " + bad);
             if (LEFT_OUT.contains(name.replace("mcslime:", ""))) wrong.add(b.name + " holds a mechanism of its own: " + name);
-            states[i] = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, entry);
         }
+
+        // the cells as the game's own template has them, brought up from the file's older data version
+        StructureTemplate template = helper.getLevel().getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + b.name)).orElseThrow(() -> new IOException("no template"));
+        CompoundTag loaded = template.save(new CompoundTag());
+        ListTag kinds = loaded.getListOrEmpty("palette"), blocks = loaded.getListOrEmpty("blocks");
+        BlockState[] states = new BlockState[kinds.size()];
+        for (int i = 0; i < states.length; i++) states[i] = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, kinds.getCompoundOrEmpty(i));
         Map<BlockPos, BlockState> cells = new HashMap<>();
-        ListTag blocks = file.getListOrEmpty("blocks");
         for (int i = 0; i < blocks.size(); i++) {
             CompoundTag c = blocks.getCompoundOrEmpty(i);
             ListTag at = c.getListOrEmpty("pos");
@@ -96,8 +101,9 @@ final class WaterworksGameTests {
             if (!s.isAir()) cells.put(new BlockPos(at.getIntOr(0, -1), at.getIntOr(1, -1), at.getIntOr(2, -1)), s);
         }
 
-        // the game's own template and the list agree on the size
-        Vec3i size = helper.getLevel().getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + b.name)).map(t -> t.getSize()).orElse(Vec3i.ZERO);
+        // no block was lost on the way in, and the list agrees on the size
+        if (cells.isEmpty() || cells.size() != file.getListOrEmpty("blocks").size()) wrong.add(b.name + ": " + cells.size() + " blocks read of " + file.getListOrEmpty("blocks").size());
+        Vec3i size = template.getSize();
         if (!size.equals(cell(list.getAsJsonArray("size")))) wrong.add(b.name + " is " + size + ", its list says " + list.get("size"));
         BlockPos origin = cell(list.getAsJsonArray("origin_mod_y100"));
 
