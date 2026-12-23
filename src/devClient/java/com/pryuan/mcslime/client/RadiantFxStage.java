@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 光輝特效的短片（MCSLIME_CAPTURE_STAGE=radiant_fx）：棉兔和虎斑在圍欄裡跳、像真空槍那樣射出去撞牆、出生的閃光，最後晚上再來一次。
- * 每 2 刻存一張 radiant_fx_<場景>_<張數>.png，之後接成影片。
+ * 每 1 刻存一張 radiant_fx_<場景>_<張數>.png，之後以每秒 20 張接成影片。拍的時候一秒只跑 5 刻：電腦一邊存圖一邊跑滿 20 刻會來不及畫，
+ * 好幾張會是同一個畫面。
  */
 final class RadiantFxStage {
     private RadiantFxStage() {}
@@ -33,10 +34,10 @@ final class RadiantFxStage {
     private record Scene(String name, int ticks, int time, Vec3 eye, Vec3 at) {}
     private static final List<Scene> SCENES = List.of(
             new Scene("hop_day", 120, 6000, new Vec3(0.5, 1.6, 4.5), new Vec3(0.5, 0.6, 0.5)),
-            new Scene("shot_day", 80, 6000, new Vec3(0.5, 2.0, 8.6), new Vec3(0.5, 1.2, 0)),
+            new Scene("shot_day", 80, 6000, new Vec3(-3.5, 2.2, 7.5), new Vec3(3, 1.4, -0.5)),
             new Scene("born_day", 60, 6000, new Vec3(0, 1.5, 4.2), new Vec3(0, 0.6, 0)),
             new Scene("hop_night", 90, 18000, new Vec3(0.5, 1.6, 4.5), new Vec3(0.5, 0.6, 0.5)),
-            new Scene("shot_night", 80, 18000, new Vec3(0.5, 2.0, 8.6), new Vec3(0.5, 1.2, 0)));
+            new Scene("shot_night", 80, 18000, new Vec3(-3.5, 2.2, 7.5), new Vec3(3, 1.4, -0.5)));
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> build(server));
@@ -45,9 +46,11 @@ final class RadiantFxStage {
             if (at < 0) return;
             int now = at;
             if (now < REST + s.ticks) {
+                if (now == 0) server.execute(() -> run(server, "tick rate 20"));
+                if (now == REST - 4) server.execute(() -> run(server, "tick rate 5"));
                 if (now == 0 || now == 15) server.execute(() -> look(server, s));
                 if (now >= 10) server.execute(() -> act(server.overworld(), s, now - REST));
-                if (now >= REST && (now - REST) % 2 == 0) Screenshot.grab(mc.gameDirectory, String.format(Locale.ROOT, "radiant_fx_%d_%s_%03d.png", SCENES.indexOf(s) + 1, s.name, (now - REST) / 2),
+                if (now >= REST) Screenshot.grab(mc.gameDirectory, String.format(Locale.ROOT, "radiant_fx_%d_%s_%03d.png", SCENES.indexOf(s) + 1, s.name, now - REST),
                         mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
                 return;
             }
@@ -71,7 +74,7 @@ final class RadiantFxStage {
                     }
             } else {
                 pen(level, at == -18 ? Blocks.AIR.defaultBlockState() : null);
-                if (s.name.startsWith("shot") && at == 4 + 36 * i) slime(level, sp, new Vec3(-4.5, Y + 1.1, 0), new Vec3(1.297, 0.612, 0));   // as VacpackItem shoots them, aimed 20 degrees up
+                if (s.name.startsWith("shot") && at == 4 + 36 * i) slime(level, sp, new Vec3(-4.5, Y + 1.1, 0), new Vec3(1.385, 0.371, 0));   // as fast as VacpackItem shoots them, aimed 15 degrees up: it hits the wall 1.6 blocks above the ground
                 if (s.name.startsWith("born") && at == 6 + 24 * i) RadiantFx.born(level, slime(level, sp, new Vec3(i * 2.2 - 1.1, Y, 0), Vec3.ZERO));
             }
         }

@@ -881,8 +881,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
 
                 view.layer(collector.order(14), poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                         (pose, vc) -> {
-                            if (com.pryuan.mcslime.entity.slime.RadiantFx.ready(state.isRadiant, state.species, state.secondarySpecies)) RadiantHalo.emit(pose, vc, frame, toCamX, toCamY, toCamZ, glow, animSec);
-                            else SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, glow, haloRgb);
+                            boolean rainbow = com.pryuan.mcslime.entity.slime.RadiantFx.ready(state.isRadiant, state.species, state.secondarySpecies);
+                            if (rainbow) RadiantHalo.emit(pose, vc, frame, toCamX, toCamY, toCamZ, animSec);
+                            if (!rainbow || state.isNight || hasGlowingBody) SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, rainbow ? glow / 1.5F : glow, haloRgb);
                         });
             }
 

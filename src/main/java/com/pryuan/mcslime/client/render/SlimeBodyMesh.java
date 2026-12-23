@@ -1620,16 +1620,10 @@ public final class SlimeBodyMesh {
 
     /** 光暈：Minecraft 26.3 的 RenderTypes.eyes(WHITE)（depthWrite=false）輪廓柔光。glow：夜間 1、Radiant 1.5。 */
     public static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow, float[] haloRgb) {
-        emitHalo(pose, vc, f, toCamX, toCamY, toCamZ, glow, k -> haloRgb);
-    }
-
-    /** The same halo with a colour of its own at every vertex. */
-    static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow, java.util.function.IntFunction<float[]> rgb) {
         int[] argb = new int[f.shell.vertexCount()];
         for (int k = 0, i = 0; k < argb.length; k++, i += 3) {
             float rim = haloRim(f.snrm[i] * toCamX + f.snrm[i + 1] * toCamY + f.snrm[i + 2] * toCamZ);
-            float[] c = rgb.apply(k);
-            argb[k] = argb(c[0], c[1], c[2], clamp(rim * 0.58f * glow, 0f, 0.88f));
+            argb[k] = argb(haloRgb[0], haloRgb[1], haloRgb[2], clamp(rim * 0.58f * glow, 0f, 0.88f));
         }
         Draw.mesh(pose, vc, f.shell.quads, pushed(f.spos, f.snrm, HALO_OUT), f.snrm, argb, 0, null, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0f);
     }
