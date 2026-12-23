@@ -697,10 +697,13 @@ def plants():
 
 # --- the mechanisms: written down in ww_corridor_mechs.json, built only in the photo copy ---
 
+# two deep, as every unstable wall on the map (13..64 cells): the second one is on the bell room's side, the corridor's face stays
+WALL_1 = [(x, y, z) for x in (-265, -264) for y in range(77, 80) for z in range(227, 230)]
+
+
 def mechanisms():
-    for y in range(77, 80):
-        for z in range(227, 230):
-            MECH[-264, y, z] = 'mcslime:unstable_wall'
+    for p in WALL_1:
+        MECH[p] = 'mcslime:unstable_wall'
     for part in range(16):                                    # LabyrinthCopperGateBlock.step: turned by a quarter, its line runs north from its first cell
         if part not in (12, 15):
             MECH[-256, 77 + part // 4, 229 - part % 4] = f'{L}copper_gate[gate=shut,part={part},turn=2]'
@@ -716,8 +719,9 @@ def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, sr2, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': mod, 'sr2_centre_mod': at(*sr2) if sr2 else None, **more}
     unknown = 'SR2 的開法查不到，先一直開著。'
     mechs = [
-        entry('unstable_wall（不穩定牆 1，後面是鐘房）', '不穩定牆 1', [-264, 77, 227], (1002, 41, -1356), block='mcslime:unstable_wall',
-              cells='3×3 一層：x=-264、y 77..79、z 227..229，mod／struct 是最低最北那格', links_to='鐘房'),
+        entry('unstable_wall（不穩定牆 1，後面是鐘房）', '不穩定牆 1', [-265, 77, 227], (1002, 41, -1356), block='mcslime:unstable_wall',
+              cells='3×3 兩層：x=-265..-264、y 77..79、z 227..229，mod／struct 是最低、最西、最北那格', cells_mod=[list(p) for p in WALL_1], links_to='鐘房',
+              note='SR2 是一層。地圖上的不穩定牆每面要 13～64 格，所以往鐘房那側加一層；走廊這面和門洞 3×3 不變。'),
         entry('nullifier 投影機（Gigi）', 'Gigi 投影機', [-260, 77, 233], (1008, 41, -1363), block='暫代：mcslime:labyrinth_steel', give='3 顆 Prisma plort',
               links_to='Nullifier（使用者 12-20 決定）', note='沒有台詞來源，不編台詞。'),
         entry('大鐘 labySwitchBell（調和器，藍）', 'labySwitchBell', [-282, 77, 228], (976.4, 46, -1356.7), block='暫代：mcslime:harmonizer_blue[active=false,facing=east]',
