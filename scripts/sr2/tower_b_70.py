@@ -5,7 +5,7 @@ blocks. The moon ring is still its full-size block, and the Shadow door has no 4
 
 Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
 """
-import sys, os, random
+import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import sr2_building, check_building
@@ -57,6 +57,45 @@ def trims():
             shows = any(G.get((x + a, y, z + b)) is None for a, b in FLAT)
             G[x, y, z] = L + ('sky_copper_band' if shows else 'sky_smooth')
             log['trim' if shows else 'trim in a wall'] += 1
+
+
+def runs(cells):
+    """the cells of one height that touch, corners too"""
+    left = set(cells)
+    while left:
+        todo = [left.pop()]
+        run = set(todo)
+        while todo:
+            x, y, z = todo.pop()
+            near = {(x + a, y, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left
+            left -= near
+            run |= near
+            todo += near
+        yield run
+
+
+def tidy():
+    """No odd copper blocks and no short sticks on a wall (user: 「方塊不要用太雜凸一塊之類的都不太好」)."""
+    copper = {p for p, v in G.items() if v == L + 'sky_copper_band'}
+    under = {p for p in copper if add(p, (0, 1, 0)) in copper}                       # a band is one block high
+    short = {p for run in runs(copper - under) if len(run) < 10 for p in run}
+    for p in under | short:
+        G[p] = L + 'sky_smooth'
+        log['odd copper'] += 1
+    heights = collections.Counter(p[1] for p in copper - under - short)
+    for y in [y for y, n in heights.items() if n >= 30 and (y < 105 or y > 112)]:     # SR2's bands go all the way round
+        for (x, h, z) in [p for p in G if p[1] == y and kit.stone(p)]:
+            if 15.5 <= np.hypot(x + .5 - 16, z + .5 - 80) <= 22 and any(G.get((x + a, y, z + b)) is None for a, b in FLAT):
+                G[x, y, z] = L + 'sky_copper_band'
+                log[f'band y {y}'] += 1
+    for reach in (1, 2):                           # stone with nothing over or under it, up to 2 high and a few cells long
+        thin = {p for p in G if kit.stone(p) and add(p, (0, reach, 0)) not in G and add(p, (0, -1, 0)) not in G and all(add(p, (0, n, 0)) in G for n in range(reach))}
+        for run in runs(thin):
+            if len(run) <= 8 and any(kit.stone((x + a, y, z + b)) for x, y, z in run for a, b in FLAT):
+                for p in run:
+                    for n in range(reach):
+                        del G[add(p, (0, n, 0))]
+                        log['sticks off'] += 1
 
 
 # SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water
@@ -178,6 +217,7 @@ def main():
     kit.clean_shell()
     pipes = pipe_lines()
     lay_pipes(pipes)
+    tidy()
     puddles()
     top_room()
     beside_tower_a()
