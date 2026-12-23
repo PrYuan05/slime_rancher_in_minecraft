@@ -512,11 +512,12 @@ public class CorralZoneSavedData extends SavedData {
 
     /**
      * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity.
+     * True when a corral wall held it back this tick.
      */
-    public static void enforceForMob(Mob mob, boolean vacShotGrace) {
-        if (!(mob.level() instanceof ServerLevel serverLevel)) return;
+    public static boolean enforceForMob(Mob mob, boolean vacShotGrace) {
+        if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
         CorralZoneSavedData data = get(serverLevel);
-        if (data.zones.isEmpty()) return;
+        if (data.zones.isEmpty()) return false;
 
         Vec3 vel = mob.getDeltaMovement();
         double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
@@ -536,7 +537,7 @@ public class CorralZoneSavedData extends SavedData {
             if (res.blocked()) {
                 mob.setPos(res.newX(), mob.getY(), res.newZ());
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
-                return;
+                return true;
             }
             // Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the
             // barrier above never sees it cross. Remember where it last stood safely inside; if it turns up outside the
@@ -564,6 +565,7 @@ public class CorralZoneSavedData extends SavedData {
                 }
             }
         }
+        return false;
     }
 
     /** A Quantum may swap its way out of the corral it is in, but never into another one, nor onto a wall. */

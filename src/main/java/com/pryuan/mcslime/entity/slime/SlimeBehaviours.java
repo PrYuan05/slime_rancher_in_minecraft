@@ -96,6 +96,8 @@ public final class SlimeBehaviours {
         public boolean moving() { return move != Move.NONE; }
         public boolean windingUp() { return wind > 0; }
         public Vec3 heading() { return dir; }
+        /** A corral wall is no block, so a roll never sees it: it slid along the wall into the corner and out there. It ends at the wall instead. */
+        public void atCorralWall() { if (move == Move.ROLL && wind <= 0) left = Math.min(left, 1); }
         /** For tests: start the next move at once. */
         public void hurry() { next = 1; }
     }
