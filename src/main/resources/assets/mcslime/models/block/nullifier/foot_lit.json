@@ -1,0 +1,4 @@
+{
+ "parent": "mcslime:block/nullifier/foot",
+ "textures": {"0": "mcslime:block/nullifier_lit", "particle": "mcslime:block/nullifier_lit"}
+}

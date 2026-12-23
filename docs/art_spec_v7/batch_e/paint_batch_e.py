@@ -328,13 +328,12 @@ def main():
     if '--dry-run' in sys.argv:
         return
     for n, im in t.items():
+        if n == 'nullifier':
+            continue
         p = OUT / f'{n}.png'
         backup(p)
         im.save(p)
-    p = ASSETS / 'models/item/nullifier.json'          # 手持裝置：照原版工具的握法
-    backup(p)
-    p.write_text(json.dumps({'parent': 'minecraft:item/handheld',
-                             'textures': {'layer0': 'mcslime:item/nullifier'}}, indent=2) + '\n', encoding='utf-8')
+    # nullifier 的物品模型 2026-12-24 起是 3D 的，由 docs/art_spec_v7/labyrinth/build_nullifier.py 寫；這裡不再覆寫，平面圖示也不再使用
     print('wrote', len(t), 'textures')
 
 

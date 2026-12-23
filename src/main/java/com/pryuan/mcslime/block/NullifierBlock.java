@@ -12,7 +12,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -32,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * 「Nullifier 要能夠放置出來啊」. {@link #LIT} while it holds a wall open. Two blocks high like the other Prisma devices, so the
  * block above has to be free. Pistons do not move it.
  */
-public class NullifierBlock extends Block implements TallPrismaDevice {
+public class NullifierBlock extends Block implements TallPrismaDevice, EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** The tray on its castors and the neck; the ring goes 1.7 px beyond the block and stops nobody. */
@@ -50,6 +52,12 @@ public class NullifierBlock extends Block implements TallPrismaDevice {
                 .randomTicks()
                 .lightLevel(s -> s.getValue(LIT) ? 11 : 5));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+    }
+
+    /** Its renderer turns the ring while it works; it keeps nothing. */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new NullifierBlockEntity(pos, state);
     }
 
     @Override

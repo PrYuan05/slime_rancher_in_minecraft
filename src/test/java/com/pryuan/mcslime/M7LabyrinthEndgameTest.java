@@ -94,7 +94,7 @@ class M7LabyrinthEndgameTest {
                 "textures/environment/prisma_sky_band.png",
                 "textures/item/prisma_plort.png",
                 "textures/item/unstable_prisma_matter.png",
-                "textures/item/nullifier.png"
+                "textures/block/nullifier_item.png"
         };
         for (String rel : newTextures) {
             Path p = assets.resolve(rel);
