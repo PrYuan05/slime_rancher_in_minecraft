@@ -266,6 +266,7 @@ def pipes():
         FALLS[name] = [(a, c, b) for a, b, c in across[way[1]](x, y, z, 1)]
     spout('東北池水管（北）', (-151, 98, 203), '-x')
     spout('東北池水管（南）', (-151, 94, 210), '-x')
+    FALLS['東北池水管（南）'].remove((-153, 211, 94))             # it fell into the middle of the geyser below, and water stops who rides it
     spout('下層南牆水管（中）', (-157, 62, 242), '-z')
     spout('下層南牆水管（東）', (-146, 67, 242), '-z')
     s.seat((-178, 110, 255), '+x')                            # along under the gallery's vault
@@ -583,6 +584,8 @@ def build():
     ww.INSIDE.update(tuple(p) for p in (np.argwhere(((each == AIR).sum(-1) >= 4) & hull) + LO).tolist())
     ww.INSIDE.difference_update({p for p in ww.INSIDE if p in G and '[' not in G[p]})
     lone()
+    for z in (233, 243):                                      # one block at the foot of each pier by the grate
+        del G[-157, 84, z]
     rock_slope()
     two_tones()
     recolour(air)
