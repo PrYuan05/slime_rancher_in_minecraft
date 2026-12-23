@@ -114,7 +114,8 @@ public class PrismaCoreConsoleBlock extends Block {
     public static Component missingMessage(java.util.List<String> colors) {
         net.minecraft.network.chat.MutableComponent names = Component.empty();
         for (int i = 0; i < colors.size(); i++) {
-            if (i > 0) names.append(Component.translatable("message.mcslime.list_separator"));
+            // Chinese has no spaces to break a line at, so its fourth name starts a new one
+            if (i > 0) names.append(Component.translatable(i == 3 ? "message.mcslime.list_separator_wrap" : "message.mcslime.list_separator"));
             names.append(Component.translatable("harmonizer.mcslime." + colors.get(i)));
         }
         return Component.translatable("message.mcslime.console_harmonizers_missing", colors.size(), names);
