@@ -350,17 +350,23 @@ final class PrismaPlortGameTests {
         helper.succeedWhen(() -> helper.assertTrue(!open(helper, low) && !open(helper, high), "the wall should close again"));
     }
 
-    /** 72 connected blocks open together; the wall next to them, within reach too but not the nearest, stays closed. */
+    /** 73 connected blocks open together; the wall next to them, within reach too but not the nearest, stays closed. */
     static void nullifierOpensOneWholeWall(GameTestHelper helper) {
         List<BlockPos> big = new java.util.ArrayList<>();
         for (int x = 0; x < 9; x++) for (int y = 2; y < 10; y++) big.add(new BlockPos(x, y, 3));
-        BlockPos other = new BlockPos(0, 2, 1);
+        BlockPos other = new BlockPos(0, 2, 1), arm = new BlockPos(8, 2, 4);   // the arm makes it an L
+        big.addFirst(arm);
         for (BlockPos p : big) helper.setBlock(p, McSlimeBlocks.UNSTABLE_WALL.get());
         helper.setBlock(other, McSlimeBlocks.UNSTABLE_WALL.get());
         helper.setBlock(new BlockPos(1, 2, 2), McSlimeBlocks.NULLIFIER.get());
         long open = big.stream().filter(p -> open(helper, p)).count();
-        helper.assertTrue(open == 72, "only " + open + " of 72 blocks are open");
+        helper.assertTrue(open == 73, "only " + open + " of 73 blocks are open");
         helper.assertTrue(!open(helper, other), "the other wall opened too");
+        // the far end puts itself right as well, and finds the same Nullifier
+        for (BlockPos p : List.of(arm, new BlockPos(8, 9, 3))) helper.getBlockState(p).randomTick(helper.getLevel(), helper.absolutePos(p), helper.getLevel().getRandom());
+        helper.assertTrue(big.stream().allMatch(p -> open(helper, p)), "a random tick far from the Nullifier closed it");
+        // a mob beside the L, within its outline but not in it, does not keep it open
+        helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(5, 2, 4));
         // a wall an older version dissolved a part of: what is gone stays gone
         BlockPos gone = big.getLast();
         helper.setBlock(gone, Blocks.AIR);

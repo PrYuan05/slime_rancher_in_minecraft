@@ -37,7 +37,7 @@ import java.util.Set;
  * shut in behind it. Blocks that are gone, as in worlds from when the Nullifier dissolved them, stay gone.
  */
 public class UnstableWallBlock extends Block {
-    /** Far more than any wall has; only so that a mistake cannot go on forever. */
+    /** Far more than any wall has (the map's has 26). A bigger one never changes: never only a part of it. */
     private static final int MAX_BLOCKS = 1024;
     /** How far a player's surroundings are followed to see whether there is a way out. */
     private static final int MAX_ROOM = 8000;
@@ -122,7 +122,7 @@ public class UnstableWallBlock extends Block {
         if (!open) {
             AABB near = box.inflate(48.0D);
             // not on top of somebody, and not with somebody behind it
-            if (!level.getEntitiesOfClass(LivingEntity.class, box, e -> !e.isSpectator()).isEmpty()
+            if (!level.getEntitiesOfClass(LivingEntity.class, box, e -> !e.isSpectator() && wall.stream().anyMatch(p -> e.getBoundingBox().intersects(new AABB(p)))).isEmpty()
                     || level.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && near.contains(p.position()) && shutIn(level, wall, p.blockPosition()))) {
                 level.scheduleTick(start, level.getBlockState(start).getBlock(), 20);
                 return 0;
@@ -177,7 +177,7 @@ public class UnstableWallBlock extends Block {
         return level.isLoaded(pos) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
-    /** The wall block at {@code start} and those it touches, one through another. */
+    /** The wall block at {@code start} and those it touches, one through another; none if there are more than {@link #MAX_BLOCKS}. */
     private static Set<BlockPos> connected(ServerLevel level, BlockPos start) {
         Set<BlockPos> seen = new LinkedHashSet<>();
         if (!isWall(level, start)) return seen;
@@ -187,9 +187,9 @@ public class UnstableWallBlock extends Block {
         while (!queue.isEmpty()) {
             BlockPos cur = queue.poll();
             for (Direction d : Direction.values()) {
-                if (seen.size() >= MAX_BLOCKS) return seen;
                 BlockPos next = cur.relative(d);
                 if (!seen.contains(next) && isWall(level, next)) {
+                    if (seen.size() >= MAX_BLOCKS) return Set.of();
                     seen.add(next);
                     queue.add(next);
                 }
