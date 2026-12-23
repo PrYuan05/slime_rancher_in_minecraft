@@ -29,7 +29,10 @@ import java.util.Map;
  * BOTH stored Refinery materials AND Emerald Pouch currency!
  */
 public class RefineryBlockEntity extends BlockEntity {
+    /** On the client what the screen shows; on the server only what an old world's refinery still holds itself. */
     private final Map<String, Integer> storedMaterials = new LinkedHashMap<>();
+    /** What was loaded is a copy of the shared storage, not to be added to it again (it doubled with every reload). */
+    private boolean copyOfShared;
 
     public RefineryBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.REFINERY.get(), pos, state);
@@ -39,7 +42,7 @@ public class RefineryBlockEntity extends BlockEntity {
         if (level instanceof net.minecraft.server.level.ServerLevel sl) {
             var data = com.pryuan.mcslime.economy.RefinerySavedData.get(sl);
             if (!storedMaterials.isEmpty()) {
-                data.mergeFrom(storedMaterials);
+                if (!copyOfShared) data.mergeFrom(storedMaterials);
                 storedMaterials.clear();
                 setChanged();
             }
@@ -107,6 +110,13 @@ public class RefineryBlockEntity extends BlockEntity {
         EmeraldPouchModel pouch = player.getData(McSlimeAttachments.EMERALD_POUCH);
         if (com.pryuan.mcslime.economy.RefineryBlueprints.locked(player, recipe.id())) {
             player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.locked_blueprint"));
+            return false;
+        }
+        // Gigi's blueprint is known to the whole world; it can be made any number of times (user 2026-12-23)
+        if ("nullifier".equals(recipe.id()) && level instanceof net.minecraft.server.level.ServerLevel sl
+                && !com.pryuan.mcslime.progression.ProgressionSavedData.get(sl).isFlagUnlocked(
+                        com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
+            player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.locked_nullifier"));
             return false;
         }
         if (alreadyOwned(recipe, player.getData(McSlimeAttachments.VACPACK_DATA))) {
@@ -179,13 +189,16 @@ public class RefineryBlockEntity extends BlockEntity {
             sb.append(e.getKey()).append("=").append(e.getValue());
         }
         matOut.putString("Data", sb.toString());
+        matOut.putBoolean("Shared", copyOfShared || level instanceof net.minecraft.server.level.ServerLevel);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         storedMaterials.clear();
-        String data = in.childOrEmpty("StoredMaterials").getStringOr("Data", "");
+        ValueInput mats = in.childOrEmpty("StoredMaterials");
+        copyOfShared = mats.getBooleanOr("Shared", false);
+        String data = mats.getStringOr("Data", "");
         if (!data.isEmpty()) {
             for (String token : data.split(";")) {
                 String[] kv = token.split("=");

@@ -67,11 +67,13 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
+                    || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -185,11 +187,13 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
+                    || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -339,6 +343,12 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
+            } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("nullifier".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
+            } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BEAM] radiant beam");   // RadiantBeamStage builds its own floor
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -643,6 +653,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("message_popup".equals(CAPTURE_STAGE)) {
+            MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
@@ -661,6 +673,8 @@ public final class StageCaptureHelper {
             SkySaveCheckStage.tick(mc, server, t);   // an old save opened with a new labyrinth map (MCSLIME_CAPTURE_STAGE=sky_save_check)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
+        } else if (PipeWaterStage.STAGE.equals(CAPTURE_STAGE)) {
+            PipeWaterStage.tick(mc, server, t);   // the pipes in water, dry and waterlogged (MCSLIME_CAPTURE_STAGE=pipe_water)
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthSpawn(mc, server, t);  // L2: 1 min in each labyrinth zone, slime census + shot; shadow_pot
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -757,6 +771,12 @@ public final class StageCaptureHelper {
             tickStage2b(mc, server, t);
         } else if ("2".equals(CAPTURE_STAGE)) {
             tickStage2(mc, server, clientSlime, t);
+        } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+            PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("nullifier".equals(CAPTURE_STAGE)) {
+            NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
+        } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+            RadiantBeamStage.tick(mc, server, t);   // beams taking hold, ending on a wall and in the open: radiant_beam_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {
@@ -15941,7 +15961,7 @@ public final class StageCaptureHelper {
     // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=moon_ring: Tower B's moon ring on teal moss before a smooth wall
     private static final int MRG_STEP = 220;
     private static final String[] MRG_NAMES = {"front_close", "three_quarter_close", "side_close", "front_8_blocks",
-            "three_quarter_8_blocks", "from_above", "back_close"};
+            "three_quarter_8_blocks", "from_above", "back_close", "base_close", "ends_close"};
     private static BlockPos mrgSpot;
 
     private static void tickStageMoonRing(Minecraft mc, IntegratedServer server, int t) {
@@ -15977,13 +15997,15 @@ public final class StageCaptureHelper {
         double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;   // y: the floor the ring stands on
         if (local == 0 || local == 40) {
             switch (i) {
-                case 0 -> rfrAim(server, x, y + 3.0, z - 6.0, x, y + 3.0, z);
-                case 1 -> rfrAim(server, x - 4.5, y + 3.5, z - 4.5, x, y + 2.8, z);
-                case 2 -> rfrAim(server, x + 6.0, y + 3.0, z, x, y + 3.0, z);
-                case 3 -> rfrAim(server, x, y + 3.0, z - 8.0, x, y + 3.0, z);
-                case 4 -> rfrAim(server, x - 5.7, y + 3.5, z - 5.7, x, y + 2.8, z);
-                case 5 -> rfrAim(server, x + 0.5, y + 10.0, z - 3.0, x, y + 1.0, z);
-                case 6 -> rfrAim(server, x + 2.0, y + 3.5, z + 6.0, x, y + 3.0, z);
+                case 0 -> rfrAim(server, x, y + 2.0, z - 4.2, x, y + 2.0, z);
+                case 1 -> rfrAim(server, x - 3.2, y + 2.6, z - 3.2, x, y + 1.9, z);
+                case 2 -> rfrAim(server, x + 4.2, y + 2.0, z, x, y + 2.0, z);
+                case 3 -> rfrAim(server, x, y + 2.2, z - 8.0, x, y + 2.2, z);
+                case 4 -> rfrAim(server, x - 5.7, y + 2.8, z - 5.7, x, y + 2.0, z);
+                case 5 -> rfrAim(server, x + 0.5, y + 7.5, z - 2.2, x, y + 0.8, z);
+                case 6 -> rfrAim(server, x + 1.4, y + 2.6, z + 4.2, x, y + 2.0, z);
+                case 7 -> rfrAim(server, x - 1.0, y + 1.7, z - 1.9, x, y + 0.5, z);
+                case 8 -> rfrAim(server, x + 0.4, y + 3.2, z - 1.9, x + 0.9, y + 3.1, z);
                 default -> { }
             }
         }

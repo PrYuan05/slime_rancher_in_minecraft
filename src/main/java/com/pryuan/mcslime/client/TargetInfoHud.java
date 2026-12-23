@@ -41,9 +41,17 @@ public final class TargetInfoHud {
     private static String balanceText = "", dayText = "", clockText = "";
     private static boolean night;
 
+    private static int bottom;
+
     private TargetInfoHud() {}
 
+    /** Lower edge of the target card as last drawn, 0 when there is none (MessagePopup goes below it). */
+    static int bottom() {
+        return bottom;
+    }
+
     public static void render(GuiGraphicsExtractor g, DeltaTracker dt) {
+        bottom = 0;
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (p == null || mc.level == null || mc.gui.hud.isHidden()) return;
@@ -109,6 +117,7 @@ public final class TargetInfoHud {
         var font = mc.font;
         int x0 = g.guiWidth() / 2 - CARD_W / 2, y0 = 4 - Math.round((1F - fade) * 10F);
         int h = 36;
+        bottom = y0 + h;
         card(g, x0, y0, x0 + CARD_W, y0 + h, 8, accent, WHITE);
         // icon disc
         disc(g, x0 + 17, y0 + 18, 14, accent);
