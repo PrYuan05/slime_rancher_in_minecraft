@@ -84,6 +84,8 @@ public class CoplanarFacesTest {
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
             "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // sky buildings 2026-12-23: the round tubes, glass, vaults and rings
+            "block/labyrinth_round_lining/",
             // textures/models 2026-12-23: unstable food and plorts
             "item/unstable_"
             // next area: one string per line here
