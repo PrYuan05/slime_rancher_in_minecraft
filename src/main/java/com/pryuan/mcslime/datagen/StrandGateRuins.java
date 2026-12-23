@@ -213,8 +213,11 @@ final class StrandGateRuins {
 
     /** labyTrim_ring01: the brass ring round the beam door, 12 blocks across, its foot in the floor. */
     private void doorRing(int u, String facing) {
-        List<int[]> cells = BrassRingMath.cells(13);
+        List<int[]> cells = BrassRingMath.cells(13), round = BrassRingMath.cells(3);
         int right = facing.equals("east") ? -1 : 1;
+        for (int i = 0; i < round.size(); i++)    // the door's round crest
+            set(u, FLOOR + 7 + round.get(i)[1], DOOR_Z + right * (round.get(i)[0] - 1), "mcslime:labyrinth_brass_ring_d3[cell=" + i + ",facing=" + facing + "]");
+        for (int side : new int[]{-4, 4}) set(u, FLOOR + 3, DOOR_Z + side, "mcslime:labyrinth_capsule_lamp[facing=" + facing + "]");
         for (int i = 0; i < cells.size(); i++) if (cells.get(i)[1] > 0)
             set(u, FLOOR + cells.get(i)[1], DOOR_Z + right * (cells.get(i)[0] - 6), "mcslime:labyrinth_brass_ring_d13[cell=" + i + ",facing=" + facing + "]");
     }
@@ -342,9 +345,11 @@ final class StrandGateRuins {
     /** overgrownTree: the trunk on its roots under a wide flat crown of pink leaves. */
     private boolean tree(int u0, int y0, int z0) {
         int f = floor(u0, z0, y0 + 4);
-        if (f < 0 || Math.abs(f - y0) > 4) return false;
+        if (f < 0 || Math.abs(f - y0) > (u0 < 144 ? 4 : 9) || u0 >= 144 && Math.abs(z0 - 58) < 9) return false;   // (its crown keeps off the slabs)
         int t = (u0 * 7 + z0) & 3;
-        for (int up = 7; up <= 9; up++) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (!free(u0 + a, f + up, z0 + b)) return false;
+        int room = 0;
+        for (int up = 7; up <= 9; up++) for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (free(u0 + a, f + up, z0 + b)) room++;
+        if (room < 105) return false;                                                           // of 147: the crown may lean on a wall
         for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (lane(u0 + a, z0 + b)) return false;
         for (int[] c : StrandGatePartsData.TREE) if (c[1] == 0 && free(u0 + turned(c, t)[0], f - 1, z0 + turned(c, t)[2])) return false;
         for (int up = 5; up <= 6; up++) if (!free(u0, f + up, z0)) return false;
