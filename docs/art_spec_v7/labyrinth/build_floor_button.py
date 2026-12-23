@@ -16,7 +16,8 @@ Step 0:
 Three-sided, as in SR2: three big round plates 120 degrees apart, a metal-rimmed knob with a plain strip above it between each two.
 Round parts are bars 22.5 (the bell 30) degrees apart (the user, 2026-12-23: decorations stay round).
 
-Writes textures/block/labyrinth_floor_button{_step,,_rune,_cap}.png, the item models and models/block/labyrinth_floor_button/:
+Writes textures/block/labyrinth_floor_button{_step,,_rune,_cap}.png, the item models, the blockstates (facing north, one of the
+three big plates looks north) and models/block/labyrinth_floor_button/:
   body_<x><z>      x, z = 0 or 1: what the lower cell x, z of the middle 2 x 2 draws, the step's outer cells included
   body_<x><z>_top  the same for the cell above it
   rune_..., rune_on_...   the same with steel and the sign, dark or lit
@@ -111,7 +112,7 @@ def bell(metal='copper', sign=None):
     for q in e:                                                # its sides are cut to what their neighbours leave of them
         q.trim = (NECK * t, SLOPE[1] * t)
     for k in range(3):
-        out = rot(y=120 * k)
+        out = rot(y=180 + 120 * k)                             # one of the three looks north
         slope = out @ rot(x=-LEAN)
         at = lambda up: AX + slope @ np.array([0, up, 0]) + out @ np.array([0, *SLOPE])
         plate = El((8, 0, -0.95), (9.7, 9.7, 3), None, 'stone', 'south', tag='plate')
@@ -222,7 +223,7 @@ def model(parts, cell, down=0.0):
     return {'ambientocclusion': False, **({'render_type': 'minecraft:cutout'} if cut else {}), 'textures': maps, 'elements': out}
 
 
-def item(parts, size=15.5, turn=(30, 25, 0)):
+def item(parts, size=15.5, turn=(30, 205, 0)):
     """The elements of the things parts in one model, as small as an item: size px at its longest."""
     p = np.concatenate([e.c + (np.array(s) * 2 - 1) * e.h @ e.m.T for t in parts for e in t.els for s in [list(np.ndindex(2, 2, 2))]])
     lo, hi = p.min(0), p.max(0)
@@ -247,6 +248,21 @@ def item(parts, size=15.5, turn=(30, 25, 0)):
             'textures': {**{str(i): f'mcslime:block/{t.name}' for i, t in enumerate(parts)}, 'particle': f'mcslime:block/{parts[0].name}'}, 'elements': out}
 
 
+def placing(name):
+    """What each part of LabyrinthFloorButtonBlock shows, for the four ways it can face: the middle four cells of its lower layer
+    (parts 5, 6, 9, 10) hold the whole step, so the twelve round them show nothing."""
+    at, out = f'mcslime:block/{name}/', []
+    for turn, facing in enumerate(('north', 'east', 'south', 'west')):
+        show = lambda part, model, **more: out.append({'when': {'facing': facing, 'part': str(part), **more},
+                                                       'apply': {'model': at + model, **({'y': 90 * turn} if turn else {})}})
+        for z, x in np.ndindex(2, 2):
+            show(5 + x + 4 * z, f'body_{x}{z}')
+            show(16 + x + 2 * z, f'body_{x}{z}_top')
+        for press in ('up', 'half', 'down'):
+            show(16, f'cap_{press}', press=press)
+    return {'multipart': out}
+
+
 def files(steps, plain, rune, plate):
     out = {f'textures/block/{t.name}.png': t.rgba for t in (steps, plain, rune, plate)}
     at = f'models/block/{plain.name}/'
@@ -261,6 +277,7 @@ def files(steps, plain, rune, plate):
         if down == 2:
             m['elements'] += model([(plate, lambda e: e.tag == 'shine')], (0, 1, 0))['elements']
         out[f'{at}cap_{name}.json'] = m
+    out[f'blockstates/{plain.name}.json'] = placing(plain.name)
     for t in (plain, rune):
         out[f'models/item/{t.name}.json'] = item([steps, t, plate])
         out[f'items/{t.name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{t.name}'}}

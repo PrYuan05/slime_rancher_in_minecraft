@@ -67,7 +67,7 @@ public class LabyrinthFloorButtonBlock extends Block {
     }
 
     /** Radius and top, in pixels: the platform, the bell from its foot to its shoulder, the disc. */
-    private static final double[][] DISCS = {{29.5, 6}, {15.5, 14}, {12, 21}, {9, 25}, {6.8, 27}};
+    private static final double[][] DISCS = {{29.2, 2}, {17, 3}, {13, 8}, {10.7, 15}, {8.7, 21}, {6, 23}};
     private static final VoxelShape[][] SHAPES = {shapes(0), shapes(SINK / 2), shapes(SINK)};
 
     public LabyrinthFloorButtonBlock(Properties properties) {
