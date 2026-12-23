@@ -317,7 +317,8 @@ public final class ExtraEntityRenderers {
                     }
                 }
 
-                if (state.isNight) {
+                if (state.isNight && (state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM
+                        || state.species == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR)) {   // 晚上的光圈只留 Boom 和 Phosphor（使用者）
                     double len = Math.sqrt(distSq);
                     double wx = len > 1.0e-6D ? cx / len : 0.0D;
                     double wy = len > 1.0e-6D ? cy / len : 0.0D;
