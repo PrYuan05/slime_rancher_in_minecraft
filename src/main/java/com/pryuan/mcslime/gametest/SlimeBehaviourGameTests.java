@@ -530,6 +530,45 @@ final class SlimeBehaviourGameTests {
         else helper.fail(bad.size() + " bad: " + String.join("; ", bad));
     }
 
+    /** A corral wall is no block: rolling Rocks still end at it instead of sliding along it and out at a corner. */
+    static void rollCorral(GameTestHelper helper) {
+        var corrals = CorralZoneSavedData.get(helper.getLevel());
+        List<String> mine = new ArrayList<>();
+        try { in(helper, 12, c -> rollCorral(helper, c, corrals, mine)); } finally { mine.forEach(corrals::removeZone); }
+    }
+
+    private static void rollCorral(GameTestHelper helper, BlockPos c, CorralZoneSavedData corrals, List<String> mine) {
+        var zone = square(c, -3.5D, -3.5D, 3.5D, 3.5D);
+        corrals.addZone(zone);
+        mine.add(zone.id());
+        List<String> bad = new ArrayList<>();
+        for (boolean large : new boolean[]{false, true}) {
+            List<BaseSlimeEntity> herd = new ArrayList<>();
+            for (int i = 0; i < 4; i++) herd.add(make(helper, SlimeSpecies.ROCK, large, c, i % 2 * 3 - 1.5D, i / 2 * 3 - 1.5D));
+            int rolls = 0, out = 0;
+            boolean[] was = new boolean[4];
+            for (int t = 0; t < 2400; t++) {
+                for (int i = 0; i < 4; i++) {
+                    BaseSlimeEntity s = herd.get(i);
+                    if (t % 100 == 0) calm(s);
+                    if (!s.behaviour.moving() && t % 10 == 0) s.behaviour.hurry();
+                    tick(s, 1);
+                    if (s.behaviour.moving() && !was[i]) rolls++;
+                    was[i] = s.behaviour.moving();
+                    if (!inside(zone, s) && flatDistance(s.position(), Vec3.atBottomCenterOf(c)) > 4.3D) {
+                        out++;
+                        s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+                        s.setDeltaMovement(Vec3.ZERO);
+                    }
+                }
+            }
+            if (out > 0) bad.add((large ? "Largo: " : "Rock: ") + out + " of " + rolls + " rolls ended outside the corral");
+            if (rolls < 60) bad.add((large ? "Largo" : "Rock") + " hardly rolled: " + rolls);
+            herd.forEach(Entity::discard);
+        }
+        report(helper, bad);
+    }
+
     /** No pounce ends beyond the edge of an island or over a two-block wall; on open ground Largos do reach their target. */
     static void pounceSafe(GameTestHelper helper) { in(helper, 0, c -> pounceSafe(helper, c)); }
 
