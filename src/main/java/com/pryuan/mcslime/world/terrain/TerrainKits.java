@@ -1874,7 +1874,8 @@ public final class TerrainKits {
                 }
                 if (plain(c.x, c.z) > 0.5 && c.depth <= 1) {
                     if (Noise.voronoiEdge(seed, c.x, c.z, 7) < 0.85) return Mat.MAGMA;
-                    return c.depth == 0 ? (c.hash() < 0.3 ? Mat.BLACKSTONE : Mat.POLISHED_BLACKSTONE) : Mat.BLACKSTONE;
+                    // one stone over a whole plate between the cracks, not two mixed block by block
+                    return c.depth == 0 && Noise.voronoiCell(seed, c.x, c.z, 7) >= 0.3 ? Mat.POLISHED_BLACKSTONE : Mat.BLACKSTONE;
                 }
                 if (volcanoFn != null && volcano(c.x, c.z) > 0.5) {
                     // charred basalt and dark ash ground
@@ -2192,12 +2193,17 @@ public final class TerrainKits {
                     } else if (t == Mat.TUFF || t == Mat.BASALT) {
                         if (roll < 0.025) s.set(x, y + 1, z, Mat.EMBER_SPIKE);
                         else if (roll < 0.045) s.set(x, y + 1, z, Mat.DEAD_BUSH);
-                        else if (roll < 0.2) s.set(x, y + 1, z, Mat.ASH_LAYER);
-                    } else if ((t == Mat.BLACKSTONE || t == Mat.POLISHED_BLACKSTONE) && roll < 0.25) {
+                        else if (roll < ashCover(x, z)) s.set(x, y + 1, z, Mat.ASH_LAYER);
+                    } else if ((t == Mat.BLACKSTONE || t == Mat.POLISHED_BLACKSTONE) && roll < ashCover(x, z)) {
                         s.set(x, y + 1, z, Mat.ASH_LAYER);
                     }
                 }
             }
+        }
+
+        /** The share of the ground under ash here: it lies in drifts some ten blocks across with bare rock between them. */
+        private double ashCover(int x, int z) {
+            return 0.9 * smoothstep(0.12, 0.38, n2.noise(x / 9.0, 3.3, z / 9.0));
         }
 
         /**
@@ -3610,12 +3616,51 @@ public final class TerrainKits {
                     }
                 }
             }
+            rockFootCoral(s);
             rockFootShrooms(s);
-            plants(s, this, 61, Mat.SS_GOLD_SAND, 0.05, Mat.SS_DUNE_TUFT, 0.025, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM);
+            goldShorePlants(s);
             lushGrass(s);
             plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SS_PINK_TUFT, 0.08, Mat.STAR_BLOOM, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_PINK);
             plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SS_BLUE_TUFT, 0.08, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_BLUE);
             if (ROUTE_A) moondew(s);
+        }
+
+        /**
+         * SR2 2:20:00: the golden north's rocks stand in clumps of coral (branches, fans and dark blue tubes), one clump
+         * here and the next some way off, never on a walkway.
+         */
+        void rockFootCoral(Sculpt s) {
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    int y = s.top(x, z);
+                    if (y < 0 || y + 2 >= s.height || s.get(x, y, z) != Mat.SS_GOLD_SAND || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    double clump = n2.noise(x / 8.0, 4.4, z / 8.0);
+                    if (clump < 0.12 || hash(0xC0A1L, x, z) > 0.75 || !(rockAt(s, x + 1, y, z) || rockAt(s, x - 1, y, z) || rockAt(s, x, y, z + 1)
+                            || rockAt(s, x, y, z - 1) || rockAt(s, x + 1, y, z + 1) || rockAt(s, x - 1, y, z - 1)) || keepClear(x, z)) continue;
+                    double k = hash(0xC0A2L, x, z);
+                    s.set(x, y + 1, z, k < 0.45 ? Mat.SS_CORAL : k < 0.75 ? Mat.SS_CORAL_FAN : Mat.SS_ANEMONE);
+                }
+            }
+        }
+
+        /** A rock face at least two blocks high rising from the ground at {@code y}. */
+        private static boolean rockAt(Sculpt s, int x, int y, int z) {
+            return isRock(s.get(x, y + 1, z)) && isRock(s.get(x, y + 2, z));
+        }
+
+        /** The golden north's tufts and flowers grow in drifts, with bare sand between them (SR2 2:20:00), not sprinkled evenly. */
+        void goldShorePlants(Sculpt s) {
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    int y = s.top(x, z);
+                    if (y < 0 || y + 1 >= s.height || s.get(x, y, z) != Mat.SS_GOLD_SAND || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    double drift = smoothstep(0.08, 0.4, n2.noise(x / 9.0, 9.2, z / 9.0));
+                    double bloom = smoothstep(0.3, 0.5, n2.noise(x / 6.0, 2.7, z / 6.0));
+                    double roll = hash(61, x, z);
+                    if (roll < 0.004 + 0.3 * bloom) s.set(x, y + 1, z, hash(62, x, z) < 0.6 ? Mat.STAR_BLOOM : Mat.SS_SPIRAL_SHROOM);
+                    else if (hash(63, x, z) < 0.01 + 0.55 * drift) s.set(x, y + 1, z, Mat.SS_DUNE_TUFT);
+                }
+            }
         }
 
         /**
@@ -4547,6 +4592,7 @@ public final class TerrainKits {
             CaveAir ice = (x, y, z) -> iceCave(x, y, z, tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)));
             skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, this::pbCave);
             lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, 4);   // soft light with no visible source (6 apart was dim)
+            caveIcicles(s, ice);
 
             if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
 
@@ -4614,6 +4660,30 @@ public final class TerrainKits {
                         if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05) {
                             s.set(x, y, z, Mat.CAVE_LIGHT);
                         }
+                    }
+                }
+            }
+        }
+
+        /** Air kept under the lowest icicle: a player walks under, and a jump does not hit it. */
+        static final int ICICLE_CLEAR = 4;
+
+        /**
+         * Icicles under the ice caves' roofs, one to three blocks long and ending in a tip, in loose groups. Where they
+         * hang depends on the position alone, so overlapping windows agree.
+         */
+        void caveIcicles(Sculpt s, CaveAir ice) {
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    double roll = hash(0x1C1CL, x, z);
+                    if (roll > 0.45) continue;
+                    for (int y = s.height - 3; y > ICICLE_CLEAR + 1; y--) {
+                        if (s.get(x, y, z) != Mat.AIR || s.get(x, y + 1, z) != Mat.PB_CAVE_ICE || !ice.at(x, y, z)) continue;
+                        if (roll > 0.45 * smoothstep(0.0, 0.35, n2.noise(x / 7.0, y / 7.0, z / 7.0))) continue;
+                        int open = 0, len = 1 + (int) (3 * Noise.hash01(seed ^ 0x1C1DL, x, y, z));
+                        while (open < len + ICICLE_CLEAR && s.get(x, y - open, z) == Mat.AIR) open++;
+                        len = Math.min(len, open - ICICLE_CLEAR);
+                        for (int k = 0; k < len; k++) s.set(x, y - k, z, k == len - 1 ? Mat.ICICLE_TIP : Mat.GLACIER_ICICLE);
                     }
                 }
             }

@@ -146,28 +146,49 @@
           "monster": [
             {
               "type": "minecraft:spider",
-              "count": 4,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
               "weight": 100
             },
             {
+              "type": "minecraft:bogged",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 70
+            },
+            {
               "type": "minecraft:zombie",
-              "count": 4,
-              "weight": 95
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 60
+            },
+            {
+              "type": "minecraft:skeleton",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 50
+            },
+            {
+              "type": "minecraft:creeper",
+              "count": 1,
+              "weight": 40
             },
             {
               "type": "minecraft:zombie_villager",
               "count": 1,
               "weight": 5
-            },
-            {
-              "type": "minecraft:skeleton",
-              "count": 4,
-              "weight": 100
-            },
-            {
-              "type": "minecraft:creeper",
-              "count": 4,
-              "weight": 100
             },
             {
               "type": "minecraft:slime",
@@ -178,15 +199,15 @@
               "type": "minecraft:enderman",
               "count": {
                 "type": "minecraft:uniform",
-                "max_inclusive": 4,
-                "min_inclusive": 1
+                "min_inclusive": 1,
+                "max_inclusive": 2
               },
-              "weight": 10
+              "weight": 20
             },
             {
               "type": "minecraft:witch",
               "count": 1,
-              "weight": 5
+              "weight": 15
             }
           ],
           "underground_water_creature": [
