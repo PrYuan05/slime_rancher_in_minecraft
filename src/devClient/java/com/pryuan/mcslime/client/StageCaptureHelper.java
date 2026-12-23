@@ -74,6 +74,7 @@ public final class StageCaptureHelper {
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -194,6 +195,7 @@ public final class StageCaptureHelper {
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -645,6 +647,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("key_icons".equals(CAPTURE_STAGE)) {
+            KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
