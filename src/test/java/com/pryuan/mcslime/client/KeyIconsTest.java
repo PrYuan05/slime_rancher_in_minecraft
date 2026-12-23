@@ -136,6 +136,25 @@ class KeyIconsTest {
         }
     }
 
+    /** "Empty hand" is not split when its whole hint fits on the next line. */
+    @Test
+    void aHintThatStartsWithWordsGoesToTheNextLineWhole() throws Exception {
+        for (var e : MESSAGES.entrySet()) for (String language : new String[]{"zh_tw", "en_us"}) {
+            List<Piece> all = pieces(text(language, "message.mcslime." + e.getKey()), e.getValue(), 28);
+            int max = MessagePopupLayout.textWidth(480);
+            List<Line> lines = KeyTextLayout.wrap(all, max);
+            for (int from = 0; from < all.size(); from++) {
+                int to = from;
+                while (to < all.size() && all.get(to).kind() != Kind.GAP) to++;
+                List<Line> alone = to == from ? List.of() : KeyTextLayout.wrap(all.subList(from, to), max);
+                int first = from, end = to;
+                long on = lines.stream().filter(l -> l.pieces().stream().anyMatch(p -> p.piece() >= first && p.piece() < end)).count();
+                if (alone.size() == 1) assertEquals(1, on, language + " " + e.getKey() + ": the hint at " + from + " is on " + on + " lines");
+                from = to;
+            }
+        }
+    }
+
     private static void check(List<Piece> all, List<Line> lines, int max, String what) {
         boolean[] dropped = KeyTextLayout.dropped(all);
         List<Integer> seen = new ArrayList<>();

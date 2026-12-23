@@ -5,12 +5,14 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
+import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
@@ -19,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -120,6 +123,7 @@ final class KeyIconsStage {
         if (t == 40) {
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.guiScale().set(4);
+            mc.getTutorial().setStep(TutorialSteps.NONE);   // its card covers the message
         }
         if (t < START) return;
         int i = (t - START) / STEP, local = (t - START) % STEP;
@@ -159,12 +163,15 @@ final class KeyIconsStage {
 
     private static void equip(IntegratedServer server, boolean on) {
         ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+        p.getInventory().clearContent();
+        if (on) p.getInventory().setItem(20, new ItemStack(McSlimeItems.VACPACK.get()));
         if (p.getData(McSlimeAttachments.VACPACK_DATA).isEquipped() != on) VacpackItem.toggleEquip(p);
     }
 
     /** What an empty hand on the block does. */
     private static void use(IntegratedServer server, String block) {
         onServer(server, () -> {
+            equip(server, false);   // its message is replaced by the block's
             ServerLevel level = server.overworld();
             BlockPos at = FLOOR.offset(3, 1, -3);
             level.setBlockAndUpdate(at, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("mcslime", block)).defaultBlockState());

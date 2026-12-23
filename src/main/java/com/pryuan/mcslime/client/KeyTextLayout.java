@@ -46,7 +46,7 @@ final class KeyTextLayout {
         return i;
     }
 
-    /** A hint (its keys and what they do) goes to the next line whole if it fits there; its keys always stay with the next word. */
+    /** A hint (between two wide spaces, or its keys and what they do) goes to the next line whole if it fits there; its keys always stay with the next word. */
     static List<Line> wrap(List<Piece> all, int maxWidth) {
         boolean[] drop = dropped(all);
         int[] at = java.util.stream.IntStream.range(0, all.size()).filter(i -> !drop[i]).toArray();
@@ -58,15 +58,19 @@ final class KeyTextLayout {
         List<Line> lines = new ArrayList<>();
         List<Placed> line = new ArrayList<>();
         int x = 0;
+        boolean hintStarts = true;
         for (int a = 0; a < atoms.size(); a++) {
             int from = atoms.get(a)[0], to = atoms.get(a)[1];
             Kind first = all.get(at[from]).kind;
             if (first == Kind.SPACE || first == Kind.GAP) {
                 if (x > 0) x += all.get(at[from]).width;
+                hintStarts |= first == Kind.GAP;
                 continue;
             }
             int width = width(all, at, from, to);
-            int needed = first == Kind.ICON ? hintWidth(all, at, atoms, a) : width;
+            int needed = hintStarts ? wholeHintWidth(all, at, atoms, a) : maxWidth + 1;
+            if (needed > maxWidth) needed = first == Kind.ICON ? hintWidth(all, at, atoms, a) : width;
+            hintStarts = false;
             if (x > 0 && (x + needed > maxWidth && needed <= maxWidth || x + width > maxWidth)) {
                 lines.add(line(line, all));
                 line = new ArrayList<>();
@@ -107,6 +111,17 @@ final class KeyTextLayout {
         int w = 0;
         for (int i = from; i < to; i++) w += all.get(at[i]).width;
         return w;
+    }
+
+    /** From here to the wide space. */
+    private static int wholeHintWidth(List<Piece> all, int[] at, List<int[]> atoms, int a) {
+        int end = atoms.get(a)[1];
+        for (int b = a; b < atoms.size(); b++) {
+            Kind first = all.get(at[atoms.get(b)[0]]).kind;
+            if (first == Kind.GAP) break;
+            if (first != Kind.SPACE) end = atoms.get(b)[1];
+        }
+        return width(all, at, atoms.get(a)[0], end);
     }
 
     /** From these keys to the wide space, the next mark or the next keys. */
