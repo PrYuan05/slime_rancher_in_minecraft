@@ -3,7 +3,7 @@ the converter made. The user's rule: what is round is built of turned elements, 
 
 Two kinds, sizes from SR2's meshes (in px, 1/16 block):
 - the ring gates standing on the deck (ruinDoorFrame01/02/03): a ring of voussoirs, 8 to a quarter as in SR2's mesh, over
-  the feet, whose inner corners are hollowed out by a quarter circle (radius 24);
+  the feet, whose inner corners are hollowed out by a quarter circle;
 - the arches under the deck (labyArchwayPillar01): a quarter circle from each side of a pillar up to the beam.
 A quarter circle is a band of voussoirs along the curve, 1 or 2 px proud of the wall (neighbours differ, so no two faces
 share a plane), and behind it the cells the curve cuts are filled with flush strips that end inside the band.
@@ -12,75 +12,49 @@ One block, labyrinth_bridge_arch: `part` picks the elements a cell draws (0: non
 full cube to walk against, like the blocks it stands in for; only cells left empty under the deck become air. Elements
 have whole-pixel sizes and are put in place by the turn's origin. The light is painted in (round_pillar_model.py says why).
 
-Run: python scripts/sr2/bridge_arch_model.py <folder> [--dry]
-     <folder>: the converter's lower_bridge.nbt and main_bridge.nbt, and in noarch/ the same run with the arches left out
-     (--without=...|labyArchwayPillar|ruinDoorFrame; .nbt and _parts.json): only cells that are the arches' own are changed
-     writes the texture, models, blockstate and both structures, then check_hairlines.py lower_bridge_arches ...
+The bridges are at 70% of SR2, like the towers. sky_bridges_70.py lays the stone (the gates' feet too) and calls build().
 """
 import json
 import math
 import os
-import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import check_building as cb          # noqa: E402
-import sr2_building as sb            # noqa: E402
-
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources')
 ROOT = os.path.join(RES, 'assets', 'mcslime')
-BLD = os.path.join(RES, 'data', 'mcslime', 'structure', 'sr2_bld')
 NAME = 'labyrinth_bridge_arch'
 TEX = 'mcslime:block/' + NAME
 SIDE = 64                            # px of the texture: a face may be up to this long at 16 texels a block
 LEVELS = (50, 60, 70, 80, 90)
 PLAIN = [8.05, 8.05, 8.2, 8.2]       # inside one texel
 OPEN = {'mcslime:labyrinth_sky_smooth', 'mcslime:labyrinth_sky_paving', 'mcslime:labyrinth_cream_brick'}     # what an arch may stand in for
-ORIGIN = {'lower_bridge': (19, 65, 0), 'main_bridge': (73, 59, 17)}
+ORIGIN = {'lower_bridge': (19, 76, 6), 'main_bridge': (52, 72, 19)}
 
-# ring gates. along: the axis the arch runs along; deep: its three cells across; ring: (centre along, centre y, r in, r out, from, to
-# degrees from + along towards up) per part; depth: px across, from and to, of the two alternating voussoirs, from the first cell's
-# edge; row: from this level up the ring replaces what stands there; coves: (centre along, centre y, side of the foot, foot's inner edge)
+# ring gates, at 70%. along: the axis the arch runs along; deep: its two cells across; ring: (centre along, centre y, r in, r out, from,
+# to degrees from + along towards up) per part; depth: px across, from and to, of the two alternating voussoirs, from the first cell's
+# edge; row: from this level up the ring stands on its feet; coves: (centre along, centre y, side of the foot, foot's inner edge)
 GATES = [
-    dict(b='lower_bridge', along='z', deep=(43, 45), row=104, depth=((3, 45), (4, 44)),
-         ring=[(8.42, 104.32, 74, 108, 90, 185), (8.42, 104.32, 70, 104, -5, 90)], coves=[(6.0, 104.0, -1, 6), (10.5, 102.5, 1, 10)]),
-    dict(b='lower_bridge', along='z', deep=(61, 63), row=104, depth=((3, 43), (4, 42)),
-         ring=[(8.54, 103.92, 68, 104, 90, 185), (8.54, 103.92, 62, 96, -5, 90)], coves=[(6.25, 104.0, -1, 6), (10.5, 102.5, 1, 10)]),
-    dict(b='lower_bridge', along='z', deep=(25, 27), row=104, depth=((6, 42), (7, 41)),
-         ring=[(9.37, 103.96, 66, 98, -5, 67.5)], coves=[(11.5, 104.0, 1, 11)]),
-    dict(b='main_bridge', along='x', deep=(34, 36), row=120, depth=((8, 44), (9, 43)),
-         ring=[(91.06, 120.76, 66, 100, 90, 185), (90.96, 119.76, 64, 95, -5, 67.5)], coves=[(88.5, 119.0, -1, 89), (93.0, 120.0, 1, 93)]),
-    dict(b='main_bridge', along='x', deep=(79, 81), row=120, depth=((13, 43), (14, 42)),
-         ring=[(89.93, 120.2, 62, 92, 90, 185), (89.93, 120.2, 66, 100, -5, 90)], coves=[(87.75, 118.5, -1, 88), (92.0, 120.0, 1, 92)]),
+    dict(b='lower_bridge', along='z', deep=(30, 31), row=103, depth=((1, 31), (2, 30)),
+         ring=[(11.9, 103.0, 52, 76, 90, 185), (11.9, 103.0, 49, 73, -5, 90)], coves=[(10, 103, -1, 10), (14, 103, 1, 14)]),
+    dict(b='lower_bridge', along='z', deep=(43, 44), row=103, depth=((1, 31), (2, 30)),
+         ring=[(11.98, 102.75, 48, 73, 90, 185), (11.98, 102.75, 43, 67, -5, 90)], coves=[(10, 103, -1, 10), (14, 103, 1, 14)]),
+    dict(b='lower_bridge', along='z', deep=(20, 21), row=103, depth=((2, 30), (3, 29)),
+         ring=[(12.56, 102.77, 46, 69, -5, 67.5)], coves=[(14, 103, 1, 14)]),
+    dict(b='main_bridge', along='x', deep=(30, 31), row=114, depth=((3, 29), (4, 28)),
+         ring=[(63.74, 114.53, 46, 70, 90, 185), (63.67, 113.83, 45, 67, -5, 67.5)], coves=[(62, 114, -1, 62), (66, 114, 1, 66)]),
+    dict(b='main_bridge', along='x', deep=(62, 63), row=114, depth=((5, 27), (6, 26)),
+         ring=[(62.95, 114.14, 43, 64, 90, 185), (62.95, 114.14, 46, 70, -5, 90)], coves=[(61, 114, -1, 61), (65, 114, 1, 65)]),
 ]
+COVE = dict(r=17, band=4)
 # arches under the deck, one line per opening (in SR2 every pillar carries half of the arch on each side of it): cells across, centre
 # along, springing y, radius px, first and last cell along that is part of it, level of what lies on it. The radius is half the opening
-# between our whole-block pillars (SR2: 5.96 and 6.66 blocks), the crown is SR2's.
-UNDER = [('lower_bridge', 'x', deep, u, 90.5, 88, a0, a1, 96) for deep in ((3, 5), (11, 13))
-         for u, a0, a1 in ((35.5, 30, 40), (49.5, 44, 54), (63.5, 58, 68), (77.5, 72, 77))] + [
-    ('lower_bridge', 'x', (3, 4), 21.5, 90.5, 88, 26, 26, 96),     # its third row is Tower C's own stone
-    ('main_bridge', 'z', (86, 88), 18.5, 105.0, 104, 18, 24, 112), ('main_bridge', 'z', (86, 88), 34.5, 105.0, 104, 28, 40, 112),
-    ('main_bridge', 'z', (86, 88), 50.5, 105.0, 104, 44, 50, 108),
-    ('main_bridge', 'z', (93, 95), 18.5, 105.0, 104, 18, 24, 112), ('main_bridge', 'z', (93, 95), 34.0, 105.5, 96, 28, 39, 112),
-    ('main_bridge', 'z', (93, 95), 49.5, 105.0, 104, 43, 49, 108),
-    ('main_bridge', 'z', (85, 87), 70.5, 105.0, 104, 70, 76, 109), ('main_bridge', 'z', (85, 87), 86.0, 105.5, 96, 80, 91, 112),
-    ('main_bridge', 'z', (92, 94), 69.5, 105.0, 104, 69, 75, 108), ('main_bridge', 'z', (92, 94), 86.0, 105.5, 96, 80, 91, 112)]
+# between our whole-block pillars (SR2: 4.17 and 4.66 blocks), the crown is SR2's.
+UNDER = [('lower_bridge', 'x', deep, u, 93.0, 64, a0, a1, 97) for deep in ((8, 9), (14, 15)) for u, a0, a1 in ((25, 21, 28), (35, 31, 38), (45, 41, 48), (55, 51, 54))] \
+    + [('main_bridge', 'z', deep, u, y, r, a0, a1, top) for deep in ((60, 61), (65, 66))
+       for u, y, r, a0, a1, top in ((19, 102.5, 80, 19, 23, 108), (30.5, 103.0, 72, 26, 34, 108), (41.5, 103.0, 72, 37, 41, 107),
+                                    (55.5, 103.0, 72, 55, 59, 107), (66.5, 103.0, 72, 62, 70, 108))]
 STEP = 11.25                         # degrees a voussoir, SR2's own
 RIM = 1                              # px of a voussoir's inner and outer edge drawn apart, for the light of its ends
-
-
-def load(path):
-    root = cb.read_nbt(path)
-    pal = [p['Name'] + ('[' + ','.join(f'{k}={v}' for k, v in (p.get('Properties') or {}).items()) + ']' if p.get('Properties') else '') for p in root['palette']]
-    b = root['blocks']
-    if isinstance(b, tuple):
-        rec = [(tuple(p), pal[s]) for p, s in zip(b[0].tolist(), b[1].tolist())]
-    else:
-        assert not any('nbt' in q for q in b), 'block entities with data'
-        rec = [(tuple(q['pos']), pal[q['state']]) for q in b]
-    assert not any(NAME in s for _, s in rec), path + ' has the arches already'
-    return root['size'], dict(rec)
 
 
 class Arch:
@@ -208,7 +182,7 @@ class Arch:
         self.curve(u * 16, y * 16, r, r + band, lo, hi, ((-1, self.n * 16 + 1), (-2, self.n * 16 + 2)), True, True)
         return filled
 
-    def cove(self, u, y, side, edge, r=24, band=6, strip=2):
+    def cove(self, u, y, side, edge, r=COVE['r'], band=COVE['band'], strip=1):
         """The hollow in a foot's inner corner: a quarter circle round (u, y) blocks, the foot on `side` of it, up to the foot's
         old edge."""
         a0, a1 = sorted((u + side * (r + band) / 16, edge))
@@ -273,7 +247,7 @@ def in_the_way(g):
                 on |= (np.hypot(x - u * 16, z - y * 16) <= r1) & (d >= max(lo, 0)) & (d <= min(hi, 180)) & (z >= y * 16)
             for u, y, side, edge in g['coves']:
                 s = (x - u * 16) * side
-                on |= (z <= y * 16 + 4) & (z >= y * 16 - 24) & (s <= np.sqrt(np.clip(24 ** 2 - np.minimum(z - y * 16, 0) ** 2, 0, None))) & (s >= min(0, (edge - u) * side * 16))
+                on |= (z <= y * 16 + 4) & (z >= y * 16 - COVE['r']) & (s <= np.sqrt(np.clip(COVE['r'] ** 2 - np.minimum(z - y * 16, 0) ** 2, 0, None))) & (s >= min(0, (edge - u) * side * 16))
             if on.mean() > 0.1:
                 out.add((a, q))
     return out
@@ -302,17 +276,13 @@ def gate(blocks, own, g):
     for a in range(math.floor(min(r[0] - r[3] / 16 for r in rings) - 1), math.ceil(max(r[0] + r[3] / 16 for r in rings) + 1)):
         for q in range(g['row'], math.ceil(max(r[1] + r[3] / 16 for r in rings) + 1)):
             x, z = np.meshgrid(np.arange(16) + 0.5 + a * 16, np.arange(16) + 0.5 + q * 16)
-            on, near = np.zeros((16, 16), bool), False
+            on = np.zeros((16, 16), bool)
             for u, y, r0, r1, lo, hi, *_ in rings:
                 r, d = np.hypot(x - u * 16, z - y * 16), (np.degrees(np.arctan2(z - y * 16, x - u * 16)) + 90) % 360 - 90
                 on |= (r >= r0) & (r <= r1) & (d >= lo) & (d <= hi)
-                near |= r0 - 26 < r.mean() < r1 + 26 and q + 0.5 > y
             for k in range(arch.n):
-                if arch.ours(a, q, k) and (a, q, k) not in arch.cells:
-                    if on.mean() > 0.1:
-                        arch.take(a, q, k)
-                    elif near:                          # a step of the old arch that the ring does not reach
-                        blocks.pop(arch.pos(a, q, k))
+                if on.mean() > 0.1 and (a, q, k) not in arch.cells and (arch.ours(a, q, k) or arch.at(a, q, k) == 'minecraft:air'):
+                    arch.take(a, q, k)
     for u, y, r0, r1, lo, hi, *real in rings:
         arch.curve(u * 16, y * 16, r0, r1, lo, hi, g['depth'], False, False, first=first, real=real)
         first += round((hi - lo) / STEP)
@@ -359,56 +329,34 @@ def texture():
         im.point(lambda q: round(q * v / 100)).save(f'{out}_shade{v}.png')
 
 
-def own_cells(src, b, blocks):
-    """The cells (structure frame) that are there only because of the arches: not in the converter's run without them."""
-    o = json.load(open(os.path.join(src, 'noarch', b + '_parts.json'), encoding='utf-8'))['origin']
-    _, P, *_ = cb.load(os.path.join(src, 'noarch', b + '.nbt'))
-    rest = {tuple(p) for p in (P + np.array(o) - np.array(ORIGIN[b])).tolist()}
-    return {p for p in blocks if p not in rest}
-
-
-def build(src):
-    """{bridge: (size, blocks, emptied, added)} and {elements: part number}."""
-    parts, out = {json.dumps([]): 0}, {}
-    for b in ORIGIN:
-        size, blocks = load(os.path.join(src, b + '.nbt'))
-        own, before, filled = own_cells(src, b, blocks), dict(blocks), 0
-        arches = [gate(blocks, own, g) for g in GATES if g['b'] == b]
+def build(bridges):
+    """Puts the arches into {bridge: its cells, structure frame} and writes the block's models. Returns the number of parts."""
+    parts = {json.dumps([]): 0}
+    for b, blocks in bridges.items():
+        before, filled = dict(blocks), 0
+        arches = [gate(blocks, set(blocks), g) for g in GATES if g['b'] == b]
         for g in UNDER:
             if g[0] == b:
-                arches.append(Arch(blocks, own, *g[:3]))
+                arches.append(Arch(blocks, set(), *g[:3]))
                 filled += arches[-1].vault(*g[3:])
         for arch in arches:
             for (a, y, k), els in arch.cells.items():
                 n = parts.setdefault(json.dumps(els), len(parts))
                 assert NAME not in blocks.get(arch.pos(a, y, k), ''), ('two arches in one cell', b, a, y, k)
                 blocks[arch.pos(a, y, k)] = f'mcslime:{NAME}[axis={arch.along},part={n}]'
-        gone = [p for p in before if p not in blocks]
-        new = [p for p in blocks if p not in before]
-        print(b, len(before), 'blocks,', sum(NAME in s for s in blocks.values()), 'arch cells,', len(gone), 'emptied,', len(new), 'added,', filled, 'of them plain stone')
-        out[b] = size, blocks, gone, new
-    return out, parts
+        print(b, len(before), 'blocks,', sum(NAME in s for s in blocks.values()), 'arch cells,', sum(p not in blocks for p in before), 'emptied,', filled, 'plain stone added over the arches')
+    return parts
 
 
-def main():
-    out, parts = build(sys.argv[1])
-    print(len(parts), 'parts')
-    if '--dry' not in sys.argv:
-        texture()
-        for f in os.listdir(os.path.join(ROOT, 'models', 'block', NAME)) if os.path.isdir(os.path.join(ROOT, 'models', 'block', NAME)) else []:
-            os.remove(os.path.join(ROOT, 'models', 'block', NAME, f))
-        variants = {}
-        for els, n in parts.items():
-            dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, 'textures': {**shades(False), 'particle': TEX}, 'elements': json.loads(els)} if n else {'textures': {'particle': TEX}})
-            variants[f'axis=x,part={n}'] = {'model': f'mcslime:block/{NAME}/p{n}'}
-            if n:
-                dump(f'models/block/{NAME}/p{n}_turned.json', {'parent': f'mcslime:block/{NAME}/p{n}', 'textures': shades(True)})
-            variants[f'axis=z,part={n}'] = {'model': f'mcslime:block/{NAME}/p{n}' + ('_turned' if n else ''), **({'y': 90} if n else {})}
-        dump(f'blockstates/{NAME}.json', {'variants': variants})
-        for b, (size, blocks, *_) in out.items():
-            sb.write_structure(np.zeros(size, np.int64), os.path.join(BLD, b + '.nbt'), extra=blocks)
-    return out
-
-
-if __name__ == '__main__':
-    main()
+def write(parts):
+    texture()
+    for f in os.listdir(os.path.join(ROOT, 'models', 'block', NAME)) if os.path.isdir(os.path.join(ROOT, 'models', 'block', NAME)) else []:
+        os.remove(os.path.join(ROOT, 'models', 'block', NAME, f))
+    variants = {}
+    for els, n in parts.items():
+        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, 'textures': {**shades(False), 'particle': TEX}, 'elements': json.loads(els)} if n else {'textures': {'particle': TEX}})
+        variants[f'axis=x,part={n}'] = {'model': f'mcslime:block/{NAME}/p{n}'}
+        if n:
+            dump(f'models/block/{NAME}/p{n}_turned.json', {'parent': f'mcslime:block/{NAME}/p{n}', 'textures': shades(True)})
+        variants[f'axis=z,part={n}'] = {'model': f'mcslime:block/{NAME}/p{n}' + ('_turned' if n else ''), **({'y': 90} if n else {})}
+    dump(f'blockstates/{NAME}.json', {'variants': variants})
