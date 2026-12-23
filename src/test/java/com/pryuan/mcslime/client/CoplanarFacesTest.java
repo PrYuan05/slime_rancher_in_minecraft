@@ -75,6 +75,8 @@ public class CoplanarFacesTest {
             "item/labyrinth_sky_wide_round_corner", "item/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_arch_lamp", "item/labyrinth_niche_lamp",
             "item/labyrinth_wall_lamp", "item/labyrinth_staff_lamp", "item/labyrinth_hanging_lamp", "item/labyrinth_ring_lamp", "item/labyrinth_ceiling_lamp",
             "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
+            // textures/models 2026-12-23: the round arch 3 blocks in radius
+            "block/labyrinth_pale_wide_arch_corner", "item/labyrinth_pale_wide_arch_corner",
             // textures/models 2026-12-23: the sky buildings' ivy, plants, boulders and copper pendants
             "block/labyrinth_ivy", "block/labyrinth_crimson_ivy", "block/labyrinth_blue_ivy", "block/labyrinth_broad_grass",
             "block/labyrinth_crimson_broad_grass", "block/labyrinth_rosette_flower", "block/labyrinth_bud_grass", "block/labyrinth_plume_grass",
@@ -83,7 +85,9 @@ public class CoplanarFacesTest {
             "item/labyrinth_crimson_ivy", "item/labyrinth_blue_ivy", "item/labyrinth_broad_grass", "item/labyrinth_crimson_broad_grass",
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
-            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_"
+            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // textures/models 2026-12-23: unstable food and plorts
+            "item/unstable_"
             // next area: one string per line here
     );
 
