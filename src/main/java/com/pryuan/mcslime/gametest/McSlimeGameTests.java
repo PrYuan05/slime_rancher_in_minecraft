@@ -1265,6 +1265,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
+        register(event, env, emptyStructure, "magma_cube_needs_the_dark", FN_MAGMA_CUBE_NEEDS_THE_DARK.key());
     }
 
     /**
@@ -3659,4 +3660,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MAGMA_CUBE_NEEDS_THE_DARK =
+            TEST_FUNCTIONS.register("magma_cube_needs_the_dark", () -> OverworldMonsterGameTests::magmaCubeNeedsTheDark);
 }
