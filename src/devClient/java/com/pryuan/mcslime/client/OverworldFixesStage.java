@@ -370,7 +370,6 @@ final class OverworldFixesStage {
         aim("tree_ss_great_under", false, gx + 26, gy + 1, gz + 10, gx, gy + 10, gz);
         tree(lv, "tree_ss_midday", McSlimeBlocks.SS_MIDDAY_TREE.get(), new int[][]{{1389, 1280}}, 26, 11);
         tree(lv, "tree_ss_mangrove", McSlimeBlocks.SS_MANGROVE_TREE.get(), new int[][]{{1240, 1024}}, 22, 9);
-        tree(lv, "tree_ev_palm_top", McSlimeBlocks.EV_PALM_TREE.get(), new int[][]{{-1200, -1095}}, 8, 9);   // the leaves' roots
         tree(lv, "tree_pb_spruce", McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), new int[][]{{150, -1800}}, 15, 6);
         tree(lv, "tree_pb_magma_palm", McSlimeBlocks.MAGMA_PALM_TREE.get(), new int[][]{{0, -1450}}, 14, 5);
         tree(lv, "tree_pb_redwood", McSlimeBlocks.REDWOOD_TREE.get(), new int[][]{{150, -1800}}, 14, 6);
@@ -408,6 +407,26 @@ final class OverworldFixesStage {
         McSlimeMod.LOGGER.info("[OWF] {} -> {}", name, best == null ? "none" : best.toShortString());
         if (best != null) aim(name, false, best.getX() + 0.5 + Math.cos(bestAngle) * dist, best.getY() + mid - 1 - 1.62, best.getZ() + 0.5 + Math.sin(bestAngle) * dist,
                 best.getX() + 0.5, best.getY() + mid, best.getZ() + 0.5);
+        if (best != null) close(lv, name, wood, best, bestAngle);
+    }
+
+    /** The same tree's bark from near, three of its log blocks stacked beside it; and a palm as in the user's picture and where its leaves grow. */
+    private static void close(ServerLevel lv, String name, net.minecraft.world.level.block.Block wood, BlockPos p, double a) {
+        double x = p.getX() + 0.5, z = p.getZ() + 0.5;
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(wood).getPath();
+        var log = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(id.startsWith("ss_") ? "ss_mangrove_wood" : id.replace("_tree", "_log")));
+        BlockPos side = BlockPos.containing(x + Math.cos(a + 1.0) * 2.4, p.getY(), z + Math.sin(a + 1.0) * 2.4);
+        for (int i = 0; i < 4; i++) lv.setBlock(side.above(i), log.defaultBlockState(), 2);
+        aim(name + "_bark", false, x + Math.cos(a) * 5, p.getY() + 3.2 - 1.62, z + Math.sin(a) * 5, x + Math.cos(a + 1.0), p.getY() + 2.2, z + Math.sin(a + 1.0));
+        if (!id.endsWith("palm_tree")) return;
+        aim(name + "_like_picture", false, x + Math.cos(a) * 17, p.getY() + 3 - 1.62, z + Math.sin(a) * 17, x, p.getY() + 5.5, z);
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-7, 1, -7), p.offset(7, 16, 7))) {
+            var st = lv.getBlockState(q);
+            if (!(st.getBlock() instanceof com.pryuan.mcslime.block.OutdoorTreeBlock t) || !t.holdsLeaves(st)) continue;
+            aim(name + "_roots_below", false, q.getX() + 0.5 + Math.cos(a) * 3, q.getY() - 2.5 - 1.62, q.getZ() + 0.5 + Math.sin(a) * 3, q.getX() + 0.5, q.getY() + 0.8, q.getZ() + 0.5);
+            aim(name + "_roots_above", false, q.getX() + 0.5 + Math.cos(a) * 3, q.getY() + 4.5 - 1.62, q.getZ() + 0.5 + Math.sin(a) * 3, q.getX() + 0.5, q.getY() + 0.8, q.getZ() + 0.5);
+            return;
+        }
     }
 
     /** The Strand's round beam door in its hall, shut, then open (StrandGate's cells, as ss_reshape's beam_hall). */
