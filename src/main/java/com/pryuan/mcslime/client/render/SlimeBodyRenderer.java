@@ -819,7 +819,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
                         SlimeFace.hasCatEars(facePal) || saberLargo
-                                || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
+                                || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))),
+                        state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);   // 獵手和獵手 Largo 野化時用獵手自己的臉
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(state, distSq, scale));

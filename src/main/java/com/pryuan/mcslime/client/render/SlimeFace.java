@@ -37,24 +37,43 @@ public final class SlimeFace {
     // 嘴內上緣 DEEP_K 的高度由更暗漸到嘴內色（上唇的陰影），下緣中間微亮（看不太出來的舌頭）
     static final float WALL_K = 0.24f, DEEP_K = 0.45f;
 
-    // 野化（art_spec_v6 §2.6.1 的 feral／shade）：小圓點連續變成怒眉眼瞼斜切的發光半月眼
-    static final float FERAL_RX = 1.6f, FERAL_RY = 1.35f;     // 發光眼橢圓 = eyeR × 這兩個
-    static final float LID_K = 0.9f;                          // 眼瞼斜率：往外眼角每模型像素升 0.9（「\ /」怒眉）
-    static final float LID_D = 0.0f;                          // 完全野化時眼瞼在眼睛中心上方多少（× ry）
-    static final float RIM = 0.06f;                           // 沿眼瞼留下的暗框寬（光環比眼瞼再低這麼多）
-    static final float FOCUS_IN = 0.3f, FOCUS_DOWN = 0.22f;   // 光環中心：往內眼角 0.3 rx、眼瞼下 0.22 ry
-    static final float[] RING_S = {0.88f, 0.7f, 0.6f, 0.38f, 0.26f};   // 光環（外 → 內）對光環中心的縮放
-    static final int[] RING_C = {Palette.PALE, Palette.RING, Palette.CORE, Palette.RING2, Palette.CORE};
-    static final int SEG_RING = 10;
-    static final float SMOKE_RX = 1.1f, SMOKE_RY = 0.85f, SMOKE_DX = 0.35f, SMOKE_DY = 0.18f;
-    static final float WISP = 0.8f, WISP_W = 0.2f, WISP_ANG = (float) (2 * Math.PI * 5 / 28);
-    static final float SMOKE_A = 0.95f, SMOKE_EDGE_A = 0.5f, SMOKE_FEATHER = 0.3f;
-    static final int SEG_SMOKE = 28;
-    static final float LASH_W = 0.06f;
-    static final float[][][] LASHES = {
-        {{0.9f, -0.4f}, {0.35f, -0.1f}, {0.6f, -0.02f}},
-        {{-1.0f, Float.NaN}, {-0.25f, -0.05f}, {-0.45f, -0.02f}}};
-    static final float SHADE_X = 0, SHADE_Y = -1.3f, SHADE_RX = 5.6f, SHADE_RY = 5.0f, SHADE_A = 0.62f;
+    // 野化：形狀照 SR2 的臉部貼圖 face_default_feral／face_hunter_feral 量出來（R＝暗框、G＝光圈、B＝眼睛、A＝嘴）。
+    // 座標以眼睛中心為原點、x 往外眼角為正，單位＝模型像素（兩眼距離 6）；小圓點連續變成斜切的發光眼
+    static final float FERAL_RX = 1.24f, FERAL_RY = 1.42f;    // 發光眼橢圓 = eyeR × 這兩個
+    static final float LID_K = 0.9f, FERAL_LID_K = 0.80f;     // 眼瞼斜率（生氣、野化）：往外眼角每模型像素升多少（「\\ /」怒眉）
+    static final float LID_D = 0.36f;                         // 完全野化時眼瞼在眼睛中心上方多少（× ry）
+    static final float RIM = 0.03f;                           // 沿眼瞼留下的暗框寬
+    static final float[] RING_S = {1.0f, 0.76f, 0.44f, 0.16f};   // 同心圓（外 → 內）：白、紅、白、紅心
+    static final int[] RING_C = {Palette.PALE, Palette.RING, Palette.CORE, Palette.RING2};
+    static final int SEG_RING = 12;
+    static final float RING_FEATHER = 0.045f, DARK_FEATHER = 0.13f, FERAL_YK = 1.12f;
+    /** 眼睛四周的暗框（上緣由內往外、下緣由外往內）。 */
+    static final float[][] FERAL_DARK = {
+        {-1.0f, -0.30f}, {-0.65f, -0.19f}, {-0.49f, -0.08f}, {-0.32f, 0.03f}, {-0.16f, 0.14f}, {0, 0.30f}, {0.16f, 0.46f},
+        {0.32f, 0.53f}, {0.49f, 0.58f}, {0.65f, 0.57f}, {0.81f, 0.46f}, {0.92f, 0.20f}, {0.92f, -0.10f}, {0.81f, -0.41f},
+        {0.65f, -0.60f}, {0.49f, -0.72f}, {0.32f, -0.78f}, {0.16f, -0.73f}, {0, -0.68f}, {-0.16f, -0.64f}, {-0.32f, -0.60f},
+        {-0.49f, -0.57f}, {-0.65f, -0.50f}, {-1.0f, -0.42f}};
+    static final float[][] HUNTER_DARK = {
+        {-1.25f, -0.52f}, {-1.06f, -0.29f}, {-0.79f, -0.11f}, {-0.52f, 0.11f}, {-0.25f, 0.25f}, {0.02f, 0.34f}, {0.29f, 0.45f},
+        {0.56f, 0.58f}, {0.83f, 0.55f}, {1.0f, 0.38f}, {1.10f, 0.15f}, {1.08f, -0.15f}, {0.94f, -0.34f}, {0.70f, -0.47f},
+        {0.43f, -0.60f}, {0.16f, -0.70f}, {-0.20f, -0.78f}, {-0.52f, -0.80f}, {-0.79f, -0.76f}, {-1.06f, -0.70f}};
+    /** 睫毛（二次貝茲：起點、控制點、終點）：外側一條往外下方再翹起，內側一條往上捲。 */
+    static final float[][][] FERAL_LASH = {
+        {{0.40f, -0.66f}, {1.05f, -1.45f}, {1.72f, -0.98f}},
+        {{-0.80f, -0.36f}, {-1.28f, -0.36f}, {-1.14f, 0.36f}}};
+    static final float[][][] HUNTER_LASH = {
+        {{0.45f, -0.55f}, {0.75f, -0.85f}, {1.15f, -0.80f}},
+        {{-0.05f, -0.70f}, {-0.25f, -1.05f}, {-0.62f, -1.00f}}};
+    /** 獵手的杏仁眼：x、上緣、下緣（內眼角 → 外眼角）。 */
+    static final float[][] HUNTER_EYE = {
+        {-0.98f, -0.46f, -0.50f}, {-0.90f, -0.30f, -0.61f}, {-0.65f, -0.12f, -0.65f}, {-0.38f, 0.02f, -0.66f}, {-0.11f, 0.15f, -0.65f},
+        {0.16f, 0.28f, -0.60f}, {0.43f, 0.39f, -0.47f}, {0.62f, 0.46f, -0.32f}, {0.76f, 0.44f, -0.14f}, {0.84f, 0.26f, 0.10f}};
+    static final float SLIT_W = 0.40f, SLIT_IN = 0.16f, SLIT_IN_H = 0.44f;   // 獵手：直立白環的外半寬、裡面紅瞳的半寬和半高
+    /** 獵手的嘴：x、上緣、下緣（右半邊，左半邊對稱；單位＝嘴寬 1.9 時的模型像素）。 */
+    static final float[][] HUNTER_SNARL = {
+        {0, 0.62f, 0.02f}, {0.20f, 0.44f, 0.01f}, {0.42f, 0.27f, -0.02f}, {0.70f, 0.10f, -0.08f}, {0.80f, -0.02f, -0.11f}, {0.95f, 0.02f, -0.17f},
+        {1.12f, 0.04f, -0.24f}, {1.24f, 0.03f, -0.50f}, {1.36f, 0, -0.26f}, {1.50f, -0.08f, -0.36f}, {1.62f, -0.24f, -0.42f}};
+    static final float SHADE_DY = 0.3f, SHADE_RX = 4.5f, SHADE_RY = 2.5f, SHADE_A = 0.66f;   // 兩眼之間的暗影（中心在眼睛高度上面一點）
     static final int SHADE_RINGS = 6, SEG_SHADE = 32;
     static final float WAVE_A = 0.09f;
     static final int BISECT = 30;
@@ -109,7 +128,7 @@ public final class SlimeFace {
         static final int GOLD_BODY     = 0xF0A81A;
         static final int LUCKY_BODY    = 0xCACBCF;
 
-        static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
+        static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF4F7, 0xFFDFE7, 0xE23A5C, 0xD83A58, 0x96101E, 0x1A0610};
 
         public static final Palette PINK = create(
                 PINK_BODY, rgb(0x3A1A12), rgb(0x6E0812), rgb(0x480A26), rgb(0xFF6698), rgb(0xFF8FB8))
@@ -219,12 +238,8 @@ public final class SlimeFace {
 
         public static Palette create(int bodyRgb, float[] ink, float[] mouthIn, float[] mouthRim, float[] tongue, float[] blush) {
             float[][] fc = new float[PINK_FERAL_HEX.length][];
-            double dh = hsv(bodyRgb)[0] - hsv(PINK_BODY)[0];
-            for (int k = 0; k < PINK_FERAL_HEX.length; k++) {
-                if (dh == 0) { fc[k] = rgb(PINK_FERAL_HEX[k]); continue; }
-                double[] h = hsv(PINK_FERAL_HEX[k]);
-                fc[k] = hsvToRgb(h[0] + dh, h[1], h[2]);
-            }
+            // SR2：每一種史萊姆野化都是同一組紅白光圈、深框和暗紅嘴（藍色的野化鮟鱇也是），不隨身體顏色換
+            for (int k = 0; k < PINK_FERAL_HEX.length; k++) fc[k] = rgb(PINK_FERAL_HEX[k]);
             return new Palette(fc, ink, mouthIn, mouthRim, tongue, blush);
         }
 
@@ -350,8 +365,8 @@ public final class SlimeFace {
         SHY      (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.4f, 0,  -0.2f, 0.1f, -0.75f,0.85f,0.6f, 0.0f,  0.8f,1.75f,  0,    0, 0.8f, 0.22f, 0,    0,    0)),
         AGITATED (new FaceParams(0.45f,1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.6f,-0.6f,-0.3f,  0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
         SLEEPING (new FaceParams(0.5f, 0,   -0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.0f, 0.2f, 0.35f, 0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
-        // 野化 = v6 發光半月眼＋煙霧暗框＋細睫毛、對稱生氣倒弧嘴（∧）、臉中下方壓暗
-        FERAL    (new FaceParams(0.5f, 1,    0,    6.0f, 0.9f, 0,    0,   0,    0.0f, -0.75f,1.9f,-0.75f, 0.0f,  0,   1.0f,  0,    0, 0,    0.22f, 1,    0.75f,0.0f));
+        // 野化 = SR2 face_default_feral：斜切的紅白同心圓眼＋暗框＋睫毛、細的倒弧嘴（∧）、兩眼之間壓暗
+        FERAL    (new FaceParams(0.5f, 1,    0,    6.0f, 0.9f, 0,    0,   0,    0.0f, -0.75f,1.9f,-0.75f, 0.0f,  0,   1.0f,  0,    0, 0,    0.18f, 1,    0.75f,0.0f));
 
         public final FaceParams params;
         Expr(FaceParams p) { this.params = p; }
@@ -745,6 +760,12 @@ public final class SlimeFace {
     /** catMouth：嘴畫成 w（閉嘴＝w 線；開心／張嘴＝上緣為 w 的嘴）。 */
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers,
                                       boolean modelMouth, boolean catMouth) {
+        return build(p, pal, lod, saberLayout, hasCatWhiskers, modelMouth, catMouth, pal == Palette.HUNTER);
+    }
+
+    /** hunterFeral：野化時用獵手自己的臉（SR2 face_hunter_feral：紅色杏仁眼、白色直瞳、露牙的貓嘴）；獵手和獵手 Largo 用。 */
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers,
+                                      boolean modelMouth, boolean catMouth, boolean hunterFeral) {
         p = speciesFace(p, pal, saberLayout);
         // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
         // Saber（含帶劍齒的 Largo）：嘴改由吻部模型做（SlimeTraitMeshes.emitSaberMouth），貼花不畫嘴
@@ -760,10 +781,10 @@ public final class SlimeFace {
         Mesh m = new Mesh();
         int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
 
-        // 壓暗：臉中下方一大片柔和的物種色相深暗影（野化）
+        // 壓暗：兩眼之間一片柔和的暗影（野化）
         if (p.shade() > 0.005f)
-            softDisc(m, L_SHADE, P(SHADE_X, SHADE_Y), SHADE_RX, SHADE_RY, pal.get(Palette.SHADE), SHADE_A * clamp(p.shade()),
-                     lod ? 3 : SHADE_RINGS, lod ? 16 : SEG_SHADE);
+            softDisc(m, L_SHADE, P(0, p.eyeY() + SHADE_DY), SHADE_RX, SHADE_RY, pal.get(Palette.SHADE),
+                     SHADE_A * (hunterFeral ? 1.2f : 1f) * clamp(p.shade()), lod ? 3 : SHADE_RINGS, lod ? 16 : SEG_SHADE);
 
         // 腮紅（只有害羞）：水窪史萊姆為 SR2 標誌性的「鼻樑橫向粉紅底＋斜線腮紅 /////」（對照 IMG_4609.png）
         if (p.blush() > 0.01f) {
@@ -929,6 +950,8 @@ public final class SlimeFace {
         final boolean hyperSmirk = p.mouthWave() < HYPER_SMIRK * 0.5f && op <= 0.005f && p.feral() <= 0.05f && !noMouth;
         if (hyperSmirk) {
             smirk(m, cx, cy, p.lineW(), pal.line(), segMouth);
+        } else if (hunterFeral && !hidePuddleClosedSmile && op <= 0.005f && p.feral() > 0.05f) {
+            hunterSnarl(m, cx, cy, w, upper, p.lineW(), rim, smooth01(p.feral()));
         } else if (!hidePuddleClosedSmile && lineA > 0.01f) {
             stroke(m, L_LINE, upper, p.lineW(), rim, lineA);
         }
@@ -937,19 +960,20 @@ public final class SlimeFace {
         if (hasCatWhiskers) {
             float halfGap = p.eyeGap() * 0.5f;
             float wy = (p.eyeY() + cy) * 0.5f - 0.15f + p.lookY() * 0.15f;
-            float wxOff = p.lookX() * 0.25f;
+            float wxOff = p.lookX() * 0.25f, wOut = 0.75f * smooth01(p.feral());   // 野化：往外移，不疊在眼睛的暗框上
+            wy -= 0.45f * smooth01(p.feral());
             float[] whiskerCol = (pal == Palette.HUNTER) ? pal.mouthRim : pal.ink;
             float wLine = p.lineW() * 0.85f;
             int wSeg = lod ? 4 : 7;
             for (int side = -1; side <= 1; side += 2) {
                 // 上根鬍鬚（微向上弧）
-                float[] u0 = P(wxOff + side * (halfGap + 0.55f), wy + 0.24f);
-                float[] u1 = P(wxOff + side * (halfGap + 1.45f), wy + 0.46f);
-                float[] u2 = P(wxOff + side * (halfGap + 2.35f), wy + 0.52f);
+                float[] u0 = P(wxOff + side * (halfGap + 0.55f + wOut), wy + 0.24f);
+                float[] u1 = P(wxOff + side * (halfGap + 1.45f + wOut), wy + 0.46f);
+                float[] u2 = P(wxOff + side * (halfGap + 2.35f + wOut), wy + 0.52f);
                 // 下根鬍鬚（微向下弧）
-                float[] d0 = P(wxOff + side * (halfGap + 0.55f), wy - 0.18f);
-                float[] d1 = P(wxOff + side * (halfGap + 1.45f), wy - 0.28f);
-                float[] d2 = P(wxOff + side * (halfGap + 2.30f), wy - 0.48f);
+                float[] d0 = P(wxOff + side * (halfGap + 0.55f + wOut), wy - 0.18f);
+                float[] d1 = P(wxOff + side * (halfGap + 1.45f + wOut), wy - 0.28f);
+                float[] d2 = P(wxOff + side * (halfGap + 2.30f + wOut), wy - 0.48f);
                 float[][] upPts = new float[wSeg + 1][];
                 float[][] dnPts = new float[wSeg + 1][];
                 for (int i = 0; i <= wSeg; i++) {
@@ -983,19 +1007,14 @@ public final class SlimeFace {
             final int eyeLayer = L_EYE;
             if (glowEyes && eo > 0.05f && !(e.angry > 0.5f && eo > 0.35f))
                 ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
+            final float fk = 0.55f + 0.45f * fe, fs = p.eyeR() / 0.5f;   // 暗框、睫毛從圓點大小長出來
             if (fe > 0.001f) {
-                float ry0 = p.eyeR() * 1.15f;
-                float[] sc = P(e.cx + side * SMOKE_DX * e.rx * fe, e.cy + SMOKE_DY * fe);
-                float Rx = e.rx + (SMOKE_RX - e.rx) * fe, Ry = ry0 + (SMOKE_RY - ry0) * fe;
-                int ns = lod ? 14 : SEG_SMOKE;
-                float[][] pts = new float[ns][];
-                for (int i = 0; i < ns; i++) {
-                    double a = 2 * Math.PI * i / ns;
-                    double d = ((a - WISP_ANG + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-                    double k = 1 + WISP * fe * Math.exp(-Math.abs(d) / WISP_W);
-                    pts[i] = P(sc[0] + side * Rx * Math.cos(a) * k, sc[1] + Ry * Math.sin(a) * k);
-                }
-                blob(m, L_SMOKE, sc, pts, pal.get(Palette.FRAME), SMOKE_A * fe, SMOKE_EDGE_A * fe, SMOKE_FEATHER);
+                float[][] dark = hunterFeral ? HUNTER_DARK : FERAL_DARK;
+                ellipse(m, L_SMOKE, P(e.cx + side * 0.45f * fs * fk, e.cy + 0.10f * fs), 0.66f * fs * fk, 0.70f * fs * fk,
+                        pal.get(Palette.FRAME), 0.55f * fe, lod ? 12 : 20, 0.34f);
+                float[][] pts = new float[dark.length][];
+                for (int i = 0; i < pts.length; i++) pts[i] = feralPt(e, side, dark[i], fs * fk);
+                blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, pal.get(Palette.FRAME), fe, fe, DARK_FEATHER);
             }
             if (e.angry > 0.5f && fe < 0.05f && eo > 0.35f) {   // 生氣：斜的短眉線（SR2 Angry 沒有眼珠）；外側高、內側低
                 float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
@@ -1022,32 +1041,29 @@ public final class SlimeFace {
             }
             }
             if (fe > 0.02f) {
-                float la = 0.8f * clamp(fe / 0.3f);
-                int nl = lod ? 3 : 5;
-                for (float[][] L : LASHES) {
-                    float[] s0 = Float.isNaN(L[0][1]) ? top[0] : P(e.cx + side * L[0][0] * e.rx, e.cy + L[0][1] * e.ry);
-                    float[] q1 = P(s0[0] + side * L[1][0] * fe, s0[1] + L[1][1] * fe);
-                    float[] q2 = P(s0[0] + side * L[2][0] * fe, s0[1] + L[2][1] * fe);
-                    float[][] lp = new float[nl + 1][];
-                    for (int j = 0; j <= nl; j++) lp[j] = bez(s0, q1, q2, (float) j / nl);
-                    stroke(m, L_EYE, lp, LASH_W, pal.get(Palette.FRAME), la);
-                }
+                float la = clamp(fe / 0.3f);
+                final float[][][] lashes = hunterFeral ? HUNTER_LASH : FERAL_LASH;
+                for (float[][] L : lashes)
+                    if (hunterFeral || !hasCatWhiskers || L != lashes[0])   // 有鬍鬚的（虎斑）外側睫毛會和鬍鬚打架，不畫
+                    lash(m, L_EYE, feralPt(e, side, L[0], fs * fk), feralPt(e, side, L[1], fs * fk), feralPt(e, side, L[2], fs * fk),
+                            0.17f * fs, 0.03f, pal.get(Palette.FRAME), la, la * 0.35f, lod ? 4 : 8);
                 float ga = smooth01(e.fr / 0.5f) * clamp((eo - 0.15f) / 0.35f);
-                if (ga > 0) {
-                    float ox = e.cx - side * FOCUS_IN * e.rx;
-                    float oy = e.cy + (LID_D - FOCUS_DOWN) * e.ry - LID_K * FOCUS_IN * e.rx * eo;
-                    int nr = lod ? 5 : SEG_RING;
+                int q0 = m.quads.size();
+                if (ga > 0 && hunterFeral) {
+                    hunterEye(m, e, side, fs * e.fr, eo, pal, ga);
+                } else if (ga > 0) {
+                    int nr = lod ? 6 : SEG_RING;
                     for (int i = 0; i < RING_S.length; i++) {
-                        float sg = RING_S[i] * e.fr;
-                        float rcx = ox + (e.cx - ox) * sg, rcy = oy + (e.cy - oy) * sg, rrx = e.rx * sg, rry = e.ry * sg;
+                        float sg = RING_S[i] * e.fr, rrx = e.rx * sg, rry = e.ry * sg;
                         if (rrx < 1e-3f || rry < 1e-3f) continue;
-                        float[][][] r = lidded(u -> rcx + rrx * u,
-                                               u -> rcy + rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
-                                               u -> rcy - rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
+                        float[][][] r = lidded(u -> e.cx + rrx * u,
+                                               u -> e.cy + rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
+                                               u -> e.cy - rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
                                                x -> e.lid(x) - RIM, e.lidW, side, nr);
-                        fillBetween(m, L_RING0 + i, r[0], r[1], pal.get(RING_C[i]), ga);
+                        fillBetween(m, L_RING0 + i, r[0], r[1], pal.get(RING_C[i]), ga, RING_FEATHER);
                     }
                 }
+                sameWinding(m, q0);
             }
             // Boom 爆炸後（使用者附 SR2 圖「眼睛略有 @ 的樣子」）：glint ≥ 5 當旗標 → 深色眼睛上一條淺色螺旋，不畫亮點
             final boolean spiralEye = p.glint() >= 5f;
@@ -1067,6 +1083,90 @@ public final class SlimeFace {
                 ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);
         }
         return m.quads;
+    }
+
+    /** 野化形狀表上的點（x 往外眼角）→ 臉上的位置。 */
+    static float[] feralPt(Eye e, int side, float[] p, float s) { return P(e.cx + side * p[0] * s, e.cy + p[1] * s * FERAL_YK); }
+
+    /** 由粗到細、由濃到淡的一條睫毛。 */
+    static void lash(Mesh m, int layer, float[] a, float[] b, float[] c, float w0, float w1, float[] col, float a0, float a1, int n) {
+        float[] pl = null, pr = null, ol = null, or = null;
+        float pa = 0;
+        for (int i = 0; i <= n; i++) {
+            float t = i / (float) n, al = a0 + (a1 - a0) * t, h = (w0 + (w1 - w0) * t) / 2;
+            float[] c0 = bez(a, b, c, t), d0 = bez(a, b, c, Math.max(0, t - 0.02f)), d1 = bez(a, b, c, Math.min(1, t + 0.02f));
+            float[] d = norm(d1[0] - d0[0], d1[1] - d0[1]);
+            float f = h + 0.07f;
+            float[] l = P(c0[0] - d[1] * h, c0[1] + d[0] * h), r = P(c0[0] + d[1] * h, c0[1] - d[0] * h);
+            float[] lo = P(c0[0] - d[1] * f, c0[1] + d[0] * f), ro = P(c0[0] + d[1] * f, c0[1] - d[0] * f);
+            if (i > 0) {
+                m.quad(layer, V(pl, col, pa), V(l, col, al), V(r, col, al), V(pr, col, pa));
+                m.quad(layer, V(ol, col, 0), V(lo, col, 0), V(l, col, al), V(pl, col, pa));
+                m.quad(layer, V(pr, col, pa), V(r, col, al), V(ro, col, 0), V(or, col, 0));
+            }
+            pl = l; pr = r; ol = lo; or = ro; pa = al;
+        }
+    }
+
+    /** 遊戲的打光會隨四邊形繞向翻轉法線：發光的眼睛兩邊用同一個繞向，才不會一隻亮、一隻灰。 */
+    static void sameWinding(Mesh m, int from) {
+        for (int k = from; k < m.quads.size(); k++) {
+            float[] q = m.quads.get(k);
+            float area = 0;
+            for (int v = 0; v < 4; v++) { int a = 1 + v * 6, b = 1 + ((v + 1) % 4) * 6; area += q[a] * q[b + 1] - q[b] * q[a + 1]; }
+            if (area >= 0) continue;
+            for (int i = 0; i < 6; i++) {   // a b c d → d c b a（三角形的 c、d 同一點，仍是同一個三角形）
+                float t = q[1 + i]; q[1 + i] = q[19 + i]; q[19 + i] = t;
+                t = q[7 + i]; q[7 + i] = q[13 + i]; q[13 + i] = t;
+            }
+        }
+    }
+
+    /** 獵手的野化眼：紅色杏仁形、一圈直立的白環、中間一條紅瞳。 */
+    static void hunterEye(Mesh m, Eye e, int side, float s, float open, Palette pal, float alpha) {
+        int n = HUNTER_EYE.length;
+        float[][] top = new float[n][], bot = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] h = HUNTER_EYE[i];
+            top[i] = feralPt(e, side, new float[]{h[0], h[1] * open}, s);
+            bot[i] = feralPt(e, side, new float[]{h[0], h[2] * open}, s);
+        }
+        fillBetween(m, L_RING0, top, bot, pal.get(Palette.RING), alpha, RING_FEATHER);
+        for (int k = 0; k < 2; k++) {
+            float hw = k == 0 ? SLIT_W : SLIT_IN, hh = k == 0 ? 1.04f : SLIT_IN_H, y0 = k == 0 ? 0 : 0.02f;
+            int c = 9;
+            float[][] t = new float[c][], b = new float[c][];
+            for (int i = 0; i < c; i++) {
+                float u = (float) -Math.cos(Math.PI * i / (c - 1)), x = hw * u, y = hh * (float) Math.sqrt(Math.max(0, 1 - u * u));
+                float hi = Math.min(y0 + y, table(HUNTER_EYE, x, 1) - 0.01f), lo = Math.max(y0 - y, table(HUNTER_EYE, x, 2) + 0.01f);
+                t[i] = feralPt(e, side, new float[]{x, Math.max(hi, lo) * open}, s);
+                b[i] = feralPt(e, side, new float[]{x, lo * open}, s);
+            }
+            fillBetween(m, L_RING0 + 1 + k, t, b, pal.get(k == 0 ? Palette.PALE : Palette.RING), alpha, RING_FEATHER);
+        }
+    }
+
+    /** 表格（第 0 欄 x 遞增）在 x 的線性內插。 */
+    static float table(float[][] t, float x, int col) {
+        for (int i = 1; i < t.length; i++)
+            if (x <= t[i][0]) { float k = clamp((x - t[i - 1][0]) / (t[i][0] - t[i - 1][0])); return t[i - 1][col] + (t[i][col] - t[i - 1][col]) * k; }
+        return t[t.length - 1][col];
+    }
+
+    /** 獵手的野化嘴：從平常的嘴線長成露牙的貓嘴。 */
+    static void hunterSnarl(Mesh m, float cx, float cy, float w, float[][] line, float lineW, float[] col, float f) {
+        int h = HUNTER_SNARL.length, n = 2 * h - 1;
+        float s = w / 1.9f;
+        float[][] top = new float[n][], bot = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] r = HUNTER_SNARL[Math.abs(i - (h - 1))];
+            float x = cx + (i < h - 1 ? -1 : 1) * r[0] * s, k = i / (float) (n - 1) * (line.length - 1);
+            int a = Math.min((int) k, line.length - 2);
+            float[] l = P(line[a][0] + (line[a + 1][0] - line[a][0]) * (k - a), line[a][1] + (line[a + 1][1] - line[a][1]) * (k - a));
+            top[i] = P(l[0] + (x - l[0]) * f, l[1] + lineW / 2 + (cy + r[1] * s - l[1] - lineW / 2) * f);
+            bot[i] = P(l[0] + (x - l[0]) * f, l[1] - lineW / 2 + (cy + r[2] * s - l[1] + lineW / 2) * f);
+        }
+        fillBetween(m, L_LINE, top, bot, col, 1);
     }
 
     // 餓的嘴（設計稿 v3，使用者核可）：上緣／下緣取樣點（同樣的 x），單位＝設計稿像素，y 向下為正
@@ -1103,6 +1203,7 @@ public final class SlimeFace {
     static final class Eye {
         final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidW;
         float lidD, angry;
+        final float lidK;
         final int side;
         final boolean cat;
         Eye(FaceParams p, int side) { this(p, side, false); }
@@ -1120,19 +1221,20 @@ public final class SlimeFace {
             cy = p.eyeY() + p.lookY() * 0.4f;
             arc = clamp1(p.eyeArc()); hl = p.lineW() / 2;
             float d0 = ry0 + 2 * rx + 0.2f;
+            lidK = LID_K + (FERAL_LID_K - LID_K) * fe;
             fl = smooth01(p.feral() / 0.6f);
             fr = smooth01((p.feral() - 0.15f) / 0.85f);
-            lidD = d0 + (LID_D * ry0 - d0) * fl;
+            lidD = d0 + (LID_D * fe * ry0 - d0) * fl;
             lidW = 1 - close;
             // 生氣（嘴角下垂、非野化）：眼睛上緣斜切，沒有嘴的史萊姆也看得出情緒
             angry = clamp((-p.mouthCurve() - 0.3f) / 0.3f) * (1 - fe);
             if (angry > 0) {
                 float fa = Math.max(fl, 0.8f * angry);
-                lidD = d0 + (LID_D * ry0 - d0) * fa;
+                lidD = d0 + (LID_D * fe * ry0 - d0) * fa;
             }
         }
         float x(float u) { return cx + aw * u; }
-        float lid(float x) { return cy + lidD + LID_K * side * (x - cx); }
+        float lid(float x) { return cy + lidD + lidK * side * (x - cx); }
         float[] band(float u) {
             float e = (float) Math.sqrt(Math.max(0, 1 - u * u));
             float mid = cy + arc * 0.8f * rx * ((1 - u * u) - 0.5f);
@@ -1264,12 +1366,16 @@ public final class SlimeFace {
     }
 
     static void fillBetween(Mesh m, int layer, float[][] top, float[][] bot, float[] col, float alpha) {
+        fillBetween(m, layer, top, bot, col, alpha, FEATHER);
+    }
+
+    static void fillBetween(Mesh m, int layer, float[][] top, float[][] bot, float[] col, float alpha, float fw) {
         if (alpha <= 0) return;
         int n = top.length;
         for (int i = 0; i < n - 1; i++) m.quad(layer, V(top[i], col, alpha), V(top[i + 1], col, alpha), V(bot[i + 1], col, alpha), V(bot[i], col, alpha));
         float[][] outline = new float[2 * n][];
         for (int i = 0; i < n; i++) { outline[i] = top[i]; outline[2 * n - 1 - i] = bot[i]; }
-        feather(m, layer, outline, col, alpha, FEATHER);
+        feather(m, layer, outline, col, alpha, fw);
     }
 
     static void feather(Mesh m, int layer, float[][] o, float[] col, float alpha, float fw) {
