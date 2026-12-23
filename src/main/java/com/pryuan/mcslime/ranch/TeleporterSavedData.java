@@ -57,6 +57,13 @@ public class TeleporterSavedData extends SavedData {
         }
     }
 
+    /** Forgets every pad of a level that has been laid again; returns how many there were. */
+    public int forgetLevel(String dimensionId) {
+        int before = endpoints.size();
+        if (endpoints.removeIf(e -> e.dimensionId().equals(dimensionId))) setDirty();
+        return before - endpoints.size();
+    }
+
     public Optional<Endpoint> findPartner(int channel, String dimensionId, BlockPos selfPos) {
         int ch = channel & 7;
         for (Endpoint ep : endpoints) {

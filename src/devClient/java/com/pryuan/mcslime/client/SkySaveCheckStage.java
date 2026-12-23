@@ -38,12 +38,15 @@ import java.util.TreeSet;
  * <li>{@code make}: a fresh world that only sees what a player sees from the portal's landing (view distance {@code MCSLIME_SSC_VIEW}),
  * saved under {@code MCSLIME_SSC_WORLD}. Run it from the old version.</li>
  * <li>{@code open}: opens that saved world (a copy, in this worktree's run folder) and does what {@code new} does.</li>
+ * <li>{@code keep}: the same with a copy that is already marked as today's map, so that it is not laid again (LabyrinthMapFiles).</li>
  * </ul>
+ * With {@code MCSLIME_SSC_FLAG} the {@code make} world also has that flag unlocked (the Twin's return, say).
  * Everything found goes to the log on lines that start with [SkySaveCheck]; scripts/capture/sky_save_check.sh reads them.
  */
 final class SkySaveCheckStage {
     static final String STAGE = "sky_save_check";
-    private static final String MODE = env("MCSLIME_SSC_MODE", "new"), WORLD = env("MCSLIME_SSC_WORLD", "ssc_" + MODE);
+    private static final String MODE = env("MCSLIME_SSC_MODE", "new"), WORLD = env("MCSLIME_SSC_WORLD", "ssc_" + MODE), FLAG = env("MCSLIME_SSC_FLAG", "");
+    private static final boolean SAVED = "open".equals(MODE) || "keep".equals(MODE);
     private static final int VIEW = Integer.parseInt(env("MCSLIME_SSC_VIEW", "10"));
 
     /** The Sky and the ends of its bridges: whole chunks, and the heights a player can be at. */
@@ -85,7 +88,7 @@ final class SkySaveCheckStage {
 
     /** On the title screen: opens the saved world and returns true, or returns false when a fresh one is wanted. */
     static boolean opensSaved(Minecraft mc, String stage) {
-        if (!STAGE.equals(stage) || !"open".equals(MODE)) return false;
+        if (!STAGE.equals(stage) || !SAVED) return false;
         say("opening the saved world {}", WORLD);
         mc.createWorldOpenFlows().openWorld(WORLD, () -> { say("RESULT opened NO"); mc.stop(); });
         return true;
@@ -118,6 +121,8 @@ final class SkySaveCheckStage {
         switch (phase) {
             case ARRIVE -> {
                 if (n == 0) mc.options.renderDistance().set(VIEW);
+                if (n == 20 && SAVED) server.execute(() -> opened(server));
+                if (n == 30 && SAVED) grab(mc, "opened");
                 if (n == 40) server.execute(() -> arrive(server));   // once the server has taken the view distance over
                 if (n > 60 && ready && mc.level != null && LabyrinthDimension.LEVEL.equals(mc.level.dimension())) go("make".equals(MODE) ? Phase.KEEP : Phase.LAND);
                 if (n > 2400) { say("RESULT arrived NO"); go(Phase.DONE); }
@@ -156,7 +161,7 @@ final class SkySaveCheckStage {
             }
             case GATE -> gate(mc, server, n);
             case KEEP -> {
-                if (n == 0) ready = false;
+                if (n == 0) { ready = false; if (!FLAG.isEmpty()) server.execute(() -> say("unlocked {}: {}", FLAG, com.pryuan.mcslime.progression.LinkNodeManager.unlock(sky(server), FLAG))); }
                 if (n % 100 == 99) server.execute(() -> settled(server));
                 if (n == 200) grab(mc, "made");
                 if (n > 200 && ready || n > 6000) go(Phase.DONE);
@@ -174,6 +179,21 @@ final class SkySaveCheckStage {
 
     private static void command(IntegratedServer server, String line) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+    }
+
+    /** A saved world, one second after it was opened: where its player is, and what became of its labyrinth. */
+    private static void opened(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        say("RESULT opened in {} at {} (the portal's landing is {})", p.level().dimension().identifier(), p.blockPosition().toShortString(), LabyrinthDimension.skyLandingPos().toShortString());
+        java.nio.file.Path world = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        try {
+            java.nio.file.Path marker = world.resolve("dimensions/mcslime/grey_labyrinth/mcslime_map_version.txt"), backups = world.resolve("mcslime_backups");
+            say("RESULT map marker {}", java.nio.file.Files.exists(marker) ? java.nio.file.Files.readAllLines(marker) : "none");
+            if (!java.nio.file.Files.isDirectory(backups)) { say("RESULT backups none"); return; }
+            try (var files = java.nio.file.Files.walk(backups)) { say("RESULT backups {} region files", files.filter(f -> f.toString().endsWith(".mca") && f.getParent().endsWith("region")).count()); }
+        } catch (java.io.IOException e) {
+            say("RESULT map marker unreadable: {}", e.toString());
+        }
     }
 
     /** The way the portal block sends a player: the same call. */
@@ -264,6 +284,14 @@ final class SkySaveCheckStage {
         int gordos = 0;
         for (Entity e : level.getAllEntities()) if (e instanceof GordoSlimeEntity g) { gordos++; say("RESULT gordo {} at {}", g.getSpecies().getId(), g.blockPosition().toShortString()); }
         say("RESULT gordos {}", gordos);
+        int up = 0, padCells = 0;
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
+            if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.RETURN_PAD || !m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.TWIN_RETURN_FLAG)) continue;
+            BlockState st = level.getBlockState(new BlockPos(m.x(), m.y(), m.z()));
+            padCells++;
+            if (st.getBlock() instanceof com.pryuan.mcslime.block.StoryPortalBlock && st.getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) up++;
+        }
+        say("RESULT twin's return portal {} of {} cells open", up, padCells);
 
         // a body needs two free cells; feet stand on a block up to its full height, or on a low shape (a slab, a carpet) in their own cell
         Arrays.fill(CELLS, (byte) 0);
