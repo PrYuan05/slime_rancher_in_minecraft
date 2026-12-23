@@ -415,13 +415,14 @@ def pipes():
         if p in G:
             log['stone cut for a pipe'] += 1
         G[p] = v
-    large_pipe(-284, 125, 51, 74, (52, 62, 73))
-    geyser('大盤缺口下', -284, 74, 125)
+    # three of them stand 2 or 3 blocks nearer to where they lead than SR2's do: a player steers less far in the air than there
+    large_pipe(-284, 122, 51, 74, (52, 62, 73))
+    geyser('大盤缺口下', -284, 74, 122)
     large_pipe(-284, 132, 51, 64, (52, 63))
     geyser('平台前', -284, 64, 132)
-    large_pipe(-300, 94, 77, 96, (78, 86, 95))
-    geyser('西北高管', -300, 96, 94)
-    geyser('西岩台', -314, 63, 110)
+    large_pipe(-298, 96, 77, 96, (78, 86, 95))
+    geyser('西北高管', -298, 96, 96)
+    geyser('西岩台', -312, 63, 110)
     for x in (-298, -270):
         chain(x, 107, 87, (97,))
     for a, b in ((-304, 142), (-313, 133)):
@@ -628,10 +629,10 @@ def write_mechs(path, lo, size):
     size5 = 'SR2 這一座是 ⌀3.5，但管口 ⌀5.7；用 5×5 的大噴泉剛好蓋住 ⌀4.75 的粗管。'
     mechs = [
         entry('傳送門落點 labyPortalArch', 'labyPortalArch', [-270, 93, 73], (995, 69, -1132), block='石拱門已經蓋好（面向西南），門裡的光還沒放', note='現在地圖的回程拱門要 17×9×13 的空間，這個洞只有 25 寬、12 高，放不下；要用小一號的門，或把光直接放進這個拱門。落點搬家之前要先問使用者。'),
-        entry('間歇泉（大盤缺口正下方）', 'labyGeyser', [-284, 74, 125], (972, 37, -1210), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
+        entry('間歇泉（大盤缺口正下方）', 'labyGeyser', [-284, 74, 122], (972, 37, -1210), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
         entry('間歇泉（入口平台前）', 'labyGeyser (3)', [-284, 64, 132], (972, 23, -1221), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
-        entry('間歇泉（西北高管）', 'labyGeyser (1)', [-300, 96, 94], (949, 68, -1165), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
-        entry('間歇泉（西岩台，1.48 倍）', 'labyGeyser_0 (2)', [-314, 63, 110], (929, 21, -1188), block='mcslime:labyrinth_geyser[patina=true]', note=spout),
+        entry('間歇泉（西北高管）', 'labyGeyser (1)', [-298, 96, 96], (949, 68, -1165), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
+        entry('間歇泉（西岩台，1.48 倍）', 'labyGeyser_0 (2)', [-312, 63, 110], (929, 21, -1188), block='mcslime:labyrinth_geyser[patina=true]', note=spout),
         entry('間歇泉（斜的，在天花板粗管口）', 'labyGeyser (2)', None, (940, 92, -1160), block='沒有蓋：它歪著掛在天花板的粗管口，用途不確定'),
         entry('暗影收集器 WallLighting', 'shadowPlortDoor', [-321, 88, 145], (917, 54, -1238), block='mcslime:shadow_plort_collector[facing=east]', cells='3×3×3，中心格在 mod'),
         entry('寶箱 ×2（東、西凹室）', 'treasure container', None, None, near=[[-245, 87, 145.7], [-308.8, 87, 145.6]], block='還沒放'),
