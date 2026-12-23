@@ -282,11 +282,6 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         }
     }
 
-    /** 身體外圍的光圈：晚上只有 Boom 和 Phosphor 有（使用者：其他原版的史萊姆晚上不需要光圈）；白天 Phosphor 淡淡的，Boom 快爆炸時才有。 */
-    private static boolean hasHalo(CubeSlimeRenderState state, boolean phosphor, boolean boom) {
-        return phosphor || (boom && (state.isNight || state.boomGlow > 0.05F));
-    }
-
     /** 這隻史萊姆這一幀的臉曲面（同一幀裡臉的各層共用；沒有 holder 時臨時建一個）。 */
     static SlimeBodyMesh.FaceSurface faceSurface(CubeSlimeRenderState state, SlimeBodyMesh.Params shellP, SlimeBodyMesh.Shape shape, boolean far) {
         return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape, far);
@@ -876,8 +871,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }
 
-            // 5. Emissive rim halo (order 14, depthWrite = false): only Boom and Phosphor (and Largos of them), and Radiant ones
-            if (!faceOnly && (state.isRadiant || hasHalo(state, hasPhosphor, hasBoom))) {
+            // 5. Emissive rim halo (order 14, depthWrite = false): Radiant ones, glowing species day and night (使用者：發光的白天、晚上都留),
+            //    and Boom at night; no other slime has one
+            if (!faceOnly && (state.isRadiant || hasGlowingBody || (hasBoom && state.isNight))) {
                 double len = Math.sqrt(distSq);
                 double wx = len > 1.0e-6D ? cx / len : 0.0D;
                 double wy = len > 1.0e-6D ? cy / len : 0.0D;
