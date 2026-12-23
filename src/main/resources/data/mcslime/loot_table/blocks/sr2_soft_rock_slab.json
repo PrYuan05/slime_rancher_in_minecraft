@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mcslime:sr2_soft_rock_slab",
+                "state": {
+                  "type": "double"
+                }
+              },
+              "count": 2
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "mcslime:sr2_soft_rock_slab"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcslime:blocks/sr2_soft_rock_slab"
+}

@@ -1,0 +1,94 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "mcslime:block/ss_blue_tuft",
+  "cross": "mcslime:block/ss_blue_tuft"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    8,
+    8
+   ],
+   "to": [
+    15.0,
+    24,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      1.0,
+      0,
+      15.0,
+      16
+     ],
+     "texture": "#cross"
+    },
+    "south": {
+     "uv": [
+      1.0,
+      0,
+      15.0,
+      16
+     ],
+     "texture": "#cross"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    8,
+    1.0
+   ],
+   "to": [
+    8,
+    24,
+    15.0
+   ],
+   "shade": false,
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "west": {
+     "uv": [
+      1.0,
+      0,
+      15.0,
+      16
+     ],
+     "texture": "#cross"
+    },
+    "east": {
+     "uv": [
+      1.0,
+      0,
+      15.0,
+      16
+     ],
+     "texture": "#cross"
+    }
+   }
+  }
+ ]
+}

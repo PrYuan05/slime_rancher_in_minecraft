@@ -6,6 +6,12 @@
     "mcslime:labyrinth_pipe_port",
     "mcslime:labyrinth_pipe_burst",
     "mcslime:labyrinth_pipe_med",
-    "mcslime:labyrinth_pipe_large"
+    "mcslime:labyrinth_pipe_large",
+    "mcslime:labyrinth_pipe_med_elbow",
+    "mcslime:labyrinth_pipe_med_elbow45",
+    "mcslime:labyrinth_pipe_med_s_long",
+    "mcslime:labyrinth_pipe_med_s_short",
+    "mcslime:labyrinth_pipe_med_slant",
+    "mcslime:labyrinth_pipe_med_end_cap"
   ]
 }

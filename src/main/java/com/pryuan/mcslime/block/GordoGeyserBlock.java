@@ -112,6 +112,11 @@ public class GordoGeyserBlock extends Block {
         }
     }
 
+    /** Falling back on the vent does not hurt (user, 2026-12-22); landing beside it still does. */
+    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+    }
+
     /** A soft steam plume now and then, so the vent reads from a distance. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
