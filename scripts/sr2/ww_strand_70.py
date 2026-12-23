@@ -189,7 +189,7 @@ def lower_levels():
     drum(WALL, CX, CZ, 8.7, 65, 78)
     drum(STEEL, CX, CZ, 8.7, 65, 66, 7)
     # a shelf between it and the geyser's mouth, SR2 has a gap: who is thrown against the dish's underside drops here, not to where no way leads up
-    paint(STEEL, (CX - 6, CX + 6, 74, 75, CZ + 5, 120), lambda x, y, z: np.abs(x - CX) < 5)
+    paint(WALL, (CX - 6, CX + 6, 72, 75, CZ + 5, 120), lambda x, y, z: np.abs(x - CX) < 5)
     platform(-298.5, 112.5, 8.2, 75, 78)
     platform(-308.5, 137.5, 8, 59, 74, slots=(20, 45, 70))
     platform(-301.5, 114.5, 4.5, 48, 55)
