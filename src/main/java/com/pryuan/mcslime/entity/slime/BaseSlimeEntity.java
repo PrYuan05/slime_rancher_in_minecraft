@@ -699,6 +699,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         drop.setDeltaMovement(fx * 0.12 + (this.random.nextDouble() - 0.5) * 0.08, 0.26 + this.random.nextDouble() * 0.05,
                 fz * 0.12 + (this.random.nextDouble() - 0.5) * 0.08);
         drop.setPickUpDelay(10);
+        com.pryuan.mcslime.item.PlortDecay.loose(drop);
         this.level().addFreshEntity(drop);
     }
 

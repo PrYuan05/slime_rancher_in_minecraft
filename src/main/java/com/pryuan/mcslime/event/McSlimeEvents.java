@@ -639,4 +639,10 @@ public final class McSlimeEvents {
     public void onRegisterShowcaseCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
         com.pryuan.mcslime.world.showcase.ShowcaseCommand.register(event.getDispatcher());
     }
+
+    /** A plort a rancher throws away on purpose may vanish; what falls out of a full inventory has no thrower and stays. */
+    @SubscribeEvent
+    public void onPlortThrown(net.neoforged.neoforge.event.entity.item.ItemTossEvent event) {
+        if (event.getEntity().getOwner() != null) com.pryuan.mcslime.item.PlortDecay.loose(event.getEntity());
+    }
 }
