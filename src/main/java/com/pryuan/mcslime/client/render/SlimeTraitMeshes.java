@@ -142,6 +142,8 @@ public final class SlimeTraitMeshes {
     public static float[] nextCamLocal = null;
     /** 鏡頭到身體中心的距離（身體像素；0 = 不知道）。Hyper 光環的透視修正用。 */
     public static float nextCamDistPx = 0.0F;
+    /** 從哪裡看這隻史萊姆（SlimeBodyRenderer 在 submitAll 前設定，用完還原）：不透明飾件背對鏡頭的面可以不送。沒設定＝全送。 */
+    static SlimeBodyRenderer.View nextView = SlimeBodyRenderer.View.UNKNOWN;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -191,6 +193,8 @@ public final class SlimeTraitMeshes {
         nextCamLocal = null;
         final float camDistPx = nextCamDistPx;
         nextCamDistPx = 0.0F;
+        final SlimeBodyRenderer.View view = nextView;
+        nextView = SlimeBodyRenderer.View.UNKNOWN;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -239,8 +243,10 @@ public final class SlimeTraitMeshes {
 
         // 0. （Mosaic 的身體改由 MosaicGlass 畫：玻璃磁磚殼＋暖色果凍；舊的彩虹多面體核心已拿掉）
 
-        // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）
-        geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+        // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）；沒有任何飾件會畫在這層時不送
+        final boolean ownParts = hasCotton || hasBatty || hasHunter || hasRock || hasAngler || hasTangle || hasSaber || hasDervish || hasYolky
+                || hasHyper || hasLucky || hasTwin || hasFlutter || hasPhosphor || (isLargo && (hasTabby || hasRingtail));
+        if (ownParts) geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                 (pose, vc) -> {
                     // EARS 槽位優先序：Cotton > Batty > Hunter > Tabby > Ringtail（SHAPE_WIN_TINT_LOSE）
                     if (hasCotton) {
@@ -271,8 +277,8 @@ public final class SlimeTraitMeshes {
 
                     // CROWN 槽位
                     if (hasRock) {
-                        emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal || hasTangle, bodyLight, overlay);
-                        emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(1, () -> emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal || hasTangle, bodyLight, overlay));
+                        SlimeBodyMesh.Draw.closed(1, () -> emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay));
                     }
                     if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
@@ -295,7 +301,7 @@ public final class SlimeTraitMeshes {
                     // BELT 槽位：Dervish 赤道土星環
                     if (hasDervish) {
                         float[] ringMain = isLargo ? lighten(speciesMainRgb(primary, DERV_RING_MD), 0.25f) : DERV_RING_MD;
-                        emitDervishSaturnRing(pose, vc, shellP, animSec, ringMain, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(1, () -> emitDervishSaturnRing(pose, vc, shellP, animSec, ringMain, bodyLight, overlay));
                     }
 
                     // BASE / SKIRT 槽位：Quantum 波紋裙 / Yolky 蛋白裙 / Sloomber 夢境雲朵裙
@@ -325,19 +331,19 @@ public final class SlimeTraitMeshes {
 
                     // AURA 衛星球：Twin 雙子星
                     if (hasTwin) {
-                        emitTwinOrbitingSpheres(pose, vc, shellP, animSec, twinBlend, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(1, () -> emitTwinOrbitingSpheres(pose, vc, shellP, animSec, twinBlend, bodyLight, overlay));
                     }
 
                     // ANTENNAE 槽位
                     if (hasFlutter) {
-                        emitFlutterAntennae(pose, vc, shellP, antAz, animSec, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(1, () -> emitFlutterAntennae(pose, vc, shellP, antAz, animSec, bodyLight, overlay));
                     } else if (hasPhosphor) {
-                        emitPhosphorAntennaeStems(pose, vc, shellP, antAz, animSec, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(-1, () -> emitPhosphorAntennaeStems(pose, vc, shellP, antAz, animSec, bodyLight, overlay));
                     }
 
                     // TAIL 槽位：Ringtail > Tabby > Hunter > Angler；Cotton 棉球可疊於尾根
                     if (hasCotton) {
-                        emitCottonPuffTail(pose, vc, shellP, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(1, () -> emitCottonPuffTail(pose, vc, shellP, bodyLight, overlay));
                     }
                     if (hasRingtail) {
                         if (isLargo) {
@@ -361,7 +367,7 @@ public final class SlimeTraitMeshes {
                         emitHunterTail(pose, vc, shellP, huntShape, tailH, animSec, tailMain, HUNT_MASK, bodyLight, overlay);
                     } else if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
-                        emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay);
+                        SlimeBodyMesh.Draw.closed(-1, () -> emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay));
                     }
                 });
 
@@ -370,7 +376,7 @@ public final class SlimeTraitMeshes {
             final boolean tabEars = !hasCotton && !hasBatty && !hasHunter;
             final float tabAz = Math.max(40f, earMinAz);
             final float tabTailH = hasCotton ? 0.34f : 0.25f;
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
                 if (tabEars) emitTabbyEarsCup(pose, vc, shellP, tabAz, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
                 if (!hasRingtail) emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
             });
@@ -381,7 +387,7 @@ public final class SlimeTraitMeshes {
             final boolean rtEars = !hasCotton && !hasBatty && !hasHunter && !hasTabby;
             final float az = Math.max(46f, earMinAz);
             if (stone < 0.999f)
-                geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(RT_PARTS_TEX), (pose, vc) -> {
+                geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(RT_PARTS_TEX), (pose, vc) -> {
                     if (rtEars) emitRingtailEars(pose, vc, shellP, az, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, 0f, 1f, true);
                     emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, 0f, 1f, true);
                 });
@@ -389,7 +395,7 @@ public final class SlimeTraitMeshes {
                 final boolean full = stone >= 0.999f;
                 final float a = full ? 1f : stone;
                 final float inf = full ? 0f : 0.06f;
-                geo(collector.order(full ? 2 : 3), statue, poseStack,
+                geo(view, collector.order(full ? 2 : 3), statue, poseStack,
                         full ? RenderTypes.entityCutout(RT_PARTS_STONE_TEX) : RenderTypes.entityTranslucent(RT_PARTS_STONE_TEX), (pose, vc) -> {
                     if (rtEars) emitRingtailEars(pose, vc, shellP, az, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, inf, a, true);
                     emitRingtailTail(pose, vc, shellP, animSec, stone, WHITE_RGB, WHITE_RGB, bodyLight, overlay, inf, a, true);
@@ -400,13 +406,13 @@ public final class SlimeTraitMeshes {
         // 2. 自發光剛體件（Phosphor 觸角球 / Angler 燈籠頭，FULL_BRIGHT）
         if (hasPhosphor && !hasFlutter) {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorAntennaeBulbs(pose, vc, shellP, antAz, animSec, glowLight, overlay));
         }
         if (hasAngler) {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay));
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay)));
         }
 
         // 2b. Saber 吻部臉面＋SR2 臉斑：半透明（隆起邊緣 alpha 漸淡，透出身體外殼）；在臉部貼花（order 3）之前畫
@@ -415,13 +421,13 @@ public final class SlimeTraitMeshes {
             float[] mPatch = isLargo ? scaleRgb(mSkin, SABER_PATCH_K) : SABER_PATCH_RGB;
             float[] mBrow = isLargo ? scaleRgb(mSkin, SABER_BROW_K) : SABER_BROW_SPOT_RGB;
             SlimeBodyMesh.Shape mShape = SlimeBodyMesh.Shape.SABER;   // Saber 和它的 Largo 都是 Saber 的身體
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitSaberMuzzleFace(pose, vc, shellP, mShape, mSkin, mPatch, mBrow, bodyLight, overlay));
         }
 
         // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇 ＋ Quantum 量子幻影分身
         if (hasCrystal) {
-            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
                         emitCrystalCrown(pose, vc, shellP, hasHoney || hasAngler, hasRock, bodyLight, overlay);
                         emitCrystalBaseShards(pose, vc, shellP, bodyLight, overlay);
@@ -432,30 +438,30 @@ public final class SlimeTraitMeshes {
             // Largo：翅室染成另一種史萊姆的顏色（翅脈本來就深，乘上去仍是深色）
             float[] wingTint = (isLargo && other != null) ? mix(WHITE_RGB, lighten(speciesMainRgb(other, FLUT_OUTER), 0.25f), 0.8f) : WHITE_RGB;
             final float freq = flutWingFreq * 0.4f;
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(FLUT_WING_TEX),
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(FLUT_WING_TEX),
                     (pose, vc) -> emitFlutterWings(pose, vc, shellP, animSec, freq, wingTint, bodyLight, overlay));
         } else if (hasBatty) {
             float[] wingCol = isLargo ? darken(speciesMainRgb(primary, BATTY_MAIN), 0.72f) : BATTY_WING;
             final float freq = batWingFreq;
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitBattyWings(pose, vc, shellP, animSec, freq, wingCol, BATTY_BONE, bodyLight, overlay));
         } else if (hasPhosphor) {
             final float freq = phosWingFreq;
-            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorWings(pose, vc, shellP, animSec, freq, bodyLight, overlay));
         }
         if (hasSloomber) {
-            geo(collector.order(4), statue, poseStack, RenderTypes.entityTranslucent(SLOOMBER_CLOUD_TEX),
+            geo(view, collector.order(4), statue, poseStack, RenderTypes.entityTranslucent(SLOOMBER_CLOUD_TEX),
                     (pose, vc) -> emitSloomberCloudSkirt(pose, vc, shellP, animSec, bodyLight, overlay));
         }
 
         // 3b. Phosphor 肚子內部發光（畫在表層，order 2 先畫，臉部貼花 order 3 會蓋在上面，不遮嘴）
         if (hasPhosphor) {
             // 審核 v4「缺發光黃肚」：SR2 圖示肚子上一塊清楚的奶油黃圓盤，外面一圈淡紫環（白天也看得到）
-            geo(collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorBellyDisc(pose, vc, shellP, animSec));
             if (isNight) {   // 晚上再疊一層加亮的光暈（白天疊上去會把圓盤洗成白色）
-                geo(collector.order(2), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+                geo(view, collector.order(2), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                         (pose, vc) -> emitPhosphorBellyGlow(pose, vc, shellP, animSec, 0.7f));
             }
         }
@@ -463,7 +469,7 @@ public final class SlimeTraitMeshes {
         // 3c. Sloomber 身上的四角星閃光（使用者「Sloomber 身上也要有星星閃光」；SR2 實機：白色 ✦ 散在身體上半，慢慢亮起再淡掉）。
         //     面向鏡頭的十字星，離殼 0.35 px、背向鏡頭的不畫；order 16 在臉之後，不擋臉（臉部區域不放星）。
         if (hasSloomber) {
-            geo(collector.order(16), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),   // r13 半透明白星被打光壓成灰色 → 改加法，永遠是亮白
+            geo(view, collector.order(16), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),   // r13 半透明白星被打光壓成灰色 → 改加法，永遠是亮白
                     (pose, vc) -> emitSloomberStars(pose, vc, shellP, animSec, camLocal));
         }
 
@@ -471,16 +477,15 @@ public final class SlimeTraitMeshes {
         //     SR2 SlimeBody_shadow（_SlimeExpansion 0.1、邊緣雜訊柔和淡出、頂部淡出）＋ SR_AMP_Particle_ShadowAuraBlob（#2F3763）。
         //     半透明（不是加法：深色加法會看不見），order 15 在臉之後畫；中心與輪廓都淡到 0，所以不擋臉、也沒有稜角。
         if (hasShadow) {
-            geo(collector.order(15), statue, poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(15), statue, poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitShadowAura(pose, vc, shellP, animSec, isNight, camLocal, bodyLight));
         }
 
         // 4. 加法光暈層（order 14，RenderTypes.eyes）：發光、火焰冠、旋風氣流、閃爍星芒
-        if (hasPhosphor || hasAngler || hasBoom || hasRad || hasCrystal
-                || hasFire || hasQuantum || hasDervish || hasMosaic || hasYolky || hasTwin || hasSloomber || hasHyper) {
+        if ((hasPhosphor && !hasFlutter) || hasAngler || hasBoom || hasRad || (hasFire && !fireOut)) {   // 其他種族這層現在沒有東西
             float glowAlpha = isNight ? 0.84f : 0.56f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
-            geo(collector.order(14), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(14), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
                         if (hasPhosphor) {
                             if (drawPhosBulbs) {
@@ -526,7 +531,7 @@ public final class SlimeTraitMeshes {
         // 不是往外射的尖刺。做成永遠面向鏡頭的一圈（在身體中心那一面，被身體正面擋住，只露出輪廓外面那圈），半透明黃色不是加法發光。
         if (hasHyper && camLocal != null) {
             final float flameA = isNight ? 1.0f : 0.92f;
-            geo(collector.order(14), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(view, collector.order(14), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitHyperFlame(pose, vc, shellP, animSec, camLocal, camDistPx, flameA));
         }
     }
@@ -941,10 +946,7 @@ public final class SlimeTraitMeshes {
                 int j1 = (j + 1) % SEG;
                 float[][] q = {P[i][j], P[i + 1][j], P[i + 1][j1], P[i][j1]};
                 float[][] qc = {col[i], col[i + 1], col[i + 1], col[i]};
-                for (int k = 0; k < 4; k++) {
-                    vc.addVertex(pose, q[k][0], q[k][1], q[k][2]).setColor(qc[k][0], qc[k][1], qc[k][2], qc[k][3])
-                      .setUv(0.5f, 0.5f).setOverlay(ov).setLight(full).setNormal(pose, 0f, 1f, 0f);
-                }
+                SlimeBodyMesh.Draw.quad(pose, vc, q[0], q[1], q[2], q[3], rgba(qc[0]), rgba(qc[1]), rgba(qc[2]), rgba(qc[3]), 0f, 1f, 0f, full, ov);
             }
         }
     }
@@ -982,14 +984,8 @@ public final class SlimeTraitMeshes {
                 int j1 = (j + 1) % SEG;
                 float[][] q = {P[i][j], P[i][j1], P[i + 1][j1], P[i + 1][j]};
                 float[][] qc = {C[i][j], C[i][j1], C[i + 1][j1], C[i + 1][j]};
-                for (int k = 0; k < 4; k++) {
-                    vc.addVertex(pose, q[k][0], q[k][1], q[k][2]).setColor(qc[k][0], qc[k][1], qc[k][2], qc[k][3])
-                      .setUv(0.5f, 0.5f).setOverlay(ov).setLight(full).setNormal(pose, 0f, 0f, -1f);
-                }
-                for (int k = 3; k >= 0; k--) {
-                    vc.addVertex(pose, q[k][0], q[k][1], q[k][2]).setColor(qc[k][0], qc[k][1], qc[k][2], qc[k][3])
-                      .setUv(0.5f, 0.5f).setOverlay(ov).setLight(full).setNormal(pose, 0f, 0f, -1f);
-                }
+                SlimeBodyMesh.Draw.quad(pose, vc, q[0], q[1], q[2], q[3], rgba(qc[0]), rgba(qc[1]), rgba(qc[2]), rgba(qc[3]), 0f, 0f, -1f, full, ov);
+                SlimeBodyMesh.Draw.quad(pose, vc, q[3], q[2], q[1], q[0], rgba(qc[3]), rgba(qc[2]), rgba(qc[1]), rgba(qc[0]), 0f, 0f, -1f, full, ov);
             }
         }
     }
@@ -1060,10 +1056,8 @@ public final class SlimeTraitMeshes {
     private static void emitLitWingQuad(PoseStack.Pose pose, VertexConsumer vc,
                                         float[] b0, float[] b1, float[] t1, float[] t0,
                                         float[] cBot, float aBot, float[] cTop, float aTop, int light, int overlay) {
-        vc.addVertex(pose, b0[0], b0[1], b0[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, b1[0], b1[1], b1[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, t1[0], t1[1], t1[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, t0[0], t0[1], t0[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
+        int bot = rgbInt(cBot, aBot), top = rgbInt(cTop, aTop);
+        SlimeBodyMesh.Draw.quad(pose, vc, b0, b1, t1, t0, bot, bot, top, top, 0, 1, 0, light, overlay);
         // 使用者：「phospher 的翅膀不要閃爍」。以前這裡再畫一次反向的同一片（兩面重疊在同一個平面，半透明時一格灰一格白地閃）；
         // entityTranslucent 本來就兩面都畫，只要一片就好。
     }
@@ -1226,12 +1220,8 @@ public final class SlimeTraitMeshes {
                         blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t1, p0),
                         blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t1, p1),
                         blobPt(c, ANGLER_BULB_R, ANGLER_BULB_R, ANGLER_BULB_R, t0, p1)};
-                float[][] qc = {c0, c1, c1, c0};
-                for (int k = 0; k < 4; k++) {   // 繞向同 emitBlob（正面朝外）
-                    float[] pp = q[k], cc = qc[k];
-                    vc.addVertex(pose, pp[0], pp[1], pp[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(glowLight).setNormal(pose, 0f, 1f, 0f);
-                }
+                int k0 = rgbInt(c0, 1f), k1 = rgbInt(c1, 1f);   // 繞向同 emitBlob（正面朝外）
+                SlimeBodyMesh.Draw.quad(pose, vc, q[0], q[1], q[2], q[3], k0, k1, k1, k0, 0f, 1f, 0f, glowLight, overlay);
             }
         }
     }
@@ -1324,25 +1314,36 @@ public final class SlimeTraitMeshes {
                 N[i][j] = SlimeBodyMesh.norm(nx, ny, nz);
             }
         }
+        int[] quads = new int[(ni - 1) * nj * 4], argb = new int[ni * nj];
+        float[] pos = new float[ni * nj * 3], nrm = new float[ni * nj * 3];
+        for (int i = 0; i < ni; i++) {
+            for (int j = 0; j < nj; j++) {
+                int k = i * nj + j;
+                float[] nn = N[i][j];
+                if (upBias > 0f) nn = SlimeBodyMesh.norm(nn[0], Math.abs(nn[1]) + upBias, nn[2]);
+                System.arraycopy(P[i][j], 0, pos, k * 3, 3);
+                System.arraycopy(nn, 0, nrm, k * 3, 3);
+                argb[k] = rgbInt(col[i][j], 1f);
+            }
+        }
+        int at = 0;
         for (int i = 0; i < ni - 1; i++) {
             for (int j = 0; j < nj; j++) {
                 int j1 = (j + 1) % nj;
-                int[][] q = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};
                 float[] a = P[i][j], c = P[i + 1][j1];
                 float[] b = P[i][j1], d = P[i + 1][j];
                 float ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2];
                 float fx = d[0] - b[0], fy = d[1] - b[1], fz = d[2] - b[2];   // 對角線叉積＝四邊形法線
                 float qx = fy * ez - fz * ey, qy = fz * ex - fx * ez, qz = fx * ey - fy * ex;
                 float[] nm = N[i][j];
-                if ((qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) != outwardCcw) q = new int[][]{{i, j}, {i + 1, j}, {i + 1, j1}, {i, j1}};
-                for (int[] k : q) {
-                    float[] p = P[k[0]][k[1]], nn = N[k[0]][k[1]], cc = col[k[0]][k[1]];
-                    if (upBias > 0f) nn = SlimeBodyMesh.norm(nn[0], Math.abs(nn[1]) + upBias, nn[2]);
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
-                }
+                boolean turn = (qx * nm[0] + qy * nm[1] + qz * nm[2] < 0) != outwardCcw;
+                quads[at++] = i * nj + j;
+                quads[at++] = turn ? (i + 1) * nj + j : i * nj + j1;
+                quads[at++] = (i + 1) * nj + j1;
+                quads[at++] = turn ? i * nj + j1 : (i + 1) * nj + j;
             }
         }
+        SlimeBodyMesh.Draw.mesh(pose, vc, quads, pos, nrm, argb, 0, null, light, overlay, null, 0f);
     }
 
     // SR2 LF_angler_topfin／sidefins：每片鰭是一片彎的葉子（根埋進身體）。
@@ -1659,16 +1660,8 @@ public final class SlimeTraitMeshes {
         float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
         float vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
         float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
-        float[][] pts = {a, b, c, d};
-        float[][] uvs = {ua, ub, uc, ud};
-        for (int i = 0; i < 4; i++) {
-            vc.addVertex(pose, pts[i][0], pts[i][1], pts[i][2])
-              .setColor(tint[0], tint[1], tint[2], 1f)
-              .setUv(uvs[i][0], uvs[i][1])
-              .setOverlay(overlay)
-              .setLight(light)
-              .setNormal(pose, n[0], n[1], n[2]);
-        }
+        int col = rgbInt(tint, 1f);
+        SlimeBodyMesh.Draw.quad(pose, vc, a, b, c, d, ua, ub, uc, ud, col, col, col, col, n[0], n[1], n[2], light, overlay);
     }
 
     // =========================================================================
@@ -2476,15 +2469,9 @@ public final class SlimeTraitMeshes {
     private static void emitGradientDoubleQuad(PoseStack.Pose pose, VertexConsumer vc,
                                                float[] b0, float[] b1, float[] t1, float[] t0,
                                                float[] cBot, float aBot, float[] cTop, float aTop, int light) {
-        vc.addVertex(pose, b0[0], b0[1], b0[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, b1[0], b1[1], b1[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, t1[0], t1[1], t1[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, t0[0], t0[1], t0[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-
-        vc.addVertex(pose, b1[0], b1[1], b1[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, -1, 0);
-        vc.addVertex(pose, b0[0], b0[1], b0[2]).setColor(cBot[0], cBot[1], cBot[2], aBot).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, -1, 0);
-        vc.addVertex(pose, t0[0], t0[1], t0[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, -1, 0);
-        vc.addVertex(pose, t1[0], t1[1], t1[2]).setColor(cTop[0], cTop[1], cTop[2], aTop).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, -1, 0);
+        int bot = rgbInt(cBot, aBot), top = rgbInt(cTop, aTop);
+        SlimeBodyMesh.Draw.quad(pose, vc, b0, b1, t1, t0, bot, bot, top, top, 0, 1, 0, light, OverlayTexture.NO_OVERLAY);
+        SlimeBodyMesh.Draw.quad(pose, vc, b1, b0, t0, t1, bot, bot, top, top, 0, -1, 0, light, OverlayTexture.NO_OVERLAY);
     }
 
     // =========================================================================
@@ -2864,8 +2851,66 @@ public final class SlimeTraitMeshes {
                 int[][] q = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
                 for (int[] v : q) {
                     float[] p = P[v[0]][v[1]], n = N[v[0]][v[1]], c = C[v[0]][v[1]];
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(c[0], c[1], c[2], 1f)
-                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                    SlimeBodyMesh.Draw.vert(pose, vc, p[0], p[1], p[2], c[0], c[1], c[2], 1f,
+                            0.5f, 0.5f, overlay, light, n[0], n[1], n[2]);
+                }
+            }
+        }
+    }
+
+    /** 吻部臉面的格點：只跟臉座標有關的部分（隆起高度、臉斑、眉斑、靜止位置），第一次用到時算好，每幀不用重算。 */
+    private static final class Muzzle {
+        static final float X0 = -5.625f, Y0 = -3.6f, ST = 0.125f;
+        static final int NX = 90, NY = 68;
+        private static final Muzzle[] BY_SHAPE = new Muzzle[SlimeBodyMesh.Shape.values().length];
+
+        final SlimeBodyMesh.Rest rest;
+        final float[] h, aP, aB, a2, a3, dim, chin;
+        /** used：有畫到的四邊形的角；near：再加上算法線要用的鄰居。 */
+        final boolean[] used, near;
+        final int[] quads;
+
+        static Muzzle of(SlimeBodyMesh.Shape shape) {
+            Muzzle m = BY_SHAPE[shape.ordinal()];
+            return m != null ? m : (BY_SHAPE[shape.ordinal()] = new Muzzle(shape));
+        }
+
+        private Muzzle(SlimeBodyMesh.Shape shape) {
+            int nv = (NX + 1) * (NY + 1);
+            h = new float[nv]; aP = new float[nv]; aB = new float[nv]; a2 = new float[nv]; a3 = new float[nv]; dim = new float[nv]; chin = new float[nv];
+            used = new boolean[nv]; near = new boolean[nv];
+            float[] p = new float[nv * 9], r = new float[3], info = new float[2];
+            for (int i = 0; i <= NX; i++) {
+                for (int j = 0; j <= NY; j++) {
+                    int k = i * (NY + 1) + j;
+                    float fx = X0 + i * ST, fy = Y0 + j * ST;
+                    h[k] = SlimeBodyMesh.saberMuzzle(fx, fy, info);
+                    SlimeBodyMesh.faceRest(fx, fy, shape, p, k * 9, r);
+                    float a = SlimeBodyMesh.smoothstep(0.01f, 0.20f, h[k]);
+                    aP[k] = info[0]; aB[k] = info[1];
+                    a2[k] = aP[k] + a * (1f - aP[k]);
+                    a3[k] = aB[k] + a2[k] * (1f - aB[k]);
+                    // SR2 整塊臉斑是同一個顏色（審核 v16：下巴越往下越黑，像黑洞），所以只往下暗一點點
+                    dim[k] = 1f - 0.06f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy);
+                    chin[k] = SlimeBodyMesh.smoothstep(0.8f, -1.6f, Y0 + j * ST) * Math.min(1f, a3[k] * 1.5f);
+                }
+            }
+            rest = new SlimeBodyMesh.Rest(p);
+            int[] q = new int[NX * NY * 4];
+            int at = 0;
+            for (int i = 0; i < NX; i++) {
+                for (int j = 0; j < NY; j++) {
+                    int k = i * (NY + 1) + j, k1 = k + NY + 1;
+                    if (Math.max(Math.max(a3[k], a3[k1]), Math.max(a3[k1 + 1], a3[k + 1])) < 0.004f) continue;
+                    q[at++] = k; q[at++] = k1; q[at++] = k1 + 1; q[at++] = k + 1;
+                }
+            }
+            quads = java.util.Arrays.copyOf(q, at);
+            for (int k : quads) used[k] = true;
+            for (int i = 0; i <= NX; i++) {
+                for (int j = 0; j <= NY; j++) {
+                    int k = i * (NY + 1) + j;
+                    near[k] = used[k] || i > 0 && used[k - NY - 1] || i < NX && used[k + NY + 1] || j > 0 && used[k - 1] || j < NY && used[k + 1];
                 }
             }
         }
@@ -2878,61 +2923,40 @@ public final class SlimeTraitMeshes {
      */
     private static void emitSaberMuzzleFace(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                             SlimeBodyMesh.Shape shape, float[] skin, float[] patch, float[] brow, int light, int overlay) {
-        final float X0 = -5.625f, Y0 = -3.6f, ST = 0.125f;
-        final int NX = 90, NY = 68;
-        float[][] P = new float[(NX + 1) * (NY + 1)][];
-        float[][] C = new float[P.length][];
-        float[] A = new float[P.length], info = new float[2];
-
-        for (int i = 0; i <= NX; i++) {
-            for (int j = 0; j <= NY; j++) {
-                float fx = X0 + i * ST, fy = Y0 + j * ST;
-                float h = SlimeBodyMesh.saberMuzzle(fx, fy, info);
-                float[] p = new float[3];
-                SlimeBodyMesh.facePointRaw(fx, fy, h + 0.06f, shellP, shape, p);   // 抬離身體 0.06，避免和外殼打架出斑點
-                int k = i * (NY + 1) + j;
-                P[k] = p;
-                // 三層由下往上疊（over）：隆起的身體色外殼 → 臉斑 → 眉斑。臉斑淡出的邊只淡 alpha、不混身體色，
-                // 不然下巴（沒有隆起、身體本來就比較暗）邊緣會多一圈亮邊
-                float aS = SlimeBodyMesh.smoothstep(0.01f, 0.20f, h), aP = info[0], aB = info[1];
-                float[] col = skin;
-                float a = aS;
-                float a2 = aP + a * (1f - aP);
-                if (a2 > 1e-4f) col = lerp3(col, patch, aP / a2);
-                float a3 = aB + a2 * (1f - aB);
-                if (a3 > 1e-4f) col = lerp3(col, brow, aB / a3);
-                // SR2 整塊臉斑是同一個顏色（審核 v16：下巴越往下越黑，像黑洞），所以只往下暗一點點
-                C[k] = darken(col, 1f - 0.06f * SlimeBodyMesh.smoothstep(0.5f, -3.2f, fy));
-                A[k] = a3;
-            }
+        final Muzzle g = Muzzle.of(shape);
+        final int nv = g.h.length;
+        float[] d = new float[g.rest.p.length], b = new float[6];
+        SlimeBodyMesh.deform(g.rest, shellP, shape, d);
+        float[] pos = new float[nv * 3], nrm = new float[nv * 3];
+        int[] argb = new int[nv];
+        for (int k = 0; k < nv; k++) {
+            if (!g.near[k]) continue;
+            SlimeBodyMesh.faceBasis(d, k * 9, b);
+            float dz = g.h[k] + 0.06f;   // 抬離身體 0.06，避免和外殼打架出斑點
+            pos[k * 3] = b[0] + b[3] * dz; pos[k * 3 + 1] = b[1] + b[4] * dz; pos[k * 3 + 2] = b[2] + b[5] * dz;
         }
-        float[][] N = new float[P.length][];
-        for (int i = 0; i <= NX; i++) {
-            for (int j = 0; j <= NY; j++) {
-                float[] a = P[Math.min(NX, i + 1) * (NY + 1) + j], b = P[Math.max(0, i - 1) * (NY + 1) + j];
-                float[] c = P[i * (NY + 1) + Math.min(NY, j + 1)], d = P[i * (NY + 1) + Math.max(0, j - 1)];
-                float ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2], vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2];
-                float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
-                float[] p = P[i * (NY + 1) + j];
-                if (n[0] * p[0] + n[1] * (p[1] - 6f) + n[2] * p[2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
-                int k = i * (NY + 1) + j;
-                // 下巴（臉斑在唇線以下那段）朝下，照實際法線打光會越往下越黑；法線往上偏，讓整塊臉斑亮度接近上半
-                float chin = SlimeBodyMesh.smoothstep(0.8f, -1.6f, Y0 + j * ST) * Math.min(1f, A[k] * 1.5f);
-                if (n[1] < 0f) C[k] = darken(C[k], 1f + 0.18f * n[1] * (1f - chin));   // 唇緣底下背光（下巴不算）
-                if (chin > 0f) n = SlimeBodyMesh.norm(n[0], n[1] + 0.95f * chin, n[2]);
-                N[k] = n;
-            }
+        for (int k = 0; k < nv; k++) {
+            if (!g.used[k]) continue;
+            // 三層由下往上疊（over）：隆起的身體色外殼 → 臉斑 → 眉斑。臉斑淡出的邊只淡 alpha、不混身體色，
+            // 不然下巴（沒有隆起、身體本來就比較暗）邊緣會多一圈亮邊
+            float[] col = skin;
+            if (g.a2[k] > 1e-4f) col = lerp3(col, patch, g.aP[k] / g.a2[k]);
+            if (g.a3[k] > 1e-4f) col = lerp3(col, brow, g.aB[k] / g.a3[k]);
+            col = darken(col, g.dim[k]);
+            int i = k / (Muzzle.NY + 1), j = k % (Muzzle.NY + 1);
+            int a = (Math.min(Muzzle.NX, i + 1) * (Muzzle.NY + 1) + j) * 3, a1 = (Math.max(0, i - 1) * (Muzzle.NY + 1) + j) * 3;
+            int c = (i * (Muzzle.NY + 1) + Math.min(Muzzle.NY, j + 1)) * 3, c1 = (i * (Muzzle.NY + 1) + Math.max(0, j - 1)) * 3;
+            float ux = pos[a] - pos[a1], uy = pos[a + 1] - pos[a1 + 1], uz = pos[a + 2] - pos[a1 + 2];
+            float vx = pos[c] - pos[c1], vy = pos[c + 1] - pos[c1 + 1], vz = pos[c + 2] - pos[c1 + 2];
+            float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+            if (n[0] * pos[k * 3] + n[1] * (pos[k * 3 + 1] - 6f) + n[2] * pos[k * 3 + 2] < 0f) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+            // 下巴（臉斑在唇線以下那段）朝下，照實際法線打光會越往下越黑；法線往上偏，讓整塊臉斑亮度接近上半
+            if (n[1] < 0f) col = darken(col, 1f + 0.18f * n[1] * (1f - g.chin[k]));   // 唇緣底下背光（下巴不算）
+            if (g.chin[k] > 0f) n = SlimeBodyMesh.norm(n[0], n[1] + 0.95f * g.chin[k], n[2]);
+            System.arraycopy(n, 0, nrm, k * 3, 3);
+            argb[k] = rgbInt(col, g.a3[k]);
         }
-        for (int i = 0; i < NX; i++) {
-            for (int j = 0; j < NY; j++) {
-                int[] q = {i * (NY + 1) + j, (i + 1) * (NY + 1) + j, (i + 1) * (NY + 1) + j + 1, i * (NY + 1) + j + 1};
-                if (Math.max(Math.max(A[q[0]], A[q[1]]), Math.max(A[q[2]], A[q[3]])) < 0.004f) continue;
-                for (int k : q) {
-                    vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(C[k][0], C[k][1], C[k][2], A[k])
-                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, N[k][0], N[k][1], N[k][2]);
-                }
-            }
-        }
+        SlimeBodyMesh.Draw.mesh(pose, vc, g.quads, pos, nrm, argb, 0, null, light, overlay, null, 0f);
     }
 
     static float[] scaleRgb(float[] c, float[] k) { return new float[]{c[0] * k[0], c[1] * k[1], c[2] * k[2]}; }
@@ -2946,24 +2970,36 @@ public final class SlimeTraitMeshes {
             {2.32f, -2.45f, 1.06f, 0.28f, 0.16f},
             {2.22f, -3.00f, 1.04f, 0.04f, 0.04f}};   // SR2 正面輪廓：fy −0.5～−1.0 佔 |fx| 1.7～3.25，往下收到 fy −3.1 的尖
 
+    /** 12 緯 × 20 經的球面網格，每列 21 個格點（頭尾重複），從外面看逆時針。 */
+    private static final int[] SPHERE_QUADS = new int[12 * 20 * 4];
+    static {
+        for (int i = 0, at = 0; i < 12; i++)
+            for (int j = 0; j < 20; j++) {
+                int k = i * 21 + j;
+                SPHERE_QUADS[at++] = k; SPHERE_QUADS[at++] = k + 21; SPHERE_QUADS[at++] = k + 22; SPHERE_QUADS[at++] = k + 1;
+            }
+    }
+
     /** 平滑橢球（12×20 格、解析法線），顏色由上往下 colTop → colBot 漸層。 */
     static void emitSmoothBlob(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
                                float[] colTop, float[] colBot, int light, int overlay) {
-        final int LAT = 12, LON = 20;
-        for (int i = 0; i < LAT; i++) {
-            for (int j = 0; j < LON; j++) {
-                int[][] q = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
-                for (int[] v : q) {
-                    double th = Math.PI * v[0] / LAT - Math.PI / 2, ph = 2 * Math.PI * v[1] / LON;
-                    float cy = (float) Math.sin(th), cr = (float) Math.cos(th);
-                    float nx = cr * (float) Math.cos(ph), nz = cr * (float) Math.sin(ph);
-                    float[] col = lerp3(colBot, colTop, 0.5f + 0.5f * cy);
-                    float[] n = SlimeBodyMesh.norm(nx / rx, cy / ry, nz / rz);
-                    vc.addVertex(pose, c[0] + nx * rx, c[1] + cy * ry, c[2] + nz * rz).setColor(col[0], col[1], col[2], 1f)
-                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
-                }
+        final int LAT = 12, LON = 20, W = LON + 1;
+        float[] pos = new float[(LAT + 1) * W * 3], nrm = new float[pos.length];
+        int[] argb = new int[(LAT + 1) * W];
+        for (int i = 0; i <= LAT; i++) {
+            double th = Math.PI * i / LAT - Math.PI / 2;
+            float cy = (float) Math.sin(th), cr = (float) Math.cos(th);
+            int col = rgbInt(lerp3(colBot, colTop, 0.5f + 0.5f * cy), 1f);
+            for (int j = 0; j <= LON; j++) {
+                double ph = 2 * Math.PI * j / LON;
+                float nx = cr * (float) Math.cos(ph), nz = cr * (float) Math.sin(ph);
+                int k = i * W + j;
+                pos[k * 3] = c[0] + nx * rx; pos[k * 3 + 1] = c[1] + cy * ry; pos[k * 3 + 2] = c[2] + nz * rz;
+                System.arraycopy(SlimeBodyMesh.norm(nx / rx, cy / ry, nz / rz), 0, nrm, k * 3, 3);
+                argb[k] = col;
             }
         }
+        SlimeBodyMesh.Draw.mesh(pose, vc, SPHERE_QUADS, pos, nrm, argb, 0, null, light, overlay, null, 0f);
     }
 
     private static void emitFlatTusk(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
@@ -3036,8 +3072,8 @@ public final class SlimeTraitMeshes {
                 for (int[] k : q) {
                     float[] p = P[k[0]][k[1]], n0 = N[k[0]][k[1]], cc = col[k[0]];
                     float[] nn = SlimeBodyMesh.norm(n0[0], n0[1] + upBend, n0[2]);
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(cc[0], cc[1], cc[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, nn[0], nn[1], nn[2]);
+                    SlimeBodyMesh.Draw.vert(pose, vc, p[0], p[1], p[2], cc[0], cc[1], cc[2], 1f,
+                            0.5f, 0.5f, overlay, light, nn[0], nn[1], nn[2]);
                 }
             }
         }
@@ -3113,8 +3149,8 @@ public final class SlimeTraitMeshes {
                 int[][] idx = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};
                 for (int[] q : idx) {
                     float[] p = ring[q[0]][q[1]], n = nrm[q[0]][q[1]];
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                    SlimeBodyMesh.Draw.vert(pose, vc, p[0], p[1], p[2], col[0], col[1], col[2], 1f,
+                            0.5f, 0.5f, overlay, light, n[0], n[1], n[2]);
                 }
             }
         }
@@ -3175,8 +3211,8 @@ public final class SlimeTraitMeshes {
                     float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, n[1] < -0.3f ? 1f : 0.55f * rim * rim * rim);
                     float spec = Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]);
                     col = lerp3(col, new float[]{1f, 1f, 0.98f}, Math.min(0.7f, (float) Math.pow(spec, 14.0)));
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                    SlimeBodyMesh.Draw.vert(pose, vc, p[0], p[1], p[2], col[0], col[1], col[2], 1f,
+                            0.5f, 0.5f, overlay, light, n[0], n[1], n[2]);
                 }
             }
         }
@@ -3249,31 +3285,32 @@ public final class SlimeTraitMeshes {
      */
     static void emitGlossyOrb(PoseStack.Pose pose, VertexConsumer vc, float[] c, float r,
                               float[] colTop, float[] colMid, float[] colBot, int light, int overlay) {
-        final int lat = 12, lon = 20;
+        final int lat = 12, lon = 20, w = lon + 1;
         final float hx = 0.45f, hy = 0.70f, hz = -0.55f;   // 高光方向（左上前方；臉朝 −z）
-        for (int i = 0; i < lat; i++) {
-            double t0 = Math.PI * i / lat - Math.PI / 2, t1 = Math.PI * (i + 1) / lat - Math.PI / 2;
-            for (int j = 0; j < lon; j++) {
-                double p0 = 2 * Math.PI * j / lon, p1 = 2 * Math.PI * (j + 1) / lon;
-                double[][] corners = {{t0, p0}, {t1, p0}, {t1, p1}, {t0, p1}};   // a, d, e, b：和 emitBlob 同一個繞序（朝外）
-                for (double[] tp : corners) {
-                    float nx = (float) (Math.cos(tp[0]) * Math.cos(tp[1]));
-                    float ny = (float) Math.sin(tp[0]);
-                    float nz = (float) (Math.cos(tp[0]) * Math.sin(tp[1]));
-                    float g = ny * 0.5f + 0.5f;   // 0 底 → 1 頂
-                    float[] col = new float[3];
-                    for (int k = 0; k < 3; k++) {
-                        col[k] = g < 0.5f ? colBot[k] + (colMid[k] - colBot[k]) * (g / 0.5f)
-                                          : colMid[k] + (colTop[k] - colMid[k]) * ((g - 0.5f) / 0.5f);
-                    }
-                    float d = (nx * hx + ny * hy + nz * hz) / 1.0f;
-                    float spec = d > 0.80f ? Math.min(1f, (d - 0.80f) / 0.15f) * 0.85f : 0f;
-                    for (int k = 0; k < 3; k++) col[k] = col[k] + (0.98f - col[k]) * spec;
-                    vc.addVertex(pose, c[0] + r * nx, c[1] + r * ny, c[2] + r * nz).setColor(col[0], col[1], col[2], 1f)
-                      .setUv(0.5f, 0.5f).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
+        float[] pos = new float[(lat + 1) * w * 3], nrm = new float[pos.length], col = new float[3];
+        int[] argb = new int[(lat + 1) * w];
+        for (int i = 0; i <= lat; i++) {
+            double t = Math.PI * i / lat - Math.PI / 2;
+            for (int j = 0; j <= lon; j++) {
+                double p = 2 * Math.PI * j / lon;
+                float nx = (float) (Math.cos(t) * Math.cos(p));
+                float ny = (float) Math.sin(t);
+                float nz = (float) (Math.cos(t) * Math.sin(p));
+                float g = ny * 0.5f + 0.5f;   // 0 底 → 1 頂
+                for (int k = 0; k < 3; k++) {
+                    col[k] = g < 0.5f ? colBot[k] + (colMid[k] - colBot[k]) * (g / 0.5f)
+                                      : colMid[k] + (colTop[k] - colMid[k]) * ((g - 0.5f) / 0.5f);
                 }
+                float d = (nx * hx + ny * hy + nz * hz) / 1.0f;
+                float spec = d > 0.80f ? Math.min(1f, (d - 0.80f) / 0.15f) * 0.85f : 0f;
+                for (int k = 0; k < 3; k++) col[k] = col[k] + (0.98f - col[k]) * spec;
+                int o = i * w + j;
+                pos[o * 3] = c[0] + r * nx; pos[o * 3 + 1] = c[1] + r * ny; pos[o * 3 + 2] = c[2] + r * nz;
+                nrm[o * 3] = nx; nrm[o * 3 + 1] = ny; nrm[o * 3 + 2] = nz;
+                argb[o] = rgbInt(col, 1f);
             }
         }
+        SlimeBodyMesh.Draw.mesh(pose, vc, SPHERE_QUADS, pos, nrm, argb, 0, null, light, overlay, null, 0f);
     }
 
     private static void emitTwinOrbSparkles(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
@@ -3342,9 +3379,8 @@ public final class SlimeTraitMeshes {
                     float nx = cl * (float) Math.cos(q[1]), ny = sl, nz = cl * (float) Math.sin(q[1]);
                     float up = 0.5f + 0.5f * ny;
                     float[] col = lerp3(under, top, up);
-                    vc.addVertex(pose, c[0] + rx * nx, c[1] + ry * ny, c[2] + rz * nz)
-                      .setColor(col[0], col[1], col[2], alpha).setUv((float) q[2], (float) q[3])
-                      .setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
+                    SlimeBodyMesh.Draw.vert(pose, vc, c[0] + rx * nx, c[1] + ry * ny, c[2] + rz * nz, col[0], col[1], col[2], alpha,
+                            (float) q[2], (float) q[3], overlay, light, nx, ny, nz);
                 }
             }
         }
@@ -3494,11 +3530,8 @@ public final class SlimeTraitMeshes {
         float[][] P = {
                 ringPoint(c, rx, ry, rz, ux, uy, uz, th0, rIn0), ringPoint(c, rx, ry, rz, ux, uy, uz, th1, rIn1),
                 ringPoint(c, rx, ry, rz, ux, uy, uz, th1, rOut1), ringPoint(c, rx, ry, rz, ux, uy, uz, th0, rOut0)};
-        float[][] col = {cIn, cIn, cOut, cOut};
-        float[] al = {aIn, aIn, aOut, aOut};
-        for (int k = 0; k < 4; k++)
-                vc.addVertex(pose, P[k][0], P[k][1], P[k][2]).setColor(col[k][0], col[k][1], col[k][2], al[k])
-                  .setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0f, 1f, 0f);
+        int in = rgbInt(cIn, aIn), out = rgbInt(cOut, aOut);
+        SlimeBodyMesh.Draw.quad(pose, vc, P[0], P[1], P[2], P[3], in, in, out, out, 0f, 1f, 0f, light, OverlayTexture.NO_OVERLAY);
     }
 
     private static float[] ringPoint(float[] c, float rx, float ry, float rz, float ux, float uy, float uz, float th, float r) {
@@ -3749,6 +3782,11 @@ public final class SlimeTraitMeshes {
      */
     static void emitBlob(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
                          float[] colTop, float[] colMid, float[] colBot, float alpha, int light, int overlay) {
+        SlimeBodyMesh.Draw.closed(1, () -> emitBlobQuads(pose, vc, c, rx, ry, rz, colTop, colMid, colBot, alpha, light, overlay));
+    }
+
+    private static void emitBlobQuads(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
+                                      float[] colTop, float[] colMid, float[] colBot, float alpha, int light, int overlay) {
         int lat = 6, lon = 10;
         for (int i = 0; i < lat; i++) {
             double t0 = Math.PI * i / lat - Math.PI / 2, t1 = Math.PI * (i + 1) / lat - Math.PI / 2;
@@ -3761,10 +3799,7 @@ public final class SlimeTraitMeshes {
                 float[] m = {(a[0] + b[0] + d[0] + e[0]) / 4 - c[0], ((a[1] + b[1] + d[1] + e[1]) / 4 - c[1]) * rx / Math.max(ry, 1e-4f),
                         (a[2] + b[2] + d[2] + e[2]) / 4 - c[2]};
                 float[] n = SlimeBodyMesh.norm(m[0], m[1], m[2]);
-                for (float[] p : new float[][]{a, d, e, b}) {
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], alpha).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
-                }
+                SlimeBodyMesh.Draw.quad(pose, vc, a, d, e, b, rgbInt(col, alpha), n[0], n[1], n[2], light, overlay);
             }
         }
     }
@@ -3825,14 +3860,18 @@ public final class SlimeTraitMeshes {
                                        float[] a, float[] b, float[] c, float[] d,
                                        float[] col, float alpha, int light, int overlay) {
         putQuadAutoNormal(pose, vc, a, b, c, d, col, alpha, light, overlay);
+        SlimeBodyMesh.Draw.flip();
         putQuadAutoNormal(pose, vc, d, c, b, a, col, alpha, light, overlay);
+        SlimeBodyMesh.Draw.flip();
     }
 
     /** 有貼圖座標的雙面四邊形（顏色白色，交給貼圖）。 */
     private static void emitDoubleQuadUV(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
                                          float[] ua, float[] ub, float[] uc, float[] ud, float alpha, int light, int overlay) {
         putQuadUV(pose, vc, a, b, c, d, ua, ub, uc, ud, alpha, light, overlay);
+        SlimeBodyMesh.Draw.flip();
         putQuadUV(pose, vc, d, c, b, a, ud, uc, ub, ua, alpha, light, overlay);
+        SlimeBodyMesh.Draw.flip();
     }
 
     private static void putQuadUV(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
@@ -3840,16 +3879,8 @@ public final class SlimeTraitMeshes {
         float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
         float vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
         float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
-        float[][] pts = {a, b, c, d};
-        float[][] uvs = {ua, ub, uc, ud};
-        for (int i = 0; i < 4; i++) {
-            vc.addVertex(pose, pts[i][0], pts[i][1], pts[i][2])
-              .setColor(1f, 1f, 1f, alpha)
-              .setUv(uvs[i][0], uvs[i][1])
-              .setOverlay(overlay)
-              .setLight(light)
-              .setNormal(pose, n[0], n[1], n[2]);
-        }
+        int col = SlimeBodyMesh.argb(1f, 1f, 1f, alpha);
+        SlimeBodyMesh.Draw.quad(pose, vc, a, b, c, d, ua, ub, uc, ud, col, col, col, col, n[0], n[1], n[2], light, overlay);
     }
 
     private static void putQuadAutoNormal(PoseStack.Pose pose, VertexConsumer vc,
@@ -3858,31 +3889,15 @@ public final class SlimeTraitMeshes {
         float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
         float vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
         float[] n = SlimeBodyMesh.norm(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
-        float[][] pts = {a, b, c, d};
-        for (float[] p : pts) {
-            vc.addVertex(pose, p[0], p[1], p[2])
-              .setColor(rgb[0], rgb[1], rgb[2], alpha)
-              .setUv(0.5f, 0.5f)
-              .setOverlay(overlay)
-              .setLight(light)
-              .setNormal(pose, n[0], n[1], n[2]);
-        }
+        SlimeBodyMesh.Draw.quad(pose, vc, a, b, c, d, rgbInt(rgb, alpha), n[0], n[1], n[2], light, overlay);
     }
 
     /** 每個頂點各自 alpha 的四邊形，兩種繞向都送（給加法光暈用；背向鏡頭那半 alpha 是 0）。 */
     private static void putGradientQuad(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
                                         float[] rgb, float aa, float ab, float ac, float ad, int light) {
-        float[][] pts = {a, b, c, d, d, c, b, a};
-        float[] al = {aa, ab, ac, ad, ad, ac, ab, aa};
-        for (int i = 0; i < 8; i++) {
-            float[] q = pts[i];
-            vc.addVertex(pose, q[0], q[1], q[2])
-              .setColor(rgb[0], rgb[1], rgb[2], al[i])
-              .setUv(0.5f, 0.5f)
-              .setOverlay(OverlayTexture.NO_OVERLAY)
-              .setLight(light)
-              .setNormal(pose, 0f, 1f, 0f);
-        }
+        int ca = rgbInt(rgb, aa), cb = rgbInt(rgb, ab), cc = rgbInt(rgb, ac), cd = rgbInt(rgb, ad);
+        SlimeBodyMesh.Draw.quad(pose, vc, a, b, c, d, ca, cb, cc, cd, 0f, 1f, 0f, light, OverlayTexture.NO_OVERLAY);
+        SlimeBodyMesh.Draw.quad(pose, vc, d, c, b, a, cd, cc, cb, ca, 0f, 1f, 0f, light, OverlayTexture.NO_OVERLAY);
     }
 
     // --- 局部座標基底工具（右手系：rx × ry = rz）---
@@ -3987,15 +4002,21 @@ public final class SlimeTraitMeshes {
         };
     }
 
+    /** 頂點顏色（跟遊戲自己換算的一樣）。 */
+    private static int rgbInt(float[] c, float a) { return SlimeBodyMesh.argb(c[0], c[1], c[2], a); }
+
+    private static int rgba(float[] c) { return SlimeBodyMesh.argb(c[0], c[1], c[2], c[3]); }
+
     private static float[] rgb(int hex) {
         return new float[]{((hex >> 16) & 0xFF) / 255f, ((hex >> 8) & 0xFF) / 255f, (hex & 0xFF) / 255f};
     }
 
     /** Submits trait geometry, carved in stone when {@code statue} > 0 (a plort statue of the species). */
-    private static void geo(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, float statue, PoseStack poseStack,
+    private static void geo(SlimeBodyRenderer.View view, net.minecraft.client.renderer.OrderedSubmitNodeCollector c, float statue, PoseStack poseStack,
                             net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer r) {
-        if (statue <= 0) c.submitCustomGeometry(poseStack, type, r);
-        else c.submitCustomGeometry(poseStack, type, (pose, vc) -> r.render(pose, new StoneTintConsumer(vc, 1 - statue)));
+        if (statue <= 0) view.layer(c, poseStack, type, r);
+        else c.submitCustomGeometry(poseStack, type, (pose, vc) ->
+                SlimeBodyMesh.Draw.layer(type, view.world(), view.outside(), () -> r.render(pose, new StoneTintConsumer(vc, 1 - statue))));
     }
 
     private static float[] mix(float[] a, float[] b, float t) {
