@@ -4092,7 +4092,7 @@ public final class StageCaptureHelper {
         }
     }
 
-    private static void setLanguage(Minecraft mc, String code) {
+    static void setLanguage(Minecraft mc, String code) {
         mc.gui.setScreen(null);
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
