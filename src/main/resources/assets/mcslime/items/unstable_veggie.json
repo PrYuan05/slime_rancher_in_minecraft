@@ -1,6 +1,22 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mcslime:item/unstable_prisma_matter"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/unstable_veggie"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "mcslime:evenly_lit",
+      "model": "mcslime:item/unstable_veggie_3d"
+    }
   }
 }
