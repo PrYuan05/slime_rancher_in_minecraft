@@ -29,7 +29,7 @@ import java.util.Map;
  * or z, so one set on a 2 x 2 pipe's side sits on the pipe's centre line, which runs between two blocks. Placed by the labyrinth
  * (LabyrinthValvePlacer) or by hand on the clicked face.
  */
-public class LabyrinthPipeValveBlock extends Block implements EntityBlock {
+public class LabyrinthPipeValveBlock extends LabyrinthPipeWaterBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final EnumProperty<Offset> OFFSET = EnumProperty.create("offset", Offset.class);
 
@@ -52,11 +52,12 @@ public class LabyrinthPipeValveBlock extends Block implements EntityBlock {
 
     public LabyrinthPipeValveBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(OFFSET, Offset.NONE));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(OFFSET, Offset.NONE).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(FACING, OFFSET);
     }
 
@@ -67,7 +68,7 @@ public class LabyrinthPipeValveBlock extends Block implements EntityBlock {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getClickedFace());
+        return placedIn(context.getLevel(), context.getClickedPos(), this.defaultBlockState().setValue(FACING, context.getClickedFace()));
     }
 
     @Override
