@@ -505,7 +505,7 @@ public class CorralZoneSavedData extends SavedData {
                 double clampedX = a.x() + ux * clampedProj + normX * side * (entityRadius + 0.02);
                 double clampedZ = a.z() + uz * clampedProj + normZ * side * (entityRadius + 0.02);
                 BarrierResult one = new BarrierResult(true, clampedX, clampedZ, newVx, newVz);
-                return isInsideHorizontally(zone, x, z) ? holdInCorner(verts, x, z, one, entityRadius) : one;
+                return isInsideHorizontally(zone, x, z) ? holdInside(zone, x, z, one, entityRadius) : one;
             }
         }
         return new BarrierResult(false, x, z, vx, vz);
@@ -515,7 +515,14 @@ public class CorralZoneSavedData extends SavedData {
      * In a corner one wall may push a mob onto the other one, and the next step takes it out there (a rolling Rock did so).
      * So whoever is inside and was just held back by one wall is kept off the others too.
      */
-    private static BarrierResult holdInCorner(List<Vertex2D> verts, double x, double z, BarrierResult held, double entityRadius) {
+    private static BarrierResult holdInside(CorralZone zone, double x, double z, BarrierResult held, double entityRadius) {
+        if (zone.circle()) {
+            double dx = held.newX() - zone.centerX(), dz = held.newZ() - zone.centerZ(), far = Math.hypot(dx, dz), most = Math.max(0.5, zone.radius() - entityRadius);
+            if (far <= most) return held;
+            double out = Math.max(0.0, (held.newVx() * dx + held.newVz() * dz) / far) + 0.1;
+            return new BarrierResult(true, zone.centerX() + dx / far * most, zone.centerZ() + dz / far * most, held.newVx() - dx / far * out, held.newVz() - dz / far * out);
+        }
+        List<Vertex2D> verts = zone.vertices();
         double hx = held.newX(), hz = held.newZ(), hvx = held.newVx(), hvz = held.newVz();
         int n = verts.size();
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) {
@@ -539,7 +546,7 @@ public class CorralZoneSavedData extends SavedData {
     }
 
     /**
-     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity.
+     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity, and by SlimeBehaviours before a fast step.
      * True when a corral wall held it back this tick.
      */
     public static boolean enforceForMob(Mob mob, boolean vacShotGrace) {
@@ -563,6 +570,12 @@ public class CorralZoneSavedData extends SavedData {
             double localBase = baseAt(zone, ys, mob.getX(), mob.getZ());
             BarrierResult res = enforceZone(zone, mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
             if (res.blocked()) {
+                // corrals side by side: the wall of the next one may have pushed it onto another wall of its own
+                for (CorralZone own : data.zones) {
+                    if (own == zone || !own.circle() && own.vertices().size() < 3 || !isInsideHorizontally(own, mob.getX(), mob.getZ())) continue;
+                    double base = baseAt(own, postBaseYs(serverLevel, own), mob.getX(), mob.getZ());
+                    if (mob.getY() >= base - 1.5 && mob.getY() < base + own.wallHeight()) res = holdInside(own, mob.getX(), mob.getZ(), res, radius);
+                }
                 mob.setPos(res.newX(), mob.getY(), res.newZ());
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
                 return true;

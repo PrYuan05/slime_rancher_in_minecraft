@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.entity.slime;
 
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeParticles;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeDiet;
@@ -96,8 +97,6 @@ public final class SlimeBehaviours {
         public boolean moving() { return move != Move.NONE; }
         public boolean windingUp() { return wind > 0; }
         public Vec3 heading() { return dir; }
-        /** A corral wall is no block, so a roll never sees it: it would go on against it to the end. It ends at the wall instead. */
-        public void atCorralWall() { if (move == Move.ROLL && wind <= 0) left = Math.min(left, 1); }
         /** For tests: start the next move at once. */
         public void hurry() { next = 1; }
     }
@@ -113,6 +112,15 @@ public final class SlimeBehaviours {
         e.push(x, y, z);
         e.needsSync = true;
         if (e instanceof Player) e.syncVelocity = true;
+        if (e instanceof BaseSlimeEntity s) held(s);
+    }
+
+    /**
+     * Call it right after giving a slime a fast step: true when a corral wall is in the way, and then the step ends there. The walls are
+     * no blocks and are otherwise looked at only after the step, when a leap from next to one is already on the other side.
+     */
+    private static boolean held(BaseSlimeEntity s) {
+        return CorralZoneSavedData.enforceForMob(s, s.tickCount < 20);
     }
 
     // ------------------------------------------------------------------ called by SlimeAbilities / BaseSlimeEntity
@@ -406,6 +414,7 @@ public final class SlimeBehaviours {
             Vec3 away = flat(o.position().subtract(s.position()));
             double k = groundAlong(o, level, o.position().add(away.scale(3.0D))) ? 0.38D : 0.0D;   // at the edge of a drop it only jumps up
             o.setDeltaMovement(away.x * k, 0.34D, away.z * k);
+            held(o);
             o.needsSync = true;
         }
     }
@@ -558,6 +567,7 @@ public final class SlimeBehaviours {
         b.hopFrom = s.position();
         b.air = 0;
         s.setDeltaMovement(b.dir.x * 0.48D, step ? BaseSlimeEntity.CLIMB_VY : 0.26D, b.dir.z * 0.48D);
+        if (held(s)) { stop(b); return; }
         s.needsSync = true;
         face(s, b.dir);
         s.playSound(McSlimeSounds.SLIME_COTTON_HOP.get(), 0.4F, 1.0F + s.getRandom().nextFloat() * 0.1F);
@@ -567,6 +577,7 @@ public final class SlimeBehaviours {
     private static void roll(BaseSlimeEntity s, ServerLevel level, State b) {
         if ((s.horizontalCollision && b.left < ROLL_TICKS - 3) || !groundAhead(s, level, b.dir)) { stop(b); return; }
         s.setDeltaMovement(b.dir.x * ROLL_SPEED, s.getDeltaMovement().y, b.dir.z * ROLL_SPEED);
+        if (held(s)) { stop(b); return; }
         s.needsSync = true;
         face(s, b.dir);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(0.3D), e -> e != s && e.isAlive() && !e.isSpectator())) {
@@ -693,6 +704,7 @@ public final class SlimeBehaviours {
         double far = d.length();
         Vec3 v = far < 1e-3 ? Vec3.ZERO : d.scale(Math.min(0.85D, far / 4.4D) / far);
         s.setDeltaMovement(v.x, up, v.z);
+        held(s);
         s.needsSync = true;
         face(s, v);
     }

@@ -530,30 +530,50 @@ final class SlimeBehaviourGameTests {
         else helper.fail(bad.size() + " bad: " + String.join("; ", bad));
     }
 
-    /** A corral wall is no block: rolling Rocks still end at it, and no corner lets them out. */
+    /** Corral walls are no blocks: whatever dashes, rolls, leaps or is knocked aside next to a corner stays on its side of them all the same. */
     static void rollCorral(GameTestHelper helper) {
         var corrals = CorralZoneSavedData.get(helper.getLevel());
         List<String> mine = new ArrayList<>();
-        try { in(helper, 12, c -> rollCorral(helper, c, corrals, mine)); } finally { mine.forEach(corrals::removeZone); }
+        try {
+            in(helper, 12, c -> {
+                // two side by side, the neighbour first: then its wall is the one that is looked at first
+                for (var zone : List.of(square(c, 3.5D, -3.5D, 10.5D, 3.5D), square(c, -3.5D, -3.5D, 3.5D, 3.5D))) {
+                    corrals.addZone(zone);
+                    mine.add(zone.id());
+                }
+                List<String> bad = new ArrayList<>();
+                rollCorral(helper, c, bad);
+                leapCorral(helper, c, bad);
+                report(helper, bad);
+            });
+        } finally { mine.forEach(corrals::removeZone); }
     }
 
-    private static void rollCorral(GameTestHelper helper, BlockPos c, CorralZoneSavedData corrals, List<String> mine) {
-        var zone = square(c, -3.5D, -3.5D, 3.5D, 3.5D);
-        corrals.addZone(zone);
-        mine.add(zone.id());
-        List<String> bad = new ArrayList<>();
+    private static boolean penned(BlockPos c, Entity e) { return Math.abs(e.getX() - c.getX() - 0.5D) <= 3.5D && Math.abs(e.getZ() - c.getZ() - 0.5D) <= 3.5D; }
+
+    /** Two numbers, both should be 0: ticks somebody stood outside, and how many were still there at the end. */
+    private static void tally(List<String> bad, String who, int moves, int least, int out, int gone) {
+        org.slf4j.LoggerFactory.getLogger("corral-corners").info("[corners] {}: {} moves, {} ticks outside, {} got away", who, moves, out, gone);
+        if (out + gone > 0) bad.add(who + ": " + out + " ticks outside the corral and " + gone + " got away in " + moves + " moves");
+        if (moves < least) bad.add(who + " hardly moved: " + moves);
+    }
+
+    /** Herds of four with everything they do of their own accord; each starts from next to another corner every 6 seconds. */
+    private static void rollCorral(GameTestHelper helper, BlockPos c, List<String> bad) {
         for (String kind : List.of("Rock", "Rock and Pink", "Pink Rock Largo")) {
             List<BaseSlimeEntity> herd = new ArrayList<>();
             for (int i = 0; i < 4; i++) herd.add(make(helper, kind.equals("Rock and Pink") && i > 1 ? SlimeSpecies.PINK : SlimeSpecies.ROCK, kind.endsWith("Largo"), c, i % 2 * 3 - 1.5D, i / 2 * 3 - 1.5D));
             herd.forEach(s -> s.tickCount = 20);   // a corral lets everything through for its first 20 ticks: that is for slimes shot in with the Vacpack
-            int rolls = 0, out = 0, longest = 0;
+            int rolls = 0, out = 0, gone = 0, longest = 0;
             int[] atWall = new int[4];
             boolean[] was = new boolean[4];
             for (int t = 0; t < 2400; t++) {
                 for (int i = 0; i < 4; i++) {
                     BaseSlimeEntity s = herd.get(i);
                     if (t % 100 == 0) calm(s);
-                    if (!s.behaviour.moving() && t % 120 == i * 30) {   // off again from next to a corner, each time another one
+                    boolean away = t % 120 == i * 30 && !penned(c, s);
+                    if (away) gone++;
+                    if (away || !s.behaviour.moving() && t % 120 == i * 30) {
                         int corner = t / 120 + i;
                         s.setPos(c.getX() + 0.5D + (corner % 2 * 2 - 1) * 2.0D, c.getY(), c.getZ() + 0.5D + (corner / 2 % 2 * 2 - 1) * 2.0D);
                         s.setDeltaMovement(Vec3.ZERO);
@@ -566,19 +586,61 @@ final class SlimeBehaviourGameTests {
                     double wall = 3.5D - Math.max(Math.abs(s.getX() - c.getX() - 0.5D), Math.abs(s.getZ() - c.getZ() - 0.5D)) - Math.max(0.35D, s.getBbWidth() * 0.5D);
                     atWall[i] = s.behaviour.moving() && !s.behaviour.windingUp() && Math.abs(wall - 0.02D) < 0.005D ? atWall[i] + 1 : 0;
                     longest = Math.max(longest, atWall[i]);
-                    if (!inside(zone, s) && flatDistance(s.position(), Vec3.atBottomCenterOf(c)) > 4.3D) {
-                        out++;
-                        s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
-                        s.setDeltaMovement(Vec3.ZERO);
-                    }
+                    if (!penned(c, s)) out++;
                 }
             }
-            if (out > 0) bad.add(kind + ": " + out + " times outside the corral in " + rolls + " rolls");
-            if (rolls < 60) bad.add(kind + " hardly rolled: " + rolls);
+            tally(bad, kind, rolls, 60, out, gone);
             if (longest > 2) bad.add(kind + " went on rolling against the wall for " + longest + " ticks");
             herd.forEach(Entity::discard);
         }
-        report(helper, bad);
+    }
+
+    /** One move at a time out of every corner, the leaps at somebody who waits outside. */
+    private static void leapCorral(GameTestHelper helper, BlockPos c, List<String> bad) {
+        ServerLevel level = helper.getLevel();
+        for (String kind : List.of("Cotton dash", "Cotton pounce", "Ringtail pounce", "Hunter pounce", "Saber leap", "Rock and a Pink in its way")) for (boolean large : new boolean[]{false, true}) {
+            SlimeSpecies species = SlimeSpecies.byId(kind.substring(0, kind.indexOf(' ')));
+            int moves = 0, out = 0, gone = 0;
+            for (int k = 0; k < 48; k++) {
+                int sx = k % 2 * 2 - 1, sz = k / 2 % 2 * 2 - 1;
+                double in = k / 4 % 4 * 0.5D, turn = Math.toRadians(new int[]{45, 15, 75}[k / 16]);
+                BaseSlimeEntity s = make(helper, species, large, c, 0, 0);
+                double at = 3.5D - Math.max(0.35D, s.getBbWidth() * 0.5D) - 0.03D - in;
+                s.setPos(c.getX() + 0.5D + sx * at, c.getY(), c.getZ() + 0.5D + sz * at);
+                s.tickCount = 20;
+                List<BaseSlimeEntity> all = new ArrayList<>(List.of(s));
+                Entity prey = null;
+                if (kind.endsWith("way")) {
+                    BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, sx * 2.9D, sz * 2.9D);
+                    pink.tickCount = 20;
+                    all.add(pink);
+                    s.setPos(c.getX() + 0.5D + sx * (1.0D + in / 2), c.getY(), c.getZ() + 0.5D + sz * (1.0D + in / 2));
+                } else if (!kind.endsWith("dash")) {
+                    double dx = sx * (at + 3.5D * Math.cos(turn)), dz = sz * (at + 3.5D * Math.sin(turn));
+                    prey = kind.startsWith("Saber") ? put(helper, McSlimeEntities.HEN_HEN.get().create(level, EntitySpawnReason.EVENT), c, dx, dz) : slime(helper, SlimeSpecies.PINK, c, dx, dz);
+                    ((net.minecraft.world.entity.Mob) prey).setNoAi(true);
+                }
+                if (kind.startsWith("Saber")) SlimeBehaviours.saberLeap(s, prey);
+                else if (prey != null) SlimeBehaviours.pounce(s, level, prey);
+                boolean moved = false;
+                for (int t = 0; t < 110; t++) {
+                    if (prey == null && !moved) s.behaviour.hurry();
+                    for (BaseSlimeEntity e : all) {   // the order of a real tick: what it wants, the step, the walls
+                        e.tickCount++;
+                        SlimeBehaviours.tick(e, level);
+                        e.travel(Vec3.ZERO);
+                        CorralZoneSavedData.enforceForMob(e, false);
+                        if (!penned(c, e)) out++;
+                    }
+                    moved |= s.behaviour.moving() || s.getY() > c.getY() + 0.2D;
+                }
+                if (moved) moves++;
+                for (BaseSlimeEntity e : all) if (!penned(c, e)) gone++;
+                all.forEach(Entity::discard);
+                if (prey != null) prey.discard();
+            }
+            tally(bad, kind + (large ? " (Largo)" : ""), moves, 40, out, gone);
+        }
     }
 
     /** No pounce ends beyond the edge of an island or over a two-block wall; on open ground Largos do reach their target. */
