@@ -610,9 +610,9 @@ public final class SlimeFace {
 
     /** mouthWave 填這個值＝Hyper 的翹嘴（hyperLayout 設定；只在 build 裡辨認）。 */
     static final float HYPER_SMIRK = -7f;
-    /** Hyper 的鏡片色（同 SlimeTraitMeshes.HYPER_LENS），和野化的眼睛混進多少鏡片色（SR2 face_hyper_happy 的眼睛濃度約一般的 0.56）。 */
+    /** Hyper 的鏡片色（同 SlimeTraitMeshes.HYPER_LENS），和野化的眼睛混進多少鏡片色（使用者從 30%、45%、60% 三種實拍裡選 60%）。 */
     static final float[] LENS = rgb(0xFFA82B);
-    static final float LENS_MIX = 0.45f;
+    static final float LENS_MIX = 0.6f;
 
     /** 隔著 Hyper 的鏡片看到的顏色。 */
     static float[] behindLens(float[] col, float k) { return k <= 0 ? col : lerp3(col, LENS, k); }

@@ -161,13 +161,13 @@ class FeralFaceTest {
             }
     }
 
-    /** 使用者：「hyper…應該要在淡一點」：Hyper（和 Hyper Largo）野化的眼睛像隔著橘黃色鏡片看：白圈變黃、黑框變褐；其他史萊姆的不變。位置見 hyperEyesStayOnTheGlasses。 */
+    /** 使用者：「hyper…應該要在淡一點」，選 60%（45% 還不夠淡）：Hyper（和 Hyper Largo）野化的眼睛像隔著橘黃色鏡片看：白圈變黃、黑框變褐；其他史萊姆的不變。位置見 hyperEyesStayOnTheGlasses。 */
     @Test
     void hyperEyesAreTintedByTheLens() {
         for (Slime s : ALL) {
             List<float[]> quads = s.quads(SlimeFace.Expr.FERAL.params);
             float white = strongest(quads, SlimeFace.L_RING0, SlimeFace.L_RING4, 2), frame = strongest(quads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, 0);
-            assertTrue(s.hyper ? white < 0.75f && frame > 0.35f : white > 0.9f && frame < 0.15f, s.name + ": blue of the white rings " + white + ", red of the dark frame " + frame);
+            assertTrue(s.hyper ? white < 0.5f && frame > 0.55f : white > 0.9f && frame < 0.15f, s.name + ": blue of the white rings " + white + ", red of the dark frame " + frame);
         }
     }
 
