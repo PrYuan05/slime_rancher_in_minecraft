@@ -92,7 +92,9 @@ final class WaterworksStage {
             new Shot("4_shelf", -277.5, 80, 127, -284, 75, 118, true), new Shot("4_relay_below", -136.5, 86.7, 231.5, -134.5, 101, 226.5, false),
             new Shot("4_relay_above", -135.5, 116.5, 231.5, -134.5, 103, 225.5, false),
             // the Sanctuary's door with its wall still standing: from the court and from behind
-            new Shot("5_door_court", -179.5, 60.7, 228, -187, 62, 228, true), new Shot("5_door_back", -196, 60.7, 228, -190, 62, 228, true));
+            new Shot("5_door_court", -179.5, 60.7, 228, -187, 62, 228, true), new Shot("5_door_back", -196, 60.7, 228, -190, 62, 228, true),
+            // the pipe that comes down into the sea, from over the water and from in it
+            new Shot("5_sea_pipe", -167.5, 52.3, 232.5, -162, 49.8, 236.5, true), new Shot("5_sea_pipe_under", -166.5, 49.2, 233.2, -162.5, 48.8, 236.5, true));
 
     /** Once the unstable walls are gone: the same door open, from both sides, looking up, and close to the arch's thin ends. */
     private static final List<Shot> OPENED = List.of(
