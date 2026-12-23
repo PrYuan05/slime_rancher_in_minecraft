@@ -4122,6 +4122,12 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKEN_VANISHES =
             TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests.logged("prisma_chicken_vanishes", PrismaPlortGameTests::unstableChickenVanishes));
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_CHICKENS_ARE_KEPT =
+            TEST_FUNCTIONS.register("ranch_chickens_are_kept", () -> ChickenPersistenceGameTests::ranchChickensAreKept);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COOP_HEN_STAYS_FAR =
+            TEST_FUNCTIONS.register("coop_hen_stays_far_from_player", () -> ChickenPersistenceGameTests::coopHenStaysFarFromPlayer);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
             TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests.logged("prisma_dropped_food_turns", PrismaPlortGameTests::droppedFoodTurnsUnstable));
 
@@ -4142,10 +4148,4 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
             TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_CHICKENS_ARE_KEPT =
-            TEST_FUNCTIONS.register("ranch_chickens_are_kept", () -> ChickenPersistenceGameTests::ranchChickensAreKept);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COOP_HEN_STAYS_FAR =
-            TEST_FUNCTIONS.register("coop_hen_stays_far_from_player", () -> ChickenPersistenceGameTests::coopHenStaysFarFromPlayer);
 }
