@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.LabyrinthAmbientSound;
 import com.pryuan.mcslime.block.LabyrinthArchCornerBlock;
 import com.pryuan.mcslime.block.LabyrinthArchPostBlock;
 import com.pryuan.mcslime.block.LabyrinthLampBlock;
@@ -186,6 +187,15 @@ final class SkyLampGameTests {
                     if (lamp.block.kind() == LabyrinthLampBlock.Kind.WALL) level.setBlock(c.above(2), Blocks.STONE.defaultBlockState(), 3);
                     if (use(helper, lamp.block, on, face, look.toYRot()) || !found(level, c, lamp.block).isEmpty()) { helper.fail(what + ": it should not go down where a cell is taken"); return; }
                 }
+            }
+        }
+        // they hum, and the two that swing creak: the sounds' tags leave out a name they do not know without a word
+        for (Lamp lamp : all()) {
+            BlockState s = lamp.block.defaultBlockState();
+            boolean large = s.is(LabyrinthAmbientSound.tag("labyrinth_lamp_swing_large")), small = s.is(LabyrinthAmbientSound.tag("labyrinth_lamp_swing_small"));
+            if (!LabyrinthAmbientSound.LAMP_HUM.from(s) || large != (lamp.block.kind() == LabyrinthLampBlock.Kind.RING) || small != (lamp.block.kind() == LabyrinthLampBlock.Kind.HANGING)) {
+                helper.fail(lamp.block + " hums: " + LabyrinthAmbientSound.LAMP_HUM.from(s) + ", creaks as a large one: " + large + ", as a small one: " + small);
+                return;
             }
         }
         // the chain: a cap under the ceiling, then a ball in every other link
