@@ -51,6 +51,15 @@ class KitPropsGroundedTest {
         while (!q.isEmpty()) {
             int c = q.poll();
             for (int n : neighbours(c, w, h)) if (n >= 0 && filled.get(n) && !reached.get(n)) { reached.set(n); q.add(n); }
+            // an outdoor tree's slanting limb runs from cell to cell over their edges: its wood holds together across them
+            int x = c % w, z = (c / w) % w, y = c / (w * w);
+            if (s.get(s.x0 + x, y, s.z0 + z) != Mat.TREE_WOOD) continue;
+            for (int i = 0; i < 27; i++) {
+                int px = x + i % 3 - 1, pz = z + i / 3 % 3 - 1, py = y + i / 9 - 1;
+                if (px < 0 || pz < 0 || px >= w || pz >= w || s.get(s.x0 + px, py, s.z0 + pz) != Mat.TREE_WOOD) continue;
+                int n = (py * w + pz) * w + px;
+                if (!reached.get(n)) { reached.set(n); q.add(n); }
+            }
         }
         BitSet loose = (BitSet) filled.clone();
         loose.andNot(reached);

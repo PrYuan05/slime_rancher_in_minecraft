@@ -57,6 +57,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // overworld 2026-12-23: the outdoor trees of the four zones
+            "block/tree/",
             // sky buildings 2026-12-22: the round stone pillars
             "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
             // sky buildings 2026-12-22: the labyrinth geyser

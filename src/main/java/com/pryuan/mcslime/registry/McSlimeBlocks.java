@@ -1314,5 +1314,22 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.StrandBeamDoorBlock> STRAND_BEAM_DOOR = BLOCKS.registerBlock("strand_beam_door",
             p -> new com.pryuan.mcslime.block.StrandBeamDoorBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
 
+    // the wood of the four zones' outdoor trees: round trunks a block, half a block or a fence post wide, cut block by block; no items of their own
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> RF_BONSAI_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.RF_BONSAI, RF_BONSAI_LOG, MapColor.TERRACOTTA_PINK, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_CHARWOOD_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_CHARWOOD, EV_CHARWOOD_LOG, MapColor.COLOR_BLACK, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_UMBRELLA_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_UMBRELLA, SS_PUFFBALL_LOG, MapColor.COLOR_LIGHT_GRAY, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> CRIMSON_SPRUCE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.CRIMSON_SPRUCE, CRIMSON_SPRUCE_LOG, MapColor.TERRACOTTA_PURPLE, SoundType.WOOD);
+
+    private static DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind kind, DeferredBlock<? extends Block> log, MapColor color, SoundType sound) {
+        return BLOCKS.registerBlock(kind.id, p -> com.pryuan.mcslime.block.OutdoorTreeBlock.of(kind, log, p.mapColor(color).strength(2.0F).sound(sound).noOcclusion()));
+    }
+
+    private static final DeferredBlock<?>[] OUTDOOR_TREES = {RF_BONSAI_TREE, EV_CHARWOOD_TREE, SS_UMBRELLA_TREE, CRIMSON_SPRUCE_TREE};   // in the order of TreeShapes.Kind
+
+    /** The block a terrain sculpt's tree wood stands for ({@code Sculpt.tree}). */
+    public static net.minecraft.world.level.block.state.BlockState outdoorTree(int code) {
+        return ((com.pryuan.mcslime.block.OutdoorTreeBlock) OUTDOOR_TREES[com.pryuan.mcslime.world.terrain.TreeShapes.kind(code).ordinal()].get()).state(code);
+    }
+
     private McSlimeBlocks() {}
 }

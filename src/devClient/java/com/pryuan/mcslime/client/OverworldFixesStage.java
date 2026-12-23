@@ -45,6 +45,9 @@ final class OverworldFixesStage {
     private static final List<Shot> SHOTS = new ArrayList<>();
     private static volatile boolean planned;
     private static int start = -1;
+    private static final List<Long> FRAMES = new ArrayList<>();   // nanoseconds from frame to frame
+    private static boolean timing;
+    private static long lastFrame;
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -54,7 +57,17 @@ final class OverworldFixesStage {
             run(server, "gamerule advance_time false");
             run(server, "gamerule advance_weather false");
         });
-        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        if (t == 6) {
+            mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+            mc.options.framerateLimit().set(260);
+            mc.options.enableVsync().set(false);
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+                long now = System.nanoTime();
+                if (timing && lastFrame != 0) FRAMES.add(now - lastFrame);
+                lastFrame = now;
+            });
+        }
         if (t == 30) server.execute(() -> {
             try {
                 plan(server);
@@ -71,6 +84,20 @@ final class OverworldFixesStage {
             return;
         }
         Shot s = SHOTS.get(i);
+        if (local == 0) {
+            timing = false;
+            FRAMES.clear();
+            if (s.name.equals("ss_beam_open")) server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
+                    .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+        }
+        if (local == STEP - 120) timing = true;   // five seconds of frames, once the chunks are in
+        if (local == STEP - 21) {
+            timing = false;
+            long[] f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
+            if (f.length > 0) McSlimeMod.LOGGER.info("[OWF] frames {} n {} mean {} ms p50 {} p95 {}", s.name, f.length,
+                    String.format(Locale.ROOT, "%.2f", java.util.Arrays.stream(f).average().orElse(0) / 1e6),
+                    String.format(Locale.ROOT, "%.2f", f[f.length / 2] / 1e6), String.format(Locale.ROOT, "%.2f", f[f.length * 95 / 100] / 1e6));
+        }
         if (local == 0) server.execute(() -> run(server, String.format(Locale.ROOT, "execute in %s run tp @a %.2f %.2f %.2f %.1f %.1f",
                 s.lab ? "mcslime:grey_labyrinth" : "minecraft:overworld", s.x, s.y, s.z, s.yaw, s.pitch)));
         if (local == STEP - 20) {
@@ -105,7 +132,7 @@ final class OverworldFixesStage {
             iceWave(lv);
             // sizes: a wild fruit tree, a pink bonsai, and a ring gate in the Strand's giant wall (gate 24: x 1058, z 1926)
             subject(lv, "size_fruit_tree", new int[][]{{-300, -300}, {250, 200}}, 5, s -> s.is(McSlimeBlocks.CUBERRY_LOG.get()), 18, 4);
-            subject(lv, "size_bonsai", new int[][]{{-300, -300}, {-400, -400}}, 6, s -> s.is(McSlimeBlocks.RF_BONSAI_LOG.get()), 24, 6);
+            subject(lv, "size_bonsai", new int[][]{{-300, -300}, {-400, -400}}, 6, s -> s.is(McSlimeBlocks.RF_BONSAI_TREE.get()), 24, 6);
             int gy = top(lv, 1058, 1888);
             aim("size_ring_gate", false, 1058.5, gy + 3, 1880.5, 1058.5, gy + 12, 1919.5);
             // the Ember labyrinth gate at SR2's 70 % (EmberGate; its wall's face at z -736, the cave running south under the hill)
@@ -116,6 +143,8 @@ final class OverworldFixesStage {
             aim("ember_gate_hall", false, -1799.5, 95.7, -682, -1799.5, 94, -646);
             aim("ember_gate_platforms", false, -1789.5, 102, -678, -1805.5, 90, -648);
             aim("ember_gate_portal", false, -1799.5, 95.7, -649, -1799.5, 100, -630);
+            trees();
+            beamDoor();
             iceCave();
             labyrinthGrass(server.getLevel(LabyrinthDimension.LEVEL));
             write(Path.of("overworld_fixes_shots.txt"));
@@ -255,6 +284,27 @@ final class OverworldFixesStage {
                 aim(side < 0 ? "pb_wave_back_north" : "pb_wave_back_south", false, x, g, z, mx - 6, g + 28, mz + side * 6);
             }
         }
+    }
+
+    /** The outdoor trees, a place of each zone (seed 777): the same cameras before and after the trees were changed. */
+    private static void trees() {
+        tree("tree_rf_bonsai", -290, -190, 79, 53, 65, 59, 42, 73);
+        tree("tree_ev_charwood", -1250, -1100, 75, 64, 6, 66, 62, 28);
+        tree("tree_ss_umbrella", 1240, 1020, 24, 47, 8, 45, 44, 29);
+        tree("tree_pb_spruce", 0, -1450, 103, 41, 38, 77, 38, 38);
+    }
+
+    /** Eye and target in a 121 block window round (cx, cz), heights as in the terrain sculpt. */
+    private static void tree(String name, int cx, int cz, double x, double y, double z, double tx, double ty, double tz) {
+        int b = ArchipelagoTerrain.BASE_Y;
+        aim(name, false, cx - 60 + x, b + y - 1.62, cz - 60 + z, cx - 60 + tx, b + ty, cz - 60 + tz);
+    }
+
+    /** The Strand's round beam door in its hall, shut, then open (StrandGate's cells, as ss_reshape's beam_hall). */
+    private static void beamDoor() {
+        double fy = ArchipelagoTerrain.RIFT_FLOOR_Y - 56;
+        double[] cam = ArchipelagoTerrain.starlight().riftWorld(15.5 - 92, 41.5), p = ArchipelagoTerrain.starlight().riftWorld(15.5 - 115, 40.5);
+        for (String n : new String[]{"ss_beam_shut", "ss_beam_open"}) aim(n, false, cam[0], fy + 21.7 - 1.62, cam[1], p[0], fy + 25, p[1]);
     }
 
     /** Inside a Powderfall ice cave: along its floor, and up at its roof. */

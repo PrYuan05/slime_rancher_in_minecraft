@@ -443,47 +443,11 @@ public final class TerrainKits {
     }
 
     /**
-     * SR2's Powderfall crimson spruce (icetree01..04): a thin, straight plum trunk with salmon-red needle skirts that
-     * droop at the rim and shrink toward a spire. {@code sparse} is the tall, half-bare kind (icetree03/04): a few small
-     * tufts up a long trunk and a tufted tip. Sun sap grows on the trunk.
+     * SR2's Powderfall crimson spruce (icetree01..04): a plum trunk half a block wide under a salmon-red crown
+     * that narrows to a spire. {@code sparse} is the tall, half-bare kind (icetree03/04): a few tufts up a long trunk. Sun sap grows on the trunk.
      */
     static void crimsonSpruce(Sculpt s, SplittableRandom r, int x, int y, int z, boolean sparse) {
-        int th = sparse ? 13 + r.nextInt(5) : 9 + r.nextInt(4);
-        trunk(s, x, y, z, th, Mat.CRIMSON_SPRUCE_LOG);
-        int top = y + th;
-        if (sparse) {
-            int ty = y + 4 + r.nextInt(2);
-            while (ty < top - 3) {   // small tufts on alternating sides, the gaps between them showing the trunk
-                double a = r.nextDouble() * Math.PI * 2, rr = range(r, 1.0, 1.7);
-                int cx = x + (int) Math.round(Math.cos(a) * 0.8), cz = z + (int) Math.round(Math.sin(a) * 0.8);
-                skirt(s, cx, ty, cz, x, z, rr);
-                ty += 3 + r.nextInt(3);
-            }
-            skirt(s, x, top - 2, z, x, z, 1.8);
-            skirt(s, x, top, z, x, z, 1.1);
-        } else {
-            int y0 = y + 3 + r.nextInt(2);
-            double rBase = range(r, 3.0, 3.6);
-            for (int ty = y0; ty <= top; ty += 2) {   // one skirt every two blocks, widest at the bottom
-                double t = (ty - y0) / (double) Math.max(1, top - y0);
-                skirt(s, x, ty, z, x, z, rBase * (1 - 0.72 * t) + range(r, -0.25, 0.25));
-            }
-        }
-        for (int k = 0; k <= 2; k++) put(s, x, top + k, z, Mat.CRIMSON_SPRUCE_LEAVES, false);   // the spire
-    }
-
-    /** One needle skirt: a disc at {@code ty} around (cx, cz) whose rim droops one block lower; never over the trunk. */
-    private static void skirt(Sculpt s, int cx, int ty, int cz, int tx, int tz, double rr) {
-        int R = (int) Math.ceil(rr + 1);
-        for (int dx = -R; dx <= R; dx++) {
-            for (int dz = -R; dz <= R; dz++) {
-                double d = Math.hypot(dx, dz);
-                int bx = cx + dx, bz = cz + dz;
-                if (bx == tx && bz == tz) continue;
-                if (d <= rr) put(s, bx, ty, bz, Mat.CRIMSON_SPRUCE_LEAVES, false);
-                if (d > rr - 1.1 && d <= rr + 0.6) put(s, bx, ty - 1, bz, Mat.CRIMSON_SPRUCE_LEAVES, false);
-            }
-        }
+        TreeShapes.grow(s, TreeShapes.Kind.CRIMSON_SPRUCE, (sparse ? 2 : 0) + r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.CRIMSON_SPRUCE_LEAVES);
     }
 
     /**
@@ -1230,56 +1194,19 @@ public final class TerrainKits {
         private static final int TREE_REACH = 24;
 
         /**
-         * A giant pink bonsai for the high cliffs: an S-curved trunk 9-13 tall, four or five cloud pads 7-11 wide, and
-         * strands of glowing blossom vines (2-6 long) hanging from them. Pads fan out 4.5-7 blocks around the tip, each a little lower (an umbrella, not a pillar); each is a cluster of 6-9 small leaf puffs
-         * (radius 1.3-2.3) on an uneven footprint, some dropping a lobe below the rest, so the crown reads as clumps of
-         * blossom with a ragged underside rather than one smooth slab.
-         */
-        /** A one-block bonsai limb from (ax, ay, az) to (bx, by, bz), through air and leaves only. */
-        private static void branch(Sculpt s, double ax, double ay, double az, double bx, double by, double bz) {
-            int n = (int) Math.ceil(Math.max(Math.abs(bx - ax), Math.max(Math.abs(by - ay), Math.abs(bz - az))) * 2) + 1;
-            for (int i = 0; i <= n; i++) {
-                double t = (double) i / n;
-                int x = (int) Math.floor(ax + (bx - ax) * t), y = (int) Math.floor(ay + (by - ay) * t), z = (int) Math.floor(az + (bz - az) * t);
-                Mat m = s.get(x, y, z);
-                if (m == Mat.AIR || m == Mat.RF_BONSAI_LEAVES) s.set(x, y, z, Mat.RF_BONSAI_LOG);
-            }
-        }
-
-        /**
-         * A pink bonsai, 7-10 high and 10-14 wide, small and large ones mixed (SR2's in the Rainbow Fields: 3-10 high, up
-         * to 14 wide; ours used to be 14 x 20).
+         * A pink bonsai (SR2's fieldsTreeBonsai01..03, the larger ones): 6 to 7 high, up to 9 wide, its pads on two or
+         * three round limbs, strands of glowing blossom vines under them.
          */
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
-            double k0 = range(r, 0.75, 1);
-            double[] tip = curvedTrunk(s, r, x, y, z, 7.4 * k0, range(r, 2, 3.2), 0.9, Mat.RF_BONSAI_LOG);
-            int pads = 3 + r.nextInt(2);
-            double reach = 0;
-            for (int k = 0; k < pads; k++) {
-                double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 2.8, 3.8) * k0;
-                double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.5 + range(r, -0.4, 0.4), pz = tip[2] + Math.sin(a) * d;
-                if (k > 0) branch(s, tip[0], tip[1] - 0.5, tip[2], px, py - 0.8, pz);   // a limb out to the pad, so no pad floats
-                double spread = range(r, 2, 2.9) * k0;
-                int puffs = 6 + r.nextInt(4);
-                for (int j = 0; j < puffs; j++) {
-                    double pa = j * 2.399 + r.nextDouble(), pd = j == 0 ? 0 : spread * Math.sqrt(r.nextDouble());
-                    double rad = range(r, 1.2, 1.8), drop = r.nextDouble() < 0.3 ? range(r, 0.5, 1.2) : range(r, -0.4, 0.5);
-                    double qx = px + Math.cos(pa) * pd, qz = pz + Math.sin(pa) * pd;
-                    reach = Math.max(reach, Math.hypot(qx - tip[0], qz - tip[2]) + rad);
-                    // a twig from the pad's limb into every outer puff, so no puff (and the vines under it) hangs free
-                    if (j > 0) branch(s, px, py - 0.8, pz, qx, py - drop, qz);
-                    s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(qx, py - drop, qz, rad, rad * range(r, 0.65, 0.85), rad),
-                            n2, 2.5, 0.45), 44, 0.85), Mat.RF_BONSAI_LEAVES, false);   // ragged: leafy sprigs, no flat faces
-                }
-            }
+            TreeShapes.grow(s, TreeShapes.Kind.RF_BONSAI, r.nextInt(3), r.nextInt(4), x, y, z, (lx, lz) -> Mat.RF_BONSAI_LEAVES);
             // glowing blossom vines under the crowns: one strand in four columns, from the lowest leaf down into the air
-            int ix = (int) Math.floor(tip[0]), iz = (int) Math.floor(tip[2]), iy = (int) Math.floor(tip[1]), rr = (int) Math.ceil(reach);
+            int rr = 10;
             for (int dx = -rr; dx <= rr; dx++) {
                 for (int dz = -rr; dz <= rr; dz++) {
-                    int vx = ix + dx, vz = iz + dz;
+                    int vx = x + dx, vz = z + dz;
                     if (hash(31, vx, vz) > 0.25 || !s.inside(vx, 0, vz)) continue;
                     int low = Integer.MIN_VALUE;
-                    for (int vy = iy + 3; vy >= iy - 6; vy--) {
+                    for (int vy = y + 7; vy >= y + 1; vy--) {
                         if (!s.inside(vx, vy, vz)) continue;
                         if (s.get(vx, vy, vz) == Mat.RF_BONSAI_LEAVES) low = vy;
                         else if (low != Integer.MIN_VALUE) break;
@@ -2167,16 +2094,8 @@ public final class TerrainKits {
                 for (Mat ground : new Mat[]{Mat.TUFF, Mat.BASALT}) {
                     trees(s, 14, ground == Mat.TUFF ? 45 : 46, 0.45, ground, (sc, r, x, y, z) -> {
                         if (lavaChannel(x, z) < 6 || nearGrotto(x, z, GROTTO_R)) return;   // no wood beside the lava
-                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 4, 7), range(r, 1.5, 3), 0.5, Mat.DARK_OAK_LOG);
-                        // a lopsided crown of 3-4 ragged clumps hugging the tip (no box shoulders, nothing floating)
-                        int clumps = 3 + r.nextInt(2);
-                        for (int k = 0; k < clumps; k++) {
-                            double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.0, 2.2);
-                            double rr = k == 0 ? range(r, 2.0, 2.6) : range(r, 1.3, 2.0);
-                            Shape clump = Shape.ellipsoid(tip[0] + Math.cos(a) * d, tip[1] + (k == 0 ? 0.6 : range(r, -0.8, 0.6)), tip[2] + Math.sin(a) * d,
-                                    rr * range(r, 1.0, 1.3), rr * range(r, 0.65, 0.85), rr * range(r, 1.0, 1.3));
-                            sc.stamp(Shape.ragged(Shape.wobble(clump, n2, 3, 0.6), 0xC4A2L + k, 0.6), Mat.RED_SHRUB, false);
-                        }
+                        // SR2's magmaTree01, 02: a tall charred trunk under one or two red puffs
+                        TreeShapes.grow(sc, TreeShapes.Kind.EV_CHARWOOD, r.nextInt(2), r.nextInt(4), x, y, z, (lx, lz) -> Mat.RED_SHRUB);
                     });
                 }
             }
@@ -3375,7 +3294,7 @@ public final class TerrainKits {
          * colour (blue in the west, pink in the east) with lower side crowns, and thick root walkways slung between
          * neighbouring trees at crown-base height. They stand in the low marsh.
          */
-        void mangroves(Sculpt s) {
+        java.util.List<double[]> mangroves(Sculpt s) {
             java.util.List<double[]> stand = new java.util.ArrayList<>();   // x, z, ground y, lift, trunk top
             forCells(s, 22, 44, 0x3A9L, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.66) return;
@@ -3430,6 +3349,7 @@ public final class TerrainKits {
                     s.stamp(Shape.capsule(mx, my, mz, q[0], yb, q[1], 0.95, 1.05), Mat.CHERRY_WOOD, true);
                 }
             }
+            return stand;
         }
 
         /**
@@ -3588,15 +3508,16 @@ public final class TerrainKits {
                 }
             }
             lineMiddayTrees(s);
+            java.util.List<double[]> stand = java.util.List.of();
             if (ROUTE_A) {
-                mangroves(s);
+                stand = mangroves(s);
                 if (laid) caveDress(s);
                 gordoCavesDress(s);
                 lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, 5);   // the glow shrooms alone left them dark (8 apart was still dim)
             }
             // puffball trees and mint mango trees
-            puffballs(s, Mat.SS_PINK_GRASS);
-            puffballs(s, Mat.SS_BLUE_GRASS);
+            puffballs(s, Mat.SS_PINK_GRASS, stand);
+            puffballs(s, Mat.SS_BLUE_GRASS, stand);
             for (Mat g : new Mat[]{Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS}) {
                 trees(s, 19, 54, 0.45, g, (sc, r, x, y, z) -> {
                     if (keepClear(x, z) || heartDist(x, z) < 34) return;
@@ -3798,12 +3719,29 @@ public final class TerrainKits {
             }
         }
 
-        private void puffballs(Sculpt s, Mat ground) {
-            trees(s, 13, ground == Mat.SS_PINK_GRASS ? 58 : 59, 0.5, ground, (sc, r, x, y, z) -> {
-                if (keepClear(x, z) || heartDist(x, z) < 34) return;
-                double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 1, 3), 0.75, Mat.CHERRY_LOG);
-                double rad = range(r, 2.6, 3.6);
-                sc.stamp(Shape.wobble(Shape.sphere(tip[0], tip[1] + rad * 0.7, tip[2], rad), n2, 4, 0.5), leaves(tip[0], tip[2]), false);
+        /** Whether an umbrella tree at (x, z) would grow into a mango tree, a mangrove, the giant wall or the rift's garden. */
+        private boolean crowded(int x, int z, java.util.List<double[]> stand) {
+            for (double[] m : stand) if (Math.hypot(m[0] - x, m[1] - z) < 9) return true;
+            if (Math.abs(wallCell(x + 0.5, z + 0.5).d()) < WALL_HALF + 6 || hasRift() && riftEdge(x + 0.5, z + 0.5) < 8) return true;
+            boolean[] hit = {false};   // where a mango may stand (decorate's own draw), on whatever ground: the same from every window
+            forCells(seed, x, z, x, z, 19, 9, 54, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.45) return;
+                int mx = (int) Math.floor(ox + 1 + r.nextDouble() * (sz - 2)), mz = (int) Math.floor(oz + 1 + r.nextDouble() * (sz - 2));
+                if (Math.hypot(mx - x, mz - z) < 8.5) hit[0] = true;
+            });
+            return hit[0];
+        }
+
+        private void puffballs(Sculpt s, Mat ground, java.util.List<double[]> stand) {
+            trees(s, 13, ground == Mat.SS_PINK_GRASS ? 58 : 59, 0.7, ground, (sc, r, x, y, z) -> {
+                if (keepClear(x, z) || heartDist(x, z) < 34 || crowded(x, z, stand)) return;
+                // SR2's umbrella trees (overgrownTree01..03): a flat crown on a bent trunk that stands on its roots, sunk to
+                // the lowest ground under them so none hangs over a slope
+                int low = y;
+                for (int[] d : new int[][]{{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) low = Math.min(low, sc.surface(x + d[0], z + d[1]).y() + 1);
+                if (y - low > 2) return;
+                Mat leaf = leaves(x, z);   // a tree on the seam is one colour
+                TreeShapes.grow(sc, TreeShapes.Kind.SS_UMBRELLA, r.nextInt(3), r.nextInt(4), x, low, z, (lx, lz) -> leaf);
             });
         }
 

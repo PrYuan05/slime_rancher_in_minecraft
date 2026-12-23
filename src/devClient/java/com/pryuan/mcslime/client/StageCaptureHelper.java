@@ -12364,7 +12364,7 @@ public final class StageCaptureHelper {
                 double[] c = caves.getFirst().centre();
                 evrSsCave = BlockPos.containing(c[0], c[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y, c[2]);
             }
-            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_LOG.get(), -1350, -600, 50);
+            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_TREE.get(), -1350, -600, 50);
             evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_LOG.get(), -900, -1080, 60);
             McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={} charwood={} palm={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm);
         });
@@ -13591,7 +13591,7 @@ public final class StageCaptureHelper {
             long seed = lv.getSeed();
             McSlimeMod.LOGGER.info("[TF4] seed {}", seed);
             // the bonsai the offline scan found on seed 777 near (-394, -172): the lowest of its logs
-            var log = com.pryuan.mcslime.registry.McSlimeBlocks.RF_BONSAI_LOG.get();
+            var log = com.pryuan.mcslime.registry.McSlimeBlocks.RF_BONSAI_TREE.get();
             int logs = 0;
             long sx = 0, sy = 0, sz = 0;
             for (int x = -420; x <= -360; x++) for (int z = -200; z <= -140; z++) {
@@ -14146,7 +14146,7 @@ public final class StageCaptureHelper {
         if (t == 40) rfrAim(server, -60.5, 150, -1390.5, 0.5, 95, -1450.5);
         if (t == 360) server.execute(() -> {
             ServerLevel lv = server.overworld();
-            var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_LOG.get();
+            var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_TREE.get();
             var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_LOG.get();
             pbtSpruce = pbtTallest(lv, spruce, -20, -1420, 50, false);
             pbtPalm = pbtTallest(lv, palm, -20, -1420, 50, false);
