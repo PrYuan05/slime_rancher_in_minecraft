@@ -82,7 +82,7 @@ public class HangingFruitBlock extends Block implements BonemealableBlock {
             if (nearby.size() < 12) {
                 var drop = new net.minecraft.world.entity.item.ItemEntity(
                         level, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5,
-                        new ItemStack(fruitItem.get(), 1));
+                        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem.get(), 1)));
                 drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.08, -0.05, (random.nextDouble() - 0.5) * 0.08);
                 level.addFreshEntity(drop);
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
@@ -95,7 +95,7 @@ public class HangingFruitBlock extends Block implements BonemealableBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (isRipe(state)) {
             if (!level.isClientSide()) {
-                popResource(level, pos, new ItemStack(fruitItem.get()));
+                popResource(level, pos, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem.get())));
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
                 level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get(), SoundSource.BLOCKS, 0.9F, 1.2F);
             }

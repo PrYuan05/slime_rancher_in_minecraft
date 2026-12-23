@@ -206,7 +206,7 @@ public final class RefineryRecipeRegistry {
                     mapOf("mcslime:pink_plort", 6, "mcslime:crystal_plort", 6, "mcslime:radiant_ore", 4),
                     RewardType.ITEM, "mcslime:radiant_projector", 1),
             new RefineryRecipe("nullifier", "The Nullifier", 30,
-                    mapOf("mcslime:prisma_plort", 3, "mcslime:nullifier_matrix", 1, "mcslime:radiant_ore", 4),
+                    mapOf("mcslime:prisma_plort", 3, "mcslime:radiant_ore", 4),
                     RewardType.ITEM, "mcslime:nullifier", 1),
 
             // Route A M2 (terrain session, append-only): exploration-resource recipes

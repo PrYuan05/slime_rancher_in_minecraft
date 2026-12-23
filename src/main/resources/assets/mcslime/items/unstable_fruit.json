@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/unstable_fruit"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "mcslime:evenly_lit",
+      "model": "mcslime:item/unstable_fruit_3d"
+    }
+  }
+}
