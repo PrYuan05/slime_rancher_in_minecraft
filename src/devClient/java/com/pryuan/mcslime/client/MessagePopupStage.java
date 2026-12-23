@@ -99,10 +99,10 @@ final class MessagePopupStage {
     private static void step(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) {
             NeoForge.EVENT_BUS.addListener(MessagePopupStage::onFrame);
-            mc.options.guiScale().set(4);
             mc.getWindow().setWindowed(1920, 1080);
             onServer(server, () -> build(server));
         }
+        if (t == 30) hudOn(mc);
         if (t == 60) {   // before anything else, one picture of whatever is there
             McSlimeMod.LOGGER.info("[MessagePopup] test picture: {}", MessagePopup.state());
             Screenshot.grab(mc.gameDirectory, "message_popup_00_test.png", mc.gameRenderer.mainRenderTarget(), 1, msg -> McSlimeMod.LOGGER.info("[MessagePopup] {}", msg.getString()));
@@ -117,10 +117,10 @@ final class MessagePopupStage {
         Shot shot = SHOTS.get(i);
         if (local == 0) prepare(mc, server, shot);
         if (local == SHOW) show(mc, shot);
-        if (shot.with == With.EVERY_TICK && local > SHOW && local <= GRAB) {   // a progress line: new text every tick
-            mc.gui.hud.setOverlayMessage(Component.literal("日晷轉動中：" + (local - SHOW) * 4 + "%"), false);
+        if (shot.with == With.EVERY_TICK && local > SHOW && local < STEP - 5) {   // a progress line: new text every tick
+            mc.gui.hud.setOverlayMessage(Component.literal("日晷轉動中：" + (local - SHOW) * 2 + "%"), false);
         }
-        burst = shot.with == With.EVERY_TICK && local >= SHOW && local < GRAB;
+        burst = shot.with == With.EVERY_TICK && local >= SHOW && local < STEP - 5;
         if (local == GRAB) {
             McSlimeMod.LOGGER.info("[MessagePopup] {} at {}x{}: {}", shot.name, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), MessagePopup.state());
             Screenshot.grab(mc.gameDirectory, String.format("message_popup_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
@@ -135,7 +135,14 @@ final class MessagePopupStage {
         else mc.gui.hud.setOverlayMessage(shot.message, false);
     }
 
+    /** The capture helper hides the HUD for its scenes, and scale 4 is only taken once the window is large enough for it. */
+    private static void hudOn(Minecraft mc) {
+        if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        if (mc.options.guiScale().get() != 4) mc.options.guiScale().set(4);
+    }
+
     private static void prepare(Minecraft mc, IntegratedServer server, Shot shot) {
+        hudOn(mc);
         MessagePopup.debugVanilla = shot.before;
         McSlimeClientConfig.VAC_HUD_SIDE.set(shot.right ? McSlimeClientConfig.Side.RIGHT : McSlimeClientConfig.Side.LEFT);
         if (shot.with == With.INVENTORY) mc.gui.setScreen(new InventoryScreen(mc.player));
