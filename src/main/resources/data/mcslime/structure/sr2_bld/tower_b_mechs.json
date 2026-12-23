@@ -31,7 +31,7 @@
  "build_note": "build_opts 轉出原始外殼（原點 -26,65,46），再跑 scripts/sr2/tower_b_70.py。",
  "waiting": [
   "暗影寶石門：SR2 的 70% 是 3.9×4.1，現有的 shadow_sundial_door 是 5×6，等 4×4 的款式。",
-  "月環：現在放的是 1.0 大小（外徑 4.4）的方塊佔位，SR2 的 70% 是 3.0，等小尺寸。"
+  "月環：照 70% 的四格版放（part 0..3，外徑 3.05），方塊在分支 claude/tower-b-objects，要和塔 B 一起進 main。"
  ],
  "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
  "mechs": [

@@ -1,7 +1,7 @@
 """Tower B at 70%, from sr2_building.py's raw shell to sr2_bld/tower_b.nbt, the way tower_a_70.py does Tower A.
 
 SR2's pipes and wall rings are left out of the raw shell (build_opts in tower_b_mechs.json) and laid here with their own
-blocks. The moon ring is still its full-size block, and the Shadow door has no 4 x 4 size yet: both wait for a small model.
+blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0 to 3). The Shadow door has no 4 x 4 size yet.
 
 Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
 """
@@ -139,7 +139,8 @@ ROOM = (7.5, 80.3)
 RINGS = [((9, 132, 85), 'north', False), ((7, 132, 74), 'south', False), ((4, 132, 84), 'south', True), ((12, 132, 76), 'north', True)]
 RING_CELLS = {False: [(0, 0, 0), (-1, 1, 0), (1, 1, 0), (-1, -1, 0), (1, -1, 0), (0, 1, 0), (0, -1, 0)],        # LabyrinthWallGearRingBlock:
               True: [(0, 0, 0), (-1, 1, -1), (1, 1, 1), (-1, -1, -1), (1, -1, 1), (0, 1, 0), (0, -1, 0)]}       # right, up, back
-MOON = [(0, 0), (-1, 2), (1, 2), (-1, 4), (1, 4)]                                                                # LabyrinthMoonRingBlock
+MOON_AT = (7, 128, 80)                                                                                           # facing east: right is +z
+MOON = [(0, 0), (0, 3), (-1, 2), (1, 2)]                                                                         # LabyrinthMoonRingBlock.OFFSETS
 TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), ('prickle_pear', 13, 80), ('cuberry', 10, 75)]
 
 BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
@@ -165,7 +166,7 @@ def top_room():
             G[q] = f'{L}wall_gear_ring[diagonal={str(slanted).lower()},facing={way},part={part}]'
             wall((q[0], q[1], q[2] + sign), 'behind a ring') if not kit.full((q[0], q[1], q[2] + sign)) and not slanted else None
     for part, (r, u) in enumerate(MOON):
-        G[7, 128 + u, 80 + r] = f'{L}moon_ring[facing=east,part={part}]'
+        G[add(MOON_AT, (0, u, r))] = f'{L}moon_ring[facing=east,part={part}]'
     for x, z in BUSHES:
         for q in ((x, 128, z), (x, 129, z)) if (x + z) % 2 else ((x, 128, z),):
             if q not in G:
@@ -198,7 +199,12 @@ def check(pipes):
     assert not lost, ('part of a seat is gone', lost)
     for (x, y, z), way, slanted in RINGS:
         assert sum('wall_gear_ring' in G.get((x + a, y + b, z + c), '') for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)) == 7
-    assert sum('moon_ring' in v for v in G.values()) == 5
+    moon = {add(MOON_AT, (0, u, r)): f'{L}moon_ring[facing=east,part={part}]' for part, (r, u) in enumerate(MOON)}
+    assert {p: v for p, v in G.items() if 'moon_ring' in v} == moon
+    # its stone base stands 0.6 out of its own cell, the ring is 3.5 wide and 3.9 high, and one walks through it: all that stays open
+    room = {add(MOON_AT, (a, 0, b)) for a in (-1, 0, 1) for b in (-1, 0, 1)} | {add(MOON_AT, (a, u, b)) for a in (-1, 0, 1) for u in range(4) for b in range(-2, 3) if a == 0 or abs(b) < 2}
+    assert not [p for p in room - set(moon) if p in G], ('in the moon ring', [(p, G[p]) for p in room - set(moon) if p in G])
+    assert all(kit.full(add(MOON_AT, (a, -1, b))) for a in (-1, 0, 1) for b in (-1, 0, 1)), 'no floor under the moon ring'
     for q, v in G.items():                          # still water: nothing open at its sides or under it
         if v.endswith(':water'):
             assert all(G.get(add(q, d)) for d in SIX if d[1] < 1), ('water runs out', q)
