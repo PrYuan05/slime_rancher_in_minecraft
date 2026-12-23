@@ -374,6 +374,9 @@ def main():
     planters()
     tree()
     fittings()
+    for p in ((10, 101, -1), (10, 102, -1), (10, 101, 0), (16, 101, 17), (16, 102, 17)):   # holes one could fall into and not leave
+        assert G.get(p) is None, p
+        G[p] = L + 'sky_smooth'
     kit.held_vines()
     check()
     print(dict(log))
