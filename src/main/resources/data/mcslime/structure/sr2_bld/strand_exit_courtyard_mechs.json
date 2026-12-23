@@ -84,23 +84,23 @@
    "struct": [
     20,
     40,
-    26
+    27
    ],
    "mod": [
     38,
     112,
-    114
+    115
    ],
-   "place_note": "struct／mod 是門洞的中心格。門洞是 z 114..115 兩格厚、5 格寬的正圓（labyrinth_round_lining 的 gate39）。現在是空的洞，等圓門方塊做好再裝。",
-   "sr2_size": "70% 之後：外框直徑 8.8 不動；中間另一片門扇直徑 5.4，整片移開；開口直徑 4.8",
-   "stand_in": "外面一圈 labyrinth_brass_ring_d9、裡面一圈 d7",
+   "place_note": "struct／mod 是門洞中心、靠南（正面）那一格，圓門的主方塊放這裡。門洞是 x 36..40、y 110..114、z 114..115 共 50 格，四周 9×9 是兩格厚的平牆。圓門還沒做，nbt 裡先用 labyrinth_round_lining 的 gate39 圓石洞代替；做好之後把 courtyard_70.py 的 ROUND_DOOR 改成 True 重跑，50 格就會留空。",
+   "stand_in": "只有圓石洞是代替的。裡外各一圈 labyrinth_brass_ring_d9 剛好在銅框外面 1 px，圓門裝上後留著。",
    "sr2": [
     1424.2,
     90.9,
     -1194.7
    ],
    "facing": "朝南（朝按鈕那一側）",
-   "opened_by": "portal_switch（只能從花園這一側開，打開後一直開著）"
+   "opened_by": "portal_switch（只能從花園這一側開；門扇往下沉約 2.3 秒，打開後一直開著）",
+   "size": "材質與模型的共用圓門（樣張，使用者還沒回覆）：開口 4.875、門扇 5.7、整個銅框 7.75。SR2 這一處照 70% 是開口 4.8、門扇 5.4、外框 8.8。"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",

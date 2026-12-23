@@ -7,7 +7,8 @@ Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own.
 
   pavilion   round, its middle (38.5, 124.8), radius 12, feet 108. Its floor and its south half belong to the garden (garden_70.py);
              here are the button, the six columns, the two tall windows, the ring of beams and the roof
-  door       in the north wall, a round hole five wide, its lowest cell at 110. The leaf is still to come: the hole stands open
+  door       in the north wall, two thick and flat for 9 x 9 round it: the round door's 5 x 5 x 2 cells (DOOR), its frame 7.75 across.
+             The block is still to come (ROUND_DOOR): until then a round hole of stone stands there, open
   courtyard  two drums, feet 105: the steps, a fountain, two basins against the hills, a low wall along the edge
   north      Tower B's terrace, feet 105, level with it
 
@@ -38,9 +39,11 @@ DRUMS = [((40.7, 104.2), 16.9, 92, GROUND), ((40.7, 104.2), 16.4, 72, 93), ((37.
 FOUNTAIN = (38.5, 97.5)                 # SR2's stands 2 further south, its rim in the last steps
 BASINS = [(FOUNTAIN, 5.2), ((23.3, 119.6), 5.1), ((45.3, 114.4), 3.9)]
 MOUNDS = [((51.8, 121), 4.2, 109.4), ((31.2, 115.8), 2.9, 107.1), ((48.7, 118), 2.7, 106.2), ((19, 119.3), 2.3, 107.3)]                         # areaFieldsHill01: middle, radius, top
-COLUMNS = [(33, 116), (43, 116), (30, 124), (46, 124), (27, 121), (49, 121)]
+COLUMNS = [(32, 116), (44, 116), (30, 124), (46, 124), (27, 122), (49, 122)]                          # the first two and the last two stand half in the wall
 RUINS = [(28, 99, 10), (35, 91, 10)]    # x, z, height
 BUTTON = (36, FLOOR, 123)               # its low corner
+DOOR = (38, 112)                        # x, y of the round door's middle cell; z 114 and 115, it looks south
+ROUND_DOOR = False                      # True: its cells are left empty for it, as every mechanism's are
 
 BESIDE = {}
 far = garden.far
@@ -138,8 +141,9 @@ def roof():
 
 def walls():
     body(box2((32, 44), (114, 114)), FLOOR, 117)                                         # round the door, flat outside
-    body(box2((35, 41), (115, 115)), FLOOR, 117)
+    body(box2((31, 45), (115, 115)), FLOOR, 117)                                         # and inside: the two columns beside it stand half in it
     body(ring(PAV, 9.6, 12.1, 178, 198) + ring(PAV, 9.6, 12.1, 342, 362), FLOOR, 117)      # between the columns at its two ends
+    body([(28, 121), (48, 121)], FLOOR, 117)                                             # and where the glass meets them
     for x, z in ring(PAV, 10.4, 11.6, 196, 344):                                         # SR2's labyWater_gate01, here a fixed window: its swirls are still to come
         if (x, FLOOR, z) not in G and not 32 <= x <= 44:
             G[x, FLOOR, z] = STEEL
@@ -149,11 +153,14 @@ def walls():
 
 
 def door():
+    if ROUND_DOOR:
+        empty((x, y, z) for x in span(36, 40) for y in span(110, 114) for z in (114, 115))
+        return
     cut, hole = lining.cells('gate39')
     for z, end in ((114, 'l'), (115, 'h')):
-        empty((38 + a, 112 + q, z) for a, q in hole)
+        empty((DOOR[0] + a, DOOR[1] + q, z) for a, q in hole)
         for a, q in cut:
-            G[38 + a, 112 + q, z] = lining.part('gate39', end, 'z', a, q)
+            G[DOOR[0] + a, DOOR[1] + q, z] = lining.part('gate39', end, 'z', a, q)
 
 
 def steps():
@@ -168,14 +175,17 @@ def steps():
             garden.KEEP.update((x, y + h, z) for h in range(4))
 
 
-def pillar(x, z, n):
-    """one of the mod's round columns, n high from the floor (its feet are found)"""
-    y = next(h for h in range(115, 95, -1) if (x, h - 1, z) in G)
+def pillar(x, z, n, y=None):
+    """one of the mod's round columns, n high; y: its feet, found when not given. In the pavilion's wall only the side to the room is laid"""
+    room = y is not None
+    y = y or next(h for h in range(115, 95, -1) if (x, h - 1, z) in G)
     layers = [0, 1] + [2 + i % 8 for i in range(n - 6)] + [17, 18, 19, 20]
     for h, layer in enumerate(layers):
         for (a, b), cell in sr2_building.PILLAR_CELLS.items():
-            if (x + a, y + h, z + b) not in BESIDE:
-                G[x + a, y + h, z + b] = f'{L}pillar_ringed[cell={cell},layer={layer},turn=0]'
+            c, r = (x + a, y + h, z + b), far(x + a, z + b, PAV)
+            if c in BESIDE or room and (r > 11.9 or G.get(c) == SMOOTH and r > far(x, z, PAV) - .9):
+                continue
+            G[c] = f'{L}pillar_ringed[cell={cell},layer={layer},turn=0]'
     log['columns'] += 1
 
 
@@ -345,15 +355,14 @@ def build():
     door()
     steps()
     for x, z in COLUMNS:
-        pillar(x, z, 9)
+        pillar(x, z, 9, FLOOR)
     basins()
     mounds()
     grass()
     for x, z, n in RUINS:
         pillar(x, z, n)
-    south.RING_WIDTH[7] = 8
-    south.ring(9, (38, 112, 113), 'north')
-    south.ring(7, (38, 112, 116), 'south')
+    south.ring(9, (*DOOR, 113), 'north')                                                 # round the door's frame, a pixel off it
+    south.ring(9, (*DOOR, 116), 'south')
     button()
     lamps()
     plants()
