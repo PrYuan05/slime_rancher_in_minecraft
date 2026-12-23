@@ -1,9 +1,10 @@
 """Tower B at 70%, from sr2_building.py's raw shell to sr2_bld/tower_b.nbt, the way tower_a_70.py does Tower A.
 
 SR2's pipes and wall rings are left out of the raw shell (build_opts in tower_b_mechs.json) and laid here with their own
-blocks. The moon ring is still its full-size block, and the Shadow door has no 4 x 4 size yet: both wait for a small model.
+blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0 to 3). The Shadow door is the 4 x 4 one
+(style=vault_small): only its doorway is laid here, the door itself is LabyrinthLayout's (--door puts it in too, for photos only).
 
-Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
+Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--door=false|true (open)]
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -83,11 +84,6 @@ def tidy():
         G[p] = L + 'sky_smooth'
         log['odd copper'] += 1
     heights = collections.Counter(p[1] for p in copper - under - short)
-    for y in [y for y, n in heights.items() if n >= 30 and (y < 105 or y > 112)]:     # SR2's bands go all the way round
-        for (x, h, z) in [p for p in G if p[1] == y and kit.stone(p)]:
-            if 15.5 <= np.hypot(x + .5 - 16, z + .5 - 80) <= 22 and any(G.get((x + a, y, z + b)) is None for a, b in FLAT):
-                G[x, y, z] = L + 'sky_copper_band'
-                log[f'band y {y}'] += 1
     for reach in (1, 2):                           # stone with nothing over or under it, up to 2 high and a few cells long
         # (on the round tower only: the treads of the winding stairs east of it hang free too)
         thin = {p for p in G if kit.stone(p) and add(p, (0, reach, 0)) not in G and add(p, (0, -1, 0)) not in G and all(add(p, (0, n, 0)) in G for n in range(reach))}
@@ -97,28 +93,36 @@ def tidy():
                     for n in range(reach):
                         del G[add(p, (0, n, 0))]
                         log['sticks off'] += 1
+    for y in [y for y, n in heights.items() if n >= 30 and (y < 105 or y > 112)]:     # SR2's bands go all the way round
+        for (x, h, z) in [p for p in G if p[1] == y and kit.stone(p)]:
+            if 15.5 <= np.hypot(x + .5 - 16, z + .5 - 80) <= 22 and any('vine' in (G.get((x + a, y, z + b)) or 'vine') for a, b in FLAT):    # ivy may hang before it
+                G[x, y, z] = L + 'sky_copper_band'
+                log[f'band y {y}'] += 1
 
 
-# SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water
+# SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water.
+# Level with the floor beside them (y 107): a cell lower nobody could step out of them again
 PUDDLES = [((24.2, 73), 9.2), ((27.6, 84), 5), ((24, 89.2), 7)]
 
 
 def puddles():
-    y = 105
+    y = 106
+    for h in (106, 107):                           # a hole a cell wide in the wall beside the water
+        G[18, h, 65] = L + 'sky_smooth'
+    for x in (30, 31):                             # a crossing: at 70% the round platform is 2 cells up from the floor
+        for z in (79, 80, 81):
+            assert G.get((x, 106, z)) is None and kit.full((29, 106, z)) and kit.full((32, 106, z))
+            G[x, 106, z] = L + 'sky_paving'
     wet = {(x, z) for x in range(14, 34) for z in range(63, 98) if any(np.hypot(x + .5 - c[0], z + .5 - c[1]) < r for c, r in PUDDLES)
-           and kit.stone((x, y, z)) and G.get((x, y + 1, z)) is None}
+           and kit.stone((x, y - 1, z)) and G.get((x, y, z)) is None}
     while True:
-        dry = {(x, z) for x, z in wet if not kit.stone((x, y - 1, z)) or any((x + a, z + b) not in wet and not kit.full((x + a, y, z + b)) for a, b in FLAT)}
+        dry = {(x, z) for x, z in wet if any((x + a, z + b) not in wet and not kit.full((x + a, y, z + b)) for a, b in FLAT)}
         if not dry:
             break
         wet -= dry
     for x, z in wet:
         G[x, y, z] = 'minecraft:water'
     log['water'] += len(wet)
-    for x in (30, 31):                             # a slab over the water: at 70% the round platform is 2 cells up from the floor
-        for z in (79, 80, 81):
-            assert G.get((x, 106, z)) is None and kit.full((29, 106, z)) and kit.full((32, 106, z))
-            G[x, 106, z] = L + 'sky_paving'
 
 
 def lay_pipes(pipes):
@@ -139,10 +143,23 @@ ROOM = (7.5, 80.3)
 RINGS = [((9, 132, 85), 'north', False), ((7, 132, 74), 'south', False), ((4, 132, 84), 'south', True), ((12, 132, 76), 'north', True)]
 RING_CELLS = {False: [(0, 0, 0), (-1, 1, 0), (1, 1, 0), (-1, -1, 0), (1, -1, 0), (0, 1, 0), (0, -1, 0)],        # LabyrinthWallGearRingBlock:
               True: [(0, 0, 0), (-1, 1, -1), (1, 1, 1), (-1, -1, -1), (1, -1, 1), (0, 1, 0), (0, -1, 0)]}       # right, up, back
-MOON = [(0, 0), (-1, 2), (1, 2), (-1, 4), (1, 4)]                                                                # LabyrinthMoonRingBlock
+MOON_AT = (7, 128, 80)                                                                                           # facing east: right is +z
+MOON = [(0, 0), (0, 3), (-1, 2), (1, 2)]                                                                         # LabyrinthMoonRingBlock.OFFSETS
 TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), ('prickle_pear', 13, 80), ('cuberry', 10, 75)]
 
 BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
+
+def ring_room(at, way, slanted):
+    """(cells that stay free for a gear ring, cells that are stone behind it)"""
+    sign = 1 if way == 'north' else -1              # as in top_room: right is east for north, back is south
+    if not slanted:
+        return [add(at, (a, u, 0)) for a in (-1, 0, 1) for u in (-1, 0, 1)], [add(at, (a, u, sign)) for a in (-1, 0, 1) for u in (-1, 0, 1)]
+    # the ring runs along (1, 1) in x, z; its back is toward (sign, -sign)
+    ring = [(t, t) for t in (-1, 0, 1)]
+    corners = [(sign, 0), (0, -sign)]
+    behind = [(t + sign, t - sign) for t in (-1, 0, 1)]
+    return tuple([add(at, (a, u, b)) for a, b in cells for u in (-1, 0, 1)] for cells in (ring + corners, behind))
+
 
 def top_room():
     fruit = [t[0] for t in TREES]
@@ -163,9 +180,15 @@ def top_room():
         for part, (r, u, b) in enumerate(RING_CELLS[slanted]):
             q = (x + r * sign, y + u, z + b * sign)
             G[q] = f'{L}wall_gear_ring[diagonal={str(slanted).lower()},facing={way},part={part}]'
-            wall((q[0], q[1], q[2] + sign), 'behind a ring') if not kit.full((q[0], q[1], q[2] + sign)) and not slanted else None
+        free, back = ring_room((x, y, z), way, slanted)
+        for q in free:                              # a slanted ring stands across the corners of the wall: they would cover its stone rim
+            if q in G and 'gear_ring' not in G[q]:
+                log['cut free of a ring'] += 1
+                del G[q]
+        for q in back:
+            wall(q, 'behind a ring') if not kit.full(q) else None
     for part, (r, u) in enumerate(MOON):
-        G[7, 128 + u, 80 + r] = f'{L}moon_ring[facing=east,part={part}]'
+        G[add(MOON_AT, (0, u, r))] = f'{L}moon_ring[facing=east,part={part}]'
     for x, z in BUSHES:
         for q in ((x, 128, z), (x, 129, z)) if (x + z) % 2 else ((x, 128, z),):
             if q not in G:
@@ -180,6 +203,44 @@ def top_room():
         for q in crown:
             if q not in G:
                 G[q] = f'mcslime:{kind}_leaves[distance=1,persistent=true,waterlogged=false]'
+
+
+DOOR_AT = (4, 94, 65)                               # the door's lower left cell, seen from the south; it runs along x
+DOOR = {part: (DOOR_AT[0] + (part - 1) % 4, DOOR_AT[1] + 3 - (part - 1) // 4, DOOR_AT[2]) for part in range(1, 17)}
+
+PLATFORM = ((5.5, 59.5), 4.5)                      # the round platform the door opens onto: SR2's MidCourtyard/labyrinthPlatform01 (1), y 90.8..93.8
+
+def door_platform():
+    """Three blocks high, its top level with the doorway's floor, a copper band round the edge (SR2's labyTrim_ring01_a)."""
+    (cx, cz), reach = PLATFORM
+    disc = {(x, z) for x in range(-1, 13) for z in range(53, 66) if np.hypot(x + .5 - cx, z + .5 - cz) < reach}
+    for x, z in disc:
+        rim = any((x + a, z + b) not in disc and not kit.full((x + a, 93, z + b)) for a, b in FLAT)
+        for y in (91, 92, 93):
+            if not kit.full((x, y, z)) or (y == 93 and z < 64 and G.get((x, 94, z)) is None):
+                G[x, y, z] = L + ('sky_smooth' if y < 93 else 'sky_copper_band' if rim else 'sky_paving')
+                log['platform'] += 1
+
+
+def shadow_doorway():
+    """SR2's Shadow door stands askew in the round wall; here it stands straight, so the hole is cut 4 x 4 through the wall: open
+    in front of it and behind, a pier at each side up to the wall, and the arch's two corners in the door's own top corner cells."""
+    x0, y0, z = DOOR_AT
+    for y in range(y0, y0 + 4):
+        for x in range(x0, x0 + 4):
+            for q in ((x, y, z - 2), (x, y, z - 1), (x, y, z), (x, y, z + 1)):
+                if q in G:
+                    del G[q]
+                    log['doorway'] += 1
+        for x in (x0 - 1, x0 + 4):
+            wall((x, y, z), 'door pier')
+    for x in range(x0, x0 + 4):                    # moss up to a stone sill, no wall's foot left in the floor
+        for dz in (-2, -1, 0, 1):
+            if kit.stone((x, y0 - 1, z + dz)):
+                G[x, y0 - 1, z + dz] = L + ('sky_smooth' if dz == 0 else 'teal_moss')
+        G[x, y0 - 1, z] = L + 'sky_smooth'
+    for part, turn in ((1, 0), (4, 4)):
+        G[DOOR[part]] = f'{L}sky_arch_corner[turn={turn}]'
 
 
 def beside_tower_a():
@@ -198,12 +259,39 @@ def check(pipes):
     assert not lost, ('part of a seat is gone', lost)
     for (x, y, z), way, slanted in RINGS:
         assert sum('wall_gear_ring' in G.get((x + a, y + b, z + c), '') for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)) == 7
-    assert sum('moon_ring' in v for v in G.values()) == 5
+        free, back = ring_room((x, y, z), way, slanted)
+        assert not [q for q in free if q in G and 'gear_ring' not in G[q]], ('a ring stuck in the wall', (x, y, z))
+        assert all(kit.full(q) for q in back), ('open behind a ring', (x, y, z))
+    moon = {add(MOON_AT, (0, u, r)): f'{L}moon_ring[facing=east,part={part}]' for part, (r, u) in enumerate(MOON)}
+    assert {p: v for p, v in G.items() if 'moon_ring' in v} == moon
+    # its stone base stands 0.6 out of its own cell, the ring is 3.5 wide and 3.9 high, and one walks through it: all that stays open
+    room = {add(MOON_AT, (a, 0, b)) for a in (-1, 0, 1) for b in (-1, 0, 1)} | {add(MOON_AT, (a, u, b)) for a in (-1, 0, 1) for u in range(4) for b in range(-2, 3) if a == 0 or abs(b) < 2}
+    assert not [p for p in room - set(moon) if p in G], ('in the moon ring', [(p, G[p]) for p in room - set(moon) if p in G])
+    assert all(kit.full(add(MOON_AT, (a, -1, b))) for a in (-1, 0, 1) for b in (-1, 0, 1)), 'no floor under the moon ring'
+    x0, y0, z0 = DOOR_AT                            # the door fills its doorway: no way past it, and free to walk on both sides
+    assert all(DOOR[p] not in G for p in range(1, 17) if p not in (1, 4)), 'something in the doorway'
+    for x in range(x0, x0 + 4):
+        assert kit.full((x, y0 + 4, z0)), ('open over the door', x)
+        for z in range(z0 - 9, z0 + 3):
+            assert kit.full((x, y0 - 1, z)) and (z == z0 or not any(G.get((x, y, z)) for y in range(y0, y0 + 4))), ('before the door', x, z)
+    for y in range(y0, y0 + 4):
+        assert kit.full((x0 - 1, y, z0)) and kit.full((x0 + 4, y, z0)), ('a way past the door', y)
     for q, v in G.items():                          # still water: nothing open at its sides or under it
         if v.endswith(':water'):
             assert all(G.get(add(q, d)) for d in SIX if d[1] < 1), ('water runs out', q)
     outside = [p for p in G if any(not 0 <= p[i] - ORIGIN[i] < SIZE[i] for i in range(3))]
     assert not outside, ('outside the box', outside[:5])
+
+
+def lift_chains():
+    """Nothing hangs into the way: a chain or lamp keeps two blocks free over the floor under it (one bumps into them)."""
+    floor = lambda x, y, z: L in G.get((x, y, z), '') and 'chain' not in G[x, y, z]
+    for x, y, z in sorted(p for p, v in G.items() if 'iron_chain' in v or ':lantern' in v):
+        if floor(x, y - 1, z) or floor(x, y - 2, z):
+            v = G.pop((x, y, z))
+            if ':lantern' in v and 'iron_chain' in G.get((x, y + 1, z), ''):
+                G[x, y + 1, z] = v
+            log['chains lifted'] += 1
 
 
 def main():
@@ -221,11 +309,26 @@ def main():
     tidy()
     puddles()
     top_room()
+    G[6, 128, 74] = L + 'cobalt_leaves[distance=1,persistent=true,waterlogged=false]'      # holes one could fall into and not leave
+    for h in (107, 108):
+        G[21, h, 83] = L + 'sky_smooth'
+    door_platform()
+    shadow_doorway()
     beside_tower_a()
     for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
         G[44, y, 85] = 'mcslime:rf_cypress_log[axis=y]'
+    lift_chains()
+    full = lambda p: any(w in G.get(p, '') for w in ('sky_', 'cream_brick', 'andesite', 'teal_moss'))
+    for p in [p for p, v in G.items() if v in (L + 'sky_smooth', L + 'sky_copper_band') and np.hypot(p[0] + .5 - 16, p[2] + .5 - 80) < 23 and sum(full(add(p, d)) for d in SIX) < 2]:
+        v = G.pop(p)                                # a block by itself, held by one side only; the band goes on behind it
+        for q in (add(p, (i, 0, j)) for i, j in FLAT):
+            if 'copper' in v and full(q):
+                G[q] = v
+        log['lone blocks'] += 1
     kit.held_vines()
     check(pipes)
+    if 'door' in opt:
+        G.update({DOOR[p]: f'mcslime:shadow_sundial_door[axis=x,open={opt["door"]},part={p},style=vault_small]' for p in DOOR if p not in (1, 4)})
     print(dict(log), dict(pipes.count))
     cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}
     sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), cells, True)

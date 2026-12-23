@@ -1096,11 +1096,11 @@ DECOR = [(re.compile(r'(?i)^FieldsTree'), 'cypress'), (re.compile(r'(?i)^labyTre
          (re.compile(r'(?i)^treePogo'), 'pogofruit')]
 FRUIT = {'mint_mango', 'polaricherry', 'pogofruit', 'prickle_pear', 'cuberry'}   # Tower B's fruit trees (user's 12-20 play: Pogofruit, Mint Mango, Polaricherry)
 # block models placed by --model: part -> its block's offset from the base block, model frame (north: +x = clockwise right).
-# Verified against LabyrinthMoonRingBlock.OFFSETS = {{0,0},{-1,2},{1,2},{-1,4},{1,4}}.
+# Verified against LabyrinthMoonRingBlock.OFFSETS = {{0,0},{0,3},{-1,2},{1,2}} (the 70% ring, 2026-12-23).
 # wall_gear_ring: reserved hook for Tower B's 4 wall copper gear rings (mcslime:labyrinth_wall_gear_ring, line C pending;
 # update part offsets to match LabyrinthWallGearRingBlock.OFFSETS once merged into main).
 MODELS = {
-    'moon_ring': {0: (0, 0, 0), 1: (-1, 2, 0), 2: (1, 2, 0), 3: (-1, 4, 0), 4: (1, 4, 0)},
+    'moon_ring': {0: (0, 0, 0), 1: (0, 3, 0), 2: (-1, 2, 0), 3: (1, 2, 0)},
     'wall_gear_ring': {0: (0, 0, 0)},
 }
 PILLAR_CELLS = {(0, 0): 'middle', (0, -1): 'north', (1, -1): 'north_east', (1, 0): 'east', (1, 1): 'south_east', (0, 1): 'south',

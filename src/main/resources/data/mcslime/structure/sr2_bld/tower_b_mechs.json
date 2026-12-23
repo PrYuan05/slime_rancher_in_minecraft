@@ -30,15 +30,15 @@
  ],
  "build_note": "build_opts 轉出原始外殼（原點 -26,65,46），再跑 scripts/sr2/tower_b_70.py。",
  "waiting": [
-  "暗影寶石門：SR2 的 70% 是 3.9×4.1，現有的 shadow_sundial_door 是 5×6，等 4×4 的款式。",
-  "月環：現在放的是 1.0 大小（外徑 4.4）的方塊佔位，SR2 的 70% 是 3.0，等小尺寸。"
+  "暗影寶石門：4×4 的方塊程式好了（style=vault_small），模型在分支 claude/tower-b-objects，要和塔 B 一起進 main。",
+  "月環：照 70% 的四格版放（part 0..3，外徑 3.05），方塊在分支 claude/tower-b-objects，要和塔 B 一起進 main。"
  ],
  "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
  "mechs": [
   {
    "kind": "door（暗影寶石門 labyDoorShadow_bronze + ShadowPlortDial，會擋路，餵滿 Shadow plort 才開）",
    "sr2_node": "ShadowPlortDial / DoorParent",
-   "block": "mcslime:shadow_sundial_door[style=vault,axis=x]（5×6 門圖，part 1..30；專案裡就是照 labyDoorShadow_bronze 做的。原本寫成 shadow_plort_collector，但那是不擋路的 3×3×3 收集器）",
+   "block": "mcslime:shadow_sundial_door[style=vault_small,axis=x]（4×4 門圖，part 1..16，左上到右下；part 1 和 4 是空的，那兩格已經是 labyrinth_sky_arch_corner。part 1 在 (4,97,65)，part 16 在 (7,94,65)。放進 layout 時 data 寫 \"vault_small:<part>\"。原本寫成 shadow_plort_collector，但那是不擋路的 3×3×3 收集器）",
    "struct": [
     31,
     41,
@@ -51,7 +51,7 @@
    ],
    "sr2_size": "門片約寬 5.6、高 5.9（mod y 91.3～97.2），門框約寬 7.3；中心 (8.3, 94.2, 85.0)",
    "facing": "north（實際北偏西約 30°，法線 (-0.5,0,-0.87)，轉盤和投入口朝塔外。原本寫 south 是看反；只照模型判斷，沒有實機截圖）",
-   "place_note": "SR2 的門斜 30°，直直一排放在 z=85 時東側 x≥11 會留空隙，可以繞過去；放的時候要補牆或照斜線錯開。",
+   "place_note": "SR2 的門斜 30°，這裡直直放在 z=65；門洞 x 4..7、y 94..97 已經開好，兩側補了牆，不能繞過去（tower_b_70.py 的 shadow_doorway）。門外是 SR2 中庭 cellHub_MidCourtyard 的圓平台 labyrinthPlatform01 (1)，已經做在塔 B 裡（door_platform，y 91..93）；平台西北邊往下的旋轉樓梯 labyStairsSpiral_r1_90 (7) 和中庭其他部分還沒做。",
    "links_to": "它自己的門 labyDoorShadow_bronze（同一位置）",
    "plorts": "不確定，SR2 數量要查"
   },
