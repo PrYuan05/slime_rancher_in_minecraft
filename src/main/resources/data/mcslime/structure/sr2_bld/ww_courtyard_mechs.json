@@ -113,7 +113,7 @@
    ],
    "sr2_centre_mod": null,
    "block": "mcslime:labyrinth_geyser[patina=true]",
-   "note": "SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。井高 37 格，mod 的噴泉只能把人送高約 22 格，現在從井底上不到頂；接機關時要換更強的噴泉，或在井壁加落腳處。"
+   "note": "SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。井高 37 格，mod 的噴泉只能把人送高約 22 格，所以井壁半路加了小平台和一座小噴泉接著推。"
   },
   {
    "kind": "間歇泉（下層，往上回中庭）",
@@ -121,16 +121,33 @@
    "struct": [
     39,
     21,
-    26
+    27
    ],
    "mod": [
     -153,
     64,
-    211
+    212
    ],
    "sr2_centre_mod": null,
    "block": "mcslime:labyrinth_geyser[patina=true]",
    "note": "SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。"
+  },
+  {
+   "kind": "小間歇泉（東側圓井半路的平台，接著推到 y 122 的房間）",
+   "sr2_node": "（SR2 沒有，我們加的）",
+   "struct": [
+    57,
+    60,
+    40
+   ],
+   "mod": [
+    -135,
+    103,
+    225
+   ],
+   "sr2_centre_mod": null,
+   "block": "mcslime:labyrinth_geyser_small[patina=true]",
+   "note": "3×3。大的只推 22 格，井高 37 格，所以分兩段。"
   },
   {
    "kind": "上層大門 BigDoorsC",
@@ -243,7 +260,7 @@
     [
      -153,
      209,
-     65,
+     64,
      94
     ],
     [
@@ -306,13 +323,13 @@
     [
      -154,
      209,
-     65,
+     64,
      84
     ],
     [
      -152,
      209,
-     65,
+     64,
      84
     ]
    ]

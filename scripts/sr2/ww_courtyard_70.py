@@ -252,6 +252,21 @@ def geyser(name, x, y, z):
     log['geysers'] += 1
 
 
+def relay():
+    """SR2's geyser goes all the way up the round shaft, 37 blocks here; ours throws 22. A shelf half way with a small one on it does the rest."""
+    for x in range(-137, -130):
+        for z in range(223, 227):
+            for y in (101, 102):
+                if (x, y, z) not in G or not full((x, y, z)):
+                    G[x, y, z] = KIND[STONE]
+    for a in range(3):
+        for b in range(3):
+            p = (-136 + a, 103, 224 + b)
+            G.pop(p, None)
+            MECH[p] = f'{L}geyser_small[cell={a + 3 * b},patina=true]'
+    log['geysers'] += 1
+
+
 def pipes():
     s = ww.Laid()
     across = {'x': lambda x, y, z, w: [(x, y, z + b) for b in (-1, 0, 1)], 'z': lambda x, y, z, w: [(x + b, y, z) for b in (-1, 0, 1)]}
@@ -292,8 +307,9 @@ def pipes():
             c.discard(p)
     FALLS['東北池滿出來的水'] = [(x, 209, 84) for x in (-154, -153, -152)]
     FALLS['下層噴泉池滿出來的水'] = [(x, 217, 63) for x in (-155, -154, -153, -152)]
-    geyser('下層', -153, 64, 211)
+    geyser('下層', -153, 64, 212)
     geyser('東側圓井', -136, 84, 228)
+    relay()
     return s
 
 
@@ -526,14 +542,15 @@ def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, sr2, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': mod, 'sr2_centre_mod': at(*sr2) if sr2 else None, **more}
     unknown = 'SR2 的開法查不到，先一直開著。'
     spout = 'SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。'
-    short = '井高 37 格，mod 的噴泉只能把人送高約 22 格，現在從井底上不到頂；接機關時要換更強的噴泉，或在井壁加落腳處。'
+    short = '井高 37 格，mod 的噴泉只能把人送高約 22 格，所以井壁半路加了小平台和一座小噴泉接著推。'
     mechs = [
         entry('不穩定牆 2（後面是水之聖所）', '不穩定牆 2', [-188, 59, 225], (1112, 18, -1356), block='mcslime:unstable_wall', cells='6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有圓角石 labyrinth_sky_arch_corner，不是門的一部分', links_to='水之聖所'),
         entry('地板格柵 FloorDoor', 'FloorDoor', [-153, 83, 228], (1160.3, 50, -1356.9), block='暫代：mcslime:labyrinth_sky_copper_grate', cells='圓形，直徑 5，中心格在 mod', note=unknown),
         entry('暗影收集器 TankBooster（在格柵下面，台座會升 2.4）', 'TankBooster', [-153, 81, 228], (1160, 47, -1357), block='mcslime:shadow_plort_collector[facing=west]', note='升起來的動作還沒有方塊可用。'),
         entry('拱門閘 Geyser_GateSwitch（擋東側圓井）', 'Geyser_GateSwitch', None, (1168.5, 50.6, -1354.3), block='缺：現在是開的門洞', note=unknown),
         entry('間歇泉（東側圓井，通到 y 122 的房間）', 'mesh_rockGeyser', [-136, 84, 228], None, block='mcslime:labyrinth_geyser[patina=true]', note=spout + short),
-        entry('間歇泉（下層，往上回中庭）', 'mesh_rockGeyser', [-153, 64, 211], None, block='mcslime:labyrinth_geyser[patina=true]', note=spout),
+        entry('間歇泉（下層，往上回中庭）', 'mesh_rockGeyser', [-153, 64, 212], None, block='mcslime:labyrinth_geyser[patina=true]', note=spout),
+        entry('小間歇泉（東側圓井半路的平台，接著推到 y 122 的房間）', '（SR2 沒有，我們加的）', [-135, 103, 225], None, block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3。大的只推 22 格，井高 37 格，所以分兩段。'),
         entry('上層大門 BigDoorsC', 'BigDoorsC', None, (1192, 74.2, -1403.3), block='mcslime:labyrinth_water_gate（升 6，外形 9×13）', note='門洞在樓上走廊東端，先開著。開法是推論：可能是中庭上層按鈕。'),
         entry('中庭上層按鈕', 'objLabySwitchSimple', [-165, 101, 257], (1142.6, 75.2, -1396.8), block='mcslime:portal_switch[facing=north]', note='作用查不到。推論：SR2 中間那片彎玻璃的節點名叫 GlassDissolve（會溶掉的玻璃），就在按鈕正前方，可能是它開的。'),
         entry('稜晶裝置 1（8 片簾幕，擋 5 號門）', 'PrismaBarrier', None, (1127.8, 50.3, -1357.2), block='mcslime:labyrinth_prism_curtain'),
