@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/shadow_sundial_door_vault_small", "particle": "mcslime:block/shadow_sundial_door_vault_small"},
+ "elements": [
+  {"from": [5.30665, 10.67833, 3.2], "to": [18.03704, 13.67833, 12.8], "rotation": {"origin": [11.67184, 12.17833, 8], "axis": "z", "angle": -22.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [11.6419, 12, 13.2331, 12.375], "texture": "#0"}, "north": {"uv": [7.8919, 12, 9.4831, 12.375], "texture": "#0"}, "up": {"uv": [4.8581, 5.15, 3.2669, 6.35], "texture": "#0"}, "down": {"uv": [2.9831, 5.15, 1.3919, 6.35], "texture": "#0"}}},
+  {"from": [15.20156, 4.06676, 3], "to": [27.93195, 7.06676, 13], "rotation": {"origin": [21.56676, 5.56676, 8], "axis": "z", "angle": -45}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.1419, 12.625, 5.7331, 13], "texture": "#0"}, "north": {"uv": [6.0169, 12, 7.6081, 12.375], "texture": "#0"}, "up": {"uv": [9.1081, 5, 7.5169, 6.25], "texture": "#0"}, "down": {"uv": [7.2331, 5, 5.6419, 6.25], "texture": "#0"}}},
+  {"from": [3.98997, 4.05893, 4.2], "to": [15.52689, 11.05893, 11.8], "rotation": {"origin": [9.75843, 7.55893, 8], "axis": "z", "angle": -22.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.6539, 9, 6.0961, 9.875], "texture": "#0"}, "north": {"uv": [12.2789, 8.125, 13.7211, 9], "texture": "#0"}, "down": {"uv": [2.3461, 6.65, 0.9039, 7.6], "texture": "#0"}}},
+  {"from": [12.26276, -1.46878, 4], "to": [23.79968, 5.53122, 12], "rotation": {"origin": [18.03122, 2.03122, 8], "axis": "z", "angle": -45}, "shade_direction_override": "up", "faces": {"south": {"uv": [6.4039, 9, 7.8461, 9.875], "texture": "#0"}, "north": {"uv": [10.5289, 8.125, 11.9711, 9], "texture": "#0"}, "down": {"uv": [8.9711, 6.5, 7.5289, 7.5], "texture": "#0"}}}
+ ]
+}
