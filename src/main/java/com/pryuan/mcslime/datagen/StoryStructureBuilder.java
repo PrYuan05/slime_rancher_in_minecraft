@@ -746,10 +746,10 @@ public final class StoryStructureBuilder implements DataProvider {
         java.util.SplittableRandom r = new java.util.SplittableRandom(0xF1077E2L);
         final double pcx = 16.0, pcz = 20.0;   // platform centre
 
-        // the ground: pink and blue grass in soft patches
+        // the ground: SR2's seam runs into the gate, blue west of it and pink east (ArchipelagoTopology.starlightSide)
         for (int x = 0; x < n; x++) for (int z = 0; z < wz; z++) {
             double v = Math.sin(x * 0.37 + z * 0.11) + Math.cos(z * 0.29 - x * 0.07) + 0.6 * Math.sin((x + z) * 0.71);
-            g.set(x, 0, z, v > 0.15 ? "mcslime:starlight_pink_grass" : "mcslime:starlight_blue_grass");
+            g.set(x, 0, z, x + 0.5 - pcx + 1.6 * v > 0 ? "mcslime:starlight_pink_grass" : "mcslime:starlight_blue_grass");
         }
 
         // the wall: courses of big stones (6 high, 12 long, running bond), a seam under and left of each stone, a
@@ -861,8 +861,8 @@ public final class StoryStructureBuilder implements DataProvider {
         }
 
         // four antler trees: a white trunk forking into curved branches, each ending in a round crown
-        String[] crowns = {"mcslime:starlight_pink_leaves", "mcslime:starlight_violet_leaves", "mcslime:starlight_blue_leaves",
-                "mcslime:starlight_pink_leaves"};
+        String[] crowns = {"mcslime:starlight_blue_leaves", "mcslime:starlight_pink_leaves", "mcslime:starlight_blue_leaves",
+                "mcslime:starlight_pink_leaves"};   // each side in its own colour
         double[][] spots = {{4.5, 6.5}, {27.5, 5.5}, {3.5, 17.5}, {28.5, 16.5}};
         for (int i = 0; i < spots.length; i++) {
             double tx = spots[i][0], tz = spots[i][1];

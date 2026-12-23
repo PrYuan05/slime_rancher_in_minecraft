@@ -3072,8 +3072,6 @@ public final class TerrainKits {
         }
 
         Mat grass(Sculpt.Cell c) {
-            // SR2: the walk up to the giant wall runs on blue-violet grass through the pink
-            if (ROUTE_A && laid && Math.hypot(c.x, c.z) > wallR - 170 && routeDist(c.x + 0.5, c.z + 0.5) < ROUTE_HALF_WIDTH + 2) return Mat.SS_BLUE_GRASS;
             return pink(c.x, c.z) ? Mat.SS_PINK_GRASS : Mat.SS_BLUE_GRASS;
         }
 

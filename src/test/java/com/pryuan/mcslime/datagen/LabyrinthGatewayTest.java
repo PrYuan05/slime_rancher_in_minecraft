@@ -60,6 +60,15 @@ class LabyrinthGatewayTest {
         return ((long) (x + 64) << 40) | ((long) (y + 64) << 20) | (z + 64);
     }
 
+    /** The seam runs into the Strand's gate, so it must stand whichever colour its start chunk is. */
+    @Test
+    void theStrandGateStandsOnBothSidesOfTheSeam() throws java.io.IOException {
+        try (var in = LabyrinthGatewayTest.class.getResourceAsStream("/data/mcslime/worldgen/structure/story_ss_labyrinth_rift.json")) {
+            String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(json.contains("mcslime:starlight_strand_pink") && json.contains("mcslime:starlight_strand_blue"), "the gate is bound to one side");
+        }
+    }
+
     @Test
     void theBeamDoorAloneStandsBetweenTheReceiverAndTheArch() {
         for (Gate gate : GATES) {

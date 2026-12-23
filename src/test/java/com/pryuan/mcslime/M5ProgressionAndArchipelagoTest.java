@@ -131,7 +131,11 @@ class M5ProgressionAndArchipelagoTest {
 
         // Starlight Strand twin zones (including southern r=2206 rift)
         assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, ArchipelagoTopology.biomeAt(936, 872, false).orElseThrow());
-        assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_PINK, ArchipelagoTopology.biomeAt(1544, 1576, false).orElseThrow());
+        // the seam ends in the Labyrinth's gate: all blue west of it, all pink east of it, the walk between them
+        for (int d = 30; d <= 90; d += 20) {   // the seam is at x 1497 on this line
+            assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, ArchipelagoTopology.biomeAt(1497 - 2 * d, 1500, false).orElseThrow());
+            assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_PINK, ArchipelagoTopology.biomeAt(1497 + d, 1500, false).orElseThrow());
+        }
         assertTrue(ArchipelagoTopology.targetSurfaceY(1544, 1576, false).orElseThrow() >= 68);
 
         // Powderfall Bluffs isolated north island (with channel separating from Ember Valley)

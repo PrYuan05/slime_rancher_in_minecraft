@@ -2,7 +2,7 @@
   "type": "mcslime:fixed_template",
   "anchor_chunk_x": 6,
   "anchor_square": 32,
-  "biomes": "mcslime:starlight_strand_pink",
+  "biomes": ["mcslime:starlight_strand_pink", "mcslime:starlight_strand_blue"],
   "offset_x": -198,
   "processors": "mcslime:ss_labyrinth_rift",
   "spawn_overrides": {},
