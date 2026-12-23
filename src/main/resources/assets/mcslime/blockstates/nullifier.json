@@ -1,34 +1,3 @@
 {
-  "variants": {
-    "facing=north,lit=false": {
-      "model": "mcslime:block/nullifier"
-    },
-    "facing=east,lit=false": {
-      "model": "mcslime:block/nullifier",
-      "y": 90
-    },
-    "facing=south,lit=false": {
-      "model": "mcslime:block/nullifier",
-      "y": 180
-    },
-    "facing=west,lit=false": {
-      "model": "mcslime:block/nullifier",
-      "y": 270
-    },
-    "facing=north,lit=true": {
-      "model": "mcslime:block/nullifier"
-    },
-    "facing=east,lit=true": {
-      "model": "mcslime:block/nullifier",
-      "y": 90
-    },
-    "facing=south,lit=true": {
-      "model": "mcslime:block/nullifier",
-      "y": 180
-    },
-    "facing=west,lit=true": {
-      "model": "mcslime:block/nullifier",
-      "y": 270
-    }
-  }
+ "multipart": [{"when": {"facing": "north", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/foot"}}, {"when": {"facing": "north", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/arms"}}, {"when": {"facing": "north", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/ball"}}, {"when": {"facing": "east", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/foot", "y": 90}}, {"when": {"facing": "east", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/arms", "y": 90}}, {"when": {"facing": "east", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/ball", "y": 90}}, {"when": {"facing": "south", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/foot", "y": 180}}, {"when": {"facing": "south", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/arms", "y": 180}}, {"when": {"facing": "south", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/ball", "y": 180}}, {"when": {"facing": "west", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/foot", "y": 270}}, {"when": {"facing": "west", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/arms", "y": 270}}, {"when": {"facing": "west", "lit": "false"}, "apply": {"model": "mcslime:block/nullifier/ball", "y": 270}}, {"when": {"facing": "north", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/foot_lit"}}, {"when": {"facing": "north", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/ball_lit"}}, {"when": {"facing": "east", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/foot_lit", "y": 90}}, {"when": {"facing": "east", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/ball_lit", "y": 90}}, {"when": {"facing": "south", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/foot_lit", "y": 180}}, {"when": {"facing": "south", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/ball_lit", "y": 180}}, {"when": {"facing": "west", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/foot_lit", "y": 270}}, {"when": {"facing": "west", "lit": "true"}, "apply": {"model": "mcslime:block/nullifier/ball_lit", "y": 270}}]
 }

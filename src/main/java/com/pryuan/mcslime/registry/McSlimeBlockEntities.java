@@ -270,5 +270,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
             ));
 
+    /** The Nullifier: only gives its ring a renderer that turns it while it holds a wall open (NullifierRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.NullifierBlockEntity>> NULLIFIER =
+            BLOCK_ENTITIES.register("nullifier", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.NullifierBlockEntity::new,
+                    McSlimeBlocks.NULLIFIER.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

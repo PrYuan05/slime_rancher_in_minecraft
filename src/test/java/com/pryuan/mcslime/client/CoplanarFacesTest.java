@@ -85,7 +85,9 @@ public class CoplanarFacesTest {
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
             "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
             // textures/models 2026-12-23: unstable food and plorts
-            "item/unstable_"
+            "item/unstable_",
+            // textures/models 2026-12-24: the Nullifier as SR2 has it, standing, in hand, and its turning ring
+            "block/nullifier/", "item/nullifier", "part/nullifier_arms"
             // next area: one string per line here
     );
 

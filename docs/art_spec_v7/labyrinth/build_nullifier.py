@@ -15,6 +15,9 @@ Step 0:
   frames    working: play5/seg_011 0:09.0, 0:09.6, 0:10.0, 0:32.4; idle: play5/seg_010 4:22.9, 4:28.4, 4:33.0
   not here  the rainbow light on the floor round it, and the film that stays on the edge of the opened wall
 
+  moves     working, ring, prongs and the wave turn once in 4 s, clockwise seen from above: NullifierRenderer draws them from
+            models/part/nullifier_arms(_lamp).json. Idle, all of it is block model and stands still
+
 Usage: python -I -X utf8 docs/art_spec_v7/labyrinth/build_nullifier.py [--check] [--to <an assets/mcslime folder>]
 """
 import math
@@ -194,17 +197,20 @@ def build():
             j['light_emission'] = 15
     tex = lambda n: {'0': f'mcslime:block/{n}', 'particle': f'mcslime:block/{n}'}
     head = lambda n, kind: {'ambientocclusion': False, 'render_type': f'minecraft:{kind}', 'textures': tex(n)}
-    of = lambda tag: [j for e, j in zip(t.els, whole) if e.tag == tag]
+    of = lambda tag, lamps=None: [j for e, j in zip(t.els, whole) if e.tag == tag and lamps in (None, e.skin == 'lamp')]
     d = 'models/block/nullifier/'
     for tag in ('foot', 'arms'):
         files[f'{d}{tag}.json'] = {**head('nullifier', 'cutout'), 'elements': of(tag)}
-        files[f'{d}{tag}_lit.json'] = {'parent': f'mcslime:block/nullifier/{tag}', 'textures': tex('nullifier_lit')}
+    files[f'{d}foot_lit.json'] = {'parent': 'mcslime:block/nullifier/foot', 'textures': tex('nullifier_lit')}
+    # while it works NullifierRenderer draws the arms, turning; the lamps apart, for they shine
+    files['models/part/nullifier_arms.json'] = {**head('nullifier_lit', 'cutout'), 'elements': of('arms', False)}
+    files['models/part/nullifier_arms_lamp.json'] = {**head('nullifier_lit', 'cutout'), 'elements': of('arms', True)}
     files[f'{d}ball.json'] = {**head('nullifier', 'translucent'), 'elements': of('ball')}
     files[f'{d}ball_lit.json'] = {**head('nullifier_lit', 'cutout'), 'elements': [{**j, 'light_emission': 15} for j in of('ball')]}
     turn = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
     files['blockstates/nullifier.json'] = {'multipart': [
         {'when': {'facing': f, 'lit': lit}, 'apply': {'model': f'mcslime:block/nullifier/{p}', **({'y': y} if y else {})}}
-        for lit, names in (('false', ('foot', 'arms', 'ball')), ('true', ('foot_lit', 'arms_lit', 'ball_lit'))) for f, y in turn.items() for p in names]}
+        for lit, names in (('false', ('foot', 'arms', 'ball')), ('true', ('foot_lit', 'ball_lit'))) for f, y in turn.items() for p in names]}
     item = t.item(15.0, (15, 25, 0))
     item['textures'] = tex('nullifier_item')
     item['gui_light'] = 'front'

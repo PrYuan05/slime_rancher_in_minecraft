@@ -175,7 +175,7 @@
   - Prisma 擾動期間，20% 機率生成不穩定史萊姆。
   - Prisma Plort（`mechanic/disruption/`）：擾動那一區採到的食物帶不穩定標記（`PrismaDisruptionManager.disrupted`）→ 史萊姆吃了吐不穩定 plort → 穿過穩定門 1 顆換 1 顆，穿過不穩定傳送門有機會換 2 顆（`PrismaStabilizing`）。
   - 不穩定傳送門（`UnstablePortals`、`UnstablePortalBlock`）：擾動時出現在玩家 4～14 格內看得到的地方，用過或 60 秒後消失。
-  - Nullifier 兩格高（`TallPrismaDevice`，上格是 `PRISMA_UPPER`）：上格要空著才放得下，活塞推不動，真空槍吸任一格都收得回來。舊存檔裡一格高的照常運作，上面有空位時會自己補上格。
+  - Nullifier 兩格高（`TallPrismaDevice`，上格是 `PRISMA_UPPER`）：上格要空著才放得下，活塞推不動，真空槍吸任一格都收得回來。舊存檔裡一格高的照常運作，上面有空位時會自己補上格。外觀由 `docs/art_spec_v7/labyrinth/build_nullifier.py` 產生；開著時環、爪子和電波由 `NullifierRenderer` 畫（待機時全部是方塊模型）。
   - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
   - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。
   - 帶著不穩定的東西時，每 20～40 秒跳出一個（`popByItself`），也不能傳送。新增會傳送玩家的東西，要先問 `PrismaDisruptionManager.blocksTravel`；站著等的傳送台用 `PortalNetwork.step`，已經包含。

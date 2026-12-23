@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/nullifier_lit", "particle": "mcslime:block/nullifier_lit"},
+ "elements": [
+  {"from": [4.3, 28.5, 6.5], "to": [5.5, 30.5, 9.5], "rotation": {"origin": [4.9, 29.5, 8], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"west": {"uv": [11.625, 8.75, 12, 9.25], "texture": "#0"}, "north": {"uv": [5.4875, 9.75, 5.6375, 10.25], "texture": "#0"}, "south": {"uv": [5.8625, 9.75, 6.0125, 10.25], "texture": "#0"}, "up": {"uv": [14.1125, 5.5, 14.2625, 6.25], "texture": "#0"}, "down": {"uv": [13.7375, 5.5, 13.8875, 6.25], "texture": "#0"}}, "light_emission": 15},
+  {"from": [4.3, 28, 7], "to": [5.3, 31, 9], "rotation": {"origin": [4.8, 29.5, 8], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"west": {"uv": [3.5, 5, 3.75, 5.75], "texture": "#0"}, "north": {"uv": [14.5, 5.5, 14.625, 6.25], "texture": "#0"}, "south": {"uv": [14.875, 5.5, 15, 6.25], "texture": "#0"}, "up": {"uv": [6.625, 9.75, 6.75, 10.25], "texture": "#0"}, "down": {"uv": [6.25, 9.75, 6.375, 10.25], "texture": "#0"}}, "light_emission": 15},
+  {"from": [10.5, 28.5, 6.5], "to": [11.7, 30.5, 9.5], "rotation": {"origin": [11.1, 29.5, 8], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"east": {"uv": [12.25, 8.75, 12.625, 9.25], "texture": "#0"}, "north": {"uv": [8.1125, 9.75, 8.2625, 10.25], "texture": "#0"}, "south": {"uv": [8.4875, 9.75, 8.6375, 10.25], "texture": "#0"}, "up": {"uv": [15.6125, 5.5, 15.7625, 6.25], "texture": "#0"}, "down": {"uv": [15.2375, 5.5, 15.3875, 6.25], "texture": "#0"}}, "light_emission": 15},
+  {"from": [10.7, 28, 7], "to": [11.7, 31, 9], "rotation": {"origin": [11.2, 29.5, 8], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"east": {"uv": [4, 5, 4.25, 5.75], "texture": "#0"}, "north": {"uv": [5.125, 5.75, 5.25, 6.5], "texture": "#0"}, "south": {"uv": [5.5, 5.75, 5.625, 6.5], "texture": "#0"}, "up": {"uv": [9.25, 9.75, 9.375, 10.25], "texture": "#0"}, "down": {"uv": [8.875, 9.75, 9, 10.25], "texture": "#0"}}, "light_emission": 15}
+ ]
+}
