@@ -542,15 +542,20 @@ final class SlimeBehaviourGameTests {
         corrals.addZone(zone);
         mine.add(zone.id());
         List<String> bad = new ArrayList<>();
-        for (boolean large : new boolean[]{false, true}) {
+        for (String kind : List.of("Rock", "Rock and Pink", "Pink Rock Largo")) {
             List<BaseSlimeEntity> herd = new ArrayList<>();
-            for (int i = 0; i < 4; i++) herd.add(make(helper, SlimeSpecies.ROCK, large, c, i % 2 * 3 - 1.5D, i / 2 * 3 - 1.5D));
+            for (int i = 0; i < 4; i++) herd.add(make(helper, kind.equals("Rock and Pink") && i > 1 ? SlimeSpecies.PINK : SlimeSpecies.ROCK, kind.endsWith("Largo"), c, i % 2 * 3 - 1.5D, i / 2 * 3 - 1.5D));
             int rolls = 0, out = 0;
             boolean[] was = new boolean[4];
             for (int t = 0; t < 2400; t++) {
                 for (int i = 0; i < 4; i++) {
                     BaseSlimeEntity s = herd.get(i);
                     if (t % 100 == 0) calm(s);
+                    if (!s.behaviour.moving() && t % 120 == i * 30) {   // off again from next to a corner, each time another one
+                        int corner = t / 120 + i;
+                        s.setPos(c.getX() + 0.5D + (corner % 2 * 2 - 1) * 2.0D, c.getY(), c.getZ() + 0.5D + (corner / 2 % 2 * 2 - 1) * 2.0D);
+                        s.setDeltaMovement(Vec3.ZERO);
+                    }
                     if (!s.behaviour.moving() && t % 10 == 0) s.behaviour.hurry();
                     tick(s, 1);
                     if (s.behaviour.moving() && !was[i]) rolls++;
@@ -562,8 +567,8 @@ final class SlimeBehaviourGameTests {
                     }
                 }
             }
-            if (out > 0) bad.add((large ? "Largo: " : "Rock: ") + out + " of " + rolls + " rolls ended outside the corral");
-            if (rolls < 60) bad.add((large ? "Largo" : "Rock") + " hardly rolled: " + rolls);
+            if (out > 0) bad.add(kind + ": " + out + " times outside the corral in " + rolls + " rolls");
+            if (rolls < 60) bad.add(kind + " hardly rolled: " + rolls);
             herd.forEach(Entity::discard);
         }
         report(helper, bad);
