@@ -12,7 +12,8 @@
     "BiomeWarmOasisMixin"
   ],
   "client": [
-    "client.PipeWaterFaceMixin"
+    "client.PipeWaterFaceMixin",
+    "client.HudMessageAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
