@@ -21,7 +21,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The marker only points at beacons that stand somewhere: the list is checked against the buildings' files. */
 class BeaconTargetsTest {
-    private static final Path BUILDINGS = Path.of("src/generated/resources/data/mcslime/structure");
+    /** Gradle runs the tests in a folder of its own under build. */
+    private static Path projectRoot() {
+        for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
+            if (Files.isDirectory(cur.resolve("src/main/java"))) return cur;
+        return Path.of("").toAbsolutePath();
+    }
+
+    private static final Path BUILDINGS = projectRoot().resolve("src/generated/resources/data/mcslime/structure");
 
     @Test
     void everyListedBeaconStandsInABuildingAndTheOtherWayRound() throws IOException {
