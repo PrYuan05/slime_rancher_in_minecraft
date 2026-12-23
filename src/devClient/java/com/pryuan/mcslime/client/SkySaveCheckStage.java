@@ -283,7 +283,7 @@ final class SkySaveCheckStage {
     private static void progress(IntegratedServer server) {
         Map<String, Integer> looks = new TreeMap<>();
         for (var m : followers()) {
-            String state = sky(server).getBlockState(new BlockPos(m.x(), m.y(), m.z())).toString().replaceAll("Block\\{mcslime:|Block\\{minecraft:|\\}|facing=\\w+,?|part=\\w+,?|waterlogged=\\w+,?", "");
+            String state = sky(server).getBlockState(new BlockPos(m.x(), m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.RETURN_PAD ? m.y() + 1 : m.y(), m.z())).toString()   /* a return portal comes up one block */.replaceAll("Block\\{mcslime:|Block\\{minecraft:|\\}|facing=\\w+,?|part=\\w+,?|waterlogged=\\w+,?", "");
             looks.merge(m.kind() + " " + m.id() + (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE ? " " + m.data().split("\\|", -1)[1] : "") + " is " + state, 1, Integer::sum);
         }
         for (var l : looks.entrySet()) say("RESULT look: {} x {}", l.getValue(), l.getKey());
@@ -379,14 +379,6 @@ final class SkySaveCheckStage {
         int gordos = 0;
         for (Entity e : level.getAllEntities()) if (e instanceof GordoSlimeEntity g) { gordos++; say("RESULT gordo {} at {}", g.getSpecies().getId(), g.blockPosition().toShortString()); }
         say("RESULT gordos {}", gordos);
-        int up = 0, padCells = 0;
-        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
-            if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.RETURN_PAD || !m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.TWIN_RETURN_FLAG)) continue;
-            BlockState st = level.getBlockState(new BlockPos(m.x(), m.y(), m.z()));
-            padCells++;
-            if (st.getBlock() instanceof com.pryuan.mcslime.block.StoryPortalBlock && st.getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) up++;
-        }
-        say("RESULT twin's return portal {} of {} cells open", up, padCells);
 
         // a body needs two free cells; feet stand on a block up to its full height, or on a low shape (a slab, a carpet) in their own cell
         Arrays.fill(CELLS, (byte) 0);

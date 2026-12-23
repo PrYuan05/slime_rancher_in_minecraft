@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +38,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Lays the Grey Labyrinth again in a world that was made with an older map (user 2026-12-23: 「寫重置迷宮功能」). The labyrinth is one fixed
@@ -53,6 +55,8 @@ public final class LabyrinthMapUpdate {
     private static LabyrinthMapFiles.Outcome outcome = NONE;
     /** The mechanisms that show progress in their own blocks; null until the labyrinth is first visited. */
     private static List<LabyrinthLayout.Mech> shown;
+    /** The map being made ready away from the game's own thread: it takes seconds, and a labyrinth that is all saved has not needed it yet. */
+    private static CompletableFuture<LabyrinthLayout> layout;
 
     private LabyrinthMapUpdate() {}
 
@@ -139,7 +143,11 @@ public final class LabyrinthMapUpdate {
         if (!outcome.replaced() || !(event.getLevel() instanceof ServerLevel level) || !LabyrinthDimension.isLabyrinth(level)
                 || level.players().isEmpty() || level.getGameTime() % 20 != 0) return;
         ProgressionSavedData data = ProgressionSavedData.get(level);
-        if (shown == null) shown = shownOf(LabyrinthLayout.get().mechs(), data);   // the layout is built by now: a player stands in it
+        if (shown == null) {
+            if (layout == null) layout = CompletableFuture.supplyAsync(LabyrinthLayout::get, Util.backgroundExecutor());
+            if (!layout.isDone()) return;
+            shown = shownOf(layout.join().mechs(), data);
+        }
         for (LabyrinthLayout.Mech m : shown) {
             BlockPos pos = new BlockPos(m.x(), m.y(), m.z());
             if (!level.isLoaded(pos)) continue;
