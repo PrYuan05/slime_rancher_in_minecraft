@@ -67,6 +67,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
+                    || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -187,6 +188,7 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
+                    || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -667,6 +669,8 @@ public final class StageCaptureHelper {
             SkySaveCheckStage.tick(mc, server, t);   // an old save opened with a new labyrinth map (MCSLIME_CAPTURE_STAGE=sky_save_check)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
+        } else if (PipeWaterStage.STAGE.equals(CAPTURE_STAGE)) {
+            PipeWaterStage.tick(mc, server, t);   // the pipes in water, dry and waterlogged (MCSLIME_CAPTURE_STAGE=pipe_water)
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthSpawn(mc, server, t);  // L2: 1 min in each labyrinth zone, slime census + shot; shadow_pot
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
