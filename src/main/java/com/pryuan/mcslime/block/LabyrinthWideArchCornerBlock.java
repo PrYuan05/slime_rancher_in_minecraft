@@ -118,6 +118,12 @@ public class LabyrinthWideArchCornerBlock extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    /** Where another layer of the arch lies against it, nothing between the two is drawn: the edge that stands a hair out of the wall least of all. */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction side) {
+        return adjacent == state && side.getAxis().isHorizontal() && side.getAxis() != state.getValue(FACING).getAxis() || super.skipRendering(state, adjacent, side);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(PART)).get(state.getValue(FACING));

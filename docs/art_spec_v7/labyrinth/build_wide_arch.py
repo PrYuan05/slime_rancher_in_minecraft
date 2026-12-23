@@ -7,7 +7,8 @@ Step 0:
             their models run on into it
   made of   the wall's own stone. Its front lies level with the wall and shows the very bricks a whole block would show there
             (mcslime:position_tiled), so the wall's joints run on over it. The arch's edge is rubbed light in a band 3 px wide that
-            stands a hair out of the wall; its underside is a slab of the wall's own floors and ceilings to every side
+            stands a hair out of the wall; its underside is a slab of the wall's own floors and ceilings to every side. What stands
+            out is gone where another layer of the arch, or a whole block, lies against it (cullface)
   sides     22.5 degrees from one straight side to the next, as the two sky bridges have them: the user found the round one too round
             (2026-12-24). The sides touch the circle from outside, so the opening is nowhere narrower or lower than it was
   like      a doorway cut round into a thick wall, its edge worn by hands
@@ -67,35 +68,61 @@ def level():
 
 
 def arch(name):
-    e = []
-
-    def bar(a, wide, long, deep, faces, tag, r=R, z=8.0, s=0.0):
-        """A bar across the arch's side at a degrees, r px from its middle, wide outwards; s: px along the side."""
-        out, up = out_up(a)
-        e.append(El((*(MID + out * (r + wide / 2) + up * s), z), (long, wide, deep), rot(z=-a), 'wall', faces, tag=tag))
-        return e[-1]
-    half = math.tan(math.radians(SIDE / 2))
-    long, short = math.ceil(2 * (R + RIM) * half), math.ceil((R + RIM) * half)
+    """The pieces of one side share their outline to the last digit, so that nothing shows between them, and every other side ends on the
+    very line where the next one's underside comes out. (They once ran on past it with a hair between two layers: specks at each joint.)
+    The half sides at the arch's top and at its foot lie in the wall's own faces: they have a band, and no underside or edges."""
+    e, last = [], len(TURNS) - 1
     for i, a in enumerate(TURNS):
-        end = {0: -1, len(TURNS) - 1: 1}.get(i, 0)              # the half sides at the arch's top and at its foot
-        stands, n = STEP * (1 + i % 2), short if end else long
-        bar(a, RIM, n, 16 + 2 * stands, 'south north', 'rim', s=end * n / 2)
-        # the underside goes right through, so that several in a row leave no gap. Under the opening's own top and before its side it
-        # lies a hair lower and covers the wall's bricks
-        bar(a, 1, n, 16, 'down', f'under {i}', r=R - STEP * bool(end), s=end * n / 2)
-        for z in (0.5 - stands, 15.5 + stands) if not end else ():      # and on out to the band's front, a hair higher: there the next one's lies
-            q = bar(a, 1, n, 1, 'down', f'under {i}', r=R + STEP, z=z)
-            q.keep, q.like = True, q.tag
+        up, down = CORNER * (i > 0), CORNER * (i < last)
+        if i % 2 == 0:                                          # its band runs on behind the end of the next one's, which stands out further: that one's ends need no face
+            up, down = up and up + 1.15, down and down + 1.15
+        out, along = out_up(a)
+        mid, size, stands = MID + out * (R + RIM / 2) + along * (up - down) / 2, (up + down, RIM), STEP * (1 + i % 2)
+        for z0, z1, faces, side in ((0, 16, 'down', None), (-stands, 0, 'north', 'north'), (16, 16 + stands, 'south', 'south')):
+            if side or 0 < i < last:
+                e.append(El((*mid, (z0 + z1) / 2), (*size, z1 - z0), rot(z=-a), 'wall', faces, tag=f"{'band' if side else 'under'} {i}"))
+                e[-1].true, e[-1].side = True, side
+                e[-1].edges = 'down up' * (0 < i < last)
     for (cx, cy, _), strips in level().items():
         for x0, x1, y0, y1 in strips:
             e.append(box(x0, x1, y0, y1, 0, 16, 'wall', 'south north' + ' up' * (y1 == 16) + ' west' * (x0 == 0)))
-            e[-1].tile = STONES[name][0]
+            e[-1].tile, e[-1].side = STONES[name][0], None
     for q in e:
         q.seams = (True, True)
     return Arch(name, e, 1, seed=37, extra=worn)
 
 
 class Arch(Thing):
+    def bake(self):
+        """The band's own edges, a hair wide: without them one looks past them into the stone from beside the wall. The lower one goes on
+        with the row of the underside next to it. The upper one has one tone, in a patch of its own in the sheet's free places: the game
+        lights each side its own way, and an edge lighter than the band breaks up into white specks from afar. So it comes out as bright
+        as the front of an arch that looks east, and darker, as a joint does, on one that looks north."""
+        super().bake()
+        px, under = np.array([self.tw, self.th]) / 16, {e.tag[6:]: n for n, e in enumerate(self.els) if e.tag.startswith('under')}
+        near = np.pad(self.cv.mask, 1)
+        used = np.any([near[1 + y:1 + y + self.th, 1 + x:1 + x + self.tw] for y in (-1, 0, 1) for x in (-1, 0, 1)], axis=0)
+        free = [(x, y) for y in range(0, self.th, 4) for x in range(0, self.tw, 4) if not used[y:y + 4, x:x + 4].any()]
+        patches, band = {}, np.array(STONES[self.name][2][4])
+        for n, e in enumerate(self.els):
+            for f in e.edges.split() if e.side else ():
+                hair = e.h[2]
+                if f == 'down':
+                    u0, v0, u1, v1 = np.array(self.uv[(under[e.tag[5:]], f)]) * [*px, *px]
+                    row = v1 - 0.5 if e.side == 'north' else v0 + 0.5
+                    uv = (u0, row - hair, u1, row + hair)
+                else:
+                    x, y, _ = e.m @ (0, 1, 0)
+                    tone = tuple(int(v) for v in np.round(255 * band * 0.6 / (y * y + 0.8 * x * x)))       # the game's light: 0.6 east, 0.8 north, 1 up
+                    if tone not in patches:
+                        patches[tone] = x, y = free.pop()
+                        self.rgba[y:y + 4, x:x + 4] = (*tone, 255)
+                    x, y = patches[tone]
+                    uv = (x + 1.8, y + 1.8, x + 2.2, y + 2.2)
+                self.uv[(n, f)] = [num(v, 4) for v in np.array(uv) / [*px, *px]]
+                e.faces.append(f)
+        return self
+
     def paint(self):
         """Every side's underside is one slab out of the sheet of the wall's floors, a joint at each corner. Up the steep sides the runs
         of colour lie level, as they do in the wall below."""
@@ -104,7 +131,7 @@ class Arch(Thing):
         P, ramp = self.cv.pos, np.array(STONES[self.name][2])
         deep = np.clip(np.floor(P[..., 2]), 0, 15).astype(int) + 6
         for i, a in enumerate(TURNS):
-            mine = self.cv.mask & np.array([e.tag == f'under {i}' for e in self.els] + [False])[self.cv.owner]
+            mine = self.cv.mask & np.array([e.tag.split()[-1:] == [str(i)] for e in self.els] + [False])[self.cv.owner] & (self.cv.nrm[..., :2] @ out_up(a)[0] < -0.9)
             along = (P[..., :2] - MID) @ out_up(a)[1]           # px from the side's middle, up towards the arch's top
             (x, y), run = SLABS[i % 3], np.clip(np.floor(14 - along), 0, 28).astype(int)
             u, v = (run, deep) if i < 3 else (deep, run)
@@ -122,7 +149,7 @@ def worn(P, L, N, tags):
     off = np.radians(a - SIDE * np.round(a / SIDE))             # from the middle of its side
     along, across = np.radians(a) * R, np.hypot(x - MID[0], y - MID[1]) * np.cos(off) - R
     run = lambda n, k: np.abs(np.sin(np.floor((along + 200 + k) / n) * 12.9898 + 4.1 * k) * 43758.5453) % 1.0      # 0 to 1, one for every n px along the edge
-    front = (np.abs(N[..., 2]) > 0.9) & (tags == 'rim')
+    front = (np.abs(N[..., 2]) > 0.9) & np.char.startswith(tags.astype(str), 'band')
     out = np.where(front & (across < 1), np.where(run(4, 0) < 0.6, PALE, RUBBED), 0.0)
     out = np.where(front & (across >= 1) & (across < 2), np.where(run(5, 2) < 0.45, RUBBED, 0.6), out)
     return np.minimum(out, 0.6 + 0.35 * (y - MID[1]))
@@ -136,7 +163,7 @@ def shared(t):
         part = 1 if x > 0 else 2 if y < 0 else 0
         j = e.json(PARTS[part])
         assert all(-16 <= v <= 32 for v in j['from'] + j['to']), (t.name, e.c)
-        j['faces'] = {f: {'uv': tiled(e, f) if e.tile else t.uv[(n, f)], 'texture': '#2' if e.tile else '#0'} for f in e.faces}
+        j['faces'] = {f: {'uv': tiled(e, f) if e.tile else t.uv[(n, f)], 'texture': '#2' if e.tile else '#0', **({'cullface': e.side} if e.side else {})} for f in e.faces}
         out[part].append(j)
     return out
 
