@@ -116,13 +116,9 @@ def rooms():
     R['high'] = between(X, -217, -178) & (Y > 82) & vault(Z, 228, 90, 6)
     for a, b in RIBS_HIGH:
         R['high'] = R['high'] & ~(between(X, a, b) & (Y > 90) & (np.hypot(Z - 228, Y - 90) > 5.5))
-    for a, b in ((-193, -189), (-187, -181)):                 # the open bays between the last pillars
-        for z0, z1 in ((216, 222), (234, 240)):
-            R['bays'] = R.get('bays', False) | box(a, b, 82, 90, z0, z1)
     return R
 
 
-G_HALL_EDGE = (234, 222)                                    # the high hall's own width: the bays lie beyond it
 STAIR = {}
 for half in ('bottom', 'top'):
     for (dx, dz), side in SIDE.items():
@@ -149,12 +145,8 @@ def shell():
     W = ~whole(air)
     n = W.sum((3, 4, 5))
     inside = n < 8
-    walled = inside.copy()                                    # the open bays get no walls or roof of their own
-    for p in cells['bays']:
-        if G_HALL_EDGE[0] <= p[2] or p[2] < G_HALL_EDGE[1]:
-            walled[tuple(np.array(p) - LO)] = 0
     thick = np.sqrt((np.mgrid[-3:4, -3:4, -3:4] ** 2).sum(0))
-    mass = ndimage.binary_dilation(walled, thick < 2.3)
+    mass = ndimage.binary_dilation(inside, thick < 2.3)
     high = np.zeros_like(inside)
     for name in ('long', 'high'):
         for p in cells[name]:
@@ -163,8 +155,6 @@ def shell():
     at = lambda *b: tuple(slice(int(b[2 * i] - LO[i]), int(b[2 * i + 1] - LO[i])) for i in range(3))
     mass[at(-181, -178, 80, 101, 218, 238)] = 1               # the end's own wall, with SR2's flat top
     mass[at(-217, -178, 80, 82, 216, 240)] = 1                # the slab the high hall stands on
-    mass[at(-193, -181, 82, 90, 214, 222)] = 0                # nothing outside the open bays
-    mass[at(-193, -181, 82, 90, 234, 242)] = 0
     mass[at(-178, HI[0], LO[1], HI[1], LO[2], HI[2])] = 0
     mass[at(LO[0], HI[0], LO[1], HI[1], LO[2], 165)] = 0
     for p in np.argwhere(mass | inside):
@@ -177,12 +167,6 @@ def shell():
             kind = '' if k >= 4 else None
         if kind is not None:
             G[q] = WALL + kind
-    for a, b in ((-189, -187), (-181, -179)):                 # the wall ends at x -193: from there on pillars carry the vault
-        for z in (*range(216, 222), *range(234, 240)):
-            for x in range(a, b):
-                for y in range(82, 90):
-                    if a != -181:
-                        G.pop((x, y, z), None)
     for c in cells.values():                                  # what a room leaves of the blocks it cuts
         c -= {p for p in c if p in G and '[' not in G[p]}
     return cells
@@ -292,8 +276,6 @@ def water(cells):
         for z in rows:
             for x in (-217, -182):
                 G[x, 81, z] = STONE
-        for x in range(-193, -181):
-            G[x, 81, 221 if side == '北' else 234] = STONE
         for x in stands:
             if x < -182:
                 G[x, 81, rows[0] if side == '北' else rows[1]] = STONE
@@ -351,8 +333,8 @@ def pillars():
     for a, b in RIBS_HIGH[:3]:
         pillar(a, 221, 82, 90, ((0, 1), (1, 1)))
         pillar(a, 233, 82, 90, ((0, 0), (1, 0)))
-    pillar(-189, 221, 82, 90)
-    pillar(-189, 233, 82, 90)
+    pillar(-189, 221, 82, 90, ((0, 1), (1, 1)))
+    pillar(-189, 233, 82, 90, ((0, 0), (1, 0)))
     pillar(-181, 221, 82, 90, ((0, 1), (1, 1)))
     pillar(-181, 233, 82, 90, ((0, 0), (1, 0)))
 
