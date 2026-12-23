@@ -339,6 +339,8 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
+            } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BEAM] radiant beam");   // RadiantBeamStage builds its own floor
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -757,6 +759,8 @@ public final class StageCaptureHelper {
             PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
         } else if ("nullifier".equals(CAPTURE_STAGE)) {
             NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
+        } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+            RadiantBeamStage.tick(mc, server, t);   // beams taking hold, ending on a wall and in the open: radiant_beam_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {
