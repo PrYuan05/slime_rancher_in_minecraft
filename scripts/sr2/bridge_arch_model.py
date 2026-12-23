@@ -5,8 +5,9 @@ Two kinds, sizes from SR2's meshes (in px, 1/16 block):
 - the ring gates standing on the deck (ruinDoorFrame01/02/03): a ring of voussoirs, 8 to a quarter as in SR2's mesh, over
   the feet, whose inner corners are hollowed out by a quarter circle;
 - the arches under the deck (labyArchwayPillar01): a quarter circle from each side of a pillar up to the beam.
-A quarter circle is a band of voussoirs along the curve, 1 or 2 px proud of the wall (neighbours differ, so no two faces
-share a plane), and behind it the cells the curve cuts are filled with flush strips that end inside the band.
+Each arch is a row of straight sides, 22.5 degrees from one to the next (SIDES): the user found the true circles too round
+and chose this from three samples (2026-12-24). The band of sides is 1 or 2 px proud of the wall (neighbours differ, so no
+two faces share a plane), and behind it the cells it cuts are filled with flush strips that end inside the band.
 
 One block, labyrinth_bridge_arch: `part` picks the elements a cell draws (0: none), `axis` the way the arch runs. It is a
 full cube to walk against, like the blocks it stands in for; only cells left empty under the deck become air. Elements
@@ -54,7 +55,7 @@ UNDER = [('lower_bridge', 'x', deep, u, 93.0, 64, a0, a1, 97) for deep in ((8, 9
        for u, y, r, a0, a1, top in ((19, 102.5, 80, 19, 23, 108), (30.5, 103.0, 72, 26, 34, 108), (41.5, 103.0, 72, 37, 41, 107),
                                     (55.5, 103.0, 72, 55, 59, 107), (66.5, 103.0, 72, 62, 70, 108))]
 STEP = 11.25                         # degrees a voussoir, SR2's own
-SIDES = 0                            # 0: round. 22.5 or 45: arches of straight sides, that many degrees from one to the next (sides())
+SIDES = 22.5                         # degrees from one straight side to the next (sides()); 45: an octagon; 0: round, voussoirs of STEP
 RIM = 1                              # px of a voussoir's inner and outer edge drawn apart, for the light of its ends
 
 

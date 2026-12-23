@@ -14,8 +14,8 @@ from it. All else is laid here:
 What Towers A and C have already stays theirs. The Sloomber statue is not in the file (main_bridge_mechs.json).
 
 Run from the root of the repo: python -I scripts/sr2/sky_bridges_70.py <folder with lower/raw.nbt and main/raw.nbt>
-     --tower-a=<nbt> --tower-c=<nbt> [--out=<folder>] [--dry] [--sides=22.5|45] [--models=<folder>]
-     --dry: no models written; --sides: arches of straight sides, that many degrees between; --models: the models go there
+     --tower-a=<nbt> --tower-c=<nbt> [--out=<folder>] [--dry] [--sides=0|22.5|45] [--models=<folder>]
+     --dry: no models written; --sides: for samples, degrees from one straight side of an arch to the next (22.5; 0: round); --models: the models go there
 """
 import os
 import random
@@ -304,7 +304,7 @@ def main():
     if len(args) != 1 or not {'tower-a', 'tower-c'} <= set(opt):
         sys.exit(__doc__)
     towers = {'tower a': load(opt['tower-a'], (31, 76, 66)), 'tower c': load(opt['tower-c'], (-51, 59, -16))}
-    arches.SIDES = float(opt.get('sides', 0))
+    arches.SIDES = float(opt.get('sides', arches.SIDES))
     arches.ROOT = opt.get('models', arches.ROOT)
     done = {}
     for name, lay in (('lower_bridge', lower_bridge), ('main_bridge', main_bridge)):
