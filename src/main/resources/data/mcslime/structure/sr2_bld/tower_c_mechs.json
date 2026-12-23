@@ -1,47 +1,173 @@
 {
  "building": "tower_c",
  "sr2_cell": "zoneLabyrinthHub_C/cellHub_Tower_C",
- "origin_mod_y100": [-73, 42, -31],
- "size": [105, 135, 82],
- "build_opts": "--scale=1.0 --name=tower_c --decor '--with=labyDoorSolid|Planter|LampWall|labyLamp03|rockRubble|rockFields0[5-9]' '--without=Hills_Green|labyrinthDoor_solid|PruneDoor' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp02' --put=air@-5,126,13 --put=air@-5,126,14 --put=air@-5,126,15 --put=air@-7,126,11 --put=air@-6,126,11 --put=air@-9,126,12 --put=air@-8,126,12 --put=air@-7,126,12 --put=air@-6,126,12 --put=air@-5,126,12 --put=air@-4,126,12 --put=air@-4,126,13 --put=air@-4,126,14 --put=air@-4,126,15 --put=air@-9,126,16 --put=air@-8,126,16 --put=air@-7,126,16 --put=air@-6,126,16 --put=air@-5,126,16 --put=air@-4,126,16 --put=air@-8,126,17 --put=air@-7,126,17 --put=air@-6,126,17 --put=minecraft:shroomlight@-24,104,40 --put=minecraft:shroomlight@-41,104,19 '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01'",
- "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。與 prisma_garden / D / 塔 B / 塔 A 均 0 重疊、0 漏水、單一連通體。",
+ "origin_mod_y100": [
+  -51,
+  59,
+  -16
+ ],
+ "size": [
+  74,
+  95,
+  58
+ ],
+ "scale": 0.7,
+ "scale_note": "使用者 2026-12-23 看過塔 A 70% 說「可以」，其他天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。SR2 尺寸欄位（sr2_size）仍是 1.0 的數字。",
+ "build_opts": [
+  "--scale=0.7",
+  "--name=tower_c",
+  "--decor",
+  "--plain-tops",
+  "--paths",
+  "--one-piece",
+  "--vines",
+  "--without=Hills_Green|labyrinthDoor_solid|PruneDoor|Weather_Rain|PipeSystem|labyPipe|CurvedPipes",
+  "--with=ruinPlanter|labyDoorSolid|rockRubble",
+  "--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks",
+  "--trim=Arch|Cylinder|Cube|frame|Stairs"
+ ],
+ "build_note": "build_opts 轉出原始外殼（原點 -51,59,-16），再跑 scripts/sr2/tower_c_70.py。",
+ "waiting": [
+  "寶石收集器：SR2 的 70% 是 2.1 寬，現有的 shadow_plort_collector 是 3×3×3，等小尺寸。"
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
  "mechs": [
   {
    "kind": "shadow_plort_collector（寶石收集器：objLabyShadowPlortCollector + ShadowPlortDial）",
    "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
-   "struct": [67, 84, 45],
-   "mod": [-6, 126, 14],
-   "block": "mcslime:shadow_plort_collector（3×3×3，中心 x=-6、z=14，底 y=126；SR2 底座外框 [-7.5,126.2,13.0]..[-4.5,129.1,16.0]）",
-   "sr2": [-1372.0, 99.2, -1053.5],
+   "struct": [
+    47,
+    59,
+    32
+   ],
+   "mod": [
+    -4,
+    118,
+    16
+   ],
+   "block": "mcslime:shadow_plort_collector（現有的是 3×3×3，SR2 的 70% 只有 2.1 寬，等小尺寸；中心 x=-4、z=16，底 y=118，站在圓台上）",
+   "sr2": [
+    -1372.0,
+    99.2,
+    -1053.5
+   ],
    "facing": "south（轉盤 ShadowPlortDial 和投入口在 +z 側；SR2 實機玩家朝北看到轉盤。原本寫 north 是把節點 fwd 看反）",
    "links_to": "塔 C 收集器機關（plorts 數量待查）"
   },
   {
    "kind": "statue_switch（PlortSwitch_shadow / Statue）",
    "sr2_node": "PlortSwitch_shadow / Statue",
-   "struct": [69, 100, 45],
-   "mod": [-4, 142, 14],
-   "block": "mcslime:plort_statue（地面頂 y=141；SR2 外框 [-5.2,141.7,13.3]..[-2.2,144.4,16.5]，z=16 起是石台）",
-   "sr2": [-1374.3, 114.7, -1053.9],
+   "struct": [
+    48,
+    70,
+    32
+   ],
+   "mod": [
+    -3,
+    129,
+    16
+   ],
+   "block": "mcslime:plort_statue（站在 y=128 的圓台上，圓台 3×3，在 nbt 裡）",
+   "sr2": [
+    -1374.3,
+    114.7,
+    -1053.9
+   ],
    "facing": "west（眼睛 x=-5.0..-4.6、寶石口 x=-5.1..-4.8 都在 -x 側。原本寫 east 是把節點 fwd 看反）",
-   "block_nbt": "RequiredSpecies=shadow、Scale=3.0（SR2 雕像寬 3.0～3.2、高 2.7；Scale 1 只有約 1 格）",
+   "block_nbt": "RequiredSpecies=shadow、Scale=2.1（1.0 時是 3.0）",
    "links_to": "上層房間機關（待核對）"
   },
   {
-   "kind": "door（石門 labyrinthDoor_solid）",
+   "kind": "door（石門 labyrinthDoor_solid；裝飾假門，門框和門板都在 nbt 裡，不會開）",
    "sr2_node": "labyDoorSolid_stone / PruneDoor",
-   "struct": [74, 35, 77],
-   "mod": [1, 77, 46],
+   "struct": [
+    51,
+    24,
+    54
+   ],
+   "mod": [
+    0.7,
+    83.9,
+    38.2
+   ],
    "facing": "south（fwd=[0.18,0,0.73]）",
-   "note": "石框在 nbt 裡；門板 SR2 外框 [-2.6,77.0,44.2]..[4.0,83.8,46.7]，正後方是實心塔身，沒有房間。能不能打開不確定。",
+   "note": "門框外緣 x -2..3、y 83..89，門板退一格在 z=36，正後方是實心塔身，沒有房間。能不能打開不確定。",
    "links_to": "未確定（PruneDoor）"
   },
-  {"kind": "stabilizing_gate（SR2 穩定閘門 StabilizingGate）", "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingGate", "struct": [57, 63, 26], "mod": [-15.7, 105.4, -4.8], "facing": "西偏南約 28°（節點 +z = (-0.88,0,0.47)），前後一樣；只照模型判斷", "sr2_size": "約 7～8 格高、7 格寬", "links_to": "不確定"},
-  {"kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）", "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_0", "struct": [81, 61, 59], "mod": [8.9, 103.8, 28.9], "facing": "無方向（SR2 是球形，沒有正反面）", "sr2_size": "球，直徑約 4", "links_to": "無（區域穩定場）"},
-  {"kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）", "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_1", "struct": [66, 80, 45], "mod": [-6.4, 122.1, 14.4], "facing": "無方向（SR2 是球形，沒有正反面）", "sr2_size": "球，直徑約 4", "links_to": "無（區域穩定場）"},
-  {"kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）", "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_1 (1)", "struct": [67, 62, 45], "mod": [-5.9, 104.5, 14.8], "facing": "無方向（SR2 是球形，沒有正反面）", "sr2_size": "球，直徑約 4", "links_to": "無（區域穩定場）"}
+  {
+   "kind": "stabilizing_gate（SR2 穩定閘門 StabilizingGate）",
+   "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingGate",
+   "struct": [
+    40,
+    44,
+    18
+   ],
+   "mod": [
+    -11.0,
+    103.8,
+    2.6
+   ],
+   "facing": "西偏南約 28°（節點 +z = (-0.88,0,0.47)），前後一樣；只照模型判斷",
+   "sr2_size": "約 7～8 格高、7 格寬",
+   "links_to": "不確定"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_0",
+   "struct": [
+    57,
+    43,
+    42
+   ],
+   "mod": [
+    6.2,
+    102.7,
+    26.2
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 4",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_1",
+   "struct": [
+    46,
+    56,
+    32
+   ],
+   "mod": [
+    -4.5,
+    115.5,
+    16.1
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 4",
+   "links_to": "無（區域穩定場）"
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "cellHub_Tower_C/Sector/Constructs/StabilizingFieldSpawner_1 (1)",
+   "struct": [
+    46,
+    44,
+    32
+   ],
+   "mod": [
+    -4.1,
+    103.2,
+    16.4
+   ],
+   "facing": "無方向（SR2 是球形，沒有正反面）",
+   "sr2_size": "球，直徑約 4",
+   "links_to": "無（區域穩定場）"
+  }
  ],
  "half_doors_note": "HalfDoor_1 / _7 / _12 / _14 不是機關，是帶門洞的半圓牆（labyBuildingCylinder_HalfDoor），已在 nbt 裡。",
- "spiral_stairs_mod_y": [100.6, 106.4, 112.3, 118.2],
- "coursing_note": "目前含 6,646 格 labyrinth_sky_coursing（集中在殘垣／內牆局部），實拍後確認是否要替換為 labyrinth_pale_brick / labyrinth_sky_paving。"
+ "spiral_stairs_mod_y": [
+  100.4,
+  104.5,
+  108.6,
+  112.7
+ ]
 }
