@@ -55,6 +55,23 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
         return bushMode;
     }
 
+    /**
+     * SR2 hangs its fruit on the outside of the crown: a tree's leaf carries blossom and fruit only where the block below
+     * it or beside it is open (nothing solid there). Leaves buried in the crown, or only open to the sky, stay plain.
+     * A bush (the Kookadoba rosette) always carries.
+     */
+    public boolean canCarryFruit(BlockGetter level, BlockPos pos) {
+        if (bushMode || open(level, pos.below())) return true;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (open(level, pos.relative(side))) return true;
+        }
+        return false;
+    }
+
+    private static boolean open(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
     public Item getFruitItem() {
         return fruitItem.get();
     }
@@ -72,6 +89,10 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
+        if (!canCarryFruit(level, pos)) {
+            if (age > 0) level.setBlock(pos, state.setValue(AGE, 0), 2);   // a tree from before this rule, or built over
+            return;
+        }
         if (age < MAX_AGE) {
             if (random.nextInt(4) == 0) {
                 level.setBlock(pos, state.setValue(AGE, age + 1), 2);
@@ -111,7 +132,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
-        return state.getValue(AGE) < MAX_AGE;
+        return state.getValue(AGE) < MAX_AGE && canCarryFruit(level, pos);
     }
 
     @Override
