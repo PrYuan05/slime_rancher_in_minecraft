@@ -20,8 +20,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Gigi, the translucent holographic guardian NPC inside the Grey Labyrinth Prisma Core.
- * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked} and award
- * the {@code mcslime:nullifier_matrix} blueprint core.
+ * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked}, the Nullifier's
+ * blueprint: from then on anyone can make Nullifiers at a Refinery, as many as they like.
  */
 public class GigiEntity extends PathfinderMob {
     public static final String FLAG_NULLIFIER_UNLOCKED = "flag:nullifier_unlocked";
@@ -83,10 +83,6 @@ public class GigiEntity extends PathfinderMob {
         if (held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
             if (!sp.isCreative()) held.shrink(REQUIRED_PRISMA_PLORTS);
             LinkNodeManager.unlock(sl, FLAG_NULLIFIER_UNLOCKED);
-            ItemStack matrix = new ItemStack(McSlimeItems.NULLIFIER_MATRIX.get(), 1);
-            if (!sp.addItem(matrix)) {
-                sl.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(sl, sp.getX(), sp.getY() + 0.5, sp.getZ(), matrix));
-            }
             sl.playSound(null, blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.GIGI_AWARD.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             sl.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1.2, getZ(), 28, 0.45, 0.5, 0.45, 0.05);
             sendChat(sp, Component.translatable("dialogue.mcslime.gigi.nullifier_unlocked"));
