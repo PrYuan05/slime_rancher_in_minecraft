@@ -100,7 +100,7 @@ def shell():
                 tank = 216 <= z <= 255
                 a = abs(x - AXIS[0])
                 if not stone and y == 111 and a <= 7:
-                    G[x, y, z] = SAND if a > 3 else STEEL if a == 3 else PAVING
+                    G[x, y, z] = SAND if a > 3 else STEEL if a == 3 else SMOOTH
                 elif d > 8 and 209 <= z <= 261 or stone and y > 111 and (tank or z in (215, 256)):
                     G[x, y, z] = ROCK
                 elif stone or y < 111:
@@ -123,14 +123,15 @@ def shell():
         for a, q in cut:                                                                # (its lower end is in the ledge)
             LINING[x, 116 + q, ARM + a] = lining.part('rim136', {13: 'l', 15: 'h'}.get(x, ''), 'x', a, q)
     open_ = ROOM | set(LINING)
-    walls = {p for p in open_ if not 208 <= p[2] <= 262 and p[0] >= 16}
+    rooms_ = {p for p in open_ if not 208 <= p[2] <= 262 and p[0] >= 16}
+    walls = set(rooms_)
     near = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
     for steps in (near, SIX):                                                           # walls, floors and roofs two thick
         walls |= {add(p, d) for p in walls for d in steps}
     for p in walls:
         if p[2] < 196 or p[0] < 13 or 209 <= p[2] <= 261:
             continue
-        if p[0] <= 26 and np.hypot(p[1] - 115.5, p[2] - ARM) > 8.6 and not any(add(p, d) in open_ for d in SIX):
+        if p[0] <= 26 and np.hypot(p[1] - 115.5, p[2] - ARM) > 8.6 and not any(add(p, d) in rooms_ for d in SIX):
             continue                                                                    # nothing that looks out from behind the ring
         G.setdefault(p, SMOOTH)
     for p in open_:
