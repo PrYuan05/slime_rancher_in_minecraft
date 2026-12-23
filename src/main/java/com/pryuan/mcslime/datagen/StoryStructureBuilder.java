@@ -735,7 +735,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * The Gordo sits on seal stones in a round hole in the platform's top, rimmed in white stone; when it bursts the
      * seal is blown out ({@code com.pryuan.mcslime.world.RiftWallBurst}) and the hole opens on a shaft down to
      * SR2's way to the portal to the Grey Labyrinth, under the garden ({@link StrandGate}). Around the platform lie
-     * fallen blocks and broken columns, four antler-branched white trees with round pink, violet and blue crowns,
+     * fallen blocks and broken columns, four of the strand's umbrella trees, blue and pink,
      * pink and blue grass with tufts, glow shrooms and moondew. The processor list mcslime:ss_labyrinth_rift keeps
      * the room facing its own z+ toward the giant wall however the jigsaw turns it (FixedFacingProcessor); cave air
      * carves the way down out of the terrain.
@@ -860,33 +860,19 @@ public final class StoryStructureBuilder implements DataProvider {
             }
         }
 
-        // four antler trees: a white trunk forking into curved branches, each ending in a round crown
+        // four of the strand's umbrella trees, the ones that grow outside (TreeShapes), each side in its own colour
         String[] crowns = {"mcslime:starlight_blue_leaves", "mcslime:starlight_pink_leaves", "mcslime:starlight_blue_leaves",
-                "mcslime:starlight_pink_leaves"};   // each side in its own colour
+                "mcslime:starlight_pink_leaves"};
+        String[] ways = {"north", "east", "south", "west"};
         double[][] spots = {{4.5, 6.5}, {27.5, 5.5}, {3.5, 17.5}, {28.5, 16.5}};
         for (int i = 0; i < spots.length; i++) {
             double tx = spots[i][0], tz = spots[i][1];
             taken.add(new double[]{tx, tz, 3});
-            int trunk = 4 + r.nextInt(2);
-            for (int y = 1; y <= trunk; y++) g.set((int) tx, y, (int) tz, "mcslime:ss_mangrove_wood");
-            int branches = 3;
-            double phase = r.nextDouble() * Math.PI * 2;
-            for (int b = 0; b < branches; b++) {
-                double ang = phase + b * Math.PI * 2 / branches + r.nextDouble() * 0.6;
-                double reach = 2.8 + r.nextDouble() * 1.4, rise = 3.5 + r.nextDouble() * 2.5;
-                double ex = tx + Math.cos(ang) * reach, ez = tz + Math.sin(ang) * reach, ey = trunk + rise;
-                for (double s = 0; s <= 1.0001; s += 0.08) {   // the branch curves up: out first, then up
-                    double px = tx + (ex - tx) * Math.sqrt(s), pz = tz + (ez - tz) * Math.sqrt(s), py = trunk + (ey - trunk) * s * s;
-                    g.set((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), "mcslime:ss_mangrove_wood");
-                }
-                double cr = 2.3 + r.nextDouble() * 0.7;
-                for (int x = (int) (ex - 4); x <= ex + 4; x++) for (int z = (int) (ez - 4); z <= ez + 4; z++)
-                    for (int y = (int) (ey - 2); y <= ey + 4; y++) {
-                        double d = Math.hypot(Math.hypot(x + 0.5 - ex, z + 0.5 - ez), (y + 0.5 - ey - 1.2) * 1.25);
-                        if (d <= cr && z < wz && z >= 0 && x >= 0 && x < n) {
-                            if (!g.has(x, y, z)) g.set(x, y, z, crowns[i]);
-                        }
-                    }
+            r.nextInt(2);
+            for (int k = 0; k < 13; k++) r.nextDouble();   // the dice of the block trees that stood here: the rest of the garden stays as it was
+            for (int[] c : com.pryuan.mcslime.world.terrain.TreeShapes.cells(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_UMBRELLA, i % 3, i)) {
+                int x = (int) tx + c[0], y = 1 + c[1], z = (int) tz + c[2];
+                if (z < wz && !g.has(x, y, z)) g.set(x, y, z, c[3] < 0 ? crowns[i] : "mcslime:ss_umbrella_tree[facing=" + ways[i] + ",part=" + c[3] + "]");
             }
         }
 
