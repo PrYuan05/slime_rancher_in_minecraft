@@ -267,12 +267,23 @@ final class OverworldFixesStage {
     /** Rainbow Fields' ravine: from its floor under the arch bridge, at the nearest high rock face. */
     private static void ravineWall(ServerLevel lv) {
         int x = -147, z = -100, y = top(lv, x, z), bx = x, bz = z, best = 0;
-        for (int k = 0; k < 16; k++) for (int d = 6; d <= 22; d += 2) {
-            int px = x + (int) Math.round(Math.cos(k * Math.PI / 8) * d), pz = z + (int) Math.round(Math.sin(k * Math.PI / 8) * d);
-            int score = Math.min(16, top(lv, px, pz) - y) * 4 - d;
-            if (score > best) { best = score; bx = px; bz = pz; }
+        for (int cx = -165; cx <= -129; cx += 4) for (int cz = -118; cz <= -82; cz += 4) for (int k = 0; k < 16; k++) for (int d = 8; d <= 22; d += 2) {
+            int px = cx + (int) Math.round(Math.cos(k * Math.PI / 8) * d), pz = cz + (int) Math.round(Math.sin(k * Math.PI / 8) * d), cy = top(lv, cx, cz);
+            int score = Math.min(16, top(lv, px, pz) - cy) * 4 - d;
+            if (score <= best || !sees(lv, cx + 0.5, cz + 0.5, px + 0.5, cy + 6, pz + 0.5, d - 3)) continue;
+            best = score; x = cx; z = cz; y = cy; bx = px; bz = pz;
         }
-        aim("rf_ravine_wall", false, x + 0.5, y + 1, z + 0.5, bx + 0.5, y + 6, bz + 0.5);
+        aim("rf_ravine_wall", false, x + 0.5, y + 2, z + 0.5, bx + 0.5, y + 6, bz + 0.5);
+    }
+
+    /** Nothing for {@code dist} blocks from the eye of someone standing at x, z towards the target, nor round the head. */
+    private static boolean sees(ServerLevel lv, double x, double z, double tx, double ty, double tz, double dist) {
+        double y = top(lv, (int) x, (int) z) + 3.6, len = Math.sqrt((tx - x) * (tx - x) + (ty - y) * (ty - y) + (tz - z) * (tz - z));
+        for (double spread : new double[]{0, -0.25, 0.25}) for (double d = 0; d < dist; d += 0.5) {
+            double dx = (tx - x) / len, dz = (tz - z) / len;
+            if (!lv.getBlockState(BlockPos.containing(x + (dx - dz * spread) * d, y + (ty - y) / len * d, z + (dz + dx * spread) * d)).isAir()) return false;
+        }
+        return true;
     }
 
     private static void groundHive(ServerLevel lv) {
@@ -287,6 +298,13 @@ final class OverworldFixesStage {
             double mx = (s.minX + s.maxX) * 0.5, mz = (s.minZ + s.maxZ) * 0.5, mid = ArchipelagoTerrain.BASE_Y + (s.minY + s.maxY) * 0.5;
             McSlimeMod.LOGGER.info("[OWF] wave x {}..{} z {}..{}", s.minX, s.maxX, s.minZ, s.maxZ);
             double x = s.maxX + 45, z = mz + 20;
+            search:
+            for (int d = 45; d >= 25; d -= 5) for (int dz : new int[]{20, 10, 30, 0, 40, -10, -20, -30}) {   // a spot no tree or hill stands in front of
+                if (!sees(lv, s.maxX + d, mz + dz, mx, mid, mz, d - 4)) continue;
+                x = s.maxX + d;
+                z = mz + dz;
+                break search;
+            }
             aim("pb_wave_whole", false, x, top(lv, (int) x, (int) z) + 2, z, mx, mid, mz);
             for (int side = -1; side <= 1; side += 2) {
                 x = s.minX - 14;
