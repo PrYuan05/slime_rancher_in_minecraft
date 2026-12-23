@@ -2,10 +2,12 @@ package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.economy.PlortMarketCalculator;
 import com.pryuan.mcslime.economy.PlortMarketSavedData;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -263,7 +265,8 @@ public class PlortMarketBoardBlock extends Block implements EntityBlock {
             if (ctrl != null && ctrl.getBoardWidth() * ctrl.getBoardHeight() >= 2 && !player.isShiftKeyDown()) {
                 ctrl.nextPage(serverLevel);
                 ctrl.refreshAllPrices(serverLevel);
-                player.sendOverlayMessage(Component.literal("§b已翻頁並更新全結晶行情（潛行右鍵可印出詳細文字表）"));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.plort_board.next_page",
+                        KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.AQUA));
                 return InteractionResult.SUCCESS;
             }
             PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
