@@ -788,5 +788,27 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
 
+    /** The great bells of the five regions, one block. */
+    public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_GOLD_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.GOLD);
+    public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_BLUE_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.BLUE);
+    public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_RED_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.RED);
+    public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_VIOLET_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.VIOLET);
+    public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_EMERALD_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.EMERALD);
+
+    private static DeferredItem<BlockItem> bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor color) {
+        return ITEMS.registerItem("labyrinth_big_bell_" + color.getSerializedName(),
+                p -> new com.pryuan.mcslime.block.LabyrinthBigBellBlock.ColorItem(McSlimeBlocks.LABYRINTH_BIG_BELL.get(), color, p), p -> p.useBlockDescriptionPrefix());
+    }
+
+    public static BlockItem bigBell(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor color) {
+        return (switch (color) {
+            case GOLD -> LABYRINTH_BIG_BELL_GOLD_ITEM;
+            case BLUE -> LABYRINTH_BIG_BELL_BLUE_ITEM;
+            case RED -> LABYRINTH_BIG_BELL_RED_ITEM;
+            case VIOLET -> LABYRINTH_BIG_BELL_VIOLET_ITEM;
+            case EMERALD -> LABYRINTH_BIG_BELL_EMERALD_ITEM;
+        }).get();
+    }
+
     private McSlimeItems() {}
 }

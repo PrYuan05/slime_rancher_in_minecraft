@@ -395,6 +395,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
+                com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
+        );
         // 地圖資料節點：石座上的全息晶體與地圖圓盤（材質 session，2026-12-10）
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.MAP_DATA_NODE.get(),

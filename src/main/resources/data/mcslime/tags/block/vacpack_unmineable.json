@@ -210,6 +210,8 @@
     "mcslime:labyrinth_copper_pendant_flower",
     "mcslime:labyrinth_copper_pendant_loop",
     "mcslime:labyrinth_sound",
-    "mcslime:labyrinth_floor_button"
+    "mcslime:labyrinth_floor_button",
+    "mcslime:labyrinth_big_bell",
+    "mcslime:labyrinth_big_bell_part"
   ]
 }

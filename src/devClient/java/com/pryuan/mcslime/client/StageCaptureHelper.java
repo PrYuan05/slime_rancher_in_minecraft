@@ -339,6 +339,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioTarr(server));
             } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("big_bell".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BELL] five great bells");   // BigBellStage hangs them in the Prisma Core
             } else if ("core_console".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CORE] the bells, their conduits and the console");   // CoreConsoleStage goes to the real ones
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
@@ -763,6 +765,8 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
             PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("big_bell".equals(CAPTURE_STAGE)) {
+            BigBellStage.tick(mc, server, t);   // dark, struck by an apple, swinging, all five lit: big_bell_*.png
         } else if ("core_console".equals(CAPTURE_STAGE)) {
             CoreConsoleStage.tick(mc, server, t);   // silent, one bell, all five, the battle: core_console_*.png
         } else if ("nullifier".equals(CAPTURE_STAGE)) {

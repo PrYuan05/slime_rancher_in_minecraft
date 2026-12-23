@@ -23,7 +23,15 @@ public class HarmonizerBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level instanceof ServerLevel sl) sl.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        if (!(level instanceof ServerLevel sl)) return;
+        LabyrinthBells.loaded(sl, worldPosition);
+        sl.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level instanceof ServerLevel sl) LabyrinthBells.gone(sl, worldPosition);
     }
 
     @Override
