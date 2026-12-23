@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.math.Axis;
+import com.mojang.serialization.JsonOps;
 import com.pryuan.mcslime.client.model.EvenlyLitItemModel;
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import net.minecraft.client.model.animal.chicken.ChickenModel;
@@ -51,7 +52,10 @@ class UnstableLooksTest {
         for (String look : new String[]{"unstable_fruit", "unstable_veggie", "unstable_meat", "unstable_plort"}) {
             JsonObject item = json("items/" + look + ".json").getAsJsonObject("model");
             String text = item.toString();
-            assertTrue(text.contains("{\"type\":\"mcslime:evenly_lit\",\"model\":\"mcslime:item/" + look + "_3d\"}"), look + ": " + text);
+            String solidPart = "{\"type\":\"mcslime:evenly_lit\",\"model\":\"mcslime:item/" + look + "_3d\"}";
+            assertTrue(text.contains(solidPart), look + ": " + text);
+            assertEquals("mcslime:item/" + look + "_3d", EvenlyLitItemModel.Unbaked.MAP_CODEC.codec()
+                    .parse(JsonOps.INSTANCE, JsonParser.parseString(solidPart)).getOrThrow().plain().model().toString());
             JsonObject slot = item.getAsJsonArray("cases").get(0).getAsJsonObject();
             assertEquals("gui", slot.getAsJsonArray("when").get(0).getAsString());
             assertEquals("mcslime:item/" + look, slot.getAsJsonObject("model").get("model").getAsString());
