@@ -1297,19 +1297,19 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
         register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
         register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
-        register(event, env, emptyStructure, "prisma_portal_converts_and_closes", FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES.key());
+        registerLive(event, env, emptyStructure, "prisma_portal_converts_and_closes", FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES.key());
         register(event, env, emptyStructure, "prisma_portal_finds_a_spot", FN_PRISMA_PORTAL_FINDS_A_SPOT.key());
         register(event, env, emptyStructure, "prisma_nullifier_is_repeatable", FN_PRISMA_NULLIFIER_IS_REPEATABLE.key());
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
-        register(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
+        registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
         register(event, env, emptyStructure, "prisma_portal_odds", FN_PRISMA_PORTAL_ODDS.key());
         register(event, env, emptyStructure, "prisma_hurt_pops_unstable", FN_PRISMA_HURT_POPS.key());
-        register(event, env, emptyStructure, "prisma_pops_by_itself", FN_PRISMA_POPS_BY_ITSELF.key());
-        register(event, env, emptyStructure, "prisma_pops_in_tight_spots", FN_PRISMA_POPS_IN_TIGHT_SPOTS.key());
+        registerLive(event, env, emptyStructure, "prisma_pops_by_itself", FN_PRISMA_POPS_BY_ITSELF.key());
+        registerLive(event, env, emptyStructure, "prisma_pops_in_tight_spots", FN_PRISMA_POPS_IN_TIGHT_SPOTS.key());
         register(event, env, emptyStructure, "prisma_blocks_travel", FN_PRISMA_BLOCKS_TRAVEL.key());
         register(event, env, emptyStructure, "prisma_chickens_turn", FN_PRISMA_CHICKENS_TURN.key());
-        register(event, env, emptyStructure, "prisma_chicken_vanishes", FN_PRISMA_CHICKEN_VANISHES.key());
+        registerLive(event, env, emptyStructure, "prisma_chicken_vanishes", FN_PRISMA_CHICKEN_VANISHES.key());
         register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
     }
 
@@ -1426,6 +1426,13 @@ public final class McSlimeGameTests {
             if (!isOn.test(a)) helper.fail("stepping back onto pad B did not send the player home to pad A");
             else helper.succeed();
         });
+    }
+
+    /** For tests that first wait for a chunk to run ({@code PrismaPlortGameTests.whenLive}). */
+    private static void registerLive(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> env, Identifier structure,
+                                     String name, ResourceKey<Consumer<GameTestHelper>> fnKey) {
+        event.registerTest(McSlimeMod.id(name), new FunctionGameTestInstance(fnKey,
+                new TestData<>(env, Level.OVERWORLD, structure, PrismaPlortGameTests.LIVE_TICKS, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     private static void register(
@@ -3951,23 +3958,23 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("prisma_portal_odds", () -> PrismaPlortGameTests::portalOddsForPlayers);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_HURT_POPS =
-            TEST_FUNCTIONS.register("prisma_hurt_pops_unstable", () -> PrismaPlortGameTests::hurtPopsUnstable);
+            TEST_FUNCTIONS.register("prisma_hurt_pops_unstable", () -> PrismaPlortGameTests.logged("prisma_hurt_pops_unstable", PrismaPlortGameTests::hurtPopsUnstable));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_BY_ITSELF =
-            TEST_FUNCTIONS.register("prisma_pops_by_itself", () -> PrismaPlortGameTests::popsOutByItself);
+            TEST_FUNCTIONS.register("prisma_pops_by_itself", () -> PrismaPlortGameTests.logged("prisma_pops_by_itself", PrismaPlortGameTests::popsOutByItself));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_IN_TIGHT_SPOTS =
-            TEST_FUNCTIONS.register("prisma_pops_in_tight_spots", () -> PrismaPlortGameTests::popsOutInTightSpots);
+            TEST_FUNCTIONS.register("prisma_pops_in_tight_spots", () -> PrismaPlortGameTests.logged("prisma_pops_in_tight_spots", PrismaPlortGameTests::popsOutInTightSpots));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_BLOCKS_TRAVEL =
-            TEST_FUNCTIONS.register("prisma_blocks_travel", () -> PrismaPlortGameTests::unstableBlocksTravel);
+            TEST_FUNCTIONS.register("prisma_blocks_travel", () -> PrismaPlortGameTests.logged("prisma_blocks_travel", PrismaPlortGameTests::unstableBlocksTravel));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKENS_TURN =
-            TEST_FUNCTIONS.register("prisma_chickens_turn", () -> PrismaPlortGameTests::chickensTurnUnstable);
+            TEST_FUNCTIONS.register("prisma_chickens_turn", () -> PrismaPlortGameTests.logged("prisma_chickens_turn", PrismaPlortGameTests::chickensTurnUnstable));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKEN_VANISHES =
-            TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests::unstableChickenVanishes);
+            TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests.logged("prisma_chicken_vanishes", PrismaPlortGameTests::unstableChickenVanishes));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
-            TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests::droppedFoodTurnsUnstable);
+            TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests.logged("prisma_dropped_food_turns", PrismaPlortGameTests::droppedFoodTurnsUnstable));
 }

@@ -86,22 +86,44 @@ final class PrismaPlortGameTests {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(at)).inflate(r));
     }
 
+    /** Tests that use {@link #whenLive} get this many ticks in all, and may wait this long for the chunk. */
+    static final int LIVE_TICKS = 400, LIVE_MAX_WAIT = 250;
+
     /**
      * Drops only move, and blocks only tick, where the chunk runs them, and a test keeps just the chunk of its own block going:
      * a spot three blocks on may be in the next one. Sets up once the spot's chunk runs, then steps every tick from 1 on.
      */
+    /** Writes its name to the log when it starts: the game only names tests that fail, never those that did not run. */
+    static java.util.function.Consumer<GameTestHelper> logged(String name, java.util.function.Consumer<GameTestHelper> test) {
+        return helper -> {
+            com.pryuan.mcslime.McSlimeMod.LOGGER.info("[GAMETEST] {} runs", name);
+            test.accept(helper);
+        };
+    }
+
     private static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(rel);
-        boolean forced = level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        int cx = at.getX() >> 4, cz = at.getZ() >> 4;
+        boolean forced = level.setChunkForced(cx, cz, true);
+        // it runs only once the chunks around it are there; made in the background they come late, as the test server ticks as fast as it can
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(cx + dx, cz + dz);
         Runnable done = () -> {
             if (forced) level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
             helper.succeed();
         };
-        int[] t = {-1};
+        int[] t = {-1}, waited = {0};
         helper.onEachTick(() -> {
-            if (t[0] < 0 && !level.isPositionEntityTicking(at)) return;
-            if (++t[0] == 0) setUp.run(); else step.accept(t[0], done);
+            if (t[0] < 0 && !level.isPositionEntityTicking(at)) {
+                helper.assertTrue(++waited[0] < LIVE_MAX_WAIT, "the chunk of " + at + " still does not run after " + waited[0] + " ticks");
+                return;
+            }
+            if (++t[0] == 0) {
+                com.pryuan.mcslime.McSlimeMod.LOGGER.info("[GAMETEST] {} runs after {} ticks", at, waited[0]);
+                setUp.run();
+            } else {
+                step.accept(t[0], done);
+            }
         });
     }
 
@@ -381,7 +403,7 @@ final class PrismaPlortGameTests {
         int out = 0;
         for (int hit = 1; out < 8; hit++) {
             helper.assertTrue(hit <= 8, "still not empty after 8 hits, out " + out);
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;   // a hit so soon after the last one would not land
             p.setHealth(p.getMaxHealth());
             helper.assertTrue(p.hurtServer(level, level.damageSources().cactus(), 1.0F), "hit " + hit + " did not land");
             int now = 0;
