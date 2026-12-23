@@ -81,7 +81,9 @@ final class WaterworksStage {
             new Shot("2_strand_dish", -283.5, 97, 121, -283.5, 85, 104, true),
             new Shot("3_court_out", -105, 135, 290, -155, 85, 228, false), new Shot("3_court_coral", -176, 85.7, 228.5, -160, 91, 228.5, true),
             new Shot("3_court_east", -148, 85.7, 228.5, -170, 92, 228.5, false), new Shot("3_court_eave", -160, 85.7, 247, -151.5, 88, 264, true),
-            new Shot("3_court_arch", -175, 61.5, 228.5, -187, 61.5, 228, true));
+            new Shot("3_court_arch", -175, 61.5, 228.5, -187, 61.5, 228, true),
+            // close by: the foot of a pipe, and two places where a single block stuck out
+            new Shot("4_pipe_foot", -270, 76, 191.5, -272, 75.3, 188, true), new Shot("4_sand", -277, 90, 91.5, -270, 88, 96, false), new Shot("4_pier", -162, 85.7, 239, -157, 85, 242.5, false));
 
     /** A mechanism: seen from the shot before and after; {@code work} sets it off, {@code done} says what became of it (null: it worked). */
     private record Device(Shot shot, Consumer<ServerLevel> work, Function<ServerLevel, String> done) {}
@@ -138,12 +140,12 @@ final class WaterworksStage {
             "trough", new BlockPos(-212, 81, 223), "dish", new BlockPos(-290, 85, 108), "balcony", new BlockPos(-289, 87, 161), "coral", new BlockPos(-174, 83, 226),
             "north_east", new BlockPos(-154, 83, 202), "lower", new BlockPos(-159, 63, 213), "sea", new BlockPos(-172, 50, 232))));
 
-    /** A geyser, and where to steer once above the landing. */
-    private record Flight(String name, BlockPos vent, BlockPos to) {}
+    /** A geyser and where to steer; the player steps on it {@code edge} blocks from its middle, on the side of the landing. */
+    private record Flight(String name, BlockPos vent, BlockPos to, double edge) {}
 
-    private static final List<Flight> FLIGHTS = List.of(new Flight("under_dish", new BlockPos(-284, 74, 125), new BlockPos(-284, 86, 112)), new Flight("platform", new BlockPos(-284, 64, 132), new BlockPos(-284, 81, 139)),
-            new Flight("north_west", new BlockPos(-300, 96, 94), new BlockPos(-291, 86, 101)), new Flight("west_ledge", new BlockPos(-314, 63, 110), new BlockPos(-307, 78, 111)),
-            new Flight("lower_to_court", new BlockPos(-153, 64, 211), new BlockPos(-157, 86, 210)), new Flight("round_well", new BlockPos(-136, 84, 228), new BlockPos(-136, 84, 228)));
+    private static final List<Flight> FLIGHTS = List.of(new Flight("under_dish", new BlockPos(-284, 74, 125), new BlockPos(-284, 87, 112), 1.9), new Flight("platform", new BlockPos(-284, 64, 132), new BlockPos(-284, 81, 139), 0),
+            new Flight("north_west", new BlockPos(-300, 96, 94), new BlockPos(-291, 87, 101), 1.9), new Flight("west_ledge", new BlockPos(-314, 63, 110), new BlockPos(-307, 78, 111), 1.9),
+            new Flight("lower_to_court", new BlockPos(-153, 64, 211), new BlockPos(-157, 86, 210), 0), new Flight("round_well", new BlockPos(-136, 84, 228), new BlockPos(-136, 84, 228), 0));
 
     private enum Phase { PLACE, SHOOT, DEVICES, SURVEY, WALK, SWIM, FLY, DONE }
 
@@ -209,7 +211,7 @@ final class WaterworksStage {
             }
             case DEVICES -> {
                 int i = n / 160, local = n % 160;
-                if (i >= DEVICES.size()) { go(Phase.SURVEY); break; }
+                if (!wanted("devices") || i >= DEVICES.size()) { go(Phase.SURVEY); break; }
                 device(mc, server, DEVICES.get(i), local);
             }
             case SURVEY -> {
@@ -550,22 +552,24 @@ final class WaterworksStage {
             up = down = false;
             highest = -999;
             keys(mc, false, false, false);
-            server.execute(() -> stand(server, f.vent.getX() + .5, f.vent.getY() + 1.2, f.vent.getZ() + .5));
+            double ax = f.to.getX() - f.vent.getX(), az = f.to.getZ() - f.vent.getZ(), far = Math.max(1, Math.max(Math.abs(ax), Math.abs(az)));
+            server.execute(() -> stand(server, f.vent.getX() + .5 + f.edge * ax / far, f.vent.getY() + 1.2, f.vent.getZ() + .5 + f.edge * az / far));
         }
         if (local < 5) return;
         if (!up && vy > 1 && y > f.vent.getY() + 2) up = true;
         if (up && !down) {
             if (highest > y && highest < 900 && vy < 0 && vy > -.1) grab(mc, "geyser_" + f.name + "_top");
             highest = Math.max(highest, y);
-            double tx = f.to.getX() + .5 - x, tz = f.to.getZ() + .5 - z;
-            boolean steer = Math.hypot(tx, tz) > .6 && (y > f.to.getY() + .5 || vy < 0);
+            // to where they would drift to a stop, so that they brake in time
+            double tx = f.to.getX() + .5 - x - 10 * mc.player.getDeltaMovement().x, tz = f.to.getZ() + .5 - z - 10 * mc.player.getDeltaMovement().z;
+            boolean steer = Math.hypot(tx, tz) > .15;
             if (steer) mc.player.setYRot((float) Math.toDegrees(Math.atan2(-tx, tz)));
             mc.player.setXRot(25);
             keys(mc, steer, false, steer);
             if (vy <= 0 && mc.player.onGround()) {
                 down = true;
                 keys(mc, false, false, false);
-                say("RESULT geyser {} yes: rose {} to {}, came down at {} {} {} on {}, meant {}, health {}", f.name, fmt(highest - f.vent.getY() - 1), fmt(highest), fmt(x), fmt(y), fmt(z),
+                say("RESULT geyser {} {}: rose {} to {}, came down at {} {} {} on {}, meant {}, health {}", f.name, Math.abs(y - f.to.getY()) <= 2.5 ? "yes" : "NO", fmt(highest - f.vent.getY() - 1), fmt(highest), fmt(x), fmt(y), fmt(z),
                         mc.level.getBlockState(mc.player.getOnPos()).getBlock().getName().getString(), f.to.toShortString(), mc.player.getHealth());
             }
         }
