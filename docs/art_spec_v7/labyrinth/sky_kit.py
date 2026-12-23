@@ -367,7 +367,8 @@ def flicker(els, near=0.15, least=0.05):
 # ------------------------------------------------------------------------------------------------ the atlas
 
 def pack(cubes, els):
-    """A place of its own for every face, 1 px apart, the materials side by side, in the smallest sheet that holds them."""
+    """A place of its own for every face, a frame 1 px wide round it, the materials side by side, in the smallest sheet that holds
+    them. Where a face ends the game mixes its last texel with the next one in the sheet: that has to be the face's own too."""
     order = {m: i for i, m in enumerate(('wall', 'stone', 'foot', 'copper', 'patina', 'metal', 'glow', 'crystal'))}
     items = [(c, f, *(max(1, int(round(v))) for v in sb.face_size(c, f))) for c in cubes for f in c.faces if not els[c.idx].tile and not els[c.idx].like]
     items.sort(key=lambda t: (order[els[t[0].idx].mat], -t[3], -t[2], t[0].idx, t[1]))
@@ -375,15 +376,15 @@ def pack(cubes, els):
         sky, rects = [0] * W, []                                # the lowest free row in each column
         for c, f, w, h in items:
             best = None
-            for x in range(1, W - w):
-                y = max(sky[x - 1:x + w + 1])
+            for x in range(W - w - 1):
+                y = max(sky[x:x + w + 2])
                 if y + h + 2 <= H and (best is None or y < best[0]):
                     best = (y, x)
             if best is None:
                 break
             y, x = best
-            rects.append(sb.FaceRect(c, f, x, y + 1, w, h))
-            sky[x:x + w] = [y + h + 1] * w
+            rects.append(sb.FaceRect(c, f, x + 1, y + 1, w, h))
+            sky[x:x + w + 2] = [y + h + 2] * (w + 2)
         else:
             return rects, W, H
     raise SystemExit('too many faces for a 256 x 256 sheet')
@@ -406,6 +407,10 @@ class Thing:
         self.paint()
         c = self.cv.rgba[..., :3]
         known = self.cv.mask.copy()
+        for r in self.rects:                                    # the frame goes on with the face's edge, cut or not
+            at = np.s_[r.py - 1:r.py + r.ph + 1, r.px - 1:r.px + r.pw + 1]
+            edge = np.ix_(r.py + np.clip(np.arange(-1, r.ph + 1), 0, r.ph - 1), r.px + np.clip(np.arange(-1, r.pw + 1), 0, r.pw - 1))
+            c[at], self.cut[at], known[at] = c[edge], self.cut[edge], True
         while not known.all():                                  # the empty places take their neighbours' colour (for far-off mipmaps)
             for ax, d in ((0, 1), (0, -1), (1, 1), (1, -1)):
                 k, n = np.roll(known, d, ax), np.roll(c, d, ax)

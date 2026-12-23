@@ -1,16 +1,21 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
  "textures": {"particle": "#side"},
  "elements": [
-  {"from": [0, 0, 0], "to": [3.2, 8, 16], "faces": {"up": {"uv": [0, 0, 3.2, 16], "texture": "#end"}, "down": {"uv": [0, 0, 3.2, 16], "texture": "#end", "cullface": "down"}, "west": {"uv": [0, 8, 16, 16], "texture": "#side", "cullface": "west"}, "north": {"uv": [12.8, 8, 16, 16], "texture": "#side", "cullface": "north"}, "south": {"uv": [0, 8, 3.2, 16], "texture": "#side"}}},
-  {"from": [3.2, 0, 0], "to": [16, 8, 3.2], "faces": {"up": {"uv": [3.2, 0, 16, 3.2], "texture": "#end"}, "down": {"uv": [3.2, 12.8, 16, 16], "texture": "#end", "cullface": "down"}, "north": {"uv": [0, 8, 12.8, 16], "texture": "#side", "cullface": "north"}, "east": {"uv": [12.8, 8, 16, 16], "texture": "#side"}}},
-  {"from": [3.2, 0, 3.2], "to": [11, 8, 11], "faces": {"up": {"uv": [3.2, 3.2, 11, 11], "texture": "#end"}, "down": {"uv": [3.2, 5, 11, 12.8], "texture": "#end", "cullface": "down"}}},
-  {"from": [1.475, 0, 9.01], "to": [8.475, 8, 15.01], "rotation": {"origin": [4.975, 4, 12.01], "axis": "y", "angle": 22.5}, "faces": {"south": {"uv": [0, 8, 7, 16], "texture": "#side"}}},
-  {"from": [1.475, 0.2, 9.01], "to": [8.475, 7.8, 15.01], "rotation": {"origin": [4.975, 4, 12.01], "axis": "y", "angle": 22.5}, "faces": {"up": {"uv": [0, 10, 7, 16], "texture": "#end"}, "down": {"uv": [0, 0, 7, 6], "texture": "#end"}}},
-  {"from": [5.692, 0, 6.192], "to": [12.692, 8, 12.192], "rotation": {"origin": [9.192, 4, 9.192], "axis": "y", "angle": 45.0}, "faces": {"south": {"uv": [4, 8, 11, 16], "texture": "#side"}}},
-  {"from": [5.692, 0.4, 6.192], "to": [12.692, 7.6, 12.192], "rotation": {"origin": [9.192, 4, 9.192], "axis": "y", "angle": 45.0}, "faces": {"up": {"uv": [4, 10, 11, 16], "texture": "#end"}, "down": {"uv": [4, 0, 11, 6], "texture": "#end"}}},
-  {"from": [8.51, 0, 1.975], "to": [15.51, 8, 7.975], "rotation": {"origin": [12.01, 4, 4.975], "axis": "y", "angle": 67.5}, "faces": {"south": {"uv": [9, 8, 16, 16], "texture": "#side"}}},
-  {"from": [8.51, 0.2, 1.975], "to": [15.51, 7.8, 7.975], "rotation": {"origin": [12.01, 4, 4.975], "axis": "y", "angle": 67.5}, "faces": {"up": {"uv": [9, 10, 16, 16], "texture": "#end"}, "down": {"uv": [9, 0, 16, 6], "texture": "#end"}}}
+  {"from": [0, 0, 0], "to": [3.183, 8, 16], "faces": {"up": {"uv": [0, 0, 3.183, 16], "texture": "#end"}, "down": {"uv": [0, 0, 3.183, 16], "texture": "#end", "cullface": "down"}, "west": {"uv": [0, 8, 16, 16], "texture": "#side", "cullface": "west"}, "north": {"uv": [12.817, 8, 16, 16], "texture": "#side", "cullface": "north"}, "south": {"uv": [0, 8, 3.183, 16], "texture": "#side"}}},
+  {"from": [0, 7.6, 0], "to": [3.183, 8, 16], "shade_direction_override": "up", "neoforge_data": {"ambient_occlusion": false}, "faces": {"east": {"uv": [2.783, 0, 3.183, 16], "rotation": 90, "texture": "#end"}}},
+  {"from": [0, 0, 0], "to": [3.183, 0.4, 16], "shade_direction_override": "down", "neoforge_data": {"ambient_occlusion": false}, "faces": {"east": {"uv": [2.783, 0, 3.183, 16], "rotation": 270, "texture": "#end"}}},
+  {"from": [3.183, 0, 0], "to": [16, 8, 3.183], "faces": {"up": {"uv": [3.183, 0, 16, 3.183], "texture": "#end"}, "down": {"uv": [3.183, 12.817, 16, 16], "texture": "#end", "cullface": "down"}, "north": {"uv": [0, 8, 12.817, 16], "texture": "#side", "cullface": "north"}, "east": {"uv": [12.817, 8, 16, 16], "texture": "#side"}}},
+  {"from": [3.183, 7.6, 0], "to": [16, 8, 3.183], "shade_direction_override": "up", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [3.183, 2.783, 16, 3.183], "texture": "#end"}}},
+  {"from": [3.183, 0, 0], "to": [16, 0.4, 3.183], "shade_direction_override": "down", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [3.183, 12.817, 16, 13.217], "texture": "#end"}}},
+  {"from": [3.183, 0, 3.183], "to": [11, 8, 11], "faces": {"up": {"uv": [3.183, 3.183, 11, 11], "texture": "#end"}, "down": {"uv": [3.183, 5, 11, 12.817], "texture": "#end", "cullface": "down"}}},
+  {"from": [3.183, 7.6, 3.183], "to": [11, 8, 11], "shade_direction_override": "up", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [3.183, 10.6, 11, 11], "texture": "#end"}, "east": {"uv": [10.6, 3.183, 11, 11], "rotation": 90, "texture": "#end"}}},
+  {"from": [3.183, 0, 3.183], "to": [11, 0.4, 11], "shade_direction_override": "down", "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [3.183, 5, 11, 5.4], "texture": "#end"}, "east": {"uv": [10.6, 5, 11, 12.817], "rotation": 270, "texture": "#end"}}},
+  {"from": [1.772, 0, 9.01], "to": [8.177, 8, 15.01], "rotation": {"origin": [4.975, 4, 12.01], "axis": "y", "angle": 22.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [0, 8, 6.405, 16], "texture": "#side"}}},
+  {"from": [1.772, 0.2, 9.01], "to": [8.177, 7.8, 15.01], "rotation": {"origin": [4.975, 4, 12.01], "axis": "y", "angle": 22.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"up": {"uv": [0, 10, 6.405, 16], "texture": "#end"}, "down": {"uv": [0, 0, 6.405, 6], "texture": "#end"}}},
+  {"from": [5.99, 0, 6.192], "to": [12.395, 8, 12.192], "rotation": {"origin": [9.192, 4, 9.192], "axis": "y", "angle": 45.0}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [4, 8, 10.405, 16], "texture": "#side"}}},
+  {"from": [5.99, 0.4, 6.192], "to": [12.395, 7.6, 12.192], "rotation": {"origin": [9.192, 4, 9.192], "axis": "y", "angle": 45.0}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"up": {"uv": [4, 10, 10.405, 16], "texture": "#end"}, "down": {"uv": [4, 0, 10.405, 6], "texture": "#end"}}},
+  {"from": [8.808, 0, 1.975], "to": [15.213, 8, 7.975], "rotation": {"origin": [12.01, 4, 4.975], "axis": "y", "angle": 67.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"south": {"uv": [9, 8, 15.405, 16], "texture": "#side"}}},
+  {"from": [8.808, 0.2, 1.975], "to": [15.213, 7.8, 7.975], "rotation": {"origin": [12.01, 4, 4.975], "axis": "y", "angle": 67.5}, "neoforge_data": {"ambient_occlusion": false}, "faces": {"up": {"uv": [9, 10, 15.405, 16], "texture": "#end"}, "down": {"uv": [9, 0, 15.405, 6], "texture": "#end"}}}
  ]
 }

@@ -128,43 +128,50 @@ def round_corner(size, h):
     """The templates of a corner with a quarter round of size blocks at +x, +z, one for each of its cells: the one at the round's
     middle, the next to +x, the next to +z, the outermost. The bars' tops lie a hair under the boxes', and each other's."""
     r, depth, y, out = 16 * size, 6, 16 - h, []
-    flat, w = round(r * T16, 1), math.ceil(2 * r * T16)
+    flat, w = round(r * T16, 3), round(2 * r * T16 + 0.04, 3)       # the sides meet at their very ends: what ran on past the next one showed as a line
     for cz, cx in ((0, 0), (0, 1), (1, 0), (1, 1))[:size * size]:
         els = []
 
         def el(a, b, faces, turn=None):
             d = {'from': [num(v) for v in a], 'to': [num(v) for v in b]}
-            if turn:
+            if turn:                                            # only what is level with the blocks round it takes their soft shade
                 d['rotation'] = {'origin': [num((p + q) / 2) for p, q in zip(a, b)], 'axis': 'y', 'angle': turn}
+                d['neoforge_data'] = {'ambient_occlusion': False}
             flush = {'north': a[2] == cz == 0, 'west': a[0] == cx == 0, 'down': True, 'up': h == 16}
             d['faces'] = {f: {'uv': [num(v) for v in uv], 'texture': '#end' if f in ('up', 'down') else '#side', **({'cullface': f} if not turn and flush.get(f) else {})} for f, uv in faces.items()}
             els.append(d)
 
-        def block(x0, x1, z0, z1, east=False, south=False):
+        def block(x0, x1, z0, z1, east=False, south=False, step=''):
             f = {'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0]}
             f |= {'west': [z0, y, z1, 16]} if x0 == cx == 0 else {}
             f |= {'north': [16 - x1, y, 16 - x0, 16]} if z0 == cz == 0 else {}
             f |= {'east': [16 - z1, y, 16 - z0, 16]} if east else {}
             f |= {'south': [x0, y, x1, 16]} if south else {}
             el((x0, 0, z0), (x1, h, z1), f)
+            deep = 2 * STEP
+            for end, a in (('up', h - deep), ('down', 0)) if step else ():      # step: the sides where the bars' ends lie lower.
+                v = z1 - deep if end == 'up' else 16 - z1       # One saw in there: it is closed, lit and drawn like the end itself
+                f = {'south': {'uv': [x0, v, x1, v + deep]}, 'east': {'uv': [x1 - deep, z0, x1, z1] if end == 'up' else [x1 - deep, 16 - z1, x1, 16 - z0], 'rotation': 90 if end == 'up' else 270}}
+                els.append({'from': [num(x0), num(a), num(z0)], 'to': [num(x1), num(a + deep), num(z1)], 'shade_direction_override': end, 'neoforge_data': {'ambient_occlusion': False},
+                            'faces': {k: {**f[k], 'uv': [num(q) for q in f[k]['uv']], 'texture': '#end'} for k in ('south', 'east') if k in step}})
         if size == 1:
-            block(0, flat, 0, 16, south=True), block(flat, 16, 0, flat, east=True), block(flat, 11, flat, 11)
+            block(0, flat, 0, 16, south=True, step='east'), block(flat, 16, 0, flat, east=True, step='south'), block(flat, 11, flat, 11, step='south east')
         elif (cx, cz) == (0, 0):
             block(0, 16, 0, 16)
         elif cz == 0:
-            block(0, 16, 0, flat, east=True), block(0, 10, flat, 16)
+            block(0, 16, 0, flat, east=True, step='south'), block(0, 10, flat, 16, step='south east')
         elif cx == 0:
-            block(0, flat, 0, 16, south=True), block(flat, 16, 0, 10)
+            block(0, flat, 0, 16, south=True, step='east'), block(flat, 16, 0, 10, step='south east')
         else:
-            block(0, 6, 0, 6)
+            block(0, 6, 0, 6, step='south east')
         for i, a in enumerate((22.5, 45.0, 67.5)):
             x, z = ((r - depth / 2) * f(math.radians(a)) for f in (math.sin, math.cos))
             if (x // 16, z // 16) != (cx, cz) and size > 1:
                 continue
-            x, z, low, u = x - 16 * cx, z - 16 * cz, STEP * (1 + i % 2), i * (16 - w) // 2
+            x, z, low, u = x - 16 * cx, z - 16 * cz, STEP * (1 + i % 2), int(i * (16 - w) // 2)
             el((x - w / 2, 0, z - depth / 2), (x + w / 2, h, z + depth / 2), {'south': [u, y, u + w, 16]}, a)
             el((x - w / 2, low, z - depth / 2), (x + w / 2, h - low, z + depth / 2), {'up': [u, 16 - depth, u + w, 16], 'down': [u, 0, u + w, depth]}, a)
-        out.append({'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'particle': '#side'}, 'elements': els})
+        out.append({'parent': 'minecraft:block/block', 'textures': {'particle': '#side'}, 'elements': els})
     return out
 
 
