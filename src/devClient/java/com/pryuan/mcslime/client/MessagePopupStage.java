@@ -18,6 +18,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
 
@@ -54,8 +56,22 @@ final class MessagePopupStage {
             new Shot("inventory_after", false, false, false, SHORT, With.INVENTORY), new Shot("hidden_after", false, false, false, SHORT, With.HIDDEN),
             new Shot("spectator_after", false, false, false, SHORT, With.SPECTATOR));
 
+    /** The burst: every frame drawn while a progress line changes each tick, one picture per frame, so a card that slid in again would show. */
+    private static final int BURST_MAX = 40;
+    private static boolean burst;
+    private static int burstFrames;
+
+    private static void onFrame(RenderFrameEvent.Post event) {
+        if (!burst || burstFrames >= BURST_MAX) return;
+        burstFrames++;
+        McSlimeMod.LOGGER.info("[MessagePopup] burst frame {}: {}", burstFrames, MessagePopup.state());
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, String.format("message_popup_burst_%02d.png", burstFrames), mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
+    }
+
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) {
+            NeoForge.EVENT_BUS.addListener(MessagePopupStage::onFrame);
             mc.options.guiScale().set(4);
             mc.getWindow().setWindowed(1920, 1080);
             server.execute(() -> build(server));
@@ -72,8 +88,8 @@ final class MessagePopupStage {
         if (local == SHOW) show(mc, shot);
         if (shot.with == With.EVERY_TICK && local > SHOW && local <= GRAB) {   // a progress line: new text every tick
             mc.gui.hud.setOverlayMessage(Component.literal("日晷轉動中：" + (local - SHOW) * 4 + "%"), false);
-            McSlimeMod.LOGGER.info("[MessagePopup] every tick, {}: {}", local - SHOW, MessagePopup.state());
         }
+        burst = shot.with == With.EVERY_TICK && local >= SHOW && local < GRAB;
         if (local == GRAB) {
             McSlimeMod.LOGGER.info("[MessagePopup] {} at {}x{}: {}", shot.name, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), MessagePopup.state());
             Screenshot.grab(mc.gameDirectory, String.format("message_popup_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
