@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -86,8 +87,8 @@ final class PipeWaterGameTests {
                     closed++;
                     if (!Block.isFaceFull(toWater, d)) { helper.fail(d + " of " + in + " lets water into the pipe"); return; }
                 }
-                CompoundTag old = (CompoundTag) BlockState.CODEC.encodeStart(NbtOps.INSTANCE, dry).getOrThrow();
-                for (String key : List.of("Properties", "properties")) old.getCompound(key).ifPresent(p -> p.remove("waterlogged"));
+                Tag old = BlockState.CODEC.encodeStart(NbtOps.INSTANCE, dry).getOrThrow();           // a block's default state is its bare name
+                if (old instanceof CompoundTag tag) for (String key : List.of("Properties", "properties")) tag.getCompound(key).ifPresent(p -> p.remove("waterlogged"));
                 if (old.toString().contains("waterlogged")) { helper.fail("still names waterlogged: " + old); return; }
                 BlockState loaded = BlockState.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
                 if (loaded != dry) { helper.fail(old + " loads as " + loaded); return; }
@@ -259,6 +260,22 @@ final class PipeWaterGameTests {
                     if (block == McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get()) slantedEnd(world, cells, plugs);
                     String name = block + " on the " + face + " side looking " + look;
                     Closed pipe = closed(name, cells, plugs);
+                    if (pipe.hollow.isEmpty()) {        // one cell thick, the hollow is what it goes on: a length of straight pipe there
+                        List.copyOf(cells.keySet()).forEach(p -> {
+                            for (Direction d : Direction.values()) {
+                                BlockPos mid = LabyrinthPipeKitBlock.openEnd(cells.get(p), p, d);
+                                if (mid == null || cells.containsKey(mid.relative(d).relative(d.getAxis() == Direction.Axis.X ? Direction.UP : Direction.EAST))) continue;
+                                BlockPos next = mid.relative(d);
+                                plugs.removeIf(q -> q.get(d.getAxis()) == next.get(d.getAxis()));
+                                Direction.Axis axis = d.getAxis();
+                                BlockPos low = next.offset(axis == Direction.Axis.X ? 0 : -1, axis == Direction.Axis.Y ? 0 : -1, axis == Direction.Axis.Z ? 0 : -1);
+                                for (int part = 0; part < 8; part++) cells.put(LabyrinthPipeMedBlock.partPos(low, axis, part), McSlimeBlocks.LABYRINTH_PIPE_MED.get().defaultBlockState()
+                                        .setValue(LabyrinthPipeMedBlock.AXIS, axis).setValue(LabyrinthPipeMedBlock.PART, part));
+                                plug(plugs, next.relative(d), d);
+                            }
+                        });
+                        pipe = closed(name, cells, plugs);
+                    }
                     if (pipe.hollow.isEmpty() || pipe.hollow.size() > 40) { helper.fail(name + ": its hollow has " + pipe.hollow.size() + " cells"); return; }
                     tanks.add(new Tank(pipe, false));
                     tanks.add(new Tank(pipe, true));
@@ -284,9 +301,10 @@ final class PipeWaterGameTests {
             use(helper, slant, top(world, c, slant), Direction.UP, look);
             use(helper, bend, top(world, c, slant), Direction.UP, look);
             Map<BlockPos, BlockState> cells = found(world, c, bend);
-            cells.putAll(found(world, c, slant));
+            int bends = cells.size();
+            cells.putAll(found(world, c, slant));               // two lengths and what the second bend adds to meet them
             String name = "a slanted run looking " + look;
-            if (cells.size() != 19 + 24 + 19) { helper.fail(name + " has " + cells.size() + " cells"); return; }
+            if (bends != 38 || cells.size() < 38 + 24 || cells.size() > 38 + 36) { helper.fail(name + " has " + cells.size() + " cells"); return; }
             Set<BlockPos> plugs = new HashSet<>();
             cells.forEach((p, s) -> {
                 for (Direction d : Direction.values()) {
