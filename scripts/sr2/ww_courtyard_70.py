@@ -484,6 +484,16 @@ def light():
                     log['unseen lights'] += 1
 
 
+def sanctuary_arch():
+    """The door to the Sanctuary of Water is an arch, as in SR2: its two top corners are quarter rounds of 2 blocks,
+    on both faces of the wall. The unstable wall stands between them, whole, so nothing shows past its corners."""
+    for x in (-190, -187):
+        for z, turn in ((225, 6), (230, 2)):
+            p = (x, 64, z)
+            assert p not in G and full(add(p, (0, 1, 0))) and full(add(p, (0, 0, -1 if turn == 6 else 1))), ('arch corner', p)
+            G[p] = f'{L}sky_arch_corner[turn={turn}]'
+
+
 def mechanisms():
     for x in range(-155, -150):
         for z in range(226, 231):
@@ -517,7 +527,7 @@ def write_mechs(path, lo, size):
     spout = 'SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。'
     short = '井高 37 格，mod 的噴泉只能把人送高約 22 格，現在從井底上不到頂；接機關時要換更強的噴泉，或在井壁加落腳處。'
     mechs = [
-        entry('不穩定牆 2（後面是水之聖所）', '不穩定牆 2', [-188, 59, 225], (1112, 18, -1356), block='mcslime:unstable_wall', cells='6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格', links_to='水之聖所'),
+        entry('不穩定牆 2（後面是水之聖所）', '不穩定牆 2', [-188, 59, 225], (1112, 18, -1356), block='mcslime:unstable_wall', cells='6×6 一層：x=-188、y 59..64、z 225..230，mod／struct 是最低最北那格。前後兩面（x=-187、-190）上角各有圓角石 labyrinth_sky_arch_corner，不是門的一部分', links_to='水之聖所'),
         entry('地板格柵 FloorDoor', 'FloorDoor', [-153, 83, 228], (1160.3, 50, -1356.9), block='暫代：mcslime:labyrinth_sky_copper_grate', cells='圓形，直徑 5，中心格在 mod', note=unknown),
         entry('暗影收集器 TankBooster（在格柵下面，台座會升 2.4）', 'TankBooster', [-153, 81, 228], (1160, 47, -1357), block='mcslime:shadow_plort_collector[facing=west]', note='升起來的動作還沒有方塊可用。'),
         entry('拱門閘 Geyser_GateSwitch（擋東側圓井）', 'Geyser_GateSwitch', None, (1168.5, 50.6, -1354.3), block='缺：現在是開的門洞', note=unknown),
@@ -555,7 +565,7 @@ def write_mechs(path, lo, size):
            'sound_note': 'ambient_sounds 是 SR2 的音源位置，這裡都還沒放音源方塊；水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['中央大珊瑚：SR2 的六片珊瑚台轉成珊瑚方塊，還沒有薄片零件', '弧形水格柵：露天水圈加四條石路，外圈放 ⌀17 銅環', '球形樹：小的彈跳果樹', '圓壁燈：牆裡的光加 ⌀3 銅環', '長壁燈：膠囊壁燈', '發光電管：一般中水管', '曲面玻璃：方塊玻璃',
-                         '方花台、圓花台：暮色磚', '寬葉海草：現有的兩種海草', '黃色手指珊瑚：現有珊瑚加隱形光源', '圓柱：照 SR2 外形用石磚', '下層北牆的岩石坡：SR2 的岩石比較陡；這裡做成一格一階，讓掉進海裡的人走得回來'],
+                         '方花台、圓花台：暮色磚', '寬葉海草：現有的兩種海草', '黃色手指珊瑚：現有珊瑚加隱形光源', '圓柱：照 SR2 外形用石磚', '水之聖所的圓拱：半徑 2 格的圓角石，拱頂中間平 2 格；SR2 是整個半圓，要有半徑 3 格的零件才做得到', '下層北牆的岩石坡：SR2 的岩石比較陡；這裡做成一格一階，讓掉進海裡的人走得回來'],
            'not_built': ['圓頂上的雕花（只放 ⌀15 銅環）', '海面下的深處', 'SR2 的稜晶光體積（PrismaBarrier 旁的 Cube Light）', '飄著的金色星環（場景檔裡找不到）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -581,6 +591,7 @@ def build():
     s = pipes()
     columns()
     ring(15, (-167, 125, 228), 'down')
+    sanctuary_arch()
     mechanisms()
     ww.KEEP.update(MECH)
     keep = lambda *b: ww.KEEP.update((x, y, z) for x in range(b[0], b[1]) for y in range(b[2], b[3]) for z in range(b[4], b[5]))
