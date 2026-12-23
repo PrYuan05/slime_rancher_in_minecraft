@@ -51,7 +51,7 @@
    ],
    "sr2_size": "門片約寬 5.6、高 5.9（mod y 91.3～97.2），門框約寬 7.3；中心 (8.3, 94.2, 85.0)",
    "facing": "north（實際北偏西約 30°，法線 (-0.5,0,-0.87)，轉盤和投入口朝塔外。原本寫 south 是看反；只照模型判斷，沒有實機截圖）",
-   "place_note": "SR2 的門斜 30°，這裡直直放在 z=65；門洞 x 4..7、y 94..97 已經開好，兩側補了牆，不能繞過去（tower_b_70.py 的 shadow_doorway）。門外的地面在 z=63 只到 x≥5，外面要接到哪裡還沒確認。",
+   "place_note": "SR2 的門斜 30°，這裡直直放在 z=65；門洞 x 4..7、y 94..97 已經開好，兩側補了牆，不能繞過去（tower_b_70.py 的 shadow_doorway）。門外是 SR2 中庭 cellHub_MidCourtyard 的圓平台 labyrinthPlatform01 (1)，已經做在塔 B 裡（door_platform，y 91..93）；平台西北邊往下的旋轉樓梯 labyStairsSpiral_r1_90 (7) 和中庭其他部分還沒做。",
    "links_to": "它自己的門 labyDoorShadow_bronze（同一位置）",
    "plorts": "不確定，SR2 數量要查"
   },

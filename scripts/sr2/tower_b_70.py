@@ -84,11 +84,6 @@ def tidy():
         G[p] = L + 'sky_smooth'
         log['odd copper'] += 1
     heights = collections.Counter(p[1] for p in copper - under - short)
-    for y in [y for y, n in heights.items() if n >= 30 and (y < 105 or y > 112)]:     # SR2's bands go all the way round
-        for (x, h, z) in [p for p in G if p[1] == y and kit.stone(p)]:
-            if 15.5 <= np.hypot(x + .5 - 16, z + .5 - 80) <= 22 and any(G.get((x + a, y, z + b)) is None for a, b in FLAT):
-                G[x, y, z] = L + 'sky_copper_band'
-                log[f'band y {y}'] += 1
     for reach in (1, 2):                           # stone with nothing over or under it, up to 2 high and a few cells long
         # (on the round tower only: the treads of the winding stairs east of it hang free too)
         thin = {p for p in G if kit.stone(p) and add(p, (0, reach, 0)) not in G and add(p, (0, -1, 0)) not in G and all(add(p, (0, n, 0)) in G for n in range(reach))}
@@ -98,6 +93,11 @@ def tidy():
                     for n in range(reach):
                         del G[add(p, (0, n, 0))]
                         log['sticks off'] += 1
+    for y in [y for y, n in heights.items() if n >= 30 and (y < 105 or y > 112)]:     # SR2's bands go all the way round
+        for (x, h, z) in [p for p in G if p[1] == y and kit.stone(p)]:
+            if 15.5 <= np.hypot(x + .5 - 16, z + .5 - 80) <= 22 and any('vine' in (G.get((x + a, y, z + b)) or 'vine') for a, b in FLAT):    # ivy may hang before it
+                G[x, y, z] = L + 'sky_copper_band'
+                log[f'band y {y}'] += 1
 
 
 # SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water
@@ -187,6 +187,20 @@ def top_room():
 DOOR_AT = (4, 94, 65)                               # the door's lower left cell, seen from the south; it runs along x
 DOOR = {part: (DOOR_AT[0] + (part - 1) % 4, DOOR_AT[1] + 3 - (part - 1) // 4, DOOR_AT[2]) for part in range(1, 17)}
 
+PLATFORM = ((5.5, 59.5), 4.5)                      # the round platform the door opens onto: SR2's MidCourtyard/labyrinthPlatform01 (1), y 90.8..93.8
+
+def door_platform():
+    """Three blocks high, its top level with the doorway's floor, a copper band round the edge (SR2's labyTrim_ring01_a)."""
+    (cx, cz), reach = PLATFORM
+    disc = {(x, z) for x in range(-1, 13) for z in range(53, 66) if np.hypot(x + .5 - cx, z + .5 - cz) < reach}
+    for x, z in disc:
+        rim = any((x + a, z + b) not in disc and not kit.full((x + a, 93, z + b)) for a, b in FLAT)
+        for y in (91, 92, 93):
+            if not kit.full((x, y, z)) or (y == 93 and z < 64 and G.get((x, 94, z)) is None):
+                G[x, y, z] = L + ('sky_smooth' if y < 93 else 'sky_copper_band' if rim else 'sky_paving')
+                log['platform'] += 1
+
+
 def shadow_doorway():
     """SR2's Shadow door stands askew in the round wall; here it stands straight, so the hole is cut 4 x 4 through the wall: open
     in front of it and behind, a pier at each side up to the wall, and the arch's two corners in the door's own top corner cells."""
@@ -234,8 +248,8 @@ def check(pipes):
     assert all(DOOR[p] not in G for p in range(1, 17) if p not in (1, 4)), 'something in the doorway'
     for x in range(x0, x0 + 4):
         assert kit.full((x, y0 + 4, z0)), ('open over the door', x)
-        for z in range(z0 - 2, z0 + 3):
-            assert (z == z0 - 2 or kit.full((x, y0 - 1, z))) and (z == z0 or not any(G.get((x, y, z)) for y in range(y0, y0 + 4))), ('before the door', x, z)
+        for z in range(z0 - 9, z0 + 3):
+            assert kit.full((x, y0 - 1, z)) and (z == z0 or not any(G.get((x, y, z)) for y in range(y0, y0 + 4))), ('before the door', x, z)
     for y in range(y0, y0 + 4):
         assert kit.full((x0 - 1, y, z0)) and kit.full((x0 + 4, y, z0)), ('a way past the door', y)
     for q, v in G.items():                          # still water: nothing open at its sides or under it
@@ -260,6 +274,7 @@ def main():
     tidy()
     puddles()
     top_room()
+    door_platform()
     shadow_doorway()
     beside_tower_a()
     for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
