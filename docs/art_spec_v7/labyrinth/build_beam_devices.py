@@ -91,9 +91,17 @@ def top(x0, x1, y, z0, z1, **k):
     return El(((x0 + x1) / 2, y - 0.5, (z0 + z1) / 2), (x1 - x0, 1, z1 - z0), rot(x=180), 'metal', 'down', **k)
 
 
+def end8(r, y, more=0.0):
+    """The flat end of an eight-sided part, r px from its axis to its flats, at height y: four strips across each other, each as wide as
+    a side. Every one lies a hair higher than the last: were they lower, a gap would show inside the edge. Those on top have all four
+    sides, or a gap would show under them. more: how far they stand out over sides that run straight on."""
+    return [El((0, y - 0.5 + STEP * k, 0), (2 * r * math.tan(math.pi / 8), 1, 2 * (r + more)), rot(y=45 * k), 'metal',
+               'up north south' + ' east west' * (k > 0)) for k in range(4)]
+
+
 def lid(r, y):
-    """The end of an eight-sided part, r px from its axis to its flats, at height y: a square without its corner texels, and two strips
-    across under it that fill what is left of the corners."""
+    """Such an end with one level part to lay something on, the slime's face: a square without its corner texels, and two strips across
+    under it that fill what is left of the corners."""
     t = 2 * r * math.tan(math.pi / 8)
     out = [box(-r, r, y - 1, y, -r, r, faces='up')]
     out[0].cap = True
@@ -142,13 +150,13 @@ def projector():
     out.put(turned(exact(crystal(4.75, (2.4, 4.1, 4.6), (2, 3), n=8, x=0, z=0))[0], back, axle), 'teal', 'cup')
     for state in ('off', 'on', 'item'):
         els, end = exact(crystal(8.0, (4.2, 4.2, 3.35, 1.9), (2, 2, 2), n=8, x=0, z=0))
-        out.put(turned(els + lid(1.9, end), back, axle), 'glow', 'ball', state=state)
+        out.put(turned(els + end8(1.9, end), back, axle), 'glow', 'ball', state=state)
     # the dish, to the front or up
     for tag, m in (('level', rot(x=90)), ('up', np.eye(3))):
         for els, skin, name in dish():
             els = els[0] if isinstance(els, tuple) else els if isinstance(els, list) else [els]
             out.put(turned(over(els) if tag == 'up' and name == 'rim' else els, m, axle), skin, name, tag)
-    out.put(turned(lid(3.4, 4.95), rot(x=90), axle), 'dark', 'lid', 'up')
+    out.put(turned(end8(3.4, 4.95, STEP), rot(x=90), axle), 'dark', 'lid', 'up')
     out.put(exact(staves(1.0, 2.6, 26.4, 29.0, n=8, faces='south', span=180), 2.6, 8), 'dark', 'neck', 'up')
     return out
 
@@ -216,9 +224,11 @@ def emitter():
     els, end = exact(crystal(32.0, (3.4, 2.7), (2,), n=6))
     out.put(els, 'stone', 'cap')
     for k in range(3):                                          # a hexagon is three strips across each other
-        out.put(El((8, end - 0.5 - STEP * k, 8), (2 * 2.7 / math.sqrt(3), 1, 5.4), rot(y=60 * k) @ rot(x=180), 'metal', 'down'), 'stone', 'cap')
+        out.put(El((8, end - 0.5 + STEP * k, 8), (2 * 2.7 / math.sqrt(3), 1, 5.4), rot(y=60 * k) @ rot(x=180), 'metal', 'down north south' + ' east west' * (k > 0)), 'stone', 'cap')
     out.put(box(-3, 19, 16.9, 17.9, -3, 16, faces='down'), 'stone', 'under')
     out.put(post(8, 0, 9.8, 3.5, front=False), 'stone', 'plinth')
+    out.put(box(0, 16, 8.2, 9.2, 0, 16, faces='up'), 'stone', 'fill')         # shows in the gaps at its corners, which lie a hair lower
+    out[-1].keep = True
     return out
 
 
@@ -254,9 +264,9 @@ def receiver():
         m = rot(y=45 + 90 * k) @ rot(x=-lean)
         out.put(El(np.array([8, 21.6, 8]) + rot(y=45 + 90 * k) @ np.array([0, 0, 2.75 * math.sqrt(2)]) + m @ np.array([0, 3.2, -0.6]), (1.4 - 0.4 * (k // 2), 7, 1.4), m, 'metal', 'south east west north'), 'bronze', 'rib')
         m = rot(y=45 + 90 * k - 90)
-        out.put(El(np.array([8, 24.9, 8]) + rot(y=45 + 90 * k) @ np.array([0, 0, 3.1]), (3, 3, 0.8 - 0.2 * (k // 2)), m, 'metal', 'south north'), 'bronze', 'loop')
+        out.put(El(np.array([8, 24.9, 8]) + rot(y=45 + 90 * k) @ np.array([0, 0, 2.7]), (3, 3, 0.8 - 0.2 * (k // 2)), m @ rot(z=45), 'metal', 'south north'), 'bronze', 'loop')     # on its corner, half behind the edge: upright ones look like a face's eyes
     for k in (0, 1):
-        out.put(El((8, 19.9, 8), (3, 3, 0.8 - 0.4 * k), rot(y=90 * k), 'metal', 'south north'), 'bronze', 'loop')
+        out.put(El((8, 20.4, 8), (3, 3, 0.8 - 0.4 * k), rot(y=90 * k) @ rot(z=45), 'metal', 'south north'), 'bronze', 'loop')
     return out
 
 
@@ -287,8 +297,10 @@ class Device(Thing):
         lv = lv + np.where(side & (row == 0) & (fh >= 3) & ~lying, 0.7, 0) - np.where(side & (row == fh - 1) & (fh >= 3) & ~lying, 0.7, 0)
         warm = np.zeros(m.shape)                                # the shining parts' colour on the stone beside them
         lv, warm = self.details(lv, warm, name, L, P, N, row, col, fh, fw, get(lambda e: e.fr, np.eye(3)))
-        skin = np.where((name == 'foot') & (skin == 'cream') & (P[..., 1] < 1.9 + (np.round(np.degrees(np.arctan2(N[..., 0], N[..., 2])) / 22.5).astype(int) % 4 == 0)), 'dark', skin)
+        tab = np.abs((np.degrees(np.arctan2(P[..., 0] - 8, P[..., 2] - 8)) + 45) % 90 - 45) < 19       # wider than a side, so that no edge of one shows
+        skin = np.where((name == 'foot') & (skin == 'cream') & (P[..., 1] < 1.9 + tab), 'dark', skin)
         skin = np.where((name == 'cup') & (row == 0) & (L[..., 1] > 7), 'dark', skin)
+        skin = np.where((name == 'back') & (np.hypot(L[..., 0], L[..., 1]) < 5.4), 'bronze', skin)     # what shows round the face's edge
         for k, ramp in RAMPS.items():
             cv.paint_ramp(fine(ramp), m & (skin == k), 0, np.round(2 * lv).astype(int))
         cv.share_horizontal(0.45, 0.05, self.seed, m & np.isin(skin, list(RAMPS)) & (name != 'face'))
@@ -302,7 +314,7 @@ class Device(Thing):
         for st, ramp in LIGHT.items():
             w = m & (skin == 'glow') & (state == st)
             if w.any():
-                lv = self.glow(name, L, P, N, row, fh, r)
+                lv = self.glow(name, L, (N * along).sum(-1) > 0.9, row, fh)
                 cv.paint_ramp(ramp, w, 0, np.round(lv * (len(ramp) - 1) / 5).astype(int))
         for st, ramp in LIGHT.items():
             w = m & (skin == 'glass') & (state == st)
@@ -318,12 +330,11 @@ class Device(Thing):
                 self.alpha[w] = np.array([158, 174, 194, 235] if st == 'on' else [92, 114, 145, 220])[tone][w]
                 self.cut |= w & get(lambda e: getattr(e, 'cap', False), False) & (np.abs(P[..., 0] - 8) + np.abs(P[..., 2] - 8) > 4.1)
         cap = get(lambda e: getattr(e, 'cap', False), False)
-        self.cut |= m & cap & (name == 'ball') & (np.abs(L[..., 0]) > 0.95) & (np.abs(L[..., 2]) > 0.95)
-        self.cut |= m & cap & (name == 'lid') & (np.abs(L[..., 0]) > 2.2) & (np.abs(L[..., 2]) > 2.2)
         x, y = L[..., 0], L[..., 1]
         self.cut |= m & cap & (name == 'face') & (np.abs(x) + np.abs(y) > 4.6)
         a = np.abs(P[..., 0] - 8)
         self.cut |= m & (name == 'knob') & (np.abs(P[..., 1] - EYE) > 1) & (np.abs(P[..., 2] - 8) > 1)
+        self.cut |= m & (name == 'fill') & (np.abs(P[..., 0] - 8) + np.abs(P[..., 2] - 8) > 11.5)
         self.cut |= m & (name == 'bowl') & (np.hypot(P[..., 0] - 8, P[..., 2] - 8) > 4.9)
         if (name == 'under').any():
             d = [P[..., 2] - 8, -0.5 * (P[..., 2] - 8) + 0.866 * a]
@@ -339,16 +350,16 @@ class Device(Thing):
         lv = lv - np.where(on('plinth') & (N[..., 1] < 0.5) & (row == 2), 1.3, 0) + np.where(on('plinth') & (N[..., 1] < 0.5) & (row == 3), 0.5, 0)
         lv = lv + np.where(on('arm', 'sill', 'top', 'foot'), 0.7, 0) + np.where(on('rim') & (P[..., 1] > 17), 0, 0)
         d = np.hypot(L[..., 0], L[..., 1] - 0.3)
-        warm = warm + np.where(on('lip'), 0.55, 0) + np.where(on('plate'), np.clip(0.55 - 0.07 * np.abs(d - 4), 0, 0.5), 0)
+        warm = warm + np.where(on('lip') & (L[..., 1] < 6.5), 0.55, 0) + np.where(on('plate'), np.clip(0.55 - 0.07 * np.abs(d - 4), 0, 0.5), 0)
         face = on('face')
         if face.any():
             n = np.einsum('...i,...ij->...j', N, frame)         # one tone to a facet: they are too small for more
             lv = np.where(face, 3.0 + 0.6 * n[..., 1] + 0.5 * (n[..., 2] > 0.9), lv)
         return lv, warm
 
-    def glow(self, name, L, P, N, row, fh, r):
-        """0 to 5 for the shining parts."""
-        ball = 2.9 + 0.32 * (P[..., 1] - EYE) - 0.5 * (L[..., 1] < 9) + 0.12 * np.clip(L[..., 1] - 10, 0, 4)
+    def glow(self, name, L, tip, row, fh):
+        """0 to 5 for the shining parts. The ball has one tone all round to each of its rings, the lightest at its end."""
+        ball = np.where(tip, 5.0, np.select([L[..., 1] < 10.02, L[..., 1] < 11.83], [2.0, 3.0], 4.0))
         tri = 4.4 - np.clip((row + 1) / np.maximum(fh, 1) - 0.35, 0, 1) * 1.6 - 0.10 * np.abs(L[..., 0])
         sign = 3.2 + 1.6 * (row + 0.5) / np.maximum(fh, 1)
         return np.select([name == 'ball', name == 'triangle', name == 'sign'], [ball, tri, sign], 4.4)
@@ -406,7 +417,7 @@ def model(t, pick, yaw=180.0, kind='cutout'):
 
 
 def item(t, pick, size, turn, kind='cutout'):
-    """The elements that pick takes, made as small as an item: size px at their longest."""
+    """The elements that pick takes, made as small as an item: size px at their longest; in the inventory 15 px, in the middle."""
     some = [(n, e) for n, e in enumerate(t.els) if pick(e)]
     p = np.concatenate([[e.c + e.m @ (e.h * (2 * np.array(s) - 1)) for s in np.ndindex(2, 2, 2)] for _, e in some])
     lo, hi = p.min(0), p.max(0)
@@ -421,9 +432,13 @@ def item(t, pick, size, turn, kind='cutout'):
         j['faces'] = {f: {'uv': t.short(n, f, 0), 'texture': '#0'} for f in e.faces}
         els.append(j)
     show = lambda s, turn=(0, 0, 0), up=0: {'rotation': list(turn), 'translation': [0, up, 0], 'scale': [s, s, s]}
+    seen = k * (p - mid).reshape(-1, 3) @ (rot(x=turn[0]) @ rot(y=turn[1])).T         # as the slot shows them
+    a, b = seen.min(0)[:2], seen.max(0)[:2]
+    s = 15 / (b - a).max()
+    gui = {'rotation': list(turn), 'translation': [num(v, 3) for v in -s * (a + b) / 2] + [0], 'scale': [num(s, 4)] * 3}
     tex = f'mcslime:block/{t.name}'
     return {'parent': 'minecraft:block/block', 'gui_light': 'front', 'ambientocclusion': False, 'render_type': f'minecraft:{kind}',
-            'display': {'gui': show(1.0, turn), 'ground': show(0.6, up=3), 'fixed': show(1.0, (0, 180, 0)), 'thirdperson_righthand': show(0.6, (75, 45, 0), 2.5), 'firstperson_righthand': show(0.6, (0, 45, 0))},
+            'display': {'gui': gui, 'ground': show(0.6, up=3), 'fixed': show(1.0, (0, 180, 0)), 'thirdperson_righthand': show(0.6, (75, 45, 0), 2.5), 'firstperson_righthand': show(0.6, (0, 45, 0))},
             'textures': {'0': tex, 'particle': tex}, 'elements': els}
 
 
