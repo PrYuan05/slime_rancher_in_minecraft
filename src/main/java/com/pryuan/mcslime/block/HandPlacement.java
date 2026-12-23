@@ -44,14 +44,14 @@ final class HandPlacement {
                 return null;
             }
         }
-        return cells.get(ctx.getClickedPos());
+        return LabyrinthPipeWaterBlock.placedIn(level, ctx.getClickedPos(), cells.get(ctx.getClickedPos()));
     }
 
     /** Puts down the cells other than the clicked one, which is there already. Never replaces a solid block. */
     static void placeRest(Level level, BlockPos clicked, Map<BlockPos, BlockState> cells) {
         if (level.isClientSide()) return;
         cells.forEach((p, state) -> {
-            if (!p.equals(clicked) && level.getBlockState(p).canBeReplaced()) level.setBlock(p, state, Block.UPDATE_ALL);
+            if (!p.equals(clicked) && level.getBlockState(p).canBeReplaced()) level.setBlock(p, LabyrinthPipeWaterBlock.placedIn(level, p, state), Block.UPDATE_ALL);
         });
     }
 
@@ -62,7 +62,10 @@ final class HandPlacement {
     static void breakRest(Level level, BlockPos broken, Iterable<BlockPos> cells) {
         if (level.isClientSide()) return;
         for (BlockPos p : cells) {
-            if (!p.equals(broken)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            if (p.equals(broken)) continue;
+            BlockState there = level.getBlockState(p);   // a pipe leaves the water it stood in
+            level.setBlock(p, there.getBlock() instanceof LabyrinthPipeWaterBlock ? there.getFluidState().createLegacyBlock() : Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         }
     }
 }
