@@ -10195,6 +10195,8 @@ public final class StageCaptureHelper {
      * After the flights, a survival player on foot along a path (MCSLIME_BLD_WALKS="name x y z x y z ...;...", world
      * blocks, one cell a step, the first one is the start): walks from cell to cell and jumps only where it is held by
      * the step. Every fifth cell, the end and the place where nothing moved on for 3 seconds go to the log as [WALK].
+     * Every 100 ticks of the way a picture (walk_name_ticks.png), which also shows capture.sh that the game still runs.
+     * MCSLIME_BLD_HOLD=mcslime:item puts that item into the walker's hand, to see its icon and its model.
      */
     private static float walkHealth;
     private static double walkTop;   // highest feet y, in the STUCK line: a geyser at the path's end throws the walker up
@@ -10221,10 +10223,14 @@ public final class StageCaptureHelper {
                 sp.setDeltaMovement(0, 0, 0);
                 sp.teleportTo(lv, x, y, z, java.util.Set.of(), 0.0F, 0.0F, false);
                 sp.fallDistance = 0;
+                String hold = System.getenv("MCSLIME_BLD_HOLD");
+                if (hold != null && !hold.isBlank()) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "item replace entity @a hotbar.0 with " + hold.trim());
                 McSlimeMod.LOGGER.info("[WALK] {} starts at {} {} {}, {} cells", a[0], x, y, z, cells);
             });
         }
         if (local < 40 || walkEnd != 0) return true;
+        if (local % 100 == 0) grab(mc, "walk_" + a[0] + "_" + local + ".png");
         // what hurt the walker and where it was (a death reads as a blocked way otherwise: the player stands at the spawn)
         if (p.getHealth() < walkHealth - 0.01F) {
             var src = p.getLastDamageSource();
