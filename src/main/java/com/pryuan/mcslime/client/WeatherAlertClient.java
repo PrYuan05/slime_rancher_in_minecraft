@@ -20,6 +20,7 @@ public final class WeatherAlertClient {
     private static String weatherId = "clear";
     private static int intensity = 0;
     private static long shownAt = 0;
+    private static int bottom = 0;
 
     private WeatherAlertClient() {}
 
@@ -29,6 +30,11 @@ public final class WeatherAlertClient {
         intensity = lvl;
         Minecraft mc = Minecraft.getInstance();
         shownAt = mc.level != null ? mc.level.getGameTime() : 0;
+    }
+
+    /** Lower edge of the card as last drawn, 0 when there is none (MessagePopup goes below it). */
+    static int bottom() {
+        return bottom;
     }
 
     static int accent(String id) {
@@ -45,6 +51,7 @@ public final class WeatherAlertClient {
     }
 
     public static void render(GuiGraphicsExtractor gui, Minecraft mc) {
+        bottom = 0;
         if (messageKey == null || mc.level == null) return;
         float age = mc.level.getGameTime() - shownAt + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (age < 0 || age > HOLD + 2 * SLIDE) {
@@ -61,6 +68,7 @@ public final class WeatherAlertClient {
         int h = Math.max(42, 22 + lines.size() * 10 + 6);
         int x0 = (gui.guiWidth() - WIDTH) / 2;
         int y0 = Math.round(-h - 4 + (h + 12) * ease);
+        bottom = Math.max(0, y0 + h);
         int acc = accent(weatherId);
 
         SrDraw.card(gui, x0, y0, x0 + WIDTH, y0 + h, 7, SrDraw.darken(acc, 0.75F), SrDraw.CREAM);

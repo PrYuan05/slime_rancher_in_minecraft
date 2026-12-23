@@ -12,6 +12,9 @@
     "BiomeWarmOasisMixin",
     "ItemEntityMergeMixin"
   ],
+  "client": [
+    "client.HudMessageAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

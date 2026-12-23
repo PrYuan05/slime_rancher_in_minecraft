@@ -280,7 +280,8 @@ public class RefineryBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if ("mcslime".equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+        if ("mcslime".equals(key.getNamespace()) && (key.getPath().endsWith("_plort")
+                || com.pryuan.mcslime.economy.RefinerySavedData.MATRIX.equals(key.toString()))) {   // an old world's matrix: worth 3 Prisma Plorts
             if (!level.isClientSide()) {
                 boolean formed = state.getValue(FORMED);
                 if (!formed) {
