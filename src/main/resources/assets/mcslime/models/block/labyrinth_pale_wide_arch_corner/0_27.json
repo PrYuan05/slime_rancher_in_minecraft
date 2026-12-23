@@ -1,0 +1,12 @@
+{
+ "textures": {"0": "mcslime:block/labyrinth_pale_wide_arch_corner", "2": "mcslime:block/labyrinth_pale_brick_ctm", "3": "mcslime:block/labyrinth_pale_brick_floor_ctm", "particle": "mcslime:block/labyrinth_pale_brick"},
+ "elements": [
+  {"from": [7.498, 1.502, -0.2], "to": [18.498, 4.502, 16.2], "rotation": {"origin": [12.998, 3.002, 8], "axis": "z", "angle": 45}, "faces": {"south": {"uv": [10, 9.75, 12.75, 10.5], "texture": "#0"}, "north": {"uv": [6.75, 9.25, 9.5, 10], "texture": "#0"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [8.205, 1.795, 0], "to": [19.205, 2.795, 16], "rotation": {"origin": [13.705, 2.295, 8], "axis": "z", "angle": 45}, "faces": {"down": {"uv": [10, 0.25, 12.75, 4.25], "texture": "#0"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [8.064, 1.936, -0.2], "to": [19.064, 2.936, 0.8], "rotation": {"origin": [13.564, 2.436, 0.3], "axis": "z", "angle": 45}, "faces": {"down": {"uv": [10, 0.25, 12.75, 0.5], "texture": "#0"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [8.064, 1.936, 15.2], "to": [19.064, 2.936, 16.2], "rotation": {"origin": [13.564, 2.436, 15.7], "axis": "z", "angle": 45}, "faces": {"down": {"uv": [10, 0.25, 12.75, 0.5], "texture": "#0"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [0, 6, 0], "to": [16, 16, 16], "faces": {"south": {"uv": [6, 6, 8, 7.25], "texture": "#2", "cullface": "south"}, "north": {"uv": [6, 6, 8, 7.25], "texture": "#2", "cullface": "north"}, "up": {"uv": [6, 6, 8, 8], "texture": "#3", "cullface": "up"}, "west": {"uv": [6, 6, 8, 7.25], "texture": "#2", "cullface": "west"}}},
+  {"from": [0, 3, 0], "to": [14, 6, 16], "faces": {"south": {"uv": [6, 7.25, 7.75, 7.625], "texture": "#2", "cullface": "south"}, "north": {"uv": [6.25, 7.25, 8, 7.625], "texture": "#2", "cullface": "north"}, "west": {"uv": [6, 7.25, 8, 7.625], "texture": "#2", "cullface": "west"}}},
+  {"from": [0, 0, 0], "to": [11, 3, 16], "faces": {"south": {"uv": [6, 7.625, 7.375, 8], "texture": "#2", "cullface": "south"}, "north": {"uv": [6.625, 7.625, 8, 8], "texture": "#2", "cullface": "north"}, "west": {"uv": [6, 7.625, 8, 8], "texture": "#2", "cullface": "west"}}}
+ ]
+}

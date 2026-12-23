@@ -1286,6 +1286,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
         register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
         register(event, env, emptyStructure, "sky_round_corners", FN_SKY_ROUND_CORNERS.key());
+        register(event, env, emptyStructure, "wide_arch_corner", FN_WIDE_ARCH_CORNER.key());
         // The sky buildings' ivy, plants, boulders, worn edges and copper pendants (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "sky_decor_ivy", FN_SKY_DECOR_IVY.key());
         register(event, env, emptyStructure, "sky_decor_plants", FN_SKY_DECOR_PLANTS.key());
@@ -3881,6 +3882,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_ROUND_CORNERS =
             TEST_FUNCTIONS.register("sky_round_corners", () -> SkyLampGameTests::roundCorners);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WIDE_ARCH_CORNER =
+            TEST_FUNCTIONS.register("wide_arch_corner", () -> WideArchGameTests::corner);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_IVY =
             TEST_FUNCTIONS.register("sky_decor_ivy", () -> SkyDecorGameTests::ivy);
