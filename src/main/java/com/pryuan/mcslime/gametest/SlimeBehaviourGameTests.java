@@ -5,6 +5,7 @@ import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.SlimeAbilities;
 import com.pryuan.mcslime.entity.slime.SlimeBehaviours;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.slime.SlimeSpecies;
@@ -35,13 +36,15 @@ final class SlimeBehaviourGameTests {
     // ------------------------------------------------------------------ helpers
 
     /** An empty 25 x 25 platform; returns the block to stand in at its middle. */
-    private static BlockPos arena(GameTestHelper helper, int row) {
+    private static BlockPos arena(GameTestHelper helper, int row) { return arena(helper, row, true); }
+
+    private static BlockPos arena(GameTestHelper helper, int row, boolean empty) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 180 + row * 7, 0));   // row 12 still fits below the top of the world
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, 5, R))) {
             level.setBlock(p, (p.getY() < c.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
         }
-        clear(helper, c);
+        if (empty) clear(helper, c);
         return c;
     }
 
@@ -538,14 +541,114 @@ final class SlimeBehaviourGameTests {
             if (species == SlimeSpecies.QUANTUM) {
                 s.splashWithWater();
                 Vec3 at = s.position();
-                for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { s.tickCount++; s.setAgitation(80); SlimeAbilities.tick(s, level); }
                 if (flatDistance(at, s.position()) > 0.01D) { helper.fail("a soaked Quantum should not swap places"); return; }
-                for (int i = 0; i < 3000 && flatDistance(at, s.position()) < 0.01D; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                for (int i = 0; i < 3000 && flatDistance(at, s.position()) < 0.01D; i++) { s.tickCount++; s.setAgitation(80); SlimeAbilities.tick(s, level); }
                 if (flatDistance(at, s.position()) < 0.01D) { helper.fail("a dry Quantum should swap places, it did not in 3000 ticks"); return; }
             }
             s.discard();
         }
         helper.succeed();
+    }
+
+    /** Quantum: calm it stays, agitated it swaps places, also out of its corral, but never into another one, a wall, lava or over an edge. */
+    static void quantum(GameTestHelper helper) {
+        var corrals = CorralZoneSavedData.get(helper.getLevel());
+        List<String> mine = new ArrayList<>();
+        try { in(helper, 12, c -> quantum(helper, c, corrals, mine)); } finally { mine.forEach(corrals::removeZone); }
+    }
+
+    private static void quantum(GameTestHelper helper, BlockPos c, CorralZoneSavedData corrals, List<String> mine) {
+        ServerLevel level = helper.getLevel();
+        double x = c.getX() + 0.5D, z = c.getZ() + 0.5D;
+        List<BaseSlimeEntity> kinds = List.of(slime(helper, SlimeSpecies.QUANTUM, c, 0, 0), largo(helper, SlimeSpecies.PINK, SlimeSpecies.QUANTUM, c, 0, 0),
+                largo(helper, SlimeSpecies.QUANTUM, SlimeSpecies.PINK, c, 0, 0));
+        for (BaseSlimeEntity s : kinds) {
+            String who = (s instanceof LargoSlimeEntity ? "Largo " : "") + s.getSpecies();
+            Vec3 at = s.position();
+            // however hungry, below 20 it stays; feeding takes it back there
+            if (swapsWithin(s, level, SlimeAbilities.QUANTUM_UPSET - 1, 3000)) { helper.fail(who + ": calm and hungry, it should stay"); return; }
+            if (!swapsWithin(s, level, SlimeAbilities.QUANTUM_UPSET, 3000)) { helper.fail(who + ": agitated, it should swap places"); return; }
+            s.setAgitation(35);
+            s.setHunger(80);
+            if (!s.feedItem(new ItemStack(McSlimeItems.POGOFRUIT.get()), null)) { helper.fail(who + " should eat fruit"); return; }
+            if (s.getAgitation() >= SlimeAbilities.QUANTUM_UPSET) { helper.fail(who + ": a meal should settle it, " + s.getAgitation()); return; }
+
+            // its own corral around it, one to the east, a round one to the west
+            var own = square(c, -1.6D, -1.6D, 1.6D, 1.6D);
+            var east = square(c, 2.0D, -6.0D, 6.0D, 6.0D);
+            var west = CorralZoneSavedData.CorralZone.circle(x - 4.6D, z, 2.6D, c.getY(), 1, false, false, false);
+            for (var zone : List.of(own, east, west)) { corrals.addZone(zone); mine.add(zone.id()); }
+            int out = 0, swaps = 0;
+            for (int i = 0; i < 400; i++) {
+                s.setPos(at);
+                if (!SlimeAbilities.quantumPhase(s, level)) continue;
+                swaps++;
+                if (inside(east, s) || inside(west, s)) { helper.fail(who + " swapped into another corral at " + s.position().subtract(at)); return; }
+                if (!inside(own, s)) out++;
+            }
+            if (swaps < 100 || out < 20) { helper.fail(who + ": " + swaps + " swaps of 400, " + out + " out of its corral"); return; }
+            // once out it stays out: the corral does not fetch it back
+            s.setPos(at);
+            s.behaviour.waterPause = SlimeBehaviours.WATER_PAUSE;
+            s.tickCount = Math.max(s.tickCount, 100);
+            tick(s, 5);
+            for (int i = 0; i < 400 && inside(own, s); i++) SlimeAbilities.quantumPhase(s, level);
+            tick(s, 10);
+            if (inside(own, s)) { helper.fail(who + " was put back into its corral"); return; }
+            for (String id : mine) corrals.removeZone(id);
+            mine.clear();
+
+            // a drop to the east, lava to the north, a wall to the west
+            for (int i = -R; i <= R; i++) for (int k = 2; k <= R; k++) {
+                level.setBlock(c.offset(k, -1, i), Blocks.AIR.defaultBlockState(), 2);
+                if (i < 2) level.setBlock(c.offset(i, -1, -k), Blocks.LAVA.defaultBlockState(), 2);
+            }
+            for (int i = -1; i <= R; i++) for (int k = 0; k < 4; k++) level.setBlock(c.offset(-2, k, i), Blocks.STONE.defaultBlockState(), 2);
+            String bad = null;
+            swaps = 0;
+            for (int i = 0; i < 400 && bad == null; i++) {
+                s.setPos(at);
+                if (!SlimeAbilities.quantumPhase(s, level)) continue;
+                swaps++;
+                AABB box = s.getBoundingBox();
+                if (Math.abs(s.getY() - c.getY()) > 0.01D || box.maxX > c.getX() + 2.01D || box.minZ < c.getZ() - 1.01D
+                        || !level.noCollision(s, box.deflate(1.0E-3D)) || level.containsAnyLiquid(box)) bad = "came down at " + s.position().subtract(at);
+            }
+            arena(helper, 12, false);
+            if (bad != null || swaps < 100) { helper.fail(who + " " + (bad != null ? bad : "only " + swaps + " swaps of 400 between a drop, lava and a wall")); return; }
+            s.setPos(x + 9.0D, c.getY(), z + 9.0D);   // out of the next one's way
+        }
+        helper.succeed();
+    }
+
+    /** Whether it swaps places by itself while it is this agitated; it starts from where it is and ends there. */
+    private static boolean swapsWithin(BaseSlimeEntity s, ServerLevel level, int agitation, int ticks) {
+        Vec3 at = s.position();
+        boolean moved = false;
+        for (int i = 0; i < ticks && !moved; i++) {
+            s.tickCount++;
+            s.setHunger(90);
+            s.setAgitation(agitation);
+            SlimeAbilities.tick(s, level);
+            moved = flatDistance(at, s.position()) > 0.01D;
+        }
+        s.setPos(at);
+        return moved;
+    }
+
+    private static CorralZoneSavedData.CorralZone square(BlockPos c, double x0, double z0, double x1, double z1) {
+        double x = c.getX() + 0.5D, z = c.getZ() + 0.5D;
+        return CorralZoneSavedData.CorralZone.polygon(List.of(vertex(x + x0, z + z0), vertex(x + x1, z + z0),
+                vertex(x + x1, z + z1), vertex(x + x0, z + z1)), c.getY(), 1, false, false, false);
+    }
+
+    private static CorralZoneSavedData.Vertex2D vertex(double x, double z) {
+        return new CorralZoneSavedData.Vertex2D(x, z);
+    }
+
+    private static boolean inside(CorralZoneSavedData.CorralZone zone, Entity e) {
+        return CorralZoneSavedData.isInsideHorizontally(zone, e.getX(), e.getZ());
     }
 
     /** Every species with a new behaviour, and Largos of them, lives through a minute in company without an error. */

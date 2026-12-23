@@ -18,6 +18,7 @@
 - **假玩家踩 home portal**：`HomePortalBlockEntity` 對假玩家（別的模組的自動化 FakePlayer）只改座標，不跨維度。所以夥伴傳送台在別的維度時，假玩家會被放到那個座標，卻還留在原本的 level。這是刻意避免 FakePlayer 跨維度出問題，要不要改由使用者決定。
 
 ## 沒做完的功能
+- **量子史萊姆的分身（qubit）**：現在的殘影只在畫面上，留在牠剛離開的位置，0.8 秒就淡掉。原作的分身會往牠面向的方向飄 5 秒、最多留 16 秒，焦躁到 20 就和分身互換位置，潑水會把分身全部清掉。目前瞬移是隨機落在 3 格左右內，做了分身之後要改成換到分身的位置。
 - **Powderfall wave_arch 冰台階**：方案 B 和雪層平滑後，大冰浪（`TerrainKits.waveArch`，IceSculpture）的一格冰台階還在。要平滑得新增冰的半磚或樓梯方塊，要不要做等使用者決定。
 - **Grey Labyrinth Portal 道具**：從 Conservatory 直接傳到天空平台 `PORTAL_LANDING`（−21,80,108）。還沒排。
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。

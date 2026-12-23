@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.entity.slime;
 
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import com.pryuan.mcslime.registry.McSlimeParticles;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeExpression;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -58,7 +60,7 @@ public final class SlimeAbilities {
         if (every(s, 100) && s.getAgitation() > 0 && com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, s)) {
             s.setAgitation(s.getAgitation() - 2);   // Solar Shield: shaded slimes calm down
         }
-        if (s.hasSpecies(SlimeSpecies.QUANTUM) && !soaked && (s.isHungry() || s.getAgitation() >= 50) && every(s, 70)
+        if (s.hasSpecies(SlimeSpecies.QUANTUM) && !soaked && s.getAgitation() >= QUANTUM_UPSET && every(s, 70)
                 && s.getRandom().nextInt(3) == 0) quantumPhase(s, level);
 
         // Species-distinct ecological behaviors
@@ -514,19 +516,66 @@ public final class SlimeAbilities {
         }
     }
 
-    /** Quantum: when hungry or agitated, phases a few blocks away (leaves its afterimage behind). */
-    private static void quantumPhase(BaseSlimeEntity s, ServerLevel level) {
+    /** wiki: a Quantum starts to swap places at 20% agitation. */
+    public static final int QUANTUM_UPSET = 20;
+
+    /**
+     * Quantum: once agitated it swaps places with another of its realities a few blocks away. SR1: that may well be outside its
+     * corral, but never inside somebody else's. Feeding calms it, water holds it back for a while.
+     */
+    public static boolean quantumPhase(BaseSlimeEntity s, ServerLevel level) {
+        if (s.getVacPullerId() >= 0 || s.isPetrified() || s.isPassenger()) return false;
         Vec3 from = s.position();
         for (int tries = 0; tries < 8; tries++) {
-            double x = s.getX() + (s.getRandom().nextDouble() - 0.5D) * 6.0D;
-            double z = s.getZ() + (s.getRandom().nextDouble() - 0.5D) * 6.0D;
-            if (s.randomTeleport(x, s.getY(), z, false, st -> true)) {
-                level.sendParticles(McSlimeParticles.QUANTUM.get(), from.x, from.y + 0.4, from.z, 10, 0.3, 0.3, 0.3, 0.02);
-                level.sendParticles(McSlimeParticles.QUANTUM.get(), s.getX(), s.getY() + 0.4, s.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
-                s.playSound(McSlimeSounds.PORTAL_DEPART.get(), 0.45F, 1.35F);
-                return;
-            }
+            Vec3 to = swapSpot(s, level, from.x + (s.getRandom().nextDouble() - 0.5D) * 6.0D, from.z + (s.getRandom().nextDouble() - 0.5D) * 6.0D);
+            if (to == null || to.distanceToSqr(from) < 1.0D || !CorralZoneSavedData.maySwapTo(level, s, to)) continue;
+            CorralZoneSavedData.forgetInside(s);   // or its old corral would fetch it back
+            s.teleportTo(to.x, to.y, to.z);
+            s.setDeltaMovement(Vec3.ZERO);
+            s.getNavigation().stop();
+            level.sendParticles(McSlimeParticles.QUANTUM.get(), from.x, from.y + 0.4, from.z, 10, 0.3, 0.3, 0.3, 0.02);
+            level.sendParticles(McSlimeParticles.QUANTUM.get(), to.x, to.y + 0.4, to.z, 10, 0.3, 0.3, 0.3, 0.02);
+            s.playSound(McSlimeSounds.PORTAL_DEPART.get(), 0.45F, 1.35F);
+            return true;
         }
+        return false;
+    }
+
+    /** Where it would stand at (x, z): all of it on harmless ground at most three blocks higher or lower, in no wall and no liquid; null if nowhere. */
+    private static Vec3 swapSpot(BaseSlimeEntity s, ServerLevel level, double x, double z) {
+        if (!level.hasChunkAt(BlockPos.containing(x, s.getY(), z))) return null;
+        int feet = (int) Math.floor(s.getY() + 0.01D);
+        double half = s.getBbWidth() * 0.5D;
+        for (int i = 0; i <= 6; i++) {
+            double top = footing(level, x, feet + (i % 2 == 0 ? -i / 2 : (i + 1) / 2), z);
+            if (Double.isNaN(top)) continue;
+            AABB box = s.getBoundingBox().move(x - s.getX(), top - s.getY(), z - s.getZ());
+            if (!level.getWorldBorder().isWithinBounds(box) || !level.noCollision(s, box.deflate(1.0E-4D)) || level.containsAnyLiquid(box)) continue;
+            boolean whole = true;
+            for (int k = 0; k < 4 && whole; k++) {   // no corner of it over an edge
+                double cx = x + (k < 2 ? half : -half), cz = z + (k % 2 == 0 ? half : -half);
+                double under = footing(level, cx, (int) Math.floor(top + 0.01D), cz);
+                whole = !Double.isNaN(under) && Math.abs(under - top) <= 0.6D;
+            }
+            if (whole) return new Vec3(x, top, z);
+        }
+        return null;
+    }
+
+    /** Height of the ground whose surface lies in the block at y or at that block's bottom; NaN if there is none, or it burns or stings. */
+    private static double footing(ServerLevel level, double x, int y, double z) {
+        for (int d = 0; d <= 1; d++) {
+            BlockPos at = BlockPos.containing(x, y - d, z);
+            BlockState st = level.getBlockState(at);
+            if (!st.getFluidState().isEmpty() || st.is(BlockTags.FIRE) || st.is(BlockTags.CAMPFIRES)
+                    || st.is(Blocks.MAGMA_BLOCK) || st.is(Blocks.CACTUS)
+                    || st.getBlock() instanceof com.pryuan.mcslime.block.CrystalSpikeBlock) return Double.NaN;
+            var shape = st.getCollisionShape(level, at);
+            if (shape.isEmpty()) continue;
+            double top = at.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+            return top >= y - 0.51D && top < y + 1.0D ? top : Double.NaN;
+        }
+        return Double.NaN;
     }
 
     /** Tabby: playfully boops nearby players or loose items and hops with affection. */
