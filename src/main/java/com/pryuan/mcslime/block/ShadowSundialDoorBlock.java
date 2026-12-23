@@ -45,7 +45,7 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     /**
      * Which cell of the arched SR2 door picture this block shows (L6's Sky doors): 0 is the plain cube door (Dream
      * Land), 1..30 the cells of a 5 x 6 picture, row by row from the top ({@code row * 5 + column + 1}), the columns
-     * running along +{@link #AXIS}.
+     * running along +{@link #AXIS}. {@link Style#VAULT_SMALL} is a 4 x 4 picture: 1..16, {@code row * 4 + column + 1}.
      */
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 30);
     /** The axis a picture door runs along. */
@@ -61,7 +61,9 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     public enum Style implements StringRepresentable {
         SKY("sky", "sr2"), TEMPLE("temple", "temple"), GEM("gem", "gem"),
         /** The Shadow vaults' bronze door (SR2 labyDoorShadow_bronze), one picture over the 5 x 6 arch before the vault. */
-        VAULT("vault", "vault");
+        VAULT("vault", "vault"),
+        /** The same bronze door at 70%, for Tower B: 4 x 4 cells, so parts 1..16 only, four to a row. */
+        VAULT_SMALL("vault_small", "vault_small");
 
         private final String name;
         private final String prefix;
@@ -76,7 +78,7 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
             return name;
         }
 
-        /** The layout data prefix for this picture ("sr2", "temple", "gem"). */
+        /** The layout data prefix for this picture ("sr2", "temple", "gem", "vault", "vault_small"). */
         public String prefix() {
             return prefix;
         }
@@ -180,16 +182,24 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
      * corners. The outline is paint_shadow_door_vault.py's in_arch: a circle of radius 34 px about (40, 40) over the
      * 80 x 96 px picture, 16 px a cell, the square below it.
      */
-    private static final VoxelShape[][] VAULT_SHAPES = new VoxelShape[2][31];
-    static {
-        for (int part = 1; part <= 30; part++) {
-            int col = (part - 1) % 5, row = (part - 1) / 5;
+    private static final VoxelShape[][] VAULT_SHAPES = roundTopped(5, 6, 40, 34);
+    /**
+     * The small vault door's, 64 x 64 px: a half circle of radius 32 px about (32, 32), the square below it. Its two top
+     * corners (parts 1 and 4) draw nothing; an arch's corner stone may stand there instead.
+     */
+    private static final VoxelShape[][] VAULT_SMALL_SHAPES = roundTopped(4, 4, 32, 32);
+
+    /** The cells of a round-topped door picture along x and along z, by part: a circle of {@code radius} px about (middle, middle), square below. */
+    private static VoxelShape[][] roundTopped(int columns, int rows, int middle, int radius) {
+        VoxelShape[][] shapes = new VoxelShape[2][columns * rows + 1];
+        for (int part = 1; part <= columns * rows; part++) {
+            int col = (part - 1) % columns, row = (part - 1) / columns;
             VoxelShape alongX = Shapes.empty(), alongZ = Shapes.empty();
             for (int py = 0; py < 16; py++) {
                 int x0 = -1;
                 for (int px = 0; px <= 16; px++) {
                     double fx = col * 16 + px + 0.5, fy = row * 16 + py + 0.5;
-                    boolean in = px < 16 && (fy >= 40 || Math.hypot(fx - 40, fy - 40) <= 34);
+                    boolean in = px < 16 && (fy >= middle || Math.hypot(fx - middle, fy - middle) <= radius);
                     if (in && x0 < 0) x0 = px;
                     if (!in && x0 >= 0) {
                         alongX = Shapes.or(alongX, Block.box(x0, 15 - py, 0, px, 16 - py, 16));
@@ -198,15 +208,21 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
                     }
                 }
             }
-            VAULT_SHAPES[0][part] = alongX.optimize();
-            VAULT_SHAPES[1][part] = alongZ.optimize();
+            shapes[0][part] = alongX.optimize();
+            shapes[1][part] = alongZ.optimize();
         }
+        return shapes;
+    }
+
+    /** What a shut door's cell fills. A part its picture does not have is a plain block, like the plain door's. */
+    static VoxelShape closedShape(Style style, int part, Direction.Axis axis) {
+        VoxelShape[][] shapes = style == Style.VAULT ? VAULT_SHAPES : style == Style.VAULT_SMALL ? VAULT_SMALL_SHAPES : null;
+        if (shapes == null || part == 0 || part >= shapes[0].length) return Shapes.block();
+        return shapes[axis == Direction.Axis.X ? 0 : 1][part];
     }
 
     private static VoxelShape closedShape(BlockState state) {
-        int part = state.getValue(PART);
-        if (state.getValue(STYLE) != Style.VAULT || part == 0) return Shapes.block();
-        return VAULT_SHAPES[state.getValue(AXIS) == Direction.Axis.X ? 0 : 1][part];
+        return closedShape(state.getValue(STYLE), state.getValue(PART), state.getValue(AXIS));
     }
 
     @Override
