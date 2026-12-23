@@ -566,6 +566,21 @@ public class CorralZoneSavedData extends SavedData {
         }
     }
 
+    /** A Quantum may swap its way out of the corral it is in, but never into another one, nor onto a wall. */
+    public static boolean maySwapTo(ServerLevel level, Mob mob, Vec3 to) {
+        double clear = Math.max(0.35, mob.getBbWidth() * 0.5) + 0.1;
+        for (CorralZone zone : get(level).zones) {
+            if (!zone.circle() && zone.vertices().size() < 3) continue;
+            if (Math.abs(to.y - zone.baseY()) > 16) continue;
+            if (distanceToWall(zone, to.x, to.z) < clear) return false;
+            if (isInsideHorizontally(zone, to.x, to.z) && !isInsideHorizontally(zone, mob.getX(), mob.getZ())) return false;
+        }
+        return true;
+    }
+
+    /** It left its corral by its own powers: do not put it back. */
+    public static void forgetInside(Mob mob) { LAST_INSIDE.remove(mob); }
+
     /** Last safe position (x, y, z, zone hash) of each mob that stood inside a corral. */
     private static final java.util.Map<Mob, double[]> LAST_INSIDE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 

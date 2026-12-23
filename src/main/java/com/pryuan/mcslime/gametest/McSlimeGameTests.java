@@ -1285,6 +1285,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_radiation", FN_SLIME_BEHAVIOUR_RADIATION.key());
         register(event, env, emptyStructure, "slime_behaviour_water", FN_SLIME_BEHAVIOUR_WATER.key());
         register(event, env, emptyStructure, "slime_behaviour_minute", FN_SLIME_BEHAVIOUR_MINUTE.key());
+        register(event, env, emptyStructure, "slime_behaviour_quantum", FN_SLIME_BEHAVIOUR_QUANTUM.key());
 
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
     }
@@ -3735,6 +3736,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_MINUTE =
             TEST_FUNCTIONS.register("slime_behaviour_minute", () -> SlimeBehaviourGameTests::minute);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_QUANTUM =
+            TEST_FUNCTIONS.register("slime_behaviour_quantum", () -> SlimeBehaviourGameTests::quantum);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
