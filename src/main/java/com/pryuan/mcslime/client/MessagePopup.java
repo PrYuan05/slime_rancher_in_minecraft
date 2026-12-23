@@ -20,7 +20,7 @@ import java.util.List;
  */
 public final class MessagePopup {
     /** Dev captures only: true draws vanilla's line again, for the "before" photo. */
-    static boolean debugVanilla;
+    public static boolean debugVanilla;
 
     private static Component message;
     private static int wrappedFor;
@@ -32,7 +32,7 @@ public final class MessagePopup {
     private MessagePopup() {}
 
     /** For the capture log: where the card is and how far it has slid in. */
-    static String state() {
+    public static String state() {
         return "slide " + slide + ", x " + x + ", y " + y + ", " + lines.size() + " lines, text " + textWidth + " wide";
     }
 
