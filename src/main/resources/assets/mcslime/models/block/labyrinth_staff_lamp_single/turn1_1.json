@@ -1,0 +1,10 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_staff_lamp_single", "particle": "mcslime:block/labyrinth_staff_lamp_single"},
+ "elements": [
+  {"from": [7.403, -1.076, 6.73], "to": [11.403, 1.924, 10.73], "rotation": {"origin": [9.403, 0.424, 8.73], "x": 5.5, "y": 62.5, "z": 0}, "shade_direction_override": "up", "faces": {"north": {"uv": [5.75, 6.5, 6.75, 8], "texture": "#0"}, "south": {"uv": [7.25, 6.5, 8.25, 8], "texture": "#0"}, "east": {"uv": [4.25, 6.5, 5.25, 8], "texture": "#0"}, "west": {"uv": [8.75, 6.5, 9.75, 8], "texture": "#0"}, "up": {"uv": [9.25, 0.5, 10.25, 2.5], "texture": "#0"}, "down": {"uv": [7.75, 0.5, 8.75, 2.5], "texture": "#0"}}},
+  {"from": [9.04, 1.89, 8.062], "to": [11.04, 13.89, 10.062], "rotation": {"origin": [10.04, 7.89, 9.062], "x": 5.5, "y": 62.5, "z": 0}, "shade_direction_override": "up", "light_emission": 15, "faces": {"north": {"uv": [5.5, 9, 6, 15], "texture": "#0"}, "south": {"uv": [6.5, 9, 7, 15], "texture": "#0"}, "east": {"uv": [4.5, 9, 5, 15], "texture": "#0"}, "west": {"uv": [7.5, 9, 8, 15], "texture": "#0"}}},
+  {"from": [8.636, 13.857, 7.372], "to": [12.636, 15.857, 11.372], "rotation": {"origin": [10.636, 14.857, 9.372], "x": 5.5, "y": 62.5, "z": 0}, "shade_direction_override": "up", "faces": {"north": {"uv": [10.25, 8.5, 11.25, 9.5], "texture": "#0"}, "south": {"uv": [11.75, 8.5, 12.75, 9.5], "texture": "#0"}, "east": {"uv": [1.5, 7, 2.5, 8], "texture": "#0"}, "west": {"uv": [13.25, 8.5, 14.25, 9.5], "texture": "#0"}, "up": {"uv": [12.25, 0.5, 13.25, 2.5], "texture": "#0"}, "down": {"uv": [10.75, 0.5, 11.75, 2.5], "texture": "#0"}}},
+  {"from": [9.763, 15.85, 8.438], "to": [11.763, 16.85, 10.438], "rotation": {"origin": [10.763, 16.35, 9.438], "x": 5.5, "y": 62.5, "z": 0}, "shade_direction_override": "up", "faces": {"north": {"uv": [1.5, 9, 2, 9.5], "texture": "#0"}, "south": {"uv": [2.5, 9, 3, 9.5], "texture": "#0"}, "east": {"uv": [14.75, 8.5, 15.25, 9], "texture": "#0"}, "west": {"uv": [3.5, 9, 4, 9.5], "texture": "#0"}, "up": {"uv": [3, 7, 3.5, 8], "texture": "#0"}}}
+ ]
+}

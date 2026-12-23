@@ -1,0 +1,4 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {"bottom": "mcslime:block/labyrinth_violet_rock", "top": "mcslime:block/labyrinth_violet_rock", "side": "mcslime:block/labyrinth_violet_rock"}
+}

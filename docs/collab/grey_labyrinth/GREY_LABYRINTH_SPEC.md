@@ -77,7 +77,7 @@
 | 1 | 爆掉 Boom Gordo，Ember 門的光束謎題放 2 個投射器（地形正在做） | 傳到熔岩深處入口廳 |
 | 2 | 爆掉 Flutter Gordo，Starlight 裂縫的光束謎題放 2 個投射器 | 傳到水道入口廳 |
 | 3 | 熔岩深處：餵滿 3 座 Rock 雕像和 1 座 Boom 雕像 | 各開一條大捷徑，最後一條通到不可能天空 |
-| 4 | 水道：餵滿 3 座 plort 雕像（Angler、Puddle、Tabby），再加上幾個按鈕 | 打開上鎖的房間，最後通到不可能天空 |
+| 4 | 水道：餵滿 4 座 plort 雕像（Rock、Boom、Angler、Batty；12-22 使用者決定照 SR2 改），再加上幾個按鈕 | 打開上鎖的房間，最後通到不可能天空 |
 | 5 | 不可能天空：光束謎題，放 2 個投射器 | 打開往夢境中央的門 |
 | 6 | 夢境北區：從東側鑽管道進去，或解 4 投射器的謎題 | 北區有 Sloomber Gordo；爆掉後開出單向傳送台，回到出生台地 |
 | 7 | 夢境西區：解 4 投射器的謎題 | 西區有 Shadow plort 門，打開後是回到水道西南角的捷徑（接樹籬迷宮） |
@@ -151,7 +151,7 @@
   - 用 Shadow plort 門擋住的拱形大門，門上有太陽和月亮的圖案（8:14）。
   - 現有 `LabyrinthLayout` 的「橋＋倒拱＋懸柱」可以沿用到這區。
 - **地標**：
-  - 3 座迷宮專屬史萊姆雕像（Twin、Sloomber、Hyper），排在通往稜晶核心的大道上。
+  - 3 座史萊姆雕像（Twin、Sloomber、Shadow；12-22 使用者決定照 SR2 改），排在通往稜晶核心的大道上。
   - Twin Gordo 的平台，下面是回程傳送台。
   - Grey Labyrinth Portal（玩家自己做的單向傳送台）落地的平台。
 - **資源節點**：Tin Petal、Black Indigonium、Strange Diamond（少量）。

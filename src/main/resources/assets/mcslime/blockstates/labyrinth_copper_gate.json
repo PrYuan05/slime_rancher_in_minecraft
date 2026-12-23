@@ -1,0 +1,204 @@
+{
+ "variants": {
+  "part=0,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=1,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=2,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=3,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=4,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=5,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_1_1"
+  },
+  "part=6,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_2_1"
+  },
+  "part=7,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=8,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=9,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=10,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=11,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=12,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=13,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_1_3"
+  },
+  "part=14,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_2_3"
+  },
+  "part=15,turn=0": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=0,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=1,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=2,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=3,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_0_1"
+  },
+  "part=4,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_1_1"
+  },
+  "part=5,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_2_1"
+  },
+  "part=6,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=7,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=8,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=9,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=10,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_1_3"
+  },
+  "part=11,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=12,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=13,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=14,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=15,turn=1": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=0,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=1,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=2,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=3,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=4,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=5,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_1_1",
+   "y": 270
+  },
+  "part=6,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_2_1",
+   "y": 270
+  },
+  "part=7,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=8,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=9,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=10,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=11,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=12,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=13,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_1_3",
+   "y": 270
+  },
+  "part=14,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/straight_2_3",
+   "y": 270
+  },
+  "part=15,turn=2": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=0,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=1,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=2,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=3,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_0_1",
+   "y": 270
+  },
+  "part=4,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_1_1",
+   "y": 270
+  },
+  "part=5,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_2_1",
+   "y": 270
+  },
+  "part=6,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=7,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=8,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=9,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=10,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/diagonal_1_3",
+   "y": 270
+  },
+  "part=11,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=12,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=13,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=14,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  },
+  "part=15,turn=3": {
+   "model": "mcslime:block/labyrinth_copper_gate/empty"
+  }
+ }
+}

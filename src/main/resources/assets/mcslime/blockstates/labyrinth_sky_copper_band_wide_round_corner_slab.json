@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=east,part=0": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_0"},
+  "facing=south,part=0": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_0", "y": 90, "uvlock": true},
+  "facing=west,part=0": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_0", "y": 180, "uvlock": true},
+  "facing=north,part=0": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_0", "y": 270, "uvlock": true},
+  "facing=east,part=1": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_1"},
+  "facing=south,part=1": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_1", "y": 90, "uvlock": true},
+  "facing=west,part=1": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_1", "y": 180, "uvlock": true},
+  "facing=north,part=1": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_1", "y": 270, "uvlock": true},
+  "facing=east,part=2": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_2"},
+  "facing=south,part=2": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_2", "y": 90, "uvlock": true},
+  "facing=west,part=2": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_2", "y": 180, "uvlock": true},
+  "facing=north,part=2": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_2", "y": 270, "uvlock": true},
+  "facing=east,part=3": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_3"},
+  "facing=south,part=3": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_3", "y": 90, "uvlock": true},
+  "facing=west,part=3": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_3", "y": 180, "uvlock": true},
+  "facing=north,part=3": {"model": "mcslime:block/labyrinth_sky_copper_band_wide_round_corner_slab_3", "y": 270, "uvlock": true}
+ }
+}
