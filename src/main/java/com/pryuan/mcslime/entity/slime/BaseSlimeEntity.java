@@ -193,6 +193,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected int petCooldown = 0;
     protected int vacSurprisedTicks = 0;
     protected int vacPullTicks = 0;
+    private int vacHandsTicks = 0;
     protected int agitatedTicks = 0;
     protected int happyTicks = 0;
     protected int happyVoiceCooldown = 0;
@@ -630,8 +631,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         SlimeBehaviours.vacuumed(this);
         if (flightTicks > 0) { flightTicks = -200; this.setNoGravity(false); }   // sucked out of the air
         this.vacSurprisedTicks = 16;
+        this.vacHandsTicks = 20;
         setExpression(SlimeExpression.SURPRISED);
     }
+
+    /** A Vacpack pulls, holds or has just flung it: where it goes is up to the rancher. */
+    public boolean inVacpackHands() { return vacHandsTicks > 0; }
 
     /** Called every Vacpack suction pulse while this slime is being pulled toward the nozzle. */
     public void markVacPulled(net.minecraft.world.entity.player.Player puller) {
@@ -1054,7 +1059,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
      */
     @Override
     public void travel(Vec3 input) {
-        if (!this.level().isClientSide() && !this.isNoAi() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
+        if (!this.level().isClientSide() && !this.isNoAi() && !inVacpackHands() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
             com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
         }
         super.travel(input);
@@ -1139,6 +1144,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
         if (vacSurprisedTicks > 0) vacSurprisedTicks--;
+        if (vacHandsTicks > 0) vacHandsTicks--;
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
         if (agitatedTicks > 0) agitatedTicks--;
         if (happyTicks > 0) happyTicks--;

@@ -448,7 +448,7 @@ public class CorralZoneSavedData extends SavedData {
             double rOuter = zone.radius() + entityRadius;
             double curDist = Math.hypot(x - zone.centerX(), z - zone.centerZ());
             double nextDist = Math.hypot(nx - zone.centerX(), nz - zone.centerZ());
-            boolean crossingOut = curDist <= rInner + 0.25 && nextDist > rInner;
+            boolean crossingOut = curDist <= zone.radius() && nextDist > rInner;
             boolean crossingIn = curDist >= rOuter - 0.25 && nextDist < rOuter;
             if (crossingOut || crossingIn) {
                 double rx = (nextDist > 1e-6) ? (nx - zone.centerX()) / nextDist : 1.0;
@@ -513,12 +513,15 @@ public class CorralZoneSavedData extends SavedData {
 
     /**
      * In a corner one wall may push a mob onto the other one, and the next step takes it out there (a rolling Rock did so).
-     * So whoever is inside and was just held back by one wall is kept off the others too.
+     * So whoever is inside and was just held back by one wall is kept off the others too, also with the speed it has left.
      */
     private static BarrierResult holdInside(CorralZone zone, double x, double z, BarrierResult held, double entityRadius) {
         if (zone.circle()) {
             double dx = held.newX() - zone.centerX(), dz = held.newZ() - zone.centerZ(), far = Math.hypot(dx, dz), most = Math.max(0.5, zone.radius() - entityRadius);
-            if (far <= most) return held;
+            if (far <= most) {
+                double nextX = dx + held.newVx(), nextZ = dz + held.newVz(), next = Math.hypot(nextX, nextZ);
+                return next <= most ? held : new BarrierResult(true, held.newX(), held.newZ(), nextX / next * most - dx, nextZ / next * most - dz);
+            }
             double out = Math.max(0.0, (held.newVx() * dx + held.newVz() * dz) / far) + 0.1;
             return new BarrierResult(true, zone.centerX() + dx / far * most, zone.centerZ() + dz / far * most, held.newVx() - dx / far * out, held.newVz() - dz / far * out);
         }
@@ -533,11 +536,14 @@ public class CorralZoneSavedData extends SavedData {
             double proj = (hx - a.x()) * ux + (hz - a.z()) * uz;
             if (proj < 0 || proj > len) continue;
             double from = (z - a.z()) * ux - (x - a.x()) * uz;   // distance to the wall, on the side it stands on
-            if (Math.abs(from) >= entityRadius + 1.2) continue;
+            if (Math.abs(from) >= entityRadius + 0.02 + Math.hypot(hx - x, hz - z) + Math.hypot(hvx, hvz)) continue;   // too far to get there with this step
             double side = from >= 0 ? 1.0 : -1.0;
             double off = side * ((hz - a.z()) * ux - (hx - a.x()) * uz);
-            if (off >= entityRadius) continue;
             double nx = -uz * side, nz = ux * side, push = entityRadius + 0.02 - off, into = hvx * nx + hvz * nz;
+            if (off >= entityRadius) {   // clear of it now: what is left of its speed must not take it through in the next step
+                if (off + into < entityRadius) { hvx += nx * (entityRadius - off - into); hvz += nz * (entityRadius - off - into); }
+                continue;
+            }
             hx += nx * push;
             hz += nz * push;
             if (into < 0.1) { hvx += nx * (0.1 - into); hvz += nz * (0.1 - into); }
@@ -550,30 +556,78 @@ public class CorralZoneSavedData extends SavedData {
         return y >= localBase - 1.5 && y < localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
     }
 
+    /** Where a mob is, how it moves, and where it last stood safely inside a corral (x, y, z, zone hash; null: in none). */
+    public static final class Held {
+        public double x, y, z, vx, vy, vz;
+        public double[] last;
+    }
+
+    /** Height of the ground under the walls of a corral at (x, z). */
+    public interface Ground { double at(CorralZone zone, double x, double z); }
+
     /**
      * Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the barrier never sees it
      * cross. If it turns up outside the corral it last stood in (below the wall top, not thrown / sucked out on purpose) it goes straight
      * back. This comes before the walls: they would push it further out, and a neighbouring corral would keep it.
+     * A rancher may carry it over into the neighbouring one ({@code carried}).
      */
-    private static boolean fetchBack(CorralZoneSavedData data, ServerLevel level, Mob mob) {
-        double[] last = LAST_INSIDE.get(mob);
-        if (last == null) return false;
-        for (CorralZone home : data.zones) {
-            if ((long) last[3] != home.id().hashCode()) continue;
-            if (behindWall(home, baseAt(home, postBaseYs(level, home), mob.getX(), mob.getZ()), mob.getY())) {
-                if (isInsideHorizontally(home, mob.getX(), mob.getZ())) return false;
-                if (Math.hypot(mob.getX() - last[0], mob.getZ() - last[2]) < 3.0) {
-                    double dx = home.midX() - last[0], dz = home.midZ() - last[2], dl = Math.hypot(dx, dz);
+    private static boolean fetchBack(List<CorralZone> zones, Ground ground, Held m, boolean carried) {
+        if (m.last == null) return false;
+        for (CorralZone home : zones) {
+            if ((long) m.last[3] != home.id().hashCode()) continue;
+            if (behindWall(home, ground.at(home, m.x, m.z), m.y)) {
+                if (isInsideHorizontally(home, m.x, m.z)) return false;
+                if (Math.hypot(m.x - m.last[0], m.z - m.last[2]) < 3.0 && !(carried && inAnother(zones, home, ground, m))) {
+                    double dx = home.midX() - m.last[0], dz = home.midZ() - m.last[2], dl = Math.hypot(dx, dz);
                     double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
-                    double vy = mob.getDeltaMovement().y;
-                    mob.setPos(last[0] + dx * nudge, last[1], last[2] + dz * nudge);
-                    mob.setDeltaMovement(0, vy, 0);
+                    m.x = m.last[0] + dx * nudge;
+                    m.y = m.last[1];
+                    m.z = m.last[2] + dz * nudge;
+                    m.vx = m.vz = 0;
                     return true;
                 }
             }
             break;
         }
-        LAST_INSIDE.remove(mob);   // over the wall, carried far away on purpose (teleport, vac) or the corral is gone: not ours to undo
+        m.last = null;   // over the wall, carried far away on purpose (teleport, vac) or the corral is gone: not ours to undo
+        return false;
+    }
+
+    private static boolean inAnother(List<CorralZone> zones, CorralZone home, Ground ground, Held m) {
+        for (CorralZone zone : zones) {
+            if (zone != home && (zone.circle() || zone.vertices().size() >= 3) && isInsideHorizontally(zone, m.x, m.z) && behindWall(zone, ground.at(zone, m.x, m.z), m.y)) return true;
+        }
+        return false;
+    }
+
+    /** All the corrals together, for one mob; true when one of them held it back. */
+    public static boolean enforce(List<CorralZone> zones, Ground ground, Held m, double radius, boolean vacShotGrace, boolean carried) {
+        if (!vacShotGrace && fetchBack(zones, ground, m, carried)) return true;
+        double vx = m.vx, vy = m.vy, vz = m.vz;
+        for (CorralZone zone : zones) {
+            if (Math.abs(m.y - zone.baseY()) > 16) continue;
+            if (!zone.circle() && zone.vertices().size() < 3) continue;
+            double localBase = ground.at(zone, m.x, m.z);
+            // Air Net ceiling follows the terrain: local wall top at this spot
+            double netY = localBase + zone.wallHeight();
+            if (zone.airNet() && m.y >= netY - 0.3 && m.y <= netY + 0.8 && vy > 0 && isInsideHorizontally(zone, m.x, m.z)) {
+                m.vx = vx * 0.8;
+                m.vy = -Math.max(0.25, vy * 0.6);
+                m.vz = vz * 0.8;
+            }
+            BarrierResult res = enforceAmong(zones, zone, z -> ground.at(z, m.x, m.z), m.x, m.y, m.z, vx, vz, radius, vacShotGrace, localBase);
+            if (res.blocked()) {
+                m.x = res.newX();
+                m.z = res.newZ();
+                m.vx = res.newVx();
+                m.vy = vy;
+                m.vz = res.newVz();
+                return true;
+            }
+            if (!vacShotGrace && behindWall(zone, localBase, m.y) && isInsideHorizontally(zone, m.x, m.z)) {
+                m.last = new double[]{m.x, m.y, m.z, zone.id().hashCode()};
+            }
+        }
         return false;
     }
 
@@ -598,36 +652,22 @@ public class CorralZoneSavedData extends SavedData {
         if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
         CorralZoneSavedData data = get(serverLevel);
         if (data.zones.isEmpty()) return false;
-        if (!vacShotGrace && mob.isAlive() && fetchBack(data, serverLevel, mob)) return true;
-
         Vec3 vel = mob.getDeltaMovement();
-        double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
-        for (CorralZone zone : data.zones) {
-            if (Math.abs(mob.getY() - zone.baseY()) > 16) continue;
-            if (!zone.circle() && zone.vertices().size() < 3) continue;
-            double[] ys = postBaseYs(serverLevel, zone);
-            // Air Net ceiling follows the terrain: local wall top at this spot
-            double netY = baseAt(zone, ys, mob.getX(), mob.getZ()) + zone.wallHeight();
-            if (zone.airNet() && mob.getY() >= netY - 0.3 && mob.getY() <= netY + 0.8 && vel.y > 0) {
-                if (isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
-                    mob.setDeltaMovement(vel.x * 0.8, -Math.max(0.25, vel.y * 0.6), vel.z * 0.8);
-                }
-            }
-            double localBase = baseAt(zone, ys, mob.getX(), mob.getZ());
-            BarrierResult res = enforceAmong(data.zones, zone, z -> baseAt(z, postBaseYs(serverLevel, z), mob.getX(), mob.getZ()),
-                    mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
-            if (res.blocked()) {
-                mob.setPos(res.newX(), mob.getY(), res.newZ());
-                mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
-                return true;
-            }
-            // where it last stood safely inside: see fetchBack
-            if (!vacShotGrace && mob.isAlive() && behindWall(zone, localBase, mob.getY()) && isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
-                double[] last = LAST_INSIDE.computeIfAbsent(mob, m -> new double[4]);
-                last[0] = mob.getX(); last[1] = mob.getY(); last[2] = mob.getZ(); last[3] = zone.id().hashCode();
-            }
-        }
-        return false;
+        Held m = new Held();
+        double x = m.x = mob.getX(), y = m.y = mob.getY(), z = m.z = mob.getZ();
+        m.vx = vel.x;
+        m.vy = vel.y;
+        m.vz = vel.z;
+        double[] last = m.last = mob.isAlive() ? LAST_INSIDE.get(mob) : null;
+        boolean carried = mob.isPassenger() || mob.isLeashed()
+                || mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime && slime.inVacpackHands();
+        boolean held = enforce(data.zones, (zone, px, pz) -> baseAt(zone, postBaseYs(serverLevel, zone), px, pz), m,
+                Math.max(0.35, mob.getBbWidth() * 0.5), vacShotGrace, carried);
+        if (m.x != x || m.y != y || m.z != z) mob.setPos(m.x, m.y, m.z);
+        if (m.vx != vel.x || m.vy != vel.y || m.vz != vel.z) mob.setDeltaMovement(m.vx, m.vy, m.vz);
+        if (m.last == null) { if (last != null) LAST_INSIDE.remove(mob); }
+        else if (m.last != last) LAST_INSIDE.put(mob, m.last);
+        return held;
     }
 
     /** A Quantum may swap its way out of the corral it is in, but never into another one, nor onto a wall. */

@@ -546,6 +546,7 @@ final class SlimeBehaviourGameTests {
                 leapCorral(helper, c, bad);
                 othersCorral(helper, c, bad);
                 outsideCorral(helper, c, bad);
+                leaveCorral(helper, c, bad);
                 report(helper, bad);
             });
         } finally { mine.forEach(corrals::removeZone); }
@@ -637,6 +638,51 @@ final class SlimeBehaviourGameTests {
             }
             if (penned(c, pink) != shot) bad.add(shot ? "a Pink shot at the corral did not get in" : "a Pink walked into the corral through its wall");
             pink.discard();
+        }
+    }
+
+    /** What may leave still does, and is not fetched back: over the wall, in the hands of a Vacpack, teleported. And a slow walk is no slower at the wall. */
+    private static void leaveCorral(GameTestHelper helper, BlockPos c, List<String> bad) {
+        for (String how : List.of("jumped over the wall", "carried by the Vacpack", "teleported", "squeezed")) for (int side = -1; side <= 1; side += 2) for (boolean large : new boolean[]{false, true}) {
+            BaseSlimeEntity s = make(helper, SlimeSpecies.PINK, large, c, side * 0.5D, 0);
+            s.tickCount = 20;
+            tick(s, 1);
+            s.setPos(c.getX() + 0.5D + side * 0.5D, c.getY(), c.getZ() + 0.5D);
+            CorralZoneSavedData.enforceForMob(s, false);
+            for (int t = 0; t < 40; t++) {
+                if (how.startsWith("jumped") && t < 12) {   // up, then across
+                    s.setPos(s.getX() + (t < 4 ? 0 : side * 0.6D), c.getY() + Math.min(t + 1, 4) * 0.6D, s.getZ());
+                    s.setDeltaMovement(t < 4 ? 0 : side * 0.6D, 0, 0);
+                } else if (how.startsWith("carried") && t < 15) {
+                    s.onVacuumPulled();
+                    s.setPos(c.getX() + 0.5D + side * (0.5D + t * 0.35D), c.getY() + 0.5D, s.getZ());
+                    s.setDeltaMovement(Vec3.ZERO);
+                } else if (how.startsWith("teleported") && t == 5) s.setPos(c.getX() + 0.5D + side * 6.5D, c.getY(), s.getZ());
+                else if (how.startsWith("squeezed") && t == 5) s.setPos(c.getX() + 0.5D + side * 3.3D, c.getY(), s.getZ());
+                else if (how.startsWith("squeezed") && t == 6) s.setPos(c.getX() + 0.5D + side * 3.7D, c.getY(), s.getZ());
+                else if (t >= 15) s.setDeltaMovement(0, s.getDeltaMovement().y, 0);
+                s.tickCount++;
+                s.travel(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(s, false);
+            }
+            if (penned(c, s) != how.startsWith("squeezed")) bad.add("a " + (large ? "Largo" : "Pink") + " that was " + how + (penned(c, s) ? " is back in its old corral" : " was not put back"));
+            s.discard();
+        }
+        for (double speed : new double[]{0.05D, 0.15D}) {
+            BaseSlimeEntity s = make(helper, SlimeSpecies.PINK, false, c, 0, 0);
+            s.tickCount = 20;
+            tick(s, 1);
+            s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+            double z = s.getZ(), room = 3.5D - s.getBbWidth() * 0.5D;
+            int t = 0;
+            for (; t < 200 && s.getZ() - z < room - 0.05D; t++) {
+                s.setDeltaMovement(0, s.getDeltaMovement().y, speed);
+                s.tickCount++;
+                s.travel(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(s, false);
+            }
+            if (t > room / speed + 3) bad.add("a slow walk of " + speed + " to the wall took " + t + " ticks instead of " + (int) (room / speed));
+            s.discard();
         }
     }
 

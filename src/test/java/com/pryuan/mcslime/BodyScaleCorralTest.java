@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -108,6 +109,158 @@ class BodyScaleCorralTest {
                         assertTrue(CorralZoneSavedData.isInsideHorizontally(own, x, z), many + " 個相鄰圍欄（斜 " + tilt + "，順序反過來 " + turned + "），寬 " + w + "，速度 " + speed + "，方向 " + deg + "°，第 " + t + " 刻跑出自己的圍欄");
                     }
                 }
+            }
+        }
+    }
+
+    /** 一隻史萊姆在牆的高度以下會做的事，數字照遊戲：滾 0.28、撞開 0.45、長跳起跳 0.756、互擠每刻 0.05、地面摩擦 0.546。 */
+    private static final class Mob {
+        final CorralZoneSavedData.Held at = new CorralZoneSavedData.Held();
+        double dx, dz;
+        int roll, rest;
+        boolean ground = true;
+        final java.util.Set<Mob> bumped = new java.util.HashSet<>();
+    }
+
+    interface Walls { boolean hold(CorralZoneSavedData.Held m, boolean before); }
+
+    /** {在牆外的刻數, 最後跑掉幾隻, 最高跳到多高 ×100}；每 120 刻把一隻放到牆角旁邊。 */
+    private static int[] crowd(int many, double width, int rocks, int ticks, long seed, CorralZoneSavedData.CorralZone own, Walls walls) {
+        var r = new java.util.Random(seed);
+        List<Mob> herd = new java.util.ArrayList<>();
+        for (int i = 0; i < many; i++) {
+            Mob m = new Mob();
+            m.at.x = own.midX() + i % 2 * 3 - 1.5;
+            m.at.z = own.midZ() + i / 2 % 2 * 3 - 1.5;
+            m.at.y = 64;
+            m.rest = r.nextInt(20);
+            herd.add(m);
+        }
+        int out = 0, gone = 0;
+        double top = 0;
+        for (int t = 0; t < ticks; t++) for (int i = 0; i < many; i++) {
+            Mob m = herd.get(i);
+            var a = m.at;
+            boolean away = !CorralZoneSavedData.isInsideHorizontally(own, a.x, a.z);
+            if (t % 120 == i * 120 / many && (away || m.roll == 0)) {
+                if (away) gone++;
+                int corner = t / 120 + i;
+                a.x = own.midX() + (corner % 2 * 2 - 1) * 2.0;
+                a.z = own.midZ() + (corner / 2 % 2 * 2 - 1) * 2.0;
+                a.y = 64;
+                a.vx = a.vy = a.vz = 0;
+                if (away) a.last = null;
+            }
+            // 想做的事
+            if (m.roll > 33) { m.roll--; a.vx = a.vz = 0; }
+            else if (m.roll > 0) {
+                m.roll--;
+                a.vx = m.dx * 0.28;
+                a.vz = m.dz * 0.28;
+                if (walls.hold(a, true)) m.roll = 0;
+                else for (Mob o : herd) if (o != m && Math.abs(o.at.x - a.x) < width + 0.3 && Math.abs(o.at.z - a.z) < width + 0.3 && Math.abs(o.at.y - a.y) < width + 0.3 && m.bumped.add(o)) {
+                    if (o.ground) o.at.vy += Math.max(0, 0.22 - Math.max(0, o.at.vy));
+                    o.at.vx += m.dx * 0.45;
+                    o.at.vz += m.dz * 0.45;
+                }
+            } else if (m.ground && --m.rest <= 0) {
+                double turn = r.nextDouble() * Math.PI * 2;
+                m.dx = Math.cos(turn);
+                m.dz = Math.sin(turn);
+                m.rest = 8 + r.nextInt(14);
+                if (i < rocks && r.nextBoolean()) { m.roll = 44; m.bumped.clear(); }
+                else {
+                    int hop = r.nextInt(5);
+                    double dash = new double[]{0.18, 0.324, 0.144, 0.756, 0.576}[hop];
+                    a.vx = m.dx * dash;
+                    a.vz = m.dz * dash;
+                    a.vy = new double[]{0.30, 0.36, 0.47, 0.39, 0.47}[hop];
+                }
+            }
+            // 移動
+            if (Math.hypot(a.vx, a.vz) > 0.2) walls.hold(a, false);
+            a.x += a.vx;
+            a.y += a.vy;
+            a.z += a.vz;
+            double slow = m.ground ? 0.546 : 0.91;
+            m.ground = a.y <= 64;
+            if (m.ground) { a.y = 64; a.vy = 0; }
+            a.vx *= slow;
+            a.vz *= slow;
+            a.vy = (a.vy - 0.08) * 0.98;
+            for (Mob o : herd) {   // 原版的互擠
+                double x = o.at.x - a.x, z = o.at.z - a.z, d = Math.max(Math.abs(x), Math.abs(z));
+                if (o == m || d < 0.01 || d >= width || Math.abs(o.at.y - a.y) >= width) continue;
+                double root = Math.sqrt(d), pow = Math.min(1, 1 / root) * 0.05 / root;
+                a.vx -= x * pow;
+                a.vz -= z * pow;
+                o.at.vx += x * pow;
+                o.at.vz += z * pow;
+            }
+            walls.hold(a, true);
+            top = Math.max(top, a.y - 64);
+            if (!CorralZoneSavedData.isInsideHorizontally(own, a.x, a.z)) out++;
+        }
+        for (Mob m : herd) if (!CorralZoneSavedData.isInsideHorizontally(own, m.at.x, m.at.z)) gone++;
+        return new int[]{out, gone, (int) (top * 100)};
+    }
+
+    private static CorralZoneSavedData.CorralZone pen(double x0, double x1) {
+        return CorralZoneSavedData.CorralZone.polygon(List.of(new CorralZoneSavedData.Vertex2D(x0, -3.5), new CorralZoneSavedData.Vertex2D(x1, -3.5),
+                new CorralZoneSavedData.Vertex2D(x1, 3.5), new CorralZoneSavedData.Vertex2D(x0, 3.5)), 64.0, 1, false, false, false);
+    }
+
+    /** 三個圍欄共用牆，中間那個擠滿會滾的岩石：一刻都不能到牆外。（遊戲裡四隻粉紅岩石 Largo 曾有 2 隻跑到隔壁。） */
+    @Test
+    void aRollingCrowdStaysInItsOwnCorral() {
+        var own = pen(-3.5, 3.5);
+        List<CorralZoneSavedData.CorralZone> zones = List.of(pen(3.5, 10.5), own, pen(-10.5, -3.5));
+        for (double w : new double[]{NORMAL, LARGO}) for (int many : new int[]{4, 6}) for (int seed = 0; seed < 5; seed++) {
+            int[] got = crowd(many, w, many, 2400, seed, own, (m, before) -> CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, w / 2, false, false));
+            assertEquals(0, got[0], many + " 隻寬 " + w + " 的岩石，有幾刻在牆外");
+            assertEquals(0, got[1], many + " 隻寬 " + w + " 的岩石，跑掉幾隻");
+        }
+    }
+
+    /** 玩家用真空槍把牠搬進隔壁圍欄，不會被拉回原來那個；被擠過去的才拉回來。 */
+    @Test
+    void onlyARancherMovesASlimeIntoTheNextCorral() {
+        var own = pen(-3.5, 3.5);
+        for (var zones : List.of(List.of(own, pen(3.5, 10.5)), List.of(pen(3.5, 10.5), own))) for (boolean carried : new boolean[]{true, false}) {
+            var m = new CorralZoneSavedData.Held();
+            m.x = 2.4;
+            m.y = 64;
+            CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, NORMAL / 2, false, false);
+            m.x = 4.6;
+            for (int t = 0; t < 40; t++) CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, NORMAL / 2, false, carried && t < 20);
+            assertEquals(!carried, CorralZoneSavedData.isInsideHorizontally(own, m.x, m.z), carried ? "玩家搬過去的留在隔壁" : "被擠過去的放回來");
+        }
+    }
+
+    /** 不管站在圍欄裡哪裡、往哪衝，先看過圍欄再走的那一步都不會到牆外；連走三步也一樣。圍欄有方有圓，旁邊也有圍欄。 */
+    @Test
+    void noStepLeadsThroughAWall() {
+        var own = pen(-3.5, 3.5);
+        var round = CorralZoneSavedData.CorralZone.circle(0, 20, 3.5, 64.0, 1, false, false, false);
+        List<CorralZoneSavedData.CorralZone> zones = List.of(pen(3.5, 10.5), own, pen(-10.5, -3.5), round);
+        var r = new java.util.Random(3);
+        for (int i = 0; i < 400000; i++) {
+            var in = i % 4 == 0 ? round : own;
+            double w = i % 2 == 0 ? NORMAL : LARGO, turn = r.nextDouble() * Math.PI * 2, speed = r.nextDouble() * 1.2;
+            var m = new CorralZoneSavedData.Held();
+            m.y = 64;
+            do {
+                m.x = in.midX() + (r.nextDouble() - 0.5) * 7;
+                m.z = in.midZ() + (r.nextDouble() - 0.5) * 7;
+            } while (!CorralZoneSavedData.isInsideHorizontally(in, m.x, m.z));
+            m.vx = Math.cos(turn) * speed;
+            m.vz = Math.sin(turn) * speed;
+            String from = "寬 " + w + " 從 " + m.x + ", " + m.z + " 以 " + m.vx + ", " + m.vz;
+            for (int step = 0; step < 3; step++) {
+                CorralZoneSavedData.enforce(zones, (zone, x, z) -> 64.0, m, w / 2, false, false);
+                m.x += m.vx;
+                m.z += m.vz;
+                assertTrue(CorralZoneSavedData.isInsideHorizontally(in, m.x, m.z), from + " 第 " + step + " 步到了牆外");
             }
         }
     }
