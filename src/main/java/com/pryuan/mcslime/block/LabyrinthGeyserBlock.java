@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -39,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * 中間一片波浪紋的金屬格柵。有人靠近，或每隔一陣子，水柱才從格柵往上噴（{@link LabyrinthGeyserBlockEntity}）。模型由 {@code scripts/sr2/labyrinth_geyser_model.py} 產生。
  *
  * <p>走上格柵的任何一處都會被噴起來，力道和 {@link GordoGeyserBlock} 一樣（約 22 格）；石領和金屬圈只是站得上去的地面。
- * 每一階不到 0.6 格，不用跳就走得上去。落在整座噴泉上都不會摔傷（使用者 2026-12-22）。
+ * 每一階不到 0.6 格，不用跳就走得上去。落在整座噴泉上都不會摔傷（使用者 2026-12-22）；被噴起來之後，第一次落地在哪裡都不扣血（2026-12-23）。
  *
  * <p>3×3 的小噴泉是 {@link LabyrinthGeyserSmallBlock}：同一個形狀、同樣的力道，縮成 {@link #scale()} 倍。
  *
@@ -155,7 +156,21 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         }
     }
 
-    /** 落在噴泉上不摔傷，只免這一次；落在旁邊的地面照原本扣血。 */
+    /**
+     * 被噴起來的，第一次落地不扣血，落在哪裡都一樣（使用者 2026-12-23：「不扣血」；SR2 沒有摔落傷害）。用的是原版風彈的免摔傷：
+     * 落地一次就取消，掉進水裡也會取消；起點記在世界底下，所以落得比噴泉低也不扣。
+     *
+     * <p>不寫在 {@link #stepOn}：玩家的移動由客戶端送來，踩上去和飛起來可能擠在伺服器的同一刻，那一刻結束時人已經在空中，
+     * stepOn 不會執行。這裡會把那一刻經過的每一段都算進來。
+     */
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+        super.entityInside(state, level, pos, entity, applier, intersects);
+        if (entity instanceof LivingEntity living && living.getKnownMovement().y > GordoGeyserBlock.LAUNCH_VELOCITY_Y / 2)
+            living.setIgnoreFallDamageFromCurrentImpulse(true, new Vec3(living.getX(), level.getMinY() - 1, living.getZ()));
+    }
+
+    /** 落在噴泉上不摔傷；沒被噴起來、自己摔在旁邊地面的照原本扣血。 */
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
     }
