@@ -86,7 +86,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
                 double dropY = bushMode ? pos.getY() + 0.45 : pos.getY() - 0.25;
                 var drop = new net.minecraft.world.entity.item.ItemEntity(
                         level, pos.getX() + 0.5, dropY, pos.getZ() + 0.5,
-                        new ItemStack(fruitItem.get(), 1));
+                        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem.get(), 1)));
                 drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.14, bushMode ? 0.14 : -0.05, (random.nextDouble() - 0.5) * 0.14);
                 level.addFreshEntity(drop);
                 level.setBlock(pos, state.setValue(AGE, bushMode ? 1 : 0), 3);
@@ -100,7 +100,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
         if (state.getValue(AGE) >= MAX_AGE) {
             if (!level.isClientSide()) {
                 int count = 1 + level.getRandom().nextInt(2);
-                popResource(level, pos, new ItemStack(fruitItem.get(), count));
+                popResource(level, pos, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem.get(), count)));
                 level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.setBlock(pos, state.setValue(AGE, bushMode ? 1 : 0), 2);
             }

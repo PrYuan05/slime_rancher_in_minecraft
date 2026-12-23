@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "open=false": {
+      "model": "mcslime:block/unstable_wall"
+    },
+    "open=true": {
       "model": "mcslime:block/unstable_wall"
     }
   }
