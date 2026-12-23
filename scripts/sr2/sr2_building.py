@@ -1458,7 +1458,7 @@ def write_structure(grid, path, extra=None, plain=False):
     out += named(9, 'entities') + bytes([10]) + struct.pack('>i', 0)
     out += b'\x00'
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with gzip.open(path, 'wb') as f:
+    with gzip.GzipFile(path, 'wb', mtime=0) as f:      # no time stamp: the same building gives the same file
         f.write(bytes(out))
 
 

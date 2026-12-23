@@ -147,7 +147,8 @@ def pool_faults(mechs, at, water):
             bad.append(f"{pool['name']}: {len(dry)} cells without water")
         rim = {(x + dx, y, z + dz) for x, y, z in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - cells
         floor = {(x, y - 1, z) for x, y, z in cells} - cells
-        weak = [q for q in rim | floor if q not in at or any(w in at[q].split(':')[1] for w in THIN)]
+        # a pipe is no full block, but it takes no water: it cannot be waterlogged and is not washed away
+        weak = [q for q in rim | floor if q not in at or (any(w in at[q].split(':')[1] for w in THIN) and 'labyrinth_pipe_' not in at[q])]
         if weak:
             bad.append(f"{pool['name']}: rim or floor not a full block at {sorted(weak)[:4]}")
         lip = min((y + (2 if (x, y + 1, z) in at else 1) for x, y, z in rim), default=0)   # as built, not as written down

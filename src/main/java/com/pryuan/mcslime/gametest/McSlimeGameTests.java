@@ -1271,6 +1271,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_pipe_kit_joins", FN_HAND_PLACED_PIPE_KIT_JOINS.key());
         register(event, env, emptyStructure, "hand_placed_pots", FN_HAND_PLACED_POTS.key());
         register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
+        event.registerTest(McSlimeMod.id("labyrinth_geyser_first_landing"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_FIRST_LANDING.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_by_hand", FN_COPPER_GATE_BY_HAND.key());
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
@@ -3843,6 +3845,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SMALL_LABYRINTH_GEYSER =
             TEST_FUNCTIONS.register("small_labyrinth_geyser", () -> PipeKitGameTests::smallGeyser);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_FIRST_LANDING =
+            TEST_FUNCTIONS.register("labyrinth_geyser_first_landing", () -> PipeKitGameTests::firstLanding);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_BY_HAND =
             TEST_FUNCTIONS.register("copper_gate_by_hand", () -> CopperGateGameTests::byHand);

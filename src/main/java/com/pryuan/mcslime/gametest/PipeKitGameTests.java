@@ -9,9 +9,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -20,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -270,5 +276,66 @@ final class PipeKitGameTests {
         if (left != 0) { helper.fail("a broken small geyser should go whole, " + left + " cells are left"); return; }
         arena(level, c);
         helper.succeed();
+    }
+
+    /**
+     * User 2026-12-23 (「不扣血」): whatever a labyrinth geyser throws up comes down unhurt the first time, wherever that is; the next fall
+     * from as high hurts again. The Gordo geyser is as it was: only its own vent is soft.
+     */
+    static void firstLanding(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 2)), c = floor.above();
+        List<ChunkPos> forced = new ArrayList<>();                   // cows only fall where the chunk runs entities
+        for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 13) >> 4; cx++)
+            for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 7) >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(13, 0, 7))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(13, 30, 7))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        String[] names = {"small geyser", "large geyser", "gordo geyser"};
+        int[] at = {0, 6, 11};
+        double[] top = {McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().top(), McSlimeBlocks.LABYRINTH_GEYSER.get().top(), 1};
+        use(helper, McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get(), floor, Direction.UP, Direction.NORTH);
+        use(helper, McSlimeBlocks.LABYRINTH_GEYSER.get(), floor.east(at[1]), Direction.UP, Direction.NORTH);
+        level.setBlock(c.east(at[2]), McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
+        Cow[] cows = new Cow[3];
+        for (int i = 0; i < 3; i++) {
+            cows[i] = EntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
+            cows[i].goalSelector.removeAllGoals(g -> true);
+            cows[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+            cows[i].setHealth(40);
+            cows[i].setPos(c.getX() + at[i] + 0.5, c.getY() + top[i], c.getZ() + 0.5);
+            level.addFreshEntity(cows[i]);
+        }
+        int[] stage = new int[3];                                    // 0 going up, 1 set over the stone, 2 dropped again, 3 done
+        long[] since = new long[3];
+        float[][] lost = new float[3][2];
+        helper.onEachTick(() -> {
+            for (int i = 0; i < 3; i++) {
+                Cow cow = cows[i];
+                double y = cow.getY() - c.getY();
+                if (stage[i] == 0 && y > 10) {
+                    cow.setPos(cow.getX(), cow.getY(), c.getZ() + 5.5);
+                    stage[i] = 1;
+                } else if ((stage[i] == 1 || stage[i] == 2) && cow.onGround() && y < 1 && helper.getTick() > since[i] + 5) {
+                    lost[i][stage[i] - 1] = 40 - cow.getHealth();
+                    cow.setHealth(40);
+                    if (++stage[i] == 2) {
+                        cow.setPos(cow.getX(), c.getY() + 22, cow.getZ());
+                        cow.setDeltaMovement(Vec3.ZERO);
+                        since[i] = helper.getTick();
+                    }
+                }
+            }
+        });
+        helper.runAfterDelay(200, () -> {
+            for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            for (Cow cow : cows) cow.discard();
+            for (int i = 0; i < 3; i++) {
+                if (stage[i] != 3) { helper.fail(names[i] + ": the cow stopped at stage " + stage[i] + ", " + (cows[i].getY() - c.getY()) + " up"); return; }
+                if (i < 2 ? lost[i][0] != 0 : lost[i][0] < 15) { helper.fail(names[i] + ": lost " + lost[i][0] + " when it first came down beside it"); return; }
+                if (lost[i][1] < 15) { helper.fail(names[i] + ": lost only " + lost[i][1] + " the second time"); return; }
+            }
+            helper.succeed();
+        });
     }
 }
