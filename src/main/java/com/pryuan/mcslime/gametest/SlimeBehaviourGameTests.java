@@ -216,6 +216,25 @@ final class SlimeBehaviourGameTests {
         if (far < 6.0D || off > 1.2D) { helper.fail("it should roll 6+ blocks in a straight line: " + far + " blocks, " + off + " aside, in " + t + " ticks"); return; }
         if (player.getHealth() > full - 1.5F || player.getHealth() < full - 3.5F) { helper.fail("being rolled over should cost about a heart: " + player.getHealth()); return; }
         player.discard();
+        // a slime in its way is knocked aside once, not thrown over a corral wall (2 blocks)
+        for (int round = 0; round < 5; round++) {
+            rock.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
+            rock.setDeltaMovement(Vec3.ZERO);
+            if (!startMove(rock)) { helper.fail("the Rock should roll again"); return; }
+            Vec3 d = rock.behaviour.heading();
+            BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, d.x * 3, d.z * 3);
+            calm(pink);
+            double high = 0;
+            boolean hit = false;
+            for (int i = 0; i < 80; i++) {
+                tick(rock, 1);
+                tick(pink, 1);
+                high = Math.max(high, pink.getY() - c.getY());
+                hit |= flatDistance(pink.position(), Vec3.atBottomCenterOf(c).add(d.x * 3, 0, d.z * 3)) > 0.5D;
+            }
+            pink.discard();
+            if (!hit || high > 1.8D) { helper.fail("the Pink slime in its way should be nudged, it went up " + high + " blocks, moved: " + hit); return; }
+        }
         // walls all round, three blocks away
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-3, 0, -3), c.offset(3, 2, 3))) {
             if (Math.abs(p.getX() - c.getX()) == 3 || Math.abs(p.getZ() - c.getZ()) == 3) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
@@ -376,6 +395,8 @@ final class SlimeBehaviourGameTests {
         for (int i = 0; i < 3; i++) if (!ring.feedItem(fruit, null)) { helper.fail("a full Ringtail should eat on"); return; }
         ring.spitPendingPlorts();
         if (!level.getEntitiesOfClass(ItemEntity.class, around).isEmpty()) { helper.fail("a full Ringtail should make no plorts"); return; }
+        ring.setHunger(20);   // still full: such a snack must not put off the next real meal, or it would never make a plort again
+        if (!ring.isFull() || !ring.feedItem(fruit, null) || ring.getHunger() != 20) { helper.fail("a snack should not change a full Ringtail's hunger: " + ring.getHunger()); return; }
         ring.setHunger(90);
         ring.feedItem(fruit, null);
         ring.spitPendingPlorts();
@@ -919,7 +940,7 @@ final class SlimeBehaviourGameTests {
 
     /** Rad: ten seconds in the aura are free, then it hurts, and a while away empties the meter. */
     static void radiation(GameTestHelper helper) {
-        long[] meter = {0, 0};
+        long[] meter = {0, 980, 0};
         long now = 1000;
         int first = -1, hits = 0;
         for (int i = 0; i < 20; i++, now += 20) {
@@ -928,6 +949,13 @@ final class SlimeBehaviourGameTests {
         if (first < 9 || first > 11 || hits < 4 || hits > 6) { helper.fail("it should start to hurt after ten seconds, every other second: " + first + ", " + hits); return; }
         now += 400;
         if (SlimeBehaviours.radDose(meter, now) || meter[0] > 60) { helper.fail("20 seconds away should empty the meter, it is at " + meter[0]); return; }
+        long[] crowd = {0, 980, 0};   // six Rads, each on its own beat: no faster than one
+        first = -1; hits = 0;
+        for (int i = 0; i < 400; i++) {
+            if (i % 20 % 3 != 0 || i % 20 > 15) continue;
+            if (SlimeBehaviours.radDose(crowd, 1000 + i)) { hits++; if (first < 0) first = i; }
+        }
+        if (first < 180 || hits < 4 || hits > 6) { helper.fail("six Rads should hurt no more than one: after " + first + " ticks, " + hits + " times"); return; }
         in(helper, 9, c -> soakedRad(helper, c));
     }
 
@@ -1104,11 +1132,12 @@ final class SlimeBehaviourGameTests {
             }
         }
         herd.forEach(Entity::discard);
+        // Hunter Largos turn feral at once when nobody feeds them, and a feral Largo only hunts.
         // Only Rocks (every 4.5 to 9 seconds, so two are certain) and Cottons move by themselves here, Hunters and Ringtails need a rancher to leap at. In the 1000 ticks before the Sloomber comes the first
         // dash may take 400 ticks to come, flashes cost up to 60 of every 240 and the crowd its cues: one dash each is certain, two are not.
         List<String> quiet = new ArrayList<>();
         for (BaseSlimeEntity s : herd) {
-            int least = s.hasSpecies(SlimeSpecies.ROCK) ? 2 : s.hasSpecies(SlimeSpecies.COTTON) ? 1 : 0;
+            int least = s instanceof LargoSlimeEntity && s.hasSpecies(SlimeSpecies.HUNTER) ? 0 : s.hasSpecies(SlimeSpecies.ROCK) ? 2 : s.hasSpecies(SlimeSpecies.COTTON) ? 1 : 0;
             if (moves.getOrDefault(s, 0) < least) quiet.add(s.getSpecies() + " " + moves.getOrDefault(s, 0) + " of " + least);
         }
         int all60 = moves.values().stream().mapToInt(Integer::intValue).sum();

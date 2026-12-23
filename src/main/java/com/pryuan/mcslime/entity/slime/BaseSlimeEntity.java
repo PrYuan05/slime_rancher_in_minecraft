@@ -920,7 +920,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     protected void onConsumeFood(boolean favorite, @Nullable Player feeder, ItemStack food) {
         boolean stuffed = isFull() && SlimeBehaviours.neverFull(this);   // a full Ringtail eats on, for nothing
-        setHunger(Math.max(0, getHunger() - 55));
+        if (!stuffed) setHunger(Math.max(0, getHunger() - 55));   // a snack does not put off its next real meal
         calmDown(favorite ? 35 : 20);
         eatCooldown = 40;
         if (favorite) {

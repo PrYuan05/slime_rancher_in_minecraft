@@ -82,6 +82,8 @@ public final class SlimeBehaviours {
         private Move move = Move.NONE;
         private int next = -1, wind = 0, left = 0, clock = 0, target = -1;
         private boolean touched = false;
+        /** Who this roll has knocked aside already. */
+        private final java.util.Set<Entity> bumped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         private Vec3 dir = Vec3.ZERO;
         private int gazeAt = -1, gazeTicks = 0, gazeRest = 60;
         /** Ticks since it left the ground in a move that raises dust when it comes down (-1 = none). */
@@ -413,17 +415,22 @@ public final class SlimeBehaviours {
     public static void radDose(BaseSlimeEntity s, ServerLevel level, long now) {
         if (s.isCompanionMode()) return;
         for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(3.0D), p -> !p.isSpectator() && !p.getAbilities().instabuild)) {
-            if (radDose(RAD_DOSE.computeIfAbsent(p, k -> new long[]{0, now}), now)) hurt(s, level, p, s.damageSources().magic(), 1.0F);
+            if (radDose(RAD_DOSE.computeIfAbsent(p, k -> new long[]{0, now - 20, now - 40}), now)) hurt(s, level, p, s.damageSources().magic(), 1.0F);
         }
     }
 
-    /** Adds a second of radiation to the meter (it empties again while nobody adds any); true when it hurts. */
+    /**
+     * One meter per rancher {dose, last time in an aura, last time it hurt}: it fills by the time spent in auras, however many
+     * Rads there are, and empties again outside; true when it hurts, every other second at most.
+     */
     public static boolean radDose(long[] meter, long now) {
-        long away = now - meter[1];
-        if (away > 20) meter[0] = Math.max(0, meter[0] - away);
-        meter[0] = Math.min(RAD_LIMIT + 200, meter[0] + 20);
+        long since = now - meter[1];
+        if (since > 20) meter[0] = Math.max(0, meter[0] - since);
+        meter[0] = Math.min(RAD_LIMIT + 200, meter[0] + Math.min(20, since));
         meter[1] = now;
-        return meter[0] >= RAD_LIMIT && now / 20 % 2 == 0;
+        if (meter[0] < RAD_LIMIT || now - meter[2] < 40) return false;
+        meter[2] = now;
+        return true;
     }
 
     // ------------------------------------------------------------------ Flutter
@@ -473,6 +480,7 @@ public final class SlimeBehaviours {
         b.move = Move.NONE;
         b.wind = 0;
         b.left = 0;
+        b.bumped.clear();
     }
 
     private static int nextMove(BaseSlimeEntity s) {
@@ -555,6 +563,7 @@ public final class SlimeBehaviours {
         s.needsSync = true;
         face(s, b.dir);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(0.3D), e -> e != s && e.isAlive() && !e.isSpectator())) {
+            if (!b.bumped.add(e)) continue;   // once a roll: a push every tick would add up and throw it over the corral wall
             shove(e, b.dir.x * 0.45D, 0.22D, b.dir.z * 0.45D);
             if (e instanceof Player p) hurt(s, level, p, s.damageSources().cactus(), 2.0F);
         }
