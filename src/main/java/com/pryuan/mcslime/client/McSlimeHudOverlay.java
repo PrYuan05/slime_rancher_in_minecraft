@@ -106,7 +106,8 @@ public final class McSlimeHudOverlay {
         String entry = water ? null : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
         int amount = water ? vac.getWaterAmount() : st.getCount();
         boolean empty = amount <= 0;
-        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8 : colorFor(entry));
+        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8
+                : com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(st) ? 0x2B93F2 : colorFor(entry));   // SR2: one blue for all unstable things
 
         int edge = selected ? (empty ? 0xFF8A7B58 : 0xFF000000 | col) : 0xFFD6C391;
         if (vacSlot) roundRect(gui, x - 2, y - 2, CW + 4, CH + 4, 0xFF2BB5C9);
