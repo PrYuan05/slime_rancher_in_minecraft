@@ -419,6 +419,8 @@ public final class SlimeFace {
         void map(float fx, float fy, float dz, float[] out);
         /** 大塊貼花最多切幾段（近處 4；遠處的臉 2，見 SlimeBodyRenderer.faceFar）。 */
         default int maxSubdiv() { return 4; }
+        /** 小塊貼花至少切幾段（野化的劍齒臉 2：眼睛跨在吻部的彎折上，不切會和下一層穿插）。 */
+        default int minSubdiv() { return 1; }
     }
 
     /** 這塊貼花要切幾段：嘴、陰影、腮紅（同層段數固定，共用邊才對齊）和大塊（> 0.45 模型像素）切 sub 段，其他不切。 */
@@ -479,7 +481,7 @@ public final class SlimeFace {
             float ny = glint ? 1 : (litUp ? (area < 0 ? upY : -upY) : 0);
             // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖；
             // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫。遠處的臉切 2 段（surface.maxSubdiv）
-            int n = subdivFor(q, sub);
+            int n = Math.max(subdivFor(q, sub), surface.minSubdiv());
             float lz = glint || litUp ? 0 : -1;
             if (ny != lny || lz != lnz) {
                 pose.transformNormal(0, ny, lz, t);
@@ -1006,12 +1008,13 @@ public final class SlimeFace {
             final boolean glowEyes = pal == Palette.QUANTUM && fe < 0.5f;
             final int eyeLayer = L_EYE;
             if (glowEyes && eo > 0.05f && !(e.angry > 0.5f && eo > 0.35f))
-                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
-            final float fk = 0.55f + 0.45f * fe, fs = p.eyeR() / 0.5f;   // 暗框、睫毛從圓點大小長出來
+                ellipse(m, fe > 0.001f ? L_LINE : L_SMOKE, P(e.cx, e.cy), e.rx * 1.38f, Math.max(e.ry, e.rx * 0.35f) * 1.3f, QUANTUM_EYE_RIM, 0.95f, lod ? 12 : 20, FEATHER);
+            final float fk = 0.55f + 0.45f * fe, fs = e.size;   // 暗框、睫毛從圓點大小長出來
             if (fe > 0.001f) {
                 float[][] dark = hunterFeral ? HUNTER_DARK : FERAL_DARK;
-                ellipse(m, L_SMOKE, P(e.cx + side * 0.45f * fs * fk, e.cy + 0.10f * fs), 0.66f * fs * fk, 0.70f * fs * fk,
-                        pal.get(Palette.FRAME), 0.55f * fe, lod ? 12 : 20, 0.34f);
+                // 柔邊陰影放在暗框下面的另一層：同一層會和暗框搶深度，出現雜點、動起來會閃
+                ellipse(m, L_BLUSH, P(e.cx + side * 0.45f * fs * fk, e.cy + 0.10f * fs), 0.66f * fs * fk, 0.70f * fs * fk,
+                        pal.get(Palette.FRAME), 0.55f * fe * (1 - clamp(p.blush() * 4)), lod ? 12 : 20, 0.34f);
                 float[][] pts = new float[dark.length][];
                 for (int i = 0; i < pts.length; i++) pts[i] = feralPt(e, side, dark[i], fs * fk);
                 blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, pal.get(Palette.FRAME), fe, fe, DARK_FEATHER);
@@ -1201,7 +1204,7 @@ public final class SlimeFace {
     }
 
     static final class Eye {
-        final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidW;
+        final float size, close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidW;
         float lidD, angry;
         final float lidK;
         final int side;
@@ -1213,8 +1216,12 @@ public final class SlimeFace {
             close = c * c * (3 - 2 * c);
             fe = smooth01(p.feral());
             this.side = side;
-            rx = p.eyeR() * (1 + (FERAL_RX - 1) * fe) * (cat ? 1 + (CAT_RX - 1) * (1 - fe) : 1);
-            float ry0 = p.eyeR() * (1.15f + (FERAL_RY - 1.15f) * fe);
+            fl = smooth01(p.feral() / 0.6f);
+            // 野化和別的表情之間：發光眼不跟著另一個表情的大眼睛（驚訝）放大，不然中間會跳一下
+            final float er = p.eyeR() + (Math.min(p.eyeR(), Expr.FERAL.params.eyeR() * 1.08f) - p.eyeR()) * fl;
+            size = er / Expr.FERAL.params.eyeR();
+            rx = er * (1 + (FERAL_RX - 1) * fe) * (cat ? 1 + (CAT_RX - 1) * (1 - fe) : 1);
+            float ry0 = er * (1.15f + (FERAL_RY - 1.15f) * fe);
             ry = ry0 * op;
             aw = rx * (1 + 0.7f * close);
             cx = side * p.eyeGap() / 2 + p.lookX() * 0.4f;
@@ -1222,7 +1229,6 @@ public final class SlimeFace {
             arc = clamp1(p.eyeArc()); hl = p.lineW() / 2;
             float d0 = ry0 + 2 * rx + 0.2f;
             lidK = LID_K + (FERAL_LID_K - LID_K) * fe;
-            fl = smooth01(p.feral() / 0.6f);
             fr = smooth01((p.feral() - 0.15f) / 0.85f);
             lidD = d0 + (LID_D * fe * ry0 - d0) * fl;
             lidW = 1 - close;

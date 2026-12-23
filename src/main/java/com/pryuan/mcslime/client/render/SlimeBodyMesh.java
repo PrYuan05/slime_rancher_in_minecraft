@@ -2021,16 +2021,20 @@ public final class SlimeBodyMesh {
         }
 
         /** = decalPoint：Saber 本體或 Saber Largo 的貼花疊在吻部臉面上面（吻部凸出 + 0.06）；有吻部時一律切 4×4。 */
-        public SlimeFace.Surface decal(boolean saberFace, float lift) {
+        public SlimeFace.Surface decal(boolean saberFace, float lift) { return decal(saberFace, lift, 1f); }
+
+        /** spread：每層的間距放大幾倍（1 = 照舊）；大於 1 時小塊也切細。 */
+        public SlimeFace.Surface decal(boolean saberFace, float lift, float spread) {
             final boolean extra = saberFace && shape != Shape.SABER;   // Shape.SABER 的吻部 map() 已經加了
             final boolean muzzle = saberFace || shape == Shape.SABER;
             final float l = lift + (muzzle ? 0.06f : 0f);
             final int sub = muzzle ? 4 : subdiv;
             return new SlimeFace.Surface() {
                 @Override public void map(float fx, float fy, float dz, float[] out) {
-                    FaceSurface.this.map(fx, fy, dz + l + (extra ? saberMuzzle(fx, fy, null) : 0f), out);
+                    FaceSurface.this.map(fx, fy, dz + (dz - SlimeFace.FACE_Z) * (spread - 1f) + l + (extra ? saberMuzzle(fx, fy, null) : 0f), out);
                 }
                 @Override public int maxSubdiv() { return sub; }
+                @Override public int minSubdiv() { return spread > 1f ? 2 : 1; }
             };
         }
 

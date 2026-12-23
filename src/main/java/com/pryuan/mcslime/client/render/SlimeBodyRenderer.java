@@ -32,6 +32,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
 
     /** Hyper 的眼睛往外推多少格才會在墨鏡鏡片前面（鏡片離身體 0.55，身體在那一帶比靜止球面再凹一點）。 */
     private static final float HYPER_EYE_LIFT = 0.9F;
+    /** 劍齒和劍齒 Largo 野化時，臉上每層的間距放大幾倍（FeralFaceTest 檢查不穿插）。 */
+    static final float SABER_FERAL_SPREAD = 5.0F;
     /** Hyper 身體法線往上偏的量（1.0：朝下的面也接近側面的亮度）。 */
     private static final float HYPER_BODY_UP = 1.0F;
 
@@ -291,7 +293,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     static float faceLift(CubeSlimeRenderState state) {
         float lift = 0.25F;
         for (com.pryuan.mcslime.slime.SlimeSpecies sp : new com.pryuan.mcslime.slime.SlimeSpecies[]{state.species, state.secondarySpecies}) {
-            if (sp == com.pryuan.mcslime.slime.SlimeSpecies.SABER || sp == com.pryuan.mcslime.slime.SlimeSpecies.HYPER) lift = Math.max(lift, 1.15F);
+            if (sp == com.pryuan.mcslime.slime.SlimeSpecies.SABER && state.faceParams.feral() > 0) lift = Math.max(lift, 1.75F);   // 野化時各層拉開（SABER_FERAL_SPREAD）
+            else if (sp == com.pryuan.mcslime.slime.SlimeSpecies.SABER || sp == com.pryuan.mcslime.slime.SlimeSpecies.HYPER) lift = Math.max(lift, 1.15F);
             else if (sp == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER) lift = Math.max(lift, 1.0F);   // 口鼻往前凸 0.95
         }
         return lift;
@@ -824,7 +827,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(state, distSq, scale));
-                SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
+                // 野化的劍齒：眼睛跨在吻部的彎折上，各層拉開才不會互相穿插
+                final float spread = saberFace ? 1.0F + (SABER_FERAL_SPREAD - 1.0F) * SlimeFace.clamp(state.faceParams.feral()) : 1.0F;
+                SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F, spread);
                 // 沒有身體擋著，從背後不能看到臉的反面
                 final java.util.List<float[]> faceQuads = faceOnly ? faceSurf.facing(allQuads, poseStack.last(), faceLift(state))
                         : view.face(allQuads, faceSurf, poseStack, faceLift(state));
@@ -832,7 +837,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 // Hyper：眼睛畫在墨鏡鏡片上（SR2 圖示：深褐鏡片裡兩個黑色橢圓眼），往外推到鏡片前面，不然被不透明的墨鏡蓋住
                 final boolean hyperShades = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
-                SlimeFace.Surface eyeSurface = hyperShades ? faceSurf.decal(saberFace, HYPER_EYE_LIFT) : surface;
+                SlimeFace.Surface eyeSurface = hyperShades ? faceSurf.decal(saberFace, HYPER_EYE_LIFT, spread) : surface;
                 if (!faceOnly && SlimeFace.hasLayers(faceMask, SlimeFace.L_SHADE, SlimeFace.L_BLUSH))
                 view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
