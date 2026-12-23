@@ -790,6 +790,7 @@ public class VacpackItem extends Item {
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 chicken.needsSync = true;
+                chicken.setPersistenceRequired();   // the player's own, as a slime: else the game removes it once they are far away
                 level.addFreshEntity(chicken);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get, player);
                 level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),

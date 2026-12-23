@@ -242,6 +242,8 @@ final class BigBellGameTests {
                     helper.assertFalse(p.getInventory().getItem(VacHotbar.FIRST).isEmpty(), what + ": nothing to shoot");
                 }
                 VacpackItem.shootFromVacpack(level, p);
+                for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, room))
+                    helper.assertTrue(mob.isPersistenceRequired(), what + ": the game would remove it as soon as its player is far away");
             }
             if (now >= 3 && now < 12) for (Entity e : level.getEntitiesOfClass(Entity.class, room, e -> !(e instanceof Player))) {
                 var at = e.position().subtract(main.getX(), main.getY(), main.getZ());
