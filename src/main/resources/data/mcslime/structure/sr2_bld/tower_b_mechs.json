@@ -2,25 +2,52 @@
  "building": "tower_b",
  "sr2_cell": "zoneLabyrinthHub/cellHub_Tower_B",
  "origin_mod_y100": [
-  -37,
-  33,
-  57
+  -26,
+  52,
+  46
  ],
- "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
+ "size": [
+  80,
+  102,
+  67
+ ],
+ "scale": 0.7,
+ "scale_note": "使用者 2026-12-23 看過塔 A 70% 說「可以」，其他天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。SR2 尺寸欄位（sr2_size）仍是 1.0 的數字。",
+ "build_opts": [
+  "--scale=0.7",
+  "--name=tower_b",
+  "--full-dome",
+  "--decor",
+  "--plain-tops",
+  "--one-piece",
+  "--vines",
+  "--paths",
+  "--with=ruinPlanter|BlockPile",
+  "--without=Weather_Rain|PipeSystem|labyPipe|CurvedPipes|^Moon",
+  "--trim=Arch|Cylinder|Cube|frame",
+  "--tree=prickle_pear:13.65,128.7,78.45",
+  "--tree=cuberry:8.75,128.7,74.25"
+ ],
+ "build_note": "build_opts 轉出原始外殼（原點 -26,65,46），再跑 scripts/sr2/tower_b_70.py。",
+ "waiting": [
+  "暗影寶石門：SR2 的 70% 是 3.9×4.1，現有的 shadow_sundial_door 是 5×6，等 4×4 的款式。",
+  "月環：現在放的是 1.0 大小（外徑 4.4）的方塊佔位，SR2 的 70% 是 3.0，等小尺寸。"
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推，不確定時以錄影為準。",
  "mechs": [
   {
    "kind": "door（暗影寶石門 labyDoorShadow_bronze + ShadowPlortDial，會擋路，餵滿 Shadow plort 才開）",
    "sr2_node": "ShadowPlortDial / DoorParent",
    "block": "mcslime:shadow_sundial_door[style=vault,axis=x]（5×6 門圖，part 1..30；專案裡就是照 labyDoorShadow_bronze 做的。原本寫成 shadow_plort_collector，但那是不擋路的 3×3×3 收集器）",
    "struct": [
-    45,
-    58,
-    28
+    31,
+    41,
+    19
    ],
    "mod": [
-    8,
-    91,
-    85
+    5.6,
+    93.7,
+    65.5
    ],
    "sr2_size": "門片約寬 5.6、高 5.9（mod y 91.3～97.2），門框約寬 7.3；中心 (8.3, 94.2, 85.0)",
    "facing": "north（實際北偏西約 30°，法線 (-0.5,0,-0.87)，轉盤和投入口朝塔外。原本寫 south 是看反；只照模型判斷，沒有實機截圖）",
@@ -32,19 +59,19 @@
    "kind": "doorway（塔 B 入口門洞，labyBuildingCylinder_HalfDoor；沒有門片，不是機關，牆已在 nbt 裡）",
    "sr2_node": "labyBuildingCylinder_HalfDoor_32",
    "struct": [
-    53,
-    58,
-    41
+    37,
+    41,
+    28
    ],
    "mod": [
-    16,
-    91,
-    98
+    11.2,
+    93.7,
+    74.6
    ],
    "node_mod": [
-    30,
-    91,
-    94
+    21.0,
+    93.7,
+    71.8
    ],
    "node_note": "node_mod 是零件原點，不是門洞；原本把它當成門的位置。",
    "sr2_size": "約寬 4.7",
@@ -55,14 +82,14 @@
    "kind": "stabilizing_gate（SR2 穩定閘門 StabilizingGate）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingGate (5)",
    "struct": [
-    51,
-    61,
-    39
+    35,
+    44,
+    27
    ],
    "mod": [
-    14.2,
-    94.7,
-    96.8
+    9.9,
+    96.3,
+    73.8
    ],
    "facing": "門洞方向：西偏北約 35°，前後一樣",
    "sr2_size": "約 6 格高、5～6 格寬，擋在 HalfDoor_32 的門洞",
@@ -72,14 +99,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner",
    "struct": [
-    70,
-    79,
-    31
+    49,
+    56,
+    22
    ],
    "mod": [
-    33.2,
-    112.6,
-    88.8
+    23.2,
+    108.8,
+    68.2
    ],
    "facing": "無方向（SR2 是球形，沒有正反面）",
    "sr2_size": "球，直徑約 4",
@@ -89,14 +116,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (3)",
    "struct": [
-    96,
-    74,
-    48
+    67,
+    53,
+    33
    ],
    "mod": [
-    59.5,
-    108.0,
-    105.2
+    41.6,
+    105.6,
+    79.6
    ],
    "facing": "無方向（SR2 是球形，沒有正反面）",
    "sr2_size": "球，直徑約 2.9",
@@ -106,14 +133,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (4)",
    "struct": [
-    48,
-    113,
-    49
+    33,
+    80,
+    34
    ],
    "mod": [
-    11.0,
-    146.7,
-    106.4
+    7.7,
+    132.7,
+    80.5
    ],
    "facing": "無方向（SR2 是球形，沒有正反面）",
    "sr2_size": "球，直徑約 2.9",
@@ -123,14 +150,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (5)",
    "struct": [
-    61,
-    110,
-    38
+    42,
+    78,
+    26
    ],
    "mod": [
-    24.2,
-    143.1,
-    95.5
+    16.9,
+    130.2,
+    72.8
    ],
    "facing": "無方向（SR2 是球形，沒有正反面）",
    "sr2_size": "球，直徑約 2.9",
@@ -140,14 +167,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHub_Tower_B/Sector/Constructs/StabilizingFieldSpawner (6)",
    "struct": [
-    49,
-    99,
-    68
+    34,
+    70,
+    47
    ],
    "mod": [
-    12.5,
-    132.4,
-    125.5
+    8.8,
+    122.7,
+    93.8
    ],
    "facing": "無方向（SR2 是球形，沒有正反面）",
    "sr2_size": "球，直徑約 2.9",
@@ -158,58 +185,64 @@
   {
    "kind": "mint_mango",
    "mod": [
-    10,
-    140,
-    113
-   ]
+    6,
+    128,
+    85
+   ],
+   "note": "盆子那一格；70% 房間較小，位置挪到四個齒輪環之間"
   },
   {
    "kind": "polaricherry",
    "mod": [
-    7,
-    141,
-    100
-   ]
+    4,
+    128,
+    77
+   ],
+   "note": "盆子那一格；70% 房間較小，位置挪到四個齒輪環之間"
   },
   {
    "kind": "pogofruit",
    "mod": [
-    16,
-    141,
-    113
-   ]
+    12,
+    128,
+    84
+   ],
+   "note": "盆子那一格；70% 房間較小，位置挪到四個齒輪環之間"
   },
   {
    "kind": "prickle_pear",
    "mod": [
-    19.5,
-    141,
-    103.5
+    13,
+    128,
+    80
    ],
-   "source": "照錄影補（SR2 由 TopTreeSpawners 在遊戲中生成，沒有節點）"
+   "source": "照錄影補（SR2 由 TopTreeSpawners 在遊戲中生成，沒有節點）",
+   "note": "盆子那一格；70% 房間較小，位置挪到四個齒輪環之間"
   },
   {
    "kind": "cuberry",
    "mod": [
-    12.5,
-    141,
-    97.5
+    10,
+    128,
+    75
    ],
-   "source": "照錄影補（同上）"
+   "source": "照錄影補（同上）",
+   "note": "盆子那一格；70% 房間較小，位置挪到四個齒輪環之間"
   }
  ],
- "unknown": "5 扇石門 labyrinthDoor_solid＋PruneDoor 在 y91：(4,91,124)(-3,91,111)(-2,91,96)(36,91,84)(22,91,80)，用途不確定，先不放",
+ "unknown": "（座標是 1.0 的）5 扇石門 labyrinthDoor_solid＋PruneDoor 在 y91：(4,91,124)(-3,91,111)(-2,91,96)(36,91,84)(22,91,80)，用途不確定，先不放。SR2 的父節點叫 FakeDoorFrame，照名稱推論是不會開的裝飾假門，沒有實機確認。",
  "button_door_search": {
   "status": "未確定：從 Prisma 房進塔 B 的按鈕門由哪個開關控制，模型裡找不到",
   "searched": [
    "zoneLabyrinthHub / _B / _C 的 cellHub_Tower_B 和 cellHubPrismaRoom：labyPortalSwitch*、*Switch*、*Button*、*Door*",
    "塔 B 內只找到：ShadowPlortDial＋labyDoorShadow_bronze (8,91,85)、labyBuildingCylinder_HalfDoor_32 (30,91,94)、HalfDoor_6 (7,138,117)、HalfDoor_10 (17,138,95)、5 扇 labyrinthDoor_solid＋PruneDoor (y91)",
    "portal switch 只在 cellHubEntrance_Courtyard（D，開 StrandExitDoor）和 cellHub_Tower_A (1469.1,90.2,−1157.1) 找到"
-  ]
+  ],
+  "note": "座標是 1.0 的"
  },
  "top_room": {
-  "floor_mod_y": 140,
-  "wall": "labyBuildingCylinder_HalfDoor（之前被當成門道具濾掉，已改成牆），y138–150，兩個開口對得上 SR2",
-  "doors": "HalfDoor_6 (7,138,117)、HalfDoor_10 (17,138,95)"
+  "floor_mod_y": 128,
+  "wall": "labyBuildingCylinder_HalfDoor（之前被當成門道具濾掉，已改成牆），y127–135（70%），兩個開口對得上 SR2",
+  "doors": "HalfDoor_6 (7,138,117)、HalfDoor_10 (17,138,95)（1.0 的座標）"
  }
 }

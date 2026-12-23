@@ -1,0 +1,191 @@
+"""Tower B at 70%, from sr2_building.py's raw shell to sr2_bld/tower_b.nbt, the way tower_a_70.py does Tower A.
+
+SR2's pipes and wall rings are left out of the raw shell (build_opts in tower_b_mechs.json) and laid here with their own
+blocks. The moon ring is still its full-size block, and the Shadow door has no 4 x 4 size yet: both wait for a small model.
+
+Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
+"""
+import sys, os, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import sr2_building, check_building
+import tower_a_70 as kit
+from tower_a_70 import G, log, add, wall, L, FLAT, SIX
+from pipe_lines import Laid, footing
+
+RAW, ORIGIN, SIZE = (-26, 65, 46), (-26, 52, 46), (80, 102, 67)      # the raw shell has no pipes, so it starts higher
+OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/tower_b.nbt'
+
+def pipe_lines():
+    s = Laid()
+    # 1, x 13: out of the south wall and down, the way SR2's west pipe goes
+    s.seat((13, 96, 98), '+z')
+    s.straight((13, 96, 99), (13, 96, 105), (102,))
+    s.piece('elbow', (13, 94, 108), '+y', '-z')
+    s.straight((13, 54, 108), (13, 93, 108), (73, 92))
+    s.piece('end_cap', (13, 53, 108), '-y')
+    # 2, x 20: the east pipe, out higher up and down; behind the wall it goes on, turns up and into the ceiling
+    s.seat((20, 109, 99), '+z')
+    s.straight((20, 109, 100), (20, 109, 102))
+    s.piece('elbow', (20, 107, 105), '+y', '-z')
+    s.straight((20, 63, 105), (20, 106, 105), (84, 105))
+    s.piece('end_cap', (20, 62, 105), '-y')
+    s.seat((20, 109, 93), '-z')
+    s.piece('elbow', (20, 109, 92), '-z', '+y')
+    s.straight((20, 112, 90), (20, 112, 90), axis=1)
+    s.seat((20, 113, 90), '-y')
+    # 3, x 17: straight up through the room
+    s.seat((17, 108, 88), '+y')
+    s.straight((17, 109, 88), (17, 112, 88))
+    s.seat((17, 113, 88), '-y')
+    # 4, x 23: the one beside it. SR2's is bent, but the room is 7 cells high here and the bend with its two seats needs 9
+    s.seat((23, 107, 82), '+y')
+    s.straight((23, 108, 82), (23, 112, 82))
+    s.seat((23, 113, 82), '-y')
+    # 5: the grate the water runs out of
+    s.seat((19, 112, 85), '+x')
+    s.straight((20, 112, 85), (20, 112, 85), axis=0)
+    s.piece('round_grate', (21, 112, 85), '+x')
+    return s
+
+
+def trims():
+    """SR2's metal trim is a brown band: where it shows at a side it is the light copper one, as on Tower A, and stone behind.
+    Only the windows' frames (SR2's labyrinthWindowPlatform01) stay steel."""
+    for (x, y, z), v in list(G.items()):
+        if 'steel' in v and not ((109 <= y <= 113 and x <= 14) or 121 <= y <= 127):
+            shows = any(G.get((x + a, y, z + b)) is None for a, b in FLAT)
+            G[x, y, z] = L + ('sky_copper_band' if shows else 'sky_smooth')
+            log['trim' if shows else 'trim in a wall'] += 1
+
+
+# SR2's puddles on the pipe room's floor (middle, reach), a cell deep here: only where the floor is open and holds the water
+PUDDLES = [((24.2, 73), 9.2), ((27.6, 84), 5), ((24, 89.2), 7)]
+
+
+def puddles():
+    y = 105
+    wet = {(x, z) for x in range(14, 34) for z in range(63, 98) if any(np.hypot(x + .5 - c[0], z + .5 - c[1]) < r for c, r in PUDDLES)
+           and kit.stone((x, y, z)) and G.get((x, y + 1, z)) is None}
+    while True:
+        dry = {(x, z) for x, z in wet if not kit.stone((x, y - 1, z)) or any((x + a, z + b) not in wet and not kit.full((x + a, y, z + b)) for a, b in FLAT)}
+        if not dry:
+            break
+        wet -= dry
+    for x, z in wet:
+        G[x, y, z] = 'minecraft:water'
+    log['water'] += len(wet)
+
+
+def lay_pipes(pipes):
+    hidden = {p for p, v in pipes.items() if 'wall_seat' not in v and kit.full(p) and all(kit.full(add(p, d)) for d in SIX)}
+    log['pipe cells inside a wall'] += len(hidden)
+    G.update({p: v for p, v in pipes.items() if p not in hidden})
+    kit.seat_faces(pipes)
+    any_full = kit.full
+    kit.full = lambda p: any_full(p) and 'pipe' not in G[p]          # from here on a pipe is not a block to build on
+    kit.seat_faces(pipes)
+    for _ in range(3):
+        kit.clean(8)
+
+
+# --- the top room (its floor is y 127) ---
+
+ROOM = (7.5, 80.3)
+RINGS = [((9, 132, 85), 'north', False), ((7, 132, 74), 'south', False), ((4, 132, 84), 'south', True), ((12, 132, 76), 'north', True)]
+RING_CELLS = {False: [(0, 0, 0), (-1, 1, 0), (1, 1, 0), (-1, -1, 0), (1, -1, 0), (0, 1, 0), (0, -1, 0)],        # LabyrinthWallGearRingBlock:
+              True: [(0, 0, 0), (-1, 1, -1), (1, 1, 1), (-1, -1, -1), (1, -1, 1), (0, 1, 0), (0, -1, 0)]}       # right, up, back
+MOON = [(0, 0), (-1, 2), (1, 2), (-1, 4), (1, 4)]                                                                # LabyrinthMoonRingBlock
+TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), ('prickle_pear', 13, 80), ('cuberry', 10, 75)]
+
+BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
+
+def top_room():
+    fruit = [t[0] for t in TREES]
+    for p, v in list(G.items()):                   # the converter's trees and pots, and what stood for the moon ring: laid again below
+        near = np.hypot(p[0] + .5 - ROOM[0], p[2] + .5 - ROOM[1])
+        bush = 'cobalt_leaves' in v and near < 8 and 128 <= p[1] <= 134        # SR2's bushes stand low, under the rings
+        if any(f + '_l' in v for f in fruit) or ('dream_soil' in v or 'cut_copper_slab' in v) or (near < 2.6 and 128 <= p[1] <= 133) or bush:
+            del G[p]
+    for x in range(-2, 18):                        # one level floor from wall to wall
+        for z in range(70, 91):
+            if np.hypot(x + .5 - ROOM[0], z + .5 - ROOM[1]) < 7.5 and not kit.full((x, 129, z)):
+                if kit.full((x, 128, z)):
+                    del G[x, 128, z]
+                    log['room floor levelled'] += 1
+                G[x, 127, z] = L + 'teal_moss'
+    for (x, y, z), way, slanted in RINGS:
+        sign = 1 if way == 'north' else -1         # right is east for north, back is south
+        for part, (r, u, b) in enumerate(RING_CELLS[slanted]):
+            q = (x + r * sign, y + u, z + b * sign)
+            G[q] = f'{L}wall_gear_ring[diagonal={str(slanted).lower()},facing={way},part={part}]'
+            wall((q[0], q[1], q[2] + sign), 'behind a ring') if not kit.full((q[0], q[1], q[2] + sign)) and not slanted else None
+    for part, (r, u) in enumerate(MOON):
+        G[7, 128 + u, 80 + r] = f'{L}moon_ring[facing=east,part={part}]'
+    for x, z in BUSHES:
+        for q in ((x, 128, z), (x, 129, z)) if (x + z) % 2 else ((x, 128, z),):
+            if q not in G:
+                G[q] = L + 'cobalt_leaves[distance=1,persistent=true,waterlogged=false]'
+    for kind, x, z in TREES:
+        G[x, 128, z] = 'mcslime:dream_soil'
+        for a, b in FLAT:
+            if not kit.full((x + a, 128, z + b)):
+                G[x + a, 128, z + b] = 'minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]'
+        G[x, 129, z] = f'mcslime:{kind}_log[axis=y]'
+        crown = [(x, 130, z)] + [(x + a, 130, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)] + [(x + a, 131, z + b) for a, b in FLAT] + [(x, 131, z)]
+        for q in crown:
+            if q not in G:
+                G[q] = f'mcslime:{kind}_leaves[distance=1,persistent=true,waterlogged=false]'
+
+
+def beside_tower_a():
+    """Where the two towers meet, the cells are Tower A's."""
+    _, P, _, _, _ = check_building.load(kit.OUT)
+    for p in {tuple(q) for q in (P + np.array(kit.ORIGIN)).tolist()} & set(G):
+        del G[p]
+        log["tower A's"] += 1
+
+
+def check(pipes):
+    for joint in pipes.joints:                      # the 3 x 3 behind every seat is stone
+        for r, into, _ in footing(joint):
+            assert r >= 2 or kit.full(into[0]), ('open behind a seat', joint, into[0])
+    lost = [p for p, v in pipes.items() if 'wall_seat' in v and G.get(p) != v]
+    assert not lost, ('part of a seat is gone', lost)
+    for (x, y, z), way, slanted in RINGS:
+        assert sum('wall_gear_ring' in G.get((x + a, y + b, z + c), '') for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)) == 7
+    assert sum('moon_ring' in v for v in G.values()) == 5
+    for q, v in G.items():                          # still water: nothing open at its sides or under it
+        if v.endswith(':water'):
+            assert all(G.get(add(q, d)) for d in SIX if d[1] < 1), ('water runs out', q)
+    outside = [p for p in G if any(not 0 <= p[i] - ORIGIN[i] < SIZE[i] for i in range(3))]
+    assert not outside, ('outside the box', outside[:5])
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
+    if len(args) != 1:
+        sys.exit(__doc__)
+    random.seed(7)
+    _, P, k, pal, _ = check_building.load(args[0])
+    G.update({tuple(p): pal[i] for p, i in zip((P + np.array(RAW)).tolist(), k.tolist())})
+    trims()
+    kit.clean_shell()
+    pipes = pipe_lines()
+    lay_pipes(pipes)
+    puddles()
+    top_room()
+    beside_tower_a()
+    for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
+        G[44, y, 85] = 'mcslime:rf_cypress_log[axis=y]'
+    kit.held_vines()
+    check(pipes)
+    print(dict(log), dict(pipes.count))
+    cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}
+    sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), cells, True)
+    print(len(cells), 'blocks')
+
+
+if __name__ == '__main__':
+    main()
