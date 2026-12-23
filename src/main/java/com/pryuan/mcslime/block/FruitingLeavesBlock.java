@@ -90,7 +90,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
         if (!canCarryFruit(level, pos)) {
-            if (age > 0) level.setBlock(pos, state.setValue(AGE, 0), 2);   // a tree from before this rule, or built over
+            if (age > 0 && (age < MAX_AGE || dropThrough(level, pos))) level.setBlock(pos, state.setValue(AGE, 0), 2);   // a tree from before this rule, or built over
             return;
         }
         if (age < MAX_AGE) {
@@ -114,6 +114,16 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
                 level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get(), SoundSource.BLOCKS, 0.5F, 1.15F);
             }
         }
+    }
+
+    /** A ripe fruit from inside the crown falls out into the first open block under it; it waits while the ground is full of fruit. */
+    private boolean dropThrough(ServerLevel level, BlockPos pos) {
+        if (level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(4.0D, 6.0D, 4.0D)).size() >= 12) return false;
+        BlockPos.MutableBlockPos at = pos.mutable();
+        for (int i = 0; i < 8 && !open(level, at); i++) at.move(net.minecraft.core.Direction.DOWN);
+        if (!open(level, at)) at.set(pos);
+        popResource(level, at, new ItemStack(fruitItem.get()));
+        return true;
     }
 
     @Override

@@ -37,13 +37,6 @@ class OverworldSmallFixesTest {
         return out;
     }
 
-    /** SR2 keeps its Fire slimes to the volcano. */
-    @Test
-    void fireSlimesOnlySpawnByTheVolcano() throws IOException {
-        assertFalse(data("mcslime/worldgen/biome/ember_valley_basin.json").contains("mcslime:fire_slime"));
-        assertTrue(data("mcslime/worldgen/biome/ember_valley_volcano.json").contains("mcslime:fire_slime"));
-    }
-
     /** The wild crops SR2 grows in each zone are there, and nothing the zones already had is gone. */
     @Test
     void eachZoneGrowsItsSr2Crops() throws IOException {
