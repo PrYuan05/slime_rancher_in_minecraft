@@ -1,5 +1,9 @@
 package com.pryuan.mcslime.mechanic.disruption;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.pryuan.mcslime.slime.SlimeFoodRegistry;
+import com.pryuan.mcslime.slime.SlimeDiet;
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.network.SyncDisruptionPayload;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
@@ -68,12 +72,30 @@ public final class PrismaDisruptionManager {
         setExpiry(stack, bucketedExpireTick(gameTime));
     }
 
-    /** Marks a stack unstable until {@code expireTick}: it shimmers and its name says so. */
+    /**
+     * The four looks of unstable things (SR2 has no more): one each for fruit, veggies, meat and plorts, whatever the
+     * kind; the name still says which it is. Each is an item model, assets/mcslime/items/unstable_*.json.
+     */
+    public enum Look {
+        FRUIT, VEGGIE, MEAT, PLORT;
+
+        public final Identifier model = McSlimeMod.id("unstable_" + name().toLowerCase(java.util.Locale.ROOT));
+
+        public static Look of(ItemStack stack) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            if (id.getPath().endsWith("_plort")) return PLORT;
+            SlimeDiet food = SlimeFoodRegistry.getFoodCategory(id.getNamespace(), id.getPath());
+            if (food == SlimeDiet.VEGGIE) return VEGGIE;
+            return food != null ? FRUIT : MEAT;   // nectar has no look of its own; what the registry does not know is chicken
+        }
+    }
+
+    /** Marks a stack unstable until {@code expireTick}: it looks it and its name says so. */
     public static void setExpiry(ItemStack stack, long expireTick) {
         if (stack.isEmpty()) return;
         if (!isUnstable(stack)) {
             stack.set(DataComponents.ITEM_NAME, Component.translatable("item.mcslime.unstable_name", stack.getItemName()));
-            stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            stack.set(DataComponents.ITEM_MODEL, Look.of(stack).model);
         }
         stack.set(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get(), expireTick);
     }
@@ -84,11 +106,11 @@ public final class PrismaDisruptionManager {
         return stack.isEmpty() ? null : stack.get(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
     }
 
-    /** Takes the unstable mark (and its name and shimmer) off again. */
+    /** Takes the unstable mark (and its name and look) off again. */
     public static void clearUnstable(ItemStack stack) {
         if (!isUnstable(stack)) return;
         stack.remove(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
-        stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        stack.set(DataComponents.ITEM_MODEL, stack.getPrototype().get(DataComponents.ITEM_MODEL));
         stack.set(DataComponents.ITEM_NAME, stack.getPrototype().get(DataComponents.ITEM_NAME));
     }
 

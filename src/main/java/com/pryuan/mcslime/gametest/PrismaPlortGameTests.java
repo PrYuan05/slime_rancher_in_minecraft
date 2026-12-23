@@ -20,6 +20,7 @@ import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacHotbar;
 import com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -115,6 +116,12 @@ final class PrismaPlortGameTests {
         }
         ItemStack got = sp.getInventory().getItem(VacHotbar.FIRST);
         helper.assertTrue(got.is(carrot) && PrismaDisruptionManager.isUnstable(got), "unstable carrots expected, got " + got);
+        ItemStack plort = unstable(helper, McSlimeItems.PINK_PLORT.get(), 1), fruit = unstable(helper, McSlimeItems.POGOFRUIT.get(), 1);
+        helper.assertTrue("mcslime:unstable_veggie".equals(String.valueOf(got.get(DataComponents.ITEM_MODEL)))
+                && "mcslime:unstable_plort".equals(String.valueOf(plort.get(DataComponents.ITEM_MODEL)))
+                && "mcslime:unstable_fruit".equals(String.valueOf(fruit.get(DataComponents.ITEM_MODEL))), "wrong look: " + got.get(DataComponents.ITEM_MODEL));
+        PrismaDisruptionManager.clearUnstable(fruit);
+        helper.assertTrue(ItemStack.matches(fruit, new ItemStack(McSlimeItems.POGOFRUIT.get())), "it should look ordinary again: " + fruit.getComponentsPatch());
         helper.assertFalse(got.getHoverName().getString().equals(new ItemStack(carrot).getHoverName().getString()), "the name should say unstable");
 
         // unstable and ordinary things never share a slot, and topping up averages the time left
