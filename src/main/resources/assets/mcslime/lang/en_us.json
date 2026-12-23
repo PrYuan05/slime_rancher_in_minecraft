@@ -1982,5 +1982,11 @@
   "block.mcslime.labyrinth_copper_pendant_flower": "Copper Flower Pendant",
   "block.mcslime.labyrinth_copper_pendant_loop": "Copper Loop Pendant",
   "block.mcslime.labyrinth_floor_button": "Labyrinth Floor Button",
-  "block.mcslime.labyrinth_floor_button_rune": "Labyrinth Rune Floor Button"
+  "block.mcslime.labyrinth_floor_button_rune": "Labyrinth Rune Floor Button",
+  "block.mcslime.labyrinth_lilac_arch": "Labyrinth Lilac Arch",
+  "block.mcslime.labyrinth_wine_ring": "Labyrinth Wine Ring",
+  "block.mcslime.labyrinth_floating_stone": "Floating Labyrinth Stone",
+  "block.mcslime.ember_dead_tree": "Charred Dead Tree",
+  "block.mcslime.ember_red_vine": "Thick Ember Red Vine",
+  "block.mcslime.ember_stalactite": "Ember Stalactite"
 }

@@ -1287,5 +1287,19 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    // 餘燼山谷迷宮入口（SR2 zoneGorgeGateTransfer 的 70%）：隧道的大圓拱、浮空歪石、焦黑枯樹、鐘乳石尖
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLilacArchBlock> LABYRINTH_LILAC_ARCH = BLOCKS.registerBlock("labyrinth_lilac_arch",
+            p -> new com.pryuan.mcslime.block.LabyrinthLilacArchBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWineRingBlock> LABYRINTH_WINE_RING = BLOCKS.registerBlock("labyrinth_wine_ring",
+            p -> new com.pryuan.mcslime.block.LabyrinthWineRingBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthFloatingStoneBlock> LABYRINTH_FLOATING_STONE = BLOCKS.registerBlock("labyrinth_floating_stone",
+            p -> new com.pryuan.mcslime.block.LabyrinthFloatingStoneBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberDeadTreeBlock> EMBER_DEAD_TREE = BLOCKS.registerBlock("ember_dead_tree",
+            p -> new com.pryuan.mcslime.block.EmberDeadTreeBlock(p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberRedVineBlock> EMBER_RED_VINE = BLOCKS.registerBlock("ember_red_vine",
+            p -> new com.pryuan.mcslime.block.EmberRedVineBlock(p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberStalactiteBlock> EMBER_STALACTITE = BLOCKS.registerBlock("ember_stalactite",
+            p -> new com.pryuan.mcslime.block.EmberStalactiteBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+
     private McSlimeBlocks() {}
 }

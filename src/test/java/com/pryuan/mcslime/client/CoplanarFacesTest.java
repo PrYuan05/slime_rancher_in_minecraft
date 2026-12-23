@@ -83,7 +83,10 @@ public class CoplanarFacesTest {
             "item/labyrinth_crimson_ivy", "item/labyrinth_blue_ivy", "item/labyrinth_broad_grass", "item/labyrinth_crimson_broad_grass",
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
-            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_"
+            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // Ember Valley's labyrinth entrance 2026-12-23: the round arch, the floating stone, the dead tree, the stalactite
+            "block/labyrinth_lilac_arch", "block/labyrinth_wine_ring/", "block/labyrinth_floating_stone", "block/ember_dead_tree", "block/ember_stalactite", "block/ember_red_vine",
+            "item/labyrinth_floating_stone", "item/ember_dead_tree", "item/ember_stalactite", "item/ember_red_vine"
             // next area: one string per line here
     );
 

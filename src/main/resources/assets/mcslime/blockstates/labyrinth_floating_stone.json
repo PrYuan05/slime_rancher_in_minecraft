@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "tilt=0": {"model": "mcslime:block/labyrinth_floating_stone/0"},
+  "tilt=1": {"model": "mcslime:block/labyrinth_floating_stone/1"},
+  "tilt=2": {"model": "mcslime:block/labyrinth_floating_stone/2"},
+  "tilt=3": {"model": "mcslime:block/labyrinth_floating_stone/3"}
+ }
+}

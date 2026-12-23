@@ -787,5 +787,11 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
 
+    // 餘燼山谷迷宮入口
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);
+    public static final DeferredItem<BlockItem> EMBER_DEAD_TREE_ITEM = ITEMS.registerSimpleBlockItem("ember_dead_tree", McSlimeBlocks.EMBER_DEAD_TREE);
+    public static final DeferredItem<BlockItem> EMBER_RED_VINE_ITEM = ITEMS.registerSimpleBlockItem("ember_red_vine", McSlimeBlocks.EMBER_RED_VINE);
+    public static final DeferredItem<BlockItem> EMBER_STALACTITE_ITEM = ITEMS.registerSimpleBlockItem("ember_stalactite", McSlimeBlocks.EMBER_STALACTITE);
+
     private McSlimeItems() {}
 }

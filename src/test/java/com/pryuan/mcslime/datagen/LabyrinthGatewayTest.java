@@ -86,9 +86,9 @@ class LabyrinthGatewayTest {
             assertEquals(0, stairs.size(), gate.story() + ": the old arch's rounded corners are gone (SR2 7:40:36: the corners are cut)");
             // SR2 7:40:36 and 9:10:14: the prism curtain fills only the frame's opening, it does not run on across the hall
             assertEquals(veilCells - 3L * style.openH, veil.size() - opening, gate.story() + ": the curtain past the walk-through is the opening's outer columns only");
-            if (ember) {   // #122's capsule wall lamps (user): every one of the 16 on a wall, facing out of it
+            if (ember) {   // #122's capsule wall lamps (user): every one on a wall, facing out of it
                 List<int[]> lamps = g.cellsOf("mcslime:labyrinth_capsule_lamp");
-                assertEquals(16, lamps.size(), gate.story() + ": the frame's 8, the hall's 2, the door's 2 + 2 and the room's 2 lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
+                assertTrue(lamps.size() >= 17, gate.story() + ": the frame's 8, the hall's 2, the door's 2 + 2 and at least three pillars' lamps " + lamps.stream().map(l -> l[0] + "," + l[1] + "," + l[2] + " " + g.idAt(l[0], l[1], l[2]).replace("mcslime:labyrinth_capsule_lamp", "")).toList());
                 assertEquals(0, g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern")).count(), gate.story() + ": no lantern left");
                 assertEquals(0, g.cellsOf("minecraft:iron_chain").size(), gate.story() + ": no chains");
                 for (int[] l : lamps) {
@@ -152,13 +152,44 @@ class LabyrinthGatewayTest {
      * stepping back into a round-headed niche, salmon-red bands on lavender stone, vines over it, the small doorway at
      * its foot) and the dark cave past it has charred trees and orange spiky plants (9:09:38, t=32978).
      */
+    private static void assertFree(StoryStructureBuilder.TemplateGrid g, int x, int y, int z) {
+        String id = String.valueOf(g.idAt(x, y, z));
+        assertTrue(id.contains("air") || id.contains("light["), "something in the beam at " + x + "," + y + "," + z + ": " + id);
+    }
+
     @Test
     void theEmberGateIsAnArchedWallWithACharredCaveBehindIt() {
         var g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate_v2", 0);
         assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_TRIM).size() >= 60, "the arches' trim bands");
         assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_PANEL).size() >= 100, "the niche's stone panels");
         assertTrue(g.cellsOf("minecraft:vine").size() >= 3, "vines hang over the arches");
-        assertTrue(g.cellsOf("mcslime:ev_charwood_log").size() >= 6, "two charred trees in the cave");
+        // what SR2 has in there (user: 太平淡了 沒有裝飾建築也都太方正), and every thing of several cells whole
+        long trunks = g.cellsOf("mcslime:ember_dead_tree[").stream().filter(c -> g.idAt(c[0], c[1], c[2]).endsWith("part=0]")).count();
+        assertTrue(trunks >= 4, "dead trees in the tunnel, the hall and its bays: " + trunks);
+        assertEquals(27, g.cellsOf("mcslime:labyrinth_lilac_arch[").size(), "three round arches of 9 stones in the tunnel");
+        assertTrue(g.cellsOf("mcslime:labyrinth_wine_ring[").size() >= 55, "the wall's round rims");
+        assertTrue(g.cellsOf("mcslime:ember_red_vine[").size() >= 60, "thick red vines from the hall's roof");
+        assertTrue(g.cellsOf("mcslime:labyrinth_floating_stone[").size() >= 8, "stones afloat in the hall");
+        assertTrue(g.cellsOf("mcslime:ember_stalactite").size() >= 8, "stalactites");
+        assertTrue(g.cellsOf("mcslime:labyrinth_copper_pendant").size() >= 10, "copper pendants before the beam door and the portal");
+        assertTrue(g.cellsOf("mcslime:labyrinth_pot_").size() >= 8, "clay pots");
+        assertTrue(g.cellsOf("mcslime:labyrinth_violet_boulder").size() >= 60, "fallen stones");
+        for (int[] c : g.cellsOf("mcslime:labyrinth_copper_")) {
+            String over = g.idAt(c[0], c[1] + 1, c[2]);
+            assertTrue(over != null && !over.contains("air") && !over.contains("light"), "copper that hangs on nothing at " + c[0] + "," + c[1] + "," + c[2]);
+        }
+        // ivy holds on to a block beside it or to ivy of the same side above it
+        for (int[] c : g.cellsOf("mcslime:labyrinth_crimson_ivy[")) {
+            String id = g.idAt(c[0], c[1], c[2]), over = String.valueOf(g.idAt(c[0], c[1] + 1, c[2]));
+            int[] d = id.contains("east=true") ? new int[]{1, 0} : id.contains("west=true") ? new int[]{-1, 0} : id.contains("south=true") ? new int[]{0, 1} : new int[]{0, -1};
+            String side = d[0] > 0 ? "east=true" : d[0] < 0 ? "west=true" : d[1] > 0 ? "south=true" : "north=true", at = String.valueOf(g.idAt(c[0] + d[0], c[1], c[2] + d[1]));
+            assertTrue(over.contains("crimson_ivy") && over.contains(side) || at.endsWith("_shrub") || at.endsWith("_brick") || at.contains("rock"), "ivy on nothing at " + c[0] + "," + c[1] + "," + c[2] + " " + at);
+        }
+        // the puzzle's beams run free: from the lamp across the room, then along it to the receiver
+        for (int h = 0; h < 2; h++) {
+            for (int w = -6; w <= 8; w++) assertFree(g, EmberGate.CX - w, EmberGate.FLOOR + 1 + h, EmberGate.FACE + 30);
+            for (int u = 31; u < 48; u++) assertFree(g, EmberGate.CX + 7, EmberGate.FLOOR + 1 + h, EmberGate.FACE + u);
+        }
         assertTrue(g.cellsOf("mcslime:ember_spike_flower").size() >= 4, "orange spike flowers at the cave's walls");
         assertEquals(0, g.cellsOf("minecraft:polished_blackstone_bricks").size(), "the old dark rings round the doorway are gone");
     }
