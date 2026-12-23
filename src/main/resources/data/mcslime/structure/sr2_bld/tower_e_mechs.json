@@ -1,0 +1,114 @@
+{
+ "building": "tower_e",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHub_Tower_E",
+ "origin_mod_y100": [
+  -95,
+  20,
+  62
+ ],
+ "size": [
+  56,
+  162,
+  59
+ ],
+ "build_opts": "--scale=1.0 --name=tower_e --decor '--with=RotatingPlortStatue|ruinPlanter|labyLampWall|rockFields0[5-9]' '--without=PlortSwitch|ruinSlimeStatue|labyrinthPillar0[12]|nodeSlime|Pond|GigiProjector' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|ring' --paths --plain-tops --one-piece --vines --ivy=mcslime:starlight_blue_leaves=objFieldsVines02_Blue --ivy=mcslime:crimson_spruce_leaves=objFieldsVines03_Red --flora=minecraft:decorated_pot=mesh_labyPottery0 --flora=minecraft:lantern=labyLamp02 --flora=mcslime:ss_pink_tuft=objMagmaFlowers01 '--flora=mcslime:ember_teal_tuft=decoFieldsTallGrass|decoMagmaGrass' --flora=mcslime:ev_amber_tuft=objFieldsFlowers01 --pillar=tapered@-72,99,98 --pillar=tapered@-64,99,84 --pillar=tapered@-76,99,87 --pillar=ringed@-84,99,100,2 --pillar=ringed@-68,99,110,0 --pillar=ringed@-52,99,100,4 --pillar=ringed@-68,99,72,0 --pillar=ringed@-52,99,82,2 '--put=mcslime:ruin_slime_statue_laughing[rotation=15]{id:mcslime:ruin_slime_statue,Scale:5.1,Tilt:35}@-75,125,79' '--put=mcslime:ruin_slime_statue_startled[rotation=1]{id:mcslime:ruin_slime_statue,Scale:5.07,Tilt:52}@-62,125,79' '--put=mcslime:ruin_slime_statue_startled[rotation=7]{id:mcslime:ruin_slime_statue,Scale:5.07,Tilt:53}@-61,125,103' '--put=mcslime:ruin_slime_statue_laughing[rotation=9]{id:mcslime:ruin_slime_statue,Scale:5.1,Tilt:30}@-74,125,103' --put=mcslime:labyrinth_sky_smooth@-58,103,75 --put=minecraft:shroomlight@-58,104,75 --put=minecraft:shroomlight@-58,105,75 --put=mcslime:labyrinth_sky_smooth@-58,106,75 --put=mcslime:labyrinth_sky_smooth@-58,107,75 --put=minecraft:shroomlight@-58,108,75 --put=minecraft:shroomlight@-58,109,75 --put=mcslime:labyrinth_sky_smooth@-58,110,75 --put=mcslime:labyrinth_sky_smooth@-49,103,91 --put=minecraft:shroomlight@-49,104,91 --put=minecraft:shroomlight@-49,105,91 --put=mcslime:labyrinth_sky_smooth@-49,106,91 --put=mcslime:labyrinth_sky_smooth@-49,107,91 --put=minecraft:shroomlight@-49,108,91 --put=minecraft:shroomlight@-49,109,91 --put=mcslime:labyrinth_sky_smooth@-49,110,91 --put=mcslime:labyrinth_sky_smooth@-59,103,108 --put=minecraft:shroomlight@-59,104,108 --put=minecraft:shroomlight@-59,105,108 --put=mcslime:labyrinth_sky_smooth@-59,106,108 --put=mcslime:labyrinth_sky_smooth@-59,107,108 --put=minecraft:shroomlight@-59,108,108 --put=minecraft:shroomlight@-59,109,108 --put=mcslime:labyrinth_sky_smooth@-59,110,108 --put=mcslime:labyrinth_sky_smooth@-78,103,107 --put=minecraft:shroomlight@-78,104,107 --put=minecraft:shroomlight@-78,105,107 --put=mcslime:labyrinth_sky_smooth@-78,106,107 --put=mcslime:labyrinth_sky_smooth@-78,107,107 --put=minecraft:shroomlight@-78,108,107 --put=minecraft:shroomlight@-78,109,107 --put=mcslime:labyrinth_sky_smooth@-78,110,107 '--put=minecraft:iron_chain[axis=y]@-73,126,91' '--put=minecraft:iron_chain[axis=y]@-71,126,86' --put=mcslime:ss_pink_tuft@-82,99,85 --put=mcslime:ss_pink_tuft@-82,99,87 --put=mcslime:ss_pink_tuft@-82,99,95 --put=mcslime:ss_pink_tuft@-82,99,97 --put=mcslime:ss_pink_tuft@-81,99,84 --put=mcslime:ss_pink_tuft@-81,99,86 --put=mcslime:ss_pink_tuft@-81,99,88 --put=mcslime:ss_pink_tuft@-81,99,94 --put=mcslime:ss_pink_tuft@-81,99,96 --put=mcslime:ss_pink_tuft@-81,99,98 --put=mcslime:ss_pink_tuft@-80,99,83 --put=mcslime:ss_pink_tuft@-80,99,85 --put=mcslime:ss_pink_tuft@-80,99,87 --put=mcslime:ss_pink_tuft@-80,99,95 --put=mcslime:ss_pink_tuft@-80,99,97 --put=mcslime:ss_pink_tuft@-80,99,99 --put=mcslime:ss_pink_tuft@-79,99,84 --put=mcslime:ss_pink_tuft@-79,99,86 --put=mcslime:ss_pink_tuft@-79,99,88 --put=mcslime:ss_pink_tuft@-79,99,94 --put=mcslime:ss_pink_tuft@-79,99,96 --put=mcslime:ss_pink_tuft@-79,99,98 --put=mcslime:ss_pink_tuft@-78,99,85 --put=mcslime:ss_pink_tuft@-78,99,95 --put=mcslime:ss_pink_tuft@-78,99,97 --put=mcslime:ss_pink_tuft@-77,99,84 --put=mcslime:ss_pink_tuft@-77,99,96 --put=mcslime:ss_pink_tuft@-71,99,106 --put=mcslime:ss_pink_tuft@-70,99,87 --put=mcslime:ss_pink_tuft@-70,99,95 --put=mcslime:ss_pink_tuft@-70,99,105 --put=mcslime:ss_pink_tuft@-70,99,107 --put=mcslime:ss_pink_tuft@-69,99,86 --put=mcslime:ss_pink_tuft@-69,99,96 --put=mcslime:ss_pink_tuft@-69,99,104 --put=mcslime:ss_pink_tuft@-69,99,106 --put=mcslime:ss_pink_tuft@-68,99,87 --put=mcslime:ss_pink_tuft@-68,99,95 --put=mcslime:ss_pink_tuft@-68,99,105 --put=mcslime:ss_pink_tuft@-67,99,86 --put=mcslime:ss_pink_tuft@-67,99,96 --put=mcslime:ss_pink_tuft@-67,99,104 --put=mcslime:ss_pink_tuft@-67,99,106 --put=mcslime:ss_pink_tuft@-66,99,87 --put=mcslime:ss_pink_tuft@-66,99,95 --put=mcslime:ss_pink_tuft@-66,99,105 --put=mcslime:ss_pink_tuft@-66,99,107 --put=mcslime:ss_pink_tuft@-65,99,106 --put=mcslime:ss_pink_tuft@-59,99,96 --put=mcslime:ss_pink_tuft@-59,99,98 --put=mcslime:ss_pink_tuft@-58,99,95 --put=mcslime:ss_pink_tuft@-58,99,97 --put=mcslime:ss_pink_tuft@-57,99,94 --put=mcslime:ss_pink_tuft@-57,99,96 --put=mcslime:ss_pink_tuft@-57,99,98 --put=mcslime:ss_pink_tuft@-56,99,95 --put=mcslime:ss_pink_tuft@-56,99,97 --put=mcslime:ss_pink_tuft@-56,99,99 --put=mcslime:ss_pink_tuft@-55,99,96 --put=mcslime:ss_pink_tuft@-55,99,98 --put=mcslime:ss_pink_tuft@-54,99,97 --put=minecraft:barrier@-60,127,102 --put=minecraft:barrier@-61,126,102 --put=minecraft:barrier@-61,126,103 --put=minecraft:barrier@-61,126,79 --put=minecraft:barrier@-61,127,102 --put=minecraft:barrier@-61,127,103 --put=minecraft:barrier@-61,127,79 --put=minecraft:barrier@-61,127,80 --put=minecraft:barrier@-61,128,103 --put=minecraft:barrier@-62,126,103 --put=minecraft:barrier@-62,126,79 --put=minecraft:barrier@-62,126,80 --put=minecraft:barrier@-62,127,102 --put=minecraft:barrier@-62,127,103 --put=minecraft:barrier@-62,127,79 --put=minecraft:barrier@-62,127,80 --put=minecraft:barrier@-62,128,79 --put=minecraft:barrier@-63,126,79 --put=minecraft:barrier@-63,127,78 --put=minecraft:barrier@-63,127,79 --put=minecraft:barrier@-63,127,80 --put=minecraft:barrier@-73,126,103 --put=minecraft:barrier@-73,127,102 --put=minecraft:barrier@-73,127,103 --put=minecraft:barrier@-73,127,104 --put=minecraft:barrier@-73,128,103 --put=minecraft:barrier@-74,126,102 --put=minecraft:barrier@-74,126,103 --put=minecraft:barrier@-74,126,79 --put=minecraft:barrier@-74,127,102 --put=minecraft:barrier@-74,127,103 --put=minecraft:barrier@-74,127,79 --put=minecraft:barrier@-74,127,80 --put=minecraft:barrier@-74,128,102 --put=minecraft:barrier@-74,128,103 --put=minecraft:barrier@-74,128,79 --put=minecraft:barrier@-75,126,103 --put=minecraft:barrier@-75,126,79 --put=minecraft:barrier@-75,126,80 --put=minecraft:barrier@-75,127,102 --put=minecraft:barrier@-75,127,103 --put=minecraft:barrier@-75,127,79 --put=minecraft:barrier@-75,127,80 --put=minecraft:barrier@-75,128,103 --put=minecraft:barrier@-75,128,79 --put=minecraft:barrier@-75,128,80 --put=minecraft:barrier@-76,127,80",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。與塔 A、B、C、prisma_garden、strand_exit_courtyard 都 0 重疊、0 水、單一連通體。",
+ "mechs": [
+  {
+   "kind": "statue_switch（PlortSwitch_twin / Statue）",
+   "sr2_node": "RotatingPlortStatue/PlortSwitch_twin",
+   "struct": [
+    40,
+    105,
+    29
+   ],
+   "mod": [
+    -55,
+    125,
+    91
+   ],
+   "block": "mcslime:plort_statue（SR2 外框 [-55.7,124.8,88.4]..[-49.4,130.8,94.7]，後半嵌在環牆裡，身體前傾往塔心看）",
+   "sr2": [
+    1326.7,
+    99.2,
+    -1130.6
+   ],
+   "facing": "west（眼睛 x=-55.2..-54.5、寶石口 x=-54.9，都在塔心那側；只照模型和參考截圖判斷）",
+   "block_nbt": "RequiredSpecies=twin、Scale=6.0、Shift=-0.3、Tilt=39（SR2 雕像約 6×6×6，低頭 39°）",
+   "links_to": "不確定（節點名 RotatingPlortStatue，SR2 可能會轉動；塔 D 寶石門的三雕像之一）",
+   "place_note": "放在 x=-54 時大半縮在牆裡，實拍看起來只有約 2 格寬；往塔心移到 x=-55。方塊跟牆隔 1 格，是懸空的，身體會蓋住空隙。"
+  },
+  {
+   "kind": "labyrinth_geyser（迷宮噴泉 5×5，把人往上推）",
+   "sr2_node": "Solid Filler/labyGeyser",
+   "struct": [
+    27,
+    79,
+    29
+   ],
+   "mod": [
+    -68,
+    99,
+    91
+   ],
+   "sr2_centre_mod": [
+    -67.5,
+    99.1,
+    91.4
+   ],
+   "block": "mcslime:labyrinth_geyser[cell=12,patina=false]",
+   "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
+   "height_note": "放在地面上，格柵頂面比地面高 0.94 格，走得上去；起跳高度和 gordo_geyser 一樣。",
+   "fall_note": "落在噴泉上不扣血（使用者 2026-12-22）；落在旁邊照原本扣血。",
+   "measured": "遊戲內實測（生存、無噴射背包，2026-12-22，迷宮噴泉）：升 21.71 格，上方沒有擋到，直直落回噴口不扣血（20/20）。往東、北、西疾跑都踩上圓筒頂（腳底 y=113），各扣 5 點血。走路踏上格柵沒有卡住。"
+  },
+  {
+   "kind": "doorway（塔 E 入口門洞，labyBuildingCylinder_HalfDoor_26；沒有門片）",
+   "sr2_node": "Main Nav/building/labyBuildingCylinder_HalfDoor_26",
+   "struct": [
+    8,
+    79,
+    15
+   ],
+   "mod": [
+    -87,
+    99,
+    77
+   ],
+   "facing": "西偏北約 34°（PortalCard 法線 (-0.83,0,-0.56)）",
+   "note": "牆和藤蔓已在 nbt 裡。遊戲內實測可以從門口走到中央噴泉。"
+  },
+  {
+   "kind": "gigi_projector（nodeProjector，Gigi 投影）",
+   "sr2_node": "Constructs/nodeProjector (1)",
+   "struct": [
+    40,
+    79,
+    37
+   ],
+   "mod": [
+    -55,
+    99,
+    99
+   ],
+   "sr2_centre_mod": [
+    -54.1,
+    98.7,
+    99.5
+   ],
+   "facing": "不確定（節點 +z = (0.87,0,0.5)）",
+   "links_to": "不確定；沒有放進預覽"
+  }
+ ],
+ "stand_ins": {
+  "紅藤、藍藤": "crimson_spruce_leaves、starlight_blue_leaves",
+  "壁燈 labyLampWall01 ×4": "shroomlight 上下兩段＋淺石",
+  "粉紅花": "ss_pink_tuft（成片的位置照實機截圖的感覺排，不是 SR2 座標）",
+  "天花板銅吊飾": "iron_chain"
+ },
+ "not_built": "寶箱 nodeCrate 10 個、史萊姆生成點 nodeSlimeTrigger 4 個沒有放。",
+ "decor": {
+  "圓石柱": "labyrinth_pillar_tapered ×3（撐著一圈石環樑）、labyrinth_pillar_ringed ×5（貼牆，中段有石環）",
+  "石雕史萊姆": "ruin_slime_statue_laughing ×2、ruin_slime_statue_startled ×2，寬 5.1／5.07，低頭 30–53 度；往塔心移約 1.3 格（方塊牆比 SR2 往內厚約一格）；肚子裡放 barrier 當碰撞"
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mcslime:block/sr2_soft_rock",
+    "top": "mcslime:block/sr2_soft_rock",
+    "side": "mcslime:block/sr2_soft_rock"
+  }
+}

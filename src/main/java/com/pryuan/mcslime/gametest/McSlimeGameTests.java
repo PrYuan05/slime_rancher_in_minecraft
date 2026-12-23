@@ -3,6 +3,7 @@ package com.pryuan.mcslime.gametest;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
 import com.pryuan.mcslime.block.HangingFruitBlock;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.RefineryBlockEntity;
 import com.pryuan.mcslime.economy.EmeraldPouchModel;
 import com.pryuan.mcslime.economy.PlortMarketSavedData;
@@ -1250,6 +1251,11 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Radiant beams 45 degrees across (2026-12-20): past a wall on one side, stopped between walls on both
         register(event, env, emptyStructure, "radiant_beam_diagonal", FN_RADIANT_BEAM_DIAGONAL.key());
+        // written 2026-12-19 but never registered, so it had never run
+        register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
+        register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
+        event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         // Blocks of several cells placed by hand: whole, sized and turned like the map's (user 2026-12-22)
         register(event, env, emptyStructure, "hand_placed_pipes", FN_HAND_PLACED_PIPES.key());
         register(event, env, emptyStructure, "hand_placed_pipes_blocked", FN_HAND_PLACED_PIPES_BLOCKED.key());
@@ -1261,10 +1267,29 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hand_placed_bounce_bloom", FN_HAND_PLACED_BOUNCE_BLOOM.key());
         register(event, env, emptyStructure, "hand_placed_water_disc", FN_HAND_PLACED_WATER_DISC.key());
         register(event, env, emptyStructure, "hand_placed_creative_tab", FN_HAND_PLACED_CREATIVE_TAB.key());
+        register(event, env, emptyStructure, "hand_placed_pipe_kit", FN_HAND_PLACED_PIPE_KIT.key());
+        register(event, env, emptyStructure, "hand_placed_pipe_kit_joins", FN_HAND_PLACED_PIPE_KIT_JOINS.key());
+        register(event, env, emptyStructure, "hand_placed_pots", FN_HAND_PLACED_POTS.key());
+        register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
+        event.registerTest(McSlimeMod.id("labyrinth_geyser_first_landing"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_FIRST_LANDING.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        register(event, env, emptyStructure, "copper_gate_by_hand", FN_COPPER_GATE_BY_HAND.key());
+        register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
+        // The sky buildings' lamps and the stones that go from square to round (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
+        register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
+        register(event, env, emptyStructure, "sky_round_corners", FN_SKY_ROUND_CORNERS.key());
+        // The sky buildings' ivy, plants, boulders, worn edges and copper pendants (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "sky_decor_ivy", FN_SKY_DECOR_IVY.key());
+        register(event, env, emptyStructure, "sky_decor_plants", FN_SKY_DECOR_PLANTS.key());
+        register(event, env, emptyStructure, "sky_decor_boulders", FN_SKY_DECOR_BOULDERS.key());
+        register(event, env, emptyStructure, "sky_decor_edges_and_pendants", FN_SKY_DECOR_EDGES_AND_PENDANTS.key());
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
+        register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
+        register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
         register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
         register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
@@ -2770,7 +2795,10 @@ public final class McSlimeGameTests {
         int seen = 0;
         for (int[] q : probes) {
             var m = smp.at(q[0], q[1], q[2]);
-            if (m == null || !(m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.PALE || m.name().startsWith("PSTAIR_T"))) continue;
+            if (m == null || !(m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.PALE || m.name().startsWith("PSTAIR_T")
+                    // 2026-12-21: SR2's walls round the plaza are the cream smooth stone, its courses and big blocks now
+                    || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SKY_SMOOTH || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.ASHLAR
+                    || m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SKY_COURSING)) continue;
             seen++;
             var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, q[0], q[1], q[2]);
             var id = st == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
@@ -2779,7 +2807,7 @@ public final class McSlimeGameTests {
                 return;
             }
         }
-        if (lay.skyDebris().size() < 2 || seen < 100) {
+        if (seen < 100) {   // the drifting stones retired 2026-12-21 (SR2's Hub drifts its own); any left still take the tones
             helper.fail("the Sky has " + lay.skyDebris().size() + " drifting stones and " + seen + " balustrade blocks");
             return;
         }
@@ -3515,6 +3543,169 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    /** Sky buildings 2026-12-22. */
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_PILLAR_AND_RUIN_STATUE =
+            TEST_FUNCTIONS.register("round_pillar_and_ruin_statue", () -> McSlimeGameTests::testRoundPillarAndRuinStatue);
+
+    /**
+     * A round stone pillar goes up whole and comes down whole whichever cell goes, and turning a cell four times brings it
+     * back. A carved stone slime (user 2026-12-22: 「不用丟plort的statue」) keeps its size and tilt and leaves a plort alone.
+     */
+    private static void testRoundPillarAndRuinStatue(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(2, 1, 2));
+        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED)) {
+            var pillar = holder.get();
+            net.minecraft.world.level.block.state.BlockState foot = pillar.defaultBlockState();
+            level.setBlock(base, foot, 3);
+            pillar.setPlacedBy(level, base, foot, null, ItemStack.EMPTY);
+            int cells = pillar.height() * 9, n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, pillar.height() - 1, 1))) if (level.getBlockState(q).is(pillar)) n++;
+            if (n != cells) { helper.fail(holder.getId() + ": " + n + " of " + cells + " cells placed"); return; }
+            BlockPos corner = base.offset(1, 5, -1);
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(corner), r = s;
+            for (int i = 0; i < 4; i++) r = r.rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+            if (r != s || !pillar.basePos(corner, s).equals(base)) { helper.fail(holder.getId() + ": a cell lost its place: " + s + " / " + r); return; }
+            level.removeBlock(corner, false);
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, pillar.height() - 1, 1)))
+                if (level.getBlockState(q).is(pillar)) { helper.fail(holder.getId() + ": a piece was left at " + q.toShortString()); return; }
+        }
+        BlockPos rel = new BlockPos(2, 1, 2);
+        helper.setBlock(rel, McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get());
+        var be = (com.pryuan.mcslime.block.RuinSlimeStatueBlockEntity) level.getBlockEntity(base);
+        be.setScale(5.1F);
+        be.setTilt(35.0F);
+        var tag = be.saveWithoutMetadata(level.registryAccess());
+        if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F) { helper.fail("size and tilt not saved: " + tag); return; }
+        // set by the face clicked: a floor, a ceiling, each wall (looking out of it)
+        var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestStatue"));
+        for (var side : net.minecraft.core.Direction.values()) {
+            var at = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(base), side, base, false);
+            var set = McSlimeBlocks.RUIN_SLIME_STATUE_SMILING.get().getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(setter,
+                    net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(McSlimeBlocks.RUIN_SLIME_STATUE_SMILING.get()), at));
+            var pose = set == null ? null : set.getValue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.POSE);
+            var want = side == net.minecraft.core.Direction.UP ? com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.FLOOR
+                    : side == net.minecraft.core.Direction.DOWN ? com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.CEILING : com.pryuan.mcslime.block.RuinSlimeStatueBlock.Pose.WALL;
+            if (pose != want || side.getAxis().isHorizontal() && set.getValue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.ROTATION) * 22.5F != side.toYRot()) {
+                helper.fail("a statue set on the " + side + " face: " + set);
+                return;
+            }
+        }
+        var plort = new net.minecraft.world.entity.item.ItemEntity(level, base.getX() + 0.5, base.getY() + 1.1, base.getZ() + 0.5, new ItemStack(McSlimeItems.ROCK_PLORT.get()));
+        plort.setDeltaMovement(0, 0, 0);
+        level.addFreshEntity(plort);
+        helper.runAfterDelay(30, () -> {
+            if (!plort.isAlive() || plort.getItem().getCount() != 1) helper.fail("the decor statue took a plort");
+            else if (!helper.getBlockState(rel).is(McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get())) helper.fail("the decor statue changed");
+            else helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEYSERS_DO_NOT_HURT =
+            TEST_FUNCTIONS.register("geysers_do_not_hurt", () -> McSlimeGameTests::testGeysersDoNotHurt);
+
+    /**
+     * User 2026-12-22: falling back on a geyser's vent does not hurt, on the Gordo geyser and on the labyrinth's own;
+     * landing beside one still does, and the vent throws one up again. The labyrinth geyser goes up and comes down whole,
+     * is not set where a cell is taken, and throws up from anywhere on its grate but not from its collar.
+     */
+    private static void testGeysersDoNotHurt(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 2));
+        // the Gordo vent is 6 blocks off: where that is another chunk, its cow only falls if the chunk runs entities too
+        var forced = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
+            for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
+        for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+        BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
+        var geyser = McSlimeBlocks.LABYRINTH_GEYSER.get();
+        var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGeyser"));
+        var ctx = new net.minecraft.world.item.context.BlockPlaceContext(setter, net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(geyser),
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(mid), net.minecraft.core.Direction.UP, floor, false));
+        level.setBlock(mid.offset(2, 0, -2), Blocks.STONE.defaultBlockState(), 3);
+        if (geyser.getStateForPlacement(ctx) != null) { helper.fail("set where a corner cell is taken"); return; }
+        level.setBlock(mid.offset(2, 0, -2), Blocks.AIR.defaultBlockState(), 3);
+        var state = geyser.getStateForPlacement(ctx);
+        if (state == null) { helper.fail("not set on an open floor"); return; }
+        for (int round = 0; round < 2; round++) {
+            level.setBlock(mid, state, 3);
+            geyser.setPlacedBy(level, mid, state, null, ItemStack.EMPTY);
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, 0, -2), mid.offset(2, 0, 2))) if (level.getBlockState(q).is(geyser)) n++;
+            if (n != 25) { helper.fail("the geyser has " + n + " of 25 cells"); return; }
+            if (level.getBlockEntity(mid) == null || level.getBlockEntity(mid.east()) != null) { helper.fail("only the middle cell carries the jet"); return; }
+            if (round == 1) break;
+            var corner = level.getBlockState(mid.offset(-2, 0, 1));
+            var turned = corner;
+            for (int i = 0; i < 4; i++) turned = turned.rotate(Rotation.CLOCKWISE_90);
+            if (turned != corner) { helper.fail("a cell turned four times is another cell"); return; }
+            level.removeBlock(mid.offset(-2, 0, 1), false);
+            for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, 0, -2), mid.offset(2, 0, 2)))
+                if (level.getBlockState(q).is(geyser)) { helper.fail("a piece was left at " + q.toShortString()); return; }
+        }
+        // the jet: one burst a period with nobody there, and up for as long as a player stands by
+        long burst = java.util.stream.LongStream.range(0, LabyrinthGeyserBlockEntity.PERIOD).filter(k -> LabyrinthGeyserBlockEntity.burst(k, mid)).count();
+        if (burst != LabyrinthGeyserBlockEntity.BURST) { helper.fail("spouts " + burst + " ticks a period"); return; }
+        var visitor = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        double[][] stands = {{4.5, 0}, {0.5, 0}, {7.5, 0}, {0.5, 20}};      // beside it, on the grate, too far along, far above
+        for (int i = 0; i < stands.length; i++) {
+            visitor.setPos(mid.getX() + 0.5 + stands[i][0], mid.getY() + stands[i][1], mid.getZ() + 0.5);
+            if (LabyrinthGeyserBlockEntity.near(visitor, mid) != (i < 2)) { helper.fail("a player at " + stands[i][0] + ", " + stands[i][1] + " is near: " + (i >= 2)); return; }
+        }
+        level.setBlock(gordo, McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
+        // from the top of a launch (22 blocks): on the grate's middle and near its edge, on the collar, on the Gordo vent, beside it
+        String[] names = {"grate", "grate edge", "collar", "gordo vent", "floor"};
+        double[][] at = {{0.5, 0.5}, {0.5, -0.6}, {-1.4, 0.5}, {6.5, 0.5}, {8.5, 2.5}};
+        var cows = new java.util.ArrayList<net.minecraft.world.entity.animal.cow.Cow>();
+        for (double[] p : at) {
+            var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            cow.goalSelector.removeAllGoals(g -> true);
+            cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(40);
+            cow.setHealth(40);
+            cow.setPos(mid.getX() + p[0], mid.getY() + 23, mid.getZ() + p[1]);
+            level.addFreshEntity(cow);
+            cows.add(cow);
+        }
+        double[] low = {99, 99, 99, 99, 99}, bounced = new double[5];
+        // later, while the jet rests: one that is set down on the grate and stands still is thrown up all the same
+        var still = new java.util.concurrent.atomic.AtomicReference<net.minecraft.world.entity.animal.cow.Cow>();
+        double[] stillTop = {0};
+        helper.onEachTick(() -> {
+            if (still.get() != null) stillTop[0] = Math.max(stillTop[0], still.get().getY() - mid.getY());
+            else if (helper.getTick() > 125 && !LabyrinthGeyserBlockEntity.spouting(level, mid) && !LabyrinthGeyserBlockEntity.burst(level.getGameTime() + 10, mid)) {
+                var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                cow.goalSelector.removeAllGoals(g -> true);
+                cow.setPos(mid.getX() + 0.5, mid.getY() + com.pryuan.mcslime.block.LabyrinthGeyserBlock.TOP, mid.getZ() + 0.5);
+                level.addFreshEntity(cow);
+                still.set(cow);
+            }
+            for (int i = 0; i < 5; i++) {
+                double y = cows.get(i).getY() - mid.getY();
+                low[i] = Math.min(low[i], y);
+                if (low[i] < 2) bounced[i] = Math.max(bounced[i], y);
+            }
+        });
+        helper.runAfterDelay(120, () -> {
+            for (int i = 0; i < 5; i++) {
+                if (low[i] >= 2) { helper.fail(names[i] + ": the cow never came down, lowest " + low[i] + ", chunk runs entities: " + level.isPositionEntityTicking(cows.get(i).blockPosition())); return; }
+                float lost = 40 - cows.get(i).getHealth();
+                boolean up = bounced[i] > 15;
+                if (i < 4 ? lost != 0 : lost < 15) { helper.fail(names[i] + ": lost " + lost); return; }
+                if (up != (i < 2 || i == 3)) { helper.fail(names[i] + ": thrown to " + bounced[i]); return; }
+            }
+            cows.forEach(net.minecraft.world.entity.Entity::discard);
+        });
+        helper.runAfterDelay(280, () -> {
+            for (var cp : forced) level.setChunkForced(cp.x(), cp.z(), false);
+            if (still.get() == null) { helper.fail("the jet never rested"); return; }
+            still.get().discard();
+            if (stillTop[0] <= 15) { helper.fail("standing still while the jet rests: thrown to " + stillTop[0]); return; }
+            helper.succeed();
+        });
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_TILT =
             TEST_FUNCTIONS.register("plort_statue_tilt", () -> McSlimeGameTests::testPlortStatueTilt);
 
@@ -3660,14 +3851,62 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_CREATIVE_TAB =
             TEST_FUNCTIONS.register("hand_placed_creative_tab", () -> HandPlacementGameTests::creativeTab);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPE_KIT =
+            TEST_FUNCTIONS.register("hand_placed_pipe_kit", () -> PipeKitGameTests::whole);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_PIPE_KIT_JOINS =
+            TEST_FUNCTIONS.register("hand_placed_pipe_kit_joins", () -> PipeKitGameTests::joins);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_HAND_PLACED_POTS =
+            TEST_FUNCTIONS.register("hand_placed_pots", () -> PipeKitGameTests::pots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SMALL_LABYRINTH_GEYSER =
+            TEST_FUNCTIONS.register("small_labyrinth_geyser", () -> PipeKitGameTests::smallGeyser);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_FIRST_LANDING =
+            TEST_FUNCTIONS.register("labyrinth_geyser_first_landing", () -> PipeKitGameTests::firstLanding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_BY_HAND =
+            TEST_FUNCTIONS.register("copper_gate_by_hand", () -> CopperGateGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_OPENS =
+            TEST_FUNCTIONS.register("copper_gate_opens", () -> CopperGateGameTests::opens);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WHEEL_DOOR_SOUND =
             TEST_FUNCTIONS.register("wheel_door_sound", () -> MechanismSoundGameTests::wheelDoor);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
             TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_LAMPS_BY_HAND =
+            TEST_FUNCTIONS.register("sky_lamps_by_hand", () -> SkyLampGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_LAMPS_TURNED =
+            TEST_FUNCTIONS.register("sky_lamps_turned", () -> SkyLampGameTests::turned);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_ROUND_CORNERS =
+            TEST_FUNCTIONS.register("sky_round_corners", () -> SkyLampGameTests::roundCorners);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_IVY =
+            TEST_FUNCTIONS.register("sky_decor_ivy", () -> SkyDecorGameTests::ivy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_PLANTS =
+            TEST_FUNCTIONS.register("sky_decor_plants", () -> SkyDecorGameTests::plants);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_BOULDERS =
+            TEST_FUNCTIONS.register("sky_decor_boulders", () -> SkyDecorGameTests::boulders);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_DECOR_EDGES_AND_PENDANTS =
+            TEST_FUNCTIONS.register("sky_decor_edges_and_pendants", () -> SkyDecorGameTests::edgesAndPendants);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
             TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_BY_HAND =
+            TEST_FUNCTIONS.register("floor_button_by_hand", () -> FloorButtonGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
+            TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
             TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);

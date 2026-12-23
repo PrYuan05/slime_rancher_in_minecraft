@@ -273,6 +273,14 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER_LIGHT = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember_light",
             p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** SR2 soft rock's stairs and slab (2026-12-21: the Sky's slope edges; stand-in texture, the soft rock's own). */
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> SR2_SOFT_ROCK_STAIRS =
+            BLOCKS.registerBlock("sr2_soft_rock_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    SR2_SOFT_ROCK.get().defaultBlockState(),
+                    p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> SR2_SOFT_ROCK_SLAB =
+            BLOCKS.registerBlock("sr2_soft_rock_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final DeferredBlock<Block> SR2_SANDSTONE = BLOCKS.registerSimpleBlock("sr2_sandstone",
             p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SAND = BLOCKS.registerSimpleBlock("sr2_sand",
@@ -1099,14 +1107,186 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeLargeBlock(p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion()));
 
+    // --- sky buildings 2026-12-22: the labyrinth's round stone pillars (SR2 labyrinthPillar02 / labyrinthPillar01C), 3 x 3 blocks across
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_TAPERED = BLOCKS.registerBlock("labyrinth_pillar_tapered",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.Tapered(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_RINGED = BLOCKS.registerBlock("labyrinth_pillar_ringed",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.Ringed(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
+    // the carved stone slimes that take no plort (SR2 ruinSlimeStatue01..06), decor only
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_LAUGHING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.LAUGHING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SMILING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SMILING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SLEEPING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SLEEPING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_STARTLED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.STARTLED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SHATTERED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SHATTERED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_CRACKED = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.CRACKED);
+
+    private static DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face face) {
+        return BLOCKS.registerBlock(face.id(), p -> new com.pryuan.mcslime.block.RuinSlimeStatueBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE)
+                .strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion(), face));
+    }
+
+    /** The labyrinth's own geyser (SR2 mesh_labyGeyser01), 5 x 5 blocks: a stone collar round a wave-patterned metal grate. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserBlock> LABYRINTH_GEYSER =
+            BLOCKS.registerBlock("labyrinth_geyser", com.pryuan.mcslime.block.LabyrinthGeyserBlock::new);
+
+    /** The round arches of the two sky bridges, one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBridgeArchBlock> LABYRINTH_BRIDGE_ARCH = BLOCKS.registerBlock("labyrinth_bridge_arch",
+            p -> new com.pryuan.mcslime.block.LabyrinthBridgeArchBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion().noLootTable()));
+
     /** The solid, unseen cells round the centre of a round water gate placed by hand. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterDiscPartBlock> LABYRINTH_WATER_DISC_PART = BLOCKS.registerBlock("labyrinth_water_disc_part",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterDiscPartBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    // --- sky buildings 2026-12-23: the bends and fittings of the 3-wide round pipe, small clay pots and the planter that joins up
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_med_elbow",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Elbow(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_S_LONG = BLOCKS.registerBlock("labyrinth_pipe_med_s_long",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.SLong(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_S_SHORT = BLOCKS.registerBlock("labyrinth_pipe_med_s_short",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.SShort(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ELBOW45 = BLOCKS.registerBlock("labyrinth_pipe_med_elbow45",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Elbow45(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_SLANT = BLOCKS.registerBlock("labyrinth_pipe_med_slant",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Slant(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_END_CAP = BLOCKS.registerBlock("labyrinth_pipe_med_end_cap",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.EndCap(pipeKit(p, MapColor.COLOR_ORANGE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_GRATE = BLOCKS.registerBlock("labyrinth_pipe_med_round_grate",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundGrate(pipeKit(p, MapColor.COLOR_ORANGE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_WALL_SEAT = BLOCKS.registerBlock("labyrinth_pipe_med_wall_seat",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.WallSeat(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_med_round_support",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundSupport(pipeKit(p, MapColor.COLOR_GRAY)));
+
+    private static net.minecraft.world.level.block.state.BlockBehaviour.Properties pipeKit(net.minecraft.world.level.block.state.BlockBehaviour.Properties p, MapColor color) {
+        return p.mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE);
+    }
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPotBlock> LABYRINTH_POT_LOW = BLOCKS.registerBlock("labyrinth_pot_low",
+            p -> new com.pryuan.mcslime.block.LabyrinthPotBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.DECORATED_POT).noOcclusion().noLootTable(), 12));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPotBlock> LABYRINTH_POT_ROUND = BLOCKS.registerBlock("labyrinth_pot_round",
+            p -> new com.pryuan.mcslime.block.LabyrinthPotBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.DECORATED_POT).noOcclusion().noLootTable(), 16));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPotBlock> LABYRINTH_POT_TALL = BLOCKS.registerBlock("labyrinth_pot_tall",
+            p -> new com.pryuan.mcslime.block.LabyrinthPotBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.DECORATED_POT).noOcclusion().noLootTable(), 20));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlanterBlock> LABYRINTH_PLANTER = BLOCKS.registerBlock("labyrinth_planter",
+            p -> new com.pryuan.mcslime.block.LabyrinthPlanterBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion().noLootTable()));
+
+    /** The labyrinth geyser at 3 cells wide, for the buildings at 70 % (user 2026-12-23). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock> LABYRINTH_GEYSER_SMALL =
+            BLOCKS.registerBlock("labyrinth_geyser_small", com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock::new);
+
+    /** The copper band at half height, for low rims (user 2026-12-23). */
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_COPPER_BAND_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)));
+
+    /** SR2's barred copper gate, 4 x 4: sinks into the floor when a switch near it is pressed (user 2026-12-23). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGateBlock> LABYRINTH_COPPER_GATE = BLOCKS.registerBlock("labyrinth_copper_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthCopperGateBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    // --- sky lamps 2026-12-23: SR2's lamps for the sky buildings (labyLamp02-04, labyLampWall01/03, labyLampHanging01/02), the chain they
+    // hang from, and stone pieces that go from square to round
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> skyLamp(String name, com.pryuan.mcslime.block.LabyrinthLampBlock.Kind kind) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthLampBlock(kind, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                .sound(SoundType.LANTERN).noOcclusion()));
+    }
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_ARCH_LAMP = skyLamp("labyrinth_arch_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.ARCH);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_NICHE_LAMP = skyLamp("labyrinth_niche_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.NICHE);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_WALL_LAMP = skyLamp("labyrinth_wall_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.WALL);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_STAFF_LAMP = skyLamp("labyrinth_staff_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.STAFFS);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_STAFF_LAMP_SINGLE = skyLamp("labyrinth_staff_lamp_single", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.STAFF);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_HANGING_LAMP = skyLamp("labyrinth_hanging_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.HANGING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_RING_LAMP = skyLamp("labyrinth_ring_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.RING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBlock> LABYRINTH_CEILING_LAMP = skyLamp("labyrinth_ceiling_lamp", com.pryuan.mcslime.block.LabyrinthLampBlock.Kind.CEILING);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampChainBlock> LABYRINTH_LAMP_CHAIN = BLOCKS.registerBlock("labyrinth_lamp_chain",
+            p -> new com.pryuan.mcslime.block.LabyrinthLampChainBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthArchCornerBlock> LABYRINTH_SKY_ARCH_CORNER = BLOCKS.registerBlock("labyrinth_sky_arch_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthArchCornerBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthArchPostBlock> LABYRINTH_SKY_ARCH_POST = BLOCKS.registerBlock("labyrinth_sky_arch_post",
+            p -> new com.pryuan.mcslime.block.LabyrinthArchPostBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner_slab",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_WIDE_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_wide_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 16, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_copper_band_wide_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_wide_round_corner_slab",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    // --- sky decorations 2026-12-23: SR2's ivy, plants, violet rocks, worn stone edges and copper pendants of the sky buildings
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> skyIvy(String name, MapColor colour) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthIvyBlock(p.mapColor(colour).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.VINE)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    }
+
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> skyPlant(String name, MapColor colour, double width, double height) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthPlantBlock(width, height, p.mapColor(colour).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.GRASS)
+                .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    }
+
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> skyPendant(String name) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthPendantBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
+    }
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_IVY = skyIvy("labyrinth_ivy", MapColor.COLOR_GREEN);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_CRIMSON_IVY = skyIvy("labyrinth_crimson_ivy", MapColor.COLOR_RED);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthIvyBlock> LABYRINTH_BLUE_IVY = skyIvy("labyrinth_blue_ivy", MapColor.COLOR_BLUE);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BROAD_GRASS = skyPlant("labyrinth_broad_grass", MapColor.PLANT, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_CRIMSON_BROAD_GRASS = skyPlant("labyrinth_crimson_broad_grass", MapColor.COLOR_RED, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_ROSETTE_FLOWER = skyPlant("labyrinth_rosette_flower", MapColor.COLOR_PINK, 14, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BUD_GRASS = skyPlant("labyrinth_bud_grass", MapColor.PLANT, 12, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_PLUME_GRASS = skyPlant("labyrinth_plume_grass", MapColor.COLOR_PURPLE, 14, 16);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_BELL_FLOWER = skyPlant("labyrinth_bell_flower", MapColor.COLOR_PINK, 10, 15);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_VIOLET_GRASS = skyPlant("labyrinth_violet_grass", MapColor.COLOR_PURPLE, 14, 10);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_AMBER_POPPY = skyPlant("labyrinth_amber_poppy", MapColor.COLOR_YELLOW, 12, 12);
+    public static final DeferredBlock<Block> LABYRINTH_VIOLET_ROCK = BLOCKS.registerBlock("labyrinth_violet_rock",
+            p -> new Block(p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_VIOLET_ROCK_STAIRS = BLOCKS.registerBlock("labyrinth_violet_rock_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_VIOLET_ROCK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_VIOLET_ROCK_SLAB = BLOCKS.registerBlock("labyrinth_violet_rock_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER = BLOCKS.registerBlock("labyrinth_violet_boulder",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.ROUND, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_TALL = BLOCKS.registerBlock("labyrinth_violet_boulder_tall",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.TALL, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_WIDE = BLOCKS.registerBlock("labyrinth_violet_boulder_wide",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.WIDE, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBoulderBlock> LABYRINTH_VIOLET_BOULDER_GROUP = BLOCKS.registerBlock("labyrinth_violet_boulder_group",
+            p -> new com.pryuan.mcslime.block.LabyrinthBoulderBlock(com.pryuan.mcslime.block.LabyrinthBoulderBlock.Kind.GROUP, p.mapColor(MapColor.TERRACOTTA_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPlantBlock> LABYRINTH_VIOLET_PEBBLES = BLOCKS.registerBlock("labyrinth_violet_pebbles",
+            p -> new com.pryuan.mcslime.block.LabyrinthPlantBlock(14, 4, p.mapColor(MapColor.TERRACOTTA_BLUE).noCollision().instabreak().replaceable().noOcclusion().sound(SoundType.STONE)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock> LABYRINTH_SKY_EDGE = BLOCKS.registerBlock("labyrinth_sky_edge",
+            p -> new com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampChainBlock> LABYRINTH_COPPER_CHAIN = BLOCKS.registerBlock("labyrinth_copper_chain",
+            p -> new com.pryuan.mcslime.block.LabyrinthLampChainBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.CHAIN).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_PLATE = skyPendant("labyrinth_copper_pendant_plate");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_KEYHOLE = skyPendant("labyrinth_copper_pendant_keyhole");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_RING = skyPendant("labyrinth_copper_pendant_ring");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_FLOWER = skyPendant("labyrinth_copper_pendant_flower");
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPendantBlock> LABYRINTH_COPPER_PENDANT_LOOP = skyPendant("labyrinth_copper_pendant_loop");
+
     /** An unseen spot one of the Labyrinth's running sounds comes from, where no block of its own stands for the thing (no item: builders place it). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSoundBlock> LABYRINTH_SOUND = BLOCKS.registerBlock("labyrinth_sound",
             p -> new com.pryuan.mcslime.block.LabyrinthSoundBlock(p.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** SR2's round floor button, 4 x 4 and 2 high: opens the copper gates near it (user 2026-12-23: 「塔Ａ下面用的應該是圓按鈕」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthFloorButtonBlock> LABYRINTH_FLOOR_BUTTON = BLOCKS.registerBlock("labyrinth_floor_button",
+            p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     private McSlimeBlocks() {}

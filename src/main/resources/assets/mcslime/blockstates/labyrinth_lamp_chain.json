@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "piece=rod": {"model": "mcslime:block/labyrinth_lamp_chain"},
+  "piece=joint": {"model": "mcslime:block/labyrinth_lamp_chain_joint"},
+  "piece=cap": {"model": "mcslime:block/labyrinth_lamp_chain_cap"}
+ }
+}

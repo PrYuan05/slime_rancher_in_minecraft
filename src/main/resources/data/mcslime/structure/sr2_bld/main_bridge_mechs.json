@@ -1,0 +1,160 @@
+{
+ "building": "main_bridge",
+ "sr2_cell": "cellHub_MainBridge（zoneLabyrinthHub_C）",
+ "origin_mod_y100": [
+  73,
+  59,
+  17
+ ],
+ "size": [
+  36,
+  95,
+  87
+ ],
+ "build_opts": "--scale=1.0 --name=main_bridge --decor  '--with=BlockPile|ruinRail|RotatingSlime|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green|PlortSwitch'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs|ring' --paths --one-piece --vines  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --minus=tower_a",
+ "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub_C cellHub_MainBridge main_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（281 格）"],
+ "note": "塔 A 北側平台到塔 D 寶石門的上層橋，橋面頂 y=114（腳底 115），中間圓台立著 Sloomber 雕像的高柱。北端接塔 D 寶石門前平台（SR2 地面 y≈115）。和塔 A 重疊的 532 格留給塔 A。",
+ "mechs": [
+  {
+   "kind": "statue_switch（PlortSwitch_sloomber，RotatingSlime 會旋轉）",
+   "sr2_node": "RotatingSlime / PlortSwitch_sloomber",
+   "mod": [
+    90,
+    152,
+    59
+   ],
+   "block": "mcslime:plort_statue",
+   "facing": "東（場景檔的初始方向；SR2 裡會旋轉，我們的雕像不會轉）",
+   "links_to": "和 Shadow、Twin 一起開塔 D 的寶石門，見 STATUES.md",
+   "struct": [
+    17,
+    93,
+    42
+   ],
+   "block_nbt": "RequiredSpecies=sloomber、Scale=6.0（SR2 縮放 1.89 × 3.3 = 6.2，上限 6）、Tilt=0"
+  }
+ ],
+ "other": [
+  {
+   "kind": "寶石門 objLabyrinthPlortDoor02Small",
+   "mod": [
+    91,
+    115,
+    19
+   ],
+   "note": "屬於塔 D，在橋的北端"
+  },
+  {
+   "kind": "caretaker_broken02（壞掉的管理者，可對話）",
+   "mod": [
+    79,
+    115,
+    62
+   ],
+   "note": "沒有放"
+  },
+  {
+   "kind": "nodeCrate 補給箱",
+   "mod": [
+    [
+     79,
+     115,
+     57
+    ],
+    [
+     87,
+     115,
+     33
+    ],
+    [
+     93,
+     115,
+     78
+    ],
+    [
+     95,
+     117,
+     96
+    ]
+   ],
+   "note": "沒有放"
+  }
+ ],
+ "spawners": [
+  {
+   "kind": "nodeSlimeSHADOW（暗影寶石點）",
+   "mod": [
+    90,
+    115,
+    35
+   ],
+   "struct": [
+    17,
+    56,
+    18
+   ]
+  },
+  {
+   "kind": "nodeSlimeSHADOW（暗影寶石點）",
+   "mod": [
+    90,
+    157,
+    60
+   ],
+   "struct": [
+    17,
+    98,
+    43
+   ]
+  },
+  {
+   "kind": "nodeSlimeSHADOW（暗影寶石點）",
+   "mod": [
+    90,
+    115,
+    84
+   ],
+   "struct": [
+    17,
+    56,
+    67
+   ]
+  },
+  {
+   "kind": "nodeSlimeTriggerSORadiant",
+   "mod": [
+    79,
+    117,
+    61
+   ],
+   "struct": [
+    6,
+    58,
+    44
+   ]
+  }
+ ],
+ "stand_ins": {
+  "labyrinth_sky_smooth 疊成的高柱": "labyrinthPillar01 圓柱（y 115～152），還沒有圓柱方塊"
+ },
+ "joints": [
+  {
+   "to": "tower_a",
+   "at": [
+    90,
+    115,
+    94
+   ],
+   "note": "橋面腳底 115；塔 A 門檻腳底 116～117（SR2 門檻 115.89），進去後 115。往上每次 1 格，往下最多 2 格，不扣血"
+  },
+  {
+   "to": "tower_d",
+   "at": [
+    91,
+    115,
+    20
+   ],
+   "note": "SR2 橋面 114.91、塔 D 寶石門前平台 115.08～115.19（x 86..96、z 13..21）。做塔 D 時平台腳底對 y=115"
+  }
+ ]
+}

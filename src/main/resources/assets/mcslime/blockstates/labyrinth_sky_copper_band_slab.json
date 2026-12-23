@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "type=bottom": {
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/slab8",
+      "maps": [
+        {
+          "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
+        }
+      ]
+    },
+    "type=top": {
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/slab8top",
+      "maps": [
+        {
+          "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
+        }
+      ]
+    },
+    "type=double": {
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/cube8",
+      "maps": [
+        {
+          "side": "mcslime:block/labyrinth_sky_copper_band_ctm",
+          "top": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm",
+          "bottom": "mcslime:block/labyrinth_sky_copper_band_slab_top_ctm"
+        }
+      ]
+    }
+  }
+}
