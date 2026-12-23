@@ -272,7 +272,8 @@ public class VacpackItem extends Item {
                 if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
                     Item fruitItem = fruitBlock.getFruitItem();
                     String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
+                    Long expiry = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem)));
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1, expiry) > 0) {
                         level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.65F);
@@ -318,7 +319,9 @@ public class VacpackItem extends Item {
             pulledAny = true;
 
             String entryKey = entryKeyFor(entity);
-            boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey);
+            Long expiry = entity instanceof ItemEntity ie ? com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(ie.getItem())
+                    : entity instanceof SRChickenEntity hen ? hen.unstableUntil() : null;
+            boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey, expiry);
 
             // Anything that cannot be stored (Largos, or when Vacpack slots are full) hovers steadily in front of the nozzle!
             if (!canStore) {
@@ -365,7 +368,7 @@ public class VacpackItem extends Item {
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1, expiry) > 0) {
                         chicken.discard();
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
@@ -384,7 +387,7 @@ public class VacpackItem extends Item {
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
-                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount());
+                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount(), expiry);
                     if (inserted > 0) {
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 5);
                         stack.shrink(inserted);
@@ -493,7 +496,8 @@ public class VacpackItem extends Item {
         if (slot < 0) return false;
         ItemStack st = dev.getItem(slot);
         String key = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
-        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, st.getCount()));
+        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, st.getCount()),
+                com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(st));
         if (n <= 0) return false;
         dev.removeItem(slot, n);
         dev.syncToClients();
@@ -525,7 +529,8 @@ public class VacpackItem extends Item {
         } else {
             return false;
         }
-        int got = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, "item:" + BuiltInRegistries.ITEM.getKey(item), n);
+        int got = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, "item:" + BuiltInRegistries.ITEM.getKey(item), n,
+                com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(item))));
         if (got <= 0) return false;
         level.setBlock(pos, after, 3);
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(pos));
@@ -779,6 +784,7 @@ public class VacpackItem extends Item {
             SRChickenEntity chicken = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (chicken != null) {
                 chicken.setVariant(variant);
+                chicken.setUnstableUntil(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(one));
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 chicken.needsSync = true;
