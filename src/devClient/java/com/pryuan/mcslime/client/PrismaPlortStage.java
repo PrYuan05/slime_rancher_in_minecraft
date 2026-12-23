@@ -27,7 +27,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ClipContext;
 
 import java.util.Set;
 
@@ -42,9 +44,12 @@ final class PrismaPlortStage {
     private static volatile BlockPos crop, portal;
     private static volatile BaseSlimeEntity slime;
     private static volatile int portalSeen = -1;
-    private static int portalShot = -1;
+    private static int portalShot = -1, waited;
 
-    static void tick(Minecraft mc, IntegratedServer server, int t) {
+    static void tick(Minecraft mc, IntegratedServer server, int now) {
+        // the trip into the Labyrinth takes as long as it takes: the clock stands still until the player sees it
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null)) { waited++; return; }
+        int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
@@ -62,10 +67,12 @@ final class PrismaPlortStage {
         if (portalSeen < 0 && t % 10 == 0) server.execute(() -> look(server, t));
         if (portalSeen >= 0 && portalShot < 0) portalShot = t;
         if (portalShot >= 0) {
-            if (t == portalShot + 20) shot(mc, "prisma_plort_4_portal");
-            if (t == portalShot + 24) server.execute(() -> cross(server));
-            if (t == portalShot + 34) shot(mc, "prisma_plort_5_prisma");
-            if (t == portalShot + 34) server.execute(() -> report(server, "crossed"));
+            if (t == portalShot + 1 || t == portalShot + 40) server.execute(() -> facePortal(server));
+            if (t == portalShot + 60) shot(mc, "prisma_plort_4_portal");
+            if (t == portalShot + 62) server.execute(() -> report(server, "just before"));
+            if (t == portalShot + 64) server.execute(() -> cross(server));
+            if (t == portalShot + 84) shot(mc, "prisma_plort_5_prisma");
+            if (t == portalShot + 84) server.execute(() -> report(server, "crossed"));
             if (t == portalShot + 200) server.execute(() -> report(server, "later"));
             if (t == portalShot + 210) mc.stop();
         } else if (t > 1600) {
@@ -165,11 +172,26 @@ final class PrismaPlortStage {
             if (!lab.getBlockState(q).is(McSlimeBlocks.UNSTABLE_PORTAL.get()) || lab.getBlockState(q.below()).is(McSlimeBlocks.UNSTABLE_PORTAL.get())) continue;
             portal = q.immutable();
             McSlimeMod.LOGGER.info("[PRISMA] a portal turned up at {} after {} ticks, {} blocks away", portal, t - 390, Math.sqrt(p.distanceToSqr(Vec3.atBottomCenterOf(portal))));
-            lookAt(p, p.position(), Vec3.atBottomCenterOf(portal.above()));
             report(server, "before");
             portalSeen = t;
             return;
         }
+    }
+
+    /** From a free spot a few blocks off, so that the whole portal is in the picture. */
+    private static void facePortal(IntegratedServer server) {
+        ServerPlayer p = player(server);
+        ServerLevel lab = p.level();
+        Vec3 mid = Vec3.atBottomCenterOf(portal.above());
+        for (BlockPos q : BlockPos.withinManhattan(portal, 6)) {
+            Vec3 feet = Vec3.atBottomCenterOf(q);
+            if (feet.distanceTo(mid) < 3.5D || !lab.getBlockState(q).isAir() || !lab.getBlockState(q.above()).isAir() || !GroundScanPointSource.isStandable(lab, q)) continue;
+            if (lab.clip(new ClipContext(feet.add(0, 1.62, 0), mid, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
+            lookAt(p, feet, mid);
+            McSlimeMod.LOGGER.info("[PRISMA] looking at the portal from {}", q);
+            return;
+        }
+        McSlimeMod.LOGGER.warn("[PRISMA] nowhere to look at the portal from");
     }
 
     private static void cross(IntegratedServer server) {

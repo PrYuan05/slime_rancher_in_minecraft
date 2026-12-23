@@ -41,6 +41,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * Where Prisma Plorts come from (user 2026-12-23, as SR2): a Prisma Disruption makes food unstable, a slime fed it
@@ -65,6 +66,25 @@ final class PrismaPlortGameTests {
 
     private static List<ItemEntity> drops(GameTestHelper helper, BlockPos at, double r) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(at)).inflate(r));
+    }
+
+    /**
+     * Drops only move, and blocks only tick, where the chunk runs them, and a test keeps just the chunk of its own block going:
+     * a spot three blocks on may be in the next one. Sets up once the spot's chunk runs, then steps every tick from 1 on.
+     */
+    private static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(rel);
+        boolean forced = level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        Runnable done = () -> {
+            if (forced) level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
+            helper.succeed();
+        };
+        int[] t = {-1};
+        helper.onEachTick(() -> {
+            if (t[0] < 0 && !level.isPositionEntityTicking(at)) return;
+            if (++t[0] == 0) setUp.run(); else step.accept(t[0], done);
+        });
     }
 
     private static int prisma(FakePlayer p) {
@@ -170,21 +190,42 @@ final class PrismaPlortGameTests {
         BlockPos rel = new BlockPos(3, 2, 3);
         helper.setBlock(rel.below(), Blocks.STONE);
         BlockPos at = helper.absolutePos(rel);
-        UnstablePortals.open(level, at);
-        level.addFreshEntity(new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, unstable(helper, McSlimeItems.PINK_PLORT.get(), 4), 0, 0, 0));
-        helper.runAfterDelay(10, () -> {
-            int n = 0;
-            for (ItemEntity e : drops(helper, rel, 2.0D)) {
-                helper.assertTrue(e.getItem().is(McSlimeItems.PRISMA_PLORT.get()), "not converted: " + e.getItem());
-                n += e.getItem().getCount();
+        whenLive(helper, rel, () -> {
+            UnstablePortals.open(level, at);
+            level.addFreshEntity(new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, unstable(helper, McSlimeItems.PINK_PLORT.get(), 4), 0, 0, 0));
+        }, (t, done) -> {
+            if (t == 10) {
+                int n = 0;
+                for (ItemEntity e : drops(helper, rel, 2.0D)) {
+                    helper.assertTrue(e.getItem().is(McSlimeItems.PRISMA_PLORT.get()), "not converted: " + e.getItem());
+                    n += e.getItem().getCount();
+                }
+                helper.assertTrue(n >= 4 && n <= 8, "4 plorts gave " + n);
+                helper.assertTrue(level.getBlockState(at).is(McSlimeBlocks.UNSTABLE_PORTAL.get()), "gone too soon for a burst of plorts");
             }
-            helper.assertTrue(n >= 4 && n <= 8, "4 plorts gave " + n);
-            helper.assertTrue(level.getBlockState(at).is(McSlimeBlocks.UNSTABLE_PORTAL.get()), "gone too soon for a burst of plorts");
+            // used within a tick or two of opening, so gone at the latest two steps later (else the test times out)
+            if (t > 10 && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) done.run();
         });
-        helper.runAfterDelay(UnstablePortalBlock.STEP * 2 + 5, () -> {
-            helper.assertTrue(level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir(), "the used portal is still there");
-            helper.succeed();
-        });
+    }
+
+    /** Carried through: the 25% holds for a lot of plorts too, and going through again gives nothing more. */
+    static void portalOddsForPlayers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer p = player(helper, "TestPortalOdds", new BlockPos(3, 2, 3));
+        int in = 0, out = 0;
+        for (int round = 0; round < 10; round++) {
+            p.getInventory().clearContent();
+            for (int i = 0; i < 16; i++) p.getInventory().setItem(i, unstable(helper, McSlimeItems.PINK_PLORT.get(), 64));
+            in += 16 * 64;
+            PrismaStabilizing.stabilize(level, p, PrismaStabilizing.PORTAL_DOUBLE_CHANCE);
+            int once = prisma(p);
+            helper.assertFalse(PrismaStabilizing.stabilize(level, p, PrismaStabilizing.PORTAL_DOUBLE_CHANCE), "Prisma Plorts went through again");
+            helper.assertTrue(prisma(p) == once, once + " became " + prisma(p));
+            out += once;
+        }
+        double extra = out / (double) in - 1.0D;                     // 10240 plorts: 0.0043 either way is one standard deviation
+        helper.assertTrue(Math.abs(extra - PrismaStabilizing.PORTAL_DOUBLE_CHANCE) < 0.026D, in + " plorts gave " + out);
+        helper.succeed();
     }
 
     /** During a disruption a portal finds a free, visible two-high spot near the player, and none outside the disrupted area. */
@@ -304,17 +345,19 @@ final class PrismaPlortGameTests {
         int dropped = drops(helper, rel, 3.0D).stream().filter(e -> e.getItem().is(McSlimeItems.PRISMA_PLORT.get())).mapToInt(e -> e.getItem().getCount()).sum();
         helper.assertTrue(prisma(a) + dropped == 36 * 64 && prisma(b) == 9, "got " + prisma(a) + " + " + dropped + " and " + prisma(b));
         for (ItemEntity e : drops(helper, rel, 3.0D)) e.discard();
-        for (Item it : new Item[]{McSlimeItems.PINK_PLORT.get(), McSlimeItems.TABBY_PLORT.get()}) {
-            level.addFreshEntity(new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, unstable(helper, it, 5), 0, 0, 0));
-        }
-        helper.runAfterDelay(20, () -> {
+        whenLive(helper, rel, () -> {
+            for (Item it : new Item[]{McSlimeItems.PINK_PLORT.get(), McSlimeItems.TABBY_PLORT.get()}) {
+                level.addFreshEntity(new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, unstable(helper, it, 5), 0, 0, 0));
+            }
+        }, (t, done) -> {
+            if (t != 20) return;
             int n = 0;
             for (ItemEntity e : drops(helper, rel, 3.0D)) {
                 helper.assertTrue(e.getItem().is(McSlimeItems.PRISMA_PLORT.get()), "not converted: " + e.getItem());
                 n += e.getItem().getCount();
             }
             helper.assertTrue(n == 10, "two drops of 5 gave " + n);
-            helper.succeed();
+            done.run();
         });
     }
 }

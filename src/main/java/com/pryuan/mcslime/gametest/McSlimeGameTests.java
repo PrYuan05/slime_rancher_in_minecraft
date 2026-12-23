@@ -1299,6 +1299,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         register(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
+        register(event, env, emptyStructure, "prisma_portal_odds", FN_PRISMA_PORTAL_ODDS.key());
     }
 
     /**
@@ -3934,4 +3935,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_TWO_AT_ONCE =
             TEST_FUNCTIONS.register("prisma_two_at_once", () -> PrismaPlortGameTests::twoAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_ODDS =
+            TEST_FUNCTIONS.register("prisma_portal_odds", () -> PrismaPlortGameTests::portalOddsForPlayers);
 }
