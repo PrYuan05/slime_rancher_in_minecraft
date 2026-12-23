@@ -1897,6 +1897,26 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /** What a beam may take hold of: this puzzle's projectors turned as asked, everybody else's as they start. */
+    private static List<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> beamTargets(List<Mech> ms, boolean solved, Set<Long> used) {
+        List<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> out = new ArrayList<>();
+        for (Mech m : layout.mechs()) {
+            if (m.kind() != MechKind.ORB && m.kind() != MechKind.PROJECTOR || used.contains(key(m.x(), m.y(), m.z()))) continue;
+            Dir f = solved && ms.contains(m) ? m.solution() : m.facing();
+            var at = new net.minecraft.core.BlockPos(m.x(), m.y(), m.z());
+            out.add(new com.pryuan.mcslime.mechanic.beam.BeamSnap.Target(at, at.above(), m.kind() == MechKind.ORB ? null : new int[]{f.dx, 0, f.dz}));
+        }
+        return out;
+    }
+
+    private static java.util.function.Predicate<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> clearBeam(int x, int y, int z) {
+        var from = new net.minecraft.core.BlockPos(x, y, z);
+        return t -> net.minecraft.world.level.BlockGetter.traverseBlocks(net.minecraft.world.phys.Vec3.atCenterOf(from), net.minecraft.world.phys.Vec3.atCenterOf(t.aim()), t, (target, q) -> {
+            Mat b = q.equals(from) || q.equals(target.aim()) ? null : s.at(q.getX(), q.getY(), q.getZ());
+            return b != null && b.stopsBeam() ? Boolean.FALSE : null;
+        }, target -> Boolean.TRUE);
+    }
+
     static boolean trace(List<Mech> ms, boolean solved) {
         Mech src = ms.stream().filter(m -> m.kind() == MechKind.LIGHT_SOURCE).findFirst().orElseThrow();
         int x = src.x(), y = src.y(), z = src.z();
@@ -1915,9 +1935,19 @@ class LabyrinthLayoutTest {
                 }
                 if (turned) break;
                 Mat b = s.at(cx, y, cz);
-                if (b != null && b.stopsBeam()) return false;
+                if (b != null && b.stopsBeam()) break;
             }
-            if (!turned) return false;
+            if (!turned) {   // nothing straight ahead: it may take hold of a device beside it, any of the whole Labyrinth's
+                var got = com.pryuan.mcslime.mechanic.beam.BeamSnap.pick(new net.minecraft.core.BlockPos(x, y + 1, z), new int[]{d.dx, 0, d.dz},
+                        beamTargets(ms, solved, used), clearBeam(x, y + 1, z));
+                if (got == null) return false;
+                Mech m = ms.stream().filter(o -> o.x() == got.device().getX() && o.y() == got.device().getY() && o.z() == got.device().getZ()
+                        && (o.kind() == MechKind.ORB || o.kind() == MechKind.PROJECTOR)).findFirst().orElse(null);
+                if (m == null) return false;   // another puzzle's
+                if (m.kind() == MechKind.ORB) return true;
+                used.add(key(m.x(), m.y(), m.z()));
+                x = m.x(); y = m.y(); z = m.z(); d = solved ? m.solution() : m.facing();
+            }
         }
         return false;
     }
