@@ -37,6 +37,8 @@ public final class RadiantBeamRenderer {
     static final double FADE_BLOCKS = 8.0D;
     /** The first blocks of a beam, over which it opens from the size of the lens it comes out of, and that size. */
     static final double OPENING_BLOCKS = 0.6D, OPENING = 0.4D;
+    /** From how far off its middle line a beam is a band in full, and from how near only the glow of one seen from its end. */
+    static final double BESIDE = 0.6D, INSIDE = 0.12D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
 
     private RadiantBeamRenderer() {}
@@ -55,6 +57,7 @@ public final class RadiantBeamRenderer {
         });
         collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(TEX_SPOTS, true), (pose, vc) -> {
             for (var leg : legs) {
+                fromInside(vc, pose, leg.seg, cam, leg.shown(now));
                 if (leg.seg.end().isWall()) glow(vc, pose, leg.seg, cam, leg.shown(now));
                 else if (leg.seg.end() == End.LINK && leg.ring && now - leg.born < RadiantBeamClient.RING_MS)
                     ring(vc, pose, leg.seg.tip().subtract(cam), (now - leg.born) / (float) RadiantBeamClient.RING_MS);
@@ -84,6 +87,12 @@ public final class RadiantBeamRenderer {
         return end == End.AIR ? Math.max(0.5D, 1.0D - FADE_BLOCKS / length) : 1.0D;
     }
 
+    /** How much of a beam is drawn as a band for an eye {@code off} blocks from its middle line; the rest is the glow of {@link #fromInside}. */
+    static float beside(double off) {
+        double t = net.minecraft.util.Mth.clamp((off - INSIDE) / (BESIDE - INSIDE), 0.0D, 1.0D);
+        return (float) (t * t * (3.0D - 2.0D * t));
+    }
+
     /** The parts a beam is drawn in: evenly long, with one more cut where it is open and one where the fading starts. */
     static double[] cuts(End end, double length) {
         int n = end == End.LINK ? LINK_PARTS : OPEN_PARTS;
@@ -109,7 +118,8 @@ public final class RadiantBeamRenderer {
         if (from.add(along.scale(nearest)).lengthSqr() > FAR * FAR) return;
         // square to the beam and to the look at it: the same all along a straight line
         Vec3 side = along.cross(from.scale(-1.0D));
-        if (side.lengthSqr() < 1.0E-8D) side = along.cross(Math.abs(along.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0));   // the eye is exactly on its line: any side will do
+        shown *= beside(side.length());   // a flat band covers the screen from close by and has no side from the line itself
+        if (shown <= 0.0F) return;
         side = side.normalize();
         double fade = fadeFrom(seg.end(), length);
         double[] cuts = cuts(seg.end(), length);
@@ -129,6 +139,25 @@ public final class RadiantBeamRenderer {
         }
     }
 
+    /** An eye in the beam, or on the line it runs along: a soft glow a few blocks up and down the beam, where its light comes from. */
+    private static void fromInside(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown) {
+        Vec3 from = seg.start().subtract(cam), way = seg.tip().subtract(seg.start());
+        double length = way.length();
+        if (length < 0.05D) return;
+        Vec3 along = way.scale(1.0D / length);
+        shown *= 1.0F - beside(along.cross(from).length());
+        double eye = -from.dot(along);
+        if (shown <= 0.0F || eye < -FAR || eye > length + FAR) return;
+        double last = Double.NaN;
+        for (int s = -1; s <= 1; s += 2) {
+            double at = net.minecraft.util.Mth.clamp(eye + s * 6.0D, 0.0D, length), far = at - eye;
+            if (at == last || Math.abs(far) < 0.7D) continue;
+            last = at;
+            facing(vc, pose, from.add(along.scale(at)), along.scale(-Math.signum(far)), width(seg.end(), at / length), shown * (seg.end() == End.AIR && at / length > fadeFrom(seg.end(), length)
+                    ? (float) ((1.0D - at / length) / (1.0D - fadeFrom(seg.end(), length))) : 1.0F));
+        }
+    }
+
     /** The glow on the wall a beam ends on, flat against it. */
     private static void glow(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown) {
         Vec3 way = seg.tip().subtract(seg.start());
@@ -140,9 +169,13 @@ public final class RadiantBeamRenderer {
         };
         Vec3 mid = seg.tip().subtract(cam).add(out.scale(0.03D));
         if (mid.dot(out) >= 0.0D || mid.lengthSqr() > FAR * FAR) return;   // behind the wall
-        Vec3 right = (Math.abs(out.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(out).normalize().scale(GLOW_RADIUS);
-        Vec3 up = out.cross(right).normalize().scale(GLOW_RADIUS);
-        spot(vc, pose, mid, right, up, 0.5F, shown);
+        facing(vc, pose, mid, out, GLOW_RADIUS, shown);
+    }
+
+    /** A round glow at {@code mid} that faces the way of {@code out}. */
+    private static void facing(VertexConsumer vc, PoseStack.Pose pose, Vec3 mid, Vec3 out, double radius, float alpha) {
+        Vec3 right = (Math.abs(out.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(out).normalize().scale(radius);
+        spot(vc, pose, mid, right, out.cross(right).normalize().scale(radius), 0.5F, alpha);
     }
 
     /** The ring that opens where a beam takes hold of a device, facing the player. */

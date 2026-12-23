@@ -66,10 +66,12 @@ final class RadiantBeamStage {
         view(mc, server, t, 450, "radiant_beam_13_in_it_near", 6.0, 2.6, -7.4, 30.0, 2.5, -7.5);
         view(mc, server, t, 470, "radiant_beam_14_in_it_exactly", 6.0, 2.5, -7.5, 30.0, 2.5, -7.5);
         view(mc, server, t, 490, "radiant_beam_15_behind_lamp", -3.5, 3.6, -7.5, 30.0, 2.5, -7.5);
+        // stepping into it, looking along: 0.75, 0.6, 0.45, 0.3 and 0.15 blocks off its middle
+        for (int i = 0; i < 5; i++) view(mc, server, t, 600 + 20 * i, "radiant_beam_16_step_in_" + i, 6.0, 2.5, -6.75 - 0.15 * i, 30.0, 2.5, -7.0);
         // a slow walk past it, a picture every time the game draws: what flickers shows from one to the next
         if (t >= 510 && t < 570) server.execute(() -> look(server, 3.0D + (t - 510) * 0.04D, 3.0, 5.0, 9.0D + (t - 510) * 0.04D, 1.5, 1.0));
         if (t >= 520 && t < 570) shot(mc, "radiant_beam_seq_" + (t - 500));
-        if (t == 575) mc.stop();
+        if (t == 705) mc.stop();
     }
 
     private static void view(Minecraft mc, IntegratedServer server, int t, int at, String name, double x, double y, double z, double tx, double ty, double tz) {

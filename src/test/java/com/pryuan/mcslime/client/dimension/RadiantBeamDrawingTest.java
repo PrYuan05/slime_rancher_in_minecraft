@@ -59,6 +59,16 @@ class RadiantBeamDrawingTest {
     }
 
     @Test
+    void steppingIntoABeamTurnsItIntoAGlowBitByBit() {
+        assertEquals(0.0F, RadiantBeamRenderer.beside(0));
+        assertEquals(1.0F, RadiantBeamRenderer.beside(RadiantBeamRenderer.BESIDE));
+        for (int i = 0; i < 100; i++) {
+            float a = RadiantBeamRenderer.beside(i / 100.0D), b = RadiantBeamRenderer.beside((i + 1) / 100.0D);
+            assertTrue(b >= a && b - a < 0.04F, "a jump at " + i);
+        }
+    }
+
+    @Test
     void fewerVerticesThanTheOldNinetySix() {
         for (End end : End.values()) for (double length : new double[]{1, 7.3, 16, 24, 48}) {
             double[] cuts = RadiantBeamRenderer.cuts(end, length);
