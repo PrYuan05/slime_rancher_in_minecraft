@@ -443,6 +443,38 @@ public final class McSlimeSounds {
     /** SR2's labyrinthDoor_simple, the bronze grate in an arch, sinking into the floor or rising. */
     public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_GRATE_DOOR_MOVE =
             register("block.mcslime.labyrinth_grate_door.move");
+    /** The Grey Labyrinth's quiet running sounds (loops, client/LabyrinthAmbienceClient): fountain, wall basin, great pipes, thin copper pipes, grated pipe mouths, aquarium, lamps. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_FOUNTAIN_AMBIENT =
+            register("block.mcslime.labyrinth_fountain.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_TROUGH_AMBIENT =
+            register("block.mcslime.labyrinth_trough.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_PIPE_AMBIENT =
+            register("block.mcslime.labyrinth_pipe.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_PIPE_THIN_AMBIENT =
+            register("block.mcslime.labyrinth_pipe_thin.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_PIPE_GRATE_AMBIENT =
+            register("block.mcslime.labyrinth_pipe_grate.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_AQUARIUM_AMBIENT =
+            register("block.mcslime.labyrinth_aquarium.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_LAMP_HUM =
+            register("block.mcslime.labyrinth_lamp.hum");
+    /** A hanging lamp stirring now and then, one of several creaks: a big one, a small one. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_LAMP_SWING_LARGE =
+            register("block.mcslime.labyrinth_lamp.swing_large");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_LAMP_SWING_SMALL =
+            register("block.mcslime.labyrinth_lamp.swing_small");
+    /** SR2's Waterworks platform let down (27 seconds; SR2 starts it 1.2 seconds after the switch). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_WATERWORKS_PLATFORM_LOWER =
+            register("block.mcslime.labyrinth_waterworks_platform.lower");
+    /** SR2's discordant bell: its switch's melody, the bell starting up, and one stroke of it and of its echo (five notes each). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BELL_SWITCH =
+            register("block.mcslime.labyrinth_bell.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BELL_ACTIVATE =
+            register("block.mcslime.labyrinth_bell.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BELL_RING_PRIMARY =
+            register("block.mcslime.labyrinth_bell.ring_primary");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BELL_RING_SECONDARY =
+            register("block.mcslime.labyrinth_bell.ring_secondary");
     /** SR2 hydro turret firing its water jet. */
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDRO_TURRET_FIRE =
             register("block.mcslime.hydro_turret.fire");

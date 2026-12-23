@@ -56,21 +56,14 @@ def shot(name):
 # file: (kind, SR2 clip, loudness)
 SOUNDS = {
     'labyrinth_fountain_loop': (loop, 'environment_waterfall_02', AMBIENT),
-    'labyrinth_trough_loop_a': (loop, 'environment_fountain_02', AMBIENT),
-    'labyrinth_trough_loop_b': (loop, 'environment_fountain_03', AMBIENT),
-    'labyrinth_pipe_loop_a': (loop, 'environment_lab_pipes_ambient_01', AMBIENT),
-    'labyrinth_pipe_loop_b': (loop, 'environment_lab_pipes_ambient_02', AMBIENT),
+    'labyrinth_trough_loop': (loop, 'environment_fountain_03', AMBIENT),
+    'labyrinth_pipe_loop': (loop, 'environment_lab_pipes_ambient_01', AMBIENT),
     'labyrinth_pipe_thin_loop': (loop, 'environment_lab_pipes_bright_01', AMBIENT),
-    'labyrinth_pipe_grate_loop_a': (loop, 'environment_lab_pipes_grate_ambient_01', AMBIENT),
-    'labyrinth_pipe_grate_loop_b': (loop, 'environment_lab_pipes_grate_ambient_02', AMBIENT),
-    'labyrinth_aquarium_loop_a': (loop, 'environment_lab_aquarium_01', AMBIENT),
-    'labyrinth_aquarium_loop_b': (loop, 'environment_lab_aquarium_02', AMBIENT),
-    'labyrinth_lamp_hum_loop_a': (loop, 'env_laby_electricity_lamp_01', AMBIENT - 5),
-    'labyrinth_lamp_hum_loop_b': (loop, 'env_laby_electricity_lamp_02', AMBIENT - 5),
+    'labyrinth_pipe_grate_loop': (loop, 'environment_lab_pipes_grate_ambient_01', AMBIENT),
+    'labyrinth_aquarium_loop': (loop, 'environment_lab_aquarium_02', AMBIENT),
+    'labyrinth_lamp_hum_loop': (loop, 'env_laby_electricity_lamp_01', AMBIENT - 5),
     'labyrinth_waterworks_platform_01': (shot, 'door_laby_waterworks_platform_release_01', MECH),
-    'labyrinth_bell_switch_a': (shot, 'discordantbell_switch_waterworks_01', MECH),
-    'labyrinth_bell_switch_b': (shot, 'discordantbell_switch_waterworks_02', MECH),
-    'labyrinth_bell_switch_c': (shot, 'discordantbell_switch_waterworks_03', MECH),
+    'labyrinth_bell_switch_01': (shot, 'discordantbell_switch_waterworks_02', MECH),
     'labyrinth_bell_activate_01': (shot, 'discordantbell_activate_01', MECH),
 }
 SOUNDS |= {f'labyrinth_lamp_swing_large_{i:02}': (shot, f'env_lamphangingmetal_large_{i:02}', AMBIENT) for i in range(1, 7)}

@@ -54,42 +54,62 @@ level.playSound(null, x, y, z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), So
 - 單元測試：`GeyserMixTest`（停止後循環會結束、每次只有一個結束聲、同時數量）、`MechanismSoundsTest`（每次移動一聲、聲音和門一樣長、中英文字幕）。
 - GameTest：`wheel_door_sound`、`water_gate_sound`。
 
-## 第二批（音檔和試聽影片做好了，等使用者聽）
+## 第二批：環境聲、吊燈、平台、大鐘
 
-還沒接進遊戲，ogg 也還沒放進模組。用 `scripts/audio/build_ambient_sfx.py` 可以重做。
+使用者 2026-12-23 試聽後選「照建議用」。`scripts/audio/build_ambient_sfx.py` 可以重做。事件 id 前面都有 `block.mcslime.`，檔案在 `assets/mcslime/sounds/world/`。
 
-| 編號 | 用在哪 | SR2 音檔 | 模組檔 | 依據 |
-|---|---|---|---|---|
-| 1 | 圓形噴泉 | `environment_waterfall_02` | `labyrinth_fountain_loop` | **錄影確認**：12-20 03:32 那段的 400～401 秒，貼著圓形噴泉跑過時最大聲（相關 0.42），走開就消失 |
-| 2A | 牆上小水盆 | `environment_fountain_02` | `labyrinth_trough_loop_a` | 只有檔名對得上 |
-| 2B（建議） | 牆上小水盆 | `environment_fountain_03` | `labyrinth_trough_loop_b` | 只有檔名對得上 |
-| 3A（建議） | 大水管 | `environment_lab_pipes_ambient_01` | `labyrinth_pipe_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabPipes`） |
-| 3B | 大水管 | `environment_lab_pipes_ambient_02` | `labyrinth_pipe_loop_b` | 同上 |
-| 4 | 細銅管 | `environment_lab_pipes_bright_01` | `labyrinth_pipe_thin_loop` | 檔名和 SR2 音源名稱對得上（`envLabPipesBright`） |
-| 5A（建議） | 格柵管口 | `environment_lab_pipes_grate_ambient_01` | `labyrinth_pipe_grate_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabPipesGrate`） |
-| 5B | 格柵管口 | `environment_lab_pipes_grate_ambient_02` | `labyrinth_pipe_grate_loop_b` | 同上 |
-| 6A | 水族箱 | `environment_lab_aquarium_01` | `labyrinth_aquarium_loop_a` | 檔名和 SR2 音源名稱對得上（`envLabAquarium`） |
-| 6B（建議） | 水族箱 | `environment_lab_aquarium_02` | `labyrinth_aquarium_loop_b` | 同上 |
-| 7 | 大吊燈偶爾晃動，隨機一聲 | `env_lamphangingmetal_large_01`～`06` | `labyrinth_lamp_swing_large_01`～`06` | 只有檔名對得上 |
-| 8 | 小吊燈偶爾晃動，隨機一聲 | `env_lamphangingmetal_small_01`～`05` | `labyrinth_lamp_swing_small_01`～`05` | 只有檔名對得上 |
-| 9A（建議） | 燈的電流聲，只給最近一盞 | `env_laby_electricity_lamp_01` | `labyrinth_lamp_hum_loop_a` | 只有檔名對得上 |
-| 9B | 同上 | `env_laby_electricity_lamp_02` | `labyrinth_lamp_hum_loop_b` | 只有檔名對得上 |
-| 10 | Waterworks 平台放下 | `door_laby_waterworks_platform_release_01` | `labyrinth_waterworks_platform_01` | **錄影確認**：300.3 秒按開關，301.5 秒開始響 |
-| 11A | 大鐘開關 | `discordantbell_switch_waterworks_01` | `labyrinth_bell_switch_a` | 只有檔名對得上。A 和 B 對齊後只差 5 毫秒，是同一段旋律的兩種版本，不是前後順序 |
-| 11B（建議） | 大鐘開關 | `discordantbell_switch_waterworks_02` | `labyrinth_bell_switch_b` | 同上 |
-| 12 | 大鐘，連續敲、越來越小聲 | `discordantbell_switch_waterworks_03` | `labyrinth_bell_switch_c` | 只有檔名對得上，不確定用在哪一刻 |
-| 13 | 大鐘啟動 | `discordantbell_activate_01` | `labyrinth_bell_activate_01` | 只有檔名對得上 |
-| 14 | 大鐘的主音和回音，各五種音高 | `discordantbell_ringprimary_01a`～`05a`、`ringsecondary_01a`～`05a` | `labyrinth_bell_ring_primary_01`～`05`、`…secondary_01`～`05` | 只有檔名對得上 |
+| 用在哪 | SR2 音檔 | 模組檔 | 事件 | 現在會不會響 | 依據 |
+|---|---|---|---|---|---|
+| 圓形噴泉 | `environment_waterfall_02` | `labyrinth_fountain_loop` | `labyrinth_fountain.ambient` | 要放音源方塊 | **錄影確認**：12-20 03:32 那段的 400～401 秒，貼著圓形噴泉跑過時最大聲（相關 0.42），走開就消失 |
+| 牆上小水盆 | `environment_fountain_03` | `labyrinth_trough_loop` | `labyrinth_trough.ambient` | 要放音源方塊 | 只有檔名對得上 |
+| 大水管 | `environment_lab_pipes_ambient_01` | `labyrinth_pipe_loop` | `labyrinth_pipe.ambient` | 會，靠近水管就有 | 檔名和 SR2 音源名稱對得上（`envLabPipes`） |
+| 細銅管 | `environment_lab_pipes_bright_01` | `labyrinth_pipe_thin_loop` | `labyrinth_pipe_thin.ambient` | 會 | 同上（`envLabPipesBright`） |
+| 格柵管口 | `environment_lab_pipes_grate_ambient_01` | `labyrinth_pipe_grate_loop` | `labyrinth_pipe_grate.ambient` | 會 | 同上（`envLabPipesGrate`） |
+| 水族箱 | `environment_lab_aquarium_02` | `labyrinth_aquarium_loop` | `labyrinth_aquarium.ambient` | 要放音源方塊 | 同上（`envLabAquarium`） |
+| 燈的電流聲，只有最近一盞 | `env_laby_electricity_lamp_01` | `labyrinth_lamp_hum_loop` | `labyrinth_lamp.hum` | 膠囊壁燈會；天空區 8 種燈合進 main 後自動會 | 只有檔名對得上 |
+| 大吊燈偶爾晃動，6 種隨機 | `env_lamphangingmetal_large_01`～`06` | `labyrinth_lamp_swing_large_01`～`06` | `labyrinth_lamp.swing_large` | 環形吊燈合進 main 後自動會 | 只有檔名對得上；環形吊燈算大、直吊燈算小是我們自己分的 |
+| 小吊燈偶爾晃動，5 種隨機 | `env_lamphangingmetal_small_01`～`05` | `labyrinth_lamp_swing_small_01`～`05` | `labyrinth_lamp.swing_small` | 直吊燈合進 main 後自動會 | 同上 |
+| Waterworks 平台放下（27 秒） | `door_laby_waterworks_platform_release_01` | `labyrinth_waterworks_platform_01` | `labyrinth_waterworks_platform.lower` | 還沒有平台，先備好事件 | **錄影確認**：300.3 秒按開關，301.5 秒開始響 |
+| 大鐘開關 | `discordantbell_switch_waterworks_02` | `labyrinth_bell_switch_01` | `labyrinth_bell.switch` | 還沒有大鐘，先備好事件 | 只有檔名對得上。`01` 和 `02` 對齊後只差 5 毫秒，是同一段旋律的兩種版本，不是前後順序 |
+| 大鐘啟動 | `discordantbell_activate_01` | `labyrinth_bell_activate_01` | `labyrinth_bell.activate` | 同上 | 只有檔名對得上 |
+| 大鐘敲一下，主音和回音各五種音高 | `discordantbell_ringprimary_01a`～`05a`、`ringsecondary_01a`～`05a` | `labyrinth_bell_ring_primary_01`～`05`、`…secondary_01`～`05` | `labyrinth_bell.ring_primary`、`…ring_secondary` | 同上 | 只有檔名對得上 |
 
+- 沒選的：水盆 `environment_fountain_02`、大水管 `pipes_ambient_02`、格柵 `grate_ambient_02`、水族箱 `aquarium_01`、電流聲 `electricity_lamp_02`、大鐘開關 `switch_waterworks_01`。
+- 沒接的：`discordantbell_switch_waterworks_03`（連續敲、越來越小聲），不確定 SR2 用在哪一刻。做大鐘時再決定。
 - 處理：循環是整段音檔，尾端 2 秒和開頭交叉淡化，並去掉 30 Hz 以下。
 - 音量用感知響度（LUFS）：環境聲 -30，燈的電流聲 -35，機關聲 -20。第一批的機關聲在 -18 到 -23。
-- 拿掉的：`environment_fountain_05` 有明顯的水花聲，會規律重複；`pipes_ambient_03`、`grate_ambient_03`、`aquarium_03` 和同組的其他檔很像；`fountain_01`、`04`、`06` 有零星的突出聲響。
+- 試聽前拿掉的：`environment_fountain_05` 有明顯的水花聲，會規律重複；`pipes_ambient_03`、`grate_ambient_03`、`aquarium_03` 和同組的其他檔很像；`fountain_01`、`04`、`06` 有零星的突出聲響。
 - 錄影另外確認到 `environment_waterfall_03`（9.7、222.4 秒；03:07 那段的 37.0 秒）和 `environment_waterfall_09`（222.8、383.7 秒），222 秒那次在有粉紅貝殼瀑布的紫色大廳，不確定是哪個水源。
 - 水管、水族箱的聲音在錄影裡比對不出來。它們幾乎都是低音，容易被音樂蓋掉，所以不能當成「SR2 沒有用」。
 
-環境循環會沿用間歇泉的做法：只放最近的幾個，走遠淡出。
+### 環境聲怎麼響
+`client/LabyrinthAmbienceClient` 在玩家周圍找聲音來源，不用在方塊的程式裡加任何東西。
+- 每一種只有一個聲音，從最近的那個來源發出；最多同時 3 種，其他的淡出。
+- 2 格內最大聲，到各自的距離變成無聲：噴泉 16、大水管／格柵／水族箱 12、水盆 10、細銅管 8、燈 6 格。從無聲到最大聲要 1 秒，不會突然跳出來。
+- 吊燈 12 格內每 15 到 45 秒晃一聲。
+- 都走「環境」音量，玩家可以單獨調。
+- 距離和間隔是我們自己定的，SR2 的檔案裡沒有。
+
+### 蓋建築的人怎麼接
+**有專用方塊的**（新的水管、燈）：把方塊 id 加進 `data/mcslime/tags/block/ambience/<名稱>.json` 就好。名稱是 `labyrinth_pipe`、`labyrinth_pipe_thin`、`labyrinth_pipe_grate`、`labyrinth_lamp_hum`、`labyrinth_lamp_swing_large`、`labyrinth_lamp_swing_small`、`labyrinth_fountain`、`labyrinth_trough`、`labyrinth_aquarium`。還沒合進 main 的方塊要寫成 `{"id": "…", "required": false}`，不然整個標籤會失效。
+
+**沒有專用方塊的**（噴泉、水盆、水族箱）：在水面或缸中央放一個隱形的音源方塊，可以泡在水裡。它看不到、點不到、沒有物品：
+```java
+McSlimeBlocks.LABYRINTH_SOUND.get().defaultBlockState()
+        .setValue(LabyrinthSoundBlock.SOUND, LabyrinthAmbientSound.AQUARIUM)
+        .setValue(LabyrinthSoundBlock.WATERLOGGED, true)
+```
+試放用 `/setblock ~ ~ ~ mcslime:labyrinth_sound[sound=labyrinth_fountain]`。
+
+**平台和大鐘**：伺服器端發生的那一刻播一次，位置用平台或鐘的中央：
+```java
+level.playSound(null, x, y, z, McSlimeSounds.LABYRINTH_WATERWORKS_PLATFORM_LOWER.get(), SoundSource.BLOCKS, 2.0F, 1.0F);
+```
+SR2 是按下開關 1.2 秒後平台才開始響。
 
 `zoneLabyrinthAudio.glb` 有環境音源的位置和名稱（例如 `envLabPipes` 22 個、`envLabPipesGrate` 33、`envLabPipesBright` 11、`envLabAquarium` 6、`envLabAquariumSmall` 7、`envLabElectricity` 2），沒有寫播哪個音檔，要照名稱推。裡面沒有吊燈晃動和 `fountain` 的音源；水盆類是 `envLabWatertroughTiny` 13 個和 `envLabSplashPool` 7 個。塔 A 和 Waterworks 的座標由天空區和 waterworks-ref 整理在協調筆記夾。
+
+測試：`LabyrinthAmbienceMixTest`（最多三種、越遠越小聲、不會跳、來源消失會安靜、兩個差不多近的不會搶來搶去）、`MechanismSoundsTest`（字幕、標籤裡的方塊都存在、音檔都是單聲道）。
 
 ## 查過、不要用錯的
 - `puzzle_switch_door_slide_01` 不當銅柵拱門的開門聲。錄影裡它和球形開關的啟動聲在同一刻響、一樣大聲（12-20 03:07 那段的 16.9 秒），推測是開關自己的蓋子在滑動，不確定。

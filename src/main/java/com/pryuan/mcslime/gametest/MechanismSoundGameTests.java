@@ -1,5 +1,7 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.LabyrinthAmbientSound;
+import com.pryuan.mcslime.block.LabyrinthSoundBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
 import com.pryuan.mcslime.block.LabyrinthWheelDoorBlock;
 import com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity;
@@ -11,12 +13,17 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /** The Grey Labyrinth's doors are heard once a move, from their middle, however many blocks they are made of. */
@@ -91,5 +98,30 @@ final class MechanismSoundGameTests {
             else if (heard.getFirst().distanceTo(middle) > 0.01) helper.fail("heard from " + heard.getFirst() + ", not " + middle);
             else helper.succeed();
         });
+    }
+
+    /** Which running sound a block in the world makes: its tag's, the one a sound block is set to, or none. */
+    static void ambientSources(GameTestHelper helper) {
+        BlockPos p = new BlockPos(2, 2, 2);
+        Map<Block, LabyrinthAmbientSound> tagged = Map.of(McSlimeBlocks.LABYRINTH_PIPE.get(), LabyrinthAmbientSound.PIPE,
+                McSlimeBlocks.LABYRINTH_PIPE_LARGE.get(), LabyrinthAmbientSound.PIPE, McSlimeBlocks.LABYRINTH_PIPE_THIN.get(), LabyrinthAmbientSound.PIPE_THIN,
+                McSlimeBlocks.LABYRINTH_PIPE_GRATE.get(), LabyrinthAmbientSound.PIPE_GRATE, McSlimeBlocks.LABYRINTH_CAPSULE_LAMP.get(), LabyrinthAmbientSound.LAMP_HUM);
+        for (Map.Entry<Block, LabyrinthAmbientSound> e : tagged.entrySet()) {
+            if (!heard(e.getKey().defaultBlockState()).equals(List.of(e.getValue()))) { helper.fail(e.getKey() + " makes " + heard(e.getKey().defaultBlockState())); return; }
+        }
+        if (!heard(Blocks.WATER.defaultBlockState()).isEmpty()) { helper.fail("plain water makes a sound"); return; }
+        for (LabyrinthAmbientSound s : LabyrinthAmbientSound.values()) {
+            helper.setBlock(p, McSlimeBlocks.LABYRINTH_SOUND.get().defaultBlockState().setValue(LabyrinthSoundBlock.SOUND, s).setValue(LabyrinthSoundBlock.WATERLOGGED, true));
+            BlockState there = helper.getBlockState(p);
+            if (!heard(there).equals(List.of(s))) { helper.fail("a sound block set to " + s + " makes " + heard(there)); return; }
+            if (!there.getFluidState().is(Fluids.WATER)) { helper.fail("the water round a sound block is gone"); return; }
+            if (!there.getCollisionShape(helper.getLevel(), helper.absolutePos(p)).isEmpty()) { helper.fail("a sound block is in the way"); return; }
+        }
+        helper.setBlock(p, Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static List<LabyrinthAmbientSound> heard(BlockState state) {
+        return Arrays.stream(LabyrinthAmbientSound.values()).filter(s -> s.from(state)).toList();
     }
 }
