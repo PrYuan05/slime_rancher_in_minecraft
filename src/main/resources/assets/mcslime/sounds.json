@@ -1600,6 +1600,107 @@
       "mcslime:world/labyrinth_grate_door_move_01"
     ]
   },
+  "block.mcslime.labyrinth_fountain.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_fountain.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_fountain_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_trough.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_trough.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_trough_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_pipe.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_pipe.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_pipe_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_pipe_thin.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_pipe_thin.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_pipe_thin_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_pipe_grate.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_pipe_grate.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_pipe_grate_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_aquarium.ambient": {
+    "subtitle": "subtitles.mcslime.labyrinth_aquarium.ambient",
+    "sounds": [
+      "mcslime:world/labyrinth_aquarium_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_lamp.hum": {
+    "subtitle": "subtitles.mcslime.labyrinth_lamp.hum",
+    "sounds": [
+      "mcslime:world/labyrinth_lamp_hum_loop"
+    ]
+  },
+  "block.mcslime.labyrinth_lamp.swing_large": {
+    "subtitle": "subtitles.mcslime.labyrinth_lamp.swing_large",
+    "sounds": [
+      "mcslime:world/labyrinth_lamp_swing_large_01",
+      "mcslime:world/labyrinth_lamp_swing_large_02",
+      "mcslime:world/labyrinth_lamp_swing_large_03",
+      "mcslime:world/labyrinth_lamp_swing_large_04",
+      "mcslime:world/labyrinth_lamp_swing_large_05",
+      "mcslime:world/labyrinth_lamp_swing_large_06"
+    ]
+  },
+  "block.mcslime.labyrinth_lamp.swing_small": {
+    "subtitle": "subtitles.mcslime.labyrinth_lamp.swing_small",
+    "sounds": [
+      "mcslime:world/labyrinth_lamp_swing_small_01",
+      "mcslime:world/labyrinth_lamp_swing_small_02",
+      "mcslime:world/labyrinth_lamp_swing_small_03",
+      "mcslime:world/labyrinth_lamp_swing_small_04",
+      "mcslime:world/labyrinth_lamp_swing_small_05"
+    ]
+  },
+  "block.mcslime.labyrinth_waterworks_platform.lower": {
+    "subtitle": "subtitles.mcslime.labyrinth_waterworks_platform.lower",
+    "sounds": [
+      "mcslime:world/labyrinth_waterworks_platform_01"
+    ]
+  },
+  "block.mcslime.labyrinth_bell.switch": {
+    "subtitle": "subtitles.mcslime.labyrinth_bell.switch",
+    "sounds": [
+      "mcslime:world/labyrinth_bell_switch_01"
+    ]
+  },
+  "block.mcslime.labyrinth_bell.activate": {
+    "subtitle": "subtitles.mcslime.labyrinth_bell.activate",
+    "sounds": [
+      "mcslime:world/labyrinth_bell_activate_01"
+    ]
+  },
+  "block.mcslime.labyrinth_bell.ring_primary": {
+    "subtitle": "subtitles.mcslime.labyrinth_bell.ring_primary",
+    "sounds": [
+      "mcslime:world/labyrinth_bell_ring_primary_01",
+      "mcslime:world/labyrinth_bell_ring_primary_02",
+      "mcslime:world/labyrinth_bell_ring_primary_03",
+      "mcslime:world/labyrinth_bell_ring_primary_04",
+      "mcslime:world/labyrinth_bell_ring_primary_05"
+    ]
+  },
+  "block.mcslime.labyrinth_bell.ring_secondary": {
+    "subtitle": "subtitles.mcslime.labyrinth_bell.ring_secondary",
+    "sounds": [
+      "mcslime:world/labyrinth_bell_ring_secondary_01",
+      "mcslime:world/labyrinth_bell_ring_secondary_02",
+      "mcslime:world/labyrinth_bell_ring_secondary_03",
+      "mcslime:world/labyrinth_bell_ring_secondary_04",
+      "mcslime:world/labyrinth_bell_ring_secondary_05"
+    ]
+  },
   "block.mcslime.hydro_turret.fire": {
     "subtitle": "subtitles.mcslime.hydro_turret.fire",
     "sounds": [

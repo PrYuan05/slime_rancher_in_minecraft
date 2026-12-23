@@ -1,0 +1,37 @@
+{
+  "values": [
+    "mcslime:labyrinth_capsule_lamp",
+    {
+      "id": "mcslime:labyrinth_arch_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_niche_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_wall_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_staff_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_staff_lamp_single",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_hanging_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_ring_lamp",
+      "required": false
+    },
+    {
+      "id": "mcslime:labyrinth_ceiling_lamp",
+      "required": false
+    }
+  ]
+}

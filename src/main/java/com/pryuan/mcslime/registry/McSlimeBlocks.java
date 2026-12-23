@@ -1102,5 +1102,10 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthWaterDiscPartBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** An unseen spot one of the Labyrinth's running sounds comes from, where no block of its own stands for the thing (no item: builders place it). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSoundBlock> LABYRINTH_SOUND = BLOCKS.registerBlock("labyrinth_sound",
+            p -> new com.pryuan.mcslime.block.LabyrinthSoundBlock(p.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

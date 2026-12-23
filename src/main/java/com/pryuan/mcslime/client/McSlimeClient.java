@@ -508,6 +508,7 @@ public class McSlimeClient {
         FootstepAudioClient.onClientTick();
         EnvironmentAudioClient.onClientTick();
         GeyserSoundClient.onClientTick();
+        LabyrinthAmbienceClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
