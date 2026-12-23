@@ -148,7 +148,9 @@ final class WaterworksStage {
             new Flight("platform_to_dish_vent", new BlockPos(-284, 64, 132), new BlockPos(-284, 75, 124), sprint), new Flight("north_west", new BlockPos(-298, 96, 96), new BlockPos(-291, 87, 101), sprint),
             new Flight("west_ledge", new BlockPos(-312, 63, 110), new BlockPos(-307, 78, 111), sprint), new Flight("lower_to_court", new BlockPos(-153, 64, 212), new BlockPos(-157, 86, 210), sprint),
             new Flight("round_well", new BlockPos(-136, 84, 228), new BlockPos(-132, 103, 226), sprint), new Flight("round_well_relay", new BlockPos(-135, 103, 225), new BlockPos(-128, 122, 226), sprint),
-            new Flight("round_well_out", new BlockPos(-136, 84, 228), new BlockPos(-141, 84, 228), sprint))).toList();
+            new Flight("round_well_out", new BlockPos(-136, 84, 228), new BlockPos(-141, 84, 228), sprint),
+            // misses: straight up and down again, and short of the dish on the way down
+            new Flight("north_west_miss", new BlockPos(-298, 96, 96), sprint ? new BlockPos(-298, 97, 96) : new BlockPos(-292, 54, 98), sprint))).toList();
 
     private enum Phase { PLACE, SHOOT, DEVICES, SURVEY, WALK, SWIM, FLY, DONE }
 
@@ -547,18 +549,19 @@ final class WaterworksStage {
     // ------------------------------------------------------------------ on the geysers
 
     private static double highest;
-    private static boolean up, down;
+    private static boolean up, down, again;
 
     private static void fly(Minecraft mc, IntegratedServer server, Flight f, int local) {
         double x = mc.player.getX() - DX, y = mc.player.getY(), z = mc.player.getZ() - DZ, vy = mc.player.getDeltaMovement().y;
         if (local == 0) {
-            up = down = false;
+            up = down = again = false;
             highest = -999;
             keys(mc, false, false, false);
             server.execute(() -> stand(server, f.vent.getX() + .5, f.vent.getY() + 1.2, f.vent.getZ() + .5));
         }
         if (local < 5) return;
         if (!up && vy > 1 && y > f.vent.getY() + 2) up = true;
+        if (down && vy > 1) again = true;          // back on the geyser: it throws them once more
         if (up && !down) {
             if (highest > y && highest < 900 && vy < 0 && vy > -.1) grab(mc, "geyser_" + f.name + (f.sprint ? "" : "_walk") + "_top");
             highest = Math.max(highest, y);
@@ -577,6 +580,7 @@ final class WaterworksStage {
         }
         if (local == 140) {
             grab(mc, "geyser_" + f.name + (f.sprint ? "" : "_walk") + "_end");
+            if (down) say("RESULT geyser {} after landing: thrown again {}, now {} {} {}, health {}", f.name, again ? "yes" : "no", fmt(x), fmt(y), fmt(z), mc.player.getHealth());
             if (!down) say("RESULT geyser {} {}: highest {}, now {} {} {}", f.name, up ? "NOT DOWN" : "NO", fmt(highest), fmt(x), fmt(y), fmt(z));
             keys(mc, false, false, false);
         }
