@@ -1593,6 +1593,7 @@
   "screen.mcslime.region_map.wing.4": "生態溫室",
   "hud.mcslime.exploration_nodes": "地圖節點：%s / %s",
   "hud.mcslime.next_objective": "下一個信標：%s（%s 格）",
+  "hud.mcslime.beacon_distance": "%s 格",
   "screen.mcslime.exploration_journal": "彩虹群島探索日誌",
   "screen.mcslime.labyrinth_stabilized": "灰色迷宮：稜鏡核心已穩定",
   "screen.mcslime.labyrinth_unstable": "灰色迷宮：不穩定稜鏡干擾進行中",
