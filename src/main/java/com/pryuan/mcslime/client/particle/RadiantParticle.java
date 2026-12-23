@@ -10,12 +10,13 @@ import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
 /**
- * The radiant slimes' own particles (SR2 RadiantAuraVFX, RadiantJumpVFX, FX Radiant Splat): a star that twinkles, the soft dot of the
- * launch trail, and the stain where one splats. They shine by themselves and take their colour from the option.
+ * The radiant slimes' own particles (SR2 RadiantAuraVFX, RadiantJumpVFX, FX Radiant Splat, FX Slime Radiant Spawn): a star that
+ * twinkles, the soft dot of the launch trail, the stain where one splats, and the rainbow ring of its birth, whose speed x is half its
+ * width. They shine by themselves and take their colour from the option.
  * The stain lies on the surface whose outward direction its speed carries, one texel per 1/16 block.
  */
 public final class RadiantParticle extends SingleQuadParticle {
-    public enum Kind { STAR, DOT, SPLAT }
+    public enum Kind { STAR, DOT, SPLAT, RING }
 
     private static final int FULL_BRIGHT = 15728880;
     private static final int SPLAT_FADE = 14;
@@ -36,6 +37,7 @@ public final class RadiantParticle extends SingleQuadParticle {
         switch (kind) {
             case STAR -> { this.size = 0.09F + random.nextFloat() * 0.08F; this.lifetime = 14 + random.nextInt(9); }
             case DOT -> { this.size = 0.13F + random.nextFloat() * 0.05F; this.lifetime = 9 + random.nextInt(5); }
+            case RING -> { this.size = (float) xd; this.lifetime = 10; }
             default -> { this.size = 0.5F; this.lifetime = 50 + random.nextInt(20); }
         }
         if (kind == Kind.SPLAT) {
@@ -47,7 +49,7 @@ public final class RadiantParticle extends SingleQuadParticle {
             this.setSprite(sprites.get(random));
             this.lying.rotationTo(0.0F, 0.0F, 1.0F, (float) xd, (float) yd, (float) zd).rotateZ(random.nextInt(4) * (float) (Math.PI / 2));
         } else {
-            this.setParticleSpeed(xd, yd, zd);
+            if (kind != Kind.RING) this.setParticleSpeed(xd, yd, zd);
             this.setSpriteFromAge(sprites);
         }
         this.quadSize = size;

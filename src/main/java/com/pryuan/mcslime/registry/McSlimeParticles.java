@@ -72,6 +72,8 @@ public final class McSlimeParticles {
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_DOT = coloured("radiant_dot");
     /** Radiant slimes: the stain on a surface; the speed carries the surface's outward direction. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_SPLAT = coloured("radiant_splat");
+    /** Radiant slimes: the ring of light of a birth; the speed x carries half its width in blocks. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_RING = coloured("radiant_ring");
 
     private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> coloured(String name) {
         return PARTICLE_TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {

@@ -1,11 +1,13 @@
 """paint_radiant_fx.py [--write] : the particle sprites of the radiant slimes' effects. Without --write it only says which are not up to date.
 
 Material brief (minecraft-texture-crafter, step 0)
-1. What: the star that twinkles beside a radiant slime, the soft dot of its launch trail, the stain where it splats.
+1. What: the star that twinkles beside a radiant slime, the soft dot of its launch trail, the stain where it splats, and the ring of
+   light that opens round it when it is born.
 2. Look: star and dot are pure light - white heart, no outline, hard pixel edges; the stain is wet jelly - pale heart, darker rim.
-   All grey: the game tints them (the species' radiant colour, or a rainbow colour).
+   All grey: the game tints them (the species' radiant colour, or a rainbow colour). Only the ring has its own colours: SR2's
+   RadiantGradient_01 once round, white where it is youngest; 32 px over 2 blocks, so its pixels are as large as a block's.
 3. Real thing: the four-pointed glint of a bright light in a lens; a splash of jelly on a floor.
-4. Vanilla: particle/spark_0..7 (8x8 glints) for size and hard edges.
+4. Vanilla: particle/spark_0..7 (8x8 glints) for size and hard edges; particle/gust_0..11 (32x32) for a ring that opens and breaks up.
 Shapes from SR2: the star of tut_radiant0.png (49 wide, 64 high, hollow sides); the stain of splatDecalAtlas.png (a round body with
 four or five fat arms and loose drops)."""
 import sys
@@ -115,6 +117,26 @@ ART = {
 }
 
 
+GRADIENT = ('e92778', 'ff6d36', 'ffa702', 'ffa30e', 'ff9f1b', 'd5ae21', 'b8c522', '9bdb2b', '76e681', '51f0d8', '3bd4ee', '2ca5e7', '2a76e4', '5343f0', '7c0ffb', 'b00fc7')
+# radius of the ring's outer edge, how wide it is, its white inner part, opacity, how much of every eighth is left, length of the rays
+RING = ((6.0, 6.0, 4.6, 245, 1.0, 0), (9.6, 3.6, 1.7, 240, 1.0, 3), (12.4, 3.0, 1.0, 225, 1.0, 2), (14.2, 2.2, 0.0, 200, 0.72, 0), (15.4, 1.4, 0.0, 165, 0.38, 0))
+
+
+def ring(k):
+    """The ring's k-th picture. Light has no outline: white inside, then the pale hue, then the full one."""
+    size, wide, white, alpha, left, ray = RING[k]
+    y, x = np.mgrid[0:32, 0:32] - 15.5
+    r, turn = np.hypot(x, y), (np.degrees(np.arctan2(x, -y)) % 360) / 360
+    hue = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in GRADIENT], float)[(turn * 16).astype(int)]
+    deep = r - (size - wide)                                                        # from the ring's inner edge outwards
+    part = (turn * 8 + 0.5 * left + 0.11 * k) % 1 < left
+    rays = (np.abs((turn * 8 + 0.5) % 1 - 0.5) / 8 * 2 * np.pi * r < 0.75) & (r >= size) & (r < size + ray)
+    on = ((deep >= 0) & (r < size) & part) | rays
+    pale = np.where(deep < white, 0.92, np.where(deep < white + 0.4 * (wide - white), 0.55, 0.2))[..., None]
+    rgb = 255 * pale + hue * (1 - pale)
+    return np.dstack([np.round(rgb), np.full((32, 32), alpha)]).astype(np.uint8) * on[..., None]
+
+
 def paint(name):
     rows = ART[name].strip('\n').split('\n')
     assert len({len(r) for r in rows}) == 1 and len(rows) == len(rows[0]) in (8, 16), name
@@ -123,12 +145,13 @@ def paint(name):
 
 if __name__ == '__main__':
     stale = 0
-    for name in ART:
-        a, f = paint(name), OUT / f'{name}.png'
+    pictures = {n: paint(n) for n in ART} | {f'radiant_ring_{k}': ring(k) for k in range(len(RING))}
+    for name, a in pictures.items():
+        f = OUT / f'{name}.png'
         if f.exists() and np.array_equal(np.asarray(Image.open(f).convert('RGBA')), a):
             continue
         stale += 1
         if '--write' in sys.argv:
             Image.fromarray(a).save(f)
         print(('wrote ' if '--write' in sys.argv else 'not up to date: ') + f.name)
-    print(f'{len(ART)} sprites, {stale} not up to date' + (' before' if '--write' in sys.argv else ''))
+    print(f'{len(pictures)} sprites, {stale} not up to date' + (' before' if '--write' in sys.argv else ''))

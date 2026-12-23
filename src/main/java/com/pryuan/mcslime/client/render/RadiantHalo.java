@@ -22,13 +22,16 @@ final class RadiantHalo {
     private static final float REACH = 1.8F;
     /** Strength beside the body, and how far round the back (as normal · view) it takes to get there from the outer edge. */
     private static final float STRENGTH = 0.90F, FADE = 0.50F;
+    /** On the ground the glow dies away over the last pixels above it, or the ground would cut it off in a hard line. */
+    private static final float LOW = 4.0F;
     private static final int STEPS = 256;
     private static final float[][] TABLE = table();
     private static final int[] INSIDE_OUT = insideOut(SlimeBodyMesh.SHELL.quads), INSIDE_OUT_FAR = insideOut(SlimeBodyMesh.SHELL_FAR.quads);
 
     private RadiantHalo() {}
 
-    static void emit(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Frame f, float toCamX, float toCamY, float toCamZ, float seconds) {
+    /** @param ground 1 when the slime rests on the ground, 0 in the air */
+    static void emit(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Frame f, float toCamX, float toCamY, float toCamZ, float seconds, float ground) {
         int n = f.shell.vertexCount();
         float[] pos = new float[3 * n], strength = new float[n];
         int[] argb = new int[n];
@@ -37,7 +40,8 @@ final class RadiantHalo {
             pos[i] = f.spos[i] + REACH * nx;
             pos[i + 1] = f.spos[i + 1] + REACH * ny;
             pos[i + 2] = f.spos[i + 2] + REACH * nz;
-            strength[k] = STRENGTH * Mth.clamp(-(nx * toCamX + ny * toCamY + nz * toCamZ) / FADE, 0, 1);
+            float up = Mth.clamp(pos[i + 1] / LOW, 0, 1);
+            strength[k] = STRENGTH * Mth.clamp(-(nx * toCamX + ny * toCamY + nz * toCamZ) / FADE, 0, 1) * Mth.lerp(ground, 1, up * up * (3 - 2 * up));
             float[] c = colour(nx, ny, nz, seconds);
             argb[k] = (int) (255 * strength[k]) << 24 | (int) (255 * c[0]) << 16 | (int) (255 * c[1]) << 8 | (int) (255 * c[2]);
         }

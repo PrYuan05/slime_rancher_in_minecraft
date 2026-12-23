@@ -116,7 +116,7 @@ public final class RadiantFx {
     public static void born(ServerLevel level, BaseSlimeEntity s) {
         RandomSource r = level.getRandom();
         double scale = s.getScale(), x = s.getX(), y = s.getY() + 0.45 * scale, z = s.getZ();
-        level.sendParticles(ColorParticleOption.create(McSlimeParticles.BURST_HALO.get(), 0xFFFFF4E0), x, y, z, 0, 1.8 * scale, 0, 0, 1.0);
+        level.sendParticles(ColorParticleOption.create(McSlimeParticles.RADIANT_RING.get(), 0xFFFFFFFF), x, y, z, 0, scale, 0, 0, 1.0);
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8, v = 0.12 + r.nextDouble() * 0.08;
             ColorParticleOption p = i % 2 == 0 ? dot(rainbow(i)) : ColorParticleOption.create(McSlimeParticles.RADIANT_STAR.get(), starColour(r));

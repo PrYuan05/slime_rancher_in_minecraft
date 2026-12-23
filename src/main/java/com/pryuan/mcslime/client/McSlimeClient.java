@@ -274,6 +274,8 @@ public class McSlimeClient {
                 sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.DOT));
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_SPLAT.get(),
                 sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.SPLAT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_RING.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.RING));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
