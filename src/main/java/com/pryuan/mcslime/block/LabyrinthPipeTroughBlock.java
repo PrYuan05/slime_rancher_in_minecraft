@@ -44,7 +44,7 @@ import java.util.Map;
  * Model space: centre line toward +x (east), run along z. The models are baked by
  * docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py from the same profile as {@link #solid}.
  */
-public class LabyrinthPipeTroughBlock extends Block {
+public class LabyrinthPipeTroughBlock extends LabyrinthPipeWaterBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     public static final BooleanProperty UPPER = BooleanProperty.create("upper");
@@ -148,12 +148,23 @@ public class LabyrinthPipeTroughBlock extends Block {
     public LabyrinthPipeTroughBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST).setValue(PART, Part.SIDE).setValue(UPPER, false)
-                .setValue(COLLAR, false));
+                .setValue(COLLAR, false).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(FACING, PART, UPPER, COLLAR);
+    }
+
+    /** The channel is beside a side piece and over a bottom one (under it in the upper half). */
+    @Override
+    public int inward(BlockState state) {
+        return switch (state.getValue(PART)) {
+            case SIDE, NARROW_SIDE -> bit(state.getValue(FACING));
+            case BOTTOM, NARROW_BOTTOM -> bit(state.getValue(UPPER) ? Direction.DOWN : Direction.UP);
+            case CORNER, NARROW_CORNER -> 0;
+        };
     }
 
     /**

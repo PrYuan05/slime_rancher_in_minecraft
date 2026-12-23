@@ -42,7 +42,7 @@ import java.util.Map;
  * <p>By hand a piece goes down whole and is broken whole. Used on an open end it carries on from there, leaning the way the
  * player looks; see {@link #plan}.
  */
-public abstract class LabyrinthPipeKitBlock extends Block {
+public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 23);
 
     /** What the pieces are. {@code lean}: which way along x the piece goes off to (a support: where its feet are). */
@@ -92,7 +92,7 @@ public abstract class LabyrinthPipeKitBlock extends Block {
 
     protected LabyrinthPipeKitBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(kind().part, 0).setValue(TURN, 0));
+        registerDefaultState(stateDefinition.any().setValue(kind().part, 0).setValue(TURN, 0).setValue(WATERLOGGED, false));
     }
 
     /** Asked for while the block is being made, so it is a method of each piece and not a field. */
@@ -145,7 +145,19 @@ public abstract class LabyrinthPipeKitBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(kind().part, TURN);
+    }
+
+    @Override
+    public int inward(BlockState state) {
+        int in = kind().shape.inward()[state.getValue(kind().part)], out = 0;
+        for (Direction d : Direction.values()) {
+            if ((in & bit(d)) == 0) continue;
+            Vec3i v = turned(state.getValue(TURN), d.getUnitVec3i());
+            out |= bit(Direction.getNearest(v.getX(), v.getY(), v.getZ(), Direction.UP));
+        }
+        return out;
     }
 
     @Override
@@ -291,7 +303,7 @@ public abstract class LabyrinthPipeKitBlock extends Block {
 
     /** Where a row of a slanted run has a cell, at {@code at} or one step from it: after a bend half the rows begin a step sooner. */
     private static BlockPos inRow(BlockGetter level, BlockPos at, Vec3i step, BlockState row) {
-        for (int i : new int[] {0, -1, 1}) if (level.getBlockState(at.offset(step.multiply(i))).equals(row)) return at.offset(step.multiply(i));
+        for (int i : new int[] {0, -1, 1}) if (dry(level.getBlockState(at.offset(step.multiply(i)))).equals(row)) return at.offset(step.multiply(i));
         return at;
     }
 
@@ -423,7 +435,7 @@ public abstract class LabyrinthPipeKitBlock extends Block {
         List<BlockPos> rest = new ArrayList<>();
         cellsAt(originOf(state, pos), state.getValue(TURN)).forEach((p, s) -> {
             BlockPos q = kind() == Kind.SLANT ? inRow(level, p, turned(state.getValue(TURN), SLANTED), s) : p;
-            if (level.getBlockState(q).equals(s)) rest.add(q);
+            if (dry(level.getBlockState(q)).equals(s)) rest.add(q);
         });
         HandPlacement.breakRest(level, pos, rest);
         return super.playerWillDestroy(level, pos, state, player);
