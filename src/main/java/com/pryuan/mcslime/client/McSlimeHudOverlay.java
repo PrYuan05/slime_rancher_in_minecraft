@@ -224,7 +224,8 @@ public final class McSlimeHudOverlay {
     private static Component nameFor(String entryId) {
         if (entryId.startsWith("slime:")) {
             String sp = entryId.split(":")[1];
-            return Component.translatable("entity.mcslime." + sp + "_slime");
+            Component name = Component.translatable("entity.mcslime." + sp + "_slime");
+            return entryId.endsWith(":radiant") ? Component.translatable("species.mcslime.radiant_prefix").append(" ").append(name) : name;
         }
         if (entryId.startsWith("chicken:")) {
             return Component.translatable("entity.mcslime." + entryId.substring("chicken:".length()));

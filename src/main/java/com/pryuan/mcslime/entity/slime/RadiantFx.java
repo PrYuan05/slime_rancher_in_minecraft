@@ -9,11 +9,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.Map;
@@ -35,6 +37,8 @@ public final class RadiantFx {
     private static final double SHOT = 0.5;
     /** Most particles all radiant slimes together may start in one tick. */
     private static final int PER_TICK = 40;
+    /** No particles beyond this many blocks from every player: the game would not draw them there. */
+    private static final double FAR = 32;
 
     private static final class Flight {
         private Vec3 at;
@@ -50,11 +54,28 @@ public final class RadiantFx {
     private RadiantFx() {}
 
     public static boolean ready(BaseSlimeEntity s) {
-        return s.isRadiant() && READY.contains(s.getSpecies());
+        return ready(s.isRadiant(), s.getSpecies(), s instanceof LargoSlimeEntity largo ? largo.getSecondarySpecies() : null);
+    }
+
+    /** A Largo only when both its species are. */
+    public static boolean ready(boolean radiant, SlimeSpecies species, @Nullable SlimeSpecies second) {
+        return radiant && READY.contains(species) && (second == null || READY.contains(second));
+    }
+
+    /** Whether a slime spawned for this reason is a new one, and not one that was only moved, loaded or changed. */
+    static boolean isBirth(EntitySpawnReason reason) {
+        return switch (reason) {
+            case LOAD, DIMENSION_TRAVEL, BUCKET, CONVERSION -> false;
+            default -> true;
+        };
     }
 
     /** Every client tick of a slime that is {@link #ready}. */
     public static void clientTick(BaseSlimeEntity s) {
+        if (s.level().getNearestPlayer(s.getX(), s.getY(), s.getZ(), FAR, null) == null) {
+            FLIGHTS.remove(s);
+            return;
+        }
         RandomSource r = s.getRandom();
         double scale = s.getScale();
         Vec3 now = s.position();

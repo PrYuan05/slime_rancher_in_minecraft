@@ -34,7 +34,7 @@ final class RadiantSlimeStage {
         int at = t - 60, shot = at / STEP, local = at % STEP;
         if (at < 0) return;
         if (shot >= SUBJECTS.size() * VIEWS.size()) {
-            mc.stop();
+            RadiantFxStage.tick(mc, server, at - SUBJECTS.size() * VIEWS.size() * STEP);   // 接著錄特效的短片，錄完關遊戲
             return;
         }
         String id = SUBJECTS.get(shot / VIEWS.size());

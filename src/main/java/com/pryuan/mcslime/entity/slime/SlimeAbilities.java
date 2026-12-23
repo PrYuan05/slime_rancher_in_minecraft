@@ -1165,7 +1165,9 @@ public final class SlimeAbilities {
         double x = s.getX(), y = s.getY(), z = s.getZ();
         double top = y + 0.75D * scale;
         double w = 0.35D * scale;
-        if (justLanded) {
+        boolean radiantFx = RadiantFx.ready(s);
+        if (radiantFx) RadiantFx.clientTick(s);
+        if (justLanded && !radiantFx) {
             ColorParticleOption goo = ColorParticleOption.create(McSlimeParticles.GOO.get(), s.getSpecies().getOuterColor());
             for (int i = 0; i < 4; i++) {
                 double a = r.nextDouble() * Math.PI * 2;
@@ -1173,7 +1175,7 @@ public final class SlimeAbilities {
                         Math.cos(a) * 0.08, 0.12 + r.nextDouble() * 0.06, Math.sin(a) * 0.08);
             }
         }
-        if (s.isRadiant() && r.nextInt(5) == 0) {
+        if (s.isRadiant() && !radiantFx && r.nextInt(5) == 0) {
             level.addParticle(McSlimeParticles.GLOW.get(), x + (r.nextDouble() - 0.5) * 0.9 * scale, y + r.nextDouble() * scale,
                     z + (r.nextDouble() - 0.5) * 0.9 * scale, 0, 0.015, 0);
         }

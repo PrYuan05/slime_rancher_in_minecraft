@@ -810,6 +810,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (RadiantSavedData.get(serverLevel).rollNextSpawn(getSpecies())) {
                 setRadiant(true);
                 playSound(McSlimeSounds.SLIME_SPAWN_RADIANT.get(), 0.8F, 1.0F);
+                if (RadiantFx.isBirth(spawnReason) && RadiantFx.ready(this)) RadiantFx.born(serverLevel, this);
             }
         }
         return data;

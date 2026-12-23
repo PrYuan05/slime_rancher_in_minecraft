@@ -263,6 +263,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 史萊姆少送頂點前後，同一個畫面逐像素比對
             } else if ("radiant_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 光輝版和普通版並排
+            } else if ("radiant_fx".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 光輝特效的短片
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -524,6 +526,8 @@ public final class StageCaptureHelper {
             tickStageSlimeCullPixels(mc, server, t);
         } else if ("radiant_slimes".equals(CAPTURE_STAGE)) {
             RadiantSlimeStage.tick(mc, server, t);   // 光輝版和普通版並排
+        } else if ("radiant_fx".equals(CAPTURE_STAGE)) {
+            RadiantFxStage.tick(mc, server, t);   // 光輝特效的短片
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
