@@ -1,8 +1,10 @@
 package com.pryuan.mcslime.entity.chicken;
 
+import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,6 +50,11 @@ public class SRChickenEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.INT);
 
+    /** Turned by a Prisma Disruption: drawn as the one unstable meat, gone at {@link #unstableUntil}. */
+    private static final EntityDataAccessor<Boolean> DATA_UNSTABLE =
+            SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private long unstableUntil;
     private int vacPullTicks = 0;
     private int breedTimer = 0;
     private int growTimer = 0;
@@ -70,6 +77,7 @@ public class SRChickenEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, HEN_HEN);
         builder.define(DATA_VAC_PULLER, -1);
+        builder.define(DATA_UNSTABLE, false);
     }
 
     @Override
@@ -83,6 +91,48 @@ public class SRChickenEntity extends PathfinderMob {
 
     public String getVariant() { return entityData.get(DATA_VARIANT); }
     public void setVariant(String variant) { entityData.set(DATA_VARIANT, variant); }
+
+    public boolean isUnstable() { return entityData.get(DATA_UNSTABLE); }
+    /** The tick it pops out of existence, or null for an ordinary chicken; the same time its Vacpack stack carries. */
+    @org.jetbrains.annotations.Nullable
+    public Long unstableUntil() { return isUnstable() ? unstableUntil : null; }
+    public void setUnstableUntil(@org.jetbrains.annotations.Nullable Long tick) {
+        entityData.set(DATA_UNSTABLE, tick != null);
+        unstableUntil = tick != null ? tick : 0L;
+    }
+
+    /** What a slime that eats this chicken has eaten. */
+    public ItemStack asFood() {
+        ItemStack meat = new ItemStack(Items.CHICKEN);
+        if (isUnstable()) PrismaDisruptionManager.setExpiry(meat, unstableUntil);
+        return meat;
+    }
+
+    /** Turns unstable in a disrupted area; vanishes when its time is up. Returns false when it is gone. */
+    public boolean checkUnstable(ServerLevel level, long now) {
+        if (!isUnstable()) {
+            if (PrismaDisruptionManager.turnsUnstable(level, this)) {
+                setUnstableUntil(PrismaDisruptionManager.bucketedExpireTick(now));
+                level.sendParticles(ParticleTypes.WITCH, getX(), getY() + 0.4, getZ(), 6, 0.25, 0.25, 0.25, 0.03);
+            }
+            return true;
+        }
+        if (now < unstableUntil) return true;
+        if (!PrismaDisruptionManager.UNSTABLE_VANISHES) {
+            setUnstableUntil(null);
+            return true;
+        }
+        level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.FEATHER.get(), getX(), getY() + 0.4, getZ(), 6, 0.25, 0.25, 0.25, 0.05);
+        level.sendParticles(ParticleTypes.WITCH, getX(), getY() + 0.4, getZ(), 8, 0.25, 0.25, 0.25, 0.03);
+        discard();
+        return false;
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return isUnstable() ? Component.translatable("item.mcslime.unstable_name", super.getTypeName()) : super.getTypeName();
+    }
+
     /** Called every Vacpack suction pulse while this chicken is being pulled toward the nozzle. */
     public void markVacPulled(Player puller) {
         this.vacPullTicks = com.pryuan.mcslime.vacpack.VacSuction.PULL_TICKS;
@@ -126,6 +176,10 @@ public class SRChickenEntity extends PathfinderMob {
         }
         ServerLevel serverLevel = (ServerLevel) this.level();
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
+
+        long now = serverLevel.getGameTime();
+        if ((now + getId()) % 20L == 0L && !checkUnstable(serverLevel, now)) return;   // each on its own tick, not all at once
+        if (isUnstable()) return;   // neither grows, ages nor breeds
 
         // Coop membership is looked up once a second (cheap enough for a flock)
         if (this.tickCount % 20 == 0) cachedCoop = com.pryuan.mcslime.ranch.CoopSpace.coopAt(serverLevel, this);
@@ -188,6 +242,7 @@ public class SRChickenEntity extends PathfinderMob {
         out.putInt("BreedTimer", breedTimer);
         out.putInt("GrowTimer", growTimer);
         out.putInt("AgeTicks", ageTicks);
+        if (isUnstable()) out.putLong("UnstableUntil", unstableUntil);
     }
 
     public void boostBreedTimer(int ticks) {
@@ -231,5 +286,7 @@ public class SRChickenEntity extends PathfinderMob {
         breedTimer = in.getIntOr("BreedTimer", 0);
         growTimer = in.getIntOr("GrowTimer", 0);
         ageTicks = in.getIntOr("AgeTicks", 0);
+        long until = in.getLongOr("UnstableUntil", 0L);
+        setUnstableUntil(until > 0L ? until : null);
     }
 }

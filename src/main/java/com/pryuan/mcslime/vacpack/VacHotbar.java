@@ -18,6 +18,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
@@ -142,7 +144,16 @@ public final class VacHotbar {
         if (changed) inv.setChanged();
     }
 
+    /** {@code expiry}: the unstable mark of what goes in, or null. Unstable and ordinary things never share a slot. */
+    private static boolean sameKind(ItemStack in, String entry, @Nullable Long expiry) {
+        return entry.equals(entryOf(in)) && PrismaDisruptionManager.isUnstable(in) == (expiry != null);
+    }
+
     public static boolean canInsert(Player player, String entry) {
+        return canInsert(player, entry, null);
+    }
+
+    public static boolean canInsert(Player player, String entry, @Nullable Long expiry) {
         ItemStack proto = toStack(entry, 1);
         if (proto.isEmpty()) return false;
         int c = cap(player, proto);
@@ -150,22 +161,34 @@ public final class VacHotbar {
         for (int i = FIRST; i <= LAST; i++) {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) return true;
-            if (entry.equals(entryOf(s)) && s.getCount() < c) return true;
+            if (sameKind(s, entry, expiry) && s.getCount() < c) return true;
         }
         return false;
     }
 
     /** Put up to {@code n} of {@code entry} into slots 6-9 (matching stack first, then an empty slot). */
     public static int tryInsert(Player player, String entry, int n) {
+        return tryInsert(player, entry, n, null);
+    }
+
+    /**
+     * Same, keeping the unstable mark ({@code expiry}, or null). Unstable things share a slot; the slot's time left is
+     * the average of what is in it, so topping it up neither saves nor wastes time.
+     */
+    public static int tryInsert(Player player, String entry, int n, @Nullable Long expiry) {
         ItemStack proto = toStack(entry, 1);
         if (proto.isEmpty() || n <= 0) return 0;
         Inventory inv = player.getInventory();
         int c = cap(player, proto), left = n;
         for (int i = FIRST; i <= LAST && left > 0; i++) {
             ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && entry.equals(entryOf(s)) && s.getCount() < c) {
+            if (!s.isEmpty() && sameKind(s, entry, expiry) && s.getCount() < c) {
                 applyCap(s, c);
                 int add = Math.min(left, c - s.getCount());
+                if (expiry != null) {
+                    long old = PrismaDisruptionManager.expiryOf(s);
+                    PrismaDisruptionManager.setExpiry(s, (old * s.getCount() + expiry * add) / (s.getCount() + add));
+                }
                 s.grow(add);
                 left -= add;
             }
@@ -174,6 +197,7 @@ public final class VacHotbar {
             if (inv.getItem(i).isEmpty()) {
                 int add = Math.min(left, c);
                 ItemStack st = toStack(entry, add);
+                if (expiry != null) PrismaDisruptionManager.setExpiry(st, expiry);
                 applyCap(st, c);
                 inv.setItem(i, st);
                 left -= add;
@@ -186,6 +210,10 @@ public final class VacHotbar {
     // ------------------------------------------------------------------ release
     /** Spawn a stored animal back into the world (used when it can't stay in slots 6-9, or is dropped). */
     public static void release(ServerLevel level, Vec3 at, ItemStack stack) {
+        release(level, at, stack, Vec3.ZERO);
+    }
+
+    public static void release(ServerLevel level, Vec3 at, ItemStack stack, Vec3 motion) {
         String entry = entryOf(stack);
         for (int k = 0; k < stack.getCount(); k++) {
             if (entry.startsWith("slime:")) {
@@ -195,6 +223,7 @@ public final class VacHotbar {
                 s.setSpecies(SlimeSpecies.byId(p[1]));
                 s.setRadiant(p.length >= 3);
                 s.setPos(at.x, at.y, at.z);
+                s.setDeltaMovement(motion);
                 level.addFreshEntity(s);
             } else if (entry.startsWith("chicken:")) {
                 String v = entry.substring(8);
@@ -202,6 +231,8 @@ public final class VacHotbar {
                 if (c == null) continue;
                 c.setVariant(v);
                 c.setPos(at.x, at.y, at.z);
+                c.setDeltaMovement(motion);
+                c.setUnstableUntil(PrismaDisruptionManager.expiryOf(stack));
                 level.addFreshEntity(c);
             }
         }
@@ -220,7 +251,7 @@ public final class VacHotbar {
             ItemStack s = inv.getItem(i);
             if (!isLocked(s)) continue;
             String entry = entryOf(s);
-            int moved = tryInsert(player, entry, s.getCount());
+            int moved = tryInsert(player, entry, s.getCount(), PrismaDisruptionManager.expiryOf(s));
             ItemStack rest = s.copyWithCount(s.getCount() - moved);
             inv.setItem(i, ItemStack.EMPTY);
             if (!rest.isEmpty()) release(player.level(), player.position(), rest);

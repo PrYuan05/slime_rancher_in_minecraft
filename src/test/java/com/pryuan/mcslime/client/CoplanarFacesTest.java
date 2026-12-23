@@ -92,7 +92,9 @@ public class CoplanarFacesTest {
             // Starlight Strand's labyrinth entrance 2026-12-23: the pale arches' round edge, the mushrooms, the tree, the roots
             "block/strand_arch/", "block/strand_bell_shrooms/", "block/strand_shelf_shroom/", "block/strand_tree/", "block/strand_roots/",
             "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
-            "block/strand_beam_door/", "part/strand_beam_"
+            "block/strand_beam_door/", "part/strand_beam_",
+            // textures/models 2026-12-23: unstable food and plorts
+            "item/unstable_"
             // next area: one string per line here
     );
 

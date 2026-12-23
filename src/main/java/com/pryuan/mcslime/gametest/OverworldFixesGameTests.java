@@ -40,6 +40,20 @@ final class OverworldFixesGameTests {
         int fell = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(inner).inflate(4),
                 e -> e.getItem().is(leaves.getFruitItem())).stream().mapToInt(e -> e.getItem().getCount()).sum();
         helper.assertTrue(fell == 1, "the old ripe fruit should drop once, not vanish: " + fell);
+        // the same way out during a Prisma Disruption: the fruit that falls is unstable, as any other fruit picked there
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(inner).inflate(4));
+        helper.assertTrue(drops.stream().noneMatch(e -> com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(e.getItem())), "ordinary fruit expected outside a disruption");
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        var zone = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.testZone;
+        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.testZone = new net.minecraft.world.phys.AABB(inner);
+        try {
+            helper.setBlock(centre, ripe);
+            level.getBlockState(inner).randomTick(level, inner, random);
+        } finally {
+            com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.testZone = zone;
+        }
+        drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(inner).inflate(4), e -> e.getItem().is(leaves.getFruitItem()));
+        helper.assertTrue(drops.size() == 1 && com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(drops.getFirst().getItem()), "one unstable fruit expected during a disruption: " + drops);
         helper.assertTrue(level.getBlockState(top).getValue(FruitingLeavesBlock.AGE) == 0, "no fruit should grow on top of the crown");
         helper.assertTrue(level.getBlockState(side).getValue(FruitingLeavesBlock.AGE) == FruitingLeavesBlock.MAX_AGE, "the outer leaf should ripen");
         // the rosette bush always carries

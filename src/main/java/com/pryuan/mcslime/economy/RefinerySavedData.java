@@ -19,7 +19,7 @@ public class RefinerySavedData extends SavedData {
             .xmap(map -> {
                 RefinerySavedData data = new RefinerySavedData();
                 map.forEach((k, v) -> {
-                    if (v != null && v > 0) data.storedMaterials.put(k, v);
+                    if (v != null && v > 0) data.add(k, v);
                 });
                 return data;
             }, data -> new LinkedHashMap<>(data.storedMaterials));
@@ -30,15 +30,27 @@ public class RefinerySavedData extends SavedData {
             CODEC
     );
 
+    public static final String MATRIX = "mcslime:nullifier_matrix";
+    public static final int MATRIX_WORTH = 3;
+
     private final Map<String, Integer> storedMaterials = new LinkedHashMap<>();
 
     public static RefinerySavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
+    /**
+     * Older worlds may hold a Nullifier Matrix, once the Nullifier's one-off part. It cost Gigi's 3 Prisma Plorts and no
+     * recipe takes it any more, so it counts as those (nobody can get another one).
+     */
+    private int add(String itemId, int count) {
+        if (MATRIX.equals(itemId)) return storedMaterials.merge("mcslime:prisma_plort", count * MATRIX_WORTH, Integer::sum);
+        return storedMaterials.merge(itemId, count, Integer::sum);
+    }
+
     public int deposit(String itemId, int count) {
         if (itemId == null || itemId.isEmpty() || count <= 0) return 0;
-        int total = storedMaterials.merge(itemId, count, Integer::sum);
+        int total = add(itemId, count);
         setDirty();
         return total;
     }
@@ -60,7 +72,7 @@ public class RefinerySavedData extends SavedData {
         boolean changed = false;
         for (var e : legacy.entrySet()) {
             if (e.getValue() != null && e.getValue() > 0) {
-                storedMaterials.merge(e.getKey(), e.getValue(), Integer::sum);
+                add(e.getKey(), e.getValue());
                 changed = true;
             }
         }

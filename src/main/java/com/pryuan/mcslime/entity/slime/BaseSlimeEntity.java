@@ -95,6 +95,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public static final int GULP_SPIT_AT = 25;
     private int gulpAge = -1;
     private int gulpPlorts = 0;
+    /** The food being digested was unstable (a Prisma Disruption): its plorts come out unstable. */
+    private boolean gulpUnstable;
     /** Client: tickCount when the current gulp started (-1 = none). */
     public int clientGulpStart = -1;
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
@@ -640,6 +642,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Swallow the food: it sits inside the body while the slime swells, then the plorts are spat out. */
     protected void startGulp(ItemStack food, int plorts) {
         if (gulpAge >= 0) spitPendingPlorts();
+        gulpUnstable = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(food);
         ItemStack shown = food.isEmpty() ? ItemStack.EMPTY : food.copyWithCount(1);
         this.entityData.set(DATA_GULP_ITEM, shown.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.SLIME_BALL) : shown);
         gulpAge = 0;
@@ -656,6 +659,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         gulpPlorts = 0;
+        gulpUnstable = false;
         gulpAge = -1;
         this.entityData.set(DATA_GULP_ITEM, ItemStack.EMPTY);
     }
@@ -666,6 +670,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (gulpAge == GULP_SPIT_AT && gulpPlorts > 0) {
             producePlorts(gulpPlorts);
             gulpPlorts = 0;
+            gulpUnstable = false;
             playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         if (gulpAge >= GULP_TOTAL) {
@@ -680,8 +685,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         double r = 0.45 * getScale();
         ItemStack plortStack = new ItemStack(plort);
-        // a slime spawned unstable by a Prisma Disruption makes unstable plorts
-        if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(this)) {
+        // a slime spawned unstable by a Prisma Disruption makes unstable plorts, and so does one fed unstable food
+        if (gulpUnstable || com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(this)) {
             com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(plortStack, this.level().getGameTime());
         }
         ItemEntity drop = new ItemEntity(this.level(), getX() + fx * r, getY() + 0.45 * getScale() + upOffset, getZ() + fz * r, plortStack);
@@ -1564,7 +1569,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                     if (bestCropDist <= 2.25D) {
                         var cState = level.getBlockState(bestCrop);
                         if (cState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(cState)) {
-                            if (feedItem(new ItemStack(crop.getHarvestItem()), null)) {
+                            if (feedItem(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, bestCrop, new ItemStack(crop.getHarvestItem())), null)) {
                                 level.setBlock(bestCrop, cState.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 0), 3);
                                 level.playSound(null, bestCrop, com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
                             }
@@ -1609,7 +1614,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (dist <= 1.65D) {
             boolean fav = isFavoriteChicken(prey);
             prey.discard();
-            onConsumeFood(fav, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
+            onConsumeFood(fav, null, prey.asFood());
         }
     }
 
