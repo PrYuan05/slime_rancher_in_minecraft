@@ -549,18 +549,19 @@ public class VacpackItem extends Item {
     /**
      * Block suction: each pulse adds progress (about as fast as a stone pickaxe); when the block comes loose it
      * goes into the Vacpack as its item. Skips unbreakable blocks, blocks with contents (chests, machines),
-     * fluids, and anything the Vacpack has no room for.
+     * fluids, and anything the Vacpack has no room for. A Nullifier comes along by either half.
      */
     private static boolean suckBlock(ServerLevel level, Player player, VacpackInventoryModel vac, BlockHitResult hit) {
         if (hit.getType() != HitResult.Type.BLOCK || hit.getLocation().distanceTo(player.getEyePosition()) > 5.5D) {
             MINING.remove(player.getUUID());
             return false;
         }
-        BlockPos pos = hit.getBlockPos();
+        BlockPos nullifier = com.pryuan.mcslime.block.NullifierBlock.at(level, hit.getBlockPos());
+        BlockPos pos = nullifier != null ? nullifier : hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
         float hardness = state.getDestroySpeed(level, pos);
         Item item = state.getBlock().asItem();
-        if (state.isAir() || hardness < 0 || level.getBlockEntity(pos) != null || item == net.minecraft.world.item.Items.AIR
+        if (state.isAir() || hardness < 0 || nullifier == null && level.getBlockEntity(pos) != null || item == net.minecraft.world.item.Items.AIR
                 || state.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
                         com.pryuan.mcslime.McSlimeMod.id("vacpack_unmineable")))
                 || !player.mayBuild() || !level.mayInteract(player, pos)) {

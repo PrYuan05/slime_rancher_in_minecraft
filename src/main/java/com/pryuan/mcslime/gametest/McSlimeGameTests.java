@@ -1312,6 +1312,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "nullifier_shuts_nobody_in", FN_NULLIFIER_SHUTS_NOBODY_IN.key());
         register(event, env, emptyStructure, "nullifier_pushed_or_blown_away", FN_NULLIFIER_GONE_ANYHOW.key());
         register(event, env, emptyStructure, "prisma_devices_go_down_by_hand", FN_NULLIFIER_DEVICES_BY_HAND.key());
+        register(event, env, emptyStructure, "nullifier_needs_room_above", FN_NULLIFIER_NEEDS_ROOM.key());
+        register(event, env, emptyStructure, "nullifier_breaks_whole", FN_NULLIFIER_BREAKS_WHOLE.key());
+        register(event, env, emptyStructure, "nullifier_sucked_in_whole", FN_NULLIFIER_SUCKED_IN.key());
+        register(event, env, emptyStructure, "nullifier_from_old_save", FN_NULLIFIER_OLD_SAVE.key());
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
@@ -3974,6 +3978,14 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("nullifier_pushed_or_blown_away", () -> PrismaPlortGameTests::nullifierPushedOrBlownAway);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_DEVICES_BY_HAND =
             TEST_FUNCTIONS.register("prisma_devices_go_down_by_hand", () -> PrismaPlortGameTests::devicesGoDownByHand);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_NEEDS_ROOM =
+            TEST_FUNCTIONS.register("nullifier_needs_room_above", () -> PrismaPlortGameTests::nullifierNeedsRoomAbove);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_BREAKS_WHOLE =
+            TEST_FUNCTIONS.register("nullifier_breaks_whole", () -> PrismaPlortGameTests::nullifierBreaksWhole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_SUCKED_IN =
+            TEST_FUNCTIONS.register("nullifier_sucked_in_whole", () -> PrismaPlortGameTests::nullifierSuckedInWhole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_OLD_SAVE =
+            TEST_FUNCTIONS.register("nullifier_from_old_save", () -> PrismaPlortGameTests::nullifierFromOldSave);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
             TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);

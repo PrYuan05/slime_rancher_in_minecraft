@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 兩格高的 Prisma 機關（投射器、光球、和諧鐘）。下格是機關本體（有方塊狀態、方塊實體），
+ * 兩格高的 Prisma 機關（投射器、光球、和諧鐘、Nullifier）。下格是機關本體（有方塊狀態、方塊實體），
  * 上格是隱形的 {@link PrismaUpperBlock}，只負責碰撞、選取框，並把互動轉給下格（做法同兩格高資源點）。
  * 模型從下格畫到 y=32；大小依據見 docs/art_spec_v7/audit/size_table.md。
  */
