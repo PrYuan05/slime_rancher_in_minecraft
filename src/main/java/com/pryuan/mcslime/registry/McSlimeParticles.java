@@ -66,6 +66,27 @@ public final class McSlimeParticles {
                 }
             });
 
+    /** Radiant slimes: a twinkling four-pointed star (see RadiantFx). */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_STAR = coloured("radiant_star");
+    /** Radiant slimes: a soft dot of the trail after a shot. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_DOT = coloured("radiant_dot");
+    /** Radiant slimes: the stain on a surface; the speed carries the surface's outward direction. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_SPLAT = coloured("radiant_splat");
+
+    private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> coloured(String name) {
+        return PARTICLE_TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {
+            @Override
+            public MapCodec<ColorParticleOption> codec() {
+                return ColorParticleOption.codec(this);
+            }
+
+            @Override
+            public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+                return ColorParticleOption.streamCodec(this);
+            }
+        });
+    }
+
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false) { });
     }

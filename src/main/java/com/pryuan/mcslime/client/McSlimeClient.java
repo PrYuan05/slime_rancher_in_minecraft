@@ -268,6 +268,12 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.particle.SlimeFxParticle.HaloProvider::new);
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
                 com.pryuan.mcslime.client.particle.SlimeFxParticle.GooProvider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_STAR.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.STAR));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_DOT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.DOT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_SPLAT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.SPLAT));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
