@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|---|
 | **Twin** | 塔 E 塔頂內側（Hub_Tower_E） | (1327, 99, -1131) | 西（朝塔心） | 和 Shadow、Sloomber 一起開塔 D 的寶石門 (1469, 88, -1057) | 場景檔 Hub_C `PlortSwitch_twin`＋錄影（使用者的塔 E 截圖）；開門：天空區路線筆記 | **已放**，mod (-55, 125, 91)，朝西，Scale 6.0、Shift -0.3、Tilt 39 |
 | **Shadow** | 塔 C 塔頂（Hub_Tower_C） | (1374, 115, -1054) | 西 | 同上，三座一組 | 場景檔 Hub_C `PlortSwitch_shadow`；開門：天空區路線筆記 | **已定位**，mod (-4, 142, 14)，朝西，Scale 3.0 |
-| **Sloomber** | 塔 A 上層（場景檔歸在 Hub_MainBridge） | (1468, 125, -1098) | 東（會旋轉，這是場景檔裡的初始方向） | 同上，三座一組 | 場景檔 Hub_C `PlortSwitch_sloomber`；開門：天空區路線筆記 | 還沒放，換算 mod (90, 152, 59) |
+| **Sloomber** | 塔 A 上層（場景檔歸在 Hub_MainBridge） | (1468, 125, -1098) | 東（會旋轉，這是場景檔裡的初始方向） | 同上，三座一組 | 場景檔 Hub_C `PlortSwitch_sloomber`；開門：天空區路線筆記 | **已定位**（主橋 70%），mod (62, 137, 47)，朝東，Scale 4.3、Shift 0.5 |
 | **Rock** | Waterworks 上層通道（WaterWorks_UpperPassage） | (1159, 66, -1410) | 南 | 未確認。最近的 plort 門 `objLabyrinthPlortDoor02Small` (1159, 53, -1404)，14 格；節點名稱帶 TowerDoor | 場景檔 StrandEntrance `PlortSwitch_rock_TowerDoor` | 不在天空區，還沒對位 |
 | **Boom** | Waterworks 下層隧道（WaterworkLowerTunnels） | (1215, 31, -1301) | 東北 | 未確認。最近的 plort 門 `objLabyrinthPlortDoor01_waterworks` (1222, 29, -1307)，9 格；和 Angler 那座一左一右 | 場景檔 StrandEntranceMain_B `PlortSwitch_boom` | 不在天空區，還沒對位 |
 | **Angler** | Waterworks 下層隧道（WaterworkLowerTunnels） | (1228, 31, -1301) | 西北 | 未確認。最近的是同一扇門 (1222, 29, -1307)，9 格；要不要兩座都餵也未確認 | 場景檔 StrandEntranceMain_B `PlortSwitch_angler_Waterworks` | 不在天空區，還沒對位 |
