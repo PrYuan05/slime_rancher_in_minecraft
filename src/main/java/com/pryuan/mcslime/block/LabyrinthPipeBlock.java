@@ -28,14 +28,14 @@ import java.util.Map;
  * the second (cross axes in x, y, z order, skipping {@link #AXIS}). {@link #state} works it out from a block's place in
  * the 2×2. The same class makes the plain pipe and the pipe with a copper ring (only the model differs).
  */
-public class LabyrinthPipeBlock extends Block {
+public class LabyrinthPipeBlock extends LabyrinthPipeWaterBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final IntegerProperty CORNER = IntegerProperty.create("corner", 0, 3);
     private final VoxelShape[][] shapes = new VoxelShape[3][4];
 
     public LabyrinthPipeBlock(Properties properties, double radius) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(CORNER, 3));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(CORNER, 3).setValue(WATERLOGGED, false));
         for (Direction.Axis axis : Direction.Axis.values()) {
             for (int c = 0; c < 4; c++) {
                 shapes[axis.ordinal()][c] = quarterDisc(axis, (c & 1) != 0, (c & 2) != 0, radius);
@@ -83,6 +83,7 @@ public class LabyrinthPipeBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(AXIS, CORNER);
     }
 
