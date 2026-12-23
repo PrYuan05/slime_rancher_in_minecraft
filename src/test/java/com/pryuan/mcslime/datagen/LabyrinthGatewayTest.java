@@ -168,7 +168,9 @@ class LabyrinthGatewayTest {
         assertTrue(trunks >= 4, "dead trees in the tunnel, the hall and its bays: " + trunks);
         assertEquals(27, g.cellsOf("mcslime:labyrinth_lilac_arch[").size(), "three round arches of 9 stones in the tunnel");
         assertTrue(g.cellsOf("mcslime:labyrinth_wine_ring[").size() >= 55, "the wall's round rims");
-        assertTrue(g.cellsOf("mcslime:ember_red_vine[").size() >= 60, "thick red vines from the hall's roof");
+        var vines = com.pryuan.mcslime.block.EmberGatePartsData.VINES;
+        for (int v = 0; v < vines.length; v++) for (int i = 0; i < vines[v].length; i++) // one left out is a gap in the vine: add its cell to ROCK in build_gate_parts.py
+            assertEquals(1, g.cellsOf("mcslime:ember_red_vine[part=" + i + ",vine=" + v + "]").size(), "vine " + v + " is whole, part " + i);
         assertTrue(g.cellsOf("mcslime:labyrinth_floating_stone[").size() >= 8, "stones afloat in the hall");
         assertTrue(g.cellsOf("mcslime:ember_stalactite").size() >= 8, "stalactites");
         assertTrue(g.cellsOf("mcslime:labyrinth_copper_pendant").size() >= 10, "copper pendants before the beam door and the portal");

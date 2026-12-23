@@ -33,13 +33,6 @@ final class EmberGateRuins {
     private static final int[][] STALACTITES = {{9, 2, 1}, {12, -4, 2}, {15, 3, 1}, {18, -2, 2}, {21, 4, 2}, {22, -4, 1}, {26, -3, 2}, {26, 5, 1}, {31, 7, 2}, {31, 3, 1}, {34, 5, 2}, {36, 9, 1}, {44, -7, 1}, {45, 8, 2}};
     /** Its labyBlock_CurvedBlock {u, h, w}: afloat over the pit and beside the platforms. */
     private static final int[][] AFLOAT = {{61, -4, -11}, {63, 11, -2}, {64, -4, 11}, {64, 7, 9}, {64, 11, 4}, {67, 6, -12}, {67, 9, 11}, {76, 2, 6}, {82, 5, -10}, {87, 4, 11}, {97, -3, -11}, {100, 8, 4}, {81, -5, 5}, {83, -6, -9}};
-    /** Its vines' stems, from anchor to anchor {u, h, w}. */
-    private static final double[][][] ROPES = {
-            {{60, 11, -9.1}, {59.5, 5.8, -8}, {60.7, 2.7, -6.8}, {62.2, 1.2, -6.4}, {63.5, -.4, -6.6}, {64.5, -2.6, -7.6}, {65, -7, -8.4}},
-            {{74.5, 11, 5.6}, {72.8, 5.4, 7.3}, {71.9, 2.7, 8}, {69, 1, 7}, {66, .1, 6.6}, {63, -1.3, 6.4}, {61.5, -4, 7}},
-            {{74.5, 11, -4.6}, {76, 5.6, -5.4}, {76.5, 2.2, -7.2}, {77, -.6, -9.2}, {75.5, -3.7, -10.4}, {74.5, -8, -11}},
-            {{90.5, 14, 6}, {90.4, 8.8, 6.6}, {92.8, 6, 6.6}, {94.3, 2.8, 6.4}, {95.1, .8, 6.6}, {97.5, -1.8, 9}},
-            {{105.6, 13, -10}, {105.9, 7, -9.6}, {104.8, 3, -9.4}, {103.6, .6, -8.8}, {101.5, -1.6, -9.6}}};
     /** Red leaves massed under the roof with ivy hanging from them {u, w, radius, the ivy's length}. */
     private static final int[][] CLUMPS = {{58, -10, 2, 6}, {60, 10, 1, 9}, {72, 9, 2, 5}, {73, -10, 1, 9}, {78, -11, 2, 6}, {79, 1, 1, 3}, {85, -11, 2, 5}, {88, -4, 1, 3}, {87, 8, 2, 7}, {91, 10, 1, 9}, {106, -10, 1, 6}, {106, 9, 1, 5}};
     /** The room's copper {u, w, h it hangs down to, which}. */
@@ -87,7 +80,7 @@ final class EmberGateRuins {
     /** What hangs, lies and grows, after everything else is in its place. */
     void hang() {
         for (int[] s : STALACTITES) stalactite(s[0], s[1], s[2]);
-        for (double[][] r : ROPES) rope(r);
+        vines();
         for (int[] c : CLUMPS) clump(c[0], c[1], c[2], c[3]);
         for (int[] p : EmberGate.PLATFORMS) drape(p);
         for (int[] c : COPPER) copper(c);
@@ -282,22 +275,11 @@ final class EmberGateRuins {
         if (free(u, low, w) && free(u, low - 1, w)) set(u, low, w, "mcslime:ember_stalactite");
     }
 
-    /** A thick red vine along its line, a length of it to a block, each turned the way the line goes there. */
-    private void rope(double[][] line) {
-        String[] way = {"south", "west", "north", "east"};
-        int[] last = null;
-        int n = 0;
-        for (int i = 1; i < line.length; i++) {
-            double du = line[i][0] - line[i - 1][0], dh = line[i][1] - line[i - 1][1], dw = line[i][2] - line[i - 1][2], len = Math.hypot(Math.hypot(du, dw), dh);
-            int down = dh > 0 ? -1 : 1;                             // a length is named by the way that it goes down
-            int yaw = Math.floorMod(Math.round((float) (Math.atan2(down * dw, down * du) / (Math.PI / 4))), 8);
-            int slope = Math.clamp(Math.round((float) (Math.atan2(Math.abs(dh), Math.hypot(du, dw)) / (Math.PI / 8))), 0, 4);
-            for (double t = 0; t < len; t += 0.45) {
-                int[] c = {(int) Math.floor(line[i - 1][0] + du * t / len), (int) Math.floor(line[i - 1][1] + dh * t / len), (int) Math.round(line[i - 1][2] + dw * t / len)};
-                if (last != null && Math.abs(c[0] - last[0]) + Math.abs(c[1] - last[1]) + Math.abs(c[2] - last[2]) < 1) continue;
-                last = c;
-                if (put(c[0], c[1], c[2], "mcslime:ember_red_vine[diagonal=" + (yaw % 2 == 1) + ",facing=" + way[yaw / 2] + ",roll=" + n % 3 + ",slope=" + slope + "]")) n++;
-            }
+    /** The thick red vines, each one smooth model cut up into the cells that it goes through. */
+    private void vines() {
+        for (int v = 0; v < EmberGatePartsData.VINES.length; v++) for (int i = 0; i < EmberGatePartsData.VINES[v].length; i++) {
+            int[] c = EmberGatePartsData.VINES[v][i];
+            put(c[0], c[1], c[2], "mcslime:ember_red_vine[part=" + i + ",vine=" + v + "]");
         }
     }
 

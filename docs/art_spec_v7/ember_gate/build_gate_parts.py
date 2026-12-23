@@ -7,7 +7,7 @@
      labyrinth_floating_stone   labyBlock_CurvedBlock01、02   大廳裡浮在半空、歪著的方石，磨圓的邊，約 1.6 格
      ember_dead_tree            magmaTree02        沒有葉子的焦黑枯樹，約 5 格寬、11 格高，枝條往上翹
      ember_stalactite           CaveStal01、02     洞頂岩石往下收的尖端，2 格長；上面粗的部分用岩石方塊疊
-     ember_red_vine             decoFieldsVines07_Red   大廳裡從洞頂扭到平台邊的粗藤莖，粗約 1 格，長滿小葉；一格一段，照藤的走向斜放
+     ember_red_vine             decoFieldsVines07_Red   大廳裡從洞頂扭到平台邊的粗藤莖，粗約半格，貼著小葉；整條沿一條平滑的曲線，每半格一節，接縫藏在下一節裡
 2. 特性：拱和浮石是迷宮的淡紫石磚，邊緣磨亮，內緣一道酒紅石；樹是焦木，幾乎全黑、邊緣一點暗紫；鐘乳石和洞頂同一種深紫岩；藤莖暗紅、葉尖亮紅。都不發光。
 3. 現實參照：羅馬拱的楔形石；火災後的枯木；石灰岩洞的鐘乳石。
 4. 原版基準：block/stone_bricks 的磨亮上緣；block/pointed_dripstone 的收尖比例。
@@ -215,44 +215,135 @@ def stalactite():
     return t, out
 
 
-# ---------------------------------------------------------------- a length of the thick red vine
+# ---------------------------------------------------------------- the thick red vines, each along one smooth line
 
-SLOPES = (0, 22.5, 45, 67.5, 90)
+# where each goes, from the roof to the pit {u past the wall's face, h over the floor, w to the right}, in blocks as in EmberGateRuins
+VINES = (((60, 11, -9.1), (59.5, 5.8, -8), (60.7, 2.7, -6.8), (62.2, 1.2, -6.4), (63.5, -.4, -6.6), (64.5, -2.6, -7.6), (65, -7, -8.4)),
+         ((74.5, 11, 5.6), (72.8, 5.4, 7.3), (71.9, 2.7, 8), (69, 1, 7), (66, .1, 6.6), (63, -1.3, 6.4), (61.5, -4, 7)),
+         ((74.5, 11, -4.6), (76, 5.6, -5.4), (76.5, 2.2, -7.2), (77, -.6, -9.2), (75.5, -3.7, -10.4), (74.5, -8, -11)),
+         ((90.5, 14, 6), (90.4, 8.8, 6.6), (92.8, 6, 6.6), (94.3, 2.8, 6.4), (95.1, .8, 6.6), (97.5, -1.8, 9)),
+         ((104.2, 13, -8.3), (104.6, 7.5, -8.5), (104.6, 3.4, -9.1), (103.6, .6, -8.8), (101.5, -1.6, -9.6)))
+# cells on their way that are wall or floor already {u, h, w}; LabyrinthGatewayTest says when one is missing
+ROCK = {(59, 10, -9), (59, 11, -9), (74, 9, -5), (74, 9, -4), (74, 10, -5), (74, 10, -4), (74, 10, 5), (74, 10, 6), (74, 11, -5), (74, 11, -4),
+        (74, 11, 5), (74, 11, 6), (75, -5, -10), (75, -4, -10), (75, 9, -5), (75, 10, -5), (76, -4, -10), (90, 13, 6), (90, 14, 6), (95, -1, 8),
+        (96, -2, 8), (96, -2, 9), (96, -1, 8), (96, -1, 9), (97, -3, 9), (97, -2, 9), (97, -1, 9), (105, 5, -8)}
+STEP, LIGHT = 7.0, 5                                              # px from joint to joint; tones by how far a face looks up
 
 
-def vine():
-    """One length along +z through the cell's middle, turned by its slope and by 45 degrees; the lengths take turns in three rolls 15 degrees apart, so no two share a plane."""
-    base = [El((8, 8, 8), (13, 13, 25), rot(z=0), 'stone', 'north south east west up down', tag='stem'),
-            El((8, 8, 8), (12.4, 12.4, 26), rot(z=45), 'stone', 'north south east west up down', tag='stem')]
-    rng = np.random.default_rng(11)
-    for i in range(9):                                             # leaves all round it, their tips out and forward
-        a, along = 360 / 9 * i * 4 + 13, -10 + 2.5 * i
-        m = rot(z=a) @ rot(x=-(28 + 9 * (i % 3)))
-        at = rot(z=a) @ np.array([0, 8.4, 0]) + (8, 8, 8 + along)
-        base.append(El(at, (6 + i % 3, 1, 7 + i % 2), m, 'metal', 'north south east west up down', tag='leaf'))
-    rough = lambda P, L, N, tags: np.where(tags == 'stem', 1.1 * np.sin(P[..., 2] * 0.9 + 3 * np.sin(P[..., 0] * 0.8)) - 0.4, 0.7)
-    t = made('ember_red_vine', base, 'ember_red_shrub', 'ember_red_shrub', 1.9, 13, rough)
-    out = {f'textures/block/{t.name}.png': t.rgba, f'models/item/{t.name}.json': t.item(), f'items/{t.name}.json': item(t.name)}
-    states = {}
-    for k, slope in enumerate(SLOPES):
-        for diag in (0, 1):
-            for roll in (0, 1, 2):
-                els = []
-                turn = rot(y=-45 * diag) @ rot(x=slope) @ rot(z=15 * roll)
-                for n, e in enumerate(t.els):
-                    j = El(turn @ (e.c - 8) + 8, 2 * e.h, turn @ e.m, e.mat, ' '.join(e.faces)).json((0, 0, 0))
-                    j['faces'] = {f: {'uv': t.uv[(n, f)], 'texture': '#0'} for f in e.faces}
-                    els.append(j)
-                out[f'models/block/{t.name}/{k}_{diag}_{roll}.json'] = {'ambientocclusion': False, 'textures': t.maps(), 'elements': els}
-                for f, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):
-                    states[f'diagonal={"true" if diag else "false"},facing={f},roll={roll},slope={k}'] = {'model': f'mcslime:block/{t.name}/{k}_{diag}_{roll}', **({'y': y} if y else {})}
+def curve(pts, v):
+    """The line through the points in px of the template (x, y, z): a round bend at each, a slow sway to both sides between them, a joint every STEP px."""
+    p = np.array([((0.5 - w) * 16, h * 16, u * 16) for u, h, w in pts])
+    along = lambda q: np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+    knots = np.sqrt(np.linalg.norm(np.diff(p, axis=0), axis=1))    # centripetal, so that it never loops at a near pair
+    t = np.r_[0, np.cumsum(knots)]
+    slope = np.gradient(p, t, axis=0)
+    q = []
+    for i in range(len(p) - 1):
+        f = np.linspace(0, 1, 60, endpoint=False)[:, None]
+        h = t[i + 1] - t[i]
+        q.append((1 + 2 * f) * (1 - f) ** 2 * p[i] + f * (1 - f) ** 2 * h * slope[i] + f * f * (3 - 2 * f) * p[i + 1] + f * f * (f - 1) * h * slope[i + 1])
+    q = np.vstack(q + [p[-1:]])
+    s = along(q)
+    q = np.column_stack([np.interp(np.arange(0, s[-1], 1.0), s, q[:, k]) for k in range(3)])
+    s = np.arange(len(q))
+    fade = np.clip(np.minimum(s, s[-1] - s) / 40, 0, 1)
+    d = np.gradient(q, axis=0)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    a = np.cross(d, (0.3, 0.2, 0.93) if abs(d[:, 1]).mean() > 0.6 else (0, 1, 0))
+    a /= np.linalg.norm(a, axis=1)[:, None]
+    b = np.cross(d, a)
+    q = q + (fade * 7 * np.sin(s / 17 + 1.7 * v))[:, None] * a + (fade * 4 * np.sin(s / 23 + 2.9 * v + 1))[:, None] * b
+    k = np.hanning(25)[1:-1]                                      # what is left of a corner
+    wide = np.pad(q, ((11, 11), (0, 0)), 'reflect', reflect_type='odd')
+    q = np.column_stack([np.convolve(wide[:, c], k / k.sum(), 'valid') for c in range(3)])
+    s = along(q)
+    return np.column_stack([np.interp(np.linspace(0, s[-1], round(s[-1] / STEP) + 1), s, q[:, k]) for k in range(3)])
+
+
+def vines():
+    protos = []                                                   # one face a tone; a length takes the one that its own faces' light asks for
+    for tone in range(LIGHT):
+        for v in range(3):
+            protos.append(El((40 * v, 40 * tone, 0), (18, 14, 2), None, 'stone', 'north', tag=f'stem{tone}'))
+        protos.append(El((160, 40 * tone, 0), (9, 9, 2), None, 'metal', 'north', tag=f'leaf{tone}'))
+    for e in protos:
+        e.seams = (True, True)
+
+    def look(P, L, N, tags):
+        tone = np.zeros(tags.shape)
+        for t in range(LIGHT):
+            tone[(tags == f'stem{t}') | (tags == f'leaf{t}')] = 0.75 * (t - (LIGHT - 1) / 2)
+        streak = 0.7 * np.sin(L[..., 0] * 1.25 + 0.5 * np.sin(L[..., 1] * 0.45 + P[..., 0] * 0.05))
+        leaf = np.char.startswith(tags.astype(str), 'leaf')
+        return 0.8 + tone + np.where(leaf, 0.9 - 0.12 * np.abs(L[..., 1]), streak)
+
+    t = made('ember_red_vine', protos, 'ember_red_shrub', 'ember_red_shrub', 1.7, 13, look)
+    at = {e.tag + ('' if e.tag[0] == 'l' else str(n % 4)): t.uv[(n, 'north')] for n, e in enumerate(t.els)}
+    out, states, cells = {f'textures/block/{t.name}.png': t.rgba}, {}, []
+    count, sharpest = 0, 0
+    for v, pts in enumerate(VINES):
+        q, rng = curve(pts, v), np.random.default_rng(40 + v)
+        parts, side, n = {}, np.array([1.0, 0, 0]), len(q) - 1
+
+        def put(e, wide, tag, wall):
+            nonlocal count
+            cell = tuple(np.floor(e.c / 16).astype(int).tolist())
+            if (cell[2], cell[1], -cell[0]) in ROCK:               # its middle is in the wall: the nearest open cell draws what shows of it
+                near = [tuple(int(cell[k] + o[k]) for k in range(3)) for o in np.ndindex(3, 3, 3) for o in [np.array(o) - 1]]
+                near = [c for c in near if (c[2], c[1], -c[0]) not in ROCK and np.linalg.norm(np.clip(e.c, np.array(c) * 16, np.array(c) * 16 + 16) - e.c) < wall]
+                if not near:
+                    return
+                cell = min(near, key=lambda c: np.linalg.norm(np.array(c) * 16 + 8 - e.c))
+            j = e.json(cell)
+            if min(j['from'] + j['to']) < -16 or max(j['from'] + j['to']) > 32:
+                raise SystemExit(f'vine {v}: a length reaches too far')
+            for f in e.faces:
+                axis = {'east': 0, 'west': 0, 'up': 1, 'down': 1, 'south': 2, 'north': 2}[f]
+                normal = e.m[:, axis] * (1 if f in ('east', 'up', 'south') else -1)
+                tone = int(np.clip(round((LIGHT - 1) * (0.5 + 0.42 * normal[1] + 0.12 * normal[2])), 0, LIGHT - 1))
+                x0, y0, x1, y1 = at[f'{tag}{tone}' + ('' if tag == 'leaf' else str(wide))]
+                a, b = [2 * e.h[k] for k in {0: (2, 1), 1: (0, 2), 2: (0, 1)}[axis]]
+                a, b = min(a, (x1 - x0) * t.tw / 16), min(b, (y1 - y0) * t.th / 16)
+                dx = ((x1 - x0) - a * 16 / t.tw) / 2
+                j['faces'][f] = {'uv': [kit.num(k, 4) for k in (x0 + dx, y0, x0 + dx + a * 16 / t.tw, y0 + b * 16 / t.th)], 'texture': '#0'}
+            parts.setdefault(cell, []).append(j)
+            count += 1
+
+        for i in range(n):
+            d = q[i + 1] - q[i]
+            ln = np.linalg.norm(d)
+            d /= ln
+            side = side - d * (side @ d)                           # carried along the line, so that nothing turns between two lengths
+            side /= np.linalg.norm(side)
+            m = np.column_stack([side, d, np.cross(side, d)])
+            k = (i + 0.5) / n
+            w = 7.4 + 2.6 * abs(2 * k - 1) ** 1.6 + 0.35 * math.sin(i * 0.55 + v)         # thicker to both ends, without a step
+            bend = 0 if i in (0, n - 1) else max(np.degrees(np.arccos(np.clip(d @ (x / np.linalg.norm(x)), -1, 1))) for x in (q[i] - q[i - 1], q[i + 2] - q[i + 1]))
+            sharpest = max(sharpest, bend)
+            for b in range(2):
+                roll = 45 * b + 22.5 * (i % 2)
+                put(El((q[i] + q[i + 1]) / 2, (w - 0.3 * b, ln + 3.2 + 0.5 * b, w - 0.3 * b), m @ rot(y=roll), 'stone'), int(rng.integers(3)), 'stem', w * 0.6)
+            for b in range(2):                                     # small leaves lying close, their tips on towards the pit
+                turn = m @ rot(y=137.5 * (2 * i + b) + 9 * rng.random())
+                tilt = turn @ rot(x=64 + 14 * rng.random())
+                put(El(q[i] + d * ln * (0.25 + 0.5 * b) + turn @ np.array([0, 0, w / 2 + 1.3]), (3.4 + 1.8 * rng.random(), 1, 5.0 + 1.4 * rng.random()), tilt, 'metal'), 0, 'leaf', 1)
+        order = sorted(parts, key=lambda c: (-c[1], c))
+        cells.append([[c[2], c[1], -c[0]] for c in order])
+        for i, c in enumerate(order):
+            out[f'models/block/{t.name}/{v}_{i}.json'] = {'ambientocclusion': False, 'textures': t.maps(), 'elements': parts[c]}
+    most = max(len(c) for c in cells)
+    for v, c in enumerate(cells):
+        for i in range(most):
+            states[f'part={i},vine={v}'] = {'model': f'mcslime:block/{t.name}/{v}_{min(i, len(c) - 1)}'}
     out[f'blockstates/{t.name}.json'] = {'variants': states}
-    return t, out
+    print(f'{t.name}: {count} elements in {sum(len(c) for c in cells)} cells, no joint turns more than {sharpest:.0f} degrees')
+    return t, out, cells
 
 
-def java(parts, cells, rings):
+def java(parts, cells, rings, ropes):
     row = lambda cs: ', '.join('{' + ', '.join(str(v) for v in c) + '}' for c in cs)
     rows = ',\n            '.join('{' + row(r) + '}' for r in rings)
+    lines = ',\n            '.join('{' + row(r) + '}' for r in ropes)
     return f'''package com.pryuan.mcslime.block;
 
 /** Where the parts of the Ember gate's arch and dead tree stand, written by docs/art_spec_v7/ember_gate/build_gate_parts.py with their models: change them there. */
@@ -262,6 +353,9 @@ public final class EmberGatePartsData {{
     /** The wall's rims by size, each one's bars from the cell in the middle of its circle: along the wall, up. */
     public static final int[][][] RINGS = {{
             {rows}}};
+    /** The thick red vines in the hall, each one's cells: past the wall's face, over the floor, to the right (EmberGateRuins' u, h, w). */
+    public static final int[][][] VINES = {{
+            {lines}}};
     /** The dead tree's cells from its foot, facing north: east, up, south. */
     public static final int[][] TREE = {{{row(cells)}}};
 
@@ -271,12 +365,12 @@ public final class EmberGatePartsData {{
 
 
 if __name__ == '__main__':
-    (a, fa, parts), (s, fs), (t, ft, cells), (c, fc), (v, fv), (rs, fr, rings) = arch(), stone(), tree(), stalactite(), vine(), rims()
+    (a, fa, parts), (s, fs), (t, ft, cells), (c, fc), (v, fv, ropes), (rs, fr, rings) = arch(), stone(), tree(), stalactite(), vines(), rims()
     for q in (a, s, t, c, v, *rs):
         print(f'{q.name}: {len(q.els)} elements, {sum(len(e.faces) for e in q.els)} faces, {q.tw}x{q.th}')
     if BAD:
         raise SystemExit('\n'.join(BAD))
-    want = java(parts, cells, rings).replace('\n', '\r\n').encode('utf-8')
+    want = java(parts, cells, rings, ropes).replace('\n', '\r\n').encode('utf-8')
     same = JAVA.exists() and JAVA.read_bytes() == want
     if not same and '--check' not in sys.argv:
         JAVA.write_bytes(want)
