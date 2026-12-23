@@ -49,4 +49,33 @@ class BodyScaleCorralTest {
             assertTrue(CorralZoneSavedData.isInsideHorizontally(square, px, pz), "方形 Corral 要關得住寬 " + w + " 的史萊姆");
         }
     }
+
+    /** 直直衝進牆角的史萊姆不能從兩面牆的接點鑽出去（岩石滾動時發生過）。 */
+    @Test
+    void noCornerLetsARollingSlimeOut() {
+        List<List<CorralZoneSavedData.Vertex2D>> shapes = new java.util.ArrayList<>();
+        for (int n : new int[]{3, 4, 5, 8}) {
+            List<CorralZoneSavedData.Vertex2D> v = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) v.add(new CorralZoneSavedData.Vertex2D(5 * Math.cos(2 * Math.PI * i / n + 0.3), 5 * Math.sin(2 * Math.PI * i / n + 0.3)));
+            shapes.add(v);
+        }
+        // 凹進去的 L 形，邊的方向也反過來
+        shapes.add(List.of(new CorralZoneSavedData.Vertex2D(-5, -5), new CorralZoneSavedData.Vertex2D(-5, 5), new CorralZoneSavedData.Vertex2D(0, 5),
+                new CorralZoneSavedData.Vertex2D(0, 0), new CorralZoneSavedData.Vertex2D(5, 0), new CorralZoneSavedData.Vertex2D(5, -5)));
+        for (var shape : shapes) {
+            var zone = CorralZoneSavedData.CorralZone.polygon(shape, 64.0, 1, false, false, false);
+            for (double w : new double[]{NORMAL, LARGO}) for (int deg = 0; deg < 360; deg += 3) {
+                double x = shape.size() == 6 ? -2.5 : 0, z = shape.size() == 6 ? -2.5 : 0, vx = 0, vz = 0;
+                for (int t = 0; t < 80; t++) {   // 遊戲裡的順序：先照上一刻的速度移動，再被圍欄擋
+                    x += vx;
+                    z += vz;
+                    vx = 0.28 * Math.cos(Math.toRadians(deg));
+                    vz = 0.28 * Math.sin(Math.toRadians(deg));
+                    assertTrue(CorralZoneSavedData.isInsideHorizontally(zone, x, z), shape.size() + " 個角的圍欄，寬 " + w + "，方向 " + deg + "°，第 " + t + " 刻跑出去了");
+                    var s = CorralZoneSavedData.enforceZone(zone, x, 64.0, z, vx, vz, w / 2, false);
+                    if (s.blocked()) { x = s.newX(); z = s.newZ(); vx = s.newVx(); vz = s.newVz(); }
+                }
+            }
+        }
+    }
 }

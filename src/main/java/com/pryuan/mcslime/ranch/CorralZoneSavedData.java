@@ -504,10 +504,38 @@ public class CorralZoneSavedData extends SavedData {
                 double clampedProj = Math.max(0.0, Math.min(len, proj));
                 double clampedX = a.x() + ux * clampedProj + normX * side * (entityRadius + 0.02);
                 double clampedZ = a.z() + uz * clampedProj + normZ * side * (entityRadius + 0.02);
-                return new BarrierResult(true, clampedX, clampedZ, newVx, newVz);
+                BarrierResult one = new BarrierResult(true, clampedX, clampedZ, newVx, newVz);
+                return isInsideHorizontally(zone, x, z) ? holdInCorner(verts, x, z, one, entityRadius) : one;
             }
         }
         return new BarrierResult(false, x, z, vx, vz);
+    }
+
+    /**
+     * In a corner one wall may push a mob onto the other one, and the next step takes it out there (a rolling Rock did so).
+     * So whoever is inside and was just held back by one wall is kept off the others too.
+     */
+    private static BarrierResult holdInCorner(List<Vertex2D> verts, double x, double z, BarrierResult held, double entityRadius) {
+        double hx = held.newX(), hz = held.newZ(), hvx = held.newVx(), hvz = held.newVz();
+        int n = verts.size();
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) {
+            Vertex2D a = verts.get(i), b = verts.get((i + 1) % n);
+            double len = Math.hypot(b.x() - a.x(), b.z() - a.z());
+            if (len < 1e-5) continue;
+            double ux = (b.x() - a.x()) / len, uz = (b.z() - a.z()) / len;
+            double proj = (hx - a.x()) * ux + (hz - a.z()) * uz;
+            if (proj < 0 || proj > len) continue;
+            double from = (z - a.z()) * ux - (x - a.x()) * uz;   // distance to the wall, on the side it stands on
+            if (Math.abs(from) >= entityRadius + 1.2) continue;
+            double side = from >= 0 ? 1.0 : -1.0;
+            double off = side * ((hz - a.z()) * ux - (hx - a.x()) * uz);
+            if (off >= entityRadius) continue;
+            double nx = -uz * side, nz = ux * side, push = entityRadius + 0.02 - off, into = hvx * nx + hvz * nz;
+            hx += nx * push;
+            hz += nz * push;
+            if (into < 0.1) { hvx += nx * (0.1 - into); hvz += nz * (0.1 - into); }
+        }
+        return new BarrierResult(true, hx, hz, hvx, hvz);
     }
 
     /**

@@ -530,7 +530,7 @@ final class SlimeBehaviourGameTests {
         else helper.fail(bad.size() + " bad: " + String.join("; ", bad));
     }
 
-    /** A corral wall is no block: rolling Rocks still end at it instead of sliding along it and out at a corner. */
+    /** A corral wall is no block: rolling Rocks still end at it, and no corner lets them out. */
     static void rollCorral(GameTestHelper helper) {
         var corrals = CorralZoneSavedData.get(helper.getLevel());
         List<String> mine = new ArrayList<>();
@@ -545,7 +545,9 @@ final class SlimeBehaviourGameTests {
         for (String kind : List.of("Rock", "Rock and Pink", "Pink Rock Largo")) {
             List<BaseSlimeEntity> herd = new ArrayList<>();
             for (int i = 0; i < 4; i++) herd.add(make(helper, kind.equals("Rock and Pink") && i > 1 ? SlimeSpecies.PINK : SlimeSpecies.ROCK, kind.endsWith("Largo"), c, i % 2 * 3 - 1.5D, i / 2 * 3 - 1.5D));
-            int rolls = 0, out = 0;
+            herd.forEach(s -> s.tickCount = 20);   // a corral lets everything through for its first 20 ticks: that is for slimes shot in with the Vacpack
+            int rolls = 0, out = 0, longest = 0;
+            int[] atWall = new int[4];
             boolean[] was = new boolean[4];
             for (int t = 0; t < 2400; t++) {
                 for (int i = 0; i < 4; i++) {
@@ -560,6 +562,10 @@ final class SlimeBehaviourGameTests {
                     tick(s, 1);
                     if (s.behaviour.moving() && !was[i]) rolls++;
                     was[i] = s.behaviour.moving();
+                    // the wall holds it one hair further away than its own radius; a roll that ends there is gone a tick later
+                    double wall = 3.5D - Math.max(Math.abs(s.getX() - c.getX() - 0.5D), Math.abs(s.getZ() - c.getZ() - 0.5D)) - Math.max(0.35D, s.getBbWidth() * 0.5D);
+                    atWall[i] = s.behaviour.moving() && !s.behaviour.windingUp() && Math.abs(wall - 0.02D) < 0.005D ? atWall[i] + 1 : 0;
+                    longest = Math.max(longest, atWall[i]);
                     if (!inside(zone, s) && flatDistance(s.position(), Vec3.atBottomCenterOf(c)) > 4.3D) {
                         out++;
                         s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
@@ -569,6 +575,7 @@ final class SlimeBehaviourGameTests {
             }
             if (out > 0) bad.add(kind + ": " + out + " times outside the corral in " + rolls + " rolls");
             if (rolls < 60) bad.add(kind + " hardly rolled: " + rolls);
+            if (longest > 2) bad.add(kind + " went on rolling against the wall for " + longest + " ticks");
             herd.forEach(Entity::discard);
         }
         report(helper, bad);
