@@ -182,6 +182,9 @@ public final class McSlimeHudOverlay {
     public static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
         if (icon.isEmpty()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(icon.getItem());
+        if (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(icon)) {   // its look, not its kind; no picture yet = its model is drawn
+            key = icon.getOrDefault(net.minecraft.core.component.DataComponents.ITEM_MODEL, key);
+        }
         Identifier tex = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/" + key.getPath() + ".png");
         boolean exists = FLAT_TEX.computeIfAbsent(tex,
                 t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
