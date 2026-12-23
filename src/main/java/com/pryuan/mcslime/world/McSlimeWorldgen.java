@@ -617,6 +617,8 @@ public final class McSlimeWorldgen {
         /** No other tree's wood or leaves where the crown will be. */
         public static boolean roomForCrown(WorldGenLevel level, BlockPos spot) {
             for (BlockPos p : BlockPos.betweenClosed(spot.offset(-ROOM, 1, -ROOM), spot.offset(ROOM, 6, ROOM))) {
+                int dx = p.getX() - spot.getX(), dz = p.getZ() - spot.getZ();
+                if (dx * dx + dz * dz > ROOM * ROOM + 2) continue;   // round, as the crown is: the next tree of the row is 8 away
                 BlockState st = level.getBlockState(p);
                 if (st.is(BlockTags.LEAVES) || st.is(BlockTags.LOGS)) return false;
             }

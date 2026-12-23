@@ -115,6 +115,11 @@ public final class TerrainKits {
             return null;
         }
 
+        /** Whether fruit trees can live on the ground round (x, z): where they cannot, the plan has woods instead of orchards. */
+        boolean fruitGround(double x, double z) {
+            return true;
+        }
+
         /** Whether a tree may grow at (x, z) at all: away from the routes, the rooms' doors and the landmarks. */
         public boolean treeMayStand(int x, int z) {
             return true;
@@ -123,14 +128,14 @@ public final class TerrainKits {
         /** Where the zone's wild fruit trees stand in [x0, x1] x [z0, z1]; the ground there is for the caller to look at. */
         public final void fruitTrees(int x0, int z0, int x1, int z1, java.util.function.Consumer<TreePlan.Site> out) {
             if (treeStyle() == null) return;
-            new TreePlan(seed, treeStyle()).fruits(x0, z0, x1, z1, t -> {
+            new TreePlan(seed, treeStyle(), this::fruitGround).fruits(x0, z0, x1, z1, t -> {
                 if (treeMayStand(t.x(), t.z())) out.accept(t);
             });
         }
 
         /** The plan's woods, on dry ground; trees just outside the window still draw what reaches in. */
         final void woods(Sculpt s, TreePlan.Spacing spacing, WoodFn fn) {
-            new TreePlan(seed, treeStyle()).woods(s.x0 - WOOD_REACH, s.z0 - WOOD_REACH, s.x1 + WOOD_REACH, s.z1 + WOOD_REACH, spacing, t -> {
+            new TreePlan(seed, treeStyle(), this::fruitGround).woods(s.x0 - WOOD_REACH, s.z0 - WOOD_REACH, s.x1 + WOOD_REACH, s.z1 + WOOD_REACH, spacing, t -> {
                 int x = t.x(), z = t.z();
                 if (s.weight(x, z) < 0.95 || !treeMayStand(x, z)) return;
                 Sculpt.Surface su = s.surface(x, z);
@@ -2072,6 +2077,11 @@ public final class TerrainKits {
         @Override
         public boolean treeMayStand(int x, int z) {
             return !nearVault(x, z) && !nearGrotto(x, z, GROTTO_CAVE_R + 6) && !nearDonut(x, z, 22);
+        }
+
+        @Override
+        boolean fruitGround(double x, double z) {
+            return volcanoFn == null || volcano(x, z) <= 0.5;
         }
 
         @Override
@@ -4552,6 +4562,11 @@ public final class TerrainKits {
         @Override
         public boolean treeMayStand(int x, int z) {
             return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
+        }
+
+        @Override
+        boolean fruitGround(double x, double z) {
+            return oasisE(x, z) < 1;
         }
 
         @Override

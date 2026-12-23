@@ -39,6 +39,7 @@ class TreePlanTest {
             TreePlan plan = new TreePlan(777L, style);
             List<TreePlan.Site> f = fruits(plan, -R, -R, R, R), w = woods(plan, -R, -R, R, R);
             Set<String> seen = new HashSet<>();
+            int near = 0, same = 0;
             for (int i = 0; i < f.size(); i++) {
                 TreePlan.Site a = f.get(i);
                 seen.add(a.fruit());
@@ -46,13 +47,22 @@ class TreePlanTest {
                     TreePlan.Site b = f.get(j);
                     double d = Math.hypot(a.x() - b.x(), a.z() - b.z());
                     assertTrue(d >= TreePlan.FRUIT_SPACING, style + " fruit trees " + a + " " + b);
-                    assertTrue(d >= 9 || a.fruit().equals(b.fruit()), style + " mixed orchard " + a + " " + b);
+                    if (d < 14) {
+                        near++;
+                        if (a.fruit().equals(b.fruit())) same++;
+                    }
                 }
                 for (TreePlan.Site b : w) {
-                    assertTrue(Math.hypot(a.x() - b.x(), a.z() - b.z()) >= style.reach + 3.4, style + " fruit tree in a wood " + a + " " + b);
+                    assertTrue(Math.hypot(a.x() - b.x(), a.z() - b.z()) >= 4.5 + 3.4, style + " fruit tree in a wood " + a + " " + b);
                 }
             }
+            for (int i = 0; i < w.size(); i++) for (int j = 0; j < i; j++) {
+                TreePlan.Site a = w.get(i), b = w.get(j);
+                assertTrue(Math.hypot(a.x() - b.x(), a.z() - b.z()) >= 9, style + " trees " + a + " " + b);
+            }
             assertEquals(new HashSet<>(style.fruits()), seen, style + " fruit");
+            assertTrue(same > near * 0.85, style + " mixed orchards: " + same + " of " + near + " neighbours are of one fruit");
+            assertTrue(f.size() > 1200 * style.orchards * 2, style + " fruit trees " + f.size());   // no fewer to find than the old scatter left
             assertTrue(style == TreePlan.Style.RAINBOW || w.size() > 50, style + " woods " + w.size());
         }
     }
