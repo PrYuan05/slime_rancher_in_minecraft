@@ -2,7 +2,7 @@ package com.pryuan.mcslime.client.exploration;
 
 import com.pryuan.mcslime.client.McSlimeClientConfig;
 import com.pryuan.mcslime.client.MessagePopup;
-import com.pryuan.mcslime.progression.MapNodeTracker;
+import com.pryuan.mcslime.progression.MapNodeTracker.NodeSpec;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -26,9 +26,16 @@ public final class ExplorationHudOverlay {
     private static final int OUTLINE = 0x20301F, TEXT = 0xFFFDF8;
     private static final int[][][] RUNS = new int[9][][];
 
+    /** How often the beacon's own block is looked for, in ticks. */
+    private static final float LOOK_EVERY = 20.0F;
+
     private static BlockPos from;
     private static Set<String> flags;
+    private static NodeSpec node;
     private static BlockPos target;
+    /** Where the marker is shown: it glides from the listed place to the beacon's own when that is found. */
+    private static Vec3 shown = Vec3.ZERO;
+    private static float sinceLook;
     private static int blocks = -1;
     private static String label = "";
     private static int labelWidth;
@@ -39,9 +46,14 @@ public final class ExplorationHudOverlay {
 
     private ExplorationHudOverlay() {}
 
+    /** For the capture stage: the spot in the world that the marker marks. */
+    public static Vec3 shownAt() {
+        return shown;
+    }
+
     /** For the capture log. */
     public static String state() {
-        return String.format(java.util.Locale.ROOT, "beacon %s, %s blocks, x %.2f, y %.2f, alpha %.2f, fade %.2f, side %d", target, blocks, atX, atY, alpha, fade, side);
+        return String.format(java.util.Locale.ROOT, "beacon %s at %s, shown %.1f %.1f %.1f, %s blocks, x %.2f, y %.2f, alpha %.2f, fade %.2f, side %d", node == null ? null : node.id(), target, shown.x, shown.y, shown.z, blocks, atX, atY, alpha, fade, side);
     }
 
     public static void render(GuiGraphicsExtractor gui, DeltaTracker delta) {
@@ -52,12 +64,13 @@ public final class ExplorationHudOverlay {
             fade = 0.0F;
             return;
         }
-        find(mc);
+        float passed = delta.getGameTimeDeltaTicks();
+        find(mc, passed);
         if (target == null) return;
 
         int w = gui.guiWidth(), h = gui.guiHeight();
         Camera camera = mc.gameRenderer.mainCamera();
-        Vec3 to = Vec3.atCenterOf(target).add(0.0, 1.5, 0.0).subtract(camera.position());
+        Vec3 to = shown.subtract(camera.position());
         Vector3f d = to.toVector3f();
         boolean barsRight = McSlimeClientConfig.VAC_HUD_SIDE.get() == McSlimeClientConfig.Side.RIGHT;
         BeaconMarkerLayout.Frame frame = BeaconMarkerLayout.frame(w, h, labelWidth, barsRight);
@@ -69,7 +82,6 @@ public final class ExplorationHudOverlay {
         below = spot.below();
 
         BeaconMarkerLayout.Box box = BeaconMarkerLayout.box(spot, labelWidth);
-        float passed = delta.getGameTimeDeltaTicks();
         boolean covered = MessagePopup.coversTop(w, box.x0(), box.y0(), box.x1(), box.y1());
         freeTicks = covered ? 0.0F : Math.min(100.0F, freeTicks + passed);
         fade = BeaconMarkerLayout.fade(fade, covered, freeTicks, passed);
@@ -105,24 +117,49 @@ public final class ExplorationHudOverlay {
         return Math.round(a * 255.0F) << 24 | rgb;
     }
 
-    /** Again only when the player is on another block or the progress has changed; the text only when the distance has. */
-    private static void find(Minecraft mc) {
+    /** Again only when the player is on another block, the progress has changed or the beacon has been found; the text only when the distance has. */
+    private static void find(Minecraft mc, float passed) {
+        boolean entered = BeaconTargets.entered(mc.level);
         BlockPos now = mc.player.blockPosition();
         Set<String> unlocked = ExplorationClientState.getUnlockedFlags();
-        if (now.equals(from) && unlocked == flags) return;
-        from = now;
-        flags = unlocked;
-        var next = MapNodeTracker.findNearestLockedObjective(now, unlocked);
-        BlockPos pos = next.map(MapNodeTracker.NextObjective::targetPos).orElse(null);
-        if (pos == null || !pos.equals(target)) {
-            fade = 0.0F;
-            side = 0;
+        if (entered || !now.equals(from) || unlocked != flags) {
+            from = now;
+            flags = unlocked;
+            NodeSpec next = BeaconTargets.nearest(now, unlocked);
+            if (entered || next != node) {
+                node = next;
+                target = next == null ? null : BeaconTargets.place(next);
+                if (target != null) shown = above(target);
+                sinceLook = LOOK_EVERY;
+                fade = 0.0F;
+                side = 0;
+            }
+            measure(mc);
         }
-        target = pos;
-        if (pos != null && next.get().distanceBlocks() != blocks) {
-            blocks = next.get().distanceBlocks();
-            label = Component.translatable("hud.mcslime.beacon_distance", blocks).getString();
-            labelWidth = mc.font.width(label);
+        if (node == null) return;
+        sinceLook += passed;
+        if (sinceLook >= LOOK_EVERY) {
+            sinceLook = 0.0F;
+            BeaconTargets.look(mc.level, node);
+            BlockPos place = BeaconTargets.place(node);
+            if (!place.equals(target)) {
+                target = place;
+                measure(mc);
+            }
         }
+        shown = shown.lerp(above(target), Math.min(1.0F, passed * 0.15F));
+    }
+
+    private static Vec3 above(BlockPos beacon) {
+        return Vec3.atCenterOf(beacon).add(0.0, 1.5, 0.0);
+    }
+
+    private static void measure(Minecraft mc) {
+        if (target == null) return;
+        int far = (int) Math.round(Math.sqrt(from.distSqr(target)));
+        if (far == blocks) return;
+        blocks = far;
+        label = Component.translatable("hud.mcslime.beacon_distance", blocks).getString();
+        labelWidth = mc.font.width(label);
     }
 }

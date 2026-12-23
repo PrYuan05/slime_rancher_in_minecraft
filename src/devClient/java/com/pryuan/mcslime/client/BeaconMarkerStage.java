@@ -34,13 +34,12 @@ final class BeaconMarkerStage {
     private BeaconMarkerStage() {}
 
     private static final int START = 200, STEP = 60, GRAB = 45;
-    /** The nearest beacon from here is the hub's, at (8, 72, 8), to the north; the angles of the shots are from there. */
-    private static final BlockPos FLOOR = new BlockPos(8, 95, 98);
-    private static final Vec3 BEACON = new Vec3(8.5, 74.0, 8.5);
+    /** The nearest beacon from here is Rainbow Fields' own, near (-11, 75, -59), to the north; the angles of the shots are from there. */
+    private static final BlockPos FLOOR = new BlockPos(-11, 95, 31);
     private static final Component MESSAGE = Component.literal("身上有不穩定的東西，無法傳送。先丟掉，或用穩定門變成 Prisma Plort。");
     private static final Component LONGEST = Component.literal("Vacpack equipped (wheel: card, Alt + wheel: next 4 slots, left click: shoot, right click: vacuum, Shift + right click: suck block)");
 
-    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, APPROACH, SNOW_WAIT, SNOW }
+    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, GROUND, APPROACH, SNOW_WAIT, SNOW }
 
     private record Shot(String name, float yaw, float pitch, With with) {}
 
@@ -52,7 +51,7 @@ final class BeaconMarkerStage {
             new Shot("scale_2", 15, 10, With.SCALE_2), new Shot("scale_3", 15, 10, With.SCALE_3), new Shot("hidden", 0, 8, With.HIDDEN),
             new Shot("night", 0, 8, With.NIGHT), new Shot("target", 0, 35, With.TARGET),
             new Shot("message", 0, 8, With.MESSAGE), new Shot("message_on_it", 0, 35, With.MESSAGE_ON_IT), new Shot("turn", 0, 8, With.TURN),
-            new Shot("sprint", 10, 8, With.WALK), new Shot("approach", 0, 12, With.APPROACH), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
+            new Shot("sprint", 10, 8, With.WALK), new Shot("ground", 0, 0, With.GROUND), new Shot("approach", 0, 0, With.APPROACH), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
             new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
             new Shot("snow", 0, 8, With.SNOW));
 
@@ -64,7 +63,7 @@ final class BeaconMarkerStage {
         Minecraft mc = Minecraft.getInstance();
         frame++;
         if (current.with == With.TURN || current.with == With.WALK) {
-            Vec3 p = mc.gameRenderer.projectPointToScreen(BEACON);
+            Vec3 p = mc.gameRenderer.projectPointToScreen(ExplorationHudOverlay.shownAt());
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] FRAME %s %d: %s, game x %.2f, y %.2f, z %.4f, yaw %.2f, fov %.2f",
                     current.name, frame, ExplorationHudOverlay.state(), (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, p.z, mc.gameRenderer.mainCamera().yRot(), mc.gameRenderer.mainCamera().getFov()));
@@ -133,7 +132,7 @@ final class BeaconMarkerStage {
             mc.options.keySprint.setDown(shot.with == With.WALK && local >= 25 && local < 57);
         }
         if (local == GRAB && shot.with != With.SNOW_WAIT) {
-            Vec3 p = mc.gameRenderer.projectPointToScreen(BEACON);
+            Vec3 p = mc.gameRenderer.projectPointToScreen(ExplorationHudOverlay.shownAt());
             McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] SHOT %s at %dx%d: %s, game x %.2f, y %.2f, z %.4f", shot.name,
                     mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), ExplorationHudOverlay.state(),
                     (p.x + 1) / 2 * mc.getWindow().getGuiScaledWidth(), (1 - p.y) / 2 * mc.getWindow().getGuiScaledHeight(), p.z));
@@ -158,12 +157,14 @@ final class BeaconMarkerStage {
         mc.options.fov().set(shot.with == With.WIDE ? 110 : shot.with == With.NARROW ? 30 : 70);
         mc.options.setCameraType(shot.with == With.THIRD_PERSON ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
         McSlimeClientConfig.VAC_HUD_SIDE.set(shot.with == With.RIGHT_BARS ? McSlimeClientConfig.Side.RIGHT : McSlimeClientConfig.Side.LEFT);
+        Vec3 beacon = ExplorationHudOverlay.shownAt();
         onServer(server, () -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             if (!p.getData(McSlimeAttachments.VACPACK_DATA).isEquipped()) VacpackItem.toggleEquip(p);
             Vec3 at = switch (shot.with) {
                 case OLD_PLACE -> new Vec3(0.5, 171, 0.5);
-                case APPROACH -> new Vec3(8.5, 77, 25.5);
+                case GROUND -> onGround(server.overworld(), beacon.add(0, 0, 32));
+                case APPROACH -> path(server.overworld(), beacon);
                 case SNOW_WAIT, SNOW -> snowField(server.overworld());
                 default -> Vec3.atBottomCenterOf(FLOOR.above());
             };
@@ -187,6 +188,19 @@ final class BeaconMarkerStage {
         return Vec3.atBottomCenterOf(stand.above());
     }
 
+    private static Vec3 onGround(ServerLevel level, Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        return new Vec3(at.x, level.getChunk(pos).getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX() & 15, pos.getZ() & 15) + 1, at.z);
+    }
+
+    /** A cleared path of 13 blocks that ends 4 blocks south of the beacon. */
+    private static Vec3 path(ServerLevel level, Vec3 beacon) {
+        BlockPos block = BlockPos.containing(beacon.x, beacon.y - 1.6, beacon.z);
+        for (BlockPos pos : BlockPos.betweenClosed(block.offset(-1, 0, 4), block.offset(1, 4, 17)))
+            level.setBlockAndUpdate(pos, (pos.getY() == block.getY() ? Blocks.SMOOTH_STONE : Blocks.AIR).defaultBlockState());
+        return Vec3.atBottomCenterOf(block.offset(0, 1, 15));
+    }
+
     private static void command(IntegratedServer server, String command) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
@@ -195,11 +209,9 @@ final class BeaconMarkerStage {
         ServerLevel level = server.overworld();
         command(server, "time set 6000");
         command(server, "weather clear");
-        // a walkway to the north, the place where the message card's pictures were taken, and a cleared path to the beacon
+        // a walkway to the north, and the place where the message card's pictures were taken
         for (BlockPos pos : BlockPos.betweenClosed(FLOOR.offset(-2, 0, 1), FLOOR.offset(5, 0, -20))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, 170, -4), new BlockPos(4, 170, 5))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
-        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(7, 76, 11), new BlockPos(9, 80, 27)))
-            level.setBlockAndUpdate(pos, (pos.getY() == 76 ? Blocks.SMOOTH_STONE : Blocks.AIR).defaultBlockState());
         ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().clearContent();
