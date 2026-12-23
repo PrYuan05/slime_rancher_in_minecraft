@@ -1,7 +1,8 @@
 """Tower B at 70%, from sr2_building.py's raw shell to sr2_bld/tower_b.nbt, the way tower_a_70.py does Tower A.
 
 SR2's pipes and wall rings are left out of the raw shell (build_opts in tower_b_mechs.json) and laid here with their own
-blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0 to 3). The Shadow door has no 4 x 4 size yet.
+blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0 to 3). The Shadow door is the 4 x 4 one
+(style=vault_small); its doorway and arch stones are not laid yet.
 
 Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--steps=clean]
 """
