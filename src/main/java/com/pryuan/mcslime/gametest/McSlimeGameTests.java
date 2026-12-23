@@ -1326,10 +1326,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
         register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
+        event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "moon_ring_by_hand", FN_MOON_RING_BY_HAND.key());
         register(event, env, emptyStructure, "moon_ring_shape", FN_MOON_RING_SHAPE.key());
-
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
         register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
         register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
@@ -4002,6 +4003,43 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
             TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
+            TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);
+
+    /**
+     * Tower B's small Shadow door (style=vault_small), its two top corners left to the arch's stones: shut it bars the way, plorts fed
+     * into its first and its last cell count together, and once full all 14 cells open and the whole doorway is free.
+     */
+    private static void testShadowVaultSmallDoor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String id = "labyrinth:gametest_vault_small";
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int part = 1; part <= 16; part++) {
+            if (part == 1 || part == 4) continue;
+            BlockPos rel = new BlockPos(1 + (part - 1) % 4, 4 - (part - 1) / 4, 2);
+            helper.setBlock(rel, McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT_SMALL)
+                    .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, part));
+            BlockPos pos = helper.absolutePos(rel);
+            ((com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(pos)).configure(id, 6);
+            helper.assertTrue(!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "part " + part + " should bar the way");
+            cells.add(pos);
+        }
+        var first = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(cells.getFirst());
+        var last = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(cells.getLast());
+        first.depositShadowPlorts(level, 4);
+        helper.assertTrue(last.getDepositedCount() == 4, "the last cell should show the first one's 4: " + last.getDepositedCount());
+        helper.assertTrue(!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, id), "4 of 6 should leave the door shut");
+        last.depositShadowPlorts(level, 2);
+        helper.succeedWhen(() -> {
+            for (BlockPos pos : cells) {
+                var st = level.getBlockState(pos);
+                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty(),
+                        "part " + st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) + " should be open and free");
+            }
+        });
+    }
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_BY_HAND =
             TEST_FUNCTIONS.register("moon_ring_by_hand", () -> MoonRingGameTests::byHand);

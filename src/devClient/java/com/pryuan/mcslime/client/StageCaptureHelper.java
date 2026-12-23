@@ -8873,17 +8873,21 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    private static int sr2Buildings;   // how many sr2_bld sets this launch has so far
+
     /**
      * One SR2 building on its own (user 12-21: 「先一棟一棟蓋好，再放進地圖」): the structure
      * mcslime:sr2_bld/&lt;name&gt; (scripts/sr2/sr2_building.py --nbt) placed far out in the labyrinth's empty sky, then
      * front (from the south), side (from the east), straight down and a three-quarter view. arg: "name sx sy sz".
+     * Several sr2_bld sets in one launch stand apart: the first at 3000, y, 3000, each next one 256 further west and south
+     * (out of the others' pictures).
      */
     private static void sr2BuildingShots(String arg) {
         String[] a = arg.trim().split("\\s+");
         String name = a[0];
         int sx = Integer.parseInt(a[1]), sy = Integer.parseInt(a[2]), sz = Integer.parseInt(a[3]);
         // a 5th number is the floor's height (a 1:1 building 170 high goes in low, under the dimension's 255 roof)
-        int ox = 3000, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000;
+        int ox = 3000 - 256 * sr2Buildings, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000 + 256 * sr2Buildings++;
         double cx = ox + sx / 2.0, cy = oy + sy / 2.0, cz = oz + sz / 2.0;
         // each view from where the building fills about 4/5 of the frame (16:9, the capture's field of view)
         double fit = 0.68, wide = 16 / 9.0;
@@ -8902,7 +8906,7 @@ public final class StageCaptureHelper {
         l1Shots = java.util.Arrays.copyOf(l1Shots, base + inside);
         for (int k = 0; k < inside; k++) {
             double[] v = new double[6];
-            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 1 ? oy : 3000) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;   // ox = oz = 3000
+            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 0 ? ox : i % 3 == 1 ? oy : oz) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;
             l1Shots[base + k] = lookAt(v[0], v[1], v[2], v[3], v[4], v[5]);
         }
         l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
@@ -8920,7 +8924,7 @@ public final class StageCaptureHelper {
             boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lv.getRandom(), 2);
             boolean one = lv.setBlock(at.offset(-2, 0, -2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
             var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
-            McSlimeMod.LOGGER.info("[SR2BLD] placed {} size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
+            McSlimeMod.LOGGER.info("[SR2BLD] placed {} at " + at.toShortString() + " size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
                     name, tpl.getSize(), ok, tag.getListOrEmpty("blocks").size(), tag.getListOrEmpty("palette").size(), one,
                     lv.getBlockState(at.offset(-2, 0, -2)), sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz));
         });
@@ -10192,7 +10196,7 @@ public final class StageCaptureHelper {
 
     /**
      * A portal switch or a round floor button pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
-     * switch or any cell of the button in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
+     * switch or any cell of the button in world blocks; a Shadow plort door or collector there is fed full, a plort statue gets its plort): the copper gates round it are shut again first, then go down before the camera, with a frame
      * every quarter of the way (_t17, _t34, _t51) and the shot itself once they are down.
      */
     private static void tickBldPress(Minecraft mc, IntegratedServer server, String name, int local) {
@@ -10203,11 +10207,19 @@ public final class StageCaptureHelper {
             if (!name.endsWith("_" + a[0])) continue;
             BlockPos at = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
             if (local == 307 || local == 324 || local == 341) grab(mc, name + "_t" + (local - 290) + ".png");
-            if (local == 262 || local == 290) server.execute(() -> {
+            if (local == 262 || local == 290 || local == 352) server.execute(() -> {
                 ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
                 if (lv == null) return;
+                if (local == 352) {
+                    McSlimeMod.LOGGER.info("[SR2BLD] {}: afterwards it is {}", name, lv.getBlockState(at));
+                    return;
+                }
                 if (local == 290) {
-                    if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
+                    var be = lv.getBlockEntity(at);
+                    if (be instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity door) door.depositShadowPlorts(lv, door.getRequiredCount());
+                    else if (be instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity box) box.deposit(lv, box.getRequiredCount());
+                    else if (be instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity statue) statue.activate(lv);
+                    else if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
                     return;
                 }
                 int r = com.pryuan.mcslime.block.LabyrinthCopperGateBlock.REACH, n = 0;
@@ -10236,19 +10248,21 @@ public final class StageCaptureHelper {
      * MCSLIME_BLD_HOLD=mcslime:item puts that item into the walker's hand, to see its icon and its model.
      */
     private static float walkHealth;
+    private static int walkEndAt, walkSaved;   // a walk that is over gives the rest of its time back
     private static double walkTop;   // highest feet y, in the STUCK line: a geyser at the path's end throws the walker up
     private static boolean tickBldWalks(Minecraft mc, IntegratedServer server, int k) {
         String env = System.getenv("MCSLIME_BLD_WALKS");
         if (env == null || env.isBlank() || mc.player == null) return false;
         String[] all = env.split(";");
         final int step = 1300;
+        k += walkSaved;
         int n = k / step, local = k % step;
         if (n >= all.length) return false;
         String[] a = all[n].trim().split("\\s+");
         int cells = (a.length - 1) / 3;
         var p = mc.player;
         if (local == 0) {
-            walkAt = 1; walkSince = 0; walkEnd = 0; walkHealth = 0; walkTop = -999;
+            walkAt = 1; walkSince = 0; walkEnd = 0; walkEndAt = 0; walkHealth = 0; walkTop = -999;
             double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
@@ -10265,6 +10279,10 @@ public final class StageCaptureHelper {
                         "item replace entity @a hotbar.0 with " + hold.trim());
                 McSlimeMod.LOGGER.info("[WALK] {} starts at {} {} {}, {} cells", a[0], x, y, z, cells);
             });
+        }
+        if (walkEnd != 0 && local > 40) {
+            if (walkEndAt == 0) walkEndAt = local;
+            if (local == walkEndAt + 20) walkSaved += step - 1 - local;
         }
         if (local < 40 || walkEnd != 0) return true;
         if (local % 100 == 0) grab(mc, "walk_" + a[0] + "_" + local + ".png");
@@ -10329,9 +10347,18 @@ public final class StageCaptureHelper {
             for (int k = 0; k < shots.length; k++) if (pm.matcher(names[k]).find()) order.add(k);
         } else if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
-        int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
+        int n = 0, local = t - 20;
+        boolean quick = false;   // MCSLIME_BLD_QUICK: the same building's next picture needs no new chunks, so 180 ticks instead of 380
+        for (; n < order.size(); n++) {
+            quick = n > 0 && System.getenv("MCSLIME_BLD_QUICK") != null && sameBuilding(names[order.get(n - 1)], names[order.get(n)]);
+            int took = quick ? BLD_QUICK_STEP : M4_STEP;
+            if (local < took) break;
+            local -= took;
+        }
+        final boolean arrive = local == 0;
+        if (n < order.size() && quick) local += M4_STEP - BLD_QUICK_STEP;
         if (n >= order.size()) {
-            int after = t - 20 - order.size() * M4_STEP;
+            int after = local;
             if (l1 && tickBldFlights(mc, server, after)) return;
             String fl = System.getenv("MCSLIME_BLD_FLIGHTS");
             if (l1 && tickBldWalks(mc, server, after - (fl == null || fl.isBlank() ? 0 : fl.split(";").length * 260))) return;
@@ -10340,10 +10367,21 @@ public final class StageCaptureHelper {
                 SkyLampStage.items(mc, t - bldItemsFrom);
                 return;
             }
-            if (local == 0) mc.stop();
+            mc.stop();
             return;
         }
-        final int i = order.get(n);
+        shoot(mc, server, order.get(n), local, arrive, l1, shots, names);
+    }
+
+    private static final int BLD_QUICK_STEP = 180;
+
+    /** Two pictures of one sr2_bld building ("bld_tower_b_side", "bld_tower_b_inside3"). */
+    private static boolean sameBuilding(String a, String b) {
+        return a.startsWith("bld_") && b.startsWith("bld_") && a.substring(0, a.lastIndexOf('_')).equals(b.substring(0, b.lastIndexOf('_')));
+    }
+
+    /** One tick of one picture: local runs from 0 (arrive: go to the camera) to M4_STEP, the picture itself is at 360. */
+    private static void shoot(Minecraft mc, IntegratedServer server, final int i, final int local, boolean arrive, boolean l1, double[][] shots, String[] names) {
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
         if (local == 60 && name.contains("_verify_yolky_")) server.execute(() -> {   // labyrinth session: a still Yolky on its fixed point
@@ -10363,7 +10401,7 @@ public final class StageCaptureHelper {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                     String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4]));
         });
-        else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+        else if (arrive) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 0 && name.contains("_wg_")) com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer.captureOpen =   // 光影 session: water gate shots
                 name.endsWith("_open") ? 1F : name.endsWith("_half") ? 0.5F : name.endsWith("_shut") ? 0F : -1F;
