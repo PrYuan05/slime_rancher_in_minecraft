@@ -12,7 +12,9 @@ thin trim happened to fall. All of that is laid here with its own blocks, at the
 
 The collector, the statue and the stabilizing gates are not in the file: tower_c_mechs.json lists them, like every building's.
 
-Run from the root of the repo: python -I scripts/sr2/tower_c_70.py <raw .nbt> [--out=<.nbt>]
+--with-mechs=<file.nbt> also writes a copy that has the collector and the statue, for photos.
+
+Run from the root of the repo: python -I scripts/sr2/tower_c_70.py <raw .nbt> [--out=<.nbt>] [--with-mechs=<.nbt>]
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +27,8 @@ from tower_b_70 import runs
 ORIGIN, SIZE = (-51, 59, -16), (74, 95, 58)
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/tower_c.nbt'
 COPPER = L + 'sky_copper_band'
+MECHS = {(-4, 119, 16): 'mcslime:shadow_plort_collector[claimed=false,facing=south,fill=0]',        # as tower_c_mechs.json
+         (-3, 129, 16): 'mcslime:plort_statue[activated=false,facing=west]{id:mcslime:plort_statue,RequiredSpecies:shadow,Scale:2.1}'}
 OPEN = ('vine', 'leaves', 'grass', 'tuft', 'chain', 'lantern', 'pot', 'cornflower', 'log')      # what a wall shows behind
 
 DRUM, TOWER = (-5.8, 14.2), (-4.1, 16.1)
@@ -375,6 +379,10 @@ def main():
     print(dict(log))
     cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}
     sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), cells, True)
+    if 'with-mechs' in opt:
+        for p, v in MECHS.items():
+            cells[tuple(p[i] - ORIGIN[i] for i in range(3))] = v
+        sr2_building.write_structure(np.zeros(SIZE, np.int8), opt['with-mechs'], cells, True)
     print(len(cells), 'blocks')
 
 
