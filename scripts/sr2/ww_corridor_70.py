@@ -29,7 +29,7 @@ from pipe_lines import Laid, footing
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/ww_corridor.nbt'
 LO, HI = np.array((-308, 66, 160)), np.array((-172, 106, 246))
 L = 'mcslime:labyrinth_'
-WALL, STONE, FLOOR, STEEL, BRONZE, BRASS = (L + n for n in ('pale_brick', 'stone_brick', 'wine_brick', 'steel', 'bronze', 'brass_block'))
+WALL, STONE, FLOOR, STEEL, DUSK = (L + n for n in ('pale_brick', 'stone_brick', 'wine_brick', 'steel', 'dusk_brick'))
 SAND, GLASS, WATER = 'mcslime:sr2_sand', 'mcslime:terrarium_glass', 'minecraft:water'
 FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
 SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -248,7 +248,7 @@ def pool(name, cells, y, floor=FLOOR):
 
 def full(p):
     b = G.get(p)
-    return b is not None and (b == L + 'coral_block' or not any(w in b for w in ('_stairs', '_slab', 'water', 'lamp', 'coral', 'ivy', 'kelp', 'pot_', 'nest', 'statue', 'grass', 'anemone', 'pipe', 'chain', 'corner', 'ring_d')))
+    return b is not None and (b == L + 'coral_block' or not any(w in b for w in ('_stairs', '_slab', 'water', 'lamp', 'coral', 'ivy', 'kelp', 'pot_', 'nest', 'statue', 'grass', 'anemone', 'pipe', 'chain', 'corner', 'ring_d', 'brass_band')))
 
 
 def bank(x, z):
@@ -265,10 +265,7 @@ def water(cells):
     spoke = lambda x, z: abs(x + 282) <= 1 or abs(z - 228) <= 1
     pool('鐘房圓池', {c for c in disc(3.6, 6.6) if not spoke(*c)}, 76)
     for x, z in disc(0, 3.6):
-        G[x, 76, z] = BRONZE if np.hypot(x + .5 - BELL[0], z + .5 - BELL[1]) < 2.6 else BRASS
-    for x in range(-283, -280):
-        for z in range(227, 230):
-            G[x, 76, z] = 'mcslime:gilded_labyrinth_brick'
+        G[x, 76, z] = FLOOR
     for x, z in disc(3.6, 6.6):                               # four ways over the ring of water
         if spoke(x, z):
             G[x, 76, z] = STONE
@@ -360,38 +357,68 @@ def pillars():
     pillar(-181, 233, 82, 90, ((0, 0), (1, 0)))
 
 
-# --- the bell room's glass and ceiling ---
+# --- round bronze frames ---
 
-def bell_room(cells):
-    ring = {(x + a, z + b) for x, y, z in cells['bell'] if y == 80 for a in (-1, 0, 1) for b in (-1, 0, 1)} - {(x, z) for x, y, z in cells['bell']}
-    for x, z in ring:                                         # SR2's half round of glass, one block thick, between two stone rims
-        if x < -282:
-            for y in range(77, 85):
-                G[x, y, z] = GLASS
-    for p in [p for p in G if p[0] < -283 and 77 <= p[1] < 85 and p[2] > 217 and p[::2] not in ring and np.hypot(p[0] + .5 - BELL[0], p[2] + .5 - BELL[1]) > 7.5]:
-        del G[p]
-    for x in range(-289, -274):                               # the round window in the ceiling: teal glass, a cross of bronze, light behind
-        for z in range(221, 236):
-            r = np.hypot(x + .5 - BELL[0], z + .5 - BELL[1])
-            if r < 5.6:
-                G[x, 85, z] = BRONZE if x == -282 or z == 228 else GLASS
-                G[x, 86, z] = 'minecraft:sea_lantern' if r < 4.6 else WALL
-                G[x, 87, z] = WALL
-    d = 13                                                    # the copper ring under it, labyrinth_brass_ring_d13 facing down (LabyrinthBrassRingBlock.cells)
-    w, i = 11, 0
+RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
+
+
+def ring(d, middle, facing, rows=0, skip=(), legs=0):
+    """one of the mod's round brass frames, labyrinth_brass_ring_d<d> (d odd), its back against what is behind it; its cells run row by row from the
+    bottom left as one looks at it (LabyrinthBrassRingBlock.cells). rows: leave out those below; a cell that something else fills is left out;
+    legs: straight bands below it"""
+    w, i, m = RING_WIDTH[d], 0, d // 2
+    dx, dz = next((k for k, v in SIDE.items() if v == facing), (0, 0))
+    dy = {'up': 1, 'down': -1}.get(facing, 0)
+    x, y, z = middle
+    at = lambda cx, cy: (x + m - cx, y, z + dy * (cy - m)) if dy else (x + dz * (cx - m), y - m + cy, z - dx * (cx - m))
     for cy in range(d):
         for cx in range(d):
             g = [((2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2) for u in range(16) for v in range(16)]
             if any((2 * (8 * d - w)) ** 2 <= q < (16 * d) ** 2 for q in g):
-                p = (-276 - cx, 84, 234 - cy)                 # right is west and up is north on a face that looks down
-                assert p not in G, p
-                G[p] = f'{L}brass_ring_d13[cell={i},facing=down]'
+                p = at(cx, cy)
+                if cy >= rows and p not in skip:
+                    if p in G:
+                        log[f'ring d{d} cells under something'] += 1
+                    else:
+                        G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
+                        log[f'ring d{d} cells'] += 1
+                        if add(p, (-dx, -dy, -dz)) not in G:
+                            log[f'ring d{d} cells with nothing behind'] += 1
                 i += 1
+    for k in range(1, legs + 1):
+        for cx, turn in ((0, 1), (d - 1, 3)):
+            p = at(cx, rows - k)
+            assert p not in G, ('leg', p, G.get(p))
+            G[p] = f'{L}brass_band[facing={facing},shape=straight,turn={turn},width={w}]'
+
+
+# --- the bell room's glass and ceiling ---
+
+def bell_room(cells):
+    edge = {(x + a, z + b) for x, y, z in cells['bell'] if y == 80 for a in (-1, 0, 1) for b in (-1, 0, 1)} - {(x, z) for x, y, z in cells['bell']}
+    for x, z in edge:                                         # SR2's half round of glass, one block thick, between two stone rims
+        if x < -282:
+            for y in range(77, 85):
+                G[x, y, z] = GLASS
+    for p in [p for p in G if p[0] < -283 and 77 <= p[1] < 85 and p[2] > 217 and p[::2] not in edge and np.hypot(p[0] + .5 - BELL[0], p[2] + .5 - BELL[1]) > 7.5]:
+        del G[p]
+    for x in range(-289, -274):                               # the round window in the ceiling: teal glass, light behind
+        for z in range(221, 236):
+            r = np.hypot(x + .5 - BELL[0], z + .5 - BELL[1])
+            if r < 5.6:
+                G[x, 85, z] = GLASS
+                G[x, 86, z] = 'minecraft:sea_lantern' if r < 4.6 else WALL
+                G[x, 87, z] = WALL
+    for k in range(-5, 6):                                    # its cross: bands under the glass
+        for p, turn in (((-282 + k, 84, 228), 0), ((-282, 84, 228 + k), 1)):
+            if p not in G:
+                G[p] = f'{L}brass_band[facing=down,shape=straight,turn={turn},width=14]'
+    ring(13, (-282, 84, 228), 'down')                         # the copper ring round it
 
 
 def fountain(z, inward):
     """SR2's slime fountain against the wall: a back plate with a stone slime's face, a half-round basin before it"""
-    pale = L + 'dusk_brick'
+    pale = DUSK
     for x in range(-276, -271):
         for y in range(77, 80 if x in (-276, -272) else 81):
             G[x, y, z] = pale
@@ -696,7 +723,7 @@ def mechanisms():
         if part not in (12, 15):
             MECH[-256, 77 + part // 4, 229 - part % 4] = f'{L}copper_gate[gate=shut,part={part},turn=2]'
     MECH[-282, 77, 228] = 'mcslime:harmonizer_blue[active=false,facing=east]'           # stand-in: the great bell (3.15 x 6.16 x 3.15, y 78.3..84.5) is not made yet
-    MECH[-260, 77, 233] = BRASS                               # Gigi's projector
+    MECH[-260, 77, 233] = STEEL                               # Gigi's projector
     for p in MECH:
         assert p not in G, ('in the way of a mechanism', p, G.get(p), MECH[p])
 
@@ -709,7 +736,7 @@ def write_mechs(path, lo, size):
     mechs = [
         entry('unstable_wall（不穩定牆 1，後面是鐘房）', '不穩定牆 1', [-264, 77, 227], (1002, 41, -1356), block='mcslime:unstable_wall',
               cells='3×3 一層：x=-264、y 77..79、z 227..229，mod／struct 是最低最北那格', links_to='鐘房'),
-        entry('nullifier 投影機（Gigi）', 'Gigi 投影機', [-260, 77, 233], (1008, 41, -1363), block='暫代：mcslime:labyrinth_brass_block', give='3 顆 Prisma plort',
+        entry('nullifier 投影機（Gigi）', 'Gigi 投影機', [-260, 77, 233], (1008, 41, -1363), block='暫代：mcslime:labyrinth_steel', give='3 顆 Prisma plort',
               links_to='Nullifier（使用者 12-20 決定）', note='沒有台詞來源，不編台詞。'),
         entry('大鐘 labySwitchBell（調和器，藍）', 'labySwitchBell', [-282, 77, 228], (976.4, 46, -1356.7), block='暫代：mcslime:harmonizer_blue[active=false,facing=east]',
               sr2_size='3.15 × 6.16 × 3.15（70%），y 78.3..84.5', note='現有的鐘先不搬：等 Nullifier 流程測過、這一棟進了地圖才搬。'),
@@ -740,7 +767,7 @@ def write_mechs(path, lo, size):
            'sound_note': 'ambient_sounds 是 SR2 的音源位置，這裡都還沒放音源方塊；水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['圓壁燈：膠囊壁燈', '圓柱 01／02：天空區圓角 2×2', '藍木箱：鋼方塊', 'Gigi 推車：木桶加陶盆', '史萊姆噴泉：灰磚加石頭史萊姆臉', '圓弧水格柵：露天水圈加四條石路', '青銅直水格柵：天空區銅格柵',
-                         '黃色手指珊瑚：現有珊瑚加隱形光源', '寬葉海草：現有的兩種海草', '曲面玻璃：方塊玻璃', '天花板大圓環：現有銅環'],
+                         '黃色手指珊瑚：現有珊瑚加隱形光源', '寬葉海草：現有的兩種海草', '曲面玻璃：方塊玻璃', '天花板大圓環和鐘下的圓形圖騰：現有銅環和銅邊條（SR2 是雕花木金盤，中間是整片圓盤）'],
            'not_built': ['x < -298 外面的粗水管（缺粗管零件）', 'labyFlatSlimeDeco 地面壁畫', '東端 SR2 圓平台 x -187..-167（算第 3 棟庭院）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -785,6 +812,8 @@ def build():
     KEEP.update((x, y, z) for x in range(-283, -280) for y in range(77, 80) for z in range(221, 236))
     furniture()
     lamps()
+    for d in (3, 7, 13):                                      # the round pattern under the bell: SR2's bronze disc, and its ring on the water
+        ring(d, (-282, 77, 228), 'up')
     mechanisms()
     KEEP.update(MECH)
     plants()
