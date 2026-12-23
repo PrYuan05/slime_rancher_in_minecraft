@@ -87,7 +87,10 @@ public final class RadiantBeamRenderer {
         return end == End.AIR ? Math.max(0.5D, 1.0D - FADE_BLOCKS / length) : 1.0D;
     }
 
-    /** How much of a beam is drawn as a band for an eye {@code off} blocks from its middle line; the rest is the glow of {@link #fromInside}. */
+    /**
+     * How much of its width a beam keeps for an eye {@code off} blocks from its middle line; the glow of
+     * {@link #fromInside} takes over from it. Narrower and not fainter: half-clear yellow on a blue sky is green.
+     */
     static float beside(double off) {
         double t = net.minecraft.util.Mth.clamp((off - INSIDE) / (BESIDE - INSIDE), 0.0D, 1.0D);
         return (float) (t * t * (3.0D - 2.0D * t));
@@ -118,8 +121,8 @@ public final class RadiantBeamRenderer {
         if (from.add(along.scale(nearest)).lengthSqr() > FAR * FAR) return;
         // square to the beam and to the look at it: the same all along a straight line
         Vec3 side = along.cross(from.scale(-1.0D));
-        shown *= beside(side.length());   // a flat band covers the screen from close by and has no side from the line itself
-        if (shown <= 0.0F) return;
+        double narrow = beside(side.length());   // a flat band covers the screen from close by and has no side from the line itself
+        if (narrow <= 0.0D) return;
         side = side.normalize();
         double fade = fadeFrom(seg.end(), length);
         double[] cuts = cuts(seg.end(), length);
@@ -130,7 +133,7 @@ public final class RadiantBeamRenderer {
             float v0 = (float) ((t0 * length - flow) / TILE), v1 = (float) ((t1 * length - flow) / TILE);
             float a0 = shown * (t0 <= fade ? 1.0F : (float) ((1.0D - t0) / (1.0D - fade))), a1 = shown * (t1 <= fade ? 1.0F : (float) ((1.0D - t1) / (1.0D - fade)));
             Vec3 p = from.add(along.scale(t0 * length)), q = from.add(along.scale(t1 * length));
-            Vec3 w0 = side.scale(width(seg.end(), t0) * open(t0, length) / 2.0D), w1 = side.scale(width(seg.end(), t1) * open(t1, length) / 2.0D);
+            Vec3 w0 = side.scale(narrow * width(seg.end(), t0) * open(t0, length) / 2.0D), w1 = side.scale(narrow * width(seg.end(), t1) * open(t1, length) / 2.0D);
             // counter-clockwise as the camera sees it; the beam's other side can never be seen
             vertex(vc, pose, p.subtract(w0), u0, v0, a0);
             vertex(vc, pose, p.add(w0), u1, v0, a0);
