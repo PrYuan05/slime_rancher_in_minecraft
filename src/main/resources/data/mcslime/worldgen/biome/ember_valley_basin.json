@@ -20,15 +20,6 @@
           ],
           "creature": [
             {
-              "type": "mcslime:fire_slime",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 3
-              },
-              "weight": 14
-            },
-            {
               "type": "mcslime:crystal_slime",
               "count": {
                 "type": "minecraft:uniform",
@@ -169,13 +160,36 @@
           ],
           "monster": [
             {
+              "type": "minecraft:husk",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 100
+            },
+            {
               "type": "minecraft:skeleton",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 2
               },
-              "weight": 10
+              "weight": 80
+            },
+            {
+              "type": "minecraft:spider",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 40
+            },
+            {
+              "type": "minecraft:creeper",
+              "count": 1,
+              "weight": 30
             }
           ]
         }

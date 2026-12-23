@@ -98,6 +98,10 @@ public final class PortalNetwork {
             DWELL.put(id, new Dwell(pad, 0, now, true, d.since));   // still on the arrival pad, or cooling down
             return 0;
         }
+        if (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.blocksTravel(player)) {
+            DWELL.put(id, new Dwell(pad, 0, now, false, now));   // SR2: not with unstable things; the count starts once they are gone
+            return 0;
+        }
         int ticks = continuous && !d.arrived && d.pad.equals(pad) ? d.ticks + 1 : 1;
         DWELL.put(id, new Dwell(pad, ticks, now, false, now));
         return ticks;

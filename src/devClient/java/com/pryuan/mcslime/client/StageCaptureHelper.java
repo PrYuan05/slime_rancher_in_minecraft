@@ -61,15 +61,18 @@ public final class StageCaptureHelper {
 
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
+            if (SkySaveCheckStage.opensSaved(mc, CAPTURE_STAGE)) { createClicked = true; return; }
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -90,6 +93,7 @@ public final class StageCaptureHelper {
             createClicked = true;
             String fixedSeed = System.getenv("MCSLIME_CAPTURE_SEED");   // same world for before/after shots
             if (fixedSeed != null && !fixedSeed.isBlank()) cws.getUiState().setSeed(fixedSeed.trim());
+            if (SkySaveCheckStage.freshName(CAPTURE_STAGE) != null) cws.getUiState().setName(SkySaveCheckStage.freshName(CAPTURE_STAGE));
             McSlimeMod.LOGGER.info("[StageCapture] Triggering CreateWorldScreen.onCreate()");
             try {
                 java.lang.reflect.Method m = CreateWorldScreen.class.getDeclaredMethod("onCreate");
@@ -101,6 +105,7 @@ public final class StageCaptureHelper {
             return;
         }
 
+        SkySaveCheckStage.answer(curScreen, CAPTURE_STAGE);
         if (!confirmedExperimental && curScreen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm) {
             confirmedExperimental = true;
             McSlimeMod.LOGGER.info("[StageCapture] Auto-confirming ConfirmScreen (Experimental Settings)");
@@ -180,11 +185,13 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -330,6 +337,12 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
+            } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("nullifier".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
+            } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BEAM] radiant beam");   // RadiantBeamStage builds its own floor
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -630,6 +643,8 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("message_popup".equals(CAPTURE_STAGE)) {
+            MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
@@ -644,6 +659,8 @@ public final class StageCaptureHelper {
             tickStageNestSoil(mc, server, t);   // chicken nests + wild tilled soil in the overworld, and the chicken count (MCSLIME_CAPTURE_STAGE=nest_soil)
         } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
+        } else if (SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE)) {
+            SkySaveCheckStage.tick(mc, server, t);   // an old save opened with a new labyrinth map (MCSLIME_CAPTURE_STAGE=sky_save_check)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
@@ -742,6 +759,12 @@ public final class StageCaptureHelper {
             tickStage2b(mc, server, t);
         } else if ("2".equals(CAPTURE_STAGE)) {
             tickStage2(mc, server, clientSlime, t);
+        } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
+            PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("nullifier".equals(CAPTURE_STAGE)) {
+            NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
+        } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
+            RadiantBeamStage.tick(mc, server, t);   // beams taking hold, ending on a wall and in the open: radiant_beam_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {

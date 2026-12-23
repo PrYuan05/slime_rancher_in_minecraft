@@ -105,6 +105,7 @@
   |---|---|---|
   | 8 種燈、吊燈鍊 | `LabyrinthLampBlock`、`LabyrinthLampChainBlock` | `build_sky_lamps.py` |
   | 門洞拱角、石拱柱、圓角和 2×2 大圓角 | `LabyrinthArchCornerBlock`、`LabyrinthArchPostBlock`、`LabyrinthRoundCornerBlock` | `build_round_corners.py` |
+  | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
@@ -117,6 +118,7 @@
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
+- 大圓拱角是一個角三格：`part` 0 是角落、1 是往門洞中央的那格、2 是角落下面那格，`facing` 朝門洞中央；厚牆每一層各放一組。拱最薄的兩端（不到 3 px）畫在再過去的那格，那裡沒有碰撞。拱面是直邊，貼在圓的外側；碰撞照圓算、每 4 px 一階，和看到的石頭最多差約 2 px。要別種磚的，在產生器的 `STONES` 加一行。測試在 `WideArchGameTests`。
 - 大小是 SR2 的 70%。燈的比例是 `build_sky_lamps.py` 的 `SCALE`；其他的尺寸直接寫在各自的產生器裡。要別的大小就改產生器再重跑，不要縮放模型檔。
 - 石頭和金屬的都打不壞（`vacpack_unmineable`）。藤不能爬，也不會自己長。
 - 拍照場地是 `SkyLampStage`（`MCSLIME_CAPTURE_STAGE=sky_lamps`）；測試在 `SkyLampGameTests`、`SkyDecorGameTests`。
@@ -138,6 +140,9 @@
   - 輪窗後的花園。
 - 不在任何框裡的點，歸 24 格內最近的區，再遠就歸 SKY。
 - Dream 子區：z < −110 是 NORTH，x < −320 是 WEST，其餘是 CENTRAL。
+- **`MAP_VERSION`（地圖編號）**：改到路線、門、Gordo 或地形位置時加 1。**不要每放一棟建築就加**，等一批都做好再加一次，不然玩家的迷宮會一直被重置。
+  - 用舊編號產生過迷宮的存檔，下次打開時會把整個迷宮資料夾搬到 `<世界>/mcslime_backups/`，再用新地圖重新產生（`LabyrinthMapFiles`、`LabyrinthMapUpdate`）。
+  - 解鎖進度留在主世界，不受影響；玩家放在迷宮裡的方塊只留在備份。
 
 ### 機關與旗標
 - `Mech(x,y,z, kind, facing, id, count, solution, data)`：同一個 id 的機關一起開。
@@ -170,6 +175,13 @@
   - 生成點在水平 16–48 格，避開玩家正前方 ±40°。
   - 每個點 8 格內最多 4 隻。
   - Prisma 擾動期間，20% 機率生成不穩定史萊姆。
+  - Prisma Plort（`mechanic/disruption/`）：擾動那一區採到的食物帶不穩定標記（`PrismaDisruptionManager.disrupted`）→ 史萊姆吃了吐不穩定 plort → 穿過穩定門 1 顆換 1 顆，穿過不穩定傳送門有機會換 2 顆（`PrismaStabilizing`）。
+  - 不穩定傳送門（`UnstablePortals`、`UnstablePortalBlock`）：擾動時出現在玩家 4～14 格內看得到的地方，用過或 60 秒後消失。
+  - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
+  - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。
+  - 帶著不穩定的東西時，每 20～40 秒跳出一個（`popByItself`），也不能傳送。新增會傳送玩家的東西，要先問 `PrismaDisruptionManager.blocksTravel`；站著等的傳送台用 `PortalNetwork.step`，已經包含。
+  - 四種不穩定外觀（水果、蔬菜、雞、plort）的圖示、貼圖和模型由 `docs/art_spec_v7/unstable/build_unstable.py` 產生，`--check` 只檢查。
+  - 整個都會發亮的物品：物品檔用 `"type": "mcslime:evenly_lit"`（`EvenlyLitItemModel`，每一面一樣亮，不多畫），模型的每個方塊加 `"light_emission": 15`（晚上也亮），兩個都要。活的不穩定母雞是 `SRChickenRenderer.GlowingHenModel`。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
 - `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。
   - Yolky 固定點取各區錨點排序後的中間那個，所以**錨點一變，位置就跟著變**。
@@ -194,6 +206,11 @@
 - **雲片**：`LabyrinthCloudLight`、`LabyrinthCloudTops`（256² 高度圖），shader 是 `labyrinth_cloud`。
   - 只畫在雲丘上，掃描範圍 y26–37、`MOUND_MIN_SURFACE 32`。L6 地形一改就要重新對。
 - **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
+- **光束**（`mechanic/beam/`、`RadiantBeamClient`、`RadiantBeamRenderer`）：
+  - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
+  - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
+  - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
+  - 貼圖由 `docs/art_spec_v7/beam/build_beam.py` 產生（有 `--check`）。
 - **測試**：`Labyrinth{SkyLighting,Night,SoftLight,CloudLight,CloudTops,Stars}Test`。**改 shader 數值時，Java 對照要一起改。**
 - 開關（只用環境變數）：
   - `MCSLIME_SOFT_LIGHT=0`、`MCSLIME_LAB_NIGHT=0`、`MCSLIME_CLOUD_SHEETS=0`、`MCSLIME_STARS=0`
@@ -253,6 +270,7 @@
     - `MCSLIME_STORY_EXTRA="名@ex,ey,ez,ax,ay,az;…"`：最多 5 個固定鏡頭。
   - `labyrinth_sky_light`：光影。`MCSLIME_SL_SHOTS`、`MCSLIME_SL_TIME`（6000 中午、18000 午夜、12800 黃昏）。
   - `labyrinth_spawn`：L2。
+  - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**
 

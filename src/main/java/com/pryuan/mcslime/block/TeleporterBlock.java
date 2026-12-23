@@ -121,6 +121,7 @@ public class TeleporterBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
+        if (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.blocksTravel(sp)) return InteractionResult.SUCCESS;
         COOLDOWN_UNTIL.put(sp.getUUID(), now + 40L);
         sl.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.1);
         sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);

@@ -66,7 +66,8 @@ class M7LabyrinthEndgameTest {
                 .filter(r -> "nullifier".equals(r.id())).findFirst().orElseThrow();
         assertEquals(30, nullifier.emeraldCost());
         assertEquals(3, nullifier.requiredMaterials().get("mcslime:prisma_plort"));
-        assertEquals(1, nullifier.requiredMaterials().get("mcslime:nullifier_matrix"));
+        assertEquals(4, nullifier.requiredMaterials().get("mcslime:radiant_ore"));
+        assertEquals(2, nullifier.requiredMaterials().size(), "repeatable: nothing that is only given once");
 
         ProgressionSavedData data = new ProgressionSavedData();
         for (int i = 0; i < 4; i++) {

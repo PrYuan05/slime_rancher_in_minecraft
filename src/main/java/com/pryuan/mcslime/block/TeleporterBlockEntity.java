@@ -25,7 +25,9 @@ public class TeleporterBlockEntity extends BlockEntity {
     static void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         if ((level.getGameTime() + (pos.asLong() & 15L)) % 20L != 0L) return;
         String dim = level.dimension().identifier().toString();
-        boolean linked = TeleporterSavedData.get(level).findPartner(state.getValue(TeleporterBlock.CHANNEL), dim, pos).isPresent();
+        TeleporterSavedData pads = TeleporterSavedData.get(level);
+        pads.know(state.getValue(TeleporterBlock.CHANNEL), dim, pos);
+        boolean linked = pads.findPartner(state.getValue(TeleporterBlock.CHANNEL), dim, pos).isPresent();
         if (linked != state.getValue(TeleporterBlock.LINKED))
             level.setBlock(pos, state.setValue(TeleporterBlock.LINKED, linked), 3);
     }
