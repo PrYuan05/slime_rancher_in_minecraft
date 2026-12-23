@@ -558,6 +558,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     public void setExpression(SlimeExpression expr) {
+        if (isFeral() && expr != SlimeExpression.SURPRISED && expr != SlimeExpression.SLEEPING) expr = SlimeExpression.FERAL;   // no other mood shows through, not even for one tick
         this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
     }
 

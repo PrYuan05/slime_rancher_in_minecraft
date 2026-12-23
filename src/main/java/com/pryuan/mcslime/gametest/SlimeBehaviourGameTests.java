@@ -1115,18 +1115,22 @@ final class SlimeBehaviourGameTests {
 
     private static void feralFace(GameTestHelper helper, BlockPos c) {
         List<String> bad = new ArrayList<>();
-        for (SlimeSpecies other : List.of(SlimeSpecies.HUNTER, SlimeSpecies.ROCK)) {
+        for (SlimeSpecies other : List.of(SlimeSpecies.HUNTER, SlimeSpecies.ROCK, SlimeSpecies.TABBY, SlimeSpecies.PHOSPHOR, SlimeSpecies.TANGLE, SlimeSpecies.COTTON)) {
+            ItemEntity food = drop(helper, McSlimeItems.POGOFRUIT.get(), c, 6, 0);   // smelling food made it change its face as well
+            food.setNoGravity(true);
             LargoSlimeEntity s = largo(helper, SlimeSpecies.PINK, other, c, 0, 0);
             if (other != SlimeSpecies.HUNTER) s.setAgitation(100);   // a Hunter Largo turns feral by itself
             tick(s, 3);
             if (!s.isFeral()) bad.add(other + " Largo is not feral");
             java.util.Map<Object, Integer> faces = new java.util.LinkedHashMap<>();
             for (int i = 0; i < 60; i++) {
+                food.setPos(s.getX() + 6, s.getY(), s.getZ());   // always out of its reach
                 tick(s, 1);
                 faces.merge(s.getExpression(), 1, Integer::sum);
             }
             if (faces.size() != 1 || !faces.containsKey(SlimeExpression.FERAL)) bad.add(other + " Largo showed " + faces);
             s.discard();
+            food.discard();
         }
         report(helper, bad);
     }

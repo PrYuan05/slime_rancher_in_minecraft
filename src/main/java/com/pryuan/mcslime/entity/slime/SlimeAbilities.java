@@ -208,7 +208,7 @@ public final class SlimeAbilities {
         s.sunTicks += 20;
         s.setAgitation(s.getAgitation() + 3);
         if (s.sunTicks >= PHOSPHOR_SUN_LIMIT / 3) {
-            s.setExpression(SlimeExpression.SURPRISED);
+            if (!s.isFeral()) s.setExpression(SlimeExpression.SURPRISED);
             level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + s.getBbHeight() * 0.8, s.getZ(), 3 + s.sunTicks / 60, 0.3, 0.2, 0.3, 0.01);
             s.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PHOSPHOR_SIZZLE.get(), 0.35F, 1.2F);
         }
