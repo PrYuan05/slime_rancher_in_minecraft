@@ -782,6 +782,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_ring", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_RING);
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_flower", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_FLOWER);
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_LOOP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_loop", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_LOOP);
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floor_button", McSlimeBlocks.LABYRINTH_FLOOR_BUTTON);
 
     private McSlimeItems() {}
 }

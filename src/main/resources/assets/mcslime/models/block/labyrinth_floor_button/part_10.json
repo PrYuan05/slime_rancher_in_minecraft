@@ -1,0 +1,70 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "copper": "mcslime:block/labyrinth_geyser_copper",
+  "particle": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    6,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#stone"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    6,
+    0
+   ],
+   "to": [
+    15,
+    14,
+    15
+   ],
+   "faces": {
+    "east": {
+     "texture": "#stone"
+    },
+    "up": {
+     "texture": "#stone"
+    },
+    "south": {
+     "texture": "#stone"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    14,
+    0
+   ],
+   "to": [
+    12,
+    16,
+    12
+   ],
+   "faces": {
+    "east": {
+     "texture": "#stone"
+    },
+    "south": {
+     "texture": "#stone"
+    }
+   }
+  }
+ ]
+}

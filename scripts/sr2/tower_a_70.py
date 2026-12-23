@@ -6,12 +6,12 @@ and fountains are missing. This lays all of that by hand, in the mod's frame (y1
   1 clean     no lone blocks out of a face or holes into it, one kind of stone a course (user: 「方塊不要用太雜凸一塊之類的都不太好」)
   2 pipes     SR2's seven lines with the round pipe's own blocks (pipe_lines.py), a flat stone face behind every wall seat
   3 bowls     two basins with still water, stone under the small geysers
-  4 fittings  clay pots, the two copper gates' openings, lamps, the switch
+  4 fittings  clay pots, the two copper gates' openings, lamps
   5 floor     no holes behind the pipes
   6 plants    tufts on the moss, ivy in a few broad clumps
   7 balcony   the middle geyser's rim: half blocks on a copper band
 
-The mechanisms (geysers, gates, switch) are part of the build but are left out of the file: they are listed in
+The mechanisms (geysers, gates, the floor button) are part of the build but are left out of the file: they are listed in
 tower_a_mechs.json, like every building's. --with-mechs=<file.nbt> also writes a copy that has them, for photos.
 
 Run from the root of the repo: python -I scripts/sr2/tower_a_70.py <raw .nbt of build_opts> [--out=<.nbt>] [--with-mechs=<.nbt>]
@@ -25,6 +25,7 @@ from pipe_lines import Laid, footing
 
 ORIGIN, SIZE, SCALE = (31, 76, 66), (56, 86, 72), 0.7
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/tower_a.nbt'
+FLOOR_BUTTON = (61, 111, 87)          # its low corner; 0.7 west of SR2's, clear of the wall's corners (65, 86) and (65, 90)
 L = 'mcslime:labyrinth_'
 FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
 SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -328,7 +329,7 @@ def fittings():
             d = next(d for d in FLAT if full((c[0] + d[0], c[1], c[2] + d[1])))
             G[c] = f'{L}capsule_lamp[facing={SIDE[-d[0], -d[1]]}]'
             log['lamps'] += 1
-    G[nearest(near70(91.1, 115, 118.1), free)] = 'mcslime:portal_switch[facing=east]'
+    G[63, 111, 88] = L + 'floor_button'             # one cell of floor_button(), kept free of plants
     for x, y, z in gates:                           # the copper sill under each gate
         q = (x, y - 1, z)
         if q in gates or not full(q):
@@ -478,7 +479,7 @@ def doorways():
 def held_vines():
     """A vine keeps only the sides it can hang on: whole stone there, or the same side of the vine above. The game drops the others at the first update."""
     ways = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'up': (0, 1, 0)}
-    stone = lambda q: full(q) and not any(w in G[q] for w in ('pipe', 'corner', 'leaves', 'copper_gate', 'switch', 'water'))
+    stone = lambda q: full(q) and not any(w in G[q] for w in ('pipe', 'corner', 'leaves', 'copper_gate', 'button', 'water'))
     for p in sorted((p for p, v in G.items() if ':vine' in v), key=lambda p: -p[1]):       # from the top down
         above = G.get((p[0], p[1] + 1, p[2]), '')
         on = [w for w in ways if f'{w}=true' in G[p]]
@@ -498,6 +499,19 @@ def geysers():
             assert G.get(q) is None, ('in the way of a geyser', q, G.get(q))
             assert full((q[0], y - 1, q[2])), ('no floor under a geyser', q)
             G[q] = f'{L}geyser_small[cell={i},patina=true]'
+
+
+def floor_button():
+    """SR2's round button beside the bowl, turned as there: 4 x 4 on the floor and 2 x 2 over it (LabyrinthFloorButtonBlock). Only plants make way for it."""
+    ox, oy, oz = FLOOR_BUTTON
+    for part in range(20):
+        x, z = (1 + part % 2, 1 + (part - 16) // 2) if part >= 16 else (part % 4, part // 4)
+        q = (ox + 3 - z, oy + part // 16, oz + x)                           # facing=east: a quarter turn clockwise from north
+        was = G.get(q)
+        assert was is None or any(w in was for w in ('tuft', 'grass', 'floor_button')), ('in the way of the button', q, was)
+        assert part >= 16 or full((q[0], oy - 1, q[2])), ('no floor under the button', q)
+        G[q] = f'{L}floor_button[facing=east,part={part},press=up]'
+        log['cells cleared for the button'] += was is not None
 
 
 def check(pipes):
@@ -535,6 +549,7 @@ def main():
     round_the_balcony()
     doorways()
     held_vines()
+    floor_button()
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))
         G[x, 113, z] = 'minecraft:water'
@@ -543,7 +558,7 @@ def main():
     check(pipes)
     print(dict(log), dict(pipes.count))
     cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}
-    mechs = {p for p, v in cells.items() if any(w in v for w in ('geyser', 'copper_gate', 'portal_switch'))}
+    mechs = {p for p, v in cells.items() if any(w in v for w in ('geyser', 'copper_gate', 'floor_button'))}
     empty = np.zeros(SIZE, np.int8)
     sr2_building.write_structure(empty, opt.get('out', OUT), {p: v for p, v in cells.items() if p not in mechs}, True)
     if 'with-mechs' in opt:

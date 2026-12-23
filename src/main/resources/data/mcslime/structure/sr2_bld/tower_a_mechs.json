@@ -13,14 +13,16 @@
  "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs（要看全貌：tower_a_70.py --with-mechs=<檔案>）。",
  "mechs": [
   {
-   "kind": "portal_switch（labySwitchSimple / labyPortalSwitch_button）",
-   "sr2_node": "labySwitchSimple / labyPortalSwitch_button",
-   "struct": [32, 35, 22],
-   "mod": [63, 111, 88],
+   "kind": "labyrinth_floor_button（地面圓按鈕，按下去開兩座銅柵門）",
+   "sr2_node": "labySwitchSimple（objLabySwitchSimple）",
+   "struct": [30, 35, 21],
+   "mod": [61, 111, 87],
    "sr2_centre_mod": [63.7, 111.9, 88.6],
    "sr2": [-1469.1, 90.2, -1157.1],
    "facing": "east（節點 fwd=[1,0,0]，朝 +x 推）",
-   "block": "mcslime:portal_switch[facing=east]", "block_note": "暫代。使用者 2026-12-23：「塔Ａ下面用的應該是圓按鈕」。SR2 是 objLabySwitchSimple 地面圓按鈕（錄影 play5 第 0 段 2:22 是這一顆），方塊做好就換。", "round_button_place": "4×2×4，西北下角 mod (61,111,87)，中心 (63,89)。比 SR2 中心往西 0.7 格，避開東邊的牆角 (65,86)、(65,90)；這塊只有草要清掉。",
+   "block": "mcslime:labyrinth_floor_button[facing=east,press=up]",
+   "cells": "4×4 一層，上面中間 2×2，共 20 格一起放：mod／struct 是西北下角。part 照 facing=north 數：下層 part=x+4z，上層 part=16+(x-1)+2(z-1)；facing 每往右轉一次，(x,z) 換成 (3-z,x)。",
+   "place_note": "使用者 2026-12-23：「塔Ａ下面用的應該是圓按鈕」（錄影 play5 第 0 段 2:22 是這一顆）。中心 (63,89) 比 SR2 往西 0.7 格，避開東邊的牆角 (65,86)、(65,90)。",
    "links_to": "兩座銅柵門：HubMainPathDoors_A (61,112,74)、HubMainPathDoors_B (53,112,94)",
    "sound": [
     {
@@ -28,7 +30,7 @@
      "from": "開關",
      "event": "block.mcslime.labyrinth_switch.press",
      "sr2_clip": "door_laby_switch_simple_press_01",
-     "now": "方塊自己播（PortalSwitchFlow：附近有銅柵門時用這個聲音）"
+     "now": "方塊自己播（LabyrinthFloorButtonBlock.press）"
     }
    ]
   },
@@ -43,7 +45,7 @@
    "cells": "4 格寬、4 格高：part = 欄 + 欄數 × 高；欄的方向是 +x，mod／struct 是 part=0",
    "skip_parts": [12, 15],
    "skip_note": "最上排左右兩格是拱角，留給牆，不放柵門。",
-   "links_to": "labySwitchSimple (63,111,88)",
+   "links_to": "labySwitchSimple，西北下角 (61,111,87)",
    "sound": [
     {
      "when": "開始動",
@@ -65,7 +67,7 @@
    "cells": "3 格寬、4 格高，沿 -x -z 斜放：part = 欄 + 欄數 × 高；欄的方向是 (-1, 0, -1)，mod／struct 是 part=0",
    "skip_parts": [9, 11],
    "skip_note": "最上排左右兩格是拱角，留給牆，不放柵門。",
-   "links_to": "labySwitchSimple (63,111,88)",
+   "links_to": "labySwitchSimple，西北下角 (61,111,87)",
    "sound": [
     {
      "when": "開始動",

@@ -1281,5 +1281,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthSoundBlock(p.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's round floor button, 4 x 4 and 2 high: opens the copper gates near it (user 2026-12-23: 「塔Ａ下面用的應該是圓按鈕」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthFloorButtonBlock> LABYRINTH_FLOOR_BUTTON = BLOCKS.registerBlock("labyrinth_floor_button",
+            p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

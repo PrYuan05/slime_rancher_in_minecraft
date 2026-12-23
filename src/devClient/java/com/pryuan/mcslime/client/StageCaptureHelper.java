@@ -10156,8 +10156,8 @@ public final class StageCaptureHelper {
     }
 
     /**
-     * A portal switch pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
-     * switch in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
+     * A portal switch or a round floor button pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
+     * switch or any cell of the button in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
      * every quarter of the way (_t17, _t34, _t51) and the shot itself once they are down.
      */
     private static void tickBldPress(Minecraft mc, IntegratedServer server, String name, int local) {
@@ -10172,13 +10172,15 @@ public final class StageCaptureHelper {
                 ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
                 if (lv == null) return;
                 if (local == 290) {
-                    com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
+                    if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
                     return;
                 }
                 int r = com.pryuan.mcslime.block.LabyrinthCopperGateBlock.REACH, n = 0;
                 for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -r, -r), at.offset(r, r, r))) {
                     var st = lv.getBlockState(p);
-                    if (p.equals(at)) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
+                    if (p.equals(at) && st.getBlock() instanceof com.pryuan.mcslime.block.PortalSwitchBlock) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthFloorButtonBlock)
+                        lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.PRESS, com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.Press.UP), 2);
                     if (!(st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthCopperGateBlock)) continue;
                     lv.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
                     lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthCopperGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
