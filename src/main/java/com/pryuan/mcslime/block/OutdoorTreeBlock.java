@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 四區戶外樹的木頭：圓的樹幹、樹枝、樹根，一格一格的，每格可以單獨砍。粗細只有原版的三種：整格、半格、柵欄寬。
- * 半格以上的砍下來是那種樹的原木，也會擋人；柵欄寬的細枝掉木棒，可以走過去；棕櫚的薄葉片掉樹葉，一碰就掉。{@link #part} 是 {@link TreeShapes.Kind#parts} 裡的第幾格。
+ * 半格以上的砍下來是那種樹的原木，也會擋人；柵欄寬的細枝掉木棒，可以走過去；棕櫚的薄葉片掉樹葉，一碰就掉，樹幹頂端被砍也會掉。{@link #part} 是 {@link TreeShapes.Kind#parts} 裡的第幾格。
  * 只有地形會放（{@code TreeShapes.grow}），沒有自己的物品。
  */
 public class OutdoorTreeBlock extends Block {
@@ -107,6 +108,11 @@ public class OutdoorTreeBlock extends Block {
         return kind;
     }
 
+    /** 棕櫚樹幹最上面、撐著葉片的那一格。 */
+    public boolean holdsLeaves(BlockState state) {
+        return !TreeShapes.held(kind, state.getValue(part), 0).isEmpty();
+    }
+
     private TreeShapes.Wood wood(BlockState state) {
         return kind.parts()[state.getValue(part)];
     }
@@ -156,6 +162,24 @@ public class OutdoorTreeBlock extends Block {
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
         if (wood(state).wet()) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random);
+    }
+
+    /** 棕櫚樹幹最上面那格被砍掉，掛在上面的葉片接著一片片掉下來。 */
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        for (int[] f : TreeShapes.held(kind, state.getValue(part), turns(state))) {
+            BlockPos at = pos.offset(f[0], f[1], f[2]);
+            if (level.isLoaded(at) && level.getBlockState(at) == state.setValue(part, f[3])) level.scheduleTick(at, this, 4 + level.getRandom().nextInt(36));
+        }
+    }
+
+    /** 只有樹幹頂端沒了的葉片會排到這裡。 */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!wood(state).frond()) return;
+        dropResources(state, level, pos);
+        level.removeBlock(pos, false);
     }
 
     /** 葉片和樹葉一樣好挖。 */

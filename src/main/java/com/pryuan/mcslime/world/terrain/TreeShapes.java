@@ -156,6 +156,37 @@ public final class TreeShapes {
         return new double[]{x + 0.5 + r[0] * tx + r[1] * tz, y + t.tip[1], z + 0.5 + r[2] * tx + r[3] * tz};
     }
 
+    /** 撐著棕櫚葉片的那一格：樹幹最靠近頂端的粗木頭。 */
+    private static int hub(Shape t) {
+        int best = -1;
+        double near = Double.MAX_VALUE;
+        for (int i = 0; i < t.wood.length; i++) {
+            Wood w = t.wood[i];
+            double d = Math.pow(w.x + 0.5 - t.tip[0], 2) + Math.pow(w.y + 0.5 - t.tip[1], 2) + Math.pow(w.z + 0.5 - t.tip[2], 2);
+            if (w.thick() && w.y > -90 && d < near) {
+                near = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** 第 {@code part} 格沒了，哪些葉片跟著掉：離它的 x、y、z，和葉片是第幾格。只有棕櫚樹幹最上面那格撐著葉片，別的都是空的。 */
+    public static List<int[]> held(Kind kind, int part, int facing) {
+        List<int[]> out = new ArrayList<>();
+        for (Shape t : kind.shapes()) {
+            if (part < t.first || part >= t.first + t.wood.length) continue;
+            if (part - t.first != hub(t)) return out;
+            Wood h = t.wood[part - t.first];
+            int[] r = TURN[facing];
+            for (int i = 0; i < t.wood.length; i++) {
+                Wood w = t.wood[i];
+                if (w.frond()) out.add(new int[]{r[0] * (w.x - h.x) + r[1] * (w.z - h.z), w.y - h.y, r[2] * (w.x - h.x) + r[3] * (w.z - h.z), t.first + i});
+            }
+        }
+        return out;
+    }
+
     /** 一棵小樹的每一格，給結構檔用：離樹腳的 x、y、z，第幾格木頭（樹葉是 -1）。木頭在前面。 */
     public static List<int[]> cells(Kind kind, int shape, int facing) {
         Shape t = kind.shapes()[shape];

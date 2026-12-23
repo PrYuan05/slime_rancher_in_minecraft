@@ -1301,6 +1301,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
+        register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
     }
 
     /**
@@ -3930,4 +3931,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_CROWNS_STAY =
             TEST_FUNCTIONS.register("outdoor_tree_crowns_stay", () -> OutdoorTreeGameTests::crownsStay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
+            TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
 }

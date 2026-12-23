@@ -98,4 +98,20 @@ class TreeShapesTest {
         }
         assertTrue(wood > 0, "no tree near " + x0 + " " + z0);
     }
+
+    /** Every palm leaf hangs on one log at the top of its trunk (it falls with it), and no other tree has any. */
+    @Test
+    void palmLeavesHangOnTheTopOfTheTrunk() {
+        for (TreeShapes.Kind k : TreeShapes.Kind.values()) {
+            int leaves = 0, held = 0, hubs = 0;
+            for (int p = 0; p < k.parts().length; p++) {
+                if (k.parts()[p].frond()) leaves++;
+                int n = TreeShapes.held(k, p, 1).size();
+                held += n;
+                if (n > 0) hubs++;
+            }
+            assertEquals(leaves, held, k.id);
+            assertEquals(leaves > 0 ? k.shapes().length : 0, hubs, k.id);
+        }
+    }
 }

@@ -52,6 +52,31 @@ final class OutdoorTreeGameTests {
         helper.succeed();
     }
 
+    /** A palm's leaves hang on while its trunk stands, and fall once the top of the trunk is cut. */
+    static void frondsFallWithTheTrunk(GameTestHelper helper) {
+        TreeShapes.Kind kind = TreeShapes.Kind.MAGMA_PALM;
+        int hub = 0;
+        while (TreeShapes.held(kind, hub, 0).isEmpty()) hub++;
+        BlockPos top = new BlockPos(2, 2, 2);
+        helper.setBlock(top, McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | hub));
+        List<BlockPos> leaves = new java.util.ArrayList<>();
+        for (int[] f : TreeShapes.held(kind, hub, 0)) {
+            BlockPos at = top.offset(f[0], f[1], f[2]);
+            if (at.getX() < 0 || at.getX() > 4 || at.getZ() < 0 || at.getZ() > 4 || at.getY() < 2 || at.getY() > 5) continue;   // the ones that fit in the test's room
+            helper.setBlock(at, McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | f[3]));
+            leaves.add(at);
+        }
+        helper.assertTrue(leaves.size() > 3, "only " + leaves.size() + " leaves fit in the room");
+        helper.runAfterDelay(45, () -> {
+            for (BlockPos p : leaves) helper.assertBlockPresent(McSlimeBlocks.MAGMA_PALM_TREE.get(), p);
+            helper.destroyBlock(top);
+        });
+        helper.runAfterDelay(90, () -> {
+            for (BlockPos p : leaves) helper.assertBlockNotPresent(McSlimeBlocks.MAGMA_PALM_TREE.get(), p);
+            helper.succeed();
+        });
+    }
+
     /** The crowns do not wither, near the wood or far from it, nor when the trunk is cut: the terrain lays them to stay. */
     static void crownsStay(GameTestHelper helper) {
         var level = helper.getLevel();
