@@ -40,9 +40,10 @@ final class BigBellStage {
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.fov().set(70);
-            server.execute(() -> { server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000"); look(server, front(14), middle(BellColor.RED)); });
+            server.execute(() -> { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"); look(server, front(14), middle(BellColor.RED)); });
         }
         if (t == 180) server.execute(() -> hang(server));
         if (t == 200) { shot(mc, "big_bell_1_five"); server.execute(() -> report(server, "hung", BellColor.VIOLET)); }
