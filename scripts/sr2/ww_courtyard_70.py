@@ -84,6 +84,11 @@ def shell():
     M[open_] = AIR
     M[(M == PANE) & ~room] = WALL
     M[(M == CORAL) & (y < 85)] = STONE
+    return (M, *around(M))
+
+
+def around(M):
+    """the blocks that are open, and those near enough to an open place to be built"""
     n = HI - LO
     each = M.reshape(n[0], 2, n[1], 2, n[2], 2).transpose(0, 2, 4, 1, 3, 5).reshape(*n, 8)
     air = (each == AIR).sum(-1) >= 4
@@ -98,7 +103,7 @@ def shell():
     P = P[((P >= 0) & (P < n)).all(1)]
     hull[tuple(P.T)] = False
     hull &= ~((bx < -178) & (by > 81) & (by < 98) & (bz > 218) & (bz < 238))             # nor anything in its open end
-    return M, air, hull
+    return air, hull
 
 
 # --- floors, planters, the pool ---
@@ -594,6 +599,7 @@ def build():
     random.seed(13)
     st.M, air, hull = shell()
     build_floors()
+    hull |= around(st.M)[1]                                   # what the floors and planters cut into the walls has a wall behind it too
     st.M[st.M == CORAL] = AIR                                 # the coral comes back in whole blocks
     st.blocks(hull)
     n = HI - LO
