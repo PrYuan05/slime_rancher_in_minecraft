@@ -1981,5 +1981,6 @@
   "block.mcslime.labyrinth_copper_pendant_ring": "Copper Ring Pendant",
   "block.mcslime.labyrinth_copper_pendant_flower": "Copper Flower Pendant",
   "block.mcslime.labyrinth_copper_pendant_loop": "Copper Loop Pendant",
-  "block.mcslime.labyrinth_floor_button": "Labyrinth Floor Button"
+  "block.mcslime.labyrinth_floor_button": "Labyrinth Floor Button",
+  "block.mcslime.labyrinth_floor_button_rune": "Labyrinth Rune Floor Button"
 }

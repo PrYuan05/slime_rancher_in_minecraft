@@ -60,13 +60,13 @@ final class FloorButtonGameTests {
     }
 
     /** A player who looks {@code look} uses a button on the side {@code face} of the block behind {@code at}. */
-    private static void put(GameTestHelper helper, BlockPos at, Direction look, Direction face) {
+    private static void put(GameTestHelper helper, BlockPos at, Direction look, Direction face, boolean rune) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Vec3 from = Vec3.atBottomCenterOf(at.relative(look, -6));
         player.setPos(from.x, from.y, from.z);
         player.setYRot(look.toYRot());
         player.setYHeadRot(look.toYRot());
-        ItemStack stack = new ItemStack(button());
+        ItemStack stack = new ItemStack(rune ? McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get() : button().asItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos on = at.relative(face, -1);
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(on).relative(face, 0.5), face, on, false)));
@@ -79,21 +79,21 @@ final class FloorButtonGameTests {
     static void byHand(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 240, 0));
-        for (Direction look : Direction.Plane.HORIZONTAL) for (boolean wall : new boolean[] {false, true}) {
-            String how = "looking " + look + (wall ? " at a wall" : " at the floor");
+        for (Direction look : Direction.Plane.HORIZONTAL) for (boolean wall : new boolean[] {false, true}) for (boolean rune : new boolean[] {false, true}) {
+            String how = (rune ? "with the sign, looking " : "looking ") + look + (wall ? " at a wall" : " at the floor");
             arena(level, c);
             if (wall) level.setBlock(c.relative(look), Blocks.STONE.defaultBlockState(), 3);
             Direction face = wall ? look.getOpposite() : Direction.UP, away = wall ? look.getOpposite() : look;
             BlockPos taken = c.relative(away, 1).above();                    // where the bell's top belongs
             level.setBlock(taken, Blocks.STONE.defaultBlockState(), 3);
-            put(helper, c, look, face);
+            put(helper, c, look, face, rune);
             if (!found(level, c).isEmpty()) { helper.fail(how + ": a button should not go down where a cell is taken"); return; }
             level.setBlock(taken, Blocks.AIR.defaultBlockState(), 3);
-            put(helper, c, look, face);
+            put(helper, c, look, face, rune);
             Map<BlockPos, BlockState> is = found(level, c);
             if (!is.containsKey(c)) { helper.fail(how + ": no button went down"); return; }
             BlockPos origin = LabyrinthFloorButtonBlock.originOf(is.get(c), c);
-            if (is.size() != LabyrinthFloorButtonBlock.PARTS || !is.equals(button().cells(origin, look.getOpposite()))) { helper.fail(how + ": the button is not whole, " + is.size() + " cells: " + is); return; }
+            if (is.size() != LabyrinthFloorButtonBlock.PARTS || !is.equals(button().cells(origin, look.getOpposite(), rune))) { helper.fail(how + ": the button is not whole, " + is.size() + " cells: " + is); return; }
             // turned and mirrored as a structure is, it is a button again
             for (Rotation r : Rotation.values()) for (Mirror m : Mirror.values()) {
                 Map<BlockPos, BlockState> to = new HashMap<>();
@@ -103,20 +103,20 @@ final class FloorButtonGameTests {
                     to.put(q, s.mirror(m).rotate(r));
                 });
                 var one = to.entrySet().iterator().next();
-                if (!to.equals(button().cells(LabyrinthFloorButtonBlock.originOf(one.getValue(), one.getKey()), one.getValue().getValue(LabyrinthFloorButtonBlock.FACING)))) {
+                if (!to.equals(button().cells(LabyrinthFloorButtonBlock.originOf(one.getValue(), one.getKey()), one.getValue().getValue(LabyrinthFloorButtonBlock.FACING), rune))) {
                     helper.fail(how + ": the button falls apart when it is " + m + " and " + r);
                     return;
                 }
             }
-            // the platform is a low step all round, the bell too high to walk or jump onto
+            // the platform is a low step all round, and no one walks through the bell
             Vec3 middle = Vec3.atBottomCenterOf(origin).add(1.5, 0, 1.5);
-            double step = 6 / 16.0;
+            double step = 2 / 16.0, stand = 1.55;
             for (int i = 0; i < 24; i++) {
                 double a = Math.toRadians(15 * i);
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-                if (!room(level, middle.add(out.scale(1.45)).add(0, step, 0))) { helper.fail(how + ": no room to stand on the platform at " + 15 * i + " degrees"); return; }
-                if (room(level, middle.add(out.scale(1.45)).add(0, step - 0.05, 0))) { helper.fail(how + ": no platform to stand on at " + 15 * i + " degrees"); return; }
-                if (room(level, middle.add(out.scale(0.4)).add(0, step + 1.25, 0))) { helper.fail(how + ": the bell can be jumped onto at " + 15 * i + " degrees"); return; }
+                if (!room(level, middle.add(out.scale(stand)).add(0, step, 0))) { helper.fail(how + ": no room to stand on the platform at " + 15 * i + " degrees"); return; }
+                if (room(level, middle.add(out.scale(stand)).add(0, step - 0.05, 0))) { helper.fail(how + ": no platform to stand on at " + 15 * i + " degrees"); return; }
+                if (room(level, middle.add(out.scale(0.4)).add(0, step + 1.25, 0))) { helper.fail(how + ": the bell is not solid at " + 15 * i + " degrees"); return; }
             }
             Player player = helper.makeMockPlayer(GameType.CREATIVE);
             BlockPos hit = origin.offset(wall ? 1 : 0, wall ? 1 : 0, 2);
@@ -132,7 +132,7 @@ final class FloorButtonGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 250, 0)), gate = c.offset(-2, 0, 8);
         arena(level, c);
-        button().cells(c, Direction.EAST).forEach((p, s) -> level.setBlock(p, s, 3));
+        button().cells(c, Direction.EAST, false).forEach((p, s) -> level.setBlock(p, s, 3));
         McSlimeBlocks.LABYRINTH_COPPER_GATE.get().cells(gate, 0).forEach((p, s) -> level.setBlock(p, s, 3));
         List<Vec3> heard = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
