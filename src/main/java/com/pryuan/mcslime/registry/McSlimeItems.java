@@ -783,6 +783,9 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_flower", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_FLOWER);
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_LOOP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_loop", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_LOOP);
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floor_button", McSlimeBlocks.LABYRINTH_FLOOR_BUTTON);
+    /** The same button with the sign of the Waterworks' rune gate. */
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
+            p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
 
     private McSlimeItems() {}
 }
