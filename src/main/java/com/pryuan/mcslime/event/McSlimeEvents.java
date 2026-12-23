@@ -645,4 +645,12 @@ public final class McSlimeEvents {
     public void onPlortThrown(net.neoforged.neoforge.event.entity.item.ItemTossEvent event) {
         if (event.getEntity().getOwner() != null) com.pryuan.mcslime.item.PlortDecay.loose(event.getEntity());
     }
+
+    /** Overworld monsters: none spawn by themselves on the spawn plateau, and Magma Cubes need the dark (OverworldMonsterRules). */
+    @SubscribeEvent
+    public void onOverworldMonsterSpawnCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event) {
+        if (com.pryuan.mcslime.world.OverworldMonsterRules.refuses(event.getEntityType(), event.getLevel(), event.getSpawnType(), event.getPos(), event.getRandom())) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        }
+    }
 }
