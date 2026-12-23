@@ -1287,5 +1287,10 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** The round tubes, vaults and arches of the sky buildings, one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundLiningBlock> LABYRINTH_ROUND_LINING = BLOCKS.registerBlock("labyrinth_round_lining",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundLiningBlock::light)));
+
     private McSlimeBlocks() {}
 }
