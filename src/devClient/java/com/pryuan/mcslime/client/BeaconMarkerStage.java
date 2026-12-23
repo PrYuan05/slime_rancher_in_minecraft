@@ -4,6 +4,7 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.client.exploration.ExplorationHudOverlay;
 import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
+import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -13,9 +14,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,23 +34,27 @@ final class BeaconMarkerStage {
     private BeaconMarkerStage() {}
 
     private static final int START = 100, STEP = 60, GRAB = 45;
-    /** The nearest beacon from here is the hub's, at (8, 72, 8), to the south. */
-    private static final BlockPos FLOOR = new BlockPos(8, 95, -82);
+    /** The nearest beacon from here is the hub's, at (8, 72, 8), to the north; the angles of the shots are from there. */
+    private static final BlockPos FLOOR = new BlockPos(8, 95, 98);
     private static final Vec3 BEACON = new Vec3(8.5, 74.0, 8.5);
     private static final Component MESSAGE = Component.literal("身上有不穩定的東西，無法傳送。先丟掉，或用穩定門變成 Prisma Plort。");
+    private static final Component LONGEST = Component.literal("Vacpack equipped (wheel: card, Alt + wheel: next 4 slots, left click: shoot, right click: vacuum, Shift + right click: suck block)");
 
-    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, NEAR, OLD_PLACE, MESSAGE, WEATHER, TURN, WALK }
+    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, APPROACH, SNOW_WAIT, SNOW }
 
     private record Shot(String name, float yaw, float pitch, With with) {}
 
     private static final List<Shot> SHOTS = List.of(
-            new Shot("same_place_as_before", 0, 4, With.OLD_PLACE), new Shot("ahead", 0, 8, With.NOTHING), new Shot("ahead_left", 28, 10, With.NOTHING),
+            new Shot("same_place_as_before", 180, 4, With.OLD_PLACE), new Shot("ahead", 0, 8, With.NOTHING), new Shot("ahead_left", 28, 10, With.NOTHING),
             new Shot("edge_right", -80, 5, With.NOTHING), new Shot("edge_left", 80, 5, With.NOTHING), new Shot("behind", 172, 5, With.NOTHING),
             new Shot("edge_bottom", 0, -50, With.NOTHING), new Shot("edge_top", 0, 75, With.NOTHING), new Shot("right_bars", -80, 5, With.RIGHT_BARS),
             new Shot("fov_110", 25, 8, With.WIDE), new Shot("fov_30", 5, 10, With.NARROW), new Shot("third_person", 15, 10, With.THIRD_PERSON),
             new Shot("scale_2", 15, 10, With.SCALE_2), new Shot("scale_3", 15, 10, With.SCALE_3), new Shot("hidden", 0, 8, With.HIDDEN),
-            new Shot("near", 0, 20, With.NEAR), new Shot("weather", 0, 35, With.WEATHER), new Shot("message", 0, 35, With.MESSAGE),
-            new Shot("message_elsewhere", -80, 5, With.MESSAGE), new Shot("turn", 0, 8, With.TURN), new Shot("walk", 10, 8, With.WALK));
+            new Shot("night", 0, 8, With.NIGHT), new Shot("target", 0, 35, With.TARGET),
+            new Shot("message", 0, 8, With.MESSAGE), new Shot("message_on_it", 0, 35, With.MESSAGE_ON_IT), new Shot("turn", 0, 8, With.TURN),
+            new Shot("sprint", 10, 8, With.WALK), new Shot("approach", 0, 12, With.APPROACH), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
+            new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
+            new Shot("snow", 0, 8, With.SNOW));
 
     private static Shot current;
     private static int frame, sinceShown = -1;
@@ -59,13 +66,13 @@ final class BeaconMarkerStage {
         if (current.with == With.TURN || current.with == With.WALK) {
             Vec3 p = mc.gameRenderer.projectPointToScreen(BEACON);
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-            McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] FRAME %s %d: %s, game x %.2f, y %.2f, z %.4f, yaw %.2f",
-                    current.name, frame, ExplorationHudOverlay.state(), (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, p.z, mc.gameRenderer.mainCamera().yRot()));
+            McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] FRAME %s %d: %s, game x %.2f, y %.2f, z %.4f, yaw %.2f, fov %.2f",
+                    current.name, frame, ExplorationHudOverlay.state(), (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, p.z, mc.gameRenderer.mainCamera().yRot(), mc.gameRenderer.mainCamera().getFov()));
         }
         // one picture per tick while the message comes and the marker goes, and while it comes back
-        if (current.with == With.MESSAGE && current.pitch == 35 && sinceShown >= 0 && sinceShown <= 14) {
-            McSlimeMod.LOGGER.info("[BeaconMarker] fade tick {}: {}, {}", sinceShown, ExplorationHudOverlay.state(), MessagePopup.state());
-            grab(mc, String.format("beacon_marker_fade_%02d.png", sinceShown));
+        if (sinceShown >= 0) {
+            McSlimeMod.LOGGER.info("[BeaconMarker] {} tick {}: {}, {}", current.name, sinceShown, ExplorationHudOverlay.state(), MessagePopup.state());
+            grab(mc, String.format("beacon_marker_%s_tick%02d.png", current.name, sinceShown));
             sinceShown = -1;
         }
     }
@@ -114,17 +121,17 @@ final class BeaconMarkerStage {
             current = shot;
             frame = 0;
         }
-        if (shot.with == With.MESSAGE) {
-            if (local == 20) mc.gui.hud.setOverlayMessage(MESSAGE, false);
-            sinceShown = shot.pitch == 35 && local >= 20 && local < 35 ? local - 20 : -1;
-        }
+        if (shot.with == With.MESSAGE && local == 20) mc.gui.hud.setOverlayMessage(MESSAGE, false);
+        if (shot.with == With.MESSAGE_ON_IT && local == 20) mc.gui.hud.setOverlayMessage(LONGEST, false);
+        // the message covers the marker: out in the first ticks; it lasts 60 ticks, so the marker's return is in the next shot's first ticks
+        sinceShown = shot.with == With.MESSAGE_ON_IT && local >= 18 && local < 32 ? local - 18 : shot.with == With.APPROACH && local >= 10 && local < 58 && local % 4 == 2 ? local - 10 : -1;
         if (shot.with == With.WEATHER && local == 20) WeatherAlertClient.show("message.mcslime.weather.storm", "storm", 2);
         if (shot.with == With.TURN && local >= 10 && local < 55) mc.player.setYRot(mc.player.getYRot() + 8.0F);
-        if (shot.with == With.WALK) {
-            mc.options.keyUp.setDown(local >= 10 && local < 50);
-            mc.options.keySprint.setDown(local >= 25 && local < 50);
+        if (shot.with == With.WALK || shot.with == With.APPROACH) {
+            mc.options.keyUp.setDown(local >= 10 && local < 57);
+            mc.options.keySprint.setDown(shot.with == With.WALK && local >= 25 && local < 57);
         }
-        if (local == GRAB) {
+        if (local == GRAB && shot.with != With.SNOW_WAIT) {
             Vec3 p = mc.gameRenderer.projectPointToScreen(BEACON);
             McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] SHOT %s at %dx%d: %s, game x %.2f, y %.2f, z %.4f", shot.name,
                     mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), ExplorationHudOverlay.state(),
@@ -155,22 +162,44 @@ final class BeaconMarkerStage {
             if (!p.getData(McSlimeAttachments.VACPACK_DATA).isEquipped()) VacpackItem.toggleEquip(p);
             Vec3 at = switch (shot.with) {
                 case OLD_PLACE -> new Vec3(0.5, 171, 0.5);
-                case NEAR -> new Vec3(8.5, 76, 0.5);
+                case APPROACH -> new Vec3(8.5, 77, 25.5);
+                case SNOW_WAIT, SNOW -> snowField(server.overworld());
                 default -> Vec3.atBottomCenterOf(FLOOR.above());
             };
-            p.connection.teleport(at.x, at.y, at.z, shot.yaw, shot.pitch);
+            p.connection.teleport(at.x, at.y, at.z, shot.yaw + 180, shot.pitch);
+            command(server, shot.with == With.NIGHT ? "time set 18000" : "time set 6000");
+            command(server, "kill @e[tag=beacon_marker]");
+            if (shot.with == With.TARGET) {
+                var slime = McSlimeEntities.PINK_SLIME.get().create(server.overworld(), EntitySpawnReason.COMMAND);
+                slime.setNoAi(true);
+                slime.snapTo(at.x, at.y, at.z - 2.2, 0.0F, 0.0F);
+                slime.addTag("beacon_marker");
+                server.overworld().addFreshEntity(slime);
+            }
         });
+    }
+
+    /** On the real snow, 70 blocks south of the Powderfall beacon (8, 108, -1720). */
+    private static Vec3 snowField(ServerLevel level) {
+        BlockPos stand = new BlockPos(8, level.getChunk(0, -1650 >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, 8, -1650 & 15) + 4, -1650);
+        level.setBlockAndUpdate(stand, Blocks.SNOW_BLOCK.defaultBlockState());
+        return Vec3.atBottomCenterOf(stand.above());
+    }
+
+    private static void command(IntegratedServer server, String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
     private static void build(IntegratedServer server) {
         ServerLevel level = server.overworld();
-        var source = server.createCommandSourceStack();
-        server.getCommands().performPrefixedCommand(source, "time set 6000");
-        server.getCommands().performPrefixedCommand(source, "weather clear");
-        // a narrow walkway to the south, a place where the message card's pictures were taken, and one step near the beacon
-        for (BlockPos pos : BlockPos.betweenClosed(FLOOR.offset(-1, 0, -1), FLOOR.offset(3, 0, 18))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
+        command(server, "time set 6000");
+        command(server, "weather clear");
+        command(server, "forceload add -40 -1740 40 -1630");   // made while the other pictures are taken
+        // a walkway to the north, the place where the message card's pictures were taken, and a cleared path to the beacon
+        for (BlockPos pos : BlockPos.betweenClosed(FLOOR.offset(-2, 0, 1), FLOOR.offset(5, 0, -20))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, 170, -4), new BlockPos(4, 170, 5))) level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
-        level.setBlockAndUpdate(new BlockPos(8, 75, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(7, 76, 11), new BlockPos(9, 80, 27)))
+            level.setBlockAndUpdate(pos, (pos.getY() == 76 ? Blocks.SMOOTH_STONE : Blocks.AIR).defaultBlockState());
         ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().clearContent();
