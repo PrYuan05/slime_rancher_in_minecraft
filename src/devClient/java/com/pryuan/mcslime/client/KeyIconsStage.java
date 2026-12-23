@@ -74,7 +74,11 @@ final class KeyIconsStage {
         SHOTS.add(new Shot("keys_changed", "zh_tw", () -> { show(all); }, () -> set(mc, "key.keyboard.r", "key.mouse.4", "key.keyboard.left.control")));
         SHOTS.add(new Shot("keys_unbound", "zh_tw", () -> { set(mc, "key.keyboard.unknown", "key.mouse.middle", "key.keyboard.keypad.enter"); show(all); }, () -> {}));
         SHOTS.add(new Shot("keys_back", "zh_tw", () -> { reset(mc); show(all.copy()); }, () -> {}));
-        SHOTS.add(new Shot("chat", "zh_tw", () -> { show(Component.literal(" ")); mc.gui.hud.getChat().addClientSystemMessage(all); }, () -> {}));
+        for (int scale : new int[]{2, 3}) {
+            SHOTS.add(new Shot("scale_" + scale + "_equipped", "zh_tw", () -> { mc.options.guiScale().set(scale); show(all.copy()); }, () -> {}));
+            SHOTS.add(new Shot("scale_" + scale + "_full", "zh_tw", () -> show(message("garden_dome.full", ChatFormatting.YELLOW, s, r, s, r)), () -> {}));
+        }
+        SHOTS.add(new Shot("chat", "zh_tw", () -> { mc.options.guiScale().set(4); show(Component.literal(" ")); mc.gui.hud.getChat().addClientSystemMessage(all); }, () -> {}));
     }
 
     private static void old(String name, String text) {

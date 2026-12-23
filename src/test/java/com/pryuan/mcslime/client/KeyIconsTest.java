@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +74,50 @@ class KeyIconsTest {
         }
         assertFalse(text("zh_tw", KeyHint.WHEEL_KEY).isBlank());
         assertFalse(text("en_us", KeyHint.WHEEL_KEY).isBlank());
+    }
+
+    /** Each place in the code that sends one gives it as many values and keys as its text has, in the same order. */
+    @Test
+    void theCodeSendsWhatTheTextNames() throws Exception {
+        Map<String, String> sent = new TreeMap<>();
+        try (var files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String code = Files.readString(file);
+                for (var m = Pattern.compile("Component\\.translatable\\(\\s*\"message\\.mcslime\\.([a-z_.]+)\"").matcher(code); m.find(); ) {
+                    if (MESSAGES.containsKey(m.group(1))) assertNull(sent.put(m.group(1), parameters(code, m.end())), "sent from two places: " + m.group(1));
+                }
+            }
+        }
+        assertEquals(MESSAGES, sent);
+    }
+
+    /** The parameters after the key, up to the call's closing bracket, as the letters of {@link #MESSAGES}. */
+    private static String parameters(String code, int from) {
+        List<String> found = new ArrayList<>();
+        int depth = 0, start = -1;
+        boolean quoted = false;
+        for (int i = from; ; i++) {
+            char c = code.charAt(i);
+            if (c == '"') quoted = !quoted;
+            if (quoted) continue;
+            if (depth == 0 && (c == ',' || c == ')')) {
+                if (start >= 0) found.add(code.substring(start, i).strip());
+                if (c == ')') break;
+                start = i + 1;
+            } else if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth--;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (String p : found) out.append(switch (p.replace("com.pryuan.mcslime.mechanic.", "")) {
+            case "KeyHint.use()", "KeyHint.attack()" -> 'k';
+            case "KeyHint.sneak()", "KeyHint.vacPage()" -> 's';
+            case "KeyHint.wheel()" -> 'w';
+            default -> 'v';
+        });
+        return out.toString();
     }
 
     @Test
