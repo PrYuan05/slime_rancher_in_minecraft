@@ -241,7 +241,7 @@ def fittings():
     for z in (280, 286):                                                                # from the beams, before the slime fountain
         put((40, 118, z), f'{L}lamp_chain[piece=cap]')
         for part in (0, 1):
-            put((40, 116 + part, z), f'{L}hanging_lamp[part={part},rotation=4]')
+            put((40, 116 + part, z), f'{L}ring_lamp[part={part},rotation=4]')
     grates = Laid()
     grates.piece('round_grate', (32, 115, 271), '+x')
     grates.piece('round_grate', (44, 115, 271), '-x')
