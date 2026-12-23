@@ -395,8 +395,8 @@ final class SlimeBehaviourGameTests {
         for (int i = 0; i < 3; i++) if (!ring.feedItem(fruit, null)) { helper.fail("a full Ringtail should eat on"); return; }
         ring.spitPendingPlorts();
         if (!level.getEntitiesOfClass(ItemEntity.class, around).isEmpty()) { helper.fail("a full Ringtail should make no plorts"); return; }
-        ring.setHunger(20);   // still full: such a snack must not put off the next real meal, or it would never make a plort again
-        if (!ring.isFull() || !ring.feedItem(fruit, null) || ring.getHunger() != 20) { helper.fail("a snack should not change a full Ringtail's hunger: " + ring.getHunger()); return; }
+        ring.setHunger(10);   // still full: such a snack must not put off the next real meal, or it would never make a plort again
+        if (!ring.isFull() || !ring.feedItem(fruit, null) || ring.getHunger() != 10) { helper.fail("a snack should not change a full Ringtail's hunger: " + ring.getHunger()); return; }
         ring.setHunger(90);
         ring.feedItem(fruit, null);
         ring.spitPendingPlorts();
