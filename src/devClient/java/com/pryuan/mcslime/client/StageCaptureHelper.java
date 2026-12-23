@@ -10263,6 +10263,8 @@ public final class StageCaptureHelper {
         return true;
     }
 
+    private static int bldItemsFrom = -1;
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -10296,6 +10298,11 @@ public final class StageCaptureHelper {
             if (l1 && tickBldFlights(mc, server, after)) return;
             String fl = System.getenv("MCSLIME_BLD_FLIGHTS");
             if (l1 && tickBldWalks(mc, server, after - (fl == null || fl.isBlank() ? 0 : fl.split(";").length * 260))) return;
+            if (l1 && System.getenv("MCSLIME_BLD_ITEMS") != null) {   // the sky blocks' items in a chest, Tower A's gate among them
+                if (bldItemsFrom < 0) bldItemsFrom = t;
+                SkyLampStage.items(mc, t - bldItemsFrom);
+                return;
+            }
             if (local == 0) mc.stop();
             return;
         }

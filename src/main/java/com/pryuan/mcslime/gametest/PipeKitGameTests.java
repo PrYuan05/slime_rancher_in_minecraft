@@ -280,7 +280,7 @@ final class PipeKitGameTests {
 
     /**
      * User 2026-12-23 (「不扣血」): whatever a labyrinth geyser throws up comes down unhurt the first time, wherever that is; the next fall
-     * from as high hurts again. The Gordo geyser is as it was: only its own vent is soft.
+     * from as high hurts again, and so does one that no geyser had a part in. The Gordo geyser is as it was: only its own vent is soft.
      */
     static void firstLanding(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -291,26 +291,26 @@ final class PipeKitGameTests {
                 if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(13, 0, 7))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(13, 30, 7))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-        String[] names = {"small geyser", "large geyser", "gordo geyser"};
-        int[] at = {0, 6, 11};
-        double[] top = {McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().top(), McSlimeBlocks.LABYRINTH_GEYSER.get().top(), 1};
+        String[] names = {"small geyser", "large geyser", "gordo geyser", "no geyser"};
+        int[] at = {0, 6, 11, 3};
+        double[] top = {McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().top(), McSlimeBlocks.LABYRINTH_GEYSER.get().top(), 1, 22};
         use(helper, McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get(), floor, Direction.UP, Direction.NORTH);
         use(helper, McSlimeBlocks.LABYRINTH_GEYSER.get(), floor.east(at[1]), Direction.UP, Direction.NORTH);
         level.setBlock(c.east(at[2]), McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
-        Cow[] cows = new Cow[3];
-        for (int i = 0; i < 3; i++) {
+        Cow[] cows = new Cow[4];
+        for (int i = 0; i < 4; i++) {
             cows[i] = EntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
             cows[i].goalSelector.removeAllGoals(g -> true);
             cows[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
             cows[i].setHealth(40);
-            cows[i].setPos(c.getX() + at[i] + 0.5, c.getY() + top[i], c.getZ() + 0.5);
+            cows[i].setPos(c.getX() + at[i] + 0.5, c.getY() + top[i], c.getZ() + (i < 3 ? 0.5 : 5.5));
             level.addFreshEntity(cows[i]);
         }
-        int[] stage = new int[3];                                    // 0 going up, 1 set over the stone, 2 dropped again, 3 done
-        long[] since = new long[3];
-        float[][] lost = new float[3][2];
+        int[] stage = {0, 0, 0, 2};                                  // 0 going up, 1 set over the stone, 2 dropped (again), 3 done
+        long[] since = new long[4];
+        float[][] lost = new float[4][2];
         helper.onEachTick(() -> {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 Cow cow = cows[i];
                 double y = cow.getY() - c.getY();
                 if (stage[i] == 0 && y > 10) {
@@ -330,10 +330,10 @@ final class PipeKitGameTests {
         helper.runAfterDelay(200, () -> {
             for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
             for (Cow cow : cows) cow.discard();
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 if (stage[i] != 3) { helper.fail(names[i] + ": the cow stopped at stage " + stage[i] + ", " + (cows[i].getY() - c.getY()) + " up"); return; }
-                if (i < 2 ? lost[i][0] != 0 : lost[i][0] < 15) { helper.fail(names[i] + ": lost " + lost[i][0] + " when it first came down beside it"); return; }
-                if (lost[i][1] < 15) { helper.fail(names[i] + ": lost only " + lost[i][1] + " the second time"); return; }
+                if (i < 2 ? lost[i][0] != 0 : i == 2 && lost[i][0] < 15) { helper.fail(names[i] + ": lost " + lost[i][0] + " when it first came down beside it"); return; }
+                if (lost[i][1] < 15) { helper.fail(names[i] + ": lost only " + lost[i][1] + " when it was dropped from 22 up"); return; }
             }
             helper.succeed();
         });
