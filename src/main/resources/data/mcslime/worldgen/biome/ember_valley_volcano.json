@@ -169,13 +169,27 @@
           ],
           "monster": [
             {
+              "type": "minecraft:husk",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 100
+            },
+            {
               "type": "minecraft:skeleton",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 2
               },
-              "weight": 10
+              "weight": 80
+            },
+            {
+              "type": "minecraft:magma_cube",
+              "count": 1,
+              "weight": 30
             }
           ]
         }
