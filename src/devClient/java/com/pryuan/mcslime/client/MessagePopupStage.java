@@ -69,12 +69,43 @@ final class MessagePopupStage {
         Screenshot.grab(mc.gameDirectory, String.format("message_popup_burst_%02d.png", burstFrames), mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
     }
 
+    /** An error skips the rest of that picture and goes on with the next one; one before the first picture ends the game at once. */
+    private static int broken = -1;
+
     static void tick(Minecraft mc, IntegratedServer server, int t) {
+        int i = Math.floorDiv(t - START, STEP);
+        if (i >= 0 && i == broken) return;
+        try {
+            step(mc, server, t);
+        } catch (Throwable e) {
+            McSlimeMod.LOGGER.error("[MessagePopup] FAILED at tick {}: {}", t, i >= 0 && i < SHOTS.size() ? SHOTS.get(i).name : "start or end", e);
+            burst = false;
+            broken = i;
+            if (i < 0 || i >= SHOTS.size()) mc.stop();
+        }
+    }
+
+    /** On the server's thread, an error only in the log. */
+    private static void onServer(IntegratedServer server, Runnable work) {
+        server.execute(() -> {
+            try {
+                work.run();
+            } catch (Throwable e) {
+                McSlimeMod.LOGGER.error("[MessagePopup] FAILED on the server", e);
+            }
+        });
+    }
+
+    private static void step(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) {
             NeoForge.EVENT_BUS.addListener(MessagePopupStage::onFrame);
             mc.options.guiScale().set(4);
             mc.getWindow().setWindowed(1920, 1080);
-            server.execute(() -> build(server));
+            onServer(server, () -> build(server));
+        }
+        if (t == 60) {   // before anything else, one picture of whatever is there
+            McSlimeMod.LOGGER.info("[MessagePopup] test picture: {}", MessagePopup.state());
+            Screenshot.grab(mc.gameDirectory, "message_popup_00_test.png", mc.gameRenderer.mainRenderTarget(), 1, msg -> McSlimeMod.LOGGER.info("[MessagePopup] {}", msg.getString()));
         }
         if (t < START) return;
         int i = (t - START) / STEP, local = (t - START) % STEP;
@@ -109,7 +140,7 @@ final class MessagePopupStage {
         McSlimeClientConfig.VAC_HUD_SIDE.set(shot.right ? McSlimeClientConfig.Side.RIGHT : McSlimeClientConfig.Side.LEFT);
         if (shot.with == With.INVENTORY) mc.gui.setScreen(new InventoryScreen(mc.player));
         if (shot.with == With.HIDDEN && !mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-        server.execute(() -> {
+        onServer(server, () -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             p.setGameMode(shot.with == With.SPECTATOR ? GameType.SPECTATOR : GameType.SURVIVAL);
             p.connection.teleport(FLOOR.getX() + 0.5, FLOOR.getY() + 1, FLOOR.getZ() + 0.5, 0.0F, shot.with == With.TARGET ? 25.0F : 4.0F);
@@ -138,7 +169,7 @@ final class MessagePopupStage {
     }
 
     private static void command(IntegratedServer server, String command) {
-        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+        onServer(server, () -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
     }
 
     private static void build(IntegratedServer server) {
