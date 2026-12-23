@@ -36,14 +36,15 @@ import java.util.Map;
 
 /**
  * SR2's Shadow Plort collector (objLabyShadowPlortCollector, 3.1 m round and 3 m high: a stone drum with a domed hood
- * at its back, the half-round Shadow dial with an intake port on the hood's face and two brass flaps at its front).
+ * at its back, in the hood's face a half-round window with a bronze boss, the intake, before it; a disc turns behind the
+ * window, the sun sets and the moon comes up; two bronze lids on the tray at its front).
  * One block in the middle of the 3 x 3 x 3 it fills: the model and the shapes reach a block out on every side.
- * {@link #FACING} the way its dial looks; {@link #FILL} the dial's lit wedges; {@link #CLAIMED} its reward given and
- * its flaps open.
+ * {@link #FACING} the way its dial looks; {@link #FILL} how far the disc has turned, in eighths; {@link #CLAIMED} its reward
+ * given and the moon alight.
  */
 public class ShadowPlortCollectorBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    /** Wedges of the dial: {@link #FULL} lit is fed. */
+    /** Eighths of the disc's way from sun to moon: at {@link #FULL} it is fed. */
     public static final int FULL = 8;
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, FULL);
     public static final BooleanProperty CLAIMED = BooleanProperty.create("claimed");
