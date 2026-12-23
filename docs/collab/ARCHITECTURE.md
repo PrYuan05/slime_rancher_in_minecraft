@@ -198,6 +198,11 @@
 - **雲片**：`LabyrinthCloudLight`、`LabyrinthCloudTops`（256² 高度圖），shader 是 `labyrinth_cloud`。
   - 只畫在雲丘上，掃描範圍 y26–37、`MOUND_MIN_SURFACE 32`。L6 地形一改就要重新對。
 - **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
+- **光束**（`mechanic/beam/`、`RadiantBeamClient`、`RadiantBeamRenderer`）：
+  - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
+  - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
+  - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
+  - 貼圖由 `docs/art_spec_v7/beam/build_beam.py` 產生（有 `--check`）。
 - **測試**：`Labyrinth{SkyLighting,Night,SoftLight,CloudLight,CloudTops,Stars}Test`。**改 shader 數值時，Java 對照要一起改。**
 - 開關（只用環境變數）：
   - `MCSLIME_SOFT_LIGHT=0`、`MCSLIME_LAB_NIGHT=0`、`MCSLIME_CLOUD_SHEETS=0`、`MCSLIME_STARS=0`
@@ -257,6 +262,7 @@
     - `MCSLIME_STORY_EXTRA="名@ex,ey,ez,ax,ay,az;…"`：最多 5 個固定鏡頭。
   - `labyrinth_sky_light`：光影。`MCSLIME_SL_SHOTS`、`MCSLIME_SL_TIME`（6000 中午、18000 午夜、12800 黃昏）。
   - `labyrinth_spawn`：L2。
+  - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**
 
