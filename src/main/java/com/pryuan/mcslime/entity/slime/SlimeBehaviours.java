@@ -568,7 +568,8 @@ public final class SlimeBehaviours {
         face(s, b.dir);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(0.3D), e -> e != s && e.isAlive() && !e.isSpectator())) {
             if (!b.bumped.add(e)) continue;   // once a roll: a push every tick would add up and throw it over the corral wall
-            shove(e, b.dir.x * 0.45D, 0.22D, b.dir.z * 0.45D);
+            double lift = e.onGround() ? Math.max(0.0D, 0.22D - Math.max(0.0D, e.getDeltaMovement().y)) : 0.0D;   // aside, never higher than its own hop: two Rocks threw it over a 2-block wall
+            shove(e, b.dir.x * 0.45D, lift, b.dir.z * 0.45D);
             if (e instanceof Player p) hurt(s, level, p, s.damageSources().cactus(), 2.0F);
         }
     }

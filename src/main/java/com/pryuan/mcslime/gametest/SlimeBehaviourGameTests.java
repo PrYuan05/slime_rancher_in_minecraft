@@ -228,7 +228,10 @@ final class SlimeBehaviourGameTests {
             double high = 0;
             boolean hit = false;
             for (int i = 0; i < 80; i++) {
+                if (round > 2 && pink.onGround() && pink.distanceTo(rock) < 1.4F) pink.setDeltaMovement(0, 0.43D, 0);   // just hopping up when it is hit
+                double up = pink.getDeltaMovement().y;
                 tick(rock, 1);
+                if (pink.getDeltaMovement().y > Math.max(up, 0.22D) + 0.01D) { helper.fail("the roll threw a hopping slime up: " + up + " to " + pink.getDeltaMovement().y); return; }
                 tick(pink, 1);
                 high = Math.max(high, pink.getY() - c.getY());
                 hit |= flatDistance(pink.position(), Vec3.atBottomCenterOf(c).add(d.x * 3, 0, d.z * 3)) > 0.5D;
