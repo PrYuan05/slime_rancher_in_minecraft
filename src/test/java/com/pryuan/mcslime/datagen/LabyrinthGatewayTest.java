@@ -72,9 +72,12 @@ class LabyrinthGatewayTest {
     /** A world whose gate is only half generated goes on with the old template; among the generated files runData would delete it. */
     @Test
     void theOldGatesTemplatesAreKeptForOldWorlds() {
+        java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();   // Gradle runs the tests from a folder below the project
+        while (root != null && !java.nio.file.Files.exists(root.resolve("build.gradle"))) root = root.getParent();
+        assertNotNull(root, "the project's folder");
         for (String old : List.of("ev_labyrinth_gate", "ss_labyrinth_rift")) {
-            assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/data/mcslime/structure/story", old + ".nbt")), old);
-            assertFalse(java.nio.file.Files.exists(java.nio.file.Path.of("src/generated/resources/data/mcslime/structure/story", old + ".nbt")), old);
+            assertTrue(java.nio.file.Files.exists(root.resolve("src/main/resources/data/mcslime/structure/story/" + old + ".nbt")), old);
+            assertFalse(java.nio.file.Files.exists(root.resolve("src/generated/resources/data/mcslime/structure/story/" + old + ".nbt")), old);
         }
     }
 
