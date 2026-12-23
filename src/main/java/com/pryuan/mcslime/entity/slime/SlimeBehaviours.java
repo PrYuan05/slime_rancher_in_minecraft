@@ -8,6 +8,8 @@ import com.pryuan.mcslime.slime.SlimeExpression;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -81,6 +83,9 @@ public final class SlimeBehaviours {
         private boolean touched = false;
         private Vec3 dir = Vec3.ZERO;
         private int gazeAt = -1, gazeTicks = 0, gazeRest = 60;
+        /** Ticks since it left the ground in a move that raises dust when it comes down (-1 = none). */
+        private int air = -1;
+        private boolean hidden = false;
 
         /** Winding up for, or in the middle of, a dash, a roll or a pounce. */
         public boolean moving() { return move != Move.NONE; }
@@ -234,6 +239,63 @@ public final class SlimeBehaviours {
         for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(0.12D))) p.hurtServer(level, s.damageSources().cactus(), 1.0F);
     }
 
+    // ------------------------------------------------------------------ dust, crumbs, smoke and stars (looks only)
+
+    private static final int DUST = 0xFFD8D2C6, SMOKE = 0xFF8A82A0;
+
+    private static void puff(BaseSlimeEntity s, ServerLevel level, int colour, int count, double up) {
+        double w = s.getBbWidth() * 0.3D;
+        level.sendParticles(ColorParticleOption.create(McSlimeParticles.DUST.get(), colour), s.getX(), s.getY() + up, s.getZ(), count, w, up * 0.5D, w, 0.03D);
+    }
+
+    /** Every tick, dazed or not: tells the clients about a daze, dust where a move comes down, smoke where a Hunter shows itself again. */
+    static void tickFx(BaseSlimeEntity s, ServerLevel level) {
+        State b = s.behaviour;
+        if (s.isDazed() != b.daze > 0) s.setDazed(b.daze > 0);
+        if (b.air >= 0 && ++b.air > 2 && s.onGround()) {
+            b.air = -1;
+            puff(s, level, DUST, 4, 0.06D);
+        }
+        if (b.hidden && !s.hasEffect(MobEffects.INVISIBILITY)) {
+            b.hidden = false;
+            puff(s, level, SMOKE, 8, s.getBbHeight() * 0.5D);
+        }
+    }
+
+    /** Client: the stars of a daze look after themselves once they are there. */
+    static void clientFx(BaseSlimeEntity s) {
+        if (s.isDazed() && !s.isInvisible() && s.tickCount - s.clientStarsSeen > 3) {
+            s.clientStarsSeen = s.tickCount;
+            for (int i = 0; i < 3; i++) s.level().addParticle(McSlimeParticles.DAZED_STAR.get(), s.getX(), s.getY() + s.getBbHeight(), s.getZ(), s.getId(), i, 0.0D);
+        }
+        if (s.clientRockRollTicks > 0 && s.onGround() && s.tickCount % 3 == 0) {   // rolling along, not revving up on the spot
+            Vec3 v = s.position().subtract(s.xo, s.yo, s.zo);
+            if (v.horizontalDistanceSqr() > 0.01D) {
+                s.level().addParticle(ColorParticleOption.create(McSlimeParticles.DUST.get(), DUST), s.getX() - v.x * 1.5D, s.getY() + 0.08D, s.getZ() - v.z * 1.5D, -v.x * 0.1D, 0.02D, -v.z * 0.1D);
+            }
+        }
+    }
+
+    /** Crumbs off the wall it kicks, in that wall's colour. */
+    private static void crumbs(BaseSlimeEntity s, ServerLevel level, Vec3 towards) {
+        Direction side = null;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos at = BlockPos.containing(wallPoint(s, d));
+            if (level.getBlockState(at).getCollisionShape(level, at).isEmpty()) continue;
+            if (side == null || towards.dot(d.getUnitVec3()) > towards.dot(side.getUnitVec3())) side = d;
+        }
+        if (side == null) return;
+        Vec3 p = wallPoint(s, side);
+        BlockPos at = BlockPos.containing(p);
+        int colour = level.getBlockState(at).getMapColor(level, at).col;
+        Vec3 out = p.subtract(side.getUnitVec3().scale(0.18D));   // on the near side of the wall
+        level.sendParticles(ColorParticleOption.create(McSlimeParticles.CHIP.get(), 0xFF000000 | (colour == 0 ? 0xC8C8C8 : colour)), out.x, out.y, out.z, 7, 0.06D, 0.12D, 0.06D, 0.07D);
+    }
+
+    private static Vec3 wallPoint(BaseSlimeEntity s, Direction d) {
+        return s.position().add(d.getStepX() * (s.getBbWidth() * 0.5D + 0.1D), s.getBbHeight() * 0.4D, d.getStepZ() * (s.getBbWidth() * 0.5D + 0.1D));
+    }
+
     // ------------------------------------------------------------------ Angler
 
     private static void tickFlash(BaseSlimeEntity s, ServerLevel level) {
@@ -286,6 +348,7 @@ public final class SlimeBehaviours {
             // like every other hop it stays under a basic 2-block corral wall: only as much jump as is left of 1.5 blocks
             double room = MAX_CLIMB - (s.getY() - b.leapY);
             if (room < 0.2D) { b.wallKicks = 0; return; }
+            crumbs(s, level, flat(prey.position().subtract(s.position())));
             leap(s, prey.position(), Math.min(0.40D, Math.sqrt(room / 7.1D)));   // a jump of v goes about 7.1 v² blocks high
             s.playSound(McSlimeSounds.SLIME_BOUNCE.get(), 0.6F, 1.15F);
         }
@@ -428,6 +491,8 @@ public final class SlimeBehaviours {
             if (--b.wind > 0) return;
             if (b.move == Move.POUNCE) {
                 if (target == null || !target.isAlive() || !canReach(s, level, target)) { stop(b); return; }
+                puff(s, level, DUST, 5, 0.06D);
+                b.air = 0;
                 leap(s, target.position(), 0.40D);
                 s.playSound(McSlimeSounds.SLIME_JUMP.get(), 0.5F, 1.0F);
             } else if (b.move == Move.DASH) {
@@ -456,6 +521,7 @@ public final class SlimeBehaviours {
         if (!s.onGround()) return;
         boolean step = s.blockAhead(b.dir);
         if ((s.horizontalCollision && !step) || !groundAhead(s, level, b.dir)) { stop(b); return; }
+        b.air = 0;
         s.setDeltaMovement(b.dir.x * 0.48D, step ? BaseSlimeEntity.CLIMB_VY : 0.26D, b.dir.z * 0.48D);
         s.needsSync = true;
         face(s, b.dir);
@@ -504,13 +570,16 @@ public final class SlimeBehaviours {
         b.left = m == Move.ROLL ? ROLL_TICKS : m == Move.DASH ? DASH_TICKS : POUNCE_TICKS;
         if (m == Move.ROLL) {
             level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ROCK_ROLL);
+            level.sendParticles(ColorParticleOption.create(McSlimeParticles.CHIP.get(), 0xFF8FA0BC), s.getX(), s.getY() + s.getBbHeight() * 0.6D, s.getZ(), 9, 0.22D, 0.15D, 0.22D, 0.09D);   // SR2's FX RockSlimeTransform: fragments
             s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.70F, 0.92F + s.getRandom().nextFloat() * 0.12F);
             return;
         }
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TABBY_BOOP);   // the wiggle
         s.setExpression(SlimeExpression.EXCITED);
         SoundEvent wiggle = s.hasSpecies(SlimeSpecies.RINGTAIL) ? McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get() : null;
-        if (m == Move.POUNCE && s.hasSpecies(SlimeSpecies.HUNTER)) {   // wiki: invisible while it wiggles, only its eyes and mouth show
+        if (m == Move.POUNCE && s.hasSpecies(SlimeSpecies.HUNTER)) {   // wiki: invisible while it wiggles
+            puff(s, level, SMOKE, 8, s.getBbHeight() * 0.5D);
+            b.hidden = true;
             s.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, WIND_UP + 12, 0, true, false));
             wiggle = McSlimeSounds.SLIME_HUNTER_VANISH.get();
         }
