@@ -684,6 +684,8 @@ def build():
     ww.INSIDE.update(tuple(p) for p in (np.argwhere(air) + LO).tolist())
     sand_slope()
     lone_rocks()
+    del G[-270, 88, 96]                                       # one block of sand against the cave's wall
+    G[-270, 87, 96] = KIND[SAND]
     del G[-284, 86, 113]                                      # a corner of the dish's rim that stands on the water
     s = pipes()
     columns()
