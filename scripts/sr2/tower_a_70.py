@@ -436,6 +436,7 @@ def balcony():
                 wall(p, 'lone copper')
 
 
+FOUNTAIN_SOUND = (55, 111, 83)          # unseen, in the water beside the lower geyser (docs/collab/mechanism_sounds/MECHANISM_SOUNDS.md)
 BALCONY_ROUNDS = [((65, 90), 'west', [(65, 90), (64, 90), (65, 89), (64, 89)]),     # the round's middle; its cells by part
                   ((69, 90), 'north', [(69, 90), (69, 89), (70, 90), (70, 89)])]
 
@@ -537,6 +538,8 @@ def main():
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))
         G[x, 113, z] = 'minecraft:water'
+    assert G[FOUNTAIN_SOUND] == 'minecraft:water'
+    G[FOUNTAIN_SOUND] = L + 'sound[sound=labyrinth_fountain,waterlogged=true]'
     check(pipes)
     print(dict(log), dict(pipes.count))
     cells = {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}

@@ -177,7 +177,10 @@
    ]
   }
  ],
- "sound_note": "event 是模組的音效事件。環境音（水管、風）等第二批，位置在 SR2 的 envLabPipes (73.9,97.1,109.6)、(67.3,116.7,82.9)，envLabPipesGrate (70.7,123.9,84.0)，envWindLabCloudCover (94.7,84.7,94.1)。",
+ "ambient_sounds": [
+  {"block": "mcslime:labyrinth_sound[sound=labyrinth_fountain,waterlogged=true]", "mod": [55,111,83], "struct": [24,35,17], "note": "已經在 nbt 裡。隱形、泡在西盆的水裡，算 pools 的一格；SR2 塔 A 沒有噴泉環境音源，這是我們加的。"}
+ ],
+ "sound_note": "event 是模組的音效事件。水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播，不用另外放音源；風聲還沒做。SR2 的音源位置（70%）： envLabPipes (73.9,97.1,109.6)、(67.3,116.7,82.9)，envLabPipesGrate (70.7,123.9,84.0)，envWindLabCloudCover (94.7,84.7,94.1)。",
  "shadow_plort_nodes": [[63.6, 132.4, 79.0], [64.2, 132.4, 83.2], [68.2, 132.4, 84.3], [67.5, 123.0, 92.2], [53.9, 112.6, 83.4], [63.6, 112.8, 88.7]],
  "trees": [
   {"kind": "polaricherry", "mod": [66.7, 96.6, 73.5]},
