@@ -4,7 +4,8 @@ The converter's raw shell (sr2_building.py, build_opts in the two _mechs.json) m
 odd copper and brick, and its deck a block lower than the round floor in its middle. So only the places of the ivy are taken
 from it. All else is laid here:
 
-  1 decks     floor, copper along both sides, beam, pillars; the main bridge's round floor, its column and its statue pillar
+  1 decks     floor, copper along both sides, beam, pillars; the main bridge's round floor, its column and its statue pillar;
+              SR2's copper relief in that floor is two of the mod's brass rings (the user: round floor patterns from them)
   2 rails     the stones along the edges, two thick, never one cell alone
   3 stairs    the quarter turn from the lower bridge down to Tower D's walk, half a block a step
   4 fittings  bushes, pots, lamps, rocks, ivy
@@ -84,6 +85,19 @@ def disc(middle, reach, y, block, edge=None):
     return cells
 
 
+def floor_ring(d, middle):
+    """one of the mod's round brass frames lying on the floor, d (odd) across (LabyrinthBrassRingBlock.cells, facing up)"""
+    width, m, n = {11: 10, 15: 12}[d], d // 2, 0
+    for cy in range(d):
+        for cx in range(d):
+            if any((16 * d - 2 * width) ** 2 <= (2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2 < (16 * d) ** 2
+                   for u in range(16) for v in range(16)):
+                q = middle[0] + m - cx, middle[1], middle[2] + cy - m
+                assert q not in G, ('ring', d, q)
+                G[q] = f'{L}brass_ring_d{d}[cell={n},facing=up]'
+                n += 1
+
+
 def small_round(middle, size, y, block, slab=''):
     """2 x 2 or 4 x 4 cells round a corner of the grid, truly round (LabyrinthRoundCornerBlock)"""
     x0, z0 = middle
@@ -152,7 +166,8 @@ def main_bridge():
     stand = disc(DRUM, 11.2, 109, SMOOTH)                           # the round floor
     disc(DRUM, 11.2, 110, SMOOTH, COPPER)
     disc(DRUM, 9.1, 110, PAVING)
-    disc(DRUM, 7.6, 110, COPPER)                                    # SR2's round copper relief
+    for d in (15, 11):                                              # SR2's round relief, 15 across
+        floor_ring(d, (63, 111, 48))
     for y in (107, 108):
         disc(DRUM, 10.6, y, SMOOTH)
     for y in span(77, 106):                                         # the column under it, 13, 9 and 7 wide
@@ -163,7 +178,7 @@ def main_bridge():
             for x in span(59, 67):
                 if (x, z) in stand:
                     if 61 <= x <= 65:
-                        G[x, 110, z] = PAVING if G[x, 110, z] != COPPER or np.hypot(x + .5 - DRUM[0], z + .5 - DRUM[1]) > 7.6 else COPPER
+                        G[x, 110, z] = PAVING
                     continue
                 G[x, 110, z] = COPPER if x in (59, 67) else PAVING if 61 <= x <= 65 else SMOOTH
                 G[x, 109, z] = SMOOTH
@@ -191,7 +206,7 @@ def main_bridge():
     statue_pillar()
     bushes(((55.8, 111.4, 53.0), (2.1, 1.7, 1.8)), ((60.6, 111.2, 49.6), (1.4, 1.3, 1.6)), ((65.8, 111.2, 45.6), (1.6, 1.3, 1.5)))
     rocks(('boulder_group', (61, 137, 49)), ('pebbles', (61, 111, 23)), ('pebbles', (61, 111, 36)), ('pebbles', (65, 111, 33)), ('pebbles', (65, 111, 59)),
-          ('pebbles', (57, 111, 45)), ('pebbles', (70, 111, 51)), ('pebbles', (62, 111, 67)), ('pebbles', (64, 137, 50)))
+          ('pebbles', (55, 111, 45)), ('pebbles', (71, 111, 52)), ('pebbles', (62, 111, 67)), ('pebbles', (64, 137, 50)))
     for x, z in ((58, 41), (69, 43), (59, 55)):                     # SR2's objFieldsFlowers
         if kit.free((x, 111, z)):
             G[x, 111, z] = 'mcslime:ev_amber_tuft'
@@ -221,7 +236,8 @@ def bushes(*places):
             for x in range(int(x0 - rx) - 1, int(x0 + rx) + 2):
                 for z in range(int(z0 - rz) - 1, int(z0 + rz) + 2):
                     q = (x, y, z)
-                    if ((x + .5 - x0) / rx) ** 2 + ((y + .5 - y0) / ry) ** 2 + ((z + .5 - z0) / rz) ** 2 <= 1 and q not in G and add(q, (0, -1, 0)) in G:
+                    if ((x + .5 - x0) / rx) ** 2 + ((y + .5 - y0) / ry) ** 2 + ((z + .5 - z0) / rz) ** 2 <= 1 and q not in G and add(q, (0, -1, 0)) in G \
+                            and 'brass_ring' not in G[add(q, (0, -1, 0))]:
                         G[q] = L + 'cobalt_leaves'
                         log['leaves'] += 1
 

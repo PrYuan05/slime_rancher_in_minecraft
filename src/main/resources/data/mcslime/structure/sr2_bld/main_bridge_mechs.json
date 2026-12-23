@@ -144,7 +144,7 @@
  "stand_ins": {
   "mcslime:labyrinth_cobalt_leaves": "fieldsBush 灌木",
   "minecraft:vine": "SR2 的青色藤蔓；圓柱上的藤蔓沒有放，原版藤蔓掛不住圓的面",
-  "mcslime:labyrinth_sky_copper_band": "圓台中間的圓形銅浮雕"
+  "mcslime:labyrinth_brass_ring_d15、d11": "圓台中間的圓形銅浮雕（labyMuralFloor，直徑 15）"
  },
  "joints": [
   {
