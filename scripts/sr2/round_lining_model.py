@@ -47,7 +47,7 @@ SECTIONS = {
     'frame88': dict(r=88, cy=0, low=-5, band=8),
     'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
 }
-RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 71, 5, 0))            # the gold ring: from, to px from the middle, how far it stands out, tone
+RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 72, 5, 0))            # the gold ring: from, to px from the middle (1 px into the glass), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
 LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
@@ -154,9 +154,10 @@ def models(name, ends, axis, cut):
                 z0, z1 = (0, deep) if ends == 'l' else (16 - deep, 16)
                 metal = 'g' if ends == 'l' else 't'
                 flat = {'uv': [4, 4, 12, 6], 'texture': tone(phi, step, metal)}
-                e = turned(near(phi, r0), s, r0, r1, phi, w, z0, z1, {'south' if ends == 'l' else 'north': flat,
-                           'down': {'uv': [4, 4, 12, 6], 'texture': tone(phi + 180, step, metal)}, 'up': {'uv': [4, 4, 12, 6], 'texture': tone(phi, step - 1, metal)}})
-                out[near(phi, r0)].append(e)
+                faces = {'south' if ends == 'l' else 'north': flat}
+                if deep > 3:                                        # the groove between the two others: they cover its sides, a face there would only touch theirs
+                    faces |= {'down': {'uv': [4, 4, 12, 6], 'texture': tone(phi + 180, step, metal)}, 'up': {'uv': [4, 4, 12, 6], 'texture': tone(phi, step - 1, metal)}}
+                out[near(phi, r0)].append(turned(near(phi, r0), s, r0, r1, phi, w, z0, z1, faces))
             continue
         if s.get('rock'):                                           # one plain rock, lit by which way the face is told to look
             e = turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [1, 0, 15, 16], 'texture': '#rock'}})

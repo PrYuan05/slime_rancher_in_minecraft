@@ -3,7 +3,6 @@
  "render_type": "minecraft:translucent",
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "t_deep": "mcslime:block/labyrinth_steel_flat_deep",
   "t_dark": "mcslime:block/labyrinth_steel_flat_dark",
   "t_mid": "mcslime:block/labyrinth_steel_flat_mid",
   "t_light": "mcslime:block/labyrinth_steel_flat_light",
@@ -133,42 +132,24 @@
       6
      ],
      "texture": "#t_dark"
-    },
-    "down": {
-     "uv": [
-      4,
-      4,
-      12,
-      6
-     ],
-     "texture": "#t_dark"
-    },
-    "up": {
-     "uv": [
-      4,
-      4,
-      12,
-      6
-     ],
-     "texture": "#t_deep"
     }
    }
   },
   {
    "from": [
-    0.5,
-    7.0,
+    0.0,
+    6.0,
     11.5
    ],
    "to": [
-    15.5,
+    16.0,
     10.0,
     16
    ],
    "rotation": {
     "origin": [
-     6.2,
-     0.244,
+     7.258,
+     -0.256,
      8
     ],
     "axis": "z",
@@ -328,42 +309,24 @@
       6
      ],
      "texture": "#t_dark"
-    },
-    "down": {
-     "uv": [
-      4,
-      4,
-      12,
-      6
-     ],
-     "texture": "#t_dark"
-    },
-    "up": {
-     "uv": [
-      4,
-      4,
-      12,
-      6
-     ],
-     "texture": "#t_deep"
     }
    }
   },
   {
    "from": [
-    0.5,
-    7.0,
+    0.0,
+    6.0,
     11.0
    ],
    "to": [
-    15.5,
+    16.0,
     10.0,
     16
    ],
    "rotation": {
     "origin": [
-     13.346,
-     16.576,
+     14.743,
+     16.076,
      8
     ],
     "axis": "z",
