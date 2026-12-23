@@ -221,6 +221,7 @@
     "mcslime:strand_bell_shrooms",
     "mcslime:strand_shelf_shroom",
     "mcslime:strand_tree",
-    "mcslime:strand_roots"
+    "mcslime:strand_roots",
+    "mcslime:strand_beam_door"
   ]
 }

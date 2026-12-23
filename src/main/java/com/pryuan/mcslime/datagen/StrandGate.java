@@ -27,7 +27,7 @@ final class StrandGate {
     /** The puzzle {u, z}: the lamp, the projector's place and the receiver (SR2's emitter stands at the second). */
     static final int[] LAMP = {83, 32}, MIRROR = {94, 32}, ORB = {94, 47};
     static final String CAVE = "minecraft:cave_air", ROCK = "mcslime:ss_cave_rock", BLUE_ROCK = "mcslime:labyrinth_violet_rock", SAND = "mcslime:ss_pink_sand",
-            LILAC = "mcslime:labyrinth_lilac_brick", PALE = "mcslime:labyrinth_pale_brick", WINE = "mcslime:labyrinth_wine_brick", WATER = "minecraft:water[level=0]";
+            LILAC = "mcslime:labyrinth_lilac_brick", PALE = "mcslime:labyrinth_pale_brick", WINE = "mcslime:labyrinth_wine_brick", SLOT = "mcslime:labyrinth_bronze", WATER = "minecraft:water[level=0]";
     /** The slabs over the void {u0, u1, z0, z1, top}, each a step from the last. */
     static final int[][] SLABS = {{143, 152, 54, 62, 19}, {153, 160, 52, 60, 20}, {161, 168, 55, 63, 19}, {169, 177, 53, 61, 20}, {178, 184, 55, 62, 19}, {185, 201, 51, 65, 20}};
     private static final double SHAFT = 1.6, HOLE_Z = 20.5;
@@ -320,6 +320,14 @@ final class StrandGate {
         for (int[] p : new int[][]{LAMP, MIRROR, ORB}) dais(p);
         StoryStructureBuilder.beamPuzzle(g, FLOOR + 2, new int[]{x(LAMP[0]), LAMP[1]}, "west", new int[]{x(MIRROR[0]), MIRROR[1]}, "south", new int[]{x(ORB[0]), ORB[1]}, flag);
         LabyrinthGateway.beamDoor(g, x(DOOR_U), FLOOR + 1, DOOR_Z, false, flag, DOOR);
+        // SR2's round-headed copper gate: a row more in the middle for its arch (the frame's stones fill the corners), and the slot it sinks into
+        for (int u = DOOR_U - 2; u <= DOOR_U + 2; u++) {
+            for (int z = DOOR_Z - 1; z <= DOOR_Z + 1; z++) g.set(x(u), FLOOR + 1 + DOOR, z, CAVE);
+        }
+        for (int z = DOOR_Z - DOOR / 2; z <= DOOR_Z + DOOR / 2; z++) g.set(x(DOOR_U), FLOOR, z, SLOT);
+        var door = g.nbtAt(x(DOOR_U), FLOOR + 1, DOOR_Z);
+        door.putInt("Height", DOOR + 1);
+        door.putBoolean("Bronze", true);
         for (int[] c : g.cellsOf("minecraft:infested_")) if (Math.abs(UX - c[0] - DOOR_U) <= 2 && Math.abs(c[2] - DOOR_Z) <= DOOR) g.set(c[0], c[1], c[2], LILAC);
         LabyrinthGateway.arch(g, x(PORTAL_U), PORTAL_FLOOR + 1, PORTAL_Z, 1, 0, flag, StoryStructureBuilder.portalNbt("portal:labyrinth_water_overworld", flag,
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", LabyrinthDimension.WATER_ENTRY_POS), "mcslime:labyrinth_capsule_lamp", RainbowArch.Style.STRAND_WIDE);

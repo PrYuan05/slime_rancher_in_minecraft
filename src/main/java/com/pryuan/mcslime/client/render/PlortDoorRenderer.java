@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -16,7 +17,10 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +48,11 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public float sink, shakeX, shakeY, glow;
         /** The stone's tint from the rock round the doorway ({@link DoorRockTint}); the glow is never tinted. */
         public float tr = 1, tg = 1, tb = 1;
+        /** The Strand entrance's copper gate instead of the slab, how bright the crystal over it is, and the light the gate gets low and high up. */
+        public boolean bronze;
+        public float lit;
+        public final int[] light = new int[2];
+        public CardinalLighting shade = CardinalLighting.DEFAULT;
     }
 
     @Override
@@ -52,7 +61,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
     @Override
     public AABB getRenderBoundingBox(PlortDoorBlockEntity be) {
         var p = be.getBlockPos();
-        double r = be.width() * 0.5 + 0.5;
+        double r = be.width() * 0.5 + (be.bronze() ? 1.0 : 0.5);
         return new AABB(p.getX() + 0.5 - r, p.getY(), p.getZ() + 0.5 - r, p.getX() + 0.5 + r, p.getY() + be.height() + 0.5, p.getZ() + 0.5 + r);
     }
 
@@ -67,6 +76,12 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         s.alongX = !bs.hasProperty(PlortDoorBlock.AXIS) || bs.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
         s.w = be.width();
         s.h = be.height();
+        s.bronze = be.bronze();
+        if (s.bronze && be.getLevel() != null) {
+            s.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
+            s.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(3));
+            if (be.getLevel() instanceof ClientLevel level) s.shade = level.cardinalLighting();
+        }
         if (be.rockTint == null || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
             be.rockTint = DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
         }
@@ -95,10 +110,15 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         else if (t < flare) s.glow = Mth.lerp(t / flare, idle, 1.0F);
         else if (t < sinkEnd) s.glow = 1.0F;
         else s.glow = Math.max(0.0F, 1.0F - (t - sinkEnd) / (end - sinkEnd));
+        s.lit = t < flare ? s.glow : 1.0F;      // SR2's indicator stays lit once its beam has come
     }
 
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (s.bronze) {
+            bronze(s, poseStack, collector);
+            return;
+        }
         if (s.hidden) return;
         float vis = s.h - s.sink;
         if (vis <= 0.001F) return;
@@ -112,6 +132,38 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         if (s.glow > 0.01F) {
             float g = s.glow;
             collector.submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, true, g, 1, 1, 1));
+        }
+        poseStack.popPose();
+    }
+
+    /** Copper gate and crystal, a quarter of their size in their models (docs/art_spec_v7/strand_gate/build_beam_door.py). */
+    private static final Identifier GATE = PixelBoxes.blockTexture("strand_beam_gate"), LIGHT = PixelBoxes.blockTexture("strand_beam_light");
+    private static final float SIZE = 4.0F, WALL = 1.5F;      // WALL: from the door's middle to the wall's face, which the frame hangs on
+
+    /** SR2's labyDoorEnergyBeam_bronze: the gate sinks into the floor, the crystal in the seal on either side stays where it is. */
+    private static void bronze(RenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        if (!s.alongX) poseStack.rotateDegrees(Axis.YP, 90.0F);
+        if (!s.hidden) {
+            PartModel gate = PartModel.get("strand_beam_gate");
+            float down = s.sink;
+            poseStack.pushPose();
+            poseStack.translate(s.shakeX - 0.5F * SIZE, s.shakeY - down, -0.5F * SIZE);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(GATE),
+                    (pose, vc) -> LabyrinthCopperGateRenderer.above(gate, pose, vc, s.light, s.shade, SIZE, 16.0F * down / SIZE));
+            poseStack.popPose();
+        }
+        PartModel crystal = PartModel.get("strand_beam_light");
+        float dim = Mth.clamp(s.lit, 0.0F, 1.0F);
+        int colour = ARGB.colorFromFloat(1.0F, Mth.lerp(dim, 0.30F, 1.0F), Mth.lerp(dim, 0.28F, 1.0F), Mth.lerp(dim, 0.42F, 1.0F));
+        for (int side = 0; side < 2; side++) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, 180.0F * side);
+            poseStack.translate(-0.5F * SIZE, 0.0F, WALL - 0.5F * SIZE);
+            poseStack.scale(SIZE, SIZE, SIZE);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(LIGHT), (pose, vc) -> crystal.render(pose, vc, LightCoordsUtil.FULL_BRIGHT, colour));
+            poseStack.popPose();
         }
         poseStack.popPose();
     }

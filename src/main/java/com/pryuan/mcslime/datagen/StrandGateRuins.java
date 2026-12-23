@@ -1,7 +1,7 @@
 package com.pryuan.mcslime.datagen;
 
-import com.pryuan.mcslime.block.BrassRingMath;
 import com.pryuan.mcslime.block.EmberGatePartsData;
+import com.pryuan.mcslime.block.StrandBeamDoorData;
 import com.pryuan.mcslime.block.StrandGatePartsData;
 
 import java.util.ArrayList;
@@ -86,8 +86,12 @@ final class StrandGateRuins {
     void build() {
         for (int[] a : ARCHES) greatArch(a);
         for (int u : ROUND) roundArch(u);
-        doorRing(DOOR_U - 2, "east");
-        doorRing(DOOR_U + 2, "west");
+        doorFrame(DOOR_U - 2, "east");
+        doorFrame(DOOR_U + 2, "west");
+        for (int side : new int[]{-3, 3}) {                                // labyLamp03 on its plinth before either foot of the arch
+            set(DOOR_U - 3, FLOOR + 1, DOOR_Z + side, StrandGate.PALE);
+            for (int i = 0; i < 3; i++) set(DOOR_U - 3, FLOOR + 2 + i, DOOR_Z + side, "mcslime:labyrinth_niche_lamp[part=" + i + ",rotation=12]");
+        }
         lampPost(9, 26);
         stalactites();
         for (int[] c : CLUMPS) clump(c[0], c[1], c[2], c[3]);
@@ -211,15 +215,13 @@ final class StrandGateRuins {
         }
     }
 
-    /** labyTrim_ring01: the brass ring round the beam door, 12 blocks across, its foot in the floor. */
-    private void doorRing(int u, String facing) {
-        List<int[]> cells = BrassRingMath.cells(13), round = BrassRingMath.cells(3);
+    /** labyDoorEnergyBeam_bronze and labyTrim_ring01: the copper ring, the stone arch and the seal round the beam door, on the wall's face. */
+    private void doorFrame(int u, String facing) {
         int right = facing.equals("east") ? -1 : 1;
-        for (int i = 0; i < round.size(); i++)    // the door's round crest
-            set(u, FLOOR + 7 + round.get(i)[1], DOOR_Z + right * (round.get(i)[0] - 1), "mcslime:labyrinth_brass_ring_d3[cell=" + i + ",facing=" + facing + "]");
-        for (int side : new int[]{-4, 4}) set(u, FLOOR + 3, DOOR_Z + side, "mcslime:labyrinth_capsule_lamp[facing=" + facing + "]");
-        for (int i = 0; i < cells.size(); i++) if (cells.get(i)[1] > 0)
-            set(u, FLOOR + cells.get(i)[1], DOOR_Z + right * (cells.get(i)[0] - 6), "mcslime:labyrinth_brass_ring_d13[cell=" + i + ",facing=" + facing + "]");
+        for (int i = 0; i < StrandBeamDoorData.CELLS.length; i++) {
+            int[] c = StrandBeamDoorData.CELLS[i];
+            set(u, FLOOR + 1 + c[1], DOOR_Z + right * c[0], "mcslime:strand_beam_door[facing=" + facing + ",part=" + i + "]");
+        }
     }
 
     /** labyrinthCoreLamp in the pit: a post with an arm to either side, a lamp under each. */

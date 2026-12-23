@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_beam_door", "1": "mcslime:block/strand_beam_door_ring", "2": "mcslime:block/strand_beam_door_seal", "particle": "mcslime:block/strand_beam_door"},
+ "elements": [
+  {"from": [-1.363, -2.272, -15.2], "to": [9.637, 6.728, 19.8], "rotation": {"origin": [4.137, 2.228, 2.3], "axis": "z", "angle": 67.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [2.5, 9.375, 3.1875, 10.5], "texture": "#2"}, "north": {"uv": [1.6875, 9.375, 2.375, 10.5], "texture": "#2"}, "up": {"uv": [6.5625, 4.75, 7.25, 9.125], "texture": "#2"}, "down": {"uv": [5.75, 4.75, 6.4375, 9.125], "texture": "#2"}}},
+  {"from": [3.297, 4.703, -15.4], "to": [14.297, 13.703, 20], "rotation": {"origin": [8.797, 9.203, 2.3], "axis": "z", "angle": 45}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.125, 9.375, 4.8125, 10.5], "texture": "#2"}, "north": {"uv": [3.3125, 9.375, 4, 10.5], "texture": "#2"}, "up": {"uv": [8.1875, 4.75, 8.875, 9.125], "texture": "#2"}, "down": {"uv": [7.375, 4.75, 8.0625, 9.125], "texture": "#2"}}},
+  {"from": [10.272, 9.363, -15.2], "to": [21.272, 18.363, 19.8], "rotation": {"origin": [15.772, 13.863, 2.3], "axis": "z", "angle": 22.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [5.75, 9.375, 6.4375, 10.5], "texture": "#2"}, "north": {"uv": [4.9375, 9.375, 5.625, 10.5], "texture": "#2"}, "up": {"uv": [9.8125, 4.75, 10.5, 9.125], "texture": "#2"}, "down": {"uv": [9, 4.75, 9.6875, 9.125], "texture": "#2"}}},
+  {"from": [11.5, 1.7, 16], "to": [15.5, 4.7, 19], "shade_direction_override": "up", "faces": {"south": {"uv": [15.5, 6, 15.75, 6.375], "texture": "#2"}, "up": {"uv": [15.5, 6.625, 15.75, 7], "texture": "#2"}, "down": {"uv": [15.5, 5.375, 15.75, 5.75], "texture": "#2"}}},
+  {"from": [8.884, 0.616, 16.2], "to": [12.884, 3.616, 18.8], "rotation": {"origin": [10.884, 2.116, 17.5], "axis": "z", "angle": 45}, "shade_direction_override": "up", "faces": {"south": {"uv": [14, 13.75, 14.25, 14.125], "texture": "#2"}, "up": {"uv": [14.375, 13.75, 14.625, 14.125], "texture": "#2"}, "down": {"uv": [15.5, 13.5, 15.75, 13.875], "texture": "#2"}}}
+ ]
+}

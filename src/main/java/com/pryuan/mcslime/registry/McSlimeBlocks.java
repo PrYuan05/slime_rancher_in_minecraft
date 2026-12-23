@@ -1311,6 +1311,8 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.TREE, p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
     public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_ROOTS = BLOCKS.registerBlock("strand_roots",
             p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.ROOTS, p.mapColor(MapColor.COLOR_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandBeamDoorBlock> STRAND_BEAM_DOOR = BLOCKS.registerBlock("strand_beam_door",
+            p -> new com.pryuan.mcslime.block.StrandBeamDoorBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
 
     private McSlimeBlocks() {}
 }

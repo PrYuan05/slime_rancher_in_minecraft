@@ -25,8 +25,14 @@ class SsRiftPassageTest {
         net.minecraft.SharedConstants.tryDetectVersion();
     }
 
+    /** Only the two feet of the Strand door's arch stop anyone, not its ring, its seal or its sill (StrandBeamDoorBlock.getCollisionShape). */
+    private static boolean leg(String id) {
+        int[] c = com.pryuan.mcslime.block.StrandBeamDoorData.CELLS[Integer.parseInt(id.replaceAll(".*part=(\\d+).*", "$1"))];
+        return Math.abs(c[0]) == 3 && c[1] < 4;
+    }
+
     private static boolean passable(String id) {
-        return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:labyrinth_prism_curtain")
+        return id == null || id.startsWith("mcslime:strand_beam_door") && !leg(id) || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:labyrinth_prism_curtain")
                 || id.startsWith("mcslime:story_portal") || id.startsWith("minecraft:light[") || id.startsWith("minecraft:water") || soft(id);
     }
 
@@ -125,7 +131,7 @@ class SsRiftPassageTest {
         // the door shut: its whole opening (the controller stands at its foot centre, across its axis)
         boolean acrossX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
         Set<Long> shut = new HashSet<>();
-        for (int a = -StrandGate.DOOR / 2; a <= StrandGate.DOOR / 2; a++) for (int h = 0; h < StrandGate.DOOR; h++)
+        for (int a = -StrandGate.DOOR / 2; a <= StrandGate.DOOR / 2; a++) for (int h = 0; h <= StrandGate.DOOR; h++)
             shut.add(acrossX ? key(door[0] + a, door[1] + h, door[2]) : key(door[0], door[1] + h, door[2] + a));
         Set<Long> fromPool = walk(g, new int[]{OX + 16, StrandGate.PIT + 1, 20}, shut, 3);
         assertTrue(fromPool.contains(key(door[0] + 1, door[1], door[2])), "the beam door's hall side cannot be walked to from the pool");

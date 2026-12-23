@@ -28,8 +28,14 @@ class LabyrinthGatewayTest {
         net.minecraft.SharedConstants.tryDetectVersion();
     }
 
+    /** Only the two feet of the Strand door's arch stop anyone, not its ring, its seal or its sill (StrandBeamDoorBlock.getCollisionShape). */
+    private static boolean leg(String id) {
+        int[] c = com.pryuan.mcslime.block.StrandBeamDoorData.CELLS[Integer.parseInt(id.replaceAll(".*part=(\\d+).*", "$1"))];
+        return Math.abs(c[0]) == 3 && c[1] < 4;
+    }
+
     private static boolean passable(String id) {
-        return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil") || id.startsWith("mcslime:labyrinth_prism_curtain")
+        return id == null || id.startsWith("mcslime:strand_beam_door") && !leg(id) || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil") || id.startsWith("mcslime:labyrinth_prism_curtain")
                 || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.startsWith("mcslime:labyrinth_capsule_lamp") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
                 || id.startsWith("mcslime:radiant") || id.contains("amethyst") || id.startsWith("minecraft:light") || id.contains("torch") || id.contains("vine") || id.contains("grass") || SsRiftPassageTest.soft(id);
     }
@@ -127,7 +133,7 @@ class LabyrinthGatewayTest {
 
             boolean alongX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
             Set<Long> shut = new HashSet<>();
-            for (int a = -gate.door() / 2; a <= gate.door() / 2; a++) for (int h = 0; h < gate.door(); h++)
+            for (int a = -gate.door() / 2; a <= gate.door() / 2; a++) for (int h = 0; h < g.nbtAt(door[0], door[1], door[2]).getIntOr("Height", 0); h++)
                 shut.add(key(door[0] + (alongX ? a : 0), door[1] + h, door[2] + (alongX ? 0 : a)));
             int[] size = {g.sx(), g.sy(), g.sz()};
             int[] onPads = {mid[0], mid[1] + 1, mid[2]};
@@ -163,8 +169,12 @@ class LabyrinthGatewayTest {
         // the four great arches over the void: every bar of the round edge, as deep as the arch
         for (int i = 0; i < com.pryuan.mcslime.block.StrandGatePartsData.ARCH.length; i++)
             assertEquals(4 + 2 + 2 + 9, g.cellsOf("mcslime:strand_arch[part=" + i + ",").size(), "bar " + i + " of the great arches");
-        long brass = com.pryuan.mcslime.block.BrassRingMath.cells(13).stream().filter(c -> c[1] > 0).count();
-        assertEquals(2 * brass, g.cellsOf("mcslime:labyrinth_brass_ring_d13[").size(), "a brass ring on either side of the beam door, its lowest row in the floor");
+        assertEquals(2, first(g, "strand_beam_door"), "a copper ring, an arch and a seal on either side of the beam door");
+        whole(g, "strand_beam_door", com.pryuan.mcslime.block.StrandBeamDoorData.CELLS.length, 2);
+        int[] door = g.cellsOf("mcslime:plort_door[").getFirst();
+        assertTrue(g.nbtAt(door[0], door[1], door[2]).getBooleanOr("Bronze", false), "SR2's copper gate, not the stone slab");
+        for (int side : new int[]{-3, 3}) for (int i = 0; i < 3; i++)
+            assertEquals("mcslime:labyrinth_niche_lamp[part=" + i + ",rotation=12]", g.idAt(door[0] + 3, door[1] + 1 + i, door[2] + side), "a tall lamp by either foot of the door's arch");
         assertEquals(18, g.cellsOf("mcslime:labyrinth_lilac_arch[").size(), "two round arches of 9 stones on the way to the hall");
         assertTrue(g.cellsOf("mcslime:labyrinth_floating_stone[").size() >= 10, "stones afloat");
         assertTrue(g.cellsOf("mcslime:labyrinth_copper_pendant").size() >= 8, "copper pendants");
