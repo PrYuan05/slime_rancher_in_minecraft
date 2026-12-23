@@ -90,8 +90,8 @@ final class SkyLampStage {
         Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", number, name), mc.gameRenderer.mainRenderTarget(), 1, msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
     }
 
-    /** Last, the items' pictures in a chest, and once more with the window twice as large. */
-    private static void items(Minecraft mc, int local) {
+    /** Last, the items' pictures in a chest, and once more with the window twice as large; then the game ends. labyrinth_l1 ends with it too (MCSLIME_BLD_ITEMS). */
+    static void items(Minecraft mc, int local) {
         switch (local) {
             case 0 -> mc.gui.setScreen(chest(mc.player.getInventory()));
             case 40 -> grab(mc, SHOTS.size() + 1, "items");

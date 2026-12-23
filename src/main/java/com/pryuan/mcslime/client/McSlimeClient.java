@@ -118,6 +118,8 @@ public class McSlimeClient {
                         com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
                 e.register(com.pryuan.mcslime.McSlimeMod.id("plort_statue"),
                         com.pryuan.mcslime.client.render.PlortStatueSpecialRenderer.Unbaked.MAP_CODEC);
+                e.register(com.pryuan.mcslime.McSlimeMod.id("ruin_slime_statue"),
+                        com.pryuan.mcslime.client.render.RuinSlimeStatueSpecialRenderer.Unbaked.MAP_CODEC);
         });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
@@ -415,6 +417,21 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),
                 com.pryuan.mcslime.client.render.PlortStatueRenderer::new
+        );
+        // the carved stone slimes that take no plort (sky buildings, 2026-12-22)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.RUIN_SLIME_STATUE.get(),
+                com.pryuan.mcslime.client.render.RuinSlimeStatueRenderer::new
+        );
+        // the labyrinth geyser's water jet (sky buildings, 2026-12-22)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_GEYSER.get(),
+                com.pryuan.mcslime.client.render.LabyrinthGeyserRenderer::new
+        );
+        // the barred copper gate on its way into the floor (sky buildings, 2026-12-23)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
         );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(

@@ -24,7 +24,7 @@ import java.util.Set;
  *   <li>1 Ember gate -> Lava arrival hall (300, 71, 240) -> corridor north down to the Lava hub (300, 61, 40) ->
  *       Rock / Boom statue door -> corridor west up to Y80 -> 3: bridge west to the Sky plaza.</li>
  *   <li>2 Starlight rift -> Waterworks arrival hall (-140, 79, 450) -> corridor north to the Waterworks hub
- *       (-140, 75, 265) -> Angler / Puddle / Tabby statue door -> corridor east, junction, corridor north to the
+ *       (-140, 75, 265) -> Rock / Boom / Angler / Batty statue door -> corridor east, junction, corridor north to the
  *       gatehouse (-10, 79, 175) -> 4: bridge north to the Sky plaza.</li>
  *   <li>Impossible Sky: the plaza island (0, 80, 20). 7: bridge north down to the Prisma Core terrace (core at
  *       (0, 59, -215)). 5: bridge west to the Dream gate landing (2-projector beam door) and Dream Land's central
@@ -51,7 +51,7 @@ public final class LabyrinthLayout {
     public static final int[] WATER_ENTRY = {-140, 80, 450};
     public static final int[] PRISMACORE = {CX, 60, CZ};
     /** The Sky plaza island at the middle of everything. */
-    public static final int[] SKY_PLAZA = {0, 81, 20};
+    public static final int[] SKY_PLAZA = {0, 82, 20};   // 2026-12-21: on SR2's plaza floor (81)
     /** Niche angles (degrees, x = cos, z = sin) and the Harmonizer colour each one holds. */
     public static final int[] NICHE_ANGLES = {0, 72, 144, 216, 288};
     public static final String[] NICHE_COLORS = {"violet", "blue", "red", "gold", "emerald"};
@@ -104,13 +104,13 @@ public final class LabyrinthLayout {
     /** The Sloomber return pad's own link id; like the Twin's it sends you home to the Conservatory plateau. */
     public static final String SLOOMBER_RETURN_PAD = "portal:labyrinth_sloomber_return";
     /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
-    public static final int[] TWIN_PAD = {88, 80, 70};
+    public static final int[] TWIN_PAD = {28, 115, -15};   // 2026-12-21: by SR2's gordotwin, past the ramp up to it (the Sky's top 115)
     /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
     public static final String TWIN_RETURN_FLAG = "link:labyrinth_twin_return";
     /** The Twin return pad's own link id; it sends you home to the spawn plateau in Rainbow Fields (#79's B pads). */
     public static final String TWIN_RETURN_PAD = "portal:labyrinth_twin_return";
     /** L6: the platform beside bridge 4 where the player-built Grey Labyrinth Portal lands (centre floor block). */
-    public static final int[] PORTAL_LANDING = {-21, 80, 108};
+    public static final int[] PORTAL_LANDING = {-7, 81, 10};   // 2026-12-21: by SR2's first stabilizer, level with the plaza
 
     public enum Dir {
         NORTH(0, -1), EAST(1, 0), SOUTH(0, 1), WEST(-1, 0);
@@ -166,6 +166,8 @@ public final class LabyrinthLayout {
         PATH_STONE, PATH_CAP,
         // round 8: the paths' boulders as rounded clusters of stone and mossy cobble, its slabs and stairs at their edges
         BOULDER_STONE, BOULDER_SLAB, BOULDER_STAIR_N, BOULDER_STAIR_E, BOULDER_STAIR_S, BOULDER_STAIR_W,
+        // 2026-12-21: SR2's soft rock stepped down its slopes' edges (user: 坡面邊緣自動換半磚/樓梯); a stair's back faces the high side
+        ROCK_SLAB, ROCK_STAIR_N, ROCK_STAIR_E, ROCK_STAIR_S, ROCK_STAIR_W,
         // round 9: the Sky's decks in grey-blue paving (two tones), teal sprouts and roots in its edges and joints
         PAVE, PAVE_ALT, TEAL_SPROUT, TEAL_ROOTS, PAVE_STAIR_N, PAVE_STAIR_E, PAVE_STAIR_S, PAVE_STAIR_W,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
@@ -210,7 +212,9 @@ public final class LabyrinthLayout {
         // the open half-pipe turned upside down (labyrinth_pipe_trough upper=true): over a half-pipe it closes a round
         // pipe, the sluices' 4 x 4 great pipes round their 2 x 2 water (user: 「可以容下2*2的water的水管」)
         TROUGH_USIDE_N, TROUGH_USIDE_E, TROUGH_USIDE_S, TROUGH_USIDE_W, TROUGH_UCORNER_N, TROUGH_UCORNER_E, TROUGH_UCORNER_S, TROUGH_UCORNER_W,
-        TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W;
+        TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W,
+        // a wall nobody sees (a barrier): it holds the lava statue's lava in where stone would show in its open mouth
+        UNSEEN;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -247,7 +251,7 @@ public final class LabyrinthLayout {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
                     && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY && this != AZALEA && this != AZALEA_FLOWERING
-                    && this != EMBER_SHRUB && this != COBALT_LEAVES && !name().startsWith("TROUGH_");
+                    && this != EMBER_SHRUB && this != COBALT_LEAVES && this != UNSEEN && !name().startsWith("TROUGH_");
         }
     }
 
@@ -274,10 +278,14 @@ public final class LabyrinthLayout {
     public static boolean skyNotStone(Mat m) {
         String n = m.name();
         return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
-                || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
-            case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES,
+                || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || n.startsWith("ROCK_") || switch (m) {
+            case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES, BRASS,
                  FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE,
-                 BRONZE -> true;   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
+                 BRONZE,   // L6: the metal of the deck chain's curbs, the wheel window's rim and the garden's plate
+                 // v4 (#224): SR2 Hub materials (gold set, damaged wall, steel, field rock, garden soil, sand) and its plants
+                 GILDED, CRACK, STEEL, CAVE_ROCK_LIGHT, SOIL, SAND, CHERRY, COBALT_LEAVES, FLOWER_WHITE, FLOWER_YELLOW,
+                 AZALEA, AZALEA_FLOWERING,
+                 SEA_LANTERN, CORAL_FAN_LAND -> true;   // 2026-12-21: the lamps of the platforms that stand on SR2's floors now
             default -> false;
         };
     }
@@ -1281,16 +1289,16 @@ public final class LabyrinthLayout {
         dream();
         terrarium();
         placeWarps();
-        skyLayers();   // L6: P0's layers over the rest of the Sky, clear of everything placed so far
-        skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
+        // skyLayers() (P0's discs, giant arches and ruin walls) retired 2026-12-21: SR2's own Hub layers stand there now
+        // skyHopChain(), skyFragments(), skyWall() and skyWheelWindow() retired 2026-12-21 (user: 舊的天空
+        // 模組全拆，照 SR2 重排): SR2's Hub (sr2Area) is the Sky now
+        // skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
         strandCourt();   // L6: the Strand court west of the Waterworks arrival cave (video ALl5YeG1MZw 2026-2160)
-        skyFragments();
         shadowCollectorMechs();   // before the dressing, which keeps its decor clear of every mechanism
         dress();
         vegetation();
-        skyWall();
-        skyWheelWindow();
-        mossGarden();
+        mossGarden();   // every zone's moss patches but the Sky's (#103)
+        sr2Show();   // the SR2 area models, clear of everything above
         finishZones();
         shadowCollectors();
         gapAnchors();
@@ -2066,11 +2074,11 @@ public final class LabyrinthLayout {
         final int B = BASIN_H;
         int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
         // the statue's body (scale 2.5, ~2.9 high, its face ~1.4 out) on a plinth that lifts it clear of the basins'
-        // rims; its mouth is ~1.3 over its foot (PlortStatueRenderer MOUTH_Y), so its lava starts in the cell against
-        // the face at STATUE_H + 1 (SR2 t=33040 / t=33094: the lava leaves the open mouth)
+        // rims; its mouth is 0.3-1.2 over its foot, so its lava starts in the cell against the face at STATUE_H, the
+        // statue's own height (SR2 t=33040 / t=33094: the lava leaves the open mouth; one higher it left the forehead)
         // the cell behind the mouth's source, inside the statue's model: solid, or the lava ran back over the plinth and
-        // off its sides onto the floor beside the stair (the pool in the oblique shots)
-        if (du == 0 && dv == 1 && h == STATUE_H + 1) return p.trim();
+        // off its sides onto the floor beside the stair (the pool in the oblique shots); unseen, as it shows in the mouth
+        if (du == 0 && dv == 1 && h == STATUE_H) return Mat.UNSEEN;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
         if (adu > 1) return null;
@@ -2082,8 +2090,8 @@ public final class LabyrinthLayout {
         Mat side = trough(TROUGH_NARROW + TROUGH_SIDE, toCentre), corner = trough(TROUGH_NARROW + TROUGH_CORNER, toCentre);
         Mat bottom = trough(TROUGH_NARROW + TROUGH_BOTTOM, f.alongU(1));
         if (dv == 2 && h > B) {
-            if (du == 0) return h == STATUE_H + 1 ? Mat.LAVA : h <= STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
-            return h == STATUE_H + 1 ? side : h <= STATUE_H ? p.wall() : Mat.AIR;
+            if (du == 0) return h == STATUE_H ? Mat.LAVA : h < STATUE_H ? Mat.FALL_LAVA : Mat.AIR;
+            return h == STATUE_H ? side : h < STATUE_H ? p.wall() : Mat.AIR;
         }
         if (dv >= 2 && dv <= 4) {                                                            // the upper step
             if (h == B) return du == 0 ? Mat.LAVA : side;
@@ -2934,14 +2942,21 @@ public final class LabyrinthLayout {
         return Dir.of(dx, dz);
     }
 
-    /** Statues that open {@code gate} together; each is fed its own species (spec 3). */
-    private void statues(String gate, Dir facing, int y, String[] species, int[][] at) {
+    /**
+     * Statues that open {@code gate} together; each is fed its own species (spec 3). {@code tilt}: how far each leans
+     * forward, degrees, as SR2's own does (docs STATUES.md). {@code at}: x, z and, for one that sits on the rock itself
+     * with no plinth, its own y and its scale in tenths.
+     */
+    private void statues(String gate, Dir facing, int y, String[] species, int[] tilt, int[][] at) {
         String[] parts = new String[species.length];
         for (int i = 0; i < species.length; i++) parts[i] = species[i] + "_" + (i + 1);
         String all = String.join(",", parts);
         for (int i = 0; i < species.length; i++) {
-            block(at[i][0], y - 1, at[i][1], Mat.PALE);
-            mechs.add(new Mech(at[i][0], y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null, species[i] + "|" + parts[i] + "|" + all));
+            boolean onRock = at[i].length > 2;
+            if (!onRock) block(at[i][0], y - 1, at[i][1], Mat.PALE);
+            mechs.add(new Mech(at[i][0], onRock ? at[i][2] : y, at[i][1], MechKind.PLORT_STATUE, facing, gate, 0, null,
+                    species[i] + "|" + parts[i] + "|" + all + (onRock ? "|" + at[i][3] / 10.0F + "|||" + tilt[i]
+                            : tilt[i] == 0 ? "" : "||||" + tilt[i])));
         }
     }
 
@@ -2953,21 +2968,23 @@ public final class LabyrinthLayout {
     private void sky() {
         LabyrinthZone S = LabyrinthZone.SKY;
         int F = 80;
-        islandKeep.add(new int[]{14, 10, 4});   // the cypress and the pods
-        islandKeep.add(new int[]{6, 26, 3});
-        islandKeep.add(new int[]{-6, 13, 3});
-        island("sky_plaza", S, 0, 20, 28, F, new int[][]{{0, -8}, {28, 20}, {-28, 20}, {-10, 48}});
-        cypress(14, F, 10);   // the one tall green cypress of the big island (10:05), off every path
-        pod(6, F + 1, 26, Dir.NORTH);
-        pod(-6, F + 1, 13, Dir.SOUTH);
+        // user 2026-12-21 「把 grey labyrinth 完整的復刻」: SR2's whole Impossible Sky (Hub, Hub_B, Hub_C, Hub_Vista) as
+        // voxels first, its OcclusionTrigger on the plaza; the plaza, bridges and mechanisms below are laid over it, so
+        // the ways between the zones stay where they were (scripts/sr2/sr2_area_model.py, sr2_sky_model.bin.gz)
+        sr2Sky = sr2Area(S, "sky");
+        // the Twin Rainbow exit gate's platform (placeWarps), on SR2's plaza floor, a step under it
+        landing("sky_plaza", S, 0, 20, 7, F + 1, SIDE_N | SIDE_E | SIDE_S | SIDE_W);   // level with SR2's plaza floor
+        // 2026-12-21 (user: 舊的天空模組全拆，照 SR2 重排): the plaza island, its cypress and pods retired; the ways to the
+        // other zones start where they leave SR2's Hub, on the pads sr2_area_model.py lays and joins to the Hub's
+        // walked network (pad_core, pad_lava, pad_dream, pad_water), each the old bridge's outer part
         // 7: down to the Prisma Core terrace
-        bridge("bridge_7_core", S, new Frame(0, -6, Dir.NORTH), 176, F, CORE_FLOOR);
+        bridge("bridge_7_core", LabyrinthZone.CORE, new Frame(0, -104, Dir.NORTH), 78, F, CORE_FLOOR);   // mostly past the Sky now
         // 3: east to the Lava Depths' shortcut (the 8 branch leaves it at x 150)
-        bridge("bridge_3_lava", S, new Frame(24, 20, Dir.EAST), 148, F, F, 110, 142);
+        bridge("bridge_3_lava", S, new Frame(136, 20, Dir.EAST), 36, F, F, 0, 30);
         // 5: west to Dream Land's gate landing
-        bridge("bridge_5_dream", S, new Frame(-24, 20, Dir.WEST), 132, F, LabyrinthZone.DREAM.floor);
+        bridge("bridge_5_dream", LabyrinthZone.DREAM, new Frame(-116, 20, Dir.WEST), 40, F, LabyrinthZone.DREAM.floor);   // mostly past the Sky now
         // 4: south to the Waterworks gatehouse
-        bridge("bridge_4_water", S, new Frame(-10, 44, Dir.SOUTH), 123, F, 79);
+        bridge("bridge_4_water", LabyrinthZone.WATER, new Frame(-10, 136, Dir.SOUTH), 31, F, 79);   // mostly past the Sky now
         // 8: the branch to the four-pipe building at the Lava / Sky border
         bridge("bridge_8_pipes", S, new Frame(150, 16, Dir.NORTH), 86, F, F);
     }
@@ -2981,52 +2998,51 @@ public final class LabyrinthLayout {
      * the Grey Labyrinth Portal's landing beside bridge 4; white towers and two big broken arches drifting between.
      */
     private void skyLandmarks() {
+        // 2026-12-21 (user: 舊的天空模組全拆，照 SR2 重排): the Twin island, the vault island, the avenue's balconies and the
+        // portal platform retired; each mechanism stands at its SR2 Hub point instead (report points, mod frame), on a
+        // small platform of its own (sr2Show clears SR2's voxels round it)
         LabyrinthZone S = LabyrinthZone.SKY;
-        int F = 80;
-        // 10: the Twin Gordo's island and the branch to it off bridge 3's south parapet
-        int tx = TWIN_PAD[0], tz = TWIN_PAD[2], TR = 20;
-        islandKeep.add(new int[]{tx - 12, tz - 4, 3});
-        islandKeep.add(new int[]{tx + 10, tz + 1, 4});
-        // P0: also open to the west (the stair up to the high terrace) and the south (the stair down to the low disc)
-        island("sky_twin_island", S, tx, tz, TR, F, new int[][]{{tx, tz - TR}, {tx - TR, tz}, {tx, tz + TR}});
-        cypress(tx - 12, F, tz - 4);
-        pool(tx + 10, F, tz + 1);
-        bridge("bridge_3_twin", S, new Frame(tx, 25, Dir.SOUTH), tz - TR - 25 + 3, F, F, 0, 99);
-        add(tx - 3, F + 1, 24, tx + 3, F + 1, 24, (x, y, z) -> Mat.AIR);
-        gordoDais(tx, F, tz, TWIN_RETURN_FLAG, TWIN_RETURN_PAD, "twin");
-        // the avenue: Twin, Sloomber and Hyper on balconies along bridge 7, alternating sides (spec 4.3 landmarks)
-        Frame b7 = new Frame(0, -6, Dir.NORTH);
-        String[] species = {"twin", "sloomber", "hyper"};
-        int[] at = {32, 64, 96};
-        for (int i = 0; i < 3; i++)
-            statueBalcony(b7, at[i], i % 2 == 0 ? -1 : 1, runFloor(at[i], 176, F, CORE_FLOOR), species[i]);
-        // the sun-and-moon Shadow door: a branch north off bridge 5 (where it has climbed to Dream Land's height)
-        int bu = 32, VF = runFloor(bu, 132, F, LabyrinthZone.DREAM.floor), vx = -24 - bu, vz = -38, VR = 19;
-        Frame vb = new Frame(vx, 15, Dir.NORTH);
-        add(vx - 3, VF + 1, 16, vx + 3, VF + 1, 16, (x, y, z) -> Mat.AIR);
-        int[][] podsAt = {{vx + 4, vz - 4}, {vx - 4, vz - 4}, {vx, vz - 7}};
-        islandKeep.add(new int[]{vx - 8, vz + 6, 4});
-        islandKeep.add(new int[]{vx + 10, vz + 1, 4});
-        island("sky_shadow_vault", S, vx, vz, VR, VF, new int[][]{{vx, vz + VR}});
-        cypress(vx - 8, VF, vz + 6);
-        pool(vx + 10, VF, vz + 1);
-        bridge("bridge_5_vault", S, vb, 15 - (vz + VR) + 3, VF, VF, 0, 99);
-        shadowGate("sky_sundial_door", vb, 18, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT, true);
-        for (int[] q : podsAt) pod(q[0], VF + 1, q[1], Dir.SOUTH);
-        // the Sky's other three Shadow doors (spec 3: four here), each on a branch to a treasure landing: east off bridge
-        // 7 opposite the Hyper statue, east off bridge 4, south off bridge 5 where it has climbed
-        shadowVault("sky_vault_east", 5, -102, Dir.EAST, 32, runFloor(96, 176, F, CORE_FLOOR), SKY_SUNDIAL_EAST, 20);
-        shadowVault("sky_vault_south", -5, 76, Dir.EAST, 34, F, SKY_SUNDIAL_SOUTH, 25);
-        shadowVault("sky_vault_west", -88, 25, Dir.SOUTH, 24, runFloor(64, 132, F, LabyrinthZone.DREAM.floor), SKY_SUNDIAL_WEST, 40);
-        // where the Grey Labyrinth Portal lands: a platform open onto bridge 4, its west parapet opened to match
-        int lx = PORTAL_LANDING[0], lz = PORTAL_LANDING[2];
-        landing("sky_portal_landing", S, lx, lz, 6, F, SIDE_E);
+        // 10: the Twin Gordo at SR2's gordotwin
+        int tx = TWIN_PAD[0], tz = TWIN_PAD[2], TF = TWIN_PAD[1];
+        landing("sky_twin_dais", S, tx, tz, 7, TF, SIDE_N | SIDE_E | SIDE_S | SIDE_W);
+        gordoDais(tx, TF, tz, TWIN_RETURN_FLAG, TWIN_RETURN_PAD, "twin");
+        // Twin, Sloomber and Shadow statues by SR2's plortswitch_twin, _sloomber and _shadow: each balcony off the walked
+        // floor nearest its switch, {deck x, feet y, deck z, the way out}, out over the emptiest side
+        int[][] statues = {{-22, 96, 49, 1}, {42, 108, 29, 2}, {-3, 103, 17, 2}};   // way out: 0 N, 1 E, 2 S, 3 W
+        Dir[] out = {Dir.NORTH, Dir.EAST, Dir.SOUTH, Dir.WEST};
+        String[] species = {"twin", "sloomber", "shadow"};
+        for (int i = 0; i < 3; i++) {
+            int[] st = statues[i];
+            Frame sf = null;
+            for (Dir d : out) {
+                Frame f = new Frame(st[0], st[2], d);
+                if (f.alongV(1) == out[st[3]]) { sf = f; break; }
+            }
+            int[] a0 = {sf.x(-4, 1), sf.z(-4, 1)}, a1 = {sf.x(4, 12), sf.z(4, 12)};   // SR2 clears over it
+            sr2ClearBoxes.add(new int[]{Math.min(a0[0], a1[0]), st[1] - 1, Math.min(a0[1], a1[1]), Math.max(a0[0], a1[0]), st[1] + 6, Math.max(a0[1], a1[1])});
+            statueBalcony(sf, 0, 1, st[1] - 1, species[i]);
+            // the floor from the walked deck to the balcony's opening
+            int H = st[1] - 1;
+            local(sf, -2, 2, -3, 4, H, H + 3, (u, v, y) -> y == H ? ZonePalette.of(LabyrinthZone.SKY).floor() : Mat.AIR);
+        }
+        // the sun-and-moon Shadow door at SR2's labydoorshadow_bronze_0, its vault landing past it
+        // (SR2's door stands at 3,46 inside the Hub's floors, where its vault would be walked round: moved to the Hub's
+        // south edge, the vault out over the air)
+        int VF = 79, vx = -29, vz0 = 59, vlen = 26;
+        Frame vb = new Frame(vx, vz0, Dir.SOUTH);
+        bridge("bridge_5_vault", S, vb, vlen, VF, VF, 0, 99);
+        shadowGate("sky_sundial_door", vb, 10, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT, true);
+        int vz = vz0 + vlen + 6;
+        landing("sky_shadow_vault", S, vx, vz, 6, VF, SIDE_N);
+        for (int[] q : new int[][]{{vx + 4, vz + 2}, {vx - 4, vz + 2}, {vx, vz + 4}}) pod(q[0], VF + 1, q[1], Dir.NORTH);
+        // the Sky's other three Shadow doors, each off SR2's portal-switch buttons toward the Hub's edge
+        shadowVault("sky_vault_east", 42, 63, Dir.EAST, 24, 89, SKY_SUNDIAL_EAST, 20);
+        shadowVault("sky_vault_south", 15, 83, Dir.WEST, 24, 87, SKY_SUNDIAL_SOUTH, 25);
+        shadowVault("sky_vault_west", -102, -15, Dir.NORTH, 24, 75, SKY_SUNDIAL_WEST, 40);
+        // where the Grey Labyrinth Portal lands
+        int lx = PORTAL_LANDING[0], lz = PORTAL_LANDING[2], F = PORTAL_LANDING[1];
+        landing("sky_portal_landing", S, lx, lz, 5, F, SIDE_N | SIDE_E | SIDE_S | SIDE_W);
         add(lx - 2, F, lz - 2, lx + 2, F, lz + 2, (x, y, z) -> Math.max(Math.abs(x - lx), Math.abs(z - lz)) <= 1 ? Mat.QUARTZ : Mat.CALCITE);
-        add(-14, F + 1, lz - 4, -14, F + 1, lz + 4, (x, y, z) -> Mat.AIR);
-        // two big broken arches over the clouds, between the bridges (the towers now stand in the ring wall)
-        fragment(62, 96, -10, 7, true);
-        fragment(-40, 96, 62, 6, true);
-        twinTerraces(tx, tz, TR, F);
     }
 
     // ------------------------------------------------------------------ L6 P0 prototype: the Twin plaza in layers
@@ -3995,9 +4011,7 @@ public final class LabyrinthLayout {
         });
         sc.clear();
         skyPaths();
-        cloudPillars();
-        distantArcades();
-        driftingStones();
+        // cloudPillars(), distantArcades() and driftingStones() retired 2026-12-21: SR2's Hub and its Vista stand there
     }
 
     /**
@@ -5709,20 +5723,31 @@ public final class LabyrinthLayout {
         greatPipeCollar(arrival, 14, ARRIVAL_SPOUT_V + 1, FE + ARRIVAL_SPOUT_H);
         wallRing(arrival, new int[]{14}, ARRIVAL_SPOUT_V + 2, FE + ARRIVAL_SPOUT_H, RING_R, Mat.BRASS, Mat.BRASS);
         // the statue's mouth lava, its upper basin and the notch it spills through, live too
-        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H + 1);   // from the step's floor
+        for (int dv = 2; dv <= 7; dv++) liveColumn(arrival, STATUE_U, STATUE_V + dv, FE + 1, FE + STATUE_H);   // from the step's floor
         // the stair, its walls and a block of floor either side stay bare (no magma on the walls or at their feet)
         channelGuard(arrival, STATUE_U - 2, STATUE_U + 2, STATUE_V - 1, STATUE_V + 8, FE, FE + STATUE_H + 3);
         // coordinator: no wall or roof fall within 8 of the stair either (one 5 off still looked like it touched it)
         int[] g = channelGuards.get(channelGuards.size() - 1);
         fallKeepOff.add(new int[]{g[0], g[2], g[3], g[5]});
-        // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
+        // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave. SR2's
+        // is its Boom switch (PlortSwitch_boom_terrariumtunnel: the magma spills from it; docs STATUES.md)
         mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
-                arrival.alongV(1), "", 0, null, "tabby|tabby||2.5|0.1|lava"));   // its face 0.1 into the lava cell, drips at the mouth
+                arrival.alongV(1), "", 0, null, "boom|boom||2.5|0.4|lava"));   // its lips just into the lava cell, drips at the mouth
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
         for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -15), hub.z(us[i], -15)};
-        statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"}, at);
+        // the first is SR2's big one (user 2026-12-22: keep its 35 degrees, make it bigger): 1.5 of its 3.22 wide body is
+        // 4.9 of ours, on the edge of the rock shelf behind the row, 4 over the floor, looking down as SR2's does from its
+        // wall. Leaning, its foot stands clear of the shelf behind: rock fills that, and it sits half sunk in it
+        int ru = 13, rv = -20, shelf = FH + 5;
+        at[0] = new int[]{hub.x(ru, rv), hub.z(ru, rv), shelf, 49};
+        int[] rise = {1, 2, 3, 3};   // 1 to 4 behind it
+        for (int b = 0; b < rise.length; b++) for (int du = -2; du <= 2; du++)
+            for (int h = 0; h < rise[b] - (Math.abs(du) == 2 ? 1 : 0); h++)
+                block(hub.x(ru + du, rv - 1 - b), shelf + h, hub.z(ru + du, rv - 1 - b), Mat.CAVE_ROCK);
+        statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"},
+                new int[]{35, 0, -4, 0}, at);   // PlortSwitch_rock_FinalDoor, _rock_A, _rock_B, _Underground
         gateWall("lava_statue_door", L, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, LAVA_STATUE_GATE, 0);
         roomAt(L, hub, 0, +1, FH, RoomKind.UNSTABLE_VAULT);
         roomAt(L, hub, -17, -1, FH, RoomKind.TREASURE);
@@ -6058,11 +6083,13 @@ public final class LabyrinthLayout {
         waterHall("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
-        // Angler, Puddle and Tabby statues by the east door open the way to the Impossible Sky
-        int[][] at = new int[3][];
-        int[] us = {12, 16, 20};
-        for (int i = 0; i < 3; i++) at[i] = new int[]{hub.x(us[i], -13), hub.z(us[i], -13)};
-        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"angler", "puddle", "tabby"}, at);
+        // SR2's four Waterworks statues, Rock, Boom, Angler and Batty (docs STATUES.md; user 2026-12-22: 「不同的地方都照 SR2 改」),
+        // by the east door open the way to the Impossible Sky
+        int[][] at = new int[4][];
+        int[] us = {8, 12, 16, 20};
+        for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -13), hub.z(us[i], -13)};
+        statues(WATER_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "boom", "angler", "batty"},
+                new int[]{12, 0, 0, 16}, at);   // PlortSwitch_rock_TowerDoor, _boom, _angler_Waterworks, _batty
         Frame c2 = new Frame(-118, 265, Dir.EAST);
         corridor("water_corridor_east", W, c2, 102, FH, FH, false, false);
         gateWall("water_statue_door", W, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, WATER_STATUE_GATE, 0);
@@ -6151,6 +6178,563 @@ public final class LabyrinthLayout {
         dreamRocks();
     }
 
+    // ------------------------------------------------------------------ SR2 area models (scripts/sr2/sr2_area_model.py)
+
+    /**
+     * Builds an SR2 area model (user 2026-12-21: 「把 grey labyrinth 完整的復刻」) in its zone's palette: rock and brick in
+     * the labyrinth's two-tone stone (a rock's top grassed, a brick's top paved), trims in the second tone, pipes brass,
+     * water and lava as themselves, and the Main Nav floors SR2 has no mesh under as the zone's ground. It stays hidden
+     * while the layout builds (so every builder lays out, samples and dresses as before) and shows in sr2Show(), cut
+     * clear of everything built round it.
+     */
+    private SR2AreaModel sr2Area(LabyrinthZone zone, String area) {
+        SR2AreaModel m = SR2AreaModel.load(area);
+        SR2Placed pl = new SR2Placed(m, zone);
+        sr2Placed.add(pl);
+        ZonePalette p = ZonePalette.of(zone);
+        boolean sky = zone == LabyrinthZone.SKY;
+        add(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, (x, y, z) -> {
+            java.util.BitSet keep = pl.keep;
+            if (keep == null || !keep.get(pl.idx(x, y, z))) return null;
+            boolean top = y == m.y1 || !keep.get(pl.idx(x, y + 1, z));
+            int c = m.classAt(x, y, z);
+            if (c == SR2AreaModel.WATER || c == SR2AreaModel.LAVA)   // a pool, never a standing sheet of a fall
+                return pl.held(x, y, z) ? (c == SR2AreaModel.WATER ? p.liquid() : Mat.LAVA) : null;
+            // moss only on a level top (its four sides' tops at the same height), not down a stepped slope or overhang
+            boolean level = top && pl.flat(x, y, z);
+            double k = hash(x >> 1, y >> 1, z >> 1);
+            // v4 (#224 review): each SR2 material on a block of ours; rock in SR2's soft rock (light, its dark for the
+            // dark and cave rock) instead of the cream brick, grass on its level tops
+            return switch (c) {
+                case SR2AreaModel.ROCK, SR2AreaModel.HILL, SR2AreaModel.LIGHTROCK -> level ? p.ground() : sky && top ? rockEdge(pl, x, y, z, k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT) : k < 0.25 ? Mat.CAVE_ROCK : Mat.CAVE_ROCK_LIGHT;
+                case SR2AreaModel.DARKROCK -> k < 0.2 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+                // 2026-12-21 (user: 不喜歡現在的牆壁材質; SR2 footage: the Hub's houses are cream plaster over big blocks,
+                // copper bands): in the Sky the walls are the cream smooth stone, its courses and big blocks where SR2 has
+                // them, paving only on a level floor (not every wall's top)
+                case SR2AreaModel.BRICK -> sky ? (level ? p.floor() : Mat.SKY_SMOOTH) : top ? p.floor() : p.wall();
+                case SR2AreaModel.GRASS -> top ? (level || hash(x, y, z) < 0.6 ? p.ground() : p.floor()) : sky ? Mat.SKY_SMOOTH : p.wall();
+                case SR2AreaModel.COURSED -> sky ? (level ? p.floor() : Mat.SKY_COURSING) : top ? p.floor() : p.wall();
+                case SR2AreaModel.ASHLAR -> sky ? (level ? p.floor() : Mat.ASHLAR) : top ? p.floor() : p.wall();
+                case SR2AreaModel.CRACK -> sky ? (level ? p.floor() : k < 0.3 ? Mat.CRACK : Mat.SKY_SMOOTH) : top ? p.floor() : k < 0.3 ? Mat.CRACK : p.wall();
+                case SR2AreaModel.GOLD -> top ? (hash(x, y, z) < 0.2 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW) : Mat.GILDED;
+                case SR2AreaModel.STEEL -> Mat.STEEL;
+                case SR2AreaModel.BRONZE -> sky ? Mat.COPPER : Mat.BRONZE;   // SR2's bronze trim is copper-orange, not planks
+                case SR2AreaModel.GLASS -> sky ? Mat.GLASS_SKY : Mat.GLASS;
+                case SR2AreaModel.SOIL -> top ? Mat.SOIL : Mat.CAVE_ROCK;
+                case SR2AreaModel.SAND -> Mat.SAND;
+                case SR2AreaModel.TRIM -> p.trim();
+                case SR2AreaModel.PIPE -> Mat.BRASS;
+                default -> top ? p.floor() : sky ? Mat.SKY_SMOOTH : p.wall();   // Main Nav floor with no mesh under it: a walkway
+            };
+        });
+        return m;
+    }
+
+    /**
+     * A soft-rock top on a slope's edge (user 2026-12-21: 看起來很層 → 坡面邊緣自動換半磚/樓梯): one side a step down and
+     * the other side on, a stair with its back to the high side; a lone nub (three sides or more a step down), a slab.
+     */
+    private static Mat rockEdge(SR2Placed pl, int x, int y, int z, Mat rock) {
+        int[][] d = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};   // N E S W
+        boolean[] down = new boolean[4], on = new boolean[4];
+        int downs = 0;
+        for (int i = 0; i < 4; i++) {
+            int nx = x + d[i][0], nz = z + d[i][1];
+            if (pl.has(nx, y + 1, nz)) return rock;   // a wall beside it: it is a foot, not an edge
+            boolean here = pl.has(nx, y, nz);
+            on[i] = here;
+            down[i] = !here && pl.has(nx, y - 1, nz);
+            if (down[i]) downs++;
+        }
+        if (downs >= 3) return Mat.ROCK_SLAB;
+        if (downs != 1) return rock;
+        for (int i = 0; i < 4; i++)
+            if (down[i] && on[(i + 2) % 4]) return new Mat[]{Mat.ROCK_STAIR_S, Mat.ROCK_STAIR_W, Mat.ROCK_STAIR_N, Mat.ROCK_STAIR_E}[i];
+        return rock;
+    }
+
+    /** SR2's building classes (sr2_area_model.ARCH): a walkway's side lane leaves them standing. */
+    private static boolean sr2Keep(int cls) {
+        return switch (cls) {
+            case SR2AreaModel.BRICK, SR2AreaModel.TRIM, SR2AreaModel.PIPE, SR2AreaModel.GOLD, SR2AreaModel.STEEL, SR2AreaModel.BRONZE,
+                 SR2AreaModel.GLASS, SR2AreaModel.COURSED, SR2AreaModel.ASHLAR, SR2AreaModel.CRACK -> true;
+            default -> false;
+        };
+    }
+
+    /** A piece holding some of SR2's building (wall, trim, metal, glass): SR2's own, kept down to 8 blocks like the converter. */
+    private static boolean sr2Built(SR2AreaModel m, int[] q, int n, int yz, SR2Placed pl) {
+        for (int i = 0; i < n; i++) {
+            int c = q[i], ix = c / yz, r = c - ix * yz, iy = r / pl.nz, iz = r - iy * pl.nz;
+            if (sr2Keep(m.classAt(m.x0 + ix, m.y0 + iy, m.z0 + iz))) return true;
+        }
+        return false;
+    }
+
+    /** An SR2 area model laid in the layout; {@link #keep} (null while hidden) holds the voxels it shows. */
+    private static final class SR2Placed {
+        final SR2AreaModel m;
+        final LabyrinthZone zone;
+        final int ny, nz, size;
+        volatile java.util.BitSet keep;
+
+        SR2Placed(SR2AreaModel m, LabyrinthZone zone) {
+            this.m = m;
+            this.zone = zone;
+            ny = m.y1 - m.y0 + 1;
+            nz = m.z1 - m.z0 + 1;
+            size = (m.x1 - m.x0 + 1) * ny * nz;
+        }
+
+        int idx(int x, int y, int z) { return ((x - m.x0) * ny + (y - m.y0)) * nz + (z - m.z0); }
+
+        boolean has(int x, int y, int z) {
+            java.util.BitSet k = keep;
+            return k != null && x >= m.x0 && x <= m.x1 && y >= m.y0 && y <= m.y1 && z >= m.z0 && z <= m.z1 && k.get(idx(x, y, z));
+        }
+
+        /** A liquid voxel held in: stone (not more liquid: a solid lava volume is a fall, not a pool) under it, something kept on its four sides. */
+        boolean held(int x, int y, int z) {
+            int under = has(x, y - 1, z) ? m.classAt(x, y - 1, z) : 0;
+            return under != 0 && under != SR2AreaModel.WATER && under != SR2AreaModel.LAVA && has(x - 1, y, z) && has(x + 1, y, z) && has(x, y, z - 1) && has(x, y, z + 1);
+        }
+
+        /** A top whose four neighbours are kept at its height with air over them too. */
+        boolean flat(int x, int y, int z) {
+            int[][] d = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] e : d) if (!has(x + e[0], y, z + e[1]) || has(x + e[0], y + 1, z + e[1])) return false;
+            return true;
+        }
+
+        /** Clears the box's voxels (clamped to the model); z runs fastest, so each (x, y) is one range. */
+        void cut(java.util.BitSet b, int x0, int y0, int z0, int x1, int y1, int z1) {
+            int xa = Math.max(m.x0, x0), xb = Math.min(m.x1, x1), ya = Math.max(m.y0, y0), yb = Math.min(m.y1, y1);
+            int za = Math.max(m.z0, z0), zb = Math.min(m.z1, z1);
+            if (xa > xb || ya > yb || za > zb) return;
+            for (int x = xa; x <= xb; x++) for (int y = ya; y <= yb; y++) b.clear(idx(x, y, za), idx(x, y, zb) + 1);
+        }
+    }
+
+    private final List<SR2Placed> sr2Placed = new ArrayList<>();
+    /** How far an SR2 model keeps off a module of ours: across, under and over its box. */
+    static final int SR2_MARGIN = 3, SR2_BELOW = 2, SR2_ABOVE = 4, SR2_MIN_PIECE = 64;
+
+    /**
+     * Shows the SR2 area models, once everything of ours is built: each voxel but those within SR2_MARGIN of a module
+     * (from SR2_BELOW under it to SR2_ABOVE over it), of a mechanism or of a warp, so SR2's stone never stands in our
+     * ways, gates or vaults nor gives a way round a door; then drops the pieces under SR2_MIN_PIECE blocks that the cut
+     * leaves, which would hang loose in the air.
+     */
+    private void sr2Show() {
+        for (SR2Placed pl : sr2Placed) {
+            SR2AreaModel m = pl.m;
+            java.util.BitSet keep = new java.util.BitSet(pl.size);
+            m.forEachSpan((x, z, y0, y1, c) -> { for (int y = y0; y <= y1; y++) keep.set(pl.idx(x, y, z)); });
+            // the Sky (2026-12-21, its old modules retired; what stands in it now sits on SR2's own floors): only the room
+            // over a module's deck (its box's top 4, 4 more over it) and over a mechanism or warp, never the floor round
+            // it, so nothing is left in a moat; elsewhere the margins as before
+            boolean skyArea = pl.zone == LabyrinthZone.SKY;
+            if (skyArea) for (int[] b : sr2ClearBoxes) pl.cut(keep, b[0], b[1], b[2], b[3], b[4], b[5]);
+            for (Module md : modules)
+                if (skyArea) { if (!md.kind().equals("gate")) pl.cut(keep, md.x0(), md.y1() - 3, md.z0(), md.x1(), md.y1() + SR2_ABOVE, md.z1()); }   // a gate's own frame clears its way
+                else pl.cut(keep, md.x0() - SR2_MARGIN, md.y0() - SR2_BELOW, md.z0() - SR2_MARGIN, md.x1() + SR2_MARGIN, md.y1() + SR2_ABOVE, md.z1() + SR2_MARGIN);
+            for (Mech mc : mechs)
+                if (skyArea) pl.cut(keep, mc.x() - 2, mc.y(), mc.z() - 2, mc.x() + 2, mc.y() + 5, mc.z() + 2);
+                else pl.cut(keep, mc.x() - 4, mc.y() - 2, mc.z() - 4, mc.x() + 4, mc.y() + 5, mc.z() + 4);
+            for (Warp w : warpList)
+                if (skyArea) { if (w.exit() != null) pl.cut(keep, w.x() - (w.opensNorthSouth() ? 8 : 2), w.y() + 1, w.z() - (w.opensNorthSouth() ? 2 : 8), w.x() + (w.opensNorthSouth() ? 8 : 3), w.y() + 11, w.z() + (w.opensNorthSouth() ? 3 : 8)); }   // an exit ring stands free, the floor round it kept
+                else pl.cut(keep, w.x() - 6, w.y() - 2, w.z() - 6, w.x() + 6, w.y() + 10, w.z() + 6);
+            // a liquid stays only held in (stone under it, something on its four sides): settled before the loose
+            // pass, so what a dropped fall leaves hanging goes with it
+            m.forEachSpan((x, z, y0, y1, c) -> {
+                if (c != SR2AreaModel.WATER && c != SR2AreaModel.LAVA) return;
+                for (int y = y0; y <= y1; y++) {
+                    if (!keep.get(pl.idx(x, y, z))) continue;
+                    int under = y > m.y0 && keep.get(pl.idx(x, y - 1, z)) ? m.classAt(x, y - 1, z) : 0;
+                    boolean held = under != 0 && under != SR2AreaModel.WATER && under != SR2AreaModel.LAVA
+                            && x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1
+                            && keep.get(pl.idx(x - 1, y, z)) && keep.get(pl.idx(x + 1, y, z)) && keep.get(pl.idx(x, y, z - 1)) && keep.get(pl.idx(x, y, z + 1));
+                    if (!held) keep.clear(pl.idx(x, y, z));
+                }
+            });
+            int yz = pl.ny * pl.nz, nx = m.x1 - m.x0 + 1;
+            // pieces counted without what stands in the Sky's modules (they cover it), so a bit left beside a platform
+            // is not held on through the platform's own floor
+            java.util.BitSet conn = (java.util.BitSet) keep.clone();
+            if (skyArea) for (Module md : modules) pl.cut(conn, md.x0(), md.y0(), md.z0(), md.x1(), md.y1(), md.z1());
+            int[] q = new int[1 << 12];
+            // twice in the Sky: without the modules' cells, then (what is left) with them, so a crumb inside a module's
+            // box that its own floor does not hold goes too
+            for (int pass = skyArea ? 0 : 1; pass < 2; pass++) {
+            if (pass == 1) conn = (java.util.BitSet) keep.clone();
+            java.util.BitSet seen = new java.util.BitSet(pl.size);
+            for (int v = conn.nextSetBit(0); v >= 0; v = conn.nextSetBit(v + 1)) {
+                if (seen.get(v)) continue;
+                int head = 0, tail = 0;
+                q[tail++] = v;
+                seen.set(v);
+                while (head < tail) {
+                    int c = q[head++], ix = c / yz, r = c - ix * yz, iy = r / pl.nz, iz = r - iy * pl.nz;
+                    for (int k = 0; k < 6; k++) {
+                        int n;
+                        switch (k) {
+                            case 0 -> n = ix > 0 ? c - yz : -1;
+                            case 1 -> n = ix < nx - 1 ? c + yz : -1;
+                            case 2 -> n = iy > 0 ? c - pl.nz : -1;
+                            case 3 -> n = iy < pl.ny - 1 ? c + pl.nz : -1;
+                            case 4 -> n = iz > 0 ? c - 1 : -1;
+                            default -> n = iz < pl.nz - 1 ? c + 1 : -1;
+                        }
+                        if (n < 0 || !conn.get(n) || seen.get(n)) continue;
+                        seen.set(n);
+                        if (tail == q.length) q = java.util.Arrays.copyOf(q, q.length * 2);
+                        q[tail++] = n;
+                    }
+                }
+                // a bit of SR2's building (8 blocks or more) stays, but near one of our modules (the windows
+                // nothingHangsLooseInTheAir scans), where what the module's room cut off is a crumb
+                if (tail < SR2_MIN_PIECE && !(tail >= 8 && sr2Built(m, q, tail, yz, pl) && !nearModule(m.x0 + q[0] / yz, m.y0 + (q[0] % yz) / pl.nz, m.z0 + q[0] % pl.nz)))
+                    for (int i = 0; i < tail; i++) keep.clear(q[i]);
+            }
+            }
+            pl.keep = keep;
+            sr2Plants(pl);
+            if (pl.zone == LabyrinthZone.SKY) sr2Walkways(pl);
+        }
+    }
+
+    /** Whether the box keeps clear of every module, mechanism and warp of ours, by the margins sr2Show cuts the model by. */
+    private boolean sr2Clear(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (Module md : modules)
+            if (x1 >= md.x0() - SR2_MARGIN && x0 <= md.x1() + SR2_MARGIN && z1 >= md.z0() - SR2_MARGIN && z0 <= md.z1() + SR2_MARGIN
+                    && y1 >= md.y0() - SR2_BELOW && y0 <= md.y1() + SR2_ABOVE) return false;
+        for (Mech mc : mechs)
+            if (x1 >= mc.x() - 4 && x0 <= mc.x() + 4 && z1 >= mc.z() - 4 && z0 <= mc.z() + 4 && y1 >= mc.y() - 2 && y0 <= mc.y() + 5) return false;
+        for (Warp w : warpList)
+            if (x1 >= w.x() - 6 && x0 <= w.x() + 6 && z1 >= w.z() - 6 && z0 <= w.z() + 6 && y1 >= w.y() - 2 && y0 <= w.y() + 10) return false;
+        return true;
+    }
+
+    /** The top of the model's ground near (x, y, z): its highest kept block from y + 3 down to y - 3 with air over it; MIN_VALUE if none. */
+    private static int sr2Ground(SR2Placed pl, int x, int y, int z) {
+        for (int g = y + 3; g >= y - 3; g--) if (pl.has(x, g, z) && !pl.has(x, g + 1, z) && !pl.has(x, g + 2, z)) return g;
+        return Integer.MIN_VALUE;
+    }
+
+    /**
+     * SR2's plants on an area model (v4, #224 review: 「SR2 的樹／植物物件轉成我們現有的樹與植物」): every plant point
+     * the converter exported (veg_tree_<colour>_<height>_<radius>, veg_bush_<colour>_<radius>, veg_vine_<length>,
+     * veg_flower_<colour>, veg_grass, veg_crop) grown in our own blocks where its foot is on the model's kept ground
+     * and clear of everything of ours: a tall narrow tree as a conifer, a broad one with a round crown; bushes as azalea
+     * or a little leaf mound; vines down the wall beside them; flowers, grass and crops (fern for now) as low plants.
+     */
+    /**
+     * The Hub's walked network (sr2_area_model.py, 2026-12-21 「全拆，照 SR2 重排」): each walkway again over all that was
+     * built since, a 3-wide paved deck under the feet and 3 clear over it, so no plant, wall or cut breaks a way; the
+     * room round a mechanism is left as it is.
+     */
+    private void sr2Walkways(SR2Placed pl) {
+        ZonePalette p = ZonePalette.of(pl.zone);
+        Map<String, int[]> pts = pl.m.points();
+        // what this pass has forced so far: sample() does not see a force() until the layout is done
+        Map<Long, Mat> done = sr2WalkForced;
+        java.util.function.BiFunction<int[], Mat, Void> put = (c, m) -> { force(c[0], c[1], c[2], m); done.put(((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1], m); return null; };
+        java.util.function.Function<int[], Mat> at = c -> {
+            Mat m = done.get(((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1]);
+            return m != null ? m : sample(c[0], c[1], c[2]);
+        };
+        // the converter's routes (scripts/sr2/sr2_route.py: along floors, through doorways, over bridges; a wall cut only
+        // when there is no other way) as straight runs that rasterize back to their cells; laid as it lays them, in two
+        // phases (every headroom, then every deck but in a middle lane's headroom), the side lanes leaving SR2's
+        // buildings and marked floors standing (2026-12-21, user: 「你現在要做好可以用的工具」)
+        List<int[]> cells = new ArrayList<>();
+        List<Integer> chainStart = new ArrayList<>();   // a run that does not start where the last ended starts a new route
+        java.util.Set<Long> midBody = new java.util.HashSet<>();
+        int[] lastEnd = null;
+        for (int i = 0; pts.containsKey("walkA_" + i); i++) {
+            int[] a = pts.get("walkA_" + i), b = pts.get("walkB_" + i);
+            if (b == null) continue;
+            if (lastEnd == null || !java.util.Arrays.equals(lastEnd, a)) chainStart.add(cells.size());
+            lastEnd = b;
+            int n = Math.max(1, Math.max(Math.abs(b[0] - a[0]), Math.abs(b[2] - a[2])));
+            for (int k = 0; k <= n; k++) {
+                double t = k / (double) n;
+                // Math.rint: half to even, as Python's round() in sr2_route.raster
+                int x = (int) Math.rint(a[0] + (b[0] - a[0]) * t), z = (int) Math.rint(a[2] + (b[2] - a[2]) * t);
+                int y = (int) Math.rint(a[1] + (b[1] - a[1]) * t);
+                int[] last = cells.isEmpty() || (k == 0 && chainStart.get(chainStart.size() - 1) == cells.size()) ? null : cells.get(cells.size() - 1);
+                if (last == null || last[0] != x || last[1] != y || last[2] != z) cells.add(new int[]{x, y, z});
+            }
+        }
+        // the room a walker needs: feet and head over every cell, a third block where a step climbs from it or drops into
+        // it (sr2_route.lay); no deck goes there
+        java.util.Set<Integer> starts = new java.util.HashSet<>(chainStart);
+        for (int i = 0; i < cells.size(); i++) {
+            int[] c = cells.get(i);
+            long k0 = ((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16);
+            midBody.add(k0 | c[1]);
+            midBody.add(k0 | (c[1] + 1));
+            boolean prev = i > 0 && !starts.contains(i), next = i + 1 < cells.size() && !starts.contains(i + 1);
+            if ((prev && cells.get(i - 1)[1] != c[1]) || (next && cells.get(i + 1)[1] != c[1])) midBody.add(k0 | (c[1] + 2));
+        }
+        // a diagonal step is walked through its corners: no side deck goes in a corner's way, from the lower end's feet to
+        // over the higher's head (sr2_route.lay, over the runs as one sequence)
+        java.util.Set<Long> corner = new java.util.HashSet<>();
+        for (int i = 1; i < cells.size(); i++) {
+            if (starts.contains(i)) continue;
+            int[] a = cells.get(i - 1), b = cells.get(i);
+            if (Math.abs(b[0] - a[0]) != 1 || Math.abs(b[2] - a[2]) != 1 || Math.abs(b[1] - a[1]) > 1) continue;
+            for (int[] c : new int[][]{{b[0], a[2]}, {a[0], b[2]}})
+                for (int yy = Math.min(a[1], b[1]); yy < Math.max(a[1], b[1]) + 3; yy++)
+                    corner.add(((long) (c[0] + 4096) << 40) | ((long) (c[1] + 4096) << 16) | yy);
+        }
+        for (int[] c : cells) {
+            int x = c[0], y = c[1], z = c[2];
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (nearMech(xx, y, zz)) continue;
+                for (int h = 0; h < 3; h++) {
+                    int cls = pl.m.classAt(xx, y + h, zz);
+                    if (cls == SR2AreaModel.FLOOR || ((dx != 0 || dz != 0) && sr2Keep(cls))) continue;
+                    Mat m = at.apply(new int[]{xx, y + h, zz});
+                    if (m != null && m != Mat.AIR && !inSkyBuilt(xx, y + h, zz)) put.apply(new int[]{xx, y + h, zz}, Mat.AIR);   // our modules' own rails stay
+                }
+                Mat top = at.apply(new int[]{xx, y + 3, zz});   // a plant on what the headroom took goes with it
+                if (top != null && top != Mat.AIR && !top.supports()) put.apply(new int[]{xx, y + 3, zz}, Mat.AIR);
+            }
+        }
+        for (int[] c : cells) {
+            int x = c[0], y = c[1], z = c[2];
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int xx = x + dx, zz = z + dz;
+                if (nearMech(xx, y, zz)) continue;
+                long dk = ((long) (xx + 4096) << 40) | ((long) (zz + 4096) << 16) | (y - 1);
+                if (midBody.contains(dk) || ((dx != 0 || dz != 0) && corner.contains(dk))) continue;
+                Mat under = at.apply(new int[]{xx, y - 1, zz});
+                if ((under == null || !under.supports() || under == Mat.WATER) && !inSkyBuilt(xx, y - 1, zz)) {
+                    put.apply(new int[]{xx, y - 1, zz}, p.floor());
+                    // a second course under it, so a ramp's steps meet face to face and do not hang edgewise
+                    Mat u2 = at.apply(new int[]{xx, y - 2, zz});
+                    if ((u2 == null || u2 == Mat.AIR) && !inSkyBuilt(xx, y - 2, zz)
+                            && !midBody.contains(dk - 1) && !corner.contains(dk - 1))
+                        put.apply(new int[]{xx, y - 2, zz}, p.floor());
+                }
+            }
+        }
+        // a deck it laid with nothing of the rest beside, over or under it (its neighbour cut by a bridge or a mechanism's
+        // room) goes again, so nothing hangs loose
+        java.util.Set<Long> laid = new java.util.HashSet<>();
+        done.forEach((k, m) -> { if (m != Mat.AIR) laid.add(k); });
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        List<int[]> six = new ArrayList<>();   // all 26 round it: a ramp's steps touch only edgewise
+        for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dy != 0 || dz != 0) six.add(new int[]{dx, dy, dz});
+        for (long k0 : laid) {
+            if (!seen.add(k0)) continue;
+            List<Long> comp = new ArrayList<>(List.of(k0));
+            boolean held = false;
+            for (int i = 0; i < comp.size(); i++) {
+                long k = comp.get(i);
+                int x = (int) (k >> 40) - 4096, z = (int) ((k >> 16) & 0xffffff) - 4096, y = (int) (k & 0xffff);
+                for (int[] d : six) {
+                    int[] c = {x + d[0], y + d[1], z + d[2]};
+                    long kk = ((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1];
+                    if (laid.contains(kk)) { if (seen.add(kk)) comp.add(kk); continue; }
+                    Mat m = at.apply(c);
+                    if (m != null && m != Mat.AIR && m.supports()) held = true;
+                }
+            }
+            if (!held && comp.size() <= 8)   // a ramp meets the floor at its ends only edgewise: just the crumbs go
+                for (long k : comp) {
+                    force((int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096, Mat.AIR);
+                    done.put(k, Mat.AIR);
+                }
+        }
+        // what a headroom cut off: a piece of SR2's stone or a vine left under 40 blocks (6 ways, as
+        // nothingHangsLooseInTheAir counts) beside a cut goes too; never one with our own blocks in it
+        java.util.Set<Long> big = new java.util.HashSet<>(), gone = new java.util.HashSet<>();
+        int[][] six6 = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        List<int[]> seeds = new ArrayList<>();
+        done.forEach((k, m) -> {
+            if (m != Mat.AIR) return;
+            int cx = (int) (k >> 40) - 4096, cz = (int) ((k >> 16) & 0xffffff) - 4096, cy = (int) (k & 0xffff);
+            for (int[] d0 : six6) seeds.add(new int[]{cx + d0[0], cy + d0[1], cz + d0[2]});
+        });
+        for (int[] s0 : seeds) {
+            {
+                long k0 = ((long) (s0[0] + 4096) << 40) | ((long) (s0[2] + 4096) << 16) | s0[1];
+                if (big.contains(k0) || gone.contains(k0)) continue;
+                Mat m0 = at.apply(s0);
+                if (m0 == null || m0 == Mat.AIR || m0 == Mat.CLOUD) continue;
+                List<Long> comp = new ArrayList<>(List.of(k0));
+                java.util.Set<Long> in = new java.util.HashSet<>(comp);
+                boolean ours = false;
+                for (int i = 0; i < comp.size() && comp.size() < 40; i++) {
+                    long k = comp.get(i);
+                    int x = (int) (k >> 40) - 4096, z = (int) ((k >> 16) & 0xffffff) - 4096, y = (int) (k & 0xffff);
+                    Mat mk = at.apply(new int[]{x, y, z});
+                    // our own: a block that is not SR2's, any solid block in a module's box (a module's floor stands on
+                    // SR2's cells), or the ground a mechanism stands on; a vine or a tuft there is not
+                    if (mk.supports() && ((pl.m.classAt(x, y, z) == 0 && !done.containsKey(k)) || inModuleBox(x, y, z) || nearMech(x, y, z))) ours = true;
+                    for (int[] d : six6) {
+                        int[] c = {x + d[0], y + d[1], z + d[2]};
+                        long kk = ((long) (c[0] + 4096) << 40) | ((long) (c[2] + 4096) << 16) | c[1];
+                        if (in.contains(kk)) continue;
+                        if (big.contains(kk)) { comp.add(kk); in.add(kk); break; }
+                        Mat m = at.apply(c);
+                        if (m == null || m == Mat.AIR || m == Mat.CLOUD) continue;
+                        comp.add(kk);
+                        in.add(kk);
+                    }
+                }
+                if (comp.size() >= 40 || ours) { big.addAll(comp); continue; }
+                for (long k : comp) {
+                    force((int) (k >> 40) - 4096, (int) (k & 0xffff), (int) ((k >> 16) & 0xffffff) - 4096, Mat.AIR);
+                    done.put(k, Mat.AIR);
+                    gone.add(k);
+                }
+            }
+        }
+    }
+
+    /** Within a module's loose-scan window (4 round it, 18 under and over). */
+    private boolean nearModule(int x, int y, int z) {
+        for (Module m : modules)
+            if (x >= m.x0() - 4 && x <= m.x1() + 4 && z >= m.z0() - 4 && z <= m.z1() + 4 && y >= m.y0() - 18 && y <= m.y1() + 18) return true;
+        return false;
+    }
+
+    /** In one of our modules' boxes (its floor to 3 over its top). */
+    private boolean inModuleBox(int x, int y, int z) {
+        for (Module m : modules)
+            if (x >= m.x0() && x <= m.x1() && z >= m.z0() && z <= m.z1() && y >= m.y0() && y <= m.y1() + 3) return true;
+        return false;
+    }
+
+    /**
+     * Where the walkways lay no deck: a module's box (its own floors) or an exit ring's room.
+     */
+    private boolean inSkyBuilt(int x, int y, int z) {
+        for (Module m : modules)
+            if (x >= m.x0() && x <= m.x1() && z >= m.z0() && z <= m.z1() && y >= m.y0() && y <= m.y1() + 3) return true;
+        for (Warp w : warpList) if (ringRoom(w, x, y, z)) return true;
+        return false;
+    }
+
+
+    /** The room an exit ring stands in (exitGateRingsStandFree's slab: 2 before it to 3 behind, 8 either side, 11 up). */
+    private static boolean ringRoom(Warp w, int x, int y, int z) {
+        int f = w.opensNorthSouth() ? z - w.z() : x - w.x(), u = w.opensNorthSouth() ? x - w.x() : z - w.z();
+        return w.exit() != null && f >= -2 && f <= 3 && Math.abs(u) <= 8 && y > w.y() && y <= w.y() + 11;
+    }
+
+    private boolean nearMech(int x, int y, int z) {
+        for (Mech m : mechs) if (Math.abs(m.x() - x) <= 2 && Math.abs(m.z() - z) <= 2 && Math.abs(m.y() - y) <= 4) return true;
+        return false;
+    }
+
+    private void sr2Plants(SR2Placed pl) {
+        LabyrinthZone zn = pl.zone;
+        for (var e : pl.m.pointsStarting("veg_")) {
+            String[] t = e.getKey().replaceFirst("#.*$", "").split("_");
+            int[] pt = e.getValue();
+            int x = pt[0], y = pt[1], z = pt[2];
+            String kind = t[1], col = t.length > 2 ? t[2] : "green";
+            if (kind.equals("vine")) {
+                sr2Vine(pl, x, y, z, Integer.parseInt(t[2]));
+                continue;
+            }
+            int g = sr2Ground(pl, x, y, z);
+            if (g == Integer.MIN_VALUE) continue;
+            int under = pl.m.classAt(x, g, z);
+            if (under == SR2AreaModel.WATER || under == SR2AreaModel.LAVA || under == SR2AreaModel.GLASS) continue;
+            Mat leaves = switch (col) {
+                case "blue" -> Mat.COBALT_LEAVES;
+                case "pink", "purple" -> Mat.CHERRY;
+                case "gold", "orange" -> Mat.FLOWER_LEAVES;
+                default -> Mat.LEAVES;
+            };
+            if (zn == LabyrinthZone.LAVA) leaves = Mat.WART;
+            switch (kind) {
+                case "tree" -> sr2Tree(pl, x, g, z, Integer.parseInt(t[3]), Integer.parseInt(t[4]), leaves);
+                case "bush" -> {
+                    int r = Integer.parseInt(t[3]);
+                    if (r <= 1) {
+                        if (sr2Clear(x, g + 1, z, x, g + 1, z)) plantAt(x, g + 1, z, col.equals("green") ? Mat.AZALEA : Mat.AZALEA_FLOWERING);
+                    } else sr2Bush(pl, x, g, z, Math.min(r, 3), leaves);
+                }
+                default -> {
+                    Mat m = switch (kind) {
+                        case "flower" -> switch (col) {
+                            case "blue" -> Mat.BLUE_FLOWER;
+                            case "pink", "purple" -> Mat.PURPLE_FLOWER;
+                            case "gold", "orange" -> Mat.FLOWER_YELLOW;
+                            default -> Mat.FLOWER_WHITE;
+                        };
+                        case "crop" -> Mat.FERN;   // stand-in: SR2's carrot, lettuce and heartbeet beds (待畫)
+                        default -> Mat.SHORT_GRASS;
+                    };
+                    if (zn == LabyrinthZone.LAVA) m = Mat.EMBER_SHRUB;
+                    if (sr2Clear(x, g + 1, z, x, g + 1, z)) plantAt(x, g + 1, z, m);
+                }
+            }
+        }
+    }
+
+    /** A tree on the model's ground g: a trunk, and a cone (tall and narrow, SR2's field pines) or a lumpy round crown. */
+    private void sr2Tree(SR2Placed pl, int x, int g, int z, int h, int r, Mat leaves) {
+        h = Math.max(5, Math.min(h, 40));
+        r = Math.max(2, Math.min(r, 8));
+        boolean cone = h >= 2.5 * r;
+        int top = g + h, rr = r + 1;
+        if (!sr2Clear(x - rr, g + 1, z - rr, x + rr, top + 1, z + rr)) return;
+        for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) if (pl.has(x + a, g + 3, z + c)) return;   // no room
+        final int H = h, R = r, G = g;
+        final int trunk = cone ? h - 3 : (int) Math.round(h * 0.55);
+        final double hc = cone ? 0 : h * 0.62, rv = Math.max(2, h * 0.42);
+        add(x - rr, g + 1, z - rr, x + rr, top + 1, z + rr, (a, y, c) -> {
+            if (pl.has(a, y, c)) return null;
+            int dx = a - x, dz = c - z, dh = y - G;
+            if (dx == 0 && dz == 0 && dh <= trunk) return Mat.LOG;
+            double d = Math.sqrt(dx * dx + dz * dz) + 0.4 * (hash(a >> 1, y >> 1, c >> 1) - 0.5);   // lumps of 2, never a lone leaf
+            if (cone) {
+                if (dh < 3) return null;
+                double tt = (dh - 3) / (double) (H - 2);
+                double rad = (R + 0.4) * Math.pow(Math.max(0, 1 - tt), 0.85) * Math.min(1, (dh - 2) / 2.0);
+                return d <= rad ? leaves : null;
+            }
+            double v = (dh - hc) / rv, q = d / (R + 0.5);
+            return q * q + v * v <= 1 + 0.25 * (hash(a >> 1, y >> 1, c >> 1) - 0.5) ? leaves : null;
+        });
+    }
+
+    /** A little leaf mound (radius r) on the model's ground g. */
+    private void sr2Bush(SR2Placed pl, int x, int g, int z, int r, Mat leaves) {
+        if (!sr2Clear(x - r, g + 1, z - r, x + r, g + r, z + r)) return;
+        final int G = g, R = r;
+        add(x - r, g + 1, z - r, x + r, g + r, z + r, (a, y, c) -> {
+            if (pl.has(a, y, c)) return null;
+            double dx = a - x, dz = c - z, dy = y - G - 0.5;
+            if (!pl.has(a, G, c) && !pl.has(a, y - 1, c) && y > G + 1) return null;   // sits on the ground, never hangs
+            return dx * dx + dz * dz + 2.2 * dy * dy <= R * R + 0.6 * hash(a, y, c) ? leaves : null;
+        });
+    }
+
+    /** A vine of up to {@code len} hanging from (x, top, z) down the face of the model's wall beside it. */
+    private void sr2Vine(SR2Placed pl, int x, int top, int z, int len) {
+        for (int y0 = top; y0 >= top - 2; y0--) {
+            if (pl.has(x, y0, z)) continue;
+            for (Dir d : Dir.values()) {
+                if (!pl.has(x + d.dx, y0, z + d.dz)) continue;
+                int n = 0;
+                for (int y = y0; y > y0 - len && n < 24; y--, n++) {
+                    if (pl.has(x, y, z) || !pl.has(x + d.dx, y, z + d.dz) || !sr2Clear(x, y, z, x, y, z)) break;
+                    if (!plantAt(x, y, z, vine(d))) break;
+                }
+                return;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ Dreamland ground (SR2's floors)
 
     /**
@@ -6164,6 +6748,11 @@ public final class LabyrinthLayout {
     static final String DREAM_GROUND = "/data/mcslime/labyrinth/dream_ground.bin";
     static final String[] DREAM_AREAS = {"dream_central", "dream_north", "dream_west", "dream_secret"};
     private final Map<Long, int[]> dreamGround = new HashMap<>();
+    private SR2AreaModel sr2Sky;
+    /** Boxes SR2's voxels give way in, for what is not a module (the statues' balconies): x0 y0 z0 x1 y1 z1. */
+    private final List<int[]> sr2ClearBoxes = new ArrayList<>();
+    /** What sr2Walkways forced (sample() does not see a force() until the layout is done), for the Hub's anchors. */
+    private final Map<Long, Mat> sr2WalkForced = new HashMap<>();
     private final Map<String, List<int[]>> dreamPoints = new java.util.LinkedHashMap<>();
     private final Set<Long> dreamBlooms = new HashSet<>();
 
@@ -7014,7 +7603,7 @@ public final class LabyrinthLayout {
                 true, Warp.EXIT_ENTRY_WATER);
         // the Twin gordo's portal to the Rainbow Fields, in the middle of the Impossible Sky's plaza; its door opens
         // east-west, along bridges 3 and 5
-        exitGate("exit_twin_rainbow", "sky_plaza", 0, 80, 20, false, Warp.EXIT_RAINBOW);
+        exitGate("exit_twin_rainbow", "sky_plaza", 0, 81, 20, false, Warp.EXIT_RAINBOW);
         // (the Sloomber gordo's portal home is no gate here: SR2 has it rise in Dream Land north once the Gordo bursts,
         // see gordoDais; Dream Land is left on foot over bridge 5 to the Sky plaza's Twin gate)
     }
@@ -7838,6 +8427,7 @@ public final class LabyrinthLayout {
             }
             for (int[] fr : fragments) if (Math.hypot(fr[0] - x, fr[2] - z) < fr[3] + size + 10) clear = false;
             if (!clear) continue;
+            if (zn == LabyrinthZone.SKY) { placed++; continue; }   // 2026-12-21: the Sky's drift is SR2's own now (Dream's stays as it was)
             fragment(x, y, z, size, hash(k, 6, 77) < 0.45);
             placed++;
         }
@@ -7924,6 +8514,12 @@ public final class LabyrinthLayout {
      * Lava Depths' Fire slimes come out. Each is the floor under a walkable spot with room round it (found in the
      * finished layout); {@link #resolveAnchors} still checks it.
      */
+    /** A block as it ends up after sr2Walkways (its forces), else as sampled. */
+    private Mat hubAt(int x, int y, int z) {
+        Mat m = sr2WalkForced.get(((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y);
+        return m != null ? (m == Mat.AIR ? null : m) : sample(x, y, z);
+    }
+
     private void gapAnchors() {
         // Lava Depths: the corridor to the Sky along its lava channel, the corridor from the arrival cave, the arrival
         // cave's lava banks, the hub's river bank
@@ -7945,6 +8541,36 @@ public final class LabyrinthLayout {
         anchor("strand_court", -200, 79, 432, 2);
         anchor("strand_court", -192, 79, 472, 2);
         anchor("strand_court", -202, 99, 418, 2);
+        // the Sky's bridge decks (2026-12-21: the retired skyLayers() discs held the anchors beside them; SR2's Hub
+        // round them is scenery off the walkable network), one every 36 blocks off a stair
+        for (SkyRun r : skyRuns)
+            for (int u = 24; u < r.len() - 8; u += 36) {
+                if (runStair(u, r.len(), r.f0(), r.f1())) continue;
+                int x = r.f().x(u, 0), z = r.f().z(u, 0);
+                if (LabyrinthZone.at(x, z) == LabyrinthZone.SKY) anchor("sky_bridge_deck", x, runFloor(u, r.len(), r.f0(), r.f1()), z, 2);
+            }
+        // SR2's Hub (2026-12-21, its old modules retired): an anchor at each end of the converter's walkways, none
+        // within 14 of another, on the walked floor
+        List<int[]> hub = new ArrayList<>();
+        if (sr2Sky != null) {
+            Map<String, int[]> pts = sr2Sky.points();
+            // only the ends the converter walked both ways from the plaza (hubok_*)
+            for (int i = 0; pts.containsKey("hubok_" + i); i++) {
+                    int[] q = pts.get("hubok_" + i);
+                    if (q == null || hub.stream().anyMatch(h -> Math.abs(h[0] - q[0]) < 14 && Math.abs(h[2] - q[2]) < 14 && Math.abs(h[1] - q[1]) < 8)) continue;
+                    int room = 0;
+                    for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                        Mat f = hubAt(q[0] + dx, q[1] - 1, q[2] + dz), a1 = hubAt(q[0] + dx, q[1], q[2] + dz), a2 = hubAt(q[0] + dx, q[1] + 1, q[2] + dz);
+                        if (f != null && f.supports() && (a1 == null || a1 == Mat.AIR) && (a2 == null || a2 == Mat.AIR)) room++;
+                    }
+                    if (room < 21) continue;   // not on a ledge
+                    Mat f0 = hubAt(q[0], q[1] - 1, q[2]);
+                    if (f0 == null || !f0.supports() || hubAt(q[0], q[1], q[2]) != null || hubAt(q[0], q[1] + 1, q[2]) != null) continue;
+                    if (modules.stream().anyMatch(md -> q[0] >= md.x0() - 2 && q[0] <= md.x1() + 2 && q[2] >= md.z0() - 2 && q[2] <= md.z1() + 2 && q[1] >= md.y0() && q[1] <= md.y1() + 4)) continue;   // a module's own
+                    hub.add(q);
+                    anchor("sky_hub", q[0], q[1] - 1, q[2], 3);
+                }
+        }
     }
 
     private void resolveAnchors() {

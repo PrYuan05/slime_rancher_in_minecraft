@@ -1,0 +1,424 @@
+{
+ "variants": {
+  "facing=north,part=0": {
+   "model": "mcslime:block/labyrinth_floor_button/part_0"
+  },
+  "facing=east,part=0": {
+   "model": "mcslime:block/labyrinth_floor_button/part_0",
+   "y": 90
+  },
+  "facing=south,part=0": {
+   "model": "mcslime:block/labyrinth_floor_button/part_0",
+   "y": 180
+  },
+  "facing=west,part=0": {
+   "model": "mcslime:block/labyrinth_floor_button/part_0",
+   "y": 270
+  },
+  "facing=north,part=1": {
+   "model": "mcslime:block/labyrinth_floor_button/part_1"
+  },
+  "facing=east,part=1": {
+   "model": "mcslime:block/labyrinth_floor_button/part_1",
+   "y": 90
+  },
+  "facing=south,part=1": {
+   "model": "mcslime:block/labyrinth_floor_button/part_1",
+   "y": 180
+  },
+  "facing=west,part=1": {
+   "model": "mcslime:block/labyrinth_floor_button/part_1",
+   "y": 270
+  },
+  "facing=north,part=2": {
+   "model": "mcslime:block/labyrinth_floor_button/part_2"
+  },
+  "facing=east,part=2": {
+   "model": "mcslime:block/labyrinth_floor_button/part_2",
+   "y": 90
+  },
+  "facing=south,part=2": {
+   "model": "mcslime:block/labyrinth_floor_button/part_2",
+   "y": 180
+  },
+  "facing=west,part=2": {
+   "model": "mcslime:block/labyrinth_floor_button/part_2",
+   "y": 270
+  },
+  "facing=north,part=3": {
+   "model": "mcslime:block/labyrinth_floor_button/part_3"
+  },
+  "facing=east,part=3": {
+   "model": "mcslime:block/labyrinth_floor_button/part_3",
+   "y": 90
+  },
+  "facing=south,part=3": {
+   "model": "mcslime:block/labyrinth_floor_button/part_3",
+   "y": 180
+  },
+  "facing=west,part=3": {
+   "model": "mcslime:block/labyrinth_floor_button/part_3",
+   "y": 270
+  },
+  "facing=north,part=4": {
+   "model": "mcslime:block/labyrinth_floor_button/part_4"
+  },
+  "facing=east,part=4": {
+   "model": "mcslime:block/labyrinth_floor_button/part_4",
+   "y": 90
+  },
+  "facing=south,part=4": {
+   "model": "mcslime:block/labyrinth_floor_button/part_4",
+   "y": 180
+  },
+  "facing=west,part=4": {
+   "model": "mcslime:block/labyrinth_floor_button/part_4",
+   "y": 270
+  },
+  "facing=north,part=5": {
+   "model": "mcslime:block/labyrinth_floor_button/part_5"
+  },
+  "facing=east,part=5": {
+   "model": "mcslime:block/labyrinth_floor_button/part_5",
+   "y": 90
+  },
+  "facing=south,part=5": {
+   "model": "mcslime:block/labyrinth_floor_button/part_5",
+   "y": 180
+  },
+  "facing=west,part=5": {
+   "model": "mcslime:block/labyrinth_floor_button/part_5",
+   "y": 270
+  },
+  "facing=north,part=6": {
+   "model": "mcslime:block/labyrinth_floor_button/part_6"
+  },
+  "facing=east,part=6": {
+   "model": "mcslime:block/labyrinth_floor_button/part_6",
+   "y": 90
+  },
+  "facing=south,part=6": {
+   "model": "mcslime:block/labyrinth_floor_button/part_6",
+   "y": 180
+  },
+  "facing=west,part=6": {
+   "model": "mcslime:block/labyrinth_floor_button/part_6",
+   "y": 270
+  },
+  "facing=north,part=7": {
+   "model": "mcslime:block/labyrinth_floor_button/part_7"
+  },
+  "facing=east,part=7": {
+   "model": "mcslime:block/labyrinth_floor_button/part_7",
+   "y": 90
+  },
+  "facing=south,part=7": {
+   "model": "mcslime:block/labyrinth_floor_button/part_7",
+   "y": 180
+  },
+  "facing=west,part=7": {
+   "model": "mcslime:block/labyrinth_floor_button/part_7",
+   "y": 270
+  },
+  "facing=north,part=8": {
+   "model": "mcslime:block/labyrinth_floor_button/part_8"
+  },
+  "facing=east,part=8": {
+   "model": "mcslime:block/labyrinth_floor_button/part_8",
+   "y": 90
+  },
+  "facing=south,part=8": {
+   "model": "mcslime:block/labyrinth_floor_button/part_8",
+   "y": 180
+  },
+  "facing=west,part=8": {
+   "model": "mcslime:block/labyrinth_floor_button/part_8",
+   "y": 270
+  },
+  "facing=north,part=9": {
+   "model": "mcslime:block/labyrinth_floor_button/part_9"
+  },
+  "facing=east,part=9": {
+   "model": "mcslime:block/labyrinth_floor_button/part_9",
+   "y": 90
+  },
+  "facing=south,part=9": {
+   "model": "mcslime:block/labyrinth_floor_button/part_9",
+   "y": 180
+  },
+  "facing=west,part=9": {
+   "model": "mcslime:block/labyrinth_floor_button/part_9",
+   "y": 270
+  },
+  "facing=north,part=10": {
+   "model": "mcslime:block/labyrinth_floor_button/part_10"
+  },
+  "facing=east,part=10": {
+   "model": "mcslime:block/labyrinth_floor_button/part_10",
+   "y": 90
+  },
+  "facing=south,part=10": {
+   "model": "mcslime:block/labyrinth_floor_button/part_10",
+   "y": 180
+  },
+  "facing=west,part=10": {
+   "model": "mcslime:block/labyrinth_floor_button/part_10",
+   "y": 270
+  },
+  "facing=north,part=11": {
+   "model": "mcslime:block/labyrinth_floor_button/part_11"
+  },
+  "facing=east,part=11": {
+   "model": "mcslime:block/labyrinth_floor_button/part_11",
+   "y": 90
+  },
+  "facing=south,part=11": {
+   "model": "mcslime:block/labyrinth_floor_button/part_11",
+   "y": 180
+  },
+  "facing=west,part=11": {
+   "model": "mcslime:block/labyrinth_floor_button/part_11",
+   "y": 270
+  },
+  "facing=north,part=12": {
+   "model": "mcslime:block/labyrinth_floor_button/part_12"
+  },
+  "facing=east,part=12": {
+   "model": "mcslime:block/labyrinth_floor_button/part_12",
+   "y": 90
+  },
+  "facing=south,part=12": {
+   "model": "mcslime:block/labyrinth_floor_button/part_12",
+   "y": 180
+  },
+  "facing=west,part=12": {
+   "model": "mcslime:block/labyrinth_floor_button/part_12",
+   "y": 270
+  },
+  "facing=north,part=13": {
+   "model": "mcslime:block/labyrinth_floor_button/part_13"
+  },
+  "facing=east,part=13": {
+   "model": "mcslime:block/labyrinth_floor_button/part_13",
+   "y": 90
+  },
+  "facing=south,part=13": {
+   "model": "mcslime:block/labyrinth_floor_button/part_13",
+   "y": 180
+  },
+  "facing=west,part=13": {
+   "model": "mcslime:block/labyrinth_floor_button/part_13",
+   "y": 270
+  },
+  "facing=north,part=14": {
+   "model": "mcslime:block/labyrinth_floor_button/part_14"
+  },
+  "facing=east,part=14": {
+   "model": "mcslime:block/labyrinth_floor_button/part_14",
+   "y": 90
+  },
+  "facing=south,part=14": {
+   "model": "mcslime:block/labyrinth_floor_button/part_14",
+   "y": 180
+  },
+  "facing=west,part=14": {
+   "model": "mcslime:block/labyrinth_floor_button/part_14",
+   "y": 270
+  },
+  "facing=north,part=15": {
+   "model": "mcslime:block/labyrinth_floor_button/part_15"
+  },
+  "facing=east,part=15": {
+   "model": "mcslime:block/labyrinth_floor_button/part_15",
+   "y": 90
+  },
+  "facing=south,part=15": {
+   "model": "mcslime:block/labyrinth_floor_button/part_15",
+   "y": 180
+  },
+  "facing=west,part=15": {
+   "model": "mcslime:block/labyrinth_floor_button/part_15",
+   "y": 270
+  },
+  "facing=north,part=16,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_up"
+  },
+  "facing=east,part=16,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_up",
+   "y": 90
+  },
+  "facing=south,part=16,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_up",
+   "y": 180
+  },
+  "facing=west,part=16,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_up",
+   "y": 270
+  },
+  "facing=north,part=16,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_half"
+  },
+  "facing=east,part=16,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_half",
+   "y": 90
+  },
+  "facing=south,part=16,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_half",
+   "y": 180
+  },
+  "facing=west,part=16,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_half",
+   "y": 270
+  },
+  "facing=north,part=16,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_down"
+  },
+  "facing=east,part=16,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_down",
+   "y": 90
+  },
+  "facing=south,part=16,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_down",
+   "y": 180
+  },
+  "facing=west,part=16,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_16_down",
+   "y": 270
+  },
+  "facing=north,part=17,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_up"
+  },
+  "facing=east,part=17,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_up",
+   "y": 90
+  },
+  "facing=south,part=17,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_up",
+   "y": 180
+  },
+  "facing=west,part=17,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_up",
+   "y": 270
+  },
+  "facing=north,part=17,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_half"
+  },
+  "facing=east,part=17,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_half",
+   "y": 90
+  },
+  "facing=south,part=17,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_half",
+   "y": 180
+  },
+  "facing=west,part=17,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_half",
+   "y": 270
+  },
+  "facing=north,part=17,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_down"
+  },
+  "facing=east,part=17,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_down",
+   "y": 90
+  },
+  "facing=south,part=17,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_down",
+   "y": 180
+  },
+  "facing=west,part=17,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_17_down",
+   "y": 270
+  },
+  "facing=north,part=18,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_up"
+  },
+  "facing=east,part=18,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_up",
+   "y": 90
+  },
+  "facing=south,part=18,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_up",
+   "y": 180
+  },
+  "facing=west,part=18,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_up",
+   "y": 270
+  },
+  "facing=north,part=18,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_half"
+  },
+  "facing=east,part=18,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_half",
+   "y": 90
+  },
+  "facing=south,part=18,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_half",
+   "y": 180
+  },
+  "facing=west,part=18,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_half",
+   "y": 270
+  },
+  "facing=north,part=18,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_down"
+  },
+  "facing=east,part=18,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_down",
+   "y": 90
+  },
+  "facing=south,part=18,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_down",
+   "y": 180
+  },
+  "facing=west,part=18,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_18_down",
+   "y": 270
+  },
+  "facing=north,part=19,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_up"
+  },
+  "facing=east,part=19,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_up",
+   "y": 90
+  },
+  "facing=south,part=19,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_up",
+   "y": 180
+  },
+  "facing=west,part=19,press=up": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_up",
+   "y": 270
+  },
+  "facing=north,part=19,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_half"
+  },
+  "facing=east,part=19,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_half",
+   "y": 90
+  },
+  "facing=south,part=19,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_half",
+   "y": 180
+  },
+  "facing=west,part=19,press=half": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_half",
+   "y": 270
+  },
+  "facing=north,part=19,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_down"
+  },
+  "facing=east,part=19,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_down",
+   "y": 90
+  },
+  "facing=south,part=19,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_down",
+   "y": 180
+  },
+  "facing=west,part=19,press=down": {
+   "model": "mcslime:block/labyrinth_floor_button/part_19_down",
+   "y": 270
+  }
+ }
+}

@@ -8635,6 +8635,9 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("valves", arg -> valveShots());   // 光影 session: the turning handwheel valves (twice each, to see them turn)
         SHOT_SETS.put("water_gates", arg -> waterGateShots());   // 光影 session: the water gates, shut and open, and the round one turning
         SHOT_SETS.put("bronze_ring_doors", arg -> bronzeRingDoorShots());   // the Sky's 4 vault doors and the plaza tower's 2 in the temple's bronze rings
+        SHOT_SETS.put("sr2_sky", arg -> sr2SkyShots());   // labyrinth rebuild 2026-12-21: SR2's whole Hub voxelized into the Impossible Sky
+        SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
+        SHOT_SETS.put("plort_statues", arg -> plortStatueShots());   // every plort statue of the map, by the gate it opens
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
         SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
     }
@@ -8778,6 +8781,148 @@ public final class StageCaptureHelper {
                 lookAt(-460.5, 210, 120.5, -288.5, 110, -72.5)};  // high over the zone from the south-west
         l1Names = new String[]{"ds_arrival", "ds_central_nw", "ds_north_w", "ds_mills", "ds_west",
                 "ds_overview", "ds_top", "ds_overview_sw"};
+    }
+
+    private static void sr2SkyShots() {   // LabyrinthLayout.sr2Area(SKY, "sky"): SR2 (1378, 73, -1059) on the plaza (0, 81, 20)
+        l1Shots = new double[][]{
+                lookAt(42.5, 128.5, -23.5, 0.5, 88, 20.5),    // beside SR2's switch room door (36, 123, -36), the nearest clear view down to the centre (sr2_capture hub_center_from_switchroom)
+                lookAt(110.5, 150, 130.5, 0.5, 85, 0.5),      // high over the Hub from the south-east
+                lookAt(-100.5, 150, -95.5, 10.5, 85, 20.5),   // high over the Hub from the north-west
+                lookAt(0.5, 84, 45.5, 0.5, 92, -20.5),        // standing on the plaza, looking north
+                lookAt(60.5, 84, 20.5, 125.5, 88, 20.5),      // along bridge 3 to the Lava Depths
+                lookAt(-60.5, 100, 25.5, -125.5, 95, 5.5),    // west towards Dream Land
+                lookAt(10.5, 240, 22.5, 10.5, 80, 20.5)};     // straight down over the Hub
+        l1Names = new String[]{"sr2s_switchroom", "sr2s_over_se", "sr2s_over_nw", "sr2s_plaza_n", "sr2s_bridge3",
+                "sr2s_west", "sr2s_top"};
+    }
+
+    /** Every plort statue in the labyrinth's map: one shot a door's group, one each for the decorations (sky buildings 2026-12-22). */
+    private static void plortStatueShots() {
+        var groups = new java.util.LinkedHashMap<String, java.util.List<com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech>>();
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs())
+            if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE)
+                groups.computeIfAbsent(m.id().isEmpty() ? "deco_" + m.data().split("\\|")[0] : m.id().substring(m.id().indexOf(':') + 1), k -> new java.util.ArrayList<>()).add(m);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (var e : groups.entrySet()) {
+            var l = e.getValue();
+            double x = l.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, y = l.stream().mapToInt(m -> m.y()).min().orElse(0), z = l.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
+            int fx = l.get(0).facing().dx, fz = l.get(0).facing().dz;
+            double out = l.size() > 1 ? 9 : 7;
+            shots.add(lookAt(x + fx * out - fz * 2, y + 2.5, z + fz * out + fx * 2, x, y + 0.8, z));
+            names.add("statues_" + e.getKey());
+            // one that leans (data's seventh field): near, from its side
+            for (var m : l) {
+                String[] d = m.data().split("\\|", -1);
+                if (d.length < 7 || d[6].isEmpty()) continue;
+                double sc = d[3].isEmpty() ? 1 : Float.parseFloat(d[3]), k = Math.max(1, sc * 0.6);
+                shots.add(lookAt(m.x() + 0.5 + (fx * 1.6 - fz * 2.6) * k, m.y() + 1.0, m.z() + 0.5 + (fz * 1.6 + fx * 2.6) * k, m.x() + 0.5, m.y() + 0.4 * sc, m.z() + 0.5));
+                names.add("statues_" + e.getKey() + "_lean_" + d[1]);
+                if (sc == 1) continue;
+                // a big one: its other side, and as somebody on the floor before it sees it
+                shots.add(lookAt(m.x() + 0.5 + (fx * 1.6 + fz * 2.6) * k, m.y() + 1.0, m.z() + 0.5 + (fz * 1.6 - fx * 2.6) * k, m.x() + 0.5, m.y() + 0.4 * sc, m.z() + 0.5));
+                names.add("statues_" + e.getKey() + "_lean2_" + d[1]);
+                shots.add(lookAt(m.x() + 0.5 + fx * 9, m.y() - 2.4, m.z() + 0.5 + fz * 9, m.x() + 0.5, m.y() + 0.35 * sc, m.z() + 0.5));
+                names.add("statues_" + e.getKey() + "_floor_" + d[1]);
+            }
+            if (l.size() > 1 || !l.get(0).data().endsWith("|lava")) continue;
+            // a statue that pours: straight on, along its stair from the side, and down on the plinth behind the mouth
+            shots.add(lookAt(x + fx * 7, y + 1.2, z + fz * 7, x, y + 1.0, z));
+            names.add("statues_" + e.getKey() + "_front");
+            shots.add(lookAt(x + fx * 4 - fz * 6, y + 1.5, z + fz * 4 + fx * 6, x + fx * 2, y - 1, z + fz * 2));
+            names.add("statues_" + e.getKey() + "_side");
+            shots.add(lookAt(x + fx * 3 + fz * 5, y + 5, z + fz * 3 - fx * 5, x + fx, y - 1, z + fz));
+            names.add("statues_" + e.getKey() + "_over");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
+     * One SR2 building on its own (user 12-21: 「先一棟一棟蓋好，再放進地圖」): the structure
+     * mcslime:sr2_bld/&lt;name&gt; (scripts/sr2/sr2_building.py --nbt) placed far out in the labyrinth's empty sky, then
+     * front (from the south), side (from the east), straight down and a three-quarter view. arg: "name sx sy sz".
+     */
+    private static void sr2BuildingShots(String arg) {
+        String[] a = arg.trim().split("\\s+");
+        String name = a[0];
+        int sx = Integer.parseInt(a[1]), sy = Integer.parseInt(a[2]), sz = Integer.parseInt(a[3]);
+        // a 5th number is the floor's height (a 1:1 building 170 high goes in low, under the dimension's 255 roof)
+        int ox = 3000, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000;
+        double cx = ox + sx / 2.0, cy = oy + sy / 2.0, cz = oz + sz / 2.0;
+        // each view from where the building fills about 4/5 of the frame (16:9, the capture's field of view)
+        double fit = 0.68, wide = 16 / 9.0;
+        double dFront = fit * Math.max(sy, sx / wide), dSide = fit * Math.max(sy, sz / wide), dTop = fit * Math.max(sz, sx / wide);
+        double d = fit * Math.max(sy, Math.max(sx, sz));
+        // a big building (a 1:1 one, a million blocks) is still meshing when the first shot is taken: a first,
+        // throwaway shot from the three-quarter view gives the chunks time
+        l1Shots = new double[][]{
+                lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz), // warm-up (not used)
+                lookAt(cx, cy, oz + sz + dFront, cx, cy, cz),                  // front, from the south
+                lookAt(ox + sx + dSide, cy, cz, cx, cy, cz),                   // side, from the east
+                lookAt(cx, oy + sy + dTop, cz + 0.5, cx, cy, cz),              // straight down
+                lookAt(cx + d * 0.75, cy + d * 0.5, cz + d * 0.75, cx, cy, cz)}; // three-quarter, from the south-east, above
+        // each six more numbers: a shot inside (camera x y z, looking at x y z, in the structure's own blocks)
+        int inside = Math.max(0, (a.length - 5) / 6), base = l1Shots.length;
+        l1Shots = java.util.Arrays.copyOf(l1Shots, base + inside);
+        for (int k = 0; k < inside; k++) {
+            double[] v = new double[6];
+            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 1 ? oy : 3000) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;   // ox = oz = 3000
+            l1Shots[base + k] = lookAt(v[0], v[1], v[2], v[3], v[4], v[5]);
+        }
+        l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
+        l1Names = java.util.Arrays.copyOf(l1Names, base + inside);
+        for (int k = 0; k < inside; k++) l1Names[base + k] = "bld_" + name + "_inside" + (k == 0 ? "" : k + 1);
+        ZONE_PREP.put(l1Names[0], lv -> {
+            var tpl = lv.getServer().getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElse(null);
+            if (tpl == null) { McSlimeMod.LOGGER.warn("[SR2BLD] no structure mcslime:sr2_bld/{}", name); return; }
+            net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(ox, oy, oz);
+            // the chunks loaded and generated (kept loaded for the shots) before anything goes in
+            for (int kx = ox >> 4; kx <= (ox + sx) >> 4; kx++) for (int kz = oz >> 4; kz <= (oz + sz) >> 4; kz++) {
+                lv.setChunkForced(kx, kz, true);
+                lv.getChunk(kx, kz);
+            }
+            boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lv.getRandom(), 2);
+            boolean one = lv.setBlock(at.offset(-2, 0, -2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
+            McSlimeMod.LOGGER.info("[SR2BLD] placed {} size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
+                    name, tpl.getSize(), ok, tag.getListOrEmpty("blocks").size(), tag.getListOrEmpty("palette").size(), one,
+                    lv.getBlockState(at.offset(-2, 0, -2)), sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz));
+        });
+        ZONE_PREP.put(l1Names[2], lv -> McSlimeMod.LOGGER.info("[SR2BLD] before the side shot {} blocks there, height {}..{}",
+                sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz), lv.getMinY(), lv.getMaxY()));
+        // the basins: every water block is made to flow once, and the water is counted again at the last shot
+        ZONE_PREP.put(l1Names[3], lv -> sr2BuildingWater(lv, name, "at first", ox, oy, oz, sx, sy, sz));
+        if (inside > 0) ZONE_PREP.put(l1Names[l1Names.length - 1], lv -> sr2BuildingWater(lv, name, "at the last shot", ox, oy, oz, sx, sy, sz));
+    }
+
+    /** Logs the still and the running water in and 8 round the building ([SR2BLD] water ...), and has it all flow. */
+    private static void sr2BuildingWater(ServerLevel lv, String name, String when, int ox, int oy, int oz, int sx, int sy, int sz) {
+        int still = 0, running = 0;
+        java.util.List<String> where = new java.util.ArrayList<>();
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = -8; x < sx + 8; x++) for (int z = -8; z < sz + 8; z++) {
+            if (!lv.hasChunk((ox + x) >> 4, (oz + z) >> 4)) continue;
+            for (int y = -20; y < sy; y++) {
+                var f = lv.getFluidState(p.set(ox + x, oy + y, oz + z));
+                if (f.isEmpty()) continue;
+                if (f.isSource()) still++;
+                else {
+                    running++;
+                    if (where.size() < 6) where.add(x + " " + y + " " + z);
+                }
+                lv.scheduleTick(p.immutable(), f.getType(), 1);
+            }
+        }
+        McSlimeMod.LOGGER.info("[SR2BLD] water {} {}: {} still, {} running {}", name, when, still, running, where);
+    }
+
+    private static int sr2BuildingCount(ServerLevel lv, int ox, int oy, int oz, int sx, int sy, int sz) {
+        int n = 0;
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = 0; x < sx; x++) for (int y = 0; y < sy; y++) for (int z = 0; z < sz; z++)
+            if (!lv.getBlockState(p.set(ox + x, oy + y, oz + z)).isAir()) n++;
+        return n;
     }
 
     private static void sloomberDaisShots() {
@@ -9947,6 +10092,181 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    private static double flightTop, flightLow;
+    private static boolean flightUp, flightDown;
+
+    /**
+     * After the last shot, a survival player on each geyser vent (MCSLIME_BLD_FLIGHTS="name x y z tx tz;...", world
+     * blocks: the vent and where to steer; tx = x and tz = z goes straight up): the highest feet y, where they come
+     * down and the health lost go to the log as [FLIGHT]. False once all are done (or none asked for).
+     */
+    private static boolean tickBldFlights(Minecraft mc, IntegratedServer server, int k) {
+        String env = System.getenv("MCSLIME_BLD_FLIGHTS");
+        if (env == null || env.isBlank() || mc.player == null) return false;
+        String[] all = env.split(";");
+        final int step = 260;
+        int n = k / step, local = k % step;
+        if (n >= all.length) return false;
+        String[] a = all[n].trim().split("\\s+");
+        double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
+        double tx = Integer.parseInt(a[4]) + 0.5, tz = Integer.parseInt(a[5]) + 0.5;
+        var p = mc.player;
+        double left = Math.hypot(tx - p.getX(), tz - p.getZ());
+        if (local == 0) {
+            flightTop = -999; flightLow = 999; flightUp = false; flightDown = false;
+            float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setHealth(sp.getMaxHealth());
+                sp.setDeltaMovement(0, 0, 0);
+                sp.teleportTo(lv, x, y + 1.2, z, java.util.Set.of(), yaw, 0.0F, false);
+                sp.fallDistance = 0;
+                McSlimeMod.LOGGER.info("[FLIGHT] {} on {} at {} {} {} health {}", a[0], lv.getBlockState(BlockPos.containing(x, y, z)), x, y, z, sp.getHealth());
+            });
+        }
+        if (local < 5) return true;
+        if (!flightUp && p.getDeltaMovement().y > 1 && p.getY() > y + 2) { flightUp = true; McSlimeMod.LOGGER.info("[FLIGHT] {} launched at t={} y={}", a[0], local, p.getY()); }
+        if (flightUp && !flightDown) {
+            flightTop = Math.max(flightTop, p.getY());
+            boolean go = left > 0.8 && p.getY() > y + 2;
+            mc.options.keyUp.setDown(go);
+            mc.options.keySprint.setDown(go);
+            if (local % 5 == 0) McSlimeMod.LOGGER.info("[FLIGHT] {} t={} at {} {} {} left {}", a[0], local, String.format("%.2f", p.getX()),
+                    String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()), String.format("%.1f", left));
+            if (p.onGround()) {
+                flightDown = true;
+                mc.options.keyUp.setDown(false);
+                mc.options.keySprint.setDown(false);
+                McSlimeMod.LOGGER.info("[FLIGHT] {} down at t={} {} {} {} on {}", a[0], local, p.getX(), p.getY(), p.getZ(),
+                        mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock());
+            }
+        }
+        if (flightUp) flightLow = Math.min(flightLow, p.getHealth());
+        if (local == step - 1) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+            McSlimeMod.LOGGER.info("[FLIGHT] {} result: vent y {} highest feet y {} rise {} landed {} lowest health {} of {} left {}", a[0], y,
+                    String.format("%.2f", flightTop), String.format("%.2f", flightTop - y - 1), flightDown, flightLow, p.getMaxHealth(), String.format("%.1f", left));
+        }
+        return true;
+    }
+
+    /**
+     * A portal switch or a round floor button pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
+     * switch or any cell of the button in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
+     * every quarter of the way (_t17, _t34, _t51) and the shot itself once they are down.
+     */
+    private static void tickBldPress(Minecraft mc, IntegratedServer server, String name, int local) {
+        String env = System.getenv("MCSLIME_BLD_PRESS");
+        if (env == null || local < 262) return;
+        for (String one : env.split(";")) {
+            String[] a = one.trim().split("\\s+");
+            if (!name.endsWith("_" + a[0])) continue;
+            BlockPos at = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+            if (local == 307 || local == 324 || local == 341) grab(mc, name + "_t" + (local - 290) + ".png");
+            if (local == 262 || local == 290) server.execute(() -> {
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                if (lv == null) return;
+                if (local == 290) {
+                    if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
+                    return;
+                }
+                int r = com.pryuan.mcslime.block.LabyrinthCopperGateBlock.REACH, n = 0;
+                for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -r, -r), at.offset(r, r, r))) {
+                    var st = lv.getBlockState(p);
+                    if (p.equals(at) && st.getBlock() instanceof com.pryuan.mcslime.block.PortalSwitchBlock) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthFloorButtonBlock)
+                        lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.PRESS, com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.Press.UP), 2);
+                    if (!(st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthCopperGateBlock)) continue;
+                    lv.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                    lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthCopperGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
+                    n++;
+                }
+                McSlimeMod.LOGGER.info("[SR2BLD] {}: {} cells shut again, the switch is {}", name, n, lv.getBlockState(at));
+            });
+        }
+    }
+
+    private static int walkAt, walkSince, walkEnd;
+
+    /**
+     * After the flights, a survival player on foot along a path (MCSLIME_BLD_WALKS="name x y z x y z ...;...", world
+     * blocks, one cell a step, the first one is the start): walks from cell to cell and jumps only where it is held by
+     * the step. Every fifth cell, the end and the place where nothing moved on for 3 seconds go to the log as [WALK].
+     * Every 100 ticks of the way a picture (walk_name_ticks.png), which also shows capture.sh that the game still runs.
+     * MCSLIME_BLD_HOLD=mcslime:item puts that item into the walker's hand, to see its icon and its model.
+     */
+    private static float walkHealth;
+    private static double walkTop;   // highest feet y, in the STUCK line: a geyser at the path's end throws the walker up
+    private static boolean tickBldWalks(Minecraft mc, IntegratedServer server, int k) {
+        String env = System.getenv("MCSLIME_BLD_WALKS");
+        if (env == null || env.isBlank() || mc.player == null) return false;
+        String[] all = env.split(";");
+        final int step = 1300;
+        int n = k / step, local = k % step;
+        if (n >= all.length) return false;
+        String[] a = all[n].trim().split("\\s+");
+        int cells = (a.length - 1) / 3;
+        var p = mc.player;
+        if (local == 0) {
+            walkAt = 1; walkSince = 0; walkEnd = 0; walkHealth = 0; walkTop = -999;
+            double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setHealth(sp.getMaxHealth());
+                sp.setDeltaMovement(0, 0, 0);
+                sp.teleportTo(lv, x, y, z, java.util.Set.of(), 0.0F, 0.0F, false);
+                sp.fallDistance = 0;
+                String hold = System.getenv("MCSLIME_BLD_HOLD");
+                if (hold != null && !hold.isBlank()) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "item replace entity @a hotbar.0 with " + hold.trim());
+                McSlimeMod.LOGGER.info("[WALK] {} starts at {} {} {}, {} cells", a[0], x, y, z, cells);
+            });
+        }
+        if (local < 40 || walkEnd != 0) return true;
+        if (local % 100 == 0) grab(mc, "walk_" + a[0] + "_" + local + ".png");
+        // what hurt the walker and where it was (a death reads as a blocked way otherwise: the player stands at the spawn)
+        if (p.getHealth() < walkHealth - 0.01F) {
+            var src = p.getLastDamageSource();
+            McSlimeMod.LOGGER.info("[WALK] {} HURT {} -> {} by {} before cell {}, feet {} {} {}", a[0], walkHealth, p.getHealth(), src == null ? "?" : src.getMsgId(), walkAt,
+                    String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()));
+        }
+        walkHealth = p.getHealth();
+        walkTop = Math.max(walkTop, p.getY());
+        if (walkSince == 0) walkSince = local;
+        double tx = Integer.parseInt(a[1 + walkAt * 3]) + 0.5, ty = Integer.parseInt(a[2 + walkAt * 3]), tz = Integer.parseInt(a[3 + walkAt * 3]) + 0.5;
+        double left = Math.hypot(tx - p.getX(), tz - p.getZ());
+        boolean stuck = local - walkSince > 60 || local == step - 1;
+        if (left < 0.35 && Math.abs(p.getY() - ty) < 0.6 && p.onGround()) {
+            if (walkAt % 5 == 0) McSlimeMod.LOGGER.info("[WALK] {} cell {} feet {} {} {}", a[0], walkAt, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()));
+            walkAt++;
+            walkSince = local;
+            if (walkAt >= cells) {
+                walkEnd = 1;
+                McSlimeMod.LOGGER.info("[WALK] {} result: arrived, feet {} {} {} at t={} health {}", a[0], String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()), local, p.getHealth());
+            }
+        } else if (stuck) {
+            walkEnd = 2;
+            McSlimeMod.LOGGER.info("[WALK] {} result: STUCK before cell {} ({} {} {}), feet {} {} {} on {}, highest feet y {}", a[0], walkAt, tx, ty, tz, String.format("%.2f", p.getX()), String.format("%.2f", p.getY()), String.format("%.2f", p.getZ()),
+                    mc.level.getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ())).getBlock(), String.format("%.2f", walkTop));
+        }
+        boolean go = walkEnd == 0;
+        if (go) p.setYRot((float) Math.toDegrees(Math.atan2(-(tx - p.getX()), tz - p.getZ())));
+        mc.options.keyUp.setDown(go && left > 0.15);
+        mc.options.keyJump.setDown(go && p.horizontalCollision && ty > p.getY() + 0.1);
+        return true;
+    }
+
+    private static int bldItemsFrom = -1;
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -9976,6 +10296,15 @@ public final class StageCaptureHelper {
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
+            int after = t - 20 - order.size() * M4_STEP;
+            if (l1 && tickBldFlights(mc, server, after)) return;
+            String fl = System.getenv("MCSLIME_BLD_FLIGHTS");
+            if (l1 && tickBldWalks(mc, server, after - (fl == null || fl.isBlank() ? 0 : fl.split(";").length * 260))) return;
+            if (l1 && System.getenv("MCSLIME_BLD_ITEMS") != null) {   // the sky blocks' items in a chest, Tower A's gate among them
+                if (bldItemsFrom < 0) bldItemsFrom = t;
+                SkyLampStage.items(mc, t - bldItemsFrom);
+                return;
+            }
             if (local == 0) mc.stop();
             return;
         }
@@ -10036,6 +10365,7 @@ public final class StageCaptureHelper {
             if (zl != null) ZONE_PREP.get(names[i]).accept(zl);
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        if (l1) tickBldPress(mc, server, name, local);
         // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
         if (local == 330 && name.contains("lamp_bloom")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);

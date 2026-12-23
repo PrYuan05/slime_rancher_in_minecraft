@@ -1,0 +1,33 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "mcslime:block/labyrinth_pot/tall"
+   }
+  },
+  {
+   "when": {
+    "plant": "blue"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pot/tall_plant_blue"
+   }
+  },
+  {
+   "when": {
+    "plant": "pink"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pot/tall_plant_pink"
+   }
+  },
+  {
+   "when": {
+    "plant": "dream"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pot/tall_plant_dream"
+   }
+  }
+ ]
+}

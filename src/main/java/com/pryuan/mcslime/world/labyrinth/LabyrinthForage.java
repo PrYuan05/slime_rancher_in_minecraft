@@ -158,7 +158,7 @@ public final class LabyrinthForage {
                 && !m.name().startsWith("GLASS") && !m.name().contains("STAIR") && !m.name().contains("SLAB")
                 && !m.name().startsWith("TROUGH_") && !m.name().startsWith("GLILY") && m != Mat.LEAVES && m != Mat.FLOWER_LEAVES
                 && m != Mat.COBALT_LEAVES && m != Mat.CHERRY && m != Mat.BARS_X && m != Mat.BARS_Z && m != Mat.DISPLAY
-                && m != Mat.LOG && m != Mat.AZALEA && m != Mat.AZALEA_FLOWERING && m != Mat.CYPRESS && m != Mat.BOUNCE;
+                && m != Mat.LOG && m != Mat.AZALEA && m != Mat.AZALEA_FLOWERING && m != Mat.CYPRESS && m != Mat.BOUNCE && m != Mat.UNSEEN;
     }
 
     /** Solid enough to count as a wall. */

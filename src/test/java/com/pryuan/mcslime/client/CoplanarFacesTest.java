@@ -57,6 +57,16 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // sky buildings 2026-12-22: the round stone pillars
+            "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
+            // sky buildings 2026-12-22: the labyrinth geyser
+            "block/labyrinth_geyser/", "item/labyrinth_geyser",
+            // sky buildings 2026-12-22: the sky bridges' round arches
+            "block/labyrinth_bridge_arch/",
+            // sky buildings 2026-12-23: the round pipe's bends and fittings, the clay pots and the planter
+            "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/",
+            // the barred copper gate, the same day
+            "block/labyrinth_copper_gate/",
             // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
             "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
             "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",

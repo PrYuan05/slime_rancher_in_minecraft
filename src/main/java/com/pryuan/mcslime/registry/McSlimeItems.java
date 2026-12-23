@@ -314,6 +314,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_DARK_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_dark", McSlimeBlocks.SR2_SOFT_ROCK_DARK);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember", McSlimeBlocks.SR2_SOFT_ROCK_EMBER);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember_light", McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_stairs", McSlimeBlocks.SR2_SOFT_ROCK_STAIRS);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_slab", McSlimeBlocks.SR2_SOFT_ROCK_SLAB);
     public static final DeferredItem<BlockItem> SR2_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem("sr2_sandstone", McSlimeBlocks.SR2_SANDSTONE);
     public static final DeferredItem<BlockItem> SR2_SAND_ITEM = ITEMS.registerSimpleBlockItem("sr2_sand", McSlimeBlocks.SR2_SAND);
     public static final DeferredItem<BlockItem> GORDO_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("gordo_geyser", McSlimeBlocks.GORDO_GEYSER);
@@ -703,6 +705,40 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_med", McSlimeBlocks.LABYRINTH_PIPE_MED);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_large", McSlimeBlocks.LABYRINTH_PIPE_LARGE);
 
+    public static final DeferredItem<BlockItem> LABYRINTH_PILLAR_TAPERED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pillar_tapered", McSlimeBlocks.LABYRINTH_PILLAR_TAPERED);
+    public static final DeferredItem<BlockItem> LABYRINTH_PILLAR_RINGED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pillar_ringed", McSlimeBlocks.LABYRINTH_PILLAR_RINGED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_LAUGHING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_laughing", McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SMILING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_smiling", McSlimeBlocks.RUIN_SLIME_STATUE_SMILING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SLEEPING_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_sleeping", McSlimeBlocks.RUIN_SLIME_STATUE_SLEEPING);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_STARTLED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_startled", McSlimeBlocks.RUIN_SLIME_STATUE_STARTLED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_SHATTERED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_shattered", McSlimeBlocks.RUIN_SLIME_STATUE_SHATTERED);
+    public static final DeferredItem<BlockItem> RUIN_SLIME_STATUE_CRACKED_ITEM = ITEMS.registerSimpleBlockItem("ruin_slime_statue_cracked", McSlimeBlocks.RUIN_SLIME_STATUE_CRACKED);
+
+    public static final DeferredItem<BlockItem> LABYRINTH_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_geyser", McSlimeBlocks.LABYRINTH_GEYSER);
+
+    // sky buildings 2026-12-23: the round pipe's bends and fittings (their own item: a piece goes down whole), pots and planter
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ELBOW_ITEM = pipeKit("labyrinth_pipe_med_elbow", McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_S_LONG_ITEM = pipeKit("labyrinth_pipe_med_s_long", McSlimeBlocks.LABYRINTH_PIPE_MED_S_LONG);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_S_SHORT_ITEM = pipeKit("labyrinth_pipe_med_s_short", McSlimeBlocks.LABYRINTH_PIPE_MED_S_SHORT);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ELBOW45_ITEM = pipeKit("labyrinth_pipe_med_elbow45", McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_SLANT_ITEM = pipeKit("labyrinth_pipe_med_slant", McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_END_CAP_ITEM = pipeKit("labyrinth_pipe_med_end_cap", McSlimeBlocks.LABYRINTH_PIPE_MED_END_CAP);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_GRATE_ITEM = pipeKit("labyrinth_pipe_med_round_grate", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_WALL_SEAT_ITEM = pipeKit("labyrinth_pipe_med_wall_seat", McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_SUPPORT_ITEM = pipeKit("labyrinth_pipe_med_round_support", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT);
+
+    private static DeferredItem<BlockItem> pipeKit(String name, java.util.function.Supplier<? extends net.minecraft.world.level.block.Block> block) {
+        return ITEMS.registerItem(name, p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Item(block.get(), p), p -> p.useBlockDescriptionPrefix());
+    }
+
+    public static final DeferredItem<BlockItem> LABYRINTH_POT_LOW_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pot_low", McSlimeBlocks.LABYRINTH_POT_LOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_POT_ROUND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pot_round", McSlimeBlocks.LABYRINTH_POT_ROUND);
+    public static final DeferredItem<BlockItem> LABYRINTH_POT_TALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pot_tall", McSlimeBlocks.LABYRINTH_POT_TALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_PLANTER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_planter", McSlimeBlocks.LABYRINTH_PLANTER);
+    public static final DeferredItem<BlockItem> LABYRINTH_GEYSER_SMALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_geyser_small", McSlimeBlocks.LABYRINTH_GEYSER_SMALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_COPPER_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_gate", McSlimeBlocks.LABYRINTH_COPPER_GATE);
+
     public static final DeferredItem<BlockItem> LABYRINTH_ARCH_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_arch_lamp", McSlimeBlocks.LABYRINTH_ARCH_LAMP);
     public static final DeferredItem<BlockItem> LABYRINTH_NICHE_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_niche_lamp", McSlimeBlocks.LABYRINTH_NICHE_LAMP);
     public static final DeferredItem<BlockItem> LABYRINTH_WALL_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_wall_lamp", McSlimeBlocks.LABYRINTH_WALL_LAMP);
@@ -746,6 +782,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_RING_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_ring", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_RING);
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_flower", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_FLOWER);
     public static final DeferredItem<BlockItem> LABYRINTH_COPPER_PENDANT_LOOP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_copper_pendant_loop", McSlimeBlocks.LABYRINTH_COPPER_PENDANT_LOOP);
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floor_button", McSlimeBlocks.LABYRINTH_FLOOR_BUTTON);
 
     private McSlimeItems() {}
 }
