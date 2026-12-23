@@ -160,7 +160,7 @@ final class BigBellGameTests {
     static void ofAnOldWorld(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 165, 0));
-        ProgressionSavedData data = ProgressionSavedData.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"unlocked_flags\":[\"mcslime:harmonizer:blue\"]}")).getOrThrow();
+        ProgressionSavedData data = ProgressionSavedData.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"unlocked_flags\":[\"harmonizer:blue\"]}")).getOrThrow();
         for (BellColor color : List.of(BellColor.BLUE, BellColor.RED)) {
             clear(level, c);
             lay(level, c, color, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);   // as a chunk is read: no block is told
