@@ -1268,7 +1268,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_pounce", FN_SLIME_BEHAVIOUR_POUNCE.key());
         register(event, env, emptyStructure, "slime_behaviour_flash", FN_SLIME_BEHAVIOUR_FLASH.key());
         register(event, env, emptyStructure, "slime_behaviour_eating", FN_SLIME_BEHAVIOUR_EATING.key());
-        register(event, env, emptyStructure, "slime_behaviour_batty", FN_SLIME_BEHAVIOUR_BATTY.key());
+        // waits for the light in its hut to be worked out, hence the longer limit
+        event.registerTest(McSlimeMod.id("slime_behaviour_batty"), new FunctionGameTestInstance(FN_SLIME_BEHAVIOUR_BATTY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "slime_behaviour_saber", FN_SLIME_BEHAVIOUR_SABER.key());
         register(event, env, emptyStructure, "slime_behaviour_pounce_safe", FN_SLIME_BEHAVIOUR_POUNCE_SAFE.key());
         register(event, env, emptyStructure, "slime_behaviour_roar_safe", FN_SLIME_BEHAVIOUR_ROAR_SAFE.key());

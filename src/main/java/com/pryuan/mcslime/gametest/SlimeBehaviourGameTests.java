@@ -233,7 +233,7 @@ final class SlimeBehaviourGameTests {
             boolean shell = p.getX() == c.getX() + 4 || p.getX() == c.getX() + 8 || p.getZ() == c.getZ() + 4 || p.getZ() == c.getZ() + 8 || p.getY() == c.getY() + 4;
             if (shell) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
         }
-        battyInTheDark(helper, c, 8);
+        battyInTheDark(helper, c, 100);
     }
 
     private static void battyInTheDark(GameTestHelper helper, BlockPos c, int tries) {
@@ -244,6 +244,8 @@ final class SlimeBehaviourGameTests {
                 battyInTheDark(helper, c, tries - 1);
                 return;
             }
+            int light = level.getMaxLocalRawBrightness(c.offset(6, 0, 6));
+            if (light >= 8) { helper.fail("the hut never got dark, light " + light + ": nothing was tested"); return; }
             BaseSlimeEntity inside = slime(helper, SlimeSpecies.BATTY, c, 6, 6);
             BaseSlimeEntity outside = slime(helper, SlimeSpecies.BATTY, c, -6, -6);
             BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, 6, 6);
@@ -557,17 +559,20 @@ final class SlimeBehaviourGameTests {
             herd.add(slime(helper, all.get(i), c, i % 5 * 2 - 4, i / 5 * 2 - 4));
             herd.add(largo(helper, all.get(i), all.get((i + 1) % all.size()), c, i % 5 * 2 - 4, i / 5 * 2 + 3));
         }
-        int moves = 0, dazed = 0;
+        java.util.Map<BaseSlimeEntity, Integer> moves = new java.util.LinkedHashMap<>();
+        java.util.Set<BaseSlimeEntity> out = new java.util.HashSet<>();   // dazed at the moment; a flash dazes others in between their own ticks
+        int dazed = 0;
         for (int t = 0; t < 1200; t++) {
             if (t == 1000) herd.add(slime(helper, SlimeSpecies.SLOOMBER, c, 0, 0));   // last of all, it puts the others to sleep
             for (BaseSlimeEntity s : herd) {
                 if (!s.isAlive()) continue;
                 if (t % 300 == 0) s.setAgitation(t % 600 == 0 ? 0 : 80);
-                boolean was = s.behaviour.moving(), wasDazed = s.behaviour.daze > 0;
+                if (s.behaviour.daze <= 0) out.remove(s);
+                else if (out.add(s)) dazed++;
+                boolean was = s.behaviour.moving();
                 s.tickCount++;
                 s.tick();
-                if (s.behaviour.moving() && !was) moves++;
-                if (s.behaviour.daze > 0 && !wasDazed) dazed++;
+                if (s.behaviour.moving() && !was) moves.merge(s, 1, Integer::sum);
                 if (Math.abs(s.getX() - c.getX()) > R - 1 || Math.abs(s.getZ() - c.getZ()) > R - 1 || s.getY() < c.getY() - 1) {
                     s.setPos(c.getX() + 0.5D, c.getY(), c.getZ() + 0.5D);
                     s.setDeltaMovement(Vec3.ZERO);
@@ -575,7 +580,15 @@ final class SlimeBehaviourGameTests {
             }
         }
         herd.forEach(Entity::discard);
-        if (moves < 20 || dazed < 2) { helper.fail("too quiet: " + moves + " dashes and pounces, " + dazed + " dazed"); return; }
+        // a Cotton dashes every 5 to 20: each of them has to have done it
+        List<String> quiet = new ArrayList<>();
+        for (BaseSlimeEntity s : herd) {
+            int least = s.hasSpecies(SlimeSpecies.COTTON) ? 1 : 0;
+            if (moves.getOrDefault(s, 0) < least) quiet.add(s.getSpecies() + " " + moves.getOrDefault(s, 0) + " of " + least);
+        }
+        int all60 = moves.values().stream().mapToInt(Integer::intValue).sum();
+        com.pryuan.mcslime.McSlimeMod.LOGGER.info("[slime behaviours] one minute: {} moves, {} dazed", all60, dazed);
+        if (!quiet.isEmpty() || dazed < 2) { helper.fail("too quiet: " + all60 + " moves, " + dazed + " dazed; " + String.join(", ", quiet)); return; }
         helper.succeed();
     }
 }

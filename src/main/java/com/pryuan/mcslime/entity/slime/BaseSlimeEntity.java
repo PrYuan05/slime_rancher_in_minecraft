@@ -100,6 +100,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     /** Ringtail: 0..PETRIFY_MAX, how far the sunlight stiffening has got (fully stone at PETRIFY_MAX). */
+    private static final EntityDataAccessor<Boolean> DATA_DAZED =   // for the stars round its head; sent only when it changes
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_PETRIFY_PROG =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     public static final int PETRIFY_MAX = 70;
@@ -145,6 +147,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientShockTicks = 0;        // 震驚臉倒數（EVENT_SLIME_SHOCK）
     public int clientPostBoomTicks = 0;     // 爆炸後：身體焦黑＋大圓眼小 O 嘴（SR2 face_default_postBoom）
     public int clientRockRollTicks = 0;
+    public int clientStarsSeen = -99;       // tickCount when the stars of a daze were last there
     public int clientAnglerFlashTicks = 0;
     public int clientTangleVineTicks = 0;
     /** Tangle 藤蔓抓取（伺服器）：進行到第幾 tick、搬運要幾 tick、冷卻、藤蔓的根（目標原本站的地面）。 */
@@ -429,6 +432,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
         builder.define(DATA_PETRIFIED, false);
         builder.define(DATA_PETRIFY_PROG, 0);
+        builder.define(DATA_DAZED, false);
         builder.define(DATA_TANGLE_BUD, 0);
         builder.define(DATA_TANGLE_POD, 0);
         builder.define(DATA_TANGLE_GRAB, -1);
@@ -500,6 +504,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     public boolean isPetrified() { return entityData.get(DATA_PETRIFIED); }
+    /** Stunned by a flash (both sides know). */
+    public boolean isDazed() { return entityData.get(DATA_DAZED); }
+    void setDazed(boolean dazed) { entityData.set(DATA_DAZED, dazed); }
     public float getPetrifyProgress01() { return entityData.get(DATA_PETRIFY_PROG) / (float) PETRIFY_MAX; }
     public void setPetrified(boolean petrified) { entityData.set(DATA_PETRIFIED, petrified); }
 
@@ -1056,6 +1063,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (clientShockTicks > 0) clientShockTicks--;
             if (clientRockRollTicks > 0) clientRockRollTicks--;
             if (clientAnglerFlashTicks > 0) clientAnglerFlashTicks--;
+            SlimeBehaviours.clientFx(this);
             if (clientTangleVineTicks > 0) clientTangleVineTicks--;
             {   // Tangle 藤蔓：記下目標開始被抓時站的位置（藤蔓的根），抓完後藤蔓縮回地面
                 int g = getTangleGrab();
@@ -1129,6 +1137,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         ServerLevel serverLevel = (ServerLevel) this.level();
+        SlimeBehaviours.tickFx(this, serverLevel);
         if (SlimeBehaviours.tickDaze(this)) {   // dazed by a flash
             hungerTimer++;                      // it gets hungry all the same, so nobody makes fewer plorts for it
             return;
