@@ -388,13 +388,56 @@ final class SlimeBehaviourGameTests {
         SRChickenEntity hen = put(helper, McSlimeEntities.HEN_HEN.get().create(level, EntitySpawnReason.EVENT), c, 5, 0);
         SlimeBehaviours.saberLeap(saber, hen);
         double top = 0;
+        boolean kicked = false;
         for (int i = 0; i < 40; i++) {
             saber.tickCount++;
             saber.travel(Vec3.ZERO);
+            int kicks = saber.behaviour.wallKicks;
             SlimeBehaviours.tick(saber, level);
+            kicked |= kicks > saber.behaviour.wallKicks && !saber.onGround();
             top = Math.max(top, saber.getY() - c.getY());
         }
-        if (top < 1.6D) { helper.fail("it should kick off the wall and climb, it reached " + top + " with " + saber.behaviour.wallKicks + " kicks left"); return; }
+        if (!kicked) { helper.fail("it should kick off the wall, it reached " + top); return; }
+        if (top > 1.9D) { helper.fail("it should stay under a basic two-block wall, it reached " + top); return; }
+        helper.succeed();
+    }
+
+    /** Nobody goes over the edge of an island: dashes stop, pounces across a drop are off, a roar only makes them jump. */
+    static void edges(GameTestHelper helper) { in(helper, 12, c -> edges(helper, c)); }
+
+    private static void edges(GameTestHelper helper, BlockPos c) {
+        ServerLevel level = helper.getLevel();
+        BaseSlimeEntity cotton = slime(helper, SlimeSpecies.COTTON, c, 9, 0);
+        tick(cotton, 5);
+        for (int round = 0; round < 25; round++) {
+            cotton.setPos(c.getX() + 0.5D + R - 1 - round % 5, c.getY(), c.getZ() + 0.5D);
+            cotton.setDeltaMovement(Vec3.ZERO);
+            calm(cotton);
+            if (!startMove(cotton)) { helper.fail("the Cotton never got ready to dash"); return; }
+            for (int t = 0; cotton.behaviour.moving() && t < 100; t++) tick(cotton, 1);
+            for (int t = 0; !cotton.onGround() && t < 10; t++) cotton.travel(Vec3.ZERO);
+            if (cotton.getY() < c.getY() - 0.5D) { helper.fail("round " + round + ": it dashed off the edge, heading " + cotton.behaviour.heading()); return; }
+        }
+        cotton.discard();
+        BaseSlimeEntity hunter = slime(helper, SlimeSpecies.HUNTER, c, 9, 0);
+        BaseSlimeEntity bait = slime(helper, SlimeSpecies.PINK, c, R + 3, 0);   // in the air, past the edge
+        bait.setNoGravity(true);
+        Vec3 at = hunter.position();
+        SlimeBehaviours.pounce(hunter, level, bait);
+        for (int i = 0; i < SlimeBehaviours.WIND_UP + 10; i++) {
+            hunter.tickCount++;
+            hunter.travel(Vec3.ZERO);
+            SlimeBehaviours.tick(hunter, level);
+        }
+        if (hunter.behaviour.moving() || flatDistance(at, hunter.position()) > 0.3D) { helper.fail("it should not pounce across a drop, it is at " + hunter.position().subtract(at)); return; }
+        BaseSlimeEntity saber = slime(helper, SlimeSpecies.SABER, c, R - 3, 3);
+        BaseSlimeEntity pink = slime(helper, SlimeSpecies.PINK, c, R - 0.5D, 3);
+        SlimeBehaviours.roar(saber, level);
+        if (pink.getDeltaMovement().horizontalDistance() > 0.05D || pink.getDeltaMovement().y < 0.2D) { helper.fail("at the edge a roar should only make it jump: " + pink.getDeltaMovement()); return; }
+        // the Vacpack takes a dazed slime along
+        SlimeBehaviours.daze(pink, 60);
+        pink.onVacuumPulled();
+        if (pink.behaviour.daze > 0) { helper.fail("the Vacpack should pull a dazed slime"); return; }
         helper.succeed();
     }
 

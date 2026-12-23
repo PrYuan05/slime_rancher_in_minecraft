@@ -619,6 +619,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public void onVacuumPulled() {
         this.sleepAuraTicks = 0;      // sucked awake
+        SlimeBehaviours.vacuumed(this);
         if (flightTicks > 0) { flightTicks = -200; this.setNoGravity(false); }   // sucked out of the air
         this.vacSurprisedTicks = 16;
         setExpression(SlimeExpression.SURPRISED);
@@ -1128,7 +1129,10 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         ServerLevel serverLevel = (ServerLevel) this.level();
-        if (SlimeBehaviours.tickDaze(this)) return;   // dazed by a flash or by its own explosion
+        if (SlimeBehaviours.tickDaze(this)) {   // dazed by a flash or by its own explosion
+            hungerTimer++;                      // it gets hungry all the same, so nobody makes fewer plorts for it
+            return;
+        }
 
         // 1. Tarr panic check
         List<TarrSlimeEntity> nearbyTarrs = serverLevel.getEntitiesOfClass(TarrSlimeEntity.class, getBoundingBox().inflate(10.0D));
@@ -1304,7 +1308,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             Vec3 d = new Vec3(look.x - getX(), 0, look.z - getZ());
             double far = d.length();
             drift = far > 2.2D ? d.scale(0.05D / far) : Vec3.ZERO;
-            targetY = Mth.clamp(look.y + 0.3D, ground + 0.6D, ground + 4.0D) + Math.sin(flightPhase) * 0.2D;
+            targetY = Mth.clamp(look.y + 0.3D, ground + 0.6D, ground + 2.8D) + Math.sin(flightPhase) * 0.2D;
             getNavigation().stop();
             SlimeBehaviours.face(this, d);
         } else if (hopTarget != null) {

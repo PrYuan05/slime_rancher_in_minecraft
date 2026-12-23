@@ -1272,6 +1272,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_eating", FN_SLIME_BEHAVIOUR_EATING.key());
         register(event, env, emptyStructure, "slime_behaviour_batty", FN_SLIME_BEHAVIOUR_BATTY.key());
         register(event, env, emptyStructure, "slime_behaviour_saber", FN_SLIME_BEHAVIOUR_SABER.key());
+        register(event, env, emptyStructure, "slime_behaviour_edges", FN_SLIME_BEHAVIOUR_EDGES.key());
         register(event, env, emptyStructure, "slime_behaviour_dervish", FN_SLIME_BEHAVIOUR_DERVISH.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts", FN_SLIME_BEHAVIOUR_PLORTS.key());
         register(event, env, emptyStructure, "slime_behaviour_radiation", FN_SLIME_BEHAVIOUR_RADIATION.key());
@@ -3691,6 +3692,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_SABER =
             TEST_FUNCTIONS.register("slime_behaviour_saber", () -> SlimeBehaviourGameTests::saber);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_EDGES =
+            TEST_FUNCTIONS.register("slime_behaviour_edges", () -> SlimeBehaviourGameTests::edges);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_DERVISH =
             TEST_FUNCTIONS.register("slime_behaviour_dervish", () -> SlimeBehaviourGameTests::dervish);

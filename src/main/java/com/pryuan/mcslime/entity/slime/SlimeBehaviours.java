@@ -47,6 +47,8 @@ public final class SlimeBehaviours {
     public static final int WIND_UP = 18, DASH_TICKS = 60, REV_TICKS = 11, ROLL_TICKS = 33, POUNCE_TICKS = 30;
     /** Blocks per tick: about what two turns of the rolling animation cover. */
     public static final double ROLL_SPEED = 0.28D;
+    /** How high above its start a leap with wall kicks may take a Saber. */
+    public static final double MAX_CLIMB = 1.5D;
     public static final int NECTAR_AURA = 1200;
     /** Ticks in Rad auras before it starts to hurt. */
     public static final int RAD_LIMIT = 200;
@@ -70,6 +72,7 @@ public final class SlimeBehaviours {
         /** Saber: how often it may still kick off a wall in this leap. */
         public int wallKicks = 0;
         private int prey = -1, leapAge = 0, roarRest = 0;
+        private double leapY = 0.0D;
         private boolean dark = false;
         private Move move = Move.NONE;
         private int next = -1, wind = 0, left = 0, clock = 0, target = -1;
@@ -134,6 +137,13 @@ public final class SlimeBehaviours {
         if (s.isNoAi() || s.isPetrified()) return;
         s.behaviour.daze = Math.max(s.behaviour.daze, ticks);
         if (s.level() instanceof ServerLevel level) level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_SLIME_SHOCK);
+    }
+
+    /** The Vacpack pulls it along: no daze and no move of its own holds against that. */
+    static void vacuumed(BaseSlimeEntity s) {
+        s.behaviour.daze = 0;
+        s.behaviour.wallKicks = 0;
+        stop(s.behaviour);
     }
 
     /** Fresh water: explosions, auras, swaps and glints stop for 20 seconds, a rolling Rock slime stops at once. */
@@ -271,16 +281,21 @@ public final class SlimeBehaviours {
         if (prey == null || !prey.isAlive() || ++b.leapAge > 4 && s.onGround()) { b.wallKicks = 0; return; }
         if (s.horizontalCollision && !s.onGround()) {
             b.wallKicks--;
-            leap(s, prey.position(), 0.40D);
+            // like every other hop it stays under a basic 2-block corral wall: only as much jump as is left of 1.5 blocks
+            double room = MAX_CLIMB - (s.getY() - b.leapY);
+            if (room < 0.2D) { b.wallKicks = 0; return; }
+            leap(s, prey.position(), Math.min(0.40D, Math.sqrt(room / 7.1D)));   // a jump of v goes about 7.1 v² blocks high
             s.playSound(McSlimeSounds.SLIME_BOUNCE.get(), 0.6F, 1.15F);
         }
     }
 
     /** A leap at prey: it may kick off a wall twice on the way. */
     public static void saberLeap(BaseSlimeEntity s, Entity prey) {
+        if (!(s.level() instanceof ServerLevel level) || !groundAlong(s, level, prey.position())) return;
         s.behaviour.prey = prey.getId();
         s.behaviour.wallKicks = 2;
         s.behaviour.leapAge = 0;
+        s.behaviour.leapY = s.getY();
         leap(s, prey.position(), 0.42D);
     }
 
@@ -297,7 +312,8 @@ public final class SlimeBehaviours {
             o.getNavigation().stop();
             if (!o.onGround() || o.isLiquid()) continue;
             Vec3 away = flat(o.position().subtract(s.position()));
-            o.setDeltaMovement(away.x * 0.38D, 0.34D, away.z * 0.38D);
+            double k = groundAlong(o, level, o.position().add(away.scale(3.0D))) ? 0.38D : 0.0D;   // at the edge of a drop it only jumps up
+            o.setDeltaMovement(away.x * k, 0.34D, away.z * k);
             o.needsSync = true;
         }
     }
@@ -347,7 +363,7 @@ public final class SlimeBehaviours {
     /** wiki: "will occasionally stare at food, a slime, a plort, or the player while flying in place". Where it wants to look, or null. */
     @Nullable
     static Vec3 gaze(BaseSlimeEntity s) {
-        if (!s.hasSpecies(SlimeSpecies.FLUTTER) || !(s.level() instanceof ServerLevel level)) return null;
+        if (!s.hasSpecies(SlimeSpecies.FLUTTER) || s.isCompanionMode() || !(s.level() instanceof ServerLevel level)) return null;
         State b = s.behaviour;
         if (b.gazeTicks > 0) {
             b.gazeTicks--;
@@ -409,7 +425,7 @@ public final class SlimeBehaviours {
             s.setDeltaMovement(0.0D, v.y, 0.0D);
             if (--b.wind > 0) return;
             if (b.move == Move.POUNCE) {
-                if (target == null || !target.isAlive()) { stop(b); return; }
+                if (target == null || !target.isAlive() || !canReach(s, level, target)) { stop(b); return; }
                 leap(s, target.position(), 0.40D);
                 s.playSound(McSlimeSounds.SLIME_JUMP.get(), 0.5F, 1.0F);
             } else if (b.move == Move.DASH) {
@@ -470,7 +486,7 @@ public final class SlimeBehaviours {
         }
         if (can.isEmpty()) return false;
         Move m = can.get(s.getRandom().nextInt(can.size()));
-        if (m == Move.POUNCE && s.distanceTo(prey) < 1.2F) return false;
+        if (m == Move.POUNCE && (s.distanceTo(prey) < 1.2F || !canReach(s, level, prey))) return false;
         start(s, level, m, prey);
         return true;
     }
@@ -531,8 +547,28 @@ public final class SlimeBehaviours {
         return best;
     }
 
+    /** A pounce at this one comes down on solid ground: no leaps at a rancher in the air or across a gap. */
+    private static boolean canReach(BaseSlimeEntity s, ServerLevel level, Entity target) {
+        return Math.abs(target.getY() - s.getY()) < 3.0D && groundAlong(s, level, target.position());
+    }
+
+    /** Ground all the way to {@code to} and a little further (a leap carries on when it lands). */
+    private static boolean groundAlong(BaseSlimeEntity s, ServerLevel level, Vec3 to) {
+        Vec3 d = new Vec3(to.x - s.getX(), 0, to.z - s.getZ());
+        double far = d.length();
+        if (far < 1e-3) return true;
+        for (double r = 1.0D; ; r += 1.0D) {
+            double at = Math.min(r, far + 1.0D) / far;
+            if (!groundBelow(level, BlockPos.containing(s.getX() + d.x * at, s.getY() + 0.5D, s.getZ() + d.z * at))) return false;
+            if (r >= far + 1.0D) return true;
+        }
+    }
+
     private static boolean groundAhead(BaseSlimeEntity s, ServerLevel level, Vec3 dir) {
-        return groundBelow(level, BlockPos.containing(s.getX() + dir.x * 1.6D, s.getY() + 0.5D, s.getZ() + dir.z * 1.6D));
+        for (double r = 1.2D; r < 2.5D; r += 1.2D) {   // one dash hop is about 1.8 blocks long
+            if (!groundBelow(level, BlockPos.containing(s.getX() + dir.x * r, s.getY() + 0.5D, s.getZ() + dir.z * r))) return false;
+        }
+        return true;
     }
 
     /** Something to stand on within four blocks below: slimes do not race off an island's edge. */
