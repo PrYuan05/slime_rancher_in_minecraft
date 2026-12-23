@@ -79,6 +79,21 @@ def outline():
         if WALL < out(p) <= WIDE + .4 and min(turn, 360 - turn) <= 24:
             G[p] = PAVING
             G[add(p, (0, -1, 0))] = SMOOTH
+    d = np.array((np.cos(DOOR), np.sin(DOOR)))      # round the doorway: SR2 set a flat arch of plain stone in the wall, half a block back (Arch16m_extended)
+    for a, b in DISC:
+        q = np.array((CX + a + .5 - AXIS[0], CZ + b + .5 - AXIS[1]))
+        aside = abs(float(q[0] * d[1] - q[1] * d[0]))
+        if q @ d < 10 or not 15 < np.hypot(*q) <= WALL:
+            continue
+        for y in range(99, 108):
+            if aside <= {106: 3.5, 107: 2.5}.get(y, 4.5):
+                if np.hypot(*q) > WALL - 1:
+                    del G[at(a, y, b)]
+                else:
+                    G[at(a, y, b)] = SMOOTH
+                log['arch round the door'] += 1
+        if np.hypot(*q) > WALL - 1 and aside <= 4.5:
+            G[at(a, 98, b)] = PAVING
     for p in ivy:
         spots = [q for i in (-1, 0, 1) for j in (-1, 0, 1) for q in [add(p, (i, 0, j))] if G.get(q) is None and any(solid(add(q, (i, 0, j))) for i, j in FLAT)]
         if spots:
