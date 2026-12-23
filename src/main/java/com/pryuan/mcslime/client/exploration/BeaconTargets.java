@@ -28,10 +28,11 @@ final class BeaconTargets {
 
     private BeaconTargets() {}
 
+    /** The nearest beacon that has not been switched on (user 2026-12-24); null once they all are. */
     static @Nullable NodeSpec nearest(BlockPos from, Set<String> flags) {
         NodeSpec best = null;
         for (NodeSpec node : MapNodeTracker.ALL_NODES) {
-            if (NOT_PLACED.contains(node.id()) || flags.contains(node.linkedUnlockFlag())) continue;
+            if (NOT_PLACED.contains(node.id()) || flags.contains(node.id())) continue;
             if (best == null || from.distSqr(node.pos()) < from.distSqr(best.pos())) best = node;
         }
         return best;

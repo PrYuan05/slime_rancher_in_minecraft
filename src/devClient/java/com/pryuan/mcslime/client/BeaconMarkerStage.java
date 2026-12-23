@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.client.exploration.ExplorationClientState;
 import com.pryuan.mcslime.client.exploration.ExplorationHudOverlay;
 import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
@@ -39,7 +40,7 @@ final class BeaconMarkerStage {
     private static final Component MESSAGE = Component.literal("身上有不穩定的東西，無法傳送。先丟掉，或用穩定門變成 Prisma Plort。");
     private static final Component LONGEST = Component.literal("Vacpack equipped (wheel: card, Alt + wheel: next 4 slots, left click: shoot, right click: vacuum, Shift + right click: suck block)");
 
-    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, GROUND, APPROACH, SNOW_WAIT, SNOW }
+    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, GROUND, SWITCHED_ON, APPROACH, SNOW_WAIT, SNOW }
 
     private record Shot(String name, float yaw, float pitch, With with) {}
 
@@ -51,18 +52,19 @@ final class BeaconMarkerStage {
             new Shot("scale_2", 15, 10, With.SCALE_2), new Shot("scale_3", 15, 10, With.SCALE_3), new Shot("hidden", 0, 8, With.HIDDEN),
             new Shot("night", 0, 8, With.NIGHT), new Shot("target", 0, 35, With.TARGET),
             new Shot("message", 0, 8, With.MESSAGE), new Shot("message_on_it", 0, 35, With.MESSAGE_ON_IT), new Shot("turn", 0, 8, With.TURN),
-            new Shot("sprint", 10, 8, With.WALK), new Shot("ground", 0, 0, With.GROUND), new Shot("approach", 0, 0, With.APPROACH), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
+            new Shot("sprint", 10, 8, With.WALK), new Shot("ground", 0, 0, With.GROUND), new Shot("approach", 0, 0, With.APPROACH), new Shot("switched_on", 0, 0, With.SWITCHED_ON), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
             new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
             new Shot("snow", 0, 8, With.SNOW));
 
     private static Shot current;
+    private static List<String> flags = List.of();
     private static int frame, sinceShown = -1;
 
     private static void onFrame(RenderFrameEvent.Post event) {
         if (current == null) return;
         Minecraft mc = Minecraft.getInstance();
         frame++;
-        if (current.with == With.TURN || current.with == With.WALK) {
+        if (current.with == With.TURN || current.with == With.WALK || current.with == With.SWITCHED_ON) {
             Vec3 p = mc.gameRenderer.projectPointToScreen(ExplorationHudOverlay.shownAt());
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             McSlimeMod.LOGGER.info(String.format(java.util.Locale.ROOT, "[BeaconMarker] FRAME %s %d: %s, game x %.2f, y %.2f, z %.4f, yaw %.2f, fov %.2f",
@@ -126,6 +128,15 @@ final class BeaconMarkerStage {
         // the message covers the marker: out in the first ticks; it lasts 60 ticks, so the marker's return is in the next shot's first ticks
         sinceShown = shot.with == With.MESSAGE_ON_IT && local >= 18 && local < 32 ? local - 18 : shot.with == With.APPROACH && local >= 10 && local < 58 && local % 4 == 2 ? local - 10 : -1;
         if (shot.with == With.WEATHER && local == 20) WeatherAlertClient.show("message.mcslime.weather.storm", "storm", 2);
+        if (shot.with == With.SWITCHED_ON) {   // as if the beacon had just been switched on, only on this client
+            if (local == 20) {
+                flags = List.copyOf(ExplorationClientState.getUnlockedFlags());
+                var more = new java.util.ArrayList<>(flags);
+                more.add("node:rainbow_fields");
+                ExplorationClientState.update(more, ExplorationClientState.isLabyrinthStabilized());
+            }
+            if (local == STEP - 2) ExplorationClientState.update(flags, ExplorationClientState.isLabyrinthStabilized());
+        }
         if (shot.with == With.TURN && local >= 10 && local < 55) mc.player.setYRot(mc.player.getYRot() + 8.0F);
         if (shot.with == With.WALK || shot.with == With.APPROACH) {
             mc.options.keyUp.setDown(local >= 10 && local < 57);
@@ -163,7 +174,7 @@ final class BeaconMarkerStage {
             if (!p.getData(McSlimeAttachments.VACPACK_DATA).isEquipped()) VacpackItem.toggleEquip(p);
             Vec3 at = switch (shot.with) {
                 case OLD_PLACE -> new Vec3(0.5, 171, 0.5);
-                case GROUND -> onGround(server.overworld(), beacon.add(0, 0, 32));
+                case GROUND, SWITCHED_ON -> onGround(server.overworld(), beacon.add(0, 0, 32));
                 case APPROACH -> path(server.overworld(), beacon);
                 case SNOW_WAIT, SNOW -> snowField(server.overworld());
                 default -> Vec3.atBottomCenterOf(FLOOR.above());

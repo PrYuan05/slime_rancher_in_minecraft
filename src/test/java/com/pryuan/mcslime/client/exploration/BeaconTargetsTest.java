@@ -44,18 +44,31 @@ class BeaconTargetsTest {
     }
 
     @Test
-    void neverPointsAtAMissingBeacon() {
+    void goesToTheNextOneWhenABeaconIsSwitchedOnAndAwayWhenAllAre() {
+        BlockPos spawn = new BlockPos(8, 72, 8);   // on the listed place of the missing one
         Set<String> flags = new HashSet<>();
-        for (int i = 0; i <= MapNodeTracker.ALL_NODES.size(); i++) {
-            var next = BeaconTargets.nearest(new BlockPos(8, 72, 8), flags);   // on the listed place of the missing one
-            if (next == null) {
-                assertTrue(MapNodeTracker.ALL_NODES.stream().allMatch(n -> BeaconTargets.NOT_PLACED.contains(n.id()) || flags.contains(n.linkedUnlockFlag())));
-                return;
-            }
+        double last = 0;
+        for (int i = 0; i < 7; i++) {
+            var next = BeaconTargets.nearest(spawn, flags);
+            assertNotNull(next, "gone after " + i);
             assertFalse(BeaconTargets.NOT_PLACED.contains(next.id()), next.id());
             if (i == 0) assertEquals("node:rainbow_fields", next.id());
-            assertTrue(flags.add(next.linkedUnlockFlag()), "the same one again");
+            if (i == 1) assertEquals("node:rainbow_east", next.id());
+            assertTrue(spawn.distSqr(next.pos()) >= last, "not the nearest one");
+            last = spawn.distSqr(next.pos());
+            assertTrue(flags.add(next.id()), "the same one again");
         }
-        fail("never runs out");
+        assertNull(BeaconTargets.nearest(spawn, flags), "all seven are on");
+    }
+
+    @Test
+    void onlyTheBeaconItselfCounts() {
+        BlockPos spawn = new BlockPos(8, 72, 8);
+        assertEquals("node:rainbow_fields", BeaconTargets.nearest(spawn, Set.of("link:rf_pink_geyser")).id(), "the story is further on, the beacon is still off");
+        // an old save with some on, the missing one among them, and other flags
+        Set<String> old = Set.of("node:rainbow_hub", "node:rainbow_fields", "node:powderfall", "node:ember_basin", "link:rf_pink_geyser", "gate:ev_waterfall_vault");
+        assertEquals("node:rainbow_east", BeaconTargets.nearest(spawn, old).id());
+        assertEquals("node:ember_volcano", BeaconTargets.nearest(new BlockPos(-728, 82, -376), old).id());
+        assertEquals("node:starlight_south", BeaconTargets.nearest(new BlockPos(1500, 80, 1500), old).id());
     }
 }

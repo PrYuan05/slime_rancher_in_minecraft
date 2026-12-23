@@ -31,7 +31,8 @@ public final class ExplorationHudOverlay {
 
     private static BlockPos from;
     private static Set<String> flags;
-    private static NodeSpec node;
+    /** The beacon that is shown, and the one that should be: the marker fades out at the first before it goes to the second. */
+    private static NodeSpec node, wanted;
     private static BlockPos target;
     /** Where the marker is shown: it glides from the listed place to the beacon's own when that is found. */
     private static Vec3 shown = Vec3.ZERO;
@@ -82,7 +83,7 @@ public final class ExplorationHudOverlay {
         below = spot.below();
 
         BeaconMarkerLayout.Box box = BeaconMarkerLayout.box(spot, labelWidth);
-        boolean covered = MessagePopup.coversTop(w, box.x0(), box.y0(), box.x1(), box.y1());
+        boolean covered = wanted != node || MessagePopup.coversTop(w, box.x0(), box.y0(), box.x1(), box.y1());
         freeTicks = covered ? 0.0F : Math.min(100.0F, freeTicks + passed);
         fade = BeaconMarkerLayout.fade(fade, covered, freeTicks, passed);
         alpha = fade * BeaconMarkerLayout.near(to.length());
@@ -125,15 +126,16 @@ public final class ExplorationHudOverlay {
         if (entered || !now.equals(from) || unlocked != flags) {
             from = now;
             flags = unlocked;
-            NodeSpec next = BeaconTargets.nearest(now, unlocked);
-            if (entered || next != node) {
-                node = next;
-                target = next == null ? null : BeaconTargets.place(next);
-                if (target != null) shown = above(target);
-                sinceLook = LOOK_EVERY;
-                fade = 0.0F;
-                side = 0;
-            }
+            wanted = BeaconTargets.nearest(now, unlocked);
+            measure(mc);
+        }
+        if (entered || wanted != node && (node == null || fade <= 0.0F)) {
+            node = wanted;
+            target = node == null ? null : BeaconTargets.place(node);
+            if (target != null) shown = above(target);
+            sinceLook = LOOK_EVERY;
+            fade = 0.0F;
+            side = 0;
             measure(mc);
         }
         if (node == null) return;
