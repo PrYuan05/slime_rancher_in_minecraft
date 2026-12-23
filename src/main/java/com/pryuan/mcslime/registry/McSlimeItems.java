@@ -362,8 +362,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> UNSTABLE_PRISMA_MATTER = ITEMS.registerSimpleItem("unstable_prisma_matter");
     public static final DeferredItem<Item> PRISMA_PLORT = ITEMS.registerSimpleItem("prisma_plort");
     public static final DeferredItem<Item> NULLIFIER_MATRIX = ITEMS.registerSimpleItem("nullifier_matrix");
-    public static final DeferredItem<com.pryuan.mcslime.item.NullifierItem> NULLIFIER =
-            ITEMS.registerItem("nullifier", com.pryuan.mcslime.item.NullifierItem::new);
+    /** Put down beside an unstable wall it opens it; the same id as the right-click item it was, so stacks already held become it. */
+    public static final DeferredItem<BlockItem> NULLIFIER = ITEMS.registerSimpleBlockItem("nullifier", McSlimeBlocks.NULLIFIER);
     // 光影 session: the placeable SR2 gadget (same id as #171's right-click item, so stacks already held become it)
     public static final DeferredItem<BlockItem> GREY_LABYRINTH_PORTAL =
             ITEMS.registerSimpleBlockItem("grey_labyrinth_portal", McSlimeBlocks.GREY_LABYRINTH_PORTAL);

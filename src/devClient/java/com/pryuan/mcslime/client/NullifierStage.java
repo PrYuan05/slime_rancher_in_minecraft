@@ -28,13 +28,13 @@ import java.util.Set;
 
 /**
  * MCSLIME_CAPTURE_STAGE=nullifier: Gigi, who gives its blueprint for 3 Prisma Plorts, and the real vault's unstable wall
- * before and after the Nullifier is used on it; the Nullifier in the hand and in the inventory. Shots nullifier_*.png, log lines [NULLIFIER].
+ * closed, open with a Nullifier put down beside it, and closed again without; the Nullifier in the hand and in the inventory. Shots nullifier_*.png, log lines [NULLIFIER].
  */
 final class NullifierStage {
     private NullifierStage() {}
 
     private static int waited;
-    private static BlockPos wall;
+    private static BlockPos wall, placed;
     private static Vec3 out;
     private static boolean inventory;
 
@@ -73,10 +73,14 @@ final class NullifierStage {
         if (t == 410) shot(mc, "nullifier_6_wall");
         if (t == 415) server.execute(() -> toWall(server, 3.0D));
         if (t == 430) server.execute(() -> use(server));
-        if (t == 434) shot(mc, "nullifier_7_dissolving");
+        if (t == 434) shot(mc, "nullifier_7_opening");
         if (t == 440) server.execute(() -> toWall(server, 5.0D));
         if (t == 480) shot(mc, "nullifier_8_open");
-        if (t == 490) mc.stop();
+        if (t == 485) { hud(mc, false); server.execute(() -> close(server)); }
+        if (t == 505) shot(mc, "nullifier_9_placed");
+        if (t == 510) { hud(mc, true); server.execute(() -> { toWall(server, 5.0D); take(server); }); }
+        if (t == 545) shot(mc, "nullifier_10_closed_again");
+        if (t == 555) mc.stop();
     }
 
     private static void hud(Minecraft mc, boolean shown) { if (mc.gui.hud.isHidden() == shown) mc.gui.hud.toggle(); }
@@ -166,14 +170,33 @@ final class NullifierStage {
         look(p, mid.add(way.scale(far)), mid);
     }
 
+    private static long openBlocks(ServerLevel lab) {
+        return mechs(MechKind.UNSTABLE_WALL).stream().map(m -> lab.getBlockState(new BlockPos(m.x(), m.y(), m.z())))
+                .filter(s -> s.getBlock() instanceof UnstableWallBlock && s.getValue(UnstableWallBlock.OPEN)).count();
+    }
+
+    /** As a right click would, on the wall's lowest block at one side: the Nullifier stands before it, out of the way. */
     private static void use(IntegratedServer server) {
         ServerPlayer p = player(server);
         ServerLevel lab = p.level();
-        long before = mechs(MechKind.UNSTABLE_WALL).stream().filter(m -> lab.getBlockState(new BlockPos(m.x(), m.y(), m.z())).getBlock() instanceof UnstableWallBlock).count();
+        Direction face = Direction.getApproximateNearest(out);
+        Mech c = mechs(MechKind.UNSTABLE_WALL).stream().min(java.util.Comparator.comparingInt((Mech m) -> m.y()).thenComparingInt(m -> m.x() + m.z())).orElseThrow();
+        BlockPos at = new BlockPos(c.x(), c.y(), c.z());
+        placed = at.relative(face);
         ItemStack held = p.getMainHandItem();
-        var result = held.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(wall), Direction.UP, wall, false)));
-        long after = mechs(MechKind.UNSTABLE_WALL).stream().filter(m -> lab.getBlockState(new BlockPos(m.x(), m.y(), m.z())).getBlock() instanceof UnstableWallBlock).count();
-        McSlimeMod.LOGGER.info("[NULLIFIER] used {} on the wall: {}, {} blocks before, {} after, {} left in hand", held.getHoverName().getString(), result, before, after, held.getCount());
+        var result = held.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(face.getUnitVec3().scale(0.5D)), face, at, false)));
+        McSlimeMod.LOGGER.info("[NULLIFIER] put down at {} ({}): {}, {} of {} wall blocks open", placed.toShortString(), lab.getBlockState(placed).getBlock(), result, openBlocks(lab), mechs(MechKind.UNSTABLE_WALL).size());
+    }
+
+    private static void close(IntegratedServer server) {
+        Vec3 at = Vec3.atCenterOf(placed);
+        look(player(server), at.add(out.scale(2.2D)).add(0, 0.9D, 0), at);
+    }
+
+    private static void take(IntegratedServer server) {
+        ServerLevel lab = player(server).level();
+        lab.destroyBlock(placed, true);
+        McSlimeMod.LOGGER.info("[NULLIFIER] taken away: {} wall blocks open", openBlocks(lab));
     }
 
     private static void shot(Minecraft mc, String name) {

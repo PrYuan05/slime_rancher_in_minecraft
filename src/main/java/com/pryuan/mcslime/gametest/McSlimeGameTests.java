@@ -1300,6 +1300,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "prisma_portal_converts_and_closes", FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES.key());
         register(event, env, emptyStructure, "prisma_portal_finds_a_spot", FN_PRISMA_PORTAL_FINDS_A_SPOT.key());
         register(event, env, emptyStructure, "prisma_nullifier_is_repeatable", FN_PRISMA_NULLIFIER_IS_REPEATABLE.key());
+        register(event, env, emptyStructure, "prisma_nullifier_opens_while_it_stands", FN_PRISMA_NULLIFIER_STANDS.key());
         register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
         register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
         registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
@@ -2091,15 +2092,18 @@ public final class McSlimeGameTests {
             return;
         }
 
-        // Place a 3x3 UnstableWallBlock cluster and dissolve via BFS
+        // A 3x3 unstable wall opens whole for one Nullifier beside its corner
         for (int dx = 0; dx < 3; dx++) {
             for (int dy = 0; dy < 3; dy++) {
                 helper.setBlock(new BlockPos(4 + dx, 1 + dy, 4), McSlimeBlocks.UNSTABLE_WALL.get());
             }
         }
-        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, helper.absolutePos(new BlockPos(4, 1, 4)));
-        if (dissolved != 9) {
-            helper.fail("Expected Nullifier BFS to dissolve all 9 connected UnstableWallBlocks, got " + dissolved);
+        helper.setBlock(new BlockPos(4, 1, 5), McSlimeBlocks.NULLIFIER.get());
+        int open = 0;
+        for (int dx = 0; dx < 3; dx++) for (int dy = 0; dy < 3; dy++)
+            if (helper.getBlockState(new BlockPos(4 + dx, 1 + dy, 4)).getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)) open++;
+        if (open != 9) {
+            helper.fail("Expected the Nullifier to open all 9 connected UnstableWallBlocks, got " + open);
             return;
         }
         helper.succeed();
@@ -2362,13 +2366,18 @@ public final class McSlimeGameTests {
                 || sd.getRequiredCount() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL_COUNT) {
             helper.fail("generated sundial door is not configured"); return;
         }
-        // unstable vault: the Nullifier BFS dissolves the whole generated doorway in one go
+        // unstable vault: one Nullifier beside it opens the whole generated doorway
         BlockPos wallBase = helper.absolutePos(new BlockPos(9, 2, 2));
         var wall = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL).toList();
         var w0 = wall.getFirst();
         for (var m : wall) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), m, false);
-        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, wallBase);
-        if (dissolved != wall.size()) { helper.fail("Nullifier should dissolve all " + wall.size() + " unstable wall blocks, got " + dissolved); return; }
+        for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).isAir()) {
+            level.setBlockAndUpdate(wallBase.relative(d), McSlimeBlocks.NULLIFIER.get().defaultBlockState());
+            break;
+        }
+        long open = wall.stream().map(m -> level.getBlockState(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z())))
+                .filter(s -> s.is(McSlimeBlocks.UNSTABLE_WALL.get()) && s.getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)).count();
+        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks, got " + open); return; }
         // the five Harmonizers are the five colours the purification battle listens for
         var colors = new java.util.HashSet<String>();
         for (var m : all) if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) colors.add(
@@ -3944,6 +3953,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_IS_REPEATABLE =
             TEST_FUNCTIONS.register("prisma_nullifier_is_repeatable", () -> PrismaPlortGameTests::nullifierIsRepeatable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_STANDS =
+            TEST_FUNCTIONS.register("prisma_nullifier_opens_while_it_stands", () -> PrismaPlortGameTests::nullifierOpensWhileItStands);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
             TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);

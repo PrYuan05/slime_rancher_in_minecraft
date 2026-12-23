@@ -319,6 +319,39 @@ final class PrismaPlortGameTests {
         helper.succeed();
     }
 
+    /** A wall is open while a Nullifier stands by it, stays so for a second one, and closes after both, but not on a mob. */
+    static void nullifierOpensWhileItStands(GameTestHelper helper) {
+        BlockPos low = new BlockPos(3, 2, 3), high = low.above(), a = new BlockPos(3, 2, 4), b = new BlockPos(3, 2, 1), far = new BlockPos(3, 2, 6);
+        helper.setBlock(low, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(high, McSlimeBlocks.UNSTABLE_WALL.get());
+        helper.setBlock(far, McSlimeBlocks.NULLIFIER.get());
+        helper.assertTrue(!open(helper, low), "opened by a Nullifier 3 blocks away");
+        // from the hand: a click on the wall puts it down beside the wall
+        FakePlayer sp = player(helper, "TestNullifierHand", new BlockPos(5, 2, 5));
+        ItemStack held = new ItemStack(McSlimeItems.NULLIFIER.get());
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+        BlockPos wall = helper.absolutePos(low);
+        held.useOn(new net.minecraft.world.item.context.UseOnContext(sp, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(wall), net.minecraft.core.Direction.SOUTH, wall, false)));
+        helper.assertBlockPresent(McSlimeBlocks.NULLIFIER.get(), a);
+        helper.assertTrue(held.isEmpty() || sp.hasInfiniteMaterials(), "still in the hand");
+        helper.getLevel().removePlayerImmediately(sp, Entity.RemovalReason.DISCARDED);
+        helper.assertTrue(open(helper, low) && open(helper, high), "the wall should be open");
+        helper.assertTrue(helper.getBlockState(low).getCollisionShape(helper.getLevel(), wall).isEmpty(), "an open wall still stops players");
+        helper.setBlock(b, McSlimeBlocks.NULLIFIER.get());
+        helper.setBlock(a, Blocks.AIR);
+        helper.assertTrue(open(helper, low) && open(helper, high), "the second Nullifier should keep it open");
+        var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, low);
+        helper.setBlock(b, Blocks.AIR);
+        helper.assertTrue(open(helper, low), "closed on a mob");
+        pig.discard();
+        helper.succeedWhen(() -> helper.assertTrue(!open(helper, low) && !open(helper, high), "the wall should close again"));
+    }
+
+    private static boolean open(GameTestHelper helper, BlockPos wall) {
+        return helper.getBlockState(wall).getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN);
+    }
+
     /** An old world's matrix counts as the 3 Prisma Plorts it cost, and reloading a refinery never adds materials. */
     static void oldMatrixAndReload(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
