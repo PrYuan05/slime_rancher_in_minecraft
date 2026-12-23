@@ -419,8 +419,8 @@ public final class SlimeFace {
         void map(float fx, float fy, float dz, float[] out);
         /** 大塊貼花最多切幾段（近處 4；遠處的臉 2，見 SlimeBodyRenderer.faceFar）。 */
         default int maxSubdiv() { return 4; }
-        /** 小塊貼花至少切幾段（野化的劍齒臉 2：眼睛跨在吻部的彎折上，不切會和下一層穿插）。 */
-        default int minSubdiv() { return 1; }
+        /** 不是 null：貼花沿格子切開，每一層都落在同一套平面上（野化的臉，見 FaceSurface.facets）。 */
+        default FaceCellCutter cutter() { return null; }
     }
 
     /** 這塊貼花要切幾段：嘴、陰影、腮紅（同層段數固定，共用邊才對齊）和大塊（> 0.45 模型像素）切 sub 段，其他不切。 */
@@ -469,6 +469,7 @@ public final class SlimeFace {
         final org.joml.Vector3f t = new org.joml.Vector3f();
         float lny = Float.NaN, lnz = 0f, nx = 0f, nY = 0f, nz = 0f;   // 法線整層都一樣，換了才重新轉
         final int sub = Math.max(1, Math.min(4, surface.maxSubdiv()));
+        final FaceCellCutter cutter = surface.cutter();
         for (float[] q : quads) {
             int layer = (int) q[0];
             if (layer < minLayer || layer > maxLayer) continue;
@@ -481,11 +482,31 @@ public final class SlimeFace {
             float ny = glint ? 1 : (litUp ? (area < 0 ? upY : -upY) : 0);
             // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖；
             // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫。遠處的臉切 2 段（surface.maxSubdiv）
-            int n = Math.max(subdivFor(q, sub), surface.minSubdiv());
+            int n = subdivFor(q, sub);
             float lz = glint || litUp ? 0 : -1;
             if (ny != lny || lz != lnz) {
                 pose.transformNormal(0, ny, lz, t);
                 nx = t.x; nY = t.y; nz = t.z; lny = ny; lnz = lz;
+            }
+            if (cutter != null) {
+                cutter.cut(q);
+                for (int k = 0; k < cutter.pieces; k++) {
+                    float[] c = cutter.piece[k];
+                    int count = cutter.corners[k];
+                    for (int v = 0; v < count; v++) {
+                        surface.map(c[v * 6], c[v * 6 + 1], z, m);
+                        pose.pose().transformPosition(m[0], m[1], m[2], t);
+                        gridPos[v * 3] = t.x; gridPos[v * 3 + 1] = t.y; gridPos[v * 3 + 2] = t.z;
+                    }
+                    for (int v = 1; v < count - 1; v += 2) {   // 凸多邊形拉扇形，兩個三角形送成一個四邊形
+                        corner[0] = 0; corner[1] = v; corner[2] = v + 1; corner[3] = Math.min(v + 2, count - 1);
+                        if (SlimeBodyMesh.Draw.hidden(gridPos, 0, corner[1] * 3, corner[2] * 3, corner[3] * 3, front)) continue;
+                        for (int g : corner)
+                            vc.addVertex(gridPos[g * 3], gridPos[g * 3 + 1], gridPos[g * 3 + 2], SlimeBodyMesh.argb(c[g * 6 + 2], c[g * 6 + 3], c[g * 6 + 4], c[g * 6 + 5]),
+                                    0.5f, 0.5f, OverlayTexture.NO_OVERLAY, lt, nx, nY, nz);
+                    }
+                }
+                continue;
             }
             if (n == 1) {
                 for (int v = 0; v < 4; v++) {
@@ -581,7 +602,7 @@ public final class SlimeFace {
         float[] a = p.arr();
         final float f = clamp(p.feral());
         a[3] -= 0.8f * f;               // 野化的眼睛比較大：往中間收，整顆留在鏡片裡
-        a[4] = 3.3f - 0.15f * f;        // eyeY：抬到鏡片正中
+        a[4] = 3.3f + 0.05f * f;        // eyeY：抬到鏡片正中（獵手野化的杏仁眼內角往下垂，再高一點點才不會碰到鏡片下緣）
         a[9] = 1.5f;                    // mouthY：SR2 圖示嘴巴緊貼在墨鏡下緣底下（身體高 7.5；鏡片下緣中間一帶 8.2～8.8）
         a[21] = HYPER_SMIRK;            // 閉嘴時畫得意的翹嘴（見 smirk）；clamp 後是 0，不影響其他用到 mouthWave 的地方
         return FaceParams.of(a);
@@ -591,7 +612,7 @@ public final class SlimeFace {
     static final float HYPER_SMIRK = -7f;
     /** Hyper 的鏡片色（同 SlimeTraitMeshes.HYPER_LENS），和野化的眼睛混進多少鏡片色（SR2 face_hyper_happy 的眼睛濃度約一般的 0.56）。 */
     static final float[] LENS = rgb(0xFFA82B);
-    static final float LENS_MIX = 0.44f;
+    static final float LENS_MIX = 0.45f;
 
     /** 隔著 Hyper 的鏡片看到的顏色。 */
     static float[] behindLens(float[] col, float k) { return k <= 0 ? col : lerp3(col, LENS, k); }
@@ -644,7 +665,7 @@ public final class SlimeFace {
         if (pal == Palette.SABER || saberLayout) {   // 野化也用這個位置（SR2 的野化眼和平常的眼睛在同一處）
             float[] a = p.arr();
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
-            a[4] = 2.1f;                    // eyeY：SR2 上唇脊兩端上方
+            a[4] = 2.1f + (pal == Palette.HYPER ? 0.7f * clamp(p.feral()) : 0f);   // eyeY：SR2 上唇脊兩端上方；戴 Hyper 墨鏡時野化的眼睛比較大，抬高一點才整顆在鏡片裡
             a[8] = 0f;                      // mouthX：置中
             a[9] = 0.3f;                    // mouthY：SR2 上唇脊下面、兩片唇鞘中間的平面
             a[10] = Math.max(a[10], 2.0f);  // mouthW：寬度 2.0（fx = ±1.0，兩端到唇鞘內側）
@@ -1006,7 +1027,7 @@ public final class SlimeFace {
             Eye e = new Eye(pe, side, catEye);
             float fe = e.fe;
             float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
-            final float lens = p.mouthWave() < HYPER_SMIRK * 0.5f ? LENS_MIX * fe : 0f;   // 戴著 Hyper 墨鏡（hyperLayout）
+            final float lens = pal == Palette.HYPER || p.mouthWave() < HYPER_SMIRK * 0.5f ? LENS_MIX * fe : 0f;   // 戴著 Hyper 墨鏡（hyperLayout；劍齒＋Hyper 只看得出臉色）
             float[] frame = behindLens(lerp3(eyeInk, pal.get(Palette.FRAME), fe), lens);
             float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, (fe > 0 || e.angry > 0) ? e.lidW : 0, side, segEye);
             // 沒有嘴的史萊姆（Puddle／Fire／Yolky）驚訝、害怕：深色瞳孔外一圈白眼（維基 Fire 害怕圖）
@@ -1026,7 +1047,7 @@ public final class SlimeFace {
                         pal.get(Palette.FRAME), 0.55f * fe * (1 - clamp(p.blush() * 4)), lod ? 12 : 20, 0.34f);
                 float[][] pts = new float[dark.length][];
                 for (int i = 0; i < pts.length; i++) pts[i] = feralPt(e, side, dark[i], fs * fk);
-                blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, pal.get(Palette.FRAME), fe, fe, DARK_FEATHER);
+                blob(m, L_SMOKE, feralPt(e, side, new float[]{0.1f, -0.12f}, fs * fk), pts, behindLens(pal.get(Palette.FRAME), lens), fe, fe, DARK_FEATHER);
             }
             if (e.angry > 0.5f && fe < 0.05f && eo > 0.35f) {   // 生氣：斜的短眉線（SR2 Angry 沒有眼珠）；外側高、內側低
                 float ox = e.cx + side * 0.62f * p.eyeR() * 2, ix = e.cx - side * 0.55f * p.eyeR() * 2;
@@ -1057,8 +1078,14 @@ public final class SlimeFace {
                 final float[][][] lashes = hunterFeral ? HUNTER_LASH : FERAL_LASH;
                 for (float[][] L : lashes)
                     if (hunterFeral || !hasCatWhiskers || L != lashes[0])   // 有鬍鬚的（虎斑）外側睫毛會和鬍鬚打架，不畫
-                    lash(m, L_EYE, feralPt(e, side, L[0], fs * fk), feralPt(e, side, L[1], fs * fk), feralPt(e, side, L[2], fs * fk),
-                            0.17f * fs, 0.03f, behindLens(pal.get(Palette.FRAME), lens), la, la * 0.35f, lod ? 4 : 8);
+                    {
+                        // 變化途中眼睛還是大圓點（或閉著的彎線）：睫毛從它的邊緣長出來，不疊在上面（同一層疊在一起會有雜點）
+                        float out = 0.06f + 0.14f * (1 - fe), tall = e.ry * (1 - e.close) + (Math.abs(e.arc) * 0.4f * e.rx + e.hl) * e.close;
+                        float rootX = L[0][0] * fs * fk / (e.aw + out), rootY = L[0][1] * fs * fk * FERAL_YK / (tall + out);
+                        float ls = fs * fk * Math.max(1f, 1f / (float) Math.sqrt(rootX * rootX + rootY * rootY));
+                        lash(m, L_EYE, feralPt(e, side, L[0], ls), lashPt(e, side, L, 1, ls, lens > 0), lashPt(e, side, L, 2, ls, lens > 0),
+                                0.17f * fs, 0.03f, behindLens(pal.get(Palette.FRAME), lens), la, la * 0.35f, lod ? 4 : 8);
+                    }
                 float ga = smooth01(e.fr / 0.5f) * clamp((eo - 0.15f) / 0.35f);
                 int q0 = m.quads.size();
                 if (ga > 0 && hunterFeral) {
@@ -1101,6 +1128,12 @@ public final class SlimeFace {
 
     /** 野化形狀表上的點（x 往外眼角）→ 臉上的位置。 */
     static float[] feralPt(Eye e, int side, float[] p, float s) { return P(e.cx + side * p[0] * s, e.cy + p[1] * s * FERAL_YK); }
+
+    /** 睫毛上的第 i 點；隔著鏡片時縮短，不伸到眼鏡外面。 */
+    private static float[] lashPt(Eye e, int side, float[][] l, int i, float s, boolean behindLens) {
+        float k = behindLens ? 0.55f : 1f;
+        return feralPt(e, side, new float[]{l[0][0] + (l[i][0] - l[0][0]) * k, l[0][1] + (l[i][1] - l[0][1]) * k}, s);
+    }
 
     /** 由粗到細、由濃到淡的一條睫毛。 */
     static void lash(Mesh m, int layer, float[] a, float[] b, float[] c, float w0, float w1, float[] col, float a0, float a1, int n) {

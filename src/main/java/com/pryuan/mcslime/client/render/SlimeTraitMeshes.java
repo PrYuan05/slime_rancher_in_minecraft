@@ -3774,7 +3774,7 @@ public final class SlimeTraitMeshes {
     private static final float[] HYPER_LENS = rgb(0xFFA82B), HYPER_LENS_TOP = rgb(0xFF8437), HYPER_LENS_BOT = rgb(0xFE8E29),
             HYPER_LENS_SIDE = rgb(0xFEC939), HYPER_GLINT = rgb(0xFFE8B8);
 
-    private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+    static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        int light, int overlay) {
         final int NS = HYPER_SHADES.length, NC = NS * 2 - 1, NR = 5;
         // i 沿左右（−x → +x），j 繞截面一圈：前面從下到上 NR 點、後面從上到下 NR 點（厚 0.3，貼在身體表面外 0.15）
@@ -3816,6 +3816,15 @@ public final class SlimeTraitMeshes {
         float zz = (float) Math.sqrt(Math.max(0.3f, 36f - x * x - dy * dy));
         float[] n = SlimeBodyMesh.norm(x, dy, -zz);
         return new float[]{x + n[0] * out, y + n[1] * out, -zz + n[2] * out};
+    }
+
+    /** 墨鏡前面的一點和往外的方向 → b（野化的眼睛貼在鏡片上用，見 SlimeBodyMesh.FaceSurface.lens）；x、y 是還沒變形的身體上從正面看到的位置。 */
+    static void lensBasis(float x, float y, SlimeBodyMesh.Params shellP, float[] b) {
+        final float k = 6f / 6.55f, sx = x * k, sy = 6f + (y - 6f - HYPER_LIFT) * k;
+        float[] a = jelly(lift(shellPoint(sx, sy, 0.55f), HYPER_LIFT), shellP), o = jelly(lift(shellPoint(sx, sy, 1.55f), HYPER_LIFT), shellP);
+        float[] n = SlimeBodyMesh.norm(o[0] - a[0], o[1] - a[1], o[2] - a[2]);
+        System.arraycopy(a, 0, b, 0, 3);
+        System.arraycopy(n, 0, b, 3, 3);
     }
 
     // =========================================================================
