@@ -10,12 +10,13 @@ import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -121,7 +122,7 @@ public final class SlimeBehaviours {
         if (b.flashRest > 0) b.flashRest--;
         if (s.hasSpecies(SlimeSpecies.ANGLER)) tickFlash(s, level);
         if (s.hasSpecies(SlimeSpecies.SABER)) tickSaber(s, level);
-        if (s.hasSpecies(SlimeSpecies.RAD) && b.waterPause <= 0 && every(s, 20)) radDose(s, level);
+        if (s.hasSpecies(SlimeSpecies.RAD) && b.waterPause <= 0 && every(s, 20)) radDose(s, level, level.getGameTime());
         if (b.aura > 0) tickAura(s, level);
         tickMoves(s, level);
     }
@@ -219,16 +220,36 @@ public final class SlimeBehaviours {
             Vec3 d = flat(it.position().subtract(s.position())).scale(0.35D);
             shove(it, d.x, 0.3D, d.z);
         }
-        if (s.isCompanionMode()) return;   // a companion's blast is harmless, and it keeps up with its rancher
+        if (s.isCompanionMode()) return;   // it keeps up with its rancher
         for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(3.0D))) blast(s, level, p);
         b.daze = BOOM_DAZE;   // wiki: "stunning itself in the process"
     }
 
     /** At most one heart, less further out; no block is ever broken. */
-    public static float blast(BaseSlimeEntity s, ServerLevel level, LivingEntity e) {
-        float hurt = (float) Mth.clamp((3.4D - e.distanceTo(s)) / 2.2D, 0.0D, 1.0D) * 2.0F;
-        if (hurt > 0.2F) e.hurtServer(level, s.damageSources().mobAttack(s), hurt);
-        return hurt;
+    private static void blast(BaseSlimeEntity s, ServerLevel level, Player p) {
+        float hurt = (float) Mth.clamp((3.4D - p.distanceTo(s)) / 2.2D, 0.0D, 1.0D) * 2.0F;
+        if (hurt > 0.2F) hurt(s, level, p, s.damageSources().mobAttack(s), hurt);
+    }
+
+    /**
+     * Everything a Boom, Rock or Rad costs a rancher goes through here: nothing from a companion, nothing in creative or
+     * spectator mode, and by difficulty like a vanilla monster's hit, so nothing in peaceful (cactus and magic damage do
+     * not look at the difficulty by themselves).
+     */
+    private static void hurt(BaseSlimeEntity s, ServerLevel level, Player p, DamageSource source, float amount) {
+        if (s.isCompanionMode() || p.isCreative() || p.isSpectator() || p.getAbilities().instabuild) return;
+        if (!source.scalesWithDifficulty()) amount = byDifficulty(level.getDifficulty(), amount);
+        if (amount > 0) p.hurtServer(level, source, amount);
+    }
+
+    /** Vanilla's rule for a monster's hit: up to a heart is the same on easy and normal, half as much again on hard. */
+    private static float byDifficulty(Difficulty difficulty, float amount) {
+        return switch (difficulty) {
+            case PEACEFUL -> 0.0F;
+            case EASY -> Math.min(amount / 2.0F + 1.0F, amount);
+            case NORMAL -> amount;
+            case HARD -> amount * 1.5F;
+        };
     }
 
     // ------------------------------------------------------------------ Rock
@@ -236,7 +257,7 @@ public final class SlimeBehaviours {
     /** Touching its crown pricks the rancher (compendium: half a heart, like a cactus). */
     private static void rockSpikes(BaseSlimeEntity s, ServerLevel level) {
         if (s.isCompanionMode() || s.getVacPullerId() >= 0 || s.behaviour.move == Move.ROLL) return;
-        for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(0.12D))) p.hurtServer(level, s.damageSources().cactus(), 1.0F);
+        for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(0.12D))) hurt(s, level, p, s.damageSources().cactus(), 1.0F);
     }
 
     // ------------------------------------------------------------------ dust, crumbs, smoke and stars (looks only)
@@ -389,11 +410,10 @@ public final class SlimeBehaviours {
     private static final Map<Player, long[]> RAD_DOSE = new WeakHashMap<>();
 
     /** SR1 wiki: long enough in the aura and it hurts again and again; more Rads fill the meter faster. */
-    private static void radDose(BaseSlimeEntity s, ServerLevel level) {
+    public static void radDose(BaseSlimeEntity s, ServerLevel level, long now) {
         if (s.isCompanionMode()) return;
-        long now = level.getGameTime();
         for (Player p : level.getEntitiesOfClass(Player.class, s.getBoundingBox().inflate(3.0D), p -> !p.isSpectator() && !p.getAbilities().instabuild)) {
-            if (radDose(RAD_DOSE.computeIfAbsent(p, k -> new long[]{0, now}), now)) p.hurtServer(level, s.damageSources().magic(), 1.0F);
+            if (radDose(RAD_DOSE.computeIfAbsent(p, k -> new long[]{0, now}), now)) hurt(s, level, p, s.damageSources().magic(), 1.0F);
         }
     }
 
@@ -536,7 +556,7 @@ public final class SlimeBehaviours {
         face(s, b.dir);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(0.3D), e -> e != s && e.isAlive() && !e.isSpectator())) {
             shove(e, b.dir.x * 0.45D, 0.22D, b.dir.z * 0.45D);
-            if (e instanceof Player && !s.isCompanionMode()) e.hurtServer(level, s.damageSources().cactus(), 2.0F);
+            if (e instanceof Player p) hurt(s, level, p, s.damageSources().cactus(), 2.0F);
         }
     }
 
