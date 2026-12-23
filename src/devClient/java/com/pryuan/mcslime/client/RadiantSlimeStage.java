@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 final class RadiantSlimeStage {
     private RadiantSlimeStage() {}
 
-    private static final List<String> SUBJECTS = List.of("cotton", "pink", "pink+cotton", "cotton+rock", "cotton+tabby");
+    private static final List<String> SUBJECTS = List.of("cotton", "tabby", "pink", "pink+cotton", "cotton+rock", "cotton+tabby", "tabby+rock");
     /** 名稱、鏡頭繞到幾度（0 是正面）、高度（體型的倍數）、時間。 */
     private record View(String name, double deg, double up, int time) {}
     private static final List<View> VIEWS = List.of(new View("front", 0, 0.75, 6000), new View("q34", 38, 1.5, 6000), new View("back", 180, 0.95, 6000), new View("night", 0, 0.75, 18000));

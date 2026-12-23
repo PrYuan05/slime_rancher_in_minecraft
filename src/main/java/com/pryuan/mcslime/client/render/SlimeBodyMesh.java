@@ -28,6 +28,7 @@ public final class SlimeBodyMesh {
     public static final Identifier PUDDLE_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime_radiant.png");
     public static final Identifier PUDDLE_HALO = McSlimeMod.id("textures/entity/slime/puddle_slime_halo.png");
     public static final Identifier TABBY_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime.png");
+    public static final Identifier TABBY_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime_radiant.png");
     public static final Identifier ROCK_TEX = McSlimeMod.id("textures/entity/slime/rock_slime.png");
     public static final Identifier PHOSPHOR_TEX = McSlimeMod.id("textures/entity/slime/phosphor_slime.png");
     public static final Identifier COTTON_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime.png");
@@ -132,6 +133,7 @@ public final class SlimeBodyMesh {
                 false,
                 1.02f,
                 Shape.STANDARD);
+        public static final Style TABBY_RADIANT = TABBY.radiant(com.pryuan.mcslime.slime.SlimeSpecies.TABBY, TABBY_RADIANT_TEX);
         public static final Style ROCK = new Style(
                 ROCK_TEX,
                 new float[]{0x7F / 255f, 0x9B / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 E1EAFF ×1.10 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rock 身體 (72,112,192) 往白混 30%
@@ -343,7 +345,7 @@ public final class SlimeBodyMesh {
             return switch (species) {
                 case HONEY -> radiant ? HONEY_RADIANT : HONEY;
                 case PUDDLE -> radiant ? PUDDLE_RADIANT : PUDDLE;
-                case TABBY -> TABBY;
+                case TABBY -> radiant ? TABBY_RADIANT : TABBY;
                 case ROCK -> ROCK;
                 case PHOSPHOR -> PHOSPHOR;
                 case COTTON -> radiant ? COTTON_RADIANT : COTTON;

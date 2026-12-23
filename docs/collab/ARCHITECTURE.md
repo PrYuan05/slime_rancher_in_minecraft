@@ -199,6 +199,7 @@
 - **SR2 參考圖**放在 `docs/art_spec_v7/references/<主題>/`，對照圖放在 `docs/collab/<主題>/`。
 - **光輝版史萊姆**：和普通版同樣的形狀，只換顏色。換色表在 `client/render/RadiantColors`（從 SR2 的兩張圖示量出來），`DONE` 是已經做好的種類。
   - 要加一種：把名字加進 `DONE`，`SlimeBodyMesh.Style` 加一份 `X.radiant(…)`，貼圖用 `docs/art_spec_v7/slime_tex/paint_radiant_slimes.py` 產生。
+  - 配件用手繪貼圖的（頂點是白色，例：虎斑的耳朵和尾巴），換色表染不了：同一支腳本再產生一張 `X_radiant.png`，`SlimeTraitMeshes.painted(…)` 選貼圖，`RadiantColorsTest.PAINTED` 加上名字。
   - 耳朵、尾巴、翅膀這些零件的顏色在頂點上，`SlimeTraitMeshes.geo` 送出去時換；`RadiantColorsTest` 保證普通版不受影響。
 
 ## 7. 音效

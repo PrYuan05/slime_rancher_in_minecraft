@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  */
 final class RadiantColors {
     /** The species that have their radiant colours in the mod; the others still look like their normal ones. One more: its texture, its Style and its name here. */
-    static final Set<SlimeSpecies> DONE = Collections.unmodifiableSet(EnumSet.of(SlimeSpecies.PINK, SlimeSpecies.COTTON));
+    static final Set<SlimeSpecies> DONE = Collections.unmodifiableSet(EnumSet.of(SlimeSpecies.PINK, SlimeSpecies.COTTON, SlimeSpecies.TABBY));
 
     /** Three numbers for each colour: normal, radiant, and how much of the icon has it (in tenths of a percent). First the body's own, then its parts'. */
     private static final Map<SlimeSpecies, int[]> BODY = new EnumMap<>(SlimeSpecies.class), PARTS = new EnumMap<>(SlimeSpecies.class);
@@ -179,13 +179,16 @@ final class RadiantColors {
                 | shown(-0.0041960863 * x - 0.7034186147 * y + 1.7076147010 * z);
     }
 
+    /** A vertex's colour. White shows a painted texture as it is: the radiant slime has that repainted instead. */
+    private int vertex(int argb) { return (argb & 0xFFFFFF) == 0xFFFFFF ? argb : turn(argb); }
+
     /** Passes vertices on with their colours turned. */
     VertexConsumer tint(VertexConsumer to) { return isEmpty() ? to : new Tint(to, this); }
 
     private record Tint(VertexConsumer d, RadiantColors c) implements VertexConsumer {
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
-            d.addVertex(x, y, z, c.turn(color), u, v, overlay, light, nx, ny, nz);
+            d.addVertex(x, y, z, c.vertex(color), u, v, overlay, light, nx, ny, nz);
         }
 
         @Override
@@ -199,7 +202,7 @@ final class RadiantColors {
 
         @Override
         public VertexConsumer setColor(int argb) {
-            d.setColor(c.turn(argb));
+            d.setColor(c.vertex(argb));
             return this;
         }
 

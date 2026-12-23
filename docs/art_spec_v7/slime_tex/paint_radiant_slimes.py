@@ -14,7 +14,7 @@ for name, body, parts in re.findall(r'put\(SlimeSpecies\.(\w+), new int\[\]\{(.*
     n = [int(x, 0) for x in re.findall(r'0x[0-9A-F]+|\b\d+\b', body + ',' + parts)]
     TABLE[name] = [n[i:i + 3] for i in range(0, len(n), 3)]
 # texture: the species whose colours it has. One more slime: one more line, and its name in RadiantColors.DONE
-JOBS = {'cotton_slime': 'COTTON'}
+JOBS = {'cotton_slime': 'COTTON', 'tabby_slime': 'TABBY', 'tabby_parts': 'TABBY'}
 
 M1 = np.array([[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566], [.0883024619, .2817188376, .6299787005]])
 M2 = np.array([[.2104542553, .7936177850, -.0040720468], [1.9779984951, -2.4285922050, .4505937099], [.0259040371, .7827717662, -.8086757660]])

@@ -65,7 +65,7 @@ public enum SlimeSpecies {
             false,
             0xA5ACAD,
             0x6C7172,
-            0xD6E4FF,
+            0xFC9B7B,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.PATTERN, LargoTraitSlot.FACE),
             1500,
             4,

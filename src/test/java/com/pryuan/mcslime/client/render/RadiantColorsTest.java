@@ -1,9 +1,12 @@
 package com.pryuan.mcslime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -24,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 光輝版只換顏色：形狀、位置、光照和普通版一樣；還沒有光輝色的種類跟普通版完全相同。 */
 class RadiantColorsTest {
+    /** 手繪貼圖的配件：光輝版換成 X_radiant.png（頂點是白的，換色表染不了）。 */
+    private static final List<String> PAINTED = List.of("tabby_parts");
+
     /** 一層飾件：用哪張貼圖、哪個順序、每個頂點的數字（SlimeDrawCullTest.Rec：第 3、4 個是顏色）。 */
     private record Layer(RenderType type, int order, float[][] v) {
         float[][] places() { return Arrays.stream(v).map(a -> { float[] b = a.clone(); b[3] = b[4] = 0; return b; }).toArray(float[][]::new); }
@@ -51,14 +57,20 @@ class RadiantColorsTest {
     private static void assertSameButColours(List<Layer> normal, List<Layer> radiant, String who) {
         assertEquals(normal.size(), radiant.size(), who);
         for (int i = 0; i < normal.size(); i++) {
-            assertSame(normal.get(i).type, radiant.get(i).type, who);
+            assertSame(repainted(normal.get(i).type), radiant.get(i).type, who);
             assertEquals(normal.get(i).order, radiant.get(i).order, who);
             assertArrayEquals(normal.get(i).places(), radiant.get(i).places(), who);
         }
     }
 
+    private static RenderType repainted(RenderType t) {
+        for (String name : PAINTED) if (t == RenderTypes.entityCutout(McSlimeMod.id("textures/entity/slime/" + name + ".png")))
+            return RenderTypes.entityCutout(McSlimeMod.id("textures/entity/slime/" + name + "_radiant.png"));
+        return t;
+    }
+
     private static boolean sameColours(List<Layer> a, List<Layer> b) {
-        for (int i = 0; i < a.size(); i++) if (!Arrays.deepEquals(a.get(i).v, b.get(i).v)) return false;
+        for (int i = 0; i < a.size(); i++) if (a.get(i).type != b.get(i).type || !Arrays.deepEquals(a.get(i).v, b.get(i).v)) return false;
         return true;
     }
 
@@ -95,16 +107,17 @@ class RadiantColorsTest {
             assertSameButColours(normal, radiant, who);
             if (!done) assertTrue(sameColours(normal, radiant), who);
         }
-        assertFalse(sameColours(parts(SlimeSpecies.COTTON, null, false, 0), parts(SlimeSpecies.COTTON, null, true, 0)));
+        for (SlimeSpecies s : new SlimeSpecies[]{SlimeSpecies.COTTON, SlimeSpecies.TABBY})
+            assertFalse(sameColours(parts(s, null, false, 0), parts(s, null, true, 0)), s.getId());
     }
 
     /** 換色表不會留到下一隻：畫過光輝版之後，普通版和石像還是原來的顏色。 */
     @Test
     void aNormalSlimeAfterARadiantOneKeepsItsColours() {
-        for (float statue : new float[]{0, 1}) {
-            List<Layer> before = parts(SlimeSpecies.COTTON, null, false, statue);
-            parts(SlimeSpecies.COTTON, null, true, 0);
-            assertTrue(sameColours(before, parts(SlimeSpecies.COTTON, null, false, statue)));
+        for (SlimeSpecies s : new SlimeSpecies[]{SlimeSpecies.COTTON, SlimeSpecies.TABBY}) for (float statue : new float[]{0, 1}) {
+            List<Layer> before = parts(s, null, false, statue);
+            parts(s, null, true, 0);
+            assertTrue(sameColours(before, parts(s, null, false, statue)), s.getId());
         }
     }
 
@@ -116,22 +129,32 @@ class RadiantColorsTest {
             assertSame(normal.shape(), radiant.shape(), s.getId());
             assertEquals(normal.hasHoneycombCrown(), radiant.hasHoneycombCrown(), s.getId());
             if (!RadiantColors.DONE.contains(s) || s == SlimeSpecies.PINK) continue;     // 粉紅的光輝版貼圖是最早那一版，半透明
-            BufferedImage a = texture(normal), b = texture(radiant);
-            assertEquals(a.getWidth(), b.getWidth(), s.getId());
-            assertEquals(a.getHeight(), b.getHeight(), s.getId());
-            int seen = 0, other = 0;
-            for (int y = 0; y < a.getHeight(); y++) for (int x = 0; x < a.getWidth(); x++) {
-                assertEquals(a.getRGB(x, y) >>> 24, b.getRGB(x, y) >>> 24, s.getId() + " " + x + "," + y);
-                if (a.getRGB(x, y) >>> 24 == 0) continue;
-                seen++;
-                if (a.getRGB(x, y) != b.getRGB(x, y)) other++;
-            }
-            assertTrue(other > seen * 0.9, s.getId() + " looks like the normal one");
+            assertOnlyOtherColours(texture(normal.tex()), texture(radiant.tex()), s.getId());
         }
     }
 
-    private static BufferedImage texture(SlimeBodyMesh.Style style) throws Exception {
-        String path = "/assets/" + style.tex().getNamespace() + "/" + style.tex().getPath();
+    /** 手繪配件的光輝版貼圖：和普通版同尺寸、透明處相同，顏色真的不同。 */
+    @Test
+    void repaintedPartsDifferOnlyInColour() throws Exception {
+        for (String name : PAINTED) assertOnlyOtherColours(texture(McSlimeMod.id("textures/entity/slime/" + name + ".png")),
+                texture(McSlimeMod.id("textures/entity/slime/" + name + "_radiant.png")), name);
+    }
+
+    private static void assertOnlyOtherColours(BufferedImage a, BufferedImage b, String who) {
+        assertEquals(a.getWidth(), b.getWidth(), who);
+        assertEquals(a.getHeight(), b.getHeight(), who);
+        int seen = 0, other = 0;
+        for (int y = 0; y < a.getHeight(); y++) for (int x = 0; x < a.getWidth(); x++) {
+            assertEquals(a.getRGB(x, y) >>> 24, b.getRGB(x, y) >>> 24, who + " " + x + "," + y);
+            if (a.getRGB(x, y) >>> 24 == 0) continue;
+            seen++;
+            if (a.getRGB(x, y) != b.getRGB(x, y)) other++;
+        }
+        assertTrue(other > seen * 0.9, who + " looks like the normal one");
+    }
+
+    private static BufferedImage texture(Identifier id) throws Exception {
+        String path = "/assets/" + id.getNamespace() + "/" + id.getPath();
         try (InputStream in = RadiantColorsTest.class.getResourceAsStream(path)) {
             assertNotNull(in, path);
             return ImageIO.read(in);

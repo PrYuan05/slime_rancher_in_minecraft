@@ -69,6 +69,7 @@ public final class SlimeTraitMeshes {
     private static final float[] RT_STONE_DK   = rgb(0x8A8497);
     /** Ringtail 耳朵和尾巴的手繪貼圖（64×32：左半尾巴、右上耳朵正面／背面；paint_ringtail_3d.py 畫）。 */
     private static final net.minecraft.resources.Identifier TAB_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts.png");
+    private static final net.minecraft.resources.Identifier TAB_PARTS_RADIANT_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts_radiant.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts_stone.png");
     private static final float[] WHITE_RGB = {1f, 1f, 1f};
@@ -380,7 +381,7 @@ public final class SlimeTraitMeshes {
             final boolean tabEars = !hasCotton && !hasBatty && !hasHunter;
             final float tabAz = Math.max(40f, earMinAz);
             final float tabTailH = hasCotton ? 0.34f : 0.25f;
-            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(painted(SlimeSpecies.TABBY, statue, TAB_PARTS_TEX, TAB_PARTS_RADIANT_TEX)), (pose, vc) -> {
                 if (tabEars) emitTabbyEarsCup(pose, vc, shellP, tabAz, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
                 if (!hasRingtail) SlimeBodyMesh.Draw.closed(1, () -> emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true));
             });
@@ -4198,6 +4199,12 @@ public final class SlimeTraitMeshes {
 
     private static float[] rgb(int hex) {
         return new float[]{((hex >> 16) & 0xFF) / 255f, ((hex >> 8) & 0xFF) / 255f, (hex & 0xFF) / 255f};
+    }
+
+    /** 手繪貼圖的配件（頂點是白的，換色表染不了）：光輝版用重畫過的那一張，石像和普通版用原本的。 */
+    private static net.minecraft.resources.Identifier painted(SlimeSpecies of, float statue, net.minecraft.resources.Identifier normal,
+                                                              net.minecraft.resources.Identifier radiant) {
+        return statue <= 0 && radiantColors != null && RadiantColors.DONE.contains(of) ? radiant : normal;
     }
 
     /** Submits trait geometry, carved in stone when {@code statue} > 0 (a plort statue of the species). */
