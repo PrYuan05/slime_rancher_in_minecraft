@@ -1,0 +1,11 @@
+{
+  "values": [
+    "mcslime:labyrinth_pipe",
+    "mcslime:labyrinth_pipe_ring",
+    "mcslime:labyrinth_pipe_bend",
+    "mcslime:labyrinth_pipe_port",
+    "mcslime:labyrinth_pipe_burst",
+    "mcslime:labyrinth_pipe_med",
+    "mcslime:labyrinth_pipe_large"
+  ]
+}
