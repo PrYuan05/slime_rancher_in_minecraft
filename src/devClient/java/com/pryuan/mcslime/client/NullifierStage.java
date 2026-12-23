@@ -7,8 +7,10 @@ import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,7 +28,7 @@ import java.util.Set;
 
 /**
  * MCSLIME_CAPTURE_STAGE=nullifier: Gigi, who gives its blueprint for 3 Prisma Plorts, and the real vault's unstable wall
- * before and after the Nullifier is used on it. Shots nullifier_*.png, log lines [NULLIFIER].
+ * before and after the Nullifier is used on it; the Nullifier in the hand and in the inventory. Shots nullifier_*.png, log lines [NULLIFIER].
  */
 final class NullifierStage {
     private NullifierStage() {}
@@ -33,24 +36,48 @@ final class NullifierStage {
     private static int waited;
     private static BlockPos wall;
     private static Vec3 out;
+    private static boolean inventory;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || !inventory && mc.gui.screen() != null)) { waited++; return; }
         int t = now - waited;
-        if (t == 50) { mc.options.fov().set(70); server.execute(() -> gigi(server)); }
+        if (t == 50) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            hud(mc, false);
+            mc.options.fov().set(70);
+            server.execute(() -> gigi(server));
+        }
         if (t == 200) shot(mc, "nullifier_1_gigi");
         if (t == 205) server.execute(() -> give(server));
-        if (t == 230) shot(mc, "nullifier_2_blueprint");
-        if (t == 235) server.execute(() -> toWall(server, 5.0D));
+        if (t == 210) hud(mc, true);
+        if (t == 235) shot(mc, "nullifier_2_in_hand");
+        if (t == 237) { hud(mc, false); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); }
+        if (t == 250) shot(mc, "nullifier_3_carried_front");
+        if (t == 252) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (t == 265) shot(mc, "nullifier_4_carried_back");
+        if (t == 267) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            hud(mc, true);
+            server.execute(() -> player(server).setGameMode(GameType.SURVIVAL));   // in creative the other inventory opens
+        }
+        if (t == 280) { inventory = true; mc.gui.setScreen(new InventoryScreen(mc.player)); }
+        if (t == 295) shot(mc, "nullifier_5_inventory");
+        if (t == 297) {
+            mc.gui.setScreen(null);
+            inventory = false;
+            server.execute(() -> { player(server).setGameMode(GameType.CREATIVE); toWall(server, 5.0D); });
+        }
         if (t == 390) server.execute(() -> toWall(server, 5.0D));
-        if (t == 410) shot(mc, "nullifier_3_wall");
+        if (t == 410) shot(mc, "nullifier_6_wall");
         if (t == 415) server.execute(() -> toWall(server, 3.0D));
         if (t == 430) server.execute(() -> use(server));
-        if (t == 434) shot(mc, "nullifier_4_dissolving");
+        if (t == 434) shot(mc, "nullifier_7_dissolving");
         if (t == 440) server.execute(() -> toWall(server, 5.0D));
-        if (t == 480) shot(mc, "nullifier_5_open");
+        if (t == 480) shot(mc, "nullifier_8_open");
         if (t == 490) mc.stop();
     }
+
+    private static void hud(Minecraft mc, boolean shown) { if (mc.gui.hud.isHidden() == shown) mc.gui.hud.toggle(); }
 
     private static ServerPlayer player(IntegratedServer server) { return server.getPlayerList().getPlayers().getFirst(); }
 
@@ -66,7 +93,7 @@ final class NullifierStage {
 
     private static void gigi(IntegratedServer server) {
         ServerPlayer p = player(server);
-        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        p.setGameMode(GameType.CREATIVE);
         p.getInventory().clearContent();
         Mech m = mechs(MechKind.GIGI).getFirst();
         Vec3 at = new Vec3(m.x() + 0.5D, m.y() + 1.2D, m.z() + 0.5D);
