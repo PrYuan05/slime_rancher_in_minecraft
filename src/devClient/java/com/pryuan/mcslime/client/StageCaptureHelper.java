@@ -61,10 +61,12 @@ public final class StageCaptureHelper {
 
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
+            if (SkySaveCheckStage.opensSaved(mc, CAPTURE_STAGE)) { createClicked = true; return; }
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE) /* Sky-lighting session: L6 light (night plan C) */ || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -90,6 +92,7 @@ public final class StageCaptureHelper {
             createClicked = true;
             String fixedSeed = System.getenv("MCSLIME_CAPTURE_SEED");   // same world for before/after shots
             if (fixedSeed != null && !fixedSeed.isBlank()) cws.getUiState().setSeed(fixedSeed.trim());
+            if (SkySaveCheckStage.freshName(CAPTURE_STAGE) != null) cws.getUiState().setName(SkySaveCheckStage.freshName(CAPTURE_STAGE));
             McSlimeMod.LOGGER.info("[StageCapture] Triggering CreateWorldScreen.onCreate()");
             try {
                 java.lang.reflect.Method m = CreateWorldScreen.class.getDeclaredMethod("onCreate");
@@ -101,6 +104,7 @@ public final class StageCaptureHelper {
             return;
         }
 
+        SkySaveCheckStage.answer(curScreen, CAPTURE_STAGE);
         if (!confirmedExperimental && curScreen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm) {
             confirmedExperimental = true;
             McSlimeMod.LOGGER.info("[StageCapture] Auto-confirming ConfirmScreen (Experimental Settings)");
@@ -180,6 +184,7 @@ public final class StageCaptureHelper {
                     || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
+                    || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -644,6 +649,8 @@ public final class StageCaptureHelper {
             tickStageNestSoil(mc, server, t);   // chicken nests + wild tilled soil in the overworld, and the chicken count (MCSLIME_CAPTURE_STAGE=nest_soil)
         } else if ("labyrinth_forage".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthForage(mc, server, t);   // labyrinth resources: nodes, food and chickens per area (MCSLIME_CAPTURE_STAGE=labyrinth_forage)
+        } else if (SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE)) {
+            SkySaveCheckStage.tick(mc, server, t);   // an old save opened with a new labyrinth map (MCSLIME_CAPTURE_STAGE=sky_save_check)
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
         } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {

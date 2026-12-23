@@ -38,6 +38,13 @@ public final class LabyrinthLayout {
     /** Prisma Core centre (the round hall, moved north to its SR2 place). */
     public static final int CX = 0, CZ = -215;
     public static final int HEIGHT = 256;
+    /**
+     * The map's number. Raise it by one when a change moves ways, doors or Gordos: worlds laid with a lower number then get their labyrinth
+     * laid again when they are opened, the old one set aside as a backup ({@link LabyrinthMapUpdate}); what players built in it goes along.
+     * So raise it once for a whole batch of finished buildings, not for each one: every step resets the labyrinth of every world.
+     * 1: SR2's Impossible Sky (#224). Worlds from before the number count as 0.
+     */
+    public static final int MAP_VERSION = 1;
     public static final int CLOUD_Y = 28;
     public static final int CLOUD_MIN = 26, CLOUD_MAX = 30;
     public static final int CORE_FLOOR = 59;
