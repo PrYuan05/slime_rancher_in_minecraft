@@ -1,5 +1,6 @@
 {
   "textures": {
+    "particle": "mcslime:block/labyrinth_sky_copper_grate_frame",
     "frame": "mcslime:block/labyrinth_sky_copper_grate_frame"
   },
   "elements": [

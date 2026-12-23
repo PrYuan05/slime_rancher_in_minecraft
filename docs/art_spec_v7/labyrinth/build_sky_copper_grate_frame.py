@@ -508,6 +508,7 @@ def main():
     for key, (f, t) in BASE_BARS.items():
         m = {
             "textures": {
+                "particle": "mcslime:block/labyrinth_sky_copper_grate_frame",
                 "frame": "mcslime:block/labyrinth_sky_copper_grate_frame",
             },
             "elements": [make_bar_element(f, t)],
