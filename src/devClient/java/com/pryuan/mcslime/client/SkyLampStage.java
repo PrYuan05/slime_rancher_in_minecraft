@@ -12,12 +12,20 @@ import com.pryuan.mcslime.block.LabyrinthSkyEdgeBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +39,7 @@ import java.util.function.Supplier;
 /**
  * The sky buildings' lamps and the stones that go from square to round (textures/models 2026-12-23, MCSLIME_CAPTURE_STAGE=sky_lamps):
  * ten small sets in the air, the lamps by day and by night; the last four show the ivy, plants, boulders, copper pendants and worn
- * edges. An armor stand is there for the size.
+ * edges. An armor stand is there for the size. Then all their items in a chest.
  */
 final class SkyLampStage {
     private SkyLampStage() {}
@@ -68,15 +76,54 @@ final class SkyLampStage {
         if (t < START) return;
         int i = (t - START) / STEP, local = (t - START) % STEP;
         if (i >= SHOTS.size()) {
-            if (local == 0) mc.stop();
+            if (i == SHOTS.size()) items(mc, local);
             return;
         }
         Shot shot = SHOTS.get(i);
         if (local == 0 || local == 40) server.execute(() -> look(server, shot));
         if (local == 40) server.execute(() -> relight(server.overworld(), shot.set));
         if (local == 80 && mc.level != null) relight(mc.level, shot.set);
-        if (local == STEP - 15) Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
-                msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
+        if (local == STEP - 15) grab(mc, i + 1, shot.name);
+    }
+
+    private static void grab(Minecraft mc, int number, String name) {
+        Screenshot.grab(mc.gameDirectory, String.format("sky_lamps_%02d_%s.png", number, name), mc.gameRenderer.mainRenderTarget(), 1, msg -> McSlimeMod.LOGGER.info("[SkyLamps] {}", msg.getString()));
+    }
+
+    /** Last, the items' pictures in a chest, and once more with the window twice as large. */
+    private static void items(Minecraft mc, int local) {
+        switch (local) {
+            case 0 -> mc.gui.setScreen(chest(mc.player.getInventory()));
+            case 40 -> grab(mc, SHOTS.size() + 1, "items");
+            case 50 -> mc.getWindow().setWindowed(1708, 960);
+            case 110 -> grab(mc, SHOTS.size() + 2, "items_large");
+            case 125 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    /** Nine to a row; Tower A's gate is the last one, once the branch that has it is in. The lowest row holds the game's own, for the size. */
+    private static final String ITEMS = """
+            arch_lamp niche_lamp wall_lamp staff_lamp staff_lamp_single hanging_lamp ring_lamp ceiling_lamp lamp_chain
+            sky_arch_corner sky_arch_post sky_round_corner sky_copper_band_round_corner sky_copper_band_round_corner_slab sky_wide_round_corner sky_copper_band_wide_round_corner sky_copper_band_wide_round_corner_slab sky_edge
+            ivy crimson_ivy blue_ivy broad_grass crimson_broad_grass rosette_flower bud_grass plume_grass bell_flower
+            violet_grass amber_poppy violet_pebbles violet_rock violet_rock_stairs violet_rock_slab violet_boulder violet_boulder_tall violet_boulder_wide
+            violet_boulder_group copper_chain copper_pendant_plate copper_pendant_keyhole copper_pendant_ring copper_pendant_flower copper_pendant_loop copper_gate""";
+
+    private static ContainerScreen chest(Inventory inventory) {
+        SimpleContainer chest = new SimpleContainer(54);
+        int slot = 0;
+        for (String name : ITEMS.split("\\s+")) {
+            var item = BuiltInRegistries.ITEM.getOptional(McSlimeMod.id("labyrinth_" + name));
+            if (item.isEmpty()) McSlimeMod.LOGGER.info("[SkyLamps] no item labyrinth_{}", name);
+            else chest.setItem(slot, new ItemStack(item.get()));
+            slot++;
+        }
+        slot = 45;
+        for (Item item : List.of(Items.LANTERN, Items.VINE, Items.POPPY, Items.SHORT_GRASS)) chest.setItem(slot++, new ItemStack(item));
+        slot++;     // the pointer rests on the middle one: left empty, or its name would cover the others
+        for (Item item : List.of(Items.STONE, Items.STONE_STAIRS, Items.STONE_SLAB, Items.OAK_FENCE)) chest.setItem(slot++, new ItemStack(item));
+        return new ContainerScreen(ChestMenu.sixRows(0, inventory, chest), inventory, Component.literal("sky_lamps"));
     }
 
     /**
