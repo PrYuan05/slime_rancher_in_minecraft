@@ -1,11 +1,13 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.client.ClientScreenOpener;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -332,13 +334,12 @@ public class RefineryBlock extends Block implements EntityBlock {
                         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                                 center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5, 28, 1.2, 1.0, 1.2, 0.05);
                     }
-                    player.sendOverlayMessage(Component.literal("§a精煉爐已組裝轉化為 SR2 球形精煉爐！右鍵可開啟介面或投入結晶"));
+                    player.sendOverlayMessage(Component.translatable("message.mcslime.refinery.assembled", KeyHint.use()).withStyle(ChatFormatting.GREEN));
                 } else {
-                    player.sendOverlayMessage(Component.literal(
-                            "§e精煉爐尚未完成：缺底座 " + check.missingBases()
-                                    + "、缺外殼 " + check.missingCasings()
-                                    + (check.blockedAir() > 0 ? "、需清空 " + check.blockedAir() + " 格空氣" : "")
-                                    + "（蹲下右鍵仍可檢視既有庫存）"));
+                    player.sendOverlayMessage(Component.translatable("message.mcslime.refinery.incomplete",
+                            check.missingBases(), check.missingCasings(),
+                            check.blockedAir() > 0 ? Component.translatable("message.mcslime.refinery.incomplete.blocked", check.blockedAir()) : Component.empty(),
+                            KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.YELLOW));
                 }
             }
             return InteractionResult.SUCCESS;
