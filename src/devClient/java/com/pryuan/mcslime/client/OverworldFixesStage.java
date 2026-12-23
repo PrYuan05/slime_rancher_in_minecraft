@@ -105,6 +105,7 @@ final class OverworldFixesStage {
                     String.format(Locale.ROOT, "%.2f", java.util.Arrays.stream(f).average().orElse(0) / 1e6),
                     String.format(Locale.ROOT, "%.2f", f[f.length / 2] / 1e6), String.format(Locale.ROOT, "%.2f", f[f.length * 95 / 100] / 1e6));
         }
+        if (local == 0) server.execute(() -> run(server, "time set 6000"));   // the search is long: without this the last photos are at dusk
         if (local == 0) server.execute(() -> run(server, String.format(Locale.ROOT, "execute in %s run tp @a %.2f %.2f %.2f %.1f %.1f",
                 s.lab ? "mcslime:grey_labyrinth" : "minecraft:overworld", s.x, s.y, s.z, s.yaw, s.pitch)));
         if (local == STEP - 20) {

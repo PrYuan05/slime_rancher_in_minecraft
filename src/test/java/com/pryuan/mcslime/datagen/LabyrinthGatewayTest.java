@@ -71,6 +71,11 @@ class LabyrinthGatewayTest {
             int[] orb = g.cellsOf("mcslime:light_orb").stream()
                     .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
             assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
+            for (int[] p : g.cellsOf("mcslime:radiant_projector[")) {   // turned at the receiver from the start, the puzzle solves itself
+                String id = g.idAt(p[0], p[1], p[2]);
+                String at = p[0] == orb[0] ? (orb[2] > p[2] ? "south" : "north") : p[2] == orb[2] ? (orb[0] > p[0] ? "east" : "west") : "none";
+                assertTrue(!id.contains("facing=" + at), gate.story() + ": the projector already points at the receiver");
+            }
 
             // #128's prism curtain fills the opening now, cell for cell where the rainbow veil was, dark until the beam opens the gate
             assertEquals(0, g.cellsOf("mcslime:rainbow_arch_veil").size(), gate.story() + ": a rainbow veil cell left");

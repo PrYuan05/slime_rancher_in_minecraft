@@ -318,7 +318,7 @@ final class StrandGate {
     private void pieces() {
         String flag = PortalNetwork.BEAM_STARLIGHT_LABYRINTH;
         for (int[] p : new int[][]{LAMP, MIRROR, ORB}) dais(p);
-        StoryStructureBuilder.beamPuzzle(g, FLOOR + 2, new int[]{x(LAMP[0]), LAMP[1]}, "west", new int[]{x(MIRROR[0]), MIRROR[1]}, "south", new int[]{x(ORB[0]), ORB[1]}, flag);
+        StoryStructureBuilder.beamPuzzle(g, FLOOR + 2, new int[]{x(LAMP[0]), LAMP[1]}, "west", new int[]{x(MIRROR[0]), MIRROR[1]}, "north", new int[]{x(ORB[0]), ORB[1]}, flag);
         LabyrinthGateway.beamDoor(g, x(DOOR_U), FLOOR + 1, DOOR_Z, false, flag, DOOR);
         // SR2's round-headed copper gate: a row more in the middle for its arch (the frame's stones fill the corners), and the slot it sinks into
         for (int u = DOOR_U - 2; u <= DOOR_U + 2; u++) {
