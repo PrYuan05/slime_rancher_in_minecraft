@@ -1,0 +1,4 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {"side": "mcslime:block/labyrinth_sky_edge", "end": "mcslime:block/labyrinth_sky_edge_top"}
+}

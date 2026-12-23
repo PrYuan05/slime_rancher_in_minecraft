@@ -1,0 +1,154 @@
+{
+ "variants": {
+  "cell=0,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c0"
+  },
+  "cell=0,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c0_patina"
+  },
+  "cell=1,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c1"
+  },
+  "cell=1,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c1_patina"
+  },
+  "cell=2,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c2"
+  },
+  "cell=2,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c2_patina"
+  },
+  "cell=3,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c3"
+  },
+  "cell=3,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c3_patina"
+  },
+  "cell=4,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c4"
+  },
+  "cell=4,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c4_patina"
+  },
+  "cell=5,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c5"
+  },
+  "cell=5,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c5_patina"
+  },
+  "cell=6,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c6"
+  },
+  "cell=6,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c6_patina"
+  },
+  "cell=7,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c7"
+  },
+  "cell=7,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c7_patina"
+  },
+  "cell=8,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c8"
+  },
+  "cell=8,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c8_patina"
+  },
+  "cell=9,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c9"
+  },
+  "cell=9,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c9_patina"
+  },
+  "cell=10,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c10"
+  },
+  "cell=10,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c10_patina"
+  },
+  "cell=11,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c11"
+  },
+  "cell=11,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c11_patina"
+  },
+  "cell=12,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c12"
+  },
+  "cell=12,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c12_patina"
+  },
+  "cell=13,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c13"
+  },
+  "cell=13,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c13_patina"
+  },
+  "cell=14,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c14"
+  },
+  "cell=14,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c14_patina"
+  },
+  "cell=15,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c15"
+  },
+  "cell=15,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c15_patina"
+  },
+  "cell=16,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c16"
+  },
+  "cell=16,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c16_patina"
+  },
+  "cell=17,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c17"
+  },
+  "cell=17,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c17_patina"
+  },
+  "cell=18,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c18"
+  },
+  "cell=18,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c18_patina"
+  },
+  "cell=19,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c19"
+  },
+  "cell=19,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c19_patina"
+  },
+  "cell=20,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c20"
+  },
+  "cell=20,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c20_patina"
+  },
+  "cell=21,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c21"
+  },
+  "cell=21,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c21_patina"
+  },
+  "cell=22,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c22"
+  },
+  "cell=22,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c22_patina"
+  },
+  "cell=23,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c23"
+  },
+  "cell=23,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c23_patina"
+  },
+  "cell=24,patina=false": {
+   "model": "mcslime:block/labyrinth_geyser/c24"
+  },
+  "cell=24,patina=true": {
+   "model": "mcslime:block/labyrinth_geyser/c24_patina"
+  }
+ }
+}

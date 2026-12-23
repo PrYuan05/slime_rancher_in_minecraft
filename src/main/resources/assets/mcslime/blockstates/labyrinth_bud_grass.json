@@ -1,0 +1,5 @@
+{
+ "variants": {
+  "": [{"model": "mcslime:block/labyrinth_bud_grass"}, {"model": "mcslime:block/labyrinth_bud_grass", "y": 90}, {"model": "mcslime:block/labyrinth_bud_grass", "y": 180}, {"model": "mcslime:block/labyrinth_bud_grass", "y": 270}]
+ }
+}

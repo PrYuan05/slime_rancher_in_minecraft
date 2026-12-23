@@ -1,0 +1,138 @@
+{
+ "building": "lower_bridge",
+ "sr2_cell": "cellHub_LowerBridge（zoneLabyrinthHub）",
+ "origin_mod_y100": [
+  19,
+  65,
+  0
+ ],
+ "size": [
+  68,
+  49,
+  30
+ ],
+ "build_opts": "--scale=1.0 --name=lower_bridge --decor  '--with=BlockPile|ruinRail|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines  '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp01' '--flora=mcslime:ember_teal_tuft=decoFieldsTallGrass|decoOvergrownGrass'  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --put=air@46,100,6 --put=air@62,100,6 '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,7' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,8' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,9' --minus=tower_c",
+ "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub cellHub_LowerBridge lower_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（116 格）"],
+ "note": "塔 C 東側開口到塔 D 的橋，橋面頂 y=99（腳底 100）。西端接塔 C（中間鋪半磚）；東南的旋轉樓梯往下接塔 D 環形步道（SR2 地面 y≈93）。不碰塔 A、塔 E。和塔 C 重疊的 516 格留給塔 C。SR2 這一段沒有開關、門、雕像、噴泉。",
+ "mechs": [],
+ "spawners": [
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    43,
+    104,
+    4
+   ],
+   "struct": [
+    24,
+    39,
+    4
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    43,
+    103,
+    12
+   ],
+   "struct": [
+    24,
+    38,
+    12
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    25,
+    104,
+    4
+   ],
+   "struct": [
+    6,
+    39,
+    4
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    25,
+    103,
+    12
+   ],
+   "struct": [
+    6,
+    38,
+    12
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    59,
+    104,
+    4
+   ],
+   "struct": [
+    40,
+    39,
+    4
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    60,
+    104,
+    12
+   ],
+   "struct": [
+    41,
+    39,
+    12
+   ]
+  },
+  {
+   "kind": "resource（ResourceNodeSpawnerHive_RoyalJelly 蜂王漿蜂巢）",
+   "mod": [
+    28,
+    97,
+    3
+   ],
+   "struct": [
+    9,
+    32,
+    3
+   ]
+  }
+ ],
+ "stand_ins": {
+  "minecraft:andesite": "SR2 的藍紫色圓岩（rockFields、decoFieldsRock）",
+  "minecraft:decorated_pot": "labyPottery 陶罐",
+  "mcslime:ember_teal_tuft": "陶罐和地上的青色長草",
+  "minecraft:lantern": "labyLamp01 立燈",
+  "mcslime:labyrinth_cobalt_leaves": "fieldsBush 灌木"
+ },
+ "joints": [
+  {
+   "to": "tower_c",
+   "at": [
+    28,
+    100,
+    8
+   ],
+   "note": "SR2 塔 C 地板 y=100.93、橋面 100.42，差 0.51；橋這側 x=28、z=7..9 鋪半磚，不用跳"
+  },
+  {
+   "to": "tower_d",
+   "at": [
+    82,
+    93,
+    27
+   ],
+   "note": "旋轉樓梯底，SR2 樓梯最低面 y=93.59（x 82..84、z 26..28），塔 D 步道面 y=92.9（x 82.5..86.5、z 24..28）。做塔 D 時步道頂面對 y≈93，從樓梯下去不超過 1 格"
+  }
+ ]
+}

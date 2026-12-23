@@ -98,6 +98,29 @@
   - 半管模型由 `docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py` 產生。
   - `spoutChannel()` 放兩側管壁和底，流體用一般方塊。
 
+### 天空區的燈、圓角和裝飾方塊
+- 模型、物品模型、貼圖、blockstate、`LabyrinthLampData`、`LabyrinthBoulderData` 都由產生器寫，**不要手改**。改產生器後跑一次，再加 `--check` 跑一次確認檔案是最新的（`python -I docs/art_spec_v7/labyrinth/<檔名>`）：
+
+  | 東西 | 方塊類別 | 產生器 |
+  |---|---|---|
+  | 8 種燈、吊燈鍊 | `LabyrinthLampBlock`、`LabyrinthLampChainBlock` | `build_sky_lamps.py` |
+  | 門洞拱角、石拱柱、圓角和 2×2 大圓角 | `LabyrinthArchCornerBlock`、`LabyrinthArchPostBlock`、`LabyrinthRoundCornerBlock` | `build_round_corners.py` |
+  | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
+  | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
+  | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
+  | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
+  | 牆緣的磨損石邊 | `LabyrinthSkyEdgeBlock` | `build_sky_edge.py` |
+  | 銅吊鍊、吊飾 5 種 | `LabyrinthLampChainBlock`、`LabyrinthPendantBlock` | `build_sky_pendants.py` |
+- 共用工具：`sky_kit.py`（零件、UV、寫檔）、`leaf_kit.py`（葉片）。貼圖上每一塊外圍都有 1 px 重複自己的邊；少了它，近看會混進隔壁那塊的顏色。
+- 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
+  - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
+- 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
+- 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
+- 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
+- 大小是 SR2 的 70%。燈的比例是 `build_sky_lamps.py` 的 `SCALE`；其他的尺寸直接寫在各自的產生器裡。要別的大小就改產生器再重跑，不要縮放模型檔。
+- 石頭和金屬的都打不壞（`vacpack_unmineable`）。藤不能爬，也不會自己長。
+- 拍照場地是 `SkyLampStage`（`MCSLIME_CAPTURE_STAGE=sky_lamps`）；測試在 `SkyLampGameTests`、`SkyDecorGameTests`。
+
 ### 區域 `LabyrinthZone`
 | 區 | x | z | y | floor |
 |---|---|---|---|---|
