@@ -103,4 +103,25 @@ public final class Noise {
         }
         return (d2 - d1) * 0.5 * cell;
     }
+
+    /** A number in [0, 1) that is the same over one whole cell of {@link #voronoiEdge}'s pattern: one stone per plate. */
+    public static double voronoiCell(long seed, double x, double z, double cell) {
+        double gx = x / cell, gz = z / cell;
+        int cx = (int) Math.floor(gx), cz = (int) Math.floor(gz), bx = cx, bz = cz;
+        double best = Double.MAX_VALUE;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                int nx = cx + i, nz = cz + j;
+                double px = nx + 0.15 + 0.7 * hash01(seed, nx, 0, nz);
+                double pz = nz + 0.15 + 0.7 * hash01(seed, nx, 1, nz);
+                double d = Math.hypot(gx - px, gz - pz);
+                if (d < best) {
+                    best = d;
+                    bx = nx;
+                    bz = nz;
+                }
+            }
+        }
+        return hash01(seed, bx, 2, bz);
+    }
 }

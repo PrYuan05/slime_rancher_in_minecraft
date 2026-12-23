@@ -23,6 +23,8 @@ public final class ArchipelagoTopology {
     public static final int CORE_RADIUS = 2400;
     public static final int SEA_LEVEL = 62;
     public static final int CONSERVATORY_PLATEAU_Y = 72;
+    /** The middle of the spawn plateau (x, z): the terrain lays it here, and no monster spawns by itself round it. */
+    public static final int PLATEAU_X = 0, PLATEAU_Z = 0;
     /** Rainbow Fields' coast radius: route A pushed it out 30 (was 420) so the straits are 140-180 wide (blueprint 7-e). */
     public static final double RAINBOW_COAST_R = 450.0;
     public static final int CONSERVATORY_FLAT_RADIUS = 48;
