@@ -516,12 +516,12 @@ final class SlimeBehaviourGameTests {
         helper.succeed();
     }
 
-    /** Water holds a Quantum's swaps and a Mosaic's glints back for 20 seconds, and nobody else's powers. */
-    static void water(GameTestHelper helper) { in(helper, 0, c -> water(helper, c)); }
+    /** Water holds a Quantum's swaps and a Mosaic's glints back for exactly 20 seconds, and nobody else's powers; afterwards a Quantum swaps places again. */
+    static void water(GameTestHelper helper) { in(helper, 6, c -> water(helper, c)); }
 
     private static void water(GameTestHelper helper, BlockPos c) {
         ServerLevel level = helper.getLevel();
-        for (SlimeSpecies species : List.of(SlimeSpecies.QUANTUM, SlimeSpecies.MOSAIC, SlimeSpecies.PINK, SlimeSpecies.BOOM, SlimeSpecies.RAD)) {
+        for (SlimeSpecies species : List.of(SlimeSpecies.MOSAIC, SlimeSpecies.PINK, SlimeSpecies.BOOM, SlimeSpecies.RAD, SlimeSpecies.QUANTUM)) {
             BaseSlimeEntity s = slime(helper, species, c, 0, 0);
             s.splashWithWater();
             boolean holds = species == SlimeSpecies.QUANTUM || species == SlimeSpecies.MOSAIC;
@@ -532,6 +532,14 @@ final class SlimeBehaviourGameTests {
                 s.tickCount++;
                 SlimeAbilities.tick(s, level);
                 if (s.behaviour.waterPause != 0) { helper.fail(species + " should be dry after 20 seconds"); return; }
+            }
+            if (species == SlimeSpecies.QUANTUM) {
+                s.splashWithWater();
+                Vec3 at = s.position();
+                for (int i = 0; i < SlimeBehaviours.WATER_PAUSE - 1; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                if (flatDistance(at, s.position()) > 0.01D) { helper.fail("a soaked Quantum should not swap places"); return; }
+                for (int i = 0; i < 3000 && flatDistance(at, s.position()) < 0.01D; i++) { s.tickCount++; s.setHunger(90); SlimeAbilities.tick(s, level); }
+                if (flatDistance(at, s.position()) < 0.01D) { helper.fail("a dry Quantum should swap places, it did not in 3000 ticks"); return; }
             }
             s.discard();
         }
