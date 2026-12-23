@@ -103,6 +103,11 @@ final class OverworldFixesStage {
             ravineWall(lv);
             groundHive(lv);
             iceWave(lv);
+            // sizes: a wild fruit tree, a pink bonsai, and a ring gate in the Strand's giant wall (gate 24: x 1058, z 1926)
+            subject(lv, "size_fruit_tree", new int[][]{{-300, -300}, {250, 200}}, 5, s -> s.is(McSlimeBlocks.CUBERRY_LOG.get()), 18, 4);
+            subject(lv, "size_bonsai", new int[][]{{-300, -300}, {-400, -400}}, 6, s -> s.is(McSlimeBlocks.RF_BONSAI_LOG.get()), 24, 6);
+            int gy = top(lv, 1058, 1888);
+            aim("size_ring_gate", false, 1058.5, gy + 3, 1880.5, 1058.5, gy + 12, 1919.5);
             iceCave();
             labyrinthGrass(server.getLevel(LabyrinthDimension.LEVEL));
             write(Path.of("overworld_fixes_shots.txt"));
