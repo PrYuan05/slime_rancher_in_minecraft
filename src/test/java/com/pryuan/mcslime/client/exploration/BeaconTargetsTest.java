@@ -19,12 +19,12 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The marker only points at beacons that stand somewhere: the list of missing ones is checked against the buildings' files. */
+/** The marker only points at beacons that stand somewhere: the list is checked against the buildings' files. */
 class BeaconTargetsTest {
     private static final Path BUILDINGS = Path.of("src/generated/resources/data/mcslime/structure");
 
     @Test
-    void everyListedBeaconStandsInABuildingExceptTheOnesKnownToBeMissing() throws IOException {
+    void everyListedBeaconStandsInABuildingAndTheOtherWayRound() throws IOException {
         List<Path> files;
         try (Stream<Path> all = Files.walk(BUILDINGS)) {
             files = all.filter(p -> p.toString().endsWith(".nbt")).toList();
@@ -39,19 +39,18 @@ class BeaconTargetsTest {
             }
         }
         Set<String> expected = MapNodeTracker.ALL_NODES.stream().map(MapNodeTracker.NodeSpec::id).collect(Collectors.toCollection(TreeSet::new));
-        expected.removeAll(BeaconTargets.NOT_PLACED);
-        assertEquals(expected, placed, "a beacon was added or lost: put NOT_PLACED right");
+        assertEquals(expected, placed, "the list and the buildings hold different beacons");
     }
 
     @Test
     void goesToTheNextOneWhenABeaconIsSwitchedOnAndAwayWhenAllAre() {
-        BlockPos spawn = new BlockPos(8, 72, 8);   // on the listed place of the missing one
+        BlockPos spawn = new BlockPos(8, 72, 8);
         Set<String> flags = new HashSet<>();
         double last = 0;
+        assertEquals(7, MapNodeTracker.ALL_NODES.size());
         for (int i = 0; i < 7; i++) {
             var next = BeaconTargets.nearest(spawn, flags);
             assertNotNull(next, "gone after " + i);
-            assertFalse(BeaconTargets.NOT_PLACED.contains(next.id()), next.id());
             if (i == 0) assertEquals("node:rainbow_fields", next.id());
             if (i == 1) assertEquals("node:rainbow_east", next.id());
             assertTrue(spawn.distSqr(next.pos()) >= last, "not the nearest one");
@@ -65,7 +64,7 @@ class BeaconTargetsTest {
     void onlyTheBeaconItselfCounts() {
         BlockPos spawn = new BlockPos(8, 72, 8);
         assertEquals("node:rainbow_fields", BeaconTargets.nearest(spawn, Set.of("link:rf_pink_geyser")).id(), "the story is further on, the beacon is still off");
-        // an old save with some on, the missing one among them, and other flags
+        // an old save with some on, the one that is gone among them, and other flags
         Set<String> old = Set.of("node:rainbow_hub", "node:rainbow_fields", "node:powderfall", "node:ember_basin", "link:rf_pink_geyser", "gate:ev_waterfall_vault");
         assertEquals("node:rainbow_east", BeaconTargets.nearest(spawn, old).id());
         assertEquals("node:ember_volcano", BeaconTargets.nearest(new BlockPos(-728, 82, -376), old).id());

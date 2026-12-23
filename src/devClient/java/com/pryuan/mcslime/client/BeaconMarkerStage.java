@@ -40,7 +40,7 @@ final class BeaconMarkerStage {
     private static final Component MESSAGE = Component.literal("身上有不穩定的東西，無法傳送。先丟掉，或用穩定門變成 Prisma Plort。");
     private static final Component LONGEST = Component.literal("Vacpack equipped (wheel: card, Alt + wheel: next 4 slots, left click: shoot, right click: vacuum, Shift + right click: suck block)");
 
-    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, GROUND, SWITCHED_ON, APPROACH, SNOW_WAIT, SNOW }
+    private enum With { NOTHING, RIGHT_BARS, WIDE, NARROW, THIRD_PERSON, SCALE_2, SCALE_3, HIDDEN, OLD_PLACE, MESSAGE, MESSAGE_ON_IT, WEATHER, TARGET, NIGHT, TURN, WALK, GROUND, SWITCHED_ON, APPROACH, SNOW_WAIT, SNOW, MAP_WAIT, MAP_BEFORE, MAP_CLEARS, MAP_AFTER }
 
     private record Shot(String name, float yaw, float pitch, With with) {}
 
@@ -54,10 +54,13 @@ final class BeaconMarkerStage {
             new Shot("message", 0, 8, With.MESSAGE), new Shot("message_on_it", 0, 35, With.MESSAGE_ON_IT), new Shot("turn", 0, 8, With.TURN),
             new Shot("sprint", 10, 8, With.WALK), new Shot("ground", 0, 0, With.GROUND), new Shot("approach", 0, 0, With.APPROACH), new Shot("switched_on", 0, 0, With.SWITCHED_ON), new Shot("weather", 0, 35, With.WEATHER), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
             new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT), new Shot("snow_wait", 0, 8, With.SNOW_WAIT),
-            new Shot("snow", 0, 8, With.SNOW));
+            new Shot("snow", 0, 8, With.SNOW), new Shot("map_wait", 0, 8, With.MAP_WAIT), new Shot("map_before", 0, 8, With.MAP_BEFORE),
+            new Shot("map_clears", 0, 8, With.MAP_CLEARS), new Shot("map_after", 0, 8, With.MAP_AFTER));
 
     private static Shot current;
     private static List<String> flags = List.of();
+    /** The real beacon of Rainbow Fields, kept from the walk up to it. */
+    private static BlockPos beaconBlock;
     private static int frame, sinceShown = -1;
 
     private static void onFrame(RenderFrameEvent.Post event) {
@@ -137,6 +140,18 @@ final class BeaconMarkerStage {
             }
             if (local == STEP - 2) ExplorationClientState.update(flags, ExplorationClientState.isLabyrinthStabilized());
         }
+        if (shot.with == With.MAP_WAIT && local == 15) {   // the M map: under its clouds, then after the real beacon is clicked
+            com.pryuan.mcslime.client.map.RegionMapClient.markSeen(java.util.Set.of());
+            mc.gui.setScreen(new com.pryuan.mcslime.client.map.RegionMapScreen());
+        }
+        if (shot.with == With.MAP_CLEARS) {
+            if (local == 1) {
+                mc.gui.setScreen(null);
+                onServer(server, () -> click(server));
+            }
+            if (local == 15) mc.gui.setScreen(new com.pryuan.mcslime.client.map.RegionMapScreen());
+        }
+        if (shot.with == With.MAP_AFTER && local == STEP - 2) mc.gui.setScreen(null);
         if (shot.with == With.TURN && local >= 10 && local < 55) mc.player.setYRot(mc.player.getYRot() + 8.0F);
         if (shot.with == With.WALK || shot.with == With.APPROACH) {
             mc.options.keyUp.setDown(local >= 10 && local < 57);
@@ -192,6 +207,15 @@ final class BeaconMarkerStage {
         });
     }
 
+    private static void click(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        var state = level.getBlockState(beaconBlock);
+        McSlimeMod.LOGGER.info("[BeaconMarker] clicked {} at {}", state, beaconBlock);
+        state.useWithoutItem(level, server.getPlayerList().getPlayers().getFirst(),
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(beaconBlock), net.minecraft.core.Direction.UP, beaconBlock, false));
+        server.execute(() -> McSlimeMod.LOGGER.info("[BeaconMarker] flags {}", com.pryuan.mcslime.progression.ProgressionSavedData.get(level).getUnlockedFlags()));
+    }
+
     /** On the real snow, 70 blocks south of the Powderfall beacon (8, 108, -1720). */
     private static Vec3 snowField(ServerLevel level) {
         BlockPos stand = new BlockPos(8, level.getChunk(0, -1650 >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, 8, -1650 & 15) + 4, -1650);
@@ -206,7 +230,7 @@ final class BeaconMarkerStage {
 
     /** A cleared path of 13 blocks that ends 4 blocks south of the beacon. */
     private static Vec3 path(ServerLevel level, Vec3 beacon) {
-        BlockPos block = BlockPos.containing(beacon.x, beacon.y - 1.6, beacon.z);
+        BlockPos block = beaconBlock = BlockPos.containing(beacon.x, beacon.y - 1.6, beacon.z);
         for (BlockPos pos : BlockPos.betweenClosed(block.offset(-1, 0, 4), block.offset(1, 4, 17)))
             level.setBlockAndUpdate(pos, (pos.getY() == block.getY() ? Blocks.SMOOTH_STONE : Blocks.AIR).defaultBlockState());
         return Vec3.atBottomCenterOf(block.offset(0, 1, 15));
