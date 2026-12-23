@@ -1,0 +1,11 @@
+{
+ "textures": {"0": "mcslime:block/labyrinth_sky_arch_post_low", "1": "mcslime:block/labyrinth_sky_round_corner", "3": "mcslime:block/labyrinth_sky_round_corner_low", "particle": "mcslime:block/labyrinth_sky_round_corner"},
+ "elements": [
+  {"from": [13.439, 0, 11.861], "to": [16.439, 16, 22.261], "rotation": {"origin": [14.939, 8, 17.061], "axis": "y", "angle": 45}, "faces": {"south": {"uv": [9, 0.5, 10.5, 8.5], "texture": "#0"}, "north": {"uv": [6.5, 0.5, 8, 8.5], "texture": "#0"}, "east": {"uv": [0.5, 0.5, 5.5, 8.5], "texture": "#0"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [13.439, 14.8, 11.861], "to": [16.439, 15.8, 22.261], "rotation": {"origin": [14.939, 15.3, 17.061], "axis": "y", "angle": 45}, "faces": {"up": {"uv": [11.5, 0.5, 13, 5.5], "texture": "#0", "cullface": "up"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [13.439, 0.2, 11.861], "to": [16.439, 1.2, 22.261], "rotation": {"origin": [14.939, 0.7, 17.061], "axis": "y", "angle": 45}, "faces": {"down": {"uv": [14, 0.5, 15.5, 5.5], "texture": "#0", "cullface": "down"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [11.318, 0, 14.182], "to": [14.318, 16, 24.182], "rotation": {"origin": [12.818, 8, 19.182], "axis": "y", "angle": 45}, "faces": {"south": {"uv": [0, 0, 3, 16], "texture": "#3"}, "north": {"uv": [13, 0, 16, 16], "texture": "#3"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [11.318, 14.8, 14.182], "to": [14.318, 15.8, 24.182], "rotation": {"origin": [12.818, 15.3, 19.182], "axis": "y", "angle": 45}, "faces": {"up": {"uv": [0, 3, 3, 13], "texture": "#1", "cullface": "up"}}, "neoforge_data": {"ambient_occlusion": false}},
+  {"from": [11.318, 0.2, 14.182], "to": [14.318, 1.2, 24.182], "rotation": {"origin": [12.818, 0.7, 19.182], "axis": "y", "angle": 45}, "faces": {"down": {"uv": [0, 3, 3, 13], "texture": "#1", "cullface": "down"}}, "neoforge_data": {"ambient_occlusion": false}}
+ ]
+}

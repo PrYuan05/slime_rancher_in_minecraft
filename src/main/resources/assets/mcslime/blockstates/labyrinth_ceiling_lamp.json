@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "rotation=0": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn0_0"},
+  "rotation=1": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn3_0"},
+  "rotation=2": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn2_0", "y": 90},
+  "rotation=3": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn1_0", "y": 90},
+  "rotation=4": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn0_0", "y": 90},
+  "rotation=5": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn3_0", "y": 90},
+  "rotation=6": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn2_0", "y": 180},
+  "rotation=7": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn1_0", "y": 180},
+  "rotation=8": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn0_0", "y": 180},
+  "rotation=9": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn3_0", "y": 180},
+  "rotation=10": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn2_0", "y": 270},
+  "rotation=11": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn1_0", "y": 270},
+  "rotation=12": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn0_0", "y": 270},
+  "rotation=13": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn3_0", "y": 270},
+  "rotation=14": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn2_0"},
+  "rotation=15": {"model": "mcslime:block/labyrinth_ceiling_lamp/turn1_0"}
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=east": {"type": "mcslime:position_tiled", "size": 2, "tiles": [{"model": "mcslime:block/labyrinth_sky_round_corner"}, {"model": "mcslime:block/labyrinth_sky_round_corner"}, {"model": "mcslime:block/labyrinth_sky_round_corner_low"}, {"model": "mcslime:block/labyrinth_sky_round_corner_low"}]},
+  "facing=south": {"type": "mcslime:position_tiled", "size": 2, "tiles": [{"model": "mcslime:block/labyrinth_sky_round_corner", "y": 90, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner", "y": 90, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 90, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 90, "uvlock": true}]},
+  "facing=west": {"type": "mcslime:position_tiled", "size": 2, "tiles": [{"model": "mcslime:block/labyrinth_sky_round_corner", "y": 180, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner", "y": 180, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 180, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 180, "uvlock": true}]},
+  "facing=north": {"type": "mcslime:position_tiled", "size": 2, "tiles": [{"model": "mcslime:block/labyrinth_sky_round_corner", "y": 270, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner", "y": 270, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 270, "uvlock": true}, {"model": "mcslime:block/labyrinth_sky_round_corner_low", "y": 270, "uvlock": true}]}
+ }
+}

@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "mcslime:item/ruin_slime_statue",
+    "model": {
+      "type": "mcslime:ruin_slime_statue",
+      "face": "sleeping"
+    }
+  }
+}

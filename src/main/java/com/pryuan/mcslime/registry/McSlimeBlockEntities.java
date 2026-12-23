@@ -244,5 +244,31 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_WATER_DISC.get()
             ));
 
+    /** The carved stone slimes that take no plort: their size and tilt (RuinSlimeStatueRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.RuinSlimeStatueBlockEntity>> RUIN_SLIME_STATUE =
+            BLOCK_ENTITIES.register("ruin_slime_statue", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.RuinSlimeStatueBlockEntity::new,
+                    McSlimeBlocks.RUIN_SLIME_STATUE_LAUGHING.get(),
+                    McSlimeBlocks.RUIN_SLIME_STATUE_SMILING.get(),
+                    McSlimeBlocks.RUIN_SLIME_STATUE_SLEEPING.get(),
+                    McSlimeBlocks.RUIN_SLIME_STATUE_STARTLED.get(),
+                    McSlimeBlocks.RUIN_SLIME_STATUE_SHATTERED.get(),
+                    McSlimeBlocks.RUIN_SLIME_STATUE_CRACKED.get()
+            ));
+
+    /** Grey Labyrinth geyser: only gives its middle cell the water jet (LabyrinthGeyserRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity>> LABYRINTH_GEYSER =
+            BLOCK_ENTITIES.register("labyrinth_geyser", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get()
+            ));
+
+    /** The barred copper gate's first cell: when it began to sink (LabyrinthCopperGateRenderer draws it on its way). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity>> LABYRINTH_COPPER_GATE =
+            BLOCK_ENTITIES.register("labyrinth_copper_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

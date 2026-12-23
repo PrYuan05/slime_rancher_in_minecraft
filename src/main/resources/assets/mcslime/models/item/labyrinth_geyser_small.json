@@ -1,0 +1,17 @@
+{
+ "parent": "mcslime:item/labyrinth_geyser",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "scale": [
+    0.44,
+    0.44,
+    0.44
+   ]
+  }
+ }
+}

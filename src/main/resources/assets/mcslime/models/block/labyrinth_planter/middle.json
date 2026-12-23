@@ -1,0 +1,56 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_smooth",
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "rim": "mcslime:block/labyrinth_planter_rim",
+  "soil": "mcslime:block/dream_soil"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    8,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#soil"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    1,
+    13
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#stone"
+    }
+   }
+  }
+ ]
+}

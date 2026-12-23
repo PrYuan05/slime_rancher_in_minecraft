@@ -1,0 +1,11 @@
+{
+ "parent": "mcslime:block/labyrinth_geyser_small/c8",
+ "textures": {
+  "metal": "mcslime:block/labyrinth_geyser_patina",
+  "metal50": "mcslime:block/labyrinth_geyser_patina_shade50",
+  "metal60": "mcslime:block/labyrinth_geyser_patina_shade60",
+  "metal70": "mcslime:block/labyrinth_geyser_patina_shade70",
+  "metal80": "mcslime:block/labyrinth_geyser_patina_shade80",
+  "metal90": "mcslime:block/labyrinth_geyser_patina_shade90"
+ }
+}

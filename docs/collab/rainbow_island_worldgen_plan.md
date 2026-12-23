@@ -163,7 +163,7 @@ Conservatory ── Rainbow Fields ─┬─(Pink Gordo)──► Ember Valley �
 - 分區連接照 SR2（wiki `docs/reference/slime_rancher_wiki/Locations/the_grey_labyrinth_*`）；天空區不能直接進入，要先走過 Waterworks 或 Lava Depths，並打開各自的史萊姆雕像門：
   ```
   Ember Valley（Boom Gordo 傳送門）──→ Lava Depths ──（Rock×3 + Boom 雕像門，3 號橋）──→ Impossible Sky
-  Starlight Strand（Flutter 傳送門）──→ Waterworks ──（Angler、Puddle、Tabby 雕像門，門房，4 號橋）──→ Impossible Sky
+  Starlight Strand（Flutter 傳送門）──→ Waterworks ──（Rock、Boom、Angler、Batty 雕像門，門房，4 號橋）──→ Impossible Sky
                                        Waterworks ←─（捷徑：Shadow 門，6 號橋）── Dream Land 西區
 
   Impossible Sky

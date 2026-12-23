@@ -1,0 +1,50 @@
+package com.pryuan.mcslime.client;
+
+import com.pryuan.mcslime.block.LabyrinthBridgeArchBlock;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The labyrinth's round parts built by scripts/sr2 (pillars, geyser, bridge arches). */
+class LabyrinthRoundPartsTest {
+    private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small");
+
+    private static Path assets() {
+        for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
+            if (Files.exists(cur.resolve("build.gradle"))) return cur.resolve("src/main/resources/assets/mcslime");
+        throw new IllegalStateException("project folder not found");
+    }
+
+    /**
+     * Minecraft 26.3 does not read an element's "shade" any more: a model relying on it is lit by the game on top of its
+     * painted light, and its joints come out as dotted lines. "shade_direction_override" is the key that works.
+     */
+    @Test
+    void noModelReliesOnTheUnreadShadeKey() throws IOException {
+        List<String> old = new ArrayList<>();
+        for (String name : OURS) {
+            Path dir = assets().resolve("models/block/" + name);
+            assertTrue(Files.isDirectory(dir), "no models in " + dir);
+            try (var walk = Files.walk(dir)) {
+                for (Path f : walk.filter(q -> q.toString().endsWith(".json")).toList())
+                    if (Files.readString(f).contains("\"shade\"")) old.add(name + "/" + f.getFileName());
+            }
+        }
+        assertTrue(old.isEmpty(), "\"shade\" is not read in 26.3, use \"shade_direction_override\": " + old);
+    }
+
+    /** The generator numbers the pieces anew on each run; the block must have exactly as many. */
+    @Test
+    void theBridgeArchHasAsManyPartsAsModels() throws IOException {
+        try (var list = Files.list(assets().resolve("models/block/labyrinth_bridge_arch"))) {
+            assertEquals(LabyrinthBridgeArchBlock.PARTS, list.filter(f -> !f.toString().endsWith("_turned.json")).count());
+        }
+    }
+}

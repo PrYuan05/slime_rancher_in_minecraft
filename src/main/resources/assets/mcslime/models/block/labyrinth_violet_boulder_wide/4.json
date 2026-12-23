@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_violet_boulder_wide", "particle": "mcslime:block/labyrinth_violet_boulder_wide"},
+ "elements": [
+  {"from": [-15.154, -0.316, 9.468], "to": [18.846, 24.684, 9.468], "rotation": {"origin": [1.846, 12.184, 9.468], "x": -35.175, "y": -15.907, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [5.75, 0, 10, 3.125], "texture": "#0"}}},
+  {"from": [-14.946, -13.362, 10.328], "to": [22.054, 6.638, 10.328], "rotation": {"origin": [3.554, -3.362, 10.328], "x": 46.307, "y": -17.438, "z": 0}, "shade_direction_override": "up", "faces": {"south": {"uv": [3.5, 3.875, 8.125, 6.375], "texture": "#0"}}}
+ ]
+}
