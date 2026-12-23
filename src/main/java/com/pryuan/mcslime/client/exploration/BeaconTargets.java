@@ -18,8 +18,6 @@ import java.util.Set;
  * off, and turned with its building. So the block itself is looked for once its chunks are there, and remembered.
  */
 final class BeaconTargets {
-    /** Listed in {@link MapNodeTracker#ALL_NODES}, but no building holds them: there is nothing to walk to. */
-    static final Set<String> NOT_PLACED = Set.of("node:rainbow_hub");
     /** Chunks around the listed place: the largest of these buildings is 61 blocks wide, turned either way. */
     private static final int REACH = 4;
 
@@ -32,7 +30,7 @@ final class BeaconTargets {
     static @Nullable NodeSpec nearest(BlockPos from, Set<String> flags) {
         NodeSpec best = null;
         for (NodeSpec node : MapNodeTracker.ALL_NODES) {
-            if (NOT_PLACED.contains(node.id()) || flags.contains(node.id())) continue;
+            if (flags.contains(node.id())) continue;
             if (best == null || from.distSqr(node.pos()) < from.distSqr(best.pos())) best = node;
         }
         return best;

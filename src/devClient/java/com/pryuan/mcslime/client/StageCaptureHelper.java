@@ -13794,7 +13794,7 @@ public final class StageCaptureHelper {
             case 162 -> { pressKey(mc, minus); pressKey(mc, minus); }
             case 168 -> grab(mc, "regionmap_02_none_overview.png");
             case 172 -> mc.gui.setScreen(null);
-            case 175 -> { cmd.accept("mcslime map reveal node:rainbow_hub"); cmd.accept("mcslime map reveal node:ember_basin"); }
+            case 175 -> { cmd.accept("mcslime map reveal node:rainbow_fields"); cmd.accept("mcslime map reveal node:ember_basin"); }
             case 195 -> open.run();
             case 211 -> grab(mc, "regionmap_03_two_clearing_a.png");
             case 222 -> grab(mc, "regionmap_04_two_clearing_b.png");
