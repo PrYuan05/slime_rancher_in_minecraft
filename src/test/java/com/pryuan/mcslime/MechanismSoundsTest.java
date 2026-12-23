@@ -1,6 +1,8 @@
 package com.pryuan.mcslime;
 
+import com.pryuan.mcslime.block.LabyrinthAmbientSound;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
@@ -11,13 +13,19 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The Grey Labyrinth mechanisms' sounds: played once per move, as long as the move, and captioned in both languages. */
 class MechanismSoundsTest {
     private static final String[] EVENTS = {"labyrinth_switch.press", "labyrinth_water_gate.move", "labyrinth_wheel_door.open",
-            "labyrinth_grate_door.move", "geyser.spout", "geyser.spout_end"};
+            "labyrinth_grate_door.move", "geyser.spout", "geyser.spout_end",
+            "labyrinth_fountain.ambient", "labyrinth_trough.ambient", "labyrinth_pipe.ambient", "labyrinth_pipe_thin.ambient",
+            "labyrinth_pipe_grate.ambient", "labyrinth_aquarium.ambient", "labyrinth_lamp.hum", "labyrinth_lamp.swing_large",
+            "labyrinth_lamp.swing_small", "labyrinth_waterworks_platform.lower", "labyrinth_bell.switch", "labyrinth_bell.activate",
+            "labyrinth_bell.ring_primary", "labyrinth_bell.ring_secondary"};
 
     @Test
     void waterGateSoundsOncePerMove() {
@@ -49,6 +57,38 @@ class MechanismSoundsTest {
                 JsonObject def = sounds.getAsJsonObject("block.mcslime." + e);
                 assertNotNull(def, e);
                 assertTrue(words.has(def.get("subtitle").getAsString()), lang + " has no caption for " + e);
+            }
+        }
+    }
+
+    /** A tag with a block that does not exist is thrown away whole by the game; one that is still to come must say it may be missing. */
+    @Test
+    void everyRunningSoundHasATagOfRealBlocks() throws IOException {
+        List<String> names = new ArrayList<>(List.of("labyrinth_lamp_swing_large", "labyrinth_lamp_swing_small"));
+        for (LabyrinthAmbientSound s : LabyrinthAmbientSound.values()) {
+            names.add(s.getSerializedName());
+            assertTrue(s.range <= 16, s + " reaches farther than the client looks");
+        }
+        for (String name : names) {
+            try (InputStream in = MechanismSoundsTest.class.getResourceAsStream("/data/mcslime/tags/block/ambience/" + name + ".json")) {
+                assertNotNull(in, "no tag " + name);
+                JsonObject tag = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                for (JsonElement e : tag.getAsJsonArray("values")) {
+                    if (e.isJsonObject()) { assertFalse(e.getAsJsonObject().get("required").getAsBoolean()); continue; }
+                    asset("blockstates/" + e.getAsString().substring("mcslime:".length()) + ".json");
+                }
+            }
+        }
+    }
+
+    /** Only a mono file is placed in the world by the sound engine; a stereo one would sound the same from everywhere. */
+    @Test
+    void everySoundFileIsMono() throws IOException {
+        JsonObject sounds = json("sounds.json");
+        for (String e : EVENTS) {
+            for (JsonElement s : sounds.getAsJsonObject("block.mcslime." + e).getAsJsonArray("sounds")) {
+                byte[] b = asset("sounds/" + s.getAsString().substring("mcslime:".length()) + ".ogg");
+                assertEquals(1, b[new String(b, 0, 64, StandardCharsets.ISO_8859_1).indexOf("vorbis") + 6 + 4], s.getAsString());
             }
         }
     }

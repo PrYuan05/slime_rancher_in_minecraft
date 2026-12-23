@@ -1264,6 +1264,7 @@ public final class McSlimeGameTests {
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
+        register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
         // The sky buildings' lamps and the stones that go from square to round (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
         register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
@@ -3664,6 +3665,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
             TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_AMBIENT_SOURCES =
+            TEST_FUNCTIONS.register("labyrinth_ambient_sources", () -> MechanismSoundGameTests::ambientSources);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_LAMPS_BY_HAND =
             TEST_FUNCTIONS.register("sky_lamps_by_hand", () -> SkyLampGameTests::byHand);
