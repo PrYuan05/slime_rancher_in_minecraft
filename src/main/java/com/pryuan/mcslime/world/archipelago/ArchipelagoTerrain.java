@@ -372,17 +372,18 @@ public final class ArchipelagoTerrain {
             if (d < 100) w *= smoothstep(44, 100, d);
         }
         // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
-        // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it)
+        // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it). No
+        // wider than the cave needs, so the lava canyons round it stay
         double gate = emberGateDist(x, z);
-        if (gate < 100) w *= smoothstep(44, 100, gate);
+        if (gate < 76) w *= smoothstep(34, 76, gate);
         return w;
     }
 
     /**
-     * ev_labyrinth_gate: the world x of its cave's middle line and the z it runs over, from the forecourt in front of
-     * the arched wall (north) to the back wall behind the portal (south).
+     * ev_labyrinth_gate: the world x of its cave's middle line and the z it runs over, from just in front of the arched
+     * wall (north, z -736) to the portal (south, z -630).
      */
-    public static final int EMBER_GATE_X = -1800, EMBER_GATE_Z0 = -754, EMBER_GATE_Z1 = -624;
+    public static final int EMBER_GATE_X = -1800, EMBER_GATE_Z0 = -740, EMBER_GATE_Z1 = -628;
 
     /** How far (x, z) is from the Ember gate's cave's middle line. */
     static double emberGateDist(int x, int z) {

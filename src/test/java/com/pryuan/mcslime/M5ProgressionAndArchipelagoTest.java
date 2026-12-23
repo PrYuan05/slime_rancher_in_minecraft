@@ -310,7 +310,7 @@ class M5ProgressionAndArchipelagoTest {
         assertNotNull(root);
         java.nio.file.Path storyDir = root.resolve("src/generated/resources/data/mcslime/structure/story");
         String[][] gates = {
-                {"ev_labyrinth_gate", "portal:labyrinth_lava_overworld"},
+                {"ev_labyrinth_gate_v2", "portal:labyrinth_lava_overworld"},
                 {"ss_labyrinth_rift", "portal:labyrinth_water_overworld"}};
         net.minecraft.core.BlockPos[] entries = {
                 com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS,

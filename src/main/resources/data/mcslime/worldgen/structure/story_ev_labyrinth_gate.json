@@ -9,6 +9,6 @@
     "absolute": 80
   },
   "step": "surface_structures",
-  "template": "mcslime:story/ev_labyrinth_gate",
+  "template": "mcslime:story/ev_labyrinth_gate_v2",
   "terrain_adaptation": "none"
 }

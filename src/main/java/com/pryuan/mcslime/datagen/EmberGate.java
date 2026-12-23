@@ -44,8 +44,8 @@ final class EmberGate {
             {54, 61, 12, 22, 2, 7}, {71, 79, 12, 23, 2, 7}, {86, 96, 12, 22, 1, 7}};
     /** The platforms over the pit {u0, u1, w0, w1, top over FLOOR}: the landing, the second, the sunk one, the third, the portal's. */
     static final int[][] PLATFORMS = {{53, 61, -6, 8, 0}, {64, 73, -7, 5, 0}, {74, 80, -10, 2, -3}, {85, 94, -6, 8, 0}, {96, 112, -8, 8, 0}};
-    /** Fallen slabs between them: the steps down onto the sunk platform and up off it, and the stairs' head. */
-    private static final int[][] SLABS = {{74, 74, -7, -5, -1}, {75, 75, -7, -5, -2}, {81, 81, -5, -2, -2}, {82, 83, -5, -2, -1}, {58, 61, 9, 10, 0}};
+    /** Fallen slabs between them: the steps down onto the sunk platform and up off it, and the two stairs' heads. */
+    private static final int[][] SLABS = {{74, 74, -7, -5, -1}, {75, 75, -7, -5, -2}, {81, 81, -5, -2, -2}, {82, 83, -5, -2, -1}, {58, 61, 9, 10, 0}, {96, 99, 9, 10, 0}};
 
     private final StoryStructureBuilder.TemplateGrid g = new StoryStructureBuilder.TemplateGrid(SX, SY, SZ);
     private final boolean[][][] air = new boolean[SX][SY][SZ];
@@ -313,8 +313,12 @@ final class EmberGate {
     private void platforms() {
         for (int[] p : PLATFORMS) slab(p, true);
         for (int[] p : SLABS) slab(p, false);
-        // the stairs back up out of the pit, along its right wall
-        for (int k = 0; k < FLOOR - PIT - 1; k++) slab(new int[]{62 + k, 62 + k, 9, 10, -1 - k}, false);
+        // the stairs out of the pit along its right wall, back up to the landing and on up to the portal: the way for a
+        // Largo, which can't jump the gaps
+        for (int k = 0; k < FLOOR - PIT - 1; k++) {
+            slab(new int[]{62 + k, 62 + k, 9, 10, -1 - k}, false);
+            slab(new int[]{95 - k, 95 - k, 9, 10, -1 - k}, false);
+        }
         // the pit's floor glows here and there: cracks of magma light, no lava
         for (int u = 54; u < BACK_U; u++) for (int w = -12; w <= 12; w++) {
             int x = CX - w, z = FACE + u;
@@ -425,6 +429,35 @@ final class EmberGate {
             int f = ground(x, z, FLOOR + 4);
             for (int up : z - FACE > DOOR_U ? new int[]{3, 9} : new int[]{4})
                 if (f >= 0 && CAVE.equals(g.idAt(x, f + up, z))) g.set(x, f + up, z, "minecraft:light[level=" + StoryStructureBuilder.EV_HALL_LIGHT + "]");
+        }
+        lightTheDark();
+    }
+
+    /** One more hidden light wherever those leave a floor in the dark (under the platforms' edges): no monster spawns in here. */
+    private void lightTheDark() {
+        int[][][] light = new int[SX][SY][SZ];
+        for (int x = 0; x < SX; x++) for (int y = 0; y < SY; y++) for (int z = 0; z < SZ; z++)
+            if (String.valueOf(g.idAt(x, y, z)).startsWith("minecraft:light")) spread(light, x, y, z);
+        for (int x = 1; x < SX - 1; x++) for (int y = PIT + 1; y < SY - 1; y++) for (int z = FACE + 7; z < SZ - 1; z++) {
+            if (light[x][y][z] > 0 || !CAVE.equals(g.idAt(x, y, z)) || !CAVE.equals(g.idAt(x, y + 1, z)) || open(x, y - 1, z)) continue;
+            g.set(x, y + 1, z, "minecraft:light[level=" + StoryStructureBuilder.EV_HALL_LIGHT + "]");
+            spread(light, x, y + 1, z);
+        }
+    }
+
+    private boolean open(int x, int y, int z) {
+        String id = g.idAt(x, y, z);
+        return id != null && StoryStructureBuilder.isOpen(id) || id != null && id.startsWith("minecraft:light");
+    }
+
+    private void spread(int[][][] light, int x0, int y0, int z0) {
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        q.add(new int[]{x0, y0, z0, StoryStructureBuilder.EV_HALL_LIGHT});
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            if (c[0] < 0 || c[1] < 0 || c[2] < 0 || c[0] >= SX || c[1] >= SY || c[2] >= SZ || c[3] <= light[c[0]][c[1]][c[2]] || !open(c[0], c[1], c[2])) continue;
+            light[c[0]][c[1]][c[2]] = c[3];
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) q.add(new int[]{c[0] + d[0], c[1] + d[1], c[2] + d[2], c[3] - 1});
         }
     }
 }

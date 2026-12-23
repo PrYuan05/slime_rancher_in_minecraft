@@ -32,7 +32,7 @@ class BoomGateWallsTest {
         ox = -112 * 16 + json.get("offset_x").getAsInt();
         oz = -44 * 16 + json.get("offset_z").getAsInt();
         oy = json.getAsJsonObject("start_height").get("absolute").getAsInt();
-        g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate", 0);
+        g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate_v2", 0);
     }
 
     private static boolean solid(String id) {
@@ -56,9 +56,15 @@ class BoomGateWallsTest {
     @Test
     void theHillOverTheCaveIsTheSameInEveryWorld() {
         assertEquals(ArchipelagoTerrain.EMBER_GATE_X, ox + EmberGate.CX, "the cave's middle line");
-        assertEquals(ArchipelagoTerrain.EMBER_GATE_Z0, oz, "the forecourt");
-        assertEquals(ArchipelagoTerrain.EMBER_GATE_Z1, oz + EmberGate.FACE + EmberGate.BACK_U, "the back wall");
-        assertArrayEquals(ground(777L), ground(12345L), "the ground over the cave changes with the seed");
+        assertTrue(ArchipelagoTerrain.EMBER_GATE_Z0 <= oz + EmberGate.FACE && ArchipelagoTerrain.EMBER_GATE_Z1 >= oz + EmberGate.FACE + EmberGate.PORTAL_U, "the wall to the portal");
+        int[][] a = ground(777L);
+        for (long seed : new long[]{12345L, 99L}) {
+            int[][] b = ground(seed);
+            for (int x = 0; x < g.sx(); x++) for (int z = 0; z < g.sz(); z++) {
+                boolean cave = Math.abs(x - EmberGate.CX) <= 30 && z >= EmberGate.FACE - 6;
+                assertTrue(Math.abs(a[x][z] - b[x][z]) <= (cave ? 0 : 2), "the ground changes with the seed at " + x + "," + z + ": " + a[x][z] + " / " + b[x][z]);
+            }
+        }
         // the structure may reach 8 chunks from its start chunk
         assertTrue(Math.floorDiv(ox, 16) >= -112 - 8 && Math.floorDiv(oz, 16) >= -44 - 8, "starts out of reach");
         assertTrue(Math.floorDiv(ox + g.sx() - 1, 16) <= -112 + 8 && Math.floorDiv(oz + g.sz() - 1, 16) <= -44 + 8, "ends out of reach");
@@ -92,6 +98,82 @@ class BoomGateWallsTest {
             for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}}) q.add(new int[]{c[0] + d[0], c[1] + d[1], c[2] + d[2]});
         }
         assertTrue(cells > 20000, "the cave is SR2's size at 70 %: " + cells);
+    }
+
+    private static boolean solidAt(int x, int y, int z) {
+        String id = g.idAt(x, y, z);
+        return id == null || solid(id);   // inside the cave whatever the template leaves alone is the hill's rock
+    }
+
+    @Test
+    void noMonsterSpawnsInTheCave() {
+        int sx = g.sx(), sy = g.sy(), sz = g.sz(), dark = 0;
+        int[][][] light = new int[sx][sy][sz];
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        for (int x = 0; x < sx; x++) for (int y = 0; y < sy; y++) for (int z = 0; z < sz; z++) {
+            String id = String.valueOf(g.idAt(x, y, z));
+            light[x][y][z] = id.startsWith("minecraft:light[level=15") ? 15 : id.startsWith("minecraft:light[level=12") ? 12 : 0;
+            if (light[x][y][z] > 0) q.add(new int[]{x, y, z});
+        }
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                int x = c[0] + d[0], y = c[1] + d[1], z = c[2] + d[2], l = light[c[0]][c[1]][c[2]] - 1;
+                if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz || solidAt(x, y, z) || light[x][y][z] >= l) continue;
+                light[x][y][z] = l;
+                q.add(new int[]{x, y, z});
+            }
+        }
+        // monsters spawn in the overworld only where the block light is 0
+        StringBuilder where = new StringBuilder();
+        for (int x = 1; x < sx - 1; x++) for (int y = 1; y < sy - 1; y++) for (int z = EmberGate.FACE + 7; z < sz - 1; z++)
+            if (solidAt(x, y - 1, z) && "minecraft:cave_air".equals(g.idAt(x, y, z)) && !solidAt(x, y + 1, z) && light[x][y][z] == 0) {
+                dark++;
+                where.append(' ').append(x).append(',').append(y).append(',').append(z);
+            }
+        assertEquals(0, dark, "dark floor at" + where);
+    }
+
+    /** Can a 2 x 2 x 2 body (a Largo is 1.7) stand with its low corner at (x, y, z), the beam door open? */
+    private static boolean fits(int x, int y, int z) {
+        for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) for (int c = 0; c < 2; c++) {
+            boolean door = z + c == EmberGate.FACE + EmberGate.DOOR_U && Math.abs(x + a - EmberGate.CX) <= EmberGate.DOOR / 2 && y + b > EmberGate.FLOOR && y + b <= EmberGate.FLOOR + EmberGate.DOOR;
+            if (!door && solidAt(x + a, y + b, z + c)) return false;
+        }
+        return true;
+    }
+
+    private static boolean stands(int x, int y, int z) {
+        return solidAt(x, y - 1, z) || solidAt(x + 1, y - 1, z) || solidAt(x, y - 1, z + 1) || solidAt(x + 1, y - 1, z + 1);
+    }
+
+    @Test
+    void aLargoWalksFromTheDoorwayToThePortalAndBack() {
+        int cx = EmberGate.CX - 1, in = EmberGate.FACE + 8, out = EmberGate.FACE + EmberGate.PORTAL_U - 3;
+        assertTrue(walks(cx, EmberGate.BASE + 1, in, out), "in");
+        assertTrue(walks(cx, EmberGate.FLOOR + 1, out, in), "out");
+    }
+
+    /** One step up at a time, any way down, no jump over a gap: from (x, y, z) to the middle line at z {@code to}. */
+    private static boolean walks(int x0, int y0, int z0, int to) {
+        assertTrue(fits(x0, y0, z0) && stands(x0, y0, z0), "no room to start at z " + z0);
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        q.add(new int[]{x0, y0, z0});
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            if (!seen.add(net.minecraft.core.BlockPos.asLong(c[0], c[1], c[2]))) continue;
+            if (c[2] == to && Math.abs(c[0] - x0) <= 1 && c[1] > EmberGate.PIT + 3) return true;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + d[0], y = c[1], z = c[2] + d[1];
+                if (z < EmberGate.FACE + 7) continue;
+                if (fits(x, y, z)) {
+                    while (y > 1 && !stands(x, y, z)) y--;
+                    q.add(new int[]{x, y, z});
+                } else if (fits(c[0], y + 1, c[2]) && fits(x, y + 1, z) && stands(x, y + 1, z)) q.add(new int[]{x, y + 1, z});
+            }
+        }
+        return false;
     }
 
     @Test

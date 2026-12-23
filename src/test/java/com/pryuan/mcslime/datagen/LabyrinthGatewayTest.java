@@ -20,7 +20,7 @@ class LabyrinthGatewayTest {
     private record Gate(String story, String flag, com.pryuan.mcslime.world.gateway.RainbowArch.Style style, int door) {}
 
     private static final List<Gate> GATES = List.of(
-            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER_WIDE, EmberGate.DOOR),
+            new Gate("ev_labyrinth_gate_v2", PortalNetwork.BEAM_EMBER_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.EMBER_WIDE, EmberGate.DOOR),
             new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH, com.pryuan.mcslime.world.gateway.RainbowArch.Style.STRAND, LabyrinthGateway.DOOR));
 
     @BeforeAll
@@ -154,7 +154,7 @@ class LabyrinthGatewayTest {
      */
     @Test
     void theEmberGateIsAnArchedWallWithACharredCaveBehindIt() {
-        var g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate", 0);
+        var g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate_v2", 0);
         assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_TRIM).size() >= 60, "the arches' trim bands");
         assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_PANEL).size() >= 100, "the niche's stone panels");
         assertTrue(g.cellsOf("minecraft:vine").size() >= 3, "vines hang over the arches");
