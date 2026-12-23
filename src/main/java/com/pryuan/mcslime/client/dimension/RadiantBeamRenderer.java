@@ -83,7 +83,10 @@ public final class RadiantBeamRenderer {
     static double openBy(double length) { return Math.min(OPENING_BLOCKS / length, 0.5D); }
 
     /** What is open of its width {@code t} of its way along. */
-    static double open(double t, double length) { return OPENING + (1.0D - OPENING) * net.minecraft.util.Mth.smoothstep(Math.min(1.0D, t / openBy(length))); }
+    static double open(double t, double length) {
+        double u = Math.min(1.0D, t / openBy(length));
+        return OPENING + (1.0D - OPENING) * u * u * (3.0D - 2.0D * u);
+    }
 
     /** Where a beam {@code length} long starts to fade, as a part of its way; 1 if it does not. */
     static double fadeFrom(End end, double length) {
