@@ -85,7 +85,9 @@ public class CoplanarFacesTest {
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
             "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
-            "block/shadow_plort_collector/", "block/shadow_plort_collector_small/"
+            "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
+            // textures/models 2026-12-23: unstable food and plorts
+            "item/unstable_"
             // next area: one string per line here
     );
 

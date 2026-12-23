@@ -1304,6 +1304,28 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_ambient_sources", FN_LABYRINTH_AMBIENT_SOURCES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
+        register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
+        register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
+        register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
+        registerLive(event, env, emptyStructure, "prisma_portal_converts_and_closes", FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES.key());
+        register(event, env, emptyStructure, "prisma_portal_finds_a_spot", FN_PRISMA_PORTAL_FINDS_A_SPOT.key());
+        register(event, env, emptyStructure, "prisma_nullifier_is_repeatable", FN_PRISMA_NULLIFIER_IS_REPEATABLE.key());
+        register(event, env, emptyStructure, "prisma_nullifier_opens_while_it_stands", FN_PRISMA_NULLIFIER_STANDS.key());
+        register(event, env, emptyStructure, "nullifier_opens_one_whole_wall", FN_NULLIFIER_STAYS_WHOLE.key());
+        register(event, env, emptyStructure, "nullifier_shuts_nobody_in", FN_NULLIFIER_SHUTS_NOBODY_IN.key());
+        register(event, env, emptyStructure, "nullifier_pushed_or_blown_away", FN_NULLIFIER_GONE_ANYHOW.key());
+        register(event, env, emptyStructure, "prisma_devices_go_down_by_hand", FN_NULLIFIER_DEVICES_BY_HAND.key());
+        register(event, env, emptyStructure, "prisma_old_matrix_and_reload", FN_PRISMA_OLD_MATRIX_AND_RELOAD.key());
+        register(event, env, emptyStructure, "prisma_mark_survives_saving", FN_PRISMA_MARK_SURVIVES_SAVING.key());
+        registerLive(event, env, emptyStructure, "prisma_two_at_once", FN_PRISMA_TWO_AT_ONCE.key());
+        register(event, env, emptyStructure, "prisma_portal_odds", FN_PRISMA_PORTAL_ODDS.key());
+        register(event, env, emptyStructure, "prisma_hurt_pops_unstable", FN_PRISMA_HURT_POPS.key());
+        registerLive(event, env, emptyStructure, "prisma_pops_by_itself", FN_PRISMA_POPS_BY_ITSELF.key());
+        registerLive(event, env, emptyStructure, "prisma_pops_in_tight_spots", FN_PRISMA_POPS_IN_TIGHT_SPOTS.key());
+        register(event, env, emptyStructure, "prisma_blocks_travel", FN_PRISMA_BLOCKS_TRAVEL.key());
+        register(event, env, emptyStructure, "prisma_chickens_turn", FN_PRISMA_CHICKENS_TURN.key());
+        registerLive(event, env, emptyStructure, "prisma_chicken_vanishes", FN_PRISMA_CHICKEN_VANISHES.key());
+        register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
     }
 
     /**
@@ -1419,6 +1441,13 @@ public final class McSlimeGameTests {
             if (!isOn.test(a)) helper.fail("stepping back onto pad B did not send the player home to pad A");
             else helper.succeed();
         });
+    }
+
+    /** For tests that first wait for a chunk to run ({@code PrismaPlortGameTests.whenLive}). */
+    private static void registerLive(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> env, Identifier structure,
+                                     String name, ResourceKey<Consumer<GameTestHelper>> fnKey) {
+        event.registerTest(McSlimeMod.id(name), new FunctionGameTestInstance(fnKey,
+                new TestData<>(env, Level.OVERWORLD, structure, PrismaPlortGameTests.LIVE_TICKS, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     private static void register(
@@ -2077,15 +2106,18 @@ public final class McSlimeGameTests {
             return;
         }
 
-        // Place a 3x3 UnstableWallBlock cluster and dissolve via BFS
+        // A 3x3 unstable wall opens whole for one Nullifier beside its corner
         for (int dx = 0; dx < 3; dx++) {
             for (int dy = 0; dy < 3; dy++) {
                 helper.setBlock(new BlockPos(4 + dx, 1 + dy, 4), McSlimeBlocks.UNSTABLE_WALL.get());
             }
         }
-        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, helper.absolutePos(new BlockPos(4, 1, 4)));
-        if (dissolved != 9) {
-            helper.fail("Expected Nullifier BFS to dissolve all 9 connected UnstableWallBlocks, got " + dissolved);
+        helper.setBlock(new BlockPos(4, 1, 5), McSlimeBlocks.NULLIFIER.get());
+        int open = 0;
+        for (int dx = 0; dx < 3; dx++) for (int dy = 0; dy < 3; dy++)
+            if (helper.getBlockState(new BlockPos(4 + dx, 1 + dy, 4)).getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)) open++;
+        if (open != 9) {
+            helper.fail("Expected the Nullifier to open all 9 connected UnstableWallBlocks, got " + open);
             return;
         }
         helper.succeed();
@@ -2348,13 +2380,18 @@ public final class McSlimeGameTests {
                 || sd.getRequiredCount() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL_COUNT) {
             helper.fail("generated sundial door is not configured"); return;
         }
-        // unstable vault: the Nullifier BFS dissolves the whole generated doorway in one go
+        // unstable vault: one Nullifier beside it opens the whole generated doorway
         BlockPos wallBase = helper.absolutePos(new BlockPos(9, 2, 2));
         var wall = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL).toList();
         var w0 = wall.getFirst();
         for (var m : wall) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), m, false);
-        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, wallBase);
-        if (dissolved != wall.size()) { helper.fail("Nullifier should dissolve all " + wall.size() + " unstable wall blocks, got " + dissolved); return; }
+        for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).isAir()) {
+            level.setBlockAndUpdate(wallBase.relative(d), McSlimeBlocks.NULLIFIER.get().defaultBlockState());
+            break;
+        }
+        long open = wall.stream().map(m -> level.getBlockState(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z())))
+                .filter(s -> s.is(McSlimeBlocks.UNSTABLE_WALL.get()) && s.getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)).count();
+        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks, got " + open); return; }
         // the five Harmonizers are the five colours the purification battle listens for
         var colors = new java.util.HashSet<String>();
         for (var m : all) if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) colors.add(
@@ -3943,6 +3980,67 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
+            TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FEEDING_UNSTABLE_FOOD =
+            TEST_FUNCTIONS.register("prisma_feeding_unstable_food", () -> PrismaPlortGameTests::feedingUnstableFood);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_GATE_GIVES_ONE =
+            TEST_FUNCTIONS.register("prisma_gate_gives_one", () -> PrismaPlortGameTests::gateGivesOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_CONVERTS_AND_CLOSES =
+            TEST_FUNCTIONS.register("prisma_portal_converts_and_closes", () -> PrismaPlortGameTests::portalConvertsAndCloses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_FINDS_A_SPOT =
+            TEST_FUNCTIONS.register("prisma_portal_finds_a_spot", () -> PrismaPlortGameTests::portalFindsASpot);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_IS_REPEATABLE =
+            TEST_FUNCTIONS.register("prisma_nullifier_is_repeatable", () -> PrismaPlortGameTests::nullifierIsRepeatable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_NULLIFIER_STANDS =
+            TEST_FUNCTIONS.register("prisma_nullifier_opens_while_it_stands", () -> PrismaPlortGameTests::nullifierOpensWhileItStands);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_STAYS_WHOLE =
+            TEST_FUNCTIONS.register("nullifier_opens_one_whole_wall", () -> PrismaPlortGameTests::nullifierOpensOneWholeWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_SHUTS_NOBODY_IN =
+            TEST_FUNCTIONS.register("nullifier_shuts_nobody_in", () -> PrismaPlortGameTests::nullifierShutsNobodyIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_GONE_ANYHOW =
+            TEST_FUNCTIONS.register("nullifier_pushed_or_blown_away", () -> PrismaPlortGameTests::nullifierPushedOrBlownAway);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_NULLIFIER_DEVICES_BY_HAND =
+            TEST_FUNCTIONS.register("prisma_devices_go_down_by_hand", () -> PrismaPlortGameTests::devicesGoDownByHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_OLD_MATRIX_AND_RELOAD =
+            TEST_FUNCTIONS.register("prisma_old_matrix_and_reload", () -> PrismaPlortGameTests::oldMatrixAndReload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_MARK_SURVIVES_SAVING =
+            TEST_FUNCTIONS.register("prisma_mark_survives_saving", () -> PrismaPlortGameTests::markSurvivesSavingAndChests);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_TWO_AT_ONCE =
+            TEST_FUNCTIONS.register("prisma_two_at_once", () -> PrismaPlortGameTests::twoAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_PORTAL_ODDS =
+            TEST_FUNCTIONS.register("prisma_portal_odds", () -> PrismaPlortGameTests::portalOddsForPlayers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_HURT_POPS =
+            TEST_FUNCTIONS.register("prisma_hurt_pops_unstable", () -> PrismaPlortGameTests.logged("prisma_hurt_pops_unstable", PrismaPlortGameTests::hurtPopsUnstable));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_BY_ITSELF =
+            TEST_FUNCTIONS.register("prisma_pops_by_itself", () -> PrismaPlortGameTests.logged("prisma_pops_by_itself", PrismaPlortGameTests::popsOutByItself));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_POPS_IN_TIGHT_SPOTS =
+            TEST_FUNCTIONS.register("prisma_pops_in_tight_spots", () -> PrismaPlortGameTests.logged("prisma_pops_in_tight_spots", PrismaPlortGameTests::popsOutInTightSpots));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_BLOCKS_TRAVEL =
+            TEST_FUNCTIONS.register("prisma_blocks_travel", () -> PrismaPlortGameTests.logged("prisma_blocks_travel", PrismaPlortGameTests::unstableBlocksTravel));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKENS_TURN =
+            TEST_FUNCTIONS.register("prisma_chickens_turn", () -> PrismaPlortGameTests.logged("prisma_chickens_turn", PrismaPlortGameTests::chickensTurnUnstable));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKEN_VANISHES =
+            TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests.logged("prisma_chicken_vanishes", PrismaPlortGameTests::unstableChickenVanishes));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
+            TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests.logged("prisma_dropped_food_turns", PrismaPlortGameTests::droppedFoodTurnsUnstable));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_TAKES_HOLD =
             TEST_FUNCTIONS.register("radiant_beam_takes_hold", () -> RadiantBeamGameTests::takesHold);

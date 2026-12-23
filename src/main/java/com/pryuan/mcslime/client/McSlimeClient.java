@@ -65,6 +65,9 @@ public class McSlimeClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
                 com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
+        // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
+                McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
         modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
                 e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
                 e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
@@ -136,6 +139,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(MessagePopup::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         com.pryuan.mcslime.McSlimeClientBridge.install(
@@ -470,6 +475,7 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
         event.registerAboveAll(McSlimeMod.id("exploration_hud"), com.pryuan.mcslime.client.exploration.ExplorationHudOverlay::render);
         event.registerAboveAll(McSlimeMod.id("resource_detector"), com.pryuan.mcslime.client.toy.ResourceDetectorClient::render);
+        event.registerAboveAll(McSlimeMod.id("message_popup"), MessagePopup::render);   // after the cards it goes below
         // the SR2 teleport swirl covers everything, so it is registered last
         event.registerAboveAll(McSlimeMod.id("teleport_transition"), com.pryuan.mcslime.client.fx.TeleportTransition::render);
     }

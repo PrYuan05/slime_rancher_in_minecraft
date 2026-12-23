@@ -71,7 +71,7 @@ public class MoondewFlowerBlock extends VegetationBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!state.getValue(OPEN) || !state.getValue(NECTAR)) return InteractionResult.PASS;
         if (level instanceof ServerLevel sl) {
-            popResource(sl, pos, new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()));
+            popResource(sl, pos, com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(sl, pos, new ItemStack(McSlimeItems.MOONDEW_NECTAR.get())));
             sl.setBlock(pos, state.setValue(NECTAR, false), Block.UPDATE_CLIENTS);
             sl.playSound(null, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.8F, 1.4F);
             sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
