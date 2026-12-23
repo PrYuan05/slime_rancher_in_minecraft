@@ -287,8 +287,9 @@ def grass():
     for x, y, z in [p for p, v in G.items() if v == SMOOTH and add(p, (0, 1, 0)) not in G]:
         if inside(x, z):
             edge = (x, y, z) in RIMS or y < 134 and any((x + a, y, z + b) not in G for a, b in FLAT)
-        else:                                                                            # the carved sides stay bare
-            edge = not any(top - 4 < y < top and far(x, z, mid) < r for mid, r, _, top in HILLS) and not (y > 133 and far(x, z, MID) < RADIUS + 8) and y != FEET - 1
+        else:                                                                            # the carved sides stay bare, and the moss on top has a stone rim (recording, 1:34)
+            edge = any((x + a, y, z + b) not in G and (x + a, y, z + b) not in BESIDE for a, b in FLAT) \
+                or not any(top - 4 < y < top and far(x, z, mid) < r for mid, r, _, top in HILLS) and not (y > 133 and far(x, z, MID) < RADIUS + 8) and y != FEET - 1
         G[x, y, z] = SMOOTH if edge or (x, y - 1, z) not in G else MOSS                  # no moss for a ceiling
     for x, z in box2((35, 41), (134, 136)):
         G[x, FEET - 1, z] = PAVING
