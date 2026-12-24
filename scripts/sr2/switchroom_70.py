@@ -52,6 +52,7 @@ PIT, LEDGE, UP = 6.8, 5.6, (8, 9.9)     # the shaft's radius, that of the hole o
 FLOOR, SWITCH, PLAZA, TOP, SILL, FOOT = 146, 149, 151, 156, 153, 118                     # feet
 DOOR = (CX, 155, -78)                   # the round door's middle cell, in front
 GEYSER, LIFT = (CX, FOOT, -102), 36
+WELL = 127                              # from here up its shaft is round
 STAND = (75, FLOOR, -53)                # the stabilizing gate's middle
 PROJECTOR = (61, FOOT, -108)             # Gigi's
 GORDO = (50.5, -56.5)
@@ -138,6 +139,11 @@ def tall_pillars():
     """six round ones that stand by themselves; a tree on each of the last two"""
     for x, z in PILLARS:
         garden.pillar(x, z, 69, 156)
+        for y in (107, 112, 134, 151):                                                   # its copper collars, the last under its capital
+            for a, b in box2((-2, 2), (-2, 2)):
+                if max(abs(a), abs(b)) == 2:
+                    turn = {(-2, -2): 'west', (2, -2): 'north', (2, 2): 'east', (-2, 2): 'south'}.get((a, b))
+                    G.setdefault((x + a, y, z + b), f'{COPPER}_round_corner[facing={turn}]' if turn else COPPER)
     for x, z in PILLARS[4:]:
         for i, k in disc((x + .5, z + .5), 2.6):
             G[i, 157, k] = MOSS if far(i, k, (x + .5, z + .5)) < 1.5 else SMOOTH
@@ -345,7 +351,7 @@ def house():
 def shaft():
     body(disc(S, 7.6), 66, 115)                                                          # its foot
     body(disc(S, UP[1]), 115, FOOT, COURSING)
-    body(ring(S, PIT, 9), FOOT, 142)
+    body(ring(S, PIT, 9), FOOT, 149)
     for y0, y1 in ((123, 126), (135, 141)):
         body(ring(S, 9, UP[1]), y0, y1, COURSING)
     body(box2((59, 67), (-112, -111)), FOOT, 126)                                        # flat round the way out
@@ -356,8 +362,13 @@ def shaft():
         if (x, z) not in hole and any((x + a, z + b) in hole for a, b in FLAT):
             G[x, 150, z] = COPPER
     empty(box((61, 65), (FOOT, 122), (-112, -111)))                                      # the bronze door's own cells
-    for x, z in disc(S, PIT):                                                            # under the house's floor its wall comes forward to the lip: who flies up does not end below it
-        body([(x, z)] if z >= -99 else [], 127 + 2 * max(0, -97 - z), 150)
+    cut, _ = lining.cells('well108')                                                     # truly round from over the ivy up to the lip, a gold bar along its lower end and one higher up
+    cut = [(63 + a, -104 - q, a, q) for a, q in cut]
+    for y in range(WELL, 149):
+        for x, z, a, q in cut:
+            G[x, y, z] = lining.part('well108', 'l' if y == WELL else 't' if y == 141 else '', 'y', a, q)
+    for x, z in disc(S, PIT) + [c[:2] for c in cut]:                                     # under the house's floor its wall comes forward to the lip: who flies up does not end below it
+        body([(x, z)] if z >= -99 else [], WELL + 2 + 2 * max(0, -97 - z), 150)
     for x, z in disc(S, PIT):
         G[x, FOOT - 1, z] = PAVING if far(x, z, (63.5, -101.5)) < 3.6 else MOSS
     G.update((p, PAVING) for p in box((61, 65), (FOOT - 1, FOOT - 1), (-112, -111)))
@@ -414,7 +425,7 @@ def beds():
                     break
                 if (x, y, z) not in G:
                     G[x, y, z] = ROCK
-                    TOPS[x, z] = y
+                    TOPS[x, z] = y if y == top - 1 else -1                               # grass on its top only: the rest is one rock
 
 
 TOPS = {}
@@ -509,7 +520,7 @@ IVY = [(43, 156, -59, 6, 3), (43, 156, -57, 2, 5), (43, 156, -76, 10, 9), (43, 1
        (52, 153, -40, 6, 2), (52, 160, -84, 4, 4), (56, 156, -38, 3, 3), (57, 120, -106, 2, 4), (57, 125, -105, 4, 2), (57, 125, -103, 8, 6), (58, 152, -37, 6, 2), (60, 124, -99, 7, 5), (60, 157, -37, 6, 6), (63, 158, -37, 2, 4),
        (65, 123, -98, 6, 5), (66, 128, -98, 5, 2), (68, 124, -100, 3, 2), (69, 125, -107, 2, 4), (69, 157, -37, 5, 4), (70, 123, -103, 6, 4), (70, 156, -80, 5, 3), (70, 160, -79, 6, 3), (71, 156, -38, 6, 3), (72, 160, -80, 3, 3),
        (73, 160, -82, 3, 4), (75, 156, -40, 4, 3), (77, 160, -88, 4, 4), (83, 156, -69, 6, 4), (83, 156, -65, 6, 3), (83, 156, -62, 4, 2), (57, 125, -107, 3, 4), (59, 125, -109, 6, 2), (61, 125, -110, 3, 2), (65, 125, -110, 5, 4),
-       (68, 125, -109, 5, 2), (70, 124, -107, 5, 2), (57, 146, -106, 5, 5), (70, 146, -106, 6, 5), (63, 147, -110, 5, 6)]
+       (68, 125, -109, 5, 2), (70, 124, -107, 5, 2)]
 RED = [(43, 156, -64, 9, 7), (44, 150, -66, 3, 5), (48, 157, -73, 5, 3), (54, 159, -82, 6, 3), (55, 160, -81, 3, 4), (57, 160, -79, 5, 3), (58, 160, -78, 4, 2), (78, 156, -41, 6, 4), (79, 156, -43, 5, 3), (80, 156, -45, 7, 5),
        (83, 153, -56, 5, 2), (83, 155, -52, 4, 3), (83, 156, -48, 5, 2), (84, 156, -58, 6, 4), (52, 155, -74, 4, 4), (51, 155, -79, 4, 3)]
 HOLD = (SMOOTH, MOSS, PAVING, COPPER, COURSING, ROCK)
@@ -701,7 +712,7 @@ def write_list(lo, size):
                     + [{'sr2': 'ResourceNodeSpawnerOre_TinPetal/BlackIndigo', 'mod': m} for m in ([73.6, 145.9, -62.8], [51.0, 150.9, -80.0], [79.8, 151.7, -77.2], [83.2, 152.0, -68.2])],
             '史萊姆生成點': slimes('nodeSlime', ([52.8, 156.3, -49.8], [59.5, 156.8, -43.3], [67.3, 155.4, -52.7]))
                       + slimes('nodeSlimeSHADOW', ([78.0, 147.5, -47.2], [51.2, 147.7, -44.1], [63.1, 145.9, -44.0], [59.0, 145.9, -47.3], [68.3, 145.9, -49.6], [59.9, 145.9, -55.4], [52.8, 145.9, -48.5]))},
-        'decor': {'石雕史萊姆': '大笑和微笑嵌在南牆兩邊，睡著 ×2、裂痕 ×1 躺在牆邊的台階上；都是裝飾，不吃 plort', '燈': '膠囊燈 6、壁燈 4', '金環': 'labyrinth_brass_ring d9 ×3（圓門兩面、Twin Gordo 的位置）、d13（小屋地上）、d11 的上半加 labyrinth_brass_band（小屋和井之間的拱，兩面）',
+        'decor': {'石雕史萊姆': '大笑和微笑嵌在南牆兩邊，睡著 ×2、裂痕 ×1 躺在牆邊的台階上；都是裝飾，不吃 plort', '燈': '膠囊燈 6、壁燈 4', '金環': 'labyrinth_brass_ring d9 ×3（圓門兩面、Twin Gordo 的位置）、d13（小屋地上）、d11 的上半加 labyrinth_brass_band（小屋和井之間的拱，兩面）；井身的圓壁有兩圈金邊（腳高 127、141，做在 labyrinth_round_lining 裡）',
                   '先用代替品的': '按鈕、井底的銅拱門、有圓孔的柱子（現在是一般柱子）、銅框的窗（現在是圓頂玻璃）、漩渦浮雕帶、平台外的圓形金屬板；清單在交接筆記'}}
     with open(OUT.replace('.nbt', '_mechs.json'), 'w', encoding='utf-8', newline='') as f:
         f.write((json.dumps(out, ensure_ascii=False, indent=1) + '\n').replace('\n', '\r\n'))

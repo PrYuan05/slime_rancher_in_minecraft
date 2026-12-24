@@ -11,7 +11,7 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
          end, dark steel at the higher one (the recording, 4:36: gold is what one sees ahead on the way north)
   rock   the wall of the tank round the glass; its cells hold water
   rim    the other way about: the outside of a round thing, the stone within the circle
-  trim   a round bar of dark steel along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
+  trim   a round bar of dark steel (bar: or of gold) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
   dome   a shallow dome over a round room, SR2's labyBlock_CeilingCorner06: flat pieces that touch a sphere, wider than their share, so
          each runs on behind its neighbours (seen from inside nothing shows of that), and the one rib across it, labyBlock_Arch_B_03.
          A section for each level of blocks
@@ -71,6 +71,7 @@ SECTIONS |= {                                                           # Tower 
     'bowl72': dict(r=72, cy=0, low=-5, high=-1, band=3),                # the round feet of its tall openings, 'vault72' over them
     'arch104': dict(r=104, cy=0, low=0, band=3),                        # between the round pillars
 }
+SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='g', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
 RING = ((-10, -7, 5, 1), (-7, -3, 3, -1), (-3, 1, 5, 0))             # the metal ring: from, to px from the glass (1 px into it), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
@@ -216,9 +217,9 @@ def models(name, ends, axis, cut):
         uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
         flat, under = shade((0, 0, -1), axis), shade((-c, -y, 0), axis)
         for e, (t0, t1) in trims.items():                               # on the wall, half of it standing out
-            at, w1, tone1 = near(phi, r - 4), 2 * math.ceil((r + 4) * half), lambda v: {'uv': [4, 4, 12, 6], 'texture': f'#t_{v}'}
+            at, w1, tone1 = near(phi, r - 4), 2 * math.ceil((r + 4) * half), lambda v: {'uv': [4, 4, 12, 6], 'texture': f"#{s.get('bar', 't')}_{v}"}
             t0, t1 = t0 - i % 2 * 0.5, t1 - (i % 2 * 0.5 if t1 < 16 else 0)
-            out[at].append(turned(at, s, r - 4, r + 4, phi, w1, t0, t1, {'down': tone1('mid'), 'north': tone1('deep'), **({'south': tone1('light')} if t1 < 16 else {})}))
+            out[at].append(turned(at, s, r - 4, r + 4, phi, w1, t0, t1, {'down': tone1('mid'), 'north': tone1('dark' if s.get('bar') else 'deep'), **({'south': tone1('light')} if t1 < 16 else {})}))
         if trims and 'l' in ends:                                       # the bar hides the wall's end
             z0 = 0
         faces = {'down': {'uv': uv(u0, v0, w, z1 - z0), 'texture': under}}
