@@ -53,7 +53,6 @@ SECTIONS = {
     'frame88': dict(r=88, cy=0, low=-5, band=8),
     'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
     'arch24': dict(r=24, cy=0, low=0, band=3, step=22.5),          # the garden tower's door and niches, three cells wide
-    'gate39': dict(r=39, cy=8, low=-3, band=6, full=0.9),                       # the button room's round doorway, five cells wide
     'slab40': dict(r=40, cy=0, low=0, band=3, rim=True),            # the round top of the slab in its fountain
 }
 SECTIONS |= {                                                           # the pavilion's ceiling, its middle at z + 13 px
