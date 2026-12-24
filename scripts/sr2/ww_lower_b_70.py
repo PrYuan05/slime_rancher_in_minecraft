@@ -6,12 +6,14 @@ From the pit's middle on SR2 turns the building by 30 degrees; here it is two bl
 repeat. There T = x - 2z + 383 counts across (north is more) and S = 2x + z along; a block is sqrt(5) of either.
 
   hall    x -117..-95, z 146..161, floor 69, ceiling 81, coves of radius 5; the west end round; door 9 in the south, an alcove in the north
-  pit     x -95.., z 142..161, then T -21..21 as far as S 26; bottom 46, sea to 51.9; the walkway, floor 69, stands risen
+  pit     x -95.., z 142..161, then T -21..21 as far as S 26; an abyss, dark from 63 down: sea to 51.9, bottom 38 (nothing solid below 35:
+          the labyrinth keeps y 34 and lower free). No way across: SR2's walkway rises when the button in the ceiling is hit; mechs.json has its cells
   room    S 36..62, T -21..21; the great arch to the pit in the west, three round windows in the east (the sea behind), door 11 in the south
 
 Run from the root of the repo: python -I scripts/sr2/ww_lower_b_70.py [--out=<.nbt>] [--with-mechs=<.nbt>]
+It runs itself once more with --risen, which builds the same with the walkway up; what differs is the walkway (--walkway=no leaves that out).
 """
-import sys, os, json, random
+import sys, os, json, random, re, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
@@ -28,7 +30,9 @@ from ww_courtyard_70 import INDIGO, tree, round_lamp
 KIND = st.KIND
 SBLD = 'src/main/resources/data/mcslime/structure/sr2_bld/'
 OUT = SBLD + 'ww_lower_b.nbt'
-LO, HI = np.array((-124, 40, 132)), np.array((-32, 90, 190))
+RISEN = '--risen' in sys.argv
+BOT = 38                                                       # of the pit
+LO, HI = np.array((-124, 32, 132)), np.array((-32, 90, 190))
 st.LO, st.HI, ww.HI = LO, HI, HI
 R5 = 5 ** .5
 AX, CROSS = (2, 0, 1), (-1, 0, 2)
@@ -78,6 +82,16 @@ TIERS = (69, 57)                                               # the blind arche
 NICHE = 21 + R5
 
 
+def deep(base):
+    """the pit's stone, darker from tier to tier"""
+    return lambda y: base if y >= 63 or base == 'indigo' else 'stone' if y >= 51 else 'indigo'
+
+
+def post(name, x, z, r, top, step):
+    """a round column from the pit's bottom, in the stone of each tier"""
+    return [Round(name, (x, a, z), (0, 1, 0), 'y', r, a, b, step, deep('pale')(a), half=False, solid='in', long=1) for a, b in ((BOT, 51), (51, 63), (63, top))]
+
+
 def shapes():
     out = []
     # the hall
@@ -89,11 +103,11 @@ def shapes():
     out += [Round('pit cove', (-95, 74, z), (1, 0, 0), 'x', 7, -95, -70, 7.5, half=False, when=w, clip=(WEST_OF,)) for z, w in ((149, lambda x, y, z: (z < 149) & (y > 74)), (154, lambda x, y, z: (z > 154) & (y > 74)))]
     dist = lambda x, z: T(x, z) / R5
     out += [Round('turned cove', off(d, 74), AX, 'x', 7, -100, -50, 7.5, half=False, when=w, clip=(EAST_OF, s_to(26))) for d, w in ((COVE, lambda x, y, z: (dist(x, z) > COVE) & (y > 74)), (-COVE, lambda x, y, z: (dist(x, z) < -COVE) & (y > 74)))]
-    out += [Box('turned pit', (t_to(21), t_from(-21), EAST_OF, s_to(26)), 46, 74), Box('turned pit, top', (t_to(COVE * R5), t_from(-COVE * R5), EAST_OF, s_to(26)), 73.5, 81),
-            Box('pit', (((-1, 0, 0), 95), ((0, 0, -1), -142), ((0, 0, 1), 161), WEST_OF), 46, 74), Box('pit, top', (((-1, 0, 0), 95), ((0, 0, -1), -149), ((0, 0, 1), 154), WEST_OF), 73.5, 81)]
+    out += [Box('turned pit', (t_to(21), t_from(-21), EAST_OF, s_to(26)), BOT, 74), Box('turned pit, top', (t_to(COVE * R5), t_from(-COVE * R5), EAST_OF, s_to(26)), 73.5, 81),
+            Box('pit', (((-1, 0, 0), 95), ((0, 0, -1), -142), ((0, 0, 1), 161), WEST_OF), BOT, 74), Box('pit, top', (((-1, 0, 0), 95), ((0, 0, -1), -149), ((0, 0, 1), 154), WEST_OF), 73.5, 81)]
     for k, y in enumerate(TIERS):
-        out += [Round(f'niche N{k}', (-90.5, y, 142), (0, 0, 1), 'z', 3.5, 141, 142, 15, long=1, clip=(((0, -1, 0), 6 - y),)), Round(f'niche S{k}', (-88.5, y, 161), (0, 0, 1), 'z', 3.5, 161, 162, 15, long=1, clip=(((0, -1, 0), 6 - y),)),
-                Round(f'turned niche N{k}', at(6, 21, y), CROSS, 'z', 3.5, 100, 200, 15, clip=(((0, -1, 0), 6 - y), t_from(21), t_to(NICHE))), Round(f'turned niche S{k}', at(12, -21, y), CROSS, 'z', 3.5, 100, 200, 15, clip=(((0, -1, 0), 6 - y), t_to(-21), t_from(-NICHE)))]
+        out += [Round(f'niche N{k}', (-90.5, y, 142), (0, 0, 1), 'z', 3.5, 141, 142, 15, deep('pale')(y - 6), long=1, clip=(((0, -1, 0), 6 - y),)), Round(f'niche S{k}', (-88.5, y, 161), (0, 0, 1), 'z', 3.5, 161, 162, 15, deep('pale')(y - 6), long=1, clip=(((0, -1, 0), 6 - y),)),
+                Round(f'turned niche N{k}', at(6, 21, y), CROSS, 'z', 3.5, 100, 200, 15, deep('pale')(y - 6), clip=(((0, -1, 0), 6 - y), t_from(21), t_to(NICHE))), Round(f'turned niche S{k}', at(12, -21, y), CROSS, 'z', 3.5, 100, 200, 15, deep('pale')(y - 6), clip=(((0, -1, 0), 6 - y), t_to(-21), t_from(-NICHE)))]
     # the great arch and the room
     out += [Round('great arch', off(0, 69), AX, 'x', 8.5, -100, 0, 180 / 27, half=False, low=-.01, clip=(UP_ONLY, s_from(26), s_to(36))), Box('room', (t_to(21), t_from(-21), s_from(36), s_to(62)), 69, 81),
             Round('recess', off(0, 69), AX, 'x', 8.5, -100, 0, 180 / 27, half=False, low=-.01, clip=(UP_ONLY, s_from(62), s_to(70))),
@@ -102,15 +116,19 @@ def shapes():
     # what stands in it
     up = (0, 1, 0)
     solid = dict(half=False, solid='in', long=1)
-    out += [Round('drum', (-76, 46, 141), up, 'y', 4, 46, 66, 9, **solid), Round('drum band', (-76, 66, 141), up, 'y', 4.5, 66, 69, 7.5, **solid), Round('drum neck', (-76, 69, 141), up, 'y', 4, 69, 71, 9, **solid), Round('drum bowl', (-76, 71, 141), up, 'y', 5, 71, 73, 7.5, **solid),
-            Round('walkway disc', (-80, 67, 151.5), up, 'y', 6.5, 67, 69, 6, **solid), Round('walkway foot', (-80, 65, 151.5), up, 'y', 5, 65, 67, 7.5, **solid), Round('walkway column', (-80, 46, 151.5), up, 'y', 3.5, 46, 65, 11.25, **solid),
-            Box('walkway east', (t_to(2.5 * R5), t_from(-2.5 * R5), s_from(-6), s_to(26)), 67, 69, 'in')]
+    out += post('drum', -76, 141, 4, 66, 9)
+    out += [Round('drum band', (-76, 66, 141), up, 'y', 4.5, 66, 69, 7.5, **solid), Round('drum neck', (-76, 69, 141), up, 'y', 4, 69, 71, 9, **solid), Round('drum bowl', (-76, 71, 141), up, 'y', 5, 71, 73, 7.5, **solid)]
+    if RISEN:
+        out += [Round('walkway disc', (-80, 67, 151.5), up, 'y', 6.5, 67, 69, 6, **solid), Round('walkway foot', (-80, 65, 151.5), up, 'y', 5, 65, 67, 7.5, **solid), Round('walkway column', (-80, BOT, 151.5), up, 'y', 3.5, BOT, 65, 11.25, **solid),
+                Box('walkway east', (t_to(2.5 * R5), t_from(-2.5 * R5), s_from(-6), s_to(26)), 67, 69, 'in')]
     out += [Round('roundel', (-79.5, 80, 151.5), up, 'y', 4.5, 80, 81, 7.5, **solid)]
     nose = 26 - 2 * R5
     for d in (4.5, -4.5):
-        out += [Round('pier', at(nose, d * R5, 46), up, 'y', 2, 46, 69, 15, **solid), Box('pier', (t_to((d + 2) * R5), t_from((d - 2) * R5), s_from(nose), s_to(26)), 46, 69, 'in')]
-    out += [Round('pier W', (-93, 46, z), up, 'y', 2, 46, 69, 15, **solid) for z in (147, 156)]
-    out += [Round('bed', (-103.5, 69, 153.5), up, 'y', 3.5, 69, 70, 11.25, **solid), Round('island', (-87.5, 46, 157.5), up, 'y', 3.4, 46, 52, 11.25, **solid)]
+        x, _, z = at(nose, d * R5)
+        out += post('pier', x, z, 2, 69, 15) + [Box('pier', (t_to((d + 2) * R5), t_from((d - 2) * R5), s_from(nose), s_to(26)), BOT, 69, 'in')]
+    for z in (147, 156):
+        out += post('pier W', -93, z, 2, 69, 15)
+    out += [Round('bed', (-103.5, 69, 153.5), up, 'y', 3.5, 69, 70, 11.25, **solid)]
     return out
 
 
@@ -123,15 +141,17 @@ def flat(p):
 
 
 def stands(p):
-    """solid, with sides along the axes: in the pit the walkway's western part and the piers beside it, in the hall's west end the beds"""
+    """solid, with sides along the axes: in the pit the piers in the west, the geyser's ledge in the corner behind one of them, the walkway's western part when it is up; in the hall's west end the beds"""
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    return (x > -95) & ((x < -86) & (y > 67) & (y < 69) & (z > 149) & (z < 154) | (x < -93) & (y < 69) & ((z > 145) & (z < 149) | (z > 154) & (z < 158))) | (y > 69) & ((x < -113) & (y < 70) | (x < -116) & (y < 71))
+    return (x > -95) & (RISEN & (x < -86) & (y > 67) & (y < 69) & (z > 149) & (z < 154) | (x < -90) & (y < 52) & (z > 158) | (x < -93) & (y < 69) & ((z > 145) & (z < 149) | (z > 154) & (z < 158))) | (y > 69) & ((x < -113) & (y < 70) | (x < -116) & (y < 71))
 
 
 ALL = shapes()
 OUTS, INS = [o for o in ALL if o.solid == 'out'], [o for o in ALL if o.solid == 'in']
 by = lambda name: [o for o in ALL if o.name == name]
-CUT, PANES = {}, {}
+CUT, PANES, PRESS = {}, {}, {}
+# the floor button upside down, its middle under the middle of the great round lamp (the model has four corners; half a block over)
+BUTTON = {(x, y, z): [(f'body_{a}{b}{top}', (mx, 0, mz))] for y, top in ((79, ''), (78, '_top')) for a, x, mx in ((0, -81, 8), (1, -79, -8)) for b, z, mz in ((0, 152, -8), (1, 150, 8))}
 QUARTERS = np.array([(x, y, z) for z in range(4) for y in range(4) for x in range(4)]) / 4 + .125
 
 
@@ -194,7 +214,6 @@ def build_floors():
     old = [WALL, STONE, DUSK]
     paint(FLOOR, (-120, -30, 67, 69, 132, 190), lambda x, y, z: (S(x, z) > 24) | (x < -94), over=old)
     paint(FLOOR, (-95, -60, 67, 69, 140, 170), lambda x, y, z: ~open_(np.stack(np.broadcast_arrays(x, y, z), -1)) & ((np.abs(T(x, z)) < 21) | (x < -80)) & (z > 142) & ((z < 161) | (x > -80)), over=old)
-    paint(SAND, (-95, -60, 44, 46, 135, 175), over=old)
 
 
 def niches(L_):
@@ -204,7 +223,7 @@ def niches(L_):
             n = -NORTH if way < 0 else NORTH
             c = np.array(at(s, t))
             wx = 4.2 * 2 / R5
-            L_.wall(c - (0, 0, 0), n, c[0] - wx, c[0] + wx, y - 6, y + 4, 'lilac')
+            L_.wall(c - (0, 0, 0), n, c[0] - wx, c[0] + wx, y - 6, y + 4, 'indigo' if k else 'lilac')
         for name, t, way in ((f'niche N{k}', 142, 1), (f'niche S{k}', 161, -1)):
             L_.frame(by(name)[0], t, way)
         for name, t, way in ((f'turned niche N{k}', at(6, 21)[2], 1), (f'turned niche S{k}', at(12, -21)[2], -1)):
@@ -249,6 +268,21 @@ def steel_arc(L_, at_, e, r, low, spring):
             L_.box(m, Q, (8, 5, 16), {f: {'uv': [4, 4, 5, 5], 'texture': '#steel_' + t} for f, t in (('west', 'mid'), ('east', 'mid'), ('down', 'dark'))}, m)
 
 
+def cone(L_):
+    """what one hits: SR2's violet cone in the middle of the button, its pale tip down"""
+    mid = np.array((-79.5, 78.25, 151.5)) * 16
+    stone, tip = '!mcslime:block/labyrinth_violet_rock', '!mcslime:block/labyrinth_dusk_brick'
+    lean = np.arctan2(3.5, 16)
+    for i in range(8):
+        a = np.radians(45 * i)
+        e = np.array((np.cos(a), 0, np.sin(a)))
+        u, n = e * np.sin(lean) + np.array((0, np.cos(lean), 0)), e * np.cos(lean) - np.array((0, np.sin(lean), 0))
+        L_.box(mid + e * 8.25 - n, np.stack([np.cross(u, n), u, n], 1), (8, 16, 2), {'south': {'uv': [i % 2 * 8, 0, i % 2 * 8 + 8, 16], 'texture': stone}}, mid, 0)
+    for k in (0, 1):
+        side = {'uv': [3, 9, 13, 11], 'texture': tip}
+        L_.box(mid - (0, 8 + k, 0), lin.about('y', 45 * k), (10, 2, 10), {'down': {'uv': [3, 2, 13, 12], 'texture': tip}, **{f: dict(side) for f in ('north', 'south', 'west', 'east')}}, mid, 0)
+
+
 def linings():
     """twice: what stands out into cells no curve cuts gets those cells too"""
     lost = lay(False)
@@ -275,6 +309,15 @@ def lay(last):
             if c in G and (G[c] == WATER or 'light[' in G[c]):
                 del G[c]
             ww.INSIDE.discard(c)
+    for c in np.ndindex(3, 2, 3):                             # the button under the ceiling, to bump into
+        c = tuple(int(v) for v in np.array(c) + (-81, 78, 150))
+        g = np.array(c) + QUARTERS
+        bump = np.hypot(g[:, 0] + 79.5, g[:, 2] - 151.5) < (1.6 if c[1] == 79 else 1.1)
+        if c in BUTTON or bump.any():                         # y 78: also the cell the cone hangs in
+            CUT.setdefault(c, 'leg')
+            PRESS[c] = sum(1 << int(j) for j in np.flatnonzero(bump & (g[:, 1] > 78.5)))
+            G.pop(c, None)
+            ww.INSIDE.discard(c)
     L_ = lin.Lining(set(CUT))
     for o in ALL:
         if isinstance(o, Round) and o.name != 'window':
@@ -291,18 +334,17 @@ def lay(last):
         s = S(o.at[0], o.at[2])
         for way in (-1, 1):
             q = s + way * o.r * R5
-            L_.wall(at(q, -21 if t0 < 0 else 21), -way * np.array(AX) / R5, *sorted((at(q, t0)[2], at(q, t1)[2])), y0, int(np.ceil(o.at[1])), 'pale')
+            L_.wall(at(q, -21 if t0 < 0 else 21), -way * np.array(AX) / R5, *sorted((at(q, t0)[2], at(q, t1)[2])), y0, int(np.ceil(o.at[1])), deep('pale'))
     P0 = (-78, 0, 142)
     P1 = (-82, 0, 161)
-    pale = 'pale'
     holes = lambda w: [o for o in OUTS if o.name.startswith(f'turned niche {w}')]
-    L_.wall(P0, -NORTH, -90, at(26, 21)[0], 46, 74, pale, 0, holes('N'), (EAST_OF,))                         # the turned pit's sides
-    L_.wall(P1, NORTH, -90, at(26, -21)[0], 46, 74, pale, 0, holes('S'), (EAST_OF,))
+    L_.wall(P0, -NORTH, -90, at(26, 21)[0], BOT, 74, deep('pale'), 0, holes('N'), (EAST_OF,))                         # the turned pit's sides
+    L_.wall(P1, NORTH, -90, at(26, -21)[0], BOT, 74, deep('pale'), 0, holes('S'), (EAST_OF,))
     west, east = -np.array(AX) / R5, np.array(AX) / R5
     span = lambda s, t0, t1: sorted((at(s, t0)[2], at(s, t1)[2]))
     arch, rec = by('great arch')[0], by('recess')[0]
     c26, c36, c62, c70 = (np.array(at(s, 0)) for s in (26, 36, 62, 70))
-    L_.wall(c26, west, *span(26, -21, 21), 46, 69, pale)
+    L_.wall(c26, west, *span(26, -21, 21), BOT, 69, deep('pale'))
     L_.wall(c26, west, *span(26, -21, 21), 69, 81, 'pale', 0, (arch,))
     L_.wall(c36, east, *span(36, -21, 21), 69, 81, 'pale', 0, (arch,))
     L_.wall(c62, west, *span(62, -21, 21), 69, 81, 'pale', 0, (rec,))
@@ -310,12 +352,12 @@ def lay(last):
     L_.wall(at(49, 21), -NORTH, at(36, 21)[0], at(62, 21)[0], 69, 81)
     L_.wall(at(49, -21), NORTH, at(36, -21)[0], at(62, -21)[0], 69, 81, 'pale', 0, by('door 11'))
     # the solid things' flat sides
-    for t, n in ((2.5 * R5, NORTH), (-2.5 * R5, -NORTH)):
+    for t, n in ((2.5 * R5, NORTH), (-2.5 * R5, -NORTH)) if RISEN else ():
         L_.wall(at(12, t), n, at(-6, t)[0], at(26, t)[0], 67, 69, 'stone')
     nose = 26 - 2 * R5
     for d in (4.5, -4.5):
         for q, n in ((d + 2, NORTH), (d - 2, -NORTH)):
-            L_.wall(at(nose, q * R5), n, at(nose, q * R5)[0], at(26, q * R5)[0], 46, 69, 'indigo')
+            L_.wall(at(nose, q * R5), n, at(nose, q * R5)[0], at(26, q * R5)[0], BOT, 69, 'indigo')
     niches(L_)
     for name, t, way in (('door 9', 161, -1), ('alcove', 146, 1)):
         L_.frame(by(name)[0], t, way)
@@ -341,6 +383,7 @@ def lay(last):
     steel_arc(L_, {-1: ((-84, 74, 149), -up), 1: ((-84, 74, 154), up)}, (1, 0, 0), 7, 62, 74)
     q = np.array(at(3, 0, 74))
     steel_arc(L_, {-1: (q + NORTH * COVE, NORTH), 1: (q - NORTH * COVE, -NORTH)}, AX, 7, 62, 74)
+    cone(L_)
     if not last:
         return L_.lost
     L_.lids(open_, sheet)
@@ -348,7 +391,9 @@ def lay(last):
     bits = lin.solid_bits(stone, open_)
     for c in stone:
         els = L_.els[c]
-        bits[c] |= PANES.get(c, 0)
+        bits[c] |= PANES.get(c, 0) | PRESS.get(c, 0)
+        for path, move in BUTTON.get(c, ()):
+            L_.graft(c, 'labyrinth_floor_button/' + path, lin.about('x', 180), move)
         if c in ROUND_LAMPS:
             L_.graft(c, 'labyrinth_ceiling_lamp/turn0_0', *ROUND_LAMPS[c])
         G[c] = lin.part(els, bits[c], 'lamp' if c in ROUND_LAMPS else 'glass' if c in PANES else 'wet' if c[1] < 52 and c[0] >= -95 and bits[c] != (1 << 64) - 1 else 'stone')
@@ -375,8 +420,13 @@ def recolour():
             continue
         if y in (69, 75) and x < -95:
             G[p] = KIND[STONE] + s[len(KIND[WALL]):]
+        if x >= -96 and y < 63:
+            G[p] = (KIND[STONE] if y >= 51 else L + 'indigo_brick') + s[len(KIND[WALL]):]
         if z in (140, 162) and -95 <= x < -84 and (51 <= y <= 60 or 63 <= y <= 72):
-            G[p] = KIND[st.LILAC] + s[len(KIND[WALL]):]
+            G[p] = (KIND[st.LILAC] if y >= 63 else L + 'indigo_brick') + s[len(KIND[WALL]):]
+    for p, s in list(G.items()):
+        if BOT - 1 <= p[1] < BOT and s == KIND[WALL]:
+            G[p] = L + 'indigo_brick'
 
 
 def sea():
@@ -410,11 +460,6 @@ def grounds():
     for p in bowl:
         G[p] = WATER
     POOLS['圓柱頂的水'] = bowl
-    for x in range(-92, -83):                                 # the island at the bottom of the pit
-        for z in range(153, 162):
-            p = (x, 51, z)
-            if p in G and G[p] != WATER and near(p, -87.5, 157.5, 3):
-                G[p] = KIND[STONE]
 
 
 def pipes():
@@ -432,7 +477,7 @@ def lamps():
             if (x, 80, z) in G:
                 G[x, 80, z] = 'minecraft:pearlescent_froglight' if abs(x + 80) < 2 and abs(z - 151) < 2 else KIND[DUSK]
     ring(9, (-80, 79, 151), 'down')                           # SR2's great round lamp with the button that raises the walkway
-    ring(5, (-80, 79, 151), 'down')
+    ring(5, (-80, 79, 151), 'down')                           # the button itself: BUTTON
     for x, z, y in ((-78, 149, 74), (-82, 153, 74), (-57, 167, 74), (-62, 165, 74)):
         ww.hang(x, z, y)
     for x, y, z, side in ((-99, 73, 146, 'south'), (-109, 73, 146, 'south'), (-99, 73, 160, 'north'), (-109, 73, 160, 'north')):
@@ -467,7 +512,7 @@ def plants():
         ww.sand(*a)
     big = lambda i: L + ('broad_grass' if i % 3 else 'bud_grass')
     for i, q in enumerate(((-106, 70, 153), (-102, 70, 153), (-104, 70, 155), (-103, 70, 151), (-105, 70, 152), (-102, 70, 155), (-116, 70, 157), (-115, 70, 150), (-118, 71, 151), (-118, 71, 156), (-117, 71, 149), (-114, 70, 158), (-108, 69, 147),
-                           (-98, 69, 158), (-99, 69, 147), (-62, 69, 156), (-57, 69, 159), (-52, 69, 163), (-49, 69, 165), (-61, 69, 169), (-55, 69, 171), (-107, 69, 142), (-90, 52, 159), (-86, 52, 160))):
+                           (-98, 69, 158), (-99, 69, 147), (-62, 69, 156), (-57, 69, 159), (-52, 69, 163), (-49, 69, 165), (-61, 69, 169), (-55, 69, 171), (-107, 69, 142))):
         put(q, big(i), 2, note='seaweed')
     for i, q in enumerate(((-116, 70, 154), (-114, 70, 152), (-114, 70, 155))):
         c = put(q, 'mcslime:slime_carrot_crop[age=3]', 1, note='carrots')
@@ -492,15 +537,14 @@ def plants():
 
 
 def sea_life():
-    wet_ = POOLS['坑底的海'] | POOLS['窗外的水族箱']
+    wet_ = POOLS['窗外的水族箱']                               # the pit stays bare and dark
     for p in sorted(wet_):
         if G.get(p) != WATER or not full(add(p, (0, -1, 0))):
             continue
         q = random.random()
-        inside_tank = p in POOLS['窗外的水族箱']
         G[add(p, (0, -1, 0))] = KIND[SAND] if G[add(p, (0, -1, 0))].startswith((KIND[WALL], KIND[STONE], KIND[SAND])) else G[add(p, (0, -1, 0))]
         if q < .06:
-            n = random.randint(2, 5 if inside_tank else 4)
+            n = random.randint(2, 5)
             if all(G.get(add(p, (0, i, 0))) == WATER for i in range(n + 1)):
                 for i in range(n):
                     G[add(p, (0, i, 0))] = 'minecraft:kelp_plant' if i < n - 1 else 'minecraft:kelp[age=25]'
@@ -511,26 +555,39 @@ def sea_life():
             G[p] = L + random.choice(('coral', 'coral_fan', 'anemone')) + '[waterlogged=true]'
             log['corals in water'] += 1
     for x, y, z in sorted(wet_):                              # SR2's water glows blue
-        if x % 4 == 0 and z % 4 == 0 and y in (48, 50, 69, 72, 75) and G[x, y, z] == WATER:
+        if x % 4 == 0 and z % 4 == 0 and y in (69, 72, 75) and G[x, y, z] == WATER:
             G[x, y, z] = 'minecraft:light[level=15,waterlogged=true]'
             log['unseen lights in water'] += 1
 
 
 def light():
-    """unseen lights through the open space"""
+    """unseen lights through the open space; none in the pit, which gets darker the deeper"""
     for x, y, z in sorted(ww.INSIDE):
-        if (x + y // 3 % 2 * 2) % 4 == 0 and (z + y // 3 % 2 * 2) % 4 == 1 and y in (54, 57, 60, 63, 66, 71, 74, 77, 79) and (x, y, z) not in G and (x, y, z) not in MECH:
+        if (x + y // 3 % 2 * 2) % 4 == 0 and (z + y // 3 % 2 * 2) % 4 == 1 and y in (66, 71, 74, 77, 79) and (x, y, z) not in G and (x, y, z) not in MECH:
             G[x, y, z] = 'minecraft:light[level=15,waterlogged=false]'
             log['unseen lights'] += 1
 
 
-def walkway_cells():
-    """the cells of the walkway that SR2's button raises: here it stands risen"""
-    return sorted(p for p in set(G) | set(CUT) if 46 <= p[1] < 69 and p[0] >= -95 and any(o.within(np.array(p) + .5) for o in INS if o.name.startswith('walkway')) or p[1] in (67, 68) and -95 <= p[0] < -86 and 149 <= p[2] < 154)
+def walkway(root):
+    """what the pit has more, or otherwise, when SR2's button has raised the walkway: {cell: state}"""
+    f = os.path.join(tempfile.mkdtemp(), 'risen.nbt')
+    subprocess.run([sys.executable, '-X', 'utf8', os.path.abspath(__file__), '--risen', '--out=' + f, *(['--root=' + root] if root else [])], check=True, stdout=subprocess.DEVNULL)
+    _, P, k, names, _ = check_building.load(f)
+    P = P + np.array(json.load(open(f[:-4] + '_mechs.json', encoding='utf-8'))['origin_mod_y100'])
+    up = {tuple(p): names[i] for p, i in zip(P.tolist(), k.tolist())}
+    close = lambda p: -96 <= p[0] < -60 and p[1] < 70 and (np.hypot(p[0] + 80, p[2] - 151) < 9 or 147 <= p[2] < 156 and p[0] < -80 or abs(T(p[0] + .5, p[2] + .5)) < 3.6 * R5 and -8 < S(p[0] + .5, p[2] + .5) < 30)
+    stone = re.compile('_lining|_brick')
+    more = {p: s for p, s in up.items() if close(p) and stone.search(s) and G.get(p) != s}
+    gone = [p for p, s in G.items() if close(p) and stone.search(s) and p not in up and p[1] >= BOT]          # under the column the bottom just stays
+    assert more and not gone, gone[:5]
+    return more
 
 
 def mechanisms():
-    yard.geyser('坑底', -88, 52, 157)
+    for i in range(9):                                        # in the corner, half behind a pier: up from the sea to the hall
+        p = (-95 + i % 3, 52, 158 + i // 3)
+        G.pop(p, None)
+        MECH[p] = f'{L}geyser_small[cell={i},patina=true]'
     for name, tops in FALLS.items():
         cells = []
         for x, z, y in tops:
@@ -563,14 +620,15 @@ def furnish():
     light()
 
 
-def write_mechs(path, lo, size):
+def write_mechs(path, lo, size, walk):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
-    walk = walkway_cells()
+    names = sorted(set(walk.values()))
     mechs = [
-        entry('升降步道（從坑底升上來的路）', 'Tunnel_Pathway', (-80, 68, 151), block='缺：現在是固定的磚，站在升起的位置', cells_mod=[list(p) for p in walk], gate='gate:ww_lower_b_walkway',
-              note='SR2 平常沉在坑底，按下天花板的按鈕後升高約 29 格（70%）。cells_mod 是要跟著動的格子；等會動的平台做好再換。'),
-        entry('天花板按鈕（升起步道）', 'Tunnel_Pathway 的按鈕', (-80, 80, 151), block='缺：現在是圓燈加 ⌀9、⌀5 銅環', gate='gate:ww_lower_b_walkway', note='SR2 的按鈕朝下，掛在圓燈中間，要用水槍或跳起來碰。'),
-        entry('間歇泉（坑底石台，掉下去的人上來用）', '（SR2 沒有，我們加的）', (-88, 52, 157), block='mcslime:labyrinth_geyser[patina=true]', note='5×5×1，mod／struct 是中心格。噴高約 22 格，坑底石台 52，走道 69。'),
+        entry('升降步道（按天花板按鈕才升起）', 'Tunnel_Pathway', (-80, 68, 151), block='預設沒有：nbt 裡沒有步道，坑是空的', gate='gate:ww_lower_b_walkway', default='absent',
+              risen={'palette': names, 'cells_mod': [[*p, names.index(b)] for p, b in sorted(walk.items())]},
+              note='SR2 平常沉在坑底，按下按鈕後升高約 29 格（70%）。risen 是升起後要放的方塊（最後一個數字是 palette 的編號）；收掉時把這些格子換回 nbt 原本的內容。會動的程式還沒做，之後和長路那兩座按鈕升起的石橋用同一套。'),
+        entry('天花板按鈕（升起步道）', 'Tunnel_Pathway 的按鈕', (-80, 78, 151), block='外觀做好（labyrinth_floor_button 的模型朝下，在圓弧零件裡）；還不會動', gate='gate:ww_lower_b_walkway', note='朝下，掛在圓燈中間。SR2 要用水槍或跳起來碰。中心在 (-79.5, 151.5)，直徑約 3.3 格，y 78..80。'),
+        entry('間歇泉（坑角，掉下去的人上來用）', '（SR2 沒有，我們加的）', (-94, 52, 159), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1，mod／struct 是中心格。在西南角、柱墩旁邊的窄台上，噴高約 22 格，回到西廳；到不了東邊。'),
         entry('稜晶不穩定場 1（西廳）', 'StabilizingFieldSpawner (1)', (-104, 74, 153), block='缺', note='SR2 在這裡生出不穩定稜晶場，直徑約 3 格。出現的條件查不到。'),
         entry('稜晶不穩定場 2（坑北，圓柱上方）', 'StabilizingFieldSpawner', (-78, 74, 143), block='缺', note='同上。'),
         entry('稜晶不穩定場 3（東室）', 'StabilizingFieldSpawner (2)', (-55, 76, 160), block='缺', note='同上。'),
@@ -595,13 +653,13 @@ def write_mechs(path, lo, size):
            'turned_note': '坑的中段以東，SR2 把整棟轉 30 度；這裡轉 26.6 度（走 2 格、橫 1 格），零件才會重複。T = x - 2z + 383（北為正）、S = 2x + z，除以 √5 是格數；軸線 T = 0 通過 (-80, 151.5)。隔壁的下層隧道 C 也要照這個方向接。',
            'build_steps': ['python -I scripts/sr2/ww_lower_b_70.py（要先有 ww_lower_a.nbt）'],
            'joins': 'ww_lower_a：9 號門，z 164，兩棟沒有共用的格子。門 11 先開著，等下層隧道 C 蓋好再接。頂在 y 90 以下（上面是天空區的花園）。',
-           'note': '結構座標 = mod − origin。噴泉和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。坑底的海面 y 51、池底 y 46，和主中庭一樣是暫定；海裡的圓弧零件有水（kind 3）。',
+           'note': '結構座標 = mod − origin。噴泉和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。坑底的海面 y 51 和主中庭一樣是暫定，池底挖到 y 38（迷宮規定 y 34 以下不放實心方塊）；坑裡沒有燈，越深越暗；海裡的圓弧零件有水（kind 3）。',
            'round_note': 'labyrinth_waterworks_lining 的圓：at 是軸上一點（mod）、along 是軸的方向、r 半徑、t 是沿 run 軸從哪到哪；half：下半是直的；solid in 表示圓的裡面才是實心；clip：[n, c] 表示只留 n·p < c 的一邊。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip]} for o in ALL if isinstance(o, Round)],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['坑底的間歇泉：SR2 掉下去就重來，這裡給一條上來的路', '天花板按鈕：圓燈加銅環', '史萊姆頭噴水台：中央放石史萊姆像', '長壁燈：膠囊壁燈', '藍色發光珊瑚球：珊瑚扇加隱形光源', '海草和珊瑚：現有的種類'],
-           'not_built': ['步道的升降（固定在升起的位置）', '轉彎段的出水格柵 (-67.5, 67.7, 146.8)：牆是斜的，現有格柵只能正放', '東室北面牆上的大珊瑚', '圓柱外圍的綠布', '門 11 外面的下層隧道 C', '稜晶不穩定場']}
+           'stand_ins': ['坑底的間歇泉：SR2 掉下去就重來，這裡給一條上來的路', '天花板按鈕：地面圓按鈕的模型倒過來放，還不會動', '史萊姆頭噴水台：中央放石史萊姆像', '長壁燈：膠囊壁燈', '藍色發光珊瑚球：珊瑚扇加隱形光源', '海草和珊瑚：現有的種類'],
+           'not_built': ['按按鈕升起步道的程式（格子和零件列在 mechs 的 risen；和長路的石橋一起做）', '轉彎段的出水格柵 (-67.5, 67.7, 146.8)：牆是斜的，現有格柵只能正放', '東室北面牆上的大珊瑚', '圓柱外圍的綠布', '門 11 外面的下層隧道 C', '稜晶不穩定場']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')
@@ -634,7 +692,7 @@ def build(root=''):
 
 
 def main():
-    opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
+    opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
     build(opt.get('root', ''))
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
@@ -645,7 +703,9 @@ def main():
         print('linings:', lin.write(opt.get('root', '')))
     if 'with-mechs' in opt:
         sr2_building.write_structure(empty, opt['with-mechs'], local({**G, **MECH}), True)
-    write_mechs(opt.get('out', OUT)[:-4] + '_mechs.json', lo, size)
+    walk = {} if RISEN or opt.get('walkway') == 'no' else walkway(opt.get('root', ''))
+    write_mechs(opt.get('out', OUT)[:-4] + '_mechs.json', lo, size, walk)
+    print('walkway:', len(walk), 'cells,', len(set(walk.values())), 'states')
     print(dict(log))
     print('origin', lo.tolist(), 'size', size.tolist(), len(G), 'blocks,', len(MECH), 'cells of mechanisms left out')
 

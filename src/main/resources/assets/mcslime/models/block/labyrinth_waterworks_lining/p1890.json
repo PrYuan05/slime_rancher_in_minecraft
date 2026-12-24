@@ -1,1 +1,1 @@
-{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick"},"elements":[]}
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","pale_60":"mcslime:block/labyrinth_pale_brick_ctm_shade60"},"elements":[{"from":[-15.0,11.0,11.0],"to":[18.0,14.0,27.0],"rotation":{"origin":[6.836,21.647,17.61],"x":46.667,"y":-26.565,"z":0.0},"shade_direction_override":"up","faces":{"down":{"uv":[3.625,4.0,7.75,6.0],"texture":"#pale_60"}}}]}
