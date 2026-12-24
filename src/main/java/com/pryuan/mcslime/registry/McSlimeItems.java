@@ -824,5 +824,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> STRAND_TREE_ITEM = ITEMS.registerSimpleBlockItem("strand_tree", McSlimeBlocks.STRAND_TREE);
     public static final DeferredItem<BlockItem> STRAND_ROOTS_ITEM = ITEMS.registerSimpleBlockItem("strand_roots", McSlimeBlocks.STRAND_ROOTS);
 
+    public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_CRYSTAL_ROCK_ITEMS =
+            McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
+
     private McSlimeItems() {}
 }

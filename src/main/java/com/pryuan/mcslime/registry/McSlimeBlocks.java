@@ -1381,5 +1381,14 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** The rock of the long road's big crystals, six steps from the foot to the tip, each lighter than the one below (docs/art_spec_v7/labyrinth/paint_crystal_rock.py). */
+    public static final java.util.List<DeferredBlock<Block>> LABYRINTH_CRYSTAL_ROCK =
+            crystalRock(MapColor.COLOR_BLUE, MapColor.COLOR_BLUE, MapColor.TERRACOTTA_LIGHT_BLUE, MapColor.ICE, MapColor.ICE, MapColor.SNOW);
+
+    private static java.util.List<DeferredBlock<Block>> crystalRock(MapColor... onMaps) {
+        return java.util.stream.IntStream.range(0, onMaps.length).mapToObj(i -> BLOCKS.registerBlock("labyrinth_crystal_rock_" + (i + 1),
+                p -> new Block(p.mapColor(onMaps[i]).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)))).toList();
+    }
+
     private McSlimeBlocks() {}
 }

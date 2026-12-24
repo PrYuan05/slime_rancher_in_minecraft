@@ -281,6 +281,12 @@
     "mcslime:ember_stalactite",
     "mcslime:strand_arch",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:labyrinth_crystal_rock_1",
+    "mcslime:labyrinth_crystal_rock_2",
+    "mcslime:labyrinth_crystal_rock_3",
+    "mcslime:labyrinth_crystal_rock_4",
+    "mcslime:labyrinth_crystal_rock_5",
+    "mcslime:labyrinth_crystal_rock_6"
   ]
 }

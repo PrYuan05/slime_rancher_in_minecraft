@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": {
+   "type": "mcslime:position_tiled",
+   "size": 4,
+   "template": "mcslime:block/ctm/cube4",
+   "maps": [
+    {
+     "side": "mcslime:block/labyrinth_crystal_rock_4_ctm",
+     "top": "mcslime:block/labyrinth_crystal_rock_4_ctm",
+     "bottom": "mcslime:block/labyrinth_crystal_rock_4_ctm"
+    }
+   ]
+  }
+ }
+}
