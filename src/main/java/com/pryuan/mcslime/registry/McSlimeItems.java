@@ -788,6 +788,7 @@ public final class McSlimeItems {
     /** The same button with the sign of the Waterworks' rune gate. */
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
+    public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
 
     private McSlimeItems() {}
 }

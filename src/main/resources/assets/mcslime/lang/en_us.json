@@ -1990,6 +1990,7 @@
   "block.mcslime.labyrinth_copper_pendant_loop": "Copper Loop Pendant",
   "block.mcslime.labyrinth_floor_button": "Labyrinth Floor Button",
   "block.mcslime.labyrinth_floor_button_rune": "Labyrinth Rune Floor Button",
+  "block.mcslime.labyrinth_round_door": "Labyrinth Round Door",
   "message.mcslime.labyrinth_map.replaced": "The Grey Labyrinth has a new map. What was in the old one is not deleted: it is backed up in this world's folder, under %s. Everything you unlocked stays unlocked.",
   "message.mcslime.labyrinth_map.failed": "The Grey Labyrinth has a new map, but the old one could not be backed up, so nothing was changed. Stay out of the labyrinth until it has been replaced, or old and new parts will be mixed. Close the game and any program that has the world's folder open, then open this world again.",
   "key.mcslime.mouse_wheel": "Mouse Wheel",
