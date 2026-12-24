@@ -110,15 +110,22 @@
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
   | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
+  | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
   | 牆緣的磨損石邊 | `LabyrinthSkyEdgeBlock` | `build_sky_edge.py` |
   | 銅吊鍊、吊飾 5 種 | `LabyrinthLampChainBlock`、`LabyrinthPendantBlock` | `build_sky_pendants.py` |
+  | 大暗影門（5×6 格）：金庫門、天空區的門 | `ShadowSundialDoorBlock`（`style=vault`、`sky`） | `build_shadow_door_big.py` |
 - 共用工具：`sky_kit.py`（零件、UV、寫檔）、`leaf_kit.py`（葉片）。貼圖上每一塊外圍都有 1 px 重複自己的邊；少了它，近看會混進隔壁那塊的顏色。
 - 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
   - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
+- 大暗影門是固定的 5×6 格：
+  - 左上、右上兩格在地圖上是牆，門的零件不能伸進去。產生器會檢查。
+  - 天空區門的第 21～25 格也單獨當柵窗用（`LabyrinthBronzeGrilleBlock`），那五格的零件不能超出自己的格子。產生器會檢查。
+  - 碰撞在方塊類別裡，跟模型無關。神殿門和寶石門還是 2 px 厚的平圖（`paint_shadow_door_styles.py`）。
+  - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
 - 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。

@@ -1,6 +1,6 @@
 """Strand court Shadow doors with their own looks (user: 「獨屬於神殿門與寶石門的柵欄shadow門」).
 
-Same 5 x 6 round-topped picture as paint_shadow_door_sr2.py (80 x 96 px, 16 px a block, row r from the top), one per
+Same 5 x 6 round-topped picture as the Sky's door had until 2026-12-24 (80 x 96 px, 16 px a block, row r from the top), one per
 door, closed and open:
 - temple: SR2 ALl5YeG1MZw t=2037. The temple's round door is concentric brass rings round a lilac disc, and the
   portico screens beside it are dark brass scrollwork over green glass. Lunette = green glass behind brass arcs, emblem =

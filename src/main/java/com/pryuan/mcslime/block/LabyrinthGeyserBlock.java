@@ -39,8 +39,10 @@ import org.jspecify.annotations.Nullable;
  * 迷宮噴泉（SR2 {@code mesh_labyGeyser01}：塔 A、塔 E、Dreamland、Waterworks、Terrarium 入口）：5×5×1 的石領圓台，
  * 中間一片波浪紋的金屬格柵。有人靠近，或每隔一陣子，水柱才從格柵往上噴（{@link LabyrinthGeyserBlockEntity}）。模型由 {@code scripts/sr2/labyrinth_geyser_model.py} 產生。
  *
- * <p>走上格柵的任何一處都會被噴起來，力道和 {@link GordoGeyserBlock} 一樣（約 22 格）；石領和金屬圈只是站得上去的地面。
+ * <p>走上格柵的任何一處都會被噴起來，力道和 {@link GordoGeyserBlock} 一樣（約 22 格），除非這一座的中心格另外寫了要推多高
+ * （{@link LabyrinthGeyserBlockEntity#setLift}）；石領和金屬圈只是站得上去的地面。
  * 每一階不到 0.6 格，不用跳就走得上去。落在整座噴泉上都不會摔傷（使用者 2026-12-22）；被噴起來之後，第一次落地在哪裡都不扣血（2026-12-23）。
+ * 另外寫了要推多高的那幾座在深井底，跳進井裡的人落在井底哪裡也都不扣血（{@link LabyrinthGeyserBlockEntity#catches}）。
  *
  * <p>3×3 的小噴泉是 {@link LabyrinthGeyserSmallBlock}：同一個形狀、同樣的力道，縮成 {@link #scale()} 倍。
  *
@@ -146,8 +148,9 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         double k = scale(), mouth = MOUTH * k;
         if (living.getY() < mid.getY() + top() - 0.05 || x * x + z * z > mouth * mouth) return;
         Vec3 cur = living.getDeltaMovement();
-        if (cur.y >= GordoGeyserBlock.LAUNCH_VELOCITY_Y * 0.85D) return;
-        living.setDeltaMovement(cur.x, GordoGeyserBlock.LAUNCH_VELOCITY_Y, cur.z);
+        double up = speed(level, mid);
+        if (cur.y >= up * 0.85D) return;
+        living.setDeltaMovement(cur.x, up, cur.z);
         living.fallDistance = 0.0F;
         if (level instanceof ServerLevel sl) {
             if (GeyserBlock.boostSoundReady(sl, mid)) sl.playSound(null, mid, McSlimeSounds.GEYSER_BOOST.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
@@ -166,8 +169,13 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
         super.entityInside(state, level, pos, entity, applier, intersects);
-        if (entity instanceof LivingEntity living && living.getKnownMovement().y > GordoGeyserBlock.LAUNCH_VELOCITY_Y / 2)
+        if (entity instanceof LivingEntity living && living.getKnownMovement().y > 0 && living.getKnownMovement().y > speed(level, middle(pos, state)) / 2)
             living.setIgnoreFallDamageFromCurrentImpulse(true, new Vec3(living.getX(), level.getMinY() - 1, living.getZ()));
+    }
+
+    /** 這一座往上噴的初速，格／刻。 */
+    private static double speed(Level level, BlockPos mid) {
+        return level.getBlockEntity(mid) instanceof LabyrinthGeyserBlockEntity geyser ? geyser.speed() : GordoGeyserBlock.LAUNCH_VELOCITY_Y;
     }
 
     /** 落在噴泉上不摔傷；沒被噴起來、自己摔在旁邊地面的照原本扣血。 */
@@ -184,7 +192,10 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide() || type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
+        if (type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
+        if (!level.isClientSide()) return (l, p, s, be) -> {
+            if (be instanceof LabyrinthGeyserBlockEntity geyser && geyser.lift() > 0) l.players().forEach(geyser::catches);
+        };
         return (l, p, s, be) -> {
             if (!(be instanceof LabyrinthGeyserBlockEntity geyser)) return;
             geyser.tickJet(l);

@@ -25,7 +25,9 @@ TAPERED = [34.4, 34.4, 30.4, 32.6, 32.6, 30.1, 26.5, 27.1, 27.5, 27.5, 25.6, 25.
            31.3, 32.5, 33.8, 34.7]
 RINGED = ([36.7, 36.0, 33.5, 28.0, 22.3, 22.3, 22.3] + [18.6] * 33 + [18.9, 20.8, 21.3, 21.9, 21.9, 19.7] + [0] * 14
           + [18.1, 21.3, 21.9, 21.6, 21.0, 20.5] + [18.6] * 5 + [24.5, 25.0, 25.2, 25.4, 26.6, 32.2, 33.4, 34.2, 31.9, 35.1, 35.9, 36.7, 37.6])
-RING = dict(y=13.285 * 16, r_in=17.9, r_out=35.0, thick=45.0, lobe=47.3)
+RING = dict(y=13.285 * 16, r_in=17.9, r_out=35.0, thick=45.0, lobe=47.3, k=1, layers=range(9, 18))
+SMALL = 0.7   # the labyrinth's buildings at 70%: the same pillars, 9 and 15 layers high
+RING_SMALL = dict({k: v * SMALL for k, v in RING.items() if k != 'layers'}, y=RING['y'] * 15 / 21, layers=range(6, 13))
 STAGGER = [0.4 * k for k in (0, 2, 1, 3)]     # by wedge number mod 4: neighbours 0.4 px or more apart
 LAP = 0.1     # px: neighbours reach past the edge they share, or a pixel of sky shows through it now and then
 # where one face is cut in two at a cell's border, one part goes on UNDER_LAP under the other, UNDER deep: a look in along
@@ -42,6 +44,12 @@ SHADES = {'a': 0.6, 'm': 0.7, 'b': 0.8, 'under': 0.5}   # a: looks more or less 
 PLAIN = [12.2, 1.2, 12.8, 1.8]   # uv of texels in the stone's mean colour: a hair must not show the texture's dark border
 CELLS = [(x, z) for x in (-1, 0, 1) for z in (-1, 0, 1)]
 R16 = math.cos(math.radians(11.25))
+
+
+def shrunk(prof, layers):
+    """The profile at 70%, sampled again for that many layers."""
+    step = len(prof) / (4 * layers)
+    return [round(prof[int((i + 0.5) * step)] * SMALL, 1) for i in range(4 * layers)]
 
 
 def slices(prof):
@@ -163,7 +171,7 @@ def cap(prof):
     return out
 
 
-def ring(turn):
+def ring(turn, R):
     """[(centre from the middle cell's layer 0 corner, element)] of the ring whose axis points 30 * turn degrees clockwise
     from +z seen from above. Modelled with its axis along x: turned round x first, then round y (the game's order)."""
     psi = math.radians(30 * turn)                       # axis (sin -> x): +z turned clockwise goes to -x
@@ -171,7 +179,6 @@ def ring(turn):
     yaw = math.degrees(math.atan2(-ax[1], ax[0]))       # the y turn that takes +x onto the axis (x -> x cos, -sin z)
     side = (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))   # where +z goes
     out = []
-    R = RING
 
     def light(theta, s):
         """The game's light for side s of a bar turned theta, as a texture of the painted ones: the nearest axis, up and down first."""
@@ -213,16 +220,16 @@ def ring(turn):
         # the flat faces of neighbouring bars lie over each other near the hole: four thicknesses
         bar(22.5 * i, R['r_in'], R['r_out'] * R16, w, R['thick'] - (0, .9, .45, 1.35)[i % 4], i % 3, False, True)
     for th in (0, 180):
-        bar(th, R['r_out'] - 3, R['lobe'], 13.0, R['thick'] - 3.0, 1, True, False)
-        bar(th + 22.5, R['r_out'] - 5, R['r_out'] + 6, 9.0, R['thick'] - 3.6, 2, True, False)
-        bar(th - 22.5, R['r_out'] - 5, R['r_out'] + 6, 9.0, R['thick'] - 4.2, 2, True, False)
+        bar(th, R['r_out'] - 3 * R['k'], R['lobe'], 13.0 * R['k'], R['thick'] - 3.0, 1, True, False)
+        bar(th + 22.5, R['r_out'] - 5 * R['k'], R['r_out'] + 6 * R['k'], 9.0 * R['k'], R['thick'] - 3.6, 2, True, False)
+        bar(th - 22.5, R['r_out'] - 5 * R['k'], R['r_out'] + 6 * R['k'], 9.0 * R['k'], R['thick'] - 4.2, 2, True, False)
     return out
 
 
-def ring_cells(turn, layers):
+def ring_cells(turn, R):
     """(layer, dx, dz) -> elements: every slice of a bar in the cell its middle is in (the nearest of the 3 x 3)."""
-    out = {}
-    for c, b in ring(turn):
+    out, layers = {}, R['layers']
+    for c, b in ring(turn, R):
         L = max(min(layers), min(max(layers), int(c[1] // 16)))
         dx, dz = (max(-1, min(1, int(c[i] // 16))) for i in (0, 2))
         p = (c[0] - 16 * dx, c[1] - 16 * L, c[2] - 16 * dz)
@@ -280,7 +287,7 @@ def small(prof, with_ring):
                     out.append(shrink(f, (16, 16 * L, 16 if corner else 0)))
     out += [shrink(e, (0, 16 * (len(prof) // 4 - 1), 0)) for e in cap(prof)]
     if with_ring:
-        for (L, dx, dz), els in ring_cells(0, range(9, 18)).items():
+        for (L, dx, dz), els in ring_cells(0, with_ring).items():
             out += [shrink(e, (16 * dx, 16 * L, 16 * dz)) for e in els]
     return {'parent': 'minecraft:block/block', 'textures': {'stone': TEX, 'particle': TEX}, 'elements': out}
 
@@ -318,7 +325,7 @@ def write(name, prof, turns):
     parts.append({'when': {'layer': str(len(prof) // 4 - 1), 'cell': 'middle'}, 'apply': {'model': f'mcslime:block/{name}/cap'}})
     n = 0
     for t in range(3 if turns else 0):
-        for (L, dx, dz), els in sorted(ring_cells(t, range(9, 18)).items()):
+        for (L, dx, dz), els in sorted(ring_cells(t, turns).items()):
             f = f'{name}/ring{t}_{L}_{cellname[dx, dz]}'
             dump(f'models/block/{f}.json', model(els))
             dump(f'models/block/{f}_turned.json', {'parent': f'mcslime:block/{f}', 'textures': shades(True)})
@@ -335,5 +342,7 @@ def write(name, prof, turns):
 if __name__ == '__main__':
     assert len(TAPERED) == 13 * 4 and len(RINGED) == 21 * 4, (len(TAPERED), len(RINGED))
     shade_textures()
-    write('labyrinth_pillar_tapered', TAPERED, False)
-    write('labyrinth_pillar_ringed', RINGED, True)
+    write('labyrinth_pillar_tapered', TAPERED, None)
+    write('labyrinth_pillar_ringed', RINGED, RING)
+    write('labyrinth_pillar_tapered_small', shrunk(TAPERED, 9), None)
+    write('labyrinth_pillar_ringed_small', shrunk(RINGED, 15), RING_SMALL)

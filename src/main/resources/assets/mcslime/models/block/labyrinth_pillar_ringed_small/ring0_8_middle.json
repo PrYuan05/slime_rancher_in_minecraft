@@ -1,0 +1,142 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "stone": "mcslime:block/labyrinth_sky_smooth",
+  "a": "mcslime:block/labyrinth_sky_smooth_shade60",
+  "m": "mcslime:block/labyrinth_sky_smooth_shade70",
+  "b": "mcslime:block/labyrinth_sky_smooth_shade80",
+  "under": "mcslime:block/labyrinth_sky_smooth_shade50",
+  "particle": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -4.49,
+    1.211,
+    3.17
+   ],
+   "to": [
+    6.5,
+    12.67,
+    12.83
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     1.005,
+     6.94,
+     8.0
+    ],
+    "x": 157.5,
+    "y": -90.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1,
+      10.05,
+      10.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      10.05,
+      10.559
+     ],
+     "texture": "#stone"
+    }
+   }
+  },
+  {
+   "from": [
+    2.28,
+    -0.181,
+    3.17
+   ],
+   "to": [
+    13.72,
+    11.279,
+    12.83
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     8.0,
+     5.549,
+     8.0
+    ],
+    "x": 180.0,
+    "y": -90.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      2,
+      10.5,
+      11.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      2,
+      10.5,
+      11.559
+     ],
+     "texture": "#stone"
+    }
+   }
+  },
+  {
+   "from": [
+    9.425,
+    1.211,
+    3.17
+   ],
+   "to": [
+    20.565,
+    12.67,
+    12.83
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     14.995,
+     6.94,
+     8.0
+    ],
+    "x": 202.5,
+    "y": -90.0,
+    "z": 0
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      10.2,
+      9.559
+     ],
+     "texture": "#under"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      10.2,
+      9.559
+     ],
+     "texture": "#stone"
+    }
+   }
+  }
+ ]
+}

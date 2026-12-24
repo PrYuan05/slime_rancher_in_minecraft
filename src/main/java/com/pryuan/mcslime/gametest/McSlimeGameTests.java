@@ -1327,6 +1327,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
         event.registerTest(McSlimeMod.id("labyrinth_geyser_first_landing"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_FIRST_LANDING.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("labyrinth_geyser_lift"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_LIFT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 180, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_by_hand", FN_COPPER_GATE_BY_HAND.key());
         // the pipes in water (user 2026-12-23): it stands round them and never in them
         register(event, env, emptyStructure, "pipe_water_states", FN_PIPE_WATER_STATES.key());
@@ -3499,6 +3501,8 @@ public final class McSlimeGameTests {
         helper.assertTrue(cornerClear && footSolid, "part 2 should be clear at its top-left corner and solid at its foot: " + shape.toAabbs());
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28)
                 .getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "a cell below the round top stays a full block");
+        helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28).getShadeBrightness(level, aAbs) == 1.0F,
+                "a picture door should not blacken the wall round it like a solid block");
         // (2) one door id, four plorts to open, two into each of two cells joined by a third
         helper.setBlock(new BlockPos(2, 1, 1), door.defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
@@ -3772,7 +3776,8 @@ public final class McSlimeGameTests {
     private static void testRoundPillarAndRuinStatue(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos base = helper.absolutePos(new BlockPos(2, 1, 2));
-        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED)) {
+        for (var holder : java.util.List.of(McSlimeBlocks.LABYRINTH_PILLAR_TAPERED, McSlimeBlocks.LABYRINTH_PILLAR_RINGED,
+                McSlimeBlocks.LABYRINTH_PILLAR_TAPERED_SMALL, McSlimeBlocks.LABYRINTH_PILLAR_RINGED_SMALL)) {
             var pillar = holder.get();
             net.minecraft.world.level.block.state.BlockState foot = pillar.defaultBlockState();
             level.setBlock(base, foot, 3);
@@ -4083,6 +4088,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_FIRST_LANDING =
             TEST_FUNCTIONS.register("labyrinth_geyser_first_landing", () -> PipeKitGameTests::firstLanding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_LIFT =
+            TEST_FUNCTIONS.register("labyrinth_geyser_lift", () -> PipeKitGameTests::geyserLift);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_BY_HAND =
             TEST_FUNCTIONS.register("copper_gate_by_hand", () -> CopperGateGameTests::byHand);
