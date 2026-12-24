@@ -223,6 +223,8 @@
   - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
   - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
   - 貼圖由 `docs/art_spec_v7/beam/build_beam.py` 產生（有 `--check`）。
+  - 發射器、投射器、接收器的模型和貼圖由 `docs/art_spec_v7/labyrinth/build_beam_devices.py` 產生（有 `--check`）。投射器後面的玻璃球收光，前面的圓盤射光。光束的起點和終點是 `RadiantBeamNetwork` 裡的數字，改模型或改數字都要讓 `BeamDeviceModelsTest` 通過。
+  - 投射器的 `lit` 只管外觀（亮＝金色球，沒光＝紅色球）。光到了由 `RadiantBeamNetwork` 點亮，之後投射器每 10 刻自己看還有沒有光，沒有就熄。不要改成在 `clearSource` 裡熄：區塊卸載時也會跑到那裡。
 - **測試**：`Labyrinth{SkyLighting,Night,SoftLight,CloudLight,CloudTops,Stars}Test`。**改 shader 數值時，Java 對照要一起改。**
 - 開關（只用環境變數）：
   - `MCSLIME_SOFT_LIGHT=0`、`MCSLIME_LAB_NIGHT=0`、`MCSLIME_CLOUD_SHEETS=0`、`MCSLIME_STARS=0`
@@ -283,6 +285,7 @@
   - `labyrinth_sky_light`：光影。`MCSLIME_SL_SHOTS`、`MCSLIME_SL_TIME`（6000 中午、18000 午夜、12800 黃昏）。
   - `labyrinth_spawn`：L2。
   - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
+  - `beam_devices`：發射器、投射器、接收器近看：亮和不亮、八個方向、朝上射、手持和物品欄。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**
 

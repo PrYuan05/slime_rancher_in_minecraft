@@ -443,6 +443,7 @@ def item(t, pick, size, turn, kind='cutout'):
 
 
 TURN = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+BOTH = ('false', 'true')
 at = lambda m, y=0: {'model': f'mcslime:block/{m}', **({'y': y} if y else {})}
 
 
@@ -462,6 +463,9 @@ def build(only=''):
             for way, yaw in (('', 180.0), ('_diagonal', 135.0)):
                 for state in ('off', 'on'):
                     files[f'models/block/beam_projector/{pose}{way}_{state}.json'] = model(t, pick(pose, state), yaw)
+        files['blockstates/radiant_projector.json'] = {'variants': {
+            f'aim_up={u},diagonal={d},facing={f},lit={l}': at(f"beam_projector/{'up' if u == 'true' else 'level'}{'_diagonal' if d == 'true' else ''}_{'on' if l == 'true' else 'off'}", y)
+            for u in BOTH for d in BOTH for f, y in TURN.items() for l in BOTH}}
         files['models/item/radiant_projector.json'] = item(t, pick('level', 'item'), 15.5, (12, -58, 0))
         tell(t, {'level': pick('level', 'on'), 'up': pick('up', 'on')})
     if not only or only == 'emitter':
@@ -482,6 +486,8 @@ def build(only=''):
         files['blockstates/light_orb.json'] = {'multipart': [{'when': {'activated': a}, 'apply': at(f'beam_receiver/{m}')} for a, s in (('false', 'off'), ('true', 'on')) for m in (s, f'glass_{s}')]}
         files['models/item/light_orb.json'] = item(t, lambda e: e.state in ('', 'on'), 16.0, (12, 28, 0), 'translucent')
         tell(t, {'without glass': solid('on'), 'glass': glass('on')})
+    for name in [f[12:-5] for f in files if f.startswith('models/item/')]:
+        files[f'items/{name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}}
     return files
 
 

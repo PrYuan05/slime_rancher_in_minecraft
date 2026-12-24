@@ -5,7 +5,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -41,6 +44,14 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
      */
     public static final BooleanProperty DIAGONAL = BooleanProperty.create("diagonal");
 
+    /**
+     * Whether a beam reaches it: its glass ball glows gold then, else red. Only its look; no puzzle asks for it. False by default, so
+     * projectors saved before it existed load unlit. A beam sets it ({@link #reached}), and from then on the projector looks every
+     * {@link #LOOK} ticks whether any is still there. (Not the network when a source goes: that also runs while a chunk is unloaded.)
+     */
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    private static final int LOOK = 10;
+
     /** The beam's step per block from a projector in {@code state}: {dx, dy, dz}, a diagonal one moving in x and z at once. */
     public static int[] beamStep(BlockState state) {
         if (state.hasProperty(AIM_UP) && state.getValue(AIM_UP)) return new int[]{0, 1, 0};
@@ -62,12 +73,12 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
                 .sound(SoundType.METAL)
                 .noOcclusion()
                 .lightLevel(s -> 7));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AIM_UP, false).setValue(DIAGONAL, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AIM_UP, false).setValue(DIAGONAL, false).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, AIM_UP, DIAGONAL);
+        builder.add(FACING, AIM_UP, DIAGONAL, LIT);
     }
 
     @Override
@@ -84,11 +95,24 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+        if (state.getValue(LIT)) level.scheduleTick(pos, this, LOOK);
+    }
+
+    /** A beam has reached the projector at {@code pos}, which is in {@code state}. */
+    public static void reached(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, true), UPDATE_CLIENTS);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) return;
+        if (RadiantBeamNetwork.reaches(level, pos)) level.scheduleTick(pos, this, LOOK);
+        else level.setBlock(pos, state.setValue(LIT, false), UPDATE_CLIENTS);
     }
 
     @Override
     public VoxelShape upperShape(BlockState lower) {
-        return PrismaShapes.RADIANT_PROJECTOR_UPPER.get(lower.getValue(FACING));
+        return (lower.getValue(AIM_UP) ? PrismaShapes.RADIANT_PROJECTOR_UPPER_AIMED_UP : PrismaShapes.RADIANT_PROJECTOR_UPPER).get(lower.getValue(FACING));
     }
 
     @Override

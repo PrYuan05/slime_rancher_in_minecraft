@@ -70,6 +70,7 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -195,6 +196,7 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -653,6 +655,8 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
+        } else if ("beam_devices".equals(CAPTURE_STAGE)) {
+            BeamDevicesStage.tick(mc, server, t);   // the light puzzle's emitter, projector and receiver (MCSLIME_CAPTURE_STAGE=beam_devices)
         } else if ("rainbow_flames".equals(CAPTURE_STAGE)) {
             RainbowFlamesStage.tick(mc, server, t);   // the walls of rainbow flames in tower C and on a plain floor (MCSLIME_CAPTURE_STAGE=rainbow_flames)
         } else if ("steel_copper".equals(CAPTURE_STAGE)) {

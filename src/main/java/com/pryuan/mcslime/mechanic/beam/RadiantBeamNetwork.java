@@ -106,6 +106,7 @@ public final class RadiantBeamNetwork {
             if (device == null) break;
             if (device.getBlock() instanceof RadiantProjectorBlock) {
                 if (!visitedProjectors.add(leg.device)) break;
+                RadiantProjectorBlock.reached(level, leg.device, device);
                 origin = leg.to;
                 dir = RadiantProjectorBlock.beamStep(device);
             } else {
@@ -187,8 +188,8 @@ public final class RadiantBeamNetwork {
                 q.equals(origin) || q.equals(target.aim()) || level.hasChunkAt(q) && !blocks(level.getBlockState(q)) ? null : Boolean.FALSE, target -> Boolean.TRUE);
     }
 
-    // How far from the middle of its block a beam leaves or meets a device (the models' lenses and targets).
-    private static final double SOURCE_LENS = 0.375D, PROJECTOR_LENS = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_DISC = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
+    // How far from the middle of its block a beam leaves or meets a device. BeamDeviceModelsTest holds the models against them.
+    static final double SOURCE_LENS = 0.375D, PROJECTOR_LENS = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_DISC = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
 
     private static Vec3 unit(int[] step) { return new Vec3(step[0], step[1], step[2]).normalize(); }
 
@@ -206,6 +207,16 @@ public final class RadiantBeamNetwork {
         Map<BlockPos, List<BeamSegment>> here = ACTIVE.get(server.dimension());
         if (here != null && here.remove(sourcePos) != null)
             PacketDistributor.sendToPlayersInDimension(server, new SyncBeamsPayload(server.dimension(), false, Map.of(sourcePos.immutable(), List.of())));
+    }
+
+    /** Whether some source's beam ends at the projector standing at {@code pos}, or did when it was last traced. */
+    public static boolean reaches(Level level, BlockPos pos) {
+        BlockPos up = pos.above();
+        boolean tall = level.getBlockState(up).getBlock() instanceof PrismaUpperBlock;
+        for (List<BeamSegment> legs : ACTIVE.getOrDefault(level.dimension(), Map.of()).values())
+            for (BeamSegment leg : legs)
+                if (leg.end == End.LINK && (leg.to.equals(pos) || tall && leg.to.equals(up))) return true;
+        return false;
     }
 
     /** The beams of every level on this server. */
