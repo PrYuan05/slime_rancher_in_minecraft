@@ -337,6 +337,16 @@ def vines(where, big=2.6):
             if top:
                 for t in (-1, 0, 1):
                     wisteria(at[0] + t * abs(d[1]), top - 1, at[2] + t * abs(d[0]), round(p['size'][1] * (1 - .3 * abs(t)) * random.uniform(.7, 1.1)))
+        elif at[1] - (floor := next((h for h in range(at[1], at[1] - 7, -1) if G.get((at[0], h - 1, at[2])) in FULL), -99)) < 7 and p['feet'] < floor + 2:
+            high, wide = max(2, round(p['size'][1] * .8)), min(3, p['wide'] / 2)         # one that climbs from the floor: broad below, pointed above
+            for h in range(high):
+                w = round(wide * (1 - h / high))
+                for t in range(-w, w + 1):
+                    row = [(at[0] + t * abs(d[1]) + i * d[0], floor + h, at[2] + t * abs(d[0]) + i * d[1]) for i in range(-3, 4)]       # a round wall steps back
+                    q = next((q for q in row if q not in G and q not in KEEP and G.get(add(q, (d[0], 0, d[1]))) in FULL), None)
+                    if q and (h or G.get(add(q, (0, -1, 0))) in FULL):
+                        G[q] = PURPLE if (t + h) % 3 else VIOLET
+                        LOG_['climbing leaves'] += 1
         else:
             w = min(3.2, p['wide'] / 2)
             clump(at, (w if d[1] else 1, min(1.5, p['size'][1] / 4), w if d[0] else 1), max(2, round(p['size'][1] * .7)))
