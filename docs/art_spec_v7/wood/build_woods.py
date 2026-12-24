@@ -16,6 +16,19 @@ WOODS = {   # 名稱: (原木, 英文, 中文)
     "ev_amber": (["ev_amber_log"], "Amber Cypress", "琥珀柏"),
     "ss_mangrove": (["ss_mangrove_wood"], "Strand Mangrove", "星光紅樹林"),
     "redwood": (["redwood_log"], "Powderfall Redwood", "飄雪紅杉"),
+    "rf_bonsai": (["rf_bonsai_log"], "Bonsai", "盆景樹"),
+    "ev_charwood": (["ev_charwood_log"], "Charred Ashwood", "焦紅灰木"),
+    "ev_palm": (["ev_palm_log", "magma_palm_log"], "Palm", "棕櫚"),
+    "crimson_spruce": (["crimson_spruce_log"], "Crimson Spruce", "紅葉冰杉"),
+    "ss_puffball": (["ss_puffball_log"], "Puffball", "泡芙樹"),
+    "aurora_pine": (["aurora_pine_log"], "Aurora Pine", "極光松"),
+    "pogofruit": (["pogofruit_log"], "Pogofruit", "波哥果"),
+    "mint_mango": (["mint_mango_log"], "Mint Mango", "薄荷芒果"),
+    "cuberry": (["cuberry_log"], "Cuberry", "立方莓"),
+    "phase_lemon": (["phase_lemon_log"], "Phase Lemon", "相位檸檬"),
+    "pomegranite": (["pomegranite_log"], "Pomegranite", "花崗石榴"),
+    "prickle_pear": (["prickle_pear_log"], "Prickle Pear", "刺梨"),
+    "polaricherry": (["polaricherry_log"], "Polaricherry", "極地櫻桃"),
 }
 EN = ("Planks", "Stairs", "Slab", "Fence", "Fence Gate")
 ZH = ("木板", "階梯", "半磚", "柵欄", "柵欄門")
