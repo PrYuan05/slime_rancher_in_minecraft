@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -116,14 +115,16 @@ final class StabilizingGateGameTests {
         return st;
     }
 
-    /** Three plorts flying towards the gate from its front: so far right of its middle and so high over the floor. */
-    private static ItemEntity thrown(ServerLevel level, BlockPos middle, Direction facing, double right, double up, double speed) {
+    /**
+     * Three plorts thrown at the gate from its front, so far right of its middle and so high over the floor, where they are after so many ticks. They are not
+     * part of the level, which may not let anything move in the next chunk.
+     */
+    private static ItemEntity thrown(ServerLevel level, BlockPos middle, Direction facing, double right, double up, double speed, int ticks) {
         Vec3 a = Vec3.atLowerCornerOf(facing.getCounterClockWise().getUnitVec3i()), f = Vec3.atLowerCornerOf(facing.getUnitVec3i());
         Vec3 from = Vec3.atBottomCenterOf(middle).add(a.scale(right)).add(f.scale(4)).add(0, up, 0);
         ItemEntity e = new ItemEntity(level, from.x, from.y, from.z, unstable(level, McSlimeItems.PINK_PLORT.get(), 3));
         e.setDeltaMovement(f.scale(-speed));
-        e.setPickUpDelay(400);
-        level.addFreshEntity(e);
+        for (int i = 0; i < ticks; i++) e.tick();
         return e;
     }
 
@@ -164,23 +165,21 @@ final class StabilizingGateGameTests {
     static void throwThrough(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 70, 0));
-        Direction facing = Direction.EAST;
-        arena(level, c);
-        gate().cells(c, facing).forEach((p, s) -> level.setBlock(p, s, 3));
-        ItemEntity in = thrown(level, c, facing, 0.4, 2.9, 0.7), fast = thrown(level, c, facing, -0.5, 3.0, 2.4);
-        ItemEntity over = thrown(level, c, facing, 0, 6.9, 0.7), beside = thrown(level, c, facing, 2.9, 1.6, 0.7);
-        helper.runAfterDelay(40, () -> {
-            for (ItemEntity e : new ItemEntity[] {in, fast}) {
-                if (!ItemStack.matches(e.getItem(), new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3))) { helper.fail("three Unstable Plorts through the ring should be three Prisma Plorts, not " + e.getItem() + " at " + e.position().subtract(Vec3.atBottomCenterOf(c))); return; }
-                if (before(c, facing, e.position()) > -1) { helper.fail("they should lie behind the gate, not at " + e.position().subtract(Vec3.atBottomCenterOf(c))); return; }
-            }
-            for (ItemEntity e : new ItemEntity[] {over, beside}) {
-                if (!PrismaDisruptionManager.isUnstable(e.getItem())) { helper.fail("what does not go through the ring stays unstable: " + e.getItem() + " at " + e.position().subtract(Vec3.atBottomCenterOf(c))); return; }
-            }
-            if (before(c, facing, over.position()) > -1 || before(c, facing, beside.position()) < 1) { helper.fail("one flies over the gate and one bounces off its stone: " + over.position() + " " + beside.position()); return; }
-            for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(R))) e.discard();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
             arena(level, c);
-            helper.succeed();
-        });
+            gate().cells(c, facing).forEach((p, s) -> level.setBlock(p, s, 3));
+            for (ItemEntity e : new ItemEntity[] {thrown(level, c, facing, 0.4, 2.9, 0.7, 40), thrown(level, c, facing, -0.5, 3.0, 2.4, 3)}) {      // the second is through in one tick
+                String at = " at " + e.position().subtract(Vec3.atBottomCenterOf(c)) + ", facing " + facing;
+                if (!ItemStack.matches(e.getItem(), new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3))) { helper.fail("three Unstable Plorts through the ring should be three Prisma Plorts, not " + e.getItem() + at); return; }
+                if (before(c, facing, e.position()) > -1) { helper.fail("they should be behind the gate, not" + at); return; }
+            }
+            ItemEntity over = thrown(level, c, facing, 0, 6.9, 0.7, 40), beside = thrown(level, c, facing, 2.9, 1.6, 0.7, 40);
+            for (ItemEntity e : new ItemEntity[] {over, beside}) {
+                if (!PrismaDisruptionManager.isUnstable(e.getItem())) { helper.fail("what does not go through the ring stays unstable: " + e.getItem() + " at " + e.position().subtract(Vec3.atBottomCenterOf(c)) + ", facing " + facing); return; }
+            }
+            if (before(c, facing, over.position()) > -1 || before(c, facing, beside.position()) < 1) { helper.fail("one flies over the gate and one bounces off its stone: " + over.position() + " " + beside.position() + ", facing " + facing); return; }
+        }
+        arena(level, c);
+        helper.succeed();
     }
 }
