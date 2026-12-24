@@ -4,8 +4,9 @@
 整數元素、16 texel／格、自動 UV（16×16 貼圖時 UV＝元素座標 1:1），旋轉只用 ±22.5°、不開 rescale。
 會動的部分：
 - .mcmeta 動畫：鏡片脈動、靶心光圈往外擴、金色穩定場閃爍、不穩定牆彩虹流動、Tarr 油膜、主控台螢幕、日晷日→月。
-- BER（Java）：和諧鐘被敲時像原版鐘一樣擺（HarmonizerRenderer）、獎盃上的稜鏡鑽石旋轉上下浮（PrismaCoreTrophyRenderer）。
-  BER 畫的幾何和這裡的 HARMONIZER_BELL／TROPHY_GEM 一致，物品模型用它們的靜態版本。
+- BER（Java）：獎盃上的稜鏡鑽石旋轉上下浮（PrismaCoreTrophyRenderer）。
+  BER 畫的幾何和這裡的 TROPHY_GEM 一致，物品模型用它的靜態版本。
+- 和諧鐘（小共鳴器）2026-12-24 起改由 docs/art_spec_v7/labyrinth/build_harmonizer.py 產生，這裡只留下符號貼圖。
 
 寫入 src/main/resources/assets/mcslime/（這些模型是手寫資源，不是 datagen 產物），覆寫前備份到
 .texture_backups/2026-12-08_batch3_nodes_prisma_eggs/。
@@ -363,24 +364,6 @@ LIGHT_ORB = [
     (4, 5, 4, 12, 15, 12, 'eye', _ORB_CAPS),
 ]
 
-# 和諧鐘：銅金鐘架（方塊模型），鐘身＋頂環由 HarmonizerRenderer 畫（樞軸在橫樑 y=14）
-HARMONIZER_YOKE = [
-    (0, 0, 4, 3, 1, 12, 'stone'),
-    (13, 0, 4, 16, 1, 12, 'stone'),
-    (0, 1, 6, 2, 14, 10, 'brass'),
-    (14, 1, 6, 16, 14, 10, 'brass'),
-    (0, 14, 6, 16, 16, 10, 'brass'),
-    (7, 14, 5, 9, 16, 6, 'symbol'),
-    (7, 14, 10, 9, 16, 11, 'symbol'),
-]
-HARMONIZER_BELL = [
-    (2, 1, 2, 14, 3, 14, 'copper'),
-    (3, 3, 3, 13, 6, 13, 'copper'),
-    (4, 6, 4, 12, 8, 12, 'copper'),
-    (5, 8, 5, 11, 9, 11, 'copper'),
-    (4, 9, 7, 12, 14, 9, 'symbol'),
-]
-
 # 能量導管：6×6 管身，像柵欄一樣連到旁邊的導管／和諧鐘／主控台
 CONDUIT_CORE = [(5, 5, 5, 11, 11, 11, 'pipe'), (4, 4, 4, 12, 5, 12, 'brass'), (4, 11, 4, 12, 12, 12, 'brass')]
 CONDUIT_ARM = {
@@ -515,13 +498,6 @@ def outputs():
         'prisma_stone_dark', COMMON | {'glow': 'sr2_part_cyan_glow', 'mirror': 'prisma_mirror'}, RADIANT_PROJECTOR)
     for st in ('off', 'on'):
         out[f'models/block/light_orb_{st}.json'] = model('prisma_stone', COMMON | {'eye': f'prisma_bullseye_{st}'}, LIGHT_ORB)
-    for c in HARMONIZER_COLORS:
-        for st in ('off', 'on'):
-            t = COMMON | {'copper': 'prisma_copper', 'symbol': f'prisma_symbol_{c}_{st}'}
-            out[f'models/block/harmonizer_{c}_{st}.json'] = model('prisma_brass', t, HARMONIZER_YOKE)
-        out[f'models/block/harmonizer_{c}_item.json'] = model(
-            'prisma_brass', COMMON | {'copper': 'prisma_copper', 'symbol': f'prisma_symbol_{c}_on'}, HARMONIZER_YOKE + HARMONIZER_BELL)
-        out[f'items/harmonizer_{c}.json'] = item(f'{B}harmonizer_{c}_item')
     # 導管
     parts = []
     for st in ('off', 'on'):

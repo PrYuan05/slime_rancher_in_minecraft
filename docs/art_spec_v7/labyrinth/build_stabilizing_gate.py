@@ -305,10 +305,10 @@ def ring():
             n = np.array([0, -1.0, s]) / math.sqrt(2)
             put(i, 0, 4, 0, 1.5, 2 * RIM * t, 'south' if s > 0 else 'north', 'gold', 'rim', m=rot(x=45 * s), at=np.array([0, RIM - math.sqrt(2), s * (FRONT - 0.02 - d - math.sqrt(2))]) - n * 0.75, s=s)
         if i % 2 == 0:
-            over = i % 8 == 0                                  # over a crescent it rises; by the gold it lies low, or its end would show through the hole
+            over = i % 8 == 0                                  # over a crescent it rises; by the gold it lies low and ends 1 px short of it, or whoever walks through sees its end behind the gold
             for s in (1, -1):
                 side = 'south' if s > 0 else 'north'
-                put(i, RIM, 34.6 if over else 40.6, *sorted((s * 8, s * 10.2)), 5, side + ' east west down', 'copper', 'strap', s=s)
+                put(i, RIM + 1, 34.6 if over else 40.6, *sorted((s * 8, s * 10.2)), 5, side + ' east west down', 'copper', 'strap', s=s)
                 if over:
                     put(i, 34.6, 40.6, *sorted((s * 8, s * 11.4)), 5, side + ' east west down up', 'copper', 'strap', s=s)
         if i % 8 == 0:
@@ -454,6 +454,7 @@ class Gate(Thing):
         put(BRONZE, w & flat, lv)
         put(mix(BRONZE, GREEN, 0.7), w & flat & old, lv - 0.1)
         put(BRONZE, w & ~flat, 2.2)
+        put(BRONZE, w & (F[..., 1] < -0.9), 4.0)                                                          # its end by the gold, as bright as the ring round it
         put(BRONZE, is_('fan'), 4.1 + grain)
         w = is_('moon')
         put(BRONZE, w & flat, 5.1 + np.where(L[..., 1] > 0.3, -1.4, 0.5))
