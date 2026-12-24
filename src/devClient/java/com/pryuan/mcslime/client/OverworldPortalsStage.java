@@ -46,12 +46,23 @@ final class OverworldPortalsStage {
             new Site("starlight_arrival", 52, 50, "portal:starlight_from_overworld", "switch:rf_starlight_portal"),
             new Site("tabby", -54, -66, "portal:shortcut_ember_tabby", "link:ev_tabby_return"),
             new Site("powderfall_arrival", 0, -108, "portal:powderfall_to_ember", "gate:ev_waterfall_vault"),
-            new Site("saber", 0, -108, "portal:shortcut_saber", "link:pb_saber_return"));
+            new Site("saber", 0, -108, "portal:shortcut_saber", "link:pb_saber_return"),
+            new Site("ice_cave", -64, -76, "portal:ember_to_powderfall", "gate:ev_waterfall_vault"));
 
     /** The rooms with plort statues, each with the chunk its structure starts in. */
     private record Room(String name, int chunkX, int chunkZ) {}
 
-    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108));
+    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76));
+
+    /** A view of Ember Valley's rock country (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
+    private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
+
+    private static final List<View> VIEWS = List.of(
+            new View("arch", false, -1119, 84, -258, -1119, 84, -293), new View("drums", false, -1090, 90, -600, -1040, 80, -560),
+            new View("way", true, -835, 1.6, -505, -900, 84, -640), new View("mountain", false, -884, 92, -566, -985, 92, -760),
+            new View("bowl", true, -1262, 3, -318, -1296, 74, -350), new View("volcano", false, -1660, 96, -330, -1560, 82, -420),
+            new View("tables", true, -1575, 4, -285, -1500, 84, -400), new View("vault_front", false, -1024, 92, -1292, -1024, 100, -1240),
+            new View("vault_from_the_way_in", false, -1023.5, 101.5, -1231, -1023.5, 98, -1212), new View("vault_from_behind", false, -1015, 106, -1208, -1026, 97, -1217));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
@@ -74,8 +85,15 @@ final class OverworldPortalsStage {
                     "gamerule spawn_mobs false", "gamerule random_tick_speed 0"));
         }
         if (t == 30) {
-            for (Site s : SITES) if (wanted(s.name)) TODO.add(() -> look(server.overworld(), s));
+            // the rooms and views first: the photo of a lit portal opens its flag, which sinks the vault's seal
             for (Room r : ROOMS) if (wanted("statue_" + r.name)) TODO.add(() -> statues(server.overworld(), r));
+            for (View v : VIEWS) if (wanted("land_" + v.name)) TODO.add(() -> {
+                int gx = (int) Math.floor(v.ex), gz = (int) Math.floor(v.ez);
+                server.overworld().getChunk(gx >> 4, gz >> 4);
+                double y = v.onGround ? server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz) + v.ey : v.ey;
+                SHOTS.add(new Shot("land_" + v.name, new Vec3(v.ex, y, v.ez), new Vec3(v.tx, v.ty, v.tz), null));
+            });
+            for (Site s : SITES) if (wanted(s.name)) TODO.add(() -> look(server.overworld(), s));
         }
         if (t < 120 || !planned || done) return;
         if (at < 0 || since >= 105) {
