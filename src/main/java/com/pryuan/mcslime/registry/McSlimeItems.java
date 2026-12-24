@@ -795,6 +795,11 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
     public static final DeferredItem<BlockItem> LABYRINTH_BRONZE_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bronze_door", McSlimeBlocks.LABYRINTH_BRONZE_DOOR);
 
+    /** Tower D's round gem door and the three gems over it. */
+    public static final DeferredItem<BlockItem> LABYRINTH_TOWER_GEM_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_door", McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR);
+    public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_TOWER_GEM_ITEMS = McSlimeBlocks.LABYRINTH_TOWER_GEMS.entrySet().stream()
+            .map(e -> ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_" + e.getKey().part(), e.getValue())).toList();
+
     /** The great bells of the five regions, one block. */
     public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_GOLD_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.GOLD);
     public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_BLUE_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.BLUE);
