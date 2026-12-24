@@ -80,7 +80,7 @@ class StoryDoorsTest {
             var g = StoryStructureBuilder.gridForTest(id, v);
             List<int[]> doors = g.cellsOf("mcslime:plort_door[");
             List<int[]> seals = g.cellsOf("mcslime:vault_seal_core");
-            for (int[] s : g.cellsOf("mcslime:plort_statue")) {
+            for (int[] s : g.cellsOf("mcslime:plort_statue[")) {
                 String gate = g.nbtAt(s[0], s[1], s[2]).getStringOr("GateId", "");
                 int[] seal = seals.stream().filter(c -> gate.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
                 if (seal != null) {   // the vault: no door, the statues stand round its floor seal and face it

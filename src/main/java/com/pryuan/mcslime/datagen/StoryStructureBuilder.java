@@ -335,12 +335,9 @@ public final class StoryStructureBuilder implements DataProvider {
         doorway(g, fx, fy, fz, false, "statue:rf_tabby");
         g.set(fx - 3, fy, fz, "mcslime:treasure_pod");
         g.set(fx + 1, fy + 4, fz - 3, "mcslime:starlight_glow_shroom_blue");
-        java.util.List<int[]> tabbySpots = openSpots(g, base + 1, fx + 3, fx + 9, fz - 6, fz + 6, (x, z) ->
-                Math.hypot(x + 0.5 - c, z + 0.5 - (c - 4)) > 3.2 && Math.hypot(x + 0.5 - (fx + 1.5), z + 0.5 - (fz + 0.5)) <= 7);
-        tabbySpots.add(new int[]{(int) (c - 3), (int) (c + 1.5)});   // the old spot (its floor set below if picked)
-        int[] tabby = statues(g, base + 1, tabbySpots.toArray(int[][]::new), fx + 0.5, fz + 0.5, false,
-                statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby")).getFirst();
-        g.set(tabby[0], base, tabby[1], "mcslime:sr2_cave_floor");
+        // the Tabby statue, as big as SR2's, against the door's wall on its south side: clear of the way in and of the Gordo
+        bigStatues(g, fy, new int[][]{{fx + 2, fz + 4}, {fx + 2, fz + 5}}, fx + 0.5, fz + 0.5, false, "mcslime:sr2_cave_floor",
+                statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby"));
         // portal flow type C: the Phosphor Gordo plugs a treasure alcove at the back of the crevice
         gordoStash(g, (int) c, base + 1, (int) (c - 6), -1, 4, "link:rf_phosphor_stash", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
         mantle(g, skin, 0xF05F0L, (int) c - 2, (int) (c - 6) - 4, (int) c + 2, (int) (c - 6), base + 4, base);
@@ -624,19 +621,23 @@ public final class StoryStructureBuilder implements DataProvider {
         }
         doorway(g, tx, fy, inner, true, "gate:ss_honey_phosphor_inner");
         doorway(g, tx, fy, outer, true, "gate:ss_honey_phosphor_outer");
-        java.util.List<int[]> innerSpots = openSpots(g, fy, tx - 6, tx + 7, inner + 1, inner + 7, (x, z) ->
-                Math.abs(x - tx) > 2 && Math.hypot(x + 0.5 - moundX, z + 0.5 - moundZ) > 3.9
-                        && Math.hypot(x + 0.5 - (tx + 0.5), z + 0.5 - (inner + 0.5)) <= 6.5);
-        innerSpots.add(new int[]{tx + 4, inner + 2});
-        statues(g, fy, innerSpots.toArray(int[][]::new), tx + 0.5, inner + 0.5, true,
+        // both statues are as big as SR2's; the inner one in a rounded bay of the cave's side beside its door, clear of the Gordo's mound
+        for (int x = tx - 1; x <= tx + 8; x++) for (int z = inner + 1; z <= inner + 9; z++) {
+            double e = Math.hypot((x + 0.5 - (tx + 3.2)) / 3.9, (z + 0.5 - (inner + 3.6)) / 4.6) + 0.16 * GordoHomes.noise(0x40E2L, x / 2.0, 0.5, z / 2.0);
+            if (e >= 1 || Math.hypot(x + 0.5 - moundX, z + 0.5 - moundZ) < 3.7) continue;
+            if (!isOpen(g.idAt(x, base, z))) g.set(x, base, z, "mcslime:sr2_cave_floor");
+            for (int y = fy; y <= fy + 1 + Math.round(3.6 * Math.sqrt(1 - e * e)); y++) if (!isPiece(g.idAt(x, y, z))) g.set(x, y, z, GordoHomes.AIR);
+        }
+        g.set(tx + 3, fy + 3, inner + 6, "minecraft:light[level=11]");
+        bigStatues(g, fy, new int[][]{{tx + 4, inner + 2}, {tx + 5, inner + 2}}, tx + 0.5, inner + 0.5, true, "mcslime:sr2_cave_floor",
                 statueNbt("phosphor", "gate:ss_honey_phosphor_inner", "phosphor", "phosphor"));
         // outside: the outer statue on a stone pad by the mouth, the ground in front kept clear
         for (int x = tx - 3; x <= tx + 5; x++) for (int z = outer - 3; z < outer; z++) for (int y = fy; y <= fy + 4; y++)
             if (g.idAt(x, y, z) != null) g.set(x, y, z, GordoHomes.AIR);
-        int[] out = statues(g, fy, new int[][]{{tx + 4, outer - 2}, {tx + 4, outer - 3}, {tx - 3, outer - 2}, {tx - 3, outer - 3},
-                {tx + 5, outer - 1}, {tx + 3, outer - 3}}, tx + 0.5, outer + 0.5, true,
+        int[] out = bigStatues(g, fy, new int[][]{{tx + 4, outer - 2}, {tx + 5, outer - 2}, {tx + 4, outer - 3}}, tx + 0.5, outer + 0.5, true, "mcslime:ss_pink_rock",
                 statueNbt("phosphor", "gate:ss_honey_phosphor_outer", "phosphor", "phosphor")).getFirst();
-        for (int y = base - 2; y <= base; y++) g.set(out[0], y, out[1], GordoHomes.rockAt(0x40E1L, skin, out[0], y, out[1]));
+        for (int x = out[0] - 1; x <= out[0] + 1; x++) for (int z = out[1] - 1; z <= out[1] + 1; z++) for (int y = base - 2; y <= base; y++)
+            g.set(x, y, z, GordoHomes.rockAt(0x40E1L, skin, x, y, z));
         // the ridge's sides stood as flat walls (it is square in plan): bury them in a mound. Last, so the doors' frames,
         // the statues and the ways in are all set already (mantle only fills what the template leaves to the world);
         // the outer door's way in is kept clear
@@ -899,7 +900,7 @@ public final class StoryStructureBuilder implements DataProvider {
 
     // --- 10b. SS Flutter Ledge (63, 108): SR2's blue-side Flutter door, away from the Flutter Gordo ---
     /** Where the Flutter statue may stand (template x, z), on the grass before the crag; the door is at x 16, z 14. */
-    public static final int[][] FLUTTER_STATUE_SPOTS = {{13, 8}, {11, 9}, {16, 7}, {14, 5}, {10, 6}, {17, 9}, {12, 4}};
+    public static final int[][] FLUTTER_STATUE_SPOTS = {{11, 9}, {10, 10}, {24, 9}};
 
     /**
      * SR2's blue-side Flutter door ("look up against the walls"): a 5 x 5 door high in the flat face of a blue rock
@@ -931,7 +932,7 @@ public final class StoryStructureBuilder implements DataProvider {
             for (int y = base + 1; y <= base + 3; y++) g.set(x, y, z, GordoHomes.AIR);
         }
         flutterDoor(g, skin, wz, dx, fy, base);
-        statues(g, base + 1, FLUTTER_STATUE_SPOTS, dx + 0.5, wz + 0.5, true, statueNbt("flutter", "gate:ss_flutter_door", "flutter", "flutter"));
+        bigStatues(g, base + 1, FLUTTER_STATUE_SPOTS, dx + 0.5, wz + 0.5, true, skin.top(), statueNbt("flutter", "gate:ss_flutter_door", "flutter", "flutter"));
         return g.toNbt();
     }
 
@@ -1370,6 +1371,37 @@ public final class StoryStructureBuilder implements DataProvider {
         return picked.subList(0, nbts.length);
     }
 
+    /**
+     * {@link #statues} as big as SR2's (3.2 wide, 2.8 high): the spots are their middles, each with a floor of {@code floor} under
+     * its 3 x 3 where there is none, the room round it opened a block further on every side but the door's wall, and its solid body.
+     */
+    private static java.util.List<int[]> bigStatues(TemplateGrid g, int y, int[][] spots, double doorX, double doorZ, boolean doorAlongX, String floor, CompoundTag... nbts) {
+        for (CompoundTag nbt : nbts) nbt.putFloat("Scale", com.pryuan.mcslime.block.PlortStatuePartBlock.SCALE);
+        java.util.List<int[]> picked = statues(g, y, spots, doorX, doorZ, doorAlongX, nbts);
+        for (int[] s : picked) statueBody(g, s[0], y, s[1], statueFacing(s, doorX, doorZ, doorAlongX), floor);
+        return picked;
+    }
+
+    /** The floor under, the room over and two blocks before, and the solid body round the big statue whose own block stands at (x, y, z). */
+    static void statueBody(TemplateGrid g, int x, int y, int z, String facing, String floor) {
+        int fx = facing.equals("east") ? 1 : facing.equals("west") ? -1 : 0, fz = facing.equals("south") ? 1 : facing.equals("north") ? -1 : 0;
+        for (int out = 2; out <= 3; out++) for (int k = -1; k <= 1; k++) {
+            int bx = x + out * fx + k * fz, bz = z + out * fz + k * fx;
+            if (floorless(g.idAt(bx, y - 1, bz))) g.set(bx, y - 1, bz, floor);
+            for (int dy = 0; dy <= 2; dy++) if (!isPiece(g.idAt(bx, y + dy, bz)) || isPlant(g.idAt(bx, y + dy, bz))) g.set(bx, y + dy, bz, "minecraft:cave_air");
+        }
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (floorless(g.idAt(x + dx, y - 1, z + dz))) g.set(x + dx, y - 1, z + dz, floor);
+            for (int dy = 0; dy <= 2; dy++) if (dx != 0 || dy != 0 || dz != 0)
+                g.set(x + dx, y + dy, z + dz, "mcslime:plort_statue_part[x=" + (dx + 1) + ",y=" + dy + ",z=" + (dz + 1) + "]");
+            g.set(x + dx, y + 3, z + dz, "minecraft:cave_air");
+        }
+    }
+
+    private static boolean floorless(String id) {
+        return id == null || isOpen(id) || isPlant(id);
+    }
+
     /** Keep-clear circles (x, z, radius) for every statue spot, plus {@code more}. */
     private static double[][] spotsClear(int[][] spots, double[]... more) {
         java.util.List<double[]> out = new ArrayList<>();
@@ -1389,23 +1421,6 @@ public final class StoryStructureBuilder implements DataProvider {
     /** The horizontal facing nearest the direction (dx, dz). */
     private static String facing(double dx, double dz) {
         return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
-    }
-
-    /**
-     * Cells in the box (at height {@code y}) a statue can stand on: solid floor under, air for three blocks (a floor
-     * plant may be replaced), and passing {@code keep}.
-     */
-    private static java.util.List<int[]> openSpots(TemplateGrid g, int y, int x0, int x1, int z0, int z1, java.util.function.BiPredicate<Integer, Integer> keep) {
-        java.util.List<int[]> out = new ArrayList<>();
-        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
-            String floor = g.idAt(x, y - 1, z);
-            if (floor == null || isOpen(floor) || isPlant(floor) || !keep.test(x, z)) continue;
-            String at = g.idAt(x, y, z);
-            if (at == null || !(isOpen(at) || isPlant(at))) continue;
-            if (!isOpen(g.idAt(x, y + 1, z)) || !isOpen(g.idAt(x, y + 2, z))) continue;
-            out.add(new int[]{x, z});
-        }
-        return out;
     }
 
     static boolean isOpen(String id) {

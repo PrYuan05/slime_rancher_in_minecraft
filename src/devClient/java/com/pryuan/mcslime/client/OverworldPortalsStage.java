@@ -1,6 +1,10 @@
 package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.PlortStatueBlock;
+import com.pryuan.mcslime.block.PlortStatueBlockEntity;
+import com.pryuan.mcslime.block.PlortStatuePartBlock;
 import com.pryuan.mcslime.block.PortalRingBlock;
 import com.pryuan.mcslime.block.PortalRingShape;
 import com.pryuan.mcslime.block.StoryPortalBlockEntity;
@@ -44,6 +48,11 @@ final class OverworldPortalsStage {
             new Site("powderfall_arrival", 0, -108, "portal:powderfall_to_ember", "gate:ev_waterfall_vault"),
             new Site("saber", 0, -108, "portal:shortcut_saber", "link:pb_saber_return"));
 
+    /** The rooms with plort statues, each with the chunk its structure starts in. */
+    private record Room(String name, int chunkX, int chunkZ) {}
+
+    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108));
+
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
     private static final List<Shot> SHOTS = new ArrayList<>();
@@ -62,6 +71,13 @@ final class OverworldPortalsStage {
                     look(server.overworld(), s);
                 } catch (Throwable e) {
                     McSlimeMod.LOGGER.error("[OP] site=" + s.name + " failed", e);
+                }
+            }
+            for (Room r : ROOMS) {
+                try {
+                    statues(server.overworld(), r);
+                } catch (Throwable e) {
+                    McSlimeMod.LOGGER.error("[OS] room=" + r.name + " failed", e);
                 }
             }
             planned = true;
@@ -136,6 +152,60 @@ final class OverworldPortalsStage {
         SHOTS.add(new Shot(s.name + "_above", high, mid, null));
         SHOTS.add(new Shot(s.name + "_awake", far, mid.add(0, 3, 0), () -> LinkNodeManager.unlock(level, s.flag)));
         SHOTS.add(new Shot(s.name + "_eye", near, mid.add(0, 2, 0), null));
+    }
+
+    /** Each statue of a room: is its body whole, does anything but air touch its front; then seen from the front, and with its door. */
+    private static void statues(ServerLevel level, Room room) {
+        List<PlortStatueBlockEntity> statues = new ArrayList<>();
+        List<PlortDoorBlockEntity> doors = new ArrayList<>();
+        for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++)
+            for (var be : level.getChunk(room.chunkX + i, room.chunkZ + j).getBlockEntities().values()) {
+                if (be instanceof PlortStatueBlockEntity s) statues.add(s);
+                if (be instanceof PlortDoorBlockEntity d) doors.add(d);
+            }
+        if (statues.isEmpty()) McSlimeMod.LOGGER.info("[OS] room={} NO STATUE near chunk {} {}", room.name, room.chunkX, room.chunkZ);
+        for (PlortStatueBlockEntity s : statues) {
+            BlockPos p = s.getBlockPos();
+            var face = s.getBlockState().getValue(PlortStatueBlock.FACING);
+            int parts = 0, hollow = 0;
+            Map<String, Integer> before = new TreeMap<>();
+            for (BlockPos c : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 2, 1))) {
+                if (level.getBlockState(c).getBlock() instanceof PlortStatuePartBlock) parts++;
+                if (c.getY() == p.getY() && !level.getBlockState(c.below()).isFaceSturdy(level, c.below(), net.minecraft.core.Direction.UP)) hollow++;
+                for (int out = 2; out <= 5; out++) {
+                    if (Math.abs((c.getX() - p.getX()) * face.getStepX() + (c.getZ() - p.getZ()) * face.getStepZ()) != 0) continue;
+                    BlockState b = level.getBlockState(c.relative(face, out));
+                    if (!b.isAir()) before.merge(out + " " + BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath(), 1, Integer::sum);
+                }
+            }
+            PlortDoorBlockEntity door = doors.stream().filter(d -> d.getGateId().equals(s.getGateId())).findFirst().orElse(null);
+            McSlimeMod.LOGGER.info("[OS] room={} species={} scale={} at {} facing={} parts={} nothingUnder={} before={} door={}", room.name, s.getRequiredSpecies(), s.getScale(),
+                    p.toShortString(), face, parts, hollow, before, door == null ? "none" : door.getBlockPos().toShortString());
+            Vec3 mid = Vec3.atBottomCenterOf(p).add(0, 1.4, 0);
+            String name = "statue_" + room.name + "_" + s.getPartId() + "_" + p.getX();
+            SHOTS.add(new Shot(name + "_front", before(level, mid, face.toYRot(), 1.45, 7), mid, null));
+            if (door != null) {
+                Vec3 both = mid.add(Vec3.atBottomCenterOf(door.getBlockPos()).add(0, 2.5, 0)).scale(0.5);
+                SHOTS.add(new Shot(name + "_door", before(level, both, face.toYRot(), 0.3, 12), both, null));
+            }
+        }
+    }
+
+    /** The place furthest from {@code mid}, up to {@code out}, near the way {@code yaw} looks, with nothing between. */
+    private static Vec3 before(ServerLevel level, Vec3 mid, float yaw, double from, double out) {
+        Vec3 best = mid.add(0, 0.5, 0);
+        double most = -1;
+        for (int turn : new int[]{12, -12, 25, -25, 40, -40, 55, -55}) for (double up : new double[]{0.9, 2.0}) {
+            double a = Math.toRadians(yaw + turn);
+            Vec3 way = new Vec3(-Math.sin(a), 0, Math.cos(a));
+            var hit = level.clip(new ClipContext(mid.add(way.scale(from + 0.4)).add(0, up * 0.4, 0), mid.add(way.scale(out)).add(0, up, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));
+            double d = hit.getLocation().distanceTo(mid) - Math.abs(turn) * 0.03;
+            if (d > most) {
+                most = d;
+                best = hit.getLocation().subtract(way.scale(0.35));
+            }
+        }
+        return best;
     }
 
     /** Of sixteen places {@code out} away and {@code up} over the middle, the one that sees most of the ring. */
