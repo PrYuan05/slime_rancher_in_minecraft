@@ -152,7 +152,8 @@ public final class SlimeAbilities {
             }
         }
         if (target == null) return;
-        if (target.distanceToSqr(s) > 2.5D) {   // hop over to it first
+        double reach = s.getBbWidth() * 0.5D + 1.1D;   // a Largo can't get its middle as close
+        if (target.distanceToSqr(s) > Math.max(2.5D, reach * reach)) {   // hop over to it first
             Vec3 d = target.position().subtract(s.position());
             if (s.onGround()) { s.setDeltaMovement(d.x * 0.12, 0.38, d.z * 0.12); s.needsSync = true; }
             return;

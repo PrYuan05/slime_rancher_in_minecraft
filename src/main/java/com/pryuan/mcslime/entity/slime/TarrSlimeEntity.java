@@ -46,7 +46,11 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public TarrSlimeEntity(EntityType<? extends TarrSlimeEntity> type, Level level) {
         super(type, level);
         this.moveControl = new SlimeHopMoveControl(this, this);
+        this.refreshDimensions();   // the default SCALE counts for the hitbox too (see BaseSlimeEntity)
     }
+
+    @Override
+    public boolean isInWall() { return SlimeRoom.coreInWall(this); }
 
     @Override
     public void setHopTarget(net.minecraft.world.phys.Vec3 target, double speed) {
@@ -150,6 +154,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             }
             return;
         }
+        SlimeRoom.tick(this, (ServerLevel) this.level());
         if (!this.isNoAi()) {
             com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
         }

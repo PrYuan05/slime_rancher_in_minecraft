@@ -216,7 +216,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super(type, level);
         this.setPersistenceRequired();
         this.moveControl = new SlimeHopMoveControl(this, this);
+        this.refreshDimensions();   // a default SCALE never counts as changed: without this the hitbox keeps the EntityType's bare size
     }
+
+    @Override
+    public boolean isInWall() { return SlimeRoom.coreInWall(this); }
 
     @Override
     public void setHopTarget(@Nullable Vec3 target, double speed) {
@@ -1075,6 +1079,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     public void tick() {
         super.tick();
+        if (this.level() instanceof ServerLevel here && !inVacpackHands()) SlimeRoom.tick(this, here);
         if (!this.level().isClientSide() && !this.isNoAi()) {
             if (com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20)) behaviour.atCorralWall();
         }
@@ -1742,6 +1747,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         double dist = distanceTo(owner);
         if (dist > 18.0D) {
             this.teleportTo(owner.getX() + (random.nextDouble() - 0.5) * 2.0, owner.getY(), owner.getZ() + (random.nextDouble() - 0.5) * 2.0);
+            SlimeRoom.settle(this, level);
         } else if (dist > 3.2D) {
             this.getNavigation().moveTo(owner, 1.3D);
         }

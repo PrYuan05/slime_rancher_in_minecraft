@@ -2207,6 +2207,14 @@ class LabyrinthLayoutTest {
         assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(c[0], c[2]));
     }
 
+    /** A Gordo's hitbox is 3 blocks wide and high: none of the three stands in a wall. */
+    @Test
+    void everyGordoHasRoomForItsHitbox() {
+        for (Mech g : layout.mechs()) if (g.kind() == MechKind.GORDO)
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 2; dy++)
+                assertTrue(pass(s.at(g.x() + dx, g.y() + dy, g.z() + dz)), g.data() + " Gordo: " + s.at(g.x() + dx, g.y() + dy, g.z() + dz) + " at " + dx + ", " + dy + ", " + dz);
+    }
+
     @Test
     void sloomberAndHyperGordosStandInDreamAndTerrarium() {
         List<Mech> gordos = layout.mechs().stream().filter(m -> m.kind() == MechKind.GORDO).toList();
