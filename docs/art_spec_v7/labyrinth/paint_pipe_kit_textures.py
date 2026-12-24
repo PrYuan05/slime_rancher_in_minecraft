@@ -9,10 +9,13 @@ Material brief
               the same for the joints of a bend, where a hair of it shows beside the skin: no bright edge, about 0.72 of the skin's light.
   sky copper  the sky's rose copper band as the half slab's top (plates of 4 x 4 blocks, the full band's own seams) and the
               planter's rim: brushed along the plate, five near tones, where the full band's top is two thirds one colour.
+  window      the glowing water behind a pipe's window, SR2's courtyard pipe (labyPipe01_glassPort): blue violet, pale veins that
+              drift, a bright line all round its edge. Five near tones and two bright ones; the round ends are cut out.
   clay        hand-thrown terracotta: rings left by the fingers, a pale worn lip, a darker foot. 48 texels round, 32 up.
 
   python -I docs/art_spec_v7/labyrinth/paint_pipe_kit_textures.py [--check]
 """
+import math
 import os
 import random
 import sys
@@ -27,10 +30,13 @@ BRASS = {'mid': ramp('94603f b07c4c c3915a d1a267 e2b97a f0d295'), 'dark': ramp(
          'light': ramp('b5834f cb9c60 dbb06f e8c281 f2d497 f8e3b0'), 'deep': ramp('3d221d 4f2d24 603a2d 714a38 866046 9d7755')}
 PATINA = ramp('4b756d 6b978a')
 CLAY = ramp('683628 7e4632 93563d a5664a b87a5a cc9570')
+WATER = ramp('5a55d6 6662e2 726fec 827ff2 a3a4f8 c6caff e2f1ff')
 ROSE = ramp('ab787c bf8e8a cfa59b d5afa3 debdaf e5c9ba ebd7c7')
 # strips of the edge texture: face height -> first row
 STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}
 CUT_ROW, JOINT_ROW = 42, 52
+FRAMES = 12                                             # of the window's drift
+SIDE = 2 * 22 * math.tan(math.radians(11.25))           # one of the 16 sides of the pipe's outside, in px
 
 
 def streaks(w, h, rng, share, runs, along='x'):
@@ -171,9 +177,45 @@ def rose_rim():
     return im
 
 
+MCMETA = '{\r\n "animation": {\r\n  "width": 64,\r\n  "height": 128,\r\n  "frametime": 8,\r\n  "interpolate": true\r\n }\r\n}\r\n'
+
+
+def window():
+    """64 x 128 a frame, the pane's 45 x 76 texels at its corner: x round the pipe, y along it."""
+    rng, W, H = random.Random(1857), 45, 76
+    spots = []                                          # the veins run where two spots are as near: kept apart, or they crowd
+    while len(spots) < 15:
+        p = (rng.uniform(-6, W + 6), rng.uniform(-6, H + 6))
+        if all(math.dist(p, q[:2]) > 12 for q in spots):
+            spots.append((*p, rng.uniform(1.4, 2.6), rng.random(), rng.choice((-1, 1))))
+    cloud = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(5, 9), rng.choice((-1, -1, 1))) for _ in range(12)]
+    im = Image.new('RGBA', (64, 128 * FRAMES), WATER[2] + (0,))
+    for f in range(FRAMES):
+        at = [(x + r * math.cos(math.tau * (t + d * f / FRAMES)), y + r * math.sin(math.tau * (t + d * f / FRAMES))) for x, y, r, t, d in spots]
+        for x in range(W):
+            k, t = x // 9 - 2, x % 9 - 4                                        # the frame crosses each of the pipe's five sides straight
+            a, b = (14.0 * (1 - math.sqrt(1 - ((k + d) * SIDE / 21.9) ** 2)) for d in (-0.5, 0.5))      # window_end in the models' script
+            end, slope = a + (b - a) * (t / SIDE + 0.5), abs(b - a) / SIDE
+            for y in range(H):
+                into = min(y + 0.5, H - y - 0.5) - end
+                if into < -0.6:
+                    continue
+                px, py = x + 0.5 + 1.9 * math.sin(y / 6.1 + 1.0) + 0.9 * math.sin(y / 2.9), y + 0.5 + 1.9 * math.sin(x / 5.3) + 0.9 * math.sin(x / 2.3 + 2.0)
+                (a, i), (b, j), (c, _) = sorted((math.dist((px, py), p), i) for i, p in enumerate(at))[:3]
+                node = max(0.0, 1 - (c - a) / 6)                                # stout where three meet, thin between, some broken off
+                line = b - a - 1.5 * node + (1.8 * min(1.0, (c - a) / 7) if (i * j + i + j) % 3 == 0 else 0)
+                near = sum(d for cx, cy, r, d in cloud if math.dist((x, y), (cx, cy)) < r)
+                v = 5 if line < 0.8 else 4 if line < 1.7 else 2 + max(-2, min(1, near))
+                side = min(x, W - 1 - x)
+                rim = min(into / math.hypot(1, slope), side + 0.5)
+                v = 6 if rim < 3.0 else max(v, 4) if rim < 4.2 else v
+                im.putpixel((x, 128 * f + y), WATER[v] + (255,))
+    return im
+
+
 def files():
     out = {'labyrinth_pipe_kit_body': body(), 'labyrinth_pipe_kit_edge': edge(), 'labyrinth_pot_clay': clay(),
-           'labyrinth_sky_copper_band_slab_top_ctm': rose_top(), 'labyrinth_sky_copper_band_slab_top': rose_top().crop((16, 16, 32, 32)), 'labyrinth_planter_rim': rose_rim()}
+           'labyrinth_pipe_kit_window': window(), 'labyrinth_sky_copper_band_slab_top_ctm': rose_top(), 'labyrinth_sky_copper_band_slab_top': rose_top().crop((16, 16, 32, 32)), 'labyrinth_planter_rim': rose_rim()}
     out.update({f'labyrinth_pipe_kit_brass_{t}': plate(t, 90 + i) for i, t in enumerate(BRASS)})
     return out
 
@@ -182,9 +224,14 @@ if __name__ == '__main__':
     bad = 0
     for n, im in files().items():
         p = os.path.join(OUT, n + '.png')
-        same = os.path.exists(p) and Image.open(p).convert('RGB').tobytes() == im.tobytes()
+        same = os.path.exists(p) and Image.open(p).convert(im.mode).tobytes() == im.tobytes()
         bad += not same
         if '--check' not in sys.argv and not same:
             im.save(p, optimize=True)
+    p, b = os.path.join(OUT, 'labyrinth_pipe_kit_window.png.mcmeta'), MCMETA.encode()
+    if not os.path.exists(p) or open(p, 'rb').read() != b:
+        bad += 1
+        if '--check' not in sys.argv:
+            open(p, 'wb').write(b)
     print(len(files()), 'textures', f'{bad} differ' if '--check' in sys.argv else f'{bad} written')
     sys.exit(1 if bad and '--check' in sys.argv else 0)
