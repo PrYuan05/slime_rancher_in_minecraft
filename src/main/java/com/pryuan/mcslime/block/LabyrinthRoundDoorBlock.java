@@ -70,7 +70,7 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
     // --- its cells
 
     /** How many cells a part lies right of the door's middle as one sees it from the front, over it and behind it. */
-    private static int right(int part) {
+    static int right(int part) {
         return part % SIZE - SIZE / 2;
     }
 
@@ -78,7 +78,7 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
         return SIZE / 2 - part / SIZE % SIZE;
     }
 
-    private static int behind(int part) {
+    static int behind(int part) {
         return part / (SIZE * SIZE);
     }
 

@@ -71,6 +71,7 @@ public final class StageCaptureHelper {
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
@@ -201,6 +202,7 @@ public final class StageCaptureHelper {
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
@@ -675,6 +677,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("gem_doors".equals(CAPTURE_STAGE)) {
+            GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {

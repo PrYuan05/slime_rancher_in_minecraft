@@ -116,6 +116,7 @@ class LeafHoldTest {
         crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbow(), -504, -280);
         crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ember(), -1224, -984);
         crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight(), 1136, 1152);
+        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight(), 1072, 1088);   // mangroves with the raggedest edges
         crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.powderfall(), 80, -1376);
     }
 
@@ -132,6 +133,6 @@ class LeafHoldTest {
                     if (!LeafHold.held(x, y, z, wood)) loose++;
                 }
         assertTrue(marked > 20, "no crown near " + x0 + " " + z0 + ": " + marked);
-        assertTrue(loose <= marked / 50, loose + " of " + marked + " leaves near " + x0 + " " + z0 + " hang on nothing");
+        assertEquals(0, loose, loose + " of " + marked + " leaves near " + x0 + " " + z0 + " hang on nothing");
     }
 }
