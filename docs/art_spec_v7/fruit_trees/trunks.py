@@ -364,6 +364,7 @@ def write(kind):
             for k in range(4):
                 yaw = -22.5 + 22.5 * k
                 x, z = 8 + math.sin(math.radians(yaw)) * START[kind], -8 + math.cos(math.radians(yaw)) * START[kind]
+                x += .25 if k == 1 else 0                               # a straight root's side would lie in the plane of the trunk's foot
                 w = i['w'] / 2
                 box = {'from': [x - w, -6, z], 'to': [x + w, i['h'] - 6, z + i['long']], 'rotation': {'x': SHAPES[kind][2][3], 'y': yaw, 'z': 0, 'origin': [x, 0, z]}}
                 box = json.loads(json.dumps(box), parse_float=lambda v: round(float(v), 4))
