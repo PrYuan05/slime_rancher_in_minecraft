@@ -1398,6 +1398,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
         register(event, env, emptyStructure, "ranch_chickens_are_kept", FN_RANCH_CHICKENS_ARE_KEPT.key());
         register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
+        register(event, env, emptyStructure, "waterworks_tube_walk", FN_WATERWORKS_TUBE_WALK.key());
     }
 
     /**
@@ -4351,4 +4352,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_ACROSS_A_CHUNK_EDGE =
             TEST_FUNCTIONS.register("conduits_across_a_chunk_edge", () -> CoreConsoleGameTests::conduitsAcrossAChunkEdge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
+            TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
 }

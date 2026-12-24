@@ -104,7 +104,9 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
             // textures/models 2026-12-23: unstable food and plorts
-            "item/unstable_"
+            "item/unstable_",
+            // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
+            "block/labyrinth_waterworks_lining/"
             // next area: one string per line here
     );
 
