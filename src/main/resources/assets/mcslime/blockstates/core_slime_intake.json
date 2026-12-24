@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mcslime:block/core_slime_intake"
+    },
+    "lit=true": {
+      "model": "mcslime:block/core_slime_intake_lit"
+    }
+  }
+}

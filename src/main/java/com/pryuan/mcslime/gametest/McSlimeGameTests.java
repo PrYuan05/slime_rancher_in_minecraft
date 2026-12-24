@@ -1288,6 +1288,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
+        registerLive(event, env, emptyStructure, "core_fight_whole_battle", FN_CORE_FIGHT_WHOLE_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_lost_battle", FN_CORE_FIGHT_LOST_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_left_battle", FN_CORE_FIGHT_LEFT_BATTLE.key());
+        register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
+        registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4438,4 +4443,19 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHOLE_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_whole_battle", () -> CoreFightGameTests::wholeBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LOST_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_lost_battle", () -> CoreFightGameTests::lostBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LEFT_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_left_battle", () -> CoreFightGameTests::leftBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHO_MAY_START =
+            TEST_FUNCTIONS.register("core_fight_who_may_start", () -> CoreFightGameTests::whoMayStart);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WITH_THE_VACPACK =
+            TEST_FUNCTIONS.register("core_fight_with_the_vacpack", () -> CoreFightGameTests::withTheVacpack);
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "red=false": {
+      "model": "mcslime:block/core_tarr_growth"
+    },
+    "red=true": {
+      "model": "mcslime:block/core_tarr_growth_red"
+    }
+  }
+}

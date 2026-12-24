@@ -229,6 +229,11 @@
     "mcslime:strand_tree",
     "mcslime:strand_roots",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:core_tarr_growth",
+    "mcslime:core_slime_intake",
+    "mcslime:core_water_stand",
+    "mcslime:core_sprinkler",
+    "mcslime:core_exit_seal"
   ]
 }

@@ -84,6 +84,10 @@ public class GigiEntity extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
 
+        if (com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.talk(sl, sp, position(), data) != null) {   // she stands in a hall with SR2's battle
+            if (!blueprint) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
+            return InteractionResult.SUCCESS;
+        }
         GigiTalk.Talk talk = GigiTalk.atCore(sl.dimension(), position()) ? GigiTalk.talk(sl, sp, data) : null;   // null: a Gigi set down elsewhere, who has no battle to start
         if (talk == GigiTalk.Talk.BATTLE_RUNNING) return InteractionResult.SUCCESS;
         if (data.isLabyrinthStabilized()) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));

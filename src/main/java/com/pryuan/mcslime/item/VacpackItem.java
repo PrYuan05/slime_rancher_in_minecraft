@@ -231,7 +231,7 @@ public class VacpackItem extends Item {
             BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
             if (fluidHit.getType() == HitResult.Type.BLOCK && vac.hasWaterTank()) {
                 BlockState hitState = level.getBlockState(fluidHit.getBlockPos());
-                if (hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty()) {
+                if (hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty() || hitState.getBlock() instanceof com.pryuan.mcslime.block.CoreWaterStandBlock) {
                     int added = vac.fillWater(5);
                     if (added > 0) {
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
@@ -710,6 +710,7 @@ public class VacpackItem extends Item {
                     level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 0, v.x, v.y + 0.05D, v.z, 1.0D);
                 }
             }
+            com.pryuan.mcslime.mechanic.corefight.CoreFight.spray(level, player instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null, eye, look);
             // 水柱沿途擊碎 Crystal 晶簇（含落點下方一格）
             for (int i = 1; i <= 16; i++) {
                 Vec3 p = eye.add(look.scale(i * 0.5D));
@@ -780,6 +781,7 @@ public class VacpackItem extends Item {
                 slime.needsSync = true;
                 level.addFreshEntity(slime);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(slime, null, player);
+                com.pryuan.mcslime.mechanic.corefight.CoreFight.slimeShot(level, slime);
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {

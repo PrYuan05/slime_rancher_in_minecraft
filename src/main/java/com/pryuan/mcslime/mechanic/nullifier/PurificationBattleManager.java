@@ -102,7 +102,8 @@ public final class PurificationBattleManager {
         return true;
     }
 
-    private static void completePurification(ServerLevel level, ServerPlayer actor, ProgressionSavedData data) {
+    /** The labyrinth is stable from now on. Also the end of the last battle in a new core hall ({@code CoreFight}); only ever for the first win. */
+    public static void completePurification(ServerLevel level, ServerPlayer actor, ProgressionSavedData data) {
         data.setPurificationState(false, TARGET_CLEARS);
         data.setLabyrinthStabilized(true);
         ServerLevel lab = level.getServer().getLevel(LabyrinthDimension.LEVEL);

@@ -1381,5 +1381,31 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    // --- the last battle in the Prisma Core hall (mechanic/corefight); stand-in looks until the models are drawn
+    /** A Tarr growth that comes up in the first part. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreTarrGrowthBlock> CORE_TARR_GROWTH = BLOCKS.registerBlock("core_tarr_growth",
+            p -> new com.pryuan.mcslime.block.CoreTarrGrowthBlock(p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK)
+                    .noLootTable().lightLevel(s -> 5).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Slimes are shot into it in the second part. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreSlimeIntakeBlock> CORE_SLIME_INTAKE = BLOCKS.registerBlock("core_slime_intake",
+            p -> new com.pryuan.mcslime.block.CoreSlimeIntakeBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.CoreSlimeIntakeBlock.LIT) ? 12 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** The Vacpack fills its water tank there. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreWaterStandBlock> CORE_WATER_STAND = BLOCKS.registerBlock("core_water_stand",
+            p -> new com.pryuan.mcslime.block.CoreWaterStandBlock(p.mapColor(MapColor.WATER).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Under the dome; its water opens the barrier. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreSprinklerBlock> CORE_SPRINKLER = BLOCKS.registerBlock("core_sprinkler",
+            p -> new com.pryuan.mcslime.block.CoreSprinklerBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Shuts the way out while the battle lasts. The prism curtain itself lets everyone through. */
+    public static final DeferredBlock<Block> CORE_EXIT_SEAL = BLOCKS.registerSimpleBlock("core_exit_seal",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).noOcclusion().noLootTable().lightLevel(s -> 10)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE));
+
     private McSlimeBlocks() {}
 }
