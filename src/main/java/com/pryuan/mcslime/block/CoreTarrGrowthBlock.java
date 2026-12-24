@@ -3,6 +3,8 @@ package com.pryuan.mcslime.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -13,16 +15,17 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * A Tarr growth of the Prisma Core's last battle ({@code CoreFight}): 3 x 2 x 3 blocks, of which {@link #SIZE} says how much it fills by now.
- * {@link #PART} counts x, then z, then up; {@link #MAIN}, in the middle at the bottom, is where it stands and where it will be drawn whole.
+ * {@link #PART} counts x, then z, then up; {@link #MAIN}, in the middle at the bottom, is where it stands and where it is drawn whole (client/render/CoreFightRenderer).
  * {@link #RED} for a moment when water hits it.
  */
-public class CoreTarrGrowthBlock extends Block {
+public class CoreTarrGrowthBlock extends Block implements EntityBlock {
     public static final int WIDE = 3, HIGH = 2, MAIN = 4;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, WIDE * WIDE * HIGH - 1);
     public static final BooleanProperty RED = BooleanProperty.create("red");
@@ -67,4 +70,8 @@ public class CoreTarrGrowthBlock extends Block {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[state.getValue(SIZE)][state.getValue(PART)];
     }
+
+    /** What is drawn whole, the renderer draws from the main block. */
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return state.getValue(PART) == MAIN ? new CoreFightPropBlockEntity(pos, state) : null; }
 }

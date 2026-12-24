@@ -149,7 +149,14 @@ final class TarrMesh {
     private static float cos(double v) { return Mth.cos(v); }
 
     /** The skin, lit by the world; its film drifts slowly round the body and its brightness with it. */
-    static void emitBody(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
+    static void emitBody(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) { emitBody(pose, vc, f, light, overlay, 1, 1, false); }
+
+    /**
+     * The same in another skin, for the growths of the last battle.
+     * @param round how many times the picture goes round it, and {@code down} from its top to its foot
+     * @param glows as bright on every side, for tar that shines of its own
+     */
+    static void emitBody(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay, float round, float down, boolean glows) {
         Grid g = f.grid();
         float[] p = f.place(), n = f.normal(), rest = g.base.pos, seen = f.seen, lit = f.lit, bright = f.bright;
         float t = f.p.t(), drift = t * 0.012F % 1;
@@ -159,15 +166,16 @@ final class TarrMesh {
             seen[i] = to.x;
             seen[i + 1] = to.y;
             seen[i + 2] = to.z;
-            pose.transformNormal(n[i], n[i + 1], n[i + 2], to);
+            if (glows) pose.transformNormal(0, 1, 0, to);
+            else pose.transformNormal(n[i], n[i + 1], n[i + 2], to);
             lit[i] = to.x;
             lit[i + 1] = to.y;
             lit[i + 2] = to.z;
-            bright[k] = clamp(0.86F + 0.22F * clamp(p[i + 1] / 11, 0, 1) + 0.20F * sin((g.round[k] * 2 + rest[i + 1] * 0.55F + t * 0.85F) * 1.5F), 0.3F, 1.15F) / 1.15F;
+            bright[k] = glows ? 1 : clamp(0.86F + 0.22F * clamp(p[i + 1] / 11, 0, 1) + 0.20F * sin((g.round[k] * 2 + rest[i + 1] * 0.55F + t * 0.85F) * 1.5F), 0.3F, 1.15F) / 1.15F;
         }
         for (int c = 0; c < g.base.quads.length; c++) {
             int k = g.base.quads[c], i = k * 3;
-            vc.addVertex(seen[i], seen[i + 1], seen[i + 2], argb(bright[k], bright[k], bright[k], 1), g.uv[c * 2] + drift, g.uv[c * 2 + 1], overlay, light, lit[i], lit[i + 1], lit[i + 2]);
+            vc.addVertex(seen[i], seen[i + 1], seen[i + 2], argb(bright[k], bright[k], bright[k], 1), g.uv[c * 2] * round + drift, g.uv[c * 2 + 1] * down, overlay, light, lit[i], lit[i + 1], lit[i + 2]);
         }
     }
 

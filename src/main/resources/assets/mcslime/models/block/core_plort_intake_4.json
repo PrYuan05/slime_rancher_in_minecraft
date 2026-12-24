@@ -1,0 +1,10 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/core_plort_intake", "particle": "mcslime:block/core_plort_intake"},
+ "elements": [
+  {"from": [3, 11, 0], "to": [8, 14, 16], "rotation": {"origin": [5.5, 12.5, 8], "axis": "z", "angle": 90}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.125, 12.25, 0.75, 12.625], "texture": "#0"}, "north": {"uv": [11.125, 12.125, 11.75, 12.5], "texture": "#0"}, "up": {"uv": [13.125, 8.75, 13.75, 10.75], "texture": "#0"}, "down": {"uv": [12.25, 8.75, 12.875, 10.75], "texture": "#0"}}},
+  {"from": [7, 0, 0], "to": [25, 16, 12], "shade_direction_override": "up", "faces": {"south": {"uv": [0.125, 13.5, 2.375, 15.5], "texture": "#0"}}},
+  {"from": [7, 9, 12], "to": [25, 19, 13.4], "shade_direction_override": "up", "faces": {"south": {"uv": [12.875, 11, 15.125, 12.25], "texture": "#0"}}},
+  {"from": [7, 9, 0.4], "to": [25, 19, 1.4], "shade_direction_override": "up", "faces": {"north": {"uv": [9.125, 5.25, 11.375, 6.5], "texture": "#0"}}}
+ ]
+}

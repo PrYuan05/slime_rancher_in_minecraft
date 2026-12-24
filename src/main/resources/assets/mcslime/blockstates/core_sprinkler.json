@@ -1,10 +1,5 @@
 {
-  "variants": {
-    "powered=false": {
-      "model": "mcslime:block/core_sprinkler"
-    },
-    "powered=true": {
-      "model": "mcslime:block/core_sprinkler_on"
-    }
-  }
+ "variants": {
+  "": {"model": "mcslime:block/core_fight_part"}
+ }
 }

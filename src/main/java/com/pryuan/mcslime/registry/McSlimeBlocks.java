@@ -1388,7 +1388,7 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
-    // --- the last battle in the Prisma Core hall (mechanic/corefight); stand-in looks until the models are drawn
+    // --- the last battle in the Prisma Core hall (mechanic/corefight); looks: docs/art_spec_v7/labyrinth/build_core_fight.py and client/render/CoreFightRenderer
     /** A Tarr growth that comes up in the first part. */
     public static final DeferredBlock<com.pryuan.mcslime.block.CoreTarrGrowthBlock> CORE_TARR_GROWTH = BLOCKS.registerBlock("core_tarr_growth",
             p -> new com.pryuan.mcslime.block.CoreTarrGrowthBlock(p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK)
@@ -1409,10 +1409,10 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.CoreWaterStandBlock(p.mapColor(MapColor.WATER).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noLootTable().noOcclusion().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.CoreWaterStandBlock.PART) == com.pryuan.mcslime.block.CoreWaterStandBlock.MAIN ? 8 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
-    /** Under the dome; its water opens the barrier. */
+    /** Under the dome; its water opens the barrier, which is drawn from it too. */
     public static final DeferredBlock<com.pryuan.mcslime.block.CoreSprinklerBlock> CORE_SPRINKLER = BLOCKS.registerBlock("core_sprinkler",
             p -> new com.pryuan.mcslime.block.CoreSprinklerBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
-                    .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+                    .noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     /** Shuts the way out while the battle lasts. The prism curtain itself lets everyone through. */
     public static final DeferredBlock<Block> CORE_EXIT_SEAL = BLOCKS.registerSimpleBlock("core_exit_seal",

@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/core_plort_screens", "particle": "mcslime:block/core_plort_screens"},
+ "elements": [
+  {"from": [9, 8, 13.1], "to": [23, 22, 13.5], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.25, 4.25, 3.75, 7.75], "texture": "#0"}}}
+ ]
+}

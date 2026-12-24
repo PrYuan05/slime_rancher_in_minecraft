@@ -435,6 +435,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
                 com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.CORE_FIGHT_PROP.get(),
+                com.pryuan.mcslime.client.render.CoreFightRenderer::new
+        );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),
