@@ -183,13 +183,15 @@ def tidy_grass():
         LOG_['odd tops of rock'] += len(change)
 
 
-def hollow(deep=2):
-    """nobody sees the inside of a hill or a drum: only the outer `deep` cells stay"""
+def hollow(deep=2, thin=None):
+    """nobody sees the inside of a hill or a drum: only the outer `deep` cells stay; thin(x, y, z): where one is enough, on what is only seen from afar"""
     P = np.array([p for p, v in G.items() if v in FULL])
     lo = P.min(0) - 1
     V = np.zeros(np.ptp(P, 0) + 3, bool)
     V[tuple((P - lo).T)] = True
     inside = ndimage.minimum_filter(V, size=2 * deep + 1, mode='constant', cval=0)
+    if thin:
+        inside |= ndimage.minimum_filter(V, size=3, mode='constant', cval=0) & thin(*np.ogrid[tuple(slice(a, a + n) for a, n in zip(lo.tolist(), V.shape))])
     for p in (np.argwhere(inside) + lo).tolist():
         del G[tuple(p)]
     LOG_['hollowed out'] = int(inside.sum())
@@ -374,7 +376,7 @@ def whole_corners():
     """a round corner where something else joins on is a whole block"""
     out = {'north': ((1, 0), (0, -1)), 'east': ((1, 0), (0, 1)), 'south': ((-1, 0), (0, 1)), 'west': ((-1, 0), (0, -1))}
     for (x, y, z), v in list(G.items()):
-        if v.startswith((L + 'sky_round_corner', COPPER + '_round_corner')) and any((x + a, y, z + b) in G for a, b in out[v.split('=')[1][:-1]]):
+        if (x, y, z) not in NEAR and v.startswith((L + 'sky_round_corner', COPPER + '_round_corner')) and any((x + a, y, z + b) in G for a, b in out[v.split('=')[1][:-1]]):
             G[x, y, z] = SMOOTH if 'copper' not in v else COPPER
 
 
