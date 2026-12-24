@@ -96,6 +96,8 @@ public final class CoreFight {
     private static final String TARR_TAG = "purification_tarr", TAG = "core_fight";
 
     private static final double SPRAY_REACH = 8.0D, SPRAY_STEP = 0.25D;
+    /** A card shows for 60 ticks: sent anew every {@link #SAY_AGAIN}, Gigi's words stay for seven seconds. */
+    private static final int SAY_AGAIN = 40, SAY_LONGER = 2 * SAY_AGAIN;
     private static final int RED_DUST = 0xFF3048;
 
     /** By level, then by hall. */
@@ -117,6 +119,9 @@ public final class CoreFight {
     /** Everyone who has been in it. */
     private final Set<UUID> fought = new HashSet<>();
     private int nextGrowth = CoreFightRules.GROWTH_EVERY[0], nextTarr = CoreFightRules.TARR_EVERY[0], nextSlime, nextPlort = CoreFightRules.PLORT_EVERY, nobody, age;
+    /** What Gigi said last stays on the card at the top of the screen so many ticks longer. */
+    private @Nullable Component said;
+    private int sayLeft;
     /** Opened again with the world: nothing happens until a player is in the hall. */
     private boolean waiting;
 
@@ -313,7 +318,9 @@ public final class CoreFight {
             if (++nobody >= CoreFightRules.NOBODY_TICKS) {
                 for (UUID id : fought) {
                     ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
-                    if (p != null) p.sendSystemMessage(Component.translatable("message.mcslime.core_fight.lost"));
+                    if (p == null) continue;
+                    p.sendSystemMessage(Component.translatable("message.mcslime.core_fight.lost"));
+                    p.sendOverlayMessage(Component.translatable("message.mcslime.core_fight.lost"));
                 }
                 end(level);
             }
@@ -322,6 +329,7 @@ public final class CoreFight {
         nobody = 0;
         age++;
         for (ServerPlayer p : people) fought.add(p.getUUID());
+        if (sayLeft > 0 && --sayLeft % SAY_AGAIN == 0) for (ServerPlayer p : people) card(p, said);
         shot.replaceAll((id, s) -> new Shot(s.by(), s.ticks() - 1));
         shot.values().removeIf(s -> s.ticks() <= 0);
         if (--nextTarr <= 0) {
@@ -433,7 +441,7 @@ public final class CoreFight {
     private void barrierHit(ServerLevel level, @Nullable ServerPlayer by, Vec3 at) {
         if (!score.sprayBarrier()) {
             puff(level, ParticleTypes.SMOKE, at, 6, 0.2);
-            if (by != null && by.connection != null) by.sendOverlayMessage(Component.translatable("message.mcslime.core_fight.barrier_shut"));
+            if (by != null && sayLeft == 0) card(by, Component.translatable("message.mcslime.core_fight.barrier_shut"));   // not over what Gigi just said
             return;
         }
         puff(level, ParticleTypes.SPLASH, at, 12, 0.4);
@@ -468,6 +476,7 @@ public final class CoreFight {
                 e.needsSync = true;
                 ServerPlayer by = level.getServer().getPlayerList().getPlayer(s.by());
                 if (by == null || fed == Fed.IN) continue;
+                sayLeft = 0;
                 by.sendOverlayMessage(switch (fed) {
                     case WRONG_KIND -> Component.translatable("message.mcslime.core_fight.wrong_kind", plort(score.want()));
                     case OTHER_INTAKE -> Component.translatable("message.mcslime.core_fight.other_intake");
@@ -742,13 +751,23 @@ public final class CoreFight {
         }
     }
 
-    /** A reminder by Gigi, in our own short words and not SR2's lines. */
+    /** A reminder by Gigi, in our own short words and not SR2's lines: in the chat, which the Vacpack's cards cover, and on the card at the top. */
     private void say(ServerLevel level, String what, Object... with) {
-        for (ServerPlayer p : people(level)) if (p.connection != null && !p.isFakePlayer()) p.sendSystemMessage(Component.translatable("dialogue.mcslime.gigi.core_fight." + what, with));
+        said = Component.translatable("dialogue.mcslime.gigi.core_fight." + what, with);
+        sayLeft = SAY_LONGER;
+        for (ServerPlayer p : people(level)) {
+            if (p.connection != null && !p.isFakePlayer()) p.sendSystemMessage(said);
+            card(p, said);
+        }
+    }
+
+    private static void card(ServerPlayer p, @Nullable Component message) {
+        if (message != null && p.connection != null && !p.isFakePlayer()) p.sendOverlayMessage(message);
     }
 
     private void tellPeople(ServerLevel level, Component message) {
-        for (ServerPlayer p : people(level)) if (p.connection != null && !p.isFakePlayer()) p.sendOverlayMessage(message);
+        sayLeft = 0;
+        for (ServerPlayer p : people(level)) card(p, message);
     }
 
     private static void puff(ServerLevel level, ParticleOptions what, Vec3 at, int n, double spread) {

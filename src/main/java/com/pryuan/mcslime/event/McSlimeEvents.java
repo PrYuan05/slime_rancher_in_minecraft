@@ -146,6 +146,7 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.tickServer(sl);
             com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tick(sl);
             com.pryuan.mcslime.mechanic.corefight.CoreFight.tick(sl);
+            com.pryuan.mcslime.block.StabilizingGateBlock.tick(sl);
         }
     }
 

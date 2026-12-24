@@ -294,6 +294,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity>> LABYRINTH_TOWER_GEM_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_tower_gem_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get()
+            ));
+
     /** What of the last battle in the Prisma Core hall moves (CoreFightRenderer): the growths, the balls of water, the sprinkler and the barrier. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.CoreFightPropBlockEntity>> CORE_FIGHT_PROP =
             BLOCK_ENTITIES.register("core_fight_prop", () -> new BlockEntityType<>(
