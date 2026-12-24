@@ -50,11 +50,13 @@ def small_geyser(patina):
 OBJECTS = {'pillar_tapered': pillar('labyrinth_pillar_tapered', 13), 'pillar_ringed': pillar('labyrinth_pillar_ringed', 21, 0),
            'pillar_ringed_1': pillar('labyrinth_pillar_ringed', 21, 1), 'geyser_copper': geyser('false'), 'geyser_patina': geyser('true'),
            'lower_bridge_arches': ('labyrinth_bridge_arch', 'lower_bridge'), 'main_bridge_arches': ('labyrinth_bridge_arch', 'main_bridge'),
-           'geyser_small_copper': small_geyser('false'), 'geyser_small_patina': small_geyser('true')}
+           'pillar_tapered_small': pillar('labyrinth_pillar_tapered_small', 9), 'pillar_ringed_small': pillar('labyrinth_pillar_ringed_small', 15, 0),
+           'pillar_ringed_small_1': pillar('labyrinth_pillar_ringed_small', 15, 1), 'geyser_small_copper': small_geyser('false'), 'geyser_small_patina': small_geyser('true')}
 
 # the small geyser is the big one at 0.6: looked at from as much nearer, so both fill the picture alike and share a limit
 # (at one distance the smaller has more edge for its area: 80 against 48, and the big one drawn as small has 87)
-ZOOM = {'labyrinth_geyser_small': 1 / 0.6}
+# the small pillars are the big ones at 0.7, looked at from as much nearer for the same reason
+ZOOM = {'labyrinth_geyser_small': 1 / 0.6, 'labyrinth_pillar_tapered_small': 1 / 0.7, 'labyrinth_pillar_ringed_small': 1 / 0.7}
 
 
 def built(root, block, name):
