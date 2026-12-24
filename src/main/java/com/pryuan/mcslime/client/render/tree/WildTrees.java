@@ -2,22 +2,33 @@ package com.pryuan.mcslime.client.render.tree;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.OutdoorTreeBlock;
+import com.pryuan.mcslime.block.TreeLeavesBlock;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import org.jspecify.annotations.Nullable;
 
-/** The trees of the four zones (all but the palms), whose leaves take their shape from the trunk and the leaves round them. */
+/**
+ * The trees of the four zones (all but the palms), whose leaves take their shape from the trunk and the leaves round them. The Grey
+ * Labyrinth's buildings use the same leaf blocks as bushes and hangings: in that dimension they all keep their old look.
+ */
 public final class WildTrees {
     private WildTrees() {}
 
@@ -57,6 +68,29 @@ public final class WildTrees {
         return kinds = made;
     }
 
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(WildTrees::onRegisterStandalone);
+        modEventBus.addListener(EventPriority.HIGH, WildTrees::onModifyBakingResult);
+    }
+
+    /** Whether leaves are shaped in {@code dimension}. */
+    static boolean shaped(@Nullable ResourceKey<Level> dimension) {
+        return dimension != LabyrinthDimension.LEVEL;
+    }
+
+    private static boolean shapedHere() {
+        Level level = Minecraft.getInstance().level;
+        return level == null || shaped(level.dimension());
+    }
+
+    /**
+     * The dense leaf blocks hide the sides of the blocks beside them, which the cubes covered and the shaped leaves do not
+     * ({@code Block.shouldRenderFace}). Asked for every hidden face of every block, so the cheap questions come first.
+     */
+    public static boolean showsWhatIsBehind(BlockState leaves) {
+        return leaves.getBlock() instanceof TreeLeavesBlock && kinds().containsKey(leaves.getBlock()) && shapedHere();
+    }
+
     static int kind(BlockState state) {
         if (state.isAir()) return LeafShape.Cells.OPEN;
         Integer own = kinds().get(state.getBlock());
@@ -65,11 +99,11 @@ public final class WildTrees {
         return state.isSolidRender() ? LeafShape.Cells.SOLID : LeafShape.Cells.OPEN;
     }
 
-    public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
+    private static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
         for (Leaves l : LEAVES) event.register(l.crown, SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/" + l.name + "_crown")));
     }
 
-    public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
+    private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CrownCells.clear();
         Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
         for (Leaves l : LEAVES) {
@@ -78,13 +112,14 @@ public final class WildTrees {
                 McSlimeMod.LOGGER.error("[WildTrees] no crown picture for {}: it stays a cube", l.name);
                 continue;
             }
-            for (BlockState state : l.block.get().getStateDefinition().getPossibleStates()) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, leaf));
+            for (BlockState state : l.block.get().getStateDefinition().getPossibleStates())
+                models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, leaf, s.canOcclude(), WildTrees::shapedHere));
         }
     }
 
     /** As {@link FruitTrees#onBlockChanged}, for these trees: a log or leaf put down or taken away. */
     public static void onBlockChanged(BlockPos pos, BlockState was, BlockState now, FruitTrees.SectionDirty sections) {
-        if (was.getBlock() != now.getBlock() && (shapes(was) || shapes(now))) FruitTrees.redraw(pos, sections);
+        if (was.getBlock() != now.getBlock() && (shapes(was) || shapes(now)) && shapedHere()) FruitTrees.redraw(pos, sections);
     }
 
     private static boolean shapes(BlockState state) {

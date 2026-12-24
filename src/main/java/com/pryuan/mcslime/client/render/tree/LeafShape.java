@@ -119,6 +119,11 @@ public final class LeafShape {
         return crowns[i] == 2;
     }
 
+    /** Whether light and air come to the leaves from this block. */
+    public boolean open(int x, int y, int z) {
+        return cells.at(x, y, z) == Cells.OPEN;
+    }
+
     private boolean isCrown(int x, int y, int z) {
         int c = cells.at(x, y, z);
         return c == Cells.LEAF || c == Cells.LOG && beside(x, y, z) > 0;

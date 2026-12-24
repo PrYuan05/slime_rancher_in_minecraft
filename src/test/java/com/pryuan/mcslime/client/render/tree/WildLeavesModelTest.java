@@ -1,0 +1,126 @@
+package com.pryuan.mcslime.client.render.tree;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
+
+/** The labyrinth's leaves stay the model they were (user, 2026-12-25), and outside it no leaf is lost on the way to the screen. */
+class WildLeavesModelTest {
+    private static final Object KEY = new Object();
+
+    /** The block's own model: notes that it was asked, and puts down one part. */
+    private static final class Old implements BlockStateModel {
+        final BlockStateModelPart part = new WildLeavesModel.Sided(List.of(), List.of(), null);
+        int asked;
+
+        @Override
+        public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+            asked++;
+            parts.add(part);
+        }
+
+        @Override
+        public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+            return KEY;
+        }
+
+        @Override
+        @Deprecated
+        public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
+            parts.add(part);
+        }
+
+        @Override
+        @Deprecated
+        public Material.Baked particleMaterial() {
+            return null;
+        }
+
+        @Override
+        @Deprecated
+        public int materialFlags() {
+            return 5;
+        }
+    }
+
+    @Test
+    void onlyTheLabyrinthKeepsTheOldLook() {
+        assertFalse(WildTrees.shaped(LabyrinthDimension.LEVEL));
+        assertTrue(WildTrees.shaped(Level.OVERWORLD));
+        assertTrue(WildTrees.shaped(Level.NETHER));
+    }
+
+    @Test
+    void inTheLabyrinthItIsTheOldModel() {
+        for (boolean dense : new boolean[] {false, true}) {
+            Old old = new Old();
+            WildLeavesModel model = new WildLeavesModel(old, null, dense, () -> false);
+            List<BlockStateModelPart> parts = new ArrayList<>();
+            RandomSource random = RandomSource.create(1);
+            model.collectParts(null, BlockPos.ZERO, null, random, parts);
+            assertEquals(1, old.asked);
+            assertEquals(1, parts.size());
+            assertSame(old.part, parts.getFirst());
+            assertSame(KEY, model.createGeometryKey(null, BlockPos.ZERO, null, random));
+            assertEquals(5, model.materialFlags(null, BlockPos.ZERO, null));
+            assertNull(new WildLeavesModel(old, null, dense, () -> true).createGeometryKey(null, BlockPos.ZERO, null, random));
+        }
+    }
+
+    /** Dense leaves are lit from their open sides: each face is kept once, on an open side, or on none when the block is shut in. */
+    @Test
+    void everyLeafIsLitFromAnOpenSide() {
+        BlockPos at = new BlockPos(8, 8, 8);
+        List<BakedQuad> leaves = new ArrayList<>();
+        for (Direction d : Direction.values()) for (float far : new float[] {0.1F, 0.4F, 0.7F}) {
+            leaves.add(quad(0.5F + d.getStepX() * far, 0.5F + d.getStepY() * far, 0.5F + d.getStepZ() * far));
+        }
+        for (int shut = 0; shut < 64; shut++) {
+            int walls = shut;
+            LeafShape shape = new LeafShape((x, y, z) -> {
+                for (Direction d : Direction.values()) {
+                    if (x == 8 + d.getStepX() && y == 8 + d.getStepY() && z == 8 + d.getStepZ() && (walls >> d.ordinal() & 1) != 0) return LeafShape.Cells.SOLID;
+                }
+                return x == 8 && y == 8 && z == 8 ? LeafShape.Cells.LEAF : LeafShape.Cells.OPEN;
+            }, LeafShape.Style.WILD);
+            WildLeavesModel.Sided sided = WildLeavesModel.sided(leaves, shape, at, null);
+            Map<BakedQuad, Boolean> seen = new IdentityHashMap<>();
+            for (Direction d : Direction.values()) {
+                if ((shut >> d.ordinal() & 1) != 0) assertTrue(sided.getQuads(d).isEmpty(), "leaves put on the shut side " + d);
+                for (BakedQuad q : sided.getQuads(d)) assertNull(seen.put(q, true));
+            }
+            assertEquals(shut == 63 ? leaves.size() : 0, sided.getQuads(null).size());
+            for (BakedQuad q : sided.getQuads(null)) assertNull(seen.put(q, true));
+            assertEquals(leaves.size(), seen.size());
+        }
+        // on a block open all round, a face lies on the side it is nearest to
+        WildLeavesModel.Sided open = WildLeavesModel.sided(leaves, new LeafShape((x, y, z) -> x == 8 && y == 8 && z == 8 ? LeafShape.Cells.LEAF : LeafShape.Cells.OPEN,
+                LeafShape.Style.WILD), at, null);
+        for (Direction d : Direction.values()) assertEquals(3, open.getQuads(d).size(), d.toString());
+    }
+
+    private static BakedQuad quad(float x, float y, float z) {
+        return new BakedQuad(new Vector3f(x - 0.05F, y - 0.05F, z), new Vector3f(x + 0.05F, y - 0.05F, z), new Vector3f(x + 0.05F, y + 0.05F, z), new Vector3f(x - 0.05F, y + 0.05F, z),
+                0, 0, 0, 0, Direction.SOUTH, null);
+    }
+}
