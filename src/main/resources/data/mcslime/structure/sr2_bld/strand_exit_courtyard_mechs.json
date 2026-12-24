@@ -13,14 +13,13 @@
  ],
  "scale": 0.7,
  "scale_note": "天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
- "build_note": "不是從體素轉的：scripts/sr2/courtyard_70.py 照 SR2 模型量到的尺寸直接鋪，樣子照使用者的實機錄影（play4 seg_003，3:12～3:22）。圓門洞和噴泉石板的圓頂是 labyrinth_round_lining，編號接在連接段、花園後面；單獨重跑那兩支之後，要再跑一次這支。",
+ "build_note": "不是從體素轉的：scripts/sr2/courtyard_70.py 照 SR2 模型量到的尺寸直接鋪，樣子照使用者的實機錄影（play4 seg_003，3:12～3:22）。天花板和噴泉石板的圓頂是 labyrinth_round_lining，編號接在連接段、花園後面；單獨重跑那兩支之後，要再跑一次這支。",
  "waiting": [
-  "圓門：方塊還沒做，門洞先空著。",
   "兩面大窗（labyWater_gate01）的漩渦鐵花：先用淡藍玻璃，上下鐵邊。",
   "噴泉（labyrinthFountain01）的三葉形石板和水柱：先用圓頂石板和靜止的水。",
   "三個圓柵口流下來的細水（Water_Stream_*）：模組沒有流水方塊；圓柵口在花園的山壁上，等流水一起做。"
  ],
- "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。還沒接進 LabyrinthLayout。除了地上的圓按鈕，機關不放進 nbt。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。還沒接進 LabyrinthLayout。地上的圓按鈕和圓門已經放在 nbt 裡，其他機關不放。圓門只有 part 22 那一格有方塊實體；如果地圖產生器直接把 nbt 寫進還在產生的區塊，那一格要照 LabyrinthChunkGenerator 風車軸的做法補 DUMMY，不然門開不了。",
  "joints": [
   {
    "to": "prisma_garden（圓頂花園）",
@@ -76,7 +75,7 @@
    ],
    "facing": "west（節點 Unity 前方換到世界是 mod −x）",
    "links_to": "StrandExitDoor",
-   "state": "還沒接線：PortalSwitchFlow 目前只開 24 格內的銅柵門或 48 格內的傳送門旗標，這裡兩種都沒有，按了只會亮。"
+   "state": "已接線：LabyrinthFloorButtonBlock.press 會開 24 格內的銅柵門和圓門。離圓門的方塊實體約 10 格；塔 A 最近的銅柵門在 24 格外，不會一起開。"
   },
   {
    "kind": "door（圓門 labyDoorOrnate_bronze；空節點 StrandExitDoor_UP / _DOWN）",
@@ -91,16 +90,16 @@
     112,
     115
    ],
-   "place_note": "struct／mod 是門洞中心、靠南（正面）那一格，圓門的主方塊放這裡。門洞是 x 36..40、y 110..114、z 114..115 共 50 格，四周 9×9 是兩格厚的平牆。圓門還沒做，nbt 裡先用 labyrinth_round_lining 的 gate39 圓石洞代替；做好之後把 courtyard_70.py 的 ROUND_DOOR 改成 True 重跑，50 格就會留空。",
-   "stand_in": "只有圓石洞是代替的。裡外各一圈 labyrinth_brass_ring_d9 剛好在銅框外面 1 px，圓門裝上後留著。",
+   "place_note": "struct／mod 是門洞中心、靠南（正面）那一格，也就是圓門的主方塊（part 12）。門洞是 x 36..40、y 110..114、z 114..115 共 50 格，四周 9×9 是兩格厚的平牆。已經放在 nbt 裡：mcslime:labyrinth_round_door[facing=south,gate=shut]，50 格。",
+   "rings": "裡外各一圈 labyrinth_brass_ring_d9 剛好在銅框外面 1 px。",
    "sr2": [
     1424.2,
     90.9,
     -1194.7
    ],
    "facing": "朝南（朝按鈕那一側）",
-   "opened_by": "portal_switch（只能從花園這一側開；門扇往下沉約 2.3 秒，打開後一直開著）",
-   "size": "材質與模型的共用圓門（樣張，使用者還沒回覆）：開口 4.875、門扇 5.7、整個銅框 7.75。SR2 這一處照 70% 是開口 4.8、門扇 5.4、外框 8.8。"
+   "opened_by": "portal_switch（只能從花園這一側開；門扇往下沉約 2.3 秒，打開後一直開著）。紅石訊號也能開",
+   "size": "材質與模型的共用圓門 labyrinth_round_door（使用者 2026-12-24：「圓門可以」）：開口 4.875、門扇 5.7、整個銅框 7.75。SR2 這一處照 70% 是開口 4.8、門扇 5.4、外框 8.8。"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",

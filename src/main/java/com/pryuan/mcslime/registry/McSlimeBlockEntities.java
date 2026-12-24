@@ -81,6 +81,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.PRISMA_CORE_TROPHY.get()
             ));
 
+    /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.UnstablePortalBlockEntity>> UNSTABLE_PORTAL =
+            BLOCK_ENTITIES.register("unstable_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.UnstablePortalBlockEntity::new,
+                    McSlimeBlocks.UNSTABLE_PORTAL.get()
+            ));
+
     // route A M2 (terrain session): the Refinery's home portal pair
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.HomePortalBlockEntity>> HOME_PORTAL =
             BLOCK_ENTITIES.register("home_portal", () -> new BlockEntityType<>(
@@ -272,6 +279,13 @@ public final class McSlimeBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
+
+    /** The round door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity>> LABYRINTH_ROUND_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_round_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
+            ));
 
     private McSlimeBlockEntities() {}
 }
