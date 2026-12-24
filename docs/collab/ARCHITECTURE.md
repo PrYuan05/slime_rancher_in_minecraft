@@ -193,6 +193,9 @@
     - 約 10 格以下畫成火舌，15 格以上畫成越高越淡的火簾。燒起來分三段：火星 1 秒、0.9 秒衝到頂、再從火色變成彩虹色（照使用者的 SR2 錄影）。
     - 目前只有拍照（`MCSLIME_CAPTURE_STAGE=rainbow_flames`）會用到，還沒接上 Prisma 事件，也還沒有碰撞、傷害和聲音。
     - 改模組的著色器之後跑 `ShadersCompileTest`：不開視窗就能知道編不編得過。新增 pipeline 時，把它的 `onRegisterPipelines` 加進這個測試。
+  - 迷宮穩定門（`labyrinth_stabilizing_gate`）：走得過去的大穩定門，圓環和前後兩個滾筒會一直轉。穿過圓環的玩家和掉落物都會做 `PrismaStabilizing.stabilize`。鎖寶藏室的薄膜是另一個方塊（`stabilizing_gate`），沒有改。
+    - 一座 98 格：寬 9、前後 5、高 6，地板要平。蓋建築時用 `LabyrinthStabilizingGateBlock.cells(中間那格, 正面朝向)` 拿到每一格的狀態；中間那格是最底層的正中央，會轉的東西都由它的方塊實體畫。
+    - 樣子由 `docs/art_spec_v7/labyrinth/build_stabilizing_gate.py` 產生（`--check` 只檢查）。格子表 `WIDE` 在產生器和方塊裡各有一份，要一起改；`LabyrinthStabilizingGateTest` 會核對。
   - 整個都會發亮的物品：物品檔用 `"type": "mcslime:evenly_lit"`（`EvenlyLitItemModel`，每一面一樣亮，不多畫），模型的每個方塊加 `"light_emission": 15`（晚上也亮），兩個都要。活的不穩定母雞是 `SRChickenRenderer.GlowingHenModel`。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
 - `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。

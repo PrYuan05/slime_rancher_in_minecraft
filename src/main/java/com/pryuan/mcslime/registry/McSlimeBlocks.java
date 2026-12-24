@@ -409,6 +409,11 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("light_orb", com.pryuan.mcslime.block.LightOrbBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.StabilizingGateBlock> STABILIZING_GATE =
             BLOCKS.registerBlock("stabilizing_gate", com.pryuan.mcslime.block.StabilizingGateBlock::new);
+    /** SR2's walk-through stabilizing gate with its turning ring and rollers (the one above only locks the vaults; look: sheet 63, user 2026-12-24). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock> LABYRINTH_STABILIZING_GATE = BLOCKS.registerBlock("labyrinth_stabilizing_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock::light)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstablePortalBlock> UNSTABLE_PORTAL =
             BLOCKS.registerBlock("unstable_portal", com.pryuan.mcslime.block.UnstablePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstableWallBlock> UNSTABLE_WALL =
