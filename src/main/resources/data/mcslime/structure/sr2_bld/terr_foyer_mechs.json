@@ -1,0 +1,74 @@
+{
+ "building": "terr_foyer",
+ "origin_mod_y100": [
+  451,
+  152,
+  -179
+ ],
+ "size": [
+  26,
+  15,
+  42
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_FoyerHallway（屋頂上的半圓石拱沒做：裡面看不到）",
+ "build_note": "scripts/sr2/terr_foyer_70.py：平面照 SR2 模型量，石弧由 terr_foyer_stones.json 自動擺。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "接第 5 棟微縮博物館的東門：x 451/452、z -169..-165、腳高 155。",
+  "東": "拱門接第 7 棟涼亭：x 476/477、z -169..-165、腳高 155。",
+  "南": "不穩定牆後面是穩定門小間，沒有別的出口。"
+ },
+ "mechs": [
+  {
+   "kind": "beam_door（光束門，東）",
+   "sr2_node": "FoyerHallway",
+   "cells": "x 475、z -169..-165、y 155..159",
+   "note": "西邊那扇（x 450）列在第 5 棟。",
+   "struct": [
+    24,
+    3,
+    12
+   ],
+   "mod": [
+    475,
+    155,
+    -167
+   ]
+  },
+  {
+   "kind": "unstable_wall（不穩定牆，後面是穩定門小間）",
+   "sr2_node": "Constructs/Discordant Wall",
+   "block": "mcslime:unstable_wall",
+   "cells": "6×6 一層：x 460..465、y 155..160、z -162",
+   "note": "要用大鐘震破。不在主線上。",
+   "struct": [
+    9,
+    3,
+    17
+   ],
+   "mod": [
+    460,
+    155,
+    -162
+   ]
+  },
+  {
+   "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
+   "sr2_node": "StabilizingGate",
+   "block": "mcslime:labyrinth_stabilizing_gate",
+   "note": "SR2 中心 (462.6, 157.8, -148.9)，圓環直徑 5.6，面向南北。",
+   "struct": [
+    11,
+    3,
+    30
+   ],
+   "mod": [
+    462,
+    155,
+    -149
+   ]
+  }
+ ]
+}
