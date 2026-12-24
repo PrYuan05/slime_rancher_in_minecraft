@@ -1265,6 +1265,14 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
         register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
         register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
+        register(event, env, emptyStructure, "core_console_names_missing_bells", FN_CORE_CONSOLE_NAMES_MISSING_BELLS.key());
+        register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
+        register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
+        register(event, env, emptyStructure, "core_console_old_save_purified", FN_CORE_CONSOLE_OLD_SAVE_PURIFIED.key());
+        register(event, env, emptyStructure, "core_gigi_questions_can_be_sent", FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT.key());
+        registerLive(event, env, emptyStructure, "conduits_follow_their_bell", FN_CONDUITS_FOLLOW_THEIR_BELL.key());
+        registerLive(event, env, emptyStructure, "conduits_of_an_old_world", FN_CONDUITS_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -2202,12 +2210,17 @@ public final class McSlimeGameTests {
             BlockPos abs = helper.absolutePos(rel);
             harmonizers[i].ring(level, abs, level.getBlockState(abs), sp);
         }
+        if (data.isPurificationActive()) {
+            helper.fail("Ringing the fifth Harmonizer must not start the battle: that takes a yes to Gigi (user 2026-12-24)");
+            return;
+        }
+        BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
+        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.start(level, sp, data);
         if (!data.isPurificationActive()) {
-            helper.fail("Ringing all 5 Harmonizers must start the Prisma Core Purification Battle!");
+            helper.fail("With all 5 Harmonizers rung a yes to Gigi must start the Prisma Core Purification Battle!");
             return;
         }
 
-        BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
         for (int i = 0; i < com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.TARGET_CLEARS; i++) {
             level.setBlock(tarrPos, McSlimeBlocks.TARR_GROWTH.get().defaultBlockState(), 3);
             com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tryWashTarrGrowth(level, tarrPos, sp);
@@ -2440,7 +2453,9 @@ public final class McSlimeGameTests {
         }
         // unstable vault: one Nullifier beside it opens the whole generated doorway
         BlockPos wallBase = helper.absolutePos(new BlockPos(9, 2, 2));
-        var wall = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL).toList();
+        var walls = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().doorways(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL);
+        if (walls.isEmpty()) { helper.fail("no unstable wall in the layout"); return; }
+        for (var wall : walls) {   // each by itself: the zones will have one before every big bell
         var w0 = wall.getFirst();
         for (var m : wall) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), m, false);
         for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).isAir()) {
@@ -2449,7 +2464,10 @@ public final class McSlimeGameTests {
         }
         long open = wall.stream().map(m -> level.getBlockState(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z())))
                 .filter(s -> s.is(McSlimeBlocks.UNSTABLE_WALL.get()) && s.getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)).count();
-        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks, got " + open); return; }
+        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks at " + w0 + ", got " + open); return; }
+        for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).is(McSlimeBlocks.NULLIFIER.get())) level.removeBlock(wallBase.relative(d), false);
+        for (var m : wall) level.removeBlock(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), false);
+        }
         // the five Harmonizers are the five colours the purification battle listens for
         var colors = new java.util.HashSet<String>();
         for (var m : all) if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) colors.add(
@@ -4288,4 +4306,28 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
             TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_NAMES_MISSING_BELLS =
+            TEST_FUNCTIONS.register("core_console_names_missing_bells", () -> CoreConsoleGameTests::consoleNamesMissingBells);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_STARTS_BATTLE_ONCE =
+            TEST_FUNCTIONS.register("core_console_starts_battle_once", () -> CoreConsoleGameTests::consoleStartsBattleOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE =
+            TEST_FUNCTIONS.register("core_console_old_save_in_battle", () -> CoreConsoleGameTests::consoleOldSaveInBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_OLD_SAVE_PURIFIED =
+            TEST_FUNCTIONS.register("core_console_old_save_purified", () -> CoreConsoleGameTests::consoleOldSavePurified);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT =
+            TEST_FUNCTIONS.register("core_gigi_questions_can_be_sent", () -> CoreConsoleGameTests::gigiQuestionsCanBeSent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_FOLLOW_THEIR_BELL =
+            TEST_FUNCTIONS.register("conduits_follow_their_bell", () -> CoreConsoleGameTests::conduitsFollowTheirBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("conduits_of_an_old_world", () -> CoreConsoleGameTests::conduitsOfAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_ACROSS_A_CHUNK_EDGE =
+            TEST_FUNCTIONS.register("conduits_across_a_chunk_edge", () -> CoreConsoleGameTests::conduitsAcrossAChunkEdge);
 }
