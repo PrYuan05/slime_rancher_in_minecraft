@@ -81,6 +81,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.PRISMA_CORE_TROPHY.get()
             ));
 
+    /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.UnstablePortalBlockEntity>> UNSTABLE_PORTAL =
+            BLOCK_ENTITIES.register("unstable_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.UnstablePortalBlockEntity::new,
+                    McSlimeBlocks.UNSTABLE_PORTAL.get()
+            ));
+
     // route A M2 (terrain session): the Refinery's home portal pair
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.HomePortalBlockEntity>> HOME_PORTAL =
             BLOCK_ENTITIES.register("home_portal", () -> new BlockEntityType<>(

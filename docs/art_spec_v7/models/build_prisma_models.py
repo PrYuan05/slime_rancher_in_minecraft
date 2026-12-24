@@ -398,9 +398,6 @@ STABILIZING_GATE = [
     (1, 1, 1, 15, 15, 15, 'field'),
 ]
 
-# 不穩定牆：仍是整格；外層半透明彩虹，內層暗紫晶核
-UNSTABLE_WALL = [(1, 1, 1, 15, 15, 15, 'core'), (0, 0, 0, 16, 16, 16, 'rainbow', 'cull')]
-
 # Tarr 增生：4 團階梯狀黑色肉瘤，最高 12 px，表面彩虹油膜
 TARR_GROWTH = [
     (2, 0, 3, 10, 6, 11, 'tarr'), (3, 6, 4, 9, 9, 10, 'tarr'), (4, 9, 5, 8, 12, 9, 'tarr'),
@@ -546,8 +543,6 @@ def outputs():
     out['items/energy_conduit.json'] = item(f'{B}energy_conduit_item')
     out['models/block/stabilizing_gate.json'] = model('prisma_brass', COMMON | {'field': 'prisma_field'},
                                                       STABILIZING_GATE, 'minecraft:translucent')
-    out['models/block/unstable_wall.json'] = model('prisma_wall_core', {'core': 'prisma_wall_core', 'rainbow': 'prisma_rainbow'},
-                                                   UNSTABLE_WALL, 'minecraft:translucent')
     out['models/block/tarr_growth.json'] = model('prisma_tarr', {'tarr': 'prisma_tarr'}, TARR_GROWTH)
     out['models/block/prisma_core_console.json'] = model('prisma_stone', COMMON | {'screen': 'prisma_screen'}, PRISMA_CORE_CONSOLE)
     out['blockstates/prisma_core_console.json'] = facing_states(f'{B}prisma_core_console')

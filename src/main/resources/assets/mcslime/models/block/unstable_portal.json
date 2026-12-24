@@ -1,22 +1,3 @@
 {
-  "parent": "minecraft:block/block",
-  "render_type": "minecraft:translucent",
-  "textures": {
-    "field": "mcslime:block/prisma_rainbow",
-    "particle": "mcslime:block/prisma_rainbow"
-  },
-  "elements": [
-    {
-      "from": [2, 0, 2],
-      "to": [14, 16, 14],
-      "faces": {
-        "north": { "uv": [2, 0, 14, 16], "texture": "#field" },
-        "south": { "uv": [2, 0, 14, 16], "texture": "#field" },
-        "east": { "uv": [2, 0, 14, 16], "texture": "#field" },
-        "west": { "uv": [2, 0, 14, 16], "texture": "#field" },
-        "up": { "uv": [2, 2, 14, 14], "texture": "#field", "cullface": "up" },
-        "down": { "uv": [2, 2, 14, 14], "texture": "#field", "cullface": "down" }
-      }
-    }
-  ]
+ "textures": {"particle": "minecraft:block/gold_block"}
 }
