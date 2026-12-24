@@ -640,6 +640,12 @@ public final class McSlimeEvents {
         com.pryuan.mcslime.world.showcase.ShowcaseCommand.register(event.getDispatcher());
     }
 
+    /** A plort a rancher throws away on purpose may vanish; what falls out of a full inventory has no thrower and stays. */
+    @SubscribeEvent
+    public void onPlortThrown(net.neoforged.neoforge.event.entity.item.ItemTossEvent event) {
+        if (event.getEntity().getOwner() != null) com.pryuan.mcslime.item.PlortDecay.loose(event.getEntity());
+    }
+
     /** Overworld monsters: none spawn by themselves on the spawn plateau, and Magma Cubes need the dark (OverworldMonsterRules). */
     @SubscribeEvent
     public void onOverworldMonsterSpawnCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event) {
