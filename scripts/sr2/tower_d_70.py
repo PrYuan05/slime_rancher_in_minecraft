@@ -482,6 +482,18 @@ def check():
             print('no way back to', start, 'from', len(lost), sorted(lost)[:30])
 
 
+RULE = {
+    'gate_id': 'labyrinth:sky_gem_door（還沒寫進 LabyrinthLayout）',
+    'required_parts': ['sloomber', 'shadow', 'twin'],
+    'statues': {'sloomber': '塔 A 上層，檔案在 main_bridge：mod (62, 137, 47)', 'shadow': '塔 C：mod (-3, 129, 16)', 'twin': '塔 E：mod (-38, 117, 70)'},
+    'how': '三座雕像填同一個 GateId，PartId 各填自己的名字，RequiredParts 填三個。餵了哪座，門上就亮哪顆；三座都餵過門才開，開了就一直開著。',
+    'leads_to': '開關房。這扇門是唯一的路。',
+    'no_way_round': '離線查過（門關著、走廊北端接上開關房、挖得掉的方塊都當作沒有）：從外面進不了大廳、直井、陽台和走廊。走廊北端現在是開口，開關房要先接上，門才擋得住；開關房自己的外牆和其他出口也不能通到外面。',
+    'tests_when_wired': ['只餵一座、只餵兩座：門不開', '每座只亮自己的那顆寶石', '三座都餵過：門打開，存檔重開後還是開的',
+                         '門關著時，從外面走不進也飛不進大廳、走廊和開關房', '重置迷宮後三座雕像、三顆寶石和門都回到沒餵過的樣子'],
+}
+
+
 def write_list(lo, size):
     """tower_d_mechs.json: what the game has to put there, and what SR2 has there and we do not"""
     at = lambda *m: {'struct': [m[i] - lo[i] for i in range(3)], 'mod': list(m)}
@@ -491,11 +503,18 @@ def write_list(lo, size):
         'build_note': 'scripts/sr2/tower_d_70.py 直接照 SR2 的圓筒、環和拱的尺寸砌，沒有用體素轉換。圓窗、圓肋和拱的 labyrinth_round_lining 編號接在 courtyard_70.py 後面。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。',
         'mechs': [
-            {'kind': 'gem_door（寶石圓門，三座史萊姆寶石雕像都開了才打開）', 'sr2_node': 'Constructs/labyGemDoor（PlortDoor）', **at(63, 113, 19), 'sr2_centre_mod': [63.5, 112.9, 19.5],
-             'block': '材質與模型的寶石門（圓盤直徑 SR2 70% = 4.67 格）。還沒做好前沒有替代：只有預覽圖用 labyrinth_round_door 代表。', 'facing': 'south',
-             'cells': '門洞 5×5×2：x 61–65、y 111–115、z 18–19，nbt 裡是空的；裡側 z 17 有圓拱（寬 5）。', 'links_to': '門上三盞燈：Twin、Sloomber、Shadow（三座雕像各亮一盞）'},
-            *({'kind': f'gem_lamp_{k}（門上的圓燈，{k} 雕像開了才亮）', 'sr2_node': f'labyGemDoor/lamp_{k}', **at(x, y, 20), 'sr2_centre_mod': c, 'block': '還沒有這種圓燈（直徑 0.9 格，金框）；要材質與模型做', 'facing': 'south'}
-              for k, x, y, c in (('twin', 60, 116, [60.5, 116, 21.1]), ('sloomber', 63, 117, [63.4, 117.4, 21.4]), ('shadow', 66, 116, [66.3, 116, 21.1]))),
+            {'kind': 'gem_door（寶石圓門，Sloomber、Shadow、Twin 三座雕像都餵過才開）', 'sr2_node': 'Main Nav/objLabyrinthPlortDoor02Small (2)', **at(63, 113, 19), 'sr2_centre_mod': [63.5, 113.0, 19.5],
+             'block': '還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替，遊戲裡不能用它：那是按鈕門，不看雕像。', 'facing': 'south',
+             'cells': '門洞 5×5×2：x 61–65、y 111–115、z 18–19，nbt 裡是空的；裡側 z 17 有圓拱（寬 5）。',
+             'measured': '圓盤直徑 4.67 格、厚 0.64；中間四面菱形寶石，尖到尖 1.53 格，外面的菱形框 2.2 格。左半邊兩道淺溝由下往上，到上面往左彎。',
+             'rule': RULE},
+            *({'kind': f'gem_lamp_{k}（門上的指示寶石，{k} 雕像餵過才亮）', 'sr2_node': f'Constructs/{off} 和 {on}（外框 Mountains/{frame}）', **at(x, y, 20), 'sr2_centre_mod': c,
+               'block': '還沒有（要材質與模型做）。預覽圖用 light_orb 代替。', 'facing': 'south', 'part': k, 'look_off': '灰綠色玻璃球', 'look_on': look,
+               'measured': f'寶石直徑 0.88 格，銅框 {size} 格；一格放一顆，銅框的模型超出格子。'}
+              for k, x, y, c, off, on, frame, size, look in (
+                  ('twin', 60, 116, [60.6, 116.0, 21.1], 'Sphere (3)_Twin_Off', 'Sphere (3)_Twin_On', 'labyrinthAccentWindow01_gold_0', '1.9×1.8', '上面白帶淡藍、下面桃紅（錄影）'),
+                  ('sloomber', 63, 117, [63.5, 117.5, 21.3], 'Sphere_SloomberOff', 'Sphere_SloomberOn', 'labyrinthAccentWindow01_gold_0 (1)', '1.7×2.3', '粉紅，上緣淡藍紫（錄影）'),
+                  ('shadow', 66, 116, [66.4, 116.0, 21.1], 'Sphere (2)_ShadowOff', 'Sphere (2)_Shadow_On', 'labyrinthAccentWindow01_gold_0 (2)', '1.8×1.8', '沒有拍到；SR2 用的材質是 plortShadowBase，先照我們的 Shadow plort'))),
             {'kind': 'labyrinth_geyser（迷宮大噴泉 5×5，把人往上推）', 'sr2_node': 'Constructs/labyGeyser_0 (3)', **at(*GEYSER), 'sr2_centre_mod': [65.3, 119.5, 11.0],
              'block': 'mcslime:labyrinth_geyser[cell=12,patina=false]', 'cells': '5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）',
              'height_note': '從腳高 119 到上面陽台腳高 147，要升 28 格；大噴泉現在量到約 22 格，上不去。要讓噴泉的高度可以調（程式還沒有）。上方 5×5 到 y 150 都是空的。'},
