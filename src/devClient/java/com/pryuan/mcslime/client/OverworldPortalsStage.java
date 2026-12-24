@@ -54,7 +54,7 @@ final class OverworldPortalsStage {
 
     private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24));
 
-    /** A view of Ember Valley's rock country (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
+    /** A view of the rock country in Ember Valley or Starlight Strand (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
 
     private static final List<View> VIEWS = List.of(
@@ -62,7 +62,12 @@ final class OverworldPortalsStage {
             new View("way", false, -835, 98, -505, -900, 86, -640), new View("mountain", false, -884, 92, -566, -985, 92, -760),
             new View("bowl", true, -1262, 3, -318, -1296, 74, -350), new View("volcano", false, -1605, 94, -375, -1540, 80, -430),
             new View("tables", true, -1575, 4, -285, -1500, 84, -400), new View("vault_front", false, -1024, 92, -1292, -1024, 100, -1240),
-            new View("vault_from_the_way_in", false, -1023.5, 101.5, -1231, -1023.5, 98, -1212), new View("vault_from_behind", false, -1015, 106, -1208, -1026, 97, -1217));
+            new View("vault_from_the_way_in", false, -1023.5, 101.5, -1231, -1023.5, 98, -1212), new View("vault_from_behind", false, -1015, 106, -1208, -1026, 97, -1217),
+            // Starlight Strand's rock clusters
+            new View("ss_far", false, 1000, 75, 640, 1130, 90, 720), new View("ss_cliffs", true, 1060, 5, 800, 1150, 104, 716),
+            new View("ss_dome", true, 1112, 3, 742, 1144, 116, 712), new View("ss_air", false, 1290, 140, 900, 1130, 82, 710),
+            new View("ss_ridge", true, 1305, 4, 985, 1366, 76, 1035), new View("ss_south", true, 905, 6, 1300, 1000, 98, 1210),
+            new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
