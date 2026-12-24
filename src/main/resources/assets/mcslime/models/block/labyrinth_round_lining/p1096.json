@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch"
+ },
+ "elements": []
+}

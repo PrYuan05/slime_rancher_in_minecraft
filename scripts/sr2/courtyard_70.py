@@ -6,7 +6,8 @@ Laid from the sizes of SR2's cylinders, rings and columns, as the garden is; wha
 Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own. South is +z. feet: the height one stands at.
 
   pavilion   round, its middle (38.5, 124.8), radius 12, feet 108. Its floor and its south half belong to the garden (garden_70.py);
-             here are the button, the six columns, the two tall windows, the ring of beams and the roof
+             here are the button, the six columns, the two tall windows, the ring of beams and the roof. Seen from inside the
+             ceiling is round_lining_model's: a wall between two steel bars, two rings, a shallow dome with one rib across it
   door       in the north wall, two thick and flat for 9 x 9 round it: the round door's 5 x 5 x 2 cells (DOOR), its frame 7.75 across.
              The block is still to come (ROUND_DOOR): until then a round hole of stone stands there, open
   courtyard  two drums, feet 105: the steps, a fountain, two basins against the hills, a low wall along the edge
@@ -120,23 +121,29 @@ north = lambda r0, r1: ring(PAV, r0, r1, 178, 362)
 
 
 def roof():
-    """the beams round the room, its cornice, two steps up to a flat dome"""
-    body(north(9.6, 12.2), 117, 118, STEEL)
-    body(north(9.6, 12.2), 118, 119)
-    body(north(9.6, 12.2), 119, 120)
+    """the beams round the room, its cornice, two rings, one further in than the other, and the dome over them"""
+    body(north(8, 12.2), 117, 118, STEEL)
+    body(north(8, 12.2), 118, 120)
     body(ring(PAV, 12.2, 13.6, 183, 357), 119, 120, CORNICE)
-    body(ring(PAV, 9.4, 12.2), 120, 121)
-    body(ring(PAV, 7.9, 12.2), 121, 122)
+    body(ring(PAV, 7, 12.2), 120, 121)
+    body(ring(PAV, 5, 12.2), 121, 122)
     n = 14
     x, y, z = np.meshgrid(np.arange(-n, n + 1) + 38, np.arange(-1, 9) + 121, np.arange(-n, n + 1) + 124, indexing='ij')
     on = (np.hypot(x + .5 - PAV[0], z + .5 - PAV[1]) / 12.2) ** 2 + ((y + .5 - 121) / 7.2) ** 2 < 1
-    core = on.copy()                                                                     # two thick where it steps, so its rings hold on to each other
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            core &= np.roll(on, (a, -1, b), (0, 1, 2)) & np.roll(on, (a, 0, b), (0, 1, 2)) if not (a and b) else True
-    for c in np.argwhere(on & ~core & (y > 121)):
+    for c in np.argwhere(on & (y > 121)):
         c = tuple(c)
         G[int(x[c]), int(y[c]), int(z[c])] = SMOOTH
+    for y, name, ends, last in ((117, 'band152', 'l', 124), (118, 'band152', '', 124), (119, 'band152', 't', 124), (120, 'ring133', 'l', 999), (121, 'ring107', 'lh', 999), (122, 'ring142', '', 999),
+                                *((123 + k, f'dome{k}', '', 999) for k in range(lining.DOME['levels']))):
+        cut, inside = lining.cells(name)
+        for a, q in cut | inside:                                                        # across is x, up is north
+            c = int(PAV[0]) + a, y, int(PAV[1]) - q
+            if c[2] <= last:
+                assert c not in BESIDE, ("the ceiling runs into a neighbour's block", c, BESIDE[c])
+                if (a, q) in cut:
+                    G[c] = lining.part(name, ends, 'y', a, q)
+                else:
+                    G.pop(c, None)
 
 
 def walls():
@@ -250,7 +257,7 @@ def button():
 
 
 def lamps():
-    for x, z in ((32, 121), (44, 121), (32, 126), (44, 126), (33, 130), (43, 130)):
+    for x, z in ((32, 120), (44, 120), (31, 126), (45, 126), (33, 130), (43, 130)):                # under the inner ring, as SR2's
         garden.hang(x, z, 116, f'{L}hanging_lamp[part=1,rotation=8]', f'{L}hanging_lamp[part=0,rotation=8]')
 
 

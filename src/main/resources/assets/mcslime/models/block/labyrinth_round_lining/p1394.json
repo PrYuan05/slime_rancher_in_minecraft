@@ -1,0 +1,319 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
+  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
+  "s90": "mcslime:block/labyrinth_bridge_arch_shade90",
+  "s100": "mcslime:block/labyrinth_bridge_arch"
+ },
+ "elements": [
+  {
+   "from": [
+    3.0,
+    5.0,
+    -1
+   ],
+   "to": [
+    13.0,
+    11.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     -85.777,
+     133.844,
+     8
+    ],
+    "axis": "z",
+    "angle": 5.625
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      12.5,
+      4.0,
+      15.0,
+      8.25
+     ],
+     "texture": "#s50"
+    },
+    "up": {
+     "uv": [
+      12.5,
+      4.0,
+      15.0,
+      8.25
+     ],
+     "texture": "#s100"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "north": {
+     "uv": [
+      12.5,
+      6.0,
+      15.0,
+      7.5
+     ],
+     "texture": "#s80"
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    5.0,
+    -2
+   ],
+   "to": [
+    13.0,
+    11.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     -17.707,
+     24.932,
+     8
+    ],
+    "axis": "z",
+    "angle": 16.875
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      2.25,
+      5.75,
+      4.75,
+      10.25
+     ],
+     "texture": "#s50"
+    },
+    "up": {
+     "uv": [
+      2.25,
+      5.75,
+      4.75,
+      10.25
+     ],
+     "texture": "#s100"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "north": {
+     "uv": [
+      2.25,
+      7.75,
+      4.75,
+      9.25
+     ],
+     "texture": "#s80"
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    5.0,
+    -1
+   ],
+   "to": [
+    13.0,
+    11.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     -3.961,
+     2.938,
+     8
+    ],
+    "axis": "z",
+    "angle": 28.125
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      5.5,
+      7.5,
+      8.0,
+      11.75
+     ],
+     "texture": "#s50"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      7.5,
+      8.0,
+      11.75
+     ],
+     "texture": "#s90"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "north": {
+     "uv": [
+      5.5,
+      9.5,
+      8.0,
+      11.0
+     ],
+     "texture": "#s80"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    11,
+    0
+   ],
+   "to": [
+    2,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      4.0,
+      8.0,
+      5.25
+     ],
+     "texture": "#s80",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    13,
+    0
+   ],
+   "to": [
+    4,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      7.0,
+      4.0,
+      7.5,
+      4.75
+     ],
+     "texture": "#s80",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    14,
+    0
+   ],
+   "to": [
+    6,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      4.0,
+      7.0,
+      4.5
+     ],
+     "texture": "#s80",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    15,
+    0
+   ],
+   "to": [
+    10,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      4.0,
+      6.5,
+      4.25
+     ],
+     "texture": "#s80",
+     "cullface": "north"
+    }
+   }
+  }
+ ]
+}
