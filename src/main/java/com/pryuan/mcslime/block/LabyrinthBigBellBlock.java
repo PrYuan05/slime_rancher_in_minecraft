@@ -85,7 +85,7 @@ public class LabyrinthBigBellBlock extends Block implements EntityBlock {
     }
 
     /** What is solid, from the clapper up: from and to which height over this block's floor, and how far from the axis, in pixels. */
-    private static final double[][] SOLID = {{9.4, 26, 8}, {26, 48, 24}, {48, 82, 23}, {82, 96, 17}};
+    private static final double[][] SOLID = {{9.4, 31, 9}, {31, 41, 16}, {41, 45, 19}, {45, 82, 24}, {82, 88, 22}, {88, 96, 18}};
     private static final VoxelShape[] SHAPES = shapes();
 
     public LabyrinthBigBellBlock(Properties properties) {

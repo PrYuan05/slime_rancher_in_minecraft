@@ -73,7 +73,7 @@ final class BigBellGameTests {
         LabyrinthBigBellBlock.cells(main, color, Direction.EAST).forEach((p, s) -> level.setBlock(p, s, flags));
     }
 
-    /** On a floor, a wall and a ceiling, from every side: 54 cells or, with one spot taken, none. Turned as a structure is it stays a bell; without any one cell it is gone. */
+    /** On a floor, a wall and a ceiling, from every side: 54 cells or, with one spot taken, none. Turned as a structure is it stays a bell; without any one cell it is gone. There is room to stand under it. */
     static void byHand(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 180, 0));
@@ -111,6 +111,16 @@ final class BigBellGameTests {
                 if (t.is(McSlimeBlocks.LABYRINTH_BIG_BELL.get())) main[0] = q;
             });
             helper.assertTrue(to.equals(LabyrinthBigBellBlock.cells(main[0], BellColor.VIOLET, to.get(main[0]).getValue(LabyrinthBigBellBlock.FACING))), "it falls apart when it is " + m + " and " + r);
+        }
+        // someone 1.8 high can stand under it, beside the clapper, and only there
+        clear(level, c);
+        lay(level, c, BellColor.RED, 3);
+        Vec3 axis = Vec3.atBottomCenterOf(c);
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            AABB man = AABB.ofSize(axis.relative(d, 1).add(0, 0.9, 0), 0.6, 1.8, 0.6);
+            helper.assertTrue(level.noCollision(man), "nobody can stand under it, " + d + " of the clapper");
+            helper.assertFalse(level.noCollision(man.move(0, 1.5, 0)), "there is no bell over someone " + d + " of the clapper");
+            helper.assertFalse(level.noCollision(man.move(Vec3.ZERO.relative(d, -1))), "the clapper is not solid");
         }
         for (BlockPos gone : LabyrinthBigBellBlock.cells(c, BellColor.RED, Direction.EAST).keySet()) {
             clear(level, c);
