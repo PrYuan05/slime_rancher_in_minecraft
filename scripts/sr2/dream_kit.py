@@ -12,6 +12,7 @@ import re
 import numpy as np
 from scipy import ndimage
 
+import check_building
 import check_pits
 import sr2_building
 
@@ -22,6 +23,8 @@ L = 'mcslime:labyrinth_'
 SMOOTH, COURSING, PAVING, COPPER, STEEL = (L + n for n in ('sky_smooth', 'sky_coursing', 'sky_paving', 'sky_copper_band', 'steel'))
 ROCK, MOSS, LILAC = 'mcslime:ss_ruin_stone_pale', L + 'teal_moss', L + 'lilac_moss'
 TEAL, BLUE = 'mcslime:rf_cypress_leaves', 'mcslime:starlight_blue_leaves'
+PURPLE, VIOLET, COBALT = 'mcslime:dream_canopy', 'mcslime:starlight_violet_leaves', L + 'cobalt_leaves'
+GLASS, WISTERIA = L + 'dome_glass', 'mcslime:dream_wisteria[top=%s]'
 LOG = 'mcslime:rf_cypress_log[axis=%s]'
 MASONRY = (SMOOTH, COURSING, PAVING, COPPER, STEEL)
 FULL = {*MASONRY, ROCK, MOSS, LILAC}
@@ -29,10 +32,11 @@ FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
 SIDE = {(1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north'}
 WAY = {v: k for k, v in SIDE.items()}
 SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
-THROUGH = ('tuft', 'ivy', 'capsule_lamp', 'pebbles')                # one walks through these
+THROUGH = ('tuft', 'ivy', 'capsule_lamp', 'pebbles', 'wisteria', 'brass_ring', 'beam_door', 'chain', 'pendant')    # one walks through these (or over them)
 
 G, LOG_, KEEP = {}, collections.Counter(), set()                    # KEEP: cells that stay free of plants and stones
 PARTS = []
+NEAR = {}                                                           # what the buildings beside this one have here: to stand on, not to write
 
 
 def add(p, d):
@@ -95,6 +99,22 @@ def measured(name):
     return PARTS
 
 
+def beside(name, room):
+    """the cells of a building that is finished, where `room(x, y, z)` wants them: they are in G while this one is built, and out() takes them out again"""
+    size, P, kind, palette, _ = check_building.load(f'{BLD}/{name}.nbt')
+    P = P + json.load(open(f'{BLD}/{name}_mechs.json', encoding='utf-8'))['origin_mod_y100']
+    NEAR.update({(x, y, z): palette[k] for (x, y, z), k in zip(P.tolist(), kind.tolist()) if room(x, y, z)})
+    G.update(NEAR)
+
+
+def out():
+    gone = [p for p in NEAR if p not in G]
+    assert not gone, ('a building beside this one has lost cells', len(gone), gone[:5])
+    for p, v in NEAR.items():
+        if G[p] == v:
+            del G[p]
+
+
 def cell(p):
     return int(np.floor(p['mid'][0])), p['feet'], int(np.floor(p['mid'][2]))
 
@@ -146,6 +166,8 @@ def tidy_grass():
         tops = {p for p, v in G.items() if v in (ROCK, MOSS, LILAC) and G.get(add(p, (0, 1, 0))) not in FULL}
         change = {}
         for x, y, z in tops:
+            if (x, y, z) in NEAR:
+                continue
             beside = [next((G[x + a, y + h, z + b] for h in (0, 1, -1, 2, -2, 3, -3, 4, -4) if (x + a, y + h, z + b) in tops), None) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
             for state in (ROCK, MOSS, LILAC):
                 if G[x, y, z] != state and beside.count(state) >= 5:
@@ -225,6 +247,47 @@ def platform(mid, r, feet, floor=PAVING):
     lay([p for p in disc(c, r - 1)], (feet - 1,), floor)
     rounded(disc(c, r - 1.1), feet - 2, SMOOTH, L + 'sky_round_corner')
     LOG_['round platforms'] += 1
+
+
+def column(mid, foot, top, state=SMOOTH):
+    """labyrinthPillar01 with Base01 and Base02: a round pillar, 3 across, 5 at its base and its head"""
+    c = (mid[0] + .5, mid[1] + .5)
+    for y in span(foot, top):
+        rounded(disc(c, 2.6 if y < foot + 2 or y > top - 2 else 1.5), y, state, L + 'sky_round_corner')
+    LOG_['round pillars'] += 1
+
+
+RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
+
+
+def ring(d, middle, facing, keep=lambda p: True):
+    """one of the mod's round brass frames, labyrinth_brass_ring_d<d> (d odd), its back against what is behind it; its cells run row by row from
+    the bottom left as one looks at it (LabyrinthBrassRingBlock.cells). A cell that something else fills is left out"""
+    w, i, m = RING_WIDTH[d], 0, d // 2
+    dx, dz = WAY.get(facing, (0, 0))
+    dy = {'up': 1, 'down': -1}.get(facing, 0)
+    x, y, z = middle
+    for cy in range(d):
+        for cx in range(d):
+            g = [((2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2) for u in range(16) for v in range(16)]
+            if any((2 * (8 * d - w)) ** 2 <= q < (16 * d) ** 2 for q in g):
+                p = (x + m - cx, y, z + dy * (cy - m)) if dy else (x + dz * (cx - m), y - m + cy, z - dx * (cx - m))
+                if keep(p) and p not in G and G.get(add(p, (-dx, -dy, -dz))) in FULL:
+                    G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
+                    LOG_['cells of brass rings'] += 1
+                i += 1
+
+
+def strand(x, y, z, chain, ends, top=40):
+    """a chain from whatever is over (x, z) down to y, then the states of `ends` from the top down"""
+    above = next((h for h in range(y, y + top) if (x, h, z) in G), None)
+    assert above is not None and G[x, above, z] in FULL, ('nothing to hang from', x, y, z, G.get((x, above, z)))
+    for i, h in enumerate(range(above - 1, y - 1, -1)):
+        G[x, h, z] = f"{L}{chain}[piece={'cap' if i == 0 else 'rod' if i % 2 else 'joint'}]"
+    for i, v in enumerate(ends):
+        assert (x, y - 1 - i, z) not in G, ('in the way of a strand', x, y - 1 - i, z, G[x, y - 1 - i, z])
+        G[x, y - 1 - i, z] = v
+    LOG_['things on chains'] += 1
 
 
 def cube(p, state=SMOOTH, high=None, wide=None, feet=None):
@@ -379,7 +442,33 @@ def cypress(p, high, wide):
     LOG_['cypresses'] += 1
 
 
-def bush(p, wide):
+def wisteria(x, y, z, long):
+    """a strand of the mod's wisteria from (x, y, z) down; what is over it holds it"""
+    if (x, y, z) in G or (x, y, z) in KEEP or G.get((x, y + 1, z)) not in (*FULL, PURPLE, VIOLET):
+        return
+    for i in range(max(1, long)):
+        if (x, y - i, z) in G or (x, y - i, z) in KEEP or G.get((x, y - i - 1, z)) in FULL:
+            break
+        G[x, y - i, z] = WISTERIA % str(i == 0).lower()
+    LOG_['strands of wisteria'] += 1
+
+
+def clump(mid, size, long=0, colours=(PURPLE, VIOLET)):
+    """decoFieldsVines: a cushion of purple leaves against a wall or an edge, with strands under it"""
+    x, y, z = mid
+    a, b, c = size
+    new = [(i, h, k) for i in span(int(x - a) - 1, int(x + a) + 1) for h in span(int(y - b) - 1, int(y + b) + 1) for k in span(int(z - c) - 1, int(z + c) + 1)
+           if ((i - x) / (a + .3)) ** 2 + ((h - y) / (b + .3)) ** 2 + ((k - z) / (c + .3)) ** 2 < 1 and (i, h, k) not in G and (i, h, k) not in KEEP]
+    for p in new:
+        G[p] = colours[0] if p[1] > y - .35 * b + .4 * np.sin(p[0] * 1.1 + p[2] * .7) else colours[1]
+    for i, h, k in new:
+        if (i, h - 1, k) not in G and long and random.random() < .62:
+            t = np.hypot((i - x) / (a + .3), (k - z) / (c + .3))
+            wisteria(i, h - 1, k, round(long * (1.1 - .7 * t) * random.uniform(.5, 1.15)))
+    LOG_['cushions of purple leaves'] += 1
+
+
+def bush(p, wide, colour=TEAL):
     at = spot(p)
     if not at:
         LOG_['no place for a bush'] += 1
@@ -387,9 +476,9 @@ def bush(p, wide):
     x, y, z = at
     for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)) if wide > 2.05 else ((0, 0), (1, 0)):
         if ground((x + a, y, z + b)):
-            leaf((x + a, y, z + b), TEAL)
+            leaf((x + a, y, z + b), colour)
     if wide > 2.05:
-        leaf((x, y + 1, z), TEAL)
+        leaf((x, y + 1, z), colour)
     LOG_['bushes'] += 1
 
 
@@ -516,6 +605,9 @@ def stands():
             assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
         if 'ivy[' in v:
             assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()), ('ivy on nothing', p, v)
+        if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
+            over = G.get(add(p, (0, 1, 0)), '')
+            assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
         if 'capsule_lamp' in v:
             d = WAY[re.search(r'facing=(\w+)', v)[1]]
             assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)
@@ -523,13 +615,30 @@ def stands():
 
 def pieces(limit=40):
     """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]"""
-    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree['))])
+    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'hanging_lamp'))])
     lo = P.min(0)
     V = np.zeros(np.ptp(P, 0) + 1, bool)
     V[tuple((P - lo).T)] = True
     part, n = ndimage.label(V)
     size = np.bincount(part[V])
     return [(int(size[k]), tuple((np.argwhere(part == k)[0] + lo).tolist())) for k in range(1, n + 1) if size[k] < limit]
+
+
+def trim(states=(ROCK, MOSS, LILAC)):
+    """takes away crumbs of ground: loose bits, and single blocks that stick out"""
+    for _ in range(4):
+        gone = [p for p in bumps(states) if p not in NEAR]
+        for p in gone:
+            del G[p]
+        LOG_['crumbs taken away'] += len(gone)
+    for n, p in pieces():
+        todo = [p]
+        while todo:
+            q = todo.pop()
+            if q in G and q not in NEAR and G[q] in states:
+                del G[q]
+                LOG_['crumbs taken away'] += 1
+                todo += [add(q, d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
 
 
 def bumps(only=FULL):

@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import dream_gate_70 as gate
 import dream_kit as kit
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, COPPER, STEEL, MOSS, ROCK, LOG, FULL, FLAT, add, box, span, disc, far, bearing, lay, parts, cell, spot
 from pipe_lines import Laid
@@ -348,6 +349,10 @@ def build():
     random.seed(7)
     kit.measured(NAME)
     G.update(kit.rocks(NAME))
+    for x, y, z in [p for p in G if gate.room(*p)]:                                      # building 2 stands here
+        del G[x, y, z]
+        if (x, y - 1, z) in G and not gate.room(x, y - 1, z):
+            G[x, y - 1, z] = gate.level_of(y - 1)
     log['rock cells'] = len(G)
     kit.tidy_grass()
     rock = {p: v for p, v in G.items() if p[1] >= FEET}                                  # the terraces stand on the garden's floor

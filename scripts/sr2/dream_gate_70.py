@@ -1,0 +1,317 @@
+"""Dreamland 2, the gate (SR2 zoneLabyrinthDreamland/cellSkyBridgesEntry) at 70%: the purple terrace the pathway's fountain throws one up to,
+the fan of stairs, the bronze mural with its sleeping face round the beam door, and the window of tracery under the great stone arch.
+
+SR2's gate stands 30 degrees off the grid. Here it faces south, so that its rings, its face and the mod's beam door come out round and
+clean; its middle is 5 blocks west of SR2's, where the terrace (which stays where SR2 has it) lies straight in front of it. The pathway's
+hills keep clear of it: see room(), which dream_pathway_70.py asks. What the game puts there is in dream_gate_mechs.json.
+
+Run from the root of the repo, after dream_pathway_70.py: python -I scripts/sr2/dream_gate_70.py
+"""
+import os
+import random
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import dream_kit as kit
+from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, COPPER, LILAC, ROCK, GLASS, PURPLE, VIOLET, COBALT, FULL, add, box, span, disc, far, lay, parts, spot
+
+NAME = 'dream_gate'
+X0, Z0 = -77, -82                                                # the door's middle cell
+FEET, LOW = 138, 134                                             # before the door, on the terrace
+RING = 141                                                       # the row of the middle of the rings round the door
+FLOOR = (X0 + .5, -79.5)                                         # the middle of the round bronze floor
+PILLAR, STAND = (-91, -60), 142                                  # the light's pillar and one's feet on it, and on the ledge in the hill across
+SOURCE, PROJECTOR, ORB = (-91, STAND, -61), (-67, STAND, -61), (-68, FEET + 1, -73)
+DOOR = 'src/main/java/com/pryuan/mcslime/block/StrandBeamDoorData.java'
+
+
+def room(x, y, z):
+    """where the pathway's hills make way: for the gate and its stairs, and for the ledge the projector stands on"""
+    if y < LOW or not -100 <= x <= -57 or not -90 <= z <= -48:
+        return False
+    if z <= -66:
+        return x < (-61 if z <= -70 else -63)
+    if x >= -70 and z <= -57:
+        return y >= STAND and x <= -64
+    return x < -70 - .8 * max(0, z + 57)
+
+
+def level_of(y):
+    """how the ground looks where room() has cut a hill off"""
+    return LILAC if y + 1 in (LOW, STAND) else ROCK
+
+
+# --- 1 ground, floor and stairs ---
+
+def terrace():
+    G.update({p: v for p, v in kit.rocks(NAME, leave=[i for i, p in enumerate(kit.PARTS) if p['mesh'].startswith('areaFieldsHill05')]).items() if p not in G})
+
+
+def floor():
+    """labyTrim_ring01 and 03: a round floor of bronze in steps, half before the door and half behind it"""
+    corner = COPPER + '_round_corner'
+    for y, r in ((137, 10.2), (136, 10.2), (135, 8.6), (134, 8.6), (133, 7)):
+        kit.rounded(disc(FLOOR, r), y, COPPER, corner)
+
+
+def stairs():
+    """labyStairs_01a round the floor, a half step each block (its rails fan out: ours would be steps of their own, so they are left out)"""
+    for x, z in disc(FLOOR, 17.3):
+        r, w = far(x, z, FLOOR), z - Z0
+        a = np.degrees(np.arctan2(x + .5 - FLOOR[0], z + .5 - FLOOR[1]))
+        if r <= 10.2 or w < 3 or a < -50 or a > 40:
+            continue
+        top = 2 * FEET - 1 - int(r - 10.2)                                                # in half blocks
+        lay([(x, z)], span(LOW - 1, top // 2 - 1), SMOOTH)
+        if top % 2:
+            G[x, top // 2, z] = SMOOTH + '_slab[type=bottom]'
+    for p in box((-71, -65), (LOW - 1, FEET - 1), (-76, -70)):                            # the light's receiver has a floor of its own beside the stairs
+        if p not in G or G[p] in (ROCK, LILAC) or 'slab' in G[p]:
+            G[p] = SMOOTH
+    lay(disc((ORB[0] + .5, ORB[2] + .5), 1.6), (FEET,), SMOOTH)
+
+
+# --- 2 the gate ---
+
+def shape(u, y):
+    """what of the gate is at u beside the middle and in row y"""
+    r1 = np.hypot(u, max(0, y - RING))                                                    # the lower arch and the mural in it
+    r2 = np.hypot(u, max(0, y - 155))                                                     # the great arch
+    rose = np.hypot(u, y - 169)
+    if r1 <= 13.6:
+        return 'mural'
+    if r1 <= 17.2:
+        return 'lower'
+    if rose <= 5.6 or y >= 150 and r2 <= 15.2:
+        return 'window'
+    if y >= 155 and (r2 <= 20.6 or rose <= 9.2 and y > 169) or 147 <= y < 155 and abs(u) <= min(20.6, 17.6 + .9 * (y - 146)):
+        return 'upper'
+    return None
+
+
+def tracery(u, y):
+    rose = np.hypot(u, y - 169)
+    if rose <= 5.6:
+        star = np.hypot(abs(u) - 4.6, abs(y - 169) - 4.6)
+        return rose > 4.6 or 4.05 < star < 4.95
+    return 15.6 <= np.hypot(u, y - 146) <= 17.2 or y < 171 and 10.6 <= np.hypot(u, y - 171) <= 12
+
+
+def gate():
+    for u in span(-21, 21):
+        for y in span(LOW, 179):
+            kind, x = shape(u, y), X0 + u
+            r = np.hypot(u, max(0, y - RING))
+            if kind == 'lower':
+                lay([(x, z) for z in span(-84, -79)], (y,), SMOOTH)
+            elif kind == 'upper':
+                lay([(x, z) for z in span(-84, -78)], (y,), SMOOTH)
+            elif kind == 'window':
+                G[x, y, Z0] = GLASS
+                if tracery(u, y):
+                    G[x, y, Z0 + 1] = G[x, y, Z0 - 1] = COPPER
+                if 15.6 <= np.hypot(u, y - 146) <= 17.2:                                  # the lower bow stands out, the pendants hang from it
+                    G[x, y, Z0 + 2] = COPPER
+            elif kind == 'mural' and y >= FEET:
+                if abs(u) > 2 or y > FEET + 4:
+                    lay([(x, z) for z in span(-83, -81)], (y,), COPPER)
+                if r > 10.4:
+                    G[x, y, -80] = G[x, y, -84] = COPPER
+
+
+def rings():
+    cells = [tuple(map(int, c)) for c in re.findall(r'\{(-?\d+), (\d+)\}', open(DOOR, encoding='utf-8').read())]
+    for i, (a, h) in enumerate(cells):                                                    # the mod's beam door: its frame, on both sides of the wall
+        G[X0 + a, FEET + h, -80] = f'mcslime:strand_beam_door[facing=south,part={i}]'
+        G[X0 - a, FEET + h, -84] = f'mcslime:strand_beam_door[facing=north,part={i}]'
+    for u, y, r, d in ((0, 151, 3.6, 7), (-9, 142, 2.6, 5), (9, 142, 2.6, 5)):            # the sleeping face, and a lamp in a ring to either side
+        for a, b in disc((X0 + u + .5, y + .5), r):
+            G.setdefault((a, b, -80), COPPER)
+        kit.ring(d, (X0 + u, y, -79), 'south')
+        if u:
+            G[X0 + u, y, -79] = L + 'capsule_lamp[facing=south]'
+    for u, y in ((-2, 152), (2, 152), (-1, 150), (0, 150), (1, 150)):                     # closed eyes and a smile, cut into it
+        del G[X0 + u, y, -80]
+    for z, way in ((-80, 'south'), (-84, 'north')):
+        kit.ring(17, (X0, RING, z), way, lambda p: p[1] >= FEET)
+    kit.ring(11, (X0, 169, -80), 'south')
+    for d in (17, 11, 5):
+        kit.ring(d, (X0, FEET, -80), 'up', lambda p: p[2] > -79 or p[2] < -84)
+
+
+def pillars():
+    for u in (-12, 12):
+        kit.column((X0 + u, -77), FEET, 159)
+        for x, z in disc((X0 + u + .5, -76.5), 2.6):                                      # down to the ground
+            for y in range(FEET - 1, LOW - 6, -1):
+                if (x, y, z) in G:
+                    break
+                G[x, y, z] = SMOOTH
+
+
+def fittings():
+    """the lamps and the copper pendants before the window, SR2's labyLampHanging01 and labyHanging01 to 05"""
+    lamp = [f'{L}hanging_lamp[part={p},rotation=0]' for p in (1, 0)]
+    for u, y in ((-11, 163), (-8, 161), (8, 161), (11, 163)):
+        kit.strand(X0 + u, y, -78, 'lamp_chain', lamp)
+    for u, long, kind, turn in ((-10, 1, 'loop', 1), (-8, 1, 'ring', 0), (-5, 2, 'flower', 1), (-3, 1, 'loop', 2), (-1, 2, 'plate', 0), (4, 2, 'keyhole', 3), (7, 1, 'loop', 1), (9, 1, 'ring', 2)):
+        y = next(h for h in range(156, 165) if G.get((X0 + u, h, -80)) == COPPER)
+        kit.strand(X0 + u, y - long, -80, 'copper_chain', [f'{L}copper_pendant_{kind}[rotation={turn}]'])
+
+
+# --- 3 stones, plants ---
+
+def stones():
+    lay([(x, z) for x in span(-104, -87) for z in span(-97, -85)], span(158, 173), COURSING)                # labyBlock_Cube03 behind the arch
+    lay([(x, z) for x in span(-104, -98) for z in span(-84, -80)], span(158, 173), COURSING)
+    for q in box((-93, -91), (135, 146), (-76, -74)) + box((-90, -89), (135, 142), (-74, -73)) + box((-65, -63), (FEET, FEET + 2), (-73, -71)) + box((-64, -63), (FEET + 3, FEET + 3), (-73, -72)):
+        if q not in G or G[q] in (ROCK, LILAC):
+            G[q] = SMOOTH
+    for x, z in disc((-91.5, -84), 4.7):                                                  # the green cap on it, where the topmost tree stands
+        for y in span(174, 174 + int(2.6 * (1 - (far(x, z, (-91.5, -84)) / 5) ** 2))):
+            if (x, y, z) not in G:
+                G[x, y, z] = LILAC
+
+
+def light():
+    """DreamlandEntryEmitter: the round pillar with a hole in it that the light stands on; 5 lower than SR2's, for our beams catch hold over 16 blocks and 20 degrees only"""
+    x0, z0 = PILLAR
+    c = (x0 + .5, z0 + .5)
+    kit.rounded(disc(c, 2.6), LOW, COPPER, COPPER + '_round_corner')
+    kit.rounded(disc(c, 1.5), LOW + 1, SMOOTH, L + 'sky_round_corner')
+    for a in span(-2, 2):
+        for h in span(-2, 2):
+            for t in (-1, 0, 1):
+                if 1.2 < np.hypot(a, h) < 2.6:
+                    G[x0 + a, LOW + 4 + h, z0 + t] = SMOOTH
+    kit.rounded(disc(c, 3.3), STAND - 1, SMOOTH, L + 'sky_round_corner')
+
+
+def plants():
+    kit.tree('ss_umbrella_tree/umbrella_2', spot((-90, LOW, -73), r=2), (-91.5, -72.5), 4.7, 139, 146, (PURPLE, VIOLET))
+    top = spot((-91, 177, -83), r=2)
+    kit.tree('ss_umbrella_tree/umbrella_2', top, (-88.5, -81), 5.2, 179, 187, (PURPLE, VIOLET))
+    for foot, r, high in (((-61, 160, -70), 4, 11), ((-60, 172, -63), 2.8, 7), ((-67, 156, -52), 2.8, 7)):
+        at = spot(foot, r=3, up=14, down=20)
+        shape_, at = kit.trunk(at, high - 5, 2 * r)
+        kit.tree(shape_, at, (at[0] + .5, at[2] + .5), r, at[1] + high - 5, at[1] + high, (PURPLE, VIOLET))
+    for p in parts('fieldsBush0[12]'):
+        if p['mid'][1] < 150:
+            kit.bush((round(p['mid'][0]), LOW, round(p['mid'][2])), p['wide'], COBALT)
+    for p in ((-94, 176, -84), (-88, 176, -87)):
+        kit.bush(p, 3, COBALT)
+    for kind, p in (('boulder', (-86, LOW, -57)), ('boulder_group', (-80, LOW, -60)), ('boulder_tall', (-96, LOW, -66)), ('boulder', (-88, LOW, -68)), ('pebbles', (-84, LOW, -61)), ('pebbles', (-93, LOW, -56))):
+        kit.boulder(kind, p)
+
+
+def vines():
+    """decoFieldsVines in purple: thick over the left shoulder of the arch, some in the window and on the mural, and over the edge of the terrace"""
+    kit.clump((-95, 158, -77), (4.6, 2.2, 1.6), 7)
+    kit.clump((-99, 160, -79), (2.6, 1.5, 1.3), 9)
+    kit.clump((-91, 170, -77), (2.2, 1.6, 1), 6)
+    kit.clump((-70, 166, -80), (1.8, 1.4, .8), 4)
+    for u, long in ((-12, 4), (-11, 7), (-10, 5), (-9, 2), (5, 3), (6, 5), (7, 2), (10, 6), (11, 4)):
+        y = next(h for h in range(FEET, 170) if (X0 + u, h, -79) in G and G[X0 + u, h, -79] == SMOOTH) - 1
+        kit.wisteria(X0 + u, y, -79, long)
+    edge = sorted((x, z) for (x, y, z), v in G.items() if y == LOW - 1 and v == LILAC and (x, y + 1, z) not in G and any((x + a, y, z + b) not in G and (x + a, y - 1, z + b) not in G for a, b in kit.FLAT) and z > -72)
+    for x, z in ((-88, -54), (-82, -53), (-93, -58), (-97, -64)):
+        a, b = min(edge, key=lambda c: np.hypot(c[0] - x, c[1] - z))
+        d = next(d for d in kit.FLAT if (a + d[0], LOW - 1, b + d[1]) not in G)
+        kit.clump((a + d[0], LOW - 1, b + d[1]), (2.6, 1, 1.4), 11)
+
+
+def fields():
+    ground = [(x, y, z) for (x, y, z), v in G.items() if v == LILAC and (x, y + 1, z) not in G and (x, y, z) not in kit.NEAR]
+    for x, y, z in sorted(ground):
+        if random.random() < .12 and (x, y + 1, z) not in KEEP:
+            G[x, y + 1, z] = 'mcslime:dream_tuft'
+            log['tufts'] += 1
+
+
+# --- the light's way, checks, files ---
+
+def beams():
+    """the cells the light goes through: from the pillar straight to the projector, from there to the receiver"""
+    lens = lambda p: np.array(add(p, (0, 1, 0)), float) + .5
+    out = []
+    for a, b in ((SOURCE, PROJECTOR), (PROJECTOR, ORB)):
+        a, b = lens(a), lens(b)
+        for t in np.linspace(0, 1, 400):
+            q = tuple(np.floor(a + t * (b - a)).astype(int).tolist())
+            if q not in out:
+                out.append(q)
+    return out
+
+
+def build():
+    random.seed(8)
+    kit.measured(NAME)
+    kit.beside('dream_pathway', lambda x, y, z: -106 <= x <= -44 and -104 <= z <= -40)
+    KEEP.update(beams(), [add(p, (0, h, 0)) for p in (SOURCE, PROJECTOR, ORB) for h in (0, 1)], box((-71, -65), (STAND, STAND + 1), (-61, -61)))
+    terrace()
+    floor()
+    gate()
+    stairs()
+    pillars()
+    rings()
+    stones()
+    light()
+    fittings()
+    kit.trim((ROCK, LILAC, SMOOTH))
+    kit.tidy_grass()
+    plants()
+    vines()
+    fields()
+
+
+def check():
+    kit.stands()
+    for p in beams():
+        assert p not in G or any(w in G[p] for w in kit.THROUGH), ('in the way of the light', p, G[p])
+    d = np.array(add(ORB, (0, 1, 0)), float) - add(PROJECTOR, (0, 1, 0))
+    off = np.degrees(np.arccos(-d[2] / np.linalg.norm(d)))
+    assert np.linalg.norm(d) <= 16 and off <= 20, ('the beam does not take hold of the receiver', np.linalg.norm(d), off)
+    log['the last beam: blocks'], log['and degrees off'] = round(float(np.linalg.norm(d)), 1), round(float(off), 1)
+    for x in span(X0 - 2, X0 + 2):
+        assert all((x, y, z) not in G for y in span(FEET, FEET + 4) for z in span(-83, -81)), ('the door has no room', x)
+    seen, lost = kit.reach((-90, LOW, -57))
+    for what, (x, y, z) in {'the door': (X0, FEET, -78), 'the receiver': (-70, FEET, -73)}.items():
+        ok = any(abs(q[0] - x) < 2 and abs(q[2] - z) < 2 and abs(q[1] - y) <= .5 for q in seen)
+        log[f"{'one can walk to' if ok else 'NO WAY TO'} {what}"] += 1
+    log['places one can walk to'], log['with no way back'] = len(seen), len(lost)
+
+
+def lists():
+    node = lambda key: sorted({tuple(round((a + b) / 2, 1) for a, b in zip(p['lo'], p['hi'])) for p in kit.PARTS if key in p['path']})
+    return {
+        'sr2_cell': 'zoneLabyrinthDreamland/cellSkyBridgesEntry',
+        'build_note': 'scripts/sr2/dream_gate_70.py。SR2 的大門斜 30 度；這裡轉正朝南，門的中間往西移 5 格，正對草台。草台留在 SR2 的位置。笑臉、銅環和光束門才做得圓。',
+        'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放 dream_pathway，再放這一棟。',
+        'joints': {'南': '從步道的噴泉飛過來，草台腳高 134，大約 (-90, -54)。', '北': f'光束門後面是入口庭院（第 3 棟），圓地板腳高 {FEET}，到 z -89。'},
+        'mechs': [
+            {'kind': 'plort_door（光束門，labyrinthDoor）', 'sr2_node': 'Constructs/labyrinthDoor', 'at': (X0, FEET, Z0), 'block': 'mcslime:plort_door[axis=x]', 'width': 5, 'height': 5, 'bronze': True,
+             'gate_id': 'labyrinth:dream_gate', 'place_note': '門框 strand_beam_door 已經在 nbt 裡，門的前後兩面都有。'},
+            {'kind': 'light_source（光源，DreamlandEntryEmitter）', 'sr2_node': 'Hub_B Constructs/DreamlandEntryEmitter', 'at': SOURCE, 'sr2_centre_mod': [-90.2, 148.3, -59.0], 'block': 'mcslime:light_source[facing=east]',
+             'place_note': 'SR2 朝東北 45 度，我們的只能朝四個方向，所以朝東。柱子比 SR2 矮 5 格：光只會吸附 16 格、20 度內的機關，照原高打不到受光球。'},
+            {'kind': 'light_orb（受光球，labyrinthReceiver）', 'sr2_node': 'Constructs/energyBeam_receiver', 'at': ORB, 'sr2_centre_mod': [-66.8, 138.6, -74.4], 'block': 'mcslime:light_orb[activated=false]', 'opens': '光束門',
+             'solution': {'radiant_projector': list(PROJECTOR), 'note': f'光從柱子往東射到對面山壁的岩架（腳高 {STAND}）。玩家飛上岩架，把投影器放在光線上（x -70..-65、z -61），朝北，光會自己吸到受光球。整條線離線檢查過是空的。'}},
+        ],
+        'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '右後方的大方塊 labyBlock_Cube03': '被大拱和入口庭院擋住，等第 3 棟一起看'},
+        'decor': {'先用代替品的': '壁畫上的浮雕花紋（現在是銅環和凹凸）、睡臉（用銅的半磚刻的）、牆上的紫藤（現在是紫色葉子加垂下的 dream_wisteria）'}}
+
+
+def main():
+    build()
+    check()
+    print('loose pieces', [(n, p, G[p]) for n, p in kit.pieces()[:20] if p not in kit.NEAR])
+    odd = [p for p in kit.bumps() if p not in kit.NEAR]
+    print('single blocks that stick out', len(odd), [(p, G[p].split('_')[-1]) for p in odd[:40]])
+    print(dict(log))
+    kit.out()
+    kit.write(NAME, lists())
+
+
+if __name__ == '__main__':
+    main()
