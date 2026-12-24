@@ -392,7 +392,7 @@ def model(t, tex, cells, light=8, tags=None):
 
 CELLS = [(x, y, z) for z in (0, -1) for y in range(5) for x in range(-2, 3)]
 name = lambda c: f'{c[0] + 2}_{c[1]}_{-c[2]}'
-FRAME, GEM = ('plate', 'plate_b', 'lip', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')
+FRAME, GEM = ('plate', 'plate_b', 'lip', 'arch', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')     # FRAME stands still; all else turns and sinks with the stone
 
 
 def parts(t, prefix, **which):
@@ -447,6 +447,7 @@ def build():
                 files[f'models/block/{t.name}.json'] = m
     for size, door in ((5, BIG), (3, SMALL)):
         use(door)
+        assert {e.tag for e in hole()} <= set(FRAME) and not {e.tag for e in stone()} & set(FRAME), 'the frame must not turn with the stone'
         t = checked(Piece(f'{PLORT}_{size}', hole() + stone(), seed=5 + size).bake(), counts, lambda els: els + behind(els))
         files[f'textures/block/{t.name}.png'] = t.rgba
         files |= parts(t, t.name, frame=FRAME, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM)

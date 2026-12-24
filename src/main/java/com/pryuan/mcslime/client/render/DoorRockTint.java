@@ -35,10 +35,10 @@ public final class DoorRockTint {
     }
 
     /** The mean colour of the plain stone in the picture of a round door's frame, without the warm lines on its edges (docs/art_spec_v7/labyrinth/build_gem_doors.py prints it). */
-    private static final float[] FRAME = {0.604F, 0.597F, 0.621F};
+    private static final float[] FRAME = {0.629F, 0.622F, 0.645F};
 
     /** The mean colour of the picture of a round door's turning stone, and how bright that is drawn where nothing round it has a colour. */
-    private static final float[] STONE = {0.562F, 0.545F, 0.610F};
+    private static final float[] STONE = {0.509F, 0.486F, 0.581F};
     private static final float OWN = 0.92F;
     /** How bright the rock's colour is drawn on the frame and on the turning stone (the wall next to them: 0.8). Reckoned in before the limit of 1, so that light rock keeps its hue. */
     private static final float FRAME_AS_ROCK = 0.84F, STONE_AS_ROCK = 0.713F;
