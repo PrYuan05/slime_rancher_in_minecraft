@@ -3,6 +3,7 @@ package com.pryuan.mcslime.datagen;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.pryuan.mcslime.block.PortalRingShape;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -27,6 +28,24 @@ class PortalRingSitesTest {
                     String over = g.idAt(cx + dx, y + k, cz + dz);
                     assertTrue(over == null || over.endsWith("air"), where + "under " + over);
                 }
+            }
+        }
+    }
+
+    /** The Starlight switch in the Cotton Gordo's hollow stands free: a dais five blocks across fits under it, with room to walk round the front. */
+    @Test
+    void theCottonSwitchHasRoomForADais() {
+        StoryStructureBuilder.TemplateGrid g = StoryStructureBuilder.gridForTest("rf_cotton_cave", 0);
+        var switches = g.cellsOf("mcslime:portal_switch");
+        assertEquals(1, switches.size());
+        int[] at = switches.get(0);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (dx * dx + dz * dz > 6) continue;
+            String floor = g.idAt(at[0] + dx, at[1] - 1, at[2] + dz), where = dx + "," + dz + ": ";
+            assertTrue(floor != null && !floor.endsWith("air"), where + "floor " + floor);
+            for (int k = dx == 0 && dz == 0 ? 2 : 0; k <= (dz >= 0 ? 2 : 1); k++) {   // the roof comes down to two blocks behind it
+                String over = g.idAt(at[0] + dx, at[1] + k, at[2] + dz);
+                assertTrue(over != null && over.endsWith("air"), where + "+" + k + " " + over);
             }
         }
     }

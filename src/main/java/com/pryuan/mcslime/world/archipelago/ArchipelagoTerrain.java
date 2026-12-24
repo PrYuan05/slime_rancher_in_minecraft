@@ -181,6 +181,11 @@ public final class ArchipelagoTerrain {
         }
     }
 
+    /** A zone's kit over one window of the bound world, trees and plants included: what its chunks are made from (tests look at it). */
+    static com.pryuan.mcslime.world.terrain.Sculpt window(Zone zone, int x0, int z0, int x1, int z1) {
+        return bound.fields[zone.ordinal()].sculpt(x0, z0, x1, z1, feather(zone));
+    }
+
     /** The zone kit that paints a column, or null (sea, core edge, unbound). */
     public static Zone kitZone(int x, int z) {
         if (bound == null) return null;

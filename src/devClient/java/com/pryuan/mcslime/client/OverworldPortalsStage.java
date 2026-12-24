@@ -56,8 +56,16 @@ final class OverworldPortalsStage {
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
     private static final List<Shot> SHOTS = new ArrayList<>();
-    private static volatile boolean planned;
+    /** The places still to be looked at; MCSLIME_CAPTURE_ONLY (a pattern) keeps those whose name, statue_... for the rooms, has it. */
+    private static final java.util.Queue<Runnable> TODO = new java.util.ArrayDeque<>();
+    private static final String ONLY = System.getenv("MCSLIME_CAPTURE_ONLY");
+    private static volatile boolean planned = true;
+    private static boolean done;
     private static int at = -1, since;
+
+    private static boolean wanted(String name) {
+        return ONLY == null || java.util.regex.Pattern.compile(ONLY).matcher(name).find();
+    }
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) {
@@ -65,33 +73,32 @@ final class OverworldPortalsStage {
             server.execute(() -> run(server, "gamemode spectator @a", "weather clear", "time set 6000", "gamerule advance_time false", "gamerule advance_weather false",
                     "gamerule spawn_mobs false", "gamerule random_tick_speed 0"));
         }
-        if (t == 30) server.execute(() -> {
-            for (Site s : SITES) {
-                try {
-                    look(server.overworld(), s);
-                } catch (Throwable e) {
-                    McSlimeMod.LOGGER.error("[OP] site=" + s.name + " failed", e);
-                }
-            }
-            for (Room r : ROOMS) {
-                try {
-                    statues(server.overworld(), r);
-                } catch (Throwable e) {
-                    McSlimeMod.LOGGER.error("[OS] room=" + r.name + " failed", e);
-                }
-            }
-            planned = true;
-        });
-        if (t < 120 || !planned) return;
+        if (t == 30) {
+            for (Site s : SITES) if (wanted(s.name)) TODO.add(() -> look(server.overworld(), s));
+            for (Room r : ROOMS) if (wanted("statue_" + r.name)) TODO.add(() -> statues(server.overworld(), r));
+        }
+        if (t < 120 || !planned || done) return;
         if (at < 0 || since >= 105) {
-            at++;
-            since = 0;
-            if (at >= SHOTS.size()) {
-                mc.stop();
-                at = SHOTS.size() - 1;
-                since = Integer.MIN_VALUE;
+            if (at + 1 >= SHOTS.size()) {   // the next place: made only now, so that the photos keep coming while the world grows
+                Runnable next = TODO.poll();
+                if (next == null) {
+                    done = true;
+                    mc.stop();
+                    return;
+                }
+                planned = false;
+                server.execute(() -> {
+                    try {
+                        next.run();
+                    } catch (Throwable e) {
+                        McSlimeMod.LOGGER.error("[OP] a place failed", e);
+                    }
+                    planned = true;
+                });
                 return;
             }
+            at++;
+            since = 0;
             Shot s = SHOTS.get(at);
             double dx = s.at.x - s.eye.x, dy = s.at.y - s.eye.y, dz = s.at.z - s.eye.z;
             String go = String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", s.eye.x, s.eye.y - 1.62, s.eye.z,
@@ -102,15 +109,25 @@ final class OverworldPortalsStage {
             });
             return;
         }
-        if (since < 0) return;
         if (++since == 100) Screenshot.grab(mc.gameDirectory, "op_" + String.format("%02d", at) + "_" + SHOTS.get(at).name + ".png", mc.gameRenderer.mainRenderTarget(), 1, msg -> { });
+    }
+
+    /** A chunk's block entities, those too that it still keeps as saved data (a chunk half made near the spawn, saved and read back). */
+    private static List<net.minecraft.world.level.block.entity.BlockEntity> blockEntities(ServerLevel level, int cx, int cz) {
+        var chunk = level.getChunk(cx, cz);
+        List<net.minecraft.world.level.block.entity.BlockEntity> all = new ArrayList<>();
+        for (BlockPos p : List.copyOf(chunk.getBlockEntitiesPos())) {
+            var be = chunk.getBlockEntity(p);
+            if (be != null) all.add(be);
+        }
+        return all;
     }
 
     private static void look(ServerLevel level, Site s) {
         long sx = 0, sz = 0;
         int n = 0, py = 0;
         for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++)
-            for (var be : level.getChunk(s.chunkX + i, s.chunkZ + j).getBlockEntities().values())
+            for (var be : blockEntities(level, s.chunkX + i, s.chunkZ + j))
                 if (be instanceof StoryPortalBlockEntity p && p.getLinkId().equals(s.id)) {
                     sx += be.getBlockPos().getX();
                     sz += be.getBlockPos().getZ();
@@ -128,14 +145,14 @@ final class OverworldPortalsStage {
             return;
         }
         boolean small = level.getBlockState(new BlockPos(cx + 4, ry, cz)).getValue(PortalRingBlock.SMALL);
-        int whole = 0, missing = 0, hollow = 0;
+        int whole = 0, cells = 0, hollow = 0;
         Map<String, Integer> over = new TreeMap<>(), beside = new TreeMap<>();
         for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 11; dz++) {
             double d = Math.hypot(dx, dz);
-            boolean ring = PortalRingShape.used(small, dx, dz);
-            if (ring) {
-                BlockState b = level.getBlockState(new BlockPos(cx + dx, ry, cz + dz));
-                if (b.getBlock() instanceof PortalRingBlock) whole++; else missing++;
+            if (PortalRingShape.used(small, dx, dz)) cells++;
+            // the building may be turned, and the ring's gaps with it: count its blocks, not the unturned ring's cells
+            if (level.getBlockState(new BlockPos(cx + dx, ry, cz + dz)).getBlock() instanceof PortalRingBlock) {
+                whole++;
                 BlockState u = level.getBlockState(new BlockPos(cx + dx, ry - 1, cz + dz));
                 if (u.isAir() || !u.getFluidState().isEmpty()) hollow++;
             }
@@ -145,7 +162,7 @@ final class OverworldPortalsStage {
                 (d <= (small ? 6.6 : 8.8) ? over : beside).merge(BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath(), 1, Integer::sum);
             }
         }
-        McSlimeMod.LOGGER.info("[OP] site={} small={} at {} {} {} whole={} missing={} nothingUnder={} inTheRing={} beside={}", s.name, small, cx, ry, cz, whole, missing, hollow, over, beside);
+        McSlimeMod.LOGGER.info("[OP] site={} small={} at {} {} {} blocks={} of {} nothingUnder={} inTheRing={} beside={}", s.name, small, cx, ry, cz, whole, cells, hollow, over, beside);
         Vec3 mid = new Vec3(cx + 0.5, ry + 0.5, cz + 0.5);
         Vec3 far = clearest(level, mid, 19, 11), near = clearest(level, mid, 13, 2.4), high = mid.add(0.01, 24, 3);
         SHOTS.add(new Shot(s.name + "_asleep", far, mid, null));
@@ -159,7 +176,7 @@ final class OverworldPortalsStage {
         List<PlortStatueBlockEntity> statues = new ArrayList<>();
         List<PlortDoorBlockEntity> doors = new ArrayList<>();
         for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++)
-            for (var be : level.getChunk(room.chunkX + i, room.chunkZ + j).getBlockEntities().values()) {
+            for (var be : blockEntities(level, room.chunkX + i, room.chunkZ + j)) {
                 if (be instanceof PlortStatueBlockEntity s) statues.add(s);
                 if (be instanceof PlortDoorBlockEntity d) doors.add(d);
             }
