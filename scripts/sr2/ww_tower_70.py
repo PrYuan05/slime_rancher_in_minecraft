@@ -40,7 +40,7 @@ st.LO, st.HI, ww.HI = LO, HI, HI
 BOT, SEA, TOP = 42, 47, 138
 ZM = 283.5                                                     # the middle line, tower and exit
 UP = (0, 1, 0)
-TIERS = ((42, 62, 'stone'), (62, 84, 'pale'), (84, 138, 'lilac'))       # the hall's stone, from the dark up
+TIERS = ((42, 62, 'stone'), (62, 138, 'pale'))       # the hall's stone, from the dark up
 CORNERS = [(-8, 261, 1, -1, 42), (-8, 306, 1, 1, 42), (-62, 261, -1, -1, 63), (-62, 306, -1, 1, 84)]      # x, z, the way it lies, from
 # what stands in the hall, sides along the axes
 LEDGES = [(-65, -40, 42, 51, 257, 292), (-75, -40, 42, 63, 248, 257), (-75, -65, 42, 63, 248, 306), (-75, -19, 42, 84, 308, 319), (-75, -62, 42, 84, 306, 319)]
@@ -61,6 +61,7 @@ BASINS = [('西側大水盤', -51, ZM, 5, 105, True, WEST_), ('東側吊盤（�
           ('塔東小盤', -37, ZM, 3, 91, True, EAST), ('塔東花盤', -37, ZM, 5, 81, 'sand', EAST), ('西南吊盤', -54, 308, 4.5, 99, True, None), ('南牆水盤', -36.5, 308, 4.5, 77, True, NORTH_)] \
     + [(f'西側平台花台 {n}', -70.5, z, 3.5, 85, 'sand', None) for n, z in (('北', ZM - 10), ('南', ZM + 10))] \
     + [(f'{n}小吊盤 {y}', -17.5, z, 2.5, y, True, None) for n, z in (('北', 260.5), ('南', 304.5)) for y in (83, 94, 110)]
+BLUSH = 'mcslime:labyrinth_blush_brick'
 RIMS = {'floor': 'labyrinth_wine_brick', 'indigo': 'labyrinth_indigo_brick'}
 rim_of = lambda name: 'indigo' if '小吊盤' in name or '花台' in name else 'floor'       # SR2's bronze rims, dark ones on the small basins
 # SR2's green wall planters on the tower: a point of the wall in their middle, how it looks, half their length, how deep, y
@@ -74,15 +75,15 @@ MEDALS = [('x', 5, -1, 116, ZM, 8, False), ('x', 5, -1, 116, ZM, 11.5, False), (
 
 
 def basin_drums(r, top, deep):
-    """a bowl out of round slices, the widest on top: radius, from, to"""
-    if r < 3:
-        return [(r, top - 2, top), (r - .5, top - 3, top - 2), (r - 1.25, top - 4, top - 3)]
-    if deep < 4:
+    """a basin's upright rounds: radius, from, to. Under the first hangs a Bowl, but for the flat ones"""
+    if deep < 4 and r >= 3:
         return [(r, top - 2, top), (r - 1, top - 3, top - 2)]
-    rows = [(r, top - 2, top), (r - .4, top - 3, top - 2), (r - 1, top - 4, top - 3), (r - 1.9, top - 5, top - 4)]
-    if deep > 6:
-        rows += [(r - 2.8, top - 6, top - 5), (1.8, top - 8, top - 6)]
-    return rows
+    return [(r, top - 2, top)] + [(1.8, top - 8, top - 6)] * (deep > 6)
+
+
+def bowl_of(r, deep):
+    """how far the Bowl under a basin goes down, 0: it has none"""
+    return 1.9 if r < 3 else 0 if deep < 4 else 4.3 if deep > 6 else 2.9
 
 
 def shapes():
@@ -107,7 +108,10 @@ def shapes():
     out.append(Round('south ledge', (-19, 62, 319), UP, 'y', 11, 62, 84, step_of(11), 'pale', when=lambda x, y, z: (x > -19) & (z < 319), **solid))
     for name, x, z, r, top, wet, part in BASINS:
         hole = r - 1 if r > 3 else r - .75
-        for q, y0, y1 in basin_drums(r, top, 8 if name in ('西側大水盤', '東側吊盤（上）') else 3 if name in ('塔東小盤', '塔東花盤') or '花台' in name else 5):
+        deep = 8 if name in ('西側大水盤', '東側吊盤（上）') else 3 if name in ('塔東小盤', '塔東花盤') or '花台' in name else 5
+        if bowl_of(r, deep):
+            out.append(lin.Bowl('bowl', (x, top - 2, z), r - .3, bowl_of(r, deep), when=(lambda X, y, Z, part=part: part(X, Z)) if part else None))
+        for q, y0, y1 in basin_drums(r, top, deep):
             hollow = wet and y1 == top
             keep = lambda X, y, Z, part=part, x=x, z=z, hollow=hollow, top=top, deep=hole: (True if part is None else part(X, Z)) & ~(hollow & (y > top - 1) & (np.hypot(X - x, Z - z) < deep))
             if hollow:                                        # in two courses: the lower one is whole
@@ -161,7 +165,7 @@ ALL = shapes()
 OUTS, INS = [o for o in ALL if o.solid == 'out'], [o for o in ALL if o.solid == 'in']
 by = lambda name: [o for o in ALL if o.name == name]
 QUARTERS = low.QUARTERS
-REACH = {id(o): o.reach() for o in ALL if isinstance(o, Round)}
+REACH = {id(o): o.reach() for o in ALL if isinstance(o, (Round, lin.Bowl))}
 
 
 def open_(p):
@@ -374,6 +378,8 @@ def lay(last):
     for o in ALL:
         if isinstance(o, Round):
             L_.pieces(o)
+        elif isinstance(o, lin.Bowl):
+            L_.bowl(o)
     for o, c, inner, y in faces:
         L_.jamb(c, inner, y, o.stone, o.tone)
     d13, dp, d15, rim, d16 = (by(n)[0] for n in ('door 13', 'pavilion', 'door 15', 'rim', 'door 16'))
@@ -497,7 +503,7 @@ def big_stone(x, y, z):
 
 
 def recolour():
-    """the hall's stone from the dark up, the tower's lilac between bands of pale stone"""
+    """the hall's stone from the dark up, the tower's between bands of pale stone: SR2's is pinker than the walls"""
     x0, x1, _, _, z0, z1 = CORE
     for p, s in list(G.items()):
         if s != KIND[WALL]:
@@ -505,15 +511,14 @@ def recolour():
         x, y, z = p
         if x0 <= x < x1 and z0 <= z < z1:
             if y >= 56 and not any(a - 1 <= y < a + 1 or b <= y < b + 1 for a, b in FLOORS) and not big_stone(x, y, z):
-                G[p] = KIND[LILAC]
+                G[p] = BLUSH
         elif y < 62:
             G[p] = KIND[STONE]
         elif y >= 84 and y < 137 and (x < -75 or x >= 5 or z < 248 or z >= 319) and not (z >= 319 and x > -27 and x < -5 and y < 98):
-            G[p] = KIND[LILAC]
-            for run, at_, way, h, q, r, half in MEDALS[::-1]:   # pale inside each, a band of bricks round the way out
+            for run, at_, way, h, q, r, half in MEDALS[::-1]: # lilac inside each, a band of bricks round the way out
                 if run == 'x' and (x - at_) * way < 1 and abs(x - at_) < 3 or run == 'z' and (z - at_) * way < 1 and abs(z - at_) < 3:
                     if np.hypot(y + .5 - h, (z if run == 'x' else x) + .5 - q) < r + .5 and (y >= h or not half):
-                        G[p] = KIND[FLOOR if r == 11.5 else WALL]
+                        G[p] = KIND[FLOOR if r == 11.5 else LILAC]
 
 
 # --- water, furniture, plants ---
@@ -778,7 +783,7 @@ def write_mechs(path, lo, size):
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['屋頂：SR2 往上看不到頂（牆到 y 186），這裡在 y 138 封平', '深淵底是海（和下層隧道 B 一樣），SR2 看不到底', '塔底東北角的碎石階：SR2 沒有，讓掉進水裡的人爬得回來', '碗形水盤：一圈圈圓盤疊起來', '粗鏈：細管', '長壁燈：壁龕燈', '發光珊瑚：珊瑚扇加隱形光源'],
-           'not_built': ['會動的水閘下片、塔心三段、出口平台', '北牆和西北角的管線', '南面兩個圓格柵和落水', '14 號門上的 Batty 像', '南側小室的斷牆']}
+           'not_built': ['會動的水閘下片、塔心三段、出口平台', '14 號門上的 Batty 像', '南側小室的斷牆']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

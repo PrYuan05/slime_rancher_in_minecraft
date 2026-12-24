@@ -310,6 +310,22 @@ class Dome:
         return ((d ** 2).sum(-1) < (self.r + grow) ** 2) & (d[..., 1] > -1e-6 - grow) & self.keep(p[..., 0], p[..., 2])
 
 
+class Bowl:
+    """the under side of a round basin, solid. at: the middle of its upper edge; r: radius there; deep: down to its lowest point; when: as for Round"""
+
+    def __init__(self, name, at, r, deep, stone='pale', tone=0, when=None):
+        self.name, self.at, self.r, self.deep, self.stone, self.tone, self.when, self.solid = name, np.array(at, float), r, deep, stone, tone, when, 'in'
+
+    def reach(self):
+        return self.at - (self.r + .5, self.deep + .5, self.r + .5), self.at + (self.r + .5, 0, self.r + .5)
+
+    def within(self, p, grow=0.0):
+        d = p - self.at
+        a = (np.hypot(d[..., 0], d[..., 2]) / (self.r + grow)) ** 2 + (d[..., 1] / (self.deep + grow)) ** 2 < 1
+        a &= d[..., 1] < 1e-6 + max(grow, 0)
+        return a if self.when is None else a & self.when(p[..., 0], p[..., 1], p[..., 2])
+
+
 def sort_cells(shapes, plain, lo, hi):
     """(cut, open) as classify gives, for Rounds and Boxes together. shapes: solid 'in' ones are taken out of the rest; plain(p): open space with sides along the axes"""
     outs, ins = [o for o in shapes if o.solid == 'out'], [o for o in shapes if o.solid == 'in']
@@ -506,6 +522,32 @@ class Lining:
                 high = math.ceil(2 * o.r * 16 * math.tan(math.radians(o.step / 2)))
                 px, v = brick(o.stone, wide, i * 7 + j * 3)
                 self.box(o.at * 16 + out * (o.r * 16 + SKIN / 2), np.stack([np.cross(up, out), up, out], 1), (wide, high, SKIN), {'north': {'uv': uv8([px[0], px[3] - high, px[2], px[3]]), 'texture': f'#{o.stone}{v}@{light(-out, o.tone)}'}}, o.at * 16 + out * (o.r * 16 - .6), 0)
+
+    def bowl(self, o):
+        """a Bowl's pieces, row under row"""
+        t = np.linspace(0, math.pi / 2, 721)
+        run = np.concatenate([[0], np.cumsum(np.hypot(np.diff(o.r * np.cos(t)), np.diff(o.deep * np.sin(t))))])
+        rows = math.ceil(run[-1])
+        for j in range(rows):
+            a, m, b = (np.interp(run[-1] * v / rows, run, t) for v in (j, j + .5, j + 1))
+            n = max(5, math.ceil(2 * math.pi * math.cos(a) * o.r * 16 / 15.6))
+            wide = min(16, math.ceil(2 * o.r * 16 * math.cos(a) * math.tan(math.pi / n)))
+            high = min(16, math.ceil(16 * math.hypot(o.r * (math.cos(a) - math.cos(b)), o.deep * (math.sin(b) - math.sin(a)))))
+            for i in range(n):
+                for turn in (0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6):        # degrees: a piece that fits no cell fits one when it is turned a little
+                    phi = 2 * math.pi * (i + j % 2 / 2) / n + math.radians(turn)
+                    side = np.array((math.cos(phi), 0, math.sin(phi)))
+                    q = o.at + side * o.r * math.cos(m) - (0, o.deep * math.sin(m), 0)
+                    if o.when is not None and not o.when(*q):
+                        break
+                    out = norm(side * math.cos(m) / o.r - np.array((0, math.sin(m) / o.deep, 0)))
+                    up = norm(np.cross(out, np.cross((0, 1., 0), out)))
+                    px, v = brick(o.stone, wide, i * 7 + j * 3)
+                    lost = len(self.lost)
+                    if self.box(q * 16 - out * SKIN / 2, np.stack([np.cross(up, out), up, out], 1), (wide, high, SKIN), {'south': {'uv': uv8([px[0], px[3] - high, px[2], px[3]]), 'texture': f'#{o.stone}{v}@{light(out, o.tone)}'}}, q * 16 - out * .6, 0):
+                        break
+                    if turn != -1.6:
+                        del self.lost[lost:]
 
     def cross(self, c, texture, move=(0, 0, 0)):
         """a plant of two crossed pictures in this cell, moved by so many px"""
