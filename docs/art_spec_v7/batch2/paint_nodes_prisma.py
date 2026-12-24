@@ -276,24 +276,6 @@ def stabilizing_gate():
     return {'stabilizing_gate': im}
 
 
-def unstable_wall():
-    skel = pt.transform(van('amethyst_block'), True, 0, 0)
-    vals = sorted({round(pt.lum(skel.getpixel((x, y)))) for y in range(16) for x in range(16)})
-    im = new()
-    for y in range(16):
-        for x in range(16):
-            band = ((x + y) % 16) / 16                   # 對角彩虹帶，週期 16 → 平鋪無縫
-            h = (300 + 140 * math.sin(band * 2 * math.pi) * 0.5) % 360
-            r = vals.index(round(pt.lum(skel.getpixel((x, y))))) / max(1, len(vals) - 1)
-            v = 0.55 + 0.4 * r
-            s = 0.55 - 0.25 * r
-            c = colorsys.hsv_to_rgb(h / 360, s, v)
-            put(im, x, y, tuple(round(k * 255) for k in c), 170 + round(60 * r))
-    for x, y in [(3, 2), (4, 3), (4, 4), (5, 5), (11, 8), (12, 9), (12, 10), (13, 11), (7, 12), (8, 13)]:
-        put(im, x, y, (255, 228, 250), 235)             # 裂紋亮線
-    return {'unstable_wall': im}
-
-
 def tarr_growth():
     skel = van('sculk')
     pal = ramp('#33204a', 6, 0.08, 0.44, cold_target=280)
@@ -375,7 +357,7 @@ def shadow_sundial_door():
 def build():
     out = nodes()
     for f in (light_source, radiant_projector, light_orb, harmonizers, energy_conduit, stabilizing_gate,
-              unstable_wall, tarr_growth, prisma_core_console, prisma_core_trophy, shadow_sundial_door):
+              tarr_growth, prisma_core_console, prisma_core_trophy, shadow_sundial_door):
         out.update(f())
     return out
 

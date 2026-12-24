@@ -398,7 +398,8 @@ public class CoplanarFacesTest {
     private static java.util.zip.ZipFile JAR;
     private static boolean jarLooked;
 
-    private static synchronized java.util.zip.ZipFile jar() {
+    /** Minecraft's jar with the game's own files, which tests run by Gradle do not see on their class path; null if there is none. */
+    static synchronized java.util.zip.ZipFile jar() {
         if (jarLooked) return JAR;
         jarLooked = true;
         for (Path cur = ROOT; cur != null && JAR == null; cur = cur.getParent()) {

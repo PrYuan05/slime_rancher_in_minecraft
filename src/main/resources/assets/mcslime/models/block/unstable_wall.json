@@ -1,117 +1,49 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:translucent",
   "textures": {
-    "rainbow": "mcslime:block/prisma_rainbow",
-    "0": "mcslime:block/unstable_wall",
+    "film": "mcslime:block/unstable_wall",
     "particle": "mcslime:block/unstable_wall"
   },
   "elements": [
     {
-      "faces": {
-        "down": {
-          "uv": [
-            0.25,
-            0.25,
-            3.75,
-            3.75
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            4.0,
-            0.25,
-            7.5,
-            3.75
-          ],
-          "texture": "#0"
-        },
-        "north": {
-          "uv": [
-            7.75,
-            0.25,
-            11.25,
-            3.75
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            11.5,
-            0.25,
-            15.0,
-            3.75
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            0.25,
-            4.0,
-            3.75,
-            7.5
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            4.0,
-            4.0,
-            7.5,
-            7.5
-          ],
-          "texture": "#0"
-        }
-      },
       "from": [
-        1.0,
-        1.0,
-        1.0
+        0,
+        0,
+        0
       ],
       "to": [
-        15.0,
-        15.0,
-        15.0
-      ]
-    },
-    {
+        16,
+        16,
+        16
+      ],
+      "light_emission": 15,
+      "shade_direction_override": "up",
       "faces": {
-        "down": {
-          "texture": "#rainbow",
-          "cullface": "down"
-        },
-        "east": {
-          "texture": "#rainbow",
-          "cullface": "east"
-        },
         "north": {
-          "texture": "#rainbow",
+          "texture": "#film",
           "cullface": "north"
         },
+        "east": {
+          "texture": "#film",
+          "cullface": "east"
+        },
         "south": {
-          "texture": "#rainbow",
+          "texture": "#film",
           "cullface": "south"
         },
+        "west": {
+          "texture": "#film",
+          "cullface": "west"
+        },
         "up": {
-          "texture": "#rainbow",
+          "texture": "#film",
           "cullface": "up"
         },
-        "west": {
-          "texture": "#rainbow",
-          "cullface": "west"
+        "down": {
+          "texture": "#film",
+          "cullface": "down"
         }
-      },
-      "from": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "to": [
-        16.0,
-        16.0,
-        16.0
-      ]
+      }
     }
   ]
 }
