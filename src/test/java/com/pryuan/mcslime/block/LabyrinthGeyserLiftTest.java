@@ -16,8 +16,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** How high a labyrinth geyser throws one: as ever, unless its own Lift says otherwise. */
 class LabyrinthGeyserLiftTest {
-    private static final Path TOWER_D = Path.of("src/main/resources/data/mcslime/structure/sr2_bld/tower_d_mechs.json");
-    private static final Path SWITCH_ROOM = Path.of("src/main/resources/data/mcslime/structure/sr2_bld/switchroom_mechs.json");
+    private static final Path TOWER_D = list("tower_d");
+    private static final Path SWITCH_ROOM = list("switchroom");
+
+    /** The tests do not run in the project's own folder, so it is looked for upwards. */
+    private static Path list(String building) {
+        String file = "src/main/resources/data/mcslime/structure/sr2_bld/" + building + "_mechs.json";
+        for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
+            if (Files.exists(cur.resolve(file))) return cur.resolve(file);
+        return Path.of(file);
+    }
 
     @BeforeAll
     static void boot() {
