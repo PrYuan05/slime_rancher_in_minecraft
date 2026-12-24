@@ -1168,6 +1168,11 @@ public final class McSlimeGameTests {
         event.registerTest(McSlimeMod.id("gem_door_left_halfway"), new FunctionGameTestInstance(FN_GEM_DOOR_LEFT_HALFWAY.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "gem_door_old_save", FN_GEM_DOOR_OLD_SAVE.key());
+        event.registerTest(McSlimeMod.id("tower_gem_door_opens"), new FunctionGameTestInstance(FN_TOWER_GEM_DOOR_OPENS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("tower_gem_door_left_halfway"), new FunctionGameTestInstance(FN_TOWER_GEM_DOOR_LEFT_HALFWAY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+
         register(event, env, emptyStructure, "gem_door_colour", FN_GEM_DOOR_COLOUR.key());
         register(event, env, emptyStructure, "gem_door_wall", FN_GEM_DOOR_WALL.key());
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
@@ -4425,6 +4430,11 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("gem_door_left_halfway", () -> GemDoorGameTests::leftHalfway);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_OLD_SAVE =
             TEST_FUNCTIONS.register("gem_door_old_save", () -> GemDoorGameTests::openInOldSave);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GEM_DOOR_OPENS =
+            TEST_FUNCTIONS.register("tower_gem_door_opens", () -> TowerGemDoorGameTests::opensForThreeStatues);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GEM_DOOR_LEFT_HALFWAY =
+            TEST_FUNCTIONS.register("tower_gem_door_left_halfway", () -> TowerGemDoorGameTests::leftHalfway);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_COLOUR =
             TEST_FUNCTIONS.register("gem_door_colour", () -> GemDoorGameTests::colourOfTheStones);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_WALL =
