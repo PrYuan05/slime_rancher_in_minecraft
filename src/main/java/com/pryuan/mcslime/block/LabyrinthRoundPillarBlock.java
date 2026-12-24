@@ -63,14 +63,27 @@ public abstract class LabyrinthRoundPillarBlock extends Block {
         public IntegerProperty layer() { return LAYER; }
     }
 
+    /** 70% 建築用的下粗上細柱子，9 層。 */
+    public static class TaperedSmall extends LabyrinthRoundPillarBlock {
+        public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, 8);
+        private static final int[] RADII = {24, 19, 17, 15, 13, 11, 10, 14, 24};
+
+        public TaperedSmall(Properties properties) { super(properties, RADII); }
+
+        @Override
+        public IntegerProperty layer() { return LAYER; }
+    }
+
     /** 直的柱子，中段有一個直立的石環，21 層。{@link #TURN}：石環的軸從南北向順時針轉幾個 30 度。 */
     public static class Ringed extends LabyrinthRoundPillarBlock {
         public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, 20);
         public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 5);
         private static final int[] RADII = {36, 22, 18, 18, 18, 18, 18, 18, 18, 18, 21, 26, 26, 26, 26, 21, 21, 24, 26, 34, 37};
 
-        public Ringed(Properties properties) {
-            super(properties, RADII);
+        public Ringed(Properties properties) { this(properties, RADII); }
+
+        protected Ringed(Properties properties, int[] radii) {
+            super(properties, radii);
             registerDefaultState(defaultBlockState().setValue(TURN, 0));
         }
 
@@ -101,6 +114,17 @@ public abstract class LabyrinthRoundPillarBlock extends Block {
             BlockState s = super.mirror(state, mirror);
             return mirror == Mirror.NONE ? s : s.setValue(TURN, (6 - state.getValue(TURN)) % 6);
         }
+    }
+
+    /** 70% 建築用的石環柱子，15 層。 */
+    public static class RingedSmall extends Ringed {
+        public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, 14);
+        private static final int[] RADII = {25, 15, 13, 13, 13, 13, 13, 15, 18, 18, 18, 15, 17, 23, 26};
+
+        public RingedSmall(Properties properties) { super(properties, RADII); }
+
+        @Override
+        public IntegerProperty layer() { return LAYER; }
     }
 
     private final VoxelShape[][] shapes;

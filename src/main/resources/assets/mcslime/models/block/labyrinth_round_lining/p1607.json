@@ -1,0 +1,52 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "pane": "minecraft:block/light_blue_stained_glass"
+ },
+ "elements": [
+  {
+   "from": [
+    1.106,
+    7.0,
+    0
+   ],
+   "to": [
+    14.895,
+    9.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     19.371,
+     -9.568,
+     8
+    ],
+    "axis": "z",
+    "angle": 16.875
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      6,
+      6,
+      7,
+      7
+     ],
+     "texture": "#pane"
+    },
+    "up": {
+     "uv": [
+      6,
+      6,
+      7,
+      7
+     ],
+     "texture": "#pane"
+    }
+   }
+  }
+ ]
+}

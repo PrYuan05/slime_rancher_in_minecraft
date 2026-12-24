@@ -1,42 +1,8 @@
 {
-  "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "door": "mcslime:block/shadow_sundial_door_vault",
-    "particle": "mcslime:block/shadow_sundial_door_vault"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        7
-      ],
-      "to": [
-        16,
-        16,
-        9
-      ],
-      "faces": {
-        "south": {
-          "uv": [
-            2,
-            0,
-            4,
-            2
-          ],
-          "texture": "#door"
-        },
-        "north": {
-          "uv": [
-            6,
-            0,
-            8,
-            2
-          ],
-          "texture": "#door"
-        }
-      }
-    }
-  ]
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/shadow_sundial_door_vault", "particle": "mcslime:block/shadow_sundial_door_vault"},
+ "elements": [
+  {"from": [4.99111, 3.56415, 3.2], "to": [18.51715, 7.56415, 12.8], "rotation": {"origin": [11.75413, 5.56415, 8], "axis": "z", "angle": 22.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.7023, 7.625, 10.5477, 8.125], "texture": "#0"}, "up": {"uv": [6.9523, 4.9, 7.7977, 6.1], "texture": "#0"}, "down": {"uv": [3.0773, 4.275, 3.9227, 5.475], "texture": "#0"}, "north": {"uv": [12.8273, 7.625, 13.6727, 8.125], "texture": "#0"}}}
+ ]
 }
