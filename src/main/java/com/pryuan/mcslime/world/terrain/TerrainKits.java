@@ -3224,6 +3224,7 @@ public final class TerrainKits {
                 double g = s.blendedGround(ix, iz);
                 if (g > sea + 3.2 || g < sea - 2) return;
                 double y = Math.max(Math.floor(g), sea + 1);
+                if (s.surface(ix, iz).y() > y + 2) return;   // inside a rock terrace: the trunk would be buried and only its crown stick out
                 int shape = r.nextInt(3), facing = r.nextInt(4), cx = ix, cz = iz, cy = (int) y;
                 double lift = MANGROVE_LIFT[shape], ty = TreeShapes.grow(s, TreeShapes.Kind.SS_MANGROVE, shape, facing, cx, cy, cz, null)[1];
                 Mat leaf = leaves(x, z);

@@ -19,8 +19,8 @@ public final class LeafHold {
 
     /** 比最近的木頭再遠多少格，也還算撐著。 */
     private static final double SLACK = 1.5;
-    /** 大樹的樹冠邊緣會起伏，算葉子時往外多算幾格。 */
-    private static final double RAGGED = 1.8;
+    /** 大樹的樹冠邊緣會起伏，算葉子時往外多算幾格。紅樹林的毛邊最遠伸出快 3 格，少算的葉子整棵砍完也不會掉。 */
+    private static final double RAGGED = 3.2;
     /** 葉子旁邊多遠還要找別棵樹的木頭：水平、往下、往上。 */
     private static final int SIDE = 9, DOWN = 14, UP = 9;
 
