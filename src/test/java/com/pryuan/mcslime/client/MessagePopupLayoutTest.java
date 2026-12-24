@@ -15,7 +15,7 @@ class MessagePopupLayoutTest {
     @Test
     void staysOnTheScreenAndOffTheCrosshair() {
         for (int[] s : SCREENS) for (int under : UNDER) for (int lines = 1; lines <= 4; lines++) {
-            Box b = MessagePopupLayout.place(s[0], s[1], MessagePopupLayout.textWidth(s[0]), lines, under);
+            Box b = MessagePopupLayout.place(s[0], s[1], MessagePopupLayout.textWidth(s[0]), lines, false, under);
             String at = s[0] + "x" + s[1] + " under " + under + ", " + lines + " lines: " + b;
             assertTrue(b.x0() >= 0 && b.x1() <= s[0] && b.y0() >= 0, at);
             assertTrue(b.y1() <= s[1] / 2 - 10, "covers the crosshair, " + at);
@@ -25,16 +25,31 @@ class MessagePopupLayoutTest {
     @Test
     void goesBelowWhatIsAlreadyThere() {
         for (int under : new int[]{17, 40, 50}) {
-            assertTrue(MessagePopupLayout.place(480, 270, 200, 3, under).y0() > under);
+            assertTrue(MessagePopupLayout.place(480, 270, 200, 3, false, under).y0() > under);
         }
     }
 
     @Test
-    void keepsClearOfThePanelsAtTheSides() {
+    void keepsToTheMiddleAndClearOfTheClock() {
         for (int[] s : new int[][]{{480, 270}, {427, 240}, {640, 360}}) for (int under : UNDER) for (int lines = 1; lines <= 4; lines++) {
-            Box b = MessagePopupLayout.place(s[0], s[1], MessagePopupLayout.textWidth(s[0]), lines, under);
-            if (b.y0() < 78 && b.y1() > 48) assertTrue(b.x0() >= 174, "on the map node panel: " + b);
+            Box b = MessagePopupLayout.place(s[0], s[1], MessagePopupLayout.textWidth(s[0]), lines, false, under);
+            assertTrue(Math.abs(b.x0() + b.x1() - s[0]) <= 1, "not in the middle: " + b);
             if (b.y0() < 42) assertTrue(b.x1() <= s[0] - 108, "on the purse or the clock: " + b);
+        }
+    }
+
+    @Test
+    void coversOnlyWhatIsUnderACard() {
+        for (int[] s : SCREENS) {
+            int mid = s[0] / 2;
+            for (int cards : new int[]{17, 40, 50, 55}) {   // boss bar, target card, weather card, three boss bars
+                assertTrue(MessagePopupLayout.covers(s[0], cards, null, mid - 20, cards - 5, mid + 20, cards + 30));
+                assertFalse(MessagePopupLayout.covers(s[0], cards, null, mid - 20, cards + 5, mid + 20, cards + 40), "below the card");
+                assertFalse(MessagePopupLayout.covers(s[0], cards, null, mid + 110, cards - 5, mid + 150, cards + 30), "beside the card");
+                Box message = MessagePopupLayout.place(s[0], s[1], MessagePopupLayout.textWidth(s[0]), 2, false, cards);
+                assertTrue(MessagePopupLayout.covers(s[0], cards, message, mid - 20, message.y1() - 5, mid + 20, message.y1() + 30));
+            }
+            assertFalse(MessagePopupLayout.covers(s[0], 0, null, mid - 20, 2, mid + 20, 40), "nothing is there");
         }
     }
 

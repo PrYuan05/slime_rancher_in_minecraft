@@ -127,7 +127,7 @@ public class SlimeBaitBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel sl && sl.getBlockEntity(pos) instanceof SlimeBaitBlockEntity be) {
-            player.sendOverlayMessage(Component.translatable("message.mcslime.slime_bait.status", be.getDietFilter()));
+            player.sendOverlayMessage(Component.translatable("message.mcslime.slime_bait.status", be.getDietFilter(), com.pryuan.mcslime.mechanic.KeyHint.use()));
         }
         return InteractionResult.SUCCESS;
     }

@@ -1,0 +1,158 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s90": "mcslime:block/labyrinth_bridge_arch_shade90"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    5.0,
+    -2
+   ],
+   "to": [
+    15.0,
+    11.0,
+    18
+   ],
+   "rotation": {
+    "origin": [
+     -2.551,
+     3.217,
+     8
+    ],
+    "axis": "z",
+    "angle": 39.375
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      10.75,
+      9.25,
+      14.25,
+      14.25
+     ],
+     "texture": "#s60"
+    },
+    "up": {
+     "uv": [
+      10.75,
+      9.25,
+      14.25,
+      14.25
+     ],
+     "texture": "#s90"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s60"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s60"
+    },
+    "north": {
+     "uv": [
+      10.75,
+      11.25,
+      14.25,
+      12.75
+     ],
+     "texture": "#s60"
+    },
+    "south": {
+     "uv": [
+      10.75,
+      11.25,
+      14.25,
+      12.75
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    2,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      4.0,
+      8.0,
+      4.75
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      4.0,
+      4.5,
+      4.75
+     ],
+     "texture": "#s60",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    14,
+    0
+   ],
+   "to": [
+    4,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      7.0,
+      4.0,
+      7.5,
+      4.5
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      4.0,
+      5.0,
+      4.5
+     ],
+     "texture": "#s60",
+     "cullface": "south"
+    }
+   }
+  }
+ ]
+}

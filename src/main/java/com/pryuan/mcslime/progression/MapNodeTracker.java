@@ -15,8 +15,6 @@ public final class MapNodeTracker {
     public record NodeSpec(String id, String regionNameKey, BlockPos pos, String linkedUnlockFlag, String objectiveKey) {}
 
     public static final List<NodeSpec> ALL_NODES = List.of(
-            new NodeSpec("node:rainbow_hub", "biome.mcslime.rainbow_fields", new BlockPos(8, 72, 8),
-                    "link:rf_pink_geyser", "objective.mcslime.rf_pink_geyser"),
             new NodeSpec("node:rainbow_east", "biome.mcslime.rainbow_fields", new BlockPos(232, 72, 232),
                     "link:rf_cotton_portal", "objective.mcslime.rf_cotton_portal"),
             new NodeSpec("node:ember_basin", "biome.mcslime.ember_valley_basin", new BlockPos(-728, 82, -376),

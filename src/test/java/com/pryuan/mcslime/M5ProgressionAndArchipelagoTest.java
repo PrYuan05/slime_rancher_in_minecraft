@@ -264,6 +264,7 @@ class M5ProgressionAndArchipelagoTest {
         var next = com.pryuan.mcslime.progression.MapNodeTracker.findNearestLockedObjective(
                 new net.minecraft.core.BlockPos(0, 72, 0), java.util.Set.of()).orElseThrow();
         assertEquals("link:rf_pink_geyser", next.flagId());
+        assertEquals(new net.minecraft.core.BlockPos(-11, 73, -59), next.targetPos());
         assertEquals("E", com.pryuan.mcslime.progression.MapNodeTracker.compassDirection(
                 new net.minecraft.core.BlockPos(0, 72, 0), new net.minecraft.core.BlockPos(100, 72, 0)));
         assertTrue(com.pryuan.mcslime.world.SunSapHandler.isDaytime(6000L));

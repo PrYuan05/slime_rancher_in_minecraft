@@ -3,136 +3,141 @@
  "sr2_cell": "cellHub_LowerBridge（zoneLabyrinthHub）",
  "origin_mod_y100": [
   19,
-  65,
-  0
+  76,
+  6
  ],
  "size": [
-  68,
-  49,
-  30
+  41,
+  33,
+  21
  ],
- "build_opts": "--scale=1.0 --name=lower_bridge --decor  '--with=BlockPile|ruinRail|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs' --paths --one-piece --vines  '--flora=minecraft:decorated_pot=mesh_labyPottery0' '--flora=minecraft:lantern=labyLamp01' '--flora=mcslime:ember_teal_tuft=decoFieldsTallGrass|decoOvergrownGrass'  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --put=air@46,100,6 --put=air@62,100,6 '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,7' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,8' '--put=mcslime:labyrinth_sky_paving_slab[type=bottom]@28,100,9' --minus=tower_c",
- "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub cellHub_LowerBridge lower_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（116 格）"],
- "note": "塔 C 東側開口到塔 D 的橋，橋面頂 y=99（腳底 100）。西端接塔 C（中間鋪半磚）；東南的旋轉樓梯往下接塔 D 環形步道（SR2 地面 y≈93）。不碰塔 A、塔 E。和塔 C 重疊的 516 格留給塔 C。SR2 這一段沒有開關、門、雕像、噴泉。",
+ "scale": 0.7,
+ "scale_note": "使用者 2026-12-23 看過塔 A、B、C 70% 說可以，天空區照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_opts": "--scale=0.7 --name=lower_bridge --decor --plain-tops --paths --one-piece --vines '--with=BlockPile|ruinRail|decoRuinBlockPath' '--without=Hills_Green|labyArchwayPillar|ruinDoorFrame' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs'",
+ "build_steps": [
+  "sr2_building.py <SR2 場景> zoneLabyrinthHub cellHub_LowerBridge <暫存資料夾>（build_opts，加 --nbt=<暫存資料夾>/lower/raw.nbt）；只取藤蔓的位置",
+  "sky_bridges_70.py <暫存資料夾> --tower-a=<塔 A nbt> --tower-c=<塔 C 70% nbt>：照 SR2 的位置鋪橋面、銅帶、柱子、欄石、旋轉樓梯、盆栽、燈和岩石，圓拱由 bridge_arch_model.py 做，寫出 lower_bridge.nbt 和 main_bridge.nbt"
+ ],
+ "note": "塔 C 東側開口到塔 D 的橋，橋面頂 y=99（腳底 100）。西端接塔 C（x=20 鋪半磚，塔 C 腳底 101）；東南的旋轉樓梯往下到腳底 95，接塔 D 環形步道。和塔 C 重疊的格子留給塔 C。SR2 這一段沒有開關、門、雕像、噴泉。SR2 最西邊那座斷門本來在塔 C 牆的位置，往東移了 1 格左右。",
  "mechs": [],
  "spawners": [
   {
    "kind": "slime_spawner（nodeSlimeTrigger）",
    "mod": [
-    43,
-    104,
-    4
+    30,
+    100,
+    10
    ],
    "struct": [
+    11,
     24,
-    39,
     4
    ]
   },
   {
    "kind": "slime_spawner（nodeSlimeTrigger）",
    "mod": [
-    43,
-    103,
-    12
+    29,
+    100,
+    13
    ],
    "struct": [
+    10,
     24,
-    38,
-    12
+    7
    ]
   },
   {
    "kind": "slime_spawner（nodeSlimeTrigger）",
    "mod": [
+    18,
+    101,
+    11
+   ],
+   "struct": [
+    -1,
     25,
-    104,
-    4
-   ],
-   "struct": [
-    6,
-    39,
-    4
+    5
    ]
   },
   {
    "kind": "slime_spawner（nodeSlimeTrigger）",
    "mod": [
+    18,
+    101,
+    13
+   ],
+   "struct": [
+    -1,
     25,
-    103,
-    12
-   ],
-   "struct": [
-    6,
-    38,
-    12
+    7
    ]
   },
   {
    "kind": "slime_spawner（nodeSlimeTrigger）",
    "mod": [
-    59,
-    104,
-    4
-   ],
-   "struct": [
-    40,
-    39,
-    4
-   ]
-  },
-  {
-   "kind": "slime_spawner（nodeSlimeTrigger）",
-   "mod": [
-    60,
-    104,
-    12
-   ],
-   "struct": [
     41,
-    39,
+    100,
+    11
+   ],
+   "struct": [
+    22,
+    24,
+    5
+   ]
+  },
+  {
+   "kind": "slime_spawner（nodeSlimeTrigger）",
+   "mod": [
+    42,
+    100,
     12
+   ],
+   "struct": [
+    23,
+    24,
+    6
    ]
   },
   {
    "kind": "resource（ResourceNodeSpawnerHive_RoyalJelly 蜂王漿蜂巢）",
    "mod": [
-    28,
-    97,
-    3
+    20,
+    98,
+    8
    ],
+   "note": "SR2 的位置換算過來在橋身裡，掛在橋側面的哪一格，放進地圖時再定",
    "struct": [
-    9,
-    32,
-    3
+    1,
+    22,
+    2
    ]
   }
  ],
  "stand_ins": {
-  "minecraft:andesite": "SR2 的藍紫色圓岩（rockFields、decoFieldsRock）",
-  "minecraft:decorated_pot": "labyPottery 陶罐",
-  "mcslime:ember_teal_tuft": "陶罐和地上的青色長草",
-  "minecraft:lantern": "labyLamp01 立燈",
-  "mcslime:labyrinth_cobalt_leaves": "fieldsBush 灌木"
+  "mcslime:labyrinth_capsule_lamp": "labyLamp01（橢圓環裡一顆水晶的燈），還沒有自己的模型",
+  "mcslime:labyrinth_cobalt_leaves": "fieldsBush 灌木",
+  "minecraft:vine": "SR2 的青色藤蔓"
  },
  "joints": [
   {
    "to": "tower_c",
    "at": [
-    28,
+    20,
     100,
-    8
+    11
    ],
-   "note": "SR2 塔 C 地板 y=100.93、橋面 100.42，差 0.51；橋這側 x=28、z=7..9 鋪半磚，不用跳"
+   "note": "塔 C 地板腳底 101、橋面腳底 100；橋這側 x=20、z=10..13 鋪半磚，不用跳"
   },
   {
    "to": "tower_d",
    "at": [
-    82,
-    93,
-    27
+    58,
+    95,
+    22
    ],
-   "note": "旋轉樓梯底，SR2 樓梯最低面 y=93.59（x 82..84、z 26..28），塔 D 步道面 y=92.9（x 82.5..86.5、z 24..28）。做塔 D 時步道頂面對 y≈93，從樓梯下去不超過 1 格"
+   "note": "旋轉樓梯底腳底 95.5（x 57..59、z 20..24）；SR2 塔 D 步道面換算是 y≈95（x 58..60、z 23..25）。做塔 D 時步道腳底對 95"
   }
- ]
+ ],
+ "spawners_note": "SR2 的點在欄石上或塔 C 地板上，換到最近的橋面空格。"
 }
