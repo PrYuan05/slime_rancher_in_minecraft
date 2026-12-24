@@ -1866,6 +1866,7 @@ class LabyrinthLayoutTest {
                     "cannot walk up to the " + m.id() + " Harmonizer");
         }
         assertEquals(Set.of("gold", "blue", "red", "violet", "emerald"), colors);
+        assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.CONSOLE).count());
     }
 
     /** A rung bell lights the conduits that join it, one through another: that must be all of its own line and nothing of another's. */
@@ -2253,11 +2254,12 @@ class LabyrinthLayoutTest {
     }
 
     @Test
-    void gigiStandsOnHerDaisInThePrismaCore() {
+    void gigiStandsInPrismaCoreBesideConsole() {
         List<Mech> gigis = layout.mechs().stream().filter(m -> m.kind() == MechKind.GIGI).toList();
         assertEquals(1, gigis.size(), "one natural Gigi NPC in the Prisma Core");
         Mech g = gigis.get(0);
         assertEquals(LabyrinthZone.CORE, LabyrinthZone.at(g.x(), g.z()));
+        assertTrue(com.pryuan.mcslime.mechanic.nullifier.GigiTalk.inCoreHall(g.x() + 0.5D, g.z() + 0.5D), "she must be the one who can start the battle");
         assertNotNull(s.at(g.x(), g.y() - 1, g.z()), "solid floor under Gigi");
         assertTrue(pass(s.at(g.x(), g.y(), g.z())), "Gigi lower body is clear");
         assertTrue(pass(s.at(g.x(), g.y() + 1, g.z())), "Gigi upper body is clear");

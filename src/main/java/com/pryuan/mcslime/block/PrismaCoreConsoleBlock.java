@@ -9,11 +9,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.core.Direction;
-import com.pryuan.mcslime.mechanic.nullifier.GigiTalk;
+import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
+import com.pryuan.mcslime.network.SyncDisruptionPayload;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -25,8 +28,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The Prisma Core's control console, no longer laid nor in the creative tab: SR2 has none, its battle starts by talking with Gigi (user
- * 2026-12-24). Worlds made before still have one, and some of those have no Gigi, so using it opens the same talk ({@link GigiTalk}).
+ * Post-purification Prisma Core control console:
+ * - Normal right-click toggles manual Prisma Disruption replay mode.
+ * - Sneak + right-click restarts the Purification Battle challenge.
  */
 public class PrismaCoreConsoleBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -62,7 +66,38 @@ public class PrismaCoreConsoleBlock extends Block {
         if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
             return InteractionResult.SUCCESS;
         }
-        GigiTalk.talk(sl, sp, ProgressionSavedData.get(sl));
+        toggleOrRestart(sl, pos, sp, player.isShiftKeyDown());
         return InteractionResult.SUCCESS;
+    }
+
+    public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle) {
+        toggleOrRestart(sl, pos, sp, restartBattle, ProgressionSavedData.get(sl));
+    }
+
+    /** {@code data}: the world's own progress; tests bring one of theirs. Before the purification it only points to Gigi: she starts the battle. */
+    public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle, ProgressionSavedData data) {
+        if (!data.isLabyrinthStabilized()) {
+            if (sp.connection != null && !sp.isFakePlayer()) {
+                sp.sendOverlayMessage(Component.translatable("message.mcslime.console_ask_gigi"));
+            }
+            return;
+        }
+        if (restartBattle) {
+            PurificationBattleManager.restartChallenge(sl, data);
+            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_BARRIER_START.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+            return;
+        }
+        boolean next = !data.isManualReplayDisruption();
+        data.setManualReplayDisruption(next);
+        if (!next && data.isDisruptionActive()) {
+            data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, 12000);
+            SyncDisruptionPayload.broadcastToLabyrinth(sl);
+        }
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.ENERGY_LINK_CONNECT.get(), SoundSource.BLOCKS, 0.9F, next ? 1.1F : 0.8F);
+        if (sp.connection != null && !sp.isFakePlayer()) {
+            sp.sendOverlayMessage(Component.translatable(next
+                    ? "message.mcslime.console_replay_on"
+                    : "message.mcslime.console_replay_off"));
+        }
     }
 }

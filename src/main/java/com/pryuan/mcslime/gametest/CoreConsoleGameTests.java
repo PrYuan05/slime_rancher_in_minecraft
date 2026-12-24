@@ -5,26 +5,29 @@ import com.mojang.serialization.JsonOps;
 import com.pryuan.mcslime.block.EnergyConduitBlock;
 import com.pryuan.mcslime.block.HarmonizerBlock;
 import com.pryuan.mcslime.block.HarmonizerBlockEntity;
+import com.pryuan.mcslime.block.PrismaCoreConsoleBlock;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.nullifier.GigiTalk;
-import com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Answer;
 import com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Result;
 import com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Talk;
 import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.List;
 import java.util.UUID;
 
 /**
- * The Prisma Core's battle starts with a yes to Gigi, not with the fifth bell (user 2026-12-23, 2026-12-24), and a rung bell lights its
- * conduits. The tests of the talk bring a progress of their own, read as a saved world's is; the world's is not touched.
+ * The Prisma Core's battle starts with a yes to its Gigi, not with the fifth bell (user 2026-12-23, 2026-12-24), the console works once it is
+ * won, and a rung bell lights its conduits. The tests of the talk bring a progress of their own, read as a saved world's is; the world's is not touched.
  */
 final class CoreConsoleGameTests {
     private CoreConsoleGameTests() {}
@@ -52,11 +55,20 @@ final class CoreConsoleGameTests {
         helper.assertTrue(data.isPurificationActive() == active && data.getPurificationClears() == clears, "a talk alone must not touch the battle: " + talk);
     }
 
-    private static void answer(GameTestHelper helper, FakePlayer who, Answer answer, ProgressionSavedData data, Result result, boolean active, int clears) {
-        Result was = GigiTalk.answer(helper.getLevel(), who, answer, data);
-        helper.assertTrue(was == result, answer + ": expected " + result + ", was " + was);
+    /** The player says yes. */
+    private static void yes(GameTestHelper helper, FakePlayer who, ProgressionSavedData data, Result result, boolean active, int clears) {
+        Result was = GigiTalk.start(helper.getLevel(), who, data);
+        helper.assertTrue(was == result, "yes: expected " + result + ", was " + was);
+        battle(helper, data, active, clears, "after a yes");
+    }
+
+    private static void console(GameTestHelper helper, FakePlayer who, ProgressionSavedData data, boolean sneaking) {
+        PrismaCoreConsoleBlock.toggleOrRestart(helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)), who, sneaking, data);
+    }
+
+    private static void battle(GameTestHelper helper, ProgressionSavedData data, boolean active, int clears, String when) {
         helper.assertTrue(data.isPurificationActive() == active && data.getPurificationClears() == clears,
-                "after " + answer + ": battle " + data.isPurificationActive() + ", " + data.getPurificationClears() + " cleared, expected " + active + ", " + clears);
+                when + ": battle " + data.isPurificationActive() + ", " + data.getPurificationClears() + " cleared, expected " + active + ", " + clears);
     }
 
     /** Some bells rung: Gigi starts nothing, not even for an answer sent without a question, and names just those that are missing. */
@@ -64,9 +76,7 @@ final class CoreConsoleGameTests {
         ProgressionSavedData data = saved("{\"unlocked_flags\":[\"harmonizer:gold\",\"harmonizer:blue\",\"harmonizer:emerald\"]}");
         FakePlayer p = player(helper, "GigiMissing");
         talk(helper, p, data, Talk.HARMONIZERS_MISSING);
-        answer(helper, p, Answer.START, data, Result.HARMONIZERS_MISSING, false, 0);
-        for (Answer a : List.of(Answer.AGAIN, Answer.REPLAY_ON, Answer.REPLAY_OFF)) answer(helper, p, a, data, Result.NOTHING, false, 0);
-        helper.assertFalse(data.isManualReplayDisruption(), "no replay before the labyrinth is purified");
+        yes(helper, p, data, Result.HARMONIZERS_MISSING, false, 0);
         List<String> missing = PurificationBattleManager.missingHarmonizers(data);
         helper.assertTrue(missing.equals(List.of("red", "violet")), "missing: " + missing);
         TranslatableContents said = (TranslatableContents) GigiTalk.missingMessage(missing).getContents();
@@ -78,20 +88,17 @@ final class CoreConsoleGameTests {
         helper.succeed();
     }
 
-    /** An older world with all five rung and no battle: the talk and the explanation start nothing, "let's begin" does; another player's, a second one and one after reopening do not start it over. */
+    /** An older world with all five rung and no battle: the talk alone starts nothing, one yes does; that of a second player asked at the same time, another one and one after reopening do not start it over. */
     static void consoleStartsBattleOnce(GameTestHelper helper) {
         ProgressionSavedData data = saved("{\"unlocked_flags\":[" + ALL_RUNG + "]}");
         FakePlayer a = player(helper, "GigiA"), b = player(helper, "GigiB");
         talk(helper, a, data, Talk.READY);
         talk(helper, b, data, Talk.READY);
-        answer(helper, a, Answer.EXPLAIN, data, Result.EXPLAINED, false, 0);
-        answer(helper, a, Answer.AGAIN, data, Result.NOTHING, false, 0);
-        answer(helper, a, Answer.START, data, Result.BATTLE_STARTED, true, 0);
+        yes(helper, a, data, Result.BATTLE_STARTED, true, 0);
         data.setPurificationState(true, 5);
-        answer(helper, b, Answer.START, data, Result.BATTLE_RUNNING, true, 5);   // b had been asked before a said yes
-        answer(helper, a, Answer.AGAIN, data, Result.BATTLE_RUNNING, true, 5);
+        yes(helper, b, data, Result.BATTLE_RUNNING, true, 5);   // b had been asked before a said yes
         talk(helper, b, data, Talk.BATTLE_RUNNING);
-        answer(helper, a, Answer.START, reopened(data), Result.BATTLE_RUNNING, true, 5);
+        yes(helper, a, reopened(data), Result.BATTLE_RUNNING, true, 5);
         helper.succeed();
     }
 
@@ -100,46 +107,62 @@ final class CoreConsoleGameTests {
         ProgressionSavedData data = saved("{\"unlocked_flags\":[" + ALL_RUNG + "],\"purification_active\":true,\"purification_clears\":7}");
         FakePlayer p = player(helper, "GigiInBattle");
         talk(helper, p, data, Talk.BATTLE_RUNNING);
-        answer(helper, p, Answer.START, data, Result.BATTLE_RUNNING, true, 7);
+        yes(helper, p, data, Result.BATTLE_RUNNING, true, 7);
+        for (boolean sneaking : new boolean[]{false, true}) {
+            console(helper, p, data, sneaking);
+            battle(helper, data, true, 7, "after using the console in the first battle");
+        }
         helper.assertFalse(data.isLabyrinthStabilized(), "a talk must not end the battle");
         helper.succeed();
     }
 
-    /** A purified world: the replay goes on and off, the battle is taken on again only when asked for, and does not start over a running one. */
+    /** The console starts nothing before the purification, whatever has been rung; after it the replay goes on and off there and sneaking takes the battle on again. Gigi starts no battle in a purified world. */
     static void consoleOldSavePurified(GameTestHelper helper) {
-        ProgressionSavedData data = saved("{\"unlocked_flags\":[" + ALL_RUNG + "],\"labyrinth_stabilized\":true,\"purification_clears\":18}");
         FakePlayer p = player(helper, "GigiPurified");
+        for (String rung : List.of("", ALL_RUNG)) {
+            ProgressionSavedData before = saved("{\"unlocked_flags\":[" + rung + "]}");
+            for (boolean sneaking : new boolean[]{false, true}) {
+                console(helper, p, before, sneaking);
+                battle(helper, before, false, 0, "after using the console before the purification");
+                helper.assertFalse(before.isManualReplayDisruption(), "no replay before the labyrinth is purified");
+            }
+        }
+        ProgressionSavedData data = saved("{\"unlocked_flags\":[" + ALL_RUNG + "],\"labyrinth_stabilized\":true,\"purification_clears\":18}");
         talk(helper, p, data, Talk.PURIFIED);
-        answer(helper, p, Answer.START, data, Result.NOTHING, false, 18);
-        answer(helper, p, Answer.REPLAY_ON, data, Result.REPLAY_ON, false, 18);
+        yes(helper, p, data, Result.NOTHING, false, 18);
+        console(helper, p, data, false);
         helper.assertTrue(data.isManualReplayDisruption(), "replay must be on");
-        answer(helper, p, Answer.REPLAY_OFF, data, Result.REPLAY_OFF, false, 18);
+        console(helper, p, data, false);
         helper.assertFalse(data.isManualReplayDisruption(), "replay must be off");
-        answer(helper, p, Answer.AGAIN, data, Result.BATTLE_AGAIN, true, 0);
-        data.setPurificationState(true, 4);
-        answer(helper, p, Answer.AGAIN, data, Result.BATTLE_RUNNING, true, 4);
+        battle(helper, data, false, 18, "after the replay");
+        console(helper, p, data, true);
+        battle(helper, data, true, 0, "after taking the battle on again");
         talk(helper, p, data, Talk.BATTLE_RUNNING);
         helper.assertTrue(data.isLabyrinthStabilized(), "the labyrinth must stay purified");
         helper.succeed();
     }
 
-    /** What is sent to the player's screen can be sent: each question goes through the packet's own codec and comes back whole, with an answer for each button but the last. */
+    /** Her question can be sent: it goes through the packet's own codec and comes back whole, with "start" and "not now", which carries no answer. A yes nobody was asked for does nothing, and only the Gigi in the core hall can ask. */
     static void gigiQuestionsCanBeSent(GameTestHelper helper) {
         var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
-        for (var asked : java.util.Map.of("ready", new Answer[]{Answer.START, Answer.EXPLAIN}, "explain", new Answer[]{Answer.START}, "purified", new Answer[]{Answer.AGAIN, Answer.REPLAY_ON}).entrySet()) {
-            net.minecraft.server.dialog.Dialog sent = GigiTalk.dialog(asked.getKey(), asked.getValue());
-            var back = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, net.minecraft.server.dialog.Dialog.DIRECT_CODEC.encodeStart(ops, sent).getOrThrow()).getOrThrow();
-            helper.assertTrue(back.equals(sent), asked.getKey() + " came back changed");
-            var buttons = ((net.minecraft.server.dialog.MultiActionDialog) back).actions();
-            helper.assertTrue(buttons.size() == asked.getValue().length + 1 && buttons.getLast().action().isEmpty(), asked.getKey() + ": the last button must only close");
-            helper.assertFalse(back.common().pause(), "the game must go on behind it");
-        }
+        net.minecraft.server.dialog.Dialog sent = GigiTalk.question();
+        var back = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, net.minecraft.server.dialog.Dialog.DIRECT_CODEC.encodeStart(ops, sent).getOrThrow()).getOrThrow();
+        helper.assertTrue(back.equals(sent), "the question came back changed");
+        var buttons = ((net.minecraft.server.dialog.MultiActionDialog) back).actions();
+        helper.assertTrue(buttons.size() == 2 && buttons.getFirst().action().isPresent() && buttons.getLast().action().isEmpty(), "\"not now\" must only close the screen");
+        helper.assertFalse(back.common().pause(), "the game must go on behind it");
         FakePlayer p = player(helper, "GigiNobodyAsked");
         var world = ProgressionSavedData.get(helper.getLevel());
         boolean active = world.isPurificationActive();
-        helper.assertTrue(GigiTalk.onClick(p, com.pryuan.mcslime.McSlimeMod.id("gigi/again")), "that is one of hers");
+        helper.assertTrue(GigiTalk.onClick(p, com.pryuan.mcslime.McSlimeMod.id("gigi/start")), "that is the answer to her");
         helper.assertTrue(world.isPurificationActive() == active, "an answer nobody was asked for must do nothing");
-        helper.assertFalse(GigiTalk.onClick(p, com.pryuan.mcslime.McSlimeMod.id("gigi")), "that is none of hers");
+        helper.assertFalse(GigiTalk.onClick(p, com.pryuan.mcslime.McSlimeMod.id("gigi")), "that is none to her");
+        Vec3 core = new Vec3(LabyrinthLayout.CX + 0.5D, LabyrinthLayout.CORE_FLOOR + 1, LabyrinthLayout.CZ + 0.5D);
+        var labyrinth = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
+        helper.assertTrue(labyrinth != null, "no labyrinth to look at");
+        helper.assertTrue(GigiTalk.atCore(labyrinth, core.add(-3, 0, -14)), "the core's Gigi must start the battle");
+        helper.assertFalse(GigiTalk.atCore(labyrinth, core.add(0, 0, 60)), "a Gigi outside the core must not");
+        helper.assertFalse(GigiTalk.atCore(helper.getLevel(), core), "nor one in another dimension");
         helper.succeed();
     }
 

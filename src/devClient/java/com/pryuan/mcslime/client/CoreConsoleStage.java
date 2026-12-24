@@ -27,7 +27,7 @@ import java.util.Set;
 
 /**
  * MCSLIME_CAPTURE_STAGE=core_console: the Prisma Core's bells, their conduits and the talk with Gigi, used as a player would: silent, one bell
- * rung, all five, her question, what she explains, the battle started by its button, and a talk during it. Shots core_console_*.png, log lines [CORE].
+ * rung, all five, her question, "not now", the battle started by its button, a talk during it, and the console before the purification. Shots core_console_*.png, log lines [CORE].
  */
 final class CoreConsoleStage {
     private CoreConsoleStage() {}
@@ -64,14 +64,14 @@ final class CoreConsoleStage {
         if (t == 483) { hud(mc, true); mc.options.fov().set(70); server.execute(() -> atGigi(server)); }
         if (t == 503) server.execute(() -> talk(server));
         if (t == 515) { shot(mc, "core_console_6_question"); server.execute(() -> report(server, "asked", 5, false)); }
-        if (t == 520) click(mc, "explain");
-        if (t == 532) { shot(mc, "core_console_7_explained"); server.execute(() -> report(server, "explained", 5, false)); }
-        if (t == 537) click(mc, "start");
-        if (t == 549) { shot(mc, "core_console_8_battle"); server.execute(() -> report(server, "started", 5, true)); }
-        if (t == 555) server.execute(() -> talk(server));
-        if (t == 565) shot(mc, "core_console_9_talk_in_battle");
-        if (t == 570) server.execute(() -> { ProgressionSavedData d = ProgressionSavedData.get(lab(server)); d.setPurificationState(false, 18); d.setLabyrinthStabilized(true); talk(server); });
-        if (t == 582) shot(mc, "core_console_10_purified");
+        if (t == 520) click(mc, "not_yet");
+        if (t == 530) server.execute(() -> { report(server, "not now", 5, false); talk(server); });
+        if (t == 542) click(mc, "start");
+        if (t == 554) { shot(mc, "core_console_7_battle"); server.execute(() -> report(server, "started", 5, true)); }
+        if (t == 560) server.execute(() -> talk(server));
+        if (t == 570) shot(mc, "core_console_8_talk_in_battle");
+        if (t == 575) server.execute(() -> { ProgressionSavedData.get(lab(server)).setPurificationState(false, 0); use(server, pos(mechs(MechKind.CONSOLE).getFirst())); report(server, "console before", 5, false); });
+        if (t == 585) shot(mc, "core_console_9_console_before");
         if (t == 600) mc.stop();
     }
 

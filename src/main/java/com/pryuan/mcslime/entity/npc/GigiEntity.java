@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
  * Gigi, the translucent holographic guardian NPC inside the Grey Labyrinth Prisma Core.
  * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked}, the Nullifier's
  * blueprint: from then on anyone can make Nullifiers at a Refinery, as many as they like.
- * The Purification Battle starts by talking with her ({@link GigiTalk}).
+ * The one in the Prisma Core also starts the Purification Battle, when asked to ({@link GigiTalk}).
  */
 public class GigiEntity extends PathfinderMob {
     public static final String FLAG_NULLIFIER_UNLOCKED = "flag:nullifier_unlocked";
@@ -84,9 +84,11 @@ public class GigiEntity extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
 
-        GigiTalk.Talk talk = GigiTalk.talk(sl, sp, data);
-        if (!blueprint && talk != GigiTalk.Talk.BATTLE_RUNNING) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
-        else if (talk == GigiTalk.Talk.HARMONIZERS_MISSING) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
+        GigiTalk.Talk talk = GigiTalk.atCore(sl, position()) ? GigiTalk.talk(sl, sp, data) : null;   // null: a Gigi set down elsewhere, who has no battle to start
+        if (talk == GigiTalk.Talk.BATTLE_RUNNING) return InteractionResult.SUCCESS;
+        if (data.isLabyrinthStabilized()) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));
+        else if (blueprint && talk != GigiTalk.Talk.READY) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
+        if (!blueprint) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
         return InteractionResult.SUCCESS;
     }
 

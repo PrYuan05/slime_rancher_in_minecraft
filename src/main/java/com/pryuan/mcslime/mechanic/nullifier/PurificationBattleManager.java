@@ -45,7 +45,7 @@ public final class PurificationBattleManager {
         return HARMONIZER_COLORS.stream().filter(c -> !data.isFlagUnlocked(harmonizerFlag(c))).toList();
     }
 
-    /** Only a yes to Gigi calls this ({@link GigiTalk}; user 2026-12-24: the five bells first, then Gigi, as in SR2). Never starts a battle anew. */
+    /** Only a yes to Gigi calls this ({@link GigiTalk}; user 2026-12-24: 「改成跟 Gigi 說話」). Never starts a battle anew. */
     public static boolean tryStartBattle(ServerLevel level, ProgressionSavedData data) {
         if (data.isPurificationActive() || data.isLabyrinthStabilized()) return false;
         if (!areAllFiveHarmonizersUnlocked(data)) return false;

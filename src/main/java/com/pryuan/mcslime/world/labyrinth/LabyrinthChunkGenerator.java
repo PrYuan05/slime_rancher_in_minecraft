@@ -923,6 +923,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case TREASURE_POD -> McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.FACING, dir(m.facing()));
             case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
             case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
+            case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
             // a statue with no door is a decoration (L6's avenue): it stands fed and lit
             case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()))
                     .setValue(PlortStatueBlock.ACTIVATED, m.id().isEmpty());

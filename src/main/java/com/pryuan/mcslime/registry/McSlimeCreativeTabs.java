@@ -308,6 +308,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.HARMONIZER_EMERALD_ITEM.get());
                         out.accept(McSlimeItems.ENERGY_CONDUIT_ITEM.get());
                         out.accept(McSlimeItems.TARR_GROWTH_ITEM.get());
+                        out.accept(McSlimeItems.PRISMA_CORE_CONSOLE_ITEM.get());
                         out.accept(McSlimeItems.PRISMA_CORE_TROPHY_ITEM.get());
                         out.accept(McSlimeItems.SHADOW_SUNDIAL_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STONE_BRICK_STAIRS_ITEM.get());

@@ -2181,7 +2181,7 @@ public final class McSlimeGameTests {
             return;
         }
         BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
-        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.answer(level, sp, com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Answer.START, data);
+        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.start(level, sp, data);
         if (!data.isPurificationActive()) {
             helper.fail("With all 5 Harmonizers rung a yes to Gigi must start the Prisma Core Purification Battle!");
             return;
@@ -2195,10 +2195,10 @@ public final class McSlimeGameTests {
             helper.fail("Washing 18 Tarr Growths must complete purification and set labyrinthStabilized=true!");
             return;
         }
-        // the replay, asked of Gigi
-        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.answer(level, sp, com.pryuan.mcslime.mechanic.nullifier.GigiTalk.Answer.REPLAY_ON, data);
+        // Test PrismaCoreConsoleBlock replay toggle
+        com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, false);
         if (!data.isManualReplayDisruption()) {
-            helper.fail("Gigi must turn manualReplayDisruption on after stabilization!");
+            helper.fail("PrismaCoreConsoleBlock must toggle manualReplayDisruption=true after stabilization!");
             return;
         }
         helper.succeed();
