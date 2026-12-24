@@ -17,6 +17,7 @@ import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.api.GpuDeviceBackend;
 import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
 import com.pryuan.mcslime.client.dimension.LabyrinthSkyDome;
+import com.pryuan.mcslime.client.render.GlowRenderTypes;
 import com.pryuan.mcslime.client.render.UnstableFilm;
 import com.pryuan.mcslime.client.render.grass.GrassBladePipeline;
 import com.pryuan.mcslime.client.render.grass.SwayingPlants;
@@ -44,7 +45,8 @@ import org.junit.jupiter.api.Test;
  */
 class ShadersCompileTest {
     private static final List<Consumer<RegisterRenderPipelinesEvent>> ALL = List.of(
-            GrassBladePipeline::onRegisterPipelines, SwayingPlants::onRegisterPipelines, LabyrinthSkyDome::onRegisterPipelines, UnstableFilm::onRegisterPipelines);
+            GrassBladePipeline::onRegisterPipelines, SwayingPlants::onRegisterPipelines, LabyrinthSkyDome::onRegisterPipelines, UnstableFilm::onRegisterPipelines,
+            GlowRenderTypes::onRegisterPipelines);
 
     /** On both kinds of graphics device: with OpenGL's old depth range and without. */
     @Test

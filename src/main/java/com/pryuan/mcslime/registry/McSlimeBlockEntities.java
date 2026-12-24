@@ -270,5 +270,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
             ));
 
+    /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.UnstablePortalBlockEntity>> UNSTABLE_PORTAL =
+            BLOCK_ENTITIES.register("unstable_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.UnstablePortalBlockEntity::new,
+                    McSlimeBlocks.UNSTABLE_PORTAL.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

@@ -86,6 +86,6 @@ public final class UnstablePortals {
         level.setBlock(at.above(), portal, Block.UPDATE_ALL);
         MADE.add(at.immutable());
         level.playSound(null, at, McSlimeSounds.PRISMA_POP.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
-        level.sendParticles(ParticleTypes.WITCH, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 24, 0.4, 0.8, 0.4, 0.05);
+        level.sendParticles(ParticleTypes.WAX_ON, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 24, 0.4, 0.8, 0.4, 0.05);
     }
 }
