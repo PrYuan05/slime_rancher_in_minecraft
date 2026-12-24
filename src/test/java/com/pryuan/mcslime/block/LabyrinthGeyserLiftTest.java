@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** How high a labyrinth geyser throws one: as ever, unless its own Lift says otherwise. */
 class LabyrinthGeyserLiftTest {
     private static final Path TOWER_D = list("tower_d");
+    private static final Path SWITCH_ROOM = list("switchroom");
 
     /** The tests do not run in the project's own folder, so it is looked for upwards. */
     private static Path list(String building) {
@@ -47,7 +48,16 @@ class LabyrinthGeyserLiftTest {
 
     @Test
     void towerDsReachesItsBalcony() throws Exception {
-        JsonObject all = JsonParser.parseString(Files.readString(TOWER_D)).getAsJsonObject();
+        reaches(TOWER_D);
+    }
+
+    @Test
+    void theSwitchRoomsReachesItsHouse() throws Exception {
+        reaches(SWITCH_ROOM);
+    }
+
+    private static void reaches(Path list) throws Exception {
+        JsonObject all = JsonParser.parseString(Files.readString(list)).getAsJsonObject();
         int geysers = 0;
         for (JsonElement e : all.getAsJsonArray("mechs")) {
             JsonObject m = e.getAsJsonObject();
