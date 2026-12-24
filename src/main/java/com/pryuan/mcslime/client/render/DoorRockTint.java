@@ -69,8 +69,13 @@ public final class DoorRockTint {
         return out;
     }
 
-    /** The mean colour of the blocks framing the opening, or null when none has one. */
-    private static float[] rock(PlortDoorBlockEntity be) {
+    /** The mean colour of the stones framing the opening; where there are none, of whatever else is there; null when nothing has a colour. */
+    private static float @Nullable [] rock(PlortDoorBlockEntity be) {
+        float[] stones = beside(be, true);
+        return stones != null ? stones : beside(be, false);
+    }
+
+    private static float @Nullable [] beside(PlortDoorBlockEntity be, boolean onlyRock) {
         Level level = be.getLevel();
         if (level == null) return null;
         BlockState st = be.getBlockState();
@@ -82,7 +87,7 @@ public final class DoorRockTint {
             if (Math.abs(a) <= half && j < h) continue;   // the opening itself
             BlockPos p = alongX ? o.offset(a, j, 0) : o.offset(0, j, a);
             BlockState s = level.getBlockState(p);
-            if (s.isAir() || !s.getFluidState().isEmpty()) continue;
+            if (s.isAir() || !s.getFluidState().isEmpty() || onlyRock && !PlortDoorBlockEntity.isRock(s)) continue;
             int[] c = mean(s, level, p);
             if (c == null) continue;
             r += c[0];

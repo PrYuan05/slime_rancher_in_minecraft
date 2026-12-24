@@ -17,12 +17,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Set;
 
 /**
  * Controller of a {@link PlortDoorBlock}: tracks the {@link ProgressionSavedData} gate flag, keeps the slab's
@@ -36,6 +39,15 @@ public class PlortDoorBlockEntity extends BlockEntity {
     public static final int FLARE_END = 8, SINK_END = 90, ANIM_END = 110;
     /** Story caves use 5 x 5 (SR2's door is 4.8 m square); the labyrinth's beam-room doors are 3 x 3. */
     public static final int STORY_SIZE = 5, LABYRINTH_SIZE = 3;
+
+    /** What grows, is dug with a shovel or was a tree sounds like this under the feet. */
+    private static final Set<SoundType> SOFT = Set.of(SoundType.GRASS, SoundType.WET_GRASS, SoundType.GRAVEL, SoundType.ROOTED_DIRT, SoundType.MUD, SoundType.MOSS, SoundType.SAND,
+            SoundType.SNOW, SoundType.SOUL_SAND, SoundType.SOUL_SOIL, SoundType.WOOD, SoundType.CHERRY_WOOD, SoundType.BAMBOO_WOOD, SoundType.NETHER_WOOD, SoundType.WOOL);
+
+    /** Whether a door takes its colour from this beside it: stone, but not the grass, soil, moss and wood that lie between the stones of a hillside. */
+    public static boolean isRock(BlockState state) {
+        return state.canOcclude() && !SOFT.contains(state.getSoundType());
+    }
 
     private String gateId = "gate:default";
     /** Slab size in blocks; 1 x 1 for doors saved before the slab grew (no Width / Height tag). */

@@ -7,11 +7,15 @@ import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 /** The round gem doors: free row by row behind the sinking stone, never stuck half open, and an old save's open doorway stays as it was (2026-12-24). */
 final class GemDoorGameTests {
@@ -107,5 +111,23 @@ final class GemDoorGameTests {
             }
             helper.succeed();
         });
+    }
+
+    /** A door's colour comes from the stones beside it, not from the grass, soil, moss and wood between them (Rainbow Fields' cave door was greenish). */
+    static void colourOfTheStones(GameTestHelper helper) {
+        for (String id : List.of("sr2_soft_rock", "sr2_cave_wall", "sr2_cave_floor", "ev_cave_plate_rock", "ember_boulder_rock", "ember_ash_rock", "ss_cave_rock", "ss_white_rock", "ss_ruin_stone",
+                "pb_cave_ice_rock", "frozen_stone", "sr2_soft_rock_ember", "labyrinth_stone_brick", "labyrinth_pale_brick", "labyrinth_indigo_brick", "labyrinth_lilac_brick", "labyrinth_wine_brick",
+                "labyrinth_dusk_brick", "labyrinth_cream_brick")) {
+            if (!PlortDoorBlockEntity.isRock(block("mcslime:" + id))) { helper.fail(id + " should give a door its colour"); return; }
+        }
+        for (String id : List.of("minecraft:dirt", "minecraft:grass_block", "minecraft:air", "mcslime:rainbow_grass_block", "mcslime:dream_soil", "mcslime:sr2_soil", "mcslime:sr2_sand", "mcslime:sr2_snow",
+                "mcslime:labyrinth_terrarium_moss", "mcslime:redwood_log", "mcslime:rf_cypress_leaves")) {
+            if (PlortDoorBlockEntity.isRock(block(id))) { helper.fail(id + " should not give a door its colour"); return; }
+        }
+        helper.succeed();
+    }
+
+    private static BlockState block(String id) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).orElseThrow(() -> new IllegalStateException("no block " + id)).defaultBlockState();
     }
 }
