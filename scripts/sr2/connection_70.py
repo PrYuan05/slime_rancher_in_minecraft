@@ -15,6 +15,8 @@ Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own.
   room     x 16..22, z 277..289   two columns, a vault between two cornices
   frame    x 13..15               the big round opening the round door of the Waterworks tower stands before
 
+The dome garden's linings are numbered after these: run garden_70.py again after this one, or its arches lose their models.
+
 Run from the root of the repo: python -I scripts/sr2/connection_70.py [--out=<.nbt>] [--dry]        --dry: no models written
 """
 import os
