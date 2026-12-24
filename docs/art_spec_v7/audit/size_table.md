@@ -36,7 +36,7 @@
 | 輻射投射器 | 12×16 px（1 格高） | `nodeProjector`／`gadgetEnergyBeamNode` 1.7×2.5 m → **1.5×2.3 格** | 改成 **2 格高**（上半格隱形，做法同資源點）；寬 12→20 px；光束出口跟著升高 | 高 ×2 |
 | 光球（接收器） | 10×15 px | `energyBeam_receiver` 1.75×1.97 m → **1.6×1.8 格** | 2 格高：底座＋柱子，靶心球在第二格；寬 10→20 px | 高 ×2 |
 | 光源（發射器） | 貼牆 14×14 px 面板 | `energyBeamEmitter` 3.1×2.55 m → **2.7×2.3 格**（站立式） | 2 格高的立式發射器；或維持貼牆、面板放大到 16×24 px（跨兩格）。**請選一種** | 高 ×1.5~2 |
-| 和諧鐘 ×5 | 16×16 px（1 格） | `gadgetHarmonizer` 2.0×3.3 m（含旋轉臂）→ **1.8×3.0 格** | **2 格高**：鐘架和鐘放大 1.5 倍；頂環符號在第二格 | 高 ×2 |
+| 和諧鐘 ×5（小共鳴器） | 16×16 px（1 格） | SR2 沒有小共鳴器，只有五座大鐘（`labyrinth_big_bell`）。這裡原本寫的 `gadgetHarmonizer` 2.0×3.3 m（含旋轉臂）其實是 **Nullifier**，2026-12-24 更正 | **2 格高**；外觀 2026-12-24 起是縮小版的大鐘（`labyrinth/build_harmonizer.py`） | 高 ×2 |
 | Tarr 增生 | 14×12 px | `TarrGrowthLarge` 1.32×1.35 m → **1.2×1.2 格** | 寬 14→16 px，高 12→19 px（凸出到上一格） | 高 ×1.6 |
 | 穩定閘門 | 1 格方塊 | `StabilizingGate` 7.6×10 m 的大拱門 | 不改大小：它是拼牆用的方塊，拱門靠結構檔排出來 | — |
 | 不穩定牆 | 1 格方塊 | `PrismaBarrier`：牆面 | 不改大小（同上） | — |
@@ -69,7 +69,7 @@
 ## 要你決定的事
 
 1. ~~兩格高的 Prisma 機關~~ → 使用者 2026-12-09：「照資源點做兩格」。
-   - **已做**：投射器、光球、和諧鐘 ×5，腳本是 [`build_tall_prisma.py`](../models/build_tall_prisma.py)，用工法 H。
+   - **已做**：投射器、光球、和諧鐘 ×5，腳本是 [`build_tall_prisma.py`](../models/build_tall_prisma.py)，用工法 H。2026-12-24 起都換了新的樣子，腳本是 [`build_beam_devices.py`](../labyrinth/build_beam_devices.py) 和 [`build_harmonizer.py`](../labyrinth/build_harmonizer.py)。
    - **做法**：上半格是共用的隱形方塊 `prisma_upper`。點擊、挖掘、拆除、中鍵選取都轉給下格。
    - **光束**：在鏡盤和靶心球的高度走，也就是上半格。光束打到上半格或下半格都算打中。
    - **還沒做**：市場連線、精煉廠連線。它們的模型由 datagen（`McSlimeGadgetData`）產生，要先把它們移出 datagen。
