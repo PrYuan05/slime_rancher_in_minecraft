@@ -43,8 +43,8 @@ public record RisingRoute(List<Switch> switches, List<Ball> balls, List<Door> do
     public static final RisingRoute FROM_SWITCH_ROOM_TO_CORE = new RisingRoute(
             List.of(new Switch(new BlockPos(63, 149, -66), SWITCH_ROOM), new Switch(new BlockPos(63, 118, -115), CORE_ROAD)),
             List.of(new Ball(new BlockPos(63, 118, -115), SWITCH_ROOM, CORE_ROAD)),
-            // the bronze door of the well, about (63, 120, -111), has no block yet: it goes in here
-            List.of(new Door(new BlockPos(63, 155, -78), SWITCH_ROOM)),
+            // the button's own round door, and the bronze door in the hole at the bottom of the well, which faces north
+            List.of(new Door(new BlockPos(63, 155, -78), SWITCH_ROOM), new Door(new BlockPos(63, 120, -112), SWITCH_ROOM)),
             List.of(new Rise(McSlimeMod.id("sr2_bld/core_road_bridge1"), new BlockPos(61, 68, -233), CORE_ROAD, Direction.NORTH),
                     new Rise(McSlimeMod.id("sr2_bld/core_road_bridge2"), new BlockPos(59, 70, -309), CORE_ROAD, Direction.NORTH)),
             // from the edge of the platform, 45 blocks over the islands, as far as a running jump carries

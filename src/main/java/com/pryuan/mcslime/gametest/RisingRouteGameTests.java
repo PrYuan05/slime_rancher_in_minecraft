@@ -1,7 +1,9 @@
 package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
+import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.PortalSwitchFlow;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute;
@@ -58,7 +60,7 @@ final class RisingRouteGameTests {
             });
             RisingRoute route = new RisingRoute(
                     List.of(new RisingRoute.Switch(c.offset(2, 0, 2), room), new RisingRoute.Switch(c.offset(10, 0, 0), road)),
-                    List.of(new RisingRoute.Ball(c.offset(10, 0, 0), room, road)), List.of(),
+                    List.of(new RisingRoute.Ball(c.offset(10, 0, 0), room, road)), List.of(new RisingRoute.Door(c.offset(4, 6, 0), room)),
                     List.of(new RisingRoute.Rise(BRIDGE, low, road, Direction.NORTH)), List.of());
             Way way = new Way(level, c, route, room, road, bridge, forced);
             way.clear();
@@ -71,7 +73,7 @@ final class RisingRouteGameTests {
 
         private void clear() {
             for (BlockPos p : bridge.keySet()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, 0, -1), c.offset(12, 3, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, 0, -1), c.offset(12, 8, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
 
         /** How many of the bridge's blocks are there, of those {@code which} picks. */
@@ -140,18 +142,31 @@ final class RisingRouteGameTests {
         });
     }
 
-    /** A world where it was all pressed before, and whose chunks do not have it: the lit ball and the bridge are there at the next look. */
+    /** All pressed before, in a world whose chunks do not have it: the lit ball and the bridge are there at the next look, and a door that is still shut opens. */
     static void ofAnOldWorld(GameTestHelper helper) {
         Way w = Way.at(helper, 290, "rising_old_world");
-        LinkNodeManager.unlock(w.level, w.room);
-        LinkNodeManager.unlock(w.level, w.road);
+        BlockPos door = w.route.doors().getFirst().at();
+        McSlimeBlocks.LABYRINTH_ROUND_DOOR.get().cells(door, Direction.NORTH).forEach((p, s) -> w.level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         RisingRoutes.TEST.add(new RisingRoutes.Trial(w.level, w.route));
+        String[] wrong = {null};
         helper.runAfterDelay(22, () -> {
+            if (w.level.getBlockState(door).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "the door must stay shut until its flag is unlocked";
+            LinkNodeManager.unlock(w.level, w.room);
+            LinkNodeManager.unlock(w.level, w.road);
+        });
+        helper.runAfterDelay(44, () -> {
             long is = w.there(p -> true);
             BlockState ball = w.level.getBlockState(w.ball());
+            if (wrong[0] != null) return;
+            if (!(ball.getBlock() instanceof PortalSwitchBlock) || !ball.getValue(PortalSwitchBlock.ACTIVE)) wrong[0] = "the ball should be there and lit: " + ball;
+            else if (is != w.bridge.size()) wrong[0] = "the whole bridge should be there: " + is + " of " + w.bridge.size() + " blocks";
+        });
+        helper.runAfterDelay(110, () -> {
+            BlockState now = w.level.getBlockState(door);
+            boolean free = now.getCollisionShape(w.level, door).isEmpty();
             w.end();
-            if (!(ball.getBlock() instanceof PortalSwitchBlock) || !ball.getValue(PortalSwitchBlock.ACTIVE)) helper.fail("the ball should be there and lit: " + ball);
-            else if (is != w.bridge.size()) helper.fail("the whole bridge should be there: " + is + " of " + w.bridge.size() + " blocks");
+            if (wrong[0] != null) helper.fail(wrong[0]);
+            else if (now.getValue(LabyrinthRoundDoorBlock.GATE) != Gate.OPEN || !free) helper.fail("the door should be open: " + now);
             else helper.succeed();
         });
     }
@@ -169,6 +184,14 @@ final class RisingRouteGameTests {
             for (int i = 0; i < bridges.size(); i++) if ((have >> i & 1) != 0) all.addAll(bridges.get(i));
             boolean through = reaches(all, start, -430);
             if (through != (have == (1 << bridges.size()) - 1)) { helper.fail("bridges " + Integer.toBinaryString(have) + ": the portal is " + (through ? "" : "not ") + "reached"); return; }
+        }
+        // each door of the way has its place in the switch room: the door itself, or a hole of its size in the wall
+        Map<BlockPos, BlockState> room = blocks(McSlimeMod.id("sr2_bld/switchroom"), new BlockPos(30, 66, -118));
+        Set<BlockPos> wall = solid(room);
+        for (RisingRoute.Door d : way.doors()) {
+            if (room.containsKey(d.at()) && room.get(d.at()).getBlock() instanceof LabyrinthRoundDoorBlock) continue;
+            for (BlockPos p : McSlimeBlocks.LABYRINTH_ROUND_DOOR.get().cells(d.at(), Direction.NORTH).keySet()) if (wall.contains(p)) { helper.fail(p + " is in the way of the door at " + d.at()); return; }
+            for (BlockPos p : List.of(d.at().above(3), d.at().below(3), d.at().east(3), d.at().west(3))) if (!wall.contains(p)) { helper.fail("the door at " + d.at() + " has no wall at " + p); return; }
         }
         // the jump down: unhurt under the platform's edge, hurt as ever beside it, and nothing for a step down
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
