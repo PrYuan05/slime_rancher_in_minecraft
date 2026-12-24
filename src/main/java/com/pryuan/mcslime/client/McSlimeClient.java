@@ -409,6 +409,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
         );
+        // the walk-through stabilizing gate's turning ring and rollers, its haze and its stars (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_STABILIZING_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthStabilizingGateRenderer::new
+        );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),

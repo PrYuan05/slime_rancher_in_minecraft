@@ -1275,6 +1275,9 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
+        register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
+        register(event, env, emptyStructure, "stabilizing_gate_walk_through", FN_STABILIZING_GATE_WALK_THROUGH.key());
+        register(event, env, emptyStructure, "stabilizing_gate_throw_through", FN_STABILIZING_GATE_THROW_THROUGH.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
         event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
@@ -3622,6 +3625,15 @@ public final class McSlimeGameTests {
     }
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_STOPS_PLAYERS =
             TEST_FUNCTIONS.register("stabilizing_gate_stops_players", () -> McSlimeGameTests::testStabilizingGateStopsPlayers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_BY_HAND =
+            TEST_FUNCTIONS.register("stabilizing_gate_by_hand", () -> StabilizingGateGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_WALK_THROUGH =
+            TEST_FUNCTIONS.register("stabilizing_gate_walk_through", () -> StabilizingGateGameTests::walkThrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_THROW_THROUGH =
+            TEST_FUNCTIONS.register("stabilizing_gate_throw_through", () -> StabilizingGateGameTests::throwThrough);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_DIAGONAL =
             TEST_FUNCTIONS.register("radiant_beam_diagonal", () -> McSlimeGameTests::testRadiantBeamDiagonal);

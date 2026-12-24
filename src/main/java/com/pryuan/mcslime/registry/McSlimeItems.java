@@ -389,6 +389,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);
     public static final DeferredItem<BlockItem> LIGHT_ORB_ITEM = ITEMS.registerSimpleBlockItem("light_orb", McSlimeBlocks.LIGHT_ORB);
     public static final DeferredItem<BlockItem> STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("stabilizing_gate", McSlimeBlocks.STABILIZING_GATE);
+    public static final DeferredItem<BlockItem> LABYRINTH_STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_stabilizing_gate", McSlimeBlocks.LABYRINTH_STABILIZING_GATE);
     public static final DeferredItem<BlockItem> UNSTABLE_PORTAL_ITEM = ITEMS.registerSimpleBlockItem("unstable_portal", McSlimeBlocks.UNSTABLE_PORTAL);
     public static final DeferredItem<BlockItem> UNSTABLE_WALL_ITEM = ITEMS.registerSimpleBlockItem("unstable_wall", McSlimeBlocks.UNSTABLE_WALL);
     public static final DeferredItem<BlockItem> HARMONIZER_GOLD_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_gold", McSlimeBlocks.HARMONIZER_GOLD);
