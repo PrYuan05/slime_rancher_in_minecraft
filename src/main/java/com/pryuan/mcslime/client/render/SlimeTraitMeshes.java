@@ -68,6 +68,7 @@ public final class SlimeTraitMeshes {
     private static final net.minecraft.resources.Identifier TAB_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts.png");
     private static final net.minecraft.resources.Identifier ROCK_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts.png");
     private static final net.minecraft.resources.Identifier ROCK_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts_stone.png");
+    private static final net.minecraft.resources.Identifier TAB_PARTS_RADIANT_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts_radiant.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts_stone.png");
     private static final float[] WHITE_RGB = {1f, 1f, 1f};
@@ -143,6 +144,8 @@ public final class SlimeTraitMeshes {
     public static float nextCamDistPx = 0.0F;
     /** 從哪裡看這隻史萊姆（SlimeBodyRenderer 在 submitAll 前設定，用完還原）：不透明飾件背對鏡頭的面可以不送。沒設定＝全送。 */
     static SlimeBodyRenderer.View nextView = SlimeBodyRenderer.View.UNKNOWN;
+    /** 光輝版的換色表，{@link #submitAll} 送飾件時用；null＝顏色照舊（普通版，和還沒有光輝色的種類）。 */
+    private static RadiantColors radiantColors = null;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -228,6 +231,8 @@ public final class SlimeTraitMeshes {
                 && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber && !hasShadow && !hasHyper && !hasLucky) {
             return;
         }
+
+        radiantColors = isRadiant ? RadiantColors.of(primary, secondary) : null;
 
         // §5.3 跨槽位條件判斷
         boolean hasEars = hasCotton || hasBatty || hasHunter || hasTabby || hasRingtail;
@@ -382,7 +387,7 @@ public final class SlimeTraitMeshes {
             final boolean tabEars = !hasCotton && !hasBatty && !hasHunter;
             final float tabAz = Math.max(40f, earMinAz);
             final float tabTailH = hasCotton ? 0.34f : 0.25f;
-            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(TAB_PARTS_TEX), (pose, vc) -> {
+            geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(painted(SlimeSpecies.TABBY, statue, TAB_PARTS_TEX, TAB_PARTS_RADIANT_TEX)), (pose, vc) -> {
                 if (tabEars) emitTabbyEarsCup(pose, vc, shellP, tabAz, earExtraTilt, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true);
                 if (!hasRingtail) SlimeBodyMesh.Draw.closed(1, () -> emitTabbyTailRound(pose, vc, shellP, tabTailH, animSec, WHITE_RGB, WHITE_RGB, bodyLight, overlay, true));
             });
@@ -4236,12 +4241,19 @@ public final class SlimeTraitMeshes {
         return new float[]{((hex >> 16) & 0xFF) / 255f, ((hex >> 8) & 0xFF) / 255f, (hex & 0xFF) / 255f};
     }
 
+    /** 手繪貼圖的配件（頂點是白的，換色表染不了）：光輝版用重畫過的那一張，石像和普通版用原本的。 */
+    private static net.minecraft.resources.Identifier painted(SlimeSpecies of, float statue, net.minecraft.resources.Identifier normal,
+                                                              net.minecraft.resources.Identifier radiant) {
+        return statue <= 0 && radiantColors != null && RadiantColors.DONE.contains(of) ? radiant : normal;
+    }
+
     /** Submits trait geometry, carved in stone when {@code statue} > 0 (a plort statue of the species). */
     private static void geo(SlimeBodyRenderer.View view, net.minecraft.client.renderer.OrderedSubmitNodeCollector c, float statue, PoseStack poseStack,
                             net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer r) {
-        if (statue <= 0) view.layer(c, poseStack, type, r);
-        else c.submitCustomGeometry(poseStack, type, (pose, vc) ->
+        final RadiantColors colors = radiantColors;
+        if (statue > 0) c.submitCustomGeometry(poseStack, type, (pose, vc) ->
                 SlimeBodyMesh.Draw.layer(type, view.world(), view.outside(), view.far(), () -> r.render(pose, new StoneTintConsumer(vc, 1 - statue))));
+        else view.layer(c, poseStack, type, colors == null ? r : (pose, vc) -> r.render(pose, colors.tint(vc)));
     }
 
     private static float[] mix(float[] a, float[] b, float t) {
