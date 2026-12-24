@@ -37,6 +37,7 @@ public class McSlimeMod {
         com.pryuan.mcslime.block.StoryPortalBlock.LABYRINTH_TELEPORT_HOOK =
                 com.pryuan.mcslime.dimension.LabyrinthDimension::teleportToLabyrinth;
         com.pryuan.mcslime.registry.McSlimeWoods.init();
+        java.util.concurrent.CompletableFuture.runAsync(com.pryuan.mcslime.world.terrain.LeafHold::warm);
         McSlimeBlocks.BLOCKS.register(modEventBus);
         McSlimeBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         McSlimeItems.ITEMS.register(modEventBus);

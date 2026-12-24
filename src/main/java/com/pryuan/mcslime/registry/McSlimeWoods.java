@@ -45,6 +45,22 @@ public final class McSlimeWoods {
         wood("polaricherry", MapColor.TERRACOTTA_RED, SoundType.CHERRY_WOOD, WoodType.CHERRY);
     }
 
+    /** 野外樹的樹苗；星光巨樹和正午樹沒有，它們的葉子掉傘樹或紅樹林的。資料檔由 build_saplings.py 產生。 */
+    private static final List<DeferredItem<BlockItem>> SAPLINGS = new ArrayList<>();
+
+    static {
+        for (var kind : com.pryuan.mcslime.world.terrain.TreeShapes.Kind.values()) {
+            String id = kind.id.replace("_tree", "_sapling");
+            if (id.startsWith("ss_great") || id.startsWith("ss_midday")) continue;
+            SAPLINGS.add(McSlimeItems.ITEMS.registerSimpleBlockItem(McSlimeBlocks.BLOCKS.registerBlock(id,
+                    p -> new com.pryuan.mcslime.block.OutdoorSaplingBlock(kind, p.mapColor(MapColor.PLANT).sound(SoundType.GRASS)))));
+        }
+    }
+
+    public static List<DeferredItem<BlockItem>> saplings() {
+        return List.copyOf(SAPLINGS);
+    }
+
     private McSlimeWoods() {}
 
     public static List<Wood> all() {
