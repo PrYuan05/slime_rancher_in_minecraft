@@ -263,45 +263,19 @@ def pool():
 
 # --- the pipes one can walk through ---
 
-RIM = {(0, 0): 0, (1, 0): 1, (2, 0): 2, (3, 0): 3, (4, 0): 4, (4, 1): 5, (4, 2): 6, (4, 3): 7, (4, 4): 8, (3, 4): 9, (2, 4): 10, (1, 4): 11, (0, 4): 12, (0, 3): 13, (0, 2): 14, (0, 1): 15}
-
-
-def pipe(axis, along, mid, rings=()):
-    """a stretch of labyrinth_pipe_large, 5 across and 3 inside; mid: its middle in the two other axes. In a wall the stone stays in the corners"""
-    for i in along:
-        for a in range(5):
-            for b in range(5):
-                p = {'x': (i, mid[0] - 2 + b, mid[1] - 2 + a), 'y': (mid[0] - 2 + a, i, mid[1] - 2 + b), 'z': (mid[0] - 2 + a, mid[1] - 2 + b, i)}[axis]
-                part = RIM.get((a, b))
-                if part is None:
-                    G.pop(p, None)
-                    KEEP.add(p)
-                elif part % 4 or G.get(p) not in FULL:
-                    G[p] = f"{L}pipe_large[axis={axis},part={part},ring={str(i in rings).lower()}]"
-        log['blocks of big pipe'] += 1
-
-
-def joint(x, y, z, high=2):
-    """where two big pipes meet: the mod has no big bends yet, so a round housing in copper"""
-    c = (x + .5, z + .5)
-    for h in span(-3, 3):
-        kit.rounded(disc(c, 3.3 if abs(h) < 3 else 2.6), y + h, SMOOTH if abs(h) == 3 else COPPER, CORNER if abs(h) == 3 else COPPER + '_round_corner')
-    for p in box((x - 1, x + 1), (y - 1, y + 1), (z - 1, z + 1)):
-        G.pop(p, None)
-        KEEP.add(p)
 
 
 def pipes():
     y, za, xb, zc = PIPE
     lay([(-195, z) for z in span(-215, -207)], span(BALCONY, 167), SMOOTH)                 # the wall behind the balcony, with the pipe's mouth in it
     lay([(-196, z) for z in span(-215, -207)], span(BALCONY, 167), SMOOTH)
-    joint(xb, y, za)
-    joint(xb, y, zc)
-    joint(-198, y, zc)
-    pipe('x', span(xb + 4, -195), (y, za), rings=(-195, -197, xb + 4))
-    pipe('z', span(zc + 4, za - 4), (xb, y), rings=(zc + 4, -221, za - 4))
-    pipe('x', span(-202, -202), (y, zc))
-    pipe('x', span(-225, xb - 4), (y, zc), rings=(-225, -223, -220, -215, xb - 4))
+    kit.joint(xb, y, za)
+    kit.joint(xb, y, zc)
+    kit.joint(-198, y, zc)
+    kit.pipe('x', span(xb + 4, -195), (y, za), rings=(-195, -197, xb + 4))
+    kit.pipe('z', span(zc + 4, za - 4), (xb, y), rings=(zc + 4, -221, za - 4))
+    kit.pipe('x', span(-202, -202), (y, zc))
+    kit.pipe('x', span(-225, xb - 4), (y, zc), rings=(-225, -223, -220, -215, xb - 4))
     for x, yy, z in ((xb + 2, y, za), (xb + 3, y, za), (xb, y, za - 2), (xb, y, za - 3), (xb, y, zc + 2), (xb, y, zc + 3), (xb + 2, y, zc), (xb + 3, y, zc), (xb - 2, y, zc), (xb - 3, y, zc), (-200, y, zc), (-201, y, zc)):
         across = box((x, x), (yy - 1, yy + 1), (z - 1, z + 1)) if z in (za, zc) and x != xb else box((x - 1, x + 1), (yy - 1, yy + 1), (z, z))
         for p in across:
@@ -309,17 +283,17 @@ def pipes():
             KEEP.add(p)
     for p in box((-199, -197), (y - 3, y - 2), (zc - 1, zc + 1)):                          # the dead end over the drain, closed by a grate
         G.pop(p, None)
-    pipe('y', span(y - 4, y - 4), (-198, zc), rings=(y - 4,))
+    kit.pipe('y', span(y - 4, y - 4), (-198, zc), rings=(y - 4,))
     lay([(a, b) for a in span(-199, -197) for b in span(zc - 1, zc + 1)], (y - 4,), L + 'sky_copper_grate')
     x, low, z = DRAIN
     kit.rounded(disc((x + .5, z + .5), 2.6), FEET - 1, COPPER, COPPER + '_round_corner')
     lay([(a, b) for a in span(x - 2, x + 2) for b in span(z - 2, z + 2) if (a, FEET - 1, b) not in G], (FEET - 1,), SMOOTH)
-    joint(x, low, z)
-    pipe('y', span(low + 3, FEET - 2), (x, z))
+    kit.joint(x, low, z)
+    kit.pipe('y', span(low + 3, FEET - 2), (x, z))
     for p in box((x - 1, x + 1), (low + 2, FEET - 1), (z - 1, z + 1)) + box((x + 1, x + 4), (low - 1, low + 1), (z - 1, z + 1)):
         G.pop(p, None)
         KEEP.add(p)
-    pipe('x', span(x + 4, -190), (low, z), rings=(-191, -190))
+    kit.pipe('x', span(x + 4, -190), (low, z), rings=(-191, -190))
 
 
 # --- pillars, stones, the court ---

@@ -483,6 +483,34 @@ def post(c, foot, top):
     LOG_['round pillars'] += 1
 
 
+RIM = {(0, 0): 0, (1, 0): 1, (2, 0): 2, (3, 0): 3, (4, 0): 4, (4, 1): 5, (4, 2): 6, (4, 3): 7, (4, 4): 8, (3, 4): 9, (2, 4): 10, (1, 4): 11, (0, 4): 12, (0, 3): 13, (0, 2): 14, (0, 1): 15}
+
+
+def pipe(axis, along, mid, rings=()):
+    """a stretch of labyrinth_pipe_large, 5 across and 3 inside; mid: its middle in the two other axes. In a wall the stone stays in the corners"""
+    for i in along:
+        for a in range(5):
+            for b in range(5):
+                p = {'x': (i, mid[0] - 2 + b, mid[1] - 2 + a), 'y': (mid[0] - 2 + a, i, mid[1] - 2 + b), 'z': (mid[0] - 2 + a, mid[1] - 2 + b, i)}[axis]
+                part = RIM.get((a, b))
+                if part is None:
+                    G.pop(p, None)
+                    KEEP.add(p)
+                elif part % 4 or G.get(p) not in FULL:
+                    G[p] = f"{L}pipe_large[axis={axis},part={part},ring={str(i in rings).lower()}]"
+        LOG_['blocks of big pipe'] += 1
+
+
+def joint(x, y, z, high=2):
+    """where two big pipes meet: the mod has no big bends yet, so a round housing in copper"""
+    c = (x + .5, z + .5)
+    for h in span(-3, 3):
+        rounded(disc(c, 3.3 if abs(h) < 3 else 2.6), y + h, SMOOTH if abs(h) == 3 else COPPER, L + 'sky_round_corner' if abs(h) == 3 else COPPER + '_round_corner')
+    for p in box((x - 1, x + 1), (y - 1, y + 1), (z - 1, z + 1)):
+        G.pop(p, None)
+        KEEP.add(p)
+
+
 def heap(p, state=SMOOTH):
     """fallen stones (ruinBlockPile, ruinStairsRockRub): two or three steps that lean on one another, with slabs on the edges"""
     w, d, h = max(2, round(p['size'][0] * .72)), max(2, round(p['size'][2] * .72)), max(1, round(p['size'][1] * .85))
