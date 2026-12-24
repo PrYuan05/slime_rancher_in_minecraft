@@ -1,6 +1,6 @@
 """Dreamland 12, path A of the garden wing (SR2 zoneLabyrinthDreamland_C/cellGardenWing_PathA) at 70%: a ruined lookout high up in the air.
 
-From the wide gap in the garden hall's outer row of arches (building 8) a broken bridge leads to a round pillar, winding stairs go down from there to a
+From the gap in the garden hall's inner row of arches (building 8) a broken bridge leads to a round pillar, winding stairs go down from there to a
 terrace under a great purple tree, and round steps up again to a second terrace and to the third, the highest, with a round bed between broken pillars.
 
 Feet: the bridge and the round pillar 143, the terraces 139, 141 and 143. What the game puts there is in dream_path_a_mechs.json.
@@ -282,7 +282,7 @@ def lists():
         'sr2_cell': 'zoneLabyrinthDreamland_C/cellGardenWing_PathA',
         'build_note': 'scripts/sr2/dream_path_a_70.py。橋和圓柱平台腳高 143，三個圓台 139、141、143。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。這一棟沒有機關，mechs 是空的。先放花園翼走廊，再放這一棟。',
-        'joints': {'東北': '橋接花園翼走廊（第 8 棟）外排拱的寬缺口，兩邊腳高都是 143，用走的。'},
+        'joints': {'東北': '橋接花園翼走廊（第 8 棟）內排拱的缺口（角度 18 到 32 度），兩邊腳高都是 143，用走的。'},
         'mechs': [],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '雞窩': node('/nestChicken'), '野生作物（地上的小苗）': node('/Dirt'), 'Pogo 果樹 treePogo03（種在圓花盆裡）': node('treePogo03_LOD0'),
                       '穩定場 StabilizingFieldSpawner（球，直徑 2.8）': node('StabilizingFieldSpawner')},
