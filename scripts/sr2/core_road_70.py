@@ -464,16 +464,22 @@ def tree_shapes():
     return O
 TURN=((1,0,0,1),(0,-1,1,0),(-1,0,0,-1),(0,1,-1,0)); FACE=('north','east','south','west')
 def soft(p): v=G.get(p); return v is None or 'leaves' in v
-def tree(kind,shape,turn,x,z,want):
-    """where a tree can stand near (x, z): every piece of its foot on the ground, nothing in the way of its wood. -> its cells, or None"""
+CROWNS=set()      # leaves and wood of the trees that stand already
+def tree(kind,shape,turn,x,z,want,crown=None):
+    """where a tree can stand near (x, z): every piece of its foot on the ground, nothing in the way of its wood, its crown clear of the other
+    trees (else the place where they touch least). crown(wood) -> its leaves, if not the shape's own. -> how much it touches, its cells; or None"""
     r=TURN[turn]; wood,leaves,first=SHAPES[kind][shape]; T=lambda c:(r[0]*c[0]+r[1]*c[2],c[1],r[2]*c[0]+r[3]*c[2]); W=[(T(c),first+i) for i,c in enumerate(wood) if c[1]>-90]; foot=[c for c,_ in W if c[1]==0]
-    near=sorted(((a,b) for a in range(-5,6) for b in range(-5,6)),key=lambda q:q[0]**2+q[1]**2); soil={*GRASS.values(),CLIFF}
+    best=None; near=sorted(((a,b) for a in range(-5,6) for b in range(-5,6)),key=lambda q:q[0]**2+q[1]**2); soil={*GRASS.values(),CLIFF}
     for earth,(dx,dz) in [(True,q) for q in near]+[(False,q) for q in near]:      # in the grass if there is some, else on stone
         X,Z=x+dx,z+dz; y=ground(X,Z,want-7,want+5)
         if y is None or earth and not all(G.get((X+a,y-1,Z+c)) in soil for a,_,c in foot): continue
-        if sum(not free_way(X+a,y+b,Z+c) for a,b,c in map(T,leaves))>len(leaves)*.06: continue      # the road would cut its crown
-        if all(solid_ground(X+a,y-1,Z+c) for a,_,c in foot) and all(soft((X+a,y+b,Z+c)) and free_way(X+a,y+b,Z+c) for (a,b,c),_ in W): return (X,y,Z),[((X+a,y+b,Z+c),n) for (a,b,c),n in W],[tuple(u+v for u,v in zip((X,y,Z),T(c))) for c in leaves]
-    return None
+        if not all(solid_ground(X+a,y-1,Z+c) for a,_,c in foot) or not all(((X+a,y+b,Z+c) not in G or (X+a,y+b,Z+c) not in CROWNS and soft((X+a,y+b,Z+c))) and free_way(X+a,y+b,Z+c) for (a,b,c),_ in W): continue
+        w=[((X+a,y+b,Z+c),n) for (a,b,c),n in W]; l=[(tuple(u+v for u,v in zip((X,y,Z),T(c))),None) for c in leaves] if crown is None else crown(w)
+        if sum(not free_way(*p) for p,_ in l)>len(l)*.06: continue      # the road would cut its crown
+        hit=sum(p in CROWNS for p,_ in l)/len(l)
+        if best is None or hit<best[0]-.02: best=(hit,(X,y,Z),w,l)
+        if hit<=.02: break
+    return best
 def loose_leaves():
     """no leaves in the air: every bunch hangs on a tree's wood or lies on something"""
     left={p for p,v in G.items() if 'leaves' in v and p not in SC}; n=0
@@ -494,17 +500,25 @@ def plants():
     global SHAPES; SHAPES=tree_shapes(); cnt={}; stood=[]
     for k,m,foot,lo,hi,kind,shape,turn in sorted(json.loads(Zf['trees'].tobytes()),key=lambda t:('ball','flat','ice','column').index(t[0])):
         if math.hypot(foot[0]-63.5,foot[2]+57)<13: continue
-        t=tree(kind,shape,turn,math.floor(foot[0]),math.floor(foot[2]),round(foot[1]))
-        if t is None: t=next((q for q in(tree(kind,shape,(turn+i)%4,math.floor(foot[0]),math.floor(foot[2]),round(foot[1])) for i in(1,2,3)) if q),None); turn=None if t is None else next(i for i in((turn+j)%4 for j in(1,2,3)) if tree(kind,shape,i,math.floor(foot[0]),math.floor(foot[2]),round(foot[1])))
-        if t is None: cnt[k+' no place']=cnt.get(k+' no place',0)+1; cnt.setdefault('where',[]).append([round(v) for v in foot]); continue
-        (X,y,Z),wood,leaves=t; cnt[k]=cnt.get(k,0)+1; leaf=LEAF['spruce'] if k=='ice' else LEAF[colour(m,'')]
-        for p,n in wood: G[p]=f'{M}{kind}[facing={FACE[turn]},part={n}]'
+        leaf=LEAF['spruce'] if k=='ice' else LEAF[colour(m,'')]; crown=None
         if k=='ball':      # SR2's own round crown, sitting on the ends of the branches: green above, blue below
-            top=max(p[1] for p,_ in wood); up=[p for p,_ in wood if p[1]>=top-1]; s=[(b-a)/2 for a,b in zip(lo,hi)]; mx=sum(p[0]+.5 for p in up)/len(up); mz=sum(p[2]+.5 for p in up)/len(up)
-            f=(lambda u,q:LEAF['green'] if u[1]>-.1 else LEAF['blue']) if leaf==LEAF['green'] else (lambda u,q:leaf); blob(mx,top+s[1]*.66,mz,s[0]*.97,s[1]*1.02,s[2]*.97,f,-.8)
-        else:
-            for p in leaves:
-                if p not in G and free_way(*p): G[p]=leaf
+            h=[(b-a)/2 for a,b in zip(lo,hi)]
+            def crown(w):
+                top=max(p[1] for p,_ in w); up=[p for p,_ in w if p[1]>=top-1]; n=len(up); c=(sum(p[0]+.5 for p in up)/n,top+h[1]*.66,sum(p[2]+.5 for p in up)/n); q=(h[0]*.97,h[1]*1.02,h[2]*.97); o=[]; own={p for p,_ in w}
+                for p in ((x,y,z) for x in range(int(c[0]-q[0])-1,int(c[0]+q[0])+2) for y in range(int(c[1]-q[1])-1,int(c[1]+q[1])+2) for z in range(int(c[2]-q[2])-1,int(c[2]+q[2])+2)):
+                    u=[(p[i]+.5-c[i])/q[i] for i in range(3)]
+                    if sum(v*v for v in u)<=1 and u[1]>=-.8 and p not in own: o.append((p,leaf if leaf!=LEAF['green'] or u[1]>-.1 else LEAF['blue']))
+                return o
+        t=None
+        for i in range(4):                             # the way SR2's leans, else turned
+            q=tree(kind,shape,(turn+i)%4,math.floor(foot[0]),math.floor(foot[2]),round(foot[1]),crown)
+            if q and (t is None or q[0]<t[0]-.03): t=(*q,(turn+i)%4)
+            if t and t[0]<=.02: break
+        if t is None or t[0]>.2: cnt[k+' no place']=cnt.get(k+' no place',0)+1; cnt.setdefault('where',[]).append([k,*(round(v) for v in foot),t and round(t[0],2)]); continue
+        hit,(X,y,Z),wood,leaves,turn=t; cnt[k]=cnt.get(k,0)+1; cnt['touching']=cnt.get('touching',0)+(hit>.02); cnt['moved']=cnt.get('moved',0)+(math.hypot(X+.5-foot[0],Z+.5-foot[2])>3)
+        for p,n in wood: G[p]=f'{M}{kind}[facing={FACE[turn]},part={n}]'; CROWNS.add(p)
+        for p,v in leaves:
+            if p not in G and free_way(*p): G[p]=v or leaf; CROWNS.add(p)
         stood.append((k,X,y,Z))
     B=[]
     for p in PARTS:
