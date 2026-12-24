@@ -160,11 +160,10 @@ final class CoreConsoleGameTests {
         helper.assertTrue(world.isPurificationActive() == active, "an answer nobody was asked for must do nothing");
         helper.assertFalse(GigiTalk.onClick(p, com.pryuan.mcslime.McSlimeMod.id("gigi")), "that is none to her");
         Vec3 core = new Vec3(LabyrinthLayout.CX + 0.5D, LabyrinthLayout.CORE_FLOOR + 1, LabyrinthLayout.CZ + 0.5D);
-        var labyrinth = helper.getLevel().getServer().getLevel(LabyrinthDimension.LEVEL);
-        helper.assertTrue(labyrinth != null, "no labyrinth to look at");
+        var labyrinth = LabyrinthDimension.LEVEL;   // by name: the test server has no such level
         helper.assertTrue(GigiTalk.atCore(labyrinth, core.add(-3, 0, -14)), "the core's Gigi must start the battle");
         helper.assertFalse(GigiTalk.atCore(labyrinth, core.add(0, 0, 60)), "a Gigi outside the core must not");
-        helper.assertFalse(GigiTalk.atCore(helper.getLevel(), core), "nor one in another dimension");
+        helper.assertFalse(GigiTalk.atCore(helper.getLevel().dimension(), core), "nor one in another dimension");
         helper.succeed();
     }
 

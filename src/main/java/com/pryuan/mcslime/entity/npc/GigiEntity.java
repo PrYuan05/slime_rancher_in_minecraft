@@ -84,7 +84,7 @@ public class GigiEntity extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
 
-        GigiTalk.Talk talk = GigiTalk.atCore(sl, position()) ? GigiTalk.talk(sl, sp, data) : null;   // null: a Gigi set down elsewhere, who has no battle to start
+        GigiTalk.Talk talk = GigiTalk.atCore(sl.dimension(), position()) ? GigiTalk.talk(sl, sp, data) : null;   // null: a Gigi set down elsewhere, who has no battle to start
         if (talk == GigiTalk.Talk.BATTLE_RUNNING) return InteractionResult.SUCCESS;
         if (data.isLabyrinthStabilized()) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));
         else if (blueprint && talk != GigiTalk.Talk.READY) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));

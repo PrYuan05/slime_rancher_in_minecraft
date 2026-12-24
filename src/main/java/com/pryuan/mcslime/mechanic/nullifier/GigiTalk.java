@@ -53,7 +53,7 @@ public final class GigiTalk {
     private GigiTalk() {}
 
     /** Only the Gigi in there starts the battle, not one set down elsewhere. */
-    public static boolean atCore(ServerLevel level, Vec3 at) { return LabyrinthDimension.isLabyrinth(level) && inCoreHall(at.x, at.z); }
+    public static boolean atCore(ResourceKey<Level> level, Vec3 at) { return level == LabyrinthDimension.LEVEL && inCoreHall(at.x, at.z); }
 
     public static boolean inCoreHall(double x, double z) {
         return Math.hypot(x - LabyrinthLayout.CX - 0.5D, z - LabyrinthLayout.CZ - 0.5D) <= LabyrinthLayout.CORE_R;
