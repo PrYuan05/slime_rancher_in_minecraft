@@ -1,0 +1,149 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
+  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
+  "g_dark": "mcslime:block/labyrinth_brass_flat_dark",
+  "g_mid": "mcslime:block/labyrinth_brass_flat_mid",
+  "g_light": "mcslime:block/labyrinth_brass_flat_light"
+ },
+ "elements": [
+  {
+   "from": [
+    -4.0,
+    -1.0,
+    4.0
+   ],
+   "to": [
+    20.0,
+    5.0,
+    12.0
+   ],
+   "rotation": {
+    "origin": [
+     32.449,
+     8,
+     2.137
+    ],
+    "axis": "y",
+    "angle": -16.875
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "south": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#g_mid"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#g_dark"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#g_light"
+    }
+   }
+  },
+  {
+   "from": [
+    -3.0,
+    0,
+    6.0
+   ],
+   "to": [
+    19.0,
+    16,
+    9.0
+   ],
+   "rotation": {
+    "origin": [
+     35.819,
+     8,
+     2.637
+    ],
+    "axis": "y",
+    "angle": -16.875
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "south": {
+     "uv": [
+      9.0,
+      0.5,
+      14.5,
+      4.5
+     ],
+     "texture": "#s80"
+    },
+    "north": {
+     "uv": [
+      9.0,
+      0.5,
+      14.5,
+      4.5
+     ],
+     "texture": "#s80"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s50"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s50"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    1
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      4.0,
+      4.0,
+      5.0,
+      4.25
+     ],
+     "texture": "#s50",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}
