@@ -76,7 +76,7 @@ def outline():
     for a, b in DISC:                               # the step before the door: SR2 stands two pots on it
         p = at(a, 98, b)
         turn = abs(np.degrees(np.arctan2(p[2] + .5 - AXIS[1], p[0] + .5 - AXIS[0]) - DOOR) % 360)
-        if WALL < out(p) <= WIDE + .4 and min(turn, 360 - turn) <= 24:
+        if WALL < out(p) <= WIDE + .4 and min(turn, 360 - turn) <= 21:
             G[p] = PAVING
             G[add(p, (0, -1, 0))] = SMOOTH
     d = np.array((np.cos(DOOR), np.sin(DOOR)))      # round the doorway: SR2 set a flat arch of plain stone in the wall, half a block back (Arch16m_extended)
