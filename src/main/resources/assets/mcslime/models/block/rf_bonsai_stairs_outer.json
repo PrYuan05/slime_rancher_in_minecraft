@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mcslime:block/rf_bonsai_planks",
+    "side": "mcslime:block/rf_bonsai_planks",
+    "top": "mcslime:block/rf_bonsai_planks"
+  }
+}

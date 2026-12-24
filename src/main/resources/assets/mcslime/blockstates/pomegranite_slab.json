@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/pomegranite_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/pomegranite_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/pomegranite_slab_top"
+    }
+  }
+}

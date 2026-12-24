@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mcslime:block/pomegranite_planks",
+    "side": "mcslime:block/pomegranite_planks",
+    "top": "mcslime:block/pomegranite_planks"
+  }
+}
