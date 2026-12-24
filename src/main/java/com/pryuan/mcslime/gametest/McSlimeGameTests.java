@@ -1236,6 +1236,9 @@ public final class McSlimeGameTests {
         // its reward once; every placed collector's reward is an item the game has
         event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the 70% one: it stays small when fed, and its shape is the 34 px round
+        event.registerTest(McSlimeMod.id("shadow_plort_collector_small"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR_SMALL.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // the Shadow vaults' picture door: its round top's cells follow the outline, and the whole door shares one
         // Shadow Plort count
         event.registerTest(McSlimeMod.id("shadow_vault_door_cells"), new FunctionGameTestInstance(FN_SHADOW_VAULT_DOOR_CELLS.key(),
@@ -3213,6 +3216,37 @@ public final class McSlimeGameTests {
                 e -> e.getItem().is(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get()));
         helper.assertTrue(drops.size() == 1, "the collector should give one potted lava plant, gave " + drops.size());
         drops.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PLORT_COLLECTOR_SMALL =
+            TEST_FUNCTIONS.register("shadow_plort_collector_small", () -> McSlimeGameTests::testSmallShadowPlortCollector);
+
+    /** {@link com.pryuan.mcslime.block.ShadowPlortCollectorBlock#SMALL}: kept while it is fed; 34 px round and high on the floor. */
+    private static void testSmallShadowPlortCollector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(4, 3, 4));
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var st = McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING, d)
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL, true);
+            var b = st.getShape(level, abs).bounds();
+            var want = new net.minecraft.world.phys.AABB(-9 / 16.0, -1, -9 / 16.0, 25 / 16.0, 18 / 16.0, 25 / 16.0);
+            helper.assertTrue(b.getMinPosition().distanceTo(want.getMinPosition()) < 1e-6 && b.getMaxPosition().distanceTo(want.getMaxPosition()) < 1e-6,
+                    "the small collector facing " + d + " is " + b);
+        }
+        level.setBlock(abs, McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL, true), 3);
+        var be = (com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity) level.getBlockEntity(abs);
+        be.configure("labyrinth:small_collector_gametest", 4, "");
+        be.deposit(level, 2);
+        var st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL)
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FILL) == 4, "half fed it was " + st);
+        be.deposit(level, 2);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL)
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED), "fed it was " + st);
         helper.succeed();
     }
 

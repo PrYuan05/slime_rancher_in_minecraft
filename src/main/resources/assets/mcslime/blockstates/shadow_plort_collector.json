@@ -1,273 +1,543 @@
 {
  "variants": {
-  "claimed=false,facing=north,fill=0": {
+  "claimed=false,facing=north,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_0"
   },
-  "claimed=true,facing=north,fill=0": {
+  "claimed=true,facing=north,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=1": {
+  "claimed=false,facing=north,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_1"
   },
-  "claimed=true,facing=north,fill=1": {
+  "claimed=true,facing=north,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=2": {
+  "claimed=false,facing=north,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_2"
   },
-  "claimed=true,facing=north,fill=2": {
+  "claimed=true,facing=north,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=3": {
+  "claimed=false,facing=north,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_3"
   },
-  "claimed=true,facing=north,fill=3": {
+  "claimed=true,facing=north,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=4": {
+  "claimed=false,facing=north,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_4"
   },
-  "claimed=true,facing=north,fill=4": {
+  "claimed=true,facing=north,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=5": {
+  "claimed=false,facing=north,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_5"
   },
-  "claimed=true,facing=north,fill=5": {
+  "claimed=true,facing=north,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=6": {
+  "claimed=false,facing=north,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_6"
   },
-  "claimed=true,facing=north,fill=6": {
+  "claimed=true,facing=north,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=7": {
+  "claimed=false,facing=north,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_7"
   },
-  "claimed=true,facing=north,fill=7": {
+  "claimed=true,facing=north,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=north,fill=8": {
+  "claimed=false,facing=north,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_8"
   },
-  "claimed=true,facing=north,fill=8": {
+  "claimed=true,facing=north,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed"
   },
-  "claimed=false,facing=east,fill=0": {
+  "claimed=false,facing=east,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_0",
    "y": 90
   },
-  "claimed=true,facing=east,fill=0": {
+  "claimed=true,facing=east,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=1": {
+  "claimed=false,facing=east,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_1",
    "y": 90
   },
-  "claimed=true,facing=east,fill=1": {
+  "claimed=true,facing=east,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=2": {
+  "claimed=false,facing=east,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_2",
    "y": 90
   },
-  "claimed=true,facing=east,fill=2": {
+  "claimed=true,facing=east,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=3": {
+  "claimed=false,facing=east,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_3",
    "y": 90
   },
-  "claimed=true,facing=east,fill=3": {
+  "claimed=true,facing=east,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=4": {
+  "claimed=false,facing=east,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_4",
    "y": 90
   },
-  "claimed=true,facing=east,fill=4": {
+  "claimed=true,facing=east,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=5": {
+  "claimed=false,facing=east,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_5",
    "y": 90
   },
-  "claimed=true,facing=east,fill=5": {
+  "claimed=true,facing=east,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=6": {
+  "claimed=false,facing=east,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_6",
    "y": 90
   },
-  "claimed=true,facing=east,fill=6": {
+  "claimed=true,facing=east,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=7": {
+  "claimed=false,facing=east,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_7",
    "y": 90
   },
-  "claimed=true,facing=east,fill=7": {
+  "claimed=true,facing=east,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=east,fill=8": {
+  "claimed=false,facing=east,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_8",
    "y": 90
   },
-  "claimed=true,facing=east,fill=8": {
+  "claimed=true,facing=east,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 90
   },
-  "claimed=false,facing=south,fill=0": {
+  "claimed=false,facing=south,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_0",
    "y": 180
   },
-  "claimed=true,facing=south,fill=0": {
+  "claimed=true,facing=south,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=1": {
+  "claimed=false,facing=south,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_1",
    "y": 180
   },
-  "claimed=true,facing=south,fill=1": {
+  "claimed=true,facing=south,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=2": {
+  "claimed=false,facing=south,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_2",
    "y": 180
   },
-  "claimed=true,facing=south,fill=2": {
+  "claimed=true,facing=south,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=3": {
+  "claimed=false,facing=south,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_3",
    "y": 180
   },
-  "claimed=true,facing=south,fill=3": {
+  "claimed=true,facing=south,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=4": {
+  "claimed=false,facing=south,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_4",
    "y": 180
   },
-  "claimed=true,facing=south,fill=4": {
+  "claimed=true,facing=south,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=5": {
+  "claimed=false,facing=south,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_5",
    "y": 180
   },
-  "claimed=true,facing=south,fill=5": {
+  "claimed=true,facing=south,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=6": {
+  "claimed=false,facing=south,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_6",
    "y": 180
   },
-  "claimed=true,facing=south,fill=6": {
+  "claimed=true,facing=south,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=7": {
+  "claimed=false,facing=south,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_7",
    "y": 180
   },
-  "claimed=true,facing=south,fill=7": {
+  "claimed=true,facing=south,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=south,fill=8": {
+  "claimed=false,facing=south,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_8",
    "y": 180
   },
-  "claimed=true,facing=south,fill=8": {
+  "claimed=true,facing=south,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 180
   },
-  "claimed=false,facing=west,fill=0": {
+  "claimed=false,facing=west,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_0",
    "y": 270
   },
-  "claimed=true,facing=west,fill=0": {
+  "claimed=true,facing=west,fill=0,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=1": {
+  "claimed=false,facing=west,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_1",
    "y": 270
   },
-  "claimed=true,facing=west,fill=1": {
+  "claimed=true,facing=west,fill=1,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=2": {
+  "claimed=false,facing=west,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_2",
    "y": 270
   },
-  "claimed=true,facing=west,fill=2": {
+  "claimed=true,facing=west,fill=2,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=3": {
+  "claimed=false,facing=west,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_3",
    "y": 270
   },
-  "claimed=true,facing=west,fill=3": {
+  "claimed=true,facing=west,fill=3,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=4": {
+  "claimed=false,facing=west,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_4",
    "y": 270
   },
-  "claimed=true,facing=west,fill=4": {
+  "claimed=true,facing=west,fill=4,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=5": {
+  "claimed=false,facing=west,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_5",
    "y": 270
   },
-  "claimed=true,facing=west,fill=5": {
+  "claimed=true,facing=west,fill=5,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=6": {
+  "claimed=false,facing=west,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_6",
    "y": 270
   },
-  "claimed=true,facing=west,fill=6": {
+  "claimed=true,facing=west,fill=6,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=7": {
+  "claimed=false,facing=west,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_7",
    "y": 270
   },
-  "claimed=true,facing=west,fill=7": {
+  "claimed=true,facing=west,fill=7,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
    "y": 270
   },
-  "claimed=false,facing=west,fill=8": {
+  "claimed=false,facing=west,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/fill_8",
    "y": 270
   },
-  "claimed=true,facing=west,fill=8": {
+  "claimed=true,facing=west,fill=8,small=false": {
    "model": "mcslime:block/shadow_plort_collector/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=north,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_0"
+  },
+  "claimed=true,facing=north,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_1"
+  },
+  "claimed=true,facing=north,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_2"
+  },
+  "claimed=true,facing=north,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_3"
+  },
+  "claimed=true,facing=north,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_4"
+  },
+  "claimed=true,facing=north,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_5"
+  },
+  "claimed=true,facing=north,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_6"
+  },
+  "claimed=true,facing=north,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_7"
+  },
+  "claimed=true,facing=north,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=north,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_8"
+  },
+  "claimed=true,facing=north,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed"
+  },
+  "claimed=false,facing=east,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_0",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_1",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_2",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_3",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_4",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_5",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_6",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_7",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=east,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_8",
+   "y": 90
+  },
+  "claimed=true,facing=east,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 90
+  },
+  "claimed=false,facing=south,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_0",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_1",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_2",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_3",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_4",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_5",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_6",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_7",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=south,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_8",
+   "y": 180
+  },
+  "claimed=true,facing=south,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 180
+  },
+  "claimed=false,facing=west,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_0",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=0,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_1",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=1,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_2",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=2,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_3",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=3,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_4",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=4,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_5",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=5,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_6",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=6,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_7",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=7,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
+   "y": 270
+  },
+  "claimed=false,facing=west,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/fill_8",
+   "y": 270
+  },
+  "claimed=true,facing=west,fill=8,small=true": {
+   "model": "mcslime:block/shadow_plort_collector_small/claimed",
    "y": 270
   }
  }
