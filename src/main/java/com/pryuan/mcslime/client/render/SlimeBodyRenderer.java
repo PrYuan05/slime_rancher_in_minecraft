@@ -910,8 +910,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> {
                             boolean rainbow = com.pryuan.mcslime.entity.slime.RadiantFx.ready(state.isRadiant, state.species, state.secondarySpecies);
                             if (rainbow) RadiantHalo.emit(pose, vc, frame, toCamX, toCamY, toCamZ, animSec, state.shellParams == null ? 0 : state.shellParams.ground());
-                            // 有彩虹光的：普通版這時候也有光圈（一直發光的種類、晚上的爆炸）才再畫原本那一圈
-                            if (!rainbow || hasGlowingBody || (hasBoom && state.isNight)) SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, rainbow ? glow / 1.5F : glow, haloRgb);
+                            // 有彩虹光的，原本那一圈淡光只在晚上（使用者看過的圖 57）和一直發光的種類上留著
+                            if (!rainbow || state.isNight || hasGlowingBody) SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, rainbow ? glow / 1.5F : glow, haloRgb);
                         });
             }
 
