@@ -54,24 +54,38 @@ public final class UnstablePortals {
         }
     }
 
-    /** A free two-high spot on a floor in the disrupted area that the player can see, or null. */
+    /**
+     * A free two-high spot on a floor in the disrupted area that the player can see, or null. One with room all round is taken
+     * first: the portal's golden ring is wider than its block, and a wall right beside it cuts a piece off.
+     */
     @Nullable
     public static BlockPos findSpot(ServerLevel level, ServerPlayer player, RandomSource r) {
+        BlockPos tight = null;
         for (int i = 0; i < TRIES; i++) {
             double a = r.nextDouble() * Math.PI * 2.0D, d = MIN_DIST + r.nextDouble() * (MAX_DIST - MIN_DIST);
             BlockPos at = BlockPos.containing(player.getX() + Math.cos(a) * d, player.getY(), player.getZ() + Math.sin(a) * d);
             for (int dy = 0; dy <= UP_DOWN; dy++) {
                 for (int s : dy == 0 ? new int[]{0} : new int[]{dy, -dy}) {
                     BlockPos p = at.above(s);
-                    if (level.isLoaded(p) && fits(level, p) && PrismaDisruptionManager.isDisruptedAt(level, p) && sees(level, player, p)) return p;
+                    if (level.isLoaded(p) && fits(level, p) && PrismaDisruptionManager.isDisruptedAt(level, p) && sees(level, player, p)) {
+                        if (roomy(level, p)) return p;
+                        if (tight == null) tight = p;
+                    }
                 }
             }
         }
-        return null;
+        return tight;
     }
 
     private static boolean fits(ServerLevel level, BlockPos p) {
         return level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && GroundScanPointSource.isStandable(level, p);
+    }
+
+    /** Nothing solid in the three by three blocks round it, three high: the ring is 2.3 wide, turns to the viewer and ends 2.6 over the floor. */
+    public static boolean roomy(ServerLevel level, BlockPos p) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 2, 1)))
+            if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty()) return false;
+        return true;
     }
 
     /** In sight, so never inside a locked vault next door. */
