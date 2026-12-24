@@ -102,7 +102,9 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-23: unstable food and plorts
-            "item/unstable_"
+            "item/unstable_",
+            // textures/models 2026-12-24: the big gem door of real bars and stones
+            "block/shadow_sundial_door_gem_"
             // next area: one string per line here
     );
 

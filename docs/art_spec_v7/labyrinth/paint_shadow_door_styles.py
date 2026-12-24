@@ -512,7 +512,8 @@ def main_v3(out):
 
 # ---------------------------------------------------------------------------------------------------- write
 # User's picks (on v3): 「寶石用A 神殿用B」: the gem door's diagonal lattice, the temple's ring lattice.
-CHOSEN = {"temple": 1, "gem": 0}
+# The gem door is no picture any more: build_shadow_doors.py makes it of real bars (sheet 59, user 2026-12-24), so --write leaves it alone.
+CHOSEN = {"temple": 1}
 MODELS = os.path.join(ROOT, "src/main/resources/assets/mcslime/models/block")
 STATES = os.path.join(ROOT, "src/main/resources/assets/mcslime/blockstates")
 

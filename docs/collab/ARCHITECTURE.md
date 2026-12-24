@@ -113,10 +113,14 @@
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
   | 牆緣的磨損石邊 | `LabyrinthSkyEdgeBlock` | `build_sky_edge.py` |
   | 銅吊鍊、吊飾 5 種 | `LabyrinthLampChainBlock`、`LabyrinthPendantBlock` | `build_sky_pendants.py` |
+  | 大暗影門（5×6 格）的寶石門，用真的柵條和石塊做 | `ShadowSundialDoorBlock`（`style=gem`） | `build_shadow_doors.py` |
 - 共用工具：`sky_kit.py`（零件、UV、寫檔）、`leaf_kit.py`（葉片）。貼圖上每一塊外圍都有 1 px 重複自己的邊；少了它，近看會混進隔壁那塊的顏色。
 - 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
   - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
+- 大暗影門：神殿門、金庫門、天空區共用的門還是一張 2 px 厚的平圖（`paint_shadow_door_*.py`）。寶石門改成立體後，`paint_shadow_door_styles.py --write` 和 `thicken_shadow_door_sides.py` 都不會再寫它。
+  - 門的格子是固定的 5×6，左上、右上兩格留給牆，那兩格不能放零件。打開後留著石拱和小圓盤；碰撞是方塊類別自己的（兩側各 3 px），跟模型無關。
+  - 拍照：`MCSLIME_SHOT_SETS=court_doors_3d`，前三張和舊的平圖版同一個位置。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
 - 大圓拱角是一個角三格：`part` 0 是角落、1 是往門洞中央的那格、2 是角落下面那格，`facing` 朝門洞中央；厚牆每一層各放一組。拱最薄的兩端（不到 3 px）畫在再過去的那格，那裡沒有碰撞。拱面是直邊，貼在圓的外側；碰撞照圓算、每 4 px 一階，和看到的石頭最多差約 2 px。要別種磚的，在產生器的 `STONES` 加一行。測試在 `WideArchGameTests`。

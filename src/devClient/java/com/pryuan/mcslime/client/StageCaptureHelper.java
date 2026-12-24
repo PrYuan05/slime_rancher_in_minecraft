@@ -8559,6 +8559,41 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The Strand court's gem Shadow door of real bars and stones (MCSLIME_SHOT_SETS=court_doors_3d): the flat door's three old views, then shut
+     * from the front, from both sides, its gem and its crown from near by, from inside the tower and twice from 8 blocks (a hair apart, to see
+     * whether anything flickers), then open from the same places and from under its arch.
+     */
+    private static void courtDoors3dShots() {
+        strandDoorStyleShots();                                                    // its views, and what shuts and opens the door before a picture
+        double[][] was = l1Shots;
+        var shut = ZONE_PREP.get("dst_gem_shut");
+        var open = ZONE_PREP.get("dst_gem_open");
+        double x = -190.5, y = 81, z = 388.5;                                      // the door's foot; the way out is +z
+        java.util.Map<String, double[]> shots = new java.util.LinkedHashMap<>();
+        shots.put("dst_gem_shut", was[2]);
+        shots.put("dst_gem_shut_close", was[3]);
+        double[] front = lookAt(x, y + 2.7, z + 5, x, y + 2.9, z), left = lookAt(x + 2.1, y + 2.0, z + 2.6, x - 0.5, y + 3.0, z);
+        double[] inside = lookAt(x - 1.1, y + 1.7, z - 2.3, x + 0.2, y + 3.1, z);
+        shots.put("cd3_shut_front", front);
+        shots.put("cd3_shut_left", left);
+        shots.put("cd3_shut_right", lookAt(x - 2.1, y + 2.0, z + 2.6, x + 0.5, y + 3.0, z));
+        shots.put("cd3_shut_gem", lookAt(x + 0.8, y + 3.3, z + 1.7, x, y + 2.9, z));
+        shots.put("cd3_shut_crown", lookAt(x - 1.0, y + 2.2, z + 2.0, x + 0.3, y + 4.9, z));
+        shots.put("cd3_shut_foot", lookAt(x + 0.9, y + 1.9, z + 2.0, x - 0.9, y + 0.7, z));
+        shots.put("cd3_shut_inside", inside);
+        shots.put("cd3_shut_far", lookAt(x + 1.5, y + 3.0, z + 8, x, y + 3, z));
+        shots.put("cd3_shut_far_beside", lookAt(x + 1.62, y + 3.03, z + 8, x, y + 3, z));
+        shots.put("dst_gem_open", was[5]);
+        shots.put("cd3_open_front", front);
+        shots.put("cd3_open_left", left);
+        shots.put("cd3_open_crown", lookAt(x + 0.6, y + 1.9, z + 1.6, x, y + 4.6, z));
+        shots.put("cd3_open_inside", inside);
+        l1Shots = shots.values().toArray(new double[0][]);
+        l1Names = shots.keySet().toArray(new String[0]);
+        for (String n : l1Names) ZONE_PREP.put(n, n.contains("open") ? open : shut);
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -8682,6 +8717,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
         SHOT_SETS.put("plort_statues", arg -> plortStatueShots());   // every plort statue of the map, by the gate it opens
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
+        SHOT_SETS.put("court_doors_3d", arg -> courtDoors3dShots());   // textures/models 2026-12-24: the court's gem door of real bars, shut and open
         SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
     }
 

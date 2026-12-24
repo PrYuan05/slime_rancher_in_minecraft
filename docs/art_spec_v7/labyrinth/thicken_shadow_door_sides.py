@@ -4,12 +4,13 @@ pilaster over the picture's frame band, as deep as the block (the wall's front l
 behind it in a two-thick gate wall. The pillar is in the open models too, so it stays when the door has gone
 (ShadowSundialDoorBlock keeps its box as the open shape). Faces 1:1 on the pilaster texture (16 texel a block); the
 outer face is culled against the wall, the top against the arch. Re-run safe: any earlier "jamb" element is replaced.
-Writes CRLF, indent 2."""
+Writes CRLF, indent 2.
+The gem door has a stone arch as deep as the wall of its own since 2026-12-24 (build_shadow_doors.py): only the temple's is done here."""
 import json, glob, os, re
 D = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime', 'models', 'block')
 W = 3   # pillar width, px (8 made the way in too narrow: user 2026-12-19 「裡面有點窄」)
 for p in sorted(glob.glob(os.path.join(D, 'shadow_sundial_door_*.json'))):
-    m = re.match(r'shadow_sundial_door_(temple|gem)(_open)?_(\d+)\.json$', os.path.basename(p))
+    m = re.match(r'shadow_sundial_door_(temple)(_open)?_(\d+)\.json$', os.path.basename(p))
     if not m: continue
     part = int(m.group(3)); col, row = (part - 1) % 5, (part - 1) // 5
     if col not in (0, 4): continue
