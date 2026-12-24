@@ -469,9 +469,10 @@ def flat_ring(d, middle):
 
 
 def lamps():
-    for x, y, z, side, on in ((58, 149, -38, 'north', (0, 1)), (68, 149, -38, 'north', (0, 1)), (58, 148, -63, 'south', (0, -1)), (68, 148, -63, 'south', (0, -1)),
+    for x, y, z, side, on in ((58, 149, -38, 'north', (0, 1)), (68, 149, -38, 'north', (0, 1)),
                               (58, 156, -78, 'south', (0, -1)), (68, 156, -78, 'south', (0, -1))):
-        assert (x + on[0], y, z + on[1]) in G and (x, y, z) not in G, ('no wall for a lamp', x, y, z)
+        wall = G.get((x + on[0], y, z + on[1]), '')     # a lamp falls off anything but a whole block's face: SR2's two on the round pillars are left out
+        assert wall.split('[')[0] in (SMOOTH, COURSING) and (x, y, z) not in G, ('no wall for a lamp', x, y, z, wall)
         G[x, y, z] = f'{L}capsule_lamp[facing={side}]'
     for x, z, r in ((54, -87, 12), (72, -87, 4), (54, -93, 12), (72, -93, 4)):
         for h in range(5):
