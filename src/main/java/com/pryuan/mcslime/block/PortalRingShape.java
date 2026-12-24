@@ -28,46 +28,59 @@ public final class PortalRingShape {
     private static final float[] PLAIN = {1, 1, 1};
 
     private final List<Face> out = new ArrayList<>();
+    private final boolean small;
 
-    private PortalRingShape() {}
+    private PortalRingShape(boolean small) {
+        this.small = small;
+    }
+
+    /** SR2's Saber Gordo sits on a ring three quarters the size; the pad in the middle stays 3 x 3, so only what is round it shrinks. */
+    private double r(double r) {
+        return small ? 1.55 + (r - 1.55) * (OUTER * 0.75 - 1.55) / (OUTER - 1.55) : r;
+    }
 
     /** Every face of the whole ring. */
-    public static List<Face> build() {
-        PortalRingShape s = new PortalRingShape();
-        s.bricks(7.40, OUTER, 3, 64, new Random(0x5E2AL), 2, 9, 0.12);
-        s.bricks(6.10, 7.28, 2, 64, new Random(0x5E2BL), 2, 6, 0.10);
+    public static List<Face> build(boolean small) {
+        PortalRingShape s = new PortalRingShape(small);
+        s.bricks(s.r(7.40), s.r(OUTER), 3, 64, new Random(0x5E2AL), 2, 9, 0.12);
+        s.bricks(s.r(6.10), s.r(7.28), 2, 64, new Random(0x5E2BL), 2, 6, 0.10);
         s.disc();
         s.middle();
         return s.out;
     }
 
     /** The faces of the cell {@code x, z} blocks from the middle, counted from that cell's own corner; the 3 x 3 pad's nine cells have none. */
-    public static List<Face> cell(int x, int z) {
-        List<Face> f = Parts.CELLS.get(at(x, z));
+    public static List<Face> cell(boolean small, int x, int z) {
+        List<Face> f = parts(small).cells.get(at(x, z));
         return f == null ? List.of() : f;
     }
 
     /** Whether the ring has anything in this cell. */
-    public static boolean used(int x, int z) {
-        return Math.max(Math.abs(x), Math.abs(z)) <= REACH && Parts.CELLS.get(at(x, z)) != null;
+    public static boolean used(boolean small, int x, int z) {
+        return Math.max(Math.abs(x), Math.abs(z)) <= REACH && parts(small).cells.containsKey(at(x, z));
     }
 
     /** How high the ring stands over the ground at a point of the cell, in blocks: {@code i, k} count its quarters from 0 to 3. */
-    public static float high(int x, int z, int i, int k) {
-        return Parts.HIGH[(z + REACH) * 4 + k][(x + REACH) * 4 + i];
+    public static float high(boolean small, int x, int z, int i, int k) {
+        return parts(small).high[(z + REACH) * 4 + k][(x + REACH) * 4 + i];
     }
 
     private static int at(int x, int z) {
         return (z + REACH) * (2 * REACH + 1) + x + REACH;
     }
 
-    /** The ring cut into cells, once. */
-    private static final class Parts {
-        static final Map<Integer, List<Face>> CELLS = new HashMap<>();
-        static final float[][] HIGH = new float[(2 * REACH + 1) * 4][(2 * REACH + 1) * 4];
+    private static Parts parts(boolean small) {
+        return small ? Parts.SMALL : Parts.FULL;
+    }
 
-        static {
-            for (Face f : build()) {
+    /** A ring cut into cells, once. */
+    private static final class Parts {
+        static final Parts FULL = new Parts(false), SMALL = new Parts(true);
+        final Map<Integer, List<Face>> cells = new HashMap<>();
+        final float[][] high = new float[(2 * REACH + 1) * 4][(2 * REACH + 1) * 4];
+
+        private Parts(boolean small) {
+            for (Face f : build(small)) {
                 float[] p = f.at;
                 float mx = (p[0] + p[3] + p[6] + p[9]) / 4, mz = (p[2] + p[5] + p[8] + p[11]) / 4;
                 int x = Math.clamp(Math.round(mx), -REACH, REACH), z = Math.clamp(Math.round(mz), -REACH, REACH);
@@ -80,23 +93,23 @@ public final class PortalRingShape {
                     q[c] += 0.5F - x;
                     q[c + 2] += 0.5F - z;
                 }
-                CELLS.computeIfAbsent(at(x, z), k -> new ArrayList<>()).add(new Face(q, f.uv, f.tone, f.picture));
+                cells.computeIfAbsent(at(x, z), k -> new ArrayList<>()).add(new Face(q, f.uv, f.tone, f.picture));
                 stand(p);
             }
         }
 
         /** Marks the points a face looking up covers. */
-        private static void stand(float[] p) {
+        private void stand(float[] p) {
             float x0 = Math.min(Math.min(p[0], p[3]), Math.min(p[6], p[9])), x1 = Math.max(Math.max(p[0], p[3]), Math.max(p[6], p[9]));
             float z0 = Math.min(Math.min(p[2], p[5]), Math.min(p[8], p[11])), z1 = Math.max(Math.max(p[2], p[5]), Math.max(p[8], p[11]));
             float y = Math.max(p[1], p[7]), off = REACH + 0.5F;
-            for (int k = Math.max(0, (int) ((z0 + off) * 4 - 0.5F)); k < HIGH.length && (k + 0.5F) / 4 - off <= z1; k++)
-                for (int i = Math.max(0, (int) ((x0 + off) * 4 - 0.5F)); i < HIGH.length && (i + 0.5F) / 4 - off <= x1; i++) {
+            for (int k = Math.max(0, (int) ((z0 + off) * 4 - 0.5F)); k < high.length && (k + 0.5F) / 4 - off <= z1; k++)
+                for (int i = Math.max(0, (int) ((x0 + off) * 4 - 0.5F)); i < high.length && (i + 0.5F) / 4 - off <= x1; i++) {
                     float x = (i + 0.5F) / 4 - off, z = (k + 0.5F) / 4 - off;
                     boolean in = true;
                     for (int a = 0, b = 3; a < 4 && in; b = a++)   // the corners run one way round, seen from above
                         in = (p[a * 3] - p[b * 3]) * (z - p[b * 3 + 2]) - (p[a * 3 + 2] - p[b * 3 + 2]) * (x - p[b * 3]) >= 0;
-                    if (in) HIGH[k][i] = Math.max(HIGH[k][i], y);
+                    if (in) high[k][i] = Math.max(high[k][i], y);
                 }
         }
     }
@@ -149,7 +162,8 @@ public final class PortalRingShape {
     /** The bronze disc: three rows of curved planks, a rounded rim, and six lobes standing one texel over it. */
     private void disc() {
         int steps = 72;
-        double[] rows = {3.50, 4.32, 5.12, 5.90};
+        double rimAt = r(6.0), flat = rimAt - 0.10;
+        double[] rows = {r(3.50), r(4.32), r(5.12), flat};
         double y = 6 * PX;
         Random random = new Random(0xB402L);
         for (int row = 0; row < 3; row++) {
@@ -163,22 +177,31 @@ public final class PortalRingShape {
                     t = 0.91F + 0.13F * random.nextFloat();
                 }
                 double b0 = TURN * k / steps, b1 = TURN * (k + 1) / steps;
-                if (at == 0) {   // the seam at its start
-                    double s = 0.8 * PX / rows[row];
-                    flat(rows[row], rows[row + 1], y, y, b0, b0 + s, b0, b0 + s, new float[] {t * 0.55F, t * 0.50F, t * 0.52F}, BRONZE);
-                    b0 += s;
-                }
-                flat(rows[row], rows[row + 1], y, y, b0, b1, b0, b1, new float[] {t, t, t}, BRONZE);
+                double seam = at == 0 ? 0.8 * PX / rows[row] / (b1 - b0) : 0;   // the dark line at its start
+                if (at == 0) plank(rows[row], rows[row + 1], y, b0, b1, 0, seam, new float[] {t * 0.55F, t * 0.50F, t * 0.52F});
+                plank(rows[row], rows[row + 1], y, b0, b1, seam, 1, new float[] {t, t, t});
                 at++;
             }
         }
         float[] rim = {1.0F, 0.93F, 0.86F}, side = {0.80F, 0.74F, 0.76F};
         for (int k = 0; k < steps; k++) {
             double b0 = TURN * k / steps, b1 = TURN * (k + 1) / steps;
-            flat(5.90, 6.0, y, y - 1.2 * PX, b0, b1, b0, b1, rim, BRONZE);
-            wall(6.0, 0, y - 1.2 * PX, b0, b1, true, side, BRONZE);
+            flat(flat, rimAt, y, y - 1.2 * PX, b0, b1, b0, b1, rim, BRONZE);
+            wall(rimAt, 0, y - 1.2 * PX, b0, b1, true, side, BRONZE);
         }
-        for (int i = 0; i < 6; i++) lobe(TURN * (i + 0.25) / 6, 6.0, 1.15, 7 * PX);
+        for (int i = 0; i < 6; i++) lobe(TURN * (i + 0.25) / 6, rimAt, small ? 0.86 : 1.15, 7 * PX);
+    }
+
+    /** The part {@code f0..f1} of one step of a row, cut straight across it, so that its edges stay on the next row's. */
+    private void plank(double r0, double r1, double y, double b0, double b1, double f0, double f1, float[] tone) {
+        double[] o0 = at(r1, y, b0), o1 = at(r1, y, b1), i0 = at(r0, y, b0), i1 = at(r0, y, b1);
+        double from = (b0 * r1 * 16) % 16, len = (b1 - b0) * r1 * 16, deep = (r1 - r0) * 16;
+        face(between(o0, o1, f0), between(o0, o1, f1), between(i0, i1, f1), between(i0, i1, f0),
+                new double[] {from + len * f0, 0, from + len * f1, 0, from + len * f1, deep, from + len * f0, deep}, tone, BRONZE);
+    }
+
+    private static double[] between(double[] a, double[] b, double f) {
+        return new double[] {a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f};
     }
 
     private void lobe(double turn, double far, double r, double y) {
@@ -188,9 +211,9 @@ public final class PortalRingShape {
         int from = out.size();
         for (int k = 0; k < steps; k++) {
             double b0 = TURN * k / steps, b1 = TURN * (k + 1) / steps;
-            flat(0, 0.66, y, y, b0, b1, b0, b1, top, BRONZE);
-            flat(0.66, 0.74, y, y, b0, b1, b0, b1, cut, BRONZE);   // the circle cut into it
-            flat(0.74, r - 0.10, y, y, b0, b1, b0, b1, top, BRONZE);
+            flat(0, r * 0.574, y, y, b0, b1, b0, b1, top, BRONZE);
+            flat(r * 0.574, r * 0.574 + 0.08, y, y, b0, b1, b0, b1, cut, BRONZE);   // the circle cut into it
+            flat(r * 0.574 + 0.08, r - 0.10, y, y, b0, b1, b0, b1, top, BRONZE);
             flat(r - 0.10, r, y, y - 1.2 * PX, b0, b1, b0, b1, rim, BRONZE);
             wall(r, 0, y - 1.2 * PX, b0, b1, true, side, BRONZE);
         }
@@ -206,7 +229,7 @@ public final class PortalRingShape {
     /** White stone and rainbow tile in turn, stepping down toward the pad. */
     private void middle() {
         int steps = 48;
-        double[] r = {1.55, 1.95, 2.35, 2.75, 3.15, 3.50};
+        double[] r = {r(1.55), r(1.95), r(2.35), r(2.75), r(3.15), r(3.50)};
         double[] y = {3.0 * PX, 2.2 * PX, 4.0 * PX, 3.2 * PX, 5.0 * PX};
         for (int i = 0; i < 5; i++) for (int k = 0; k < steps; k++) {
             double b0 = TURN * k / steps, b1 = TURN * (k + 1) / steps;

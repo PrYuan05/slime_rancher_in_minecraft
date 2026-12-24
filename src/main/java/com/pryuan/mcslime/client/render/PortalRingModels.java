@@ -47,7 +47,7 @@ public final class PortalRingModels {
         for (BlockState state : any.getBlock().getStateDefinition().getPossibleStates()) {
             int x = state.getValue(PortalRingBlock.X) - PortalRingShape.REACH, z = state.getValue(PortalRingBlock.Z) - PortalRingShape.REACH;
             List<BakedQuad> quads = new ArrayList<>();
-            for (PortalRingShape.Face f : PortalRingShape.cell(x, z)) quads.add(quad(f, pictures[f.picture()]));
+            for (PortalRingShape.Face f : PortalRingShape.cell(state.getValue(PortalRingBlock.SMALL), x, z)) quads.add(quad(f, pictures[f.picture()]));
             models.put(state, new SingleVariant(new Cell(List.copyOf(quads), named.particleMaterial(), named.materialFlags())));
         }
     }

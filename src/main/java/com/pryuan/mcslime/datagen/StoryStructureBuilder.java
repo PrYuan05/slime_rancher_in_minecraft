@@ -357,7 +357,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * under the ground, the top y {@code top}.
      */
     private static CompoundTag buildEvTabbyPlateau() {
-        int n = 21, h = 30, foot = 3, top = 24;
+        int n = 31, h = 30, foot = 3, top = 24;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:ember_ash_rock", "mcslime:ember_ash_rock", "mcslime:ember_boulder_rock",
@@ -365,22 +365,21 @@ public final class StoryStructureBuilder implements DataProvider {
         GordoHomes.seaStack(g, 0x7ABB1L, c, c, foot, top, n, n, skin);
         // seaStack's shore bands (sand by the water line) are the plateau's foot here: the zone's rock instead
         for (int[] cell : g.cellsOf("mcslime:sr2_sand")) g.set(cell[0], cell[1], cell[2], GordoHomes.rockAt(0x7ABB2L, skin, cell[0], cell[1], cell[2]));
-        // the top: worn paving round the dais, a few stumps of a ruin ring at its edge
+        // the top, as SR2 has it: the portal's great ring lies in it from the start and the Gordo sits in the middle, on the
+        // portal it hides; a few stumps of a ruin ring stand at the edge
         java.util.Random r = new java.util.Random(0x7ABB3L);
-        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
-            double d = Math.hypot(dx, dz);
-            if (d < 4.4 && r.nextDouble() < 0.6) g.set((int) c + dx, top, (int) c + dz, r.nextDouble() < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
-        }
-        for (int i = 0; i < 5; i++) {
-            double a = i * 2 * Math.PI / 5 + 0.4 * r.nextDouble();
-            int x = (int) Math.round(c - 0.5 + Math.cos(a) * 4.6), z = (int) Math.round(c - 0.5 + Math.sin(a) * 4.6);
+        portalRing(g, (int) c, top, (int) c, false);
+        for (int i = 0; i < 6; i++) {
+            double a = i * 2 * Math.PI / 6 + 0.4 * r.nextDouble();
+            int x = (int) c + (int) Math.round(Math.cos(a) * 9.6), z = (int) c + (int) Math.round(Math.sin(a) * 9.6);
+            if (g.idAt(x, top, z) == null || isOpen(g.idAt(x, top, z)) || isPiece(g.idAt(x, top + 1, z))) continue;
             int hgt = 1 + r.nextInt(i == 0 ? 3 : 2);
             for (int k = 1; k <= hgt; k++) g.set(x, top + k, z, k == hgt ? RUIN_WEATHERED : RUIN_DRESSED);
         }
         int pc = (int) c;
-        hiddenPad(g, pc, top + 1, pc, portalNbt("portal:shortcut_ember_tabby", "link:ev_tabby_return", "portal:niche_ember",
+        hiddenPad(g, pc, top, pc, portalNbt("portal:shortcut_ember_tabby", "link:ev_tabby_return", "portal:niche_ember",
                 "minecraft:overworld", 0, 73, 0));
-        g.addGordo(pc + 0.5, top + 2.0, pc + 0.5, "tabby", "link:ev_tabby_return");
+        g.addGordo(pc + 0.5, top + 1.0, pc + 0.5, "tabby", "link:ev_tabby_return");
         return g.toNbt();
     }
 
@@ -985,64 +984,54 @@ public final class StoryStructureBuilder implements DataProvider {
      * ice crystal clusters lie scattered round it.
      */
     private static CompoundTag buildPbSaberReturn() {
-        TemplateGrid g = new TemplateGrid(18, 5, 18);   // low: beard_thin carves only the box, so keep it shallow
-        int pcx = 9, pcz = 11;
-        // the only air: head room over the pads and round the Gordo (snow drifts there would bury them)
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 2; k <= 3; k++) g.set(pcx + dx, k, pcz + dz, "minecraft:air");
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (Math.hypot(dx, dz) < 2.4) g.set(9 + dx, 2, 5 + dz, "minecraft:air");
-        // the platform: a foundation of the bluff's rock under the pads, a raised rim of dressed stones round them,
-        // and broken paving round its foot (some taken by the ground)
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-            int x = pcx + dx, z = pcz + dz;
-            double d = Math.hypot(dx, dz) + 0.6 * GordoHomes.noise(0x5ABE0L, x / 2.0, 0.5, z / 2.0);
-            boolean pad = Math.abs(dx) <= 1 && Math.abs(dz) <= 1, rim = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && !pad;
-            if (pad || rim) {
-                g.set(x, 0, z, RUIN_ROCK);
-                if (rim && !(Math.abs(dx) == 2 && Math.abs(dz) == 2)) g.set(x, 1, z, GordoHomes.hash(0x5ABE1L, x, 1, z) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
-            } else if (d < 3.6 && GordoHomes.hash(0x5ABE2L, x, 0, z) < 0.55) {
-                g.set(x, 0, z, GordoHomes.hash(0x5ABE3L, x, 0, z) < 0.4 ? RUIN_ERODED : RUIN_WEATHERED);
-            }
-        }
+        TemplateGrid g = new TemplateGrid(26, 9, 40);   // low: beard_thin carves only the box, so keep it shallow
+        int pcx = 12, pcz = 27, scx = 12, scz = 7;   // 20 apart: neither's edge cuts into the other
+        // SR2: two great rings, the arrival's full size and the Saber Gordo's three quarters of it
+        java.util.Random rs = new java.util.Random(0x5ABE5L);
+        ringGround(g, scx, 1, scz, 6.56, 0x5ABE0L, rs);
         // the arrival from the vault: it shares the vault statues' flag, so whoever arrives finds it already lit
-        CompoundTag pad = portalNbt("portal:powderfall_to_ember", "gate:ev_waterfall_vault",
-                "portal:ember_to_powderfall", "minecraft:overworld", -1016, 86, -1208);
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) g.set(pcx + dx, 1, pcz + dz, "mcslime:story_portal", pad.copy());
-        // the map node in a small ruin west of it, on a patch of ground of its own (the ruin needs a floor to lie on)
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.2) g.set(3 + dx, 0, 5 + dz, RUIN_ROCK);
-        nodeRuin(g, 3, 1, 5, "node:powderfall", new double[]{pcx + 0.5, pcz + 0.5, 3.6}, new double[]{9.5, 5.0, 2.8}, new double[]{3.5, 8.5, 2.2});
+        portalSite(g, pcx, 1, pcz, portalNbt("portal:powderfall_to_ember", "gate:ev_waterfall_vault",
+                "portal:ember_to_powderfall", "minecraft:overworld", -1016, 86, -1208), 0x5ABE1L, pcx + 0.5, 0.5, new double[]{21.5, 15.5, 4.2});
+        portalRing(g, scx, 1, scz, true);
+        // the map node in a small ruin between the two, on a patch of ground of its own (the ruin needs a floor to lie on)
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.2) {
+            g.set(21 + dx, 0, 15 + dz, RUIN_ROCK);
+            for (int k = 1; k <= 4; k++) if (!isPiece(g.idAt(21 + dx, k, 15 + dz))) g.set(21 + dx, k, 15 + dz, "minecraft:cave_air");
+        }
+        nodeRuin(g, 21, 1, 15, "node:powderfall", new double[]{pcx + 0.5, pcz + 0.5, 9.4}, new double[]{scx + 0.5, scz + 0.5, 7.4}, new double[]{17.5, 15.5, 2.2});
         // scattered (not in rows): frost shrubs and flowers, snow drifts, little clusters of ice crystals
         java.util.Random r = new java.util.Random(0x5ABE4L);
-        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, 3.8}, new double[]{9.5, 5.0, 2.8},
-                new double[]{3.5, 5.5, 3.4}));
+        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, 9.2}, new double[]{scx + 0.5, scz + 0.5, 7.0},
+                new double[]{21.5, 15.5, 3.4}));
         int placed = 0;
         for (int tries = 0; tries < 400 && placed < 16; tries++) {
-            int x = 1 + r.nextInt(16), z = 1 + r.nextInt(16);
-            if (blocked(taken, x + 0.5, z + 0.5, 1.2)) continue;
+            int x = 1 + r.nextInt(24), z = 1 + r.nextInt(38), on = Math.max(0, topSolid(g, x, z)) + 1;
+            if (on > 2 || blocked(taken, x + 0.5, z + 0.5, 1.2)) continue;
             double v = r.nextDouble();
             if (v < 0.25) {   // an ice crystal cluster: a spire with a shorter one leaning beside it
                 int h = 1 + r.nextInt(2);
-                for (int k = 1; k <= h; k++) g.set(x, k, z, k == h ? "minecraft:blue_ice" : "minecraft:packed_ice");
+                for (int k = 0; k < h; k++) g.set(x, on + k, z, k == h - 1 ? "minecraft:blue_ice" : "minecraft:packed_ice");
                 int[] side = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}[r.nextInt(4)];
-                g.set(x + side[0], 1, z + side[1], "minecraft:blue_ice");
+                g.set(x + side[0], on, z + side[1], "minecraft:blue_ice");
                 taken.add(new double[]{x + 0.5, z + 0.5, 2.2});
             } else if (v < 0.5) {
-                g.set(x, 1, z, "minecraft:snow[layers=" + (2 + r.nextInt(3)) + "]");
-                if (r.nextBoolean()) g.set(x + 1, 1, z, "minecraft:snow[layers=1]");
+                g.set(x, on, z, "minecraft:snow[layers=" + (2 + r.nextInt(3)) + "]");
+                if (r.nextBoolean()) g.set(x + 1, on, z, "minecraft:snow[layers=1]");
                 taken.add(new double[]{x + 0.5, z + 0.5, 1.4});
             } else if (v < 0.8) {
-                g.set(x, 1, z, "mcslime:pb_frost_shrub");
+                g.set(x, on, z, "mcslime:pb_frost_shrub");
                 taken.add(new double[]{x + 0.5, z + 0.5, 1.6});
             } else {
-                g.set(x, 1, z, "mcslime:pb_frost_flower");
+                g.set(x, on, z, "mcslime:pb_frost_flower");
                 taken.add(new double[]{x + 0.5, z + 0.5, 1.2});
             }
             placed++;
         }
         // portal flow type B: the Saber Gordo sits on a dais over a hidden 3 x 3 portal home (niche C), which rises
         // into the dais where it sat once it bursts
-        hiddenPad(g, 9, 1, 5, portalNbt("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber",
+        hiddenPad(g, scx, 1, scz, portalNbt("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber",
                 "minecraft:overworld", 0, 73, 0));
-        g.addGordo(9.5, 2.0, 5.5, "saber", "link:pb_saber_return");
+        g.addGordo(scx + 0.5, 2.0, scz + 0.5, "saber", "link:pb_saber_return");
         return g.toNbt();
     }
 
@@ -1114,11 +1103,30 @@ public final class StoryStructureBuilder implements DataProvider {
      * SR2's great ring round a 3 x 3 portal whose pads are on level {@code y}: 17.5 across, lying on the ground beside
      * them, so its cells are one level up. The ground under it has to be level; what stands in it is cleared away.
      */
-    static void portalRing(TemplateGrid g, int cx, int y, int cz) {
+    static void portalRing(TemplateGrid g, int cx, int y, int cz, boolean small) {
         int reach = com.pryuan.mcslime.block.PortalRingShape.REACH;
         for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
-            if (com.pryuan.mcslime.block.PortalRingShape.used(dx, dz))
-                g.set(cx + dx, y + 1, cz + dz, "mcslime:portal_ring[x=" + (dx + reach) + ",z=" + (dz + reach) + "]");
+            if (com.pryuan.mcslime.block.PortalRingShape.used(small, dx, dz))
+                g.set(cx + dx, y + 1, cz + dz, "mcslime:portal_ring[small=" + small + ",x=" + (dx + reach) + ",z=" + (dz + reach) + "]");
+        }
+    }
+
+    /** Level ground for a ring of outer radius {@code ring}: local rock under it, the zone's own ground at {@code y}, a ragged step down at the edge, open above. */
+    static void ringGround(TemplateGrid g, int cx, int y, int cz, double ring, long seed, java.util.Random r) {
+        int far = (int) Math.ceil(ring + 3.2);
+        for (int dx = -far; dx <= far; dx++) for (int dz = -far; dz <= far; dz++) {
+            int x = cx + dx, z = cz + dz;
+            double d = Math.hypot(dx, dz), n = GordoHomes.noise(seed, x / 2.5, y, z / 2.5);
+            if (d >= ring + 0.45 && d + 0.9 * n >= ring + 2.85) continue;
+            boolean top = d < ring + 0.45 || d + 0.9 * n < ring + 1.95;
+            for (int k = 1; k <= 3; k++) {
+                String under = g.idAt(x, y - k, z);
+                if (k == 1 || under == null || isOpen(under) || isPlant(under)) g.set(x, y - k, z, RUIN_ROCK);
+            }
+            if (!top) g.set(x, y - 1, z, RUIN_ERODED);
+            g.set(x, y, z, !top ? "minecraft:cave_air" : d < ring - 2.85 ? RUIN_ROCK : RUIN_ERODED);
+            for (int k = 1; k <= 5; k++) g.set(x, y + k, z, "minecraft:cave_air");
+            if (top && d > ring + 0.25 && r.nextDouble() < 0.16) g.set(x, y, z, r.nextDouble() < 0.5 ? RUIN_DRESSED : RUIN_WEATHERED);   // old paving
         }
     }
 
@@ -1133,22 +1141,8 @@ public final class StoryStructureBuilder implements DataProvider {
     static void portalSite(TemplateGrid g, int cx, int y, int cz, CompoundTag pad, long seed, double ax, double az, double[]... clear) {
         java.util.Random r = new java.util.Random(seed + layout * 977L);
         double inA = Math.atan2(az - cz - 0.5, ax - cx - 0.5);
-        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
-            int x = cx + dx, z = cz + dz;
-            double d = Math.hypot(dx, dz), n = GordoHomes.noise(seed, x / 2.5, y, z / 2.5);
-            if (d < 9.2 || d + 0.9 * n < 11.6) {   // level at the pads' height out past the ring, a step down at the edge
-                boolean top = d < 9.2 || d + 0.9 * n < 10.7;
-                for (int k = 1; k <= 3; k++) {
-                    String under = g.idAt(x, y - k, z);
-                    if (k == 1 || under == null || isOpen(under) || isPlant(under)) g.set(x, y - k, z, RUIN_ROCK);
-                }
-                if (!top) g.set(x, y - 1, z, RUIN_ERODED);
-                g.set(x, y, z, !top ? "minecraft:cave_air" : d < 5.9 ? RUIN_ROCK : RUIN_ERODED);
-                for (int k = 1; k <= 5; k++) g.set(x, y + k, z, "minecraft:cave_air");
-                if (top && d > 9.0 && r.nextDouble() < 0.16) g.set(x, y, z, r.nextDouble() < 0.5 ? RUIN_DRESSED : RUIN_WEATHERED);   // old paving
-            }
-        }
-        portalRing(g, cx, y, cz);
+        ringGround(g, cx, y, cz, 8.75, seed, r);
+        portalRing(g, cx, y, cz, false);
         pad3(g, cx, y, cz, pad);
         // ruins on the ring 9.6 .. 11 out: a broken arch across from the way in, stumps and a bit of wall elsewhere
         java.util.function.BiPredicate<Integer, Integer> free = (x, z) -> {

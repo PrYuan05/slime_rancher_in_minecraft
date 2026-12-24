@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -24,38 +25,36 @@ public class PortalRingBlock extends Block {
     private static final int MIDDLE = PortalRingShape.REACH, SIDE = 2 * MIDDLE + 1;
     /** Blocks from the ring's western and northern edge; {@link PortalRingShape#REACH} is the middle. */
     public static final IntegerProperty X = IntegerProperty.create("x", 0, 2 * MIDDLE), Z = IntegerProperty.create("z", 0, 2 * MIDDLE);
-    private static final VoxelShape[] SHAPES = new VoxelShape[SIDE * SIDE];
+    /** The three-quarter ring under the Saber Gordo. */
+    public static final BooleanProperty SMALL = BooleanProperty.create("small");
+    private static final VoxelShape[] SHAPES = new VoxelShape[2 * SIDE * SIDE];
 
     public PortalRingBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(X, 0).setValue(Z, MIDDLE));
+        registerDefaultState(stateDefinition.any().setValue(X, 0).setValue(Z, MIDDLE).setValue(SMALL, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(X, Z);
-    }
-
-    /** The cell {@code dx, dz} blocks from the ring's middle. */
-    public BlockState cell(int dx, int dz) {
-        return defaultBlockState().setValue(X, dx + MIDDLE).setValue(Z, dz + MIDDLE);
+        builder.add(X, Z, SMALL);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int x = state.getValue(X), z = state.getValue(Z);
-        VoxelShape known = SHAPES[z * SIDE + x];
-        return known != null ? known : (SHAPES[z * SIDE + x] = shape(x - MIDDLE, z - MIDDLE));
+        boolean small = state.getValue(SMALL);
+        int x = state.getValue(X), z = state.getValue(Z), at = ((small ? SIDE : 0) + z) * SIDE + x;
+        VoxelShape known = SHAPES[at];
+        return known != null ? known : (SHAPES[at] = shape(small, x - MIDDLE, z - MIDDLE));
     }
 
     /** Quarter by quarter as high as the stone or bronze there; nothing where a stone is missing. */
-    private static VoxelShape shape(int dx, int dz) {
+    private static VoxelShape shape(boolean small, int dx, int dz) {
         VoxelShape all = Shapes.empty();
         float[] before = new float[4];
         int from = 0;
         for (int k = 0; k <= 4; k++) {
             float[] row = new float[4];
-            for (int i = 0; i < 4 && k < 4; i++) row[i] = PortalRingShape.high(dx, dz, i, k);
+            for (int i = 0; i < 4 && k < 4; i++) row[i] = PortalRingShape.high(small, dx, dz, i, k);
             if (k > 0 && (k == 4 || !Arrays.equals(row, before))) {
                 for (int i = 0, n; i < 4; i = n) {
                     n = i + 1;
