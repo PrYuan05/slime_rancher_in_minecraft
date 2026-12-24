@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_round_door", "particle": "mcslime:block/labyrinth_round_door"},
+ "elements": [
+  {"from": [-5.1697, 3.2132, 9], "to": [10.74329, 23.2132, 12], "rotation": {"origin": [2.7868, 13.2132, 10.5], "axis": "z", "angle": 45}, "shade_direction_override": "up", "faces": {"north": {"uv": [3.1902, 0.0625, 4.1848, 1.3125], "texture": "#0"}}}
+ ]
+}

@@ -67,6 +67,12 @@ public class UnstableWallBlock extends Block {
         return state.getValue(OPEN) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
+    /** Nothing is drawn between two blocks of a wall; over all of them lies one film ({@code UnstableFilm}). */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState neighbor, Direction side) {
+        return neighbor == state || super.skipRendering(state, neighbor, side);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();

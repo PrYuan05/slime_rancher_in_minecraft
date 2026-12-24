@@ -292,7 +292,7 @@ final class PrismaPlortGameTests {
         helper.succeed();
     }
 
-    /** During a disruption a portal finds a free, visible two-high spot near the player, and none outside the disrupted area. */
+    /** During a disruption a portal finds a free, visible two-high spot near the player, away from the walls where it can, and none outside the disrupted area. */
     static void portalFindsASpot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (int x = 0; x < 14; x++) for (int z = 0; z < 14; z++) helper.setBlock(new BlockPos(x, 4, z), Blocks.STONE);
@@ -301,7 +301,7 @@ final class PrismaPlortGameTests {
         BlockPos wall = helper.absolutePos(new BlockPos(7, 5, 7));
         helper.assertTrue(UnstablePortals.findSpot(level, sp, RandomSource.create(1L)) == null, "a portal with no disruption");
         PrismaDisruptionManager.testZone = new AABB(helper.absolutePos(new BlockPos(7, 5, 7))).inflate(7.0D, 3.0D, 7.0D);
-        int found = 0;
+        int found = 0, tight = 0, narrow = 0;
         try {
             for (long seed = 1; seed <= 20; seed++) {
                 BlockPos p = UnstablePortals.findSpot(level, sp, RandomSource.create(seed));
@@ -309,11 +309,17 @@ final class PrismaPlortGameTests {
                 found++;
                 helper.assertTrue(level.getBlockState(p.below()).is(Blocks.STONE) && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir(), "bad spot " + p);
                 helper.assertTrue(p.getX() < wall.getX(), "behind the wall: " + p);
+                if (!UnstablePortals.roomy(level, p)) tight++;
             }
+            // a passage one block wide has no room for the ring anywhere: a portal still turns up in it
+            for (int y = 5; y < 10; y++) for (int z = 0; z < 14; z++) for (int x : new int[]{1, 3}) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            for (long seed = 1; seed <= 60; seed++) if (UnstablePortals.findSpot(level, sp, RandomSource.create(seed)) != null) narrow++;
         } finally {
             PrismaDisruptionManager.testZone = null;
         }
         helper.assertTrue(found >= 10, "only " + found + " of 20 tries found a spot");
+        helper.assertTrue(tight <= 2, tight + " of " + found + " spots are right beside a wall");
+        helper.assertTrue(narrow > 0, "no portal in a narrow passage");
         helper.succeed();
     }
 

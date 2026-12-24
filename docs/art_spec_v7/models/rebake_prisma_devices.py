@@ -40,7 +40,6 @@ GROUPS = {
     'prisma_core_console': (['prisma_core_console'], set()),
     'prisma_core_trophy': (['prisma_core_trophy', 'prisma_core_trophy_item'], set()),
     'stabilizing_gate': (['stabilizing_gate'], set()),
-    'unstable_wall': (['unstable_wall'], set()),
     'shadow_sundial_door': (['shadow_sundial_door_off', 'shadow_sundial_door_on'], set()),
     'energy_conduit_off': (['energy_conduit_off', 'energy_conduit_north_off', 'energy_conduit_up_off',
                             'energy_conduit_down_off'], set()),

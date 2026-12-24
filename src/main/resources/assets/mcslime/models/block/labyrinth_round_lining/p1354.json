@@ -1,0 +1,43 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s50": "mcslime:block/labyrinth_bridge_arch_shade50"
+ },
+ "elements": [
+  {
+   "from": [
+    6.703,
+    2.594,
+    -5.807
+   ],
+   "to": [
+    23.703,
+    4.594,
+    22.193
+   ],
+   "rotation": {
+    "origin": [
+     15.203,
+     3.594,
+     8.193
+    ],
+    "x": 8.5,
+    "y": 230.0,
+    "z": 0
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      2.25,
+      4.0,
+      6.5,
+      11.0
+     ],
+     "texture": "#s50"
+    }
+   }
+  }
+ ]
+}

@@ -3,7 +3,6 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.mechanic.disruption.PrismaStabilizing;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -15,7 +14,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -25,9 +27,10 @@ import net.minecraft.world.level.material.MapColor;
 /**
  * SR2's temporary Stabilizing Gate, the unstable portal: it appears during a Prisma Disruption
  * ({@code UnstablePortals}), turns Unstable Plorts thrown or carried through it into Prisma Plorts, sometimes two for
- * one, and is gone soon after its first use or when its time is up. Two of these stacked make one portal.
+ * one, and is gone soon after its first use or when its time is up. Two of these stacked make one portal, a ball of golden
+ * light that UnstablePortalRenderer draws.
  */
-public class UnstablePortalBlock extends Block {
+public class UnstablePortalBlock extends Block implements EntityBlock {
     /** Ticks between two steps of {@link #AGE}. */
     public static final int STEP = 40;
     public static final int LAST = 30;
@@ -54,8 +57,13 @@ public class UnstablePortalBlock extends Block {
     }
 
     @Override
-    protected boolean skipRendering(BlockState state, BlockState neighbor, Direction dir) {
-        return neighbor.is(this) || super.skipRendering(state, neighbor, dir);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new UnstablePortalBlockEntity(pos, state);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -68,7 +76,7 @@ public class UnstablePortalBlock extends Block {
         int age = state.getValue(AGE);
         if (age >= LAST) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.4, 0.3, 0.04);
+            level.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.4, 0.3, 0.04);
             if (!level.getBlockState(pos.below()).is(this)) {
                 level.playSound(null, pos, McSlimeSounds.PRISMA_POP.get(), SoundSource.BLOCKS, 0.8F, 0.8F);
             }
@@ -103,7 +111,7 @@ public class UnstablePortalBlock extends Block {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        level.addParticle(random.nextBoolean() ? ParticleTypes.WITCH : ParticleTypes.END_ROD,
+        level.addParticle(random.nextBoolean() ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD,
                 pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), 0, 0.02, 0);
     }
 }
