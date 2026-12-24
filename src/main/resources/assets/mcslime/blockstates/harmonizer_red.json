@@ -1,34 +1,12 @@
 {
-  "variants": {
-    "active=false,facing=south": {
-      "model": "mcslime:block/harmonizer_base"
-    },
-    "active=false,facing=west": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 90
-    },
-    "active=false,facing=north": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 180
-    },
-    "active=false,facing=east": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 270
-    },
-    "active=true,facing=south": {
-      "model": "mcslime:block/harmonizer_base"
-    },
-    "active=true,facing=west": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 90
-    },
-    "active=true,facing=north": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 180
-    },
-    "active=true,facing=east": {
-      "model": "mcslime:block/harmonizer_base",
-      "y": 270
-    }
-  }
+ "variants": {
+  "active=false,facing=south": {"model": "mcslime:block/harmonizer_stand"},
+  "active=false,facing=west": {"model": "mcslime:block/harmonizer_stand", "y": 90},
+  "active=false,facing=north": {"model": "mcslime:block/harmonizer_stand", "y": 180},
+  "active=false,facing=east": {"model": "mcslime:block/harmonizer_stand", "y": 270},
+  "active=true,facing=south": {"model": "mcslime:block/harmonizer_stand"},
+  "active=true,facing=west": {"model": "mcslime:block/harmonizer_stand", "y": 90},
+  "active=true,facing=north": {"model": "mcslime:block/harmonizer_stand", "y": 180},
+  "active=true,facing=east": {"model": "mcslime:block/harmonizer_stand", "y": 270}
+ }
 }

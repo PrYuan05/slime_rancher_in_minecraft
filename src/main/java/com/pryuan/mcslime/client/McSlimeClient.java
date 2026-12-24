@@ -171,6 +171,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onRenderFog);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.ArchipelagoFog::onRenderFog);   // route A island haze (terrain session)
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.CameraShakeView::onComputeCameraAngles);   // a great bell shakes the view of everybody near it
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
         // Grey Labyrinth soft light: per-zone grading, soft bloom and vignette as a post effect (MCSLIME_SOFT_LIGHT=0 turns it off)

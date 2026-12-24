@@ -376,6 +376,7 @@
 - 上方沒有空間時放不下去。
 - 光束改在上半格的高度走，也就是鏡盤和靶心球的高度。舊的擺法（光束打在下格）一樣能用。
 - 和諧鐘改成 SR2 的樣子：三腳架、黃銅 C 形環、發光球。環和球由 `HarmonizerRenderer` 畫，啟動時會轉。
+  （2026-12-24 更正：那個樣子其實是 SR2 的 Nullifier，SR2 沒有小共鳴器。現在是縮小版的大鐘，敲了會擺，見 [`build_harmonizer.py`](../art_spec_v7/labyrinth/build_harmonizer.py)。）
 - 對照圖：[`models_review/tall_prisma/`](models_review/tall_prisma/)（左邊是第三批，右邊是兩格高）。
 - 測試：單元測試 84/85、GameTest 只掛 `biomes_registered`，兩個都是原本就壞的。
 - 還沒做：市場連線、精煉廠連線（要先移出 datagen）；光源還是貼牆（等第 2 題）。
