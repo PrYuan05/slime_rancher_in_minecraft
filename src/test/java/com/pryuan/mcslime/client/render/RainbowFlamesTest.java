@@ -48,6 +48,17 @@ class RainbowFlamesTest {
         assertThrows(IllegalArgumentException.class, () -> new FlameWall(0, 0, 0, 0, 4, 3, 0, 251));
     }
 
+    /** from() undoes at(), for straight walls and round ones. */
+    @Test
+    void bothWaysRound() {
+        for (FlameWall w : WALLS) for (double along = -w.width() / 2; along <= w.width() / 2; along += 0.5) for (double before = -2; before <= 2; before += 0.5) {
+            var back = w.from(w.at(along, before, 1.5));
+            assertEquals(along, back.x, 1.0E-6, w.toString());
+            assertEquals(1.5, back.y, 1.0E-6);
+            assertEquals(before, back.z, 1.0E-6);
+        }
+    }
+
     /** Its light lies on every floor in reach and on nothing else. */
     @Test
     void lightLiesOnTheFloorOnly() {

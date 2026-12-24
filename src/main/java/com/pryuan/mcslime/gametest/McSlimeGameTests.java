@@ -1265,6 +1265,12 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
         register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
         register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
+        // what burning rainbow flames do (user 2026-12-24)
+        register(event, env, emptyStructure, "rainbow_flames_throw_back", FN_RAINBOW_FLAMES_THROW_BACK.key());
+        register(event, env, emptyStructure, "rainbow_flames_let_through", FN_RAINBOW_FLAMES_LET_THROUGH.key());
+        register(event, env, emptyStructure, "rainbow_flames_send_out", FN_RAINBOW_FLAMES_SEND_OUT.key());
+        register(event, env, emptyStructure, "rainbow_flames_stop_beams", FN_RAINBOW_FLAMES_STOP_BEAMS.key());
+        register(event, env, emptyStructure, "rainbow_flames_burn_in_their_area", FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA.key());
         register(event, env, emptyStructure, "core_console_names_missing_bells", FN_CORE_CONSOLE_NAMES_MISSING_BELLS.key());
         register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
         register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
@@ -4338,6 +4344,21 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
             TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_THROW_BACK =
+            TEST_FUNCTIONS.register("rainbow_flames_throw_back", () -> RainbowFlameGameTests::throwsBack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_LET_THROUGH =
+            TEST_FUNCTIONS.register("rainbow_flames_let_through", () -> RainbowFlameGameTests::letsThrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_SEND_OUT =
+            TEST_FUNCTIONS.register("rainbow_flames_send_out", () -> RainbowFlameGameTests::sendsOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_STOP_BEAMS =
+            TEST_FUNCTIONS.register("rainbow_flames_stop_beams", () -> RainbowFlameGameTests::stopsBeams);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA =
+            TEST_FUNCTIONS.register("rainbow_flames_burn_in_their_area", () -> RainbowFlameGameTests::burnsInItsArea);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_BY_HAND =
             TEST_FUNCTIONS.register("round_door_by_hand", () -> RoundDoorGameTests::byHand);

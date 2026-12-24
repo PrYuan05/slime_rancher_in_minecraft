@@ -191,7 +191,8 @@
     - 方塊自己的模型是膜底下的安靜紫色；膜畫不出來時，牆還是看得到。底色和物品圖由 `docs/art_spec_v7/labyrinth/paint_unstable_wall.py` 產生。
   - 彩虹火焰（SR2 的 PrismaBarrier）：`client/render/RainbowFlames.java`＋著色器 `rainbow_flames`，不放方塊。客戶端呼叫 `RainbowFlames.burn(清單)`，清單裡的火焰牆（`mechanic/disruption/FlameWall.java`：位置、方向、寬、高、弧度、種子）會燒起來，其他的熄掉。
     - 約 10 格以下畫成火舌，15 格以上畫成越高越淡的火簾。燒起來分三段：火星 1 秒、0.9 秒衝到頂、再從火色變成彩虹色（照使用者的 SR2 錄影）。
-    - 目前只有拍照（`MCSLIME_CAPTURE_STAGE=rainbow_flames`）會用到，還沒接上 Prisma 事件，也還沒有碰撞、傷害和聲音。
+    - 位置在 `data/mcslime/labyrinth/flame_walls.json`（`FlameWalls`，伺服器和客戶端讀同一份），那一區亂流時才燒。只有 `FlameWalls.ON_THE_MAP` 裡的建築會燒：塔 C 和水工廠庭院還沒放上迷宮地圖，所以現在是空的；**把建築放上地圖的那一批要把名字加進去**。
+    - 規則在 `FlameBarrier`：碰到就彈回原本那一側、扣 1 顆心；10 秒內彈 3 次，就放行 3 秒（每個玩家分開算）。光束會被擋，史萊姆不擋。還沒有聲音。拍照：`MCSLIME_CAPTURE_STAGE=rainbow_flames`。
     - 改模組的著色器之後跑 `ShadersCompileTest`：不開視窗就能知道編不編得過。新增 pipeline 時，把它的 `onRegisterPipelines` 加進這個測試。
   - 迷宮穩定門（`labyrinth_stabilizing_gate`）：走得過去的大穩定門，圓環和前後兩個滾筒會一直轉。穿過圓環的玩家和掉落物都會做 `PrismaStabilizing.stabilize`。鎖寶藏室的薄膜是另一個方塊（`stabilizing_gate`），沒有改。
     - 一座 98 格：寬 9、前後 5、高 6，地板要平。蓋建築時用 `LabyrinthStabilizingGateBlock.cells(中間那格, 正面朝向)` 拿到每一格的狀態；中間那格是最底層的正中央，會轉的東西都由它的方塊實體畫。
