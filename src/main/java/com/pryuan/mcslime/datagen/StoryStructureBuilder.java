@@ -285,11 +285,11 @@ public final class StoryStructureBuilder implements DataProvider {
                 .chamber(c, c - 1.5, 7.5, 6, 7, 3.2).mouth(2.8, 4.2, 1.4);
         GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0);
         GordoHomes.skinCave(g, hill, n, h, n, GordoHomes.SR2_CAVE);   // SR2 cave rock inside, hidden lights
-        double[][] cottonKeep = {{c, c + 6.5, 2.8}, {c + 0.5, c - 6.5, 1.8}, {c - 3, c + 1.5, 1.2}};
+        double[][] cottonKeep = {{c, c + 6.5, 2.8}, {c, c - 5, 3.4}, {c - 3, c + 1.5, 1.2}};   // (3.4: room for a dais 5 wide under the switch)
         GordoHomes.furnish(g, hill, GordoHomes.SR2_CAVE.furnishing(GordoHomes.RAINBOW), n, h, n, 61, cottonKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:rainbow_short_grass", 0.30, 3, cottonKeep);
-        nodeRuin(g, (int) (c - 3), base + 1, (int) (c + 1), "node:rainbow_east", new double[]{c + 0.5, c + 6.5, 3.2}, new double[]{c + 0.5, c - 6.5, 2.2});
-        portalSwitch(g, (int) c, base + 1, (int) (c - 7), "south");
+        nodeRuin(g, (int) (c - 3), base + 1, (int) (c + 1), "node:rainbow_east", new double[]{c + 0.5, c + 6.5, 3.2}, new double[]{c, c - 5, 3.4});
+        portalSwitch(g, (int) c, base + 1, (int) (c - 5), "south");
         g.addGordo(c, base + 1.0, c + 6.5, "cotton", "link:rf_cotton_portal");
         gordoWall(g, (int) c - 5, base + 1, (int) c + 5, (int) c + 5, base + 6, (int) c + 7, "link:rf_cotton_portal");
         portalSite(g, (int) c - 6, base + 1, (int) c + 27, portalNbt("portal:overworld_to_starlight", PN.SWITCH_STARLIGHT,
