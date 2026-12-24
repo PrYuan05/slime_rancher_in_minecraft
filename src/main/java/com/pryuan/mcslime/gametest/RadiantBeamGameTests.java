@@ -199,4 +199,110 @@ final class RadiantBeamGameTests {
             helper.assertTrue(!RadiantBeamNetwork.activeIn(helper.getLevel()).containsKey(lens), "no source, no beam");
         });
     }
+    private static void lit(GameTestHelper helper, BlockPos at, boolean lit, String why) {
+        helper.assertTrue(helper.getBlockState(at).getValue(RadiantProjectorBlock.LIT) == lit, why);
+    }
+
+    private static void source(GameTestHelper helper, BlockPos at, Direction facing) {
+        helper.setBlock(at, McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, facing));
+    }
+
+    private static void away(GameTestHelper helper, BlockPos at) {
+        helper.setBlock(at, Blocks.AIR);
+        helper.setBlock(at.above(), Blocks.AIR);
+    }
+
+    /** Two sources shine on one projector: it stays lit until the last is gone, lights up again with the next, and goes out behind a wall. */
+    static void lightsProjector(GameTestHelper helper) {
+        BlockPos pj = new BlockPos(8, 2, 1), other = new BlockPos(8, 2, 9);
+        projector(helper, pj, Direction.WEST);
+        source(helper, SOURCE, Direction.EAST);
+        source(helper, other, Direction.NORTH);
+        lit(helper, pj, false, "unlit when it is put down");
+        helper.startSequence()
+                .thenWaitUntil(() -> lit(helper, pj, true, "a beam reaches it"))
+                .thenIdle(6)                                           // the other source has shone too
+                .thenExecute(() -> away(helper, SOURCE))
+                .thenExecuteFor(24, () -> lit(helper, pj, true, "the other source still shines on it"))
+                .thenExecute(() -> away(helper, other))
+                .thenWaitUntil(() -> lit(helper, pj, false, "no source, no light"))
+                .thenExecute(() -> source(helper, SOURCE, Direction.EAST))
+                .thenWaitUntil(() -> lit(helper, pj, true, "a new source"))
+                .thenExecute(() -> { for (int y = 2; y <= 4; y++) helper.setBlock(new BlockPos(4, y, 1), Blocks.STONE); })
+                .thenWaitUntil(() -> lit(helper, pj, false, "a wall in the way"))
+                .thenExecute(() -> away(helper, SOURCE))
+                .thenSucceed();
+    }
+
+    /** One taken hold of beside the beam lights up, and the next it is passed on to, but none that it misses; the beam runs as before. */
+    static void lightsTheOneItTakesHoldOf(GameTestHelper helper) {
+        BlockPos beside = new BlockPos(8, 2, 3), next = new BlockPos(8, 2, 9), missed = new BlockPos(3, 2, 9);
+        projector(helper, beside, Direction.SOUTH);
+        projector(helper, next, Direction.EAST);
+        projector(helper, missed, Direction.EAST);
+        List<BeamSegment> legs = beam(helper, 1);
+        lit(helper, beside, true, "taken hold of: " + legs);
+        lit(helper, next, true, "passed on to: " + legs);
+        lit(helper, missed, false, "out of the beam's way");
+        helper.assertTrue(beam(helper, 1).equals(legs), "the same beam once they are lit");
+        clear(helper);
+        helper.succeedWhen(() -> {
+            lit(helper, beside, false, "the beam is gone");
+            lit(helper, next, false, "the beam is gone");
+        });
+    }
+
+    /**
+     * Turned by a player, a projector stays lit and shines the new way at once; the one it shone on goes out, and one aimed up lights where it
+     * points now. Turned on all the way round, it is as before.
+     */
+    static void lightsWhereItIsTurned(GameTestHelper helper) {
+        BlockPos turned = new BlockPos(8, 2, 1), next = new BlockPos(8, 2, 9), up = new BlockPos(3, 2, 6);
+        projector(helper, turned, Direction.SOUTH);
+        projector(helper, next, Direction.EAST);
+        helper.setBlock(new BlockPos(10, 3, 9), Blocks.STONE);         // the light goes no further than this
+        helper.setBlock(up, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState().setValue(RadiantProjectorBlock.AIM_UP, true));
+        source(helper, SOURCE, Direction.EAST);
+        Runnable asBefore = () -> {
+            lit(helper, turned, true, "the source shines on it");
+            lit(helper, next, true, "it shines south");
+            lit(helper, up, false, "not that way");
+        };
+        helper.startSequence()
+                .thenWaitUntil(asBefore)
+                .thenExecute(() -> helper.useBlock(turned))
+                .thenExecuteFor(24, () -> lit(helper, turned, true, "turning it does not put it out"))
+                .thenExecute(() -> {
+                    lit(helper, next, false, "it shines south-west now");
+                    lit(helper, up, true, "one aimed up lights too");
+                    for (int i = 0; i < 7; i++) helper.useBlock(turned);
+                })
+                .thenWaitUntil(asBefore)
+                .thenExecute(() -> away(helper, SOURCE))
+                .thenSucceed();
+    }
+
+    /** A projector saved before it could be lit loads unlit, turned as it was, and lights up; one put down lit without a beam goes out by itself. */
+    static void lightsOldProjector(GameTestHelper helper) {
+        var saved = new net.minecraft.nbt.CompoundTag();
+        var properties = new net.minecraft.nbt.CompoundTag();
+        properties.putString("facing", "south");
+        properties.putString("aim_up", "false");
+        properties.putString("diagonal", "true");
+        saved.putString("id", "mcslime:radiant_projector");
+        saved.put("properties", properties);
+        var old = net.minecraft.nbt.NbtUtils.readBlockState(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK), saved);
+        helper.assertTrue(old.getBlock() instanceof RadiantProjectorBlock && old.getValue(RadiantProjectorBlock.FACING) == Direction.SOUTH
+                && old.getValue(RadiantProjectorBlock.DIAGONAL) && !old.getValue(RadiantProjectorBlock.LIT), "it loads as it was: " + old);
+        BlockPos pj = new BlockPos(7, 2, 1), alone = new BlockPos(10, 2, 9);   // out of reach of the beam going south-west
+        helper.setBlock(pj, old);
+        helper.setBlock(alone, old.setValue(RadiantProjectorBlock.LIT, true));
+        beam(helper, 1);
+        lit(helper, pj, true, "a beam reaches it");
+        helper.succeedWhen(() -> {
+            lit(helper, alone, false, "no beam ever reached it");
+            lit(helper, pj, true, "its beam is still there");
+            clear(helper);
+        });
+    }
 }

@@ -45,8 +45,8 @@ public class CoplanarFacesTest {
     private static final List<String> FIXED = List.of(
             // lighting session: the Waterworks' hand-wheel valves and water gates
             "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_",
-            // textures/models 2026-12-20: the Radiant Projector, straight and 45 degrees
-            "block/radiant_projector",
+            // textures/models 2026-12-24: the light puzzle's projector, emitter and receiver as SR2 has them
+            "block/beam_projector/", "block/beam_emitter", "block/beam_receiver/", "item/radiant_projector", "item/light_source", "item/light_orb",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
             // textures/models 2026-12-21: Tower B's wall copper gear ring
@@ -101,10 +101,14 @@ public class CoplanarFacesTest {
             "block/strand_beam_door/", "part/strand_beam_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
+            // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
+            "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
             // textures/models 2026-12-23: unstable food and plorts
-            "item/unstable_"
+            "item/unstable_",
+            // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
+            "item/labyrinth_big_bell"
             // next area: one string per line here
     );
 
@@ -161,6 +165,20 @@ public class CoplanarFacesTest {
         bad.stream().limit(20).forEach(b -> System.out.println("COPLANAR " + b));
         Files.createDirectories(ROOT.resolve("build"));
         Files.write(ROOT.resolve("build/coplanar_ours.txt"), bad);   // the whole list
+        assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
+    }
+
+    /** The parts too big for {@code models/} ({@code PartModel.large}), each on its own; then the great bell's together, as it hangs still and lit. */
+    @Test
+    void largePartsHaveNone() throws IOException {
+        List<String> parts = new ArrayList<>(), bad = new ArrayList<>();
+        try (var walk = Files.walk(ASSETS.resolve("part_models"))) {
+            for (Path f : walk.filter(q -> q.toString().endsWith(".json")).sorted().toList())
+                parts.add(MODELS.relativize(f).toString().replace('\\', '/').replaceAll("\\.json$", ""));
+        }
+        for (String m : parts) bad.addAll(find(m));
+        bad.addAll(find(parts.stream().filter(m -> m.contains("/labyrinth_big_bell_") && (!m.contains("_sign_") || m.endsWith("_gold"))).toArray(String[]::new)));
+        assertTrue(parts.size() >= 9, "part_models/ holds the great bell's nine parts: " + parts);
         assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
     }
 

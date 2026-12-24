@@ -8,6 +8,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 
+import com.pryuan.mcslime.block.LabyrinthBells;
+import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -15,17 +25,32 @@ import java.util.function.Supplier;
 
 /**
  * SR2 shot landings: whatever the Vacpack fires plays a hit sound matching what it is (plort, food, chicken, toy, other)
- * the first time it touches the ground, a wall or water.
+ * the first time it touches the ground, a wall or water. On its way it rings a great bell that it meets, once.
  */
 public final class ShotImpact {
     private static final int MAX_FLIGHT_TICKS = 100;
 
-    private record Shot(Entity entity, Supplier<SoundEvent> sound, int[] age) {}
+    private static final class Shot {
+        final Entity entity;
+        final @Nullable Supplier<SoundEvent> sound;
+        final @Nullable ServerPlayer by;
+        int age;
+        /** Where it was a tick ago; null once it has rung a bell. */
+        @Nullable AABB last;
+
+        Shot(Entity entity, @Nullable Supplier<SoundEvent> sound, @Nullable ServerPlayer by) {
+            this.entity = entity;
+            this.sound = sound;
+            this.by = by;
+            last = entity.getBoundingBox();
+        }
+    }
 
     private static final List<Shot> SHOTS = new ArrayList<>();
 
-    public static void track(Entity entity, Supplier<SoundEvent> sound) {
-        SHOTS.add(new Shot(entity, sound, new int[]{0}));
+    /** Follows what a player shot. With no {@code sound} it lands without one and a Shadow Slime does not throw it back. */
+    public static void track(Entity entity, @Nullable Supplier<SoundEvent> sound, @Nullable Player by) {
+        SHOTS.add(new Shot(entity, sound, by instanceof ServerPlayer sp ? sp : null));
     }
 
     /** The landing sound for a shot item: plorts, slime food, anything else. */
@@ -43,16 +68,23 @@ public final class ShotImpact {
         Iterator<Shot> it = SHOTS.iterator();
         while (it.hasNext()) {
             Shot s = it.next();
-            Entity e = s.entity();
-            int a = ++s.age()[0];
+            Entity e = s.entity;
+            int a = ++s.age;
             if (!e.isAlive() || a > MAX_FLIGHT_TICKS) { it.remove(); continue; }
+            if (s.last != null && e.level() instanceof ServerLevel sl) {
+                AABB now = e.getBoundingBox();
+                BlockPos bell = LabyrinthBells.struck(sl, s.last, now);
+                if (bell != null) LabyrinthBigBellBlock.ring(sl, bell, Vec3.atCenterOf(bell).subtract(s.last.getCenter()), s.by);
+                s.last = bell == null ? now : null;
+            }
             if (a < 2) continue;   // just left the nozzle
-            if (e.level() instanceof net.minecraft.server.level.ServerLevel sl && bounceOffShadow(sl, e)) { it.remove(); continue; }
+            if (s.sound != null && e.level() instanceof ServerLevel sl && bounceOffShadow(sl, e)) { it.remove(); continue; }
             if (e.onGround() || e.horizontalCollision || e.isInWater()) {
-                float speed = (float) Math.min(1.0D, e.getDeltaMovement().length() * 1.6D + 0.45D);
-                e.level().playSound(null, e.getX(), e.getY(), e.getZ(), s.sound().get(), SoundSource.NEUTRAL,
-                        0.8F * speed, 0.95F + e.level().getRandom().nextFloat() * 0.1F);
                 it.remove();
+                if (s.sound == null) continue;
+                float speed = (float) Math.min(1.0D, e.getDeltaMovement().length() * 1.6D + 0.45D);
+                e.level().playSound(null, e.getX(), e.getY(), e.getZ(), s.sound.get(), SoundSource.NEUTRAL,
+                        0.8F * speed, 0.95F + e.level().getRandom().nextFloat() * 0.1F);
             }
         }
     }

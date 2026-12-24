@@ -663,6 +663,7 @@ public class VacpackItem extends Item {
         Vec3 end = eye.add(player.getLookAngle().scale(10.0D));
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) return false;
+        if (com.pryuan.mcslime.block.LabyrinthBigBellBlock.mainAt(level, hit.getBlockPos()) != null) return false;   // it flies there, rings the bell and drops
         ItemStack temp = new ItemStack(blockItem);
         var ctx = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, temp, hit);
         InteractionResult res = blockItem.place(ctx);
@@ -778,6 +779,7 @@ public class VacpackItem extends Item {
                 slime.setDeltaMovement(velocity);
                 slime.needsSync = true;
                 level.addFreshEntity(slime);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(slime, null, player);
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {
@@ -791,8 +793,9 @@ public class VacpackItem extends Item {
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 chicken.needsSync = true;
+                chicken.setPersistenceRequired();   // the player's own, as a slime: else the game removes it once they are far away
                 level.addFreshEntity(chicken);
-                com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get, player);
                 level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F);
             }
@@ -840,7 +843,7 @@ public class VacpackItem extends Item {
                     toy.needsSync = true;
                     level.addFreshEntity(toy);
                     String toyId = toyItem.getToyId();
-                    com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId));
+                    com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId), player);
                     return;
                 }
             }
@@ -855,7 +858,7 @@ public class VacpackItem extends Item {
                 dropped.setPickUpDelay(20);
                 PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
-                com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
+                com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item), player);
             }
         }
     }

@@ -1,34 +1,36 @@
 {
-  "variants": {
-    "diagonal=false,facing=north": {
-      "model": "mcslime:block/radiant_projector"
-    },
-    "diagonal=true,facing=north": {
-      "model": "mcslime:block/radiant_projector_diagonal"
-    },
-    "diagonal=false,facing=east": {
-      "model": "mcslime:block/radiant_projector",
-      "y": 90
-    },
-    "diagonal=true,facing=east": {
-      "model": "mcslime:block/radiant_projector_diagonal",
-      "y": 90
-    },
-    "diagonal=false,facing=south": {
-      "model": "mcslime:block/radiant_projector",
-      "y": 180
-    },
-    "diagonal=true,facing=south": {
-      "model": "mcslime:block/radiant_projector_diagonal",
-      "y": 180
-    },
-    "diagonal=false,facing=west": {
-      "model": "mcslime:block/radiant_projector",
-      "y": 270
-    },
-    "diagonal=true,facing=west": {
-      "model": "mcslime:block/radiant_projector_diagonal",
-      "y": 270
-    }
-  }
+ "variants": {
+  "aim_up=false,diagonal=false,facing=north,lit=false": {"model": "mcslime:block/beam_projector/level_off"},
+  "aim_up=false,diagonal=false,facing=north,lit=true": {"model": "mcslime:block/beam_projector/level_on"},
+  "aim_up=false,diagonal=false,facing=east,lit=false": {"model": "mcslime:block/beam_projector/level_off", "y": 90},
+  "aim_up=false,diagonal=false,facing=east,lit=true": {"model": "mcslime:block/beam_projector/level_on", "y": 90},
+  "aim_up=false,diagonal=false,facing=south,lit=false": {"model": "mcslime:block/beam_projector/level_off", "y": 180},
+  "aim_up=false,diagonal=false,facing=south,lit=true": {"model": "mcslime:block/beam_projector/level_on", "y": 180},
+  "aim_up=false,diagonal=false,facing=west,lit=false": {"model": "mcslime:block/beam_projector/level_off", "y": 270},
+  "aim_up=false,diagonal=false,facing=west,lit=true": {"model": "mcslime:block/beam_projector/level_on", "y": 270},
+  "aim_up=false,diagonal=true,facing=north,lit=false": {"model": "mcslime:block/beam_projector/level_diagonal_off"},
+  "aim_up=false,diagonal=true,facing=north,lit=true": {"model": "mcslime:block/beam_projector/level_diagonal_on"},
+  "aim_up=false,diagonal=true,facing=east,lit=false": {"model": "mcslime:block/beam_projector/level_diagonal_off", "y": 90},
+  "aim_up=false,diagonal=true,facing=east,lit=true": {"model": "mcslime:block/beam_projector/level_diagonal_on", "y": 90},
+  "aim_up=false,diagonal=true,facing=south,lit=false": {"model": "mcslime:block/beam_projector/level_diagonal_off", "y": 180},
+  "aim_up=false,diagonal=true,facing=south,lit=true": {"model": "mcslime:block/beam_projector/level_diagonal_on", "y": 180},
+  "aim_up=false,diagonal=true,facing=west,lit=false": {"model": "mcslime:block/beam_projector/level_diagonal_off", "y": 270},
+  "aim_up=false,diagonal=true,facing=west,lit=true": {"model": "mcslime:block/beam_projector/level_diagonal_on", "y": 270},
+  "aim_up=true,diagonal=false,facing=north,lit=false": {"model": "mcslime:block/beam_projector/up_off"},
+  "aim_up=true,diagonal=false,facing=north,lit=true": {"model": "mcslime:block/beam_projector/up_on"},
+  "aim_up=true,diagonal=false,facing=east,lit=false": {"model": "mcslime:block/beam_projector/up_off", "y": 90},
+  "aim_up=true,diagonal=false,facing=east,lit=true": {"model": "mcslime:block/beam_projector/up_on", "y": 90},
+  "aim_up=true,diagonal=false,facing=south,lit=false": {"model": "mcslime:block/beam_projector/up_off", "y": 180},
+  "aim_up=true,diagonal=false,facing=south,lit=true": {"model": "mcslime:block/beam_projector/up_on", "y": 180},
+  "aim_up=true,diagonal=false,facing=west,lit=false": {"model": "mcslime:block/beam_projector/up_off", "y": 270},
+  "aim_up=true,diagonal=false,facing=west,lit=true": {"model": "mcslime:block/beam_projector/up_on", "y": 270},
+  "aim_up=true,diagonal=true,facing=north,lit=false": {"model": "mcslime:block/beam_projector/up_diagonal_off"},
+  "aim_up=true,diagonal=true,facing=north,lit=true": {"model": "mcslime:block/beam_projector/up_diagonal_on"},
+  "aim_up=true,diagonal=true,facing=east,lit=false": {"model": "mcslime:block/beam_projector/up_diagonal_off", "y": 90},
+  "aim_up=true,diagonal=true,facing=east,lit=true": {"model": "mcslime:block/beam_projector/up_diagonal_on", "y": 90},
+  "aim_up=true,diagonal=true,facing=south,lit=false": {"model": "mcslime:block/beam_projector/up_diagonal_off", "y": 180},
+  "aim_up=true,diagonal=true,facing=south,lit=true": {"model": "mcslime:block/beam_projector/up_diagonal_on", "y": 180},
+  "aim_up=true,diagonal=true,facing=west,lit=false": {"model": "mcslime:block/beam_projector/up_diagonal_off", "y": 270},
+  "aim_up=true,diagonal=true,facing=west,lit=true": {"model": "mcslime:block/beam_projector/up_diagonal_on", "y": 270}
+ }
 }

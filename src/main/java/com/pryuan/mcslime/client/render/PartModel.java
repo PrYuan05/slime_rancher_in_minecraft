@@ -24,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * 這裡讀那個 JSON 的 elements（from／to 與每面的 uv），交給 {@link PixelBoxes#uvBox} 畫；貼圖由呼叫端選
  * （同一份 UV 可以配不同顏色的貼圖）。元素可以有旋轉：單軸 {axis, angle} 或三軸 {x, y, z}（Rz·Ry·Rx，和方塊模型一樣），
  * 不支援 rescale。
+ * 比 -16～32 還大的零件放 {@code assets/mcslime/part_models/}，用 {@link #large} 讀：遊戲會把 {@code models/} 底下全部當方塊模型載入，
+ * 超過範圍就報錯。
  */
 public final class PartModel {
     private static final Map<String, PartModel> CACHE = new ConcurrentHashMap<>();
@@ -43,11 +45,16 @@ public final class PartModel {
     }
 
     public static PartModel get(String name) {
-        return CACHE.computeIfAbsent(name, PartModel::load);
+        return CACHE.computeIfAbsent("models/part/" + name, PartModel::load);
     }
 
-    private static PartModel load(String name) {
-        Identifier id = McSlimeMod.id("models/part/" + name + ".json");
+    /** A part past the bounds of the game's own models, from {@code part_models/}, where the game does not look. */
+    public static PartModel large(String name) {
+        return CACHE.computeIfAbsent("part_models/" + name, PartModel::load);
+    }
+
+    private static PartModel load(String path) {
+        Identifier id = McSlimeMod.id(path + ".json");
         List<Box> out = new ArrayList<>();
         try {
             var res = Minecraft.getInstance().getResourceManager().getResource(id);
@@ -110,6 +117,34 @@ public final class PartModel {
         double[][] m = new double[3][3];
         for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) m[i][j] += a[i][k] * b[k][j];
         return m;
+    }
+
+    /** 一個角：像素座標和貼圖座標（0..1）。 */
+    public interface Corner {
+        void at(float x, float y, float z, float u, float v);
+    }
+
+    /** 每一面的四個角，順序同 {@link #FACES}；4、2、1 代表 x、y、z 在大的那一側。 */
+    private static final int[][] CORNERS = {{3, 1, 5, 7}, {6, 4, 0, 2}, {7, 5, 4, 6}, {2, 0, 1, 3}, {2, 3, 7, 6}, {1, 0, 4, 5}};
+
+    /** 一個方塊所有面的角，一面四個，自己的旋轉已經算進去；順序和 {@link #render} 畫的一樣。給要自己決定亮度和法線的渲染器用。 */
+    public static void corners(Box b, Corner out) {
+        for (int f = 0; f < 6; f++) {
+            float[] uv = b.uv[f];
+            if (uv == null) continue;
+            for (int i = 0; i < 4; i++) {
+                int c = CORNERS[f][i];
+                float x = (c & 4) != 0 ? b.x1 : b.x0, y = (c & 2) != 0 ? b.y1 : b.y0, z = (c & 1) != 0 ? b.z1 : b.z0;
+                if (b.rot != null) {
+                    float[] m = b.rot, o = b.origin;
+                    float dx = x - o[0], dy = y - o[1], dz = z - o[2];
+                    x = m[0] * dx + m[1] * dy + m[2] * dz + o[0];
+                    y = m[3] * dx + m[4] * dy + m[5] * dz + o[1];
+                    z = m[6] * dx + m[7] * dy + m[8] * dz + o[2];
+                }
+                out.at(x, y, z, uv[i < 2 ? 0 : 2], uv[i == 0 || i == 3 ? 1 : 3]);
+            }
+        }
     }
 
     /** 畫整個零件（像素座標，跟方塊模型一樣 0..16 = 一格）。 */

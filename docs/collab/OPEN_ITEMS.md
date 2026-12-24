@@ -44,7 +44,7 @@
 
 - **圓門的聲音**：現在借用銅柵拱門的 `labyrinth_grate_door.move`（音高 1.2）。SR2 自己的 `door_laby_ornate_open_01`（6.49 秒）還沒放進模組，做好後先給使用者聽。
 - **Prisma Plort 的取得流程**（使用者 2026-12-23）：程式做好了，還差：
-  - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `stabilizing_gate[open=true]`，玩家能走過去；預設的 `open=false` 是寶藏室的鎖，會擋玩家。
+  - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `labyrinth_stabilizing_gate`（2026-12-24 做好的大門，玩家能走過去；放法見 [STABILIZING_GATES.md](grey_labyrinth/STABILIZING_GATES.md)）。大門還差：待機的聲音（SR2 `stabilizinggate_idle`）、在遊戲裡看過。`stabilizing_gate` 預設的 `open=false` 是寶藏室的鎖，會擋玩家。
   - 不穩定傳送門的外觀：換成金環和金色光球了，還沒進遊戲拍照給使用者看。Nullifier 現在是代用模型，新外觀另開 PR；其他 Prisma 機關的材質也要重做。
   - 不穩定的水果、蔬菜、肉、plort 和不穩定的雞：各自的外觀都畫好了（`build_unstable.py`）。
   - 自己跳出來的間隔：wiki 只說「不定時」，暫定 20～40 秒一個（`PrismaDisruptionManager.POP_MIN_TICKS`／`POP_MAX_TICKS`）。
@@ -53,7 +53,7 @@
   - 原版的地獄傳送門沒有擋。
   - 使用者 12-20 的 SR2 錄影另外看出兩個差異，還沒改：不穩定物品在 Vacpack 裡不會消失、落地後幾秒就消失（我們一律 60 秒）；不穩定的食物穿過穩定門不會變（我們會變回普通食物）。
   - 傳送門換到 2 顆的機率：wiki 沒寫，暫定 25%（`PrismaStabilizing.PORTAL_DOUBLE_CHANCE`）。
-  - 彩虹火焰（SR2 的 PrismaBarrier）：模型和動畫做好了（`RainbowFlames`），還沒接上亂流事件，也還沒進遊戲拍照。多高、擋不擋人、傷不傷人等使用者決定；SR2 的 208 處位置和提案在協調 session 的共用筆記。
+  - 彩虹火焰（SR2 的 PrismaBarrier）：會彈開玩家、扣 1 顆心、擋光束，彈 3 次放行 3 秒（次數和秒數是暫定的，使用者可以改）。塔 C 和水工廠庭院放上迷宮地圖後，要把名字加進 `FlameWalls.ON_THE_MAP` 才會燒。還缺：真人在遊戲裡碰一次、燒著和熄滅的聲音、其他 195 處（建築蓋好再加；SR2 的 208 處位置在協調 session 的共用筆記）。史萊姆在 SR2 會不會被擋：不確定，先不擋。
 
 ## 沒驗證到
 - **泥土類腳步聲**：在遊戲裡沒實際播到。
