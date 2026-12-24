@@ -72,23 +72,21 @@ public class StabilizingGateBlock extends Block {
 
     private static java.util.List<BlockPos> placed;
 
-    /** Once a second: the Labyrinth is stabilized, so the gates of the layout go wherever players are. */
+    /**
+     * Once a second: the Labyrinth is stabilized, so the gates of the layout go wherever players are. Not all at once when the last battle is
+     * won: to load and make the chunks of every gate, and the layout if nobody has been in the Labyrinth yet, held up the game for 25 seconds.
+     */
     public static void tick(ServerLevel level) {
-        if (level.getGameTime() % 20 == 0 && level.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL
+        if (level.getGameTime() % 20 == 0 && !level.players().isEmpty() && level.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL
                 && com.pryuan.mcslime.progression.ProgressionSavedData.get(level).isLabyrinthStabilized()) openLoaded(level);
     }
 
-    /**
-     * Every gate the layout placed goes, but no chunk is loaded for it: to load and make them all at once, at the moment the last battle was
-     * won, held up the whole game for 25 seconds (2026-12-25).
-     */
-    public static int openLoaded(ServerLevel level) {
+    /** The gates the layout placed go, as far as their chunks are there. */
+    private static void openLoaded(ServerLevel level) {
         if (placed == null) placed = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs().stream()
                 .filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.STABILIZING_GATE)
                 .map(m -> new BlockPos(m.x(), m.y(), m.z())).toList();
-        int n = 0;
-        for (BlockPos p : placed) if (level.isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(p)) && open(level, p)) n++;
-        return n;
+        for (BlockPos p : placed) if (level.isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(p))) open(level, p);
     }
 
     private static boolean open(ServerLevel level, BlockPos pos) {

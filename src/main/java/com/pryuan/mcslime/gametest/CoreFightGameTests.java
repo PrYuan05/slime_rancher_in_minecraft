@@ -660,7 +660,11 @@ final class CoreFightGameTests {
                 helper.assertTrue(g.growths().size() == CoreFightRules.GROWTHS_AT_START && g.seals() == 9, "growths " + g.growths().size() + ", exit seals " + g.seals());
                 helper.assertTrue(g.fight.bossBar().getPlayers().contains(p), "who is in the hall should see the bar");
                 helper.assertTrue(CoreFightTalk.state(level, p, g.arena, data) == Talk.RUNNING, "the battle should go on");
+                ServerLevel lab = level.getServer().getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+                int loaded = lab.getChunkSource().getLoadedChunksCount();
                 g.win();
+                // to load the chunks of all its gates at once held up the game for 25 seconds
+                helper.assertTrue(lab.getChunkSource().getLoadedChunksCount() == loaded, "a win loads no chunks of the Labyrinth: " + loaded + " before, " + lab.getChunkSource().getLoadedChunksCount() + " after");
                 helper.assertTrue(data.isLabyrinthStabilized() && world.isLabyrinthStabilized() == wonBefore, "won in the copy, and only there");
             } finally {
                 clearChain(level, middle);

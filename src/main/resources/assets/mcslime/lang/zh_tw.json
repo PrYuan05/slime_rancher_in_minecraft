@@ -1679,7 +1679,7 @@
   "dialogue.mcslime.gigi.core_fight.start": "琪琪：焦油團長出來了，用水噴掉它們！",
   "dialogue.mcslime.gigi.core_fight.fierce_1": "琪琪：有效！不過焦油長得更快了。",
   "dialogue.mcslime.gigi.core_fight.fierce_2": "琪琪：快好了！小心，現在長得最快。",
-  "dialogue.mcslime.gigi.core_fight.barrier": "琪琪：焦油把核心包住了！把 6 顆%s射進發亮的投入口，啟動花灑。場上的史萊姆會掉。",
+  "dialogue.mcslime.gigi.core_fight.barrier": "琪琪：焦油把核心包住了！\n把六顆%s射進發亮的投入口，\n花灑就會打開。史萊姆會掉結晶。",
   "dialogue.mcslime.gigi.core_fight.open": "琪琪：花灑開了！趁屏障變紅，快噴水！",
   "dialogue.mcslime.gigi.core_fight.shut": "琪琪：屏障又關上了。這次要投%s。",
   "dialogue.mcslime.gigi.core_fight.won": "琪琪：成功了！稜鏡核心穩定下來了。",
