@@ -66,29 +66,10 @@ def pavilion():
     KEEP.update((x, y, z) for x, z in disc(MID, 4.6) for y in span(FLOOR, ROOF - 1))
 
 
-def rail(p):
-    """ruinBlockRailing01: a low wall as long as SR2's, along its middle line, on whatever is under it"""
-    (x0, _, z0), (x1, y1, z1) = p['lo'], p['hi']
-    a, b = p['look'][0], p['look'][2]
-    way = max(((a, b), (-b, a)), key=lambda d: abs(d[0]) * (x1 - x0) + abs(d[1]) * (z1 - z0))
-    long = max(2, p['wide'] - .6)
-    line = {(int(np.floor(p['mid'][0] + way[0] * t)), int(np.floor(p['mid'][2] + way[1] * t))) for t in np.linspace(-long / 2, long / 2, 40)}
-    for x, z in line:
-        y = int(round(y1)) - 1
-        low = next((h for h in range(y, y - 6, -1) if G.get((x, h, z)) in FULL), None)
-        if low is None:
-            continue
-        for h in range(low + 1, y):
-            G[x, h, z] = SMOOTH
-        if low < y:
-            G[x, y, z] = SMOOTH + '_slab[type=bottom]'
-    log['low walls'] += 1
-
-
 def approach():
     for p in parts('ruinBlockRailing01'):
         if far(p['mid'][0] - .5, p['mid'][2] - .5, MID) > 6.5 and p['hi'][1] > 146:
-            rail(p)
+            kit.low_wall(p)
     for p in parts('ruinBlock0[1356]'):
         if far(p['mid'][0] - .5, p['mid'][2] - .5, MID) > 6 and p['size'][1] > 1.2:
             kit.cube(p)

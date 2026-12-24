@@ -195,10 +195,24 @@ def hollow(deep=2):
     LOG_['hollowed out'] = int(inside.sum())
 
 
-def no_pits():
-    """where one falls in and cannot walk out again the ground comes up, a block at a time"""
+def outdoors():
+    """tells whether a cell is in the open, not shut in inside a hollow wall"""
+    P = np.array(list(G))
+    lo = P.min(0) - 2
+    V = np.ones(np.ptp(P, 0) + 5, bool)
+    F = np.array([p for p, v in G.items() if v in FULL or 'round_corner' in v or 'pipe_large' in v])
+    V[tuple((F - lo).T)] = False
+    label, _ = ndimage.label(V)
+    return lambda p: label[tuple(np.array(p) - lo)] == label[0, 0, 0]
+
+
+def no_pits(shut=True):
+    """where one falls in and cannot walk out again the ground comes up, a block at a time; shut=False: not in the hollows nobody gets into"""
     for _ in range(4):
         found = check_pits.pits(G, True)
+        if not shut:
+            free = outdoors()
+            found = [pit for pit in found if free(pit[0])]
         for x, y, z in (p for pit in found for p in pit):
             G[x, y, z] = G[x, y - 1, z] if G.get((x, y - 1, z)) in FULL else SMOOTH
             LOG_['ground raised in pits'] += 1
@@ -403,9 +417,9 @@ def column(mid, foot, top, state=SMOOTH):
 RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
 
 
-def ring(d, middle, facing, keep=lambda p: True):
+def ring(d, middle, facing, keep=lambda p: True, on=FULL):
     """one of the mod's round brass frames, labyrinth_brass_ring_d<d> (d odd), its back against what is behind it; its cells run row by row from
-    the bottom left as one looks at it (LabyrinthBrassRingBlock.cells). A cell that something else fills is left out"""
+    the bottom left as one looks at it (LabyrinthBrassRingBlock.cells). A cell that something else fills is left out. on: what it may lie on"""
     w, i, m = RING_WIDTH[d], 0, d // 2
     dx, dz = WAY.get(facing, (0, 0))
     dy = {'up': 1, 'down': -1}.get(facing, 0)
@@ -415,7 +429,7 @@ def ring(d, middle, facing, keep=lambda p: True):
             g = [((2 * (cx * 16 + u) + 1 - 16 * d) ** 2 + (2 * (cy * 16 + v) + 1 - 16 * d) ** 2) for u in range(16) for v in range(16)]
             if any((2 * (8 * d - w)) ** 2 <= q < (16 * d) ** 2 for q in g):
                 p = (x + m - cx, y, z + dy * (cy - m)) if dy else (x + dz * (cx - m), y - m + cy, z - dx * (cx - m))
-                if keep(p) and p not in G and G.get(add(p, (-dx, -dy, -dz))) in FULL:
+                if keep(p) and p not in G and G.get(add(p, (-dx, -dy, -dz))) in on:
                     G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
                     LOG_['cells of brass rings'] += 1
                 i += 1
@@ -443,6 +457,30 @@ def cube(p, state=SMOOTH, high=None, wide=None, feet=None):
         G[q] = state
     LOG_['cut blocks'] += 1
     return x, y, z, w, h
+
+
+def low_wall(p):
+    """ruinBlockRailing01: a low wall as long as SR2's, along its middle line, on whatever is under it"""
+    (x0, _, z0), (x1, y1, z1) = p['lo'], p['hi']
+    a, b = p['look'][0], p['look'][2]
+    way = max(((a, b), (-b, a)), key=lambda d: abs(d[0]) * (x1 - x0) + abs(d[1]) * (z1 - z0))
+    long = max(2, p['wide'] - .6)
+    for x, z in {(int(np.floor(p['mid'][0] + way[0] * t)), int(np.floor(p['mid'][2] + way[1] * t))) for t in np.linspace(-long / 2, long / 2, 40)}:
+        y = int(round(y1)) - 1
+        low = next((h for h in range(y, y - 6, -1) if G.get((x, h, z)) in FULL), None)
+        if low is not None:
+            for h in range(low + 1, y):
+                G[x, h, z] = SMOOTH
+            if low < y:
+                G[x, y, z] = SMOOTH + '_slab[type=bottom]'
+    LOG_['low walls'] += 1
+
+
+def post(c, foot, top):
+    """labyrinthPillar02: a slim round pillar, 2 across, 4 at its foot and its head. c: where its four cells meet"""
+    for y in span(foot, top):
+        rounded(disc(c, 2.2 if y in (foot, top) else 1), y, SMOOTH, L + 'sky_round_corner')
+    LOG_['round pillars'] += 1
 
 
 def heap(p, state=SMOOTH):
