@@ -604,8 +604,8 @@ def trunk(foot, room, wide):
 SHAPES = species()
 
 
-def cypress(p, high, wide, colour=TEAL):
-    """FieldsTree: a teal (or blue) flame on a short stem"""
+def cypress(p, high, wide, colour=TEAL, sharp=False):
+    """FieldsTree: a teal (or blue) flame on a short stem; sharp: the tall one, that narrows all the way up"""
     at = spot(p, r=1)
     if not at:
         LOG_['no place for a cypress'] += 1
@@ -615,7 +615,7 @@ def cypress(p, high, wide, colour=TEAL):
     r = min(2.4, max(1.3, wide * .48))
     for h in range(1, high):
         t = (h - 1) / (high - 1)
-        w = r * (.8 if h == 1 and r > 1.5 else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
+        w = r * (.8 if h == 1 and r > 1.5 else (1 - max(0, t - .2) / .8) ** .8 if sharp else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
         for a in range(-2, 3):
             for b in range(-2, 3):
                 if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
