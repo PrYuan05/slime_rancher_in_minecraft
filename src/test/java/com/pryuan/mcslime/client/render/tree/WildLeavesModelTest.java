@@ -119,6 +119,29 @@ class WildLeavesModelTest {
         for (Direction d : Direction.values()) assertEquals(3, open.getQuads(d).size(), d.toString());
     }
 
+    /** On whole trees of the two dense leaves nothing is left to the dark of its own block (in game: a black patch by the trunk). */
+    @Test
+    void noLeafOfAWholeTreeIsLeftInTheDark() {
+        int lit = 0;
+        for (var kind : List.of(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_CHARWOOD, com.pryuan.mcslime.world.terrain.TreeShapes.Kind.REDWOOD))
+            for (int s = 0; s < kind.count(); s++) {
+                Map<List<Integer>, Integer> cells = new java.util.HashMap<>();
+                for (int[] c : com.pryuan.mcslime.world.terrain.TreeShapes.grown(kind, s, 0))
+                    cells.put(List.of(c[0], c[1], c[2]), c[3] == com.pryuan.mcslime.world.terrain.TreeShapes.LEAF ? LeafShape.Cells.LEAF : LeafShape.Cells.LOG);
+                LeafShape shape = new LeafShape((x, y, z) -> cells.getOrDefault(List.of(x, y, z), LeafShape.Cells.OPEN), LeafShape.Style.WILD);
+                for (var c : cells.entrySet()) {
+                    if (c.getValue() != LeafShape.Cells.LEAF) continue;
+                    int x = c.getKey().get(0), y = c.getKey().get(1), z = c.getKey().get(2);
+                    List<BakedQuad> quads = new ArrayList<>();
+                    for (LeafShape.Face f : shape.faces(x, y, z, 7 + x * 31L + y * 961L + z * 7L)) quads.add(quad(f.at()[0] - x, f.at()[1] - y, f.at()[2] - z));
+                    WildLeavesModel.Sided sided = WildLeavesModel.sided(quads, shape, new BlockPos(x, y, z), null);
+                    assertEquals(0, sided.getQuads(null).size(), kind + " " + s + ": dark leaves at " + c.getKey());
+                    lit += quads.size();
+                }
+            }
+        assertTrue(lit > 1000, "faces looked at: " + lit);
+    }
+
     private static BakedQuad quad(float x, float y, float z) {
         return new BakedQuad(new Vector3f(x - 0.05F, y - 0.05F, z), new Vector3f(x + 0.05F, y - 0.05F, z), new Vector3f(x + 0.05F, y + 0.05F, z), new Vector3f(x - 0.05F, y + 0.05F, z),
                 0, 0, 0, 0, Direction.SOUTH, null);

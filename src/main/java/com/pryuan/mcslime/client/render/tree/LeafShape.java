@@ -124,6 +124,11 @@ public final class LeafShape {
         return cells.at(x, y, z) == Cells.OPEN;
     }
 
+    /** Whether the trunk or a branch goes through this block: it is thinner than the block, so light comes past it. */
+    public boolean wood(int x, int y, int z) {
+        return cells.at(x, y, z) == Cells.LOG;
+    }
+
     private boolean isCrown(int x, int y, int z) {
         int c = cells.at(x, y, z);
         return c == Cells.LEAF || c == Cells.LOG && beside(x, y, z) > 0;

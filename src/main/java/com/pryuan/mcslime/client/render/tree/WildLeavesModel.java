@@ -53,7 +53,10 @@ record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, bo
         List<List<BakedQuad>> sides = new ArrayList<>();
         for (int f = 0; f < 7; f++) sides.add(new ArrayList<>());
         boolean[] open = new boolean[6];
-        for (int f = 0; f < 6; f++) open[f] = shape.open(at.getX() + LeafShape.OUT[f][0], at.getY() + LeafShape.OUT[f][1], at.getZ() + LeafShape.OUT[f][2]);
+        boolean any = false;
+        for (int f = 0; f < 6; f++) any |= open[f] = shape.open(at.getX() + LeafShape.OUT[f][0], at.getY() + LeafShape.OUT[f][1], at.getZ() + LeafShape.OUT[f][2]);
+        // shut in but for the trunk: seen past it, and lit from there; the block's own place is pitch dark
+        if (!any) for (int f = 0; f < 6; f++) open[f] = shape.wood(at.getX() + LeafShape.OUT[f][0], at.getY() + LeafShape.OUT[f][1], at.getZ() + LeafShape.OUT[f][2]);
         for (BakedQuad q : leaves) {
             double x = 0, y = 0, z = 0, far = -9;
             for (int v = 0; v < 4; v++) {
