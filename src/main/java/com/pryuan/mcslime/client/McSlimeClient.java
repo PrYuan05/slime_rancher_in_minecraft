@@ -296,6 +296,14 @@ public class McSlimeClient {
                 sprites -> new com.pryuan.mcslime.client.particle.SlimeFxParticle.TintedProvider(sprites, com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CHIP));
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.DAZED_STAR.get(),
                 com.pryuan.mcslime.client.particle.DazedStarParticle.Provider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_STAR.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.STAR));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_DOT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.DOT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_SPLAT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.SPLAT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_RING.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.RING));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
@@ -413,6 +421,15 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
+        );
+        // the walk-through stabilizing gate's turning ring and rollers, its haze and its stars (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_STABILIZING_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthStabilizingGateRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
+                com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
         );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(

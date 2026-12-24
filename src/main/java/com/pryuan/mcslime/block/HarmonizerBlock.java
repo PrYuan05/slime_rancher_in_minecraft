@@ -128,15 +128,21 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
         if (!state.getValue(ACTIVE)) {
             sl.setBlock(pos, state.setValue(ACTIVE, true), 3);
         }
-        boolean first = LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
         sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：C 形環多轉一圈半（HarmonizerRenderer）
         sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.HARMONIZER_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.05);
+        count(sl, colorId, getName(), actor);
+        LabyrinthBells.rung(sl, colorId, pos);
+    }
+
+    /** Counts a colour as rung, whichever of its bells it was, and says how many have been. */
+    static void count(ServerLevel sl, String colorId, Component name, @Nullable ServerPlayer actor) {
+        boolean first = LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
         int left = PurificationBattleManager.missingHarmonizers(ProgressionSavedData.get(sl)).size();
         if (first && left == 0) {
             for (ServerPlayer sp : sl.getServer().getPlayerList().getPlayers()) tell(sp, Component.translatable("message.mcslime.harmonizers_all_rung"));
         } else {
-            tell(actor, Component.translatable("message.mcslime.harmonizer_rung", getName(), PurificationBattleManager.HARMONIZER_COLORS.size() - left,
+            tell(actor, Component.translatable("message.mcslime.harmonizer_rung", name, PurificationBattleManager.HARMONIZER_COLORS.size() - left,
                     PurificationBattleManager.HARMONIZER_COLORS.size()));
         }
     }

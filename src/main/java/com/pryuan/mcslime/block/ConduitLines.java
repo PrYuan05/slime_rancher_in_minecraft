@@ -12,7 +12,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Which energy conduits a rung Harmonizer lights: the line of them that starts at the bell or at the foot of its pedestal. Lines are laid
+ * Which energy conduits a rung Harmonizer or great bell lights: the line of them that starts at the bell or at the foot of its pedestal, or
+ * in the floor under a great bell. Lines are laid
  * along a slant in the Prisma Core's floor, so two conduits that only touch at a corner still are one line.
  * <p>
  * Nothing here runs by itself. A line is looked at when its bell is rung, set down, taken away or loaded with its chunk, and when one of
@@ -28,6 +29,12 @@ public final class ConduitLines {
     public static boolean hangsOn(BlockPos conduit, BlockPos bell) {
         int dy = conduit.getY() - bell.getY();
         return Math.abs(conduit.getX() - bell.getX()) <= 1 && Math.abs(conduit.getZ() - bell.getZ()) <= 1 && dy >= -2 && dy <= 2;
+    }
+
+    /** The same for a great bell, which hangs over a floor: under it, or one block round that. */
+    public static boolean hangsOnBig(BlockPos conduit, BlockPos main) {
+        int dy = conduit.getY() - main.getY();
+        return Math.abs(conduit.getX() - main.getX()) <= 2 && Math.abs(conduit.getZ() - main.getZ()) <= 2 && dy >= -2 && dy <= 0;
     }
 
     /** The conduits joined to those in {@code from}, one through another, sides, edges and corners all counting. */
@@ -55,7 +62,7 @@ public final class ConduitLines {
 
     /** {@code there}: whether the chunk of a spot is loaded; tests say so themselves. */
     public static boolean refreshBell(ServerLevel level, BlockPos bell, Predicate<BlockPos> there) {
-        return refreshAll(level, BlockPos.betweenClosed(bell.offset(-1, -2, -1), bell.offset(1, 2, 1)), there);
+        return refreshAll(level, BlockPos.betweenClosed(bell.offset(-2, -2, -2), bell.offset(2, 2, 2)), there);
     }
 
     /** The same for the lines a conduit joined, or did before it went. */
@@ -90,10 +97,11 @@ public final class ConduitLines {
     }
 
     private static boolean onRungBell(ServerLevel level, BlockPos conduit, Predicate<BlockPos> there) {
-        for (BlockPos p : BlockPos.betweenClosed(conduit.offset(-1, -2, -1), conduit.offset(1, 2, 1))) {
+        for (BlockPos p : BlockPos.betweenClosed(conduit.offset(-2, -2, -2), conduit.offset(2, 2, 2))) {
             if (!there.test(p)) continue;
             BlockState s = level.getBlockState(p);
-            if (s.getBlock() instanceof HarmonizerBlock && s.getValue(HarmonizerBlock.ACTIVE)) return true;
+            if (s.getBlock() instanceof HarmonizerBlock && s.getValue(HarmonizerBlock.ACTIVE) && hangsOn(conduit, p)) return true;
+            if (s.getBlock() instanceof LabyrinthBigBellBlock && s.getValue(LabyrinthBigBellBlock.ACTIVE) && hangsOnBig(conduit, p)) return true;
         }
         return false;
     }

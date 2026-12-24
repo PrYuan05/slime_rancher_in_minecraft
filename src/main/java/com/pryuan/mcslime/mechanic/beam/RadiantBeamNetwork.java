@@ -5,6 +5,7 @@ import com.pryuan.mcslime.block.LightOrbBlock;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.PrismaUpperBlock;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
+import com.pryuan.mcslime.mechanic.disruption.FlameBarrier;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -93,7 +94,7 @@ public final class RadiantBeamNetwork {
         int[] dir = initialStep;
 
         for (int bounce = 0; bounce <= MAX_BOUNCES; bounce++) {
-            Vec3 start = Vec3.atCenterOf(origin).add(unit(dir).scale(bounce == 0 ? SOURCE_LENS : dir[1] != 0 ? PROJECTOR_TOP : PROJECTOR_LENS));
+            Vec3 start = Vec3.atCenterOf(origin).add(unit(dir).scale(bounce == 0 ? SOURCE_LENS : dir[1] != 0 ? PROJECTOR_TOP : PROJECTOR_DISH));
             Leg leg = straight(level, origin, dir);
             if (leg.device == null) {
                 BeamSnap.Target t = BeamSnap.pick(origin, dir, devicesNear(level, origin, visitedProjectors), clearFrom(level, origin, start));
@@ -106,6 +107,7 @@ public final class RadiantBeamNetwork {
             if (device == null) break;
             if (device.getBlock() instanceof RadiantProjectorBlock) {
                 if (!visitedProjectors.add(leg.device)) break;
+                RadiantProjectorBlock.reached(level, leg.device, device);
                 origin = leg.to;
                 dir = RadiantProjectorBlock.beamStep(device);
             } else {
@@ -134,6 +136,8 @@ public final class RadiantBeamNetwork {
             if (!level.hasChunkAt(cur)) return new Leg(cur, End.AIR, Vec3.atCenterOf(cur), null);
             if (squeezed(prev, dir[0], dir[2], p -> blocks(level.getBlockState(p))))
                 return new Leg(prev, End.WALL, Vec3.atCenterOf(prev).add(half), null);
+            Vec3 flames = FlameBarrier.stops(level, Vec3.atCenterOf(prev), Vec3.atCenterOf(cur));
+            if (flames != null) return new Leg(cur, End.AIR, flames, null);
             BlockState state = level.getBlockState(cur);
             // 兩格高機關的鏡盤／靶心球在上半格（光束高度）：打到上半格等於打到下面的機關
             BlockPos devicePos = state.getBlock() instanceof PrismaUpperBlock ? cur.below() : cur;
@@ -181,14 +185,15 @@ public final class RadiantBeamNetwork {
         return out;
     }
 
-    /** Whether no wall stands between a lens and a device. */
+    /** Whether no wall and no rainbow flames stand between a lens and a device. */
     private static java.util.function.Predicate<BeamSnap.Target> clearFrom(ServerLevel level, BlockPos origin, Vec3 start) {
         return t -> BlockGetter.traverseBlocks(start, Vec3.atCenterOf(t.aim()), t, (target, q) ->
-                q.equals(origin) || q.equals(target.aim()) || level.hasChunkAt(q) && !blocks(level.getBlockState(q)) ? null : Boolean.FALSE, target -> Boolean.TRUE);
+                q.equals(origin) || q.equals(target.aim()) || level.hasChunkAt(q) && !blocks(level.getBlockState(q)) ? null : Boolean.FALSE, target -> Boolean.TRUE)
+                && FlameBarrier.stops(level, start, Vec3.atCenterOf(t.aim())) == null;
     }
 
-    // How far from the middle of its block a beam leaves or meets a device (the models' lenses and targets).
-    private static final double SOURCE_LENS = 0.375D, PROJECTOR_LENS = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_DISC = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
+    // How far from the middle of its block a beam leaves or meets a device. BeamDeviceModelsTest holds the models against them.
+    static final double SOURCE_LENS = 0.375D, PROJECTOR_DISH = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_BALL = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
 
     private static Vec3 unit(int[] step) { return new Vec3(step[0], step[1], step[2]).normalize(); }
 
@@ -198,7 +203,7 @@ public final class RadiantBeamNetwork {
         if (!(device.getBlock() instanceof RadiantProjectorBlock)) return mid.subtract(way.scale(ORB));
         int[] step = RadiantProjectorBlock.beamStep(device);
         Vec3 facing = unit(step);
-        return step[1] == 0 && way.dot(facing) > 0.35D ? mid.subtract(facing.scale(PROJECTOR_DISC)) : mid.subtract(way.scale(PROJECTOR_BODY));
+        return step[1] == 0 && way.dot(facing) > 0.35D ? mid.subtract(facing.scale(PROJECTOR_BALL)) : mid.subtract(way.scale(PROJECTOR_BODY));
     }
 
     public static void clearSource(@Nullable Level level, BlockPos sourcePos) {
@@ -206,6 +211,16 @@ public final class RadiantBeamNetwork {
         Map<BlockPos, List<BeamSegment>> here = ACTIVE.get(server.dimension());
         if (here != null && here.remove(sourcePos) != null)
             PacketDistributor.sendToPlayersInDimension(server, new SyncBeamsPayload(server.dimension(), false, Map.of(sourcePos.immutable(), List.of())));
+    }
+
+    /** Whether some source's beam ends at the projector standing at {@code pos}, or did when it was last traced. */
+    public static boolean reaches(Level level, BlockPos pos) {
+        BlockPos up = pos.above();
+        boolean tall = level.getBlockState(up).getBlock() instanceof PrismaUpperBlock;
+        for (List<BeamSegment> legs : ACTIVE.getOrDefault(level.dimension(), Map.of()).values())
+            for (BeamSegment leg : legs)
+                if (leg.end == End.LINK && (leg.to.equals(pos) || tall && leg.to.equals(up))) return true;
+        return false;
     }
 
     /** The beams of every level on this server. */

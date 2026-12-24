@@ -14,23 +14,28 @@ import java.util.Map;
 final class PrismaShapes {
     private PrismaShapes() {}
 
-    /** 光源下格：深紫八角台座、三角形頭的底（SR2 energyBeam_emitter，build_sr2_projector_source.py）。 */
+    // 光束謎題的三個機關，模型都由 docs/art_spec_v7/labyrinth/build_beam_devices.py 產生（SR2 energyBeam_*，光束高度＝上格 y=8）
+
+    /** 光源下格：石頭台座、三角形頭的底。 */
     static final Map<Direction, VoxelShape> LIGHT_SOURCE = Shapes.rotateHorizontal(Shapes.or(
             Block.box(1, 0, 1, 15, 13, 15), Block.box(1, 13, 3, 15, 16, 13)));
-    /** 光源上格：青色三角形頭、前後鏡片（中心在上格 y=7，對準光束）。 */
+    /** 光源上格：石頭的三角形頭，正面是笑臉（光從臉上射出）。 */
     static final Map<Direction, VoxelShape> LIGHT_SOURCE_UPPER = Shapes.rotateHorizontal(Shapes.or(
             Block.box(2, 0, 2, 14, 9, 14), Block.box(5, 9, 3, 11, 16, 13)));
 
-    // 兩格高的機關（docs/art_spec_v7/models/build_tall_prisma.py）：*_UPPER 是上半格自己的座標（模型 y−16）
+    // 兩格高的機關：*_UPPER 是上半格自己的座標（模型 y−16）
 
-    /** 輻射投射器下格：圓底座、灰柱、U 形支架的底（SR2 energyBeam_gadget，build_sr2_projector_source.py）。 */
+    /** 輻射投射器下格：圓底座、灰柱、U 形支架的底。 */
     static final Map<Direction, VoxelShape> RADIANT_PROJECTOR = Shapes.rotateHorizontal(Shapes.or(
             Block.box(1, 0, 1, 15, 4, 15), Block.box(5, 4, 5, 11, 13, 11), Block.box(3, 13, 6, 13, 16, 11)));
-    /** 輻射投射器上格：支架與橫軸、北邊的玻璃球（中心在上格 y=8，對準光束）、南邊的碟盤。 */
+    /** 輻射投射器上格：支架與橫軸、北邊的圓盤（光從這裡射出）、南邊的鏡筒和玻璃球（光從這裡進來）。 */
     static final Map<Direction, VoxelShape> RADIANT_PROJECTOR_UPPER = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(2, 0, 5, 14, 13, 12), Block.box(4, 4, 0, 12, 12, 5), Block.box(1, 1, 12, 15, 15, 15)));
+            Block.box(2, 0, 5, 14, 11, 11), Block.box(1, 1, 0, 15, 15, 3), Block.box(4, 4, 3, 12, 12, 16)));
+    /** 朝上射的那一種：圓盤在頂上。 */
+    static final Map<Direction, VoxelShape> RADIANT_PROJECTOR_UPPER_AIMED_UP = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(2, 0, 5, 14, 11, 11), Block.box(1, 13, 1, 15, 16, 15), Block.box(5, 11, 5, 11, 13, 11), Block.box(4, 4, 3, 12, 12, 16)));
 
-    /** 光球下格：往上收的深紫台座（四面三角形面板）、青色頸環（SR2 energyBeam_receiver，build_sr2_projector_source.py）。 */
+    /** 光球下格：往上收的石頭台座（四面三角形面板）、頸環。 */
     static final VoxelShape LIGHT_ORB = Shapes.or(Block.box(2, 0, 2, 14, 4, 14), Block.box(2, 4, 2, 14, 10, 14),
             Block.box(3, 10, 3, 13, 16, 13));
     /** 光球上格：直徑 14 的玻璃球（中心在上格 y=8）。 */
