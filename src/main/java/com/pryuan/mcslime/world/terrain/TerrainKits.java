@@ -1798,6 +1798,12 @@ public final class TerrainKits {
                     && Math.round(z - vaultZ) == -VAULT_FACE + SPRING_BACK;
         }
 
+        /** The vault spring and the channel its water runs along to the lip. */
+        private boolean inSpringChannel(int x, int z) {
+            long dx = Math.round(x - vaultX), dz = Math.round(z - vaultZ);
+            return Math.abs(dx) <= CURTAIN_W / 2 && dz >= -VAULT_FACE && dz <= -VAULT_FACE + SPRING_BACK;
+        }
+
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
          * The room's floor block stays flat rock (statues and portal stand on it) and two layers of roof stay under
@@ -1891,6 +1897,7 @@ public final class TerrainKits {
                     return c.slope > 1.5 ? grottoRock(gr, c) : Mat.EMBER_GRASS;
                 }
                 if (nearVault(c.x, c.z)) {
+                    if (inSpringChannel(c.x, c.z) && c.y <= vaultMesaTop() && c.y > vaultMesaTop() - 3) return Mat.SMOOTH_SANDSTONE;   // no soil under the spring: a crop growing in it holds the water back
                     boolean inMesa = mesaNorm(c.x - vaultX, c.z - vaultZ) <= 1.02;
                     if (c.y < vaultMesaTop() - 2 && c.y > vaultBowlTop() && (inMesa || c.depth > 0)) return strata(c);   // cliff rock, tunnel and hub
                     if (c.y <= vaultBowlTop() && inPool((int) Math.round(c.x - vaultX), (int) Math.round(c.z - vaultZ))) return Mat.SMOOTH_SANDSTONE;
