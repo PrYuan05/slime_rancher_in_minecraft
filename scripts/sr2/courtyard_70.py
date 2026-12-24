@@ -6,9 +6,10 @@ Laid from the sizes of SR2's cylinders, rings and columns, as the garden is; wha
 Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own. South is +z. feet: the height one stands at.
 
   pavilion   round, its middle (38.5, 124.8), radius 12, feet 108. Its floor and its south half belong to the garden (garden_70.py);
-             here are the button, the six columns, the two tall windows, the ring of beams and the roof
-  door       in the north wall, two thick and flat for 9 x 9 round it: the round door's 5 x 5 x 2 cells (DOOR), its frame 7.75 across.
-             The block is still to come (ROUND_DOOR): until then a round hole of stone stands there, open
+             here are the button, the six columns, the two tall windows, the ring of beams and the roof. Seen from inside the
+             ceiling is round_lining_model's: a wall between two steel bars, two rings, a shallow dome with one rib across it
+  door       in the north wall, two thick and flat for 9 x 9 round it: the round door (LabyrinthRoundDoorBlock), 5 x 5 x 2 cells, its
+             frame 7.75 across; shut, and the button opens it. Like the button it is in the .nbt
   courtyard  two drums, feet 105: the steps, a fountain, two basins against the hills, a low wall along the edge
   north      Tower B's terrace, feet 105, level with it
 
@@ -43,7 +44,6 @@ COLUMNS = [(32, 116), (44, 116), (30, 124), (46, 124), (27, 122), (49, 122)]    
 RUINS = [(28, 99, 10), (35, 91, 10)]    # x, z, height
 BUTTON = (36, FLOOR, 123)               # its low corner
 DOOR = (38, 112)                        # x, y of the round door's middle cell; z 114 and 115, it looks south
-ROUND_DOOR = False                      # True: its cells are left empty for it, as every mechanism's are
 
 BESIDE = {}
 far = garden.far
@@ -120,23 +120,29 @@ north = lambda r0, r1: ring(PAV, r0, r1, 178, 362)
 
 
 def roof():
-    """the beams round the room, its cornice, two steps up to a flat dome"""
-    body(north(9.6, 12.2), 117, 118, STEEL)
-    body(north(9.6, 12.2), 118, 119)
-    body(north(9.6, 12.2), 119, 120)
+    """the beams round the room, its cornice, two rings, one further in than the other, and the dome over them"""
+    body(north(8, 12.2), 117, 118, STEEL)
+    body(north(8, 12.2), 118, 120)
     body(ring(PAV, 12.2, 13.6, 183, 357), 119, 120, CORNICE)
-    body(ring(PAV, 9.4, 12.2), 120, 121)
-    body(ring(PAV, 7.9, 12.2), 121, 122)
+    body(ring(PAV, 7, 12.2), 120, 121)
+    body(ring(PAV, 5, 12.2), 121, 122)
     n = 14
     x, y, z = np.meshgrid(np.arange(-n, n + 1) + 38, np.arange(-1, 9) + 121, np.arange(-n, n + 1) + 124, indexing='ij')
     on = (np.hypot(x + .5 - PAV[0], z + .5 - PAV[1]) / 12.2) ** 2 + ((y + .5 - 121) / 7.2) ** 2 < 1
-    core = on.copy()                                                                     # two thick where it steps, so its rings hold on to each other
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            core &= np.roll(on, (a, -1, b), (0, 1, 2)) & np.roll(on, (a, 0, b), (0, 1, 2)) if not (a and b) else True
-    for c in np.argwhere(on & ~core & (y > 121)):
+    for c in np.argwhere(on & (y > 121)):
         c = tuple(c)
         G[int(x[c]), int(y[c]), int(z[c])] = SMOOTH
+    for y, name, ends, last in ((117, 'band152', 'l', 124), (118, 'band152', '', 124), (119, 'band152', 't', 124), (120, 'ring133', 'l', 999), (121, 'ring107', 'lh', 999), (122, 'ring142', '', 999),
+                                *((123 + k, f'dome{k}', '', 999) for k in range(lining.DOME['levels']))):
+        cut, inside = lining.cells(name)
+        for a, q in cut | inside:                                                        # across is x, up is north
+            c = int(PAV[0]) + a, y, int(PAV[1]) - q
+            if c[2] <= last:
+                assert c not in BESIDE, ("the ceiling runs into a neighbour's block", c, BESIDE[c])
+                if (a, q) in cut:
+                    G[c] = lining.part(name, ends, 'y', a, q)
+                else:
+                    G.pop(c, None)
 
 
 def walls():
@@ -153,14 +159,8 @@ def walls():
 
 
 def door():
-    if ROUND_DOOR:
-        empty((x, y, z) for x in span(36, 40) for y in span(110, 114) for z in (114, 115))
-        return
-    cut, hole = lining.cells('gate39')
-    for z, end in ((114, 'l'), (115, 'h')):
-        empty((DOOR[0] + a, DOOR[1] + q, z) for a, q in hole)
-        for a, q in cut:
-            G[DOOR[0] + a, DOOR[1] + q, z] = lining.part('gate39', end, 'z', a, q)
+    for part in range(50):                                                               # row by row from the top left, the front first (LabyrinthRoundDoorBlock.cell)
+        G[DOOR[0] - 2 + part % 5, DOOR[1] + 2 - part // 5 % 5, 115 - part // 25] = f'{L}round_door[facing=south,gate=shut,part={part}]'
 
 
 def steps():
@@ -250,7 +250,7 @@ def button():
 
 
 def lamps():
-    for x, z in ((32, 121), (44, 121), (32, 126), (44, 126), (33, 130), (43, 130)):
+    for x, z in ((32, 120), (44, 120), (31, 126), (45, 126), (33, 130), (43, 130)):                # under the inner ring, as SR2's
         garden.hang(x, z, 116, f'{L}hanging_lamp[part=1,rotation=8]', f'{L}hanging_lamp[part=0,rotation=8]')
 
 
@@ -331,17 +331,32 @@ def check():
         elif any(w in v for w in ('pot_', 'tuft', 'pebbles', 'poppy')):
             assert G.get(add(p, (0, -1, 0))), ('stands on nothing', p, v)
     garden_side, hub_side = (38, 108, 136), (41, 105, 87)
-    there, _ = garden.reach(garden_side)
-    back, lost = garden.reach(hub_side, GROUND - 1)
     places = {'the button': (34, 108, 125), 'the doorway': (38, 110, 114), 'the courtyard': (31, 105, 106), "Tower B's terrace": hub_side, "the garden's arch": garden_side}
+    met = lambda seen, p: any(abs(q[0] - p[0]) < 2 and abs(q[2] - p[2]) < 2 and abs(q[1] - p[1]) <= .5 for q in seen)
+    there, lost = walk(garden_side, True)
+    back, shut_in = walk(hub_side, True)
+    assert met(there, places['the button']) and not met(there, places['the courtyard']), 'a way past the shut door, or none to the button'
+    assert met(back, places['the courtyard']) and not met(back, places['the button']), 'a way past the shut door from the hub'
+    ours_ = lambda q: (q[0], int(np.ceil(q[1])) - 1, q[2]) in G and (q[0], int(np.ceil(q[1])) - 1, q[2]) not in BESIDE
+    log['no way back while the door is shut'] = sum(map(ours_, lost | shut_in))
+    there, _ = walk(garden_side, False)
+    back, lost = walk(hub_side, False)
     for way, seen in (('from the garden', there), ('from the hub', back)):
         for what, p in places.items():
-            ok = any(abs(q[0] - p[0]) < 2 and abs(q[2] - p[2]) < 2 and abs(q[1] - p[1]) <= .5 for q in seen)
-            log[f"{way} {'one can walk to' if ok else 'NO WAY TO'} {what}"] += 1
-    here = {q for q in there | back if (q[0], int(np.ceil(q[1])) - 1, q[2]) in G and (q[0], int(np.ceil(q[1])) - 1, q[2]) not in BESIDE}
+            log[f"{way} {'one can walk to' if met(seen, p) else 'NO WAY TO'} {what}"] += 1
+    here = set(filter(ours_, there | back))
     log['places one can walk to'], log['with no way back to the hub'] = len(here), len(here & lost)
     if here & lost:
         print('no way back from', sorted(here & lost)[:40])
+
+
+def walk(start, shut):
+    """garden.reach with the round door shut, or open: then only its corners are in the way"""
+    free = [] if shut else [p for p, v in G.items() if 'round_door' in v and (abs(p[0] - DOOR[0]) < 2 or abs(p[1] - DOOR[1]) < 2)]
+    held = {p: G.pop(p) for p in free}
+    out = garden.reach(start, GROUND - 1)
+    G.update(held)
+    return out
 
 
 def build():

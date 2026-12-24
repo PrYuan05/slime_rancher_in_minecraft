@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 /**
  * The barred copper gate on its way into the floor ({@link LabyrinthCopperGateBlock}): shut it is a block model and down it is
@@ -97,18 +98,16 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
             {{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}, {{0, 0, 1}, {0, 0, 0}, {1, 0, 0}, {1, 0, 1}}};
 
     /**
-     * Draws the part of the model over the level {@code floor} (px): every face cut along it. The gate's light and dark are painted
+     * Draws the part of the model over the level {@code floor} (its own px), {@code size} times as big: every face cut along it. The gate's light and dark are painted
      * in its texture, so its block models shade every face as one that looks up ("shade_direction_override"): the same here, with
      * every normal straight up, or the gate would turn darker as it sets off. Only the fronts of the faces are drawn, as in a block model:
      * their backs, far darker, would show as thin black lines between the bars and the frame.
      *
-     * @param lights the light of what is under 40 px, and over it
-     * @param size   how many times bigger than its model it is drawn
+     * @param lightOf the light of each of its boxes
      */
-    static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, int[] lights, CardinalLighting shade, float size, float floor) {
-        int colour = ARGB.gray(shade.byFace(Direction.UP));
+    static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, float size, float floor, int colour, ToIntFunction<PartModel.Box> lightOf) {
         for (PartModel.Box b : model.boxes()) {
-            int light = lights[(b.y0() + b.y1()) / 2 * size < 40.0F ? 0 : 1];
+            int light = lightOf.applyAsInt(b);
             for (int f = 0; f < 6; f++) {
                 float[] uv = b.uv()[f];
                 if (uv == null) continue;
@@ -128,6 +127,16 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
                 }
             }
         }
+    }
+
+    /**
+     * The same for a gate that stands on the floor.
+     *
+     * @param lights the light of what is under 40 px, and over it
+     * @param size   how many times bigger than its model it is drawn
+     */
+    static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, int[] lights, CardinalLighting shade, float size, float floor) {
+        above(model, pose, vc, size, floor, ARGB.gray(shade.byFace(Direction.UP)), b -> lights[(b.y0() + b.y1()) / 2 * size < 40.0F ? 0 : 1]);
     }
 
     private static float[] turned(float @Nullable [] m, float[] o, float x, float y, float z) {
