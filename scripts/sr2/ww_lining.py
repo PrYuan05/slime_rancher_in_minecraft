@@ -775,7 +775,7 @@ def write(root=''):
                     tex[k] = f'mcslime:block/{STONES[stone]}_ctm{v}' + ('' if lev == '100' else f'_shade{lev}')
                     sheets.add((stone, v, int(lev)))
                 f['texture'] = '#' + k
-        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith('g_labyrinth_coral') for k in tex) else {}), 'textures': tex, 'elements': els})
+        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith(('g_labyrinth_coral', 'g_labyrinth_hanging_kelp')) for k in tex) else {}), 'textures': tex, 'elements': els})
         lines.append(f'{key} {bits:016x} {STATE[kind]}')
     with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
         f.write(''.join(v + '\n' for v in lines))

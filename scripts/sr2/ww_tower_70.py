@@ -73,13 +73,15 @@ HOOP = (-17.5, 110, 7)                                         # SR2's crescent 
 MEDALS = [('x', 5, -1, 116, ZM, 8, False), ('x', 5, -1, 116, ZM, 11.5, False), ('x', -75, 1, 94, ZM, 13, True), ('z', 248, 1, 108, -35, 12, False), ('z', 319, -1, 108, -35, 12, False)]
 
 
-def basin_drums(r, top):
+def basin_drums(r, top, deep):
     """a bowl out of round slices, the widest on top: radius, from, to"""
-    rows = [(r, top - 2, top)]
-    if r >= 4:
-        rows += [(r - .75, top - 3, top - 2), (r - 1.75, top - 4, top - 3), (r - 3, top - 6, top - 4)]
-    else:
-        rows += [(r - 1, top - 3, top - 2)]
+    if r < 3:
+        return [(r, top - 2, top), (r - .5, top - 3, top - 2), (r - 1.25, top - 4, top - 3)]
+    if deep < 4:
+        return [(r, top - 2, top), (r - 1, top - 3, top - 2)]
+    rows = [(r, top - 2, top), (r - .4, top - 3, top - 2), (r - 1, top - 4, top - 3), (r - 1.9, top - 5, top - 4)]
+    if deep > 6:
+        rows += [(r - 2.8, top - 6, top - 5), (1.8, top - 8, top - 6)]
     return rows
 
 
@@ -104,13 +106,13 @@ def shapes():
     out.append(Round('south ledge', (-19, 42, 319), UP, 'y', 11, 42, 62, step_of(11), 'stone', when=lambda x, y, z: (x > -19) & (z < 319), **solid))
     out.append(Round('south ledge', (-19, 62, 319), UP, 'y', 11, 62, 84, step_of(11), 'pale', when=lambda x, y, z: (x > -19) & (z < 319), **solid))
     for name, x, z, r, top, wet, part in BASINS:
-        deep = r - 1 if r > 3 else r - .75
-        for q, y0, y1 in basin_drums(r, top):
+        hole = r - 1 if r > 3 else r - .75
+        for q, y0, y1 in basin_drums(r, top, 8 if name in ('西側大水盤', '東側吊盤（上）') else 3 if name in ('塔東小盤', '塔東花盤') or '花台' in name else 5):
             hollow = wet and y1 == top
-            keep = lambda X, y, Z, part=part, x=x, z=z, hollow=hollow, top=top, deep=deep: (True if part is None else part(X, Z)) & ~(hollow & (y > top - 1) & (np.hypot(X - x, Z - z) < deep))
+            keep = lambda X, y, Z, part=part, x=x, z=z, hollow=hollow, top=top, deep=hole: (True if part is None else part(X, Z)) & ~(hollow & (y > top - 1) & (np.hypot(X - x, Z - z) < deep))
             if hollow:                                        # in two courses: the lower one is whole
                 out += [Round('basin', (x, y0, z), UP, 'y', q, y0, y1 - 1, step_of(q), 'pale', when=keep, **solid), Round('basin', (x, y1 - 1, z), UP, 'y', q, y1 - 1, y1, step_of(q), rim_of(name), when=keep, **solid)]
-                out.append(Round('basin inside', (x, y1 - 1, z), UP, 'y', deep, y1 - 1, y1, step_of(deep), rim_of(name), half=False, long=1, when=(lambda X, y, Z, part=part: part(X, Z)) if part else None))
+                out.append(Round('basin inside', (x, y1 - 1, z), UP, 'y', hole, y1 - 1, y1, step_of(hole), rim_of(name), half=False, long=1, when=(lambda X, y, Z, part=part: part(X, Z)) if part else None))
             elif y1 == top:
                 out += [Round('basin', (x, u, z), UP, 'y', q, u, v, step_of(q), stone, when=keep if part else None, **solid) for u, v, stone in ((y0, top - 1, 'pale'), (top - 1, top, rim_of(name)))]
             else:
@@ -379,7 +381,6 @@ def lay(last):
         L_.frame(o, t, way)
         legs(L_, o, t, way, y0)
     L_.frame(rim, 5, -1)
-    L_.frame(d16, 6, -1, metal='steel')
     for o, t, way in RINGS:
         L_.frame(o, t, way)
     hoop = by('hoop inside')[0]
@@ -397,6 +398,9 @@ def lay(last):
                 L_.cross(c, 'mcslime:block/labyrinth_coral', np.round((q - np.array(c) - .5) * 16))
             elif not last:
                 L_.lost.append(c)
+            if last and i % 2 == 0 and add(c, (0, 1, 0)) in ww.INSIDE and add(c, (0, 1, 0)) not in G:
+                G[add(c, (0, 1, 0))] = L + 'coral[waterlogged=false]'
+    weed(L_, last)
     rail(L_)
     if not last:
         return L_.lost
@@ -432,6 +436,28 @@ def lids(L_, cells, size=10, workers=8):
     return bits
 
 
+def weed(L_, last):
+    """SR2's green weed over the basins' rims: crossed pictures where a rim's cells are, the block below them"""
+    for name, x, z, r, top, _, part in BASINS:
+        if '花台' in name or name in ('塔東小盤', '塔東花盤'):
+            continue
+        for n, a in enumerate((20, 38, 122, 200, 214, 305) if r > 3 else (35, 215)):
+            a = np.radians(a + 40 * (top % 3))
+            q = np.array((x + (r + .2) * np.cos(a), 0, z + (r + .2) * np.sin(a)))
+            if part and not part(q[0], q[2]):
+                continue
+            long = 3 + (n * 2 + top) % 4 if r > 3 else 3
+            for h in range(long):
+                c = (int(np.floor(q[0])), top - 1 - h, int(np.floor(q[2])))
+                if c in L_.els:
+                    L_.cross(c, 'mcslime:block/labyrinth_hanging_kelp' + ('' if h == long - 1 else '_plant'), np.round((q + (0, c[1] + .5, 0) - np.array(c) - .5) * 16))
+                elif c in ww.INSIDE and c not in G and c not in MECH:
+                    if last:
+                        G[c] = f'{L}hanging_kelp[tip={"true" if h == long - 1 else "false"}]'
+                else:
+                    break
+
+
 def _holds(c, x, z, r):
     """all of the cell lies inside the basin's outer round: water in it cannot be seen from without"""
     return max(np.hypot(c[0] + a - x, c[2] + b - z) for a in (0, 1) for b in (0, 1)) < r + .05
@@ -459,6 +485,17 @@ def rail(L_):
                 L_.box(m, Q, (17, 8 if i == 0 else 6 - i % 2 * 2, 3), {f: {'uv': [4, 4, 5, 5], 'texture': '#steel_' + k} for f, k in (('south', 'mid'), ('up', 'light'), ('down', 'deep'))}, m)
 
 
+STONES_ = [(0, 4, 57, 62), (9, 14, 60, 65), (3, 8, 66, 71), (11, 17, 70, 75), (0, 3, 73, 78), (6, 10, 76, 80), (0, 5, 90, 95), (8, 13, 92, 97), (4, 7, 98, 103), (13, 17, 97, 101), (1, 5, 120, 125), (9, 15, 122, 127)]
+
+
+def big_stone(x, y, z):
+    """SR2's tower has pale slabs here and there: along each wall from its left end, from, to, y"""
+    for n, (on, u) in enumerate(((x == -51, z - 275), (x == -38, 291 - z), (z == 275, -38 - x), (z == 291, x + 51))):
+        if on and any(a <= (u + 3 * n) % 17 < b and c <= y < d for a, b, c, d in STONES_):
+            return True
+    return False
+
+
 def recolour():
     """the hall's stone from the dark up, the tower's lilac between bands of pale stone"""
     x0, x1, _, _, z0, z1 = CORE
@@ -467,7 +504,7 @@ def recolour():
             continue
         x, y, z = p
         if x0 <= x < x1 and z0 <= z < z1:
-            if y >= 56 and not any(a - 1 <= y < a + 1 or b <= y < b + 1 for a, b in FLOORS) and y not in (68, 69, 96, 97, 126, 127):
+            if y >= 56 and not any(a - 1 <= y < a + 1 or b <= y < b + 1 for a, b in FLOORS) and not big_stone(x, y, z):
                 G[p] = KIND[LILAC]
         elif y < 62:
             G[p] = KIND[STONE]
@@ -476,7 +513,7 @@ def recolour():
             for run, at_, way, h, q, r, half in MEDALS[::-1]:   # pale inside each, a band of bricks round the way out
                 if run == 'x' and (x - at_) * way < 1 and abs(x - at_) < 3 or run == 'z' and (z - at_) * way < 1 and abs(z - at_) < 3:
                     if np.hypot(y + .5 - h, (z if run == 'x' else x) + .5 - q) < r + .5 and (y >= h or not half):
-                        G[p] = KIND[DUSK if r == 11.5 else WALL]
+                        G[p] = KIND[FLOOR if r == 11.5 else WALL]
 
 
 # --- water, furniture, plants ---
@@ -536,6 +573,16 @@ def pipes():
         d = ww_way(way)
         s.seat(o, way)
         s.piece('round_grate', tuple(int(a + b) for a, b in zip(o, d)), way)
+    for z in (264, 299):                                      # out of the west wall over the ledge, down to it
+        s.seat((-72, 63, z), '+y')
+        s.straight((-72, 64, z), (-72, 88, z), (70, 79))
+        s.piece('elbow', (-72, 89, z), '+y', '-x')
+        s.seat((-75, 91, z), '+x')
+    s.seat((-60, 110, 248), '+z')                             # along the north wall
+    s.piece('elbow', (-60, 110, 249), '+z', '+x')
+    s.straight((-57, 110, 251), (-52, 110, 251), (-55,))
+    s.piece('elbow', (-51, 110, 251), '+x', '-z')
+    s.seat((-49, 110, 248), '+z')
     for p, b in s.items():
         if p in ww.INSIDE and p not in CUT:
             G[p] = b
@@ -566,7 +613,7 @@ def chains():
 def lamps():
     rot = {(1, 0): ww.EAST, (-1, 0): ww.WEST, (0, 1): ww.SOUTH, (0, -1): ww.NORTH}
     spots = [(x, y, z, rot[d]) for y in (82, 107) for x, z, d in ((-52, 276, (-1, 0)), (-52, 290, (-1, 0)), (-37, 276, (1, 0)), (-37, 290, (1, 0)))]
-    spots += [(4, 114, z, ww.WEST) for z in (275, 291)] + [(-75, 96, z, ww.EAST) for z in (275, 291)] + [(-75, 65, z, ww.EAST) for z in (266, 300)] + [(x, 65, 248, ww.SOUTH) for x in (-61, -47)]
+    spots += [(4, 114, z, ww.WEST) for z in (275, 291)] + [(-75, 96, z, ww.EAST) for z in (275, 291)] + [(-75, 65, z, ww.EAST) for z in (269, 303)] + [(x, 65, 248, ww.SOUTH) for x in (-61, -47)]
     spots += [(x, 86, 318, ww.NORTH) for x in (-58, -30)] + [(-20, 86, 332, ww.NORTH), (-12, 86, 332, ww.NORTH)]
     for x, y, z, r in spots:
         if all((x, y + i, z) in ww.INSIDE and (x, y + i, z) not in G for i in range(3)):
@@ -662,6 +709,8 @@ def mechanisms():
 
 
 def furnish():
+    ww.ring(11, (5, 116, 283), 'west')                        # the bronze frame of the way out
+    ww.INSIDE.difference_update(G)
     grounds()
     pipes()
     sea()
