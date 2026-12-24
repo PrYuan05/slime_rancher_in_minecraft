@@ -152,9 +152,8 @@
     232.8
    ],
    "block": "暫代：mcslime:labyrinth_steel",
-   "give": "3 顆 Prisma plort",
-   "links_to": "Nullifier（使用者 12-20 決定）",
-   "note": "沒有台詞來源，不編台詞。"
+   "links_to": "核心大廳的 Gigi",
+   "note": "只是擺著的投影機，不收 plort，也不給 Nullifier 藍圖；藍圖到核心找她才給（使用者 12-25 決定，蓋過 12-20）。沒有台詞來源，不編台詞。"
   },
   {
    "kind": "大鐘 labySwitchBell（調和器，藍）",
