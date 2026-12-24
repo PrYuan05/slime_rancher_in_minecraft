@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
  * <p>走上格柵的任何一處都會被噴起來，力道和 {@link GordoGeyserBlock} 一樣（約 22 格），除非這一座的中心格另外寫了要推多高
  * （{@link LabyrinthGeyserBlockEntity#setLift}）；石領和金屬圈只是站得上去的地面。
  * 每一階不到 0.6 格，不用跳就走得上去。落在整座噴泉上都不會摔傷（使用者 2026-12-22）；被噴起來之後，第一次落地在哪裡都不扣血（2026-12-23）。
+ * 另外寫了要推多高的那幾座在深井底，跳進井裡的人落在井底哪裡也都不扣血（{@link LabyrinthGeyserBlockEntity#catches}）。
  *
  * <p>3×3 的小噴泉是 {@link LabyrinthGeyserSmallBlock}：同一個形狀、同樣的力道，縮成 {@link #scale()} 倍。
  *
@@ -191,7 +192,10 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide() || type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
+        if (type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
+        if (!level.isClientSide()) return (l, p, s, be) -> {
+            if (be instanceof LabyrinthGeyserBlockEntity geyser && geyser.lift() > 0) l.players().forEach(geyser::catches);
+        };
         return (l, p, s, be) -> {
             if (!(be instanceof LabyrinthGeyserBlockEntity geyser)) return;
             geyser.tickJet(l);
