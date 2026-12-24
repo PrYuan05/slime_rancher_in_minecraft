@@ -1,42 +1,8 @@
 {
-  "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "door": "mcslime:block/shadow_sundial_door_sr2",
-    "particle": "mcslime:block/shadow_sundial_door_sr2"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        7
-      ],
-      "to": [
-        16,
-        16,
-        9
-      ],
-      "faces": {
-        "south": {
-          "uv": [
-            6,
-            8,
-            8,
-            10
-          ],
-          "texture": "#door"
-        },
-        "north": {
-          "uv": [
-            2,
-            8,
-            4,
-            10
-          ],
-          "texture": "#door"
-        }
-      }
-    }
-  ]
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/shadow_sundial_door_sr2", "particle": "mcslime:block/shadow_sundial_door_sr2"},
+ "elements": [
+  {"from": [3.5, 0, 5.5], "to": [10.5, 16, 10.5], "shade_direction_override": "up", "faces": {"south": {"uv": [8.0625, 2.375, 8.5, 4.375], "texture": "#0"}, "north": {"uv": [6.9375, 2.375, 7.375, 4.375], "texture": "#0"}, "east": {"uv": [1.875, 3.125, 2.1875, 5.125], "texture": "#0"}, "west": {"uv": [1.4375, 3.125, 1.75, 5.125], "texture": "#0"}}}
+ ]
 }
