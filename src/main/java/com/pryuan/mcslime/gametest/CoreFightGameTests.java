@@ -152,7 +152,7 @@ final class CoreFightGameTests {
             Vec3 p = Vec3.atBottomCenterOf(at(in.at())).add(arena.facing(in.facing()).getUnitVec3().scale(0.8D));
             s.setPos(p.x, p.y, p.z);
             level.addFreshEntity(s);
-            if (shot) CoreFight.slimeShot(level, s);
+            if (shot) CoreFight.slimeShot(level, players.getFirst(), s, "slime:pink");
             fight.step(level);
             return s;
         }
@@ -390,6 +390,42 @@ final class CoreFightGameTests {
             }
             g.tearDown();
             done.run();
+        });
+    }
+
+    /**
+     * Shots that miss: a slime out of the Vacpack is a new one, but as many as the battle's own that went in are the battle's again and go with
+     * it. The one the player had brought stays.
+     */
+    static void missedShots(GameTestHelper helper) {
+        on(helper, true, g -> {
+            FakePlayer p = withTank(g.joins("CoreMisser"));
+            g.start(saved("{}"));
+            g.toSecondPart();
+            for (Entity e : g.inside(Entity.class)) if (!(e instanceof Player)) e.discard();
+            var vac = p.getData(McSlimeAttachments.VACPACK_DATA);
+            helper.assertTrue(VacHotbar.tryInsert(p, "slime:pink", 1) == 1, "the player brings one");
+            BlockPos before = g.at(new BlockPos(3, 2, 3));
+            for (int i = 0; i < 2; i++) {
+                BaseSlimeEntity own = McSlimeEntities.PINK_SLIME.get().create(g.level, EntitySpawnReason.EVENT);
+                own.addTag("core_fight");
+                own.setPos(Vec3.atBottomCenterOf(before));
+                g.level.addFreshEntity(own);
+                look(p, before, 90, 0);
+                p.setPos(p.getX(), p.getY() + 0.5D, p.getZ());   // within the Vacpack's reach: nothing moves within a tick
+                for (int k = 0; k < 40 && own.isAlive(); k++) VacpackItem.vacuumPulse(g.level, p, false);
+                helper.assertFalse(own.isAlive(), "the Vacpack did not take slime " + i);
+            }
+            for (int i = 0; i < 8 && !"slime:pink".equals(VacHotbar.entryOf(p.getInventory().getItem(VacHotbar.selectedHotbarIndex(p, vac)))); i++) vac.cycleSlot(1);
+            for (int i = 1; i <= 3; i++) {
+                VacpackItem.shootFromVacpack(g.level, p);
+                List<BaseSlimeEntity> out = g.inside(BaseSlimeEntity.class);
+                long own = out.stream().filter(s -> s.entityTags().contains("core_fight")).count();
+                helper.assertTrue(out.size() == i && own == Math.min(i, 2), "after " + i + " shots: " + out.size() + " slimes, the battle's own " + own);
+            }
+            CoreFight.stop(g.level, g.arena);
+            g.isOver("stopped");
+            helper.assertTrue(g.inside(BaseSlimeEntity.class).size() == 1, "just the player's own slime stays, there are " + g.inside(BaseSlimeEntity.class).size());
         });
     }
 

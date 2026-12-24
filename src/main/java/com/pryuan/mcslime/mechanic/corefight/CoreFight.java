@@ -29,6 +29,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -75,6 +76,8 @@ public final class CoreFight {
     private final int[] left, red;
     /** Slimes that were just shot, and how long they still count as that. */
     private final Map<UUID, Integer> shot = new HashMap<>();
+    /** By player: how many of the battle's own slimes are in the Vacpack, by {@code VacHotbar}'s name for them. */
+    private final Map<UUID, Map<String, Integer>> carried = new HashMap<>();
     /** Everyone who has been in it. */
     private final Set<UUID> fought = new HashSet<>();
     private int nextGrowth = CoreFightRules.GROWTH_EVERY[0], nextTarr = CoreFightRules.TARR_EVERY[0], nextSlime, nobody, age;
@@ -156,10 +159,26 @@ public final class CoreFight {
             if (f.arena.holds(f.places.hall(), eye)) f.sprayed(level, by, eye, look);
     }
 
-    /** A player has shot this slime: for a moment an intake takes it. */
-    public static void slimeShot(ServerLevel level, BaseSlimeEntity slime) {
+    /** A Vacpack has taken this slime in, where it is only a number in a stack: one of the battle's own is remembered as {@code entry}. */
+    public static void slimeTaken(ServerLevel level, Player by, BaseSlimeEntity slime, String entry) {
+        if (!slime.entityTags().contains(TAG)) return;
         for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values())
-            if (f.arena.holds(f.places.hall(), slime.position())) f.shot.put(slime.getUUID(), CoreFightRules.SHOT_TICKS);
+            if (f.arena.holds(f.places.hall(), slime.position())) f.carried.computeIfAbsent(by.getUUID(), id -> new HashMap<>()).merge(entry, 1, Integer::sum);
+    }
+
+    /**
+     * A player has shot this slime: for a moment an intake takes it. It is a new one, so if the Vacpack holds some of the battle's own of its kind
+     * it becomes one of them again. Those go first; what is shot beyond their number is the player's own and stays when the battle ends.
+     */
+    public static void slimeShot(ServerLevel level, Player by, BaseSlimeEntity slime, String entry) {
+        for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values()) {
+            if (!f.arena.holds(f.places.hall(), slime.position())) continue;
+            f.shot.put(slime.getUUID(), CoreFightRules.SHOT_TICKS);
+            Map<String, Integer> own = f.carried.get(by.getUUID());
+            if (own == null || !own.containsKey(entry)) continue;
+            own.computeIfPresent(entry, (e, n) -> n > 1 ? n - 1 : null);
+            slime.addTag(TAG);
+        }
     }
 
     /** A lost battle takes nothing (user 2026-12-24): who is knocked out in it keeps what is in the Vacpack. */

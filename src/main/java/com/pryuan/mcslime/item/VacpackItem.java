@@ -360,6 +360,7 @@ public class VacpackItem extends Item {
             if (dist <= 2.4D) {
                 if (entity instanceof BaseSlimeEntity slime) {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
+                        com.pryuan.mcslime.mechanic.corefight.CoreFight.slimeTaken(level, player, slime, entryKey);
                         unlockSlimepedia(player, "slime_" + slime.getSpecies().getId());
                         if (slime.isRadiant()) unlockSlimepedia(player, "slime_radiant");
                         slime.discard();
@@ -781,7 +782,7 @@ public class VacpackItem extends Item {
                 slime.needsSync = true;
                 level.addFreshEntity(slime);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(slime, null, player);
-                com.pryuan.mcslime.mechanic.corefight.CoreFight.slimeShot(level, slime);
+                com.pryuan.mcslime.mechanic.corefight.CoreFight.slimeShot(level, player, slime, entry);
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {
