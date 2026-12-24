@@ -138,7 +138,7 @@ public final class TerrainKits {
         }
 
         /** The ring's own reach (8.5) and the widest fruit tree's or wood tree's crown. */
-        private static final double RING_FRUIT = 13, RING_WOOD = 17;
+        static final double RING_FRUIT = 13, RING_WOOD = 17;
 
         /** Where the zone's wild fruit trees stand in [x0, x1] x [z0, z1]; the ground there is for the caller to look at. */
         public final void fruitTrees(int x0, int z0, int x1, int z1, java.util.function.Consumer<TreePlan.Site> out) {
@@ -1061,7 +1061,7 @@ public final class TerrainKits {
                 boolean grows = main || crown < 0.4;
                 for (double[] t : cluster) grows &= Math.hypot(t[0] - x, t[1] - z) >= t[2] + (spreads ? 9 : 4);   // crowns never meet
                 if (grows) cluster.add(new double[]{x, z, spreads ? 9 : 4});
-                if (grows
+                if (grows && !nearPortalRing(ix, iz, RING_WOOD)
                         && Math.abs(ix - Math.max(s.x0, Math.min(s.x1, ix))) <= TREE_REACH
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
@@ -1107,7 +1107,7 @@ public final class TerrainKits {
             if (shrub) {
                 int x = (int) Math.floor(cx), z = (int) Math.floor(cz);
                 double rx = range(r, 1.3, 2.0), ry = range(r, 1.0, 1.5), rz = range(r, 1.3, 2.0);
-                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2) return;
+                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || nearPortalRing(x, z, 11.5)) return;
                 int y = s.top(x, z);
                 if (y > 0 && s.get(x, y, z) == Mat.GRASS) {
                     s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), 41, 0.55),
@@ -3235,7 +3235,7 @@ public final class TerrainKits {
                 double x = Math.floor(ox + range(r, 8, sz - 8)) + 0.5, z = Math.floor(oz + range(r, 8, sz - 8)) + 0.5;
                 // the real ground (the kit blends into the topology toward the coast, where the marsh is lowest)
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
-                if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7)) return;
+                if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7) || nearPortalRing(x, z, RING_WOOD)) return;
                 double g = s.blendedGround(ix, iz);
                 if (g > sea + 3.2 || g < sea - 2) return;
                 double y = Math.max(Math.floor(g), sea + 1);

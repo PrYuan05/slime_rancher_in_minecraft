@@ -2,6 +2,9 @@ package com.pryuan.mcslime.world.archipelago;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.pryuan.mcslime.block.PortalRingShape;
+import com.pryuan.mcslime.world.terrain.Mat;
+import com.pryuan.mcslime.world.terrain.Sculpt;
 import com.pryuan.mcslime.world.terrain.TreePlan;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +32,27 @@ class PortalRingsClearTest {
                 }
                 for (TreePlan.Site t : near) {
                     assertTrue(Math.hypot(t.x() - r[0] - 0.5, t.z() - r[1] - 0.5) >= 13, seed + ": a " + t.fruit() + " tree at " + t.x() + " " + t.z());
+                }
+            }
+        }
+    }
+
+    /** No tree of the terrain itself (cypress, umbrella, mangrove, palm ...) reaches over a ring. */
+    @Test
+    void noWildTreeReachesOverARing() {
+        int reach = PortalRingShape.REACH;
+        for (long seed : new long[]{777, 12345, -42}) {
+            ArchipelagoTerrain.bind(seed);
+            for (int[] r : ArchipelagoTerrain.portalRings(seed)) {
+                Sculpt s = ArchipelagoTerrain.window(ArchipelagoTerrain.kitZone(r[0], r[1]), r[0] - reach, r[1] - reach, r[0] + reach, r[1] + reach);
+                for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+                    if (Math.hypot(dx, dz) > reach + 0.5) continue;
+                    for (int y = 0; y < s.height; y++) {
+                        Mat m = s.get(r[0] + dx, y, r[1] + dz);
+                        String k = m == null ? "" : m.name();
+                        assertFalse(k.contains("LEAVES") || k.contains("LOG"),
+                                seed + ": " + k + " at " + dx + " " + y + " " + dz + " of the ring at " + r[0] + " " + r[1]);
+                    }
                 }
             }
         }
