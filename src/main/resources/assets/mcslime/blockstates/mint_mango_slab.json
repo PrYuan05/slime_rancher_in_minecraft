@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/mint_mango_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/mint_mango_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/mint_mango_slab_top"
+    }
+  }
+}

@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_normal_long_3",
-  "textures": {
-    "particle": "mcslime:block/pogofruit_log",
-    "root": "mcslime:block/pogofruit_log_root",
-    "end": "mcslime:block/pogofruit_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/pogofruit_log",
+  "bark": "mcslime:block/pogofruit_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    7.8284,
+    -6,
+    -5.1716
+   ],
+   "to": [
+    13.8284,
+    6,
+    12.8284
+   ],
+   "rotation": {
+    "x": 15,
+    "y": 45.0,
+    "z": 0,
+    "origin": [
+     10.8284,
+     0,
+     -5.1716
+    ]
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      8.1875,
+      0.0625,
+      8.5625,
+      1.1875
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      8.625,
+      1.375,
+      9.75,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      9.8125,
+      1.375,
+      10.9375,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      0.5,
+      2.4375,
+      0.875,
+      3.1875
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }
