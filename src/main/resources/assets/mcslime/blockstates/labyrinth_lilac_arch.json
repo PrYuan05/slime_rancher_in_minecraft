@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "axis=x,part=0": {"model": "mcslime:block/labyrinth_lilac_arch/0"},
+  "axis=x,part=1": {"model": "mcslime:block/labyrinth_lilac_arch/1"},
+  "axis=x,part=2": {"model": "mcslime:block/labyrinth_lilac_arch/2"},
+  "axis=x,part=3": {"model": "mcslime:block/labyrinth_lilac_arch/3"},
+  "axis=x,part=4": {"model": "mcslime:block/labyrinth_lilac_arch/4"},
+  "axis=x,part=5": {"model": "mcslime:block/labyrinth_lilac_arch/5"},
+  "axis=x,part=6": {"model": "mcslime:block/labyrinth_lilac_arch/6"},
+  "axis=x,part=7": {"model": "mcslime:block/labyrinth_lilac_arch/7"},
+  "axis=x,part=8": {"model": "mcslime:block/labyrinth_lilac_arch/8"},
+  "axis=z,part=0": {"model": "mcslime:block/labyrinth_lilac_arch/0", "y": 90},
+  "axis=z,part=1": {"model": "mcslime:block/labyrinth_lilac_arch/1", "y": 90},
+  "axis=z,part=2": {"model": "mcslime:block/labyrinth_lilac_arch/2", "y": 90},
+  "axis=z,part=3": {"model": "mcslime:block/labyrinth_lilac_arch/3", "y": 90},
+  "axis=z,part=4": {"model": "mcslime:block/labyrinth_lilac_arch/4", "y": 90},
+  "axis=z,part=5": {"model": "mcslime:block/labyrinth_lilac_arch/5", "y": 90},
+  "axis=z,part=6": {"model": "mcslime:block/labyrinth_lilac_arch/6", "y": 90},
+  "axis=z,part=7": {"model": "mcslime:block/labyrinth_lilac_arch/7", "y": 90},
+  "axis=z,part=8": {"model": "mcslime:block/labyrinth_lilac_arch/8", "y": 90}
+ }
+}

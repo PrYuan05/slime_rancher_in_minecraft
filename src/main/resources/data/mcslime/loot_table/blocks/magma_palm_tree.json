@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:block",
+ "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "mcslime:magma_palm_log"}], "rolls": 1}],
+ "random_sequence": "mcslime:blocks/magma_palm_tree"
+}

@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:block",
+ "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "mcslime:rf_cypress_log"}], "rolls": 1}],
+ "random_sequence": "mcslime:blocks/rf_cypress_tree"
+}

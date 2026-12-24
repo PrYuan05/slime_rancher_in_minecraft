@@ -57,6 +57,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // overworld 2026-12-23: the outdoor trees of the four zones
+            "block/tree/",
             // sky buildings 2026-12-22: the round stone pillars
             "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
             // sky buildings 2026-12-22: the labyrinth geyser
@@ -90,6 +92,13 @@ public class CoplanarFacesTest {
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
             "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // Ember Valley's labyrinth entrance 2026-12-23: the round arch, the floating stone, the dead tree, the stalactite
+            "block/labyrinth_lilac_arch", "block/labyrinth_wine_ring/", "block/labyrinth_floating_stone", "block/ember_dead_tree", "block/ember_stalactite", "block/ember_red_vine",
+            "item/labyrinth_floating_stone", "item/ember_dead_tree", "item/ember_stalactite",
+            // Starlight Strand's labyrinth entrance 2026-12-23: the pale arches' round edge, the mushrooms, the tree, the roots
+            "block/strand_arch/", "block/strand_bell_shrooms/", "block/strand_shelf_shroom/", "block/strand_tree/", "block/strand_roots/",
+            "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
+            "block/strand_beam_door/", "part/strand_beam_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-23: unstable food and plorts

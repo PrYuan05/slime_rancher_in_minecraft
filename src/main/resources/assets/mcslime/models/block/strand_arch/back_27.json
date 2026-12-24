@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_arch", "particle": "mcslime:block/strand_arch"},
+ "elements": [
+  {"from": [6.278, 1.574, 0.15], "to": [28.278, 22.374, 18.85], "rotation": {"origin": [17.278, 11.974, 9.5], "axis": "z", "angle": -83.571}, "shade_direction_override": "up", "faces": {"south": {"uv": [3.125, 0.25, 5.875, 5.5], "texture": "#0"}, "up": {"uv": [11.375, 5.5, 14.125, 10.25], "texture": "#0"}, "down": {"uv": [11.375, 0.25, 14.125, 5], "texture": "#0"}}}
+ ]
+}

@@ -789,5 +789,15 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
 
+    // 餘燼山谷迷宮入口
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);
+    public static final DeferredItem<BlockItem> EMBER_DEAD_TREE_ITEM = ITEMS.registerSimpleBlockItem("ember_dead_tree", McSlimeBlocks.EMBER_DEAD_TREE);
+    public static final DeferredItem<BlockItem> EMBER_STALACTITE_ITEM = ITEMS.registerSimpleBlockItem("ember_stalactite", McSlimeBlocks.EMBER_STALACTITE);
+    // 星光海岸迷宮入口
+    public static final DeferredItem<BlockItem> STRAND_BELL_SHROOMS_ITEM = ITEMS.registerSimpleBlockItem("strand_bell_shrooms", McSlimeBlocks.STRAND_BELL_SHROOMS);
+    public static final DeferredItem<BlockItem> STRAND_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem("strand_shelf_shroom", McSlimeBlocks.STRAND_SHELF_SHROOM);
+    public static final DeferredItem<BlockItem> STRAND_TREE_ITEM = ITEMS.registerSimpleBlockItem("strand_tree", McSlimeBlocks.STRAND_TREE);
+    public static final DeferredItem<BlockItem> STRAND_ROOTS_ITEM = ITEMS.registerSimpleBlockItem("strand_roots", McSlimeBlocks.STRAND_ROOTS);
+
     private McSlimeItems() {}
 }

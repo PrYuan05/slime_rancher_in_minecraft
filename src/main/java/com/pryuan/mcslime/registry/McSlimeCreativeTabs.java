@@ -461,6 +461,13 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_FLOATING_STONE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_DEAD_TREE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_STALACTITE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_BELL_SHROOMS_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_SHELF_SHROOM_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_TREE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_ROOTS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_GRATE_ITEM.get());

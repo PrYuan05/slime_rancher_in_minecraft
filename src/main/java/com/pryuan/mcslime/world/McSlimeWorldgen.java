@@ -40,6 +40,9 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WildFruitTreeFeature>> WILD_FRUIT_TREE =
             FEATURE_TYPES.register("wild_fruit_tree", () -> WildFruitTreeFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<PlannedFruitTreesFeature>> PLANNED_FRUIT_TREES =
+            FEATURE_TYPES.register("planned_fruit_trees", () -> PlannedFruitTreesFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<ResourceNodePatchFeature>> RESOURCE_NODE_PATCH =
             FEATURE_TYPES.register("resource_node_patch", () -> ResourceNodePatchFeature.CODEC);
 
@@ -560,6 +563,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof FruitTreeSaplingBlock sapling)) return false;
+            // the four zones' fruit trees stand in planned orchards (PlannedFruitTreesFeature)
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitZone(origin.getX(), origin.getZ()) != null) return false;
             BlockPos spot = null;
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos p = origin.above(dy);
@@ -575,6 +580,48 @@ public final class McSlimeWorldgen {
                 if (!isReplaceableAir(level, spot.above(dy))) return false;
             }
             sapling.growTree(level, spot, random);
+            return true;
+        }
+    }
+
+    /**
+     * The four zones' wild fruit trees, chunk by chunk, where {@link com.pryuan.mcslime.world.terrain.TreePlan} puts them:
+     * orchards of one fruit each, no crown in another's (user, 2026-12-23: 樹的生成會彼此卡到、種得很雜).
+     */
+    public record PlannedFruitTreesFeature() implements Feature {
+        public static final MapCodec<PlannedFruitTreesFeature> CODEC = MapCodec.unit(PlannedFruitTreesFeature::new);
+        /** Half the widest fruit tree crown and a block of air (blocks): nothing else's wood or leaves stand this close. */
+        public static final int ROOM = 4;
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            boolean[] any = {false};
+            com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.fruitTrees(origin.getX() >> 4, origin.getZ() >> 4, t -> {
+                BlockPos spot = new BlockPos(t.x(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, t.x(), t.z()), t.z());
+                if (!isWildSoil(level.getBlockState(spot.below())) || isOnLandmark(level, spot)) return;
+                for (int dy = 0; dy <= 6; dy++) {
+                    if (!isReplaceableAir(level, spot.above(dy))) return;
+                }
+                if (!roomForCrown(level, spot)) return;
+                Block sapling = BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(t.fruit() + "_sapling"));
+                if (!(sapling instanceof FruitTreeSaplingBlock tree)) return;
+                tree.growTree(level, spot, RandomSource.create(t.seed()));
+                any[0] = true;
+            });
+            return any[0];
+        }
+
+        /** No other tree's wood or leaves where the crown will be. */
+        public static boolean roomForCrown(WorldGenLevel level, BlockPos spot) {
+            for (BlockPos p : BlockPos.betweenClosed(spot.offset(-ROOM, 1, -ROOM), spot.offset(ROOM, 6, ROOM))) {
+                int dx = p.getX() - spot.getX(), dz = p.getZ() - spot.getZ();
+                if (dx * dx + dz * dz > ROOM * ROOM + 2) continue;   // round, as the crown is: the next tree of the row is 8 away
+                BlockState st = level.getBlockState(p);
+                if (st.is(BlockTags.LEAVES) || st.is(BlockTags.LOGS)) return false;
+            }
             return true;
         }
     }

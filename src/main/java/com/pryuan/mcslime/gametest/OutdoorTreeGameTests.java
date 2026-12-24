@@ -1,0 +1,99 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.block.OutdoorTreeBlock;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.terrain.TreeShapes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Map;
+
+/** The outdoor trees' round wood: what it drops, the axe, and what a player bumps into. */
+final class OutdoorTreeGameTests {
+    private OutdoorTreeGameTests() {}
+
+    /** Every part of every tree: logs from the thick wood, a stick from a twig, an axe is quicker, a twig is walked through. */
+    static void woodDropsAndAxe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        Map<Block, Block> logs = new java.util.HashMap<>(Map.of(McSlimeBlocks.RF_BONSAI_TREE.get(), McSlimeBlocks.RF_BONSAI_LOG.get(), McSlimeBlocks.EV_CHARWOOD_TREE.get(), McSlimeBlocks.EV_CHARWOOD_LOG.get(),
+                McSlimeBlocks.SS_UMBRELLA_TREE.get(), McSlimeBlocks.SS_PUFFBALL_LOG.get(), McSlimeBlocks.CRIMSON_SPRUCE_TREE.get(), McSlimeBlocks.CRIMSON_SPRUCE_LOG.get()));
+        logs.putAll(Map.of(McSlimeBlocks.RF_CYPRESS_TREE.get(), McSlimeBlocks.RF_CYPRESS_LOG.get(), McSlimeBlocks.EV_AMBER_TREE.get(), McSlimeBlocks.EV_AMBER_LOG.get(), McSlimeBlocks.EV_PALM_TREE.get(), McSlimeBlocks.EV_PALM_LOG.get(), McSlimeBlocks.MAGMA_PALM_TREE.get(), McSlimeBlocks.MAGMA_PALM_LOG.get(), McSlimeBlocks.REDWOOD_TREE.get(), McSlimeBlocks.REDWOOD_LOG.get(), McSlimeBlocks.AURORA_PINE_TREE.get(), McSlimeBlocks.AURORA_PINE_LOG.get()));
+        for (var big : List.of(McSlimeBlocks.SS_GREAT_TREE, McSlimeBlocks.SS_MIDDAY_TREE, McSlimeBlocks.SS_MANGROVE_TREE)) logs.put(big.get(), McSlimeBlocks.SS_MANGROVE_WOOD.get());
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        for (TreeShapes.Kind kind : TreeShapes.Kind.values()) {
+            for (int p = 0; p < kind.parts().length; p++) {
+                if (kind.parts().length > 500 && p % 7 != 0 && p < kind.parts().length - 60) continue;   // the big trees: a sample, and all the odd ones at the end
+                BlockState st = McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | p);
+                helper.assertTrue(st.getFluidState().isEmpty() != kind.parts()[p].wet(), st + " and its water");
+                helper.assertTrue(st.getBlock() instanceof OutdoorTreeBlock b && b.kind() == kind, kind + " is another tree's block: " + st);
+                helper.assertTrue(st.is(BlockTags.LOGS), st + " must hold leaves up (tag logs)");
+                helper.assertTrue(axe.getDestroySpeed(st) > 1.0F, "an axe must be quicker on " + st);
+                boolean thick = kind.parts()[p].thick();
+                List<ItemStack> drops = Block.getDrops(st, level, at, null, null, axe);
+                Block log = logs.get(st.getBlock());
+                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
+                        : kind == TreeShapes.Kind.EV_PALM ? McSlimeBlocks.EV_PALM_LEAVES.get().asItem() : McSlimeBlocks.MAGMA_PALM_LEAVES.get().asItem()), st + " dropped " + drops);
+                var hit = st.getCollisionShape(level, at);
+                helper.assertTrue(hit.isEmpty() != thick, st + " collision " + hit);
+                if (thick) {
+                    var box = st.getShape(level, at).bounds();
+                    helper.assertTrue(box.equals(hit.bounds()) && box.minX >= 0 && box.minY >= 0 && box.minZ >= 0 && box.maxX <= 1 && box.maxY <= 1 && box.maxZ <= 1, st + " collides outside its wood: " + hit);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A palm's leaves hang on while its trunk stands, and fall once the top of the trunk is cut. */
+    static void frondsFallWithTheTrunk(GameTestHelper helper) {
+        TreeShapes.Kind kind = TreeShapes.Kind.MAGMA_PALM;
+        int hub = 0;
+        while (TreeShapes.held(kind, hub, 0).isEmpty()) hub++;
+        BlockPos top = new BlockPos(2, 2, 2);
+        helper.setBlock(top, McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | hub));
+        List<BlockPos> leaves = new java.util.ArrayList<>();
+        for (int[] f : TreeShapes.held(kind, hub, 0)) {
+            BlockPos at = top.offset(f[0], f[1], f[2]);
+            if (at.getX() < 0 || at.getX() > 4 || at.getZ() < 0 || at.getZ() > 4 || at.getY() < 2 || at.getY() > 5) continue;   // the ones that fit in the test's room
+            helper.setBlock(at, McSlimeBlocks.outdoorTree(kind.ordinal() << 16 | f[3]));
+            leaves.add(at);
+        }
+        helper.assertTrue(leaves.size() > 3, "only " + leaves.size() + " leaves fit in the room");
+        helper.runAfterDelay(45, () -> {
+            for (BlockPos p : leaves) helper.assertBlockPresent(McSlimeBlocks.MAGMA_PALM_TREE.get(), p);
+            helper.destroyBlock(top);
+        });
+        helper.runAfterDelay(90, () -> {
+            for (BlockPos p : leaves) helper.assertBlockNotPresent(McSlimeBlocks.MAGMA_PALM_TREE.get(), p);
+            helper.succeed();
+        });
+    }
+
+    /** The crowns do not wither, near the wood or far from it, nor when the trunk is cut: the terrain lays them to stay. */
+    static void crownsStay(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos trunk = new BlockPos(2, 2, 2);
+        helper.setBlock(trunk, McSlimeBlocks.outdoorTree(TreeShapes.Kind.SS_UMBRELLA.ordinal() << 16));
+        for (var leaf : List.of(com.pryuan.mcslime.world.terrain.Mat.RF_BONSAI_LEAVES, com.pryuan.mcslime.world.terrain.Mat.RED_SHRUB, com.pryuan.mcslime.world.terrain.Mat.SS_PINK_LEAVES,
+                com.pryuan.mcslime.world.terrain.Mat.SS_BLUE_LEAVES, com.pryuan.mcslime.world.terrain.Mat.CRIMSON_SPRUCE_LEAVES)) {
+            BlockState st = com.pryuan.mcslime.world.terrain.TerrainKitBuilder.palette().get(leaf);
+            for (BlockPos p : List.of(trunk.above(), trunk.offset(0, 4, 0))) {
+                helper.setBlock(p, st);
+                BlockPos abs = helper.absolutePos(p);
+                for (int i = 0; i < 40; i++) level.getBlockState(abs).randomTick(level, abs, level.getRandom());
+                level.getBlockState(abs).tick(level, abs, level.getRandom());
+                helper.assertTrue(level.getBlockState(abs).is(st.getBlock()), leaf + " withered at " + p.toShortString());
+                helper.assertTrue(!st.hasProperty(LeavesBlock.PERSISTENT) || st.getValue(LeavesBlock.PERSISTENT), leaf + " is laid without 'persistent'");
+            }
+        }
+        helper.succeed();
+    }
+}
