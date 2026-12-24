@@ -155,7 +155,8 @@ public class OutdoorTreeBlock extends Block {
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         TreeShapes.Wood wood = wood(state);
-        return wood.thick() ? super.getDrops(state, params) : List.of(new ItemStack(wood.frond() ? leaves.get() : Items.STICK));
+        if (wood.frond()) return leaves.get().defaultBlockState().getDrops(params);   // as the leaf block: itself with shears, else now and then a sapling
+        return wood.thick() ? super.getDrops(state, params) : List.of(new ItemStack(Items.STICK));
     }
 
     @Override

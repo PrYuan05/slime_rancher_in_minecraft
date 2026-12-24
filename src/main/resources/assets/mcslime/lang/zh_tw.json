@@ -2072,5 +2072,16 @@
   "block.mcslime.redwood_stairs": "飄雪紅杉階梯",
   "block.mcslime.redwood_slab": "飄雪紅杉半磚",
   "block.mcslime.redwood_fence": "飄雪紅杉柵欄",
-  "block.mcslime.redwood_fence_gate": "飄雪紅杉柵欄門"
+  "block.mcslime.redwood_fence_gate": "飄雪紅杉柵欄門",
+  "block.mcslime.rf_bonsai_sapling": "盆景樹樹苗",
+  "block.mcslime.rf_cypress_sapling": "柏樹樹苗",
+  "block.mcslime.ev_amber_sapling": "琥珀柏樹苗",
+  "block.mcslime.ev_charwood_sapling": "焦紅灰木樹苗",
+  "block.mcslime.ev_palm_sapling": "熔岩谷棕櫚樹苗",
+  "block.mcslime.magma_palm_sapling": "岩漿棕櫚樹苗",
+  "block.mcslime.ss_umbrella_sapling": "泡芙樹樹苗",
+  "block.mcslime.ss_mangrove_sapling": "星光紅樹林樹苗",
+  "block.mcslime.crimson_spruce_sapling": "紅葉冰杉樹苗",
+  "block.mcslime.redwood_sapling": "飄雪紅杉樹苗",
+  "block.mcslime.aurora_pine_sapling": "極光松樹苗"
 }

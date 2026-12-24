@@ -37,7 +37,7 @@ final class OutdoorTreeGameTests {
                 helper.assertTrue(st.is(BlockTags.LOGS), st + " must hold leaves up (tag logs)");
                 helper.assertTrue(axe.getDestroySpeed(st) > 1.0F, "an axe must be quicker on " + st);
                 boolean thick = kind.parts()[p].thick();
-                List<ItemStack> drops = Block.getDrops(st, level, at, null, null, axe);
+                List<ItemStack> drops = Block.getDrops(st, level, at, null, null, kind.parts()[p].frond() ? new ItemStack(Items.SHEARS) : axe);   // a palm leaf comes whole only with shears
                 Block log = logs.get(st.getBlock());
                 int count = thick && (kind == TreeShapes.Kind.RF_CYPRESS || kind == TreeShapes.Kind.EV_AMBER) ? 2 : 1;   // the two slender cypresses are two blocks of wood tall
                 helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == count && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
@@ -135,6 +135,32 @@ final class OutdoorTreeGameTests {
         tick(helper, fruit.above(2));
         helper.assertBlockPresent(leaf.getBlock(), byHand);
         helper.assertBlockPresent(fruitLeaf.getBlock(), fruit.above(2));
+        helper.succeed();
+    }
+
+    /** Every wild tree's sapling: grows into its own tree, on soil only, and never through a roof. */
+    static void saplingsGrow(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(foot.below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+        for (var item : com.pryuan.mcslime.registry.McSlimeWoods.saplings()) {
+            var sapling = (com.pryuan.mcslime.block.OutdoorSaplingBlock) item.get().getBlock();
+            level.setBlockAndUpdate(foot, sapling.defaultBlockState());
+            helper.assertTrue(level.getBlockState(foot).is(sapling), sapling + " does not stand on dirt");
+            level.setBlockAndUpdate(foot.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            helper.assertTrue(!sapling.grow(level, foot, level.getRandom()) && level.getBlockState(foot.above()).is(net.minecraft.world.level.block.Blocks.STONE), sapling + " grew through a roof");
+            level.setBlockAndUpdate(foot.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            helper.assertTrue(sapling.grow(level, foot, level.getRandom()), sapling + " did not grow in the open");
+            int wood = 0, leaves = 0;
+            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-20, -2, -20), foot.offset(20, 32, 20))) {
+                BlockState st = level.getBlockState(p);
+                if (st.getBlock() instanceof OutdoorTreeBlock) wood++;
+                if (st.getValueOrElse(com.pryuan.mcslime.block.LeafFall.FALLS, false)) leaves++;
+                if (st.getBlock() instanceof OutdoorTreeBlock || st.is(BlockTags.LEAVES) || st.hasProperty(com.pryuan.mcslime.block.LeafFall.FALLS) || st.is(McSlimeBlocks.SS_MANGROVE_WOOD.get()))
+                    level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            helper.assertTrue(wood > 1 && (leaves > 10 || wood > 20), sapling + " grew only " + wood + " wood and " + leaves + " leaves");
+        }
         helper.succeed();
     }
 

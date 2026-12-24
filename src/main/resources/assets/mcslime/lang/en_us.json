@@ -2072,5 +2072,16 @@
   "block.mcslime.redwood_stairs": "Powderfall Redwood Stairs",
   "block.mcslime.redwood_slab": "Powderfall Redwood Slab",
   "block.mcslime.redwood_fence": "Powderfall Redwood Fence",
-  "block.mcslime.redwood_fence_gate": "Powderfall Redwood Fence Gate"
+  "block.mcslime.redwood_fence_gate": "Powderfall Redwood Fence Gate",
+  "block.mcslime.rf_bonsai_sapling": "Bonsai Sapling",
+  "block.mcslime.rf_cypress_sapling": "Cypress Sapling",
+  "block.mcslime.ev_amber_sapling": "Amber Cypress Sapling",
+  "block.mcslime.ev_charwood_sapling": "Charred Ashwood Sapling",
+  "block.mcslime.ev_palm_sapling": "Ember Palm Sapling",
+  "block.mcslime.magma_palm_sapling": "Magma Palm Sapling",
+  "block.mcslime.ss_umbrella_sapling": "Puffball Tree Sapling",
+  "block.mcslime.ss_mangrove_sapling": "Strand Mangrove Sapling",
+  "block.mcslime.crimson_spruce_sapling": "Crimson Spruce Sapling",
+  "block.mcslime.redwood_sapling": "Powderfall Redwood Sapling",
+  "block.mcslime.aurora_pine_sapling": "Aurora Pine Sapling"
 }

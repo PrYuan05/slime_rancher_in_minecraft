@@ -22,6 +22,11 @@ public final class TreeShapes {
         }
 
         /** 這種樹的各個樹形。 */
+        /** 有幾種樹形。 */
+        public int count() {
+            return shapes().length;
+        }
+
         Shape[] shapes() {
             if (shapes == null) load();
             return shapes;
@@ -197,6 +202,31 @@ public final class TreeShapes {
         for (int i = 0; i < t.wood.length; i++) out.add(new int[]{r[0] * t.wood[i].x + r[1] * t.wood[i].z, t.wood[i].y, r[2] * t.wood[i].x + r[3] * t.wood[i].z, t.first + i});
         for (int[] c : t.leaves) out.add(new int[]{r[0] * c[0] + r[1] * c[2], c[1], r[2] * c[0] + r[3] * c[2], -1});
         return out;
+    }
+
+    /** {@link #grown} 裡不是木頭編號的兩種：樹葉、大樹裡面的實木。 */
+    public static final int LEAF = -1, CORE = -2;
+
+    /** 樹苗長出來的整棵樹：離樹腳的 x、y、z，第幾格木頭（或 {@link #LEAF}、{@link #CORE}）。木頭在前面。 */
+    public static List<int[]> grown(Kind kind, int shape, int facing) {
+        Shape t = kind.shapes()[shape];
+        List<int[]> out = new ArrayList<>();
+        java.util.Set<List<Integer>> taken = new java.util.HashSet<>();
+        for (int i = 0; i < t.wood.length; i++) if (t.wood[i].y > -90) turn(out, taken, facing, t.wood[i].x, t.wood[i].y, t.wood[i].z, t.first + i);
+        for (int[] c : t.core) turn(out, taken, facing, c[0], c[1], c[2], CORE);
+        for (int[] c : t.fill) turn(out, taken, facing, c[0], c[1], c[2], t.first + t.wood.length - t.wet.length - 1);
+        for (int[] c : t.leaves) turn(out, taken, facing, c[0], c[1], c[2], LEAF);
+        for (double[] c : t.crown)
+            for (int x = (int) Math.floor(c[0] - c[3]); x <= c[0] + c[3]; x++)
+                for (int y = (int) Math.floor(c[1] - c[4]); y <= c[1] + c[4]; y++)
+                    for (int z = (int) Math.floor(c[2] - c[5]); z <= c[2] + c[5]; z++)
+                        if (Math.pow(Math.abs(x - c[0]) / c[3], 2.2) + Math.pow(Math.abs(y + 0.5 - c[1]) / c[4], 2.4) + Math.pow(Math.abs(z - c[2]) / c[5], 2.2) < 1) turn(out, taken, facing, x, y, z, LEAF);
+        return out;
+    }
+
+    private static void turn(List<int[]> out, java.util.Set<List<Integer>> taken, int facing, int x, int y, int z, int what) {
+        int[] r = TURN[facing];
+        if (taken.add(List.of(x, y, z))) out.add(new int[]{r[0] * x + r[1] * z, y, r[2] * x + r[3] * z, what});
     }
 
     /** 大樹的葉團在世界裡的位置和大小：x、y、z、三個方向的半徑（x、z 是格子座標，格子中心是整數）。 */
