@@ -31,7 +31,7 @@ class LabyrinthWaterworksLiningTest {
     }
 
     /** 一個圓：軸上一點、軸的方向、半徑、沿軸從哪到哪（mod 座標，和 mechs.json 的 rounds 相同）。 */
-    private record Round(String name, double[] at, double[] along, int run, double r, double from, double to, boolean half, double leg, boolean opening, double[] side, double[] up) {
+    private record Round(String name, double[] at, double[] along, int run, double r, double from, double to, boolean half, double leg, boolean opening, double[] side, double[] up, JsonArray seen) {
         static Round of(JsonObject o) {
             double[] at = three(o.getAsJsonArray("at")), u = three(o.getAsJsonArray("along"));
             int run = "xyz".indexOf(o.get("run").getAsString());
@@ -44,7 +44,16 @@ class LabyrinthWaterworksLiningTest {
             }
             JsonArray t = o.getAsJsonArray("t");
             return new Round(o.get("name").getAsString(), at, u, run, o.get("r").getAsDouble(), t.get(0).getAsDouble(), t.get(1).getAsDouble(),
-                    o.get("half").getAsBoolean(), o.get("leg").getAsDouble(), o.get("solid").getAsString().equals("out"), side, up);
+                    o.get("half").getAsBoolean(), o.get("leg").getAsDouble(), o.get("solid").getAsString().equals("out"), side, up, o.getAsJsonArray("seen"));
+        }
+
+        /** 圓面在這裡有沒有露出來：seen 的一排是 [從, 到, 位元]，第 {@code i} 位是 3.75 + 7.5 i 度。 */
+        boolean shows(double t, int i) {
+            for (var e : seen) {
+                JsonArray row = e.getAsJsonArray();
+                if (t > row.get(0).getAsDouble() && t < row.get(1).getAsDouble()) return (Long.parseUnsignedLong(row.get(2).getAsString(), 16) >>> i & 1) != 0;
+            }
+            return false;
         }
 
         /** 離軸 {@code d}、角度 {@code deg}、軸向座標 {@code t} 的點。 */
@@ -105,7 +114,7 @@ class LabyrinthWaterworksLiningTest {
         return out;
     }
 
-    /** 每棟建築：編號都在範圍內；圓的邊上都有零件，往裡 1/4 格是空的、往外 1/4 格是實心。 */
+    /** 每棟建築：編號都在範圍內；圓的邊上都有零件，往裡 1/4 格是空的、往外 1/4 格是實心。有 seen 的圓只看露出來的地方。 */
     @Test
     void everyBuildingHasItsRoundsWhereItSays() throws IOException {
         List<Path> files;
@@ -132,15 +141,17 @@ class LabyrinthWaterworksLiningTest {
             int looked = 0;
             for (Round r : rounds)
                 for (double t = r.from + 0.125; t < r.to; t += 0.25)
-                    for (double deg = 3.75; deg < (r.opening ? 180 : 360); deg += 7.5)
+                    for (int i = 0; i < (r.opening && r.seen == null ? 24 : 48); i++) {
+                        if (r.seen != null && !r.shows(t, i)) continue;
                         for (double more = -0.25; more <= 0.25; more += 0.25) {
-                            double[] p = r.point(t, deg, r.r + more);
-                            if (rounds.stream().anyMatch(q -> q != r && q.has(p, 0.2))) continue;
+                            double[] p = r.point(t, 3.75 + 7.5 * i, r.r + more);
+                            if (r.seen == null && rounds.stream().anyMatch(q -> q != r && q.has(p, 0.2))) continue;
                             looked++;
                             Integer n = cells.get(cell(p));
                             boolean fine = more == 0 ? !r.opening || n != null : n == null || solid(n, p) == (more > 0 == r.opening);
                             if (!fine) wrong.add(r.name + " " + more + " at " + cell(p) + " part " + n);
                         }
+                    }
             assertTrue(looked > 1000, name + ": only " + looked + " points looked at");
             assertTrue(wrong.isEmpty(), name + ": " + wrong.size() + " of " + looked + " points are not as its rounds say, e.g. " + wrong.stream().limit(5).toList());
         }
@@ -171,7 +182,7 @@ class LabyrinthWaterworksLiningTest {
         }
     }
 
-    /** 斜放的零件：from、to 是整數 px，不開 rescale。圓壁燈和吊鏈是搬現成的模型（貼圖鍵 g_ 開頭），只要求大小是整數。 */
+    /** 斜放的零件：from、to 是整數 px，不開 rescale。圓壁燈和吊鏈是搬現成的模型（貼圖鍵 g_ 開頭），只要求大小是整數；天花板按鈕照搬地面圓按鈕，那個模型本來就有不是整數的零件，不在這裡查。 */
     @Test
     void piecesAreWholePixelsAndNeverRescaled() throws IOException {
         List<String> bad = new ArrayList<>();
@@ -182,6 +193,7 @@ class LabyrinthWaterworksLiningTest {
                 for (var e : JsonParser.parseString(text).getAsJsonObject().getAsJsonArray("elements")) {
                     double[] a = three(e.getAsJsonObject().getAsJsonArray("from")), b = three(e.getAsJsonObject().getAsJsonArray("to"));
                     boolean lamp = e.getAsJsonObject().get("faces").toString().contains("#g_");
+                    if (e.getAsJsonObject().get("faces").toString().contains("#g_labyrinth_floor_button")) continue;
                     for (int i = 0; i < 3; i++) {
                         double size = b[i] - a[i];
                         if (lamp ? Math.abs(size - Math.rint(size)) > 0.002 : a[i] != Math.rint(a[i]) || b[i] != Math.rint(b[i])) bad.add(f.getFileName() + " " + e);

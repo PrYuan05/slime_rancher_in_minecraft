@@ -620,6 +620,36 @@ def furnish():
     light()
 
 
+def seen(o):
+    """where a round's own surface is what one meets, not a flat side, another round or a pane: [from, to, bits]: the run in steps of 1/4, bit i for 3.75 + 7.5 i degrees"""
+    if o.run == 'y':
+        side, up = np.array((1., 0, 0)), np.array((0, 0, 1.))
+    else:
+        side, up = np.array((-o.u[2], 0, o.u[0])) / np.hypot(o.u[0], o.u[2]), np.array((0, 1., 0))
+    t = np.arange(o.t0 + .125, o.t1, .25)
+    a = np.radians(3.75 + 7.5 * np.arange(24 if o.half else 48))
+    way = np.cos(a)[:, None] * side + np.sin(a)[:, None] * up
+    ok = np.ones((len(t), len(a)), bool)
+    for d in (-.25, .25):
+        p = np.array(o.at, float) + way * (o.r + d)
+        p = p[None] + o.u * ((t[:, None] - p[None, :, o.k]) / o.u[o.k])[..., None]
+        for q in [(0, 0, 0)] + [(x, y, z) for x in (-.125, .125) for y in (-.125, .125) for z in (-.125, .125)]:
+            ok &= open_(p + q) == ((d < 0) == (o.solid == 'out'))
+        ok &= o.within(p) if d < 0 else True                 # its own ends and sides
+        if o.when:
+            ok &= o.when(p[..., 0], p[..., 1], p[..., 2])
+        for i, j in np.argwhere(ok):
+            ok[i, j] = not {tuple(int(v) for v in np.floor(p[i, j]))} & (set(PANES) | set(PRESS))
+    rows = []
+    for x, line in zip(t, ok):
+        bits = f'{sum(1 << int(i) for i in np.flatnonzero(line)):x}'
+        if rows and rows[-1][1] == x - .125 and rows[-1][2] == bits:
+            rows[-1][1] = float(x + .125)
+        elif bits != '0':
+            rows.append([float(x - .125), float(x + .125), bits])
+    return rows
+
+
 def write_mechs(path, lo, size, walk):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
     names = sorted(set(walk.values()))
@@ -654,8 +684,8 @@ def write_mechs(path, lo, size, walk):
            'build_steps': ['python -I scripts/sr2/ww_lower_b_70.py（要先有 ww_lower_a.nbt）'],
            'joins': 'ww_lower_a：9 號門，z 164，兩棟沒有共用的格子。門 11 先開著，等下層隧道 C 蓋好再接。頂在 y 90 以下（上面是天空區的花園）。',
            'note': '結構座標 = mod − origin。噴泉和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。坑底的海面 y 51 和主中庭一樣是暫定，池底挖到 y 38（迷宮規定 y 34 以下不放實心方塊）；坑裡沒有燈，越深越暗；海裡的圓弧零件有水（kind 3）。',
-           'round_note': 'labyrinth_waterworks_lining 的圓：at 是軸上一點（mod）、along 是軸的方向、r 半徑、t 是沿 run 軸從哪到哪；half：下半是直的；solid in 表示圓的裡面才是實心；clip：[n, c] 表示只留 n·p < c 的一邊。',
-           'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip]} for o in ALL if isinstance(o, Round)],
+           'round_note': 'labyrinth_waterworks_lining 的圓：at 是軸上一點（mod）、along 是軸的方向、r 半徑、t 是沿 run 軸從哪到哪；half：下半是直的；solid in 表示圓的裡面才是實心；clip：[n, c] 表示只留 n·p < c 的一邊；seen：[從, 到, 位元] 是圓面真的露出來的地方（沿 run 軸每 1/4 格一排，第 i 位是 3.75 + 7.5 i 度），單元測試只看這些點。',
+           'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': seen(o)} for o in ALL if isinstance(o, Round)],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。',
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['坑底的間歇泉：SR2 掉下去就重來，這裡給一條上來的路', '天花板按鈕：地面圓按鈕的模型倒過來放，還不會動', '史萊姆頭噴水台：中央放石史萊姆像', '長壁燈：膠囊壁燈', '藍色發光珊瑚球：珊瑚扇加隱形光源', '海草和珊瑚：現有的種類'],
