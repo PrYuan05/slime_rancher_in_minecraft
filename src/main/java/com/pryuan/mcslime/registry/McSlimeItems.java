@@ -34,10 +34,10 @@ public final class McSlimeItems {
     // Plorts
     public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerItem("puddle_plort", com.pryuan.mcslime.item.PuddlePlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerItem("phosphor_plort", com.pryuan.mcslime.item.PhosphorPlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort", p -> p.stacksTo(32));
@@ -362,8 +362,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> UNSTABLE_PRISMA_MATTER = ITEMS.registerSimpleItem("unstable_prisma_matter");
     public static final DeferredItem<Item> PRISMA_PLORT = ITEMS.registerSimpleItem("prisma_plort");
     public static final DeferredItem<Item> NULLIFIER_MATRIX = ITEMS.registerSimpleItem("nullifier_matrix");
-    public static final DeferredItem<com.pryuan.mcslime.item.NullifierItem> NULLIFIER =
-            ITEMS.registerItem("nullifier", com.pryuan.mcslime.item.NullifierItem::new);
+    /** Put down beside an unstable wall it opens it; the same id as the right-click item it was, so stacks already held become it. */
+    public static final DeferredItem<BlockItem> NULLIFIER = ITEMS.registerSimpleBlockItem("nullifier", McSlimeBlocks.NULLIFIER);
     // 光影 session: the placeable SR2 gadget (same id as #171's right-click item, so stacks already held become it)
     public static final DeferredItem<BlockItem> GREY_LABYRINTH_PORTAL =
             ITEMS.registerSimpleBlockItem("grey_labyrinth_portal", McSlimeBlocks.GREY_LABYRINTH_PORTAL);
@@ -389,6 +389,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RADIANT_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("radiant_projector", McSlimeBlocks.RADIANT_PROJECTOR);
     public static final DeferredItem<BlockItem> LIGHT_ORB_ITEM = ITEMS.registerSimpleBlockItem("light_orb", McSlimeBlocks.LIGHT_ORB);
     public static final DeferredItem<BlockItem> STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("stabilizing_gate", McSlimeBlocks.STABILIZING_GATE);
+    public static final DeferredItem<BlockItem> UNSTABLE_PORTAL_ITEM = ITEMS.registerSimpleBlockItem("unstable_portal", McSlimeBlocks.UNSTABLE_PORTAL);
     public static final DeferredItem<BlockItem> UNSTABLE_WALL_ITEM = ITEMS.registerSimpleBlockItem("unstable_wall", McSlimeBlocks.UNSTABLE_WALL);
     public static final DeferredItem<BlockItem> HARMONIZER_GOLD_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_gold", McSlimeBlocks.HARMONIZER_GOLD);
     public static final DeferredItem<BlockItem> HARMONIZER_BLUE_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_blue", McSlimeBlocks.HARMONIZER_BLUE);
@@ -512,6 +513,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_ANEMONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_anemone", McSlimeBlocks.LABYRINTH_ANEMONE);
     public static final DeferredItem<BlockItem> POTTED_LAVA_PLANT_ITEM = ITEMS.registerSimpleBlockItem("potted_lava_plant", McSlimeBlocks.POTTED_LAVA_PLANT);
     public static final DeferredItem<BlockItem> TERRARIUM_GLASS_ITEM = ITEMS.registerSimpleBlockItem("terrarium_glass", McSlimeBlocks.TERRARIUM_GLASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_DOME_GLASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dome_glass", McSlimeBlocks.LABYRINTH_DOME_GLASS);
     public static final DeferredItem<BlockItem> TERRARIUM_DISPLAY_ITEM = ITEMS.registerSimpleBlockItem("terrarium_display", McSlimeBlocks.TERRARIUM_DISPLAY);
     public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
     public static final DeferredItem<BlockItem> LABYRINTH_SWIRL_MEDALLION_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_swirl_medallion", McSlimeBlocks.LABYRINTH_SWIRL_MEDALLION);
@@ -756,6 +758,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_wide_arch_corner", McSlimeBlocks.LABYRINTH_PALE_WIDE_ARCH_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ivy", McSlimeBlocks.LABYRINTH_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_CRIMSON_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_crimson_ivy", McSlimeBlocks.LABYRINTH_CRIMSON_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_BLUE_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_blue_ivy", McSlimeBlocks.LABYRINTH_BLUE_IVY);
@@ -786,6 +789,17 @@ public final class McSlimeItems {
     /** The same button with the sign of the Waterworks' rune gate. */
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
+    public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
+
+    // 餘燼山谷迷宮入口
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);
+    public static final DeferredItem<BlockItem> EMBER_DEAD_TREE_ITEM = ITEMS.registerSimpleBlockItem("ember_dead_tree", McSlimeBlocks.EMBER_DEAD_TREE);
+    public static final DeferredItem<BlockItem> EMBER_STALACTITE_ITEM = ITEMS.registerSimpleBlockItem("ember_stalactite", McSlimeBlocks.EMBER_STALACTITE);
+    // 星光海岸迷宮入口
+    public static final DeferredItem<BlockItem> STRAND_BELL_SHROOMS_ITEM = ITEMS.registerSimpleBlockItem("strand_bell_shrooms", McSlimeBlocks.STRAND_BELL_SHROOMS);
+    public static final DeferredItem<BlockItem> STRAND_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem("strand_shelf_shroom", McSlimeBlocks.STRAND_SHELF_SHROOM);
+    public static final DeferredItem<BlockItem> STRAND_TREE_ITEM = ITEMS.registerSimpleBlockItem("strand_tree", McSlimeBlocks.STRAND_TREE);
+    public static final DeferredItem<BlockItem> STRAND_ROOTS_ITEM = ITEMS.registerSimpleBlockItem("strand_roots", McSlimeBlocks.STRAND_ROOTS);
 
     private McSlimeItems() {}
 }

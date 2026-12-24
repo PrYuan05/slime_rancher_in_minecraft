@@ -1869,6 +1869,25 @@ class LabyrinthLayoutTest {
         assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.CONSOLE).count());
     }
 
+    /** A rung bell lights the conduits that join it, one through another: that must be all of its own line and nothing of another's. */
+    @Test
+    void everyHarmonizerHasALineOfConduitsOfItsOwn() {
+        Map<net.minecraft.core.BlockPos, String> conduits = new HashMap<>();
+        for (Mech m : layout.mechs()) if (m.kind() == MechKind.CONDUIT) conduits.put(new net.minecraft.core.BlockPos(m.x(), m.y(), m.z()), m.id());
+        int bells = 0;
+        for (Mech m : layout.mechs()) {
+            if (m.kind() != MechKind.HARMONIZER) continue;
+            bells++;
+            var bell = new net.minecraft.core.BlockPos(m.x(), m.y(), m.z());
+            var at = conduits.keySet().stream().filter(c -> com.pryuan.mcslime.block.ConduitLines.hangsOn(c, bell)).toList();
+            assertFalse(at.isEmpty(), "no conduit reaches the " + m.id() + " Harmonizer");
+            Set<net.minecraft.core.BlockPos> own = new HashSet<>();
+            conduits.forEach((p, color) -> { if (color.equals(m.id())) own.add(p); });
+            assertEquals(own, com.pryuan.mcslime.block.ConduitLines.line(at, conduits::containsKey), "the " + m.id() + " line");
+        }
+        assertEquals(5, bells);
+    }
+
     // ------------------------------------------------------------------ puzzles
 
     @Test
@@ -1897,6 +1916,26 @@ class LabyrinthLayoutTest {
         }
     }
 
+    /** What a beam may take hold of: this puzzle's projectors turned as asked, everybody else's as they start. */
+    private static List<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> beamTargets(List<Mech> ms, boolean solved, Set<Long> used) {
+        List<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> out = new ArrayList<>();
+        for (Mech m : layout.mechs()) {
+            if (m.kind() != MechKind.ORB && m.kind() != MechKind.PROJECTOR || used.contains(key(m.x(), m.y(), m.z()))) continue;
+            Dir f = solved && ms.contains(m) ? m.solution() : m.facing();
+            var at = new net.minecraft.core.BlockPos(m.x(), m.y(), m.z());
+            out.add(new com.pryuan.mcslime.mechanic.beam.BeamSnap.Target(at, at.above(), m.kind() == MechKind.ORB ? null : new int[]{f.dx, 0, f.dz}));
+        }
+        return out;
+    }
+
+    private static java.util.function.Predicate<com.pryuan.mcslime.mechanic.beam.BeamSnap.Target> clearBeam(int x, int y, int z) {
+        var from = new net.minecraft.core.BlockPos(x, y, z);
+        return t -> net.minecraft.world.level.BlockGetter.traverseBlocks(net.minecraft.world.phys.Vec3.atCenterOf(from), net.minecraft.world.phys.Vec3.atCenterOf(t.aim()), t, (target, q) -> {
+            Mat b = q.equals(from) || q.equals(target.aim()) ? null : s.at(q.getX(), q.getY(), q.getZ());
+            return b != null && b.stopsBeam() ? Boolean.FALSE : null;
+        }, target -> Boolean.TRUE);
+    }
+
     static boolean trace(List<Mech> ms, boolean solved) {
         Mech src = ms.stream().filter(m -> m.kind() == MechKind.LIGHT_SOURCE).findFirst().orElseThrow();
         int x = src.x(), y = src.y(), z = src.z();
@@ -1915,9 +1954,19 @@ class LabyrinthLayoutTest {
                 }
                 if (turned) break;
                 Mat b = s.at(cx, y, cz);
-                if (b != null && b.stopsBeam()) return false;
+                if (b != null && b.stopsBeam()) break;
             }
-            if (!turned) return false;
+            if (!turned) {   // nothing straight ahead: it may take hold of a device beside it, any of the whole Labyrinth's
+                var got = com.pryuan.mcslime.mechanic.beam.BeamSnap.pick(new net.minecraft.core.BlockPos(x, y + 1, z), new int[]{d.dx, 0, d.dz},
+                        beamTargets(ms, solved, used), clearBeam(x, y + 1, z));
+                if (got == null) return false;
+                Mech m = ms.stream().filter(o -> o.x() == got.device().getX() && o.y() == got.device().getY() && o.z() == got.device().getZ()
+                        && (o.kind() == MechKind.ORB || o.kind() == MechKind.PROJECTOR)).findFirst().orElse(null);
+                if (m == null) return false;   // another puzzle's
+                if (m.kind() == MechKind.ORB) return true;
+                used.add(key(m.x(), m.y(), m.z()));
+                x = m.x(); y = m.y(); z = m.z(); d = solved ? m.solution() : m.facing();
+            }
         }
         return false;
     }
@@ -1988,8 +2037,11 @@ class LabyrinthLayoutTest {
         for (Room r : layout.rooms()) {
             MechKind k = fill.get(r.kind());
             if (k == null) continue;
-            long n = layout.mechs().stream().filter(m -> m.kind() == k).count();
-            assertTrue(n >= 13 && n <= 64, r.kind() + " doorway blocks: " + n);
+            // one doorway at a time: the zones will have an unstable wall before every big bell
+            List<List<Mech>> doorways = layout.doorways(k);
+            for (List<Mech> one : doorways) assertTrue(one.size() >= 13 && one.size() <= 64, r.kind() + " doorway blocks: " + one.size() + " at " + one.getFirst());
+            assertEquals(1, doorways.stream().filter(one -> one.stream().anyMatch(m -> Math.abs(m.x() - r.doorFront()[0]) <= 6
+                    && Math.abs(m.y() - r.doorFront()[1]) <= 6 && Math.abs(m.z() - r.doorFront()[2]) <= 6)).count(), "the " + r.kind() + " needs its doorway filled, and once");
             for (Mech m : layout.mechs()) if (m.kind() == k) assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
         assertTrue(layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD).count() >= 12);
@@ -2207,6 +2259,7 @@ class LabyrinthLayoutTest {
         assertEquals(1, gigis.size(), "one natural Gigi NPC in the Prisma Core");
         Mech g = gigis.get(0);
         assertEquals(LabyrinthZone.CORE, LabyrinthZone.at(g.x(), g.z()));
+        assertTrue(com.pryuan.mcslime.mechanic.nullifier.GigiTalk.inCoreHall(g.x() + 0.5D, g.z() + 0.5D), "she must be the one who can start the battle");
         assertNotNull(s.at(g.x(), g.y() - 1, g.z()), "solid floor under Gigi");
         assertTrue(pass(s.at(g.x(), g.y(), g.z())), "Gigi lower body is clear");
         assertTrue(pass(s.at(g.x(), g.y() + 1, g.z())), "Gigi upper body is clear");

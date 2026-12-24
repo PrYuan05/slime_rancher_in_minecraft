@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_beam_door", "1": "mcslime:block/strand_beam_door_ring", "2": "mcslime:block/strand_beam_door_seal", "particle": "mcslime:block/strand_beam_door"},
+ "elements": [
+  {"from": [-1.165, -6.662, 0.2], "to": [17.835, 7.338, 8.8], "rotation": {"origin": [8.335, 0.338, 4.5], "axis": "z", "angle": -33.75}, "shade_direction_override": "up", "faces": {"south": {"uv": [4, 1.0625, 5.1875, 1.9375], "texture": "#1"}, "up": {"uv": [11.875, 9.875, 13.0625, 10.4375], "texture": "#1"}, "down": {"uv": [10.5625, 9.875, 11.75, 10.4375], "texture": "#1"}, "east": {"uv": [6.25, 3.0625, 6.8125, 3.9375], "texture": "#1"}, "west": {"uv": [6.9375, 3.0625, 7.5, 3.9375], "texture": "#1"}}},
+  {"from": [-0.665, -3.662, 0.2], "to": [17.335, 4.338, 12.8], "rotation": {"origin": [8.335, 0.338, 6.5], "axis": "z", "angle": -33.75}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.0625, 11.875, 10.1875, 12.375], "texture": "#1"}, "up": {"uv": [1.3125, 6, 2.4375, 6.8125], "texture": "#1"}, "down": {"uv": [0.0625, 6, 1.1875, 6.8125], "texture": "#1"}, "east": {"uv": [6.625, 13.3125, 7.4375, 13.8125], "texture": "#1"}, "west": {"uv": [1.9375, 13.375, 2.75, 13.875], "texture": "#1"}}}
+ ]
+}

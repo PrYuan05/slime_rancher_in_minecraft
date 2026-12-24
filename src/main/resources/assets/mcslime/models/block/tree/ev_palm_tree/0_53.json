@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/tree/ev_palm_tree_0", "particle": "mcslime:block/ev_palm_log"},
+ "elements": [
+  {"from": [4.522, 11.2, 2.063], "to": [20.522, 11.2, 25.527], "rotation": {"origin": [12.522, 11.2, 13.795], "x": -7.538, "y": -38.155, "z": -15.031}, "shade_direction_override": "up", "faces": {"up": {"uv": [8.91667, 3.89286, 9.25, 4.71429], "texture": "#0"}, "down": {"uv": [9.41667, 3.89286, 9.75, 4.71429], "texture": "#0"}}},
+  {"from": [-7.379, 9.638, -5.875], "to": [8.621, 9.638, 17.589], "rotation": {"origin": [0.621, 9.638, 5.857], "x": 30.463, "y": 25.258, "z": -153.08}, "shade_direction_override": "up", "faces": {"up": {"uv": [9.91667, 3.89286, 10.25, 4.71429], "texture": "#0"}, "down": {"uv": [10.41667, 3.89286, 10.75, 4.71429], "texture": "#0"}}}
+ ]
+}

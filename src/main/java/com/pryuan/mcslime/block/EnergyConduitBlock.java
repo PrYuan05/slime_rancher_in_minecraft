@@ -2,9 +2,11 @@ package com.pryuan.mcslime.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,7 @@ import java.util.Map;
 
 /**
  * Unmineable color-coded energy conduit running from the 5 Harmonizers into the Prisma Core sanctum.
+ * A line of them is lit while the bell it starts at has been rung ({@link ConduitLines}).
  * 6×6 的管子，像柵欄一樣自動連到相鄰的導管、和諧鐘與 Prisma 核心主控台（六個方向）。
  */
 public class EnergyConduitBlock extends Block {
@@ -81,6 +84,18 @@ public class EnergyConduitBlock extends Block {
             state = state.setValue(e.getValue(), connectsTo(n));
         }
         return state;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this) && level instanceof ServerLevel sl) ConduitLines.refreshConduit(sl, pos);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        ConduitLines.refreshConduit(level, pos);
     }
 
     @Override

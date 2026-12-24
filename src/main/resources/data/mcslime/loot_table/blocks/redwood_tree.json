@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:block",
+ "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "mcslime:redwood_log"}]}],
+ "random_sequence": "mcslime:blocks/redwood_tree"
+}

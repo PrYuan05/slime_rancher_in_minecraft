@@ -40,6 +40,9 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WildFruitTreeFeature>> WILD_FRUIT_TREE =
             FEATURE_TYPES.register("wild_fruit_tree", () -> WildFruitTreeFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<PlannedFruitTreesFeature>> PLANNED_FRUIT_TREES =
+            FEATURE_TYPES.register("planned_fruit_trees", () -> PlannedFruitTreesFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<ResourceNodePatchFeature>> RESOURCE_NODE_PATCH =
             FEATURE_TYPES.register("resource_node_patch", () -> ResourceNodePatchFeature.CODEC);
 
@@ -560,6 +563,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof FruitTreeSaplingBlock sapling)) return false;
+            // the four zones' fruit trees stand in planned orchards (PlannedFruitTreesFeature)
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitZone(origin.getX(), origin.getZ()) != null) return false;
             BlockPos spot = null;
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos p = origin.above(dy);
@@ -580,9 +585,52 @@ public final class McSlimeWorldgen {
     }
 
     /**
+     * The four zones' wild fruit trees, chunk by chunk, where {@link com.pryuan.mcslime.world.terrain.TreePlan} puts them:
+     * orchards of one fruit each, no crown in another's (user, 2026-12-23: 樹的生成會彼此卡到、種得很雜).
+     */
+    public record PlannedFruitTreesFeature() implements Feature {
+        public static final MapCodec<PlannedFruitTreesFeature> CODEC = MapCodec.unit(PlannedFruitTreesFeature::new);
+        /** Half the widest fruit tree crown and a block of air (blocks): nothing else's wood or leaves stand this close. */
+        public static final int ROOM = 4;
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            boolean[] any = {false};
+            com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.fruitTrees(origin.getX() >> 4, origin.getZ() >> 4, t -> {
+                BlockPos spot = new BlockPos(t.x(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, t.x(), t.z()), t.z());
+                if (!isWildSoil(level.getBlockState(spot.below())) || isOnLandmark(level, spot)) return;
+                for (int dy = 0; dy <= 6; dy++) {
+                    if (!isReplaceableAir(level, spot.above(dy))) return;
+                }
+                if (!roomForCrown(level, spot)) return;
+                Block sapling = BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(t.fruit() + "_sapling"));
+                if (!(sapling instanceof FruitTreeSaplingBlock tree)) return;
+                tree.growTree(level, spot, RandomSource.create(t.seed()));
+                any[0] = true;
+            });
+            return any[0];
+        }
+
+        /** No other tree's wood or leaves where the crown will be. */
+        public static boolean roomForCrown(WorldGenLevel level, BlockPos spot) {
+            for (BlockPos p : BlockPos.betweenClosed(spot.offset(-ROOM, 1, -ROOM), spot.offset(ROOM, 6, ROOM))) {
+                int dx = p.getX() - spot.getX(), dz = p.getZ() - spot.getZ();
+                if (dx * dx + dz * dz > ROOM * ROOM + 2) continue;   // round, as the crown is: the next tree of the row is 8 away
+                BlockState st = level.getBlockState(p);
+                if (st.is(BlockTags.LEAVES) || st.is(BlockTags.LOGS)) return false;
+            }
+            return true;
+        }
+    }
+
+    /**
      * Places one natural charged SR2 ResourceNodeBlock on solid non-fluid terrain, never within
      * {@link #NODE_SPACING} blocks of another node of any kind (the geyser, mineral and hive features used to land on
-     * the same spot, and each placed a pair two blocks apart, so nodes stood in clumps of three or four).
+     * the same spot, and each placed a pair two blocks apart, so nodes stood in clumps of three or four). A hive hangs
+     * from a tree's leaves where one stands close by (SR2's wild hives do), else it stands on the ground.
      */
     public record ResourceNodePatchFeature(Block block) implements Feature {
         /** No two wild nodes closer than this (blocks, horizontally). */
@@ -598,6 +646,14 @@ public final class McSlimeWorldgen {
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) return false;
             BlockState state = block.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true);
+            if (((com.pryuan.mcslime.block.ResourceNodeBlock) block).getKind() == com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.HIVE) {
+                BlockPos hang = hangingSpot(level, random, origin);
+                if (hang != null) {
+                    if (nodeNearby(level, hang)) return false;
+                    level.setBlock(hang, state.setValue(com.pryuan.mcslime.block.ResourceNodeBlock.HANGING, true), 2);
+                    return true;
+                }
+            }
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos pos = origin.above(dy);
                 BlockState below = level.getBlockState(pos.below());
@@ -609,6 +665,36 @@ public final class McSlimeWorldgen {
                 }
             }
             return false;
+        }
+
+        /** How far round the spot a hive looks for a tree, and how high over the ground it may hang (still in reach of a jump and the Vacpack). */
+        public static final int HANG_REACH = 6, HANG_HIGH = 10;
+
+        /**
+         * A random spot right under a tree's leaves near {@code origin} with room for the hive's two blocks and at least
+         * two open ones under it, or null where no tree stands close by.
+         */
+        private static BlockPos hangingSpot(WorldGenLevel level, RandomSource random, BlockPos origin) {
+            java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int dx = -HANG_REACH; dx <= HANG_REACH; dx++) {
+                for (int dz = -HANG_REACH; dz <= HANG_REACH; dz++) {
+                    int open = 0;
+                    for (int dy = 0; dy <= HANG_HIGH + 1; dy++) {
+                        q.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                        if (isReplaceableAir(level, q)) {
+                            open++;
+                            continue;
+                        }
+                        if (open >= 4 && level.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                            BlockPos p = q.below();
+                            if (com.pryuan.mcslime.block.ResourceNodeBlock.canHangAt(level, p) && !isOnLandmark(level, p)) spots.add(p);
+                        }
+                        open = 0;
+                    }
+                }
+            }
+            return spots.isEmpty() ? null : spots.get(random.nextInt(spots.size()));
         }
 
         /**
@@ -630,13 +716,13 @@ public final class McSlimeWorldgen {
             return true;
         }
 
-        /** True when another resource node stands within {@link #NODE_SPACING} blocks (and 4 up or down) of {@code pos}. */
+        /** True when another resource node stands within {@link #NODE_SPACING} blocks of {@code pos}, up to a hanging hive's height over or under it. */
         private static boolean nodeNearby(WorldGenLevel level, BlockPos pos) {
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int dx = -NODE_SPACING; dx <= NODE_SPACING; dx++) {
                 for (int dz = -NODE_SPACING; dz <= NODE_SPACING; dz++) {
                     if (dx * dx + dz * dz > NODE_SPACING * NODE_SPACING) continue;
-                    for (int dy = -4; dy <= 4; dy++) {
+                    for (int dy = -HANG_HIGH - 4; dy <= HANG_HIGH + 4; dy++) {
                         q.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
                         if (level.getBlockState(q).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock) return true;
                     }

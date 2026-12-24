@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/shadow_sundial_door_vault_small", "particle": "mcslime:block/shadow_sundial_door_vault_small"},
+ "elements": [
+
+ ]
+}

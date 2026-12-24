@@ -95,11 +95,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public static final int GULP_SPIT_AT = 25;
     private int gulpAge = -1;
     private int gulpPlorts = 0;
+    /** The food being digested was unstable (a Prisma Disruption): its plorts come out unstable. */
+    private boolean gulpUnstable;
     /** Client: tickCount when the current gulp started (-1 = none). */
     public int clientGulpStart = -1;
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     /** Ringtail: 0..PETRIFY_MAX, how far the sunlight stiffening has got (fully stone at PETRIFY_MAX). */
+    private static final EntityDataAccessor<Boolean> DATA_DAZED =   // for the stars round its head; sent only when it changes
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_PETRIFY_PROG =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     public static final int PETRIFY_MAX = 70;
@@ -145,6 +149,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientShockTicks = 0;        // 震驚臉倒數（EVENT_SLIME_SHOCK）
     public int clientPostBoomTicks = 0;     // 爆炸後：身體焦黑＋大圓眼小 O 嘴（SR2 face_default_postBoom）
     public int clientRockRollTicks = 0;
+    public int clientStarsSeen = -99;       // tickCount when the stars of a daze were last there
     public int clientAnglerFlashTicks = 0;
     public int clientTangleVineTicks = 0;
     /** Tangle 藤蔓抓取（伺服器）：進行到第幾 tick、搬運要幾 tick、冷卻、藤蔓的根（目標原本站的地面）。 */
@@ -167,6 +172,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int hyperWatchTarget = -1;
     public void startSurprised(int ticks) { this.vacSurprisedTicks = Math.max(this.vacSurprisedTicks, ticks); }
     public void startHappy(int ticks) { this.happyTicks = Math.max(this.happyTicks, ticks); }
+    /** What this slime is in the middle of: dazed, soaked, dashing, rolling, pouncing... (server side, see {@link SlimeBehaviours}). */
+    public final SlimeBehaviours.State behaviour = new SlimeBehaviours.State();
 
     // Client-side squash-and-stretch animation fields
     public float squish = 0.0F;
@@ -188,6 +195,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected int petCooldown = 0;
     protected int vacSurprisedTicks = 0;
     protected int vacPullTicks = 0;
+    private int vacHandsTicks = 0;
     protected int agitatedTicks = 0;
     protected int happyTicks = 0;
     protected int happyVoiceCooldown = 0;
@@ -427,6 +435,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
         builder.define(DATA_PETRIFIED, false);
         builder.define(DATA_PETRIFY_PROG, 0);
+        builder.define(DATA_DAZED, false);
         builder.define(DATA_TANGLE_BUD, 0);
         builder.define(DATA_TANGLE_POD, 0);
         builder.define(DATA_TANGLE_GRAB, -1);
@@ -484,6 +493,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             var chick = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO).create(level, EntitySpawnReason.EVENT);
             if (chick != null) {
                 chick.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO);
+                chick.setRanch();   // only a player takes the pod off
                 chick.setPos(getX(), y, getZ());
                 level.addFreshEntity(chick);
             }
@@ -498,6 +508,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     public boolean isPetrified() { return entityData.get(DATA_PETRIFIED); }
+    /** Stunned by a flash (both sides know). */
+    public boolean isDazed() { return entityData.get(DATA_DAZED); }
+    void setDazed(boolean dazed) { entityData.set(DATA_DAZED, dazed); }
     public float getPetrifyProgress01() { return entityData.get(DATA_PETRIFY_PROG) / (float) PETRIFY_MAX; }
     public void setPetrified(boolean petrified) { entityData.set(DATA_PETRIFIED, petrified); }
 
@@ -549,6 +562,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     public void setExpression(SlimeExpression expr) {
+        if (isFeral() && expr != SlimeExpression.SURPRISED && expr != SlimeExpression.SLEEPING) expr = SlimeExpression.FERAL;   // no other mood shows through, not even for one tick
         this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
     }
 
@@ -569,6 +583,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             crystalPauseTicks = SlimeAbilities.CRYSTAL_WATER_PAUSE;
             if (this.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.6, getZ(), 12, 0.3, 0.3, 0.3, 0.1);
         }
+        SlimeBehaviours.splashed(this);
     }
 
     /** Gold / Lucky: ticks left before a spotted rare slime poofs away (-1 = hasn't seen a rancher). */
@@ -616,10 +631,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public void onVacuumPulled() {
         this.sleepAuraTicks = 0;      // sucked awake
+        SlimeBehaviours.vacuumed(this);
         if (flightTicks > 0) { flightTicks = -200; this.setNoGravity(false); }   // sucked out of the air
         this.vacSurprisedTicks = 16;
+        this.vacHandsTicks = 20;
         setExpression(SlimeExpression.SURPRISED);
     }
+
+    /** A Vacpack pulls, holds or has just flung it: where it goes is up to the rancher. */
+    public boolean inVacpackHands() { return vacHandsTicks > 0; }
 
     /** Called every Vacpack suction pulse while this slime is being pulled toward the nozzle. */
     public void markVacPulled(net.minecraft.world.entity.player.Player puller) {
@@ -640,6 +660,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Swallow the food: it sits inside the body while the slime swells, then the plorts are spat out. */
     protected void startGulp(ItemStack food, int plorts) {
         if (gulpAge >= 0) spitPendingPlorts();
+        gulpUnstable = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(food);
         ItemStack shown = food.isEmpty() ? ItemStack.EMPTY : food.copyWithCount(1);
         this.entityData.set(DATA_GULP_ITEM, shown.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.SLIME_BALL) : shown);
         gulpAge = 0;
@@ -656,6 +677,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         gulpPlorts = 0;
+        gulpUnstable = false;
         gulpAge = -1;
         this.entityData.set(DATA_GULP_ITEM, ItemStack.EMPTY);
     }
@@ -666,6 +688,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (gulpAge == GULP_SPIT_AT && gulpPlorts > 0) {
             producePlorts(gulpPlorts);
             gulpPlorts = 0;
+            gulpUnstable = false;
             playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         if (gulpAge >= GULP_TOTAL) {
@@ -680,14 +703,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         double r = 0.45 * getScale();
         ItemStack plortStack = new ItemStack(plort);
-        // a slime spawned unstable by a Prisma Disruption makes unstable plorts
-        if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(this)) {
+        // a slime spawned unstable by a Prisma Disruption makes unstable plorts, and so does one fed unstable food
+        if (gulpUnstable || com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(this)) {
             com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(plortStack, this.level().getGameTime());
         }
         ItemEntity drop = new ItemEntity(this.level(), getX() + fx * r, getY() + 0.45 * getScale() + upOffset, getZ() + fz * r, plortStack);
         drop.setDeltaMovement(fx * 0.12 + (this.random.nextDouble() - 0.5) * 0.08, 0.26 + this.random.nextDouble() * 0.05,
                 fz * 0.12 + (this.random.nextDouble() - 0.5) * 0.08);
         drop.setPickUpDelay(10);
+        com.pryuan.mcslime.item.PlortDecay.loose(drop);
         this.level().addFreshEntity(drop);
     }
 
@@ -860,7 +884,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             }
         }
 
-        if (isFull()) {
+        if (isFull() && !SlimeBehaviours.neverFull(this)) {
             if (feeder != null) {
                 feeder.sendOverlayMessage(Component.translatable("message.mcslime.slime.full"));
             }
@@ -907,7 +931,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     protected void onConsumeFood(boolean favorite, @Nullable Player feeder, ItemStack food) {
-        setHunger(Math.max(0, getHunger() - 55));
+        boolean stuffed = isFull() && SlimeBehaviours.neverFull(this);   // a full Ringtail eats on, for nothing
+        if (!stuffed) setHunger(Math.max(0, getHunger() - 55));   // a snack does not put off its next real meal
         calmDown(favorite ? 35 : 20);
         eatCooldown = 40;
         if (favorite) {
@@ -918,7 +943,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (feeder != null && this.ownerUuid == null) {
             this.ownerUuid = feeder.getUUID();
         }
-        startGulp(food, favorite ? 2 : 1);
+        startGulp(food, stuffed ? 0 : favorite ? 2 : 1);
+        if (stuffed) startHappy(110);   // TODO SR2 shows a sly face here; not drawn yet
+        SlimeBehaviours.ate(this, food);
         playSound(McSlimeSounds.SLIME_CHOMP.get(), 0.80F, 0.96F + random.nextFloat() * 0.08F);
         playHappySpeciesVoice(favorite ? 1.0F : 0.65F);
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -1032,12 +1059,24 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, next ? 1.4F : 0.8F);
     }
 
+    /**
+     * Corral walls are no blocks, and tick() looks at them only after the step: a leap or a shove from next to one was on the other side by
+     * then. So before a fast step they are looked at as well.
+     */
+    @Override
+    public void travel(Vec3 input) {
+        if (!this.level().isClientSide() && !this.isNoAi() && !inVacpackHands() && this.tickCount >= 20 && this.getDeltaMovement().horizontalDistanceSqr() > 0.04D) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.shortenStep(this, true);
+        }
+        super.travel(input);
+    }
+
     // --- Main Tick Loop ---
     @Override
     public void tick() {
         super.tick();
         if (!this.level().isClientSide() && !this.isNoAi()) {
-            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+            if (com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20)) behaviour.atCorralWall();
         }
 
         // Client-side Squash & Stretch animation + Radiant sparkles + skill animation timers
@@ -1049,6 +1088,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (clientShockTicks > 0) clientShockTicks--;
             if (clientRockRollTicks > 0) clientRockRollTicks--;
             if (clientAnglerFlashTicks > 0) clientAnglerFlashTicks--;
+            SlimeBehaviours.clientFx(this);
             if (clientTangleVineTicks > 0) clientTangleVineTicks--;
             {   // Tangle 藤蔓：記下目標開始被抓時站的位置（藤蔓的根），抓完後藤蔓縮回地面
                 int g = getTangleGrab();
@@ -1110,6 +1150,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
         if (vacSurprisedTicks > 0) vacSurprisedTicks--;
+        if (vacHandsTicks > 0) vacHandsTicks--;
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
         if (agitatedTicks > 0) agitatedTicks--;
         if (happyTicks > 0) happyTicks--;
@@ -1122,6 +1163,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         ServerLevel serverLevel = (ServerLevel) this.level();
+        SlimeBehaviours.tickFx(this, serverLevel);
+        if (SlimeBehaviours.tickDaze(this)) {   // dazed by a flash or by its own explosion
+            hungerTimer++;                      // it gets hungry all the same, so nobody makes fewer plorts for it
+            return;
+        }
 
         // 1. Tarr panic check
         List<TarrSlimeEntity> nearbyTarrs = serverLevel.getEntitiesOfClass(TarrSlimeEntity.class, getBoundingBox().inflate(10.0D));
@@ -1292,7 +1338,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 (int) Math.floor(getX()), (int) Math.floor(getZ()));
         double targetY = ground + flightAlt + Math.sin(flightPhase) * 0.3D;
         Vec3 drift = flightDrift;
-        if (hopTarget != null) {
+        Vec3 look = chasingFood ? null : SlimeBehaviours.gaze(this);
+        if (look != null) {   // Flutter: comes closer, then hangs in the air and stares
+            Vec3 d = new Vec3(look.x - getX(), 0, look.z - getZ());
+            double far = d.length();
+            drift = far > 2.2D ? d.scale(0.05D / far) : Vec3.ZERO;
+            targetY = Mth.clamp(look.y + 0.3D, ground + 0.6D, ground + 2.8D) + Math.sin(flightPhase) * 0.2D;
+            getNavigation().stop();
+            SlimeBehaviours.face(this, d);
+        } else if (hopTarget != null) {
             Vec3 d = new Vec3(hopTarget.x - getX(), 0, hopTarget.z - getZ());
             if (d.lengthSqr() > 0.04D) drift = d.normalize().scale(0.06D * Math.min(1.3D, hopSpeed));
         }
@@ -1473,7 +1527,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     private void tickStandardSlimeHungerAndDiet(ServerLevel level) {
-        hungerTimer++;
+        hungerTimer += SlimeBehaviours.hungerPace(this, level);
         int interval = McSlimeConfig.SLIME_HUNGER_INTERVAL_TICKS.get();
         if (hungerTimer >= interval) {
             hungerTimer = 0;
@@ -1486,7 +1540,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         // Update 10-state SR2 vector expression (HANDOFF.md Stage 2 #3)
         if (vacSurprisedTicks > 0) {
             setExpression(SlimeExpression.SURPRISED);
-        } else if (isAboutToMutateTarr(level)) {
+        } else if (isFeral() || isAboutToMutateTarr(level)) {   // a feral Largo keeps this one face: a second one set from elsewhere made it flicker
             setExpression(SlimeExpression.FERAL);
         } else if (agitatedTicks > 0 || getAgitation() >= 60) {
             setExpression(SlimeExpression.AGITATED);
@@ -1498,7 +1552,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             setExpression(SlimeExpression.HAPPY);
         } else if (getHunger() >= 55) {
             setExpression(SlimeExpression.HUNGRY);
-        } else if (level.isDarkOutside()) {
+        } else if (level.isDarkOutside() && !SlimeBehaviours.nocturnal(this)) {
             setExpression(SlimeExpression.SLEEPING);
         } else {
             setExpression(SlimeExpression.NEUTRAL);
@@ -1507,7 +1561,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         // Seek & eat nearby SR2 food or plorts (Honey plort aroma attracts from 8 blocks!)
         // (not while a Tangle vine is carrying something to it: it waits for the vine instead of chasing and biting)
         if (eatCooldown <= 0 && this.tickCount % 10 == 0 && getTangleGrab() < 0) {
-            AABB searchBox = getBoundingBox().inflate(8.0D);
+            AABB searchBox = getBoundingBox().inflate(SlimeBehaviours.foodRange(this, 8.0D));
             List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, searchBox);
             ItemEntity bestTarget = null;
             double bestDist = Double.MAX_VALUE;
@@ -1516,9 +1570,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 if (!canEatItem(st)) continue;
                 Identifier ik = BuiltInRegistries.ITEM.getKey(st.getItem());
                 boolean isPlort = McSlimeMod.MODID.equals(ik.getNamespace()) && ik.getPath().endsWith("_plort");
-                if (isFull() && !isPlort) continue;
+                if (isFull() && !isPlort && !SlimeBehaviours.neverFull(this)) continue;
                 boolean isHoneyPlort = st.is(McSlimeItems.HONEY_PLORT.get());
-                double maxRange = isHoneyPlort ? 8.0D : (isHungry() ? 6.0D : 3.0D);
+                double maxRange = SlimeBehaviours.foodRange(this, isHoneyPlort ? 8.0D : (isHungry() ? 6.0D : 3.0D));
                 double d = distanceTo(itemEntity);
                 if (d <= maxRange && d < bestDist) {
                     bestDist = d;
@@ -1564,17 +1618,17 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                     if (bestCropDist <= 2.25D) {
                         var cState = level.getBlockState(bestCrop);
                         if (cState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(cState)) {
-                            if (feedItem(new ItemStack(crop.getHarvestItem()), null)) {
+                            if (feedItem(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, bestCrop, new ItemStack(crop.getHarvestItem())), null)) {
                                 level.setBlock(bestCrop, cState.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 0), 3);
                                 level.playSound(null, bestCrop, com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
                             }
                         }
                     }
                 } else if (canEatChicken()) {
-                    huntNearbyChicken(level, 8.0D);
+                    huntNearbyChicken(level, SlimeBehaviours.foodRange(this, 8.0D));
                 }
-            } else if (!isFull() && canEatChicken()) {
-                huntNearbyChicken(level, 6.0D);
+            } else if ((!isFull() || SlimeBehaviours.neverFull(this)) && canEatChicken()) {
+                huntNearbyChicken(level, SlimeBehaviours.foodRange(this, 6.0D));
             }
         }
     }
@@ -1609,7 +1663,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (dist <= 1.65D) {
             boolean fav = isFavoriteChicken(prey);
             prey.discard();
-            onConsumeFood(fav, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
+            onConsumeFood(fav, null, prey.asFood());
         }
     }
 

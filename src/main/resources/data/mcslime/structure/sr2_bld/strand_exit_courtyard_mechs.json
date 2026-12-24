@@ -2,88 +2,172 @@
  "building": "strand_exit_courtyard",
  "sr2_cell": "zoneLabyrinthHub/cellHubEntrance_Courtyard",
  "origin_mod_y100": [
-  6,
-  58,
-  115
+  18,
+  72,
+  88
  ],
- "note": "結構座標 = mod − origin；mod 用錨點 y100、比例 1.0。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "size": [
+  40,
+  56,
+  53
+ ],
+ "scale": 0.7,
+ "scale_note": "天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "不是從體素轉的：scripts/sr2/courtyard_70.py 照 SR2 模型量到的尺寸直接鋪，樣子照使用者的實機錄影（play4 seg_003，3:12～3:22）。天花板和噴泉石板的圓頂是 labyrinth_round_lining，編號接在連接段、花園後面；單獨重跑那兩支之後，要再跑一次這支。",
+ "waiting": [
+  "兩面大窗（labyWater_gate01）的漩渦鐵花：先用淡藍玻璃，上下鐵邊。",
+  "噴泉（labyrinthFountain01）的三葉形石板和水柱：先用圓頂石板和靜止的水。",
+  "三個圓柵口流下來的細水（Water_Stream_*）：模組沒有流水方塊；圓柵口在花園的山壁上，等流水一起做。"
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。還沒接進 LabyrinthLayout。地上的圓按鈕和圓門已經放在 nbt 裡，其他機關不放。圓門只有 part 22 那一格有方塊實體；如果地圖產生器直接把 nbt 寫進還在產生的區塊，那一格要照 LabyrinthChunkGenerator 風車軸的做法補 DUMMY，不然門開不了。",
+ "joints": [
+  {
+   "to": "prisma_garden（圓頂花園）",
+   "mod": [
+    38,
+    108,
+    134
+   ],
+   "opening": "x 35..41、y 108..116，往南（+z）；腳底 108",
+   "note": "圓亭的地板、南半圈牆屬於花園的 nbt；這裡只有北半圈、柱子、屋頂和按鈕。沒有重疊的格子。"
+  },
+  {
+   "to": "tower_b（塔 B 的平台）",
+   "mod": [
+    41,
+    105,
+    89
+   ],
+   "opening": "x 37..44，往北（-z）；腳底兩邊都是 105",
+   "note": "平接，兩個方向都走得通。門沒開的時候，從中樞走進中庭再走出去也走得通。"
+  },
+  {
+   "to": "tower_a（塔 A 的外牆）",
+   "mod": [
+    46,
+    105,
+    100
+   ],
+   "opening": "沒有開口",
+   "note": "牆貼牆；塔 A 的銅柵門 B 在 (53,112,94)，門前的台子屬於塔 A。"
+  }
+ ],
  "mechs": [
   {
    "kind": "portal_switch",
-   "sr2_node": "labyPortalSwitch_pedestal / _button",
+   "sr2_node": "labyPortalSwitch_pedestal / _button（ruinSwitch）",
+   "block": "mcslime:labyrinth_floor_button[facing=west]，20 格，已經放在 nbt 裡",
    "struct": [
-    49,
-    54,
-    56
+    18,
+    36,
+    35
    ],
+   "mod": [
+    36,
+    108,
+    123
+   ],
+   "place_note": "struct／mod 是 4×4 底座的低角；中心在 mod (38, 108, 125)，SR2 的節點在 (38.3, 108.4, 125.4)。",
    "sr2": [
     1432.8,
     85.2,
     -1209.5
    ],
-   "facing": "west（節點 Unity 前方 +z 換到世界是 SR2 −x，等於 mod −x；朝 StrandExitDoor 那一側）",
-   "links_to": "StrandExitDoor"
+   "facing": "west（節點 Unity 前方換到世界是 mod −x）",
+   "links_to": "StrandExitDoor",
+   "state": "已接線：LabyrinthFloorButtonBlock.press 會開 24 格內的銅柵門和圓門。離圓門的方塊實體約 10 格；塔 A 最近的銅柵門在 24 格外，不會一起開。"
   },
   {
-   "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
-   "sr2_node": "StrandExitDoor（屬 cellHubPrismaRoom，在 A 的北緣）",
+   "kind": "door（圓門 labyDoorOrnate_bronze；空節點 StrandExitDoor_UP / _DOWN）",
+   "sr2_node": "StrandExitDoor（節點屬於 cellHubPrismaRoom，模型在場景最外層）",
    "struct": [
-    49,
-    60,
-    40
+    20,
+    40,
+    27
    ],
    "mod": [
-    55,
-    118,
-    155
+    38,
+    112,
+    115
    ],
-   "place_note": "struct／mod 是門洞中心（門洞 x 50～59、y 115～121、z 154～156）。SR2 節點在 mod (46.2,117.9,155.7)，是沒有模型的空節點，照它放會嵌進西側牆裡。",
-   "a_struct": [
-    97,
-    99,
-    -4
-   ],
+   "place_note": "struct／mod 是門洞中心、靠南（正面）那一格，也就是圓門的主方塊（part 12）。門洞是 x 36..40、y 110..114、z 114..115 共 50 格，四周 9×9 是兩格厚的平牆。已經放在 nbt 裡：mcslime:labyrinth_round_door[facing=south,gate=shut]，50 格。",
+   "rings": "裡外各一圈 labyrinth_brass_ring_d9 剛好在銅框外面 1 px。",
    "sr2": [
     1424.2,
     90.9,
     -1194.7
    ],
-   "facing": "south（朝按鈕房；實機截圖 1d_button_room_pavilion 從南邊看，門正對按鈕。模型裡沒有門片，門的大小不確定）",
-   "opened_by": "portal_switch"
+   "facing": "朝南（朝按鈕那一側）",
+   "opened_by": "portal_switch（只能從花園這一側開；門扇往下沉約 2.3 秒，打開後一直開著）。紅石訊號也能開",
+   "size": "材質與模型的共用圓門 labyrinth_round_door（使用者 2026-12-24：「圓門可以」）：開口 4.875、門扇 5.7、整個銅框 7.75。SR2 這一處照 70% 是開口 4.8、門扇 5.4、外框 8.8。"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubEntrance_Courtyard/Sector/Constructs/StabilizingFieldSpawner (2)",
    "struct": [
-    49,
-    56,
-    19
+    21.0,
+    40.0,
+    9.5
    ],
    "mod": [
-    55.6,
-    114.3,
-    134.0
+    39.0,
+    112.0,
+    97.5
    ],
+   "place_note": "SR2 在 (39.0, 110.0, 99.8)，噴泉石板的正上方。噴泉在這裡往北移 2 格（SR2 的水盆邊壓在台階尾端），所以跟著移，並抬到石板頂 109.5 以上。",
    "facing": "無方向（SR2 是球形，沒有正反面）",
-   "sr2_size": "球，直徑約 2.9",
+   "sr2_size": "球，直徑約 4（70% 是 2.8）",
    "links_to": "無（區域穩定場）"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubEntrance_Courtyard/Sector/Constructs/StabilizingFieldSpawner (3)",
    "struct": [
-    48,
-    58,
-    55
+    20.4,
+    39.7,
+    37.6
    ],
    "mod": [
-    54.8,
-    116.6,
-    170.8
+    38.4,
+    111.7,
+    125.6
    ],
+   "place_note": "按鈕的正上方。",
    "facing": "無方向（SR2 是球形，沒有正反面）",
-   "sr2_size": "球，直徑約 2.9",
+   "sr2_size": "球，直徑約 4（70% 是 2.8）",
    "links_to": "無（區域穩定場）"
   }
- ]
+ ],
+ "resources_70": {
+  "royal_jelly": [
+   [
+    34.0,
+    118.6,
+    112.7
+   ],
+   [
+    50.5,
+    112.9,
+    117.7
+   ]
+  ],
+  "ore": [
+   [
+    57.6,
+    99.8,
+    109.8
+   ],
+   [
+    52.3,
+    108.3,
+    118.9
+   ]
+  ],
+  "gigi_projector": [
+   33.9,
+   104.9,
+   91.7
+  ],
+  "note": "70% 的 mod 座標，只記位置，還沒放。"
+ }
 }

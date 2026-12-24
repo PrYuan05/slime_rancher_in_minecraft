@@ -27,7 +27,7 @@ from tower_b_70 import runs
 ORIGIN, SIZE = (-51, 59, -16), (74, 95, 58)
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/tower_c.nbt'
 COPPER = L + 'sky_copper_band'
-MECHS = {(-4, 119, 16): 'mcslime:shadow_plort_collector[claimed=false,facing=south,fill=0]',        # as tower_c_mechs.json
+MECHS = {(-4, 119, 16): 'mcslime:shadow_plort_collector[claimed=false,facing=south,fill=0,small=true]',        # as tower_c_mechs.json
          (-3, 129, 16): 'mcslime:plort_statue[activated=false,facing=west]{id:mcslime:plort_statue,RequiredSpecies:shadow,Scale:2.1}'}
 OPEN = ('vine', 'leaves', 'grass', 'tuft', 'chain', 'lantern', 'pot', 'cornflower', 'log')      # what a wall shows behind
 

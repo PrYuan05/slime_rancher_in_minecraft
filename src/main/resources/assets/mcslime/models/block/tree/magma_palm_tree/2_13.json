@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/tree/magma_palm_tree_0", "particle": "mcslime:block/magma_palm_log"},
+ "elements": [
+  {"from": [8.202, 10.1, -0.478], "to": [21.202, 10.1, 15.306], "rotation": {"origin": [14.702, 10.1, 7.414], "x": -14.56, "y": 56.851, "z": 159.189}, "shade_direction_override": "up", "faces": {"up": {"uv": [3.5625, 10.71154, 3.96875, 11.01923], "texture": "#0"}, "down": {"uv": [4.5, 10.71154, 4.90625, 11.01923], "texture": "#0"}}},
+  {"from": [-3.454, 8.181, 1.872], "to": [9.546, 8.181, 19.804], "rotation": {"origin": [3.046, 8.181, 10.838], "x": -82.431, "y": 73.095, "z": 116.259}, "shade_direction_override": "up", "faces": {"up": {"uv": [4.5, 8.30769, 4.90625, 8.65385], "texture": "#0"}, "down": {"uv": [5.15625, 8.30769, 5.5625, 8.65385], "texture": "#0"}}}
+ ]
+}

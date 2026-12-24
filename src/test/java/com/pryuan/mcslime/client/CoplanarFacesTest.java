@@ -57,6 +57,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",
             "block/labyrinth_pipe_large", "item/labyrinth_pipe_large",
+            // overworld 2026-12-23: the outdoor trees of the four zones
+            "block/tree/",
             // sky buildings 2026-12-22: the round stone pillars
             "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
             // sky buildings 2026-12-22: the labyrinth geyser
@@ -67,6 +69,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_pipe_kit/", "block/labyrinth_pot/", "block/labyrinth_planter/", "block/labyrinth_geyser_small/",
             // the barred copper gate, the same day
             "block/labyrinth_copper_gate/",
+            // textures/models 2026-12-23: Tower B's shadow plort door of 4 x 4 blocks
+            "block/shadow_sundial_door_vault_small",
             // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
             "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
             "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",
@@ -75,6 +79,10 @@ public class CoplanarFacesTest {
             "item/labyrinth_sky_wide_round_corner", "item/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_arch_lamp", "item/labyrinth_niche_lamp",
             "item/labyrinth_wall_lamp", "item/labyrinth_staff_lamp", "item/labyrinth_hanging_lamp", "item/labyrinth_ring_lamp", "item/labyrinth_ceiling_lamp",
             "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
+            // sky buildings 2026-12-23: the round tubes, glass, vaults and rings
+            "block/labyrinth_round_lining/",
+            // textures/models 2026-12-23: the round arch 3 blocks in radius
+            "block/labyrinth_pale_wide_arch_corner", "item/labyrinth_pale_wide_arch_corner",
             // textures/models 2026-12-23: the sky buildings' ivy, plants, boulders and copper pendants
             "block/labyrinth_ivy", "block/labyrinth_crimson_ivy", "block/labyrinth_blue_ivy", "block/labyrinth_broad_grass",
             "block/labyrinth_crimson_broad_grass", "block/labyrinth_rosette_flower", "block/labyrinth_bud_grass", "block/labyrinth_plume_grass",
@@ -83,7 +91,20 @@ public class CoplanarFacesTest {
             "item/labyrinth_crimson_ivy", "item/labyrinth_blue_ivy", "item/labyrinth_broad_grass", "item/labyrinth_crimson_broad_grass",
             "item/labyrinth_rosette_flower", "item/labyrinth_bud_grass", "item/labyrinth_plume_grass", "item/labyrinth_bell_flower",
             "item/labyrinth_violet_grass", "item/labyrinth_amber_poppy", "item/labyrinth_violet_boulder", "item/labyrinth_violet_pebbles",
-            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_"
+            "item/labyrinth_copper_chain", "item/labyrinth_copper_pendant_",
+            // Ember Valley's labyrinth entrance 2026-12-23: the round arch, the floating stone, the dead tree, the stalactite
+            "block/labyrinth_lilac_arch", "block/labyrinth_wine_ring/", "block/labyrinth_floating_stone", "block/ember_dead_tree", "block/ember_stalactite", "block/ember_red_vine",
+            "item/labyrinth_floating_stone", "item/ember_dead_tree", "item/ember_stalactite",
+            // Starlight Strand's labyrinth entrance 2026-12-23: the pale arches' round edge, the mushrooms, the tree, the roots
+            "block/strand_arch/", "block/strand_bell_shrooms/", "block/strand_shelf_shroom/", "block/strand_tree/", "block/strand_roots/",
+            "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
+            "block/strand_beam_door/", "part/strand_beam_",
+            // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
+            "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
+            // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
+            "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
+            // textures/models 2026-12-23: unstable food and plorts
+            "item/unstable_"
             // next area: one string per line here
     );
 
@@ -377,7 +398,8 @@ public class CoplanarFacesTest {
     private static java.util.zip.ZipFile JAR;
     private static boolean jarLooked;
 
-    private static synchronized java.util.zip.ZipFile jar() {
+    /** Minecraft's jar with the game's own files, which tests run by Gradle do not see on their class path; null if there is none. */
+    static synchronized java.util.zip.ZipFile jar() {
         if (jarLooked) return JAR;
         jarLooked = true;
         for (Path cur = ROOT; cur != null && JAR == null; cur = cur.getParent()) {
