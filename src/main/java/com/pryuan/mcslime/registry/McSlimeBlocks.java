@@ -1388,6 +1388,22 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** Tower D's round gem door for a 5 x 5 hole in a wall two blocks thick: opens when its three statues are fed (user 2026-12-24: 「都照 SR2 改」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock> LABYRINTH_TOWER_GEM_DOOR = BLOCKS.registerBlock("labyrinth_tower_gem_door",
+            p -> new com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock(p.mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().lightLevel(s -> 0).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    /** The gems over it, one for each statue. */
+    public static final java.util.Map<com.pryuan.mcslime.block.LabyrinthTowerGemBlock.Kind, DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGemBlock>> LABYRINTH_TOWER_GEMS =
+            new java.util.EnumMap<>(com.pryuan.mcslime.block.LabyrinthTowerGemBlock.Kind.class);
+    static {
+        for (var kind : com.pryuan.mcslime.block.LabyrinthTowerGemBlock.Kind.values()) {
+            LABYRINTH_TOWER_GEMS.put(kind, BLOCKS.registerBlock("labyrinth_tower_gem_" + kind.part(), p -> new com.pryuan.mcslime.block.LabyrinthTowerGemBlock(
+                    p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()
+                            .lightLevel(s -> s.getValue(com.pryuan.mcslime.block.LabyrinthTowerGemBlock.LIT) ? 7 : 0)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), kind)));
+        }
+    }
+
     /** The rock of the long road's big crystals, six steps from the foot to the tip, each lighter than the one below (docs/art_spec_v7/labyrinth/paint_crystal_rock.py). */
     public static final java.util.List<DeferredBlock<Block>> LABYRINTH_CRYSTAL_ROCK =
             crystalRock(MapColor.COLOR_BLUE, MapColor.COLOR_BLUE, MapColor.TERRACOTTA_LIGHT_BLUE, MapColor.ICE, MapColor.ICE, MapColor.SNOW);
