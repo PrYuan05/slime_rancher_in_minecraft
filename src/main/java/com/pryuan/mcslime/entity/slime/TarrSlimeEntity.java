@@ -32,7 +32,7 @@ import java.util.List;
  * - Largo-sized (1.8x normal slime) with wide-open chomping bite animation when lunging/attacking/devouring
  * - Weak to water (Vacpack water stream or water contact quickly extinguishes it)
  */
-public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper {
+public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper, SlimeRoom.Body {
     public static final int BITE_DURATION_TICKS = 14;
     private static final EntityDataAccessor<Integer> DATA_BITE_TICKS =
             SynchedEntityData.defineId(TarrSlimeEntity.class, EntityDataSerializers.INT);
@@ -46,6 +46,17 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public TarrSlimeEntity(EntityType<? extends TarrSlimeEntity> type, Level level) {
         super(type, level);
         this.moveControl = new SlimeHopMoveControl(this, this);
+        this.refreshDimensions();   // the default SCALE counts for the hitbox too (see BaseSlimeEntity)
+    }
+
+    private boolean cramped;
+    @Override public boolean cramped() { return cramped; }
+    @Override public void setCramped(boolean cramped) { this.cramped = cramped; }
+
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return cramped ? d.scale(1.0F / getScale()) : d;   // getDimensions multiplies by the scale: this leaves the bare size
     }
 
     @Override
@@ -143,6 +154,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     public void tick() {
         prevBiteTicks = getBiteTicks();
+        if (this.level() instanceof ServerLevel here) SlimeRoom.tick(this, here);
         super.tick();
         if (this.level().isClientSide()) {
             if (random.nextInt(4) == 0) {

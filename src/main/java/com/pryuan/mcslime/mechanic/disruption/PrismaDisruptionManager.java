@@ -190,6 +190,7 @@ public final class PrismaDisruptionManager {
         }
         turnDroppedFood(level, now);
         UnstablePortals.tick(level);
+        FlameBarrier.tick(level);
     }
 
     private static void advanceDisruptionCycle(ServerLevel overworld) {

@@ -23,7 +23,7 @@ shadow_sundial_door_sr2_<part>.json, parts 1 to 30 row by row from the top left,
 doorway's top corners, where the map has wall: nothing of the door may be drawn by them. Parts 21 to 25 of the sky's are also
 labyrinth_bronze_grille, one cell at a time: each holds what lies in its own cell and nothing else.
 
-Usage: python -I docs/art_spec_v7/labyrinth/build_shadow_door_big.py [--check] [--only vault] [--look gilt] [--to <folder like assets/mcslime>]
+Usage: python -I docs/art_spec_v7/labyrinth/build_shadow_door_big.py [--check] [--only vault] [--to <folder like assets/mcslime>]
 """
 import math
 import sys
@@ -44,7 +44,6 @@ BAR, RAIL = (51, 58), 5                                        # the crossbar's 
 EYE, BOSS, RING, HOLE = 54, 14, 12, 9                          # the boss's middle over the floor; radii
 BARS = (-30, -15, 0, 15, 30)
 LONG, SHORT = ((12, 18, 6), (18, 24, 4), (24, 29, 2)), ((12, 17, 5), (17, 23, 2))       # a ray's boxes: from, to, how wide
-BRASS = [tuple(0.86 * v for v in c) for c in hexes('#401813', '#5e2d20', '#804930', '#a36c41', '#c7945a', '#e6c081', '#f7e6b2')]   # the gold rings' own, as bright as the game shows a wall
 CARVED = hexes('#3a2629', '#523a35', '#6e5246', '#7e6050', '#8a6a57', '#a08068', '#b09278', '#c8ae92')
 GOLD = hexes('#7a3a1c', '#964a1e', '#ae5c20', '#c66c22', '#d98029', '#e89634', '#f4b452')
 SIGN = hexes('#4ea63a', '#7ade4a', '#b6f47a')
@@ -195,7 +194,7 @@ class Door(Thing):
         self.cut |= w & (np.abs(cv.nrm[..., 2]) > 0.9) & (arch < RIM + 1.5)
 
 
-LOOKS = {'vault': (sky_kit.MATS['copper'], green), 'gilt': ((BRASS, 0.5, 0.0, 0.0, 0.35), None), 'sr2': ((CARVED, 0.6, 0.0, 0.0, 0.35), None)}       # gilt: the vault's in the flat picture's gold bronze
+LOOKS = {'vault': (sky_kit.MATS['copper'], green), 'sr2': ((CARVED, 0.6, 0.0, 0.0, 0.35), None)}       # the vault's: old bronze gone green, as in SR2 (the user, 2026-12-24, sheet 67)
 
 
 def turned(b, els):
@@ -203,10 +202,10 @@ def turned(b, els):
     return next(k for k, o in enumerate(els) if o.tag == b.tag and np.allclose(o.c, b.c * (-1, 1, -1) + (16, 0, 16)) and np.allclose(o.h, b.h))
 
 
-def make(door, look=None):
+def make(door):
     """The back shows the front's texels, every element those of the one it becomes when the door is turned round, so that one sees the
     same door from either side. The right half's edges show the left half's too."""
-    ramp, patina = LOOKS[look or door]
+    ramp, patina = LOOKS[door]
     sky_kit.MATS['copper'], sky_kit.MATS['patina'] = ramp, (GOLD, -0.7, 0.0, 0.0, 0.5)
     goes, stays = grille((16, 32) if door == 'sr2' else (28,))
     t, lent = Door(NAME + door, window() + boss() + stays + goes + (rock() + gold() if door == 'sr2' else []), seed=7, extra=tones, patina=patina), {}
@@ -266,8 +265,8 @@ def parts(t, only=None, skip=()):
     return {p: {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': maps, 'elements': v} for p, v in out.items()}
 
 
-def files(door, look=None):
-    t = make(door, look)
+def files(door):
+    t = make(door)
     grid = np.stack(np.meshgrid(*[np.linspace(-1, 1, 9)] * 3), -1).reshape(-1, 3)
     for e in t.els:
         P = e.c + (grid * e.h) @ e.m.T
@@ -284,7 +283,7 @@ if __name__ == '__main__':
     option = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
     wrong = 0
     for door in option('--only', 'vault sr2').split():
-        t, out = files(door, option('--look', None))
+        t, out = files(door)
         print(f'{t.name}: atlas {t.tw}x{t.th} ({t.area():.0%} full)')
         for state, part in (('shut', [e for e in t.els if e.tag != 'lit']), ('open', [e for e in t.els if e.tag in t.stays and door == 'vault'])):
             bad = flicker(part)

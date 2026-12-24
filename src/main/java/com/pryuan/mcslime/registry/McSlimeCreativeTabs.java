@@ -299,6 +299,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RADIANT_PROJECTOR_ITEM.get());
                         out.accept(McSlimeItems.LIGHT_ORB_ITEM.get());
                         out.accept(McSlimeItems.STABILIZING_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_WALL_ITEM.get());
                         out.accept(McSlimeItems.HARMONIZER_GOLD_ITEM.get());
@@ -462,6 +463,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_GOLD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_BLUE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_RED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_VIOLET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_EMERALD_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOATING_STONE_ITEM.get());
                         out.accept(McSlimeItems.EMBER_DEAD_TREE_ITEM.get());
                         out.accept(McSlimeItems.EMBER_STALACTITE_ITEM.get());

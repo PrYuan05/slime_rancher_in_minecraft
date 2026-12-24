@@ -68,6 +68,16 @@ public class GordoSlimeEntity extends Mob {
         super(type, level);
         this.setPersistenceRequired();
         this.setNoAi(true);
+        this.refreshDimensions();   // the default SCALE counts for the hitbox too (see BaseSlimeEntity)
+    }
+
+    /** It never moves and fills its nook (the Honey cave's reaches into the roof): walls do not choke it. */
+    @Override
+    public boolean isInWall() { return false; }
+
+    /** Food on the ground it swallows by itself: about 2.9 blocks from its middle, however big its hitbox is. */
+    private net.minecraft.world.phys.AABB foodReach() {
+        return new net.minecraft.world.phys.AABB(getX() - 2.875D, getY() - 2.5D, getZ() - 2.875D, getX() + 2.875D, getY() + 3.25D, getZ() + 2.875D);
     }
 
     public static AttributeSupplier.Builder createGordoAttributes() {
@@ -160,7 +170,7 @@ public class GordoSlimeEntity extends Mob {
         if (this.tickCount % 10 != 0) return;
 
         // Automatically consume nearby dropped SR2 food matching diet
-        List<ItemEntity> foods = this.level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(2.5D));
+        List<ItemEntity> foods = this.level().getEntitiesOfClass(ItemEntity.class, foodReach());
         for (ItemEntity itemEntity : foods) {
             if (tryFeed(itemEntity.getItem(), null)) {
                 itemEntity.getItem().shrink(1);
