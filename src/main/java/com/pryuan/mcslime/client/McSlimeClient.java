@@ -190,6 +190,13 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // the unstable walls' film, one sheet over a whole wall (same stages)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onLevelUnload);
         // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
