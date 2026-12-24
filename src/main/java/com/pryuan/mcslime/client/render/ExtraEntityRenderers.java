@@ -317,7 +317,10 @@ public final class ExtraEntityRenderers {
                     }
                 }
 
-                if (state.isNight) {
+                if (state.isNight && switch (state.species) {   // 晚上的光圈：Boom 和會發光的種類（和 SlimeBodyRenderer 同一批）
+                    case BOOM, PHOSPHOR, RAD, FIRE, SLOOMBER, TWIN, LUCKY -> true;
+                    default -> false;
+                }) {
                     double len = Math.sqrt(distSq);
                     double wx = len > 1.0e-6D ? cx / len : 0.0D;
                     double wy = len > 1.0e-6D ? cy / len : 0.0D;
