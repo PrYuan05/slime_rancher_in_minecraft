@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_slab",
+    "mcslime:ev_amber_slab",
+    "mcslime:ss_mangrove_slab",
+    "mcslime:redwood_slab"
+  ]
+}

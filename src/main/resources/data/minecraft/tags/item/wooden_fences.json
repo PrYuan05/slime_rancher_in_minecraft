@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_fence",
+    "mcslime:ev_amber_fence",
+    "mcslime:ss_mangrove_fence",
+    "mcslime:redwood_fence"
+  ]
+}

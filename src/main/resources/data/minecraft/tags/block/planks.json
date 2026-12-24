@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_planks",
+    "mcslime:ev_amber_planks",
+    "mcslime:ss_mangrove_planks",
+    "mcslime:redwood_planks"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_stairs",
+    "mcslime:ev_amber_stairs",
+    "mcslime:ss_mangrove_stairs",
+    "mcslime:redwood_stairs"
+  ]
+}
