@@ -1,0 +1,6 @@
+{
+ "textures": {"all": "mcslime:block/harmonizer_sign", "particle": "mcslime:block/harmonizer_sign"},
+ "elements": [
+  {"from": [4.5, 13.7, 13.5], "to": [11.5, 20.7, 13.8], "faces": {"south": {"uv": [7.75, 5.5, 9.5, 9], "texture": "#all"}}}
+ ]
+}

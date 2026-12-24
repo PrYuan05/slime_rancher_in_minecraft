@@ -41,11 +41,14 @@ final class PrismaShapes {
     /** 光球上格：直徑 14 的玻璃球（中心在上格 y=8）。 */
     static final VoxelShape LIGHT_ORB_UPPER = Shapes.or(Block.box(1, 1, 1, 15, 15, 15), Block.box(4, 15, 4, 12, 16, 12));
 
-    /** 和諧鐘下格：三腳底座、短柱、C 形環的底部（環會轉，所以用整圈的範圍）。 */
-    static final VoxelShape HARMONIZER = Shapes.or(
-            Block.box(3, 0, 3, 13, 5, 13), Block.box(6, 5, 6, 10, 13, 10), Block.box(2, 13, 2, 14, 16, 14));
-    /** 和諧鐘上格：轉動的 C 形環＋發光球。 */
-    static final VoxelShape HARMONIZER_UPPER = Block.box(2, 0, 2, 14, 16, 14);
+    /** 小共鳴器下格：石頭底板、兩側的支架腳、掛在中間的鐘（不擺時的位置，docs/art_spec_v7/labyrinth/build_harmonizer.py）。 */
+    static final Map<Direction, VoxelShape> HARMONIZER = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(0, 0, 3, 16, 2, 13), Block.box(0, 2, 6, 3, 16, 10), Block.box(13, 2, 6, 16, 16, 10),
+            Block.box(4, 5, 4, 12, 10, 12), Block.box(2, 10, 2, 14, 16, 14)));
+    /** 小共鳴器上格：鐘的上半、支架腳和圓拱。 */
+    static final Map<Direction, VoxelShape> HARMONIZER_UPPER = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(2, 0, 2, 14, 6, 14), Block.box(4, 6, 4, 12, 10, 12),
+            Block.box(0, 0, 6, 3, 10, 10), Block.box(13, 0, 6, 16, 10, 10), Block.box(2, 10, 6, 14, 15, 10)));
 
     /** Tarr 增生：一團團黑色肉瘤，最高 12 px。 */
     static final VoxelShape TARR_GROWTH = Shapes.or(
