@@ -1,7 +1,13 @@
 package com.pryuan.mcslime.block;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,6 +49,48 @@ class GemDoorMoveTest {
                 was = now;
             }
         }
+    }
+
+    /** Only the round stone and its gem turn and sink; the arches round the hole belong to the frame, which stands still. */
+    @Test
+    void onlyTheRoundStoneTurns() throws Exception {
+        for (int size : new int[]{5, 3}) {
+            float r = GemDoorMove.radius(size);
+            assertTrue(reach(size, "stone") < r + 1.5F, "the stone of a door of " + size + " reaches out of its hole");   // its grooves end just under the arches
+            assertTrue(reach(size, "gem") < r * 0.5F, "the gem sits in the stone's middle");
+            assertTrue(reach(size, "frame") > r + 8, "the arches stand round the hole");
+        }
+    }
+
+    /** How far a part reaches from the door's middle, seen from the front, in pixels. */
+    private static double reach(int size, String part) throws Exception {
+        JsonObject model = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/mcslime/part_models/plort_door_" + size + "_" + part + ".json"))).getAsJsonObject();
+        double far = 0;
+        for (JsonElement e : model.getAsJsonArray("elements")) {
+            JsonObject el = e.getAsJsonObject();
+            double[][] ends = {xyz(el.getAsJsonArray("from")), xyz(el.getAsJsonArray("to"))};
+            for (int c = 0; c < 8; c++) {
+                double[] p = {ends[c >> 2][0], ends[c >> 1 & 1][1], ends[c & 1][2]};
+                if (el.has("rotation")) {
+                    JsonObject rot = el.getAsJsonObject("rotation");
+                    double[] o = xyz(rot.getAsJsonArray("origin"));
+                    for (int a = 0; a < 3; a++) {                  // about x, then y, then z
+                        String axis = "xyz".substring(a, a + 1);
+                        double turn = Math.toRadians(rot.has("axis") ? rot.get("axis").getAsString().equals(axis) ? rot.get("angle").getAsDouble() : 0 : rot.has(axis) ? rot.get(axis).getAsDouble() : 0);
+                        int i = (a + 1) % 3, j = (a + 2) % 3;
+                        double u = p[i] - o[i], v = p[j] - o[j];
+                        p[i] = o[i] + u * Math.cos(turn) - v * Math.sin(turn);
+                        p[j] = o[j] + u * Math.sin(turn) + v * Math.cos(turn);
+                    }
+                }
+                far = Math.max(far, Math.hypot(p[0] - 8, p[1] - GemDoorMove.middle(size)));
+            }
+        }
+        return far;
+    }
+
+    private static double[] xyz(JsonArray a) {
+        return new double[]{a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()};
     }
 
     @Test
