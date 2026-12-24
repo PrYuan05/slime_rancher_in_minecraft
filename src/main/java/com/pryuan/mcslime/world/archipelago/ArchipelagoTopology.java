@@ -96,14 +96,40 @@ public final class ArchipelagoTopology {
      * Starlight Strand's pink / blue split: blue on the west, pink on the east, divided by a winding north-south
      * seam that runs through the great tree's trunk. Away from the tree the seam meanders and each colour spills
      * into the other in patches. Positive = pink; roughly blocks from the seam.
+     *
+     * <p>South of the tree it follows the walk to the Labyrinth's gate and ends in the gate itself, as in SR2 (the user's
+     * recording 2026-12-20 030758, 0-6 s): everything west of the gate is blue, everything east of it pink.
      */
     public static double starlightSide(double x, double z) {
-        double dx = x - STARLIGHT_TREE_X, dz = z - STARLIGHT_TREE_Z;
+        double dx = x - seamX(z), dz = z - STARLIGHT_TREE_Z;
+        if (z > STARLIGHT_TREE_Z) {
+            double gate = Math.hypot(x - SEAM[SEAM.length - 1][0], z - SEAM[SEAM.length - 1][1]);
+            double calm = (1 - 0.6 * smoothstep01((z - STARLIGHT_TREE_Z - 30) / 200)) * smoothstep01((gate - 30) / 200);
+            double t = smoothstep01((Math.hypot(dx, dz) - 30.0) / 150.0);
+            return dx + t * calm * seamNoise(x, z);
+        }
         double t = Math.max(0.0, Math.min(1.0, (Math.hypot(dx, dz) - 30.0) / 150.0));
         double away = t * t * (3 - 2 * t);   // 0 at the trunk: the seam passes straight through the tree
+        return dx + away * seamNoise(x, z);
+    }
+
+    private static double seamNoise(double x, double z) {
         double meander = 260.0 * fbm2D(x * 0.0026 + 12.1, z * 0.0026 - 7.7, 3);
         double patches = 200.0 * fbm2D(x * 0.011 - 3.3, z * 0.011 + 5.9, 3);
-        return dx + away * (meander + patches);
+        return meander + patches;
+    }
+
+    /** Where the seam ends: the middle of the gate's garden where the garden is not moved (ArchipelagoTerrain.gateShift). */
+    public static final int STARLIGHT_SEAM_END_X = 1552;
+    /** The seam from the great tree to the middle of the garden before the Labyrinth's gate (world x, z). */
+    private static final double[][] SEAM = {{STARLIGHT_TREE_X, STARLIGHT_TREE_Z}, {1330, 1250}, {1450, 1440}, {STARLIGHT_SEAM_END_X, 1535}, {STARLIGHT_SEAM_END_X, 1580}};
+
+    private static double seamX(double z) {
+        if (z <= SEAM[0][1]) return SEAM[0][0];
+        for (int i = 1; i < SEAM.length; i++) {
+            if (z < SEAM[i][1]) return SEAM[i - 1][0] + (SEAM[i][0] - SEAM[i - 1][0]) * (z - SEAM[i - 1][1]) / (SEAM[i][1] - SEAM[i - 1][1]);
+        }
+        return SEAM[SEAM.length - 1][0];
     }
 
     /** Ember Valley: 0 on the basin side, 1 on the western volcanic highland (the biome split, eased over ~120 blocks). */

@@ -39,6 +39,8 @@ public class PlortDoorBlockEntity extends BlockEntity {
     private String gateId = "gate:default";
     /** Slab size in blocks; 1 x 1 for doors saved before the slab grew (no Width / Height tag). */
     private int width = 1, height = 1;
+    /** The Strand entrance's door: SR2's barred copper gate and the crystal in the seal over it ({@link StrandBeamDoorBlock}) instead of the stone slab. */
+    private boolean bronze;
 
     /** Client animation clock, 0 (shut) .. {@link #ANIM_END} (sunk); {@code -1} until the first client tick. */
     public int anim = -1, prevAnim = -1;
@@ -59,6 +61,8 @@ public class PlortDoorBlockEntity extends BlockEntity {
     public int width() { return width; }
 
     public int height() { return height; }
+
+    public boolean bronze() { return bronze; }
 
     /** Width should be odd (the controller is the bottom-centre cell). */
     public void setSize(int width, int height) {
@@ -146,7 +150,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         RandomSource r = level.getRandom();
         boolean alongX = state.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
         float half = width * 0.5F;
-        BlockState stone = Blocks.TUFF.defaultBlockState();
+        BlockState stone = (bronze ? McSlimeBlocks.LABYRINTH_BRONZE.get() : Blocks.TUFF).defaultBlockState();
         for (int k = 0; k < 3; k++) {
             double a = (r.nextDouble() * 2.0 - 1.0) * half;
             double side = r.nextBoolean() ? 0.95 : 0.05;
@@ -173,6 +177,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         out.putString("GateId", gateId);
         out.putInt("Width", width);
         out.putInt("Height", height);
+        if (bronze) out.putBoolean("Bronze", true);
     }
 
     @Override
@@ -181,6 +186,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         gateId = in.getStringOr("GateId", "gate:default");
         width = Mth.clamp(in.getIntOr("Width", 1), 1, 9);
         height = Mth.clamp(in.getIntOr("Height", 1), 1, 9);
+        bronze = in.getBooleanOr("Bronze", false);
     }
 
     @Override

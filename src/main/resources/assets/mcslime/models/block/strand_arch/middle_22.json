@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_arch", "particle": "mcslime:block/strand_arch"},
+ "elements": [
+  {"from": [0.479, -3.269, 0], "to": [22.479, 17.731, 16], "rotation": {"origin": [11.479, 7.231, 8], "axis": "z", "angle": -51.429}, "shade_direction_override": "up", "faces": {"up": {"uv": [11.375, 5.5, 14.125, 10.25], "texture": "#0"}, "down": {"uv": [11.375, 0.25, 14.125, 5], "texture": "#0"}}}
+ ]
+}

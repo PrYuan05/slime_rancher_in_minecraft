@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/ss_great_tree_0", "particle": "mcslime:block/ss_mangrove_wood"},
+ "elements": [
+  {"from": [-1.722, 1.756, 13.718], "to": [20.278, 28.756, 13.718], "rotation": {"origin": [9.278, 15.256, 13.718], "x": -28.069, "y": 55.388, "z": -42.591}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.01562, 6.92045, 0.35938, 7.22727], "texture": "#0"}}}
+ ]
+}

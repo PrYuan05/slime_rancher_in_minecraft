@@ -39,6 +39,7 @@
 
 ## 2. 主世界地形與故事結構
 - **地形場**：`world/terrain/TerrainKits.java`（約 4600 行），由 `TerrainKitBuilder` 驅動。
+- **種樹規劃**：`world/terrain/TreePlan.java`。四區分成一塊塊的果園（一塊一種果樹）、樹林（一塊一種樹）和空地。地形的樹（`TerrainKits` 各區的 `woods(...)`）和野生果樹（feature `planned_fruit_trees`）讀同一份規劃；要加樹種或改疏密改這裡，不要另外撒。
 - **群島**：`world/archipelago/`，包括 `ArchipelagoTerrain`、`ArchipelagoHeightShaper`、`ArchipelagoTopology`、`SpawnPlateau`、`GlacierSkyline`、`PortalNetwork`、`SeaFog`、`RegionMapBaker`。
 - **遺跡**：`world/archkit/ArchRuins.java`。
 - **故事結構**：`datagen/StoryStructureBuilder.java` 是一個 DataProvider。

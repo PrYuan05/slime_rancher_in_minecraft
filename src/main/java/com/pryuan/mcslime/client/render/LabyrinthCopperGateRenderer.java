@@ -87,8 +87,7 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
         poseStack.rotateDegrees(Axis.YP, 45.0F * s.turn);
         poseStack.translate(-0.5 * SIZE, 0.0, -0.5 * SIZE);
         PartModel model = PartModel.get(PART);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(TEXTURE), (pose, vc) -> above(model, pose, vc, SIZE, 16.0F * s.depth / SIZE,
-                ARGB.gray(s.shade.byFace(Direction.UP)), b -> s.light[(b.y0() + b.y1()) / 2 * SIZE < 40.0F ? 0 : 1]));
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(TEXTURE), (pose, vc) -> above(model, pose, vc, s.light, s.shade, SIZE, 16.0F * s.depth / SIZE));
         poseStack.popPose();
     }
 
@@ -103,6 +102,8 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
      * in its texture, so its block models shade every face as one that looks up ("shade_direction_override"): the same here, with
      * every normal straight up, or the gate would turn darker as it sets off. Only the fronts of the faces are drawn, as in a block model:
      * their backs, far darker, would show as thin black lines between the bars and the frame.
+     *
+     * @param lightOf the light of each of its boxes
      */
     static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, float size, float floor, int colour, ToIntFunction<PartModel.Box> lightOf) {
         for (PartModel.Box b : model.boxes()) {
@@ -126,6 +127,16 @@ public class LabyrinthCopperGateRenderer implements BlockEntityRenderer<Labyrint
                 }
             }
         }
+    }
+
+    /**
+     * The same for a gate that stands on the floor.
+     *
+     * @param lights the light of what is under 40 px, and over it
+     * @param size   how many times bigger than its model it is drawn
+     */
+    static void above(PartModel model, PoseStack.Pose pose, VertexConsumer vc, int[] lights, CardinalLighting shade, float size, float floor) {
+        above(model, pose, vc, size, floor, ARGB.gray(shade.byFace(Direction.UP)), b -> lights[(b.y0() + b.y1()) / 2 * size < 40.0F ? 0 : 1]);
     }
 
     private static float[] turned(float @Nullable [] m, float[] o, float x, float y, float z) {

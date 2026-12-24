@@ -31,6 +31,9 @@ public final class SunSapHandler {
         return state.is(McSlimeBlocks.CRIMSON_SPRUCE_LOG.get())   // SR2: crimson trees and palms in Powderfall,
                 || state.is(McSlimeBlocks.MAGMA_PALM_LOG.get())       // palms in the Terrarium
                 || state.is(McSlimeBlocks.REDWOOD_LOG.get())
+                || state.is(McSlimeBlocks.CRIMSON_SPRUCE_TREE.get())   // the outdoor trees' round trunks
+                || state.is(McSlimeBlocks.MAGMA_PALM_TREE.get())
+                || state.is(McSlimeBlocks.REDWOOD_TREE.get())
                 || state.is(Blocks.SPRUCE_LOG)
                 || state.is(Blocks.JUNGLE_LOG);
     }
