@@ -3,13 +3,14 @@ package com.pryuan.mcslime.client.render;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.io.Reader;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.util.LightCoordsUtil;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A round gem door is lit like the wall it stands in, and nothing that hangs on that wall flickers with its edge. */
@@ -37,8 +38,9 @@ class GemDoorLightTest {
     void nothingOnTheWallLiesInTheRingsPlane() throws Exception {
         for (String name : new String[]{"plort_door_5_frame", "plort_door_3_frame"}) {
             JsonObject model;
-            try (Reader r = Files.newBufferedReader(Path.of("src/main/resources/assets/mcslime/part_models/" + name + ".json"))) {
-                model = JsonParser.parseReader(r).getAsJsonObject();
+            try (InputStream in = GemDoorLightTest.class.getResourceAsStream("/assets/mcslime/part_models/" + name + ".json")) {
+                assertNotNull(in, name);
+                model = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             }
             int fronts = 0;
             for (JsonElement e : model.getAsJsonArray("elements")) {
