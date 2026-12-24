@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "mcslime:ss_mangrove_wood"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mcslime:ss_mangrove_planks"
+  }
+}

@@ -1,78 +1,79 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "mcslime:block/polaricherry_log",
-    "side": "mcslime:block/polaricherry_log",
-    "end": "mcslime:block/polaricherry_log_top"
-  },
-  "elements": [
-    {
-      "from": [
-        5,
-        0,
-        5
-      ],
-      "to": [
-        11,
-        16,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#side",
-          "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#side",
-          "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#side",
-          "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#side",
-          "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#end",
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ]
-        },
-        "down": {
-          "texture": "#end",
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ]
-        }
-      }
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/polaricherry_log",
+  "bark": "mcslime:block/polaricherry_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    0,
+    5
+   ],
+   "to": [
+    11,
+    16,
+    11
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      9.0,
+      0.125,
+      9.75,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "north": {
+     "uv": [
+      9.875,
+      0.125,
+      10.625,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      10.75,
+      0.125,
+      11.5,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      11.625,
+      0.125,
+      12.375,
+      2.125
+     ],
+     "texture": "#bark"
+    },
+    "down": {
+     "uv": [
+      4.125,
+      7.375,
+      4.875,
+      8.125
+     ],
+     "texture": "#bark",
+     "cullface": "down"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      7.375,
+      5.75,
+      8.125
+     ],
+     "texture": "#bark",
+     "cullface": "up"
     }
-  ]
+   }
+  }
+ ]
 }

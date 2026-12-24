@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_wide_short_1",
-  "textures": {
-    "particle": "mcslime:block/pomegranite_log",
-    "root": "mcslime:block/pomegranite_log_root",
-    "end": "mcslime:block/pomegranite_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/pomegranite_log",
+  "bark": "mcslime:block/pomegranite_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    5.25,
+    -6,
+    -2.0
+   ],
+   "to": [
+    11.25,
+    8,
+    13.0
+   ],
+   "rotation": {
+    "x": 15,
+    "y": 0.0,
+    "z": 0,
+    "origin": [
+     8.25,
+     0,
+     -2.0
+    ]
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0.125,
+      2.75,
+      0.875,
+      4.625
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      6.25,
+      2.75,
+      8.125,
+      4.5
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      8.25,
+      2.75,
+      10.125,
+      4.5
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      8.75,
+      4.75,
+      9.5,
+      6.5
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }

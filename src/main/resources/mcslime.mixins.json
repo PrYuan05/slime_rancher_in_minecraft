@@ -14,7 +14,8 @@
   ],
   "client": [
     "client.PipeWaterFaceMixin",
-    "client.HudMessageAccessor"
+    "client.HudMessageAccessor",
+    "client.FruitTreeRedrawMixin"
   ],
   "injectors": {
     "defaultRequire": 1

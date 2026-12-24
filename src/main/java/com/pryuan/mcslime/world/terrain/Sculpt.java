@@ -246,7 +246,25 @@ public final class Sculpt {
     }
 
     public void set(int x, int y, int z, Mat m) {
-        if (inside(x, y, z)) grid[index(x, y, z)] = (byte) m.ordinal();
+        if (!inside(x, y, z)) return;
+        int i = index(x, y, z);
+        grid[i] = (byte) m.ordinal();
+        if (crown) falls.set(i);
+        else if (falls != null) falls.clear(i);
+    }
+
+    private java.util.BitSet falls;
+    private boolean crown;
+
+    /** From here until it is switched off, what is laid is a grown tree's crown: it falls once the tree is felled ({@link LeafHold}). */
+    void crown(boolean on) {
+        crown = on;
+        if (on && falls == null) falls = new java.util.BitSet();
+    }
+
+    /** Whether the cell is part of a grown tree's crown. */
+    public boolean falls(int x, int y, int z) {
+        return falls != null && inside(x, y, z) && falls.get(index(x, y, z));
     }
 
     private final java.util.Map<Integer, Integer> trees = new java.util.HashMap<>();
