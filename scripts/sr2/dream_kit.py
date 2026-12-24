@@ -84,13 +84,14 @@ def parts(mesh, where=lambda p: True):
     out, seen = [], set()
     for p in PARTS:
         key = p['path'].rsplit('/', 1)[0] if '/' in p['path'] else p['path']
-        if re.fullmatch(mesh + r'(_LOD0+)?( ?\(\d+\))?(_LOD0+)?', p['mesh']) and (key, p['mesh']) not in seen and where(p):
-            seen.add((key, p['mesh']))
+        if re.fullmatch(mesh + r'(_LOD0+)?( ?\(\d+\))?(_LOD0+)?', p['mesh']) and (key, p['mesh']) not in seen:
             q = dict(p, mid=[(a + b) / 2 for a, b in zip(p['lo'], p['hi'])], size=[b - a for a, b in zip(p['lo'], p['hi'])])
             turn = abs(p['look'][0]) + abs(p['look'][2])
             q['wide'] = max(q['size'][0], q['size'][2]) / max(1, turn)                  # of a square thing that stands slanted
             q['feet'] = int(np.ceil(p['lo'][1] - .05))
-            out.append(q)
+            if where(q):
+                seen.add((key, p['mesh']))
+                out.append(q)
     return out
 
 
@@ -227,6 +228,132 @@ def ring_pillar(mid, foot, top, axis):
     level(top, wide[7])
     LOG_['pillars with a hole'] += 1
     return y0 + 3
+
+
+def drum(mid, r, y0, y1, state=COURSING, top=None, where=lambda x, z: True):
+    """labyBuildingCylinder: a round body of courses, its last row (and its top) of smooth stone"""
+    cells = [c for c in disc(mid, r) if where(*c)]
+    lay(cells, span(y0, y1 - 1), state)
+    lay(cells, (y1,), top or SMOOTH)
+
+
+def dome(mid, r, y0, high, state=SMOOTH, shell=None, ribs=None):
+    """a round roof from row y0 up; `shell`: only that thick; `ribs`: the block of the cross over it"""
+    size = lambda h: r * np.sqrt(max(0, 1 - (h / high) ** 2))
+    for y in span(y0, int(y0 + high)):
+        out, up = size(y - y0), size(y - y0 + 1)
+        for x, z in disc(mid, out):
+            if shell and far(x, z, mid) <= up - shell:
+                continue
+            G[x, y, z] = ribs if ribs and min(abs(x + .5 - mid[0]), abs(z + .5 - mid[1])) < 1 else state
+
+
+def slits(mid, r, towards, y, high=5, frame=STEEL):
+    """labyrinthWindow01: slim windows in frames in the round wall, one towards each of the points `towards`"""
+    rim = [c for c in disc(mid, r) if any(far(c[0] + d[0], c[1] + d[1], mid) > r for d in FLAT)]
+    for a, b in towards:
+        turn = np.degrees(np.arctan2(b - mid[1], a - mid[0]))
+        c = min(rim, key=lambda c: abs((bearing(*c, mid) - turn + 180) % 360 - 180))
+        for h in range(high):
+            G[c[0], y + h, c[1]] = frame if h in (0, high - 1) else GLASS
+        LOG_['windows'] += 1
+
+
+def arch(across, depth, spring, r0, r1, state, axis, foot=None):
+    """half a ring of stone over an opening. across: the opening's middle (a cell's middle) along x (axis 'x') or z; depth: the cells the other way;
+    r0..r1: inner and outer radius from the middle of row `spring`; foot: straight legs down to that row"""
+    for a in range(int(across - r1) - 2, int(across + r1) + 2):
+        for y in range(foot if foot is not None else spring, int(spring + r1) + 2):
+            r = np.hypot(a + .5 - across, max(0, y - spring))
+            if r0 < r <= r1:
+                for b in depth:
+                    G[(a, y, b) if axis == 'x' else (b, y, a)] = state
+
+
+def soffit(cells):
+    """the steps under an arch or a vault made soft: an upside-down stair in each inner corner of the opening"""
+    new = {}
+    for p in cells:
+        over = G.get(add(p, (0, 1, 0)))
+        if p in G or over != SMOOTH:                                                     # there are no stairs of the copper
+            continue
+        walls = [d for d in FLAT if G.get((p[0] + d[0], p[1], p[2] + d[1])) in (SMOOTH, COPPER)]
+        if len(walls) == 1:
+            new[p] = f"{over}_stairs[facing={SIDE[walls[0]]},half=top,shape=straight,waterlogged=false]"
+    G.update(new)
+    LOG_['soft corners under arches'] += len(new)
+
+
+def carve(cells, ys):
+    """room to walk: what this building laid there goes (never what stands beside it)"""
+    for y in ys:
+        for x, z in cells:
+            if (x, y, z) in NEAR:
+                LOG_['cells of a neighbour in the room'] += 1
+            else:
+                G.pop((x, y, z), None)
+
+
+def flight(x0, x1, z, step, feet, rise, rail=True):
+    """straight stairs along z from row z on, half a block to a row, between two sloping cheeks; feet: at their foot"""
+    for k in range(2 * rise):
+        top = 2 * feet + k + 1                                                          # in half blocks
+        for x in span(x0 - rail, x1 + rail):
+            t = top + (2 if x < x0 or x > x1 else 0)
+            for y in range(feet - 1, feet + rise + 4):
+                G.pop((x, y, z + step * k), None)
+            for y in range(feet - 1, t // 2):
+                G[x, y, z + step * k] = SMOOTH
+            if t % 2:
+                G[x, t // 2, z + step * k] = SMOOTH + '_slab[type=bottom]'
+            KEEP.update((x, y, z + step * k) for y in range(feet, feet + rise + 3))
+    LOG_['flights of stairs'] += 1
+
+
+def against(x, y, z, near=4):
+    """the free cell nearest to a point that has a wall or a ceiling beside it, and the wall's side"""
+    found = []
+    for a in span(-near, near):
+        for b in span(-near, near):
+            for h in (0, 1, -1, 2, -2):
+                q = (x + a, y + h, z + b)
+                if q not in G and q not in KEEP:
+                    d = next((d for d in FLAT if G.get((q[0] + d[0], q[1], q[2] + d[1])) in MASONRY), None)
+                    if d:
+                        found.append((a * a + b * b + 2 * h * h, q, d))
+    return min(found)[1:] if found else (None, None)
+
+
+def vines(where, big=2.6):
+    """decoFieldsVines in purple, where SR2 has them (`where(p)`): cushions on the walls for the thick ones, strands from under the ceiling for the thin"""
+    for p in parts(r'decoFieldsVines(Thin)?0\d[A-Z]?(_\d)?', where):
+        x, y, z = (int(np.floor(v)) for v in p['mid'])
+        at, d = against(x, y, z)
+        if not at:
+            LOG_['no wall for vines'] += 1
+            continue
+        if 'Thin' in p['mesh'] or max(p['size']) < big:
+            top = next((h for h in range(at[1], at[1] + 9) if G.get((at[0], h, at[2])) in FULL), None)
+            if top:
+                for t in (-1, 0, 1):
+                    wisteria(at[0] + t * abs(d[1]), top - 1, at[2] + t * abs(d[0]), round(p['size'][1] * (1 - .3 * abs(t)) * random.uniform(.7, 1.1)))
+        else:
+            w = min(3.2, p['wide'] / 2)
+            clump(at, (w if d[1] else 1, min(1.5, p['size'][1] / 4), w if d[0] else 1), max(2, round(p['size'][1] * .7)))
+
+
+def hangings(where, ceiling):
+    """labyLampHanging01 on their chains, and the copper pendants labyHanging01 to 06, where SR2 has them"""
+    ends = {'01': 'plate', '02': 'flower', '03': 'loop', '04': 'ring', '05': 'keyhole', '06': 'ring'}
+    for p in parts(r'labyLampHanging01.*', where) + parts(r'labyHanging0\d.*', where):
+        x, z = (int(np.floor(p['mid'][k])) for k in (0, 2))
+        low = max(ceiling - 7, int(round(p['lo'][1])))
+        lamp = 'Lamp' in p['mesh']
+        things = [f'{L}hanging_lamp[part={h},rotation=0]' for h in (1, 0)] if lamp else [f"{L}copper_pendant_{ends[re.search(r'0([1-6])', p['mesh'])[0]]}[rotation={(x + z) % 4}]"]
+        if any((x, y, z) in G or (x, y, z) in KEEP for y in range(low, ceiling)) or G.get((x, ceiling, z)) not in FULL:
+            LOG_['no room for a thing on a chain'] += 1
+            continue
+        strand(x, low + len(things), z, 'lamp_chain' if lamp else 'copper_chain', things)
 
 
 def round_hole(mid, y, axis):
@@ -423,8 +550,8 @@ def trunk(foot, room, wide):
 SHAPES = species()
 
 
-def cypress(p, high, wide):
-    """FieldsTree: a teal flame on a short stem"""
+def cypress(p, high, wide, colour=TEAL):
+    """FieldsTree: a teal (or blue) flame on a short stem"""
     at = spot(p, r=1)
     if not at:
         LOG_['no place for a cypress'] += 1
@@ -438,7 +565,7 @@ def cypress(p, high, wide):
         for a in range(-2, 3):
             for b in range(-2, 3):
                 if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
-                    leaf((x + a, y + h, z + b), TEAL)
+                    leaf((x + a, y + h, z + b), colour)
     LOG_['cypresses'] += 1
 
 
