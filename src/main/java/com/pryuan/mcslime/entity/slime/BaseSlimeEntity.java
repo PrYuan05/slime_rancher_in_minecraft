@@ -65,7 +65,7 @@ import java.util.UUID;
  * - Never starves to death; deep pet bonding (petting, friendship Lv.1-5, wearable accessories, companion follow + buffs)
  * - Procedural Squash & Stretch hop animation + dynamic facial expressions
  */
-public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper {
+public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper, SlimeRoom.Body {
     /** Twin: false = pink form, true = cerulean form (it phases between the two). */
     private static final EntityDataAccessor<Boolean> DATA_TWIN_BLUE =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -219,8 +219,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.refreshDimensions();   // a default SCALE never counts as changed: without this the hitbox keeps the EntityType's bare size
     }
 
+    private boolean cramped;
+    @Override public boolean cramped() { return cramped; }
+    @Override public void setCramped(boolean cramped) { this.cramped = cramped; }
+
     @Override
-    public boolean isInWall() { return SlimeRoom.coreInWall(this); }
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return cramped ? d.scale(1.0F / getScale()) : d;   // getDimensions multiplies by the scale: this leaves the bare size
+    }
 
     @Override
     public void setHopTarget(@Nullable Vec3 target, double speed) {
@@ -540,6 +547,27 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (!isPetrified()) {
             super.knockback(strength, x, z, source, damage, bypassArmor);
         }
+    }
+
+    /**
+     * Vanilla calls a path done half a body's width before its end: 0.87 blocks for a Largo, which then sat just out of reach of food in a
+     * corner. Going after something, a wide slime walks right up to the end; idle strolls stay as they are.
+     */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level) {
+            @Override
+            protected void followThePath() {
+                if (this.speedModifier > 1.05D && this.mob.getBbWidth() > 1.0F && this.path.getNextNodeIndex() == this.path.getNodeCount() - 1) {
+                    Vec3 end = this.path.getNextEntityPos(this.mob);
+                    if (Math.max(Math.abs(end.x - this.mob.getX()), Math.abs(end.z - this.mob.getZ())) > 0.3D) {   // where the hop control stops
+                        this.doStuckDetection(this.getTempMobPos());
+                        return;
+                    }
+                }
+                super.followThePath();
+            }
+        };
     }
 
     @Override
@@ -1078,8 +1106,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     // --- Main Tick Loop ---
     @Override
     public void tick() {
+        if (this.level() instanceof ServerLevel here) SlimeRoom.tick(this, here);
         super.tick();
-        if (this.level() instanceof ServerLevel here && !inVacpackHands()) SlimeRoom.tick(this, here);
         if (!this.level().isClientSide() && !this.isNoAi()) {
             if (com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20)) behaviour.atCorralWall();
         }
@@ -1589,7 +1617,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (bestTarget != null) {
                 setExpression(SlimeExpression.FEEDING);
                 this.getNavigation().moveTo(bestTarget, 1.15D);
-                if (bestDist <= 1.4D) {
+                if (bestDist <= Math.max(1.4D, getBbWidth() * 0.5D + 0.75D)) {   // a Largo in a corner: its middle stays 1.5 away
                     ItemStack st = bestTarget.getItem();
                     if (feedItem(st, null)) {
                         st.shrink(1);

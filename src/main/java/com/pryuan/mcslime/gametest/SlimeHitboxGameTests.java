@@ -50,10 +50,12 @@ final class SlimeHitboxGameTests {
         if (bad.isEmpty()) helper.succeed(); else helper.fail(String.join("; ", bad));
     }
 
-    private static void floor(ServerLevel level, BlockPos c) {
+    private static void floor(ServerLevel level, BlockPos c) { floor(level, c, true); }
+
+    private static void floor(ServerLevel level, BlockPos c, boolean empty) {
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, -1, -R), c.offset(R, 6, R)))
             level.setBlock(p, (p.getY() < c.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
-        clear(level, c);
+        if (empty) clear(level, c);
     }
 
     private static void clear(ServerLevel level, BlockPos c) {
@@ -167,13 +169,13 @@ final class SlimeHitboxGameTests {
             for (String where : List.of("wall", "corner", "thin wall", "narrow passage", "one-block pit", "corral", "corral wall")) {
                 floor(level, c);
                 double dx = 0, dz = 0;
-                boolean mayStay = false;
+                boolean tight = where.equals("narrow passage") || where.equals("one-block pit");   // no room: cramped until there is
                 switch (where) {
                     case "wall" -> { fill(level, c, Blocks.STONE, 1, 0, -4, 1, 3, 4); dx = 0.12D; }
                     case "corner" -> { fill(level, c, Blocks.STONE, 1, 0, -4, 1, 3, 4); fill(level, c, Blocks.STONE, -4, 0, 1, 4, 3, 1); dx = dz = 0.12D; }
                     case "thin wall" -> { fill(level, c, Blocks.IRON_BARS, 1, 0, -4, 1, 3, 4); dx = 0.55D; }
                     case "narrow passage" -> { fill(level, c, Blocks.STONE, 1, 0, -3, 1, 3, 3); fill(level, c, Blocks.STONE, -1, 0, -3, -1, 3, 3); }
-                    case "one-block pit" -> { fill(level, c, Blocks.STONE, -1, 0, -1, 1, 3, 1); fill(level, c, Blocks.AIR, 0, 0, 0, 0, 3, 0); mayStay = true; }
+                    case "one-block pit" -> { fill(level, c, Blocks.STONE, -1, 0, -1, 1, 3, 1); fill(level, c, Blocks.AIR, 0, 0, 0, 0, 3, 0); }
                     case "corral" -> { fill(level, c, Blocks.STONE, 1, 0, -4, 1, 3, 4); dx = 0.12D; }
                     default -> dx = 3.0D;
                 }
@@ -189,17 +191,23 @@ final class SlimeHitboxGameTests {
                     Vec3 at = old.position();
                     float full = old.getHealth();
                     tick(old, 1);
-                    if (!mayStay && inBlocks(level, old)) bad.add(where + ": still in the wall after a tick, at " + old.position().subtract(at));
-                    if (mayStay && old.position().distanceTo(at) > 0.3D) bad.add(where + ": it left through the wall, by " + old.position().subtract(at));
+                    if (inBlocks(level, old)) bad.add(where + ": still in the wall after a tick, at " + old.position().subtract(at));
                     double first = old.position().distanceTo(at);
-                    if (!where.equals("narrow passage") && first > 0.8D) bad.add(where + ": it jumped " + first + " blocks");
+                    if (first > 0.8D) bad.add(where + ": it jumped " + first + " blocks");
+                    double side = tight ? 0.75D : LARGO;
+                    size(bad, where + ": a Largo with" + (tight ? "out" : "") + " room", old, side, side);
                     if (where.contains("wall") && !corral && old.getX() > at.x + 0.01D) bad.add(where + ": it went into the wall");
                     for (int t = 0; t < 120; t++) {
                         old.setAgitation(0);
                         tick(old, 1);
                         if (old.getHealth() < full) { bad.add(where + ": hurt after " + t + " ticks"); break; }
                         if (corral && !CorralZoneSavedData.isInsideHorizontally(zone, old.getX(), old.getZ())) { bad.add(where + ": out of its corral after " + t + " ticks"); break; }
+                        if (inBlocks(level, old)) { bad.add(where + ": back in the wall after " + t + " ticks"); break; }
+                        if (where.contains("pit") && old.position().subtract(at).horizontalDistance() > 0.2D) { bad.add(where + ": out through the wall after " + t + " ticks"); break; }
                     }
+                    floor(level, c, false);
+                    tick(old, 20);
+                    size(bad, where + ": a Largo in the open again", old, LARGO, LARGO);
                     old.discard();
                 } finally {
                     if (corral) CorralZoneSavedData.get(level).removeZone(zone.id());
@@ -286,16 +294,19 @@ final class SlimeHitboxGameTests {
             // food in the corner of its pen
             fill(level, c, Blocks.STONE, 2, 0, -4, 2, 3, 4);
             fill(level, c, Blocks.STONE, -4, 0, 2, 4, 3, 2);
-            LargoSlimeEntity s = put(level, largo(level, SlimeSpecies.PINK, SlimeSpecies.HONEY), c, 0, 0);
-            s.setHunger(100);
-            ItemEntity food = new ItemEntity(level, c.getX() + 1.85D, c.getY(), c.getZ() + 1.85D, new ItemStack(McSlimeItems.SLIME_CARROT.get()));
-            food.setDeltaMovement(Vec3.ZERO);
-            level.addFreshEntity(food);
-            int t = 0;
-            for (; t < 600 && food.isAlive(); t++) tick(s, 1);
-            if (food.isAlive()) bad.add("a hungry Largo does not reach food in a corner");
-            s.discard();
-            food.discard();
+            LargoSlimeEntity s;
+            int t;
+            for (int round = 0; round < 12; round++) {   // from another spot each time: it must not depend on a lucky hop
+                s = put(level, largo(level, SlimeSpecies.PINK, SlimeSpecies.HONEY), c, -0.25D * round, -0.15D * round);
+                s.setHunger(100);
+                ItemEntity food = new ItemEntity(level, c.getX() + 1.85D, c.getY(), c.getZ() + 1.85D, new ItemStack(McSlimeItems.SLIME_CARROT.get()));
+                food.setDeltaMovement(Vec3.ZERO);
+                level.addFreshEntity(food);
+                for (t = 0; t < 600 && food.isAlive(); t++) tick(s, 1);
+                if (food.isAlive()) bad.add("a hungry Largo does not reach food in a corner, round " + round + ", at " + s.position().subtract(Vec3.atLowerCornerOf(c)));
+                s.discard();
+                food.discard();
+            }
             // a chicken against the wall
             s = put(level, largo(level, SlimeSpecies.TABBY, SlimeSpecies.PINK), c, -2, -2);
             s.setHunger(100);
