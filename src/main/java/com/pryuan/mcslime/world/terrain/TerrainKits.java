@@ -125,11 +125,26 @@ public final class TerrainKits {
             return true;
         }
 
+        /** The middles (x, z) of the great portal rings on the ground: no tree's crown and no boulder may hang over one. */
+        private int[][] rings = {};
+
+        public final void withPortalRings(int[][] middles) {
+            rings = middles;
+        }
+
+        final boolean nearPortalRing(double x, double z, double dist) {
+            for (int[] r : rings) if (Math.hypot(x - r[0] - 0.5, z - r[1] - 0.5) < dist) return true;
+            return false;
+        }
+
+        /** The ring's own reach (8.5) and the widest fruit tree's or wood tree's crown. */
+        private static final double RING_FRUIT = 13, RING_WOOD = 17;
+
         /** Where the zone's wild fruit trees stand in [x0, x1] x [z0, z1]; the ground there is for the caller to look at. */
         public final void fruitTrees(int x0, int z0, int x1, int z1, java.util.function.Consumer<TreePlan.Site> out) {
             if (treeStyle() == null) return;
             new TreePlan(seed, treeStyle(), this::fruitGround).fruits(x0, z0, x1, z1, t -> {
-                if (treeMayStand(t.x(), t.z())) out.accept(t);
+                if (treeMayStand(t.x(), t.z()) && !nearPortalRing(t.x(), t.z(), RING_FRUIT)) out.accept(t);
             });
         }
 
@@ -137,7 +152,7 @@ public final class TerrainKits {
         final void woods(Sculpt s, TreePlan.Spacing spacing, WoodFn fn) {
             new TreePlan(seed, treeStyle(), this::fruitGround).woods(s.x0 - WOOD_REACH, s.z0 - WOOD_REACH, s.x1 + WOOD_REACH, s.z1 + WOOD_REACH, spacing, t -> {
                 int x = t.x(), z = t.z();
-                if (s.weight(x, z) < 0.95 || !treeMayStand(x, z)) return;
+                if (s.weight(x, z) < 0.95 || !treeMayStand(x, z) || nearPortalRing(x, z, RING_WOOD)) return;
                 Sculpt.Surface su = s.surface(x, z);
                 if (su.y() >= 0 && !su.wet()) fn.draw(t.random(), t.roll(), x, su.y() + 1, z, su.mat());
             });
@@ -2015,7 +2030,7 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
                 if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)
-                        || nearGrotto(x, z, GROTTO_R + 12) || nearDonut(x, z, 30)) return;
+                        || nearGrotto(x, z, GROTTO_R + 12) || nearDonut(x, z, 30) || nearPortalRing(x, z, 20)) return;
                 if (crags != null && r.nextInt(5) < 3) {   // SR2's pillarDrum: a column of stone drums, sometimes one has rolled off
                     drums(s, r, x, z, boulder);
                     return;

@@ -146,6 +146,8 @@ public final class ArchipelagoTerrain {
                 .withSummit(8, -1720, 108 - BASE_Y, 92)
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
                 .withSkyline();
+        int[][] rings = portalRings(seed);
+        for (TerrainKits.Field f : fields) if (f != null) f.withPortalRings(rings);
         bound = new Bound(seed, fields);
     }
 
@@ -222,6 +224,30 @@ public final class ArchipelagoTerrain {
             if (m.solid()) return null;
         }
         return null;
+    }
+
+    /**
+     * The great portal rings lying on the ground: their building's chunk and the ring's middle in its template
+     * (PortalRingSitesTest holds the same places against the templates).
+     */
+    static final int[][] PORTAL_RINGS = {
+            {-14, -12, 22, 49}, {14, 14, 24, 57}, {-52, -30, 12, 12}, {52, 50, 12, 12}, {-54, -66, 15, 15}, {0, -108, 12, 27}, {0, -108, 12, 7}
+    };
+
+    /** Where those rings' middles (x, z) are in the world of this seed: each building turns about its chunk's corner. */
+    static int[][] portalRings(long seed) {
+        int[][] out = new int[PORTAL_RINGS.length][];
+        for (int i = 0; i < out.length; i++) {
+            int[] p = PORTAL_RINGS[i];
+            int x = p[2], z = p[3];
+            for (int k = TerrainKits.StarlightStrand.jigsawRotation(seed, p[0], p[1]); k > 0; k--) {
+                int t = x;
+                x = -z;
+                z = t;
+            }
+            out[i] = new int[]{p[0] * 16 + x, p[1] * 16 + z};
+        }
+        return out;
     }
 
     /**

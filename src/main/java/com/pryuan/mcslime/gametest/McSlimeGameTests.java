@@ -2587,8 +2587,9 @@ public final class McSlimeGameTests {
 
     /**
      * A story template placed turned keeps its plort door spanning its doorway and its statue facing out: the Phosphor
-     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (17, 5, 22) facing east) placed a
-     * quarter turn anticlockwise must have its door spanning x and its statue facing north.
+     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (16, 5, 24) facing east) placed a
+     * quarter turn anticlockwise must have its door spanning x and its statue facing north, and all 26 cells of the
+     * statue's body must still find it.
      */
     private static void testStoryTemplateRotation(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2599,13 +2600,22 @@ public final class McSlimeGameTests {
         var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90);
         opt.get().placeInWorld(level, at, at, settings, level.getRandom(), 2);
         var door = level.getBlockState(at.offset(19, 5, -14));
-        var statue = level.getBlockState(at.offset(22, 5, -17));
+        BlockPos statueAt = at.offset(24, 5, -16);
+        var statue = level.getBlockState(statueAt);
         String got = "door " + door + ", statue " + statue;
         if (!door.is(McSlimeBlocks.PLORT_DOOR.get()) || !statue.is(McSlimeBlocks.PLORT_STATUE.get())) { helper.fail("not where expected: " + got); return; }
         if (door.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) != net.minecraft.core.Direction.Axis.X
                 || statue.getValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING) != net.minecraft.core.Direction.NORTH) {
             helper.fail("turned anticlockwise, want door axis x and statue north: " + got);
             return;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(statueAt.offset(-1, 0, -1), statueAt.offset(1, 2, 1))) {
+            if (p.equals(statueAt)) continue;
+            var cell = level.getBlockState(p);
+            if (!cell.is(McSlimeBlocks.PLORT_STATUE_PART.get()) || !statueAt.equals(com.pryuan.mcslime.block.PlortStatuePartBlock.statue(level, p, cell))) {
+                helper.fail("turned anticlockwise, the statue's cell at " + p.subtract(statueAt).toShortString() + " no longer finds it: " + cell);
+                return;
+            }
         }
         helper.succeed();
     }
