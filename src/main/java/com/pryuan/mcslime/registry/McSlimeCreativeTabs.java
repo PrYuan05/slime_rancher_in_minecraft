@@ -461,6 +461,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRONZE_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BIG_BELL_GOLD_ITEM.get());

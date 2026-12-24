@@ -229,6 +229,7 @@
     "mcslime:strand_tree",
     "mcslime:strand_roots",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:labyrinth_bronze_door"
   ]
 }

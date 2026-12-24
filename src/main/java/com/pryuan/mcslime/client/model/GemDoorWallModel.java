@@ -50,20 +50,26 @@ public final class GemDoorWallModel implements DynamicBlockStateModel {
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
         int[] cell = state.hasProperty(PlortDoorPartBlock.FRAME) ? GemDoorMove.cell(state.getValue(PlortDoorPartBlock.FRAME)) : null;
         if (cell == null) return;
-        int size = cell[0], i = cell[1], j = cell[2];
+        wall(level, pos, random, cell[0], cell[1], cell[2], List.of(front(state), front(state).getOpposite()), GemDoorMove.wall(cell[0], cell[1], cell[2]), parts);
+    }
+
+    /**
+     * What of the wall lies in a cell of a doorway {@code size} blocks wide, {@code i} beside its middle column and {@code j} up: the faces of the
+     * stone beside it on the sides {@code faces}, cut to {@code boxes}, and where nothing stands beside the doorway its outside.
+     */
+    static void wall(BlockAndTintGetter level, BlockPos pos, RandomSource random, int size, int i, int j, List<Direction> faces, List<double[]> boxes, List<BlockStateModelPart> parts) {
         boolean side = Math.abs(i) == size / 2, top = j == size - 1;
-        List<double[]> boxes = GemDoorMove.wall(size, i, j);
         if (boxes.isEmpty() && !side && !top) return;
-        Direction front = front(state), along = front == Direction.SOUTH ? Direction.EAST : Direction.SOUTH;
+        Direction front = faces.getFirst(), along = front.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
         List<BlockStateModelPart> own = new ArrayList<>(2);
-        for (Direction face : List.of(front, front.getOpposite())) {
+        for (Direction face : faces) {
             BlockState stone = GemDoorWall.beside(level, pos, face, size, i, j);
             own.clear();
             of(stone).collectParts(level, pos, stone, random, own);
             for (BlockStateModelPart part : own) {
                 List<BakedQuad> cut = new ArrayList<>(boxes.size());
                 for (BakedQuad q : facing(part, face)) for (double[] box : boxes) {
-                    BakedQuad piece = cut(q, front == Direction.SOUTH, box);
+                    BakedQuad piece = cut(q, along == Direction.EAST, box);
                     if (piece != null) cut.add(piece);
                 }
                 if (!cut.isEmpty()) parts.add(new Face(part, face, cut));

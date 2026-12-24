@@ -1381,5 +1381,10 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's solid bronze door in its stone arch, the way out of the switch room's well, for the same hole as the round door. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock> LABYRINTH_BRONZE_DOOR = BLOCKS.registerBlock("labyrinth_bronze_door",
+            p -> new com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }

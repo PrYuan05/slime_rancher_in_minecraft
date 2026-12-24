@@ -107,6 +107,8 @@ public class CoplanarFacesTest {
             "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
+            // textures/models 2026-12-25: the bronze door in its stone arch and its sinking leaf
+            "block/labyrinth_bronze_door", "item/labyrinth_bronze_door", "part/labyrinth_bronze_door",
             // textures/models 2026-12-23: unstable food and plorts
             "item/unstable_",
             // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
