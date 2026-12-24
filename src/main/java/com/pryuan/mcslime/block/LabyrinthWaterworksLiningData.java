@@ -2,7 +2,7 @@ package com.pryuan.mcslime.block;
 
 /** Written by scripts/sr2/ww_lining.py from ww_lining_parts.txt: the parts of {@link LabyrinthWaterworksLiningBlock}. New ones come at the end only. */
 final class LabyrinthWaterworksLiningData {
-    static final int COUNT = 817;
+    static final int COUNT = 818;
     /** 17 signs a part: 64 bits for its 4 px cubes, x + 4 y + 16 z, set where it is solid; then 0 stone, 1 glass, 2 stone with a lamp. Six parts a line. */
     static final String[] PARTS = {
             "000000000000111117777ffffffffffff100000000000011111000000000000111110000000000001111100000000000011111",
@@ -141,7 +141,7 @@ final class LabyrinthWaterworksLiningData {
             "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
             "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
             "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
-            "ffffffffffffffff0",
+            "ffffffffffffffff000ff00ff00ff00ff0",
     };
 
     private static final int SIGNS = 17, A_LINE = 6;

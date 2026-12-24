@@ -255,7 +255,7 @@ class Lining:
         self.lost = []
 
     def box(self, mid, Q, size, faces, look, halves=2):
-        """mid: px, world; Q: columns are the box's own x, y, z; look: where on the surface its cell is sought"""
+        """mid: px, world; Q: columns are the box's own x, y, z; look: where on the surface its cell is sought. Where it came to lie: [(cell, middle)]"""
         mid = np.array(mid, float)
         size = np.array(size, int)
         c0 = np.floor(np.array(look) / 16).astype(int)
@@ -270,16 +270,27 @@ class Lining:
                     break
         k = int(np.argmax(size))
         if best is None and halves and size[k] > 12:              # too long for any cell near it: in two pieces
-            half = int(size[k]) // 2
+            half, at, all_ = int(size[k]) // 2, None, []
             for a, b in ((0, half), (half, int(size[k]))):
                 part_ = size.copy()
                 part_[k] = b - a
                 off = Q[:, k] * ((a + b - size[k]) / 2)
-                self.box(mid + off, Q, part_, {f: window(f, e, k, a, b, int(size[k])) for f, e in faces.items() if not WAY[f][k] or WAY[f][k] > 0 and b == size[k] or WAY[f][k] < 0 and a == 0}, np.array(look) + off, halves - 1)
-            return
+                these = {f: window(f, e, k, a, b, int(size[k])) for f, e in faces.items() if not WAY[f][k] or WAY[f][k] > 0 and b == size[k] or WAY[f][k] < 0 and a == 0}
+                push = 0.0
+                for _ in range(6):                              # neither half lies quite where it should, and by a hair they may be one over the other
+                    got = self.box(mid + off + Q[:, k] * push, Q, part_, these, np.array(look) + off, halves - 1)
+                    over = max((size[k] / 2 - (v[1] - w[1]) @ Q[:, k] for v, w in zip(got, at)), default=0) if at else 0
+                    if over < 1e-3 or _ == 5:
+                        break
+                    for c, _m in reversed(got):
+                        self.els[c].pop()
+                    push += .004
+                at = got
+                all_ += got
+            return all_
         if best is None:
             self.lost.append(tuple(np.round(mid / 16, 1).tolist()))
-            return
+            return []
         r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
         e = {'from': r3(lo), 'to': r3(lo + size)}
         if o is not None:
@@ -289,6 +300,8 @@ class Lining:
         e['shade_direction_override'] = 'up'
         e['faces'] = faces
         self.els[best].append(e)
+        middle = (lo + size / 2) if o is None else Q @ (lo + size / 2 - o) + o
+        return [(best, middle + np.array(best) * 16)]
 
     def pieces(self, o, hidden=None):
         """the curve itself"""
