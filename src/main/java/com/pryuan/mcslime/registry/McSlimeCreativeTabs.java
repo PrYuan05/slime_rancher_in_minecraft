@@ -240,6 +240,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.PB_FROST_FLOWER_ITEM.get());
                         out.accept(McSlimeItems.RF_BONSAI_LOG_ITEM.get());
                         out.accept(McSlimeItems.RF_CYPRESS_LOG_ITEM.get());
+                        McSlimeWoods.all().forEach(wood -> wood.items().forEach(item -> out.accept(item.get())));
                         out.accept(McSlimeItems.SS_GOLDEN_SAND_ITEM.get());
                         out.accept(McSlimeItems.SS_SANDSTONE_ITEM.get());
                         out.accept(McSlimeItems.SS_SANDSTONE_AMBER_ITEM.get());

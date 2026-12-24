@@ -36,6 +36,7 @@ public class McSlimeMod {
         com.pryuan.mcslime.registry.McSlimeStructures.CHUNK_GENERATORS.register(modEventBus);
         com.pryuan.mcslime.block.StoryPortalBlock.LABYRINTH_TELEPORT_HOOK =
                 com.pryuan.mcslime.dimension.LabyrinthDimension::teleportToLabyrinth;
+        com.pryuan.mcslime.registry.McSlimeWoods.init();
         McSlimeBlocks.BLOCKS.register(modEventBus);
         McSlimeBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         McSlimeItems.ITEMS.register(modEventBus);

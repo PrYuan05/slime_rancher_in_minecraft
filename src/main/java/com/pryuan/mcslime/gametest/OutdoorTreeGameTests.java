@@ -39,7 +39,8 @@ final class OutdoorTreeGameTests {
                 boolean thick = kind.parts()[p].thick();
                 List<ItemStack> drops = Block.getDrops(st, level, at, null, null, axe);
                 Block log = logs.get(st.getBlock());
-                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
+                int count = thick && (kind == TreeShapes.Kind.RF_CYPRESS || kind == TreeShapes.Kind.EV_AMBER) ? 2 : 1;   // the two slender cypresses are two blocks of wood tall
+                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == count && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
                         : kind == TreeShapes.Kind.EV_PALM ? McSlimeBlocks.EV_PALM_LEAVES.get().asItem() : McSlimeBlocks.MAGMA_PALM_LEAVES.get().asItem()), st + " dropped " + drops);
                 var hit = st.getCollisionShape(level, at);
                 helper.assertTrue(hit.isEmpty() != thick, st + " collision " + hit);
@@ -48,6 +49,11 @@ final class OutdoorTreeGameTests {
                     helper.assertTrue(box.equals(hit.bounds()) && box.minX >= 0 && box.minY >= 0 && box.minZ >= 0 && box.maxX <= 1 && box.maxY <= 1 && box.maxZ <= 1, st + " collides outside its wood: " + hit);
                 }
             }
+        }
+        // a log a player put down gives back the one log, whatever the tree gave: no wood out of nothing
+        for (Block log : new java.util.HashSet<>(logs.values())) {
+            List<ItemStack> drops = Block.getDrops(log.defaultBlockState(), level, at, null, null, axe);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(log.asItem()), log + " dropped " + drops);
         }
         helper.succeed();
     }

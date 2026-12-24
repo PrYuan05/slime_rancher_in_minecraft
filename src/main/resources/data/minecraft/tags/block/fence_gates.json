@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_fence_gate",
+    "mcslime:ev_amber_fence_gate",
+    "mcslime:ss_mangrove_fence_gate",
+    "mcslime:redwood_fence_gate",
+    "mcslime:rf_bonsai_fence_gate",
+    "mcslime:ev_charwood_fence_gate",
+    "mcslime:ev_palm_fence_gate",
+    "mcslime:crimson_spruce_fence_gate",
+    "mcslime:ss_puffball_fence_gate",
+    "mcslime:aurora_pine_fence_gate",
+    "mcslime:pogofruit_fence_gate",
+    "mcslime:mint_mango_fence_gate",
+    "mcslime:cuberry_fence_gate",
+    "mcslime:phase_lemon_fence_gate",
+    "mcslime:pomegranite_fence_gate",
+    "mcslime:prickle_pear_fence_gate",
+    "mcslime:polaricherry_fence_gate"
+  ]
+}
