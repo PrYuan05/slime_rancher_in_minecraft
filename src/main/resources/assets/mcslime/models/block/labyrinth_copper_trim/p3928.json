@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid","wall60":"mcslime:block/labyrinth_sky_smooth_shade60"},"elements":[{"from":[0.024,0.0,-3.188],"to":[2.024,16.0,15.228],"rotation":{"origin":[1.024,8.0,6.02],"x":0.0,"y":11.88,"z":0.0},"shade_direction_override":"up","faces":{"west":{"uv":[0,0,16,16],"texture":"#wall60"}}}]}

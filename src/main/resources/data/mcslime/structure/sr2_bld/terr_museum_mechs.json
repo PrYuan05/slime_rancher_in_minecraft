@@ -1,0 +1,85 @@
+{
+ "building": "terr_museum",
+ "origin_mod_y100": [
+  383,
+  144,
+  -194
+ ],
+ "size": [
+  69,
+  56,
+  78
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_MiniatureMuseum",
+ "build_note": "scripts/sr2/terr_museum_70.py：平面照 SR2 模型量，牆上和屋頂下的石弧由 terr_museum_stones.json 自動擺。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "接第 4 棟知識大廳的兩層大拱：x 388、z -171..-164、腳高 151。",
+  "東": "拱門接第 6 棟前廳走廊：x 451、z -169..-165、腳高 155。",
+  "南": "Hunter 的圓門在 45 度斜牆上（中心約 (402,149,-124)），通往第 9 棟雜草通道。牆先沒有開洞。"
+ },
+ "mechs": [
+  {
+   "kind": "main_beam（主光束的發射器，SR2 會從水池升起來）",
+   "sr2_node": "MainEnergyBeamPuzzle",
+   "note": "水池中間的金色圓台。升起後的高度約 y 168，光往東射到涼亭 (538,167)。",
+   "struct": [
+    30,
+    3,
+    27
+   ],
+   "mod": [
+    413,
+    147,
+    -167
+   ]
+  },
+  {
+   "kind": "beam_vent（光束穿過東牆的洞）",
+   "sr2_node": "Constructs/labyLightPuzzleVent",
+   "note": "另一個在 (450,168,-167)。牆先沒有開洞。",
+   "struct": [
+    67,
+    30,
+    27
+   ],
+   "mod": [
+    450,
+    174,
+    -167
+   ]
+  },
+  {
+   "kind": "beam_door（光束門）",
+   "sr2_node": "FoyerHallway",
+   "cells": "x 450、z -169..-165、y 155..159",
+   "struct": [
+    67,
+    11,
+    27
+   ],
+   "mod": [
+    450,
+    155,
+    -167
+   ]
+  },
+  {
+   "kind": "hunter_door（Hunter 雕像餵滿後開的圓門）",
+   "sr2_node": "Hunter Statue",
+   "note": "門在 45 度斜牆上，方塊還沒有斜的門。",
+   "struct": [
+    18,
+    3,
+    70
+   ],
+   "mod": [
+    401,
+    147,
+    -124
+   ]
+  }
+ ]
+}

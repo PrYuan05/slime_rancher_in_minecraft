@@ -28,7 +28,8 @@ KINDS = {'arch01_a': (90, 24.29, .45, .945), 'arch02_a': (90, 23.98, .77, 1.605)
          'arch01_b': (90, 8.86, .46, .944), 'arch02_b': (90, 8.545, .775, 1.605), 'arch03_b': (90, 8.045, 1.275, 2.605),
          'ring01_a': (360, 5.76, .45, .944), 'ring02_a': (360, 5.43, .78, 1.605), 'ring03_a': (360, 4.93, 1.285, 2.605)}
 BENT = {'archCurved01_a': 13.95, 'archCurved01_b': 7.07}               # a quarter circle of this radius laid on a drum of radius 9.02
-BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a': (42.1, 1.544, 1.605), 'box02_b': (14.03, 1.544, 1.605)}
+BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a': (42.1, 1.544, 1.605), 'box02_b': (14.03, 1.544, 1.605),
+         'box03_a': (42.1, 2.544, 2.605), 'box03_b': (14.03, 2.544, 2.605)}
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
@@ -226,7 +227,7 @@ def place(G, only=None, solid=()):
         home = np.floor(mid).astype(int)
         around = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
         near = [c for c in around if ((mid - c - half.max()) >= -.99).all() and ((mid - c + half.max()) <= 1.99).all()]
-        if not near:                                                     # broad and flat: each of the model's directions by its own size
+        if not any(tuple(int(v) for v in c) not in G for c in near):     # broad and flat: each of the model's directions by its own size
             h = half[list(turned(axes)[0])]
             near = [c for c in around if ((mid - c - h) >= -.99).all() and ((mid - c + h) <= 1.99).all()]
         near = sorted(near, key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
