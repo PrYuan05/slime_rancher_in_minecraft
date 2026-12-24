@@ -16,6 +16,19 @@
     "mcslime:ss_mangrove_wood",
     "mcslime:ss_puffball_log",
     "mcslime:rf_bonsai_log",
-    "mcslime:rf_cypress_log"
+    "mcslime:rf_cypress_log",
+    "mcslime:rf_bonsai_tree",
+    "mcslime:ev_charwood_tree",
+    "mcslime:ss_umbrella_tree",
+    "mcslime:crimson_spruce_tree",
+    "mcslime:rf_cypress_tree",
+    "mcslime:ev_amber_tree",
+    "mcslime:ev_palm_tree",
+    "mcslime:magma_palm_tree",
+    "mcslime:redwood_tree",
+    "mcslime:aurora_pine_tree",
+    "mcslime:ss_great_tree",
+    "mcslime:ss_midday_tree",
+    "mcslime:ss_mangrove_tree"
   ]
 }

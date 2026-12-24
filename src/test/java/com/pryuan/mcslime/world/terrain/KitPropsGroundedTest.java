@@ -40,7 +40,7 @@ class KitPropsGroundedTest {
                 for (int y = 0; y < h; y++) {
                     Mat m = s.get(s.x0 + dx, y, s.z0 + dz);
                     // the aurora bridges are drawn hanging in the sky, and hidden cave lights are invisible
-                    if (m == Mat.AIR || m == Mat.AURORA_BRIDGE || m == Mat.CAVE_LIGHT) continue;
+                    if (m == Mat.AIR || m == Mat.AURORA_BRIDGE || m == Mat.CAVE_LIGHT || m == Mat.SHADE_LIGHT || m == Mat.SHADE_LIGHT_DIM) continue;
                     int i = (y * w + dz) * w + dx;
                     filled.set(i);
                     if (y == 0 || dx == 0 || dz == 0 || dx == w - 1 || dz == w - 1) {
@@ -51,6 +51,15 @@ class KitPropsGroundedTest {
         while (!q.isEmpty()) {
             int c = q.poll();
             for (int n : neighbours(c, w, h)) if (n >= 0 && filled.get(n) && !reached.get(n)) { reached.set(n); q.add(n); }
+            // an outdoor tree's slanting limb runs from cell to cell over their edges: its wood holds together across them
+            int x = c % w, z = (c / w) % w, y = c / (w * w);
+            if (s.get(s.x0 + x, y, s.z0 + z) != Mat.TREE_WOOD) continue;
+            for (int i = 0; i < 27; i++) {
+                int px = x + i % 3 - 1, pz = z + i / 3 % 3 - 1, py = y + i / 9 - 1;
+                if (px < 0 || pz < 0 || px >= w || pz >= w || s.get(s.x0 + px, py, s.z0 + pz) != Mat.TREE_WOOD) continue;
+                int n = (py * w + pz) * w + px;
+                if (!reached.get(n)) { reached.set(n); q.add(n); }
+            }
         }
         BitSet loose = (BitSet) filled.clone();
         loose.andNot(reached);

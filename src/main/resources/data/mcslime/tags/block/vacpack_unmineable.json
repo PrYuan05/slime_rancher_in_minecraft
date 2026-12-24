@@ -213,6 +213,18 @@
     "mcslime:labyrinth_copper_pendant_loop",
     "mcslime:labyrinth_sound",
     "mcslime:labyrinth_floor_button",
+    "mcslime:labyrinth_lilac_arch",
+    "mcslime:labyrinth_wine_ring",
+    "mcslime:labyrinth_floating_stone",
+    "mcslime:ember_dead_tree",
+    "mcslime:ember_red_vine",
+    "mcslime:ember_stalactite",
+    "mcslime:strand_arch",
+    "mcslime:strand_bell_shrooms",
+    "mcslime:strand_shelf_shroom",
+    "mcslime:strand_tree",
+    "mcslime:strand_roots",
+    "mcslime:strand_beam_door",
     "mcslime:labyrinth_round_door"
   ]
 }

@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/ev_charwood_tree_0", "particle": "mcslime:block/ev_charwood_log"},
+ "elements": [
+  {"from": [3.323, 4.508, 8.81], "to": [6.973, 20.508, 12.46], "rotation": {"origin": [5.148, 12.508, 10.635], "x": 3.787, "y": 2.401, "z": -39.845}, "shade_direction_override": "up", "faces": {"north": {"uv": [8.6875, 1.4375, 8.9375, 2.4375], "texture": "#0"}, "south": {"uv": [7.1875, 1.5, 7.4375, 2.5], "texture": "#0"}, "east": {"uv": [5.6875, 1.5625, 5.9375, 2.5625], "texture": "#0"}, "west": {"uv": [1.1875, 1.8125, 1.4375, 2.8125], "texture": "#0"}, "down": {"uv": [9.8125, 11.3125, 10.0625, 11.5625], "texture": "#0"}, "up": {"uv": [10.1875, 11.3125, 10.4375, 11.5625], "texture": "#0"}}}
+ ]
+}

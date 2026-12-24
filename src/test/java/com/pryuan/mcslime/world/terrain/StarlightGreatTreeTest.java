@@ -16,7 +16,9 @@ class StarlightGreatTreeTest {
         Sculpt trunk = f.sculpt(hx - 8, hz - 8, hx + 7, hz + 7, null);
         int ground = (int) Math.floor(f.plain(hx, hz));
         int woodTop = 0;
-        for (int y = ground; y < TerrainKits.HEIGHT; y++) if (trunk.get(hx, y, hz) == Mat.CHERRY_WOOD) woodTop = y;
+        for (int x = hx - 8; x < hx + 8; x++)   // its trunk winds, so no one column holds all of it
+            for (int z = hz - 8; z < hz + 8; z++)
+                for (int y = ground; y < TerrainKits.HEIGHT; y++) if (trunk.get(x, y, z) == Mat.TREE_WOOD) woodTop = Math.max(woodTop, y);
         assertTrue(woodTop - ground >= 50, "trunk only " + (woodTop - ground) + " tall");
 
         int pink = 0, blue = 0;

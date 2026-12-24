@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/ember_dead_tree", "particle": "mcslime:block/ember_dead_tree"},
+ "elements": [
+  {"from": [9.052, -10.117, 6.017], "to": [10.052, 12.883, 7.017], "rotation": {"origin": [9.552, 1.383, 6.517], "x": 2.579, "y": 0, "z": -7.765}, "shade_direction_override": "up", "faces": {"north": {"uv": [15.25, 0.125, 15.3125, 3], "texture": "#0"}, "south": {"uv": [15.4375, 0.125, 15.5, 3], "texture": "#0"}, "east": {"uv": [15.0625, 0.125, 15.125, 3], "texture": "#0"}, "west": {"uv": [15.625, 0.125, 15.6875, 3], "texture": "#0"}, "up": {"uv": [7.1875, 9.75, 7.25, 9.875], "texture": "#0"}}}
+ ]
+}

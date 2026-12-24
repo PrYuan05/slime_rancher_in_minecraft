@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:block",
+ "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "mcslime:ss_mangrove_wood"}], "rolls": 1}],
+ "random_sequence": "mcslime:blocks/ss_mangrove_tree"
+}

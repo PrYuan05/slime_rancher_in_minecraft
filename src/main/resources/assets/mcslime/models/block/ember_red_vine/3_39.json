@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/ember_red_vine", "particle": "mcslime:block/ember_red_vine"},
+ "elements": [
+  {"from": [-1.14, 8.752, 9.691], "to": [2.695, 9.752, 15.499], "rotation": {"origin": [0.778, 9.252, 12.595], "x": -162.252, "y": -60.302, "z": 9.794}, "shade_direction_override": "up", "faces": {"north": {"uv": [9.3228, 8.25, 9.8022, 8.5], "texture": "#0"}, "south": {"uv": [12.0728, 8.25, 12.5522, 8.5], "texture": "#0"}, "east": {"uv": [11.9495, 8.25, 12.6755, 8.5], "texture": "#0"}, "west": {"uv": [9.1995, 8.25, 9.9255, 8.5], "texture": "#0"}, "up": {"uv": [7.9478, 8.25, 8.4272, 9.7019], "texture": "#0"}, "down": {"uv": [13.4478, 8.25, 13.9272, 9.7019], "texture": "#0"}}}
+ ]
+}
