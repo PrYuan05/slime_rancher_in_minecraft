@@ -431,6 +431,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_ROCK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_ROCK_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_ROCK_SLAB_ITEM.get());
+                        McSlimeItems.LABYRINTH_CRYSTAL_ROCK_ITEMS.forEach(i -> out.accept(i.get()));
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_BOULDER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_BOULDER_TALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VIOLET_BOULDER_WIDE_ITEM.get());
