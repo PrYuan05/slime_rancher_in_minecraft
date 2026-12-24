@@ -61,6 +61,10 @@ public class SRChickenEntity extends PathfinderMob {
     /** Ticks lived as an adult; Elder at CoopSpace.ELDER_AGE. */
     private int ageTicks = 0;
     private com.pryuan.mcslime.ranch.CorralZoneSavedData.@org.jetbrains.annotations.Nullable CorralZone cachedCoop;
+    /** False until the first look: a null {@link #cachedCoop} then only means nobody has looked yet. */
+    private boolean coopLookedUp;
+    /** The player's own, see {@link #setRanch}. */
+    private boolean ranch;
 
     public SRChickenEntity(EntityType<? extends SRChickenEntity> type, Level level) {
         super(type, level);
@@ -139,6 +143,29 @@ public class SRChickenEntity extends PathfinderMob {
         this.entityData.set(DATA_VAC_PULLER, puller.getId());
     }
 
+    /**
+     * Makes it the player's own: shot or let out of the Vacpack, hatched, picked off a Tangle, laid by one of these, or
+     * seen in a coop. The game no longer removes it when the player is far away. Wild ones are left as they are: the
+     * natural spawner does not count mobs that stay, so they would pile up.
+     */
+    public void setRanch() {
+        ranch = true;
+        setPersistenceRequired();
+    }
+
+    private void lookUpCoop(ServerLevel level) {
+        cachedCoop = com.pryuan.mcslime.ranch.CoopSpace.coopAt(level, this);
+        coopLookedUp = true;
+        if (cachedCoop != null) setRanch();
+    }
+
+    /** Asked before the first tick, so a coop's chicken from an older save is safe from the start. Looks the coop up only that once. */
+    @Override
+    public boolean requiresCustomPersistence() {
+        if (!coopLookedUp && level() instanceof ServerLevel level) lookUpCoop(level);
+        return cachedCoop != null || super.requiresCustomPersistence();
+    }
+
     public int getVacPullerId() { return this.entityData.get(DATA_VAC_PULLER); }
 
     public SRChickenBreed getBreed() { return SRChickenBreed.of(getVariant()); }
@@ -182,7 +209,7 @@ public class SRChickenEntity extends PathfinderMob {
         if (isUnstable()) return;   // neither grows, ages nor breeds
 
         // Coop membership is looked up once a second (cheap enough for a flock)
-        if (this.tickCount % 20 == 0) cachedCoop = com.pryuan.mcslime.ranch.CoopSpace.coopAt(serverLevel, this);
+        if (this.tickCount % 20 == 0) lookUpCoop(serverLevel);
         if (cachedCoop != null && com.pryuan.mcslime.ranch.CoopSpace.isElder(this)
                 && cachedCoop.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR) && this.tickCount % 40 == 0) {
             var fresh = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(serverLevel).find(cachedCoop.id()).orElse(cachedCoop);
@@ -226,6 +253,7 @@ public class SRChickenEntity extends PathfinderMob {
         SRChickenEntity chick = McSlimeEntities.getChickenType(breed.chick).create(level, EntitySpawnReason.BREEDING);
         if (chick != null) {
             chick.setVariant(breed.chick);
+            if (ranch) chick.setRanch();   // a wild hen's chick stays wild
             chick.setPos(getX() + (random.nextDouble() - 0.5), getY(), getZ() + (random.nextDouble() - 0.5));
             level.addFreshEntity(chick);
             level.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.5, getZ(), 5, 0.25, 0.25, 0.25, 0.02);
@@ -242,6 +270,7 @@ public class SRChickenEntity extends PathfinderMob {
         out.putInt("BreedTimer", breedTimer);
         out.putInt("GrowTimer", growTimer);
         out.putInt("AgeTicks", ageTicks);
+        out.putBoolean("Ranch", ranch);
         if (isUnstable()) out.putLong("UnstableUntil", unstableUntil);
     }
 
@@ -286,6 +315,7 @@ public class SRChickenEntity extends PathfinderMob {
         breedTimer = in.getIntOr("BreedTimer", 0);
         growTimer = in.getIntOr("GrowTimer", 0);
         ageTicks = in.getIntOr("AgeTicks", 0);
+        ranch = in.getBooleanOr("Ranch", false);
         long until = in.getLongOr("UnstableUntil", 0L);
         setUnstableUntil(until > 0L ? until : null);
     }
