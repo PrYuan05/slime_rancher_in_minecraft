@@ -41,7 +41,7 @@ public final class LeafShape {
     static final int[][][] CORNERS = {
             {{1, 1, 0}, {0, 1, 0}, {0, 0, 0}, {1, 0, 0}}, {{0, 1, 1}, {1, 1, 1}, {1, 0, 1}, {0, 0, 1}}, {{0, 1, 0}, {0, 1, 1}, {0, 0, 1}, {0, 0, 0}},
             {{1, 1, 1}, {1, 1, 0}, {1, 0, 0}, {1, 0, 1}}, {{0, 1, 0}, {1, 1, 0}, {1, 1, 1}, {0, 1, 1}}, {{0, 0, 1}, {1, 0, 1}, {1, 0, 0}, {0, 0, 0}}};
-    static final int[][] OUT = {{0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
+    public static final int[][] OUT = {{0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
     private static final int NORTH = 0, SOUTH = 1, WEST = 2, EAST = 3, UP = 4, DOWN = 5;
     /** The cells a log is looked for in, nearest first (a log above or below counts as a little nearer). */
     private static final int[][] LOG_CELLS;
@@ -79,7 +79,7 @@ public final class LeafShape {
     }
 
     /** Part of the crown: a leaf block, or a log with leaves on it. */
-    private boolean crown(int x, int y, int z) {
+    public boolean crown(int x, int y, int z) {
         int c = cells.at(x, y, z);
         return c == Cells.LEAF || c == Cells.LOG && beside(x, y, z) > 0;
     }
@@ -193,6 +193,12 @@ public final class LeafShape {
             else hi = h;
         }
         return lo - INSET;
+    }
+
+    /** Whether a point is so far under the skin that nothing there is seen. */
+    public boolean buried(double x, double y, double z) {
+        gather(x, y, z, CUT);
+        return depth(x, y, z, null) > level(x, y, z) * 1.25;
     }
 
     private static long key(int x, int y, int z) {
