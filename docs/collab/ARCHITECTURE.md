@@ -120,6 +120,7 @@
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
+  - 按了才出現的路：`mechanic/rising/`。`RisingRoute` 記哪個開關解鎖哪個旗標、旗標亮了要出現或打開什麼（彩虹球、圓門、步道的結構檔、摔不死的範圍），`RisingRoutes` 每 tick 照著做。只存旗標；按下時沒載入的區塊，載入後補上。放上地圖時把路線加進 `RisingRoutes.ON_THE_MAP`。測試是 `RisingRouteGameTests`。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
 - 大圓拱角是一個角三格：`part` 0 是角落、1 是往門洞中央的那格、2 是角落下面那格，`facing` 朝門洞中央；厚牆每一層各放一組。拱最薄的兩端（不到 3 px）畫在再過去的那格，那裡沒有碰撞。拱面是直邊，貼在圓的外側；碰撞照圓算、每 4 px 一階，和看到的石頭最多差約 2 px。要別種磚的，在產生器的 `STONES` 加一行。測試在 `WideArchGameTests`。
