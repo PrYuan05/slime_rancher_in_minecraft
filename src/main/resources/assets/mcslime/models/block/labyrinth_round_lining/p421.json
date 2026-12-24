@@ -1,0 +1,180 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
+  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s100": "mcslime:block/labyrinth_bridge_arch"
+ },
+ "elements": [
+  {
+   "from": [
+    -2.0,
+    4.0,
+    -1
+   ],
+   "to": [
+    18.0,
+    12.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     -24.711,
+     80.844,
+     8
+    ],
+    "axis": "z",
+    "angle": 5.625
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      4.0,
+      4.0,
+      9.0,
+      8.25
+     ],
+     "texture": "#s50"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      4.0,
+      9.0,
+      8.25
+     ],
+     "texture": "#s100"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s60"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s60"
+    },
+    "north": {
+     "uv": [
+      4.0,
+      6.0,
+      9.0,
+      8.0
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    9,
+    0
+   ],
+   "to": [
+    2,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      4.0,
+      8.0,
+      5.75
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    10,
+    0
+   ],
+   "to": [
+    6,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      4.0,
+      7.5,
+      5.5
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    11,
+    0
+   ],
+   "to": [
+    14,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      4.0,
+      6.5,
+      5.25
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    14,
+    12,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      4.0,
+      4.5,
+      5.0
+     ],
+     "texture": "#s60",
+     "cullface": "north"
+    }
+   }
+  }
+ ]
+}
