@@ -1,0 +1,2580 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/core"
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer0"
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer0_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer0_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer1"
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer1_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer1_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2"
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2"
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2"
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2"
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2"
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer7"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer7_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer7",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer7_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer8"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer8_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer8",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer8_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer10"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer10_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer10",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer10_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer11"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer11_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer11",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer11_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer12"
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer12_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer12",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer12_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer13"
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer13_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer13",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer13_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer14"
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "south"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer14_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer14",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "north"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/layer14_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner0"
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner0_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "0",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner0_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner1"
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner1_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "1",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner1_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2"
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "2",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2"
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "3",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2"
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "4",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2"
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "5",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2"
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "6",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner2_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner7"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner7_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner7",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner7_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner8"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner8_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner8",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner8_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner10"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner10_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner10",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner10_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner11"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner11_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner11",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner11_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner12"
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner12_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner12",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "12",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner12_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner13"
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner13_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner13",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "13",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner13_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "south_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner14"
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "south_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner14_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "north_west"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner14",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "north_east"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/corner14_turned",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "layer": "14",
+    "cell": "middle"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/cap"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_7_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_north_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_8_south_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_north_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_north_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_south_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_south_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_north_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_north_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_south_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_9_south_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_west",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_north_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_east",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south_west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_10_south_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "east",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south",
+    "turn": "0"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "west",
+    "turn": "3"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring0_11_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "east",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "west",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_7_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_8_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_west",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_north_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_east",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_north_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "west",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "east",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_east",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_south_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_west",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_9_south_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_10_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "east",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south",
+    "turn": "1"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "west",
+    "turn": "4"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring1_11_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "west",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "north",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "middle",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "east",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "7",
+    "cell": "south",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_7_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "north",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "middle",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "west",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "east",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "8",
+    "cell": "south",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_8_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_west",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_north_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north_east",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_north_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "north",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "east",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "west",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_east",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_south_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "9",
+    "cell": "south_west",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_9_south_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "north",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_north"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_north_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "middle",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_south"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "west",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_south_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "east",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "10",
+    "cell": "south",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_10_east_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "west",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_west"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "north",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_west_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_middle"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "middle",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_middle_turned",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "east",
+    "turn": "2"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_east"
+   }
+  },
+  {
+   "when": {
+    "layer": "11",
+    "cell": "south",
+    "turn": "5"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_pillar_ringed_small/ring2_11_east_turned",
+    "y": 90
+   }
+  }
+ ]
+}

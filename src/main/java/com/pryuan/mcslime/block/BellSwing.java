@@ -7,14 +7,14 @@ import java.util.List;
  * from one point and the lower ones follow a little later and a little further. No recording shows SR2's swing; the numbers are our own.
  */
 public final class BellSwing {
-    /** About three seconds. */
-    public static final int TICKS = 64;
+    /** Seven seconds. */
+    public static final int TICKS = 140;
     /** Never leaning further than this many degrees, however often it is struck. */
-    public static final double MOST = 8.0;
+    public static final double MOST = 18.0;
     /** How many degrees each body may lean apart from the one around it: any more and the inner one would show through the outer. */
     public static final double[] APART = {MOST, 4.0, 2.9};
-    private static final double[] FAR = {4.0, 5.0, 6.5}, LATER = {0, 1.5, 3.5};
-    private static final double THERE_AND_BACK = 22, FADES = 20;
+    private static final double[] FAR = {13.5, 15.0, 16.8}, LATER = {0, 1.8, 3.4};
+    private static final double THERE_AND_BACK = 44, FADES = 52;
 
     private BellSwing() {}
 

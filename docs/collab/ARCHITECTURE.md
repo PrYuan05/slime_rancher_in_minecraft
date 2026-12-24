@@ -109,15 +109,22 @@
   | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
+  | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
   | 牆緣的磨損石邊 | `LabyrinthSkyEdgeBlock` | `build_sky_edge.py` |
   | 銅吊鍊、吊飾 5 種 | `LabyrinthLampChainBlock`、`LabyrinthPendantBlock` | `build_sky_pendants.py` |
+  | 大暗影門（5×6 格）：金庫門、天空區的門 | `ShadowSundialDoorBlock`（`style=vault`、`sky`） | `build_shadow_door_big.py` |
 - 共用工具：`sky_kit.py`（零件、UV、寫檔）、`leaf_kit.py`（葉片）。貼圖上每一塊外圍都有 1 px 重複自己的邊；少了它，近看會混進隔壁那塊的顏色。
 - 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
   - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
+- 大暗影門是固定的 5×6 格：
+  - 左上、右上兩格在地圖上是牆，門的零件不能伸進去。產生器會檢查。
+  - 天空區門的第 21～25 格也單獨當柵窗用（`LabyrinthBronzeGrilleBlock`），那五格的零件不能超出自己的格子。產生器會檢查。
+  - 碰撞在方塊類別裡，跟模型無關。神殿門和寶石門還是 2 px 厚的平圖（`paint_shadow_door_styles.py`）。
+  - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
@@ -183,6 +190,7 @@
   - 不穩定傳送門（`UnstablePortals`、`UnstablePortalBlock`）：擾動時出現在玩家 4～14 格內看得到的地方，用過或 60 秒後消失。
     - 樣子是一顆金色光球（`UnstablePortalRenderer`，直徑 2.3 格，永遠面向玩家），圖由 `docs/art_spec_v7/labyrinth/paint_unstable_portal.py` 產生。光加在背景上的畫法是共用的 `GlowRenderTypes.added`。
   - 大鐘（`LabyrinthBigBellBlock`＋`LabyrinthBigBellPartBlock`，3×6×3 共 54 格）和小共鳴器共用同一個進度。放的那一邊要把 `LabyrinthBigBellBlock.cells()` 逐格寫好；地圖生成不會呼叫 `onPlace`。真空槍射出的東西由 `ShotImpact` 追蹤，`LabyrinthBells` 記住已載入的鐘，附近沒有鐘就不查。外觀由 `docs/art_spec_v7/labyrinth/build_big_bell.py` 產生（零件太大，放在 `part_models/`，用 `PartModel.large` 讀），搖的算式在 `BellSwing`。敲過才會畫標誌，五個顏色各有自己的零件 `labyrinth_big_bell_sign_<顏色>`。
+    - 大鐘被敲時，`mechanic/CameraShake` 讓 32 格內的玩家畫面震動（`client/CameraShakeView` 轉鏡頭，跟著原版「受傷晃動」選項）。別的地方要震也呼叫 `CameraShake.add`。
   - 核心淨化戰是跟核心大廳的琪琪說話開始的（`GigiTalk`，用原版對話視窗，字是我們自己寫的）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；選「開始淨化戰」才開戰，伺服器收到回答時會再檢查一次；戰鬥中只顯示進度。放在別處的琪琪不能開戰。控制台（`PrismaCoreConsoleBlock`）淨化前只提示去找琪琪，淨化後管重播干擾和再次挑戰。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
   - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
   - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。

@@ -1,6 +1,8 @@
 package com.pryuan.mcslime.client.render;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.GemDoorMove;
+import com.pryuan.mcslime.block.GemDoorWall;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -10,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,8 +33,84 @@ public final class DoorRockTint {
 
     /** {r, g, b} multipliers in 0.25 .. 1 for the door's stone; white when nothing round it has a colour. */
     public static float[] of(PlortDoorBlockEntity be) {
+        return times(rock(be), DARKER, slab());
+    }
+
+    /** The mean colour of the picture of a round door's edge (docs/art_spec_v7/labyrinth/build_gem_doors.py). */
+    private static final float[] FRAME = {0.671F, 0.663F, 0.685F};
+
+    /** The mean colour of the picture of a round door's turning stone, and how bright that is drawn where nothing round it has a colour. */
+    private static final float[] STONE = {0.517F, 0.493F, 0.588F};
+    private static final float OWN = 0.92F;
+    /** How bright the rock's colour is drawn on the frame and on the turning stone (the wall next to them: 0.8). Reckoned in before the limit of 1, so that light rock keeps its hue. */
+    private static final float FRAME_AS_ROCK = 0.84F, STONE_AS_ROCK = 0.713F;
+
+    /** How many numbers {@link #round} gives. */
+    public static final int ROUND = 12;
+
+    /**
+     * For a round door that faces north or south, first its side towards +z / +x and then the other: {r, g, b} multipliers of the hole's edge, which
+     * is as light as the wall round it, then those of the turning stone. The user (2026-12-24): every door's colour follows its surroundings, so
+     * the stone is grey-violet beside grey-violet stone and dark in a dark cave.
+     */
+    public static float[] round(PlortDoorBlockEntity be) {
+        BlockState state = be.getBlockState();
+        Direction front = !state.hasProperty(PlortDoorBlock.AXIS) || state.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X ? Direction.SOUTH : Direction.EAST;
+        float[] out = new float[ROUND];
+        for (int side = 0; side < 2; side++) {
+            float[] rock = wall(be, side == 0 ? front : front.getOpposite());
+            System.arraycopy(framing(rock), 0, out, 6 * side, 3);
+            System.arraycopy(turning(rock), 0, out, 6 * side + 3, 3);
+        }
+        return out;
+    }
+
+    /** The mean colour of the wall that a round door shows on this side ({@link GemDoorWall}). */
+    private static float @Nullable [] wall(PlortDoorBlockEntity be, Direction face) {
         Level level = be.getLevel();
-        if (level == null) return new float[]{1, 1, 1};
+        if (level == null) return null;
+        int size = be.height(), half = size / 2;
+        Direction along = face.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+        float[] sum = new float[3];
+        double much = 0.0;
+        for (int j = 0; j < size; j++) for (int i = -half; i <= half; i++) {
+            double area = 0.0;
+            for (double[] b : GemDoorMove.wall(size, i, j)) area += (b[2] - b[0]) * (b[3] - b[1]);
+            if (area == 0.0) continue;
+            BlockPos cell = be.getBlockPos().relative(along, i).above(j);
+            int[] c = mean(GemDoorWall.beside(level, cell, face, size, i, j), level, cell);
+            if (c == null) continue;
+            for (int k = 0; k < 3; k++) sum[k] += (float) (area * c[k] / 255.0);
+            much += area;
+        }
+        return much == 0.0 ? null : new float[]{(float) (sum[0] / much), (float) (sum[1] / much), (float) (sum[2] / much)};
+    }
+
+    /** The frame's multipliers beside rock of this colour (0 .. 1), or beside nothing. */
+    static float[] framing(float @Nullable [] rock) {
+        return rock == null ? new float[]{FRAME_AS_ROCK, FRAME_AS_ROCK, FRAME_AS_ROCK} : times(rock, FRAME_AS_ROCK, FRAME);
+    }
+
+    /** The turning stone's multipliers beside rock of this colour (0 .. 1), or beside nothing. */
+    static float[] turning(float @Nullable [] rock) {
+        return rock == null ? new float[]{OWN, OWN, OWN} : times(rock, STONE_AS_ROCK, STONE);
+    }
+
+    private static float[] times(float[] rock, float much, float[] own) {
+        float[] out = {1, 1, 1};
+        for (int i = 0; rock != null && i < 3; i++) out[i] = Math.max(0.25F, Math.min(1.0F, rock[i] * much / own[i]));
+        return out;
+    }
+
+    /** The mean colour of the stones framing the opening; where there are none, of whatever else is there; null when nothing has a colour. */
+    private static float @Nullable [] rock(PlortDoorBlockEntity be) {
+        float[] stones = beside(be, true);
+        return stones != null ? stones : beside(be, false);
+    }
+
+    private static float @Nullable [] beside(PlortDoorBlockEntity be, boolean onlyRock) {
+        Level level = be.getLevel();
+        if (level == null) return null;
         BlockState st = be.getBlockState();
         boolean alongX = !st.hasProperty(PlortDoorBlock.AXIS) || st.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
         int half = (be.width() - 1) / 2, h = be.height();
@@ -41,7 +120,7 @@ public final class DoorRockTint {
             if (Math.abs(a) <= half && j < h) continue;   // the opening itself
             BlockPos p = alongX ? o.offset(a, j, 0) : o.offset(0, j, a);
             BlockState s = level.getBlockState(p);
-            if (s.isAir() || !s.getFluidState().isEmpty()) continue;
+            if (s.isAir() || !s.getFluidState().isEmpty() || onlyRock && !PlortDoorBlockEntity.isRock(s)) continue;
             int[] c = mean(s, level, p);
             if (c == null) continue;
             r += c[0];
@@ -49,15 +128,7 @@ public final class DoorRockTint {
             b += c[2];
             n++;
         }
-        if (n == 0) return new float[]{1, 1, 1};
-        float[] s = slab();
-        float[] out = new float[3];
-        long[] sum = {r, g, b};
-        for (int i = 0; i < 3; i++) {
-            float rock = sum[i] / (float) n / 255.0F;
-            out[i] = Math.max(0.25F, Math.min(1.0F, rock * DARKER / s[i]));
-        }
-        return out;
+        return n == 0 ? null : new float[]{r / (float) n / 255.0F, g / (float) n / 255.0F, b / (float) n / 255.0F};
     }
 
     private static int[] mean(BlockState s, Level level, BlockPos p) {
