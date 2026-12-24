@@ -1,5 +1,3 @@
 {
- "textures": {
-  "particle": "mcslime:block/labyrinth_big_bell"
- }
+ "textures": {"particle": "mcslime:block/labyrinth_big_bell"}
 }
