@@ -43,7 +43,7 @@
     - YoungCedaroak：Hub_C（−756,99,−1182）。
 
 - **Prisma Plort 的取得流程**（使用者 2026-12-23）：程式做好了，還差：
-  - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `stabilizing_gate[open=true]`，玩家能走過去；預設的 `open=false` 是寶藏室的鎖，會擋玩家。
+  - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `labyrinth_stabilizing_gate`（2026-12-24 做好的大門，玩家能走過去；放法見 [STABILIZING_GATES.md](grey_labyrinth/STABILIZING_GATES.md)）。大門還差：待機的聲音（SR2 `stabilizinggate_idle`）、在遊戲裡看過。`stabilizing_gate` 預設的 `open=false` 是寶藏室的鎖，會擋玩家。
   - 不穩定傳送門的外觀：現在借用不穩定牆的彩虹貼圖，等重畫（Gigi 說它是「小的金色能量環」）。Nullifier 現在是代用模型，新外觀另開 PR；其他 Prisma 機關的材質也要重做。
   - 不穩定的水果、蔬菜、肉、plort 和不穩定的雞：各自的外觀都畫好了（`build_unstable.py`）。
   - 自己跳出來的間隔：wiki 只說「不定時」，暫定 20～40 秒一個（`PrismaDisruptionManager.POP_MIN_TICKS`／`POP_MAX_TICKS`）。
