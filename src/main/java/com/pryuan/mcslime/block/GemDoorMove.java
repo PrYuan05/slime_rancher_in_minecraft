@@ -5,8 +5,8 @@ import java.util.List;
 
 /**
  * How SR2's round gem doors open: the gem flares, the stone turns a quarter round to the right, waits a moment and goes
- * down into the floor; the round hole stays. Nobody gets past before the stone is all down. Timed to door_plortgate_01,
- * whose parts are the turn, a lull and the grinding down.
+ * down into the floor; the round hole stays. Each row of blocks is free once the stone's top has gone below it, so nobody
+ * walks through stone. Timed to door_plortgate_01, whose parts are the turn, a lull and the grinding down.
  */
 public final class GemDoorMove {
     /** Ticks since the door began: the turn starts and ends, the way down starts and ends, the gem's light is out. */
@@ -28,6 +28,16 @@ public final class GemDoorMove {
     public static float glow(float t, float quiet) {
         if (t < TURNS) return quiet + (1.0F - quiet) * Math.max(0.0F, t / TURNS);
         return t < DOWN ? 1.0F : Math.clamp(1.0F - (t - DOWN) / (DARK - DOWN), 0.0F, 1.0F);
+    }
+
+    /** How far the stone has to go, in px: until its top is just under the floor. */
+    public static float way(int size) {
+        return middle(size) + radius(size) + 1.0F;
+    }
+
+    /** The rows of blocks from this one up are free of the stone; as many as the door has: none is. */
+    public static int freeFrom(int size, float t) {
+        return t >= DOWN ? 0 : Math.min(size, (int) Math.ceil((middle(size) + radius(size) - way(size) * down(t)) / 16.0F));
     }
 
     private static float eased(float k) {

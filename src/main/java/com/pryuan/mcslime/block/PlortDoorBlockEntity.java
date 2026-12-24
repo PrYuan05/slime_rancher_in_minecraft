@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
  * Controller of a {@link PlortDoorBlock}: tracks the {@link ProgressionSavedData} gate flag, keeps the slab's
  * {@link PlortDoorPartBlock} cells in place and in step, and (client side) runs the opening animation that
  * {@code PlortDoorRenderer} draws. A round stone door moves as {@link GemDoorMove} says; the Strand's copper gate and the
- * 1 x 1 doors of old saves go straight down over about four seconds. Dust puffs out along the foot meanwhile. The way is
- * free once the slab is all down ({@link PlortDoorBlock#MOVING}).
+ * 1 x 1 doors of old saves go straight down over about four seconds. Dust puffs out along the foot meanwhile. Row by row
+ * the way is free once the slab's top has gone below it ({@link PlortDoorBlock#MOVING}: the lowest row still waits).
  */
 public class PlortDoorBlockEntity extends BlockEntity {
     /** Ticks of a gate that goes straight down: flare and start of the sink, end of the sink, end of the settle (animation done). */
@@ -49,6 +49,8 @@ public class PlortDoorBlockEntity extends BlockEntity {
     public boolean seenFromFront = true;
     /** Server: when the slab began to move. Not saved: a world left meanwhile finds it all down. */
     private long began = -1000L;
+    /** Its round hole stays when it is open. Doors that older versions opened left a bare opening, and keep it. */
+    private boolean hole;
     /** Client: the stone's tint from the rock round the doorway (PlortDoorRenderer / DoorRockTint), worked out when loaded. */
     public float @Nullable [] rockTint;
 
@@ -71,6 +73,16 @@ public class PlortDoorBlockEntity extends BlockEntity {
 
     /** One of SR2's round stone doors, which turn before they go down and leave a round hole. */
     public boolean round() { return !bronze && GemDoorMove.round(width, height); }
+
+    /** Whether the round hole's frame stands: always while shut, and once open if it was opened with one. */
+    public boolean framed() { return round() && (hole || !getBlockState().getValue(PlortDoorBlock.OPEN)); }
+
+    /** The rows of blocks from this one up that the sinking slab has left, {@code t} ticks after it began. */
+    private int freeFrom(float t) {
+        if (round()) return GemDoorMove.freeFrom(height, t);
+        float k = Mth.clamp((t - FLARE_END) / (SINK_END - FLARE_END), 0.0F, 1.0F);
+        return t >= SINK_END ? 0 : Mth.ceil(height * (1.0F - k * k * (3.0F - 2.0F * k)));
+    }
 
     /** Ticks until the slab is all down, and until its light is out. */
     public int downAt() { return round() ? GemDoorMove.DOWN : SINK_END; }
@@ -100,13 +112,14 @@ public class PlortDoorBlockEntity extends BlockEntity {
 
     /** Puts a part in every free cell of the slab and sets them all open / shut like the controller. */
     void syncParts(ServerLevel level, BlockState state) {
-        BlockState plain = McSlimeBlocks.PLORT_DOOR_PART.get().defaultBlockState().setValue(PlortDoorPartBlock.OPEN, PlortDoorBlock.free(state))
-                .setValue(PlortDoorPartBlock.AXIS, state.getValue(PlortDoorBlock.AXIS));
+        BlockState plain = McSlimeBlocks.PLORT_DOOR_PART.get().defaultBlockState().setValue(PlortDoorPartBlock.AXIS, state.getValue(PlortDoorBlock.AXIS));
+        int free = !state.getValue(PlortDoorBlock.OPEN) ? height : PlortDoorBlock.free(state) ? 0 : freeFrom(level.getGameTime() - began);
         int n = 0;
         for (BlockPos p : cells(worldPosition, state.getValue(PlortDoorBlock.AXIS), width, height)) {
             int i = n % width - (width - 1) / 2, j = n++ / width;
             if (p.equals(worldPosition)) continue;
-            BlockState cur = level.getBlockState(p), part = round() ? plain.setValue(PlortDoorPartBlock.FRAME, PlortDoorPartBlock.frame(width, i, j)) : plain;
+            BlockState cur = level.getBlockState(p), part = plain.setValue(PlortDoorPartBlock.OPEN, j >= free)
+                    .setValue(PlortDoorPartBlock.FRAME, framed() ? PlortDoorPartBlock.frame(width, i, j) : 0);
             if (cur.getBlock() instanceof PlortDoorPartBlock) {
                 if (cur != part) level.setBlock(p, part, 3);
             } else if (cur.isAir() || cur.canBeReplaced()) {
@@ -132,9 +145,11 @@ public class PlortDoorBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, PlortDoorBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
         if (!state.hasProperty(PlortDoorBlock.OPEN)) return;
-        if (state.getValue(PlortDoorBlock.MOVING) && sl.getGameTime() - be.began >= be.downAt()) {
-            state = state.setValue(PlortDoorBlock.MOVING, false);
-            sl.setBlock(pos, state, 3);
+        if (state.getValue(PlortDoorBlock.MOVING)) {
+            if (be.freeFrom(sl.getGameTime() - be.began) == 0) {
+                state = state.setValue(PlortDoorBlock.MOVING, false);
+                sl.setBlock(pos, state, 3);
+            }
             be.syncParts(sl, state);
         }
         if ((sl.getGameTime() + pos.asLong()) % 5L != 0L) return;
@@ -143,6 +158,8 @@ public class PlortDoorBlockEntity extends BlockEntity {
         if (state.getValue(PlortDoorBlock.OPEN) != unlocked) {
             state = state.setValue(PlortDoorBlock.OPEN, unlocked).setValue(PlortDoorBlock.MOVING, unlocked);
             be.began = sl.getGameTime();
+            be.hole = unlocked && be.round();
+            be.setChanged();
             sl.setBlock(pos, state, 3);
             if (unlocked) {
                 sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.6F, 1.0F);
@@ -204,6 +221,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         out.putInt("Width", width);
         out.putInt("Height", height);
         if (bronze) out.putBoolean("Bronze", true);
+        if (hole) out.putBoolean("Hole", true);
     }
 
     @Override
@@ -213,6 +231,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         width = Mth.clamp(in.getIntOr("Width", 1), 1, 9);
         height = Mth.clamp(in.getIntOr("Height", 1), 1, 9);
         bronze = in.getBooleanOr("Bronze", false);
+        hole = in.getBooleanOr("Hole", false);
     }
 
     @Override

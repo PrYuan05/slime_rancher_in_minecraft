@@ -1163,6 +1163,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
         event.registerTest(McSlimeMod.id("waterfall_statue_gate"), new FunctionGameTestInstance(FN_WATERFALL_STATUE_GATE.key(),   // the stone takes 85 ticks
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("gem_door_rows"), new FunctionGameTestInstance(FN_GEM_DOOR_ROWS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("gem_door_left_halfway"), new FunctionGameTestInstance(FN_GEM_DOOR_LEFT_HALFWAY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "gem_door_old_save", FN_GEM_DOOR_OLD_SAVE.key());
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
         register(event, env, emptyStructure, "plort_statue_resize", FN_PLORT_STATUE_RESIZE.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
@@ -2460,7 +2465,8 @@ public final class McSlimeGameTests {
             for (BlockPos d : doors) {
                 var ds = level.getBlockState(d);
                 helper.assertTrue(ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), "the alcove's plort door should open");
-                // the middle of the round hole is walk-through once the stone is down
+                // the middle of the round hole is walk-through once the stone is down, and not before
+                if (ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.MOVING)) helper.assertFalse(level.getBlockState(d).getCollisionShape(level, d).isEmpty(), "the stone is still in the way");
                 for (BlockPos c : java.util.List.of(d, d.above()))
                     helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "the middle of the opened door should let the player through");
             }
@@ -4402,6 +4408,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
             TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_ROWS =
+            TEST_FUNCTIONS.register("gem_door_rows", () -> GemDoorGameTests::rowByRow);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_LEFT_HALFWAY =
+            TEST_FUNCTIONS.register("gem_door_left_halfway", () -> GemDoorGameTests::leftHalfway);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_OLD_SAVE =
+            TEST_FUNCTIONS.register("gem_door_old_save", () -> GemDoorGameTests::openInOldSave);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_NAMES_MISSING_BELLS =
             TEST_FUNCTIONS.register("core_console_names_missing_bells", () -> CoreConsoleGameTests::consoleNamesMissingBells);

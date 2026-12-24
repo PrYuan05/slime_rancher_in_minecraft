@@ -28,6 +28,23 @@ class GemDoorMoveTest {
         }
     }
 
+    /** The top row is free first; a row is never free while the stone's top still stands in it. */
+    @Test
+    void rowsAreFreeBehindTheStone() {
+        for (int size : new int[]{5, 3}) {
+            assertEquals(size, GemDoorMove.freeFrom(size, GemDoorMove.SINKS), "the turning stone fills its hole");
+            assertEquals(0, GemDoorMove.freeFrom(size, GemDoorMove.DOWN));
+            int was = size;
+            for (float t = 0; t <= GemDoorMove.DOWN; t += 0.25F) {
+                int now = GemDoorMove.freeFrom(size, t);
+                assertTrue(now <= was && now >= was - 1, "one row after the other");
+                float top = GemDoorMove.middle(size) + GemDoorMove.radius(size) - GemDoorMove.way(size) * GemDoorMove.down(t);
+                if (t < GemDoorMove.DOWN) assertTrue(16 * now >= top, "row " + now + " is free while the stone still stands in it");
+                was = now;
+            }
+        }
+    }
+
     @Test
     void theGemFlaresAndGoesOut() {
         assertEquals(0.3F, GemDoorMove.glow(0, 0.3F), 1e-4F);

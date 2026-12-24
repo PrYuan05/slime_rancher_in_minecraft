@@ -1,0 +1,111 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.block.GemDoorMove;
+import com.pryuan.mcslime.block.PlortDoorBlock;
+import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.progression.ProgressionSavedData;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** The round gem doors: free row by row behind the sinking stone, never stuck half open, and an old save's open doorway stays as it was (2026-12-24). */
+final class GemDoorGameTests {
+    private GemDoorGameTests() {}
+
+    private static BlockPos door(GameTestHelper helper, String gate, boolean open) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlock(at, McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.OPEN, open), 3);
+        PlortDoorBlockEntity be = (PlortDoorBlockEntity) level.getBlockEntity(at);
+        be.setGateId(gate);
+        be.setSize(5, 5);
+        return at;
+    }
+
+    private static boolean free(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+    }
+
+    /** The highest row is free first and the lowest last, each only after the stone's top has gone below it. */
+    static void rowByRow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = door(helper, "gate:gametest_gem_door_rows", false);
+        int[] began = {-1}, freed = {-1, -1, -1, -1};
+        helper.runAfterDelay(8, () -> {
+            if (free(level, at.above())) helper.fail("a shut door must not let anyone through");
+            ProgressionSavedData.get(level).unlockFlag("gate:gametest_gem_door_rows");
+        });
+        helper.onEachTick(() -> {
+            int now = (int) helper.getTick();
+            BlockState state = level.getBlockState(at);
+            if (began[0] < 0 && state.is(McSlimeBlocks.PLORT_DOOR.get()) && state.getValue(PlortDoorBlock.OPEN)) began[0] = now;
+            for (int j = 0; j < 4 && began[0] >= 0; j++) if (freed[j] < 0 && free(level, at.above(j))) freed[j] = now;
+        });
+        helper.runAfterDelay(20 + GemDoorMove.DOWN, () -> {
+            for (int j = 0; j < 4; j++) {
+                int j1 = j;
+                int due = java.util.stream.IntStream.rangeClosed(0, GemDoorMove.DOWN).filter(t -> GemDoorMove.freeFrom(5, t) <= j1).findFirst().orElseThrow();
+                int took = freed[j] - began[0];
+                if (freed[j] < 0 || Math.abs(took - due) > 2) {
+                    helper.fail("row " + j + " should be free " + due + " ticks after the start, was after " + took);
+                    return;
+                }
+            }
+            if (free(level, at.offset(2, 0, 0)) || free(level, at.offset(-2, 4, 0))) {
+                helper.fail("the round hole's frame should stay solid in the corners");
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A world left while the stone was half way down: when it is loaded again the way is free, not blocked for good. */
+    static void leftHalfway(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = door(helper, "gate:gametest_gem_door_left", false);
+        ProgressionSavedData.get(level).unlockFlag("gate:gametest_gem_door_left");
+        helper.runAfterDelay(6 + (GemDoorMove.SINKS + GemDoorMove.DOWN) / 2, () -> {
+            BlockState state = level.getBlockState(at);
+            if (!state.getValue(PlortDoorBlock.MOVING) || free(level, at)) {
+                helper.fail("the stone should be half way down now");
+                return;
+            }
+            CompoundTag saved = level.getBlockEntity(at).saveWithFullMetadata(level.registryAccess());
+            level.removeBlockEntity(at);
+            level.setBlockEntity(BlockEntity.loadStatic(at, state, saved, level.registryAccess()));
+        });
+        helper.runAfterDelay(12 + (GemDoorMove.SINKS + GemDoorMove.DOWN) / 2, () -> {
+            BlockState state = level.getBlockState(at);
+            if (state.getValue(PlortDoorBlock.MOVING) || !free(level, at) || !free(level, at.above()) || !free(level, at.above(2))) {
+                helper.fail("a door loaded half open should be open");
+                return;
+            }
+            if (free(level, at.offset(2, 0, 0))) {
+                helper.fail("its round hole's frame should have been kept");
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A door that an older version opened left its whole doorway free, corners too: nothing may close it again. */
+    static void openInOldSave(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ProgressionSavedData.get(level).unlockFlag("gate:gametest_gem_door_old");
+        BlockPos at = door(helper, "gate:gametest_gem_door_old", true);
+        helper.runAfterDelay(12, () -> {
+            for (BlockPos p : PlortDoorBlockEntity.cells(at, Direction.Axis.X, 5, 5)) {
+                if (!free(level, p)) {
+                    helper.fail("an older save's open doorway should stay bare, solid at " + p.subtract(at));
+                    return;
+                }
+            }
+            helper.succeed();
+        });
+    }
+}

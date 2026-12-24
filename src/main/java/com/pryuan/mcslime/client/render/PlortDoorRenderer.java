@@ -59,7 +59,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public final int[] light = new int[2];
         public CardinalLighting shade = CardinalLighting.DEFAULT;
         /** A round door: how far its stone has turned to the right as seen from +z / +x, the light of each row of blocks. */
-        public boolean round;
+        public boolean round, framed;
         public float turn;
         public int[] rows = {};
     }
@@ -87,6 +87,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         s.h = be.height();
         s.bronze = be.bronze();
         s.round = be.round();
+        s.framed = be.framed() || be.anim >= 0 && be.anim < be.animEnd();
         if (s.bronze && be.getLevel() != null) {
             s.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
             s.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(3));
@@ -107,7 +108,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             if (s.rows.length != s.h) s.rows = new int[s.h];
             for (int j = 0; j < s.h && be.getLevel() != null; j++) s.rows[j] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(j));
             s.turn = GemDoorMove.turn(t) * (be.seenFromFront ? 1.0F : -1.0F);
-            s.sink = (GemDoorMove.middle(s.h) + GemDoorMove.radius(s.h) + 1.0F) * GemDoorMove.down(t);
+            s.sink = GemDoorMove.way(s.h) * GemDoorMove.down(t);
             s.hidden = t >= GemDoorMove.DOWN;
             s.glow = GemDoorMove.glow(t, 0.30F + 0.10F * Mth.sin(time * 0.08F));
             boolean grinds = t > GemDoorMove.SINKS && t < GemDoorMove.DOWN || t > GemDoorMove.TURNS && t < GemDoorMove.TURNED;
@@ -175,7 +176,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         int rock = ARGB.colorFromFloat(1.0F, wall * s.tr, wall * s.tg, wall * s.tb), grey = ARGB.colorFromFloat(1.0F, face, face, face);
         int size = s.h, shine = 7 + Math.round(8.0F * s.glow);
         float turn = s.turn, down = s.sink;
-        boolean there = !s.hidden;
+        boolean there = !s.hidden, framed = s.framed;
         int[] rows = s.rows.clone();
         for (int side = 0; side < 2; side++) {
             float right = side == 0 ? turn : -turn;
@@ -183,7 +184,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             poseStack.translate(0.5, 0.0, 0.5);
             poseStack.rotateDegrees(Axis.YP, (s.alongX ? 0.0F : 90.0F) + 180.0F * side);
             poseStack.translate(-0.5F, 0.0F, -0.5F);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(picture), (pose, vc) -> GemDoorDraw.part(frame, pose, vc, size, 0.0F, 0.0F, rock, rows, 0));
+            if (framed) collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(picture), (pose, vc) -> GemDoorDraw.part(frame, pose, vc, size, 0.0F, 0.0F, rock, rows, 0));
             if (there) {
                 poseStack.translate(side == 0 ? s.shakeX : -s.shakeX, 0.0F, 0.0F);
                 float into = down - 16.0F * s.shakeY;
