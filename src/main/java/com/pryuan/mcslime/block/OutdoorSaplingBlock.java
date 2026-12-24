@@ -64,6 +64,7 @@ public class OutdoorSaplingBlock extends VegetationBlock implements Bonemealable
 
     /** 長成一棵樹；哪一種樹形都放不下就什麼都不做。 */
     public boolean grow(ServerLevel level, BlockPos foot, RandomSource random) {
+        if (!free(level, foot.above())) return false;   // 頭頂被擋住就不長；斜樹幹（盆栽樹）本來會從旁邊繞過去
         int first = random.nextInt(kind.count()), facing = kind.turns() ? random.nextInt(4) : 0;
         for (int i = 0; i < kind.count(); i++) {
             List<int[]> cells = TreeShapes.grown(kind, (first + i) % kind.count(), facing);

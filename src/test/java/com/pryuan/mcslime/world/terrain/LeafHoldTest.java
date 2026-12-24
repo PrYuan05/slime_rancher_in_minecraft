@@ -113,14 +113,14 @@ class LeafHoldTest {
     @Test
     void theTerrainsCrownsKnowTheirTrees() {
         com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.bind(777L);
-        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbow(), -304, -240);
-        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ember(), -1184, -944);
+        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbow(), -504, -280);
+        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ember(), -1224, -984);
         crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight(), 1136, 1152);
-        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.powderfall(), 0, -1456);
+        crowns(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.powderfall(), 80, -1376);
     }
 
     private static void crowns(TerrainKits.Field f, int x0, int z0) {
-        Sculpt s = f.sculpt(x0, z0, x0 + 79, z0 + 79, null);
+        Sculpt s = f.sculpt(x0 - 28, z0 - 28, x0 + 107, z0 + 107, null);
         LeafHold.WoodAt wood = (x, y, z) -> s.get(x, y, z) == Mat.TREE_WOOD ? s.tree(x, y, z) : -1;
         int marked = 0, loose = 0;
         for (int x = x0 + 20; x < x0 + 60; x++)   // far enough inside for the whole tree to be in the window
