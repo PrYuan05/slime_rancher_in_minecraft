@@ -195,7 +195,8 @@ def mount(kind):
             e = slab(-4.5, 4.5, -4.5 * T8, 4.5 * T8, 16, z - 1 - STEP * i, 'south east west', 'copper', 'ear', 45 * i - a, c)
             e.mid = c
             o.append(e)
-    return o + ball(at, z - .7)
+    back = slab(-7.6, 7.6, -7.6, 7.6, z - 2.85, z - 1.85, 'south', 'copper', 'back', at=at)       # below the knobs' fronts; dark: seen only in the notches between the ball's sides, where the wall would shine through
+    return o + [back] + ball(at, z - .7)
 
 
 # ------------------------------------------------------------------------------------------------ paint
@@ -317,6 +318,7 @@ class Piece(Thing):
         far = np.hypot(P[..., 0] - get(lambda e: getattr(e, 'mid', (0, 0))[0], 0.0), P[..., 1] - get(lambda e: getattr(e, 'mid', (0, 0))[1], 0.0))
         brass(w & front, 3.1 + 0.4 * soft((3, 2), 0.18) + np.select([far > 3.6, far < 1.6], [1.2, 0.9], -0.3))
         brass(w & ~front, 2.1 + 1.2 * ny + np.where(deep < 1, 1.3, 0))
+        put(BRASS, is_('back'), 0.7)
         # the balls
         w = is_('ball')
         if w.any():
