@@ -608,9 +608,9 @@ VINES = [(15, 122, 178, 4, 2), (16, 114, 180, 4, 2), (20, 128, 185, 3, 2), (21, 
          (10, 126, 163, 5, 2), (9, 130, 168, 6, 2), (24, 121, 141, 6, 2), (27, 118, 140, 5, 1)]
 
 
-def vines():
+def vines(kind='ivy', on=(SMOOTH, STEEL, MOSS, PAVING, COPPER)):
     free = lambda q: q not in G and q not in BESIDE
-    hold = lambda q: G.get(q) in (SMOOTH, STEEL, MOSS, PAVING, COPPER)
+    hold = lambda q: G.get(q) in on
     for x, y, z, long, wide in VINES:
         spots = sorted((a * a + b * b + h * h, x + a, y + h, z + b, d) for a in range(-3, 4) for b in range(-3, 4) for h in (-1, 0, 1) for d in FLAT
                        if free((x + a, y + h, z + b)) and hold((x + a + d[0], y + h, z + b + d[1])) and inside(x + a, z + b))
@@ -627,8 +627,8 @@ def vines():
                     break
                 run.append((i, h, k))
             for p in run:
-                G[p] = f'{L}ivy[' + ','.join(f'{s}={str(s == side).lower()}' for s in ('east', 'north', 'south', 'up', 'west')) + f',tip={str(p == run[-1]).lower()}]'
-        log['ivy'] += 1
+                G[p] = f'{L}{kind}[' + ','.join(f'{s}={str(s == side).lower()}' for s in ('east', 'north', 'south', 'up', 'west')) + f',tip={str(p == run[-1]).lower()}]'
+        log[kind] += 1
 
 
 POTS = [('round', 34, 178, 132), ('round', 37, 181, 132), ('round', 37, 183, 111), ('round', 37, 175, 132), ('round', 38, 172, 119), ('round', 42, 144, 108), ('round', 42, 180, 113), ('round', 42, 168, 119),

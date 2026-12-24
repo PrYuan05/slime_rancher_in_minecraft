@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The labyrinth's round parts built by scripts/sr2 (pillars, geyser, bridge arches). */
 class LabyrinthRoundPartsTest {
-    private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining");
+    private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_pillar_tapered_small", "labyrinth_pillar_ringed_small",
+            "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining");
 
     private static Path assets() {
         for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
