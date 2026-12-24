@@ -20,7 +20,17 @@ public final class LeafFall {
     public static final int FRUIT_REACH = 6;
     private static final int SOONEST = 20, SPREAD = 600;
 
+    /** 星光巨樹和正午樹有上萬片葉子：自己掉的時候十片只有一片照平常的機率給樹苗（5% 變 0.5%）。使用者 2026-12-24。 */
+    private static final int BIG_TREE_SHARE = 10;
+    /** 等著掉的葉子裡，哪些是那兩種大樹的。只放在記憶體：重開遊戲頂多讓最後半分鐘的葉子照平常給。 */
+    private static final java.util.Map<ServerLevel, java.util.Set<BlockPos>> FROM_BIG = new java.util.WeakHashMap<>();
+
     private LeafFall() {}
+
+    /** 這片等著掉的葉子是大樹的，給的樹苗比較少。 */
+    public static boolean fewSaplings(ServerLevel level, BlockPos pos) {
+        return FROM_BIG.getOrDefault(level, java.util.Set.of()).contains(pos);
+    }
 
     private static LeafHold.WoodAt wood(BlockGetter level) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -32,7 +42,15 @@ public final class LeafFall {
 
     /** 野外樹的一格木頭不見了。 */
     static void woodGone(ServerLevel level, BlockPos pos, int code) {
-        for (int[] c : LeafHold.loosened(code, pos.getX(), pos.getY(), pos.getZ(), wood(level))) loosen(level, new BlockPos(c[0], c[1], c[2]));
+        var kind = com.pryuan.mcslime.world.terrain.TreeShapes.kind(code);
+        boolean big = kind == com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_GREAT || kind == com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_MIDDAY;
+        java.util.Set<BlockPos> few = FROM_BIG.computeIfAbsent(level, l -> new java.util.HashSet<>());
+        for (int[] c : LeafHold.loosened(code, pos.getX(), pos.getY(), pos.getZ(), wood(level))) {
+            BlockPos p = new BlockPos(c[0], c[1], c[2]);
+            if (!loosen(level, p)) continue;
+            if (big) few.add(p);
+            else few.remove(p);
+        }
     }
 
     /** 果樹的一格原木不見了。 */
@@ -42,10 +60,12 @@ public final class LeafFall {
         }
     }
 
-    private static void loosen(ServerLevel level, BlockPos p) {
-        if (!level.isLoaded(p)) return;
+    private static boolean loosen(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) return false;
         BlockState st = level.getBlockState(p);
-        if (st.getValueOrElse(FALLS, false)) level.scheduleTick(p, st.getBlock(), SOONEST + level.getRandom().nextInt(SPREAD));
+        if (!st.getValueOrElse(FALLS, false)) return false;
+        level.scheduleTick(p, st.getBlock(), SOONEST + level.getRandom().nextInt(SPREAD));
+        return true;
     }
 
     /** 排到的時間到了：還有木頭撐著就留著，沒有就掉。 */
@@ -53,8 +73,10 @@ public final class LeafFall {
         if (!state.getValueOrElse(FALLS, false)) return;
         boolean held = state.getBlock() instanceof FruitingLeavesBlock leaves ? fruitHeld(level, pos, logOf(leaves))
                 : LeafHold.held(pos.getX(), pos.getY(), pos.getZ(), wood(level));
+        boolean few = fewSaplings(level, pos);
+        if (few) FROM_BIG.get(level).remove(pos);
         if (held) return;
-        Block.dropResources(state, level, pos);
+        if (!few || level.getRandom().nextInt(BIG_TREE_SHARE) == 0) Block.dropResources(state, level, pos);
         level.removeBlock(pos, false);
     }
 

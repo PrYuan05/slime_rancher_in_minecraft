@@ -138,6 +138,27 @@ final class OutdoorTreeGameTests {
         helper.succeed();
     }
 
+    /** The great tree and the Midday tree shed thousands of leaves: those give a tenth of the saplings; the other trees with the same leaves do not. */
+    static void bigTreesGiveFewSaplings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos wood = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockState leaf = McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LeafFall.FALLS, true);
+        for (TreeShapes.Kind kind : List.of(TreeShapes.Kind.SS_GREAT, TreeShapes.Kind.SS_UMBRELLA, TreeShapes.Kind.SS_MIDDAY, TreeShapes.Kind.SS_MANGROVE)) {
+            int code = kind.ordinal() << 16;
+            BlockPos at = com.pryuan.mcslime.world.terrain.LeafHold.loosened(code, wood.getX(), wood.getY(), wood.getZ(), (x, y, z) -> -1).stream()
+                    .map(c -> new BlockPos(c[0], c[1], c[2])).filter(p -> !p.equals(wood)).min(java.util.Comparator.comparingDouble(p -> p.distSqr(wood))).orElseThrow();
+            level.setBlock(wood, McSlimeBlocks.outdoorTree(code), 3);
+            level.setBlock(at, leaf, 3);
+            level.destroyBlock(wood, false);
+            boolean big = kind == TreeShapes.Kind.SS_GREAT || kind == TreeShapes.Kind.SS_MIDDAY;
+            helper.assertTrue(level.getBlockTicks().hasScheduledTick(at, leaf.getBlock()), kind + ": the leaf was not told");
+            helper.assertTrue(com.pryuan.mcslime.block.LeafFall.fewSaplings(level, at) == big, kind + ": wrong share of saplings");
+            level.getBlockState(at).tick(level, at, level.getRandom());
+            helper.assertTrue(level.getBlockState(at).isAir() && !com.pryuan.mcslime.block.LeafFall.fewSaplings(level, at), kind + ": the leaf stayed, or is still remembered");
+        }
+        helper.succeed();
+    }
+
     /** Every wild tree's sapling: grows into its own tree, on soil only, and never through a roof. */
     static void saplingsGrow(GameTestHelper helper) {
         var level = helper.getLevel();
