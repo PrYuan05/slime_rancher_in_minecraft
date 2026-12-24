@@ -41,7 +41,9 @@ BLUE = ramp('#17407a', '#23599a', '#2d73c6', '#3890f8', '#50a8ff', '#a4e4ff')
 ROSE = ramp('#7a2a58', '#97406e', '#c3538e', '#f468b2', '#ff80ca', '#ffd2f2')
 PURPLE = ramp('#301d53', '#3e266b', '#4d2f86', '#7242a7', '#a366cc', '#e49aff')
 PALE = ramp('#8878aa', '#a290c2', '#b9a6d6', '#d8cbe8', '#efe6f6')
-SHELF = ramp('#292442', '#3b3257', '#5d3e8c', '#7d55ab', '#a573c7', '#d19de0')
+SHELF = ramp('#3a2360', '#4a2d78', '#5d3e8c', '#6f4a9e', '#8257ae', '#9668bd', '#ab7ccb', '#c497db', '#dcb8ea')
+GILL = ramp('#4b3f68', '#625483', '#7c6c9b', '#9787b3', '#b3a4ca')
+DROP = ramp('#53c0db', '#86e2f2')
 
 
 def ring(sp, key, end, yaw, lean, n, tilt, r=0.0, first=0.0):
@@ -295,28 +297,51 @@ def spiral():
 
 
 def shelf():
-    """層孔菌：三片半圓的平頂傘從牆裡長出來，上面有原本的藍綠色亮點。面朝北，牆在 z = 16。"""
-    sp, els = {}, []
-    for k, (d, x, y, z, lean, yaw) in enumerate(((10, 7, 8.6, 13.0, 7, 0), (7, 11.6, 4.4, 13.8, 10, -14), (6, 3.6, 4.0, 14.2, 9, 12))):
-        name, t = f's{k}', disc(d, [3, 4, 3, 4, 5] if d > 6 else [3, 4, 5])
-        gill = disc(d, [1, 2, 1, 2])
-        m, c = rot(y=yaw) @ rot(x=lean), np.array([x, y, z])
-        deep = min(d, int(np.ceil(d / 2 + (15.9 - z))))            # rows of the round that stand out of the wall
-        lid = Sprite(d, deep).put(t[d - deep:], SHELF)
-        for j, i in ((1, 2), (2, d - 3), (3, 1)) if d > 6 else ((1, 2), (2, 4)):
-            if lid.on[min(j, deep - 1), i]:
-                lid.rgb[min(j, deep - 1), i] = (0x53, 0xc0, 0xdb)
-        sp[name], sp[name + 'g'] = lid, Sprite(d, deep).put(gill[d - deep:], SHELF)
-        w = int(np.ceil(.83 * d / 2 + .2))
-        one(sp, name + 'r', table('4' * w, '2' * w), SHELF)
-        mid = -(d - deep) / 2                                       # the middle of what is left, from the middle of the round
-        for s, key, h in (('north', name, .9), ('south', name + 'g', -.9)):
-            els.append(Leaf(key, sp[key], c + m @ np.array([0, h, mid]), m @ rot(x=90), s))
-        for i in range(8):
-            q = m @ rot(y=180 + 45 * i)
-            p = c + q @ np.array([0, 0, d / 2 * .924 + .1])
-            if p[2] < 15.4:
-                els.append(Leaf(name + 'r', sp[name + 'r'], p, q, 'south'))
+    """層孔菌：三片鼓起來的半圓傘從牆裡長出來，每片是兩層圓盤，側面完整包住。傘面有一圈圈的生長紋和放射狀的短紋，根部深、邊緣淺；
+    下面是淺色菌褶，邊緣掛著原本的藍綠色小光珠。面朝北，牆在 z = 16。每一點的顏色照它離根部多遠、在哪個方向算，所以兩層的紋路接得上。"""
+    sp, els, rng = {}, [], np.random.default_rng(5)
+    sp['bead'] = Sprite(1, 1).put(table('1'), DROP)
+    bands = (2, 3, 2, 4, 3, 5, 4, 6, 5, 7)
+    for k, (d, x, y, z, yaw) in enumerate(((10, 7.0, 7.6, 14.0, 3), (8, 11.4, 3.4, 14.6, -8), (6, 3.4, 2.6, 14.9, 8))):
+        m, c = rot(y=yaw) @ rot(x=-4), np.array([x, y, z])
+        streak = rng.choice([-1, 0, 0, 1], (24, 5))                  # a tone up or down for a stretch of a fibre
+
+        def tone(u, v):                                               # from the root on the wall, x and outwards
+            r = np.hypot(u, v)
+            way = int((np.degrees(np.arctan2(u, v)) + 180) / 15) % 24
+            return int(np.clip(bands[min(9, int(r / (d / 2 + 16 - z) * 10))] + streak[way, min(4, int(r / 2))], 0, 8))
+
+        def lid(size, name, h):
+            """A round cap's upper side, without the rows inside the wall, and its rim."""
+            deep = min(size, int(np.ceil(size / 2 + 15.95 - z)))
+            t = np.full((deep, size), NONE)
+            for q in range(deep):                                     # rows from the front to the wall
+                for p in range(size):
+                    u, v = p + .5 - size / 2, size / 2 - q - .5
+                    if np.hypot(u, v) / (size / 2) <= 1.08:
+                        t[q, p] = tone(u, v + 16 - z)
+            one(sp, name, t, SHELF)
+            return Leaf(name, sp[name], c + m @ np.array([0, h, -(size - deep) / 2]), m @ rot(x=-90), 'south'), deep
+
+        top, _ = lid(d - (4 if d > 6 else 2), f'top{k}', 3.0)
+        low, deep = lid(d, f'low{k}', 2.0)
+        gill = np.full((deep, d), NONE)
+        for q in range(deep):
+            for p in range(d):
+                u, v = p + .5 - d / 2, d / 2 - q - .5
+                if np.hypot(u, v) / (d / 2) <= 1.08:
+                    gill[q, p] = 4 if np.hypot(u, v) > d / 2 - 1.3 else 1 + int((np.degrees(np.arctan2(u, v + 16 - z)) + 180) / 18) % 2 * 2
+        one(sp, f'gill{k}', gill, GILL)
+        els += [top, low, Leaf(f'gill{k}', sp[f'gill{k}'], c + m @ np.array([0, .05, -(d - deep) / 2]), m @ rot(x=-90), 'north')]
+        for i, way in enumerate((-90, -45, 0, 45, 90)):
+            q = m @ rot(y=180 + way)
+            for size, name, h, rows in ((d - (4 if d > 6 else 2), f'n{k}{i}', 2.52, (5,)), (d, f'r{k}{i}', 1.0, (7, 4))):
+                r, w = size / 2 * .924 + .08, int(np.ceil(.83 * size / 2 + .1))
+                at0 = rng.integers(0, 4)
+                one(sp, name, np.array([[t + ((v + at0) // 2 % 2 if a == 0 else -((v + at0 + 1) // 2 % 2)) for v in range(w)] for a, t in enumerate(rows)]), SHELF)
+                els.append(Leaf(name, sp[name], c + q @ np.array([0, h, r]), q, 'south'))
+        for way in {10: (-52, -14, 33), 8: (-30, 24), 6: (12,)}[d]:
+            els += [Leaf.hung('bead', sp['bead'], c + m @ rot(y=180 + way) @ np.array([0, .15, d / 2 * .924 - .7]), rot(y=way + t)) for t in (20, 110)]
     return sp, els
 
 
