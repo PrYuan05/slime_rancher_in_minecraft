@@ -207,7 +207,7 @@ def emitter():
         turn = rot(y=yaw)
         m, at = turn @ rot(x=-TILT), np.array([8, EYE, 8]) + turn @ np.array([0, 0, FACE])
         out.put(turned(bars(6.9, -7.6, 18, 3, 3, 0.0), m, at), 'stone', 'rim')
-        plate = El((0, 2, -2.6), (16, 14, 1), None, 'metal', 'south', trim=(2.8, 15.2))
+        plate = El((0, 3, -2.6), (16, 16, 1), None, 'metal', 'south', trim=(1.03, 15.2))            # up into the cap: any shorter and the sky shows under it
         out.put(turned([plate], m, at), 'stone', 'plate' if k else 'back')
         if k:                                                   # the two sides: a triangle that shines, in a frame of its own
             out.put(turned(bars(4.45, -6.3, 16, 2, 1.6, -0.9), m, at), 'stone', 'lip')
@@ -221,7 +221,7 @@ def emitter():
         # the foot's sides
         out.put(turned([box(-4.5, 4.5, 9.8, 16.8, 3.485, 5.485, faces='south')], rot(y=yaw), (8, 0, 8)), 'stone', 'panel')
         out.put(turned([box(-2.5, 2.5, 9.8, 16.8, 4.639, 6.639, faces='south')], rot(y=yaw + 180), (8, 0, 8)), 'stone', 'panel')
-    els, end = exact(crystal(32.0, (3.4, 2.7), (2,), n=6))
+    els, end = exact(crystal(33.873 - 2.81, (3.75, 2.7), (3,), n=6))          # its foot lies inside the edges, which leave gaps from below
     out.put(els, 'stone', 'cap')
     for k in range(3):                                          # a hexagon is three strips across each other
         out.put(El((8, end - 0.5 + STEP * k, 8), (2 * 2.7 / math.sqrt(3), 1, 5.4), rot(y=60 * k) @ rot(x=180), 'metal', 'down north south' + ' east west' * (k > 0)), 'stone', 'cap')
