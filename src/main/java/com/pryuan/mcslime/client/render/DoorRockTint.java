@@ -1,6 +1,8 @@
 package com.pryuan.mcslime.client.render;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.GemDoorMove;
+import com.pryuan.mcslime.block.GemDoorWall;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -34,8 +36,8 @@ public final class DoorRockTint {
         return times(rock(be), DARKER, slab());
     }
 
-    /** The mean colour of the picture of a round door's frame (docs/art_spec_v7/labyrinth/build_gem_doors.py). */
-    private static final float[] FRAME = {0.650F, 0.647F, 0.668F};
+    /** The mean colour of the picture of a round door's edge (docs/art_spec_v7/labyrinth/build_gem_doors.py). */
+    private static final float[] FRAME = {0.671F, 0.663F, 0.685F};
 
     /** The mean colour of the picture of a round door's turning stone, and how bright that is drawn where nothing round it has a colour. */
     private static final float[] STONE = {0.517F, 0.493F, 0.588F};
@@ -43,14 +45,45 @@ public final class DoorRockTint {
     /** How bright the rock's colour is drawn on the frame and on the turning stone (the wall next to them: 0.8). Reckoned in before the limit of 1, so that light rock keeps its hue. */
     private static final float FRAME_AS_ROCK = 0.84F, STONE_AS_ROCK = 0.713F;
 
+    /** How many numbers {@link #round} gives. */
+    public static final int ROUND = 12;
+
     /**
-     * For a round door that faces north or south: {r, g, b} multipliers of its frame, which is as light as the rock round it, then those of its turning stone.
-     * The user (2026-12-24): every door's colour follows its surroundings, so the stone is grey-violet beside grey-violet stone and dark in a
-     * dark cave.
+     * For a round door that faces north or south, first its side towards +z / +x and then the other: {r, g, b} multipliers of the hole's edge, which
+     * is as light as the wall round it, then those of the turning stone. The user (2026-12-24): every door's colour follows its surroundings, so
+     * the stone is grey-violet beside grey-violet stone and dark in a dark cave.
      */
     public static float[] round(PlortDoorBlockEntity be) {
-        float[] rock = rock(be), frame = framing(rock), stone = turning(rock);
-        return new float[]{frame[0], frame[1], frame[2], stone[0], stone[1], stone[2]};
+        BlockState state = be.getBlockState();
+        Direction front = !state.hasProperty(PlortDoorBlock.AXIS) || state.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X ? Direction.SOUTH : Direction.EAST;
+        float[] out = new float[ROUND];
+        for (int side = 0; side < 2; side++) {
+            float[] rock = wall(be, side == 0 ? front : front.getOpposite());
+            System.arraycopy(framing(rock), 0, out, 6 * side, 3);
+            System.arraycopy(turning(rock), 0, out, 6 * side + 3, 3);
+        }
+        return out;
+    }
+
+    /** The mean colour of the wall that a round door shows on this side ({@link GemDoorWall}). */
+    private static float @Nullable [] wall(PlortDoorBlockEntity be, Direction face) {
+        Level level = be.getLevel();
+        if (level == null) return null;
+        int size = be.height(), half = size / 2;
+        Direction along = face.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+        float[] sum = new float[3];
+        double much = 0.0;
+        for (int j = 0; j < size; j++) for (int i = -half; i <= half; i++) {
+            double area = 0.0;
+            for (double[] b : GemDoorMove.wall(size, i, j)) area += (b[2] - b[0]) * (b[3] - b[1]);
+            if (area == 0.0) continue;
+            BlockPos cell = be.getBlockPos().relative(along, i).above(j);
+            int[] c = mean(GemDoorWall.beside(level, cell, face, size, i, j), level, cell);
+            if (c == null) continue;
+            for (int k = 0; k < 3; k++) sum[k] += (float) (area * c[k] / 255.0);
+            much += area;
+        }
+        return much == 0.0 ? null : new float[]{(float) (sum[0] / much), (float) (sum[1] / much), (float) (sum[2] / much)};
     }
 
     /** The frame's multipliers beside rock of this colour (0 .. 1), or beside nothing. */

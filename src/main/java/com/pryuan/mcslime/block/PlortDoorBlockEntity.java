@@ -131,7 +131,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
             int i = n % width - (width - 1) / 2, j = n++ / width;
             if (p.equals(worldPosition)) continue;
             BlockState cur = level.getBlockState(p), part = plain.setValue(PlortDoorPartBlock.OPEN, j >= free)
-                    .setValue(PlortDoorPartBlock.FRAME, framed() ? PlortDoorPartBlock.frame(width, i, j) : 0);
+                    .setValue(PlortDoorPartBlock.FRAME, framed() ? GemDoorMove.number(width, i, j) : 0);
             if (cur.getBlock() instanceof PlortDoorPartBlock) {
                 if (cur != part) level.setBlock(p, part, 3);
             } else if (cur.isAir() || cur.canBeReplaced()) {

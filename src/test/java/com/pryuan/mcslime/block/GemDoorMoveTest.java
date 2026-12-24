@@ -74,6 +74,39 @@ class GemDoorMoveTest {
         for (int i = -1; i <= 1; i++) assertTrue(GemDoorMove.frame(5, i, 0).isEmpty(), "three blocks wide at the floor");
     }
 
+    /** The wall goes on up to the hole's edge without a gap, never into the hole, and its steps are hidden behind the edge's sixteen bars. */
+    @Test
+    void theWallEndsBehindTheEdge() {
+        for (int size : new int[]{5, 3}) {
+            int half = size / 2, boxes = 0;
+            for (int j = 0; j < size; j++) for (int i = -half; i <= half; i++) {
+                List<double[]> wall = GemDoorMove.wall(size, i, j);
+                assertEquals(area(wall), area(GemDoorMove.wall(size, -i, j)), 1e-6, "left and right alike");
+                boxes += wall.size();
+                for (double[] b : wall) assertTrue(b[0] >= 0 && b[2] <= 16 && b[0] < b[2] && b[1] >= 0 && b[3] <= 16 && b[1] < b[3]);
+                for (double y = 0.125; y < 16; y += 0.25) for (double x = 0.125; x < 16; x += 0.25) {
+                    double px = 16 * i - 8 + x, py = 16 * j + y - GemDoorMove.middle(size), reach = 0;
+                    for (int bar = 0; bar < 16; bar++) reach = Math.max(reach, px * Math.sin(bar * Math.PI / 8) + py * Math.cos(bar * Math.PI / 8));
+                    int in = 0;
+                    for (double[] b : wall) if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) in++;
+                    String at = size + ": " + px + " " + py;
+                    if (reach > GemDoorMove.edge(size)) assertTrue(in >= 1, "a gap beside the edge at " + at);
+                    if (reach < GemDoorMove.radius(size) + 0.05) assertEquals(0, in, "wall in the hole at " + at);
+                    assertTrue(in <= 1, "two boxes over one another at " + at);
+                }
+            }
+            assertTrue(boxes < 60, "few faces: " + boxes);
+        }
+    }
+
+    @Test
+    void framesNameTheirCells() {
+        assertEquals(null, GemDoorMove.cell(0));
+        for (int size : new int[]{5, 3}) for (int j = 0; j < size; j++) for (int i = -(size / 2); i <= size / 2; i++) {
+            org.junit.jupiter.api.Assertions.assertArrayEquals(new int[]{size, i, j}, GemDoorMove.cell(GemDoorMove.number(size, i, j)));
+        }
+    }
+
     private static double area(List<double[]> boxes) {
         double a = 0;
         for (double[] b : boxes) a += (b[2] - b[0]) * (b[3] - b[1]);

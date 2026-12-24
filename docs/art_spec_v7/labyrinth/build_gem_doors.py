@@ -35,10 +35,11 @@ from sky_kit import STEP, T16, T8, El, Thing, fine, flicker, hexes, num, rot, sa
 DOOR, GEMS, PLORT = 'labyrinth_tower_gem_door', 'labyrinth_tower_gem', 'plort_door'
 # YC: the stone's middle over the floor; R: its edge; FRONT, BACK: its two faces; EDGE, SLOT: how far out the hole's edge goes, and its groove;
 # HALF, WIDE, SUNK: half the gem's side, its mount's width, how deep it lies; WALLS: half the opening; WHOLE: both sides, else the front half, which
-# PlortDoorRenderer draws twice
-TOWER = dict(YC=32, R=37.5, FRONT=13, BACK=3, EDGE=42, SLOT=39.6, HALF=9, WIDE=4, SUNK=3, WALLS=40, K=1.0, WHOLE=True)
-BIG = TOWER | dict(BACK=8, WHOLE=False)
-SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False)
+# PlortDoorRenderer draws twice; PLATE: with the wall round the hole. The big plort door needs none, the small one only in the hand: in the world the
+# wall beside them goes on there (GemDoorWallModel)
+TOWER = dict(YC=32, R=37.5, FRONT=13, BACK=3, EDGE=42, SLOT=39.6, HALF=9, WIDE=4, SUNK=3, WALLS=40, K=1.0, WHOLE=True, PLATE=True)
+BIG = TOWER | dict(BACK=8, WHOLE=False, PLATE=False)
+SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False, PLATE=True)
 
 
 def use(door):
@@ -90,7 +91,7 @@ def hole():
     if WHOLE:
         o += ring(R, EDGE, -16, BACK - .3, 'bore', 'down south north', 'stone', low, back=True)
     w = WALLS
-    for s in (-1, 1):
+    for s in (-1, 1) if PLATE else ():
         for y0, y1 in ((-YC, 0), (0, 16), (16, 2 * w - YC)):       # none higher than 32 px: sky_kit would cut it and forget the hole
             for z0, z1, f in ((15, 16, 'south'), (-15.6, -14.6, 'north'))[:1 + WHOLE]:
                 e = slab(*sorted((0, w * s)), y0, y1, z0, z1, f, 'wall' if WHOLE else 'stone', 'plate' + ('_b' if f == 'north' else ''))
@@ -371,7 +372,8 @@ def model(t, tex, cells, light=8, tags=None):
 
 
 CELLS = [(x, y, z) for z in (0, -1) for y in range(4, -1, -1) for x in range(-2, 3)]             # as LabyrinthRoundDoorBlock.PART counts them
-FRAME, GEM = ('plate', 'plate_b', 'lip', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')
+RIM, GEM = ('lip', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')
+FRAME = ('plate', 'plate_b') + RIM
 
 
 def parts(t, prefix, **which):
@@ -446,10 +448,10 @@ def build():
         use(door)
         t = checked(Piece(f'{PLORT}_{size}', hole() + stone(), seed=5 + size).bake(), counts, lambda els: els + behind(els))
         files[f'textures/block/{t.name}.png'] = t.rgba
-        files |= parts(t, t.name, frame=FRAME, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM)
+        files |= parts(t, t.name, frame=RIM, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM)
         if size == 3:
             files |= in_hand(t, PLORT)
-        f = [t.rgba[int(v0):int(v1), int(u0):int(u1)] for u0, v0, u1, v1 in ([q * s / 16 for q, s in zip(t.uv[(n, 'south')], (t.tw, t.th) * 2)] for n, e in enumerate(t.els) if e.tag in FRAME and 'south' in e.faces) if u1 > u0 and v1 > v0]
+        f = [t.rgba[int(v0):int(v1), int(u0):int(u1)] for u0, v0, u1, v1 in ([q * s / 16 for q, s in zip(t.uv[(n, 'south')], (t.tw, t.th) * 2)] for n, e in enumerate(t.els) if e.tag in RIM and 'south' in e.faces) if u1 > u0 and v1 > v0]
         f = np.concatenate([q[q[..., 3] > 25][:, :3] for q in f]) / 255.0
         print(t.name, 'frame mean (DoorRockTint.FRAME)', np.round(f.mean(0), 3))
     use(TOWER)

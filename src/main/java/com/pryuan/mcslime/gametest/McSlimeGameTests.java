@@ -1174,6 +1174,7 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
 
         register(event, env, emptyStructure, "gem_door_colour", FN_GEM_DOOR_COLOUR.key());
+        register(event, env, emptyStructure, "gem_door_wall", FN_GEM_DOOR_WALL.key());
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
         register(event, env, emptyStructure, "plort_statue_resize", FN_PLORT_STATUE_RESIZE.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
@@ -4427,6 +4428,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_COLOUR =
             TEST_FUNCTIONS.register("gem_door_colour", () -> GemDoorGameTests::colourOfTheStones);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_WALL =
+            TEST_FUNCTIONS.register("gem_door_wall", () -> GemDoorGameTests::wallLikeItsNeighbour);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_NAMES_MISSING_BELLS =
             TEST_FUNCTIONS.register("core_console_names_missing_bells", () -> CoreConsoleGameTests::consoleNamesMissingBells);
