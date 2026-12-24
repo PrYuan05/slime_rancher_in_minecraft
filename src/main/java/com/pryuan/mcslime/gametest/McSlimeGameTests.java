@@ -1394,6 +1394,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
         register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+        register(event, env, emptyStructure, "bronze_door", FN_BRONZE_DOOR.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -4418,6 +4419,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
             TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BRONZE_DOOR =
+            TEST_FUNCTIONS.register("bronze_door", () -> RoundDoorGameTests::bronze);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_ROWS =
             TEST_FUNCTIONS.register("gem_door_rows", () -> GemDoorGameTests::rowByRow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_LEFT_HALFWAY =
