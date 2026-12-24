@@ -42,6 +42,7 @@ STEP = 0.05                                  # the same for the bars of a round 
 TEX = 'mcslime:block/labyrinth_pipe_kit_'
 STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}   # the edge texture: height of a narrow face -> first row
 CUT_ROW = 42                                 # and the pipe wall cut across
+JOINT_ROW = 52                               # the same where two stretches of a bend meet: a hair of it shows, so it keeps to the skin's darker tones
 HALF = 8 * math.sqrt(2)                       # half a period of the slanted pipe
 START = np.array([8.0, 0.0, 8.0])             # the middle of the opening a piece starts at
 
@@ -61,10 +62,11 @@ def euler(m):
 class Bar:
     """A box: middle c, half sizes h along the columns of m (across, outward, along the pipe)."""
 
-    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None, at=(0, 0.0)):
+    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None, at=(0, 0.0), joined=()):
         self.c, self.h, self.m, self.mat, self.seed, self.skip = c, h, m, mat, seed, tuple(skip)
         self.flat, self.within = flat or {}, within          # face -> tone of its broad brass texture; keep to cells -n..n across
         self.at = at                                         # which bar round the pipe, how far along it the bar begins
+        self.joined = joined                                 # its ends that meet the next stretch of a bend
 
     def cell(self):
         c = [int(math.floor(v / 16 + 1e-6)) for v in self.c]
@@ -84,7 +86,7 @@ class Bar:
             x = k * 9 % 48
             y = (s if f == 'up' else -s - h) % 32
             return 'pipe', x, y, x + w, y + h, 64
-        row = CUT_ROW if self.mat == 'body' else STRIPS[min(STRIPS, key=lambda v: abs(v - h))]
+        row = JOINT_ROW if f in self.joined else CUT_ROW if self.mat == 'body' else STRIPS[min(STRIPS, key=lambda v: abs(v - h))]
         x = self.seed * 11 % max(1, int(65 - w))
         return 'edge', x, row, x + w, row + h, 64
 
@@ -122,9 +124,10 @@ def shell(a, b, deg, turn0, turn1, seed, r_in=R_IN, r_out=R_OUT, wide=9.0, mat='
         cuts = [lo + (hi - lo) * i / parts for i in range(parts + 1)]
         for i, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
             skip = ['east', 'west'] * (mat == 'body') + [f for f, keep in (('north', i == 0 and turn0 != 0), ('south', i == parts - 1 and turn1 != 0)) if not keep]
+            joined = [f for f, turn in (('north', i == 0 and turn0), ('south', i == parts - 1 and turn1)) if turn]
             r = (r_in + r_out) / 2 - shrink
             out.append(Bar(a + d * (s0 + s1) / 2 + n * r, np.array([wide / 2, (r_out - r_in) / 2, (s1 - s0) / 2]),
-                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip, at=(k, along + s0)))
+                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip, at=(k, along + s0), joined=joined))
     return out
 
 
