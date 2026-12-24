@@ -1381,5 +1381,10 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's bronze trims of the Terrarium (labyTrim_*) and its askew windows' glass, one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperTrimBlock> LABYRINTH_COPPER_TRIM = BLOCKS.registerBlock("labyrinth_copper_trim",
+            p -> new com.pryuan.mcslime.block.LabyrinthCopperTrimBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion().noLootTable()));
+
     private McSlimeBlocks() {}
 }
