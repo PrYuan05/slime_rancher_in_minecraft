@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * {@code LabyrinthGeyserRenderer} 畫。只管看得到的水柱；踩上格柵一定會被噴起來，那時人就在旁邊，水柱也一定開著。
  *
  * <p>也記著這一座把人推多高（{@code Lift}，從格柵頂面算的格數）。沒有寫就是 0，和 {@link GordoGeyserBlock} 一樣約 22 格；
- * 只有寫了的那一座不同（塔 D 的陽台高 28 格）。
+ * 只有寫了的那一座不同（塔 D 的陽台高 28 格）。寫了的那一座在很深的井底，所以從井口跳下來的人也由它的水氣接住，落地不扣血
+ * （{@link #catches}）；照一般高度的噴泉沒有這一項。
  */
 public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSounds.Source {
     /** 沒有人的時候，每隔多久噴一次、一次噴多久（刻）。 */
@@ -32,6 +34,8 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     private static final float RISE = 1 / 6.0F, SINK = 1 / 14.0F;
     /** 最高可以推幾格。 */
     public static final int MAX_LIFT = 64;
+    /** 有寫 {@code Lift} 的噴泉接得住離中心多近的人（格）：開關房的井半徑 6.8，塔 D 的 7.4，兩座的噴泉都不在正中央。 */
+    public static final double CATCH = 9.0;
     private static final String LIFT = "Lift";
     private float height, heightO;
     private int lift;
@@ -95,6 +99,18 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     private void take(int blocks) {
         lift = Mth.clamp(blocks, 0, MAX_LIFT);
         speed = speedFor(lift);
+    }
+
+    /**
+     * 這個人正從這座噴泉推得到的高度裡掉下來，就讓他這一次落地不扣血（和被噴起來的一樣，原版風彈的免摔傷）。只有寫了 {@code Lift} 的噴泉會接。
+     *
+     * @return 接住了沒有
+     */
+    public boolean catches(Player p) {
+        double x = p.getX() - worldPosition.getX() - 0.5, y = p.getY() - worldPosition.getY(), z = p.getZ() - worldPosition.getZ() - 0.5;
+        if (lift == 0 || p.isSpectator() || p.fallDistance <= 2 || x * x + z * z > CATCH * CATCH || y < -1 || y > lift + 4) return false;
+        p.setIgnoreFallDamageFromCurrentImpulse(true, new Vec3(p.getX(), p.level().getMinY() - 1, p.getZ()));
+        return true;
     }
 
     /** 往上噴的初速，格／刻。 */

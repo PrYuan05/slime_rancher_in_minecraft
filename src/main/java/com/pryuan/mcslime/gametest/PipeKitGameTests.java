@@ -375,6 +375,15 @@ final class PipeKitGameTests {
             player.setDeltaMovement(Vec3.ZERO);
             block.stepOn(level, mid, level.getBlockState(mid), player);
             if (Math.abs(player.getDeltaMovement().y - LabyrinthGeyserBlockEntity.speedFor(lift[i])) > 1e-9) { helper.fail(names[i] + ": a player is thrown at " + player.getDeltaMovement().y); return; }
+            // who falls down the shaft beside it: a set one catches him, the others leave it as it was
+            player.setPos(mid.getX() + 3.5, mid.getY() + 9, mid.getZ() + 0.5);
+            player.fallDistance = 25;
+            if (geyser.catches(player) != (lift[i] > 0) || player.causeFallDamage(25, 1, level.damageSources().fall()) == lift[i] > 0) { helper.fail(names[i] + ": wrong about who falls beside it"); return; }
+            player.fallDistance = 1;
+            if (geyser.catches(player)) { helper.fail(names[i] + ": it catches one who does not fall"); return; }
+            player.setPos(mid.getX() + 11, mid.getY() + 9, mid.getZ() + 0.5);
+            player.fallDistance = 25;
+            if (geyser.catches(player)) { helper.fail(names[i] + ": it catches one who falls far from it"); return; }
             cows[i] = EntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
             cows[i].goalSelector.removeAllGoals(g -> true);
             cows[i].setPos(mid.getX() + 0.5, mid.getY() + block.top(), mid.getZ() + 0.5);
