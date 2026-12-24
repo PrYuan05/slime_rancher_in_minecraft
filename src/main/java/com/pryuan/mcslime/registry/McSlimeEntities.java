@@ -20,6 +20,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class McSlimeEntities {
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(McSlimeMod.MODID);
 
+    // sized() 寫的是沒放大的大小，碰撞箱是它 × Attributes.SCALE（一般史萊姆 1.25）。
+    // 一般史萊姆的寬和高都不超過 0.78：放大後不到 1 格，尋路和 1 格寬、1 格高的路都過得去。
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> PINK_SLIME =
             ENTITIES.registerEntityType("pink_slime", (type, level) -> {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
@@ -32,14 +34,14 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.HONEY);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.85F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.78F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> PUDDLE_SLIME =
             ENTITIES.registerEntityType("puddle_slime", (type, level) -> {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.PUDDLE);
                 return s;
-            }, MobCategory.WATER_CREATURE, b -> b.sized(0.85F, 0.45F).clientTrackingRange(8));
+            }, MobCategory.WATER_CREATURE, b -> b.sized(0.78F, 0.45F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TABBY_SLIME =
             ENTITIES.registerEntityType("tabby_slime", (type, level) -> {
@@ -74,7 +76,7 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.ANGLER);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.80F, 0.72F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.72F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> BATTY_SLIME =
             ENTITIES.registerEntityType("batty_slime", (type, level) -> {
@@ -123,7 +125,7 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.HUNTER);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.80F, 0.75F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> FIRE_SLIME =
             ENTITIES.registerEntityType("fire_slime", (type, level) -> {
@@ -144,14 +146,14 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.DERVISH);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.85F, 0.75F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TANGLE_SLIME =
             ENTITIES.registerEntityType("tangle_slime", (type, level) -> {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.TANGLE);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.80F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.78F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> MOSAIC_SLIME =
             ENTITIES.registerEntityType("mosaic_slime", (type, level) -> {
@@ -165,14 +167,14 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.SABER);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.82F, 0.75F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> YOLKY_SLIME =
             ENTITIES.registerEntityType("yolky_slime", (type, level) -> {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.YOLKY);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.85F, 0.65F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.65F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TWIN_SLIME =
             ENTITIES.registerEntityType("twin_slime", (type, level) -> {
@@ -186,7 +188,7 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.SLOOMBER);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.85F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.78F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> SHADOW_SLIME =
             ENTITIES.registerEntityType("shadow_slime", (type, level) -> {
@@ -200,7 +202,7 @@ public final class McSlimeEntities {
                 BaseSlimeEntity s = new BaseSlimeEntity(type, level);
                 s.setSpecies(SlimeSpecies.HYPER);
                 return s;
-            }, MobCategory.CREATURE, b -> b.sized(0.8F, 0.7F).clientTrackingRange(8));
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.7F).clientTrackingRange(8));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> GOLD_SLIME =
             ENTITIES.registerEntityType("gold_slime", (type, level) -> {
@@ -226,7 +228,7 @@ public final class McSlimeEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<TarrSlimeEntity>> TARR_SLIME =
             ENTITIES.registerEntityType("tarr_slime", TarrSlimeEntity::new, MobCategory.MONSTER,
-                    b -> b.sized(1.15F, 1.15F).clientTrackingRange(10));
+                    b -> b.sized(0.75F, 0.75F).clientTrackingRange(10));   // × SCALE 1.8 = 1.35 格：比畫面（約 1.49 寬）小一點，過得了 2 格高的通道
 
     public static final DeferredHolder<EntityType<?>, EntityType<SlimeToyEntity>> SLIME_TOY =
             ENTITIES.registerEntityType("slime_toy", SlimeToyEntity::new, MobCategory.MISC,

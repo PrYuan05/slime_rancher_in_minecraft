@@ -66,7 +66,8 @@ class M7LabyrinthEndgameTest {
                 .filter(r -> "nullifier".equals(r.id())).findFirst().orElseThrow();
         assertEquals(30, nullifier.emeraldCost());
         assertEquals(3, nullifier.requiredMaterials().get("mcslime:prisma_plort"));
-        assertEquals(1, nullifier.requiredMaterials().get("mcslime:nullifier_matrix"));
+        assertEquals(4, nullifier.requiredMaterials().get("mcslime:radiant_ore"));
+        assertEquals(2, nullifier.requiredMaterials().size(), "repeatable: nothing that is only given once");
 
         ProgressionSavedData data = new ProgressionSavedData();
         for (int i = 0; i < 4; i++) {
@@ -85,6 +86,12 @@ class M7LabyrinthEndgameTest {
         Set<String> enKeys = en.keySet();
         Set<String> zhKeys = zh.keySet();
         assertEquals(enKeys, zhKeys, "en_us.json and zh_tw.json must have 100% symmetric keys");
+        // the console names the missing Harmonizers as their own blocks are named
+        for (String c : PurificationBattleManager.HARMONIZER_COLORS) {
+            String key = "harmonizer.mcslime." + c, block = "block.mcslime.harmonizer_" + c;
+            assertEquals(en.get(block).getAsString(), "Harmonizer of " + en.get(key).getAsString());
+            assertEquals(zh.get(block).getAsString(), zh.get(key).getAsString().replace("（", "之共鳴器（"));
+        }
 
         String[] newTextures = {
                 "textures/block/slime_sea_still.png",

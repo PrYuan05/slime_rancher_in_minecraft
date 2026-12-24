@@ -98,6 +98,7 @@ public class GiantEggBlock extends Block {
             SRChickenEntity c = McSlimeEntities.getChickenType(breed.chick).create(sl, EntitySpawnReason.BREEDING);
             if (c == null) continue;
             c.setVariant(breed.chick);
+            c.setRanch();
             c.setPos(pos.getX() + 0.5D + (sl.getRandom().nextDouble() - 0.5D), pos.getY() + 0.3D, pos.getZ() + 0.5D + (sl.getRandom().nextDouble() - 0.5D));
             sl.addFreshEntity(c);
         }

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:crimson_spruce_leaves",
+    "mcslime:aurora_pine_leaves",
+    "mcslime:redwood_leaves",
+    "mcslime:pb_spire_leaves",
+    "mcslime:magma_palm_leaves",
+    "mcslime:magma_palm_frond_tip",
+    "mcslime:pb_frost_shrub"
+  ]
+}

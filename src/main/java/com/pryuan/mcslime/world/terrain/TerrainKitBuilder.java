@@ -62,6 +62,7 @@ public final class TerrainKitBuilder {
     public static BlockState stateAt(Sculpt s, Map<Mat, BlockState> pal, int x, int y, int z) {
         Mat m = s.get(x, y, z);
         BlockState st = pal.get(m);
+        if (m == Mat.TREE_WOOD) return McSlimeBlocks.outdoorTree(s.tree(x, y, z));
         if (m != Mat.GORDO_GEYSER) return st;
         int[][] around = {{0, -1, 0}, {0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}};
         for (int[] d : around) {
@@ -264,9 +265,12 @@ public final class TerrainKitBuilder {
         m.put(Mat.EV_CAVE_SEAM_V, McSlimeBlocks.EV_CAVE_LAVA_SEAM_VERTICAL.get().defaultBlockState());
         m.put(Mat.EV_CAVE_SEAM_X, McSlimeBlocks.EV_CAVE_LAVA_SEAM_CROSS.get().defaultBlockState());
         m.put(Mat.CAVE_LIGHT, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15));   // hidden cave light: up to 5 over the floor, so the floor gets about 8-10
+        m.put(Mat.SHADE_LIGHT, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 14));
+        m.put(Mat.SHADE_LIGHT_DIM, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 12));
         m.put(Mat.PB_SPIRE_LEAVES, McSlimeBlocks.PB_SPIRE_LEAVES.get().defaultBlockState());
         m.put(Mat.PB_FROST_SHRUB, McSlimeBlocks.PB_FROST_SHRUB.get().defaultBlockState());
         m.put(Mat.PB_FROST_FLOWER, McSlimeBlocks.PB_FROST_FLOWER.get().defaultBlockState());
+        m.put(Mat.TREE_WOOD, McSlimeBlocks.RF_BONSAI_LOG.get().defaultBlockState());   // stateAt knows which tree
         m.put(Mat.RF_BONSAI_LOG, McSlimeBlocks.RF_BONSAI_LOG.get().defaultBlockState());
         m.put(Mat.RF_CYPRESS_LOG, McSlimeBlocks.RF_CYPRESS_LOG.get().defaultBlockState());
 
@@ -302,6 +306,9 @@ public final class TerrainKitBuilder {
         m.put(Mat.SNOW_DRIFT_HIGH, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 6));
         m.put(Mat.SS_RED_VINE, Blocks.WEEPING_VINES_PLANT.defaultBlockState());
         m.put(Mat.SS_RED_VINE_TIP, Blocks.WEEPING_VINES.defaultBlockState());
+        m.put(Mat.SS_CORAL, McSlimeBlocks.LABYRINTH_CORAL.get().defaultBlockState());
+        m.put(Mat.SS_CORAL_FAN, McSlimeBlocks.LABYRINTH_CORAL_FAN.get().defaultBlockState());
+        m.put(Mat.SS_ANEMONE, McSlimeBlocks.LABYRINTH_ANEMONE.get().defaultBlockState());
         m.put(Mat.ASH_LAYER, McSlimeBlocks.ASH_LAYER.get().defaultBlockState());
         m.put(Mat.EMBER_SPIKE, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
         m.put(Mat.STAR_BLOOM, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());

@@ -8,6 +8,9 @@ SR2 尺寸（×0.9 換成格）：投射器 1.7×2.4 m → 2 格；光球 1.75×
 - 和諧鐘：照 SR2 的 gadgetHarmonizer——三腳底座、短柱；C 形環＋發光球＋兩根尖角由 HarmonizerRenderer 畫（會轉）。
   物品模型把環和球也放進去（用 16×16 零件貼圖 prisma_brass、prisma_orb_<色>_on）。
 
+投射器、光球、光源從 2026-12-24 起改由 docs/art_spec_v7/labyrinth/build_beam_devices.py 產生；這裡的三段只是舊紀錄，
+重跑會寫出已經沒人用的舊檔。現在只有和諧鐘還靠這支。
+
 用法（在專案根目錄）：python -I docs/art_spec_v7/models/build_tall_prisma.py [--dry-run]
 輸出：模型、blockstate、貼圖寫進 src/main/resources/assets/mcslime（覆寫前備份），預覽圖在 build/previews/tall_prisma/。
 """

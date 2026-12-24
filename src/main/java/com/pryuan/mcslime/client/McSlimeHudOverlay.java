@@ -106,7 +106,8 @@ public final class McSlimeHudOverlay {
         String entry = water ? null : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
         int amount = water ? vac.getWaterAmount() : st.getCount();
         boolean empty = amount <= 0;
-        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8 : colorFor(entry));
+        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8
+                : com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(st) ? 0x2B93F2 : colorFor(entry));   // SR2: one blue for all unstable things
 
         int edge = selected ? (empty ? 0xFF8A7B58 : 0xFF000000 | col) : 0xFFD6C391;
         if (vacSlot) roundRect(gui, x - 2, y - 2, CW + 4, CH + 4, 0xFF2BB5C9);
@@ -139,7 +140,10 @@ public final class McSlimeHudOverlay {
             gui.text(mc.font, Component.literal(cnt), x + CW / 2 - mc.font.width(cnt) / 2, y + CH - 12, 0xFF000000 | darken(col), false);
             if (selected && !empty) {
                 Component name = water ? Component.translatable("block.minecraft.water")
-                        : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st) ? nameFor(entry) : st.getHoverName());
+                        : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st)
+                                ? (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(st)
+                                        ? Component.translatable("item.mcslime.unstable_name", nameFor(entry)) : nameFor(entry))
+                                : st.getHoverName());
                 String txt = name.getString().toUpperCase(java.util.Locale.ROOT);
                 int tw = mc.font.width(txt) + 10;
                 int px = x + CW / 2 - tw / 2;
@@ -179,6 +183,9 @@ public final class McSlimeHudOverlay {
     public static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
         if (icon.isEmpty()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(icon.getItem());
+        if (com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(icon)) {   // its look, not its kind; no picture yet = its model is drawn
+            key = icon.getOrDefault(net.minecraft.core.component.DataComponents.ITEM_MODEL, key);
+        }
         Identifier tex = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/" + key.getPath() + ".png");
         boolean exists = FLAT_TEX.computeIfAbsent(tex,
                 t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
@@ -224,7 +231,8 @@ public final class McSlimeHudOverlay {
     private static Component nameFor(String entryId) {
         if (entryId.startsWith("slime:")) {
             String sp = entryId.split(":")[1];
-            return Component.translatable("entity.mcslime." + sp + "_slime");
+            Component name = Component.translatable("entity.mcslime." + sp + "_slime");
+            return entryId.endsWith(":radiant") ? Component.translatable("species.mcslime.radiant_prefix").append(" ").append(name) : name;
         }
         if (entryId.startsWith("chicken:")) {
             return Component.translatable("entity.mcslime." + entryId.substring("chicken:".length()));

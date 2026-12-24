@@ -9,7 +9,12 @@
     "NoiseBasedChunkGeneratorMixin",
     "ChunkGeneratorMixin",
     "MaterialRuleContextMixin",
-    "BiomeWarmOasisMixin"
+    "BiomeWarmOasisMixin",
+    "ItemEntityMergeMixin"
+  ],
+  "client": [
+    "client.PipeWaterFaceMixin",
+    "client.HudMessageAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

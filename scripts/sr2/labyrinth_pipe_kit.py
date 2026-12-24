@@ -42,6 +42,7 @@ STEP = 0.05                                  # the same for the bars of a round 
 TEX = 'mcslime:block/labyrinth_pipe_kit_'
 STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}   # the edge texture: height of a narrow face -> first row
 CUT_ROW = 42                                 # and the pipe wall cut across
+JOINT_ROW = 52                               # the same where two stretches of a bend meet: a hair of it shows, so it keeps to the skin's darker tones
 HALF = 8 * math.sqrt(2)                       # half a period of the slanted pipe
 START = np.array([8.0, 0.0, 8.0])             # the middle of the opening a piece starts at
 
@@ -61,10 +62,11 @@ def euler(m):
 class Bar:
     """A box: middle c, half sizes h along the columns of m (across, outward, along the pipe)."""
 
-    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None, at=(0, 0.0)):
+    def __init__(self, c, h, m, mat, seed, skip=(), flat=None, within=None, at=(0, 0.0), joined=()):
         self.c, self.h, self.m, self.mat, self.seed, self.skip = c, h, m, mat, seed, tuple(skip)
         self.flat, self.within = flat or {}, within          # face -> tone of its broad brass texture; keep to cells -n..n across
         self.at = at                                         # which bar round the pipe, how far along it the bar begins
+        self.joined = joined                                 # its ends that meet the next stretch of a bend
 
     def cell(self):
         c = [int(math.floor(v / 16 + 1e-6)) for v in self.c]
@@ -84,7 +86,7 @@ class Bar:
             x = k * 9 % 48
             y = (s if f == 'up' else -s - h) % 32
             return 'pipe', x, y, x + w, y + h, 64
-        row = CUT_ROW if self.mat == 'body' else STRIPS[min(STRIPS, key=lambda v: abs(v - h))]
+        row = JOINT_ROW if f in self.joined else CUT_ROW if self.mat == 'body' else STRIPS[min(STRIPS, key=lambda v: abs(v - h))]
         x = self.seed * 11 % max(1, int(65 - w))
         return 'edge', x, row, x + w, row + h, 64
 
@@ -122,9 +124,10 @@ def shell(a, b, deg, turn0, turn1, seed, r_in=R_IN, r_out=R_OUT, wide=9.0, mat='
         cuts = [lo + (hi - lo) * i / parts for i in range(parts + 1)]
         for i, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
             skip = ['east', 'west'] * (mat == 'body') + [f for f, keep in (('north', i == 0 and turn0 != 0), ('south', i == parts - 1 and turn1 != 0)) if not keep]
+            joined = [f for f, turn in (('north', i == 0 and turn0), ('south', i == parts - 1 and turn1)) if turn]
             r = (r_in + r_out) / 2 - shrink
             out.append(Bar(a + d * (s0 + s1) / 2 + n * r, np.array([wide / 2, (r_out - r_in) / 2, (s1 - s0) / 2]),
-                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip, at=(k, along + s0)))
+                           np.stack([t, n, d], 1), mat, seed * 97 + k * 5 + i, skip, at=(k, along + s0), joined=joined))
     return out
 
 
@@ -320,8 +323,9 @@ final class LabyrinthPipeKitData {
      * @param cells the cells, x y z each, in the order of the block's {@code part}
      * @param boxes what each cell is filled with, x0 y0 z0 x1 y1 z1 in px
      * @param ports the openings: the middle cell at the opening, then the way out of it
+     * @param inward the faces of each cell that look into the hollow, a bit each in the order of Direction
      */
-    record Shape(int[] cells, int[] boxes, int[] ports) {
+    record Shape(int[] cells, int[] boxes, int[] ports, int[] inward) {
         int parts() { return cells.length / 3; }
     }
 %s
@@ -332,6 +336,38 @@ final class LabyrinthPipeKitData {
     static final int[] SLANT_NEXT = {%s};
 }
 """
+
+
+FACES = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))   # Direction: down up north south west east
+
+
+def inward(name, cs, ports, nxt):
+    """Which faces of each cell look into the pipe. The piece stands with pipe on every opening, those runs closed at their far ends;
+    what a walk from outside cannot get to is the hollow."""
+    step = lambda a, b, k=1: tuple(int(p + k * q) for p, q in zip(a, b))
+    wall = set(cs)
+    for mid, way_out in ports:
+        for k in (1, 2, 3):
+            m = step(mid, way_out, k)
+            wall |= {q for q in (step(m, d) for d in itertools.product((-1, 0, 1), repeat=3)) if q != m and all(q[i] == m[i] for i in range(3) if way_out[i])}
+        wall.add(step(mid, way_out, 4))
+    slanted = {'slant': (cs, range(-6, 7)), 'elbow45': (nxt, range(6))}.get(name)
+    if slanted:
+        wall |= {step(c, (1, 1, 0), k) for c in slanted[0] for k in slanted[1]}
+        ends = [(7, 7), (7, 8), (7, 9), (8, 7), (8, 8), (8, 9)] + ([(-3, -2), (-3, -3), (-4, -3), (-2, -3), (-3, -4)] if name == 'slant' else [])
+        wall |= {(x, y, 0) for x, y in ends}
+    lo, hi = [min(c[i] for c in wall) - 1 for i in range(3)], [max(c[i] for c in wall) + 1 for i in range(3)]
+    seen, todo = {tuple(lo)}, [tuple(lo)]
+    while todo:
+        c = todo.pop()
+        for d in FACES:
+            q = step(c, d)
+            if q not in wall and q not in seen and all(lo[i] <= q[i] <= hi[i] for i in range(3)):
+                seen.add(q)
+                todo.append(q)
+    out = [sum(1 << i for i, d in enumerate(FACES) if step(c, d) not in wall and step(c, d) not in seen) for c in cs]
+    assert any(out), name + ': its hollow is open'
+    return out
 
 
 def item_kit():
@@ -365,7 +401,8 @@ def files():
         out[f'models/item/{block}.json'] = dumps(item([b for l in small[name][0].values() for b in l]))
         java += f"\n    static final Shape {name.upper()} = new Shape(\n            new int[] {{{nums(v for c in cs for v in c)}}},\n" \
                 f"            new int[] {{{nums(v for c in cs for v in bounds(solid, c))}}},\n" \
-                f"            new int[] {{{nums(v for c, d in ports for v in c + d)}}});\n"
+                f"            new int[] {{{nums(v for c, d in ports for v in c + d)}}},\n" \
+                f"            new int[] {{{nums(inward(name, list(cs), ports, nxt))}}});\n"
     res = {os.path.join(RES, *k.split('/')): v for k, v in out.items()}
     res[os.path.join(ROOT, 'src', 'main', 'java', 'com', 'pryuan', 'mcslime', 'block', 'LabyrinthPipeKitData.java')] = JAVA % (java, nums(v for r in turns() for v in r[3].reshape(-1)), nums(v for c in nxt for v in c))
     return res

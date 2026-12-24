@@ -241,6 +241,8 @@ public class LabyrinthWarpPadBlock extends Block {
         Landing out = exit != null ? landing(level.getServer(), exit) : null;
         BlockPos to = out != null ? out.floor() : target(level, mid);
         if (to == null) return false;
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                && com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.blocksTravel(sp)) return false;
         ServerLevel destLevel = out != null ? out.level() : level;
         COOLDOWN_UNTIL.put(id, now + COOLDOWN_TICKS);
         level.playSound(null, mid.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.1F);

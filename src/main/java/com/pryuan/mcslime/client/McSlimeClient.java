@@ -46,6 +46,8 @@ public class McSlimeClient {
         // the region map's island raster belongs to one world: drop it when leaving
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.map.RegionMapClient.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.reset());
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);
@@ -63,6 +65,9 @@ public class McSlimeClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
                 com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
+        // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
+                McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
         modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
                 e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
                 e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
@@ -134,6 +139,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(MessagePopup::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         com.pryuan.mcslime.McSlimeClientBridge.install(
@@ -183,6 +190,19 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.GlowRenderTypes::onRegisterPipelines);
+        // the unstable walls' film, one sheet over a whole wall (same stages)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onLevelUnload);
+        // the walls of rainbow flames; which burn is told to RainbowFlames.burn
+        modEventBus.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onLevelUnload);
         // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
@@ -270,6 +290,20 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.particle.SlimeFxParticle.HaloProvider::new);
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
                 com.pryuan.mcslime.client.particle.SlimeFxParticle.GooProvider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.DUST.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.SlimeFxParticle.TintedProvider(sprites, com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.DUST));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.CHIP.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.SlimeFxParticle.TintedProvider(sprites, com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CHIP));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.DAZED_STAR.get(),
+                com.pryuan.mcslime.client.particle.DazedStarParticle.Provider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_STAR.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.STAR));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_DOT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.DOT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_SPLAT.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.SPLAT));
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.RADIANT_RING.get(),
+                sprites -> new com.pryuan.mcslime.client.particle.RadiantParticle.Provider(sprites, com.pryuan.mcslime.client.particle.RadiantParticle.Kind.RING));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
@@ -388,6 +422,20 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
         );
+        // the walk-through stabilizing gate's turning ring and rollers, its haze and its stars (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_STABILIZING_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthStabilizingGateRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
+                com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
+        );
+        // the unstable portal's ball of golden light
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),
+                com.pryuan.mcslime.client.render.UnstablePortalRenderer::new
+        );
         // 地圖資料節點：石座上的全息晶體與地圖圓盤（材質 session，2026-12-10）
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.MAP_DATA_NODE.get(),
@@ -433,6 +481,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
         );
+        // the round door's leaf on its way into the wall under it (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
+                com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
+        );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get(),
@@ -468,6 +521,7 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
         event.registerAboveAll(McSlimeMod.id("exploration_hud"), com.pryuan.mcslime.client.exploration.ExplorationHudOverlay::render);
         event.registerAboveAll(McSlimeMod.id("resource_detector"), com.pryuan.mcslime.client.toy.ResourceDetectorClient::render);
+        event.registerAboveAll(McSlimeMod.id("message_popup"), MessagePopup::render);   // after the cards it goes below
         // the SR2 teleport swirl covers everything, so it is registered last
         event.registerAboveAll(McSlimeMod.id("teleport_transition"), com.pryuan.mcslime.client.fx.TeleportTransition::render);
     }

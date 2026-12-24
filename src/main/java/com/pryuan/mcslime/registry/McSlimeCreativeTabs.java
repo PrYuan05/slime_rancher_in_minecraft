@@ -299,6 +299,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RADIANT_PROJECTOR_ITEM.get());
                         out.accept(McSlimeItems.LIGHT_ORB_ITEM.get());
                         out.accept(McSlimeItems.STABILIZING_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_ITEM.get());
+                        out.accept(McSlimeItems.UNSTABLE_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_WALL_ITEM.get());
                         out.accept(McSlimeItems.HARMONIZER_GOLD_ITEM.get());
                         out.accept(McSlimeItems.HARMONIZER_BLUE_ITEM.get());
@@ -414,6 +416,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_IVY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CRIMSON_IVY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BLUE_IVY_ITEM.get());
@@ -459,8 +462,21 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_GEYSER_SMALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_RUNE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_GOLD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_BLUE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_RED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_VIOLET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BIG_BELL_EMERALD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_FLOATING_STONE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_DEAD_TREE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_STALACTITE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_BELL_SHROOMS_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_SHELF_SHROOM_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_TREE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_ROOTS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_GRATE_ITEM.get());
@@ -504,6 +520,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_ANEMONE_ITEM.get());
                         out.accept(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_GLASS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_DOME_GLASS_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_DISPLAY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_WALL_GEAR_RING_ITEM.get());
                         // had an item but no place in a tab (ss_rift_seal stays out: it is a story wall)

@@ -1,32 +1,67 @@
 {
  "building": "prisma_garden",
  "sr2_cell": "zoneLabyrinthHub/cellHubPrismaRoom",
- "footprint_filter": "--keep=-80,100,220,400 --drop=88,144,160,216",
  "origin_mod_y100": [
-  -42,
-  19,
-  159
+  -28,
+  44,
+  115
  ],
- "note": "結構座標 = mod − origin；錨點 y100、比例 1.0。機關不放進正式 nbt，由 LabyrinthLayout 加進 mechs。朝向由節點的 Unity +z 推算，不確定者已明確標註。",
+ "size": [
+  149,
+  117,
+  125
+ ],
+ "scale": 0.7,
+ "scale_note": "天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "不是從體素轉的：scripts/sr2/garden_70.py 照 SR2 模型量到的尺寸直接鋪，材質照使用者的實機錄影（play4 seg_003，15:10～15:15）。拱是 labyrinth_round_lining，編號接在連接段後面；單獨重跑 connection_70.py 之後，要再跑一次 garden_70.py。",
+ "waiting": [
+  "五道水流（Water_Stream_*）和 (13.9,174) 的細長瀑布：模組沒有流水方塊，水池先放靜止的水。",
+  "窗（labyrinthWindow01/01b/02）：先用 terrarium_glass，一格寬。",
+  "塔身的半圓花盆：先用花盆方塊。",
+  "圓壁燈（labyLampWall03）：還沒放。"
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。還沒接進 LabyrinthLayout。機關不放進 nbt。朝向由節點的 Unity +z 推算，不確定者已標註。",
+ "joints": [
+  {
+   "to": "strand_hub_connection（連接段）",
+   "mod": [
+    38,
+    111,
+    196
+   ],
+   "opening": "x 35..41、y 111..118，往南（+z）；腳底 111",
+   "note": "z 196 以南屬於連接段；兩座山架在連接段屋頂上，兩個 nbt 沒有重疊的格子。"
+  },
+  {
+   "to": "strand_exit_courtyard（按鈕房）",
+   "mod": [
+    38,
+    108,
+    134
+   ],
+   "opening": "x 35..41、y 108..116，往北（-z）；腳底 108",
+   "note": "圓亭的地板和南半圈牆在這個 nbt，北半圈、柱子、屋頂、按鈕和圓門在按鈕房的 nbt。使用者說這道門要留著。"
+  }
+ ],
  "mechs": [
   {
-   "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
+   "kind": "door（圓門；屬於按鈕房，見 strand_exit_courtyard_mechs.json）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StrandExitDoor (含 StrandExitDoor_UP / StrandExitDoor_DOWN)",
    "struct": [
-    97,
-    99,
-    -4
+    66,
+    68,
+    0
    ],
    "mod": [
-    55,
-    118,
-    155
+    38,
+    112,
+    115
    ],
-   "place_note": "struct／mod 是門洞中心（門洞 x 50～59、y 115～121、z 154～156）。SR2 節點在 mod (46.2,117.9,155.7)，是沒有模型的空節點，照它放會嵌進西側牆裡。",
+   "place_note": "門洞中心、靠南那一格；門屬於按鈕房的 nbt。SR2 節點 node_mod 是沒有模型的空節點，照它放會嵌進西側牆裡。",
    "node_mod": [
-    46.23,
-    117.92,
-    155.66
+    32.4,
+    112.5,
+    115.0
    ],
    "sr2": [
     1424.2,
@@ -36,44 +71,44 @@
    "sub_nodes": {
     "StrandExitDoor_UP": {
      "struct": [
-      88,
-      93,
-      -2
+      59,
+      64,
+      0
      ],
      "mod": [
-      45.64,
-      112.0,
-      156.64
+      31.9,
+      108.4,
+      115.6
      ]
     },
     "StrandExitDoor_DOWN": {
      "struct": [
-      88,
-      81,
-      -2
+      59,
+      56,
+      0
      ],
      "mod": [
-      45.64,
-      100.42,
-      156.64
+      31.9,
+      100.3,
+      115.6
      ]
     }
    },
-   "facing": "south（朝按鈕房；實機截圖 1d_button_room_pavilion 從南邊看，門正對按鈕。模型裡沒有門片，門的大小不確定）",
-   "opened_by": "D (strand_exit_courtyard) 的 portal_switch，位於 mod (55, 112, 170) / A 結構 (97, 93, 11)"
+   "facing": "朝南（朝按鈕那一側）",
+   "opened_by": "按鈕房（strand_exit_courtyard）的 portal_switch"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner；對應模組方塊 mcslime:stabilizing_gate，待確認是否全數掛進 LabyrinthLayout）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (4)",
    "struct": [
-    128,
-    100,
-    55
+    87,
+    69,
+    40
    ],
    "mod": [
-    85.56,
-    118.99,
-    213.72
+    59.9,
+    113.3,
+    155.6
    ],
    "sr2": [
     1463.6,
@@ -87,14 +122,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (5)",
    "struct": [
-    129,
-    111,
-    85
+    89,
+    76,
+    61
    ],
    "mod": [
-    87.21,
-    129.88,
-    243.98
+    61.0,
+    120.9,
+    176.8
    ],
    "sr2": [
     1465.2,
@@ -108,14 +143,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (6)",
    "struct": [
-    66,
-    104,
-    56
+    44,
+    72,
+    41
    ],
    "mod": [
-    23.65,
-    123.14,
-    215.15
+    16.6,
+    116.2,
+    156.6
    ],
    "sr2": [
     1401.7,
@@ -129,14 +164,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (7)",
    "struct": [
-    97,
-    113,
-    74
+    66,
+    78,
+    54
    ],
    "mod": [
-    55.12,
-    131.9,
-    233.32
+    38.6,
+    122.3,
+    169.3
    ],
    "sr2": [
     1433.1,
@@ -150,14 +185,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (8)",
    "struct": [
-    102,
-    104,
-    61
+    69,
+    71,
+    45
    ],
    "mod": [
-    59.92,
-    122.51,
-    219.99
+    41.9,
+    115.8,
+    160.0
    ],
    "sr2": [
     1437.9,
@@ -171,14 +206,14 @@
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StabilizingFieldSpawner (9)",
    "struct": [
-    79,
-    96,
-    75
+    54,
+    66,
+    55
    ],
    "mod": [
-    37.28,
-    115.48,
-    234.37
+    26.1,
+    110.8,
+    170.1
    ],
    "sr2": [
     1415.3,

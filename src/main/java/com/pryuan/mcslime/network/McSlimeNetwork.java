@@ -462,10 +462,14 @@ public final class McSlimeNetwork {
         registrar.playToClient(SyncDisruptionPayload.TYPE, SyncDisruptionPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.applySync(
                     payload.active(), payload.zoneId(), payload.remainingTicks()));
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.RainbowFlames.burn(payload.active()   // the disrupted area's walls of flames
+                    ? com.pryuan.mcslime.mechanic.disruption.FlameWalls.of(payload.zoneId()) : java.util.List.of()));
         });
         com.pryuan.mcslime.world.archipelago.SeaFog.registerPayload(registrar);   // route A M2 sea-fog barrier
         registrar.playToClient(PortalFadePayload.TYPE, PortalFadePayload.STREAM_CODEC,   // story portal travel fade
                 (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.PortalTravelFx.handle(payload)));
+        registrar.playToClient(SyncBeamsPayload.TYPE, SyncBeamsPayload.STREAM_CODEC,   // radiant beams, per level
+                (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.apply(payload)));
         RegionMapPayloads.register(registrar);                                     // the region map (M): raster on request
         com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }

@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_stabilizing_gate", "particle": "mcslime:block/labyrinth_stabilizing_gate"},
+ "elements": [
+  {"from": [-1, 0, 2], "to": [32, 6, 16], "rotation": {"origin": [15.5, 3, 9], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [1.8125, 9, 3.875, 9.75], "texture": "#0"}, "up": {"uv": [4.1875, 7.625, 6.25, 9.375], "texture": "#0"}}},
+  {"from": [-0.3, 6, 3.5], "to": [32, 12, 18], "rotation": {"origin": [15.85, 9, 10.75], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [6.1781, 3.75, 8.1969, 4.5], "texture": "#0"}, "up": {"uv": [11.4281, 2.3438, 13.4469, 4.1562], "texture": "#0"}}}
+ ]
+}

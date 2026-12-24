@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"light": "mcslime:block/labyrinth_round_door_light", "particle": "mcslime:block/labyrinth_round_door"},
+ "elements": [
+  {"from": [-2.18975, -2.18975, 12.3], "to": [18.18975, 18.18975, 13.3], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.1013, 0.1013, 2.6487, 2.6487], "texture": "#light"}}}
+ ]
+}

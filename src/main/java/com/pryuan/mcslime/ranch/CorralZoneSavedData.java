@@ -448,7 +448,7 @@ public class CorralZoneSavedData extends SavedData {
             double rOuter = zone.radius() + entityRadius;
             double curDist = Math.hypot(x - zone.centerX(), z - zone.centerZ());
             double nextDist = Math.hypot(nx - zone.centerX(), nz - zone.centerZ());
-            boolean crossingOut = curDist <= rInner + 0.25 && nextDist > rInner;
+            boolean crossingOut = curDist <= zone.radius() && nextDist > rInner;
             boolean crossingIn = curDist >= rOuter - 0.25 && nextDist < rOuter;
             if (crossingOut || crossingIn) {
                 double rx = (nextDist > 1e-6) ? (nx - zone.centerX()) / nextDist : 1.0;
@@ -504,72 +504,257 @@ public class CorralZoneSavedData extends SavedData {
                 double clampedProj = Math.max(0.0, Math.min(len, proj));
                 double clampedX = a.x() + ux * clampedProj + normX * side * (entityRadius + 0.02);
                 double clampedZ = a.z() + uz * clampedProj + normZ * side * (entityRadius + 0.02);
-                return new BarrierResult(true, clampedX, clampedZ, newVx, newVz);
+                BarrierResult one = new BarrierResult(true, clampedX, clampedZ, newVx, newVz);
+                return isInsideHorizontally(zone, x, z) ? holdInside(zone, x, z, one, entityRadius) : one;
             }
         }
         return new BarrierResult(false, x, z, vx, vz);
     }
 
     /**
-     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity.
+     * In a corner one wall may push a mob onto the other one, and the next step takes it out there (a rolling Rock did so).
+     * So whoever is inside and was just held back by one wall is kept off the others too, also with the speed it has left.
      */
-    public static void enforceForMob(Mob mob, boolean vacShotGrace) {
-        if (!(mob.level() instanceof ServerLevel serverLevel)) return;
-        CorralZoneSavedData data = get(serverLevel);
-        if (data.zones.isEmpty()) return;
+    private static BarrierResult holdInside(CorralZone zone, double x, double z, BarrierResult held, double entityRadius) {
+        if (zone.circle()) {
+            double dx = held.newX() - zone.centerX(), dz = held.newZ() - zone.centerZ(), far = Math.hypot(dx, dz), most = Math.max(0.5, zone.radius() - entityRadius);
+            if (far <= most) {
+                double nextX = dx + held.newVx(), nextZ = dz + held.newVz(), next = Math.hypot(nextX, nextZ);
+                return next <= most ? held : new BarrierResult(true, held.newX(), held.newZ(), nextX / next * most - dx, nextZ / next * most - dz);
+            }
+            double out = Math.max(0.0, (held.newVx() * dx + held.newVz() * dz) / far) + 0.1;
+            return new BarrierResult(true, zone.centerX() + dx / far * most, zone.centerZ() + dz / far * most, held.newVx() - dx / far * out, held.newVz() - dz / far * out);
+        }
+        List<Vertex2D> verts = zone.vertices();
+        double hx = held.newX(), hz = held.newZ(), hvx = held.newVx(), hvz = held.newVz();
+        int n = verts.size();
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) {
+            Vertex2D a = verts.get(i), b = verts.get((i + 1) % n);
+            double len = Math.hypot(b.x() - a.x(), b.z() - a.z());
+            if (len < 1e-5) continue;
+            double ux = (b.x() - a.x()) / len, uz = (b.z() - a.z()) / len;
+            double proj = (hx - a.x()) * ux + (hz - a.z()) * uz;
+            if (proj < 0 || proj > len) continue;
+            double from = (z - a.z()) * ux - (x - a.x()) * uz;   // distance to the wall, on the side it stands on
+            if (Math.abs(from) >= entityRadius + 0.02 + Math.hypot(hx - x, hz - z) + Math.hypot(hvx, hvz)) continue;   // too far to get there with this step
+            double side = from >= 0 ? 1.0 : -1.0;
+            double off = side * ((hz - a.z()) * ux - (hx - a.x()) * uz);
+            double nx = -uz * side, nz = ux * side, push = entityRadius + 0.02 - off, into = hvx * nx + hvz * nz;
+            if (off >= entityRadius) {   // clear of it now: what is left of its speed must not take it through in the next step
+                if (off + into < entityRadius) { hvx += nx * (entityRadius - off - into); hvz += nz * (entityRadius - off - into); }
+                continue;
+            }
+            hx += nx * push;
+            hz += nz * push;
+            if (into < 0.1) { hvx += nx * (0.1 - into); hvz += nz * (0.1 - into); }
+        }
+        return new BarrierResult(true, hx, hz, hvx, hvz);
+    }
 
-        Vec3 vel = mob.getDeltaMovement();
-        double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
-        for (CorralZone zone : data.zones) {
-            if (Math.abs(mob.getY() - zone.baseY()) > 16) continue;
+    /** Neither above the wall nor well below the ground: the wall counts at this height. */
+    private static boolean behindWall(CorralZone zone, double localBase, double y) {
+        return y >= localBase - 1.5 && y < localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
+    }
+
+    /** Where a mob is, how it moves, and where it last stood safely inside a corral (x, y, z, zone hash; null: in none). */
+    public static final class Held {
+        public double x, y, z, vx, vy, vz;
+        public double[] last;
+    }
+
+    /** Height of the ground under the walls of a corral at (x, z). */
+    public interface Ground { double at(CorralZone zone, double x, double z); }
+
+    /**
+     * Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the barrier never sees it
+     * cross. If it turns up outside the corral it last stood in (below the wall top, not thrown / sucked out on purpose) it goes straight
+     * back. This comes before the walls: they would push it further out, and a neighbouring corral would keep it.
+     * A rancher may carry it over into the neighbouring one ({@code carried}).
+     */
+    private static boolean fetchBack(List<CorralZone> zones, Ground ground, Held m, boolean carried) {
+        if (m.last == null) return false;
+        for (CorralZone home : zones) {
+            if ((long) m.last[3] != home.id().hashCode()) continue;
+            if (behindWall(home, ground.at(home, m.x, m.z), m.y)) {
+                if (isInsideHorizontally(home, m.x, m.z)) return false;
+                if (Math.hypot(m.x - m.last[0], m.z - m.last[2]) < 3.0 && !(carried && inAnother(zones, home, ground, m))) {
+                    double dx = home.midX() - m.last[0], dz = home.midZ() - m.last[2], dl = Math.hypot(dx, dz);
+                    double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
+                    m.x = m.last[0] + dx * nudge;
+                    m.y = m.last[1];
+                    m.z = m.last[2] + dz * nudge;
+                    m.vx = m.vz = 0;
+                    return true;
+                }
+            }
+            break;
+        }
+        m.last = null;   // over the wall, carried far away on purpose (teleport, vac) or the corral is gone: not ours to undo
+        return false;
+    }
+
+    private static boolean inAnother(List<CorralZone> zones, CorralZone home, Ground ground, Held m) {
+        for (CorralZone zone : zones) {
+            if (zone != home && (zone.circle() || zone.vertices().size() >= 3) && isInsideHorizontally(zone, m.x, m.z) && behindWall(zone, ground.at(zone, m.x, m.z), m.y)) return true;
+        }
+        return false;
+    }
+
+    /** All the corrals together, for one mob; true when one of them held it back. */
+    public static boolean enforce(List<CorralZone> zones, Ground ground, Held m, double radius, boolean vacShotGrace, boolean carried) {
+        if (!vacShotGrace && fetchBack(zones, ground, m, carried)) return true;
+        double vx = m.vx, vy = m.vy, vz = m.vz;
+        for (CorralZone zone : zones) {
+            if (Math.abs(m.y - zone.baseY()) > 16) continue;
             if (!zone.circle() && zone.vertices().size() < 3) continue;
-            double[] ys = postBaseYs(serverLevel, zone);
+            double localBase = ground.at(zone, m.x, m.z);
             // Air Net ceiling follows the terrain: local wall top at this spot
-            double netY = baseAt(zone, ys, mob.getX(), mob.getZ()) + zone.wallHeight();
-            if (zone.airNet() && mob.getY() >= netY - 0.3 && mob.getY() <= netY + 0.8 && vel.y > 0) {
-                if (isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
-                    mob.setDeltaMovement(vel.x * 0.8, -Math.max(0.25, vel.y * 0.6), vel.z * 0.8);
-                }
+            double netY = localBase + zone.wallHeight();
+            if (zone.airNet() && m.y >= netY - 0.3 && m.y <= netY + 0.8 && vy > 0 && isInsideHorizontally(zone, m.x, m.z)) {
+                m.vx = vx * 0.8;
+                m.vy = -Math.max(0.25, vy * 0.6);
+                m.vz = vz * 0.8;
             }
-            double localBase = baseAt(zone, ys, mob.getX(), mob.getZ());
-            BarrierResult res = enforceZone(zone, mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
+            BarrierResult res = enforceAmong(zones, zone, z -> ground.at(z, m.x, m.z), m.x, m.y, m.z, vx, vz, radius, vacShotGrace, localBase);
             if (res.blocked()) {
-                mob.setPos(res.newX(), mob.getY(), res.newZ());
-                mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
-                return;
-            }
-            // Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the
-            // barrier above never sees it cross. Remember where it last stood safely inside; if it turns up outside the
-            // wall (below the wall top, not thrown / sucked out on purpose) put it straight back there.
-            if (!vacShotGrace && mob.isAlive()) {
-                double wallTop = localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
-                boolean low = mob.getY() >= localBase - 1.5 && mob.getY() < wallTop;
-                boolean inside = isInsideHorizontally(zone, mob.getX(), mob.getZ());
-                double[] last = LAST_INSIDE.get(mob);
-                if (low && inside) {
-                    if (last == null) last = new double[4];
-                    last[0] = mob.getX(); last[1] = mob.getY(); last[2] = mob.getZ(); last[3] = zone.id().hashCode();
-                    LAST_INSIDE.put(mob, last);
-                } else if (low && last != null && (long) last[3] == zone.id().hashCode()) {
-                    if (Math.hypot(mob.getX() - last[0], mob.getZ() - last[2]) < 3.0) {
-                        double dx = zone.midX() - last[0], dz = zone.midZ() - last[2], dl = Math.hypot(dx, dz);
-                        double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
-                        mob.setPos(last[0] + dx * nudge, last[1], last[2] + dz * nudge);
-                        mob.setDeltaMovement(0, vel.y, 0);
-                    } else {
-                        LAST_INSIDE.remove(mob);   // carried far away on purpose (teleport, vac): not ours to undo
+                m.x = res.newX();
+                m.z = res.newZ();
+                m.vx = res.newVx();
+                m.vy = vy;
+                m.vz = res.newVz();
+                // held against its wall it is still inside: or a crowd that keeps it there would make the last spot too old to put it back to
+                for (CorralZone own : zones) {
+                    if (!vacShotGrace && (own.circle() || own.vertices().size() >= 3) && isInsideHorizontally(own, m.x, m.z) && behindWall(own, ground.at(own, m.x, m.z), m.y)) {
+                        m.last = new double[]{m.x, m.y, m.z, own.id().hashCode()};
+                        break;
                     }
-                } else if (!low && last != null) {
-                    LAST_INSIDE.remove(mob);       // legitimately over the wall
                 }
+                return true;
+            }
+            if (!vacShotGrace && behindWall(zone, localBase, m.y) && isInsideHorizontally(zone, m.x, m.z)) {
+                m.last = new double[]{m.x, m.y, m.z, zone.id().hashCode()};
             }
         }
+        return false;
     }
+
+    /** enforceZone for one corral out of several: side by side, its wall may push a mob onto another wall of the corral that mob is in. */
+    public static BarrierResult enforceAmong(List<CorralZone> all, CorralZone zone, java.util.function.ToDoubleFunction<CorralZone> baseOf,
+            double x, double y, double z, double vx, double vz, double entityRadius, boolean vacShotGrace, double localBase) {
+        BarrierResult res = enforceZone(zone, x, y, z, vx, vz, entityRadius, vacShotGrace, localBase);
+        if (!res.blocked()) return res;
+        for (CorralZone own : all) {
+            if (own == zone || !own.circle() && own.vertices().size() < 3 || !isInsideHorizontally(own, x, z)) continue;
+            double base = baseOf.applyAsDouble(own);
+            if (behindWall(own, base, y)) res = holdInside(own, x, z, res, entityRadius);
+        }
+        return res;
+    }
+
+    /**
+     * Server-side enforcement called each tick by BaseSlimeEntity and TarrSlimeEntity.
+     * True when a corral wall held it back this tick.
+     */
+    public static boolean enforceForMob(Mob mob, boolean vacShotGrace) {
+        if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
+        CorralZoneSavedData data = get(serverLevel);
+        if (data.zones.isEmpty()) return false;
+        Vec3 vel = mob.getDeltaMovement();
+        Held m = new Held();
+        double x = m.x = mob.getX(), y = m.y = mob.getY(), z = m.z = mob.getZ();
+        m.vx = vel.x;
+        m.vy = vel.y;
+        m.vz = vel.z;
+        double[] last = m.last = mob.isAlive() ? LAST_INSIDE.get(mob) : null;
+        boolean carried = mob.isPassenger() || mob.isLeashed()
+                || mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime && slime.inVacpackHands();
+        boolean held = enforce(data.zones, (zone, px, pz) -> baseAt(zone, postBaseYs(serverLevel, zone), px, pz), m,
+                Math.max(0.35, mob.getBbWidth() * 0.5), vacShotGrace, carried);
+        if (m.x != x || m.y != y || m.z != z) mob.setPos(m.x, m.y, m.z);
+        if (m.vx != vel.x || m.vy != vel.y || m.vz != vel.z) mob.setDeltaMovement(m.vx, m.vy, m.vz);
+        if (m.last == null) { if (last != null) LAST_INSIDE.remove(mob); }
+        else if (m.last != last) LAST_INSIDE.put(mob, m.last);
+        return held;
+    }
+
+    /**
+     * Before a step: true when a corral wall is in the way, and then the speed is cut so that the step ends at the wall. enforce sees only
+     * where a step ended, and one longer than the mob is wide is on the other side by then. ({@link #stepsThrough}: all others are its job.)
+     */
+    public static boolean shorten(List<CorralZone> zones, Ground ground, Held m, double radius) {
+        Held to = new Held();
+        to.x = m.x;
+        to.y = m.y;
+        to.z = m.z;
+        to.vx = m.vx;
+        to.vz = m.vz;
+        if (!enforce(zones, ground, to, radius, false, false)) return false;
+        m.vx = to.x - m.x;
+        m.vz = to.z - m.z;
+        return true;
+    }
+
+    /** Whether the way from one spot to the other leads through the wall of a corral. */
+    public static boolean stepsThrough(List<CorralZone> zones, double x0, double z0, double x1, double z1) {
+        for (CorralZone zone : zones) {
+            if (zone.circle()) {
+                if (isInsideHorizontally(zone, x0, z0) != isInsideHorizontally(zone, x1, z1)) return true;
+                continue;
+            }
+            List<Vertex2D> verts = zone.vertices();
+            for (int i = 0, n = verts.size(); i < n && n >= 3; i++) {
+                Vertex2D a = verts.get(i), b = verts.get((i + 1) % n);
+                double ex = b.x() - a.x(), ez = b.z() - a.z(), dx = x1 - x0, dz = z1 - z0;
+                double from = ex * (z0 - a.z()) - ez * (x0 - a.x()), to = ex * (z1 - a.z()) - ez * (x1 - a.x());
+                double start = dx * (a.z() - z0) - dz * (a.x() - x0), end = dx * (b.z() - z0) - dz * (b.x() - x0);
+                if (from >= 0 != to >= 0 && start * end <= 0) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a corral wall stands between the two spots. */
+    public static boolean wallBetween(ServerLevel level, Vec3 from, Vec3 to) {
+        return stepsThrough(get(level).zones, from.x, from.z, to.x, to.z);
+    }
+
+    /** {@link #shorten} for the step this mob is about to make; {@code through}: only if it would lead through the wall. */
+    public static boolean shortenStep(Mob mob, boolean through) {
+        if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
+        CorralZoneSavedData data = get(serverLevel);
+        if (data.zones.isEmpty()) return false;
+        Vec3 vel = mob.getDeltaMovement();
+        Held m = new Held();
+        m.x = mob.getX();
+        m.y = mob.getY();
+        m.z = mob.getZ();
+        m.vx = vel.x;
+        m.vz = vel.z;
+        if (through && !stepsThrough(data.zones, m.x, m.z, m.x + m.vx, m.z + m.vz)) return false;
+        if (!shorten(data.zones, (zone, x, z) -> baseAt(zone, postBaseYs(serverLevel, zone), x, z), m, Math.max(0.35, mob.getBbWidth() * 0.5))) return false;
+        mob.setDeltaMovement(m.vx, vel.y, m.vz);
+        return true;
+    }
+
+    /** A Quantum may swap its way out of the corral it is in, but never into another one, nor onto a wall. */
+    public static boolean maySwapTo(ServerLevel level, Mob mob, Vec3 to) {
+        double clear = Math.max(0.35, mob.getBbWidth() * 0.5) + 0.1;
+        for (CorralZone zone : get(level).zones) {
+            if (!zone.circle() && zone.vertices().size() < 3) continue;
+            if (Math.abs(to.y - zone.baseY()) > 16) continue;
+            if (distanceToWall(zone, to.x, to.z) < clear) return false;
+            if (isInsideHorizontally(zone, to.x, to.z) && !isInsideHorizontally(zone, mob.getX(), mob.getZ())) return false;
+        }
+        return true;
+    }
+
+    /** It left its corral by its own powers: do not put it back. */
+    public static void forgetInside(Mob mob) { LAST_INSIDE.remove(mob); }
 
     /** Last safe position (x, y, z, zone hash) of each mob that stood inside a corral. */
     private static final java.util.Map<Mob, double[]> LAST_INSIDE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-    public static boolean isUnderSolarShield(ServerLevel level, Mob mob) {
+    public static boolean isUnderSolarShield(ServerLevel level, net.minecraft.world.entity.Entity mob) {
         for (CorralZone z : get(level).zones) {
             double[] ys = z.solarShield() ? postBaseYs(level, z) : null;
             if (z.solarShield() && mob.getY() >= minOf(ys) - 1 && mob.getY() <= maxOf(ys) + z.wallHeight() + 1

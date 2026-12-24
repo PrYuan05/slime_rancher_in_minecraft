@@ -131,7 +131,11 @@ class M5ProgressionAndArchipelagoTest {
 
         // Starlight Strand twin zones (including southern r=2206 rift)
         assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, ArchipelagoTopology.biomeAt(936, 872, false).orElseThrow());
-        assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_PINK, ArchipelagoTopology.biomeAt(1544, 1576, false).orElseThrow());
+        // the seam ends in the Labyrinth's gate: all blue west of it, all pink east of it, the walk between them
+        for (int d = 30; d <= 90; d += 20) {   // the seam is at x 1497 on this line
+            assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, ArchipelagoTopology.biomeAt(1497 - 2 * d, 1500, false).orElseThrow());
+            assertEquals(RainbowIslandBiomes.STARLIGHT_STRAND_PINK, ArchipelagoTopology.biomeAt(1497 + d, 1500, false).orElseThrow());
+        }
         assertTrue(ArchipelagoTopology.targetSurfaceY(1544, 1576, false).orElseThrow() >= 68);
 
         // Powderfall Bluffs isolated north island (with channel separating from Ember Valley)
@@ -260,6 +264,7 @@ class M5ProgressionAndArchipelagoTest {
         var next = com.pryuan.mcslime.progression.MapNodeTracker.findNearestLockedObjective(
                 new net.minecraft.core.BlockPos(0, 72, 0), java.util.Set.of()).orElseThrow();
         assertEquals("link:rf_pink_geyser", next.flagId());
+        assertEquals(new net.minecraft.core.BlockPos(-11, 73, -59), next.targetPos());
         assertEquals("E", com.pryuan.mcslime.progression.MapNodeTracker.compassDirection(
                 new net.minecraft.core.BlockPos(0, 72, 0), new net.minecraft.core.BlockPos(100, 72, 0)));
         assertTrue(com.pryuan.mcslime.world.SunSapHandler.isDaytime(6000L));
@@ -310,8 +315,8 @@ class M5ProgressionAndArchipelagoTest {
         assertNotNull(root);
         java.nio.file.Path storyDir = root.resolve("src/generated/resources/data/mcslime/structure/story");
         String[][] gates = {
-                {"ev_labyrinth_gate", "portal:labyrinth_lava_overworld"},
-                {"ss_labyrinth_rift", "portal:labyrinth_water_overworld"}};
+                {"ev_labyrinth_gate_v2", "portal:labyrinth_lava_overworld"},
+                {"ss_labyrinth_rift_v2", "portal:labyrinth_water_overworld"}};
         net.minecraft.core.BlockPos[] entries = {
                 com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS,
                 com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS};

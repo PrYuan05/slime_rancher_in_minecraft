@@ -7,6 +7,7 @@ import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
@@ -272,7 +273,8 @@ public class VacpackItem extends Item {
                 if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
                     Item fruitItem = fruitBlock.getFruitItem();
                     String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
+                    Long expiry = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(fruitItem)));
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1, expiry) > 0) {
                         level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.65F);
@@ -318,7 +320,9 @@ public class VacpackItem extends Item {
             pulledAny = true;
 
             String entryKey = entryKeyFor(entity);
-            boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey);
+            Long expiry = entity instanceof ItemEntity ie ? com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(ie.getItem())
+                    : entity instanceof SRChickenEntity hen ? hen.unstableUntil() : null;
+            boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey, expiry);
 
             // Anything that cannot be stored (Largos, or when Vacpack slots are full) hovers steadily in front of the nozzle!
             if (!canStore) {
@@ -365,7 +369,7 @@ public class VacpackItem extends Item {
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1, expiry) > 0) {
                         chicken.discard();
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
@@ -384,7 +388,7 @@ public class VacpackItem extends Item {
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
-                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount());
+                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount(), expiry);
                     if (inserted > 0) {
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 5);
                         stack.shrink(inserted);
@@ -493,7 +497,8 @@ public class VacpackItem extends Item {
         if (slot < 0) return false;
         ItemStack st = dev.getItem(slot);
         String key = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
-        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, st.getCount()));
+        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, st.getCount()),
+                com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(st));
         if (n <= 0) return false;
         dev.removeItem(slot, n);
         dev.syncToClients();
@@ -525,7 +530,8 @@ public class VacpackItem extends Item {
         } else {
             return false;
         }
-        int got = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, "item:" + BuiltInRegistries.ITEM.getKey(item), n);
+        int got = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, "item:" + BuiltInRegistries.ITEM.getKey(item), n,
+                com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.disrupted(level, pos, new ItemStack(item))));
         if (got <= 0) return false;
         level.setBlock(pos, after, 3);
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(pos));
@@ -633,7 +639,8 @@ public class VacpackItem extends Item {
         vac.setPage(0);            // equipping always shows the Vacpack slots 6-9 first
         vac.setSelectedSlot(0);
         player.syncData(McSlimeAttachments.VACPACK_DATA);
-        player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped"));
+        player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped", KeyHint.wheel(), KeyHint.vacPage(), KeyHint.wheel(),
+                KeyHint.attack(), KeyHint.use(), KeyHint.sneak(), KeyHint.use()));
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_GADGET_OPEN.get(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.75F, 1.0F);
     }
@@ -656,6 +663,7 @@ public class VacpackItem extends Item {
         Vec3 end = eye.add(player.getLookAngle().scale(10.0D));
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) return false;
+        if (com.pryuan.mcslime.block.LabyrinthBigBellBlock.mainAt(level, hit.getBlockPos()) != null) return false;   // it flies there, rings the bell and drops
         ItemStack temp = new ItemStack(blockItem);
         var ctx = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, temp, hit);
         InteractionResult res = blockItem.place(ctx);
@@ -685,7 +693,7 @@ public class VacpackItem extends Item {
         // 1. Water Tank Spray Mode
         if (vac.isWaterSlotSelected()) {
             if (!vac.consumeWater(1)) {
-                player.sendOverlayMessage(Component.literal("Water Tank empty! Aim at water and right-click to refill."));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.water_empty", KeyHint.use()));
                 return;
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
@@ -771,6 +779,7 @@ public class VacpackItem extends Item {
                 slime.setDeltaMovement(velocity);
                 slime.needsSync = true;
                 level.addFreshEntity(slime);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(slime, null, player);
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {
@@ -779,11 +788,14 @@ public class VacpackItem extends Item {
             SRChickenEntity chicken = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (chicken != null) {
                 chicken.setVariant(variant);
+                chicken.setRanch();
+                chicken.setUnstableUntil(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(one));
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 chicken.needsSync = true;
+                chicken.setPersistenceRequired();   // the player's own, as a slime: else the game removes it once they are far away
                 level.addFreshEntity(chicken);
-                com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get, player);
                 level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F);
             }
@@ -831,7 +843,7 @@ public class VacpackItem extends Item {
                     toy.needsSync = true;
                     level.addFreshEntity(toy);
                     String toyId = toyItem.getToyId();
-                    com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId));
+                    com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId), player);
                     return;
                 }
             }
@@ -844,8 +856,9 @@ public class VacpackItem extends Item {
                 ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, one);
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
+                PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
-                com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
+                com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item), player);
             }
         }
     }

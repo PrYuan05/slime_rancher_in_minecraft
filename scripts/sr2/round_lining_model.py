@@ -1,0 +1,388 @@
+"""Round tubes, barrel vaults and round arches out of turned elements: the block labyrinth_round_lining.
+
+The user's rules: what is round is built of turned elements, not of stairs, and the connection's tube is a round stone pipe as in
+the recording. A section is one round opening seen along its axis: a circle, or half of one over straight walls. Every cell its edge
+runs through gets one `part`, which draws the flat pieces of the curve that lie nearest to it, 11.25 degrees each, as SR2's own
+meshes have them. The cells outside are plain blocks, those inside are empty.
+
+  stone  a skin 3 px or more thick. Where the end of it can be seen (ends) it stands 1 or 2 px proud, neighbours by turns, so no
+         two faces share a plane, and the wall round it is drawn flush: of the same stone, or of dark rock where it stands in water
+  glass  a pane, with the metal ring of the stone beside it at an end, as SR2's rings sit between stone and glass: gold at the lower
+         end, dark steel at the higher one (the recording, 4:36: gold is what one sees ahead on the way north)
+  rock   the wall of the tank round the glass; its cells hold water
+  rim    the other way about: the outside of a round thing, the stone within the circle
+  trim   a round bar of dark steel along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
+  dome   a shallow dome over a round room, SR2's labyBlock_CeilingCorner06: flat pieces that touch a sphere, wider than their share, so
+         each runs on behind its neighbours (seen from inside nothing shows of that), and the one rib across it, labyBlock_Arch_B_03.
+         A section for each level of blocks
+  lamp   SR2's labyLampWall03 in the side of the tube: labyrinth_ceiling_lamp's own model, laid on its side and let into the skin
+
+`part` also says which way the section looks: along z, along x (drawn turned by 90 degrees), or along y, from above: across is
+then +x and up is -z. connection_70.py lays the cells and
+calls write(); the numbers follow from what is laid, so there is no item, only structures that this script writes together.
+
+The stone is labyrinth_bridge_arch's texture and its shades (bridge_arch_model.py), the gold the flat tones of the brass rings, the
+glass one texel of vanilla's light blue stained glass. Light is painted in, for the game lights a turned face by its nearest axis.
+"""
+import json
+import math
+import os
+
+import numpy as np
+from PIL import Image
+
+import bridge_arch_model as arches
+
+ROOT = arches.ROOT
+JAVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'java', 'com', 'pryuan', 'mcslime', 'block')
+NAME = 'labyrinth_round_lining'
+STEP = 11.25
+# r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
+# counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
+# lie inside to leave it empty
+SECTIONS = {
+    'tube': dict(r=62, cy=8, low=-3, band=3),                       # labyBuildingCylinder_Hollow: 3.81 blocks
+    'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
+    'tank': dict(r=128, cy=8, low=-3, band=3, step=5.625, rock=True),
+    'arch16': dict(r=16, cx=0, cy=0, low=0, band=3, step=22.5),     # the alcove's windows, two cells wide
+    'arch40': dict(r=40, cy=0, low=0, band=6),
+    'arch56': dict(r=56, cy=0, low=0, band=6),
+    'vault56': dict(r=56, cy=0, low=0, band=3),
+    'vault72': dict(r=72, cy=0, low=0, band=3),
+    'vault88': dict(r=88, cy=0, low=0, band=3),
+    'frame88': dict(r=88, cy=0, low=-5, band=8),
+    'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
+    'arch24': dict(r=24, cy=0, low=0, band=3, step=22.5),          # the garden tower's door and niches, three cells wide
+    'slab40': dict(r=40, cy=0, low=0, band=3, rim=True),            # the round top of the slab in its fountain
+}
+SECTIONS |= {                                                           # the pavilion's ceiling, its middle at z + 13 px
+    'band152': dict(r=152, cy=3, low=-12, band=3, poly=True, wall='#t_dark', trim={'l': (-1, 5), 't': (11, 16)}),        # labyBuildingCylinder_Half (1): 9.51
+    'ring133': dict(r=133, cy=3, low=-12, band=3, poly=True),           # (4) and (5): 8.32
+    'ring107': dict(r=107, cy=3, low=-12, band=3, poly=True),           # (6) and (7): 6.70
+    'ring142': dict(r=142, cy=3, low=-12, band=3, poly=True),           # over them, up to the dome's edge
+}
+DOME = dict(r=218, up=165, levels=4, edges=(0, 5, 12, 19, 26, 33, 41), around=(1, 18, 18, 18, 36, 36), light=(50, 50, 50, 50, 60, 70))     # up: of its lowest level over the sphere's middle, px
+RIB = dict(r=149, down=59, wide=18, light=(70, 60))                     # down: its middle over the sphere's; light: its underside, its sides
+SECTIONS |= {f'dome{k}': dict(r=DOME['r'], cy=3, low=-12, band=3, poly=True, up=DOME['up'] + 16 * k) for k in range(DOME['levels'])}
+RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 72, 5, 0))            # the gold ring: from, to px from the middle (1 px into the glass), how far it stands out, tone
+TONES = ('deep', 'dark', 'mid', 'light', 'hi')
+STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
+LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
+PARTS = {}                                                          # (section, ends, axis, a, q, lamp) -> number
+
+
+def pixels(s, a, q):
+    """distance from the middle of the 16 x 16 px of a cell, [up][across]"""
+    x, y = np.meshgrid(np.arange(16) + 0.5 + a * 16 - s.get('cx', 8), np.arange(16) + 0.5 + q * 16 - s['cy'])
+    return np.hypot(x, y)
+
+
+def cells(name):
+    """({cell the edge runs through}, {cell inside}), as (across, up) from the middle's cell"""
+    s = SECTIONS[name]
+    edge = s['r'] + (1 if s.get('glass') else 0)
+    if s.get('poly'):                                                   # the flat pieces' corners stand out this far beyond the circle
+        edge = s['r'] / math.cos(math.radians(s.get('step', STEP) / 2))
+    cut, inside = set(), set()
+    n = 13 if s.get('poly') else 10
+    for a in range(1 - n, n):
+        for q in range(s['low'], n):
+            d = pixels(s, a, q)
+            if 'up' in s:
+                roof = lambda r: np.sqrt(np.clip(r * r - d * d, 0, None)) - s['up']        # of the sphere over the cell's floor, px
+                if (roof(edge) > 0).any():
+                    (inside if np.clip(16 - roof(s['r']), 0, 16).mean() < 0.25 else cut).add((a, q))
+                continue
+            if (d < edge).any():
+                if s.get('rim') and (d > s['r']).mean() < 0.015:
+                    inside.add((a, q))
+                    continue
+                (inside if (d < s['r']).mean() > (0.9999 if s.get('glass') else s.get('full', 0.985)) else cut).add((a, q))
+    return cut, inside
+
+
+def part(name, ends, axis, a, q, lamp=False):
+    """the block state of one cell. ends: which end can be seen, '' or any of 'lh' (lower and higher coordinate along the axis), in capitals
+    where the wall round it is rock"""
+    n = PARTS.setdefault((name, ends, axis, a, q, lamp), len(PARTS))
+    return f'mcslime:{NAME}[part={n}]'
+
+
+# --- models ---
+
+def turned(cell, s, r0, r1, phi, w, z0, z1, faces):
+    """An element w along the curve from r0 to r1 px from the middle, looking phi degrees away from it: up is outward, down inward."""
+    h = r1 - r0
+    t = math.radians(phi - 90)
+    R = np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
+    c, y = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    lo = np.array([8 - w / 2, 8 - math.floor(h / 2)])
+    at = np.array([c * (r0 + r1) / 2 - cell[0] * 16 + s.get('cx', 8), y * (r0 + r1) / 2 - cell[1] * 16 + s['cy']])
+    org = np.linalg.solve(np.eye(2) - R, at - R @ (lo + np.array([w, h]) / 2)) if abs(t) > 1e-9 else np.zeros(2)
+    if abs(t) <= 1e-9:
+        lo = at - np.array([w, h]) / 2
+    e = {'from': [round(float(lo[0]), 3), round(float(lo[1]), 3), z0], 'to': [round(float(lo[0] + w), 3), round(float(lo[1] + h), 3), z1]}
+    if abs(t) > 1e-9:
+        e['rotation'] = {'origin': [round(float(org[0]), 3), round(float(org[1]), 3), 8], 'axis': 'z', 'angle': round(phi - 90, 3)}
+    assert all(-16 <= v <= 32 for v in e['from'] + e['to']), (cell, phi, e)
+    e['shade_direction_override'] = 'up'
+    e['faces'] = faces
+    return e
+
+
+def shade(n, axis):
+    """the stone's texture for a face looking along n = (across, up, along): the game's light, blended between the axes"""
+    if axis == 'y':
+        n, axis = (n[0], n[2], n[1]), 'z'
+    across, along = (0.6, 0.8) if axis == 'z' else (0.8, 0.6)
+    v = int(round((n[0] ** 2 * across + n[2] ** 2 * along + n[1] ** 2 * (1.0 if n[1] > 0 else 0.5)) * 10)) * 10
+    return '#s' + str(v)
+
+
+def tone(phi, step, metal):
+    """the ring's (g: gold, t: steel): light comes from above on the left"""
+    v = 2 + step + (1 if math.cos(math.radians(phi - 120)) > 0.6 else -1 if math.cos(math.radians(phi - 120)) < -0.6 else 0)
+    return f'#{metal}_' + TONES[max(0, min(4, v))]
+
+
+def angles(s, name):
+    """the middles of the flat pieces that show over the floor"""
+    step = s.get('step', STEP)
+    half = step / 2
+    out = []
+    for i in range(round(360 / step)):
+        phi = (i + 0.5) * step
+        top = max(s['r'] * math.sin(math.radians(phi + d)) for d in (-half, half))
+        if top > s['low'] * 16 - s['cy'] + 0.5:
+            out.append((i, phi))
+    return out
+
+
+def models(name, ends, axis, cut):
+    """{cell: its elements} for one section seen from its lower end; along x the drawing is turned, so its lower end is the far one"""
+    s = SECTIONS[name]
+    if axis == 'x':
+        ends = ends.translate(str.maketrans('lhLH', 'hlHL'))
+    rock = {e.lower() for e in ends if e.isupper()}
+    trims = {e: s['trim'][e] for e in ends if e in s.get('trim', ())}
+    ends = ends.lower().replace('t', '')
+    out = {c: [] for c in cut}
+    near = lambda phi, r: min(cut, key=lambda c: (c[0] * 16 + 8 - s.get('cx', 8) - r * math.cos(math.radians(phi))) ** 2 + (c[1] * 16 + 8 - s['cy'] - r * math.sin(math.radians(phi))) ** 2)
+    r, b = s['r'], s['band']
+    half = math.tan(math.radians(s.get('step', STEP) / 2))
+    for i, phi in angles(s, name):
+        c, y = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+        cell = near(phi, r)
+        if s.get('glass'):
+            w = round(2 * r * half, 3)
+            out[cell].append(turned(cell, s, r, r + b, phi, w, 0, 16, {'down': {'uv': [6, 6, 7, 7], 'texture': '#pane'}, 'up': {'uv': [6, 6, 7, 7], 'texture': '#pane'}}))
+            for r0, r1, deep, step in RING if ends else ():
+                w = math.ceil(2 * r1 * half) + 1
+                deep = deep - (i % 2) * 0.5
+                z0, z1 = (0, deep) if ends == 'l' else (16 - deep, 16)
+                metal = 'g' if ends == 'l' else 't'
+                flat = {'uv': [4, 4, 12, 6], 'texture': tone(phi, step, metal)}
+                faces = {'south' if ends == 'l' else 'north': flat}
+                if deep > 3:                                        # the groove between the two others: they cover its sides, a face there would only touch theirs
+                    faces |= {'down': {'uv': [4, 4, 12, 6], 'texture': tone(phi + 180, step, metal)}, 'up': {'uv': [4, 4, 12, 6], 'texture': tone(phi, step - 1, metal)}}
+                out[near(phi, r0)].append(turned(near(phi, r0), s, r0, r1, phi, w, z0, z1, faces))
+            continue
+        if s.get('rock'):                                           # one plain rock, lit by which way the face is told to look
+            e = turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [1, 0, 15, 16], 'texture': '#rock'}})
+            e['shade_direction_override'] = 'down' if y > 0.7 else 'east' if y > 0.2 else 'north' if y > -0.2 else 'up'
+            out[cell].append(e)
+            continue
+        if s.get('rim'):
+            z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
+            uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
+            w = 2 * math.ceil(r * half)
+            u0, v0, flat = i * 13 % (arches.SIDE - w), i * 7 % (arches.SIDE - 24), shade((0, 0, 1), axis)
+            faces = {'up': {'uv': uv(u0, v0, w, z1 - z0), 'texture': shade((c, y, 0), axis)}, 'down': {'uv': arches.PLAIN, 'texture': flat}}
+            for f, on in (('north', 'l'), ('south', 'h')):
+                if on in ends:
+                    faces[f] = {'uv': uv(u0, v0 + 8, w, b), 'texture': flat}
+            out[cell].append(turned(cell, s, r - b, r, phi, w, z0, z1, faces))
+            continue
+        z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
+        w = 2 * math.ceil((r + b if ends else r) * half)
+        u0, v0 = i * 13 % (arches.SIDE - w), i * 7 % (arches.SIDE - 24)
+        uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
+        flat, under = shade((0, 0, -1), axis), shade((-c, -y, 0), axis)
+        for e, (t0, t1) in trims.items():                               # on the wall, half of it standing out
+            at, w1, tone1 = near(phi, r - 4), 2 * math.ceil((r + 4) * half), lambda v: {'uv': [4, 4, 12, 6], 'texture': f'#t_{v}'}
+            t0, t1 = t0 - i % 2 * 0.5, t1 - (i % 2 * 0.5 if t1 < 16 else 0)
+            out[at].append(turned(at, s, r - 4, r + 4, phi, w1, t0, t1, {'down': tone1('mid'), 'north': tone1('deep'), **({'south': tone1('light')} if t1 < 16 else {})}))
+        if trims and 'l' in ends:                                       # the bar hides the wall's end
+            z0 = 0
+        faces = {'down': {'uv': uv(u0, v0, w, z1 - z0), 'texture': under}}
+        if ends:
+            faces['up'] = {'uv': uv(u0, v0, w, z1 - z0), 'texture': shade((c, y, 0), axis)}
+            for f in ('east', 'west'):                              # a hair of these shows at the joints: lit like the end beside it
+                faces[f] = {'uv': arches.PLAIN, 'texture': flat}
+            for f, on in (('north', 'l'), ('south', 'h')):
+                if on in ends and not (trims and on == 'l'):
+                    faces[f] = {'uv': uv(u0, v0 + 8, w, b), 'texture': shade((0, 0, -1 if on == 'l' else 1), axis)}
+        out[cell].append(turned(cell, s, r, r + b, phi, w, z0, z1, faces))
+    if ends and not s.get('glass'):
+        for (a, q), els in out.items():
+            strips(els, pixels(s, a, q) <= r - b / 2 if s.get('rim') else pixels(s, a, q) >= r + b / 2, ends, {e: '#rock' if e in rock else s.get('wall') or shade((0, 0, -1 if e == 'l' else 1), axis) for e in ends})
+    return {c: [upright(e) for e in els] for c, els in out.items()} if axis == 'y' else out
+
+
+def upright(e):
+    """an element of a section along z, stood on its lower end: up in the section is north"""
+    (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
+    out = {**e, 'from': [x0, z0, round(16 - y1, 3)], 'to': [x1, z1, round(16 - y0, 3)]}
+    if 'rotation' in e:
+        x, y, z = e['rotation']['origin']
+        out['rotation'] = {'origin': [x, z, round(16 - y, 3)], 'axis': 'y', 'angle': e['rotation']['angle']}
+    to = {'north': 'down', 'south': 'up', 'up': 'north', 'down': 'south', 'east': 'east', 'west': 'west'}
+    out['faces'] = {to[f]: {**v, **({'cullface': to[v['cullface']]} if 'cullface' in v else {})} for f, v in e['faces'].items()}
+    return out
+
+
+def dome():
+    """{(level, across, up): the elements of the dome and its rib}. Every piece turns about its own middle: first its slope, then round the room.
+    Lit by rings, not by where each piece looks: that would draw a ragged line round the dome where one shade gives way to the next."""
+    out = {(k, *c): [] for k in range(DOME['levels']) for c in cells(f'dome{k}')[0]}
+    keys = np.array(list(out))
+    mid = np.stack([keys[:, 1] * 16, keys[:, 0] * 16 + DOME['up'] + 8, SECTIONS['dome0']['cy'] - 8 - keys[:, 2] * 16], 1)     # the cells' middles, px from the sphere's: x, y, z
+
+    def put(at, size, slope, turn, faces):
+        n = np.abs(mid - at).max(1).argmin()                            # the cell it lies in
+        p = at - (mid[n] - 8)
+        lo, hi = p - np.array(size) / 2, p + np.array(size) / 2
+        assert (lo >= -16).all() and (hi <= 32).all(), (at, lo, hi)
+        r3 = lambda v: [round(float(t), 3) for t in v]
+        out[tuple(keys[n].tolist())].append({'from': r3(lo), 'to': r3(hi), 'rotation': {'origin': r3(p), 'x': round(slope, 3), 'y': round(turn, 3), 'z': 0}, 'shade_direction_override': 'up', 'faces': faces})
+
+    R, uv = DOME['r'], lambda u, v, w, h: [round(t / 4, 4) for t in (u, v, u + w, v + h)]
+    for k, (t0, t1, n) in enumerate(zip(DOME['edges'], DOME['edges'][1:], DOME['around'])):
+        if n == 1:                                                      # the flat middle, in four squares
+            w = math.ceil(R * math.tan(math.radians(t1))) + 1
+            for x, z in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+                put(np.array([x * w / 2, R + 1, z * w / 2]), (w, 2, w), 0, 0, {'down': {'uv': uv(20 + x * w // 2, 20 + z * w // 2, w, w), 'texture': shade((0, 0, -1), 'y')}})
+            continue
+        slope = math.radians((t0 + t1) / 2)
+        long = math.ceil(2 * R * math.tan(math.radians(t1 - t0) / 2)) + 1
+        w = math.ceil(2 * R * math.sin(math.radians(t1)) * math.tan(math.pi / n)) + 1
+        for i in range(n):
+            turn = 2 * math.pi * (i + 0.5) / n
+            out_ = np.array([math.sin(slope) * math.sin(turn), math.cos(slope), math.sin(slope) * math.cos(turn)])      # away from the sphere's middle
+            put(out_ * (R + 1), (w, 2, long), math.degrees(slope), math.degrees(turn),
+                {'down': {'uv': uv((i * 13 + k * 7) % (arches.SIDE - w), (i * 7 + k * 11) % (arches.SIDE - long), w, long), 'texture': f"#s{DOME['light'][k]}"}})
+    r, down = RIB['r'], RIB['down']
+    n = round(180 / STEP)
+    for i in range(n):
+        phi = math.radians((i + 0.5) * STEP)
+        c, y = math.cos(phi), math.sin(phi)
+        if r * y + down < DOME['up'] - 16:                              # it stands on the inner ring
+            continue
+        far = -down * y + math.sqrt(R * R - down * down * c * c)        # from the rib's middle to the sphere
+        h = min(math.ceil(far - r) + 4, 24)
+        w, wide = 2 * math.ceil(r * math.tan(math.radians(STEP / 2))) + 2, RIB['wide'] - i % 2
+        at, u0 = np.array([0, down + y * (r + h / 2), c * (r + h / 2)]), i * 13 % (arches.SIDE - w)
+        side = {'uv': uv(u0, i * 7 % (arches.SIDE - h), w, h), 'texture': f"#s{RIB['light'][1]}"}
+        put(at, (wide, h, w), 90 - math.degrees(phi), 0, {'down': {'uv': uv(i * 7 % (arches.SIDE - wide), u0, wide, w), 'texture': f"#s{RIB['light'][0]}"}, 'east': side, 'west': side})
+    return out
+
+
+def strips(els, solid, ends, flat):
+    """the wall round the opening, flush with it, in strips 2 px wide that end inside the skin"""
+    rows = abs(int(solid[:, 0].sum()) - int(solid[:, 15].sum())) > abs(int(solid[0].sum()) - int(solid[15].sum()))
+    boxes = []
+    for t in range(0, 16, 2):
+        line = solid[t] & solid[t + 1] if rows else solid[:, t] & solid[:, t + 1]
+        on = np.flatnonzero(line)
+        for run in np.split(on, np.flatnonzero(np.diff(on) > 1) + 1) if len(on) else ():
+            lo, hi = int(run[0]), int(run[-1]) + 1
+            last = next((x for x in boxes if x[1] == t and x[2:] == [lo, hi]), None)
+            if last:
+                last[1] = t + 2
+            else:
+                boxes.append([t, t + 2, lo, hi])
+    for t0, t1, lo, hi in boxes:
+        x0, x1, y0, y1 = (lo, hi, t0, t1) if rows else (t0, t1, lo, hi)
+        faces = {}
+        if 'l' in ends:
+            faces['north'] = {'uv': [(32 - x1) / 4, (32 - y1) / 4, (32 - x0) / 4, (32 - y0) / 4] if flat['l'] != '#rock' else [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'texture': flat['l'], 'cullface': 'north'}
+        if 'h' in ends:
+            faces['south'] = {'uv': [(16 + x0) / 4, (32 - y1) / 4, (16 + x1) / 4, (32 - y0) / 4] if flat['h'] != '#rock' else [x0, 16 - y1, x1, 16 - y0], 'texture': flat['h'], 'cullface': 'south'}
+        els.append({'from': [x0, y0, 0], 'to': [x1, y1, 16], **({} if '#rock' in flat.values() else {'shade_direction_override': 'up'}), 'faces': faces})
+
+
+def write():
+    """models, block states and LabyrinthRoundLiningData.java for the parts laid so far"""
+    folder = os.path.join(ROOT, 'models', 'block', NAME)
+    for f in os.listdir(folder) if os.path.isdir(folder) else []:
+        os.remove(os.path.join(folder, f))
+    made, shown, most = {}, [], 0
+    for (name, ends, axis, a, q, lamp), n in PARTS.items():
+        if (name, ends, axis) not in made:
+            if name.startswith('dome'):
+                domes = dome()
+                made |= {(f'dome{k}', '', 'y'): {c[1:]: v for c, v in domes.items() if c[0] == k} for k in range(DOME['levels'])}
+            else:
+                made[name, ends, axis] = models(name, ends, axis, cells(name)[0])
+        els = made[name, ends, axis][a, q]
+        most = max(most, len(els))
+        text = json.dumps(els)
+        tex = {'particle': arches.TEX}
+        for v in arches.LEVELS + (100,):
+            if f'"#s{v}"' in text:
+                tex[f's{v}'] = arches.TEX + ('' if v == 100 else f'_shade{v}')
+        for t in TONES:
+            if f'"#g_{t}"' in text:
+                tex[f'g_{t}'] = f'mcslime:block/labyrinth_brass_flat_{t}'
+            if f'"#t_{t}"' in text:
+                tex[f't_{t}'] = f'mcslime:block/{STEEL}{t}'
+        model = {'ambientocclusion': False}
+        if '"#rock"' in text:
+            tex['rock'] = 'mcslime:block/labyrinth_violet_rock'
+        if '"#pane"' in text:
+            tex['pane'] = 'minecraft:block/light_blue_stained_glass'
+            model['render_type'] = 'minecraft:translucent'
+        arches.dump(f'models/block/{NAME}/p{n}.json', {**model, 'textures': tex, 'elements': els})
+        shown.append({'when': {'part': str(n)}, 'apply': {'model': f'mcslime:block/{NAME}/p{n}', **({'y': 90} if axis == 'x' else {})}})
+        if lamp:                                                    # its back to the east or to the west
+            assert axis == 'z' and q == 0
+            shown.append({'when': {'part': str(n)}, 'apply': {'model': f'mcslime:block/{NAME}/lamp', 'x': 90, 'y': 90 if a > 0 else 270}})
+    if any(k[5] for k in PARTS):
+        with open(os.path.join(ROOT, 'models', 'block', 'labyrinth_ceiling_lamp', 'turn0_0.json'), encoding='utf-8') as f:
+            model = json.load(f)
+        for e in model['elements']:
+            for v in (e['from'], e['to'], e['rotation']['origin'] if 'rotation' in e else [0, 0, 0]):
+                v[1] = round(v[1] - LAMP_OUT, 3)
+        arches.dump(f'models/block/{NAME}/lamp.json', model)
+    steel()
+    arches.dump(f'blockstates/{NAME}.json', {'multipart': shown})
+    java(sorted(PARTS.items(), key=lambda t: t[1]))
+    return len(PARTS), most
+
+
+def steel():
+    """five plain tones of labyrinth_steel, for the rings: like labyrinth_brass_flat_*, one colour a texture, so the turned pieces' faces
+    may cross without a flicker"""
+    folder = os.path.join(ROOT, 'textures', 'block')
+    px = np.array(Image.open(os.path.join(folder, 'labyrinth_steel.png')).convert('RGB'), float).reshape(-1, 3)
+    px = px[np.argsort(px @ (0.299, 0.587, 0.114))]
+    for t, at, k in zip(TONES, (0.12, 0.2, 0.5, 0.8, 0.96), (0.8, 0.88, 1.0, 1.1, 1.22)):
+        c = np.clip(px[int(at * len(px))] * k, 0, 250).round().astype(np.uint8)
+        Image.fromarray(np.tile(c, (16, 16, 1))).save(os.path.join(folder, f'{STEEL}{t}.png'))
+
+
+def java(parts):
+    names = list(SECTIONS)
+    rows = [f'{names.index(name)}, {"zxy".index(axis)}, {a}, {q}' for (name, ends, axis, a, q, _), _ in parts]
+    lines = [', '.join(rows[i:i + 6]) + ',' for i in range(0, len(rows), 6)]
+    text = ['package com.pryuan.mcslime.block;', '',
+            '/** Written by scripts/sr2/round_lining_model.py: the round openings of {@link LabyrinthRoundLiningBlock} and the cell of each part. */',
+            'final class LabyrinthRoundLiningData {',
+            '    /** By section: radius, where in its cell the middle lies (across, up), px; 1 for glass, 2 for rock in water, 3 for the outside of something round, 4 for one level of a dome, and how high that lies over the middle of its sphere. */',
+            '    static final int[][] SECTIONS = {' + ', '.join('{%d, %d, %d, %d, %d}' % (s['r'], s.get('cx', 8), s['cy'], 1 if s.get('glass') else 2 if s.get('rock') else 3 if s.get('rim') else 4 if 'up' in s else 0, s.get('up', 0)) for s in SECTIONS.values()) + '};',
+            '    /** The parts with a lamp in them. */',
+            '    static final int[] LAMPS = {' + ', '.join(str(n) for k, n in parts if k[5]) + '};',
+            '    /** Four numbers a part: its section, 1 if the opening runs along x, 2 if along y, its cell across and up from the middle\'s. */',
+            '    static final int[] PARTS = {'] + ['        ' + v for v in lines] + ['    };', '', '    private LabyrinthRoundLiningData() {}', '}', '']
+    with open(os.path.join(JAVA, 'LabyrinthRoundLiningData.java'), 'w', encoding='utf-8', newline='') as f:
+        f.write('\r\n'.join(text))

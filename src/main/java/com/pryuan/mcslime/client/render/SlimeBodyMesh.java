@@ -28,9 +28,11 @@ public final class SlimeBodyMesh {
     public static final Identifier PUDDLE_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime_radiant.png");
     public static final Identifier PUDDLE_HALO = McSlimeMod.id("textures/entity/slime/puddle_slime_halo.png");
     public static final Identifier TABBY_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime.png");
+    public static final Identifier TABBY_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime_radiant.png");
     public static final Identifier ROCK_TEX = McSlimeMod.id("textures/entity/slime/rock_slime.png");
     public static final Identifier PHOSPHOR_TEX = McSlimeMod.id("textures/entity/slime/phosphor_slime.png");
     public static final Identifier COTTON_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime.png");
+    public static final Identifier COTTON_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime_radiant.png");
     public static final Identifier ANGLER_TEX = McSlimeMod.id("textures/entity/slime/angler_slime.png");
     public static final Identifier BATTY_TEX = McSlimeMod.id("textures/entity/slime/batty_slime.png");
     public static final Identifier FLUTTER_TEX = McSlimeMod.id("textures/entity/slime/flutter_slime.png");
@@ -67,6 +69,12 @@ public final class SlimeBodyMesh {
                         boolean hasHoneycombCrown, float sheenBoost, Shape shape) {
         public Style withTex(Identifier t) {
             return new Style(t, sheenRgb, bounceRgb, haloRgb, hasHoneycombCrown, sheenBoost, shape);
+        }
+
+        /** 光輝版：形狀和光澤不變，三個光的顏色照 SR2 的換色表（RadiantColors）。 */
+        private Style radiant(com.pryuan.mcslime.slime.SlimeSpecies species, Identifier t) {
+            RadiantColors c = RadiantColors.ofBody(species);
+            return new Style(t, c.turn(sheenRgb), c.turn(bounceRgb), c.turn(haloRgb), hasHoneycombCrown, sheenBoost, shape);
         }
 
         public static final Style PINK = new Style(
@@ -125,6 +133,7 @@ public final class SlimeBodyMesh {
                 false,
                 1.02f,
                 Shape.STANDARD);
+        public static final Style TABBY_RADIANT = TABBY.radiant(com.pryuan.mcslime.slime.SlimeSpecies.TABBY, TABBY_RADIANT_TEX);
         public static final Style ROCK = new Style(
                 ROCK_TEX,
                 new float[]{0x7F / 255f, 0x9B / 255f, 0xD3 / 255f},   // 使用者「每隻史萊姆材質都要改到」：柔光原本 E1EAFF ×1.10 比身體淡很多、蓋滿圓頂把顏色洗淡；改成 SR2 Rock 身體 (72,112,192) 往白混 30%
@@ -149,6 +158,7 @@ public final class SlimeBodyMesh {
                 false,
                 1.08f,
                 Shape.STANDARD);
+        public static final Style COTTON_RADIANT = COTTON.radiant(com.pryuan.mcslime.slime.SlimeSpecies.COTTON, COTTON_RADIANT_TEX);
         public static final Style ANGLER = new Style(
                 ANGLER_TEX,
                 new float[]{0xDD / 255f, 0xF4 / 255f, 0xFF / 255f},
@@ -335,10 +345,10 @@ public final class SlimeBodyMesh {
             return switch (species) {
                 case HONEY -> radiant ? HONEY_RADIANT : HONEY;
                 case PUDDLE -> radiant ? PUDDLE_RADIANT : PUDDLE;
-                case TABBY -> TABBY;
+                case TABBY -> radiant ? TABBY_RADIANT : TABBY;
                 case ROCK -> ROCK;
                 case PHOSPHOR -> PHOSPHOR;
-                case COTTON -> COTTON;
+                case COTTON -> radiant ? COTTON_RADIANT : COTTON;
                 case ANGLER -> ANGLER;
                 case BATTY -> BATTY;
                 case FLUTTER -> FLUTTER;
@@ -2034,6 +2044,78 @@ public final class SlimeBodyMesh {
             };
         }
 
+        /**
+         * 野化的臉用，位置同 decal，但曲面換成一格一格的平面（每格兩個三角形）：臉的每一層都落在同一套平面上、只差高度，
+         * 所以各層照原本很小的間距，不管臉怎麼彎、從哪個角度看，都不會互相穿插。吻部彎得急，格子切小一半。
+         * 平面比圓的曲面低一點點，大格子和吻部要多抬 0.03～0.04 px，才不會有一小角陷進身體。
+         */
+        public SlimeFace.Surface facets(boolean saberFace) {
+            final boolean muzzle = saberFace || shape == Shape.SABER;
+            facets = facets(facets, muzzle, muzzle ? 0.10f : subdiv < 4 ? 0.03f : 0f, 0f);
+            return facets.flat();
+        }
+
+        /**
+         * 戴著 Hyper 墨鏡時野化的眼睛：平常的眼睛浮在臉外面 lift 像素（鏡片前面），野化時收到緊貼鏡片，從正面看位置不變，
+         * 斜著看也不會飄在眼鏡外面。onLens：0 還在平常的位置，1 貼在鏡片上。
+         */
+        public SlimeFace.Surface lens(boolean saberFace, float lift, float onLens) {
+            final boolean muzzle = saberFace || shape == Shape.SABER;
+            lens = facets(lens, muzzle, muzzle ? lift + 0.06f : lift, onLens);
+            return lens.flat();
+        }
+
+        private FaceSurface facets(FaceSurface f, boolean muzzle, float lift, float onLens) {
+            final float cell = muzzle ? 0.25f : subdiv < 4 ? 1f : 0.5f;
+            if (f == null || f.cells.cell() != cell) { f = new FaceSurface(); f.cells = new FaceCellCutter(cell); f.from = gen - 1; }
+            if (f.from != gen || f.muzzle != muzzle || f.lift != lift || f.onLens != onLens) { f.begin(bp, shape); f.muzzle = muzzle; f.lift = lift; f.onLens = onLens; f.from = gen; }
+            return f;
+        }
+
+        private SlimeFace.Surface flat() {
+            return new SlimeFace.Surface() {
+                @Override public void map(float fx, float fy, float dz, float[] out) {
+                    int o = slot(fx, fy) * 6;
+                    out[0] = vals[o] + vals[o + 3] * dz; out[1] = vals[o + 1] + vals[o + 4] * dz; out[2] = vals[o + 2] + vals[o + 5] * dz;
+                }
+                @Override public FaceCellCutter cutter() { return cells; }
+            };
+        }
+
+        private FaceSurface facets, lens;
+        // 下面這幾個只有 facets、lens 那兩份用到
+        private FaceCellCutter cells;
+        private boolean muzzle;
+        private float lift, onLens;
+        private int from;
+        private final float[] c0 = new float[6], c1 = new float[6], c2 = new float[6], glass = new float[6];
+
+        /** 格子平面上的點和法線 → b：格點照原本的曲面（含 Saber 吻部），中間是三個格點的內插。 */
+        private void facet(float fx, float fy) {
+            float s = cells.cell(), x0 = (float) Math.floor(fx / s) * s, y0 = (float) Math.floor(fy / s) * s, u = (fx - x0) / s, v = (fy - y0) / s;
+            if (u == 0f && v == 0f) {
+                float h = lift + (muzzle ? saberMuzzle(fx, fy, null) : 0f);
+                faceBasis(fx, fy, bp, shape, b, p, r, d);
+                for (int k = 0; k < 3; k++) b[k] += b[k + 3] * h;
+                if (onLens > 0f) {
+                    faceBasis(p, 0, glass);        // 還沒變形的身體上，鏡片和臉從正面看是同一個位置
+                    SlimeTraitMeshes.lensBasis(glass[0] + glass[3] * h, glass[1] + glass[4] * h, bp, glass);
+                    for (int k = 0; k < 6; k++) b[k] += (glass[k] - b[k]) * onLens;
+                }
+                return;
+            }
+            corner(x0, y0, c0);
+            corner(u >= v ? x0 + s : x0, u >= v ? y0 : y0 + s, c1);   // 對角線右下或左上
+            corner(x0 + s, y0 + s, c2);
+            float w0 = 1f - Math.max(u, v), w1 = Math.abs(u - v), w2 = Math.min(u, v);
+            for (int k = 0; k < 6; k++) b[k] = c0[k] * w0 + c1[k] * w1 + c2[k] * w2;
+        }
+
+        private void corner(float x, float y, float[] out) {
+            int o = slot(x, y) * 6;           // 先查（表格可能變大），再讀
+            System.arraycopy(vals, o, out, 0, 6);
+        }
+
         // 臉轉到背面時看不到的部分不送：每 2 px 一個檢查點，用到才算
         private static final int FN = 7;                        // fx、fy 各 −6..6
         private final byte[] turned = new byte[FN * FN];        // 0 還沒算、1 看得到、2 背對鏡頭
@@ -2100,16 +2182,22 @@ public final class SlimeBodyMesh {
 
         private int slot(float fx, float fy) {
             long key = ((long) Float.floatToRawIntBits(fx) << 32) | (Float.floatToRawIntBits(fy) & 0xFFFFFFFFL);
-            int mask = keys.length - 1;
-            int i = hash(key) & mask;
-            while (gens[i] == gen) {
-                if (keys[i] == key) return i;
-                i = (i + 1) & mask;
-            }
-            if (size + 1 > keys.length * 3 / 5) { grow(); return slot(fx, fy); }
-            faceBasis(fx, fy, bp, shape, b, p, r, d);
+            int i = find(key);
+            if (gens[i] == gen) return i;
+            boolean moved = cells != null;    // facet 會先放進格點，這個點的空格可能就被用掉了
+            if (moved) facet(fx, fy);
+            else faceBasis(fx, fy, bp, shape, b, p, r, d);
+            if (size + 1 > keys.length * 3 / 5) { grow(); moved = true; }
+            if (moved) i = find(key);
             keys[i] = key; gens[i] = gen; size++;
             System.arraycopy(b, 0, vals, i * 6, 6);
+            return i;
+        }
+
+        /** 這個點放在哪一格，或可以放的空格。 */
+        private int find(long key) {
+            int mask = keys.length - 1, i = hash(key) & mask;
+            while (gens[i] == gen && keys[i] != key) i = (i + 1) & mask;
             return i;
         }
 

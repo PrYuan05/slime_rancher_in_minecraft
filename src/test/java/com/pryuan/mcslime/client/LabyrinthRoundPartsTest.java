@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.block.LabyrinthBridgeArchBlock;
+import com.pryuan.mcslime.block.LabyrinthRoundLiningBlock;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The labyrinth's round parts built by scripts/sr2 (pillars, geyser, bridge arches). */
 class LabyrinthRoundPartsTest {
     private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_pillar_tapered_small", "labyrinth_pillar_ringed_small",
-            "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small");
+            "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining");
 
     private static Path assets() {
         for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
@@ -46,6 +47,14 @@ class LabyrinthRoundPartsTest {
     void theBridgeArchHasAsManyPartsAsModels() throws IOException {
         try (var list = Files.list(assets().resolve("models/block/labyrinth_bridge_arch"))) {
             assertEquals(LabyrinthBridgeArchBlock.PARTS, list.filter(f -> !f.toString().endsWith("_turned.json")).count());
+        }
+    }
+
+    /** The same for the round tubes and vaults; the lamp in the tube's side is a model of its own. */
+    @Test
+    void theRoundLiningHasAsManyPartsAsModels() throws IOException {
+        try (var list = Files.list(assets().resolve("models/block/labyrinth_round_lining"))) {
+            assertEquals(LabyrinthRoundLiningBlock.PARTS, list.filter(f -> !f.endsWith("lamp.json")).count());
         }
     }
 }

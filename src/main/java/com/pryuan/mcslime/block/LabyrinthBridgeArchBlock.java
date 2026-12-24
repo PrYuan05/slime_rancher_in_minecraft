@@ -15,14 +15,14 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
  * 兩座天空橋的圓拱（SR2 {@code ruinDoorFrame01..03} 的石環門和 {@code labyArchwayPillar01} 的橋下拱）。
- * 使用者的規定：圓的部分用斜放元素做，不用階梯。
+ * 使用者的規定：圓的部分用斜放元素做，不用階梯；拱不要太圓，用一段一段的直邊，每段轉 22.5 度（2026-12-24 看樣張選的）。
  *
- * <p>{@link #PART} 是這一格要畫的那一塊（0 不畫，由旁邊的格子畫），{@link #AXIS} 是拱跨的方向。模型、方塊狀態和兩座橋的
- * 結構檔都由 {@code scripts/sr2/bridge_arch_model.py} 產生，編號會跟著重排，所以沒有物品，只出現在那兩個結構裡。
+ * <p>{@link #PART} 是這一格要畫的那一塊（0 不畫，由旁邊的格子畫），{@link #AXIS} 是拱跨的方向。模型和方塊狀態由
+ * {@code scripts/sr2/bridge_arch_model.py} 產生，兩座橋的結構檔由 {@code sky_bridges_70.py} 一起寫出，編號會跟著重排，所以沒有物品，只出現在那兩個結構裡。
  * 碰撞箱是整格，和原本的石塊一樣。
  */
 public class LabyrinthBridgeArchBlock extends Block {
-    public static final int PARTS = 302;
+    public static final int PARTS = 122;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS - 1);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 

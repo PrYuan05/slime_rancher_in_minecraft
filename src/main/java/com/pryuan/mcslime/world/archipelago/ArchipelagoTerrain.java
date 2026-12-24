@@ -95,7 +95,7 @@ public final class ArchipelagoTerrain {
         // the Conservatory is gone: the kit owns the centre too and lays the empty spawn plateau (top block at
         // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
         ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
-                .withSpawnPlateau(0, 0, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
+                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
@@ -110,8 +110,8 @@ public final class ArchipelagoTerrain {
                 // The Donut, the amber valley's hollow stone ring
                 .withDonut(-860, -180, 0.6);
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
-        ((TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()])
-                .withSide(ArchipelagoTopology::starlightSide, 1, 0)
+        TerrainKits.StarlightStrand strand = (TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()];
+        strand.withSide((x, z) -> ArchipelagoTopology.starlightSide(x + gateShift(strand, x, z), z), 1, 0)
                 .withHeart(ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z)
                 // golden heights along the north shore (z ~ 220); the Labyrinth's giant wall on the outer rim, broken
                 // open by a cleft around the ss_labyrinth_rift gate room (chunk 96, 98), whose turn is predicted
@@ -133,10 +133,34 @@ public final class ArchipelagoTerrain {
         bound = new Bound(seed, fields);
     }
 
+    /**
+     * The seam ends in the middle of the Labyrinth gate's garden, and in half of all worlds the garden lies 31 blocks further
+     * west (its old jigsaw turn, {@link com.pryuan.mcslime.world.FixedTemplateStructure}): the ground's colours follow it there.
+     */
+    private static double gateShift(TerrainKits.StarlightStrand strand, double x, double z) {
+        double[] corner = strand.riftWorld(0, 0);
+        double middle = corner[0] + 16, off = ArchipelagoTopology.STARLIGHT_SEAM_END_X - middle;
+        if (off == 0) return 0;
+        double t = Math.clamp((180 - Math.hypot(x - middle, z - corner[1] - 16)) / 120, 0, 1);
+        return off * t * t * (3 - 2 * t);
+    }
+
     /** The bound Rainbow Fields kit (arch-kit ruin sites), or null before the world binds. */
     public static TerrainKits.RainbowFields rainbow() {
         Bound b = bound;
         return b == null ? null : (TerrainKits.RainbowFields) b.fields[Zone.RAINBOW_FIELDS.ordinal()];
+    }
+
+    /** The planned wild fruit trees of a chunk ({@link com.pryuan.mcslime.world.terrain.TreePlan}): only where the zone's kit paints the ground. */
+    public static void fruitTrees(int chunkX, int chunkZ, java.util.function.Consumer<com.pryuan.mcslime.world.terrain.TreePlan.Site> out) {
+        Bound b = bound;
+        if (b == null) return;
+        int x0 = chunkX << 4, z0 = chunkZ << 4;
+        for (Zone zone : Zone.values()) {
+            b.fields[zone.ordinal()].fruitTrees(x0, z0, x0 + 15, z0 + 15, t -> {
+                if (kitZone(t.x(), t.z()) == zone) out.accept(t);
+            });
+        }
     }
 
     /** The zone kit that paints a column, or null (sea, core edge, unbound). */
@@ -190,6 +214,7 @@ public final class ArchipelagoTerrain {
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
+        if (emberGateDist(x, z) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
                 {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
@@ -370,7 +395,23 @@ public final class ArchipelagoTerrain {
             double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
             if (d < 100) w *= smoothstep(44, 100, d);
         }
+        // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
+        // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it). No
+        // wider than the cave needs, so the lava canyons round it stay
+        double gate = emberGateDist(x, z);
+        if (gate < 76) w *= smoothstep(34, 76, gate);
         return w;
+    }
+
+    /**
+     * ev_labyrinth_gate: the world x of its cave's middle line and the z it runs over, from just in front of the arched
+     * wall (north, z -736) to the portal (south, z -630).
+     */
+    public static final int EMBER_GATE_X = -1800, EMBER_GATE_Z0 = -740, EMBER_GATE_Z1 = -628;
+
+    /** How far (x, z) is from the Ember gate's cave's middle line. */
+    static double emberGateDist(int x, int z) {
+        return Math.hypot(x - EMBER_GATE_X, z - Math.clamp(z, EMBER_GATE_Z0, EMBER_GATE_Z1));
     }
 
     /**
