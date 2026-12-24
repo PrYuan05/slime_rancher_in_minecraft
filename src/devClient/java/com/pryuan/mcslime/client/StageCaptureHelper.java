@@ -8591,6 +8591,56 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The two big barred Shadow doors of real bars (MCSLIME_SHOT_SETS=vault_doors_3d), the Water Hub's vault and the Sky's: shut from the
+     * front, from both sides, sun, boss and foot from near by, from behind and twice from 8 blocks (a hair apart, to see whether anything
+     * flickers), then opened, which leaves the vault's upper half and nothing of the Sky's.
+     */
+    private static void vaultDoors3dShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var mechs = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
+        String[] ids = {"labyrinth:shadow_vault_water_hub", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL};
+        int[][] fronts = {{1, 0}, {0, -1}};
+        // out from the door, aside and up of the camera, then aside and up of what it looks at
+        java.util.Map<String, double[]> views = new java.util.LinkedHashMap<>();
+        views.put("shut_front", new double[]{7, 0, 2.6, 0, 3.0});
+        views.put("shut_left", new double[]{2.8, 2.3, 2.0, -0.4, 3.2});
+        views.put("shut_right", new double[]{2.8, -2.3, 2.0, 0.4, 3.2});
+        views.put("shut_sun", new double[]{2.0, 0.6, 3.7, 0, 4.7});
+        views.put("shut_boss", new double[]{1.7, -0.6, 3.1, 0, 3.4});
+        views.put("shut_foot", new double[]{2.1, 0.9, 1.6, -0.9, 0.4});
+        views.put("shut_behind", new double[]{-3.0, 0.8, 2.0, 0, 3.2});
+        views.put("shut_far", new double[]{8, 1.5, 2.6, 0, 3.0});
+        views.put("shut_far_beside", new double[]{8, 1.62, 2.63, 0, 3.0});
+        views.put("open_front", views.get("shut_front"));
+        views.put("open_left", views.get("shut_left"));
+        views.put("open_boss", views.get("shut_boss"));
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            var cells = mechs.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)).toList();
+            if (cells.isEmpty()) continue;
+            double x = cells.stream().mapToInt(m -> m.x()).average().orElseThrow() + 0.5, z = cells.stream().mapToInt(m -> m.z()).average().orElseThrow() + 0.5;
+            int y = cells.stream().mapToInt(m -> m.y()).min().orElseThrow(), fx = fronts[i][0], fz = fronts[i][1];
+            for (var v : views.entrySet()) {
+                boolean open = v.getKey().startsWith("open");
+                if (i == 1 && open && !v.getKey().equals("open_front")) continue;
+                double[] w = v.getValue();
+                shots.add(lookAt(x + w[0] * fx - w[1] * fz, y + w[2], z + w[0] * fz + w[1] * fx, x - w[3] * fz, y + w[4], z + w[3] * fx));
+                String name = "vd3_" + (i == 0 ? "vault_" : "sky_") + v.getKey();
+                names.add(name);
+                ZONE_PREP.put(name, lv -> {
+                    for (var m : cells) {
+                        BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                        lv.setBlock(p, lv.getBlockState(p).trySetValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, open), 2);
+                    }
+                });
+            }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -8714,6 +8764,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
         SHOT_SETS.put("plort_statues", arg -> plortStatueShots());   // every plort statue of the map, by the gate it opens
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
+        SHOT_SETS.put("vault_doors_3d", arg -> vaultDoors3dShots());   // textures/models 2026-12-24: the Water Hub's vault door and the Sky's, of real bars, shut and open
         SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
     }
 

@@ -3470,6 +3470,8 @@ public final class McSlimeGameTests {
         helper.assertTrue(cornerClear && footSolid, "part 2 should be clear at its top-left corner and solid at its foot: " + shape.toAabbs());
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28)
                 .getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "a cell below the round top stays a full block");
+        helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28).getShadeBrightness(level, aAbs) == 1.0F,
+                "a picture door should not blacken the wall round it like a solid block");
         // (2) one door id, four plorts to open, two into each of two cells joined by a third
         helper.setBlock(new BlockPos(2, 1, 1), door.defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)

@@ -111,7 +111,9 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-23: unstable food and plorts
             "item/unstable_",
             // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
-            "item/labyrinth_big_bell"
+            "item/labyrinth_big_bell",
+            // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
+            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_"
             // next area: one string per line here
     );
 
