@@ -107,7 +107,7 @@ public final class PurificationBattleManager {
         data.setPurificationState(false, TARGET_CLEARS);
         data.setLabyrinthStabilized(true);
         ServerLevel lab = level.getServer().getLevel(LabyrinthDimension.LEVEL);
-        if (lab != null) com.pryuan.mcslime.block.StabilizingGateBlock.openAll(lab);   // the gate vaults open (user 2026-12-19)
+        if (lab != null) com.pryuan.mcslime.block.StabilizingGateBlock.openLoaded(lab);   // the gate vaults open (user 2026-12-19), those far away once somebody comes near
         if (!data.isManualReplayDisruption()) {
             data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, 12000);
             SyncDisruptionPayload.broadcastToLabyrinth(level);

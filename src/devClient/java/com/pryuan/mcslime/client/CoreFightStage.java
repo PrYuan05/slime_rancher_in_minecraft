@@ -92,9 +92,14 @@ final class CoreFightStage {
         if (t > 110) server.execute(CoreFightStage::run);
     }
 
+    private static long clock;
+
     private static void run() {
         if (over) return;
         now++;
+        long at = System.nanoTime(), gap = (at - clock) / 1_000_000L;
+        if (clock != 0 && gap > 1500) check(false, "the game stood still for " + gap + " ms in step " + step + ", " + since + " ticks into it");
+        clock = at;
         for (Later l : List.copyOf(LATER)) if (l.at() <= now) { LATER.remove(l); l.what().run(); }
         if (step >= STEPS.size()) { finish("all steps done"); return; }
         Named s = STEPS.get(step);
@@ -230,7 +235,7 @@ final class CoreFightStage {
             if (t == 6) shot("20_won");
             if (t == 20) stand(new BlockPos(20, 2, 1), Vec3.atCenterOf(arena.at(new BlockPos(28, 5, 0))));
             if (t == 40) shot("21_way_out");
-            return t > 45;
+            return t > 80;
         });
         // --- one more, for nothing
         once("to Gigi", 40, CoreFightStage::toGigi);
@@ -289,6 +294,7 @@ final class CoreFightStage {
             return true;
         }
         if (t == 0) { wait = 10; healed = 0; filling = false; target = null; was = null; lastPicture = t; }
+        if (t > 0 && t % 100 == 0 && level.getServer().getAverageTickTimeNanos() > 100_000_000L) McSlimeMod.LOGGER.info("[CORE FIGHT] slow: {} ms a tick", level.getServer().getAverageTickTimeNanos() / 1_000_000L);
         if (t - lastPicture > 1200) { lastPicture = t; shot("z_progress_" + (first ? 1 : 2) + "_" + t); }   // so that the watchdog sees it go on
         if (t % 200 == 0) McSlimeMod.LOGGER.info("[CORE FIGHT] {} {}", t, how());
         if (p.getHealth() < 6) { p.setHealth(p.getMaxHealth()); healed++; }
