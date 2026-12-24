@@ -627,6 +627,16 @@ def pot(shape, p, plant):
     LOG_['pots' if at else 'no place for a pot'] += 1
 
 
+def staffs():
+    """labyLamp02: lamps on a staff; where SR2 leans two on each other there is one"""
+    for p in {round(q['mid'][0] / 3): q for q in parts('labyLamp02')}.values():
+        at = spot((int(np.floor(p['mid'][0])), p['feet'], int(np.floor(p['mid'][2]))), r=3)
+        if at:
+            for h in (0, 1):
+                G[add(at, (0, h, 0))] = f'{L}staff_lamp[part={h},rotation={(at[0] * 5 + at[2] * 3) % 16}]'
+            LOG_['standing lamps'] += 1
+
+
 def leaf(p, state):
     if p not in G and p not in KEEP:
         G[p] = state
@@ -648,11 +658,23 @@ def species():
 TURN = {'north': (1, 0, 0, 1), 'east': (0, -1, 1, 0), 'south': (-1, 0, 0, -1), 'west': (0, 1, -1, 0)}
 
 
+def crown_of(mid, r, lo, hi, colours, waves=0):
+    """a round crown of leaves; waves: how far its outline goes in and out, for a great one"""
+    c, high = (lo + hi) / 2 - .4, (hi - lo) / 2 + .7
+    for i, k in disc(mid, r + .3 + r * waves):
+        way = np.radians(bearing(i, k, mid))
+        for h in span(lo, hi):
+            v = (h - c) / high
+            wide = (r + .3) * (1 + waves * np.sin(3 * way + h * .45) * np.cos(2 * way - h * .3))
+            if (far(i, k, mid) / wide) ** 2 + (v if v > 0 else v * 1.3) ** 2 < 1:
+                leaf((i, h, k), colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1])
+    LOG_['trees'] += 1
+
+
 def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE)):
     """one of the mod's trunks under a crown as wide and high as SR2's: teal on top and blue below, as in the recording"""
     first, wood, low, tip = SHAPES[shape]
     x, y, z = foot
-    c, high = (lo + hi) / 2 - .4, (hi - lo) / 2 + .7
     lean = lambda f: np.hypot(TURN[f][0] * tip[0] + TURN[f][1] * tip[2] + x - crown[0], TURN[f][2] * tip[0] + TURN[f][3] * tip[2] + z - crown[1])
     way = min(TURN, key=lean)
     for i, (a, h, b) in enumerate(wood):
@@ -661,12 +683,7 @@ def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE)):
             G[p] = f"mcslime:{shape.split('/')[0]}[facing={way},part={first + i}]"
         else:
             LOG_['tree wood in the way of something'] += 1
-    for i, k in disc(crown, r + .3):
-        for h in span(lo, hi):
-            v = (h - c) / high
-            if (far(i, k, crown) / (r + .3)) ** 2 + (v if v > 0 else v * 1.3) ** 2 < 1:
-                leaf((i, h, k), colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1])
-    LOG_['trees'] += 1
+    crown_of(crown, r, lo, hi, colours)
 
 
 def trunk(foot, room, wide):

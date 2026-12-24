@@ -408,7 +408,7 @@ def lists():
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。',
         'joints': {'東': f'接花園翼走廊（第 8 棟）：腳高 {FEET}，門中間 z {DOOR}，不穩定牆在門裡面 x -267..-266。', '小圓樓外的橋': f'圓台（-254.5, -342.5）腳高 {SMALL_FEET}，小徑 B（第 13 棟）接到這裡，相差 6 格寬、1 格高。',
                    '圓柱路': f'圓台（-275.5, -358.5）腳高 {SMALL_FEET + 2} → 圓台（-290.5, -356.5）腳高 {NW_FEET}：隔 7 格、高 4 格，照 SR2 用噴射背包過去。',
-                   '西北圓樓的西出口': f'x -312..-308，腳高 {NW_FEET}，朝北，外面是空的；SR2 由這裡飛去風車田前段（第 15 棟，腳高 171）。'},
+                   '西北圓樓的西出口': f'x -312..-308，腳高 {NW_FEET}，朝北，直接走上風車田前段（第 15 棟）的大水管頂，腳高一樣。'},
         'mechs': [{'kind': '大鐘（discordantBell，夢境是紫色、月亮符號）', 'at': [x, y, z], 'block': 'mcslime:labyrinth_big_bell[color=violet,active=false,facing=east]',
                    'cells': f'3×6×3，x {x - 1}..{x + 1}、y {y}..{y + 5}、z {z - 1}..{z + 1}，at 是最下層正中間；要用 LabyrinthBigBellBlock.cells(at, VIOLET, EAST) 逐格寫，不能只放主方塊。',
                    'sr2_centre_mod': [-291, 147, -307.4], 'note': '鐘頂的圓座接在 y 150 的銅半磚上，半磚用銅鏈吊到豎井頂；半磚和鏈子都已在 nbt 裡。敲響後的進度沿用 harmonizer:violet。'},

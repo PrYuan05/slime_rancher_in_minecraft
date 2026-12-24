@@ -1,0 +1,33 @@
+{
+ "building": "dream_windfarm_front",
+ "origin_mod_y100": [
+  -372,
+  95,
+  -410
+ ],
+ "size": [
+  70,
+  102,
+  99
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland_C/cellGardenWing_WindFarm_Transition",
+ "build_note": "scripts/sr2/dream_windfarm_front_70.py。大水管頂腳高 158，兩個圓台 159，台階頂 161，山坡 161 到 166。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。這一棟沒有機關，mechs 是空的。先放鐘之夢（第 9 棟），再放這一棟。",
+ "joints": {
+  "東南": "鐘之夢西北圓樓的西出口（x -312..-308，腳高 158）直接走上大水管的頂，往北、往西走到小圓台。",
+  "西北": "山坡頂端（約 (-364,165,-399)）往風車田（第 17 棟）。",
+  "北": "往風車田岔路（第 16 棟），往下跳。"
+ },
+ "mechs": [],
+ "not_built": {
+  "寶箱": [],
+  "史萊姆生成點": [],
+  "雞窩": [],
+  "穩定場 StabilizingFieldSpawner（球，直徑 2.8）": []
+ },
+ "decor": {
+  "先用代替品的": "大水管的彎頭和三通用圓的銅接頭；水從下面那根水管流出來，往下掉到 y 119 就停（SR2 也是流進雲裡）"
+ }
+}

@@ -196,12 +196,7 @@ def beds():
 
 
 def fittings():
-    for p in {round(q['mid'][0] / 3): q for q in parts('labyLamp02')}.values():
-        at = spot((int(np.floor(p['mid'][0])), p['feet'], int(np.floor(p['mid'][2]))), r=3)
-        if at:
-            for h in (0, 1):
-                G[add(at, (0, h, 0))] = f'{L}staff_lamp[part={h},rotation={(at[0] * 5 + at[2] * 3) % 16}]'
-            log['standing lamps'] += 1
+    kit.staffs()
     for p in parts('labyLamp01b'):
         at, d = kit.against(*(int(np.floor(v)) for v in p['mid']))
         if at:
