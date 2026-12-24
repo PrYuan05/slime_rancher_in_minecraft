@@ -11,6 +11,8 @@
   徽章  進料口：黃銅圈＋青色口（port）
 烘焙明暗（G-2 第 6 點）：斜條依朝外的方向選 4 階亮度（光從左上前方），正面、頂面是畫好明暗的鏤空面片
 （受光側亮、背光側暗、外緣 1 px 亮邊、凹槽最暗），面片略大於後面那圈斜條（不露縫）。
+2026-12-24 起錶盤、黃銅環、進料口和蓋板都由 build_shadow_dial.py 照 SR2 重做；這支只留石材和底座。改完石材要接著跑它，
+再刪掉這支寫出來、已經沒有模型在用的 shadow_collector_face_*.png、shadow_collector_brass_*.png。
 輸出 fill_0..8（亮了幾格）和 claimed（全亮、蓋板翻開）。BASE 是 SR2 地面（設計 y=0）在模型裡的高度。"""
 import json, math, os, sys
 from PIL import Image
