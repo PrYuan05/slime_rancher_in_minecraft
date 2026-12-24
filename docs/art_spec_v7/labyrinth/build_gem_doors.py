@@ -165,40 +165,41 @@ def stone():
 
 # ------------------------------------------------------------------------------------------------ the three gems
 
-BALL = 7.6
 PLACES = {'twin': ((-38, 80), 27, (-45, 135)), 'sloomber': ((8, 104), 35, (0, 180)), 'shadow': ((54, 80), 27, (45, -135))}      # middle, front, ears
+LEAN = 25.0                                                    # how far the glass's sides lean back, degrees
+BALL, TOP = 1.5 / T16, 1.5 / T8                                # sixteen sides 3 px wide meet corner to corner 7.54 px from the middle, eight 3.62 px from it
+HAIR = .02
 
 
 def ball(at, z):
-    """Eight sides that lean back 36.87 degrees, five px long, and a top: z is where its edge lies."""
-    o, t = [], math.degrees(math.atan2(3, 4))
-    m = rot(x=-t)
-    for i in range(8):
-        a = 45 * i
-        c = np.array([0.0, BALL, z]) + m @ np.array([0.0, -2.5, -0.5])
-        e = El(rot(z=-a) @ c + np.array([*at, 0]), (7, 5, 1), rot(z=-a) @ m, 'crystal', 'south', tag='ball')
-        n = BALL - 4
-        e.trim, e.a, e.rm, e.at = (n * 2 * T8 + .7, BALL * 2 * T8 + .5), a, BALL - 2, at
+    """The glass (its sides once had their corners cut out in whole px: in the game those were saw teeth). It stands on the ring, a hair over the
+    hole's edge, and has as many sides as the ring. Every other one lies STEP deeper and runs on under its neighbours, and wherever one stands over
+    the next its flank is drawn: there is no gap to look through from any side. On top eight flat pieces and a square. z: the ring's front."""
+    o, m, long, foot = [], rot(x=-LEAN), (BALL - TOP) / math.cos(rad(LEAN)), z + .05 + STEP
+    for i in range(16):
+        turn = rot(z=-22.5 * i)
+        mid = np.array([0.0, BALL, foot - STEP * (i % 2)]) + m @ np.array([0.0, -long / 2, -0.5])
+        e = El(turn @ mid + np.array([*at, 0]), (3 + HAIR, long, 1), turn @ m, 'crystal', 'south up' if i % 2 else 'south up east west', tag='ball')
+        e.true, e.a, e.at = True, 22.5 * i, at
         o.append(e)
-    top = slab(-4, 4, -4, 4, z + 1.9, z + 2.9, 'south', 'crystal', 'ball', at=at)
-    top.true, top.octagon = False, 3.9
-    under = slab(-5, 5, -5, 5, z + 0.7, z + 1.7, 'south', 'crystal', 'ball', at=at)        # glass behind the eight points where the top and two sides meet:
-    under.true, under.octagon, under.keep = False, 4.9, True                                 # each leaves a hole a hair wide there
-    return o + [top, under]
+    top = foot + (BALL - TOP) * math.tan(rad(LEAN))
+    for i in range(8):
+        # the upper ones are thin: their flanks lie in the planes of the sides' flanks, and must not reach down to them
+        o.append(bar(TOP - 2, TOP + HAIR, top - .8 * (i % 2), top + STEP * (1 - i % 2), 45 * i, 'south up' if i % 2 else 'south up east west', 'crystal', 'ball', wide=3 + HAIR, at=at))
+    return o + [slab(-2.5, 2.5, -2.5, 2.5, top - .6, top + 2 * STEP, 'south east west up down', 'crystal', 'ball', at=at)]
 
 
 def mount(kind):
     at, z, ears = PLACES[kind]
-    o = ring(7, 13.5, 16, z, 'ring', 'south up', 'copper', at=at)
+    o = [bar(7, 13.5, 16, z - STEP * (i % 2), 22.5 * i, 'south up' if i % 2 else 'south up east west', 'copper', 'ring', wide=27 * T16 + HAIR, at=at) for i in range(-7, 9)]
     for a in ears:                                             # an eight-sided knob, half of it out of the ring
         t = rad(a)
         c = (at[0] + 13 * math.sin(t), at[1] + 13 * math.cos(t))
         for i in range(4):
-            e = slab(-4.5, 4.5, -4.5 * T8, 4.5 * T8, 16, z - 1 - STEP * i, 'south east west', 'copper', 'ear', 45 * i - a, c)
+            e = slab(-4.5, 4.5, -4.5 * T8, 4.5 * T8, 16, z - 1 - STEP * i, 'south east west' + ' up' * (i < 3), 'copper', 'ear', 45 * i - a, c)
             e.mid = c
             o.append(e)
-    back = slab(-7.6, 7.6, -7.6, 7.6, z - 2.85, z - 1.85, 'south', 'copper', 'back', at=at)       # below the knobs' fronts; dark: seen only in the notches between the ball's sides, where the wall would shine through
-    return o + [back] + ball(at, z - .7)
+    return o + ball(at, z)
 
 
 # ------------------------------------------------------------------------------------------------ paint
@@ -312,19 +313,20 @@ class Piece(Thing):
             put(BRASS, where, level)
             put(GREEN, where & green, np.minimum(np.asarray(level), 3.6))
 
-        w = is_('ring')
-        brass(w & front, 3.0 + 0.7 * sky + 0.4 * soft((3, 2), 0.18) + np.select([out > 12.5, out > 11.5, out < 8.6, out < 9.6], [1.4, -0.7, -1.6, 1.2], 0))
+        # a step's flank looks like the front beside it: only its relief is to be seen
+        w, step = is_('ring'), np.abs(L[..., 0]) > H[..., 0] - .01
+        brass(w & (front | step), 3.0 + 0.7 * sky + 0.4 * soft((3, 2), 0.18) + np.select([out > 12.5, out > 11.5, out < 8.6, out < 9.6], [1.4, -0.7, -1.6, 1.2], 0))
         deep = get(lambda e: e.c[2] + e.h[2], 0.0) - z
-        brass(w & ~front, 2.3 + 1.2 * ny + 0.4 * soft((4, 3), 0.18) + np.select([deep < 1, np.abs(deep - 2.5) < 0.6], [1.6, -1.1], 0))
-        w = is_('ear')
+        brass(w & ~front & ~step, 2.3 + 1.2 * ny + 0.4 * soft((4, 3), 0.18) + np.select([deep < 1, np.abs(deep - 2.5) < 0.6], [1.6, -1.1], 0))
+        w, step = is_('ear'), np.abs(L[..., 1]) > H[..., 1] - .01
         far = np.hypot(P[..., 0] - get(lambda e: getattr(e, 'mid', (0, 0))[0], 0.0), P[..., 1] - get(lambda e: getattr(e, 'mid', (0, 0))[1], 0.0))
-        brass(w & front, 3.1 + 0.4 * soft((3, 2), 0.18) + np.select([far > 3.6, far < 1.6], [1.2, 0.9], -0.3))
-        brass(w & ~front, 2.1 + 1.2 * ny + np.where(deep < 1, 1.3, 0))
-        put(BRASS, is_('back'), 0.7)
+        brass(w & (front | step), 3.1 + 0.4 * soft((3, 2), 0.18) + np.select([far > 3.6, far < 1.6], [1.2, 0.9], -0.3))
+        brass(w & ~front & ~step, 2.1 + 1.2 * ny + np.where(deep < 1, 1.3, 0))
         # the balls
         w = is_('ball')
         if w.any():
-            self.glass(put, w, P[..., 0] - at[..., 0], P[..., 1] - at[..., 1], soft)
+            q = P - 0.5 * N * ~front[..., None]
+            self.glass(put, w, q[..., 0] - at[..., 0], q[..., 1] - at[..., 1], soft)
         cv.share_horizontal(0.45, 0.05, self.seed, m & ~is_('ball', 'gem', 'gem_table', 'gem_edge', 'groove'))
 
     def glass(self, put, w, x, y, soft):
@@ -336,7 +338,7 @@ class Piece(Thing):
             G = hexes('#565c66', '#6a717a', '#7f878c', '#949d9d', '#abb4b0', '#c6ccc8', '#e0e4e2')
             B = hexes('#4a5a78', '#586b8d', '#667da1', '#7a92b3', '#93a9c4')
             put(G, w, 2.9 + 0.16 * y - np.where(d > 6.3, 1.1, 0) + np.select([shine < 1.2, shine < 2.2], [2.4, 1.0], 0) + np.where((x > 4.4) & (y > -3) & (y < 4), 0.9, 0))
-            put(B, w & (np.abs(y + 0.6) < 1.7) & (d < 6.4) & (shine > 2.2), 2.4 - np.where(np.abs(y + 0.6) > 0.8, 0.5, 0) + np.where(x > 3.5, 0.7, 0))
+            put(B, w & (np.abs(y + 0.6) < 1.7) & (shine > 2.2), 2.4 - np.where(np.abs(y + 0.6) > 0.8, 0.5, 0) + np.where(x > 3.5, 0.7, 0))
         elif self.kind == 'twin':
             up = y - 0.7 - 1.15 * np.sin((x + 2.2) * 0.42)
             put(hexes('#ab2059', '#d92b6c', '#f63f7f', '#ff6a98', '#ff9cb8'), w, 2.3 + 0.12 * (y + 3) - np.where(d > 6.2, 1.0, 0) + np.where(np.hypot(x + 2, y + 3) < 2.1, 0.7, 0))
@@ -344,8 +346,8 @@ class Piece(Thing):
             put(hexes('#ffe9f1', '#ffffff'), w & (np.abs(up) < 0.52), 0.6)
         elif self.kind == 'sloomber':
             put(hexes('#a07fe0', '#b796ec', '#cdaef4', '#e2b4f2', '#f3b6ee', '#fcbdec', '#ffd3f3'), w, 3.3 - 0.36 * y - np.where(d > 6.4, 0.6, 0))
-            put(hexes('#a9c8f6', '#cfe2ff', '#f2f8ff'), w & (d > 5.9) & (y > 1.5), 1.0 + np.where(x < 0, 0.5, 0))
-            put(hexes('#fff4ff', '#ffffff'), w & ((np.hypot(x + 3, y - 2.4) < 0.8) | (np.hypot(x - 2.5, y - 4.0) < 0.6) | (np.hypot(x - 3.8, y + 0.7) < 0.6) | (np.hypot(x + 0.6, y + 3.6) < 0.6)), 0.8)
+            put(hexes('#a9c8f6', '#cfe2ff', '#f2f8ff'), w & (d > 6.2) & (y > 1.5), 1.0 + np.where(x < 0, 0.5, 0))
+            put(hexes('#fff4ff', '#ffffff'), w & ((np.hypot(x + 3, y - 2.4) < 0.8) | (np.hypot(x - 2.5, y - 4.0) < 0.6) | (np.hypot(x - 3.8, y + 0.7) < 0.6) | (np.hypot(x + 1, y + 4.1) < 0.6)), 0.8)
         else:
             put(hexes('#141d3b', '#1c2a50', '#273a64', '#344d78', '#436489', '#5a859c', '#86b2ba'), w,
                 2.6 + 0.2 * (y * 0.8 - x * 0.45) - np.where(d > 6.2, 1.1, 0) + np.select([shine < 1.0, shine < 2.3], [2.4, 1.0], 0) + np.where(np.hypot(x - 2.6, y + 3.4) < 1.6, 0.7, 0))
