@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:translucent","textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid","glass":"mcslime:block/labyrinth_dome_glass"},"elements":[{"from":[-7.243,-1.12,2.7],"to":[23.243,13.76,3.7],"shade_direction_override":"up","faces":{"south":{"uv":[0,0,16,14.88],"texture":"#glass"},"north":{"uv":[0,0,16,14.88],"texture":"#glass"}}}]}

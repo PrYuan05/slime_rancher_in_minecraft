@@ -43,6 +43,8 @@ public class CoplanarFacesTest {
 
     /** Areas fixed: a model whose path (under models/, no .json) starts with one of these must have no overlap. */
     private static final List<String> FIXED = List.of(
+            // lava/terrarium 2026-12-25: SR2's bronze trims, turned pieces
+            "block/labyrinth_copper_trim/",
             // lighting session: the Waterworks' hand-wheel valves and water gates
             "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_",
             // textures/models 2026-12-24: the light puzzle's projector, emitter and receiver as SR2 has them
