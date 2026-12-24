@@ -18,12 +18,12 @@ class BellSwingTest {
             double far = 0, was = 0;
             for (double t = 0; t <= BellSwing.TICKS + 10; t += 0.1) {
                 double now = BellSwing.angle(part, t);
-                assertTrue(Math.abs(now - was) < 0.25, "part " + part + " jumps at tick " + t);
+                assertTrue(Math.abs(now - was) < 0.35, "part " + part + " jumps at tick " + t);
                 if (far == 0 && now != 0) assertTrue(now > 0, "away from the stroke first");
                 far = Math.max(far, Math.abs(now));
                 was = now;
             }
-            assertTrue(far > 1.5 && far < 6, "part " + part + " leans " + far);
+            assertTrue(far > 8 && far < 15, "part " + part + " leans " + far);
         }
     }
 
@@ -70,5 +70,20 @@ class BellSwingTest {
         double[] east = BellSwing.lean(0, List.of(new double[]{5, 0})), south = BellSwing.lean(0, List.of(new double[]{5, Math.PI / 2}));
         assertTrue(east[0] > 1 && Math.abs(east[1]) < 1e-9 && south[1] > 1 && Math.abs(south[0]) < 1e-9);
         assertEquals(0, BellSwing.lean(1, List.of())[0]);
+    }
+
+    /** The user, 2026-12-24: when the great bell is struck one must see it swing. Its lowest edge hangs 90 pixels under the point it turns round. */
+    @Test
+    void oneStrokeCanBeSeen() {
+        double first = 0, back = 0, late = 0;
+        for (double t = 0; t < BellSwing.TICKS; t += 0.25) {
+            double lean = BellSwing.lean(0, List.of(new double[]{t, 0}))[0];
+            first = Math.max(first, lean);
+            back = Math.min(back, lean);
+            if (t > 60) late = Math.max(late, Math.abs(lean));
+        }
+        assertTrue(90 * Math.sin(Math.toRadians(first)) > 12, "first " + first);
+        assertTrue(back < -4, "back " + back);
+        assertTrue(late > 0.5 && late < 3, "late " + late);
     }
 }

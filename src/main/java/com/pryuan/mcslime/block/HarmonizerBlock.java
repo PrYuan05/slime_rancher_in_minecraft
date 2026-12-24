@@ -32,15 +32,16 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Unmineable Grey Labyrinth Harmonizer chime (gold, blue, red, violet, emerald).
+ * Unmineable Grey Labyrinth Harmonizer (gold, blue, red, violet, emerald): a small bell in a yoke, its region's sign dark until it has been rung.
  * Each lights its line of energy conduits ({@link ConduitLines}). Once all 5 have rung, the Purification Battle
  * can be started with Gigi ({@link com.pryuan.mcslime.mechanic.nullifier.GigiTalk}); ringing the last one no longer does.
  */
 public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    /** The side its ring faces: the player's when placed by hand. South is how it stood before it could turn. */
+    /** The side its sign faces: the player's when placed by hand. South is how it stood before it could turn. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final int LOOK_AGAIN = 40;
     private final String colorId;
@@ -51,7 +52,7 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
                 .noOcclusion()
-                .lightLevel(s -> s.getValue(ACTIVE) ? 14 : 5));
+                .lightLevel(s -> s.getValue(ACTIVE) ? 14 : 0));
         this.colorId = colorId;
         registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(FACING, Direction.SOUTH));
     }
@@ -104,12 +105,12 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
 
     @Override
     public VoxelShape upperShape(BlockState lower) {
-        return PrismaShapes.HARMONIZER_UPPER;
+        return PrismaShapes.HARMONIZER_UPPER.get(lower.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return PrismaShapes.HARMONIZER;
+        return PrismaShapes.HARMONIZER.get(state.getValue(FACING));
     }
 
     @Override
@@ -128,7 +129,8 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
         if (!state.getValue(ACTIVE)) {
             sl.setBlock(pos, state.setValue(ACTIVE, true), 3);
         }
-        sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：C 形環多轉一圈半（HarmonizerRenderer）
+        boolean behind = actor != null && actor.position().subtract(Vec3.atBottomCenterOf(pos)).dot(state.getValue(FACING).getUnitVec3()) < 0;
+        sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, behind ? 1 : 0);   // on the client it swings, away from whoever rang it first
         sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.HARMONIZER_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.05);
         count(sl, colorId, getName(), actor);

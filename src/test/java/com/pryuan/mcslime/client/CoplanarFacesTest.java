@@ -47,6 +47,8 @@ public class CoplanarFacesTest {
             "block/pipe_valve/", "item/labyrinth_pipe_valve", "part/labyrinth_valve_wheel_", "part/labyrinth_water_gate_",
             // textures/models 2026-12-24: the light puzzle's projector, emitter and receiver as SR2 has them
             "block/beam_projector/", "block/beam_emitter", "block/beam_receiver/", "item/radiant_projector", "item/light_source", "item/light_orb",
+            // textures/models 2026-12-24: the small Harmonizers, the great bell made small
+            "block/harmonizer_stand", "item/harmonizer_", "part/harmonizer_bell", "part/harmonizer_inner", "part/harmonizer_plate", "part/harmonizer_sign_",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
             // textures/models 2026-12-21: Tower B's wall copper gear ring
