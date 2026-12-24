@@ -231,6 +231,7 @@ class EmberPowderfallRouteATest {
         for (int dx = -3; dx <= 3; dx++) {
             assertEquals(Mat.WATER, at(dx, top, lip + EmberValley.SPRING_BACK), "no spring at dx " + dx);
             for (int dz = lip; dz < lip + EmberValley.SPRING_BACK; dz++) assertEquals(Mat.AIR, at(dx, top, dz), "channel blocked");
+            for (int dz = lip; dz <= lip + EmberValley.SPRING_BACK; dz++) assertEquals(Mat.SMOOTH_SANDSTONE, at(dx, top - 1, dz), "soil in the channel: a crop would grow there and hold the water back");
             for (int y = ember.vaultBowlTop() + 1; y <= top; y++) assertFalse(at(dx, y, lip - 1).solid(), "curtain column blocked at y " + y);
             assertEquals(Mat.WATER, at(dx, ember.vaultBowlTop(), lip - 1), "no plunge pool under the curtain at dx " + dx);
         }
