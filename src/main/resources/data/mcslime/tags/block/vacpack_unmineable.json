@@ -141,6 +141,8 @@
     "mcslime:labyrinth_pipe_large",
     "mcslime:labyrinth_pillar_tapered",
     "mcslime:labyrinth_pillar_ringed",
+    "mcslime:labyrinth_pillar_tapered_small",
+    "mcslime:labyrinth_pillar_ringed_small",
     "mcslime:ruin_slime_statue_laughing",
     "mcslime:ruin_slime_statue_smiling",
     "mcslime:ruin_slime_statue_sleeping",
@@ -230,6 +232,12 @@
     "mcslime:strand_tree",
     "mcslime:strand_roots",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:labyrinth_crystal_rock_1",
+    "mcslime:labyrinth_crystal_rock_2",
+    "mcslime:labyrinth_crystal_rock_3",
+    "mcslime:labyrinth_crystal_rock_4",
+    "mcslime:labyrinth_crystal_rock_5",
+    "mcslime:labyrinth_crystal_rock_6"
   ]
 }

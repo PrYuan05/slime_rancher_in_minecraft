@@ -32,10 +32,17 @@ lock_give() {
   fi
 }
 
-# kill_my_game: stop only the java started from this worktree (never the user's own game, never the daemon).
+# kill_my_game: stop only the java programs this script started from this worktree (never another worktree's, the user's own game or the daemon).
+# The worktree's whole path has to match, up to the next separator: by its bare name "joint-test" also stopped the tests that ran in
+# "joint-test-1225" (2026-12-25). And a program has to be younger than this script.
+STARTED=$(date +%s)
 kill_my_game() {
-  local name; name="$(basename "$WT")"
-  powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"name='java.exe'\" | Where-Object { \$_.CommandLine -match '$name' -and \$_.CommandLine -notmatch 'GradleDaemon' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }"
+  MCS_PATH="$(cygpath -w "$WT")" MCS_SINCE="$STARTED" powershell -NoProfile -Command '
+    $path = [regex]::Escape($env:MCS_PATH) + "(?![\w.-]|\\\.claude\\worktrees\\)"
+    $since = [DateTimeOffset]::FromUnixTimeSeconds([long]$env:MCS_SINCE).LocalDateTime
+    Get-CimInstance Win32_Process -Filter "name=`"java.exe`"" |
+      Where-Object { $_.CommandLine -and $_.CreationDate -ge $since -and ($_.CommandLine -replace "/", "\") -match $path -and $_.CommandLine -notmatch "GradleDaemon" } |
+      ForEach-Object { "closing program $($_.ProcessId)"; Stop-Process -Id $_.ProcessId -Force }'
 }
 
 # sound_off / sound_on: capture games run muted (user 2026-12-23). The master volume in this worktree's run/options.txt

@@ -1126,6 +1126,13 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_RINGED = BLOCKS.registerBlock("labyrinth_pillar_ringed",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.Ringed(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion()));
+    // the same two for the buildings at 70%
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_TAPERED_SMALL = BLOCKS.registerBlock("labyrinth_pillar_tapered_small",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.TaperedSmall(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPillarBlock> LABYRINTH_PILLAR_RINGED_SMALL = BLOCKS.registerBlock("labyrinth_pillar_ringed_small",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPillarBlock.RingedSmall(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
     // the carved stone slimes that take no plort (SR2 ruinSlimeStatue01..06), decor only
     public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_LAUGHING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.LAUGHING);
     public static final DeferredBlock<com.pryuan.mcslime.block.RuinSlimeStatueBlock> RUIN_SLIME_STATUE_SMILING = ruinStatue(com.pryuan.mcslime.block.RuinSlimeStatueBlock.Face.SMILING);
@@ -1385,6 +1392,15 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperTrimBlock> LABYRINTH_COPPER_TRIM = BLOCKS.registerBlock("labyrinth_copper_trim",
             p -> new com.pryuan.mcslime.block.LabyrinthCopperTrimBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion().noLootTable()));
+
+    /** The rock of the long road's big crystals, six steps from the foot to the tip, each lighter than the one below (docs/art_spec_v7/labyrinth/paint_crystal_rock.py). */
+    public static final java.util.List<DeferredBlock<Block>> LABYRINTH_CRYSTAL_ROCK =
+            crystalRock(MapColor.COLOR_BLUE, MapColor.COLOR_BLUE, MapColor.TERRACOTTA_LIGHT_BLUE, MapColor.ICE, MapColor.ICE, MapColor.SNOW);
+
+    private static java.util.List<DeferredBlock<Block>> crystalRock(MapColor... onMaps) {
+        return java.util.stream.IntStream.range(0, onMaps.length).mapToObj(i -> BLOCKS.registerBlock("labyrinth_crystal_rock_" + (i + 1),
+                p -> new Block(p.mapColor(onMaps[i]).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)))).toList();
+    }
 
     private McSlimeBlocks() {}
 }
