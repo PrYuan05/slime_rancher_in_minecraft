@@ -409,6 +409,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
         );
+        // the unstable portal's ball of golden light
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),
+                com.pryuan.mcslime.client.render.UnstablePortalRenderer::new
+        );
         // 地圖資料節點：石座上的全息晶體與地圖圓盤（材質 session，2026-12-10）
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.MAP_DATA_NODE.get(),
@@ -453,11 +458,6 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
-        );
-        // the unstable portal's ball of golden light
-        event.registerBlockEntityRenderer(
-                com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),
-                com.pryuan.mcslime.client.render.UnstablePortalRenderer::new
         );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(
