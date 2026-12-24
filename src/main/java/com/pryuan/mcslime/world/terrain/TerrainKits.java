@@ -1296,6 +1296,11 @@ public final class TerrainKits {
 
         private EmberCrags crags;
 
+        /** The rock country laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
         /**
          * Lays SR2's rock country over the valley; call after the vault, the caves and the Donut are set.
          *
@@ -1341,16 +1346,34 @@ public final class TerrainKits {
             return this;
         }
 
+        /** What a whole column shares, worked out once for it: its slabs, and the fields that say which country it lies in. */
+        private final class Here extends EmberCrags.Column {
+            private int atX = Integer.MIN_VALUE, atZ;
+            double plateau, volcano, north, ridge;
+
+            Here at(int x, int z) {
+                if (atX == x && atZ == z) return this;
+                atX = x;
+                atZ = z;
+                plateau = EmberValley.this.plateau(x, z);
+                volcano = EmberValley.this.volcano(x, z);
+                north = EmberValley.this.north(x, z);
+                ridge = EmberValley.this.ridge(x, z);
+                if (crags != null) crags.column(this, x, z, EmberValley.this::openGround);
+                return this;
+            }
+        }
+
         /**
          * The rock of one slab: every layer has one plain colour. SR2's crags are a grey lavender by day (the walls at 0:23:15
          * and 0:23:50 of the walkthrough average 113, 107, 115), which is the boulder rock; the lowest layers keep the valley's
          * orange clay, so that a mountain grows out of the canyon's own bands.
          */
-        private Mat slabRock(EmberCrags.Slab s, Sculpt.Cell c) {
+        private Mat slabRock(EmberCrags.Slab s, Sculpt.Cell c, Here here) {
             int thick = EmberCrags.layer(s), k = ((int) s.top() - c.y) / thick;
-            double mid = s.top() - (k + 0.5) * thick - plateau(c.x, c.z) + (s.tone() - 2.5) * 1.6;   // the layer's height over the land
-            if (volcano(c.x, c.z) > 0.5) return mid > 26 || k == 0 ? Mat.TUFF : Mat.BASALT;   // charred rock
-            if (north(c.x, c.z) > 0.5) return mid < 6 ? Mat.EV_ORANGE : mid < 20 ? Mat.EV_YELLOW : Mat.SMOOTH_SANDSTONE;
+            double mid = s.top() - (k + 0.5) * thick - here.plateau + (s.tone() - 2.5) * 1.6;   // the layer's height over the land
+            if (here.volcano > 0.5) return mid > 26 || k == 0 ? Mat.TUFF : Mat.BASALT;   // charred rock
+            if (here.north > 0.5) return mid < 6 ? Mat.EV_ORANGE : mid < 20 ? Mat.EV_YELLOW : Mat.SMOOTH_SANDSTONE;
             return mid < 3 ? Mat.EV_ORANGE : Mat.EV_BOULDER;
         }
 
@@ -1816,13 +1839,13 @@ public final class TerrainKits {
         @Override
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
-            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
+            Here rocks = new Here();   // the sculptor goes through one column at a time
             s.ground(this::ground, c -> {
                 if (crags != null) {
-                    crags.column(rocks, c.x, c.z, this::openGround);
+                    rocks.at(c.x, c.z);
                     if (c.y > rocks.base - 3 && c.y < rocks.top && (c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) {
                         EmberCrags.Slab slab = crags.rockAt(rocks, c.y);
-                        if (slab != null) return slabRock(slab, c);
+                        if (slab != null) return slabRock(slab, c, rocks);
                     }
                 }
                 Grotto gr = grottoAt(c.x, c.z, GROTTO_R + 2);
@@ -1862,15 +1885,13 @@ public final class TerrainKits {
             s.volume((x, y, z, g) -> {
                 if (nearVault(x, z)) return vaultVolume(x, y, z);
                 if (nearGrotto(x, z, GROTTO_R + GROTTO_APRON + 8)) return grottoVolume(x, y, z);
-                if (crags != null) {
-                    crags.column(rocks, x, z, this::openGround);
-                    if (crags.open(rocks, y)) return Mat.AIR;
-                }
+                rocks.at(x, z);
+                if (crags != null && crags.open(rocks, y)) return Mat.AIR;
                 // lava channels down the side cones (lava sources the whole way, so the fall reaches the foot)
                 if (y >= Math.floor(g) - 1 && lavaChannel(x + 0.5, z + 0.5) < 1.1) return Mat.LAVA;
-                double rdg = ridge(x, z);
-                boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
-                double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
+                double rdg = rocks.ridge;
+                boolean hot = volcanoFn == null || rocks.volcano > 0.5;
+                double width = hot ? 0.022 : rocks.north > 0.5 ? 0.04 : 0.026;
                 // (only the ground's own top blocks: a stone bridge over the river stays stone)
                 if (rdg < width && y >= Math.floor(g) - 2 && (crags == null || y <= g) && coneDist(x, z) > coneR && !nearDonut(x, z, 26)) return hot ? Mat.LAVA : Mat.WATER;
                 if (crags != null && y >= Math.floor(g) - 2 && crags.pond(x + 0.5, z + 0.5)) return hot ? Mat.LAVA : Mat.WATER;

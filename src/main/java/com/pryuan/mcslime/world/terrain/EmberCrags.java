@@ -44,6 +44,8 @@ final class EmberCrags {
     record Bowl(double x, double z, double r, double depth, double out) {}
 
     static final int SLAB_CELL = 15, TILE = 32, BOWL_CELL = 230;
+    /** More layers than any slab has over the ground. */
+    private static final int LAYERS = 13;
     /** The largest reach of any slab, with the raggedness of its outline. */
     private static final double MAX_REACH = 27;
 
@@ -330,10 +332,12 @@ final class EmberCrags {
     }
 
     /** One column's slabs, worked out once and kept while the sculptor goes through the column. */
-    static final class Column {
+    static class Column {
         private int x = Integer.MIN_VALUE, z;
         private final List<Slab> slabs = new ArrayList<>();
         private final List<Double> outs = new ArrayList<>();
+        /** {@link #wander} of every slab's layers here, NaN until asked for. */
+        private double[] wanders = new double[16 * LAYERS];
         /** Ground without the slabs, and the highest slab's top here (-infinity for none). */
         double base, top;
     }
@@ -356,6 +360,9 @@ final class EmberCrags {
             c.top = Math.max(c.top, heightOn(s, x, z, -99));
         }
         if (c.slabs.isEmpty()) return;
+        int need = c.slabs.size() * LAYERS;
+        if (c.wanders.length < need) c.wanders = new double[need * 2];
+        java.util.Arrays.fill(c.wanders, 0, need, Double.NaN);
         double h = open.at(x, z);
         c.base = t.bowl == null ? h : sink(t.bowl, x, z, h);
     }
@@ -370,7 +377,12 @@ final class EmberCrags {
             int thick = layer(s), k = (int) ((s.top - y - 0.5) / thick);
             double p = 2 * ((s.top - y - 0.5) / thick - k) - 1;                      // -1 at a layer's top, 1 at its foot
             double round = p * p * p * p * (p > 0 ? 3.2 : 2) / s.rx;                 // it draws in more under its belly
-            if (q + wander(s, k, c.x, c.z) + round < 1) return s;
+            double w = k < LAYERS ? c.wanders[i * LAYERS + k] : Double.NaN;
+            if (w != w) {
+                w = wander(s, k, c.x, c.z);
+                if (k < LAYERS) c.wanders[i * LAYERS + k] = w;
+            }
+            if (q + w + round < 1) return s;
         }
         return null;
     }
