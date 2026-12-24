@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import javax.imageio.ImageIO;
@@ -15,12 +15,17 @@ import org.junit.jupiter.api.Test;
 
 /** The six steps of the long road's crystal rock (docs/art_spec_v7/labyrinth/paint_crystal_rock.py): their colours, their edges, and that one goes on into the next. */
 class LabyrinthCrystalRockTest {
-    private static final Path RES = Path.of("src/main/resources");
     /** SR2's crystals from the foot to the tip. */
     private static final int[][] STEPS = {{70, 64, 140}, {92, 88, 170}, {112, 112, 190}, {140, 142, 212}, {172, 178, 228}, {208, 214, 242}};
 
     private static BufferedImage sheet(int step) throws IOException {
-        return ImageIO.read(RES.resolve("assets/mcslime/textures/block/labyrinth_crystal_rock_" + step + "_ctm.png").toFile());
+        return ImageIO.read(LabyrinthCrystalRockTest.class.getResource("/assets/mcslime/textures/block/labyrinth_crystal_rock_" + step + "_ctm.png"));
+    }
+
+    private static String text(String path) throws IOException {
+        try (InputStream in = LabyrinthCrystalRockTest.class.getResourceAsStream(path)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private static double bright(int rgb) {
@@ -84,7 +89,7 @@ class LabyrinthCrystalRockTest {
     void noVacpackAndNoWalkingThrough() throws IOException {
         for (String tag : new String[]{"mcslime/tags/block/vacpack_unmineable.json", "minecraft/tags/block/blocks_motion_no_leaves.json"}) {
             Set<String> in = new HashSet<>();
-            JsonParser.parseString(Files.readString(RES.resolve("data").resolve(tag))).getAsJsonObject().getAsJsonArray("values")
+            JsonParser.parseString(text("/data/" + tag)).getAsJsonObject().getAsJsonArray("values")
                     .forEach(e -> { if (e.isJsonPrimitive()) in.add(e.getAsString()); });
             for (int k = 1; k <= 6; k++) assertTrue(in.contains("mcslime:labyrinth_crystal_rock_" + k), "step " + k + " is not in " + tag);
         }
