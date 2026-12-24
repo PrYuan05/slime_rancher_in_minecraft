@@ -976,6 +976,11 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.TransparentBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion()
                     .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
                     .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
+    /** The glass of the sky garden's dome: pale green, its frame hardly to be seen, every side as bright as the top. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> LABYRINTH_DOME_GLASS = BLOCKS.registerBlock("labyrinth_dome_glass",
+            p -> new net.minecraft.world.level.block.TransparentBlock(p.mapColor(MapColor.GLOW_LICHEN).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                    .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
     /** The greenhouse's glass display case (11:14): copper posts on a dark plinth, a dream tuft growing inside. */
     public static final DeferredBlock<Block> TERRARIUM_DISPLAY = BLOCKS.registerSimpleBlock("terrarium_display",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion());
@@ -1294,10 +1299,73 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    // 餘燼山谷迷宮入口（SR2 zoneGorgeGateTransfer 的 70%）：隧道的大圓拱、浮空歪石、焦黑枯樹、鐘乳石尖
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLilacArchBlock> LABYRINTH_LILAC_ARCH = BLOCKS.registerBlock("labyrinth_lilac_arch",
+            p -> new com.pryuan.mcslime.block.LabyrinthLilacArchBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWineRingBlock> LABYRINTH_WINE_RING = BLOCKS.registerBlock("labyrinth_wine_ring",
+            p -> new com.pryuan.mcslime.block.LabyrinthWineRingBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthFloatingStoneBlock> LABYRINTH_FLOATING_STONE = BLOCKS.registerBlock("labyrinth_floating_stone",
+            p -> new com.pryuan.mcslime.block.LabyrinthFloatingStoneBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberDeadTreeBlock> EMBER_DEAD_TREE = BLOCKS.registerBlock("ember_dead_tree",
+            p -> new com.pryuan.mcslime.block.EmberDeadTreeBlock(p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberRedVineBlock> EMBER_RED_VINE = BLOCKS.registerBlock("ember_red_vine",
+            p -> new com.pryuan.mcslime.block.EmberRedVineBlock(p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberStalactiteBlock> EMBER_STALACTITE = BLOCKS.registerBlock("ember_stalactite",
+            p -> new com.pryuan.mcslime.block.EmberStalactiteBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    // 星光海岸迷宮入口（SR2 zoneStrandLabyrinthGate 的 70%）：大白拱的圓邊、鐘形大菇叢、平頂大菇、傘樹、粗根
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandArchBlock> STRAND_ARCH = BLOCKS.registerBlock("strand_arch",
+            p -> new com.pryuan.mcslime.block.StrandArchBlock(p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_BELL_SHROOMS = BLOCKS.registerBlock("strand_bell_shrooms",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.BELL, p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.FUNGUS).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_SHELF_SHROOM = BLOCKS.registerBlock("strand_shelf_shroom",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.SHELF, p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.FUNGUS).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_TREE = BLOCKS.registerBlock("strand_tree",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.TREE, p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandGrowthBlock> STRAND_ROOTS = BLOCKS.registerBlock("strand_roots",
+            p -> new com.pryuan.mcslime.block.StrandGrowthBlock(com.pryuan.mcslime.block.StrandGrowthBlock.Kind.ROOTS, p.mapColor(MapColor.COLOR_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.StrandBeamDoorBlock> STRAND_BEAM_DOOR = BLOCKS.registerBlock("strand_beam_door",
+            p -> new com.pryuan.mcslime.block.StrandBeamDoorBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));
+
+    // the wood of the four zones' outdoor trees: round trunks a block, half a block or a fence post wide, cut block by block; no items of their own
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> RF_BONSAI_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.RF_BONSAI, RF_BONSAI_LOG, MapColor.TERRACOTTA_PINK, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_CHARWOOD_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_CHARWOOD, EV_CHARWOOD_LOG, MapColor.COLOR_BLACK, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_UMBRELLA_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_UMBRELLA, SS_PUFFBALL_LOG, MapColor.COLOR_LIGHT_GRAY, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> CRIMSON_SPRUCE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.CRIMSON_SPRUCE, CRIMSON_SPRUCE_LOG, MapColor.TERRACOTTA_PURPLE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> RF_CYPRESS_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.RF_CYPRESS, RF_CYPRESS_LOG, MapColor.TERRACOTTA_BROWN, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_AMBER_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_AMBER, EV_AMBER_LOG, MapColor.TERRACOTTA_ORANGE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> EV_PALM_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_PALM, EV_PALM_LOG, MapColor.TERRACOTTA_YELLOW, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> MAGMA_PALM_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.MAGMA_PALM, MAGMA_PALM_LOG, MapColor.TERRACOTTA_BLUE, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> REDWOOD_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.REDWOOD, REDWOOD_LOG, MapColor.TERRACOTTA_RED, SoundType.WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> AURORA_PINE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.AURORA_PINE, AURORA_PINE_LOG, MapColor.COLOR_CYAN, SoundType.WOOD);
+
+    // the strand's big ones: the great tree, the Midday trees on the dividing line, the mangroves of the marsh
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_GREAT_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_GREAT, SS_MANGROVE_WOOD, MapColor.TERRACOTTA_ORANGE, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_MIDDAY_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_MIDDAY, SS_MANGROVE_WOOD, MapColor.TERRACOTTA_PINK, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> SS_MANGROVE_TREE = outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind.SS_MANGROVE, SS_MANGROVE_WOOD, MapColor.TERRACOTTA_PINK, SoundType.CHERRY_WOOD);
+
+    private static DeferredBlock<com.pryuan.mcslime.block.OutdoorTreeBlock> outdoorTree(com.pryuan.mcslime.world.terrain.TreeShapes.Kind kind, DeferredBlock<? extends Block> log, MapColor color, SoundType sound) {
+        return BLOCKS.registerBlock(kind.id, p -> com.pryuan.mcslime.block.OutdoorTreeBlock.of(kind, log,
+                kind == com.pryuan.mcslime.world.terrain.TreeShapes.Kind.EV_PALM ? EV_PALM_LEAVES : MAGMA_PALM_LEAVES, p.mapColor(color).strength(2.0F).sound(sound).noOcclusion()));
+    }
+
+    private static final DeferredBlock<?>[] OUTDOOR_TREES = {RF_BONSAI_TREE, EV_CHARWOOD_TREE, SS_UMBRELLA_TREE, CRIMSON_SPRUCE_TREE,
+            RF_CYPRESS_TREE, EV_AMBER_TREE, EV_PALM_TREE, MAGMA_PALM_TREE, REDWOOD_TREE, AURORA_PINE_TREE, SS_GREAT_TREE, SS_MIDDAY_TREE, SS_MANGROVE_TREE};   // in the order of TreeShapes.Kind
+
+    /** The block a terrain sculpt's tree wood stands for ({@code Sculpt.tree}). */
+    public static net.minecraft.world.level.block.state.BlockState outdoorTree(int code) {
+        return ((com.pryuan.mcslime.block.OutdoorTreeBlock) OUTDOOR_TREES[com.pryuan.mcslime.world.terrain.TreeShapes.kind(code).ordinal()].get()).state(code);
+    }
+
     /** The round tubes, vaults and arches of the sky buildings, one piece a cell; no item, the structures alone use it. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundLiningBlock> LABYRINTH_ROUND_LINING = BLOCKS.registerBlock("labyrinth_round_lining",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundLiningBlock::light)));
+
+    /** SR2's round door for a 5 x 5 hole in a wall two blocks thick: its leaf sinks when a button near it is pressed (user 2026-12-24: 「圓門可以」). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundDoorBlock> LABYRINTH_ROUND_DOOR = BLOCKS.registerBlock("labyrinth_round_door",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundDoorBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     private McSlimeBlocks() {}
 }

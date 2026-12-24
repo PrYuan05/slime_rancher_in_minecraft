@@ -1,0 +1,5 @@
+{
+ "variants": {
+  "": [{"model": "mcslime:block/ember_stalactite"}, {"model": "mcslime:block/ember_stalactite", "y": 90}, {"model": "mcslime:block/ember_stalactite", "y": 180}, {"model": "mcslime:block/ember_stalactite", "y": 270}]
+ }
+}

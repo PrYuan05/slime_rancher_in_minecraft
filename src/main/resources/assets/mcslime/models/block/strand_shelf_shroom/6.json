@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_shelf_shroom", "particle": "mcslime:block/strand_shelf_shroom"},
+ "elements": [
+  {"from": [-0.01, 3.299, -6.01], "to": [11.99, 6.299, -4.01], "rotation": {"origin": [5.99, 4.799, -5.01], "x": -150, "y": -45, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [13.25, 4.875, 14, 5.25], "texture": "#0"}}},
+  {"from": [-0.255, 5.439, -6.255], "to": [11.745, 9.439, -4.255], "rotation": {"origin": [5.745, 7.439, -5.255], "x": 172, "y": -45, "z": 180}, "shade_direction_override": "up", "faces": {"south": {"uv": [6.25, 4.25, 7, 4.75], "texture": "#0"}}}
+ ]
+}

@@ -1369,6 +1369,12 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "no_snow_caps_on_powderfall_leaves", FN_NO_SNOW_CAPS_ON_POWDERFALL_LEAVES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
+        register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
+        register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+
+        register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
+        register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
+        register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
         event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
@@ -4158,6 +4164,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_WOOD =
+            TEST_FUNCTIONS.register("outdoor_tree_wood", () -> OutdoorTreeGameTests::woodDropsAndAxe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_CROWNS_STAY =
+            TEST_FUNCTIONS.register("outdoor_tree_crowns_stay", () -> OutdoorTreeGameTests::crownsStay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
+            TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
             TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);
 
@@ -4327,6 +4342,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA =
             TEST_FUNCTIONS.register("rainbow_flames_burn_in_their_area", () -> RainbowFlameGameTests::burnsInItsArea);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_BY_HAND =
+            TEST_FUNCTIONS.register("round_door_by_hand", () -> RoundDoorGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
+            TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_NAMES_MISSING_BELLS =
             TEST_FUNCTIONS.register("core_console_names_missing_bells", () -> CoreConsoleGameTests::consoleNamesMissingBells);

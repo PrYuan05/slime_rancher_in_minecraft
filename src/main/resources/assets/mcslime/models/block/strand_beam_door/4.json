@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_beam_door", "1": "mcslime:block/strand_beam_door_ring", "2": "mcslime:block/strand_beam_door_seal", "particle": "mcslime:block/strand_beam_door"},
+ "elements": [
+  {"from": [-8, 0, -16], "to": [31.8, 1, 21], "shade_direction_override": "up", "faces": {"up": {"uv": [9.1875, 10.25, 11.6875, 14.875], "texture": "#2"}, "south": {"uv": [11.8125, 15, 14.3125, 15.125], "texture": "#2"}}}
+ ]
+}

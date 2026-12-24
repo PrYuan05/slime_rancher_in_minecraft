@@ -32,6 +32,7 @@ from tower_a_70 import G, log, add, L, FLAT, SIDE, SIX
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/prisma_garden.nbt'
 SMOOTH, PAVING, STEEL, CORNICE, MOSS, COPPER = (L + n for n in ('sky_smooth', 'sky_paving', 'steel', 'sky_cornice', 'teal_moss', 'sky_copper_band'))
 GLASS, PANE, WATER, SAND = 'minecraft:light_blue_stained_glass', 'mcslime:terrarium_glass', 'minecraft:water', 'mcslime:sr2_sand'
+DOME_GLASS = 'mcslime:labyrinth_dome_glass'              # the dome's own; GLASS is for windows (courtyard_70)
 MID, RADIUS = (38.0, 165.7), 30.0       # the room
 FEET = 108
 TOWER = (39.5, 169.5)
@@ -200,7 +201,7 @@ def dome():
     rib = (np.minimum(th, np.pi / 3 - th) * r <= .9) | (np.abs(r - 10.7) <= .8)
     for c in np.argwhere(skin):
         c = tuple(c)
-        G[int(x[c]), int(y[c]), int(z[c])] = STEEL if rib[c] else GLASS
+        G[int(x[c]), int(y[c]), int(z[c])] = STEEL if rib[c] else DOME_GLASS
     body(ring(MID, RADIUS - .4, RADIUS + .6), 136, 138, STEEL)
     body(ring(MID, RADIUS + .6, RADIUS + 1.8), 136, 138, COPPER)
     body(disc((38.5, 166.5), 4.6), 151, 153)                                             # the crown's lamp, ivy round it

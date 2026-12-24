@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_wine_ring/0", "particle": "mcslime:block/labyrinth_wine_ring/0"},
+ "elements": [
+  {"from": [-1.3, -7.636, -3], "to": [25.7, 15.364, 32], "rotation": {"origin": [12.2, 3.864, 14.5], "axis": "z", "angle": 30}, "shade_direction_override": "up", "faces": {"north": {"uv": [12, 0.25, 15.375, 6], "texture": "#0"}, "east": {"uv": [7.375, 0.25, 11.75, 6], "texture": "#0"}, "west": {"uv": [7.375, 6.5, 11.75, 12.25], "texture": "#0"}, "up": {"uv": [3.75, 0.25, 7.125, 9], "texture": "#0"}, "down": {"uv": [0.125, 0.25, 3.5, 9], "texture": "#0"}}}
+ ]
+}

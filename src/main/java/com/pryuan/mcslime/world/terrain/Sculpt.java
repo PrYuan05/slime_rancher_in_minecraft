@@ -249,6 +249,20 @@ public final class Sculpt {
         if (inside(x, y, z)) grid[index(x, y, z)] = (byte) m.ordinal();
     }
 
+    private final java.util.Map<Integer, Integer> trees = new java.util.HashMap<>();
+
+    /** One block of an outdoor tree's wood: {@link TreeShapes#code} says which tree and which part of it. */
+    void setTree(int x, int y, int z, int code) {
+        if (!inside(x, y, z)) return;
+        set(x, y, z, Mat.TREE_WOOD);
+        trees.put(index(x, y, z), code);
+    }
+
+    /** What {@link #setTree} put in a cell that still holds {@link Mat#TREE_WOOD}. */
+    public int tree(int x, int y, int z) {
+        return trees.getOrDefault(index(x, y, z), 0);
+    }
+
     /** Highest solid voxel in a window column, or -1. */
     public int top(int x, int z) {
         for (int y = height - 1; y >= 0; y--) {

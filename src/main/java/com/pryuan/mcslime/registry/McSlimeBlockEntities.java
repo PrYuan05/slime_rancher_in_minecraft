@@ -277,5 +277,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
             ));
 
+    /** The round door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity>> LABYRINTH_ROUND_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_round_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

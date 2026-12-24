@@ -93,6 +93,7 @@
     "mcslime:dream_grass_block",
     "mcslime:labyrinth_coral_block",
     "mcslime:terrarium_glass",
+    "mcslime:labyrinth_dome_glass",
     "mcslime:terrarium_display",
     "mcslime:labyrinth_pipe",
     "mcslime:labyrinth_pipe_ring",
@@ -212,6 +213,19 @@
     "mcslime:labyrinth_copper_pendant_flower",
     "mcslime:labyrinth_copper_pendant_loop",
     "mcslime:labyrinth_sound",
-    "mcslime:labyrinth_floor_button"
+    "mcslime:labyrinth_floor_button",
+    "mcslime:labyrinth_lilac_arch",
+    "mcslime:labyrinth_wine_ring",
+    "mcslime:labyrinth_floating_stone",
+    "mcslime:ember_dead_tree",
+    "mcslime:ember_red_vine",
+    "mcslime:ember_stalactite",
+    "mcslime:strand_arch",
+    "mcslime:strand_bell_shrooms",
+    "mcslime:strand_shelf_shroom",
+    "mcslime:strand_tree",
+    "mcslime:strand_roots",
+    "mcslime:strand_beam_door",
+    "mcslime:labyrinth_round_door"
   ]
 }
