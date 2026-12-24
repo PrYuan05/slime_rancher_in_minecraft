@@ -18,7 +18,7 @@ class CameraShakeTest {
     void nearItIsFeltFarOffItIsNot() {
         CameraShake.add(Vec3.ZERO, 8, 32, 1, 30, 1000);
         double near = most(new Vec3(5, 0, 0), 1000, 1010), off = most(new Vec3(22, 0, 0), 1000, 1010);
-        assertTrue(near > 0.7 && near < 1.3, "near: " + near);
+        assertTrue(near > 1 && near < 2, "near: " + near);
         assertTrue(off > 0 && off < near / 2, "off: " + off);
         assertEquals(0, most(new Vec3(33, 0, 0), 1000, 1030));
         assertTrue(most(new Vec3(5, 0, 0), 1020, 1030) < near / 8, "dies away");
@@ -28,7 +28,7 @@ class CameraShakeTest {
     @Test
     void howeverManyAtOnceItStaysBearable() {
         for (int i = 0; i < 12; i++) CameraShake.add(Vec3.ZERO, 8, 32, 1, 30, 2000 + i);
-        assertTrue(most(Vec3.ZERO, 2012, 2050) <= CameraShake.MOST * 1.2 + 1e-9);
+        assertTrue(most(Vec3.ZERO, 2012, 2050) <= CameraShake.MOST * CameraShake.FAR[1] + 1e-9);
         assertEquals(0, most(Vec3.ZERO, 2060, 2070));
     }
 

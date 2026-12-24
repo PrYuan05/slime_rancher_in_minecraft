@@ -6,10 +6,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The great bell's block entity. It saves nothing: the block knows whether it has been rung. On the client it keeps the strokes that still

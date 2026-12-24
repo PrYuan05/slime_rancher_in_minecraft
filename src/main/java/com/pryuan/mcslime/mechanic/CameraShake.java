@@ -10,9 +10,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CameraShake {
     /** Degrees of turning left and right, nodding and tilting while a shake of strength 1 is at its strongest. */
-    static final double[] FAR = {0.6, 1.2, 1.0};
+    static final double[] FAR = {0.9, 1.7, 1.4};
     /** All shakes together never go further than this many times {@link #FAR}. */
-    static final double MOST = 1.5;
+    static final double MOST = 1.25;
     private static final double[] THERE_AND_BACK = {3.7, 2.9, 4.6};
 
     private record Shake(Vec3 from, double near, double far, double strength, int ticks, long start) {}
