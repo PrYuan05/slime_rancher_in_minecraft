@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/block",
+ "display": {"gui": {"rotation": [14, 200, 0], "scale": [1, 1, 1]}, "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]}, "ground": {"translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]}, "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.6, 0.6, 0.6]}, "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [0.7, 0.7, 0.7]}},
+ "textures": {"all": "mcslime:block/labyrinth_big_bell_sign", "particle": "mcslime:block/labyrinth_big_bell_sign"},
+ "elements": [
+  {"from": [5.894, 8.2808, 3.32], "to": [10.106, 12.4928, 3.4448], "faces": {"north": {"uv": [12.25, 1, 14.5, 10], "texture": "#all"}}, "light_emission": 15}
+ ]
+}

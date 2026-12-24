@@ -1279,6 +1279,11 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "conduits_follow_their_bell", FN_CONDUITS_FOLLOW_THEIR_BELL.key());
         registerLive(event, env, emptyStructure, "conduits_of_an_old_world", FN_CONDUITS_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
+        register(event, env, emptyStructure, "big_bell_by_hand", FN_BIG_BELL_BY_HAND.key());
+        register(event, env, emptyStructure, "big_bell_counts_with_the_small_ones", FN_BIG_BELL_COUNTS_WITH_THE_SMALL_ONES.key());
+        register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
+        registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4404,4 +4409,19 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_LARGO_REACH =
             TEST_FUNCTIONS.register("slime_hitbox_largo_reach", () -> SlimeHitboxGameTests::largoReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_BY_HAND =
+            TEST_FUNCTIONS.register("big_bell_by_hand", () -> BigBellGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_COUNTS_WITH_THE_SMALL_ONES =
+            TEST_FUNCTIONS.register("big_bell_counts_with_the_small_ones", () -> BigBellGameTests::countsWithTheSmallOnes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("big_bell_of_an_old_world", () -> BigBellGameTests::ofAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_LIGHTS_ITS_CONDUITS =
+            TEST_FUNCTIONS.register("big_bell_lights_its_conduits", () -> BigBellGameTests::lightsItsConduits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
+            TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
 }

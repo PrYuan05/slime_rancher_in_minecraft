@@ -1304,6 +1304,15 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's great bell of a Labyrinth region, 3 x 3 and 6 high: this is its lowest middle cell, the part its others. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBigBellBlock> LABYRINTH_BIG_BELL = BLOCKS.registerBlock("labyrinth_big_bell",
+            p -> new com.pryuan.mcslime.block.LabyrinthBigBellBlock(p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.LabyrinthBigBellBlock.ACTIVE) ? 12 : 0)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBigBellPartBlock> LABYRINTH_BIG_BELL_PART = BLOCKS.registerBlock("labyrinth_big_bell_part",
+            p -> new com.pryuan.mcslime.block.LabyrinthBigBellPartBlock(p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     // 餘燼山谷迷宮入口（SR2 zoneGorgeGateTransfer 的 70%）：隧道的大圓拱、浮空歪石、焦黑枯樹、鐘乳石尖
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLilacArchBlock> LABYRINTH_LILAC_ARCH = BLOCKS.registerBlock("labyrinth_lilac_arch",
             p -> new com.pryuan.mcslime.block.LabyrinthLilacArchBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable()));

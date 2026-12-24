@@ -24,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * 這裡讀那個 JSON 的 elements（from／to 與每面的 uv），交給 {@link PixelBoxes#uvBox} 畫；貼圖由呼叫端選
  * （同一份 UV 可以配不同顏色的貼圖）。元素可以有旋轉：單軸 {axis, angle} 或三軸 {x, y, z}（Rz·Ry·Rx，和方塊模型一樣），
  * 不支援 rescale。
+ * 比 -16～32 還大的零件放 {@code assets/mcslime/part_models/}，用 {@link #large} 讀：遊戲會把 {@code models/} 底下全部當方塊模型載入，
+ * 超過範圍就報錯。
  */
 public final class PartModel {
     private static final Map<String, PartModel> CACHE = new ConcurrentHashMap<>();
@@ -43,11 +45,16 @@ public final class PartModel {
     }
 
     public static PartModel get(String name) {
-        return CACHE.computeIfAbsent(name, PartModel::load);
+        return CACHE.computeIfAbsent("models/part/" + name, PartModel::load);
     }
 
-    private static PartModel load(String name) {
-        Identifier id = McSlimeMod.id("models/part/" + name + ".json");
+    /** A part past the bounds of the game's own models, from {@code part_models/}, where the game does not look. */
+    public static PartModel large(String name) {
+        return CACHE.computeIfAbsent("part_models/" + name, PartModel::load);
+    }
+
+    private static PartModel load(String path) {
+        Identifier id = McSlimeMod.id(path + ".json");
         List<Box> out = new ArrayList<>();
         try {
             var res = Minecraft.getInstance().getResourceManager().getResource(id);
