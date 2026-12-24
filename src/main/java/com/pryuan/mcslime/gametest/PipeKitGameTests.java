@@ -343,4 +343,75 @@ final class PipeKitGameTests {
             helper.succeed();
         });
     }
+
+    /**
+     * How high a labyrinth geyser throws can be set for one alone (Tower D's balcony is 28 blocks up): one that has no Lift throws as it always
+     * did and saves none, the others go as high as theirs says, on both sides after saving and loading, and still come down unhurt.
+     */
+    static void geyserLift(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 2)), c = floor.above();
+        List<ChunkPos> forced = new ArrayList<>();
+        for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 13) >> 4; cx++)
+            for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(13, 0, 3))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(13, 36, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        String[] names = {"a large geyser as ever", "a large one set to 31", "a small one set to 12"};
+        int[] at = {0, 6, 11}, lift = {0, 31, 12};
+        Cow[] cows = new Cow[3];
+        for (int i = 0; i < 3; i++) {
+            BlockPos mid = c.east(at[i]);
+            var block = i < 2 ? McSlimeBlocks.LABYRINTH_GEYSER.get() : McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get();
+            use(helper, block, mid.below(), Direction.UP, Direction.NORTH);
+            if (!(level.getBlockEntity(mid) instanceof LabyrinthGeyserBlockEntity geyser)) { helper.fail(names[i] + ": it is not there"); return; }
+            if (lift[i] > 0) geyser.setLift(lift[i]);
+            var saved = geyser.saveWithFullMetadata(level.registryAccess());
+            if (saved.contains("Lift") != (lift[i] > 0) || geyser.getUpdateTag(level.registryAccess()).getIntOr("Lift", 0) != lift[i]) { helper.fail(names[i] + ": it is saved as " + saved); return; }
+            var again = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(mid, level.getBlockState(mid), saved, level.registryAccess());
+            if (!(again instanceof LabyrinthGeyserBlockEntity other) || other.lift() != lift[i]) { helper.fail(names[i] + ": it comes back as " + again); return; }
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setPos(mid.getX() + 0.5, mid.getY() + block.top(), mid.getZ() + 0.5);
+            player.setDeltaMovement(Vec3.ZERO);
+            block.stepOn(level, mid, level.getBlockState(mid), player);
+            if (Math.abs(player.getDeltaMovement().y - LabyrinthGeyserBlockEntity.speedFor(lift[i])) > 1e-9) { helper.fail(names[i] + ": a player is thrown at " + player.getDeltaMovement().y); return; }
+            // who falls down the shaft beside it: a set one catches him, the others leave it as it was
+            player.setPos(mid.getX() + 3.5, mid.getY() + 9, mid.getZ() + 0.5);
+            player.fallDistance = 25;
+            if (geyser.catches(player) != (lift[i] > 0) || player.causeFallDamage(25, 1, level.damageSources().fall()) == lift[i] > 0) { helper.fail(names[i] + ": wrong about who falls beside it"); return; }
+            player.fallDistance = 1;
+            if (geyser.catches(player)) { helper.fail(names[i] + ": it catches one who does not fall"); return; }
+            player.setPos(mid.getX() + 11, mid.getY() + 9, mid.getZ() + 0.5);
+            player.fallDistance = 25;
+            if (geyser.catches(player)) { helper.fail(names[i] + ": it catches one who falls far from it"); return; }
+            cows[i] = EntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
+            cows[i].goalSelector.removeAllGoals(g -> true);
+            cows[i].setPos(mid.getX() + 0.5, mid.getY() + block.top(), mid.getZ() + 0.5);
+            level.addFreshEntity(cows[i]);
+        }
+        double[] high = new double[3];
+        boolean[] beside = new boolean[3], down = new boolean[3];
+        double[] from = {McSlimeBlocks.LABYRINTH_GEYSER.get().top(), McSlimeBlocks.LABYRINTH_GEYSER.get().top(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().top()};
+        helper.onEachTick(() -> {
+            for (int i = 0; i < 3; i++) {
+                double y = cows[i].getY() - c.getY();
+                if (!beside[i]) high[i] = Math.max(high[i], y - from[i]);
+                if (!beside[i] && y > 5 && cows[i].getDeltaMovement().y < 0) {      // over the top: down on the stone beside them, not on the vent again
+                    cows[i].setPos(cows[i].getX(), cows[i].getY(), c.getZ() + 3.5);
+                    beside[i] = true;
+                }
+                if (beside[i] && cows[i].onGround() && y < 0.1) down[i] = true;
+            }
+        });
+        helper.runAfterDelay(140, () -> {
+            for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            for (Cow cow : cows) cow.discard();
+            for (int i = 0; i < 3; i++) {
+                double want = lift[i] > 0 ? lift[i] : LabyrinthGeyserBlockEntity.rise(com.pryuan.mcslime.block.GordoGeyserBlock.LAUNCH_VELOCITY_Y);
+                if (Math.abs(high[i] - want) > 0.6) { helper.fail(names[i] + ": it throws " + high[i] + " up, not " + want); return; }
+                if (!down[i] || cows[i].getHealth() < cows[i].getMaxHealth()) { helper.fail(names[i] + ": down " + down[i] + ", health " + cows[i].getHealth()); return; }
+            }
+            helper.succeed();
+        });
+    }
 }
