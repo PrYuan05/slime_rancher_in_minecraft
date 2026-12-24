@@ -102,4 +102,44 @@ final class OutdoorTreeGameTests {
         }
         helper.succeed();
     }
+
+    /** The leaves of a grown tree go once no wood holds them; the same leaves put down by a player stay for good. */
+    static void leavesFallWithTheTree(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var falls = com.pryuan.mcslime.block.LeafFall.FALLS;
+        BlockPos foot = new BlockPos(1, 2, 1), crown = foot.above(2), byHand = foot.above(3);
+        int code = TreeShapes.Kind.RF_CYPRESS.ordinal() << 16;   // its first shape: two blocks of wood, then the leaves
+        helper.setBlock(foot, McSlimeBlocks.outdoorTree(code));
+        helper.setBlock(foot.above(), McSlimeBlocks.outdoorTree(code | 1));
+        BlockState leaf = McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState();
+        helper.assertTrue(!leaf.getValue(falls), "a leaf a player puts down must stay");
+        helper.setBlock(crown, leaf.setValue(falls, true));
+        helper.setBlock(byHand, leaf);
+        BlockPos fruit = new BlockPos(3, 2, 3);
+        BlockState fruitLeaf = McSlimeBlocks.CUBERRY_LEAVES.get().defaultBlockState();
+        helper.setBlock(fruit, McSlimeBlocks.CUBERRY_LOG.get().defaultBlockState());
+        helper.setBlock(fruit.above(), fruitLeaf.setValue(falls, true));
+        helper.setBlock(fruit.above(2), fruitLeaf);
+        helper.destroyBlock(foot.above());
+        helper.assertTrue(!level.getBlockTicks().hasScheduledTick(helper.absolutePos(crown), leaf.getBlock()), "the leaf still has the foot to hold it");
+        tick(helper, crown);
+        helper.assertBlockPresent(leaf.getBlock(), crown);
+        helper.destroyBlock(foot);
+        helper.destroyBlock(fruit);
+        for (BlockPos p : List.of(crown, fruit.above())) {
+            helper.assertTrue(level.getBlockTicks().hasScheduledTick(helper.absolutePos(p), helper.getBlockState(p).getBlock()), "nothing told the leaf at " + p.toShortString() + " that its wood is gone");
+            tick(helper, p);
+            helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, p);
+        }
+        tick(helper, byHand);
+        tick(helper, fruit.above(2));
+        helper.assertBlockPresent(leaf.getBlock(), byHand);
+        helper.assertBlockPresent(fruitLeaf.getBlock(), fruit.above(2));
+        helper.succeed();
+    }
+
+    private static void tick(GameTestHelper helper, BlockPos at) {
+        BlockPos p = helper.absolutePos(at);
+        helper.getLevel().getBlockState(p).tick(helper.getLevel(), p, helper.getLevel().getRandom());
+    }
 }

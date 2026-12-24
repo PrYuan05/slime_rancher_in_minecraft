@@ -1,0 +1,73 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.world.terrain.LeafHold;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+
+/**
+ * 砍掉樹幹後樹葉自己消失。只有 {@link #FALLS} 是 true 的葉子（種出來的樹）會掉；木頭不見時才看附近的葉子，沒砍的樹不花時間。
+ * 規則見 docs/art_spec_v7/overworld_trees/leaves_fall.md。
+ */
+public final class LeafFall {
+    /** 種出來的樹的葉子。手放的、建築的、舊存檔的都是 false，永遠不掉。 */
+    public static final BooleanProperty FALLS = BooleanProperty.create("falls");
+    /** 果樹的葉子：這麼近有同種果樹的原木就不掉。 */
+    public static final int FRUIT_REACH = 6;
+    private static final int SOONEST = 20, SPREAD = 600;
+
+    private LeafFall() {}
+
+    private static LeafHold.WoodAt wood(BlockGetter level) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        return (x, y, z) -> {
+            BlockState st = level.getBlockState(at.set(x, y, z));
+            return st.getBlock() instanceof OutdoorTreeBlock tree ? tree.code(st) : -1;
+        };
+    }
+
+    /** 野外樹的一格木頭不見了。 */
+    static void woodGone(ServerLevel level, BlockPos pos, int code) {
+        for (int[] c : LeafHold.loosened(code, pos.getX(), pos.getY(), pos.getZ(), wood(level))) loosen(level, new BlockPos(c[0], c[1], c[2]));
+    }
+
+    /** 果樹的一格原木不見了。 */
+    static void fruitWoodGone(ServerLevel level, BlockPos pos, Block log) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-FRUIT_REACH, -FRUIT_REACH, -FRUIT_REACH), pos.offset(FRUIT_REACH, FRUIT_REACH, FRUIT_REACH))) {
+            if (level.isLoaded(p) && level.getBlockState(p).getBlock() instanceof FruitingLeavesBlock leaves && logOf(leaves) == log) loosen(level, p.immutable());
+        }
+    }
+
+    private static void loosen(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) return;
+        BlockState st = level.getBlockState(p);
+        if (st.getValueOrElse(FALLS, false)) level.scheduleTick(p, st.getBlock(), SOONEST + level.getRandom().nextInt(SPREAD));
+    }
+
+    /** 排到的時間到了：還有木頭撐著就留著，沒有就掉。 */
+    static void tick(BlockState state, ServerLevel level, BlockPos pos) {
+        if (!state.getValueOrElse(FALLS, false)) return;
+        boolean held = state.getBlock() instanceof FruitingLeavesBlock leaves ? fruitHeld(level, pos, logOf(leaves))
+                : LeafHold.held(pos.getX(), pos.getY(), pos.getZ(), wood(level));
+        if (held) return;
+        Block.dropResources(state, level, pos);
+        level.removeBlock(pos, false);
+    }
+
+    private static boolean fruitHeld(BlockGetter level, BlockPos pos, Block log) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-FRUIT_REACH, -FRUIT_REACH, -FRUIT_REACH), pos.offset(FRUIT_REACH, FRUIT_REACH, FRUIT_REACH))) {
+            if (p.distSqr(pos) <= FRUIT_REACH * FRUIT_REACH && level.getBlockState(p).is(log)) return true;
+        }
+        return false;
+    }
+
+    /** 同一種果樹的原木：xxx_leaves 的 xxx_log。 */
+    private static Block logOf(FruitingLeavesBlock leaves) {
+        var id = BuiltInRegistries.BLOCK.getKey(leaves);
+        return BuiltInRegistries.BLOCK.getValue(id.withPath(p -> p.replace("_leaves", "_log")));
+    }
+}

@@ -77,7 +77,7 @@ public final class TreeShapes {
      */
     record Shape(String name, int first, Wood[] wood, int[][] leaves, double[] tip, int[][] core, int[][] fill, double[][] crown, int[] wet) {}
 
-    private static final int[][] TURN = {{1, 0, 0, 1}, {0, -1, 1, 0}, {-1, 0, 0, -1}, {0, 1, -1, 0}};   // 北、東、南、西
+    static final int[][] TURN = {{1, 0, 0, 1}, {0, -1, 1, 0}, {-1, 0, 0, -1}, {0, 1, -1, 0}};   // 北、東、南、西
 
     private TreeShapes() {}
 
@@ -94,7 +94,7 @@ public final class TreeShapes {
     }
 
     /** {@link Sculpt#tree} 記的數字：哪種樹、朝哪裡、第幾格。 */
-    static int code(Kind kind, int facing, int part) {
+    public static int code(Kind kind, int facing, int part) {
         return kind.ordinal() << 16 | facing << 12 | part;
     }
 
@@ -128,11 +128,13 @@ public final class TreeShapes {
     static double[] grow(Sculpt s, Kind kind, int shape, int facing, int x, int y, int z, Sculpt.ColumnMat leaf) {
         Shape t = kind.shapes()[shape];
         int[] r = TURN[facing];
+        s.crown(true);
         for (int[] c : t.leaves) {
             int px = x + r[0] * c[0] + r[1] * c[2], pz = z + r[2] * c[0] + r[3] * c[2];
             Mat m = s.get(px, y + c[1], pz);
             if (m == Mat.AIR || !m.solid() && !m.fluid()) s.set(px, y + c[1], pz, leaf.at(px, pz));
         }
+        s.crown(false);
         for (int i = 0; i < t.wood.length; i++) {
             Wood c = t.wood[i];
             int px = x + r[0] * c.x + r[1] * c.z, pz = z + r[2] * c.x + r[3] * c.z;

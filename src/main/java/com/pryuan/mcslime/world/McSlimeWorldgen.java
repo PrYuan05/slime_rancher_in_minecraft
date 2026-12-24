@@ -579,7 +579,7 @@ public final class McSlimeWorldgen {
             for (int dy = 0; dy <= 6; dy++) {
                 if (!isReplaceableAir(level, spot.above(dy))) return false;
             }
-            sapling.growTree(level, spot, random);
+            sapling.growTree(level, spot, random, true);
             return true;
         }
     }
@@ -608,7 +608,7 @@ public final class McSlimeWorldgen {
                 if (!roomForCrown(level, spot)) return;
                 Block sapling = BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(t.fruit() + "_sapling"));
                 if (!(sapling instanceof FruitTreeSaplingBlock tree)) return;
-                tree.growTree(level, spot, RandomSource.create(t.seed()));
+                tree.growTree(level, spot, RandomSource.create(t.seed()), true);
                 any[0] = true;
             });
             return any[0];

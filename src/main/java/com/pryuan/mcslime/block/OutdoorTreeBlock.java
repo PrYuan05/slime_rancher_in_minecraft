@@ -104,6 +104,11 @@ public class OutdoorTreeBlock extends Block {
         return kind.turns() ? st.setValue(FACING, Direction.from2DDataValue(TreeShapes.facing(code) + 2 & 3)) : st;
     }
 
+    /** {@link #state} 反過來。 */
+    public int code(BlockState state) {
+        return TreeShapes.code(kind, turns(state), state.getValue(part));
+    }
+
     public TreeShapes.Kind kind() {
         return kind;
     }
@@ -168,6 +173,7 @@ public class OutdoorTreeBlock extends Block {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        LeafFall.woodGone(level, pos, code(state));
         for (int[] f : TreeShapes.held(kind, state.getValue(part), turns(state))) {
             BlockPos at = pos.offset(f[0], f[1], f[2]);
             if (level.isLoaded(at) && level.getBlockState(at) == state.setValue(part, f[3])) level.scheduleTick(at, this, 4 + level.getRandom().nextInt(36));

@@ -3228,11 +3228,13 @@ public final class TerrainKits {
                 double lift = MANGROVE_LIFT[shape], ty = TreeShapes.grow(s, TreeShapes.Kind.SS_MANGROVE, shape, facing, cx, cy, cz, null)[1];
                 Mat leaf = leaves(x, z);
                 boolean first = true;
+                s.crown(true);
                 for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_MANGROVE, shape, facing, cx, cy, cz)) {   // the wide umbrella, then the lower side crowns
                     s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 2.4, 0, 0), n2, first ? 5 : 4, first ? 0.9 : 0.5),
                             first ? 0x3AAL : 0x3ABL, first ? 0.45 : 0.4), leaf, false);
                     first = false;
                 }
+                s.crown(false);
                 stand.add(new double[]{x, z, y, lift, ty});
             });
             // root walkways: a thick root slung between two neighbouring trees, sagging in the middle, wide enough to walk
@@ -3551,9 +3553,11 @@ public final class TerrainKits {
             double h = 52;
             int cx = (int) Math.floor(x), cy = (int) y, cz = (int) Math.floor(z);
             TreeShapes.grow(s, TreeShapes.Kind.SS_GREAT, 0, 0, cx, cy, cz, null);
+            s.crown(true);
             for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_GREAT, 0, 0, cx, cy, cz)) {
                 s.stamp(Shape.wobble(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 2.6, 0, 0), n2, 7, 1.0), (lx, lz) -> leaves(lx, lz), false);
             }
+            s.crown(false);
             shadeLights(s, x, y, z, 26, h);
         }
 
@@ -3670,9 +3674,11 @@ public final class TerrainKits {
         private void middayTree(Sculpt s, SplittableRandom r, int x, int y, int z) {
             int shape = r.nextInt(2), facing = r.nextInt(4);
             double h = TreeShapes.grow(s, TreeShapes.Kind.SS_MIDDAY, shape, facing, x, y, z, null)[1] - y;
+            s.crown(true);
             for (double[] c : TreeShapes.crown(TreeShapes.Kind.SS_MIDDAY, shape, facing, x, y, z)) {
                 s.stamp(Shape.superquadric(c[0], c[1], c[2], c[3], c[4], c[5], 2.2, 3, 0, 0), leaves(c[0], c[2]), false);
             }
+            s.crown(false);
             shadeLights(s, x, y, z, 14, h);
         }
     }
