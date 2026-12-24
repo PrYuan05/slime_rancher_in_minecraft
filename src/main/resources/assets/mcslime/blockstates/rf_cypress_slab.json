@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/rf_cypress_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/rf_cypress_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/rf_cypress_slab_top"
+    }
+  }
+}

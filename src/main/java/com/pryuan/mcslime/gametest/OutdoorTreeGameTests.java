@@ -37,9 +37,10 @@ final class OutdoorTreeGameTests {
                 helper.assertTrue(st.is(BlockTags.LOGS), st + " must hold leaves up (tag logs)");
                 helper.assertTrue(axe.getDestroySpeed(st) > 1.0F, "an axe must be quicker on " + st);
                 boolean thick = kind.parts()[p].thick();
-                List<ItemStack> drops = Block.getDrops(st, level, at, null, null, axe);
+                List<ItemStack> drops = Block.getDrops(st, level, at, null, null, kind.parts()[p].frond() ? new ItemStack(Items.SHEARS) : axe);   // a palm leaf comes whole only with shears
                 Block log = logs.get(st.getBlock());
-                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
+                int count = thick && (kind == TreeShapes.Kind.RF_CYPRESS || kind == TreeShapes.Kind.EV_AMBER) ? 2 : 1;   // the two slender cypresses are two blocks of wood tall
+                helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == count && drops.getFirst().is(thick ? log.asItem() : !kind.parts()[p].frond() ? Items.STICK
                         : kind == TreeShapes.Kind.EV_PALM ? McSlimeBlocks.EV_PALM_LEAVES.get().asItem() : McSlimeBlocks.MAGMA_PALM_LEAVES.get().asItem()), st + " dropped " + drops);
                 var hit = st.getCollisionShape(level, at);
                 helper.assertTrue(hit.isEmpty() != thick, st + " collision " + hit);
@@ -48,6 +49,11 @@ final class OutdoorTreeGameTests {
                     helper.assertTrue(box.equals(hit.bounds()) && box.minX >= 0 && box.minY >= 0 && box.minZ >= 0 && box.maxX <= 1 && box.maxY <= 1 && box.maxZ <= 1, st + " collides outside its wood: " + hit);
                 }
             }
+        }
+        // a log a player put down gives back the one log, whatever the tree gave: no wood out of nothing
+        for (Block log : new java.util.HashSet<>(logs.values())) {
+            List<ItemStack> drops = Block.getDrops(log.defaultBlockState(), level, at, null, null, axe);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1 && drops.getFirst().is(log.asItem()), log + " dropped " + drops);
         }
         helper.succeed();
     }
@@ -95,5 +101,92 @@ final class OutdoorTreeGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /** The leaves of a grown tree go once no wood holds them; the same leaves put down by a player stay for good. */
+    static void leavesFallWithTheTree(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var falls = com.pryuan.mcslime.block.LeafFall.FALLS;
+        BlockPos foot = new BlockPos(1, 2, 1), crown = foot.above(2), byHand = foot.above(3);
+        int code = TreeShapes.Kind.RF_CYPRESS.ordinal() << 16;   // its first shape: two blocks of wood, then the leaves
+        helper.setBlock(foot, McSlimeBlocks.outdoorTree(code));
+        helper.setBlock(foot.above(), McSlimeBlocks.outdoorTree(code | 1));
+        BlockState leaf = McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState();
+        helper.assertTrue(!leaf.getValue(falls), "a leaf a player puts down must stay");
+        helper.setBlock(crown, leaf.setValue(falls, true));
+        helper.setBlock(byHand, leaf);
+        BlockPos fruit = new BlockPos(3, 2, 3);
+        BlockState fruitLeaf = McSlimeBlocks.CUBERRY_LEAVES.get().defaultBlockState();
+        helper.setBlock(fruit, McSlimeBlocks.CUBERRY_LOG.get().defaultBlockState());
+        helper.setBlock(fruit.above(), fruitLeaf.setValue(falls, true));
+        helper.setBlock(fruit.above(2), fruitLeaf);
+        helper.destroyBlock(foot.above());
+        helper.assertTrue(!level.getBlockTicks().hasScheduledTick(helper.absolutePos(crown), leaf.getBlock()), "the leaf still has the foot to hold it");
+        tick(helper, crown);
+        helper.assertBlockPresent(leaf.getBlock(), crown);
+        helper.destroyBlock(foot);
+        helper.destroyBlock(fruit);
+        for (BlockPos p : List.of(crown, fruit.above())) {
+            helper.assertTrue(level.getBlockTicks().hasScheduledTick(helper.absolutePos(p), helper.getBlockState(p).getBlock()), "nothing told the leaf at " + p.toShortString() + " that its wood is gone");
+            tick(helper, p);
+            helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, p);
+        }
+        tick(helper, byHand);
+        tick(helper, fruit.above(2));
+        helper.assertBlockPresent(leaf.getBlock(), byHand);
+        helper.assertBlockPresent(fruitLeaf.getBlock(), fruit.above(2));
+        helper.succeed();
+    }
+
+    /** The great tree and the Midday tree shed thousands of leaves: those give a tenth of the saplings; the other trees with the same leaves do not. */
+    static void bigTreesGiveFewSaplings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos wood = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockState leaf = McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState().setValue(com.pryuan.mcslime.block.LeafFall.FALLS, true);
+        for (TreeShapes.Kind kind : List.of(TreeShapes.Kind.SS_GREAT, TreeShapes.Kind.SS_UMBRELLA, TreeShapes.Kind.SS_MIDDAY, TreeShapes.Kind.SS_MANGROVE)) {
+            int code = kind.ordinal() << 16;
+            BlockPos at = com.pryuan.mcslime.world.terrain.LeafHold.loosened(code, wood.getX(), wood.getY(), wood.getZ(), (x, y, z) -> -1).stream()
+                    .map(c -> new BlockPos(c[0], c[1], c[2])).filter(p -> !p.equals(wood)).min(java.util.Comparator.comparingDouble(p -> p.distSqr(wood))).orElseThrow();
+            level.setBlock(wood, McSlimeBlocks.outdoorTree(code), 3);
+            level.setBlock(at, leaf, 3);
+            level.destroyBlock(wood, false);
+            boolean big = kind == TreeShapes.Kind.SS_GREAT || kind == TreeShapes.Kind.SS_MIDDAY;
+            helper.assertTrue(level.getBlockTicks().hasScheduledTick(at, leaf.getBlock()), kind + ": the leaf was not told");
+            helper.assertTrue(com.pryuan.mcslime.block.LeafFall.fewSaplings(level, at) == big, kind + ": wrong share of saplings");
+            level.getBlockState(at).tick(level, at, level.getRandom());
+            helper.assertTrue(level.getBlockState(at).isAir() && !com.pryuan.mcslime.block.LeafFall.fewSaplings(level, at), kind + ": the leaf stayed, or is still remembered");
+        }
+        helper.succeed();
+    }
+
+    /** Every wild tree's sapling: grows into its own tree, on soil only, and never through a roof. */
+    static void saplingsGrow(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(foot.below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+        for (var item : com.pryuan.mcslime.registry.McSlimeWoods.saplings()) {
+            var sapling = (com.pryuan.mcslime.block.OutdoorSaplingBlock) item.get().getBlock();
+            level.setBlockAndUpdate(foot, sapling.defaultBlockState());
+            helper.assertTrue(level.getBlockState(foot).is(sapling), sapling + " does not stand on dirt");
+            level.setBlockAndUpdate(foot.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            helper.assertTrue(!sapling.grow(level, foot, level.getRandom()) && level.getBlockState(foot.above()).is(net.minecraft.world.level.block.Blocks.STONE), sapling + " grew through a roof");
+            level.setBlockAndUpdate(foot.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            helper.assertTrue(sapling.grow(level, foot, level.getRandom()), sapling + " did not grow in the open");
+            int wood = 0, leaves = 0;
+            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-20, -2, -20), foot.offset(20, 32, 20))) {
+                BlockState st = level.getBlockState(p);
+                if (st.getBlock() instanceof OutdoorTreeBlock) wood++;
+                if (st.getValueOrElse(com.pryuan.mcslime.block.LeafFall.FALLS, false)) leaves++;
+                if (st.getBlock() instanceof OutdoorTreeBlock || st.is(BlockTags.LEAVES) || st.hasProperty(com.pryuan.mcslime.block.LeafFall.FALLS) || st.is(McSlimeBlocks.SS_MANGROVE_WOOD.get()))
+                    level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            helper.assertTrue(wood > 1 && (leaves > 10 || wood > 20), sapling + " grew only " + wood + " wood and " + leaves + " leaves");
+        }
+        helper.succeed();
+    }
+
+    private static void tick(GameTestHelper helper, BlockPos at) {
+        BlockPos p = helper.absolutePos(at);
+        helper.getLevel().getBlockState(p).tick(helper.getLevel(), p, helper.getLevel().getRandom());
     }
 }

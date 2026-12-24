@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_slender_long_3",
-  "textures": {
-    "particle": "mcslime:block/mint_mango_log",
-    "root": "mcslime:block/mint_mango_log_root",
-    "end": "mcslime:block/mint_mango_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/mint_mango_log",
+  "bark": "mcslime:block/mint_mango_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    7.8284,
+    -6,
+    -5.1716
+   ],
+   "to": [
+    13.8284,
+    6,
+    14.8284
+   ],
+   "rotation": {
+    "x": 15,
+    "y": 45.0,
+    "z": 0,
+    "origin": [
+     10.8284,
+     0,
+     -5.1716
+    ]
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      7.625,
+      0.125,
+      8.375,
+      2.625
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      1.875,
+      2.875,
+      4.375,
+      4.375
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      4.5,
+      2.875,
+      7.0,
+      4.375
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      14.125,
+      2.875,
+      14.875,
+      4.375
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }

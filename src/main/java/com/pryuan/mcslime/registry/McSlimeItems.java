@@ -836,6 +836,15 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> STRAND_TREE_ITEM = ITEMS.registerSimpleBlockItem("strand_tree", McSlimeBlocks.STRAND_TREE);
     public static final DeferredItem<BlockItem> STRAND_ROOTS_ITEM = ITEMS.registerSimpleBlockItem("strand_roots", McSlimeBlocks.STRAND_ROOTS);
 
+    // the fruit trees' leaves, to put down by hand (they grow into shape by the trunk near them; Kookadoba's come with its fruit)
+    public static final DeferredItem<BlockItem> POGOFRUIT_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_LEAVES);
+    public static final DeferredItem<BlockItem> MINT_MANGO_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_LEAVES);
+    public static final DeferredItem<BlockItem> CUBERRY_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_LEAVES);
+    public static final DeferredItem<BlockItem> PHASE_LEMON_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PHASE_LEMON_LEAVES);
+    public static final DeferredItem<BlockItem> POMEGRANITE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POMEGRANITE_LEAVES);
+    public static final DeferredItem<BlockItem> PRICKLE_PEAR_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PRICKLE_PEAR_LEAVES);
+    public static final DeferredItem<BlockItem> POLARICHERRY_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POLARICHERRY_LEAVES);
+
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_CRYSTAL_ROCK_ITEMS =
             McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
 
