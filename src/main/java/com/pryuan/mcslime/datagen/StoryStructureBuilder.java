@@ -167,9 +167,9 @@ public final class StoryStructureBuilder implements DataProvider {
      * template y 4 (the structure starts 4 below the ground, so the hollow's footing reaches down into it).
      */
     private static CompoundTag buildRfPinkGeyserLedge() {
-        int n = 51, h = 22, base = 4;   // room round the nook for its ground to slope down, and for the portal site
+        int n = 51, h = 22, base = 4;   // room round the nook for its ground to slope down
         double c = n / 2.0;
-        TemplateGrid g = new TemplateGrid(n, h, n);
+        TemplateGrid g = new TemplateGrid(n, h, n + 11);   // and to its south for the portal, SR2's 17 blocks across
         GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
         int tx = (int) c, tz = (int) c + PINK_TOWER_DZ, top = base + 1 + PINK_SWITCH_RISE;   // top: the switch room's floor
         // SR2: the Pink Gordo waits in a narrow gap between tall, rounded rock pillars that lean together over it. The
@@ -217,7 +217,7 @@ public final class StoryStructureBuilder implements DataProvider {
         gordoWall(g, tx - 1, base + 1, tz + 2, tx + 1, base + 3, tz + 4, "link:rf_pink_geyser");
         gordoWall(g, tx - 1, base + 2, tz - 1, tx + 1, top - 1, tz + 1, "link:rf_pink_geyser");   // caps the geyser's shaft too
         // the portal to Ember, out past the hollow's open side
-        int pz = (int) c + 18;
+        int pz = (int) c + 24;
         portalSite(g, (int) c - 3, base + 1, pz, portalNbt("portal:overworld_to_ember", PN.SWITCH_EMBER,
                 "portal:ember_from_overworld", "minecraft:overworld", PN.EMBER_ARRIVAL.getX(), PN.EMBER_ARRIVAL.getY(), PN.EMBER_ARRIVAL.getZ()),
                 0x9171DL, c, c + 10);
@@ -278,9 +278,9 @@ public final class StoryStructureBuilder implements DataProvider {
      * rock platform among ruins, dark until the switch is pressed.
      */
     private static CompoundTag buildRfCottonCave() {
-        int n = 61, h = 24, base = 4;   // the hill, the skirt its foot slopes down on, and the portal site
+        int n = 61, h = 24, base = 4;   // the hill and the skirt its foot slopes down on
         double c = n / 2.0;
-        TemplateGrid g = new TemplateGrid(n, h, n);
+        TemplateGrid g = new TemplateGrid(n, h, n + 9);   // and to its south the portal, SR2's 17 blocks across
         GordoHomes.Hill hill = new GordoHomes.Hill(0xC0770L, c, c, base).size(15.5, 11.5, 14.5)
                 .chamber(c, c - 1.5, 7.5, 6, 7, 3.2).mouth(2.8, 4.2, 1.4);
         GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0);
@@ -292,7 +292,7 @@ public final class StoryStructureBuilder implements DataProvider {
         portalSwitch(g, (int) c, base + 1, (int) (c - 7), "south");
         g.addGordo(c, base + 1.0, c + 6.5, "cotton", "link:rf_cotton_portal");
         gordoWall(g, (int) c - 5, base + 1, (int) c + 5, (int) c + 5, base + 6, (int) c + 7, "link:rf_cotton_portal");
-        portalSite(g, (int) c - 6, base + 1, (int) c + 22, portalNbt("portal:overworld_to_starlight", PN.SWITCH_STARLIGHT,
+        portalSite(g, (int) c - 6, base + 1, (int) c + 27, portalNbt("portal:overworld_to_starlight", PN.SWITCH_STARLIGHT,
                 "portal:starlight_from_overworld", "minecraft:overworld", PN.STARLIGHT_ARRIVAL.getX(), PN.STARLIGHT_ARRIVAL.getY(), PN.STARLIGHT_ARRIVAL.getZ()),
                 0xC0771L, c, c + 15);
         return g.toNbt();
@@ -1111,77 +1111,84 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     /**
-     * A story portal's site (SR2: the portal is a round stone disc set into a natural rock platform among ancient
-     * ruins): the 3 x 3 portal on a slightly raised platform of local rock with a ragged edge, ruin paving round it,
-     * and on a ring outside it a broken arch, stumps of pillar and a bit of low wall, all LocalStoneProcessor markers
-     * (each zone's own stone). {@code y} is the pads' level; ruins keep out of {@code clear} (x, z, radius), and the
-     * way onto the platform from ({@code ax}, {@code az}) stays open. One clear block of ground round the 3 x 3.
+     * SR2's great ring round a 3 x 3 portal whose pads are on level {@code y}: 17.5 across, lying on the ground beside
+     * them, so its cells are one level up. The ground under it has to be level; what stands in it is cleared away.
+     */
+    static void portalRing(TemplateGrid g, int cx, int y, int cz) {
+        int reach = com.pryuan.mcslime.block.PortalRingShape.REACH;
+        for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+            if (com.pryuan.mcslime.block.PortalRingShape.used(dx, dz))
+                g.set(cx + dx, y + 1, cz + dz, "mcslime:portal_ring[x=" + (dx + reach) + ",z=" + (dz + reach) + "]");
+        }
+    }
+
+    /**
+     * A story portal's site (SR2: the portal is a great round disc of stone and bronze lying in the ground, a few broken
+     * ruins round it): the 3 x 3 portal and its ring ({@link #portalRing}) on a level patch of local rock with a ragged
+     * edge, the zone's own ground showing between the outer stones and round them, and on a ring outside it a broken arch,
+     * stumps of pillar and a bit of low wall, all LocalStoneProcessor markers (each zone's own stone). {@code y} is the
+     * pads' level; ruins keep out of {@code clear} (x, z, radius), and the way onto the ring from ({@code ax}, {@code az})
+     * stays open. It wants 12 blocks each way.
      */
     static void portalSite(TemplateGrid g, int cx, int y, int cz, CompoundTag pad, long seed, double ax, double az, double[]... clear) {
         java.util.Random r = new java.util.Random(seed + layout * 977L);
         double inA = Math.atan2(az - cz - 0.5, ax - cx - 0.5);
-        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
             int x = cx + dx, z = cz + dz;
             double d = Math.hypot(dx, dz), n = GordoHomes.noise(seed, x / 2.5, y, z / 2.5);
-            if (d + 0.9 * n < 4.7) {   // the platform: rock at the pads' level out to ~3.4, a step down to ~4.6
-                boolean top = d + 0.9 * n < 3.5 || Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
+            if (d < 9.2 || d + 0.9 * n < 11.6) {   // level at the pads' height out past the ring, a step down at the edge
+                boolean top = d < 9.2 || d + 0.9 * n < 10.7;
                 for (int k = 1; k <= 3; k++) {
                     String under = g.idAt(x, y - k, z);
                     if (k == 1 || under == null || isOpen(under) || isPlant(under)) g.set(x, y - k, z, RUIN_ROCK);
                 }
-                g.set(x, y, z, top ? RUIN_ROCK : "minecraft:cave_air");
-                for (int k = 1; k <= 4; k++) g.set(x, y + k, z, "minecraft:cave_air");
-                if (top && (Math.abs(dx) >= 2 || Math.abs(dz) >= 2)) {   // ruin paving on the rim round the pads
-                    double v = r.nextDouble();
-                    g.set(x, y, z, v < 0.45 ? RUIN_DRESSED : v < 0.7 ? RUIN_WEATHERED : RUIN_ROCK);
-                }
-            } else if (d < 6.2 && r.nextDouble() < 0.5) {   // scattered paving round the foot, some taken by the ground
-                String at = g.idAt(x, y - 1, z);
-                if (at != null && !isOpen(at) && !isPiece(at) && (g.idAt(x, y, z) == null || isOpen(g.idAt(x, y, z)) || isPlant(g.idAt(x, y, z)))) {
-                    g.set(x, y - 1, z, r.nextDouble() < 0.3 ? RUIN_ERODED : RUIN_WEATHERED);
-                }
+                if (!top) g.set(x, y - 1, z, RUIN_ERODED);
+                g.set(x, y, z, !top ? "minecraft:cave_air" : d < 5.9 ? RUIN_ROCK : RUIN_ERODED);
+                for (int k = 1; k <= 5; k++) g.set(x, y + k, z, "minecraft:cave_air");
+                if (top && d > 9.0 && r.nextDouble() < 0.16) g.set(x, y, z, r.nextDouble() < 0.5 ? RUIN_DRESSED : RUIN_WEATHERED);   // old paving
             }
         }
+        portalRing(g, cx, y, cz);
         pad3(g, cx, y, cz, pad);
-        // ruins on the ring 5.5 .. 7 out: a broken arch across from the way in, stumps and a bit of wall elsewhere
+        // ruins on the ring 9.6 .. 11 out: a broken arch across from the way in, stumps and a bit of wall elsewhere
         java.util.function.BiPredicate<Integer, Integer> free = (x, z) -> {
             for (double[] k : clear) if (Math.hypot(x + 0.5 - k[0], z + 0.5 - k[1]) < k[2]) return false;
             double a = Math.atan2(z - cz, x - cx), da = Math.abs(Math.IEEEremainder(a - inA, 2 * Math.PI));
             if (da < 0.55) return false;   // the way in
-            String below = g.idAt(x, y - 1, z), at = g.idAt(x, y, z);
+            String below = g.idAt(x, y, z), at = g.idAt(x, y + 1, z);
             return below != null && !isOpen(below) && !isPiece(below) && (at == null || isOpen(at) || isPlant(at));
         };
         double archA = inA + Math.PI + (r.nextDouble() - 0.5) * 0.6;
-        for (int side : new int[]{-1, 1}) {   // the arch's two legs, 3 apart across the ring, one broken short
-            double a = archA + side * 0.30;
-            int x = cx + (int) Math.round(Math.cos(a) * 6), z = cz + (int) Math.round(Math.sin(a) * 6);
+        for (int side : new int[]{-1, 1}) {   // the arch's two legs, 4 apart across the ring, one broken short
+            double a = archA + side * 0.20;
+            int x = cx + (int) Math.round(Math.cos(a) * 10), z = cz + (int) Math.round(Math.sin(a) * 10);
             if (!free.test(x, z)) continue;
             int h = side < 0 ? 5 : 2 + r.nextInt(2);
-            for (int k = 0; k < h; k++) g.set(x, y + k, z, k == h - 1 && side > 0 ? RUIN_WEATHERED : RUIN_DRESSED);
+            for (int k = 1; k <= h; k++) g.set(x, y + k, z, k == h && side > 0 ? RUIN_WEATHERED : RUIN_DRESSED);
             if (side < 0) {   // the lintel's surviving stub, reaching toward the broken leg
-                int lx = cx + (int) Math.round(Math.cos(archA) * 6), lz = cz + (int) Math.round(Math.sin(archA) * 6);
-                if (g.idAt(lx, y + 4, lz) == null || isOpen(g.idAt(lx, y + 4, lz))) g.set(lx, y + 4, lz, RUIN_WEATHERED);
-                g.set(x, y + 5, z, RUIN_WEATHERED);
+                int lx = cx + (int) Math.round(Math.cos(a + 0.1) * 10), lz = cz + (int) Math.round(Math.sin(a + 0.1) * 10);
+                if (g.idAt(lx, y + 5, lz) == null || isOpen(g.idAt(lx, y + 5, lz))) g.set(lx, y + 5, lz, RUIN_WEATHERED);
+                g.set(x, y + 6, z, RUIN_WEATHERED);
             }
         }
-        int pieces = 3 + r.nextInt(2);
-        for (int i = 0; i < 24 && pieces > 0; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = 5.5 + r.nextDouble() * 1.5;
+        int pieces = 5 + r.nextInt(3);
+        for (int i = 0; i < 60 && pieces > 0; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 9.7 + r.nextDouble() * 1.2;
             int x = cx + (int) Math.round(Math.cos(a) * d), z = cz + (int) Math.round(Math.sin(a) * d);
-            if (Math.abs(Math.IEEEremainder(a - archA, 2 * Math.PI)) < 0.6 || !free.test(x, z)) continue;
+            if (Math.abs(Math.IEEEremainder(a - archA, 2 * Math.PI)) < 0.45 || !free.test(x, z)) continue;
             if (r.nextInt(3) == 0) {   // a bit of low wall along the ring
                 double ta = a + Math.PI / 2;
                 for (int k = -1; k <= 1; k++) {
                     int wx = x + (int) Math.round(Math.cos(ta) * k), wz = z + (int) Math.round(Math.sin(ta) * k);
                     if (!free.test(wx, wz)) continue;
-                    g.set(wx, y, wz, RUIN_DRESSED);
-                    if (k == 0 || r.nextBoolean()) g.set(wx, y + 1, wz, k == 0 ? RUIN_WEATHERED : RUIN_DRESSED);
+                    g.set(wx, y + 1, wz, RUIN_DRESSED);
+                    if (k == 0 || r.nextBoolean()) g.set(wx, y + 2, wz, k == 0 ? RUIN_WEATHERED : RUIN_DRESSED);
                 }
             } else {
                 int h = 1 + r.nextInt(3);
-                for (int k = 0; k < h; k++) g.set(x, y + k, z, k == h - 1 ? RUIN_WEATHERED : RUIN_DRESSED);
+                for (int k = 1; k <= h; k++) g.set(x, y + k, z, k == h ? RUIN_WEATHERED : RUIN_DRESSED);
                 int fx = x + r.nextInt(3) - 1, fz = z + r.nextInt(3) - 1;   // a fallen piece beside it
-                if (free.test(fx, fz)) g.set(fx, y, fz, RUIN_RUBBLE);
+                if (free.test(fx, fz)) g.set(fx, y + 1, fz, RUIN_RUBBLE);
             }
             pieces--;
         }
@@ -1315,8 +1322,8 @@ public final class StoryStructureBuilder implements DataProvider {
      * travel) until the switch at the other end is pressed. Template y 1 is the ground, the pads y 2.
      */
     private static CompoundTag buildArrival(String linkId, String flag, String targetLinkId, int tx, int ty, int tz, long seed) {
-        TemplateGrid g = new TemplateGrid(17, 9, 17);   // low: beard_thin carves only the box
-        portalSite(g, 8, 2, 8, portalNbt(linkId, flag, targetLinkId, "minecraft:overworld", tx, ty, tz), seed, 8.5, 16.5);
+        TemplateGrid g = new TemplateGrid(25, 9, 25);   // low: beard_thin carves only the box
+        portalSite(g, 12, 2, 12, portalNbt(linkId, flag, targetLinkId, "minecraft:overworld", tx, ty, tz), seed, 12.5, 24.5);
         return g.toNbt();
     }
 

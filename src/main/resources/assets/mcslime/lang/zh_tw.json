@@ -2052,5 +2052,6 @@
   "message.mcslime.plort_intake.hint": "手持任意結晶 %s 售出　%s + %s 整組售出",
   "message.mcslime.plort_board.next_page": "已翻頁並更新全結晶行情　%s + %s 印出詳細文字表",
   "message.mcslime.plort_price_sign.best": "§6今日最高價結晶：%s %s §a綠寶石　§7手持結晶 %s 查詢指定行情",
-  "message.mcslime.vacpack.water_empty": "水箱空了！對準水 %s 補水"
+  "message.mcslime.vacpack.water_empty": "水箱空了！對準水 %s 補水",
+  "block.mcslime.portal_ring": "古代傳送門石環"
 }

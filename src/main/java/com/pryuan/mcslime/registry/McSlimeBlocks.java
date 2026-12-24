@@ -1381,5 +1381,10 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** The great ring lying round an overworld story portal, one piece a cell; no item, the structures alone use it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalRingBlock> PORTAL_RING = BLOCKS.registerBlock("portal_ring",
+            p -> new com.pryuan.mcslime.block.PortalRingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }
