@@ -852,6 +852,7 @@ public class VacpackItem extends Item {
                 ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, one);
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
+                PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
             }
