@@ -1313,6 +1313,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "small_labyrinth_geyser", FN_SMALL_LABYRINTH_GEYSER.key());
         event.registerTest(McSlimeMod.id("labyrinth_geyser_first_landing"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_FIRST_LANDING.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("labyrinth_geyser_lift"), new FunctionGameTestInstance(FN_LABYRINTH_GEYSER_LIFT.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 180, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_by_hand", FN_COPPER_GATE_BY_HAND.key());
         // the pipes in water (user 2026-12-23): it stands round them and never in them
         register(event, env, emptyStructure, "pipe_water_states", FN_PIPE_WATER_STATES.key());
@@ -4052,6 +4054,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_FIRST_LANDING =
             TEST_FUNCTIONS.register("labyrinth_geyser_first_landing", () -> PipeKitGameTests::firstLanding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_GEYSER_LIFT =
+            TEST_FUNCTIONS.register("labyrinth_geyser_lift", () -> PipeKitGameTests::geyserLift);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COPPER_GATE_BY_HAND =
             TEST_FUNCTIONS.register("copper_gate_by_hand", () -> CopperGateGameTests::byHand);

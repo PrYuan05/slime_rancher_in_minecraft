@@ -157,7 +157,14 @@
    ],
    "block": "mcslime:labyrinth_geyser[cell=12,patina=false]",
    "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
-   "height_note": "從腳高 119 到上面陽台腳高 147，要升 28 格；大噴泉現在量到約 22 格，上不去。要讓噴泉的高度可以調（程式還沒有）。上方 5×5 到 y 150 都是空的。"
+   "block_entity": {
+    "Lift": 31
+   },
+   "lift": 31,
+   "target_y": 147,
+   "clear_to_y": 163,
+   "height_note": "從腳高 119 到上面陽台腳高 147，要升 28 格；一般的噴泉只推約 22 格。這一座的中心格要寫 Lift=31（從格柵頂面算的格數，LabyrinthGeyserBlockEntity），其他噴泉不寫，照舊。上方 5×5 到 y 162 都是空的。",
+   "measured": "離線用原版的飛行算式模擬（生存、無噴射背包，150 種站法和方向）：推 28 格有 99 種站上陽台，31 格有 135 種；沒上去的會落回來再噴一次。還沒在遊戲裡量。"
   },
   {
    "kind": "open_end（走廊北端是開口，外面是空的）",
