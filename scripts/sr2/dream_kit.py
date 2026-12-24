@@ -314,6 +314,61 @@ def carve(cells, ys):
                 G.pop((x, y, z), None)
 
 
+def rim(mid, r, feet, turns, more=(), pillars=()):
+    """a low wall (ruinBlockRailing01) along the edge of a round floor between two bearings, a block and a half high; more: (bearing, half as wide, half
+    blocks), where stones still lie on it; pillars: (bearing, half blocks), what is left of square pillars, 2 x 2"""
+    slab, whole = SMOOTH + '_slab[type=bottom]', disc(mid, r)
+    high = {}
+    for c in whole:
+        t = bearing(*c, mid)
+        if r - far(*c, mid) < 1.3 and (t - turns[0]) % 360 <= (turns[1] - turns[0]) % 360:
+            high[c] = max([3] + [n for a, w, n in more if abs((t - a + 180) % 360 - 180) < w])
+    for y in range(feet, feet + max(high.values()) // 2 + 1):
+        held = {c: G.get((c[0], y, c[1])) for c in whole}
+        rounded([c for c in whole if high.get(c, 9) // 2 > y - feet], y, SMOOTH, L + 'sky_round_corner')      # what is not wall counts as full, so only the outside is rounded
+        for c in whole:
+            if high.get(c, 0) // 2 <= y - feet:
+                G.pop((c[0], y, c[1]), None)
+                if held[c]:
+                    G[c[0], y, c[1]] = held[c]
+                elif high.get(c, 0) == 2 * (y - feet) + 1:
+                    G[c[0], y, c[1]] = slab
+    for a, n in pillars:
+        x, z = (int(round(mid[i] + (r - 1.3) * f(np.radians(a)) - 1)) for i, f in ((0, np.cos), (1, np.sin)))
+        for i, j in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            for h in range(n // 2 + n % 2):
+                G[x + i, feet + h, z + j] = SMOOTH if h < n // 2 else slab
+        LOG_['broken pillars'] += 1
+    LOG_['low walls'] += 1
+
+
+def winding(mid, r0, r1, turns, feet, rise, rails=(.9, .9), beyond=2.5, where=lambda x, z: True):
+    """labyStairsSpiral: stairs that wind round `mid` between the radii r0 and r1, half a block to a step, from the bearing turns[0] at their foot to turns[1];
+    rails: how thick the cheek on the inner and on the outer side is; beyond: how many steps' lengths the top goes on on the level"""
+    for x, z in disc(mid, r1):
+        r = far(x, z, mid)
+        k = ((bearing(x, z, mid) - turns[0] + 180) % 360 - 180) / (turns[1] - turns[0]) * 2 * rise
+        if r < r0 or not 0 < k < 2 * rise + beyond or not where(x, z):
+            continue
+        top = 2 * feet + min(int(k) + 1, 2 * rise)                                       # in half blocks
+        cheek = r < r0 + rails[0] or r > r1 - rails[1]
+        top += 3 if cheek else 0
+        for y in range((top - (9 if cheek else 6)) // 2, top // 2):
+            G[x, y, z] = SMOOTH
+        G.pop((x, top // 2, z), None)
+        if top % 2:
+            G[x, top // 2, z] = SMOOTH + '_slab[type=bottom]'
+    LOG_['winding stairs'] += 1
+
+
+def whole_corners():
+    """a round corner where something else joins on is a whole block"""
+    out = {'north': ((1, 0), (0, -1)), 'east': ((1, 0), (0, 1)), 'south': ((-1, 0), (0, 1)), 'west': ((-1, 0), (0, -1))}
+    for (x, y, z), v in list(G.items()):
+        if v.startswith((L + 'sky_round_corner', COPPER + '_round_corner')) and any((x + a, y, z + b) in G for a, b in out[v.split('=')[1][:-1]]):
+            G[x, y, z] = SMOOTH if 'copper' not in v else COPPER
+
+
 def flight(x0, x1, z, step, feet, rise, rail=True):
     """straight stairs along z from row z on, half a block to a row, between two sloping cheeks; feet: at their foot"""
     for k in range(2 * rise):
@@ -632,20 +687,37 @@ def trunk(foot, room, wide):
 SHAPES = species()
 
 
-def cypress(p, high, wide, colour=TEAL, sharp=False):
-    """FieldsTree: a teal (or blue) flame on a short stem; sharp: the tall one, that narrows all the way up"""
+def grow(p, trunks, colours=(PURPLE, VIOLET)):
+    """one of SR2's trees: p its crown, trunks: the wood that may belong to it. The crown sits on the top of the mod's trunk, as near SR2's place as that lets it"""
+    wood = min(trunks, key=lambda q: np.hypot(q['mid'][0] - p['mid'][0], q['mid'][2] - p['mid'][2]))
+    r, lo, hi = max(p['size'][0], p['size'][2]) / 2, int(round(p['lo'][1])), int(round(p['hi'][1])) - 1
+    at = (int(np.floor(wood['mid'][0])), int(round(wood['lo'][1] + 1)), int(np.floor(wood['mid'][2])))
+    shape, foot = trunk(spot(at, r=3, up=3, down=3) or at, lo - at[1], 2 * r if r > 3 else 3)
+    assert foot, ('no place for a tree', at)
+    _, cells, _, tip = SHAPES[shape]
+    ends = [np.array((foot[0] + w[0] * tip[0] + w[1] * tip[2] + .5, foot[2] + w[2] * tip[0] + w[3] * tip[2] + .5)) for w in TURN.values()]
+    mid = np.array((p['mid'][0], p['mid'][2]))
+    end = min(ends, key=lambda e: np.linalg.norm(e - mid))
+    mid = end + (mid - end) * min(1, .5 * r / max(np.linalg.norm(mid - end), .01))
+    top = foot[1] + max(c[1] for c in cells)
+    lo = int(np.clip(lo, top - 2, top))
+    tree(shape, foot, tuple(mid.tolist()), r, lo, max(hi, top + 1, lo + 2), colours)
+
+
+def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4):
+    """FieldsTree: a teal (or blue) flame on a short stem; sharp: the tall one, that narrows all the way up; most: the widest it may get"""
     at = spot(p, r=1)
     if not at:
         LOG_['no place for a cypress'] += 1
         return
     x, y, z = at
     G[at] = LOG % 'y'
-    r = min(2.4, max(1.3, wide * .48))
+    r = min(most, max(1.3, wide * .48))
     for h in range(1, high):
         t = (h - 1) / (high - 1)
         w = r * (.8 if h == 1 and r > 1.5 else (1 - max(0, t - .2) / .8) ** .8 if sharp else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
-        for a in range(-2, 3):
-            for b in range(-2, 3):
+        for a in range(-3, 4):
+            for b in range(-3, 4):
                 if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
                     leaf((x + a, y + h, z + b), colour)
     LOG_['cypresses'] += 1
@@ -803,6 +875,19 @@ def reach(start, there=lambda x, z: True):
                 home.add(p)
                 ways.append(p)
     return seen, seen - home
+
+
+def fly(start, goal, climb=12, reach=34):
+    """how many steps through the air from one floor to the other for a body of 1 x 2, never more than `climb` over where it starts (None: no way)"""
+    clear = lambda p: all(q not in G or any(w in G[q] for w in THROUGH) for q in (p, add(p, (0, 1, 0))))
+    seen, now, steps = {start}, [start], 0
+    while now and steps < 90:
+        steps += 1
+        now = [q for q in {add(p, d) for p in now for d in SIX} - seen if q[1] <= start[1] + climb and max(abs(a - b) for a, b in zip(q, start)) <= reach and clear(q)]
+        seen.update(now)
+        if any(abs(q[0] - goal[0]) < 2 and abs(q[2] - goal[2]) < 2 and 0 <= q[1] - goal[1] < 2 for q in now):
+            return steps
+    return None
 
 
 def stands():

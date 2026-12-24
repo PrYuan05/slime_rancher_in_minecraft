@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import dream_kit as kit
-from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, LILAC, PURPLE, VIOLET, COBALT, FULL, add, span, disc, far, bearing, lay, parts, spot
+from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, LILAC, COBALT, FULL, add, span, disc, far, bearing, lay, parts, spot
 
 NAME = 'dream_path_a'
 CORNER, SLAB = L + 'sky_round_corner', SMOOTH + '_slab[type=bottom]'
@@ -57,20 +57,7 @@ def ways():
             v = z + .5 + 258.7 + (x + .5 + 244) / 3
             if abs(v) < 2.9 and (far(x, z, WINDING) > 7.9 or bearing(x, z, WINDING) <= TURNS[0]):
                 lay([(x, z)], (137, 138), SMOOTH)
-    for x, z in disc(WINDING, 7.9):                              # the winding stairs: eight half steps, a cheek on either side
-        t, r = bearing(x, z, WINDING), far(x, z, WINDING)
-        k = (t - TURNS[0]) / (TURNS[1] - TURNS[0]) * 8
-        if r < 2.6 or not 0 < k < 10.5 or far(x, z, PILLAR) < R[PILLAR]:
-            continue
-        top = 2 * 139 + int(np.clip(np.floor(k) + 1, 0, 8))      # in half blocks
-        rail = r < 3.5 or r > 6.9
-        top += 3 if rail else 0
-        for y in range((top - (9 if rail else 6)) // 2, top // 2):
-            G[x, y, z] = SMOOTH
-        if top % 2:
-            G[x, top // 2, z] = SLAB
-        elif (x, top // 2, z) in G:
-            G.pop((x, top // 2, z))
+    kit.winding(WINDING, 2.6, 7.9, TURNS, 139, 4, where=lambda x, z: far(x, z, PILLAR) >= R[PILLAR])
     for mid, turns in ((NORTH, (38, 84)), (HIGH, (284, 326))):   # round steps, half a block each, along the edge of the upper terrace
         for k in (1, 2, 3):
             for x, z in disc(mid, R[mid] + k):
@@ -83,12 +70,7 @@ def ways():
                     if top % 2:
                         G[x, top // 2, z] = SLAB
                     KEEP.update((x, y, z) for y in span(FEET[mid] - 2, FEET[mid] + 2))
-    for (x, y, z), v in list(G.items()):                          # a round corner where something joins on now is a whole block
-        if v.startswith(CORNER) and any((x + a, y, z + b) in G for a, b in OUT[v.split('=')[1][:-1]]):
-            G[x, y, z] = SMOOTH
-
-
-OUT = {'north': ((1, 0), (0, -1)), 'east': ((1, 0), (0, 1)), 'south': ((-1, 0), (0, 1)), 'west': ((-1, 0), (0, -1))}         # the open sides of a round corner
+    kit.whole_corners()
 
 
 def floors():
@@ -107,44 +89,12 @@ def floors():
             log['flagstones'] += 1
 
 
-def rim(mid, turns, more=(), pillars=()):
-    """a low wall along the edge between two bearings, a block and a half high; more: (bearing, half as wide, half blocks), where stones still lie on it;
-    pillars: (bearing, half blocks), what is left of square pillars, 2 x 2"""
-    r, feet = R[mid], FEET[mid]
-    whole = disc(mid, r)
-    edge = {c: r - far(*c, mid) for c in whole}
-    high = {}
-    for c, d in edge.items():
-        t = bearing(*c, mid)
-        near = lambda a: abs((t - a + 180) % 360 - 180)
-        if d < 1.3 and (t - turns[0]) % 360 <= (turns[1] - turns[0]) % 360:
-            high[c] = max([3] + [n for a, w, n in more if near(a) < w])
-    for y in range(feet, feet + max(high.values()) // 2 + 1):
-        held = {c: G.get((c[0], y, c[1])) for c in whole}
-        now = [c for c in whole if high.get(c, 9) // 2 > y - feet]             # what is not wall counts as full, so only the outside is rounded
-        kit.rounded(now, y, SMOOTH, CORNER)
-        for c in whole:
-            if high.get(c, 0) // 2 <= y - feet:
-                G.pop((c[0], y, c[1]), None)
-                if held[c]:
-                    G[c[0], y, c[1]] = held[c]
-                elif high.get(c, 0) == 2 * (y - feet) + 1:
-                    G[c[0], y, c[1]] = SLAB
-    for a, n in pillars:
-        x, z = (int(round(mid[i] + (r - 1.3) * f(np.radians(a)) - 1)) for i, f in ((0, np.cos), (1, np.sin)))
-        for i, j in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            for h in range(n // 2 + n % 2):
-                G[x + i, feet + h, z + j] = SMOOTH if h < n // 2 else SLAB
-        log['broken pillars'] += 1
-    log['low walls'] += 1
-
-
 def walls():
-    rim(HIGH, (332, 276), ((36, 9, 6), (96, 6, 6), (103, 5, 8), (170, 10, 6), (203, 8, 4), (212, 8, 8), (228, 10, 6)), ((3, 4), (53, 7), (108, 10), (154, 6), (219, 13), (266, 6), (336, 6)))
-    rim(NORTH, (196, 20), ((205, 12, 5), (292, 10, 6), (340, 8, 6), (357, 11, 5)))
-    rim(LOW, (2, 128), ((66, 5, 5),), ((4, 4),))
-    rim(LOW, (292, 325), (), ((324, 4),))
-    rim(PILLAR, (37, 212), (), ((205, 5),))
+    kit.rim(HIGH, R[HIGH], FEET[HIGH], (332, 276), ((36, 9, 6), (96, 6, 6), (103, 5, 8), (170, 10, 6), (203, 8, 4), (212, 8, 8), (228, 10, 6)), ((3, 4), (53, 7), (108, 10), (154, 6), (219, 13), (266, 6), (336, 6)))
+    kit.rim(NORTH, R[NORTH], FEET[NORTH], (196, 20), ((205, 12, 5), (292, 10, 6), (340, 8, 6), (357, 11, 5)))
+    kit.rim(LOW, R[LOW], FEET[LOW], (2, 128), ((66, 5, 5),), ((4, 4),))
+    kit.rim(LOW, R[LOW], FEET[LOW], (292, 325), (), ((324, 4),))
+    kit.rim(PILLAR, R[PILLAR], FEET[PILLAR], (37, 212), (), ((205, 5),))
     for x in span(-240, -212):                                   # along the south side of the bridge
         for z in span(-272, -244):
             u, v = across(x, z)
@@ -196,22 +146,9 @@ def fittings():
 
 
 def plants():
-    two = (PURPLE, VIOLET)
     trunks = parts('labyTree01[ac]_LOD00')
     for p in parts('labyTree01c?_leaves.*'):
-        wood = min(trunks, key=lambda q: np.hypot(q['mid'][0] - p['mid'][0], q['mid'][2] - p['mid'][2]))
-        r, lo, hi = max(p['size'][0], p['size'][2]) / 2, int(round(p['lo'][1])), int(round(p['hi'][1])) - 1
-        at = (int(np.floor(wood['mid'][0])), int(round(wood['lo'][1] + 1)), int(np.floor(wood['mid'][2])))
-        shape, foot = kit.trunk(spot(at, r=3, up=3, down=3) or at, lo - at[1], 2 * r if r > 3 else 3)
-        assert foot, ('no place for a tree', at)
-        _, cells, _, tip = kit.SHAPES[shape]                     # the crown sits on the trunk's top, as near SR2's place as that lets it
-        ends = [np.array((foot[0] + w[0] * tip[0] + w[1] * tip[2] + .5, foot[2] + w[2] * tip[0] + w[3] * tip[2] + .5)) for w in kit.TURN.values()]
-        mid = np.array((p['mid'][0], p['mid'][2]))
-        end = min(ends, key=lambda e: np.linalg.norm(e - mid))
-        mid = end + (mid - end) * min(1, .5 * r / max(np.linalg.norm(mid - end), .01))
-        top = foot[1] + max(c[1] for c in cells)
-        lo = int(np.clip(lo, top - 2, top))
-        kit.tree(shape, foot, tuple(mid.tolist()), r, lo, max(hi, top + 1, lo + 2), two)
+        kit.grow(p, trunks)
     at = lambda p: (int(np.floor(p['mid'][0])), p['feet'], int(np.floor(p['mid'][2])))
     for p in parts('fieldsBush0[12].*'):
         kit.bush(at(p), p['wide'], COBALT)
