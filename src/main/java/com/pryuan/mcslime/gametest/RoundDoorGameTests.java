@@ -84,7 +84,7 @@ final class RoundDoorGameTests {
 
     static void byHand(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = helper.absolutePos(new BlockPos(0, 294, 0)), middle = c.above(2);
+        BlockPos c = helper.absolutePos(new BlockPos(0, 114, 0)), middle = c.above(2);
         for (Direction look : Direction.Plane.HORIZONTAL) {
             Direction facing = look.getOpposite();
             arena(level, c);
@@ -133,7 +133,7 @@ final class RoundDoorGameTests {
 
     static void opens(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = helper.absolutePos(new BlockPos(0, 304, 0));
+        BlockPos c = helper.absolutePos(new BlockPos(0, 92, 0));
         arena(level, c);
         Door one = new Door(c.offset(-6, 2, 0), Direction.SOUTH), two = new Door(c.offset(7, 2, 0), Direction.EAST), third = new Door(c.offset(0, 2, 9), Direction.NORTH);
         List<Door> all = List.of(one, two, third);
