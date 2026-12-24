@@ -88,6 +88,12 @@ public class LabyrinthWaterworksLiningBlock extends Block {
         return 0;
     }
 
+    /** 填滿整格的零件不給旁邊的磚加陰影：從它旁邊看得到後面的磚，不然那一條會變成全黑。 */
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return 1.0F;
+    }
+
     /** 玻璃外面就是水：水朝玻璃的那一面是一格一格的平面，畫出來會在弧面後面變成階梯，所以不畫。 */
     @Override
     public boolean shouldHideAdjacentFluidFace(BlockState state, Direction selfFace, FluidState adjacentFluid) {
