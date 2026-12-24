@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rf_cypress_planks",
+    "mcslime:ev_amber_planks",
+    "mcslime:ss_mangrove_planks",
+    "mcslime:redwood_planks",
+    "mcslime:rf_bonsai_planks",
+    "mcslime:ev_charwood_planks",
+    "mcslime:ev_palm_planks",
+    "mcslime:crimson_spruce_planks",
+    "mcslime:ss_puffball_planks",
+    "mcslime:aurora_pine_planks",
+    "mcslime:pogofruit_planks",
+    "mcslime:mint_mango_planks",
+    "mcslime:cuberry_planks",
+    "mcslime:phase_lemon_planks",
+    "mcslime:pomegranite_planks",
+    "mcslime:prickle_pear_planks",
+    "mcslime:polaricherry_planks"
+  ]
+}

@@ -65,6 +65,9 @@ public class McSlimeClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
                 com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
+        // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
         // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
                 McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
@@ -213,6 +216,9 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRightClickBlock);   // bone meal: the next stage shows at once
+        // the fruit trees' leaves and trunks take their shape from each other (HIGH: before SwayingPlants takes the fruit's models apart)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.tree.FruitTrees::onRegisterStandalone);
+        modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.pryuan.mcslime.client.render.tree.FruitTrees::onModifyBakingResult);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -486,6 +492,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
                 com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
+        );
+        // tower D's round gem door while its stone turns and goes down (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GEM_DOOR.get(),
+                com.pryuan.mcslime.client.render.LabyrinthTowerGemDoorRenderer::new
         );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(

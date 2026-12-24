@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "mcslime:prickle_pear_log"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mcslime:prickle_pear_planks"
+  }
+}

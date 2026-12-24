@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/polaricherry_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/polaricherry_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/polaricherry_slab_top"
+    }
+  }
+}

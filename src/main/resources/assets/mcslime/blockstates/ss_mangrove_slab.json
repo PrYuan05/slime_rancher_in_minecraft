@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/ss_mangrove_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/ss_mangrove_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/ss_mangrove_slab_top"
+    }
+  }
+}

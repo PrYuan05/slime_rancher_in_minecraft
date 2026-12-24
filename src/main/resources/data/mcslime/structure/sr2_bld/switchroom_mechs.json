@@ -1,0 +1,434 @@
+{
+ "building": "switchroom",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHubSwitchRoom",
+ "origin_mod_y100": [
+  30,
+  66,
+  -118
+ ],
+ "size": [
+  67,
+  113,
+  90
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "scripts/sr2/switchroom_70.py 直接照 SR2 的圓筒、圓頂和拱的尺寸砌，沒有用體素轉換。圓窗、圓肋和拱的 labyrinth_round_lining 編號接在 tower_d_70.py 後面。樹是模組自己的樹種（ss_umbrella_tree、redwood_tree），樹形從 TreeShapesData 讀。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs；按鈕和圓門例外，已經在 nbt 裡。",
+ "joints": {
+  "南": "接塔 D 的走廊北端（mod x 60–66、腳高 147、z -33）。塔 D 走廊最北兩排（z -33、-32）和它的地板歸塔 D，這裡沒有重放；兩棟要一起放，牆才是密的。",
+  "北": "井底的出口在 mod (63, 118, -112)，外面是半圓平台（到 z -117）。SR2 從這裡走核心路，路的起點在 (22, 85, -14)；中間還沒有做，現在平台外面是空的。",
+  "底下": "底座（y 90–104）就是核心長路的鐘塔（core_road）往上接的部分，兩邊的牆在同樣的格子。要先放 core_road 再放這一棟；鐘塔圓頂的裡面（y 90–97）這裡已經留空。"
+ },
+ "mechs": [
+  {
+   "kind": "portal_switch（按鈕）",
+   "sr2_node": "Constructs/labySwitchSimple",
+   "struct": [
+    31,
+    83,
+    50
+   ],
+   "mod": [
+    61,
+    149,
+    -68
+   ],
+   "sr2_centre_mod": [
+    63.3,
+    148.6,
+    -66.0
+   ],
+   "block": "mcslime:labyrinth_floor_button，20 格，已經放在 nbt 裡",
+   "place_note": "struct／mod 是 4×4 底座的低角。SR2 這一顆是矮矮的圓形機器，不是地上的大按鈕，先用我們的代替。",
+   "links_to": "圓門（離約 10 格，LabyrinthFloorButtonBlock.press 會開 24 格內的圓門，現成的）、井底的出口門（離約 55 格，超過 24 格，要另外接線）、核心路的橋（SR2 按了以後升起來）"
+  },
+  {
+   "kind": "round_door（圓門 labyDoorOrnate_bronze）",
+   "sr2_node": "Constructs/labyDoorOrnate_bronze",
+   "struct": [
+    33,
+    89,
+    40
+   ],
+   "mod": [
+    63,
+    155,
+    -78
+   ],
+   "sr2_centre_mod": [
+    63.6,
+    153.8,
+    -78.8
+   ],
+   "facing": "south",
+   "cells": "門洞 5×5×2：x 61–65、y 153–157、z -79–-78，已經放在 nbt 裡（gate=shut）；struct／mod 是正面那一層的中心格（part 12）",
+   "opened_by": "portal_switch，打開後一直開著",
+   "rule": "門關著的時候沒有別的路進小屋（離線走路檢查過）。"
+  },
+  {
+   "kind": "exit_door（井底的銅拱門 labyDoorSolid_bronze）",
+   "sr2_node": "Constructs/labyDoorSolid_bronze",
+   "sr2_centre_mod": [
+    63.3,
+    117.9,
+    -111.7
+   ],
+   "struct": [
+    33,
+    54,
+    7
+   ],
+   "mod": [
+    63,
+    120,
+    -111
+   ],
+   "facing": "north",
+   "block": "還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替；nbt 裡是空的。",
+   "cells": "門洞 5×5×2：x 61–65、y 118–122、z -112–-111",
+   "rule": "按了開關房的按鈕才開，之後一直開著。按鈕離它約 55 格，現成的 24 格範圍搆不到，要另外接線。沒接好之前，從外面的平台可以繞過圓門。"
+  },
+  {
+   "kind": "labyrinth_geyser（迷宮大噴泉 5×5，把人往上推回小屋）",
+   "sr2_node": "Constructs/labyGeyser",
+   "struct": [
+    33,
+    52,
+    16
+   ],
+   "mod": [
+    63,
+    118,
+    -102
+   ],
+   "sr2_centre_mod": [
+    63.1,
+    118.1,
+    -102.4
+   ],
+   "block": "mcslime:labyrinth_geyser[cell=12,patina=false]",
+   "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
+   "block_entity": {
+    "Lift": 36
+   },
+   "lift": 36,
+   "target_y": 151,
+   "clear_to_y": 160,
+   "height_note": "從腳高 118 到小屋的地板 151，要升 33 格。中心格要寫 Lift=36（從格柵頂面算的格數，LabyrinthGeyserBlockEntity）。有寫 Lift 的噴泉也會接住從井口跳下來的人，落在井底哪裡都不扣血。",
+   "measured": "離線用原版的飛行算式模擬（生存、無噴射背包，150 種站法和方向）：推 35、36、37 格都是 150 種全部回到小屋。還沒在遊戲裡量。"
+  },
+  {
+   "kind": "stabilizing_gate（穩定門）",
+   "sr2_node": "Constructs/StabilizingGate",
+   "struct": [
+    45,
+    80,
+    65
+   ],
+   "mod": [
+    75,
+    146,
+    -53
+   ],
+   "sr2_centre_mod": [
+    75.1,
+    145.9,
+    -53.3
+   ],
+   "cells": "x 71–79、y 146–151、z -55–-51 都是空的",
+   "facing": "SR2 轉 134°（斜的）；我們的只能朝四個方向，這裡留的空間是長邊沿 x"
+  },
+  {
+   "kind": "twin_gordo",
+   "sr2_node": "Slimes/gordoTwin",
+   "struct": [
+    20,
+    80,
+    61
+   ],
+   "mod": [
+    50,
+    146,
+    -57
+   ],
+   "sr2_centre_mod": [
+    50.5,
+    145.9,
+    -56.6
+   ],
+   "place_note": "坐在地上那一圈金環（labyrinth_brass_ring_d9）中間。SR2 那裡是凹下去的青銅傳送盤，吃飽爆開之後露出來。"
+  },
+  {
+   "kind": "shadow_plort_collector",
+   "sr2_node": "Resources/objLabyShadowPlortCollector_bronze-GoldTeleporter",
+   "struct": [
+    52,
+    86,
+    44
+   ],
+   "mod": [
+    82,
+    152,
+    -74
+   ],
+   "sr2_centre_mod": [
+    82.3,
+    151.7,
+    -74.4
+   ],
+   "small": true,
+   "cells": "3×3×3，都是空的"
+  },
+  {
+   "kind": "gigi_projector",
+   "sr2_node": "nodeProjector/model_projectorDevice",
+   "struct": [
+    31,
+    52,
+    10
+   ],
+   "mod": [
+    61,
+    118,
+    -108
+   ],
+   "sr2_centre_mod": [
+    61.7,
+    117.8,
+    -107.2
+   ],
+   "place_note": "井底，一圈金色的草中間。"
+  }
+ ],
+ "not_built": {
+  "寶箱": [
+   {
+    "sr2": "nodeCrate",
+    "mod": [
+     45.3,
+     148.9,
+     -74.1
+    ]
+   },
+   {
+    "sr2": "nodeCrate",
+    "mod": [
+     46.9,
+     156.3,
+     -85.1
+    ]
+   },
+   {
+    "sr2": "nodeCrate",
+    "mod": [
+     73.7,
+     155.8,
+     -103.3
+    ]
+   },
+   {
+    "sr2": "nodeCrate",
+    "mod": [
+     75.5,
+     155.8,
+     -102.3
+    ]
+   },
+   {
+    "sr2": "nodeCrate",
+    "mod": [
+     51.7,
+     160.4,
+     -97.3
+    ]
+   }
+  ],
+  "資源點": [
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     55.4,
+     158.5,
+     -69.2
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     70.0,
+     155.6,
+     -58.3
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     68.6,
+     156.3,
+     -39.7
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     80.2,
+     162.8,
+     -95.8
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     73.7,
+     163.1,
+     -100.3
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     77.0,
+     163.2,
+     -103.6
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     48.8,
+     166.1,
+     -92.7
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     46.3,
+     162.6,
+     -85.0
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     73.6,
+     145.9,
+     -62.8
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     51.0,
+     150.9,
+     -80.0
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     79.8,
+     151.7,
+     -77.2
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     83.2,
+     152.0,
+     -68.2
+    ]
+   }
+  ],
+  "史萊姆生成點": [
+   {
+    "sr2": "nodeSlime",
+    "mod": [
+     52.8,
+     156.3,
+     -49.8
+    ]
+   },
+   {
+    "sr2": "nodeSlime",
+    "mod": [
+     59.5,
+     156.8,
+     -43.3
+    ]
+   },
+   {
+    "sr2": "nodeSlime",
+    "mod": [
+     67.3,
+     155.4,
+     -52.7
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     78.0,
+     147.5,
+     -47.2
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     51.2,
+     147.7,
+     -44.1
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     63.1,
+     145.9,
+     -44.0
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     59.0,
+     145.9,
+     -47.3
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     68.3,
+     145.9,
+     -49.6
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     59.9,
+     145.9,
+     -55.4
+    ]
+   },
+   {
+    "sr2": "nodeSlimeSHADOW",
+    "mod": [
+     52.8,
+     145.9,
+     -48.5
+    ]
+   }
+  ]
+ },
+ "decor": {
+  "石雕史萊姆": "大笑和微笑嵌在南牆兩邊，睡著 ×2、裂痕 ×1 躺在牆邊的台階上；都是裝飾，不吃 plort",
+  "燈": "膠囊燈 6、壁燈 4",
+  "金環": "labyrinth_brass_ring d9 ×3（圓門兩面、Twin Gordo 的位置）、d13（小屋地上）、d11 的上半加 labyrinth_brass_band（小屋和井之間的拱，兩面）；井身的圓壁有兩圈金邊（腳高 127、141，做在 labyrinth_round_lining 裡）",
+  "先用代替品的": "按鈕、井底的銅拱門、有圓孔的柱子（現在是一般柱子）、銅框的窗（現在是圓頂玻璃）、漩渦浮雕帶、平台外的圓形金屬板；清單在交接筆記"
+ }
+}
