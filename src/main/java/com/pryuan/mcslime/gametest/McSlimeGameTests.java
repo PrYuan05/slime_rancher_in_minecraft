@@ -1304,6 +1304,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "core_fight_plorts_from_the_hall", FN_CORE_FIGHT_PLORTS_FROM_THE_HALL.key());
         register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
         registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
+        registerLive(event, env, emptyStructure, "core_fight_from_the_statues", FN_CORE_FIGHT_FROM_THE_STATUES.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4525,4 +4526,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_PLORTS_FROM_THE_HALL =
             TEST_FUNCTIONS.register("core_fight_plorts_from_the_hall", () -> CoreFightGameTests::plortsFromTheHall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_FROM_THE_STATUES =
+            TEST_FUNCTIONS.register("core_fight_from_the_statues", () -> CoreFightGameTests::fromTheStatuesToTheBattle);
 }

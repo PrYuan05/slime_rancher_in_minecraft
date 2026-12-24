@@ -7,6 +7,10 @@ import com.pryuan.mcslime.block.CorePlortIntakeBlock;
 import com.pryuan.mcslime.block.CoreSprinklerBlock;
 import com.pryuan.mcslime.block.CoreTarrGrowthBlock;
 import com.pryuan.mcslime.block.CoreWaterStandBlock;
+import com.pryuan.mcslime.block.GemDoorMove;
+import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
+import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.PlortStatueBlockEntity;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.item.VacpackItem;
@@ -18,6 +22,7 @@ import com.pryuan.mcslime.mechanic.corefight.CoreFightRules;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Part;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightTalk;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.Talk;
+import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -33,6 +38,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -47,6 +53,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -66,7 +73,7 @@ final class CoreFightGameTests {
             new BlockPos(0, 10, 0), new BlockPos(-1, 2, 7), new BlockPos(1, 4, 7), new CoreFightPlaces.Slimes(2, 3, 5));
 
     /** Between the halls of the tests one over the other: beside each other they would overlap. */
-    private static final int WHOLE = 206, LOST = 220, LEFT = 234, SHOTS = 248, VACPACK = 262;
+    private static final int WHOLE = 206, LOST = 220, LEFT = 234, SHOTS = 248, VACPACK = 262, CHAIN = 276;
 
     private static List<BlockPos> spots(int[][] xz) {
         List<BlockPos> out = new ArrayList<>();
@@ -591,6 +598,95 @@ final class CoreFightGameTests {
             g.isOver("stopped");
             helper.assertTrue(g.inside(BaseSlimeEntity.class).size() == 1, "just the player's own slime stays, there are " + g.inside(BaseSlimeEntity.class).size());
         });
+    }
+
+    /**
+     * The way to the battle from one end to the other: three statues take the plorts that lie before them, only the third opens the gem door
+     * and one can walk through, all five bells are rung, and then a player with a water tank may start the battle. It is fought on a copy of
+     * the progress, so the world's own is not won or lost.
+     */
+    static void fromTheStatuesToTheBattle(GameTestHelper helper) {
+        String gate = "gate:gametest_statues_to_battle";
+        SlimeSpecies[] kinds = {SlimeSpecies.TWIN, SlimeSpecies.SLOOMBER, SlimeSpecies.SHADOW};
+        BlockPos rel = new BlockPos(2, CHAIN, 2);
+        Ground g = new Ground(helper, helper.absolutePos(rel), false);
+        ServerLevel level = helper.getLevel();
+        BlockPos middle = g.arena.middle(), door = middle.offset(0, 2, 0);
+        int last = 30 + GemDoorMove.DOWN + 12;
+        PrismaPlortGameTests.whenLive(helper, rel, () -> {
+            for (BlockPos p : BlockPos.betweenClosed(middle.offset(-5, 1, -5), middle.offset(5, 1, 6))) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(door, McSlimeBlocks.PLORT_DOOR.get().defaultBlockState(), Block.UPDATE_ALL);
+            PlortDoorBlockEntity stone = (PlortDoorBlockEntity) level.getBlockEntity(door);
+            stone.setGateId(gate);
+            stone.setSize(5, 5);
+            for (int i = 0; i < 3; i++) {
+                BlockPos at = door.offset(2 * i - 2, 0, 4);
+                level.setBlock(at, McSlimeBlocks.PLORT_STATUE.get().defaultBlockState(), Block.UPDATE_ALL);
+                String kind = kinds[i].name().toLowerCase(java.util.Locale.ROOT);
+                ((PlortStatueBlockEntity) level.getBlockEntity(at)).configure(kind, gate, kind, Set.of("twin", "sloomber", "shadow"));
+            }
+        }, (t, done) -> {
+            ProgressionSavedData world = ProgressionSavedData.get(level);
+            if (t == 6 || t == 14 || t == 22) {
+                int i = (t - 6) / 8;
+                helper.assertTrue(world.getGateParts(gate).size() == i && !world.isFlagUnlocked(gate), "fed before plort " + i + ": " + world.getGateParts(gate));
+                helper.assertTrue(walksTo(level, door) > door.getZ() + 1, "after " + i + " statues the door must still be shut");
+                Vec3 before = Vec3.atBottomCenterOf(door.offset(2 * i - 2, 0, 4)).add(0, 0, -0.9D);
+                level.addFreshEntity(new ItemEntity(level, before.x, before.y + 0.1D, before.z, new ItemStack(McSlimeItems.getPlortItem(kinds[i])), 0, 0, 0));
+            }
+            if (t == 30) helper.assertTrue(world.isFlagUnlocked(gate), "three statues fed, but the gate has just " + world.getGateParts(gate));
+            if (t != last) return;
+            try {
+                helper.assertTrue(walksTo(level, door) < door.getZ() - 1, "one must be able to walk through the open door");
+                helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(door).inflate(6)).isEmpty(), "each statue takes its plort");
+                clearChain(level, middle);
+
+                FakePlayer p = withTank(g.joins("CoreChain"));
+                for (LabyrinthBigBellBlock.BellColor color : LabyrinthBigBellBlock.BellColor.values()) {
+                    if (!PurificationBattleManager.missingHarmonizers(world).isEmpty())
+                        helper.assertTrue(CoreFightTalk.state(level, p, g.arena, copy(world)) == Talk.HARMONIZERS_MISSING, "not all bells are rung, but the battle may begin");
+                    LabyrinthBigBellBlock.cells(middle.above(2), color, Direction.EAST).forEach((q, st) -> level.setBlock(q, st, Block.UPDATE_ALL));
+                    helper.assertTrue(LabyrinthBigBellBlock.ring(level, middle.above(2), new Vec3(1, 0, 0), null), color + " should ring");
+                    clearChain(level, middle);
+                }
+                ProgressionSavedData data = copy(world);
+                helper.assertTrue(PurificationBattleManager.missingHarmonizers(data).isEmpty(), "still missing: " + PurificationBattleManager.missingHarmonizers(data));
+                Talk talk = CoreFightTalk.state(level, p, g.arena, data);
+                helper.assertTrue(talk == Talk.READY, "all bells rung, but Gigi says " + talk);
+
+                g.build();
+                g.start(data);
+                helper.assertTrue(g.growths().size() == CoreFightRules.GROWTHS_AT_START && g.seals() == 9, "growths " + g.growths().size() + ", exit seals " + g.seals());
+                helper.assertTrue(g.fight.bossBar().getPlayers().contains(p), "who is in the hall should see the bar");
+                helper.assertTrue(CoreFightTalk.state(level, p, g.arena, data) == Talk.RUNNING, "the battle should go on");
+                g.win();
+                helper.assertTrue(data.isLabyrinthStabilized() && !world.isLabyrinthStabilized(), "won in the copy, and only there");
+            } finally {
+                clearChain(level, middle);
+                g.tearDown();
+            }
+            done.run();
+        });
+    }
+
+    private static ProgressionSavedData copy(ProgressionSavedData data) {
+        return ProgressionSavedData.CODEC.parse(JsonOps.INSTANCE, ProgressionSavedData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
+    }
+
+    private static void clearChain(ServerLevel level, BlockPos middle) {
+        for (BlockPos p : BlockPos.betweenClosed(middle.offset(-5, 1, -5), middle.offset(5, 10, 6)))
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** How far north one gets who walks straight at the door from two blocks before it. */
+    private static double walksTo(ServerLevel level, BlockPos door) {
+        FakePlayer p = new FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "CoreWalker"));
+        p.setPos(door.getX() + 0.5D, door.getY(), door.getZ() + 2.5D);
+        for (int i = 0; i < 50; i++) {
+            p.setOnGround(true);
+            p.move(MoverType.SELF, new Vec3(0, 0, -0.1D));
+        }
+        return p.getZ();
     }
 
     private static void look(FakePlayer p, BlockPos feet, float down, float turn) {
