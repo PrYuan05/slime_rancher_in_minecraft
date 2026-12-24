@@ -381,8 +381,11 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 5. EV Rock Cavern (-46, -24) ---
-    /** Where the Boom statues may stand (template x, z): on the Ember kit's flat stage, clear of the Gordo, geyser, node and portal. */
-    public static final int[][] ROCK_STATUE_SPOTS = {{3, 6}, {13, 6}, {3, 9}, {13, 9}, {6, 13}, {10, 13}, {4, 3}, {12, 4}, {8, 13}};
+    /**
+     * Where the three Boom statues stand (template x, y, z of their middles, one row a layout): over the back door and either
+     * side of it, let into the rock at different heights and looking out over the cave, as SR2 has them.
+     */
+    public static final int[][][] ROCK_STATUES = {{{2, 1, 2}, {8, 8, 2}, {13, 3, 2}}, {{2, 3, 2}, {8, 8, 2}, {13, 1, 2}}, {{2, 2, 2}, {8, 8, 2}, {13, 2, 2}}};
     private static CompoundTag buildEvRockCavern() {
         TemplateGrid g = new TemplateGrid(16, 12, 16);
         g.fill(0, 0, 0, 15, 11, 15, "minecraft:dripstone_block");
@@ -390,14 +393,28 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(5, 9, 5, 10, 11, 10, "minecraft:air"); // Skylight oculus
         g.fill(6, 1, 0, 9, 5, 2, "minecraft:air");
         g.set(8, 1, 8, "mcslime:geyser");
-        nodeRuin(g, 4, 1, 11, "node:ember_basin", spotsClear(ROCK_STATUE_SPOTS, new double[]{11.5, 11.5, 2.5}, new double[]{8.5, 8.5, 2}, new double[]{8, 5.5, 3}));
+        nodeRuin(g, 4, 1, 11, "node:ember_basin", spotsClear(new int[][]{{2, 2}, {13, 2}}, new double[]{2.5, 3.5, 2.6}, new double[]{13.5, 3.5, 2.6}, new double[]{11.5, 11.5, 2.5}, new double[]{8.5, 8.5, 2}, new double[]{8, 5.5, 3}));
         // (the Ember arrival portal moved out of the cave onto a rock platform among ruins: ev_ember_arrival)
         // SR2's triple Boom door: a shortcut out the back of the Rock Gordo's cave that opens once all three Boom
         // statues round the cave are fed. The room keeps its own z+ toward world south (mcslime:fixed_facing); the
         // Ember kit cuts the flat face round the door at template z 0 and the passage north behind it
         String boom = "boom_a,boom_b,boom_c";
-        statues(g, 1, ROCK_STATUE_SPOTS, 8.5, 0.5, true, statueNbt("boom", "gate:ev_rock_boom", "boom_a", boom),
-                statueNbt("boom", "gate:ev_rock_boom", "boom_b", boom), statueNbt("boom", "gate:ev_rock_boom", "boom_c", boom));
+        for (int i = 0; i < 3; i++) {
+            int[] at = ROCK_STATUES[layout % ROCK_STATUES.length][i];
+            CompoundTag nbt = statueNbt("boom", "gate:ev_rock_boom", "boom_" + "abc".charAt((i + layout) % 3), boom);
+            nbt.putFloat("Scale", com.pryuan.mcslime.block.PlortStatuePartBlock.SCALE);
+            // its seat: a block of the cave's rock grown out of the wall; over the door a shelf on two corbels
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -1; dz <= 2; dz++) {
+                double out = Math.hypot(Math.max(0, Math.abs(dx) - 0.6), Math.max(0, dz + 0.4)) + 0.5 * GordoHomes.noise(0xB003L + i, (at[0] + dx) / 1.7, layout, dz / 1.7);
+                boolean under = Math.abs(dx) <= 1 && dz <= 1;
+                for (int y = i == 1 ? at[1] - 2 : 1; y < at[1]; y++) {
+                    if (i == 1 && y == at[1] - 2 && (dz > 0 || Math.abs(dx) != 2)) continue;
+                    if (under || out < 2.1 - 0.12 * (at[1] - y)) g.set(at[0] + dx, y, at[2] + dz, seatRock(at[0] + dx, y, at[2] + dz));
+                }
+            }
+            g.set(at[0], at[1], at[2], "mcslime:plort_statue[facing=south]", nbt);
+            statueBody(g, at[0], at[1], at[2], "south", null);
+        }
         doorFrame(g, 8, 1, 0, true);   // the rock frame round the opening the kit cuts
         g.set(8, 1, 0, "mcslime:plort_door[axis=x]", doorNbt("gate:ev_rock_boom"));
         // portal flow type C: the Rock Gordo blocks the geyser (its barrier caps it), the way up out of the skylight
@@ -1459,6 +1476,12 @@ public final class StoryStructureBuilder implements DataProvider {
             if (j <= 0 && ao >= 1) m = RUIN_RUBBLE;
             g.set(bx, by, bz, m);
         }
+    }
+
+    /** The rock a statue's seat is made of: the same layered bands as the rock round the doors ({@link #doorFrame}). */
+    private static String seatRock(int x, int y, int z) {
+        if (GordoHomes.noise(0x5EA7L, x / 1.4, y / 1.4, z / 1.4) > 0.35) return RUIN_ERODED;
+        return Math.floorMod((int) Math.floor((y + 1.2 * GordoHomes.noise(0x5EA8L, x / 3.0, 0.5, z / 3.0)) / 2.0), 3) == 1 ? RUIN_WEATHERED : RUIN_ROCK;
     }
 
     /**

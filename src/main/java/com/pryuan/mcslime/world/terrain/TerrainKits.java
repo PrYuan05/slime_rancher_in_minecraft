@@ -1465,6 +1465,8 @@ public final class TerrainKits {
 
         /** Massif footprint radius and peak over the cave floor; cavern radius, flat stage radius, roof height; apron width. */
         // snug rooms (SR2's Gordo caves are barely bigger than their Gordo and pieces), not halls
+        // (the rock cavern is bigger: its three Boom statues, 3.3 times life size, stand round the back door, one of them over it)
+        static final double ROCK_CAVE_R = 15, ROCK_ROOF = 16;
         static final double GROTTO_R = 36, GROTTO_PEAK = 31, GROTTO_CAVE_R = 10.5, GROTTO_STAGE_R = 6.5, GROTTO_ROOF = 11, GROTTO_APRON = 20;
 
         /**
@@ -1477,6 +1479,8 @@ public final class TerrainKits {
         final class Grotto {
             final double px, pz, cx, cz;
             final int floor, rot, kind;
+            /** The cavern's radius and the height of its roof. */
+            final double caveR, roof;
             /**
              * Minimum corner (block x, z) of the square the turned 16 x 16 template covers: the room's processor list
              * undoes the turn (mcslime:fixed_facing), so template (tx, tz) lands at (mx + tx, mz + tz) and its z+ is
@@ -1492,6 +1496,8 @@ public final class TerrainKits {
                 this.floor = floor;
                 this.rot = rot & 3;
                 this.kind = kind;
+                caveR = kind == 0 ? ROCK_CAVE_R : GROTTO_CAVE_R;
+                roof = kind == 0 ? ROCK_ROOF : GROTTO_ROOF;
                 mx = (int) Math.floor(px) - (this.rot == 1 || this.rot == 2 ? 15 : 0);
                 mz = (int) Math.floor(pz) - (this.rot >= 2 ? 15 : 0);
                 double[] c = world(8, 8);
@@ -1591,26 +1597,28 @@ public final class TerrainKits {
             return null;
         }
 
-        private double grottoE(double wx, double wz, double dx, double dz, int ly) {
+        private double grottoE(Grotto g, double wx, double wz, double dx, double dz, int ly) {
             double warpX = 3.2 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.2 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
-            return Math.hypot(dx + warpX, dz + warpZ) / GROTTO_CAVE_R + 0.10 * n.noise(wx / 9.0, ly / 6.0, wz / 9.0)
-                    + 2.0 * caveRough(wx, ly, wz) / GROTTO_CAVE_R;   // broken rock, not a smooth bowl
+            return Math.hypot(dx + warpX, dz + warpZ) / g.caveR + 0.10 * n.noise(wx / 9.0, ly / 6.0, wz / 9.0)
+                    + 2.0 * caveRough(wx, ly, wz) / g.caveR;   // broken rock, not a smooth bowl
         }
 
         /** A domed cavern (vanilla "cheese" style): flat stage under the room's pieces, rubble slopes to the walls, stalactites. */
         private boolean grottoCavern(Grotto g, double wx, double wz, double dx, double dz, int ly) {
-            double e = grottoE(wx, wz, dx, dz, ly);
-            boolean stage = Math.hypot(dx, dz) <= GROTTO_STAGE_R;
+            double e = grottoE(g, wx, wz, dx, dz, ly);
+            boolean statues = g.kind == 0 && Math.abs(dx - 0.5) <= 7.5 && dz <= -2;   // round the back door, where the Boom statues stand
+            boolean stage = statues || Math.hypot(dx, dz) <= (g.kind == 0 ? GROTTO_STAGE_R + 2 : GROTTO_STAGE_R);
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.78) * 26 + 1.3 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.78, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
             double ee = Math.min(1, e);
-            double roof = 1 + (GROTTO_ROOF - 1) * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.8 * n2.noise(wx / 6.0, wz / 6.0)
+            double roof = 1 + (g.roof - 1) * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.8 * n2.noise(wx / 6.0, wz / 6.0)
                     - 1.7 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.4, 1.7 + g.kind, wz / 2.4);       // stalactites (rock) / lava drips (lava)
             if (drip > 0.45) roof -= Math.min(5, (drip - 0.45) * 15);
             if (stage) roof = Math.max(roof, 6);                          // headroom over the room's pieces and Gordo
-            return ly + 0.5 < Math.min(roof, GROTTO_ROOF + 1.5);
+            if (statues) roof = Math.max(roof, Math.abs(dx - 0.5) <= 3 ? 12.6 : 8.6 + 0.8 * n.noise(wx / 3.0, 8.2, wz / 3.0));   // and over their heads
+            return ly + 0.5 < Math.min(roof, g.roof + 1.5);
         }
 
         /**
@@ -1660,7 +1668,7 @@ public final class TerrainKits {
         private boolean grottoLavaPool(Grotto g, double wx, double wz, double dx, double dz) {
             double r = Math.hypot(dx, dz);
             if (r < GROTTO_STAGE_R + 0.5 || (dz > 0 && Math.abs(dx) < 4)) return false;
-            double e = grottoE(wx, wz, dx, dz, 1);
+            double e = grottoE(g, wx, wz, dx, dz, 1);
             return e < 0.88 && n.noise(wx / 6.0, 2.2, wz / 6.0) > -0.25;
         }
 
@@ -2128,11 +2136,11 @@ public final class TerrainKits {
         /** Every Ember cave (Gordo grottos, the waterfall vault, the plateau caverns) in the SR2 cave rock. */
         void skinCaves(Sculpt s) {
             for (Grotto g : grottos) {
-                int cx = (int) Math.floor(g.cx), cz = (int) Math.floor(g.cz), r = (int) GROTTO_CAVE_R + 8;
-                skinCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor - 1, g.floor + (int) GROTTO_ROOF + 4,
+                int cx = (int) Math.floor(g.cx), cz = (int) Math.floor(g.cz), r = (int) g.caveR + 8;
+                skinCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor - 1, g.floor + (int) g.roof + 4,
                         (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, this::evCave);
                 // the lava seams alone left the Batty lava cave and the rock cavern too dark (review round 2)
-                lightCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor + 1, g.floor + (int) GROTTO_ROOF + 3,
+                lightCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor + 1, g.floor + (int) g.roof + 3,
                         (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, 5);
             }
             if (!Double.isNaN(vaultX)) {
@@ -2155,7 +2163,7 @@ public final class TerrainKits {
 
         @Override
         public boolean treeMayStand(int x, int z) {
-            return !nearVault(x, z) && !nearGrotto(x, z, GROTTO_CAVE_R + 6) && !nearDonut(x, z, 22);
+            return !nearVault(x, z) && !nearGrotto(x, z, ROCK_CAVE_R + 6) && !nearDonut(x, z, 22);
         }
 
         @Override

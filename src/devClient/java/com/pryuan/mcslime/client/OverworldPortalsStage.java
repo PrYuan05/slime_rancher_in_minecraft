@@ -52,7 +52,7 @@ final class OverworldPortalsStage {
     /** The rooms with plort statues, each with the chunk its structure starts in. */
     private record Room(String name, int chunkX, int chunkZ) {}
 
-    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76));
+    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24));
 
     /** A view of Ember Valley's rock country (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}

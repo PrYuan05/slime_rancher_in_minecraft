@@ -201,11 +201,13 @@ class EmberPowderfallRouteATest {
                     way = !s.get(dx + bl, floor + 1, dz - a).solid() && !s.get(dx + bl, floor + 2, dz - a).solid();
                 assertTrue(way, "the passage behind the door is shut " + a + " north" + at);
             }
-            // the rock cave's Boom statues: every spot they may stand on has rock under it and head room over it
-            if (kind == 0) for (int[] p : com.pryuan.mcslime.datagen.StoryStructureBuilder.ROCK_STATUE_SPOTS) {
-                int x = dx - 8 + p[0], z = dz + p[1];
-                assertTrue(s.get(x, floor, z).solid(), "no floor under statue spot " + p[0] + "," + p[1] + at);
-                for (int y = floor + 1; y <= floor + 3; y++) assertFalse(s.get(x, y, z).solid(), "statue spot " + p[0] + "," + p[1] + " buried" + at);
+            // the rock cave's Boom statues, 3 x 3 x 3: rock under their seats, room for them, over them and before them
+            if (kind == 0) for (int[][] row : com.pryuan.mcslime.datagen.StoryStructureBuilder.ROCK_STATUES) for (int[] p : row) {
+                for (int i = -1; i <= 1; i++) for (int k = -1; k <= 3; k++) {
+                    int x = dx - 8 + p[0] + i, z = dz + p[2] + k;
+                    assertTrue(s.get(x, floor, z).solid(), "no floor under the statue at " + p[0] + "," + p[2] + at);
+                    for (int y = p[1]; y <= p[1] + 3; y++) assertFalse(s.get(x, floor + y, z).solid(), "the statue at " + p[0] + "," + p[2] + " is buried at " + i + ",+" + y + "," + k + at);
+                }
             }
         }
     }
