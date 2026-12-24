@@ -294,7 +294,7 @@ final class RadiantBeamGameTests {
         var old = net.minecraft.nbt.NbtUtils.readBlockState(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK), saved);
         helper.assertTrue(old.getBlock() instanceof RadiantProjectorBlock && old.getValue(RadiantProjectorBlock.FACING) == Direction.SOUTH
                 && old.getValue(RadiantProjectorBlock.DIAGONAL) && !old.getValue(RadiantProjectorBlock.LIT), "it loads as it was: " + old);
-        BlockPos pj = new BlockPos(7, 2, 1), alone = new BlockPos(3, 2, 9);
+        BlockPos pj = new BlockPos(7, 2, 1), alone = new BlockPos(10, 2, 9);   // out of reach of the beam going south-west
         helper.setBlock(pj, old);
         helper.setBlock(alone, old.setValue(RadiantProjectorBlock.LIT, true));
         beam(helper, 1);
