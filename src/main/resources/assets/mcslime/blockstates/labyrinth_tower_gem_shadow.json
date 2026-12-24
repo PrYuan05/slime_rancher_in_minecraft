@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "facing=south,lit=false": {"model": "mcslime:block/labyrinth_tower_gem_shadow"},
+  "facing=south,lit=true": {"model": "mcslime:block/labyrinth_tower_gem_shadow_lit"},
+  "facing=west,lit=false": {"model": "mcslime:block/labyrinth_tower_gem_shadow", "y": 90},
+  "facing=west,lit=true": {"model": "mcslime:block/labyrinth_tower_gem_shadow_lit", "y": 90},
+  "facing=north,lit=false": {"model": "mcslime:block/labyrinth_tower_gem_shadow", "y": 180},
+  "facing=north,lit=true": {"model": "mcslime:block/labyrinth_tower_gem_shadow_lit", "y": 180},
+  "facing=east,lit=false": {"model": "mcslime:block/labyrinth_tower_gem_shadow", "y": 270},
+  "facing=east,lit=true": {"model": "mcslime:block/labyrinth_tower_gem_shadow_lit", "y": 270}
+ }
+}
