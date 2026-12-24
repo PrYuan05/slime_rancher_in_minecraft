@@ -27,9 +27,6 @@
   "--trim=Arch|Cylinder|Cube|frame|Stairs"
  ],
  "build_note": "build_opts 轉出原始外殼（原點 -51,59,-16），再跑 scripts/sr2/tower_c_70.py。",
- "waiting": [
-  "寶石收集器：SR2 的 70% 是 2.1 寬，現有的 shadow_plort_collector 是 3×3×3，等小尺寸。"
- ],
  "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
  "mechs": [
   {
@@ -45,7 +42,7 @@
     119,
     16
    ],
-   "block": "mcslime:shadow_plort_collector（現有的是 3×3×3，SR2 的 70% 只有 2.1 寬，等小尺寸；主格在正中間 (-4,119,16)，高 y 118.3～120.4，站在圓台上）",
+   "block": "mcslime:shadow_plort_collector[small=true]（70% 的小尺寸，直徑和高都是 34 px；主格在正中間 (-4,119,16)，高 y 118～120.1，站在圓台上）",
    "sr2": [
     -1372.0,
     99.2,
