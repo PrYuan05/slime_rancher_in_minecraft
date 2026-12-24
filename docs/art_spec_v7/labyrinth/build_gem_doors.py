@@ -35,10 +35,10 @@ from sky_kit import STEP, T16, T8, El, Thing, fine, flicker, hexes, num, rot, sa
 DOOR, GEMS, PLORT = 'labyrinth_tower_gem_door', 'labyrinth_tower_gem', 'plort_door'
 # YC: the stone's middle over the floor; R: its edge; FRONT, BACK: its two faces; EDGE, SLOT: how far out the hole's edge goes, and its groove;
 # HALF, WIDE, SUNK: half the gem's side, its mount's width, how deep it lies; WALLS: half the opening; WHOLE: both sides, else the front half, which
-# PlortDoorRenderer draws twice; RINGS: a plort door's edging, SR2's arches one before the other: how far out each goes, and its front
+# PlortDoorRenderer draws twice
 TOWER = dict(YC=32, R=37.5, FRONT=13, BACK=3, EDGE=42, SLOT=39.6, HALF=9, WIDE=4, SUNK=3, WALLS=40, K=1.0, WHOLE=True)
-BIG = TOWER | dict(BACK=8, WHOLE=False, RINGS=((40, 15.2), (46, 17.2), (52, 18.4)))
-SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False, RINGS=((24, 14.6), (27.8, 16.9), (31.6, 17.9)))
+BIG = TOWER | dict(BACK=8, WHOLE=False)
+SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False)
 
 
 def use(door):
@@ -53,7 +53,6 @@ WALL = hexes('#8f8d96', '#a19fa8', '#b3b1b9', '#c0bdc4', '#c8c6cd', '#d1ced5', '
 PALE = dim(0.84, WALL)                                         # as bright as the game shows that block's front
 LILAC = hexes('#4d4860', '#5d5871', '#6d6881', '#7b758e', '#88829a', '#958fa6', '#a59eb4', '#bab2c5', '#d3c9d8')          # a step darker than the wall, as in all three recordings
 BRASS = dim(0.9, hexes('#401813', '#5e2d20', '#804930', '#a36c41', '#c7945a', '#e6c081', '#f7e6b2'))                      # the gold rings' own
-WARM = hexes('#a98577', '#c9a08e', '#e6bba6', '#f8d6c3', '#ffeadd')     # the light along every edge in SR2: the user (2026-12-24) missed the doors' edging
 GREEN = hexes('#33403a', '#40564c', '#4f6c60', '#638474', '#7f9c88', '#a3b79d', '#cbd3b4')
 # the cut gem: every side its own colour (the user's play5 at this door), dark, itself, light
 SIDES = {(-1, 1): hexes('#a08fd6', '#c6b4ee', '#e4dafb'), (1, 1): hexes('#d8a07c', '#f0cba4', '#fcebd0'),
@@ -86,12 +85,7 @@ def slab(x0, x1, y0, y1, z0, z1, faces, mat, tag, turn=0.0, at=None):
 def hole():
     """What stays when the stone has gone: the wall's front and back round the hole, its edge, the way through and the groove in it."""
     low = range(-6, 7)                                         # the three lowest sides lie under the floor
-    if WHOLE:
-        o = ring(R, EDGE, FRONT + .3, 17, 'lip', 'south up down north', 'stone', low, back=True)
-    else:                                                      # three arches, each before the one inside it
-        (r1, z1), (r2, z2), (r3, z3) = RINGS
-        o = ring(R, r1, FRONT + .3, z1, 'arch', 'south down north', 'stone', low, back=True)
-        o += ring(r1 - .2, r2, FRONT + 1, z2, 'arch', 'south down', 'stone', low) + ring(r2 - .2, r3, 15, z3, 'arch', 'south up down', 'stone', low)
+    o = ring(R, EDGE, FRONT + .3, 17, 'lip', 'south up down north', 'stone', low, back=True)
     o += ring(SLOT, EDGE, BACK - .3 * WHOLE, FRONT + .3, 'slot', 'down', 'stone', low, front=False)
     if WHOLE:
         o += ring(R, EDGE, -16, BACK - .3, 'bore', 'down south north', 'stone', low, back=True)
@@ -102,7 +96,7 @@ def hole():
                 e = slab(*sorted((0, w * s)), y0, y1, z0, z1, f, 'wall' if WHOLE else 'stone', 'plate' + ('_b' if f == 'north' else ''))
                 j, i = np.mgrid[0:int(y1 - y0), 0:w] + 0.5
                 x = (i if s > 0 else i - w) if f == 'south' else (w - i if s > 0 else -i)
-                e.hole = np.hypot(x, y1 - j) < ((R + EDGE) / 2 if WHOLE else (RINGS[0][0] + RINGS[1][0]) / 2)
+                e.hole = np.hypot(x, y1 - j) < (R + EDGE) / 2
                 o.append(e)
     return o
 
@@ -257,19 +251,12 @@ class Piece(Thing):
         # the wall round the hole: one dressed slab with a joint round it, a little darker where the hole's edge stands before it
         d, w = np.hypot(x, y), is_('plate', 'plate_b')
         joint = (np.abs(x) > WALLS - 1) | (y > 2 * WALLS - 1 - YC)
-        put(WALL if WHOLE else PALE, w, 3.9 + 0.5 * soft((8, 4), 0.16) + 0.5 * soft((3, 2), 0.05, 1) - np.select([joint, d < (EDGE if WHOLE else RINGS[-1][0]) + 1.2], [2.6, 0.9 if WHOLE else 1.5], 0) + np.where((y > 2 * WALLS - 2 - YC) & ~joint, 0.6, 0))
+        put(WALL if WHOLE else PALE, w, 3.9 + 0.5 * soft((8, 4), 0.16) + 0.5 * soft((3, 2), 0.05, 1) - np.select([joint, d < EDGE + 1.2], [2.6, 0.9], 0) + np.where((y > 2 * WALLS - 2 - YC) & ~joint, 0.6, 0))
         # its edge, the way through and the groove
         s = 3.6 + 0.5 * soft((5, 3), 0.16)
         w = is_('lip')
         put(PALE, w & front, s + 0.35 * sky + np.select([out > EDGE - 1, out < R + 1, out < R + 2], [1.6, 1.0, -0.5], 0))
         put(PALE, w & ~front, 2.5 + 1.0 * ny + np.where(z > 15.9, 1.4, 0))
-        w, h1 = is_('arch'), get(lambda e: e.h[1], 1.0)        # each arch looks round: lightest at its inner edge, darkest where the next one stands before it
-        far, top = L[..., 1] + h1, get(lambda e: e.c[2] + e.h[2], 0.0) - z
-        reach = get(lambda e: getattr(e, 'rm', 0.0) + e.h[1], 0.0)
-        last, middle = (abs(reach - (0 if WHOLE else RINGS[k][0])) < .5 for k in (2, 1)) if not WHOLE else (np.zeros(m.shape, bool),) * 2
-        put(PALE, w & front, s + 0.4 + 0.35 * sky - 1.5 * far / (2 * h1) + np.select([far < 1, last & (far > 2 * h1 - 1), ~last & (far > 2 * h1 - 1)], [1.3, 1.5, -1.0], 0))
-        put(PALE, w & ~front, 1.7 + 1.4 * ny + np.where((top < 1) & (ny > -0.3), 0.8, 0))
-        put(WARM, w & front & middle & (far < 1), 1.5 + 0.8 * sky + 0.4 * soft((5, 3), 0.2))
         put(PALE, is_('slot'), 0.3 + 0.7 * ny + 0.3 * soft((5, 3), 0.15) - np.where((z > FRONT - .8) | (z < BACK + .8), 0.5, 0))
         w = is_('bore')
         put(PALE, w & ~front, 2.0 + 0.9 * ny + 0.5 * soft((5, 3), 0.16) + np.select([z > BACK - 1.4, np.abs(z + 8) < 0.6, np.abs(z + 9) < 0.6], [1.2, -1.2, 0.8], 0) - np.where(z < -15, 0.8, 0))
@@ -288,22 +275,15 @@ class Piece(Thing):
         s = s - np.where((under > 0) & (under < 2.6) & (y < 0), 0.9, 0)
         put(LILAC, w & front & (N[..., 2] > 0), s)
         put(LILAC, is_('face', 'behind') & (N[..., 2] < -0.9), 3.4 + 0.5 * soft((7, 3), 0.14) - np.select([d > R - 1, np.abs(d - 30) < 0.6], [-1.0, 1.1], 0))
-        if not WHOLE:
-            put(WARM, w & front & (N[..., 2] > 0) & (d > R - 1) & ~broken, 1.4 + 0.6 * np.round(1.4 * (y * 0.7 - x * 0.4) / R) / 1.4 + 0.4 * soft((5, 3), 0.2))
         w = is_('face') & ~front
         put(LILAC, w, 3.3 + 0.9 * ny + 0.5 * soft((5, 3), 0.15) + np.select([z > FRONT - 1, z < BACK + 1], [1.6, 0.6], 0))
-        dark = L[..., 1] * (np.abs(M[..., 0, 0]) < 0.999) + L[..., 0] * (np.abs(M[..., 0, 0]) >= 0.999) > 0
-        put(LILAC, is_('groove'), np.where(dark, 1.0, 5.4))
-        if not WHOLE:
-            put(WARM, is_('groove') & ~dark, 1.0)
+        put(LILAC, is_('groove'), np.where(L[..., 1] * (np.abs(M[..., 0, 0]) < 0.999) + L[..., 0] * (np.abs(M[..., 0, 0]) >= 0.999) > 0, 1.0, 5.4))
         w = is_('mount')
         lx, ly = x * M[..., 0, 0] + y * M[..., 1, 0], x * M[..., 0, 1] + y * M[..., 1, 1]           # along the bar, outwards across it
         turn_ = -lx > ly                                       # past the mitre: this corner looks like the next bar's end
         o_ = np.where(turn_, -lx, ly) - HALF - WIDE / 2
         lit = np.where(turn_, M[..., 0, 0] - M[..., 1, 0], M[..., 1, 1] - M[..., 0, 1]) / math.sqrt(2)   # 1: the upper left bar
         put(LILAC, w & front, 4.3 + 0.5 * np.round(lit) + 0.4 * soft((4, 3), 0.15) + np.select([o_ > 1, o_ < -1], [1.3, -0.8], 0))
-        if not WHOLE:
-            put(WARM, w & front & (o_ > WIDE / 2 - 1), 1.3 + 0.6 * lit)
         put(LILAC, w & ~front, np.where(np.einsum('...i,...i->...', N, M[..., :, 1]) > 0, 2.9 + 1.2 * lit, 1.0 - 0.7 * lit) + np.where(z > FRONT + .4, 0.8, 0))
         # the gem
         for q in self.rects:
@@ -392,7 +372,7 @@ def model(t, tex, cells, light=8, tags=None):
 
 CELLS = [(x, y, z) for z in (0, -1) for y in range(5) for x in range(-2, 3)]
 name = lambda c: f'{c[0] + 2}_{c[1]}_{-c[2]}'
-FRAME, GEM = ('plate', 'plate_b', 'lip', 'arch', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')     # FRAME stands still; all else turns and sinks with the stone
+FRAME, GEM = ('plate', 'plate_b', 'lip', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')
 
 
 def parts(t, prefix, **which):
@@ -447,7 +427,6 @@ def build():
                 files[f'models/block/{t.name}.json'] = m
     for size, door in ((5, BIG), (3, SMALL)):
         use(door)
-        assert {e.tag for e in hole()} <= set(FRAME) and not {e.tag for e in stone()} & set(FRAME), 'the frame must not turn with the stone'
         t = checked(Piece(f'{PLORT}_{size}', hole() + stone(), seed=5 + size).bake(), counts, lambda els: els + behind(els))
         files[f'textures/block/{t.name}.png'] = t.rgba
         files |= parts(t, t.name, frame=FRAME, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM)
@@ -456,10 +435,9 @@ def build():
             m['elements'] = [j for j, e in zip(m['elements'], t.els) if e.c[1] > 0]
             files['models/item/plort_door.json'] = m
             files['items/plort_door.json'] = {'model': {'type': 'minecraft:model', 'model': 'mcslime:item/plort_door'}}
-        for what, tags in (('FRAME', FRAME), ('STONE', {e.tag for e in t.els} - set(FRAME + GEM))):        # the plain stone's mean, without the warm lines
-            f = [t.rgba[int(v0):int(v1), int(u0):int(u1)] for u0, v0, u1, v1 in ([q * s / 16 for q, s in zip(t.uv[(n, 'south')], (t.tw, t.th) * 2)] for n, e in enumerate(t.els) if e.tag in tags and 'south' in e.faces)]
-            f = np.concatenate([q[(q[..., 3] > 25) & (q[..., 0] < q[..., 2] + 20.0)][:, :3] for q in f]) / 255.0
-            print(t.name, f'DoorRockTint.{what}', np.round(f.mean(0), 3))
+        f = [t.rgba[int(v0):int(v1), int(u0):int(u1)] for u0, v0, u1, v1 in ([q * s / 16 for q, s in zip(t.uv[(n, 'south')], (t.tw, t.th) * 2)] for n, e in enumerate(t.els) if e.tag in FRAME and 'south' in e.faces) if u1 > u0 and v1 > v0]
+        f = np.concatenate([q[q[..., 3] > 25][:, :3] for q in f]) / 255.0
+        print(t.name, 'frame mean (DoorRockTint.FRAME)', np.round(f.mean(0), 3))
     use(TOWER)
     return files, counts
 

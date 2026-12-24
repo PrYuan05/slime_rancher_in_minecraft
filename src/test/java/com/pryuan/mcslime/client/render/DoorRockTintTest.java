@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** A plort door takes the colour of the rock beside it in every zone, its turning stone a little darker than its frame (the mean colours of the zones' stones). */
 class DoorRockTintTest {
-    private static final float[] PICTURE = {0.509F, 0.486F, 0.581F}, FRAME = {0.629F, 0.622F, 0.645F};
+    private static final float[] PICTURE = {0.517F, 0.493F, 0.588F}, FRAME = {0.650F, 0.647F, 0.668F};
 
     @Test
     void theDoorFollowsTheRock() {

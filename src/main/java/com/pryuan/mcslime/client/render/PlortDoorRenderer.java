@@ -72,7 +72,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
     @Override
     public AABB getRenderBoundingBox(PlortDoorBlockEntity be) {
         var p = be.getBlockPos();
-        double r = be.width() * 0.5 + (be.bronze() ? 1.0 : 0.8);   // a round door's outermost arch stands 0.75 over the wall
+        double r = be.width() * 0.5 + (be.bronze() ? 1.0 : 0.5);
         return new AABB(p.getX() + 0.5 - r, p.getY(), p.getZ() + 0.5 - r, p.getX() + 0.5 + r, p.getY() + be.height() + 0.5, p.getZ() + 0.5 + r);
     }
 
