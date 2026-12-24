@@ -28,8 +28,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Draws a whole {@link PlortDoorBlock} from its bottom-centre controller. The stone doors of 5 x 5 and 3 x 3 blocks are
- * SR2's round ones ({@link #round}): a round stone with two grooves and a cut gem in a round hole, whose frame takes the
- * colour of the rock round it and stays when the stone has turned and gone down ({@link GemDoorMove}).
+ * SR2's round ones ({@link #round}): a round stone with two grooves and a cut gem in a round hole, whose edge takes the
+ * colour of the rock round it and stays when the stone has turned and gone down ({@link GemDoorMove}). The wall between
+ * the edge and the doorway's corners is blocks' own ({@code GemDoorWallModel}).
  * <p>
  * Other sizes (1 x 1 in very old saves) keep the flat one: a 0.75-block-thick stone slab with
  * SR2's round seal and plort diamond on both faces (textures/block/plort_door_slab.png, 16 px per block, painted by
@@ -53,8 +54,8 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public float sink, shakeX, shakeY, glow;
         /** The stone's tint from the rock round the doorway ({@link DoorRockTint}); the glow is never tinted. */
         public float tr = 1, tg = 1, tb = 1;
-        /** The same for the turning stone of a round door, its brightness included. */
-        public final float[] stone = {1, 1, 1};
+        /** The same for a round door, whose two sides may stand in different rock ({@link DoorRockTint#round}). */
+        public final float[] sides = new float[DoorRockTint.ROUND];
         /** The Strand entrance's copper gate instead of the slab, how bright the crystal over it is, and the light the gate gets low and high up. */
         public boolean bronze;
         public float lit;
@@ -95,13 +96,13 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             s.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(3));
             if (be.getLevel() instanceof ClientLevel level) s.shade = level.cardinalLighting();
         }
-        if (be.rockTint == null || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
+        if (be.rockTint == null || s.round != (be.rockTint.length == DoorRockTint.ROUND) || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
             be.rockTint = s.round ? DoorRockTint.round(be) : DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
         }
         s.tr = be.rockTint[0];
         s.tg = be.rockTint[1];
         s.tb = be.rockTint[2];
-        if (s.round) System.arraycopy(be.rockTint, 3, s.stone, 0, 3);
+        if (s.round) System.arraycopy(be.rockTint, 0, s.sides, 0, DoorRockTint.ROUND);
         boolean open = bs.hasProperty(PlortDoorBlock.OPEN) && bs.getValue(PlortDoorBlock.OPEN);
         float t = be.anim < 0 ? (open ? be.animEnd() : 0)
                 : Mth.lerp(partialTick, be.prevAnim, be.anim);
@@ -174,13 +175,14 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         Identifier picture = s.h == 5 ? BIG : SMALL;
         PartModel frame = PartModel.large(name + "_frame"), stone = PartModel.large(name + "_stone"), gem = PartModel.large(name + "_gem");
         float wall = s.alongX ? 1.0F : 0.75F, face = s.alongX ? 1.0F : 0.85F;
-        int rock = ARGB.colorFromFloat(1.0F, wall * s.tr, wall * s.tg, wall * s.tb), grey = ARGB.colorFromFloat(1.0F, face * s.stone[0], face * s.stone[1], face * s.stone[2]);
         int size = s.h, shine = 7 + Math.round(8.0F * s.glow);
         float turn = s.turn, down = s.sink;
         boolean there = !s.hidden, framed = s.framed;
         int[] rows = s.rows.clone();
         for (int side = 0; side < 2; side++) {
             float right = side == 0 ? turn : -turn;
+            float[] own = java.util.Arrays.copyOfRange(s.sides, 6 * side, 6 * side + 6);
+            int rock = ARGB.colorFromFloat(1.0F, wall * own[0], wall * own[1], wall * own[2]), grey = ARGB.colorFromFloat(1.0F, face * own[3], face * own[4], face * own[5]);
             poseStack.pushPose();
             poseStack.translate(0.5, 0.0, 0.5);
             poseStack.rotateDegrees(Axis.YP, (s.alongX ? 0.0F : 90.0F) + 180.0F * side);

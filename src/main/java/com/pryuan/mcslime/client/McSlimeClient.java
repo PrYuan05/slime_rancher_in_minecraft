@@ -65,6 +65,9 @@ public class McSlimeClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
                 com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
+        // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
         // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
                 McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));

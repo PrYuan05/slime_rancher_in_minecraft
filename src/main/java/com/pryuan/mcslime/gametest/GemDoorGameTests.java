@@ -127,6 +127,35 @@ final class GemDoorGameTests {
         helper.succeed();
     }
 
+    /** The wall round the hole is the stone seen beside it on that side: a layer before it counts, soil does not, and in a corner two of three decide. */
+    static void wallLikeItsNeighbour(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos foot = helper.absolutePos(new BlockPos(3, 1, 3));
+        BlockState lilac = block("mcslime:labyrinth_lilac_brick"), indigo = block("mcslime:labyrinth_indigo_brick"), wine = block("mcslime:labyrinth_wine_brick"),
+                rock = block("mcslime:sr2_soft_rock"), dirt = block("minecraft:dirt"), pale = McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState();
+        if (!looksLike(helper, foot, Direction.SOUTH, 2, 3, pale, "a door that stands free")) return;
+        for (int j = 0; j < 5; j++) {
+            level.setBlock(foot.offset(-3, j, 0), lilac, 2);
+            level.setBlock(foot.offset(-3, j, 1), indigo, 2);
+            level.setBlock(foot.offset(3, j, 0), j == 3 ? dirt : rock, 2);
+        }
+        for (int i = -3; i <= 3; i++) level.setBlock(foot.offset(i, 5, 0), wine, 2);
+        level.setBlock(foot.offset(0, 5, 0), dirt, 2);
+        if (looksLike(helper, foot, Direction.SOUTH, -2, 3, indigo, "a wall two blocks thick, from the outer side")
+                && looksLike(helper, foot, Direction.NORTH, -2, 3, lilac, "the same wall from the other side")
+                && looksLike(helper, foot, Direction.NORTH, -2, 4, wine, "a corner with wine red brick over it and across from it")
+                && looksLike(helper, foot, Direction.NORTH, 1, 4, wine, "the top row")
+                && looksLike(helper, foot, Direction.NORTH, 2, 3, rock, "beside dirt, the next stone")
+                && looksLike(helper, foot, Direction.NORTH, 0, 4, wine, "under dirt, the next stone")) helper.succeed();
+    }
+
+    private static boolean looksLike(GameTestHelper helper, BlockPos foot, Direction face, int i, int j, BlockState due, String what) {
+        BlockState is = com.pryuan.mcslime.block.GemDoorWall.beside(helper.getLevel(), foot.offset(i, j, 0), face, 5, i, j);
+        if (is == due) return true;
+        helper.fail(what + " should look like " + due + ", not " + is);
+        return false;
+    }
+
     private static BlockState block(String id) {
         return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).orElseThrow(() -> new IllegalStateException("no block " + id)).defaultBlockState();
     }
