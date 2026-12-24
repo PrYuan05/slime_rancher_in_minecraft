@@ -8,17 +8,18 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * The shape of a fruit tree's leaves, block by block (user 2026-12-24: 「要有一塊塊葉子的形狀 只是擺放下去會根據樹幹位置去生成」,
+ * The shape of a tree's leaves, block by block (user 2026-12-24: 「要有一塊塊葉子的形狀 只是擺放下去會根據樹幹位置去生成」,
  * 「葉子間可以留小縫隙」, 「葉片都要插在方塊裡」). Plain arithmetic, no game classes, so it can be run and measured outside the game.
  * <p>
- * A leaf block with at most one leaf block beside it is a bush of its own, in the leaf block's own picture (2026-12-24:
+ * A leaf block with at most one leaf block beside it (in a wild tree: none) is a bush of its own, in the leaf block's own picture (2026-12-24:
  * 「單一一個的材質不太像遊戲內會有的葉子材質」), fuller on the side away from the nearest log, on a twig that comes out of that log. A block with more beside it is part of a crown: the
  * crown's surface is a smooth skin over all the leaf blocks near (every corner is worked out from the blocks round that
  * corner alone, so the pieces of two blocks, or two chunk sections, always meet), a dark inner layer lies a little under
  * it, and blades stand on top, each rooted inside its own block and following the skin down and away from the trunk.
  * <p>
  * Everything is in blocks, counted from the corner the {@link Cells} count from. The pictures are {@code <tree>_crown.png}
- * (docs/art_spec_v7/fruit_trees/leaves.py), measured in texels.
+ * (docs/art_spec_v7/fruit_trees/leaves.py), measured in texels; the wild trees' are {@code <leaves>_crown.png}
+ * (docs/art_spec_v7/overworld_trees/wild_leaves.py).
  */
 public final class LeafShape {
     /** What stands in a cell. */
@@ -28,6 +29,12 @@ public final class LeafShape {
         int at(int x, int y, int z);
     }
 
+    /**
+     * The orchards' trees, a few hundred leaves each, or the wild ones, up to nineteen thousand: those have one larger blade a
+     * block instead of two (user 2026-12-25: 「可以，全部換」), none quite like the next, or their crowns would show rows.
+     */
+    public enum Style { FRUIT, WILD }
+
     /** A four-cornered face: corners seen from outside (left top, right top, right bottom, left bottom), x y z each. */
     public record Face(float[] at, float[] uv, float[] normal, float[] tone, boolean twoSided, boolean wood) {}
 
@@ -36,6 +43,21 @@ public final class LeafShape {
 
     static final double SPREAD = 0.78, LEVEL = 0.40, CORE = 6.6 / 16, INSET = 2.6 / 16, LOG_REACH = 4.6, CUT = 3.0;
     private static final double SCALE = 1 / Math.pow(2 * Math.PI * SPREAD * SPREAD, 1.5), FALL = 1 / (2 * SPREAD * SPREAD);
+
+    /** {@code exp(-d * FALL)} for d up to CUT squared, read off a table by the wild trees: they have thousands of blocks to a crown. */
+    private static final int STEPS = 512;
+    private static final double[] BELL = new double[(int) (CUT * CUT * STEPS) + 2];
+
+    static {
+        for (int i = 0; i < BELL.length; i++) BELL[i] = Math.exp(-(double) i / STEPS * FALL);
+    }
+
+    private double bell(double d) {
+        if (!wild) return Math.exp(-d * FALL);
+        double at = d * STEPS;
+        int i = (int) at;
+        return BELL[i] + (BELL[i + 1] - BELL[i]) * (at - i);
+    }
 
     /** north, south, west, east, up, down: a face's corners from outside, and its way out. */
     static final int[][][] CORNERS = {
@@ -62,14 +84,25 @@ public final class LeafShape {
     }
 
     private final Cells cells;
+    private final boolean wild;
+    /** How far a leaf block is felt; beyond 2.4 blocks less than a fiftieth is left of it, and the wild trees have many. */
+    private final double cut;
     private final Map<Long, double[]> settled = new HashMap<>();
     private final Map<Long, Double> peaks = new HashMap<>();
+    /** Wild trees: the blades of each block as they first fall. */
+    private final Map<Long, List<Face>> fallen = new HashMap<>();
     // the middles of the crown's blocks near the point being worked on
     private double[] mids = new double[3 * 512];
     private int count;
 
     public LeafShape(Cells cells) {
+        this(cells, Style.FRUIT);
+    }
+
+    public LeafShape(Cells cells, Style style) {
         this.cells = cells;
+        this.wild = style == Style.WILD;
+        this.cut = wild ? 2.4 : CUT;
     }
 
     // ------------------------------------------------------------------------------------------------ the crown's skin
@@ -80,8 +113,24 @@ public final class LeafShape {
 
     /** Part of the crown: a leaf block, or a log with leaves on it. */
     public boolean crown(int x, int y, int z) {
+        int i = spot(x, y, z);
+        if (i < 0) return isCrown(x, y, z);
+        if (crowns[i] == 0) crowns[i] = (byte) (isCrown(x, y, z) ? 2 : 1);
+        return crowns[i] == 2;
+    }
+
+    private boolean isCrown(int x, int y, int z) {
         int c = cells.at(x, y, z);
         return c == Cells.LEAF || c == Cells.LOG && beside(x, y, z) > 0;
+    }
+
+    /** A chunk section with 12 blocks round it: the place in {@link #crowns}, or -1 (looked up each time). */
+    private static final int ROUND = 12, WIDE = 16 + 2 * ROUND;
+    private final byte[] crowns = new byte[WIDE * WIDE * WIDE];
+
+    private static int spot(int x, int y, int z) {
+        int i = x + ROUND, j = y + ROUND, k = z + ROUND;
+        return (i | j | k) < 0 || i >= WIDE || j >= WIDE || k >= WIDE ? -1 : (i * WIDE + j) * WIDE + k;
     }
 
     /** How many of the six blocks beside this one are leaves. */
@@ -92,7 +141,7 @@ public final class LeafShape {
     }
 
     public boolean lone(int x, int y, int z) {
-        return beside(x, y, z) <= 1;
+        return beside(x, y, z) <= (wild ? 0 : 1);
     }
 
     private void gather(double x, double y, double z, double reach) {
@@ -100,8 +149,9 @@ public final class LeafShape {
         for (int i = (int) Math.floor(x - reach); i <= Math.floor(x + reach); i++)
             for (int j = (int) Math.floor(y - reach); j <= Math.floor(y + reach); j++)
                 for (int k = (int) Math.floor(z - reach); k <= Math.floor(z + reach); k++) {
+                    if (!crown(i, j, k)) continue;
                     double a = i + 0.5 - x, b = j + 0.5 - y, c = k + 0.5 - z;
-                    if (a * a + b * b + c * c > reach * reach || !crown(i, j, k)) continue;
+                    if (a * a + b * b + c * c > reach * reach) continue;
                     if (count * 3 + 3 > mids.length) mids = Arrays.copyOf(mids, mids.length * 2);
                     mids[count * 3] = i + 0.5;
                     mids[count * 3 + 1] = j + 0.5;
@@ -114,8 +164,8 @@ public final class LeafShape {
         double f = 0, gx = 0, gy = 0, gz = 0;
         for (int i = 0; i < count; i++) {
             double a = mids[i * 3] - x, b = mids[i * 3 + 1] - y, c = mids[i * 3 + 2] - z, d = a * a + b * b + c * c;
-            if (d > CUT * CUT) continue;
-            double w = Math.exp(-d * FALL);
+            if (d > cut * cut) continue;
+            double w = bell(d);
             f += w;
             gx += a * w;
             gy += b * w;
@@ -136,7 +186,7 @@ public final class LeafShape {
         double f = 0;
         for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) for (int k = -3; k <= 3; k++) {
             int d = i * i + j * j + k * k;
-            if (d <= CUT * CUT && crown(x + i, y + j, z + k)) f += Math.exp(-d * FALL);
+            if (d <= cut * cut && crown(x + i, y + j, z + k)) f += bell(d);
         }
         peaks.put(key(x, y, z), f * SCALE);
         return f * SCALE;
@@ -157,7 +207,7 @@ public final class LeafShape {
     /** The point moved onto the skin (at most {@code most} away) and the skin's way out there: x y z, nx ny nz. */
     private double[] settle(double x, double y, double z, double most) {
         double lv = level(x, y, z);
-        gather(x, y, z, CUT + most);
+        gather(x, y, z, cut + most);
         double[] g = new double[3];
         double px = x, py = y, pz = z;
         for (int i = 0; i < 7; i++) {
@@ -171,6 +221,7 @@ public final class LeafShape {
                 py = y + b / l * most;
                 pz = z + c / l * most;
             }
+            if (wild && Math.abs(lv - f) < 5e-4) break;                         // there already
         }
         depth(px, py, pz, g);
         double l = Math.sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]) + 1e-9;
@@ -186,7 +237,7 @@ public final class LeafShape {
     public double out(int x, int y, int z, double offX, double offY, double offZ, int side) {
         if (lone(x, y, z)) return CORE;
         double sx = x + 0.5 + offX, sy = y + 0.5 + offY, sz = z + 0.5 + offZ, lo = 0, hi = 1.3, lv = level(sx, sy, sz);
-        gather(sx, sy, sz, CUT + 1.3);
+        gather(sx, sy, sz, cut + 1.3);
         for (int i = 0; i < 12; i++) {
             double h = (lo + hi) / 2;
             if (depth(sx + OUT[side][0] * h, sy + OUT[side][1] * h, sz + OUT[side][2] * h, null) > lv) lo = h;
@@ -197,7 +248,7 @@ public final class LeafShape {
 
     /** Whether a point is so far under the skin that nothing there is seen. */
     public boolean buried(double x, double y, double z) {
-        gather(x, y, z, CUT);
+        gather(x, y, z, cut);
         return depth(x, y, z, null) > level(x, y, z) * 1.25;
     }
 
@@ -210,16 +261,86 @@ public final class LeafShape {
     /** The leaf block's own faces, or an empty list when it is shut in on all sides. {@code seed}: the block's own, always the same. */
     public List<Face> faces(int x, int y, int z, long seed) {
         List<Face> out = new ArrayList<>();
+        if (shut(x, y, z)) return out;
+        if (wild) seed = seed(x, y, z);
         Random r = new Random(seed * 0x9E3779B97F4A7C15L ^ 0x5DEECE66DL);
         r.nextInt();
-        int[] log = log(x, y, z);
         if (lone(x, y, z)) {
-            bush(out, x, y, z, log, r);
+            bush(out, x, y, z, log(x, y, z), r);
         } else {
-            blades(out, x, y, z, log, r);
+            if (wild) apart(out, x, y, z);
+            else blades(out, x, y, z, log(x, y, z), r);
             inner(out, x, y, z, r.nextInt(1 << 12));
         }
         return out;
+    }
+
+    /** Coming round every 16 blocks, so that a chunk section knows how the leaves of the next one fall. */
+    private static long seed(int x, int y, int z) {
+        return 7 + (x & 15) * 31L + (y & 15) * 961L + (z & 15) * 29791L;
+    }
+
+    private List<Face> fallen(int x, int y, int z) {
+        List<Face> known = fallen.get(key(x, y, z));
+        if (known != null) return known;
+        List<Face> made = new ArrayList<>(2);
+        if (leaf(x, y, z) && !shut(x, y, z) && !lone(x, y, z)) blades(made, x, y, z, log(x, y, z), new Random(seed(x, y, z) * 0x9E3779B97F4A7C15L ^ 0x2545F491L));
+        fallen.put(key(x, y, z), made);
+        return made;
+    }
+
+    /** The block's blades, each moved a little where it would lie in the plane of one near it: two in one plane flicker. */
+    private void apart(List<Face> out, int x, int y, int z) {
+        List<Face> own = fallen(x, y, z);
+        for (Face blade : own) {
+            for (int turn = 0; turn < 3; turn++) {
+                boolean meets = false;
+                for (Face f : out) meets |= meet(blade.at, f.at);
+                for (int j = -2; j <= 0 && !meets; j++) for (int i = -2; i <= 2 && !meets; i++) for (int k = -2; k <= 2 && !meets; k++) {
+                    if (j == 0 && (i > 0 || i == 0 && k >= 0)) continue;         // of two blocks, only the later one gives way
+                    for (Face f : fallen(x + i, y + j, z + k)) meets |= meet(blade.at, f.at);
+                }
+                if (!meets) break;
+                double[] n = cross(way(blade.at, 0, blade.at, 1), way(blade.at, 0, blade.at, 3));
+                norm(n);
+                float[] at = blade.at.clone();
+                for (int c = 0; c < 12; c++) at[c] += (float) (n[c % 3] * 0.022);
+                blade = new Face(at, blade.uv, blade.normal, blade.tone, true, false);
+            }
+            out.add(blade);
+        }
+    }
+
+    /** Whether the blades {@code a} and {@code b} cover each other, all of {@code b} within a hundredth of a block of {@code a}'s plane. */
+    private static boolean meet(float[] a, float[] b) {
+        double ux = a[3] - a[0], uy = a[4] - a[1], uz = a[5] - a[2], vx = a[9] - a[0], vy = a[10] - a[1], vz = a[11] - a[2];
+        double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, most = 0.012 * Math.sqrt(nx * nx + ny * ny + nz * nz);
+        for (int c = 0; c < 12; c += 3) if (Math.abs((b[c] - a[0]) * nx + (b[c + 1] - a[1]) * ny + (b[c + 2] - a[2]) * nz) > most) return false;
+        double[] n = {nx, ny, nz};
+        return !clear(a, b, way(a, 0, a, 1)) && !clear(a, b, way(a, 0, a, 3)) && !clear(a, b, cross(n, way(b, 0, b, 1))) && !clear(a, b, cross(n, way(b, 0, b, 3)));
+    }
+
+    /** Whether the two lie side by side, seen along {@code way}. */
+    private static boolean clear(float[] a, float[] b, double[] way) {
+        double a0 = 9e9, a1 = -9e9, b0 = 9e9, b1 = -9e9;
+        for (int c = 0; c < 12; c += 3) {
+            double p = a[c] * way[0] + a[c + 1] * way[1] + a[c + 2] * way[2], q = b[c] * way[0] + b[c + 1] * way[1] + b[c + 2] * way[2];
+            a0 = Math.min(a0, p);
+            a1 = Math.max(a1, p);
+            b0 = Math.min(b0, q);
+            b1 = Math.max(b1, q);
+        }
+        return Math.min(a1, b1) <= Math.max(a0, b0);
+    }
+
+    private static double[] way(float[] a, int i, float[] b, int j) {
+        return new double[]{b[j * 3] - a[i * 3], b[j * 3 + 1] - a[i * 3 + 1], b[j * 3 + 2] - a[i * 3 + 2]};
+    }
+
+    /** Deep in the crown: leaves on every side, none of them a bush of its own. Most of a big tree is that. */
+    private boolean shut(int x, int y, int z) {
+        for (int[] o : OUT) if (!leaf(x + o[0], y + o[1], z + o[2]) || lone(x + o[0], y + o[1], z + o[2])) return false;
+        return true;
     }
 
     /** The nearest log, counted from the block, or null. */
@@ -228,15 +349,17 @@ public final class LeafShape {
         return null;
     }
 
-    private static final int CARD_W = 24, CARD_H = 22;
+    /** The blade's size in texels: the orchards', the wild trees', and those of their lower edge and top. */
+    private static final int[] CARD = {24, 22}, LONG = {30, 28}, SHORT = {30, 18};
 
     /** One blade: a picture hung from {@code root}, {@code side} across it and {@code along} down it; lit as the skin under it. */
-    private static void card(List<Face> out, double[] root, double[] side, double[] along, int pick, double[] n) {
-        int w = CARD_W, h = CARD_H, u = pick * 26, v = 0;
+    private static void card(List<Face> out, double[] root, double[] side, double[] along, int pick, int[] size, float light, double[] n) {
+        int w = size[0], h = size[1], u = pick * (w + 2), v = size == SHORT ? 110 : 0;
+        float root1 = size == CARD ? 0.76F : 0.80F * light;
         float[] at = new float[12];
         for (int c = 0; c < 4; c++) for (int a = 0; a < 3; a++)
             at[c * 3 + a] = (float) (root[a] + side[a] * (c == 0 || c == 3 ? -w : w) / 32.0 + (c > 1 ? along[a] * h / 16.0 : 0));
-        out.add(new Face(at, new float[]{u, v, u + w, v, u + w, v + h, u, v + h}, four(n), new float[]{0.76F, 0.76F, 1, 1}, true, false));
+        out.add(new Face(at, new float[]{u, v, u + w, v, u + w, v + h, u, v + h}, four(n), new float[]{root1, root1, light, light}, true, false));
     }
 
     private static float[] four(double[] n) {
@@ -255,17 +378,32 @@ public final class LeafShape {
             sides |= open[f] && f < UP;
         }
         if (!any) return;
-        gather(x + 0.5, y + 0.5, z + 0.5, CUT);
+        gather(x + 0.5, y + 0.5, z + 0.5, cut);
         double[] g = new double[3];
         depth(x + 0.5, y + 0.5, z + 0.5, g);
         norm(g);
         for (int a = 0; a < 3; a++) g[a] = -g[a];
         List<double[]> ways = new ArrayList<>();                                // which way the leaves come out
-        if (open[EAST] && open[WEST]) {                                         // a thin wall: both sides
+        boolean ew = open[EAST] && open[WEST], ns = open[SOUTH] && open[NORTH];
+        double[] point = wild && open[UP] ? point(x, y, z) : null;              // where a crown comes to a point: blades all round it, hanging down
+        boolean tip = point != null;
+        if (wild && ew && ns && !tip) {                                         // open all round: one pair, across the next block's
+            ew = (x + y + z & 1) == 0;
+            ns = !ew;
+        }
+        if (tip) {
+            double off = Math.hypot(x + 0.5 - point[0], z + 0.5 - point[1]), way = off < 0.1 ? r.nextDouble() * 1.57 : Math.atan2(x + 0.5 - point[0], z + 0.5 - point[1]);
+            for (int k = 0; k < (off < 0.1 ? 4 : 2); k++) {
+                double a = way + (off < 0.1 ? k * 1.57 : (k - 0.5) * 0.9);
+                ways.add(new double[]{Math.sin(a), 0, Math.cos(a)});
+            }
+            ew = ns = false;
+        }
+        if (ew) {                                                               // a thin wall: both sides
             ways.add(new double[]{1, 0, 0});
             ways.add(new double[]{-1, 0, 0});
         }
-        if (open[SOUTH] && open[NORTH]) {
+        if (ns) {
             ways.add(new double[]{0, 0, 1});
             ways.add(new double[]{0, 0, -1});
         }
@@ -281,17 +419,24 @@ public final class LeafShape {
                 f = new double[]{Math.cos(a), 0, Math.sin(a)};
             }
             norm(f);
-            ways.add(turn(f, uniform(r, -0.2, 0.2)));
-            if (g[1] > -0.45) ways.add(turn(f, (r.nextBoolean() ? 1 : -1) * uniform(r, 0.5, 0.75)));
+            if (wild) {
+                ways.add(turn(f, uniform(r, -0.45, 0.45)));
+                if (open[UP] && g[1] > 0.55) ways.add(turn(f, Math.PI + uniform(r, -0.5, 0.5)));     // the skin's top: one the other way, or its middle stays bare
+            } else {
+                ways.add(turn(f, uniform(r, -0.2, 0.2)));
+                if (g[1] > -0.45) ways.add(turn(f, (r.nextBoolean() ? 1 : -1) * uniform(r, 0.5, 0.75)));
+            }
         }
         double lift = ((x + 2 * z & 3) * 0.5 + (y & 1) * 0.25) / 16;               // the blades of blocks beside each other never lie in one plane
         for (int j = 0; j < ways.size(); j++) {
             double[] f = ways.get(j), w = {f[2], 0, -f[0]};
-            double step = ((x + z) & 1) * 0.16 + j * 0.1, aside = 0.22 * (j > 0 ? 1 : -1);
+            double step = wild ? uniform(r, 0, 0.34) : ((x + z) & 1) * 0.16 + j * 0.1, aside = wild ? uniform(r, -0.3, 0.3) : 0.22 * (j > 0 ? 1 : -1);
+            int[] size = !wild ? CARD : tip ? LONG : open[DOWN] || j > 0 && !ew && !ns ? SHORT : LONG;
             double[] q = settle(x + 0.5 + f[0] * 0.2 + w[0] * aside, y + 0.86 - step, z + 0.5 + f[2] * 0.2 + w[2] * aside, 1.1);
             double[] n = {q[3], q[4], q[5]}, down;
             boolean under = n[1] < -0.3;
-            if (under) down = new double[]{f[0] * 0.25, -1, f[2] * 0.25};
+            double hang = wild ? 0.13 + 0.07 * (x + 2 * z & 3) + 0.035 * (y & 1) : 0.25;     // under the crown, each at its own slant
+            if (under) down = new double[]{f[0] * hang, -1, f[2] * hang};
             else {
                 double flat = Math.max(0, n[1]);
                 down = new double[]{f[0] * flat * 1.1, -(1 - flat), f[2] * flat * 1.1};
@@ -304,20 +449,60 @@ public final class LeafShape {
             for (int a = 0; a < 3; a++) root[a] = Math.min(Math.max(q[a] - n[a] * (INSET + 2.2 / 16 - lift), cell[a] + 0.06), cell[a] + 0.94);
             if (under) for (int a = 0; a < 3; a++) end[a] = root[a] + down[a];
             else {
-                double l = 0.95 * CARD_H / 16.0;
+                double l = 0.95 * size[1] / 16.0;
                 double[] e = settle(q[0] + down[0] * l, q[1] + down[1] * l, q[2] + down[2] * l, 1.1);
                 for (int a = 0; a < 3; a++) end[a] = e[a] + e[3 + a] * ((3.2 + 1.2 * j) / 16 + lift);
+            }
+            if (tip) {                                                          // from the very top, close to the skin all the way down
+                double[] top = settle(point[0], y + 1, point[1], 1.1), foot = settle(point[0] + f[0] * 0.5, top[1] - 1.7, point[1] + f[2] * 0.5, 1.1);
+                double[] at = {point[0] + f[0] * 0.06, top[1] + 0.02 + 0.03 * j, point[1] + f[2] * 0.06};
+                for (int a = 0; a < 3; a++) {
+                    root[a] = Math.min(Math.max(at[a], cell[a] + 0.01), cell[a] + 0.99);
+                    end[a] = foot[a] + foot[3 + a] * (0.8 + 0.8 * j) / 16;
+                }
+                n = new double[]{f[0] * 0.85, 0.5, f[2] * 0.85};
             }
             double[] along = {end[0] - root[0], end[1] - root[1], end[2] - root[2]};
             double over = dot(along, w);
             for (int a = 0; a < 3; a++) along[a] -= w[a] * over;
             norm(along);
+            double[] across = w;
+            float light = 1;
+            if (wild) {                                                         // none hangs quite like the next, and some boughs are lighter
+                double lean = uniform(r, -0.26, 0.26), cl = Math.cos(lean), sl = Math.sin(lean);
+                across = new double[3];
+                for (int a = 0; a < 3; a++) {
+                    across[a] = w[a] * cl - along[a] * sl;
+                    along[a] = along[a] * cl + w[a] * sl;
+                }
+                light = (float) (0.91 + 0.07 * bough(x, y, z) + uniform(r, -0.03, 0.03));
+            }
             double[] nn = cross(along, w);
             if (dot(nn, n) < 0) for (int a = 0; a < 3; a++) nn[a] = -nn[a];
             for (int a = 0; a < 3; a++) nn[a] = nn[a] * 0.8 + (a == 1 ? 0.3 : 0);
             norm(nn);
-            card(out, root, w, along, r.nextInt(4), nn);
+            card(out, root, across, along, r.nextInt(4), size, light, nn);
         }
+    }
+
+    /** -1 to 1, changing slowly from block to block and coming round every 16, so that two chunk sections go on with it. */
+    private static double bough(int x, int y, int z) {
+        double t = Math.PI / 8;
+        return (Math.sin((2 * x + z) * t) + Math.sin((3 * z - y) * t) + Math.sin((3 * y + x) * t)) / 3;
+    }
+
+    /** The middle (x, z) of the few leaves a crown ends in at this height, or null where it is wider than two blocks. */
+    private double[] point(int x, int y, int z) {
+        int n = 0;
+        double a = 0, b = 0;
+        for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+            if (!crown(x + i, y, z + j)) continue;
+            if (i * i > 1 || j * j > 1 || crown(x + i, y + 1, z + j)) return null;
+            n++;
+            a += x + i + 0.5;
+            b += z + j + 0.5;
+        }
+        return n > 4 ? null : new double[]{a / n, b / n};
     }
 
     /** The leaves deeper in, seen through the slits: the skin again, a little further in and darker. */
@@ -387,11 +572,11 @@ public final class LeafShape {
             norm(lit);
             out.add(new Face(at, new float[]{u, 92, u + 16, 92, u + 16, 108, u, 108}, four(lit), new float[]{1, 1, 0.9F, 0.9F}, true, false));
         }
-        if (log != null && l < 1.6) twig(out, x, y, z, log);
+        if (log != null && l < 1.6) twig(out, x, y, z, log, wild ? 100 : 104, wild ? 42 : 0);
     }
 
     /** From inside the log to the middle of the bush. */
-    private static void twig(List<Face> out, int x, int y, int z, int[] log) {
+    private static void twig(List<Face> out, int x, int y, int z, int[] log, float u0, float v0) {
         double[] from = {x + 0.5 + log[0], y + 0.5 + log[1], z + 0.5 + log[2]}, to = {x + 0.5, y + 0.62, z + 0.5};
         double[] v = {to[0] - from[0], to[1] - from[1], to[2] - from[2]};
         double l = Math.sqrt(dot(v, v)), half = 1.3 / 16;
@@ -406,7 +591,7 @@ public final class LeafShape {
             for (int c = 0; c < 4; c++) for (int a = 0; a < 3; a++)
                 at[c * 3 + a] = (float) ((c < 2 ? to[a] : from[a]) + out1[a] * half + over[a] * (c == 0 || c == 3 ? -half : half));
             float e = (float) Math.min(27.5, (l - 0.1) * 16);
-            out.add(new Face(at, new float[]{104, 0, 106.6F, 0, 106.6F, e, 104, e}, four(out1), new float[]{1, 1, 1, 1}, false, true));
+            out.add(new Face(at, new float[]{u0, v0, u0 + 2.6F, v0, u0 + 2.6F, v0 + e, u0, v0 + e}, four(out1), new float[]{1, 1, 1, 1}, false, true));
         }
     }
 
