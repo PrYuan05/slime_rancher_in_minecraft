@@ -92,4 +92,10 @@ public class PortalRingBlock extends Block {
             case FRONT_BACK -> state.setValue(X, 2 * MIDDLE - state.getValue(X));
         };
     }
+
+    /** How big the ring round the 3 x 3 pad with its middle at {@code pad} is: 1, 0.75 for the small one, 0 for a pad without one. */
+    public static float around(BlockGetter level, BlockPos pad) {
+        BlockState s = level.getBlockState(pad.offset(4, 1, 0));   // a cell of the bronze in either size
+        return !(s.getBlock() instanceof PortalRingBlock) ? 0 : s.getValue(SMALL) ? 0.75F : 1;
+    }
 }
