@@ -1,0 +1,470 @@
+{
+ "building": "dream_pathway",
+ "origin_mod_y100": [
+  -156,
+  43,
+  -97
+ ],
+ "size": [
+  137,
+  161,
+  159
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_B/cellDreamlandPathway",
+ "build_note": "scripts/sr2/dream_pathway_70.py 照 SR2 的圓台、圓柱和旋轉梯的尺寸砌；山丘和草台地由 dream_pathway_rocks.npz 一格一格排，裡面是空的，外殼兩格。樹是模組自己的樹種。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "南": "從塔 C 飛過來。圓台依序是 (-41, 98, 29)、(-38, 102, 46)、塔 E 的圓台（在塔 E 的檔案裡，這裡沒有重放）、(-82, 103, 57)、(-86, 108, 29)，然後走旋轉梯上花園。",
+  "北": "噴泉把人送到夢境大門（第 2 棟）的地板，腳高 134，大約 (-90, -54)。那根有發射器的柱子站在大門的地板上，跟第 2 棟一起做。",
+  "山": "大山丘伸進第 2 棟的範圍；放的時候先放這一棟，再放第 2 棟。"
+ },
+ "mechs": [
+  {
+   "kind": "light_source（光源，labyrinthEmitter）",
+   "sr2_node": "Constructs/energyBeam_emitter",
+   "sr2_centre_mod": [
+    -113.2,
+    112.6,
+    -12.1
+   ],
+   "block": "mcslime:light_source[facing=north]",
+   "place_note": "SR2 朝 (0.57, -0.82)，也就是北偏東 35 度；我們的只能朝四個方向，所以朝北。光從上半格（y 114）射出去。",
+   "struct": [
+    43,
+    70,
+    85
+   ],
+   "mod": [
+    -113,
+    113,
+    -12
+   ]
+  },
+  {
+   "kind": "light_orb（受光球，labyrinthReceiver）",
+   "sr2_node": "Constructs/energyBeam_receiver",
+   "sr2_centre_mod": [
+    -99.5,
+    113.2,
+    -29.1
+   ],
+   "block": "mcslime:light_orb[activated=false]",
+   "opens": "升降台降下來",
+   "solution": {
+    "radiant_projector": [
+     -113,
+     113,
+     -16
+    ],
+    "note": "玩家把光源投影器放在這一格，轉向東北（45 度），光就會沿 y 114 射進受光球。整條線離線檢查過是空的。"
+   },
+   "struct": [
+    56,
+    70,
+    68
+   ],
+   "mod": [
+    -100,
+    113,
+    -29
+   ]
+  },
+  {
+   "kind": "lift_platform（升降台 DreamlandEntryBooster）",
+   "sr2_node": "Constructs/DreamlandEntryBooster",
+   "sr2_centre_mod": [
+    -96.6,
+    127.4,
+    -34.4
+   ],
+   "state_in_nbt": "升起（圓台地板的腳高 127）",
+   "after_puzzle": "降下（腳高 118）",
+   "sr2_drop": 9.7,
+   "cells_down": "柱子和圓台兩個狀態的方塊由 dream_pathway_70.platform_cells(feet) 算出來：先清掉 x -102..-92、z -40..-30、y 113..127 裡升起的那一組，再放降下的那一組。",
+   "needs": "目前沒有會動的平台；最簡單的做法是謎題解開時換成降下的那一組方塊，之後一直維持。",
+   "struct": [
+    59,
+    84,
+    62
+   ],
+   "mod": [
+    -97,
+    127,
+    -35
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser_small（小噴泉）",
+   "sr2_node": "Constructs/DreamlandEntryBooster/labyGeyser",
+   "sr2_centre_mod": [
+    -96.5,
+    127.4,
+    -34.4
+   ],
+   "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
+   "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)；mod／struct 是降下以後的中心格。升起時在腳高 127，玩家搆不到。",
+   "reach_note": "降下以後圓台地板還是比花園高 5 格，要用噴射背包或從旁邊的高石台（腳高 122）跳過去，和 SR2 一樣。",
+   "target_y": 134,
+   "place_note": "站上去會被噴到大門那一層，再用噴射背包往北飛約 15 格。",
+   "struct": [
+    59,
+    75,
+    62
+   ],
+   "mod": [
+    -97,
+    118,
+    -35
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -132.5,
+     113.2,
+     -4.7
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -130.1,
+     113.2,
+     -18.0
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -126.6,
+     136.4,
+     20.1
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -126.6,
+     136.5,
+     20.1
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -120.4,
+     136.4,
+     16.5
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -120.4,
+     136.5,
+     16.5
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -100.6,
+     116.4,
+     -2.9
+    ]
+   },
+   {
+    "sr2": "Loot/nodeCrate",
+    "mod": [
+     -90.9,
+     113.2,
+     -18.1
+    ]
+   }
+  ],
+  "史萊姆生成點": [
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -124.8,
+     116.1,
+     -29.6
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -122.8,
+     120.0,
+     -17.7
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -116.2,
+     113.3,
+     -17.8
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -116.1,
+     113.4,
+     1.2
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -115.0,
+     121.4,
+     24.6
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -114.2,
+     119.0,
+     16.0
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -112.6,
+     113.8,
+     -13.0
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -108.8,
+     120.6,
+     -2.2
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -108.6,
+     116.9,
+     -17.1
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -108.2,
+     118.0,
+     7.9
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -104.8,
+     113.4,
+     -25.6
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -101.7,
+     113.4,
+     -13.9
+    ]
+   },
+   {
+    "sr2": "Slimes/nodeSlime",
+    "mod": [
+     -101.6,
+     122.6,
+     11.0
+    ]
+   }
+  ],
+  "資源點": [
+   {
+    "sr2": "Resources/treePolaricherry03",
+    "mod": [
+     -126.9,
+     126.9,
+     1.7
+    ]
+   },
+   {
+    "sr2": "Resources/treeCuberry03 (2)",
+    "mod": [
+     -110.1,
+     120.0,
+     4.8
+    ]
+   },
+   {
+    "sr2": "Resources/treeCuberry03 (1)",
+    "mod": [
+     -90.7,
+     116.2,
+     -19.5
+    ]
+   },
+   {
+    "sr2": "Resources/treeCuberry03",
+    "mod": [
+     -122.7,
+     117.0,
+     -21.4
+    ]
+   },
+   {
+    "sr2": "Resources/patchCarrot03 (3)",
+    "mod": [
+     -108.3,
+     112.7,
+     7.0
+    ]
+   },
+   {
+    "sr2": "Resources/patchCarrot03 (2)",
+    "mod": [
+     -114.8,
+     113.3,
+     -6.9
+    ]
+   },
+   {
+    "sr2": "Resources/patchCarrot03 (1)",
+    "mod": [
+     -102.2,
+     112.7,
+     -9.0
+    ]
+   },
+   {
+    "sr2": "Resources/patchCarrot03",
+    "mod": [
+     -122.5,
+     112.7,
+     -23.7
+    ]
+   },
+   {
+    "sr2": "Resources/nestStony01 (2)",
+    "mod": [
+     -118.8,
+     115.9,
+     -31.8
+    ]
+   },
+   {
+    "sr2": "Resources/nestStony01 (1)",
+    "mod": [
+     -105.7,
+     122.9,
+     -0.3
+    ]
+   },
+   {
+    "sr2": "Resources/nestStony01",
+    "mod": [
+     -122.4,
+     120.9,
+     -0.8
+    ]
+   }
+  ],
+  "進度屏障 PrismaBarrier（SR2 用來擋還沒開放的區域）": [
+   {
+    "mod": [
+     -119.1,
+     119.2,
+     -5.2
+    ]
+   },
+   {
+    "mod": [
+     -113.2,
+     120.3,
+     -18.4
+    ]
+   },
+   {
+    "mod": [
+     -112.8,
+     120.3,
+     -25.3
+    ]
+   },
+   {
+    "mod": [
+     -112.0,
+     119.2,
+     3.5
+    ]
+   },
+   {
+    "mod": [
+     -110.5,
+     120.3,
+     -8.4
+    ]
+   },
+   {
+    "mod": [
+     -103.2,
+     120.3,
+     -23.0
+    ]
+   },
+   {
+    "mod": [
+     -101.2,
+     120.3,
+     -17.2
+    ]
+   },
+   {
+    "mod": [
+     -83.8,
+     115.4,
+     31.8
+    ]
+   },
+   {
+    "mod": [
+     -82.0,
+     111.0,
+     57.4
+    ]
+   },
+   {
+    "mod": [
+     -40.2,
+     105.3,
+     29.7
+    ]
+   },
+   {
+    "mod": [
+     -39.3,
+     109.9,
+     47.9
+    ]
+   }
+  ]
+ },
+ "decor": {
+  "石雕史萊姆": "大笑 ×1、微笑 ×1，都是裝飾，不吃 plort",
+  "先用代替品的": "塔上的細長窗（現在是銅鏽框和圓頂玻璃）、受光球的小拱門（現在是石牆柱和樓梯）、牆上的半圓花盆（沒有放）"
+ }
+}

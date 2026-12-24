@@ -1,0 +1,563 @@
+"""What the 70% Dreamland buildings (dream_*_70.py) have in common: the blocks, round shapes, rock out of SR2's hills, the plants, the
+walk check and the files. A building lays its cells into G, {(x, y, z): block state} in the 70% mod frame, and calls write().
+
+What SR2 has where comes from dream_measure.py (<name>_parts.json, <name>_rocks.npz), so a building is made without SR2's files.
+"""
+import collections
+import json
+import os
+import random
+import re
+
+import numpy as np
+from scipy import ndimage
+
+import check_pits
+import sr2_building
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLD = 'src/main/resources/data/mcslime/structure/sr2_bld'
+TREES = 'src/main/java/com/pryuan/mcslime/world/terrain/TreeShapesData.java'
+L = 'mcslime:labyrinth_'
+SMOOTH, COURSING, PAVING, COPPER, STEEL = (L + n for n in ('sky_smooth', 'sky_coursing', 'sky_paving', 'sky_copper_band', 'steel'))
+ROCK, MOSS, LILAC = 'mcslime:ss_ruin_stone_pale', L + 'teal_moss', L + 'lilac_moss'
+TEAL, BLUE = 'mcslime:rf_cypress_leaves', 'mcslime:starlight_blue_leaves'
+LOG = 'mcslime:rf_cypress_log[axis=%s]'
+MASONRY = (SMOOTH, COURSING, PAVING, COPPER, STEEL)
+FULL = {*MASONRY, ROCK, MOSS, LILAC}
+FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
+SIDE = {(1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north'}
+WAY = {v: k for k, v in SIDE.items()}
+SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+THROUGH = ('tuft', 'ivy', 'capsule_lamp', 'pebbles')                # one walks through these
+
+G, LOG_, KEEP = {}, collections.Counter(), set()                    # KEEP: cells that stay free of plants and stones
+PARTS = []
+
+
+def add(p, d):
+    return p[0] + d[0], p[1] + d[1], p[2] + d[2]
+
+
+def span(a, b):
+    return range(a, b + 1)
+
+
+def box(x, y, z):
+    return [(a, b, c) for a in span(*x) for b in span(*y) for c in span(*z)]
+
+
+def far(x, z, mid):
+    return float(np.hypot(x + .5 - mid[0], z + .5 - mid[1]))
+
+
+def disc(mid, r):
+    n = int(r) + 2
+    return [(x, z) for x in range(int(mid[0]) - n, int(mid[0]) + n) for z in range(int(mid[1]) - n, int(mid[1]) + n) if far(x, z, mid) <= r]
+
+
+def bearing(x, z, mid):
+    """degrees round `mid`: 0 east, 90 south"""
+    return float(np.degrees(np.arctan2(z + .5 - mid[1], x + .5 - mid[0]))) % 360
+
+
+def lay(cells, ys, state):
+    for y in ys:
+        for x, z in cells:
+            G[x, y, z] = state
+
+
+def rounded(cells, y, state, corner):
+    """a level of `cells` with its outer corners truly round: `corner` is the block's round-corner twin"""
+    cells = set(cells)
+    for x, z in cells:
+        out = [(a, b) for a in (1, -1) for b in (1, -1) if (x + a, z) not in cells and (x, z + b) not in cells]
+        G[x, y, z] = state if len(out) != 1 else f"{corner}[facing={ {(1, -1): 'north', (1, 1): 'east', (-1, 1): 'south', (-1, -1): 'west'}[out[0]]}]"
+
+
+def parts(mesh, where=lambda p: True):
+    """SR2's objects of that mesh (a regular expression), each once, with middle and size"""
+    out, seen = [], set()
+    for p in PARTS:
+        key = p['path'].rsplit('/', 1)[0] if '/' in p['path'] else p['path']
+        if re.fullmatch(mesh + r'(_LOD0+)?( ?\(\d+\))?(_LOD0+)?', p['mesh']) and (key, p['mesh']) not in seen and where(p):
+            seen.add((key, p['mesh']))
+            q = dict(p, mid=[(a + b) / 2 for a, b in zip(p['lo'], p['hi'])], size=[b - a for a, b in zip(p['lo'], p['hi'])])
+            turn = abs(p['look'][0]) + abs(p['look'][2])
+            q['wide'] = max(q['size'][0], q['size'][2]) / max(1, turn)                  # of a square thing that stands slanted
+            q['feet'] = int(np.ceil(p['lo'][1] - .05))
+            out.append(q)
+    return out
+
+
+def measured(name):
+    PARTS[:] = json.load(open(f'{HERE}/{name}_parts.json', encoding='utf-8'))
+    return PARTS
+
+
+def cell(p):
+    return int(np.floor(p['mid'][0])), p['feet'], int(np.floor(p['mid'][2]))
+
+
+# --- rock ---
+
+def rocks(name, leave=()):
+    """the hills and cliffs as whole cells, without single ones that stick out, grass on what lies flat enough"""
+    spans = np.load(f'{HERE}/{name}_rocks.npz')['spans'].astype(int)
+    spans = spans[~np.isin(spans[:, 5], leave)]
+    lo = spans[:, (0, 2, 1)].min(0) - 2
+    V = np.zeros(spans[:, (0, 3, 1)].max(0) - lo + 3, bool)
+    cap = np.zeros((*V.shape, 4), bool)
+    for x, z, y0, y1, top, _ in spans:
+        a, c = x - lo[0], z - lo[2]
+        V[a, y0 - lo[1]:y1 - lo[1], c] = True
+        cap[a, y1 - lo[1] - 1, c, top] = True
+    near = ndimage.generate_binary_structure(3, 1).astype(int)
+    for _ in range(4):
+        n = ndimage.convolve(V.astype(int), near, mode='constant') - V
+        flat = sum(np.roll(V, s, a) for s, a in ((1, 0), (-1, 0), (1, 2), (-1, 2)))
+        V = V & (n > 2) & ((flat > 1) | (np.roll(V, -1, 1))) | ~V & (n > 4) | ~V & (flat == 4)
+    open_up = V & ~np.roll(V, -1, 1)
+    out = {tuple(p): ROCK for p in (np.argwhere(V) + lo).tolist()}
+    spread = ndimage.generate_binary_structure(3, 3)
+    green, purple, stone, bare = (ndimage.binary_dilation(cap[..., k], spread) for k in (1, 2, 3, 0))
+    top = {}
+    for x, y, z in (np.argwhere(open_up & (green | purple | stone)) + lo).tolist():
+        i = (x - lo[0], y - lo[1], z - lo[2])
+        at_ = [cap[i[0], max(0, i[1] - 1):i[1] + 2, i[2], k].any() for k in range(4)]
+        if at_[0] and not any(at_[1:]):
+            continue
+        top[x, y, z] = PAVING if stone[i] and at_[3] else LILAC if purple[i] and not green[i] else MOSS
+    for (x, y, z), state in top.items():                                    # down to where the grass goes on beside it, so a slope is not striped
+        down = [h for a, b in FLAT for h in (y - 1, y - 2, y - 3) if (x + a, h, z + b) in top]
+        for h in range(y, min(down, default=y - 1), -1) if state != PAVING else (y,):
+            if out.get((x, h, z)):
+                out[x, h, z] = state
+    for (x, y, z), state in top.items():
+        for h in range(y - 11, y) if state == PAVING else ():
+            if out.get((x, h, z)) == ROCK:
+                out[x, h, z] = SMOOTH
+    return out
+
+
+def tidy_grass():
+    """no single green or bare cells: a top cell goes with most of the eight round it"""
+    for _ in range(3):
+        tops = {p for p, v in G.items() if v in (ROCK, MOSS, LILAC) and G.get(add(p, (0, 1, 0))) not in FULL}
+        change = {}
+        for x, y, z in tops:
+            beside = [next((G[x + a, y + h, z + b] for h in (0, 1, -1, 2, -2, 3, -3, 4, -4) if (x + a, y + h, z + b) in tops), None) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+            for state in (ROCK, MOSS, LILAC):
+                if G[x, y, z] != state and beside.count(state) >= 5:
+                    change[x, y, z] = state
+        G.update(change)
+        LOG_['odd tops of rock'] += len(change)
+
+
+def hollow(deep=2):
+    """nobody sees the inside of a hill or a drum: only the outer `deep` cells stay"""
+    P = np.array([p for p, v in G.items() if v in FULL])
+    lo = P.min(0) - 1
+    V = np.zeros(np.ptp(P, 0) + 3, bool)
+    V[tuple((P - lo).T)] = True
+    inside = ndimage.minimum_filter(V, size=2 * deep + 1, mode='constant', cval=0)
+    for p in (np.argwhere(inside) + lo).tolist():
+        del G[tuple(p)]
+    LOG_['hollowed out'] = int(inside.sum())
+
+
+def no_pits():
+    """where one falls in and cannot walk out again the ground comes up, a block at a time"""
+    for _ in range(4):
+        found = check_pits.pits(G, True)
+        for x, y, z in (p for pit in found for p in pit):
+            G[x, y, z] = G[x, y - 1, z] if G.get((x, y - 1, z)) in FULL else SMOOTH
+            LOG_['ground raised in pits'] += 1
+        if not found:
+            return
+
+
+# --- masonry ---
+
+def ring_pillar(mid, foot, top, axis):
+    """labyPillar_Base01 to Base05 and Center02: a round pillar from `foot` up to `top` (the last cell), with the round hole low in it"""
+    x0, z0 = mid
+    c = (x0 + .5, z0 + .5)
+    corner = L + 'sky_round_corner'
+    level = lambda y, r: rounded(disc(c, r), y, SMOOTH, corner)
+    wide = {3: 1.5, 5: 2.6, 7: 3.4}
+    rows = [7, 7, 7, 5, 5, 3, 5]
+    for i, w in enumerate(rows):
+        level(foot + i, wide[w])
+    y0 = foot + len(rows)                                                                # the ring: 7 across, a hole of 3
+    for a in range(-3, 4):
+        for h in range(7):
+            r = np.hypot(a, h - 3)
+            for t in (-1, 0, 1):
+                p = (x0 + a, y0 + h, z0 + t) if axis == 'z' else (x0 + t, y0 + h, z0 + a)
+                if r <= 3.3 and max(abs(a), abs(h - 3)) > 1:
+                    G[p] = SMOOTH
+    level(y0 + 7, wide[5])
+    for y in range(y0 + 8, top - 2):
+        level(y, wide[3])
+    level(top - 2, wide[5])
+    level(top - 1, wide[5])
+    level(top, wide[7])
+    LOG_['pillars with a hole'] += 1
+    return y0 + 3
+
+
+def round_hole(mid, y, axis):
+    """the corners of the 3 x 3 hole in a ring_pillar, all four alike (the mod's round arch corners are for the top only)"""
+    x0, z0 = mid
+    for t in (-1, 0, 1):
+        for a, h in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+            p = (x0 + a, y + h, z0 + t) if axis == 'z' else (x0 + t, y + h, z0 + a)
+            out = SIDE[(a, 0) if axis == 'z' else (0, a)]
+            G[p] = f"{SMOOTH}_stairs[facing={out},half={'top' if h > 0 else 'bottom'},shape=straight,waterlogged=false]"
+
+
+def platform(mid, r, feet, floor=PAVING):
+    """labyPlatform_01 with labyTrim_ring01: a round floor in a copper rim"""
+    c = (mid[0] + .5, mid[1] + .5)
+    cells = disc(c, r)
+    rounded(cells, feet - 1, COPPER, COPPER + '_round_corner')
+    lay([p for p in disc(c, r - 1)], (feet - 1,), floor)
+    rounded(disc(c, r - 1.1), feet - 2, SMOOTH, L + 'sky_round_corner')
+    LOG_['round platforms'] += 1
+
+
+def cube(p, state=SMOOTH, high=None, wide=None, feet=None):
+    """a cut stone block, as large as SR2's, square to the grid"""
+    w = wide or max(1, round(p['wide']))
+    h = high or max(1, round(p['size'][1]))
+    y = feet or p['feet']
+    x, z = (int(round(p['mid'][k] - w / 2)) for k in (0, 2))
+    for q in box((x, x + w - 1), (y, y + h - 1), (z, z + w - 1)):
+        G[q] = state
+    LOG_['cut blocks'] += 1
+    return x, y, z, w, h
+
+
+def heap(p, state=SMOOTH):
+    """fallen stones (ruinBlockPile, ruinStairsRockRub): two or three steps that lean on one another, with slabs on the edges"""
+    w, d, h = max(2, round(p['size'][0] * .72)), max(2, round(p['size'][2] * .72)), max(1, round(p['size'][1] * .85))
+    x0, z0 = int(round(p['mid'][0] - w / 2)), int(round(p['mid'][2] - d / 2))
+    lean = (p['mid'][0] > 0, p['mid'][2] > 0)
+    slab = state + '_slab[type=bottom]'
+    y = p['feet']
+    for k in range(h):
+        cut = k * min(w, d) // (h + 1)
+        cells = [(x, z) for x in range(x0 + (cut if (k + int(p['mid'][0])) % 2 else 0), x0 + w - (0 if (k + int(p['mid'][0])) % 2 else cut)) for z in range(z0 + cut // 2, z0 + d - (cut + 1) // 2)]
+        for x, z in cells:
+            G[x, y + k, z] = state
+    if w > 2 and d > 2:                                                                  # one corner is broken off
+        x, z = x0 + (w - 1) * (int(p['mid'][2]) % 2), z0 + (d - 1) * (int(p['mid'][0]) % 2)
+        t = max((q for q in range(y, y + h) if G.get((x, q, z)) == state), default=None)
+        if t is not None and G.get((x, t + 1, z)) is None:
+            G[x, t, z] = slab
+    LOG_['heaps of stone'] += 1
+
+
+# --- what stands on the ground ---
+
+def ground(p, on=(MOSS, LILAC, PAVING, SMOOTH, ROCK)):
+    return p not in G and add(p, (0, 1, 0)) not in G and G.get(add(p, (0, -1, 0))) in on and p not in KEEP
+
+
+def spot(p, ok=ground, r=2, up=2, down=5):
+    x, y, z = p
+    found = [(a * a + b * b + .7 * abs(h), x + a, y + h, z + b) for a in range(-r, r + 1) for b in range(-r, r + 1) for h in range(-down, up + 1)]
+    return next((q[1:] for q in sorted(found) if ok(q[1:])), None)
+
+
+KINDS = {'boulder': (2, 2, 2), 'boulder_tall': (2, 2, 3), 'boulder_group': (2, 2, 1), 'pebbles': (1, 1, 1)}
+
+
+def boulder(kind, p, r=2):
+    w, d, h = KINDS[kind]
+    cells = lambda q: [(q[0] + i, q[1] + k, q[2] + j) for k in range(h) for j in range(d) for i in range(w)]
+    at = spot(p, lambda q: all(c not in G and c not in KEEP for c in cells(q)) and all(ground(c) for c in cells(q)[:w * d]), r)
+    if at:
+        for part, q in enumerate(cells(at)):
+            G[q] = f'{L}violet_{kind}' + (f'[facing=north,part={part}]' if kind != 'pebbles' else '')
+    LOG_[kind if at else f'no place for a {kind}'] += 1
+
+
+def pot(shape, p, plant):
+    at = spot(p)
+    if at:
+        G[at] = f'{L}pot_{shape}[plant={plant}]'
+    LOG_['pots' if at else 'no place for a pot'] += 1
+
+
+def leaf(p, state):
+    if p not in G and p not in KEEP:
+        G[p] = state
+
+
+def species():
+    """the mod's own trees (TreeShapes): {kind/shape: (first part, wood cells, lowest leaves, where the trunk ends)}"""
+    text = open(TREES, encoding='utf-8').read()
+    out, count = {}, collections.Counter()
+    for row in re.findall(r'\{((?:\s*"[^"]*"\s*,?)+)\}', re.sub(r'"\s*\+\s*"', '', text[text.index('ROWS'):])):
+        name, wood, leaves, tip = re.findall(r'"([^"]*)"', row)[:4]
+        kind = name.split('/')[0]
+        cells = [tuple(map(int, c.split()[:3])) for c in wood.split(';')]
+        out[name] = count[kind], cells, min([int(c.split()[1]) for c in leaves.split(';') if c] or [0]), tuple(map(float, tip.split()))
+        count[kind] += len(cells)
+    return out
+
+
+TURN = {'north': (1, 0, 0, 1), 'east': (0, -1, 1, 0), 'south': (-1, 0, 0, -1), 'west': (0, 1, -1, 0)}
+
+
+def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE)):
+    """one of the mod's trunks under a crown as wide and high as SR2's: teal on top and blue below, as in the recording"""
+    first, wood, low, tip = SHAPES[shape]
+    x, y, z = foot
+    c, high = (lo + hi) / 2 - .4, (hi - lo) / 2 + .7
+    lean = lambda f: np.hypot(TURN[f][0] * tip[0] + TURN[f][1] * tip[2] + x - crown[0], TURN[f][2] * tip[0] + TURN[f][3] * tip[2] + z - crown[1])
+    way = min(TURN, key=lean)
+    for i, (a, h, b) in enumerate(wood):
+        p = (x + TURN[way][0] * a + TURN[way][1] * b, y + h, z + TURN[way][2] * a + TURN[way][3] * b)
+        if (h > 1 or not G.get(add(p, (0, -1, 0)), 'x').startswith('minecraft:')) and p not in G:
+            G[p] = f"mcslime:{shape.split('/')[0]}[facing={way},part={first + i}]"
+        else:
+            LOG_['tree wood in the way of something'] += 1
+    for i, k in disc(crown, r + .3):
+        for h in span(lo, hi):
+            v = (h - c) / high
+            if (far(i, k, crown) / (r + .3)) ** 2 + (v if v > 0 else v * 1.3) ** 2 < 1:
+                leaf((i, h, k), colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1])
+    LOG_['trees'] += 1
+
+
+def trunk(foot, room, wide):
+    """(shape, foot) of a trunk that suits: the umbrella tree's with roots and boughs under a wide crown, a plain one under a small"""
+    best = None
+    for shape in ('ss_umbrella_tree/umbrella_1', 'ss_umbrella_tree/umbrella_2', 'ss_umbrella_tree/umbrella_3') if wide > 3.6 else ():
+        wood = SHAPES[shape][1]
+        for a in range(-2, 3):
+            for b in range(-2, 3):
+                for h in range(-6, 4):
+                    q = (foot[0] + a, foot[1] + h, foot[2] + b)
+                    if not ground(q):
+                        continue
+                    at = [add(q, w) for w in wood]
+                    held = sum(G.get(add(p, (0, -1, 0))) in FULL for p, w in zip(at, wood) if w[1] == 0) / max(1, sum(w[1] == 0 for w in wood))
+                    free = sum(p not in G for p in at) / len(at)
+                    score = held + 2 * free - .12 * (abs(a) + abs(b)) - .1 * abs(h) - .15 * abs(max(w[1] for w in wood) - 2 - room - (foot[1] - q[1]))
+                    if free == 1 and held > .6 and (best is None or score > best[0]):
+                        best = score, shape, q
+    if best:
+        return best[1:]
+    q = spot(foot, r=2, up=4, down=8)
+    room += foot[1] - q[1] if q else 0
+    return ('redwood_tree/spire_1' if room > 3 else 'redwood_tree/round_1' if room > 2 else 'redwood_tree/round_2'), q
+
+
+SHAPES = species()
+
+
+def cypress(p, high, wide):
+    """FieldsTree: a teal flame on a short stem"""
+    at = spot(p, r=1)
+    if not at:
+        LOG_['no place for a cypress'] += 1
+        return
+    x, y, z = at
+    G[at] = LOG % 'y'
+    r = min(2.4, max(1.3, wide * .48))
+    for h in range(1, high):
+        t = (h - 1) / (high - 1)
+        w = r * (.8 if h == 1 and r > 1.5 else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
+        for a in range(-2, 3):
+            for b in range(-2, 3):
+                if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
+                    leaf((x + a, y + h, z + b), TEAL)
+    LOG_['cypresses'] += 1
+
+
+def bush(p, wide):
+    at = spot(p)
+    if not at:
+        LOG_['no place for a bush'] += 1
+        return
+    x, y, z = at
+    for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)) if wide > 2.05 else ((0, 0), (1, 0)):
+        if ground((x + a, y, z + b)):
+            leaf((x + a, y, z + b), TEAL)
+    if wide > 2.05:
+        leaf((x, y + 1, z), TEAL)
+    LOG_['bushes'] += 1
+
+
+def drape(kind, x, top, z, long, wide, hold=(*MASONRY, ROCK, MOSS), near=3):
+    """ivy on the nearest wall, longest in the middle"""
+    holds = lambda c, y: [d for d in FLAT if G.get((c[0] + d[0], y, c[1] + d[1])) in hold]
+    free = lambda q: q not in G and q not in KEEP
+    found = [(a * a + b * b + 3 * h * h, (x + a, z + b), top - 1 - h) for a in range(-near, near + 1) for b in range(-near, near + 1) for h in range(3)
+             if free((x + a, top - 1 - h, z + b)) and holds((x + a, z + b), top - 1 - h)]
+    if not found:
+        LOG_['no wall for ivy'] += 1
+        return
+    _, at, y0 = min(found)
+    for i in span(at[0] - 5, at[0] + 5):
+        for k in span(at[1] - 5, at[1] + 5):
+            t = np.hypot(i - at[0], k - at[1]) / (wide / 2 + .3)
+            if t > 1:
+                continue
+            run = []
+            for y in range(y0, y0 - max(2, round(long * (1 - .5 * t * t) + random.uniform(-.9, .9))), -1):
+                on = [SIDE[d] for d in holds((i, k), y)]
+                if not free((i, y, k)) or not on:
+                    break
+                run.append(((i, y, k), on))
+            for p, on in run:
+                G[p] = f'{L}{kind}[' + ','.join(f'{s}={str(s in on).lower()}' for s in ('east', 'north', 'south', 'up', 'west')) + f',tip={str(p == run[-1][0]).lower()}]'
+            LOG_['strands of ivy'] += bool(run)
+
+
+def way(start, goals, wide=1.6, tight=2.2):
+    """the cells of a path on the level: the shortest way that keeps off the walls, laid `wide` to either side"""
+    import heapq
+    level = {(x, z) for (x, y, z), v in G.items() if y == start[1] - 1 and v in FULL and all(G.get((x, y + h, z)) not in FULL for h in (1, 2))}
+    lo = np.array(sorted(level)).min(0) - 1
+    V = np.zeros(np.ptp(np.array(sorted(level)), 0) + 3, bool)
+    V[tuple((np.array(sorted(level)) - lo).T)] = True
+    room = ndimage.distance_transform_edt(V)
+    path = set()
+    for goal in goals:
+        todo, cost, came = [(0, (start[0], start[2]))], {(start[0], start[2]): 0}, {}
+        while todo:
+            c, p = heapq.heappop(todo)
+            if p == goal:
+                break
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    q = (p[0] + a, p[1] + b)
+                    if (a or b) and q in level:
+                        n = c + np.hypot(a, b) * (1 + 4 / max(.5, room[q[0] - lo[0], q[1] - lo[1]] - tight + 1) ** 2) * (.6 if q in path else 1)
+                        if n < cost.get(q, 1e9):
+                            cost[q], came[q] = n, p
+                            heapq.heappush(todo, (n, q))
+        assert goal in cost, ('no level way to', goal)
+        line = [goal]
+        while line[-1] in came:
+            line.append(came[line[-1]])
+        soft = ndimage.uniform_filter1d(np.array(line, float), 9, axis=0, mode='nearest')
+        path |= {tuple(np.round(q).astype(int).tolist()) for q in soft}
+    return {q for q in level if min(np.hypot(q[0] - a, q[1] - b) for a, b in path) <= wide}
+
+
+def flowers(cells, thick):
+    """the garden's floor in the recording: teal grass, thick with small pink flowers"""
+    for x, y, z in cells:
+        p = (x, y + 1, z)
+        if G.get((x, y, z)) in (MOSS, LILAC) and p not in G and p not in KEEP:
+            n = np.sin(x * .55 + 1.3 * np.sin(z * .31)) + np.sin(z * .61 + 1.1 * np.sin(x * .27))
+            t = thick * (1.25 if n > .5 else 1 if n > -.7 else .45)
+            v = random.random()
+            if v < t:
+                G[p] = f"minecraft:pink_petals[facing={random.choice(list(WAY))},flower_amount={3 if random.random() < .35 else 4}]"
+                LOG_['petals'] += 1
+            elif v < t * 1.06:
+                G[p] = 'mcslime:ss_pink_tuft'
+                LOG_['pink flowers'] += 1
+            elif v < t * 1.06 + .1:
+                G[p] = 'mcslime:ember_teal_tuft'
+                LOG_['tufts'] += 1
+
+
+# --- checks ---
+
+def reach(start, there=lambda x, z: True):
+    """{feet places one can walk to from `start`}, those of them one cannot come back from: half a block up, a whole one by a jump, down any"""
+    def top(x, y, z):
+        v = G.get((x, y, z))
+        if v is None or any(w in v for w in THROUGH):
+            return 0
+        return .5 if 'slab[type=bottom' in v else 1
+
+    def onto(x, y, z):
+        for h in range(int(y) + 1, int(y) - 14, -1):
+            t = top(x, h, z)
+            if t:
+                f = h + t
+                return f if f <= y + 1.01 and not any(top(x, n, z) for n in range(int(np.ceil(f)), int(np.ceil(f)) + 2)) else None
+    ways, back, seen = [start], {}, {start}
+    while ways:
+        x, y, z = p = ways.pop()
+        for a, b in FLAT:
+            f = onto(x + a, y, z + b) if there(x + a, z + b) else None
+            if f is None or f - y > .6 and top(x, int(np.ceil(y)) + 2, z):
+                continue
+            q = (x + a, f, z + b)
+            back.setdefault(q, []).append(p)
+            if q not in seen:
+                seen.add(q)
+                ways.append(q)
+    home, ways = {start}, [start]
+    while ways:
+        for p in back.get(ways.pop(), ()):
+            if p not in home:
+                home.add(p)
+                ways.append(p)
+    return seen, seen - home
+
+
+def stands():
+    """nothing hangs in the air: plants and pots have ground, ivy a wall, and every bit of stone is joined to the rest"""
+    for p, v in G.items():
+        if any(w in v for w in ('tuft', 'pebbles', 'pot_')):
+            assert G.get(add(p, (0, -1, 0))), ('stands on nothing', p, v)
+        if 'petals' in v:
+            assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
+        if 'ivy[' in v:
+            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()), ('ivy on nothing', p, v)
+        if 'capsule_lamp' in v:
+            d = WAY[re.search(r'facing=(\w+)', v)[1]]
+            assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)
+
+
+def pieces(limit=40):
+    """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]"""
+    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree['))])
+    lo = P.min(0)
+    V = np.zeros(np.ptp(P, 0) + 1, bool)
+    V[tuple((P - lo).T)] = True
+    part, n = ndimage.label(V)
+    size = np.bincount(part[V])
+    return [(int(size[k]), tuple((np.argwhere(part == k)[0] + lo).tolist())) for k in range(1, n + 1) if size[k] < limit]
+
+
+def bumps(only=FULL):
+    """single whole blocks that stick out of a surface: joined to the rest by one side at most"""
+    hard = {v for v in set(G.values()) if v in only or any(w in v for w in ('slab', 'stairs', 'corner'))}
+    P = np.array([p for p, v in G.items() if v in hard])
+    lo = P.min(0) - 1
+    V = np.zeros(np.ptp(P, 0) + 3, bool)
+    V[tuple((P - lo).T)] = True
+    beside = sum(np.roll(V, s, a).astype(np.int8) for a in range(3) for s in (1, -1))
+    return [p for p in map(tuple, (np.argwhere(V & (beside < 2)) + lo).tolist()) if G[p] in only]
+
+
+# --- files ---
+
+def write(name, mechs):
+    P = np.array(list(G))
+    lo = P.min(0).tolist()
+    size = (np.ptp(P, 0) + 1).tolist()
+    out = f'{BLD}/{name}.nbt'
+    sr2_building.write_structure(np.zeros(size, np.int64), out, extra={tuple(p[i] - lo[i] for i in range(3)): v for p, v in G.items()})
+    at = lambda m: {'struct': [m[i] - lo[i] for i in range(3)], 'mod': list(m)}
+    data = {'building': name, 'origin_mod_y100': lo, 'size': size, 'scale': .7,
+            'scale_note': '照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。', **mechs}
+    for m in data.get('mechs', []):
+        if isinstance(m.get('at'), (list, tuple)):
+            m.update(at(m.pop('at')))
+    with open(f'{BLD}/{name}_mechs.json', 'w', encoding='utf-8', newline='') as f:
+        f.write((json.dumps(data, ensure_ascii=False, indent=1) + '\n').replace('\n', '\r\n'))
+    print(name, 'origin', lo, 'size', size, len(G), 'blocks', os.path.getsize(out), 'bytes')
+    return lo, size
