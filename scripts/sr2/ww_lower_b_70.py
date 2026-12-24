@@ -152,11 +152,12 @@ by = lambda name: [o for o in ALL if o.name == name]
 CUT, PANES, PRESS = {}, {}, {}
 # the floor button upside down, its middle under the middle of the great round lamp (the model has four corners; half a block over)
 BUTTON = {(x, y, z): [(f'body_{a}{b}{top}', (mx, 0, mz))] for y, top in ((79, ''), (78, '_top')) for a, x, mx in ((0, -81, 8), (1, -79, -8)) for b, z, mz in ((0, 152, -8), (1, 150, 8))}
+ON = Round('door 11, on into the next building', at(49, 0, 72.5), CROSS, 'z', 3.5, 100, 200, 15, clip=(UP_ONLY, t_to(-30.9), t_from(-36)))
 QUARTERS = np.array([(x, y, z) for z in range(4) for y in range(4) for x in range(4)]) / 4 + .125
 
 
 def open_(p):
-    a = np.array(flat(p))
+    a = np.array(flat(p)) | ON.within(p)                      # the cells our passage ends in are not a wall across it
     for o in OUTS:
         a |= o.within(p)
     for o in INS:
