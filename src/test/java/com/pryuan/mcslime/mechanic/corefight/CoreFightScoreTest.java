@@ -2,33 +2,42 @@ package com.pryuan.mcslime.mechanic.corefight;
 
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Fed;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Part;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
 
 import static com.pryuan.mcslime.mechanic.corefight.CoreFightRules.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The bars and turns of the last battle, without a world. */
 class CoreFightScoreTest {
+    private static CoreFightScore fresh() { return new CoreFightScore(RandomSource.create(5)); }
+
     private static CoreFightScore atBarrier() {
-        CoreFightScore s = new CoreFightScore();
+        CoreFightScore s = fresh();
         for (int i = 0; i < GROWTHS_TO_CLEAR; i++) s.growthBurst();
         return s;
     }
 
     private static void open(CoreFightScore s, int intake) {
-        for (int i = 1; i < SLIMES_TO_OPEN; i++) assertEquals(Fed.IN, s.feed(intake));
-        assertEquals(Fed.OPENED, s.feed(intake));
+        for (int i = 1; i < PLORTS_TO_OPEN; i++) assertEquals(Fed.IN, s.feed(intake, s.want()));
+        assertEquals(Fed.OPENED, s.feed(intake, s.want()));
     }
 
     @Test
     void eachGrowthTakesAnEqualPiece() {
-        CoreFightScore s = new CoreFightScore();
+        CoreFightScore s = fresh();
         for (int i = 0; i < GROWTHS_TO_CLEAR; i++) {
             assertEquals(Part.GROWTHS, s.part());
             assertEquals(1 - i / 18.0F, s.bar(), 1e-6);
             assertEquals(i < 6 ? 0 : i < 12 ? 1 : 2, s.fierceness(), "after " + i + " growths");
             assertFalse(s.sprayBarrier(), "there is no barrier yet");
-            assertEquals(Fed.SHUT, s.feed(0), "no slimes in the first part");
+            assertNull(s.want());
+            assertEquals(Fed.SHUT, s.feed(0, SlimeSpecies.PINK), "no plorts in the first part");
             s.growthBurst();
         }
         assertEquals(Part.BARRIER, s.part());
@@ -41,16 +50,20 @@ class CoreFightScoreTest {
     void firstIntakeShotIntoIsTheOneOfTheRound() {
         CoreFightScore s = atBarrier();
         assertEquals(-1, s.intake());
-        assertEquals(Fed.IN, s.feed(1));
-        assertEquals(Fed.OTHER_INTAKE, s.feed(0));
-        assertEquals(1, s.slimes(), "the other intake took it");
-        for (int i = 2; i < SLIMES_TO_OPEN; i++) s.feed(1);
+        SlimeSpecies want = s.want();
+        for (SlimeSpecies k : KINDS) if (k != want) assertEquals(Fed.WRONG_KIND, s.feed(1, k));
+        assertEquals(Fed.WRONG_KIND, s.feed(1, null), "something that is no plort");
+        assertEquals(-1, s.intake(), "a wrong one does not choose the intake");
+        assertEquals(Fed.IN, s.feed(1, want));
+        assertEquals(Fed.OTHER_INTAKE, s.feed(0, want));
+        assertEquals(1, s.plorts(), "the other intake took it");
+        for (int i = 2; i < PLORTS_TO_OPEN; i++) s.feed(1, want);
         assertFalse(s.isOpen());
-        assertEquals(Fed.OPENED, s.feed(1));
-        assertEquals(Fed.SHUT, s.feed(1), "no more slimes while the sprinkler runs");
+        assertEquals(Fed.OPENED, s.feed(1, want));
+        assertEquals(Fed.SHUT, s.feed(1, want), "no more plorts while the sprinkler runs");
         for (int i = 0; i < OPEN_TICKS; i++) s.tick();
         assertEquals(-1, s.intake(), "both wait again");
-        assertEquals(Fed.IN, s.feed(0));
+        assertEquals(Fed.IN, s.feed(0, s.want()));
     }
 
     @Test
@@ -84,6 +97,44 @@ class CoreFightScoreTest {
         assertEquals(0.0F, s.bar());
         assertFalse(s.isOpen());
         assertFalse(s.sprayBarrier());
-        assertEquals(Fed.SHUT, s.feed(0));
+        assertEquals(Fed.SHUT, s.feed(0, SlimeSpecies.PINK));
+    }
+
+    @Test
+    void neverTheSameKindTwiceInARow() {
+        CoreFightScore s = atBarrier();
+        Set<SlimeSpecies> asked = new HashSet<>();
+        for (int round = 0; round < 60; round++) {
+            SlimeSpecies want = s.want();
+            assertTrue(KINDS.contains(want));
+            asked.add(want);
+            open(s, 0);
+            assertNull(s.want(), "it asks for nothing while it runs");
+            for (int i = 0; i < OPEN_TICKS; i++) s.tick();
+            assertNotEquals(want, s.want());
+        }
+        assertEquals(KINDS.size(), asked.size(), "every kind has its turn");
+    }
+
+    /** What is saved is what is there, at every point of a battle; what cannot be is not taken up. */
+    @Test
+    void goesOnFromWhatWasSaved() {
+        CoreFightScore s = fresh();
+        for (int i = 0; i < 700 && s.part() != Part.WON; i++) {
+            CoreFightScore.State st = s.state();
+            assertTrue(st.fits(2), st.toString());
+            s = new CoreFightScore(RandomSource.create(i), st);
+            assertEquals(st, s.state());
+            if (s.part() == Part.GROWTHS) s.growthBurst();
+            else if (!s.isOpen()) s.feed(1, s.want());
+            else if (i % 3 == 0) s.sprayBarrier();
+            else s.tick();
+        }
+        assertEquals(CoreFightScore.Part.BARRIER, atBarrier().part());
+        CoreFightScore.State ok = atBarrier().state();
+        assertFalse(new CoreFightScore.State(Part.WON, 18, 0, 0, 0, -1, Optional.empty(), Optional.empty()).fits(2));
+        assertFalse(new CoreFightScore.State(ok.part(), ok.cleared(), 0, 0, 0, -1, Optional.empty(), Optional.empty()).fits(2), "it must ask for something");
+        assertFalse(new CoreFightScore.State(ok.part(), ok.cleared(), 0, 3, 0, 5, ok.want(), Optional.empty()).fits(2), "there is no sixth intake");
+        assertFalse(new CoreFightScore.State(ok.part(), 3, 0, 0, 0, -1, ok.want(), Optional.empty()).fits(2), "the first part is not over");
     }
 }

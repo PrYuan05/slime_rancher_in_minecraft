@@ -118,11 +118,15 @@ final class PrismaPlortGameTests {
      * going. Sets up once they all run, then steps every tick from 1 on.
      */
     static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
+        whenLive(helper, rel, LIVE_REACH, setUp, step);
+    }
+
+    static void whenLive(GameTestHelper helper, BlockPos rel, int reach, Runnable setUp, BiConsumer<Integer, Runnable> step) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(rel);
         List<ChunkPos> chunks = new ArrayList<>();
-        for (int cx = at.getX() - LIVE_REACH >> 4; cx <= at.getX() + LIVE_REACH >> 4; cx++)
-            for (int cz = at.getZ() - LIVE_REACH >> 4; cz <= at.getZ() + LIVE_REACH >> 4; cz++) chunks.add(new ChunkPos(cx, cz));
+        for (int cx = at.getX() - reach >> 4; cx <= at.getX() + reach >> 4; cx++)
+            for (int cz = at.getZ() - reach >> 4; cz <= at.getZ() + reach >> 4; cz++) chunks.add(new ChunkPos(cx, cz));
         for (ChunkPos c : chunks) hold(level, c);
         // it runs only once the chunks around it are there; made in the background they come late, as the test server ticks as fast as it can
         for (ChunkPos c : chunks) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(c.x() + dx, c.z() + dz);

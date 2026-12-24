@@ -1,6 +1,30 @@
 {
   "variants": {
-    "": {
+    "part=0": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=1": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=2": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=3": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=4": {
+      "model": "mcslime:block/core_water_stand_ball"
+    },
+    "part=5": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=6": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=7": {
+      "model": "mcslime:block/core_water_stand"
+    },
+    "part=8": {
       "model": "mcslime:block/core_water_stand"
     }
   }

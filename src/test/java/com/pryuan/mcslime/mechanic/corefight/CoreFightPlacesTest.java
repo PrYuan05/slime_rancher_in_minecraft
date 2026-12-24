@@ -24,9 +24,16 @@ class CoreFightPlacesTest {
     /** What stands in the hall for each spot; two in one place would be a mistake in the file. */
     private static Map<BlockPos, String> taken() {
         Map<BlockPos, String> out = new LinkedHashMap<>();
-        for (BlockPos g : P.growths()) assertNull(out.put(g, "growth"), "twice: " + g);
+        for (BlockPos g : P.growths()) for (BlockPos p : block(g, 1)) assertNull(out.put(p, "growth"), "twice: " + p);
         for (BlockPos p : CoreFightGround.machines(HERE, P).keySet()) assertNull(out.put(p, "machine"), "twice: " + p);
         for (BlockPos p : BlockPos.betweenClosed(P.exitFrom(), P.exitTo())) assertNull(out.put(p.immutable(), "exit"), "twice: " + p);
+        return out;
+    }
+
+    /** 3 x 3 blocks round this one, and so many up. */
+    private static List<BlockPos> block(BlockPos middle, int up) {
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(middle.offset(-1, 0, -1), middle.offset(1, up, 1))) out.add(p.immutable());
         return out;
     }
 
@@ -45,11 +52,12 @@ class CoreFightPlacesTest {
     void everySpotIsOnTheTestGround() {
         Set<BlockPos> solid = new HashSet<>(CoreFightGround.floors().keySet());
         List<String> bad = new ArrayList<>();
-        List<BlockPos> goals = new ArrayList<>(P.growths());
-        goals.addAll(P.waterStands());
-        P.intakes().forEach(i -> goals.add(i.at()));
+        Map<BlockPos, List<BlockPos>> goals = new LinkedHashMap<>();
+        for (BlockPos g : P.growths()) goals.put(g, block(g, 0));
+        for (BlockPos g : P.waterStands()) goals.put(g, block(g, 0));
+        for (var i : P.intakes()) goals.put(i.at(), CoreFightGround.intake(HERE, i, false, null, 0).keySet().stream().filter(p -> p.getY() == i.at().getY()).toList());
         taken().keySet().forEach(p -> { if (solid.contains(p)) bad.add(p + " is in a wall"); });
-        for (BlockPos g : goals) if (!solid.contains(g.below())) bad.add(g + " has no floor");
+        goals.forEach((g, all) -> all.forEach(p -> { if (!solid.contains(p.below())) bad.add(g + " has no floor at " + p); }));
 
         solid.addAll(CoreFightGround.machines(HERE, P).keySet());
         BlockPos from = new BlockPos(20, 2, 1);
@@ -65,7 +73,7 @@ class CoreFightPlacesTest {
                 if (q.getY() > 0 && been.add(q)) next.add(q);
             }
         }
-        for (BlockPos g : goals) if (Direction.Plane.HORIZONTAL.stream().noneMatch(d -> been.contains(g.relative(d)))) bad.add(g + " cannot be reached");
+        goals.forEach((g, all) -> { if (all.stream().noneMatch(p -> Direction.Plane.HORIZONTAL.stream().anyMatch(d -> been.contains(p.relative(d))))) bad.add(g + " cannot be reached"); });
         assertTrue(bad.isEmpty(), String.join("\n", bad));
     }
 

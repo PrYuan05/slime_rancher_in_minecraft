@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "part=0,fill=0": {
+      "model": "mcslime:block/core_plort_gauge_0_0"
+    },
+    "part=0,fill=1": {
+      "model": "mcslime:block/core_plort_gauge_0_8"
+    },
+    "part=0,fill=2": {
+      "model": "mcslime:block/core_plort_gauge_0_16"
+    },
+    "part=0,fill=3": {
+      "model": "mcslime:block/core_plort_gauge_0_16"
+    },
+    "part=0,fill=4": {
+      "model": "mcslime:block/core_plort_gauge_0_16"
+    },
+    "part=0,fill=5": {
+      "model": "mcslime:block/core_plort_gauge_0_16"
+    },
+    "part=0,fill=6": {
+      "model": "mcslime:block/core_plort_gauge_0_16"
+    },
+    "part=1,fill=0": {
+      "model": "mcslime:block/core_plort_gauge_1_0"
+    },
+    "part=1,fill=1": {
+      "model": "mcslime:block/core_plort_gauge_1_0"
+    },
+    "part=1,fill=2": {
+      "model": "mcslime:block/core_plort_gauge_1_1"
+    },
+    "part=1,fill=3": {
+      "model": "mcslime:block/core_plort_gauge_1_10"
+    },
+    "part=1,fill=4": {
+      "model": "mcslime:block/core_plort_gauge_1_16"
+    },
+    "part=1,fill=5": {
+      "model": "mcslime:block/core_plort_gauge_1_16"
+    },
+    "part=1,fill=6": {
+      "model": "mcslime:block/core_plort_gauge_1_16"
+    },
+    "part=2,fill=0": {
+      "model": "mcslime:block/core_plort_gauge_2_0"
+    },
+    "part=2,fill=1": {
+      "model": "mcslime:block/core_plort_gauge_2_0"
+    },
+    "part=2,fill=2": {
+      "model": "mcslime:block/core_plort_gauge_2_0"
+    },
+    "part=2,fill=3": {
+      "model": "mcslime:block/core_plort_gauge_2_0"
+    },
+    "part=2,fill=4": {
+      "model": "mcslime:block/core_plort_gauge_2_2"
+    },
+    "part=2,fill=5": {
+      "model": "mcslime:block/core_plort_gauge_2_10"
+    },
+    "part=2,fill=6": {
+      "model": "mcslime:block/core_plort_gauge_2_16"
+    },
+    "part=3,fill=0": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=1": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=2": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=3": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=4": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=5": {
+      "model": "mcslime:block/core_plort_gauge_3_0"
+    },
+    "part=3,fill=6": {
+      "model": "mcslime:block/core_plort_gauge_3_3"
+    }
+  }
+}

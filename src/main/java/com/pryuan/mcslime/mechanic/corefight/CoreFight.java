@@ -1,10 +1,9 @@
 package com.pryuan.mcslime.mechanic.corefight;
 
-import com.pryuan.mcslime.block.CoreSlimeIntakeBlock;
+import com.pryuan.mcslime.block.CorePlortIntakeBlock;
 import com.pryuan.mcslime.block.CoreSprinklerBlock;
 import com.pryuan.mcslime.block.CoreTarrGrowthBlock;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
-import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Fed;
@@ -13,12 +12,17 @@ import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +33,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -39,6 +45,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -49,13 +56,42 @@ import java.util.function.Function;
 
 /**
  * The last battle in the Prisma Core hall, in SR2's two parts (plan agreed by the user 2026-12-24). First Tarr growths come up at fixed spots and
- * are washed away. Then a barrier of Tarr shuts round the core: six slimes shot into one of two intakes start the sprinkler, and only while that
- * runs does water hurt the barrier. All players in the hall share the battle. It is lost, with nothing taken, once none is left in there.
+ * are washed away. Then a barrier of Tarr shuts round the core: six plorts of the kind asked for, shot into one of two intakes, start the
+ * sprinkler, and only while that runs does water hurt the barrier. All players in the hall share the battle. It is lost, with nothing taken, once
+ * none is left in there.
  * <p>
- * It lives in memory only. The world's file just knows that one was going on, so what it left behind can be cleared away ({@link CoreFightArenas}).
+ * {@link CoreFightArenas} keeps how it stands in the world's file. Opened again, it waits until a player is in the hall and then goes on.
  * {@link CoreFightRules} has the numbers, {@link CoreFightPlaces} the spots. The looks are stand-ins; the barrier is only particles for now.
  */
 public final class CoreFight {
+    /** How a battle stands, for the world's file. Its Tarr, slimes and plorts are saved with the world itself. */
+    public record State(CoreFightScore.State score, List<Integer> left, List<Integer> red, List<Integer> since, int nextGrowth, int nextTarr, int nextSlime,
+                        int nextPlort, int age, List<UUID> fought, Map<UUID, Map<String, Integer>> carried) {
+        public static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
+                CoreFightScore.State.CODEC.fieldOf("score").forGetter(State::score),
+                Codec.INT.listOf().fieldOf("left").forGetter(State::left),
+                Codec.INT.listOf().fieldOf("red").forGetter(State::red),
+                Codec.INT.listOf().fieldOf("since").forGetter(State::since),
+                Codec.INT.fieldOf("next_growth").forGetter(State::nextGrowth),
+                Codec.INT.fieldOf("next_tarr").forGetter(State::nextTarr),
+                Codec.INT.fieldOf("next_slime").forGetter(State::nextSlime),
+                Codec.INT.fieldOf("next_plort").forGetter(State::nextPlort),
+                Codec.INT.fieldOf("age").forGetter(State::age),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("fought", List.of()).forGetter(State::fought),
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.unboundedMap(Codec.STRING, Codec.INT)).optionalFieldOf("carried", Map.of()).forGetter(State::carried)
+        ).apply(i, State::new));
+
+        /** Whether a battle in this hall can stand like this. */
+        boolean fits(CoreFightPlaces places) {
+            int spots = places.growths().size();
+            return score.fits(places.intakes().size()) && left.size() == spots && red.size() == spots && since.size() == spots
+                    && left.stream().allMatch(n -> n >= 0 && n <= CoreFightRules.SPRAYS_PER_GROWTH && (n == 0 || score.part() == Part.GROWTHS))
+                    && red.stream().allMatch(n -> n >= 0 && n <= CoreFightRules.RED_TICKS) && since.stream().allMatch(n -> n >= 0);
+        }
+    }
+
+    private record Shot(UUID by, int ticks) {}
+
     /** On all that a battle brings into the hall. The Tarr's is known to {@code TarrCapManager}, which leaves them out of its count. */
     private static final String TARR_TAG = "purification_tarr", TAG = "core_fight";
 
@@ -69,30 +105,41 @@ public final class CoreFight {
     private final CoreFightPlaces places;
     private final ProgressionSavedData data;
     private final Function<ServerLevel, List<ServerPlayer>> crowd;
-    private final CoreFightScore score = new CoreFightScore();
+    private final CoreFightScore score;
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bossbar.mcslime.core_fight.growths"),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     /** For every spot: how many sprays its growth still takes, 0 when there is none; and how long it stays red. */
     private final int[] left, red, since;
-    /** Slimes that were just shot, and how long they still count as that. */
-    private final Map<UUID, Integer> shot = new HashMap<>();
-    /** By player: how many of the battle's own slimes are in the Vacpack, by {@code VacHotbar}'s name for them. */
+    /** What was just shot, by whom, and how long it still counts as that. */
+    private final Map<UUID, Shot> shot = new HashMap<>();
+    /** By player: how many of the battle's own slimes and plorts are in the Vacpack, by {@code VacHotbar}'s name for them. */
     private final Map<UUID, Map<String, Integer>> carried = new HashMap<>();
     /** Everyone who has been in it. */
     private final Set<UUID> fought = new HashSet<>();
-    private int nextGrowth = CoreFightRules.GROWTH_EVERY[0], nextTarr = CoreFightRules.TARR_EVERY[0], nextSlime, nobody, age;
+    private int nextGrowth = CoreFightRules.GROWTH_EVERY[0], nextTarr = CoreFightRules.TARR_EVERY[0], nextSlime, nextPlort = CoreFightRules.PLORT_EVERY, nobody, age;
+    /** Opened again with the world: nothing happens until a player is in the hall. */
+    private boolean waiting;
 
-    private CoreFight(Arena arena, CoreFightPlaces places, ProgressionSavedData data, Function<ServerLevel, List<ServerPlayer>> crowd) {
+    private CoreFight(Arena arena, CoreFightPlaces places, ProgressionSavedData data, Function<ServerLevel, List<ServerPlayer>> crowd, CoreFightScore score) {
         this.arena = arena;
         this.places = places;
         this.data = data;
         this.crowd = crowd;
+        this.score = score;
         left = new int[places.growths().size()];
         red = new int[left.length];
         since = new int[left.length];
     }
 
     public CoreFightScore score() { return score; }
+
+    @VisibleForTesting
+    public State state() {
+        Map<UUID, Map<String, Integer>> packs = new HashMap<>();
+        carried.forEach((id, own) -> { if (!own.isEmpty()) packs.put(id, Map.copyOf(own)); });
+        return new State(score.state(), Arrays.stream(left).boxed().toList(), Arrays.stream(red).boxed().toList(), Arrays.stream(since).boxed().toList(),
+                nextGrowth, nextTarr, nextSlime, nextPlort, age, List.copyOf(fought), packs);
+    }
 
     @VisibleForTesting
     public ServerBossEvent bossBar() { return bar; }
@@ -107,14 +154,14 @@ public final class CoreFight {
     /** {@code crowd}: who may be in the hall; tests bring players that the level does not know. */
     @VisibleForTesting
     public static @Nullable CoreFight start(ServerLevel level, Arena arena, CoreFightPlaces places, ProgressionSavedData data, Function<ServerLevel, List<ServerPlayer>> crowd) {
-        Map<Arena, CoreFight> here = RUNNING.computeIfAbsent(level, l -> new HashMap<>());
+        Map<Arena, CoreFight> here = here(level);
         if (here.containsKey(arena)) return null;
         if (!arena.practice() && data.isPurificationActive()) data.setPurificationState(false, 0);   // an old save in the middle of the battle of 18 growths
-        CoreFight f = new CoreFight(arena, places, data, crowd);
+        CoreFight f = new CoreFight(arena, places, data, crowd, new CoreFightScore(level.getRandom()));
         clear(level, arena, places);
         here.put(arena, f);
-        CoreFightArenas.get(level).setFighting(arena, true);
-        for (BlockPos p : exitCells(arena, places)) if (level.getBlockState(p).isAir()) level.setBlock(p, McSlimeBlocks.CORE_EXIT_SEAL.get().defaultBlockState(), Block.UPDATE_ALL);
+        CoreFightArenas.get(level).setBattle(arena, f::state);
+        f.sealExit(level);
         for (int i = 0; i < CoreFightRules.GROWTHS_AT_START; i++) f.growOne(level);
         f.showBar(f.people(level));
         f.say(level, "start");
@@ -122,20 +169,56 @@ public final class CoreFight {
         return f;
     }
 
-    public static @Nullable CoreFight in(ServerLevel level, Arena arena) {
-        return RUNNING.getOrDefault(level, Map.of()).get(arena);
+    /** A battle as the world's file has it, waiting for a player. Null if it cannot have stood like that. */
+    @VisibleForTesting
+    public static @Nullable CoreFight resume(ServerLevel level, Arena arena, CoreFightPlaces places, ProgressionSavedData data, Function<ServerLevel, List<ServerPlayer>> crowd, State how) {
+        if (!how.fits(places)) return null;
+        CoreFight f = new CoreFight(arena, places, data, crowd, new CoreFightScore(level.getRandom(), how.score()));
+        for (int i = 0; i < f.left.length; i++) {
+            f.left[i] = how.left().get(i);
+            f.red[i] = how.red().get(i);
+            f.since[i] = how.since().get(i);
+        }
+        f.nextGrowth = how.nextGrowth();
+        f.nextTarr = how.nextTarr();
+        f.nextSlime = how.nextSlime();
+        f.nextPlort = how.nextPlort();
+        f.age = how.age();
+        f.fought.addAll(how.fought());
+        how.carried().forEach((id, own) -> f.carried.put(id, new HashMap<>(own)));
+        f.waiting = true;
+        f.nameBar();
+        RUNNING.computeIfAbsent(level, l -> new HashMap<>()).put(arena, f);
+        CoreFightArenas.get(level).setBattle(arena, f::state);
+        return f;
     }
+
+    /** The battles of a level. Asked for the first time, it takes up those that were going on when the world was closed. */
+    private static Map<Arena, CoreFight> here(ServerLevel level) {
+        Map<Arena, CoreFight> here = RUNNING.get(level);
+        if (here != null) return here;
+        RUNNING.put(level, here = new HashMap<>());
+        CoreFightArenas saved = CoreFightArenas.get(level);
+        for (Arena a : saved.fighting())
+            saved.battle(a).ifPresent(how -> resume(level, a, CoreFightPlaces.HALL, ProgressionSavedData.get(level), ServerLevel::players, how));
+        return here;
+    }
+
+    public static @Nullable CoreFight in(ServerLevel level, Arena arena) { return here(level).get(arena); }
 
     /** Every tick of a level. */
     public static void tick(ServerLevel level) {
+        Map<Arena, CoreFight> here = here(level);
         CoreFightArenas saved = CoreFightArenas.get(level);
-        for (Arena a : saved.fighting()) {
-            // from an earlier session: it counts as not fought. Its hall is cleared once it is loaded
-            if (in(level, a) != null || !loaded(level, a, CoreFightPlaces.HALL)) continue;
+        // a battle that the file does not tell in a way that can be: its hall is cleared once it is loaded, and Gigi offers it anew
+        for (Arena a : saved.fighting()) if (!here.containsKey(a) && loaded(level, a, CoreFightPlaces.HALL)) {
             clear(level, a, CoreFightPlaces.HALL);
-            saved.setFighting(a, false);
+            saved.endBattle(a);
         }
-        for (CoreFight f : List.copyOf(RUNNING.getOrDefault(level, Map.of()).values())) f.step(level);
+        // the same if the file has forgotten the battle altogether: nobody may be shut in
+        if (level.getGameTime() % 40 == 0) for (Arena a : saved.arenas()) if (!here.containsKey(a) && level.isLoaded(a.at(CoreFightPlaces.HALL.exitFrom()))
+                && level.getBlockState(a.at(CoreFightPlaces.HALL.exitFrom())).is(McSlimeBlocks.CORE_EXIT_SEAL.get()) && loaded(level, a, CoreFightPlaces.HALL)) clear(level, a, CoreFightPlaces.HALL);
+        for (CoreFight f : List.copyOf(here.values())) f.step(level);
     }
 
     /** The server has stopped: another world may be opened in the same game. */
@@ -146,7 +229,10 @@ public final class CoreFight {
 
     /** As if the world had been closed in the middle of it. */
     @VisibleForTesting
-    public static void forget(ServerLevel level, Arena arena) { RUNNING.getOrDefault(level, new HashMap<>()).remove(arena); }
+    public static void forget(ServerLevel level, Arena arena) {
+        CoreFight f = here(level).remove(arena);
+        if (f != null) f.bar.removeAllPlayers();
+    }
 
     /** Stops the battle without a winner and clears its hall. */
     public static void stop(ServerLevel level, Arena arena) {
@@ -156,46 +242,57 @@ public final class CoreFight {
 
     /** A player sprays water once: it hits each growth on its way once, and the barrier once. */
     public static void spray(ServerLevel level, @Nullable ServerPlayer by, Vec3 eye, Vec3 look) {
-        for (CoreFight f : List.copyOf(RUNNING.getOrDefault(level, Map.of()).values()))
+        for (CoreFight f : List.copyOf(here(level).values()))
             if (f.arena.holds(f.places.hall(), eye)) f.sprayed(level, by, eye, look);
     }
 
-    /** A Vacpack has taken this slime in, where it is only a number in a stack: one of the battle's own is remembered as {@code entry}. */
-    public static void slimeTaken(ServerLevel level, Player by, BaseSlimeEntity slime, String entry) {
-        if (!slime.entityTags().contains(TAG)) return;
-        for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values())
-            if (f.arena.holds(f.places.hall(), slime.position())) f.carried.computeIfAbsent(by.getUUID(), id -> new HashMap<>()).merge(entry, 1, Integer::sum);
+    /** Whether a battle has brought this slime or plort: such a slime eats no plorts, and such a plort never joins a pile. */
+    public static boolean brought(Entity e) { return e.entityTags().contains(TAG); }
+
+    /** A Vacpack has taken {@code n} of this in, where it is only a number in a stack: the battle's own are remembered as {@code entry}. */
+    public static void taken(ServerLevel level, Player by, Entity what, String entry, int n) {
+        if (!brought(what)) return;
+        for (CoreFight f : here(level).values())
+            if (f.arena.holds(f.places.hall(), what.position())) f.carried.computeIfAbsent(by.getUUID(), id -> new HashMap<>()).merge(entry, n, Integer::sum);
     }
 
     /**
-     * A player has shot this slime: for a moment an intake takes it. It is a new one, so if the Vacpack holds some of the battle's own of its kind
-     * it becomes one of them again. Those go first; what is shot beyond their number is the player's own and stays when the battle ends.
+     * A player has shot this: for a moment an intake takes it, or throws it back. It is a new one, so if the Vacpack holds some of the battle's own
+     * of its kind it becomes one of them again. Those go first; what is shot beyond their number is the player's own and stays when the battle ends.
      */
-    public static void slimeShot(ServerLevel level, Player by, BaseSlimeEntity slime, String entry) {
-        for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values()) {
-            if (!f.arena.holds(f.places.hall(), slime.position())) continue;
-            f.shot.put(slime.getUUID(), CoreFightRules.SHOT_TICKS);
+    public static void shot(ServerLevel level, Player by, Entity what, String entry) {
+        for (CoreFight f : here(level).values()) {
+            if (!f.arena.holds(f.places.hall(), what.position())) continue;
+            f.shot.put(what.getUUID(), new Shot(by.getUUID(), CoreFightRules.SHOT_TICKS));
             Map<String, Integer> own = f.carried.get(by.getUUID());
             if (own == null || !own.containsKey(entry)) continue;
             own.computeIfPresent(entry, (e, n) -> n > 1 ? n - 1 : null);
-            slime.addTag(TAG);
+            what.addTag(TAG);
         }
+    }
+
+    /** Two drops of which one is the battle's own, or on its way to an intake: they must not become one pile. */
+    public static boolean apart(ItemEntity a, ItemEntity b) {
+        if (brought(a) || brought(b)) return true;
+        if (!(a.level() instanceof ServerLevel level)) return false;
+        for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values()) if (f.shot.containsKey(a.getUUID()) || f.shot.containsKey(b.getUUID())) return true;
+        return false;
     }
 
     /** A lost battle takes nothing (user 2026-12-24): who is knocked out in it keeps what is in the Vacpack. */
     public static boolean keepsPack(ServerPlayer player) {
-        for (CoreFight f : RUNNING.getOrDefault(player.level(), Map.of()).values()) if (f.arena.holds(f.places.hall(), player.position())) return true;
+        for (CoreFight f : here(player.level()).values()) if (f.arena.holds(f.places.hall(), player.position())) return true;
         return false;
     }
 
     /**
-     * What may not come into the level: a Tarr over the battle's limit, also one that a biting Tarr splits off, and what a battle of an earlier
-     * session has left.
+     * What may not come into the level: a Tarr over the battle's limit, also one that a biting Tarr splits off, and what a battle that is over
+     * has left.
      */
     public static boolean refuses(ServerLevel level, Entity e) {
-        boolean ours = e.entityTags().contains(TAG), tarr = e instanceof TarrSlimeEntity;
+        boolean ours = brought(e), tarr = e instanceof TarrSlimeEntity;
         if (!ours && !tarr) return false;
-        for (CoreFight f : RUNNING.getOrDefault(level, Map.of()).values())
+        for (CoreFight f : here(level).values())
             if (f.arena.holds(f.places.hall(), e.position())) return tarr && f.tarr(level).stream().filter(t -> t != e).count() >= CoreFightRules.TARR_AT_ONCE;
         return ours;
     }
@@ -205,6 +302,12 @@ public final class CoreFight {
     @VisibleForTesting
     public void step(ServerLevel level) {
         List<ServerPlayer> people = people(level);
+        if (waiting) {
+            if (people.isEmpty()) return;
+            waiting = false;
+            putBack(level);
+        }
+        CoreFightArenas.get(level).setDirty();
         showBar(people);
         if (people.isEmpty()) {
             if (++nobody >= CoreFightRules.NOBODY_TICKS) {
@@ -219,8 +322,8 @@ public final class CoreFight {
         nobody = 0;
         age++;
         for (ServerPlayer p : people) fought.add(p.getUUID());
-        shot.replaceAll((id, ticks) -> ticks - 1);
-        shot.values().removeIf(ticks -> ticks <= 0);
+        shot.replaceAll((id, s) -> new Shot(s.by(), s.ticks() - 1));
+        shot.values().removeIf(s -> s.ticks() <= 0);
         if (--nextTarr <= 0) {
             nextTarr = score.part() == Part.GROWTHS ? CoreFightRules.TARR_EVERY[score.fierceness()] : CoreFightRules.TARR_EVERY_IN_SECOND_PART;
             tarrComes(level);
@@ -230,9 +333,14 @@ public final class CoreFight {
     }
 
     private void firstPart(ServerLevel level) {
-        for (int i = 0; i < left.length; i++) if (red[i] > 0 && --red[i] == 0 && left[i] > 0) level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
-        for (int i = 0; i < left.length; i++)
-            if (left[i] > 0 && size(i) < CoreTarrGrowthBlock.GROWN && ++since[i] % CoreFightRules.GROW_TICKS == 0) level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
+        for (int i = 0; i < left.length; i++) {
+            if (left[i] <= 0) continue;
+            boolean pales = red[i] > 0 && --red[i] == 0;
+            int was = size(i);
+            since[i]++;
+            if (size(i) > was && inTheWay(level, i, size(i))) since[i]--;   // it waits rather than shut a player in
+            if (pales || size(i) > was) putGrowth(level, i);
+        }
         if (--nextGrowth > 0) return;
         nextGrowth = CoreFightRules.GROWTH_EVERY[score.fierceness()];
         growOne(level);
@@ -243,10 +351,11 @@ public final class CoreFight {
             nextSlime = CoreFightRules.SLIME_EVERY;
             slimeComes(level);
         }
-        takeSlimes(level);
+        if (score.want() != null && --nextPlort <= 0 && plortComes(level)) nextPlort = CoreFightRules.PLORT_EVERY;
+        takeShots(level);
         if (score.tick()) {
             opened(level, false);
-            say(level, "shut");
+            say(level, "shut", plort(score.want()));
         }
         if (age % 4 == 0) showBarrier(level);
     }
@@ -257,14 +366,14 @@ public final class CoreFight {
         int there = 0;
         for (int i = 0; i < left.length; i++) {
             if (left[i] > 0) there++;
-            else if (level.getBlockState(spot(i)).isAir() && level.getEntitiesOfClass(ServerPlayer.class, new AABB(spot(i))).isEmpty()) free.add(i);
+            else if (cells(i, 0).keySet().stream().allMatch(p -> level.getBlockState(p).isAir()) && !inTheWay(level, i, 0)) free.add(i);
         }
         if (there >= CoreFightRules.GROWTHS_AT_ONCE || free.isEmpty()) return;
         int i = free.get(level.getRandom().nextInt(free.size()));
         left[i] = CoreFightRules.SPRAYS_PER_GROWTH;
         red[i] = 0;
         since[i] = 0;
-        level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
+        putGrowth(level, i);
         puff(level, ParticleTypes.SMOKE, Vec3.atCenterOf(spot(i)), 20, 0.5);
         sound(level, spot(i), McSlimeSounds.TARR_INFECT.get(), 1.0F, 0.8F);
     }
@@ -275,7 +384,7 @@ public final class CoreFight {
         for (double d = 0.0D; d <= SPRAY_REACH && score.part() != Part.WON; d += SPRAY_STEP) {
             Vec3 p = eye.add(look.scale(d));
             for (int i = 0; i < left.length; i++)
-                if (left[i] > 0 && !hit.contains(i) && new AABB(spot(i)).inflate(0.3D).contains(p)) {
+                if (left[i] > 0 && !hit.contains(i) && body(i, size(i)).inflate(0.3D).contains(p)) {
                     hit.add(i);
                     growthHit(level, i);
                 }
@@ -292,13 +401,13 @@ public final class CoreFight {
         BlockPos at = spot(i);
         if (--left[i] > 0) {
             red[i] = CoreFightRules.RED_TICKS;
-            level.setBlock(at, growth(i), Block.UPDATE_ALL);
-            puff(level, ParticleTypes.SPLASH, Vec3.atCenterOf(at), 10, 0.4);
+            putGrowth(level, i);
+            puff(level, ParticleTypes.SPLASH, body(i, size(i)).getCenter(), 10, 0.5);
             return;
         }
-        level.removeBlock(at, false);
-        puff(level, ParticleTypes.SPLASH, Vec3.atCenterOf(at), 30, 0.6);
-        puff(level, new DustParticleOptions(RED_DUST, 2.0F), Vec3.atCenterOf(at), 20, 0.6);
+        removeGrowth(level, at);
+        puff(level, ParticleTypes.SPLASH, Vec3.atCenterOf(at), 30, 0.8);
+        puff(level, new DustParticleOptions(RED_DUST, 2.0F), Vec3.atCenterOf(at), 20, 0.8);
         sound(level, at, McSlimeSounds.TARR_GROWTH_WASH.get(), 1.0F, 1.0F);
         int before = score.fierceness();
         score.growthBurst();
@@ -313,10 +422,10 @@ public final class CoreFight {
 
     private void startSecondPart(ServerLevel level) {
         Arrays.fill(left, 0);
-        for (int i = 0; i < left.length; i++) removeOwn(level, spot(i), McSlimeBlocks.CORE_TARR_GROWTH.get());
-        bar.setName(Component.translatable("bossbar.mcslime.core_fight.barrier"));
+        for (int i = 0; i < left.length; i++) removeGrowth(level, spot(i));
+        nameBar();
         intakes(level);
-        say(level, "barrier");
+        say(level, "barrier", plort(score.want()));
         sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.PRISMA_BARRIER_START.get(), 2.0F, 0.7F);
     }
 
@@ -331,53 +440,88 @@ public final class CoreFight {
         if (score.part() == Part.WON) won(level, by);
     }
 
-    /** Slimes that were shot into an intake. A Largo stays outside; Tarr and Gordos are no slimes of this kind. */
-    private void takeSlimes(ServerLevel level) {
+    /** What was shot against the front of an intake: the plorts it asks for go in, all else comes back. */
+    private void takeShots(ServerLevel level) {
         if (shot.isEmpty()) return;
         for (int i = 0; i < places.intakes().size(); i++) {
-            AABB box = intakeBox(i);
-            for (BaseSlimeEntity s : level.getEntitiesOfClass(BaseSlimeEntity.class, box.inflate(0.4D), s -> s.isAlive() && !(s instanceof LargoSlimeEntity) && shot.containsKey(s.getUUID()))) {
-                Fed fed = score.feed(i);
-                shot.remove(s.getUUID());
-                if (fed == Fed.SHUT) continue;
-                if (fed == Fed.OTHER_INTAKE) {
-                    tellPeople(level, Component.translatable("message.mcslime.core_fight.other_intake"));
-                    continue;
+            Vec3 front = arena.facing(places.intakes().get(i).facing()).getUnitVec3();
+            for (Entity e : level.getEntitiesOfClass(Entity.class, mouth(i), e -> e.isAlive() && shot.containsKey(e.getUUID()))) {
+                Shot s = shot.remove(e.getUUID());
+                ItemStack stack = e instanceof ItemEntity item ? item.getItem() : ItemStack.EMPTY;
+                Fed fed = score.feed(i, kindOf(stack));
+                if (fed == Fed.IN || fed == Fed.OPENED) {
+                    puff(level, ParticleTypes.HAPPY_VILLAGER, e.position(), 12, 0.4);
+                    sound(level, e.blockPosition(), McSlimeSounds.VAC_HIT_PLORT.get(), 1.0F, 1.2F);
+                    if (stack.getCount() > 1) ((ItemEntity) e).setItem(stack.copyWithCount(stack.getCount() - 1));
+                    else e.discard();
                 }
-                puff(level, ParticleTypes.HAPPY_VILLAGER, s.position(), 12, 0.4);
-                sound(level, s.blockPosition(), McSlimeSounds.VAC_HIT_SOFT.get(), 1.0F, 1.2F);
-                s.discard();
                 if (fed == Fed.OPENED) {
                     opened(level, true);
                     say(level, "open");
-                } else {
-                    tellPeople(level, Component.translatable("message.mcslime.core_fight.slimes_in", score.slimes(), CoreFightRules.SLIMES_TO_OPEN));
+                } else if (fed == Fed.IN) {
+                    tellPeople(level, Component.translatable("message.mcslime.core_fight.plorts_in", plort(score.want()), score.plorts(), CoreFightRules.PLORTS_TO_OPEN));
                     intakes(level);
                 }
+                if (!e.isAlive()) continue;
+                e.setDeltaMovement(front.scale(0.35D).add(0.0D, 0.25D, 0.0D));
+                e.needsSync = true;
+                ServerPlayer by = level.getServer().getPlayerList().getPlayer(s.by());
+                if (by == null || fed == Fed.IN) continue;
+                by.sendOverlayMessage(switch (fed) {
+                    case WRONG_KIND -> Component.translatable("message.mcslime.core_fight.wrong_kind", plort(score.want()));
+                    case OTHER_INTAKE -> Component.translatable("message.mcslime.core_fight.other_intake");
+                    default -> Component.translatable("message.mcslime.core_fight.intake_full");
+                });
             }
         }
     }
 
+    /** Whose plort this is; null for all else. */
+    private static @Nullable SlimeSpecies kindOf(ItemStack stack) {
+        var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return "mcslime".equals(id.getNamespace()) ? SlimeSpecies.byPlortId(id.getPath()) : null;
+    }
+
+    private static Component plort(@Nullable SlimeSpecies kind) { return kind == null ? Component.empty() : McSlimeItems.getPlortItem(kind).getDefaultInstance().getHoverName(); }
+
     /** The sprinkler starts or stops. */
     private void opened(ServerLevel level, boolean open) {
-        BlockPos at = arena.at(places.sprinkler());
-        BlockState st = level.getBlockState(at);
-        if (st.is(McSlimeBlocks.CORE_SPRINKLER.get())) level.setBlock(at, st.setValue(CoreSprinklerBlock.ON, open), Block.UPDATE_ALL);
-        bar.setColor(open ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
+        runSprinkler(level, arena, places, open);
+        nameBar();
         intakes(level);
         if (open) sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.RANCH_SPRINKLER.get(), 2.0F, 0.8F);
     }
 
-    /** Lights the intakes that take slimes now, and shows on the one in use how many it has. */
+    /** Lights the intakes that take plorts now, and shows on the screens which kind, and on the one in use how many it has. */
     private void intakes(ServerLevel level) {
-        int fill = Math.min(CoreSlimeIntakeBlock.FULL, score.slimes() * CoreSlimeIntakeBlock.FULL / CoreFightRules.SLIMES_TO_OPEN);
         for (int i = 0; i < places.intakes().size(); i++)
-            lightIntake(level, arena, places.intakes().get(i), score.part() == Part.BARRIER && !score.isOpen() && (score.intake() < 0 || score.intake() == i), score.intake() == i ? fill : 0);
+            showIntake(level, arena, places.intakes().get(i), score.want() != null && (score.intake() < 0 || score.intake() == i), score.want(), score.intake() == i ? score.plorts() : 0);
     }
 
-    private static void lightIntake(ServerLevel level, Arena arena, CoreFightPlaces.Intake intake, boolean lit, int fill) {
-        for (var cell : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(intake.at()), arena.facing(intake.facing()), lit, fill).entrySet())
-            if (level.getBlockState(cell.getKey()).is(McSlimeBlocks.CORE_SLIME_INTAKE.get())) level.setBlock(cell.getKey(), cell.getValue(), Block.UPDATE_ALL);
+    private static void showIntake(ServerLevel level, Arena arena, CoreFightPlaces.Intake intake, boolean lit, @Nullable SlimeSpecies want, int fill) {
+        for (var cell : CoreFightGround.intake(arena, intake, lit, want, fill).entrySet())
+            if (level.getBlockState(cell.getKey()).is(cell.getValue().getBlock())) level.setBlock(cell.getKey(), cell.getValue(), Block.UPDATE_ALL);
+    }
+
+    private static void runSprinkler(ServerLevel level, Arena arena, CoreFightPlaces places, boolean on) {
+        BlockPos at = arena.at(places.sprinkler());
+        BlockState st = level.getBlockState(at);
+        if (st.is(McSlimeBlocks.CORE_SPRINKLER.get()) && st.getValue(CoreSprinklerBlock.ON) != on) level.setBlock(at, st.setValue(CoreSprinklerBlock.ON, on), Block.UPDATE_ALL);
+    }
+
+    private void sealExit(ServerLevel level) {
+        for (BlockPos p : exitCells(arena, places)) if (level.getBlockState(p).isAir()) level.setBlock(p, McSlimeBlocks.CORE_EXIT_SEAL.get().defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+    /** The hall as this battle has it, whatever the blocks say that were saved with the world. */
+    private void putBack(ServerLevel level) {
+        for (int i = 0; i < left.length; i++) {
+            removeGrowth(level, spot(i));
+            if (left[i] > 0) putGrowth(level, i);
+        }
+        sealExit(level);
+        runSprinkler(level, arena, places, score.isOpen());
+        intakes(level);
     }
 
     private void won(ServerLevel level, @Nullable ServerPlayer by) {
@@ -393,7 +537,7 @@ public final class CoreFight {
         Map<Arena, CoreFight> here = RUNNING.get(level);
         if (here != null) here.remove(arena);
         clear(level, arena, places);
-        CoreFightArenas.get(level).setFighting(arena, false);
+        CoreFightArenas.get(level).endBattle(arena);
     }
 
     // --- what comes into the hall, and goes
@@ -413,18 +557,52 @@ public final class CoreFight {
         level.addFreshEntity(t);
     }
 
+    /** One more slime; some of the kind whose plorts are asked for are always there, if need be in place of another. */
     private void slimeComes(ServerLevel level) {
-        if (level.getEntitiesOfClass(BaseSlimeEntity.class, box(arena, places), s -> s.isAlive() && s.entityTags().contains(TAG)).size() >= CoreFightRules.SLIMES_AT_ONCE) return;
+        List<BaseSlimeEntity> own = own(level, BaseSlimeEntity.class);
+        SlimeSpecies want = score.want();
+        boolean wanted = want != null && own.stream().filter(s -> s.getSpecies() == want).count() < CoreFightRules.WANTED_AT_LEAST;
+        if (own.size() >= CoreFightRules.SLIMES_AT_ONCE && !wanted) return;
         BlockPos at = floorSpot(level);
-        SlimeSpecies species = CoreFightRules.SLIMES.get(level.getRandom().nextInt(CoreFightRules.SLIMES.size()));
+        SlimeSpecies species = wanted ? want : CoreFightRules.KINDS.get(level.getRandom().nextInt(CoreFightRules.KINDS.size()));
         BaseSlimeEntity s = at == null ? null : McSlimeEntities.getSlimeType(species).create(level, EntitySpawnReason.EVENT);
         if (s == null) return;
+        if (own.size() >= CoreFightRules.SLIMES_AT_ONCE) own.stream().filter(o -> o.getSpecies() != want).findFirst().ifPresent(o -> {
+            puff(level, ParticleTypes.POOF, o.position(), 8, 0.3);
+            o.discard();
+        });
         s.setSpecies(species);
         s.addTag(TAG);
         s.setPersistenceRequired();
         s.setPos(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
         level.addFreshEntity(s);
         puff(level, ParticleTypes.POOF, s.position(), 8, 0.3);
+    }
+
+    /** One of the slimes asked for drops a plort; false if there is none, or enough of its plorts lie about. */
+    private boolean plortComes(ServerLevel level) {
+        SlimeSpecies want = score.want();
+        List<BaseSlimeEntity> from = own(level, BaseSlimeEntity.class).stream().filter(s -> s.getSpecies() == want).toList();
+        if (from.isEmpty()) return false;
+        List<ItemEntity> lying = own(level, ItemEntity.class);
+        if (lying.size() >= CoreFightRules.PLORTS_AT_ONCE) {
+            var other = lying.stream().filter(i -> kindOf(i.getItem()) != want).max(Comparator.comparingInt(i -> i.tickCount));
+            if (other.isEmpty()) return false;
+            other.get().discard();
+        }
+        BaseSlimeEntity s = from.get(level.getRandom().nextInt(from.size()));
+        RandomSource rng = level.getRandom();
+        ItemEntity drop = new ItemEntity(level, s.getX(), s.getY() + s.getBbHeight() * 0.6D, s.getZ(), new ItemStack(McSlimeItems.getPlortItem(want)),
+                (rng.nextDouble() - 0.5D) * 0.2D, 0.28D, (rng.nextDouble() - 0.5D) * 0.2D);
+        drop.addTag(TAG);
+        drop.setPickUpDelay(10);
+        level.addFreshEntity(drop);
+        sound(level, s.blockPosition(), McSlimeSounds.SLIME_PLORT_POP.get(), 0.8F, 1.0F);
+        return true;
+    }
+
+    private <T extends Entity> List<T> own(ServerLevel level, Class<T> what) {
+        return level.getEntitiesOfClass(what, box(arena, places), e -> e.isAlive() && brought(e) && arena.holds(places.hall(), e.position()));
     }
 
     private List<TarrSlimeEntity> tarr(ServerLevel level) {
@@ -458,18 +636,20 @@ public final class CoreFight {
     /** Takes away all that a battle brings, whichever battle it was; what belongs to the hall stays and is switched off. */
     @VisibleForTesting
     public static void clear(ServerLevel level, Arena arena, CoreFightPlaces places) {
-        for (BlockPos g : places.growths()) removeOwn(level, arena.at(g), McSlimeBlocks.CORE_TARR_GROWTH.get());
+        for (BlockPos g : places.growths()) removeGrowth(level, arena.at(g));
         for (BlockPos p : exitCells(arena, places)) removeOwn(level, p, McSlimeBlocks.CORE_EXIT_SEAL.get());
-        for (CoreFightPlaces.Intake i : places.intakes()) lightIntake(level, arena, i, false, 0);
-        BlockPos top = arena.at(places.sprinkler());
-        BlockState st = level.getBlockState(top);
-        if (st.is(McSlimeBlocks.CORE_SPRINKLER.get()) && st.getValue(CoreSprinklerBlock.ON)) level.setBlock(top, st.setValue(CoreSprinklerBlock.ON, false), Block.UPDATE_ALL);
-        for (Entity e : level.getEntitiesOfClass(Entity.class, box(arena, places), e -> e.entityTags().contains(TAG) || e instanceof TarrSlimeEntity))
+        for (CoreFightPlaces.Intake i : places.intakes()) showIntake(level, arena, i, false, null, 0);
+        runSprinkler(level, arena, places, false);
+        for (Entity e : level.getEntitiesOfClass(Entity.class, box(arena, places), e -> brought(e) || e instanceof TarrSlimeEntity))
             if (arena.holds(places.hall(), e.position())) e.discard();
     }
 
     private static void removeOwn(ServerLevel level, BlockPos p, Block block) {
         if (level.getBlockState(p).is(block)) level.removeBlock(p, false);
+    }
+
+    private static void removeGrowth(ServerLevel level, BlockPos main) {
+        for (BlockPos p : McSlimeBlocks.CORE_TARR_GROWTH.get().cells(main, 0, false).keySet()) removeOwn(level, p, McSlimeBlocks.CORE_TARR_GROWTH.get());
     }
 
     private static boolean loaded(ServerLevel level, Arena arena, CoreFightPlaces places) {
@@ -495,11 +675,13 @@ public final class CoreFight {
         return new AABB(m.getX() - h.radius(), m.getY() + h.bottom(), m.getZ() - h.radius(), m.getX() + h.radius() + 1, m.getY() + h.top() + 1, m.getZ() + h.radius() + 1);
     }
 
-    private AABB intakeBox(int i) {
+    /** Right in front of an intake, not of its gauge. */
+    private AABB mouth(int i) {
         CoreFightPlaces.Intake in = places.intakes().get(i);
-        AABB box = null;
-        for (BlockPos p : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(in.at()), arena.facing(in.facing()), false, 0).keySet()) box = box == null ? new AABB(p) : box.minmax(new AABB(p));
-        return box;
+        BlockPos at = arena.at(in.at());
+        var facing = arena.facing(in.facing());
+        AABB box = new AABB(at).minmax(new AABB(at.relative(facing.getCounterClockWise(), CorePlortIntakeBlock.WIDE - 1).above(CorePlortIntakeBlock.HIGH - 1)));
+        return box.move(facing.getUnitVec3().scale(0.4D));
     }
 
     private boolean inBarrier(Vec3 p) {
@@ -510,8 +692,21 @@ public final class CoreFight {
 
     private int size(int i) { return Math.min(CoreTarrGrowthBlock.GROWN, since[i] / CoreFightRules.GROW_TICKS); }
 
-    private BlockState growth(int i) {
-        return McSlimeBlocks.CORE_TARR_GROWTH.get().defaultBlockState().setValue(CoreTarrGrowthBlock.RED, red[i] > 0).setValue(CoreTarrGrowthBlock.SIZE, size(i));
+    private Map<BlockPos, BlockState> cells(int i, int size) { return McSlimeBlocks.CORE_TARR_GROWTH.get().cells(spot(i), size, red[i] > 0); }
+
+    /** Only where nothing else stands. */
+    private void putGrowth(ServerLevel level, int i) {
+        cells(i, size(i)).forEach((p, st) -> {
+            BlockState there = level.getBlockState(p);
+            if (there.isAir() || there.is(st.getBlock())) level.setBlock(p, st, Block.UPDATE_ALL);
+        });
+    }
+
+    private AABB body(int i, int size) { return CoreTarrGrowthBlock.body(size).move(spot(i)); }
+
+    private boolean inTheWay(ServerLevel level, int i, int size) {
+        AABB body = body(i, size);
+        return people(level).stream().anyMatch(p -> p.getBoundingBox().intersects(body));
     }
 
     // --- what the players see and hear
@@ -519,6 +714,11 @@ public final class CoreFight {
     /** The living in the hall. */
     private List<ServerPlayer> people(ServerLevel level) {
         return crowd.apply(level).stream().filter(p -> p.level() == level && p.isAlive() && !p.isSpectator() && arena.holds(places.hall(), p.position())).toList();
+    }
+
+    private void nameBar() {
+        bar.setName(Component.translatable("bossbar.mcslime.core_fight." + (score.part() == Part.GROWTHS ? "growths" : "barrier")));
+        bar.setColor(score.isOpen() ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
     }
 
     private void showBar(List<ServerPlayer> people) {
@@ -547,8 +747,8 @@ public final class CoreFight {
     }
 
     /** A reminder by Gigi, in our own short words and not SR2's lines. */
-    private void say(ServerLevel level, String what) {
-        for (ServerPlayer p : people(level)) if (p.connection != null && !p.isFakePlayer()) p.sendSystemMessage(Component.translatable("dialogue.mcslime.gigi.core_fight." + what));
+    private void say(ServerLevel level, String what, Object... with) {
+        for (ServerPlayer p : people(level)) if (p.connection != null && !p.isFakePlayer()) p.sendSystemMessage(Component.translatable("dialogue.mcslime.gigi.core_fight." + what, with));
     }
 
     private void tellPeople(ServerLevel level, Component message) {

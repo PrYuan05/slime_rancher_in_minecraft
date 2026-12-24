@@ -1,0 +1,76 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0|1|2|3|6|7",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake"
+      }
+    },
+    {
+      "when": {
+        "part": "0|1|2|3|6|7",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_lit"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "none"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "pink"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_pink"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "tabby"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_tabby"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "rock"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_rock"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "phosphor"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_phosphor"
+      }
+    },
+    {
+      "when": {
+        "part": "4|5",
+        "want": "cotton"
+      },
+      "apply": {
+        "model": "mcslime:block/core_plort_intake_cotton"
+      }
+    }
+  ]
+}

@@ -281,6 +281,11 @@
     "mcslime:ember_stalactite",
     "mcslime:strand_arch",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:core_tarr_growth",
+    "mcslime:core_plort_intake",
+    "mcslime:core_plort_gauge",
+    "mcslime:core_sprinkler",
+    "mcslime:core_exit_seal"
   ]
 }

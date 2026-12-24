@@ -1292,6 +1292,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "core_fight_lost_battle", FN_CORE_FIGHT_LOST_BATTLE.key());
         registerLive(event, env, emptyStructure, "core_fight_left_battle", FN_CORE_FIGHT_LEFT_BATTLE.key());
         registerLive(event, env, emptyStructure, "core_fight_missed_shots", FN_CORE_FIGHT_MISSED_SHOTS.key());
+        registerLive(event, env, emptyStructure, "core_fight_plorts_from_the_hall", FN_CORE_FIGHT_PLORTS_FROM_THE_HALL.key());
         register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
         registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
         // written 2026-12-19 but never registered, so it had never run
@@ -4462,4 +4463,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_MISSED_SHOTS =
             TEST_FUNCTIONS.register("core_fight_missed_shots", () -> CoreFightGameTests::missedShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_PLORTS_FROM_THE_HALL =
+            TEST_FUNCTIONS.register("core_fight_plorts_from_the_hall", () -> CoreFightGameTests::plortsFromTheHall);
 }

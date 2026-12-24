@@ -26,7 +26,7 @@ public record CoreFightPlaces(Hall hall, Barrier barrier, List<BlockPos> growths
     /** Round the core, upright. */
     public record Barrier(int x, int z, int radius, int bottom, int top) {}
 
-    /** The lowest block on its left, seen from the front, and where its front looks. */
+    /** The lowest block on its left, seen from the front, and where its front looks; its gauge is one more block to the right. */
     public record Intake(BlockPos at, Direction facing) {}
 
     /** The arena's own slimes come up on this height, in a ring so far from the middle. */

@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "mcslime:block/prisma_copper",
     "stand": "mcslime:block/prisma_copper",
-    "water": "minecraft:block/blue_ice"
+    "water": "minecraft:block/blue_ice",
+    "particle": "mcslime:block/prisma_copper"
   },
   "elements": [
     {
@@ -14,59 +14,63 @@
       ],
       "to": [
         16,
-        6,
+        8,
         16
       ],
       "faces": {
         "down": {
-          "texture": "#stand"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "up": {
-          "texture": "#stand"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
-          "texture": "#stand"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#stand"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#stand"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#stand"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        7,
-        3
-      ],
-      "to": [
-        13,
-        16,
-        13
-      ],
-      "faces": {
-        "down": {
-          "texture": "#water"
-        },
-        "up": {
-          "texture": "#water"
-        },
-        "north": {
-          "texture": "#water"
-        },
-        "south": {
-          "texture": "#water"
-        },
-        "west": {
-          "texture": "#water"
-        },
-        "east": {
-          "texture": "#water"
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

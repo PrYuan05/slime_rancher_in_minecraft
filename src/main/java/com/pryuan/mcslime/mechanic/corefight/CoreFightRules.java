@@ -29,15 +29,22 @@ public final class CoreFightRules {
     static final int TARR_EVERY_IN_SECOND_PART = 160;
 
     // --- the second part: "Giant Tarr Barrier"
-    public static final int SLIMES_TO_OPEN = 6;
+    /** The slimes that the battle brings; the intakes ask for the plorts of one of them (user 2026-12-24; in SR2 the slimes themselves go in). */
+    public static final List<SlimeSpecies> KINDS = List.of(SlimeSpecies.PINK, SlimeSpecies.TABBY, SlimeSpecies.ROCK, SlimeSpecies.PHOSPHOR, SlimeSpecies.COTTON);
+    public static final int PLORTS_TO_OPEN = 6;
     public static final int SLIMES_AT_ONCE = 10;
     static final int SLIME_EVERY = 20;
-    static final List<SlimeSpecies> SLIMES = List.of(SlimeSpecies.PINK, SlimeSpecies.TABBY, SlimeSpecies.ROCK, SlimeSpecies.PHOSPHOR, SlimeSpecies.COTTON);
+    /** So many of them are always of the kind that is asked for. */
+    public static final int WANTED_AT_LEAST = 3;
+    /** One of those drops a plort, without being fed: the six needed take 42 seconds for who brings none. */
+    static final int PLORT_EVERY = 140;
+    /** Those lying about that nobody has picked up; the oldest of another kind goes first. */
+    public static final int PLORTS_AT_ONCE = 8;
     /** How long the sprinkler runs, and the barrier can be hurt. */
     public static final int OPEN_TICKS = 200;
     /** The smallest tank holds 32, so two or three rounds without a refill. */
     public static final int SPRAYS_PER_BARRIER = 72;
-    /** A slime goes into an intake for so long after it was shot. */
+    /** Something goes into an intake for so long after it was shot. */
     static final int SHOT_TICKS = 60;
 
     /** The battle is lost once nobody has stood in the hall for so long. */

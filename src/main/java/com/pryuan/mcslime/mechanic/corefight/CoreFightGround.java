@@ -2,15 +2,18 @@ package com.pryuan.mcslime.mechanic.corefight;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.pryuan.mcslime.block.CorePlortIntakeBlock;
 import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +21,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -59,9 +64,18 @@ public final class CoreFightGround {
     /** Water stands, intakes and sprinkler of a hall, in the world. The new core hall will have them from its own building. */
     static Map<BlockPos, BlockState> machines(Arena arena, CoreFightPlaces places) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
-        for (BlockPos p : places.waterStands()) out.put(arena.at(p), McSlimeBlocks.CORE_WATER_STAND.get().defaultBlockState());
-        for (CoreFightPlaces.Intake i : places.intakes()) out.putAll(McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(i.at()), arena.facing(i.facing()), false, 0));
+        for (BlockPos p : places.waterStands()) out.putAll(McSlimeBlocks.CORE_WATER_STAND.get().cells(arena.at(p)));
+        for (CoreFightPlaces.Intake i : places.intakes()) out.putAll(intake(arena, i, false, null, 0));
         out.put(arena.at(places.sprinkler()), McSlimeBlocks.CORE_SPRINKLER.get().defaultBlockState());
+        return out;
+    }
+
+    /** An intake and its gauge, in the world. */
+    static Map<BlockPos, BlockState> intake(Arena arena, CoreFightPlaces.Intake i, boolean lit, @Nullable SlimeSpecies want, int fill) {
+        BlockPos at = arena.at(i.at());
+        Direction facing = arena.facing(i.facing());
+        Map<BlockPos, BlockState> out = McSlimeBlocks.CORE_PLORT_INTAKE.get().cells(at, facing, lit, CorePlortIntakeBlock.Want.of(want));
+        out.putAll(McSlimeBlocks.CORE_PLORT_GAUGE.get().cells(CorePlortIntakeBlock.gaugeOf(at, facing), facing, fill));
         return out;
     }
 
