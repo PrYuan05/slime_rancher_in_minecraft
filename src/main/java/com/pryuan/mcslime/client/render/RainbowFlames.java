@@ -62,20 +62,27 @@ public final class RainbowFlames {
     private static final float FRONT = 64.0F, FLOOR = -128.0F;
     /** The front sheet is lower than the back one, and so far before it. */
     private static final float LOWER = 0.88F, APART = 0.45F;
-    /** How many ticks a wall takes to rise and to sink, as long as SR2's sounds of both, and how many pass before its floor is looked at again. */
-    private static final int RISES = 40, SINKS = 60, LOOKS = 40;
+    /**
+     * How many ticks a wall takes until it burns as it should, and until it is out; and how many pass before its floor is looked at again.
+     * Timed from the user's SR2 recording: crumbs and light for 1 s, up to its top in 0.9 s, and then it cools from fire to its colours.
+     */
+    private static final int KINDLES = 70, DIES = 60, LOOKS = 40;
+    /** Of kindling: until then there are only crumbs and light, as in the shader. */
+    private static final float SPARKS = 0.29F;
     /** How far its light reaches on the floor; and from how far walls, and their crumbs and floor, are still drawn. */
     private static final double REACH = 4.2, FAR = 160, NEAR = 64;
+    /** As high as a crumb climbs. */
+    private static final double CLIMB = 7;
 
-    /** How far a wall has risen, 0 to 1, now and a tick ago, and the floor round it as runs of cells along x: {from, to, z}. */
+    /** How far a wall is kindled, 0 to 1, now and a tick ago, and the floor round it as runs of cells along x: {from, to, z}. */
     private static final class Fire {
-        private float risen, before;
+        private float kindled, before;
         private boolean burns;
         private int age;
         private List<int[]> floor = List.of();
     }
 
-    record Shown(FlameWall wall, float risen, List<int[]> floor, boolean near) {}
+    record Shown(FlameWall wall, float kindled, List<int[]> floor, boolean near) {}
 
     private static final Map<FlameWall, Fire> FIRES = new LinkedHashMap<>();
 
@@ -96,10 +103,10 @@ public final class RainbowFlames {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (FIRES.isEmpty() || level == null || mc.player == null || mc.isPaused() || !level.tickRateManager().runsNormally()) return;
-        FIRES.values().removeIf(fire -> !fire.burns && fire.risen == 0);
+        FIRES.values().removeIf(fire -> !fire.burns && fire.kindled == 0);
         FIRES.forEach((wall, fire) -> {
-            fire.before = fire.risen;
-            fire.risen = Mth.clamp(fire.risen + (fire.burns ? 1.0F / RISES : -1.0F / SINKS), 0.0F, 1.0F);
+            fire.before = fire.kindled;
+            fire.kindled = Mth.clamp(fire.kindled + (fire.burns ? 1.0F / KINDLES : -1.0F / DIES), 0.0F, 1.0F);
             if (fire.age++ % LOOKS == 0 && mc.player.distanceToSqr(wall.x(), wall.y(), wall.z()) < NEAR * NEAR) fire.floor = floor(wall, pos -> lies(level, pos));
         });
     }
@@ -145,9 +152,9 @@ public final class RainbowFlames {
         Quaternionf facing = new Quaternionf(level.cameraRenderState.orientation);
         List<Shown> shown = new ArrayList<>();
         FIRES.forEach((wall, fire) -> {
-            float risen = Mth.lerp(level.worldPartialTicks, fire.before, fire.risen);
+            float kindled = Mth.lerp(level.worldPartialTicks, fire.before, fire.kindled);
             double far = eye.distanceTo(new Vec3(wall.x(), wall.y(), wall.z()));
-            if (risen > 0 && far < FAR) shown.add(new Shown(wall, risen * risen * (3 - 2 * risen), fire.floor, far < NEAR));
+            if (kindled > 0 && far < FAR) shown.add(new Shown(wall, kindled, fire.floor, far < NEAR));
         });
         if (shown.isEmpty()) return;
         double time = (level.gameTime % 24000 + level.worldPartialTicks) / 24000.0;   // as the shader has it: 0 to 1 in twenty minutes
@@ -163,14 +170,14 @@ public final class RainbowFlames {
 
     private static void sheet(PoseStack.Pose pose, VertexConsumer vc, Vec3 eye, Shown fire, float before, float high, int seed, float which) {
         FlameWall wall = fire.wall;
-        int parts = wall.radius() > 0 ? Mth.ceil(wall.width()) : 1, wide = Math.round(wall.width() * 8), tall = Math.round(high * 8), risen = Math.round(fire.risen * 255);
+        int parts = wall.radius() > 0 ? Mth.ceil(wall.width()) : 1, wide = Math.round(wall.width() * 8), tall = Math.round(high * 8), kindled = Math.round(fire.kindled * 255);
         for (int i = 0; i < parts; i++) {
             float s = wall.width() * i / parts, e = wall.width() * (i + 1) / parts;
             Vec3 left = wall.at(s - wall.width() / 2, before, 0).subtract(eye), right = wall.at(e - wall.width() / 2, before, 0).subtract(eye);
-            vc.addVertex(pose, (float) left.x, (float) left.y, (float) left.z).setUv(which + s, 0).setColor(wide, tall, seed, risen);
-            vc.addVertex(pose, (float) right.x, (float) right.y, (float) right.z).setUv(which + e, 0).setColor(wide, tall, seed, risen);
-            vc.addVertex(pose, (float) right.x, (float) right.y + high, (float) right.z).setUv(which + e, high).setColor(wide, tall, seed, risen);
-            vc.addVertex(pose, (float) left.x, (float) left.y + high, (float) left.z).setUv(which + s, high).setColor(wide, tall, seed, risen);
+            vc.addVertex(pose, (float) left.x, (float) left.y, (float) left.z).setUv(which + s, 0).setColor(wide, tall, seed, kindled);
+            vc.addVertex(pose, (float) right.x, (float) right.y, (float) right.z).setUv(which + e, 0).setColor(wide, tall, seed, kindled);
+            vc.addVertex(pose, (float) right.x, (float) right.y + high, (float) right.z).setUv(which + e, high).setColor(wide, tall, seed, kindled);
+            vc.addVertex(pose, (float) left.x, (float) left.y + high, (float) left.z).setUv(which + s, high).setColor(wide, tall, seed, kindled);
         }
     }
 
@@ -180,8 +187,8 @@ public final class RainbowFlames {
         int count = Math.round(wall.width() * 3.5F);
         for (int k = 0; k < count; k++) {
             double life = Mth.frac((75 + 7 * (k % 16)) * time + chance(k, 0, wall.seed())), sways = 0.1 * Math.sin(Mth.TWO_PI * Mth.frac(172 * time + chance(k, 1, wall.seed())));
-            float half = 0.0625F * (float) Math.min(1, 10 * Math.min(life, 1 - life)) * fire.risen;
-            Vec3 at = wall.at((chance(k, 2, wall.seed()) - 0.5) * (wall.width() - 0.4) + sways, 1.4 * chance(k, 3, wall.seed()) - 0.5, 0.3 + life * wall.height()).subtract(eye);
+            float half = 0.0625F * (float) Math.min(1, 10 * Math.min(life, 1 - life)) * Math.min(fire.kindled / SPARKS, 1);
+            Vec3 at = wall.at((chance(k, 2, wall.seed()) - 0.5) * (wall.width() - 0.4) + sways, 1.4 * chance(k, 3, wall.seed()) - 0.5, 0.3 + life * Math.min(wall.height(), CLIMB)).subtract(eye);
             for (int c = 0; c < 4; c++) {
                 Vector3f to = facing.transform(new Vector3f(c == 0 || c == 3 ? -half : half, c < 2 ? -half : half, 0));
                 vc.addVertex(pose, (float) at.x + to.x, (float) at.y + to.y, (float) at.z + to.z).setUv(-1, 0).setColor(0, 0, k % 17, 255);
@@ -192,11 +199,11 @@ public final class RainbowFlames {
     static void light(PoseStack.Pose pose, VertexConsumer vc, Vec3 eye, Shown fire) {
         if (!fire.near) return;
         FlameWall wall = fire.wall;
-        int wide = Math.round(wall.width() * 8), about = Math.round(wall.radius() * 8), risen = Math.round(fire.risen * 255);
+        int wide = Math.round(wall.width() * 8), about = Math.round(wall.radius() * 8), kindled = Math.round(fire.kindled * 255);
         float y = (float) (Math.round(wall.y()) + 0.02 - eye.y);
         for (int[] run : fire.floor) for (int c = 0; c < 4; c++) {
             int x = run[c == 0 || c == 3 ? 0 : 1], z = run[2] + (c < 2 ? 1 : 0);
-            vc.addVertex(pose, (float) (x - eye.x), y, (float) (z - eye.z)).setUv((float) (x - wall.x()), (float) (z - wall.z()) + FLOOR).setColor(wide, wall.turn(), about, risen);
+            vc.addVertex(pose, (float) (x - eye.x), y, (float) (z - eye.z)).setUv((float) (x - wall.x()), (float) (z - wall.z()) + FLOOR).setColor(wide, wall.turn(), about, kindled);
         }
     }
 
