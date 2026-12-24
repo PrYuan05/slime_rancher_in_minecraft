@@ -16,14 +16,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Flutter rift (story_ss_labyrinth_rift) is one never-turned template (mcslime:fixed_template) reaching 124 x 50
+ * The Flutter rift (story_ss_labyrinth_rift) is one never-turned template (mcslime:fixed_template) reaching 198 blocks west
  * from its garden: whichever way the old jigsaw would have turned it, the garden lands on the corner the Starlight kit
- * lays its ground for (so it never moves), and SR2's way down to the gate stays under the ground all the way along.
+ * lays its ground for (so it never moves), and SR2's way to the gate stays under the ground all the way along.
  */
 class SsRiftFootprintTest {
     private static final long SEED = 20261208L;
     private static final int PX = ArchipelagoTerrain.RIFT_PIVOT_X, PZ = ArchipelagoTerrain.RIFT_PIVOT_Z;
     private static final int F = ArchipelagoTerrain.RIFT_FLOOR_Y - ArchipelagoTerrain.BASE_Y;
+    /** The garden in the template (StrandGate.OX, D), and the world y of the template's foot (start_height). */
+    private static final int OX = 198, D = 56, BASE = ArchipelagoTerrain.RIFT_FLOOR_Y - D;
 
     @BeforeAll
     static void version() {
@@ -49,26 +51,34 @@ class SsRiftFootprintTest {
             assertEquals(PZ + off[1], corner[1], 1e-9, "turn " + r + ": the garden's corner z");
         }
         assertEquals(Rotation.NONE, FixedTemplateStructure.placeSettings(new StructureProcessorList(List.of())).getRotation());
-        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift", 0);
-        assertTrue(g.sx() > StoryStructureBuilder.RIFT_SIZE && g.sx() <= 128 && g.sz() <= 128, "the way reaches on past the garden, within 128");
+        // a structure's blocks are only laid within 8 chunks of its start chunk (story_ss_labyrinth_rift: chunk 90)
+        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift_v2", 0);
+        for (int[] c : g.cellsOf("minecraft:cave_air")) for (int r = 0; r < 4; r++) {
+            int[] off = FixedTemplateStructure.anchorOffset(r, StoryStructureBuilder.RIFT_SIZE);
+            int cx = PX + off[0] - OX + c[0] >> 4, cz = PZ + off[1] + c[2] >> 4;
+            assertTrue(Math.abs(cx - 90) <= 8 && Math.abs(cz - (PZ >> 4)) <= 8, "turn " + r + ": out of the structure's reach at " + c[0] + "," + c[2]);
+        }
     }
 
     @Test
     void theWayToTheGateStaysUnderTheGround() {
-        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift", 0);
-        final int D = StoryStructureBuilder.SS_RIFT_DEPTH, base = F - D;   // template y 0 stands at base (kit's y)
-        for (int r = 0; r < 4; r++) {
-            StarlightStrand f = strand(r);
-            for (int x = 0; x < g.sx(); x++) for (int z = 0; z < g.sz(); z++) {
-                if (Math.hypot(x + 0.5 - 16, z + 0.5 - 20.5) < 3.5) continue;   // the shaft up into the garden
-                double[] w = f.riftWorld(x + 0.5, z + 0.5);
-                int top = (int) Math.ceil(f.ground(w[0], w[1]) - 0.5) - 1;
-                for (int y = 0; y < D - 1; y++) {
+        var g = StoryStructureBuilder.gridForTest("ss_labyrinth_rift_v2", 0);
+        java.util.BitSet turns = new java.util.BitSet();
+        for (long seed = 777L; turns.cardinality() < 4; seed++) {
+            int r = StarlightStrand.jigsawRotation(seed, PX >> 4, PZ >> 4);
+            if (turns.get(r)) continue;
+            turns.set(r);
+            ArchipelagoTerrain.bind(seed);
+            int[] off = FixedTemplateStructure.anchorOffset(r, StoryStructureBuilder.RIFT_SIZE);
+            for (int x = 0; x < OX + StoryStructureBuilder.RIFT_SIZE; x++) for (int z = 0; z < g.sz(); z++) {
+                if (Math.hypot(x + 0.5 - OX - 16, z + 0.5 - 20.5) < 3.5) continue;   // the shaft up into the garden
+                int wx = PX + off[0] - OX + x, wz = PZ + off[1] + z, top = ArchipelagoTerrain.kitGround(wx, wz);
+                if (top == Integer.MIN_VALUE) top = ArchipelagoTopology.targetSurfaceY(wx, wz, true).orElse(0);
+                for (int y = 0; y < D - 4; y++) {
                     String id = g.idAt(x, y, z);
                     if (id == null) continue;
                     boolean open = id.equals("minecraft:cave_air") || id.startsWith("minecraft:water");
-                    assertTrue(base + y <= top - (open ? 2 : 0), "turn " + r + ": the way's " + id + " at " + x + "," + y + "," + z
-                            + " is not under the ground (top " + (top - base) + ")");
+                    assertTrue(BASE + y <= top - (open ? 3 : 0), "turn " + r + ": the way's " + id + " at " + x + "," + y + "," + z + " is not under the ground (top " + (top - BASE) + ")");
                 }
             }
         }

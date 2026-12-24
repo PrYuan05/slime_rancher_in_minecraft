@@ -7,6 +7,7 @@ import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
@@ -638,7 +639,8 @@ public class VacpackItem extends Item {
         vac.setPage(0);            // equipping always shows the Vacpack slots 6-9 first
         vac.setSelectedSlot(0);
         player.syncData(McSlimeAttachments.VACPACK_DATA);
-        player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped"));
+        player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped", KeyHint.wheel(), KeyHint.vacPage(), KeyHint.wheel(),
+                KeyHint.attack(), KeyHint.use(), KeyHint.sneak(), KeyHint.use()));
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_GADGET_OPEN.get(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.75F, 1.0F);
     }
@@ -690,7 +692,7 @@ public class VacpackItem extends Item {
         // 1. Water Tank Spray Mode
         if (vac.isWaterSlotSelected()) {
             if (!vac.consumeWater(1)) {
-                player.sendOverlayMessage(Component.literal("Water Tank empty! Aim at water and right-click to refill."));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.water_empty", KeyHint.use()));
                 return;
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
@@ -784,6 +786,7 @@ public class VacpackItem extends Item {
             SRChickenEntity chicken = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (chicken != null) {
                 chicken.setVariant(variant);
+                chicken.setRanch();
                 chicken.setUnstableUntil(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(one));
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
@@ -850,6 +853,7 @@ public class VacpackItem extends Item {
                 ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, one);
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
+                PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
             }

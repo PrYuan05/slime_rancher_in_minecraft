@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/strand_beam_door", "1": "mcslime:block/strand_beam_door_ring", "2": "mcslime:block/strand_beam_door_seal", "particle": "mcslime:block/strand_beam_door"},
+ "elements": [
+  {"from": [1.862, 0.32, -15.8], "to": [13.862, 18.72, 15.8], "rotation": {"origin": [7.862, 9.52, 0], "axis": "z", "angle": -78.75}, "shade_direction_override": "up", "faces": {"south": {"uv": [6.1875, 6.8125, 6.9375, 7.9375], "texture": "#0"}, "north": {"uv": [5.3125, 6.8125, 6.0625, 7.9375], "texture": "#0"}, "up": {"uv": [2.6875, 4.3125, 3.4375, 6.3125], "texture": "#0"}, "down": {"uv": [1.8125, 4.3125, 2.5625, 6.3125], "texture": "#0"}}}
+ ]
+}

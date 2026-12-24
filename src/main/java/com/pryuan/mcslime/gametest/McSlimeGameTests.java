@@ -1236,6 +1236,9 @@ public final class McSlimeGameTests {
         // its reward once; every placed collector's reward is an item the game has
         event.registerTest(McSlimeMod.id("shadow_plort_collector"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the 70% one: it stays small when fed, and its shape is the 34 px round
+        event.registerTest(McSlimeMod.id("shadow_plort_collector_small"), new FunctionGameTestInstance(FN_SHADOW_PLORT_COLLECTOR_SMALL.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // the Shadow vaults' picture door: its round top's cells follow the outline, and the whole door shares one
         // Shadow Plort count
         event.registerTest(McSlimeMod.id("shadow_vault_door_cells"), new FunctionGameTestInstance(FN_SHADOW_VAULT_DOOR_CELLS.key(),
@@ -1262,6 +1265,14 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
         register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
         register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
+        register(event, env, emptyStructure, "core_console_names_missing_bells", FN_CORE_CONSOLE_NAMES_MISSING_BELLS.key());
+        register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
+        register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
+        register(event, env, emptyStructure, "core_console_old_save_purified", FN_CORE_CONSOLE_OLD_SAVE_PURIFIED.key());
+        register(event, env, emptyStructure, "core_gigi_questions_can_be_sent", FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT.key());
+        registerLive(event, env, emptyStructure, "conduits_follow_their_bell", FN_CONDUITS_FOLLOW_THEIR_BELL.key());
+        registerLive(event, env, emptyStructure, "conduits_of_an_old_world", FN_CONDUITS_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "conduits_across_a_chunk_edge", FN_CONDUITS_ACROSS_A_CHUNK_EDGE.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
@@ -1305,6 +1316,35 @@ public final class McSlimeGameTests {
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
+        register(event, env, emptyStructure, "slime_behaviour_boom", FN_SLIME_BEHAVIOUR_BOOM.key());
+        register(event, env, emptyStructure, "slime_behaviour_rock", FN_SLIME_BEHAVIOUR_ROCK.key());
+        register(event, env, emptyStructure, "slime_behaviour_cotton", FN_SLIME_BEHAVIOUR_COTTON.key());
+        register(event, env, emptyStructure, "slime_behaviour_pounce", FN_SLIME_BEHAVIOUR_POUNCE.key());
+        register(event, env, emptyStructure, "slime_behaviour_flash", FN_SLIME_BEHAVIOUR_FLASH.key());
+        register(event, env, emptyStructure, "slime_behaviour_eating", FN_SLIME_BEHAVIOUR_EATING.key());
+        // waits for the light in its hut to be worked out, hence the longer limit
+        event.registerTest(McSlimeMod.id("slime_behaviour_batty"), new FunctionGameTestInstance(FN_SLIME_BEHAVIOUR_BATTY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "slime_behaviour_saber", FN_SLIME_BEHAVIOUR_SABER.key());
+        register(event, env, emptyStructure, "slime_behaviour_pounce_safe", FN_SLIME_BEHAVIOUR_POUNCE_SAFE.key());
+        register(event, env, emptyStructure, "slime_behaviour_roar_safe", FN_SLIME_BEHAVIOUR_ROAR_SAFE.key());
+        register(event, env, emptyStructure, "slime_behaviour_wall_safe", FN_SLIME_BEHAVIOUR_WALL_SAFE.key());
+        register(event, env, emptyStructure, "slime_behaviour_dash_safe", FN_SLIME_BEHAVIOUR_DASH_SAFE.key());
+        register(event, env, emptyStructure, "slime_behaviour_vac_dazed", FN_SLIME_BEHAVIOUR_VAC_DAZED.key());
+        register(event, env, emptyStructure, "slime_behaviour_hunger_dazed", FN_SLIME_BEHAVIOUR_HUNGER_DAZED.key());
+        register(event, env, emptyStructure, "slime_behaviour_dervish", FN_SLIME_BEHAVIOUR_DERVISH.key());
+        register(event, env, emptyStructure, "slime_behaviour_plorts", FN_SLIME_BEHAVIOUR_PLORTS.key());
+        register(event, env, emptyStructure, "slime_behaviour_radiation", FN_SLIME_BEHAVIOUR_RADIATION.key());
+        register(event, env, emptyStructure, "slime_behaviour_water", FN_SLIME_BEHAVIOUR_WATER.key());
+        register(event, env, emptyStructure, "slime_behaviour_minute", FN_SLIME_BEHAVIOUR_MINUTE.key());
+        register(event, env, emptyStructure, "slime_behaviour_quantum", FN_SLIME_BEHAVIOUR_QUANTUM.key());
+        register(event, env, emptyStructure, "slime_behaviour_hurting", FN_SLIME_BEHAVIOUR_HURTING.key());
+        register(event, env, emptyStructure, "slime_behaviour_feral_face", FN_SLIME_BEHAVIOUR_FERAL_FACE.key());
+        register(event, env, emptyStructure, "slime_behaviour_roll_corral", FN_SLIME_BEHAVIOUR_ROLL_CORRAL.key());
+        register(event, env, emptyStructure, "slime_behaviour_plorts_kept", FN_SLIME_BEHAVIOUR_PLORTS_KEPT.key());
+        register(event, env, emptyStructure, "slime_behaviour_plorts_collected", FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED.key());
+        register(event, env, emptyStructure, "slime_behaviour_plorts_used", FN_SLIME_BEHAVIOUR_PLORTS_USED.key());
+
         // The sky buildings' lamps and the stones that go from square to round (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "sky_lamps_by_hand", FN_SKY_LAMPS_BY_HAND.key());
         register(event, env, emptyStructure, "sky_lamps_turned", FN_SKY_LAMPS_TURNED.key());
@@ -1323,10 +1363,17 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "no_snow_caps_on_powderfall_leaves", FN_NO_SNOW_CAPS_ON_POWDERFALL_LEAVES.key());
         register(event, env, emptyStructure, "floor_button_by_hand", FN_FLOOR_BUTTON_BY_HAND.key());
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
+        register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
+        register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+
+        register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
+        register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
+        register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
+        event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "moon_ring_by_hand", FN_MOON_RING_BY_HAND.key());
         register(event, env, emptyStructure, "moon_ring_shape", FN_MOON_RING_SHAPE.key());
-
         register(event, env, emptyStructure, "prisma_food_turns_unstable", FN_PRISMA_FOOD_TURNS_UNSTABLE.key());
         register(event, env, emptyStructure, "prisma_feeding_unstable_food", FN_PRISMA_FEEDING_UNSTABLE_FOOD.key());
         register(event, env, emptyStructure, "prisma_gate_gives_one", FN_PRISMA_GATE_GIVES_ONE.key());
@@ -1349,6 +1396,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_chickens_turn", FN_PRISMA_CHICKENS_TURN.key());
         registerLive(event, env, emptyStructure, "prisma_chicken_vanishes", FN_PRISMA_CHICKEN_VANISHES.key());
         register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
+        register(event, env, emptyStructure, "ranch_chickens_are_kept", FN_RANCH_CHICKENS_ARE_KEPT.key());
+        register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
     }
 
     /**
@@ -2167,12 +2216,17 @@ public final class McSlimeGameTests {
             BlockPos abs = helper.absolutePos(rel);
             harmonizers[i].ring(level, abs, level.getBlockState(abs), sp);
         }
+        if (data.isPurificationActive()) {
+            helper.fail("Ringing the fifth Harmonizer must not start the battle: that takes a yes to Gigi (user 2026-12-24)");
+            return;
+        }
+        BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
+        com.pryuan.mcslime.mechanic.nullifier.GigiTalk.start(level, sp, data);
         if (!data.isPurificationActive()) {
-            helper.fail("Ringing all 5 Harmonizers must start the Prisma Core Purification Battle!");
+            helper.fail("With all 5 Harmonizers rung a yes to Gigi must start the Prisma Core Purification Battle!");
             return;
         }
 
-        BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
         for (int i = 0; i < com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.TARGET_CLEARS; i++) {
             level.setBlock(tarrPos, McSlimeBlocks.TARR_GROWTH.get().defaultBlockState(), 3);
             com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tryWashTarrGrowth(level, tarrPos, sp);
@@ -2405,7 +2459,9 @@ public final class McSlimeGameTests {
         }
         // unstable vault: one Nullifier beside it opens the whole generated doorway
         BlockPos wallBase = helper.absolutePos(new BlockPos(9, 2, 2));
-        var wall = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL).toList();
+        var walls = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().doorways(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL);
+        if (walls.isEmpty()) { helper.fail("no unstable wall in the layout"); return; }
+        for (var wall : walls) {   // each by itself: the zones will have one before every big bell
         var w0 = wall.getFirst();
         for (var m : wall) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), m, false);
         for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).isAir()) {
@@ -2414,7 +2470,10 @@ public final class McSlimeGameTests {
         }
         long open = wall.stream().map(m -> level.getBlockState(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z())))
                 .filter(s -> s.is(McSlimeBlocks.UNSTABLE_WALL.get()) && s.getValue(com.pryuan.mcslime.block.UnstableWallBlock.OPEN)).count();
-        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks, got " + open); return; }
+        if (open != wall.size()) { helper.fail("Nullifier should open all " + wall.size() + " unstable wall blocks at " + w0 + ", got " + open); return; }
+        for (var d : net.minecraft.core.Direction.values()) if (level.getBlockState(wallBase.relative(d)).is(McSlimeBlocks.NULLIFIER.get())) level.removeBlock(wallBase.relative(d), false);
+        for (var m : wall) level.removeBlock(wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), false);
+        }
         // the five Harmonizers are the five colours the purification battle listens for
         var colors = new java.util.HashSet<String>();
         for (var m : all) if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) colors.add(
@@ -3181,6 +3240,37 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PLORT_COLLECTOR_SMALL =
+            TEST_FUNCTIONS.register("shadow_plort_collector_small", () -> McSlimeGameTests::testSmallShadowPlortCollector);
+
+    /** {@link com.pryuan.mcslime.block.ShadowPlortCollectorBlock#SMALL}: kept while it is fed; 34 px round and high on the floor. */
+    private static void testSmallShadowPlortCollector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(4, 3, 4));
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var st = McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING, d)
+                    .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL, true);
+            var b = st.getShape(level, abs).bounds();
+            var want = new net.minecraft.world.phys.AABB(-9 / 16.0, -1, -9 / 16.0, 25 / 16.0, 18 / 16.0, 25 / 16.0);
+            helper.assertTrue(b.getMinPosition().distanceTo(want.getMinPosition()) < 1e-6 && b.getMaxPosition().distanceTo(want.getMaxPosition()) < 1e-6,
+                    "the small collector facing " + d + " is " + b);
+        }
+        level.setBlock(abs, McSlimeBlocks.SHADOW_PLORT_COLLECTOR.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL, true), 3);
+        var be = (com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity) level.getBlockEntity(abs);
+        be.configure("labyrinth:small_collector_gametest", 4, "");
+        be.deposit(level, 2);
+        var st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL)
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FILL) == 4, "half fed it was " + st);
+        be.deposit(level, 2);
+        st = level.getBlockState(abs);
+        helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.SMALL)
+                && st.getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.CLAIMED), "fed it was " + st);
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LOOT_TABLES_26_3 =
             TEST_FUNCTIONS.register("loot_tables_26_3", () -> McSlimeGameTests::testLootTables26_3);
 
@@ -3943,6 +4033,83 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
             TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_BOOM =
+            TEST_FUNCTIONS.register("slime_behaviour_boom", () -> SlimeBehaviourGameTests::boom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_ROCK =
+            TEST_FUNCTIONS.register("slime_behaviour_rock", () -> SlimeBehaviourGameTests::rock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_COTTON =
+            TEST_FUNCTIONS.register("slime_behaviour_cotton", () -> SlimeBehaviourGameTests::cotton);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_POUNCE =
+            TEST_FUNCTIONS.register("slime_behaviour_pounce", () -> SlimeBehaviourGameTests::pounce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_FLASH =
+            TEST_FUNCTIONS.register("slime_behaviour_flash", () -> SlimeBehaviourGameTests::flash);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_EATING =
+            TEST_FUNCTIONS.register("slime_behaviour_eating", () -> SlimeBehaviourGameTests::eating);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_BATTY =
+            TEST_FUNCTIONS.register("slime_behaviour_batty", () -> SlimeBehaviourGameTests::batty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_SABER =
+            TEST_FUNCTIONS.register("slime_behaviour_saber", () -> SlimeBehaviourGameTests::saber);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_POUNCE_SAFE =
+            TEST_FUNCTIONS.register("slime_behaviour_pounce_safe", () -> SlimeBehaviourGameTests::pounceSafe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_ROAR_SAFE =
+            TEST_FUNCTIONS.register("slime_behaviour_roar_safe", () -> SlimeBehaviourGameTests::roarSafe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_WALL_SAFE =
+            TEST_FUNCTIONS.register("slime_behaviour_wall_safe", () -> SlimeBehaviourGameTests::wallSafe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_DASH_SAFE =
+            TEST_FUNCTIONS.register("slime_behaviour_dash_safe", () -> SlimeBehaviourGameTests::dashSafe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_VAC_DAZED =
+            TEST_FUNCTIONS.register("slime_behaviour_vac_dazed", () -> SlimeBehaviourGameTests::vacDazed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_HUNGER_DAZED =
+            TEST_FUNCTIONS.register("slime_behaviour_hunger_dazed", () -> SlimeBehaviourGameTests::hungerDazed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_DERVISH =
+            TEST_FUNCTIONS.register("slime_behaviour_dervish", () -> SlimeBehaviourGameTests::dervish);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS =
+            TEST_FUNCTIONS.register("slime_behaviour_plorts", () -> SlimeBehaviourGameTests::plorts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_RADIATION =
+            TEST_FUNCTIONS.register("slime_behaviour_radiation", () -> SlimeBehaviourGameTests::radiation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_WATER =
+            TEST_FUNCTIONS.register("slime_behaviour_water", () -> SlimeBehaviourGameTests::water);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_MINUTE =
+            TEST_FUNCTIONS.register("slime_behaviour_minute", () -> SlimeBehaviourGameTests::minute);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_QUANTUM =
+            TEST_FUNCTIONS.register("slime_behaviour_quantum", () -> SlimeBehaviourGameTests::quantum);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_HURTING =
+            TEST_FUNCTIONS.register("slime_behaviour_hurting", () -> SlimeBehaviourGameTests::hurting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_FERAL_FACE =
+            TEST_FUNCTIONS.register("slime_behaviour_feral_face", () -> SlimeBehaviourGameTests::feralFace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_ROLL_CORRAL =
+            TEST_FUNCTIONS.register("slime_behaviour_roll_corral", () -> SlimeBehaviourGameTests::rollCorral);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_KEPT =
+            TEST_FUNCTIONS.register("slime_behaviour_plorts_kept", () -> SlimeBehaviourGameTests::plortsKept);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED =
+            TEST_FUNCTIONS.register("slime_behaviour_plorts_collected", () -> SlimeBehaviourGameTests::plortsCollected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_USED =
+            TEST_FUNCTIONS.register("slime_behaviour_plorts_used", () -> SlimeBehaviourGameTests::plortsUsed);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_LAMPS_BY_HAND =
             TEST_FUNCTIONS.register("sky_lamps_by_hand", () -> SkyLampGameTests::byHand);
 
@@ -3990,6 +4157,52 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FLOOR_BUTTON_PRESSES =
             TEST_FUNCTIONS.register("floor_button_presses", () -> FloorButtonGameTests::presses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_WOOD =
+            TEST_FUNCTIONS.register("outdoor_tree_wood", () -> OutdoorTreeGameTests::woodDropsAndAxe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_CROWNS_STAY =
+            TEST_FUNCTIONS.register("outdoor_tree_crowns_stay", () -> OutdoorTreeGameTests::crownsStay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
+            TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
+            TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);
+
+    /**
+     * Tower B's small Shadow door (style=vault_small), its two top corners left to the arch's stones: shut it bars the way, plorts fed
+     * into its first and its last cell count together, and once full all 14 cells open and the whole doorway is free.
+     */
+    private static void testShadowVaultSmallDoor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String id = "labyrinth:gametest_vault_small";
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int part = 1; part <= 16; part++) {
+            if (part == 1 || part == 4) continue;
+            BlockPos rel = new BlockPos(1 + (part - 1) % 4, 4 - (part - 1) / 4, 2);
+            helper.setBlock(rel, McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT_SMALL)
+                    .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, part));
+            BlockPos pos = helper.absolutePos(rel);
+            ((com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(pos)).configure(id, 6);
+            helper.assertTrue(!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "part " + part + " should bar the way");
+            cells.add(pos);
+        }
+        var first = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(cells.getFirst());
+        var last = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(cells.getLast());
+        first.depositShadowPlorts(level, 4);
+        helper.assertTrue(last.getDepositedCount() == 4, "the last cell should show the first one's 4: " + last.getDepositedCount());
+        helper.assertTrue(!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, id), "4 of 6 should leave the door shut");
+        last.depositShadowPlorts(level, 2);
+        helper.succeedWhen(() -> {
+            for (BlockPos pos : cells) {
+                var st = level.getBlockState(pos);
+                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty(),
+                        "part " + st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) + " should be open and free");
+            }
+        });
+    }
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MOON_RING_BY_HAND =
             TEST_FUNCTIONS.register("moon_ring_by_hand", () -> MoonRingGameTests::byHand);
@@ -4082,6 +4295,12 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CHICKEN_VANISHES =
             TEST_FUNCTIONS.register("prisma_chicken_vanishes", () -> PrismaPlortGameTests.logged("prisma_chicken_vanishes", PrismaPlortGameTests::unstableChickenVanishes));
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_CHICKENS_ARE_KEPT =
+            TEST_FUNCTIONS.register("ranch_chickens_are_kept", () -> ChickenPersistenceGameTests::ranchChickensAreKept);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_COOP_HEN_STAYS_FAR =
+            TEST_FUNCTIONS.register("coop_hen_stays_far_from_player", () -> ChickenPersistenceGameTests::coopHenStaysFarFromPlayer);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_DROPPED_FOOD_TURNS =
             TEST_FUNCTIONS.register("prisma_dropped_food_turns", () -> PrismaPlortGameTests.logged("prisma_dropped_food_turns", PrismaPlortGameTests::droppedFoodTurnsUnstable));
 
@@ -4102,4 +4321,34 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
             TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_BY_HAND =
+            TEST_FUNCTIONS.register("round_door_by_hand", () -> RoundDoorGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
+            TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_NAMES_MISSING_BELLS =
+            TEST_FUNCTIONS.register("core_console_names_missing_bells", () -> CoreConsoleGameTests::consoleNamesMissingBells);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_STARTS_BATTLE_ONCE =
+            TEST_FUNCTIONS.register("core_console_starts_battle_once", () -> CoreConsoleGameTests::consoleStartsBattleOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE =
+            TEST_FUNCTIONS.register("core_console_old_save_in_battle", () -> CoreConsoleGameTests::consoleOldSaveInBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_CONSOLE_OLD_SAVE_PURIFIED =
+            TEST_FUNCTIONS.register("core_console_old_save_purified", () -> CoreConsoleGameTests::consoleOldSavePurified);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_GIGI_QUESTIONS_CAN_BE_SENT =
+            TEST_FUNCTIONS.register("core_gigi_questions_can_be_sent", () -> CoreConsoleGameTests::gigiQuestionsCanBeSent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_FOLLOW_THEIR_BELL =
+            TEST_FUNCTIONS.register("conduits_follow_their_bell", () -> CoreConsoleGameTests::conduitsFollowTheirBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("conduits_of_an_old_world", () -> CoreConsoleGameTests::conduitsOfAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_ACROSS_A_CHUNK_EDGE =
+            TEST_FUNCTIONS.register("conduits_across_a_chunk_edge", () -> CoreConsoleGameTests::conduitsAcrossAChunkEdge);
 }

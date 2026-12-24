@@ -321,7 +321,7 @@
 | `block/story_portal_active` | 立方體 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
 | `block/story_portal_inactive` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
 | `block/tarr_growth` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `sculk`，--kind block）：警告 2 → 0 |
-| `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block 明度`，--kind block）：警告 2 → 1（剩 [12]） |
+| `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 2026-12-24 改成膜底下的安靜底色（`docs/art_spec_v7/labyrinth/paint_unstable_wall.py`），牆面由著色器畫 |
 | `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，`paint_batch_e.py`，骨架 `spyglass`，--kind handheld；模型改 `item/handheld`） |
 | `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 已重畫（第 E 批，骨架 `recovery_compass`） |
 | `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |

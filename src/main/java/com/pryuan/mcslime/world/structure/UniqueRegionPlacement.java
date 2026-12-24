@@ -17,17 +17,25 @@ public final class UniqueRegionPlacement implements StructurePlacement, ExactLoc
     public static final MapCodec<UniqueRegionPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.INT.fieldOf("chunk_x").forGetter(UniqueRegionPlacement::chunkX),
             Codec.INT.fieldOf("chunk_z").forGetter(UniqueRegionPlacement::chunkZ),
-            Codec.INT.optionalFieldOf("locate_y", 72).forGetter(UniqueRegionPlacement::locateY)
+            Codec.INT.optionalFieldOf("locate_y", 72).forGetter(UniqueRegionPlacement::locateY),
+            Codec.INT.optionalFieldOf("locate_chunks_x", 0).forGetter(p -> p.locateChunksX)
     ).apply(instance, UniqueRegionPlacement::new));
 
     private final int chunkX;
     private final int chunkZ;
     private final int locateY;
+    /** Where the place itself lies from the start chunk, in chunks along x: a long structure may start far before it. */
+    private final int locateChunksX;
 
     public UniqueRegionPlacement(int chunkX, int chunkZ, int locateY) {
+        this(chunkX, chunkZ, locateY, 0);
+    }
+
+    public UniqueRegionPlacement(int chunkX, int chunkZ, int locateY, int locateChunksX) {
         this.chunkX = chunkX;
         this.chunkZ = chunkZ;
         this.locateY = locateY;
+        this.locateChunksX = locateChunksX;
     }
 
     public int chunkX() { return chunkX; }
@@ -46,7 +54,7 @@ public final class UniqueRegionPlacement implements StructurePlacement, ExactLoc
 
     @Override
     public BlockPos locateBlockPos() {
-        return new BlockPos((chunkX << 4) + 8, locateY, (chunkZ << 4) + 8);
+        return new BlockPos((chunkX + locateChunksX << 4) + 8, locateY, (chunkZ << 4) + 8);
     }
 
     @Override

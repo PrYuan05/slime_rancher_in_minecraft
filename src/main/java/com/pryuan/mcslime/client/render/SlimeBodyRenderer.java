@@ -287,6 +287,18 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         return (state.faceSurface != null ? state.faceSurface : new SlimeBodyMesh.FaceSurface()).begin(shellP, shape, far);
     }
 
+    /**
+     * 臉的貼花貼在哪個面上：[0] 臉，[1] 眼睛。野化的發光眼有八層，每一層都貼在同一套平面上，才不會互相穿插。
+     * 戴 Hyper 墨鏡的：平常的眼睛浮在鏡片前面；野化的整顆（含暗框）緊貼鏡片，像是隔著鏡片看到的（顏色見 SlimeFace.LENS_MIX）。
+     */
+    static SlimeFace.Surface[] faceSurfaces(SlimeBodyMesh.FaceSurface f, boolean saberFace, boolean hyperShades, float feral) {
+        boolean wild = feral > 0.0F;
+        SlimeFace.Surface face = wild ? f.facets(saberFace) : f.decal(saberFace, 0.0F);
+        SlimeFace.Surface eyes = !hyperShades ? face
+                : wild ? f.lens(saberFace, HYPER_EYE_LIFT, SlimeFace.smooth01(feral / 0.3F)) : f.decal(saberFace, HYPER_EYE_LIFT);
+        return new SlimeFace.Surface[]{face, eyes};
+    }
+
     /** 臉的貼花最多浮在外殼上多高（身體像素）：Saber 口吻、Hyper 墨鏡、Hunter 口鼻和薄片嘴比較高。 */
     static float faceLift(CubeSlimeRenderState state) {
         float lift = 0.25F;
@@ -400,7 +412,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
 
     @Override
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
+        // 獵人隱身（維基：只看得到眼睛和嘴）：身體、耳朵、尾巴、鬍鬚都不畫；其他種族隱身照舊整隻看不見
+        final boolean faceOnly = state.isInvisible && !state.isPetrified
+                && (state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
+        if ((!state.isInvisible || faceOnly) && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
             // Saber Largo（使用者：直接用 Saber 的模型，顏色用另一隻的）：不管 Saber 是主還是副，身體形狀、比例固定用 Saber，
             // 貼圖、光澤、臉的配色全用另一隻（colorSp），不跟 Saber 的暖褐混色
             final boolean saberLargo = state.secondarySpecies != null && state.secondarySpecies != state.species
@@ -520,7 +535,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 sxz *= (1.0F + breath);
                 sy *= (1.0F - breath * 0.8F);
             }
-            if (state.gulpT >= 0.0F && state.gulpT < com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_SPIT_AT && !state.gulpItem.isEmpty()) {
+            if (!faceOnly && state.gulpT >= 0.0F && state.gulpT < com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_SPIT_AT && !state.gulpItem.isEmpty()) {
                 float t = state.gulpT;
                 float in = Mth.clamp(t / 7.0F, 0.0F, 1.0F);
                 float ease = 1.0F - (1.0F - in) * (1.0F - in);
@@ -626,6 +641,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || (saberLargo && colorSp == com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC));
             final float[] mosaicCam = (mosaicBody || mosaicCoat) ? MosaicGlass.toCamLocal(cx, cy, cz, rotDeg) : null;
 
+            if (!faceOnly) {   // 身體、特徵和光澤：到「4. 臉」之前
             if (mosaicBody) {
                 // 1+2. Mosaic：不透明發光果凍（order 0）＋ 玻璃磁磚殼（order 1）
                 final SlimeBodyMesh.Params mosaicP = state.shellParams;
@@ -791,6 +807,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             view.layer(collector.order(2), poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));
             }
+            }
 
             // 4. Parametric vector face (art_spec_v6) wrapped onto deformed front surface in strict layer order (orders 3..13)
             if (state.faceParams != null && !state.isTarr) {
@@ -803,10 +820,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || hasQuantum;   // SR2：量子史萊姆是發光的黃眼睛
                 int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
-                boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
+                boolean hasCatWhiskers = !faceOnly && (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
-                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
                 final boolean hyperLargo = state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         && state.species != com.pryuan.mcslime.slime.SlimeSpecies.HYPER && !saberLargo;   // 戴 Hyper 墨鏡的 Largo：眼睛、嘴照 Hyper 的位置
                 java.util.List<float[]> allQuads = SlimeFace.build(hyperLargo ? SlimeFace.hyperLayout(state.faceParams) : state.faceParams,
@@ -814,20 +831,29 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         saberLargo,   // Saber Largo：另一隻的臉色，Saber 的臉部位置
                         hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
                         SlimeFace.hasCatEars(facePal) || saberLargo
-                                || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
+                                || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))),
+                        state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);   // 獵手和獵手 Largo 野化時用獵手自己的臉
                     final boolean saberFace = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER;   // 貼花疊在吻部臉面上面（Saber Largo 也是）
                 final SlimeBodyMesh.FaceSurface faceSurf = faceSurface(state, shellP, bodyShape, faceFar(state, distSq, scale));
-                SlimeFace.Surface surface = faceSurf.decal(saberFace, 0.0F);
-                final java.util.List<float[]> faceQuads = view.face(allQuads, faceSurf, poseStack, faceLift(state));
-                final int faceMask = SlimeFace.layerMask(faceQuads);   // 沒有內容的圖層不送
                 // Hyper：眼睛畫在墨鏡鏡片上（SR2 圖示：深褐鏡片裡兩個黑色橢圓眼），往外推到鏡片前面，不然被不透明的墨鏡蓋住
                 final boolean hyperShades = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HYPER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HYPER;
-                SlimeFace.Surface eyeSurface = hyperShades ? faceSurf.decal(saberFace, HYPER_EYE_LIFT) : surface;
-                if (SlimeFace.hasLayers(faceMask, SlimeFace.L_SHADE, SlimeFace.L_BLUSH))
+                final boolean feralFace = state.faceParams.feral() > 0.0F;
+                final SlimeFace.Surface[] on = faceSurfaces(faceSurf, saberFace, hyperShades, state.faceParams.feral());
+                final SlimeFace.Surface surface = on[0], eyeSurface = on[1];
+                // 沒有身體擋著，從背後不能看到臉的反面
+                final java.util.List<float[]> faceQuads = faceOnly ? faceSurf.facing(allQuads, poseStack.last(), faceLift(state))
+                        : view.face(allQuads, faceSurf, poseStack, faceLift(state));
+                final int faceMask = SlimeFace.layerMask(faceQuads);   // 沒有內容的圖層不送
+                // 同一批半透明的面會先依遠近排序：野化時眼睛的柔邊陰影（L_BLUSH）和臉的大片陰影疊在一起，要分開送，不然會一條一條
+                final int shadeTop = feralFace ? SlimeFace.L_SHADE : SlimeFace.L_BLUSH;
+                if (!faceOnly && SlimeFace.hasLayers(faceMask, SlimeFace.L_SHADE, shadeTop))
                 view.layer(collector.order(3), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, shadeTop, surface));
+                if (!faceOnly && feralFace && SlimeFace.hasLayers(faceMask, SlimeFace.L_BLUSH, SlimeFace.L_BLUSH))
+                view.layer(collector.order(4), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_BLUSH, SlimeFace.L_BLUSH, surface));
                 if (SlimeFace.hasLayers(faceMask, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE))
                 view.layer(collector.order(4), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE, surface)); // 口腔獨立一層，不和底色混排
@@ -848,7 +874,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 }
                 if (SlimeFace.hasLayers(faceMask, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE))
                 view.layer(collector.order(6), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, feralFace ? eyeSurface : surface));
                 if (SlimeFace.hasLayers(faceMask, SlimeFace.L_EYE, SlimeFace.L_EYE))
                 view.layer(collector.order(7), poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, eyeSurface, false,
@@ -864,8 +890,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }
 
-            // 5. Emissive rim halo at night, for Radiant, or for glowing species (order 14, depthWrite = false)
-            if (state.isNight || state.isRadiant || hasGlowingBody) {
+            // 5. Emissive rim halo (order 14, depthWrite = false): Radiant ones, glowing species day and night (使用者：發光的白天、晚上都留),
+            //    and Boom at night; no other slime has one
+            if (!faceOnly && (state.isRadiant || hasGlowingBody || (hasBoom && state.isNight))) {
                 double len = Math.sqrt(distSq);
                 double wx = len > 1.0e-6D ? cx / len : 0.0D;
                 double wy = len > 1.0e-6D ? cy / len : 0.0D;
@@ -883,14 +910,15 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> {
                             boolean rainbow = com.pryuan.mcslime.entity.slime.RadiantFx.ready(state.isRadiant, state.species, state.secondarySpecies);
                             if (rainbow) RadiantHalo.emit(pose, vc, frame, toCamX, toCamY, toCamZ, animSec, state.shellParams == null ? 0 : state.shellParams.ground());
-                            if (!rainbow || state.isNight || hasGlowingBody) SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, rainbow ? glow / 1.5F : glow, haloRgb);
+                            // 有彩虹光的：普通版這時候也有光圈（一直發光的種類、晚上的爆炸）才再畫原本那一圈
+                            if (!rainbow || hasGlowingBody || (hasBoom && state.isNight)) SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, rainbow ? glow / 1.5F : glow, haloRgb);
                         });
             }
 
             poseStack.popPose();
 
             // 6. 3D Skill Models & Ecological Aura Visuals (world-aligned around the slime, unaffected by body tumble)
-            SlimeSkillVisuals.submitAll(collector, poseStack, state, scale, rotDeg, animSec);
+            if (!faceOnly) SlimeSkillVisuals.submitAll(collector, poseStack, state, scale, rotDeg, animSec);
         }
         super.submit(state, poseStack, collector, camera);
     }

@@ -18,6 +18,7 @@
 - **假玩家踩 home portal**：`HomePortalBlockEntity` 對假玩家（別的模組的自動化 FakePlayer）只改座標，不跨維度。所以夥伴傳送台在別的維度時，假玩家會被放到那個座標，卻還留在原本的 level。這是刻意避免 FakePlayer 跨維度出問題，要不要改由使用者決定。
 
 ## 沒做完的功能
+- **量子史萊姆的分身（qubit）**：現在的殘影只在畫面上，留在牠剛離開的位置，0.8 秒就淡掉。原作的分身會往牠面向的方向飄 5 秒、最多留 16 秒，焦躁到 20 就和分身互換位置，潑水會把分身全部清掉。目前瞬移是隨機落在 3 格左右內，做了分身之後要改成換到分身的位置。
 - **Powderfall wave_arch 冰台階**：方案 B 和雪層平滑後，大冰浪（`TerrainKits.waveArch`，IceSculpture）的一格冰台階還在。要平滑得新增冰的半磚或樓梯方塊，要不要做等使用者決定。
 - **Grey Labyrinth Portal 道具**：從 Conservatory 直接傳到天空平台 `PORTAL_LANDING`（−21,80,108）。還沒排。
 - **雲的光影**：步驟 2（god rays）和步驟 3（raymarch 體積雲）只提過，使用者沒要求。
@@ -41,9 +42,10 @@
     - AnglerFountain：Hub_B（−483,104,−1130）。
     - YoungCedaroak：Hub_C（−756,99,−1182）。
 
+- **圓門的聲音**：現在借用銅柵拱門的 `labyrinth_grate_door.move`（音高 1.2）。SR2 自己的 `door_laby_ornate_open_01`（6.49 秒）還沒放進模組，做好後先給使用者聽。
 - **Prisma Plort 的取得流程**（使用者 2026-12-23）：程式做好了，還差：
   - 固定的穩定門：SR2 有 9 筆（天空 3、夢境 5、溫室 1），等那幾區重蓋時放。用 `stabilizing_gate[open=true]`，玩家能走過去；預設的 `open=false` 是寶藏室的鎖，會擋玩家。
-  - 不穩定傳送門的外觀：現在借用不穩定牆的彩虹貼圖，等重畫（Gigi 說它是「小的金色能量環」）。Nullifier 現在是代用模型，新外觀另開 PR；其他 Prisma 機關的材質也要重做。
+  - 不穩定傳送門的外觀：換成金環和金色光球了，還沒進遊戲拍照給使用者看。Nullifier 現在是代用模型，新外觀另開 PR；其他 Prisma 機關的材質也要重做。
   - 不穩定的水果、蔬菜、肉、plort 和不穩定的雞：各自的外觀都畫好了（`build_unstable.py`）。
   - 自己跳出來的間隔：wiki 只說「不定時」，暫定 20～40 秒一個（`PrismaDisruptionManager.POP_MIN_TICKS`／`POP_MAX_TICKS`）。
   - 玩家自己帶進迷宮的雞：沒找到 SR2 的證據，現在照樣會變不穩定；小雞和雞舍裡的雞不會。
@@ -51,6 +53,7 @@
   - 原版的地獄傳送門沒有擋。
   - 使用者 12-20 的 SR2 錄影另外看出兩個差異，還沒改：不穩定物品在 Vacpack 裡不會消失、落地後幾秒就消失（我們一律 60 秒）；不穩定的食物穿過穩定門不會變（我們會變回普通食物）。
   - 傳送門換到 2 顆的機率：wiki 沒寫，暫定 25%（`PrismaStabilizing.PORTAL_DOUBLE_CHANCE`）。
+  - 彩虹火焰（SR2 的 PrismaBarrier）：模型和動畫做好了（`RainbowFlames`），還沒接上亂流事件，也還沒進遊戲拍照。多高、擋不擋人、傷不傷人等使用者決定；SR2 的 208 處位置和提案在協調 session 的共用筆記。
 
 ## 沒驗證到
 - **泥土類腳步聲**：在遊戲裡沒實際播到。

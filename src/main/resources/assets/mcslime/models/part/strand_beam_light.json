@@ -1,0 +1,10 @@
+{
+ "textures": {"0": "mcslime:block/strand_beam_light", "particle": "mcslime:block/strand_beam_light"},
+ "elements": [
+  {"from": [6.25, 21.5, 12.25], "to": [9.75, 22.0, 12.55], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.5, 1, 7.5, 3], "texture": "#0"}}},
+  {"from": [6.5, 22.0, 12.25], "to": [9.5, 22.5, 12.7], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [8.5, 1, 14.5, 3], "texture": "#0"}}},
+  {"from": [6.75, 22.5, 12.25], "to": [9.25, 23.0, 12.85], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.5, 5, 5.5, 7], "texture": "#0"}}},
+  {"from": [7.0, 23.0, 12.25], "to": [9.0, 23.5, 13.0], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [6.5, 5, 10.5, 7], "texture": "#0"}}},
+  {"from": [7.25, 23.5, 12.25], "to": [8.75, 24.0, 13.15], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [11.5, 5, 14.5, 7], "texture": "#0"}}}
+ ]
+}

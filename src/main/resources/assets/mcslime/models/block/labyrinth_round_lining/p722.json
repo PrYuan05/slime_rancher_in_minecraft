@@ -1,0 +1,175 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
+  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
+  "t_deep": "mcslime:block/labyrinth_steel_flat_deep",
+  "t_dark": "mcslime:block/labyrinth_steel_flat_dark",
+  "t_mid": "mcslime:block/labyrinth_steel_flat_mid",
+  "t_light": "mcslime:block/labyrinth_steel_flat_light"
+ },
+ "elements": [
+  {
+   "from": [
+    -8.0,
+    -1.0,
+    4.0
+   ],
+   "to": [
+    24.0,
+    5.0,
+    12.0
+   ],
+   "rotation": {
+    "origin": [
+     -14.533,
+     8,
+     -4.344
+    ],
+    "axis": "y",
+    "angle": 5.625
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "south": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#t_mid"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#t_deep"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      6
+     ],
+     "texture": "#t_light"
+    }
+   }
+  },
+  {
+   "from": [
+    -8.0,
+    0,
+    6.0
+   ],
+   "to": [
+    24.0,
+    16,
+    9.0
+   ],
+   "rotation": {
+    "origin": [
+     -24.711,
+     8,
+     -3.844
+    ],
+    "axis": "y",
+    "angle": 5.625
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "south": {
+     "uv": [
+      2.0,
+      4.0,
+      10.0,
+      8.0
+     ],
+     "texture": "#s80"
+    },
+    "north": {
+     "uv": [
+      2.0,
+      4.0,
+      10.0,
+      8.0
+     ],
+     "texture": "#s80"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s50"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s50"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    6,
+    16,
+    5
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      6.5,
+      4.0,
+      8.0,
+      5.25
+     ],
+     "texture": "#t_dark",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    4
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      4.0,
+      4.0,
+      6.5,
+      5.0
+     ],
+     "texture": "#t_dark",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

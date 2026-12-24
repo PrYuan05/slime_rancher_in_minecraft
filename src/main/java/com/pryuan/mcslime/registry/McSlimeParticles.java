@@ -75,6 +75,13 @@ public final class McSlimeParticles {
     /** Radiant slimes: the ring of light of a birth; the speed x carries half its width in blocks. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> RADIANT_RING = coloured("radiant_ring");
 
+    /** A small puff of dust or smoke in the colour it is given: landings, a rolling Rock slime, a Hunter that vanishes. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> DUST = coloured("dust");
+    /** A crumb in the colour of the block (or slime) it came off. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> CHIP = coloured("chip");
+    /** One of the stars round a dazed slime's head: speed x carries the slime's id, speed y which star it is. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DAZED_STAR = simple("dazed_star");
+
     private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> coloured(String name) {
         return PARTICLE_TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {
             @Override
