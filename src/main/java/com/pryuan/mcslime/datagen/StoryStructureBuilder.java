@@ -409,7 +409,7 @@ public final class StoryStructureBuilder implements DataProvider {
                 boolean under = Math.abs(dx) <= 1;
                 for (int y = i == 1 ? at[1] - 2 : 1; y < at[1]; y++) {
                     if (i == 1 && y == at[1] - 2 && (dz > 0 || Math.abs(dx) != 2)) continue;
-                    if (under || out < 2.1 - 0.12 * (at[1] - y)) g.set(at[0] + dx, y, at[2] + dz, seatRock(at[0] + dx, y, at[2] + dz));
+                    if (under || out < 2.1 - 0.12 * (at[1] - y)) g.set(at[0] + dx, y, at[2] + dz, RUIN_ROCK);
                 }
             }
             g.set(at[0], at[1], at[2], "mcslime:plort_statue[facing=south]", nbt);
@@ -1476,12 +1476,6 @@ public final class StoryStructureBuilder implements DataProvider {
             if (j <= 0 && ao >= 1) m = RUIN_RUBBLE;
             g.set(bx, by, bz, m);
         }
-    }
-
-    /** The rock a statue's seat is made of: the same layered bands as the rock round the doors ({@link #doorFrame}). */
-    private static String seatRock(int x, int y, int z) {
-        if (GordoHomes.noise(0x5EA7L, x / 1.4, y / 1.4, z / 1.4) > 0.35) return RUIN_ERODED;
-        return Math.floorMod((int) Math.floor((y + 1.2 * GordoHomes.noise(0x5EA8L, x / 3.0, 0.5, z / 3.0)) / 2.0), 3) == 1 ? RUIN_WEATHERED : RUIN_ROCK;
     }
 
     /**

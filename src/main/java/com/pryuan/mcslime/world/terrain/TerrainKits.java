@@ -106,6 +106,11 @@ public final class TerrainKits {
             prepare(x, z, x, z, feather).evalColumn(x, z, out);
         }
 
+        /** Whether this water is a waterfall's own spring: meant to run over the edge, so it is not drained as a leak. */
+        public boolean feedsFall(int x, int y, int z) {
+            return false;
+        }
+
         boolean isFocus(int x, int z) {
             return x == 0 && z == 0;
         }
@@ -1786,6 +1791,12 @@ public final class TerrainKits {
         static final double STAGE_R = 14.5;
         /** The highest open level over the cavern's floor. */
         static final int VAULT_ROOF = 15;
+
+        @Override
+        public boolean feedsFall(int x, int y, int z) {
+            return !Double.isNaN(vaultX) && y == vaultMesaTop() && Math.abs(Math.round(x - vaultX)) <= CURTAIN_W / 2
+                    && Math.round(z - vaultZ) == -VAULT_FACE + SPRING_BACK;
+        }
 
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.

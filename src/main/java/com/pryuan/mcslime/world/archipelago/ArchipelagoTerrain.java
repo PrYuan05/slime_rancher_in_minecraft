@@ -561,6 +561,17 @@ public final class ArchipelagoTerrain {
         }
     }
 
+    /** The bound world's field of a zone, for the tests. */
+    static TerrainKits.Field field(Zone zone) {
+        return bound.fields[zone.ordinal()];
+    }
+
+    /** The water {@link #perchedLeaks} drains in one chunk of the bound world (corner cx0, cz0), for the tests. */
+    static java.util.Set<Long> drainedWater(Zone zone, int cx0, int cz0) {
+        Bound b = bound;
+        return perchedLeaks(b, zone, b.fields[zone.ordinal()].sculpt(cx0, cz0, cx0 + 15, cz0 + 15, feather(zone)), cx0, cz0);
+    }
+
     /** How far round the chunk {@link #perchedLeaks} looks, so a pool or channel crossing the border drains the same in both chunks. */
     private static final int LEAK_MARGIN = 12;
 
@@ -569,6 +580,7 @@ public final class ArchipelagoTerrain {
      * island as a falling sheet (user: 懸浮的原版水環會流動的問題(他只會直接流到底部)). Leaking cells are drained, and
      * the cells next to them re-checked, until what is left is held on every side. Worked on a window
      * {@link #LEAK_MARGIN} wider than the chunk (windows agree where they overlap), so neighbouring chunks drain alike.
+     * A waterfall's own spring ({@link TerrainKits.Field#feedsFall}: the Ember vault's curtain) is left to run.
      * Returns the drained cells of the chunk as world block positions.
      */
     private static java.util.Set<Long> perchedLeaks(Bound b, Zone zone, Sculpt chunkWindow, int cx0, int cz0) {
@@ -591,7 +603,7 @@ public final class ArchipelagoTerrain {
         while (!todo.isEmpty()) {
             int[] c = todo.poll();
             long key = BlockPos.asLong(c[0], c[1], c[2]);
-            if (gone.contains(key) || !w.get(c[0], c[1], c[2]).fluid()) continue;
+            if (gone.contains(key) || !w.get(c[0], c[1], c[2]).fluid() || b.fields[zone.ordinal()].feedsFall(c[0], c[1], c[2])) continue;
             boolean leaks = false;
             for (int[] d : around) {
                 int nx = c[0] + d[0], ny = c[1] + d[1], nz = c[2] + d[2];
