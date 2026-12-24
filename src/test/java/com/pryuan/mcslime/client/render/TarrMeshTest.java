@@ -1,13 +1,13 @@
 package com.pryuan.mcslime.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.awt.image.BufferedImage;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
@@ -240,6 +240,26 @@ class TarrMeshTest {
         return away(c.get(middle + 1), c.get(3 * 44 * 4 + middle));
     }
 
+    /** The edge it has at night lies half a pixel off the skin, all round it, strong where the skin turns away and hardly there in the middle; as on the other slimes. */
+    @Test
+    void theNightEdgeFollowsTheSkin() {
+        for (int detail : new int[]{0, 3}) for (float bite : new float[]{0, 0.6F, 1}) {
+            TarrMesh.Frame f = frame(2.2F, bite, detail);
+            Ink ink = new Ink();
+            TarrMesh.emitRim(STILL, ink, f, 0, 0, -1, 0.5F, new float[]{0.6F, 0.6F, 1});
+            List<Corner> edge = ink.done(), skin = body(f);
+            assertEquals(skin.size(), edge.size());
+            int least = 255, most = 0;
+            for (int i = 0; i < edge.size(); i++) {
+                assertEquals(0.5F, away(edge.get(i), skin.get(i)), 0.01F, "corner " + i + ", bite " + bite);
+                least = Math.min(least, edge.get(i).colour >>> 24);
+                most = Math.max(most, edge.get(i).colour >>> 24);
+            }
+            assertTrue(least < 20 && most > 100 && most < 145, "bite " + bite + ", detail " + detail + ": alpha " + least + " to " + most);
+            if (bite == 0) assertEquals(0, inwards(edge));
+        }
+    }
+
     @Test
     void fartherOffItIsCoarserAndDoesNotFlickerBetweenTheTwo() {
         assertEquals(0, TarrMesh.detail(3, 0));
@@ -254,9 +274,12 @@ class TarrMeshTest {
     void theSkinIsDarkAndHasItsSmallerCopies() throws Exception {
         int wide = 512;
         for (String size : new String[]{"", "_half", "_quarter"}) {
-            Path file = Path.of("src/main/resources/assets/mcslime/textures/entity/slime/tarr_skin" + size + ".png");
-            assertTrue(Files.exists(file), file.toString());
-            BufferedImage im = ImageIO.read(file.toFile());
+            String file = "/assets/mcslime/textures/entity/slime/tarr_skin" + size + ".png";
+            BufferedImage im;
+            try (InputStream in = TarrMeshTest.class.getResourceAsStream(file)) {
+                assertNotNull(in, file);
+                im = ImageIO.read(in);
+            }
             assertEquals(wide, im.getWidth());
             assertEquals(wide / 2, im.getHeight());
             long sum = 0;

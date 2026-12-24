@@ -32,7 +32,9 @@ final class TarrMesh {
         return McSlimeMod.id("textures/entity/slime/tarr_skin" + size + ".png");
     }
 
-    /** Beyond these distances (blocks) the next smaller skin; from the last on the body and the face are coarser too. */
+    /** A Tarr's size in the world, its Attributes.SCALE. */
+    static final float SCALE = 1.8F;
+    /** Beyond these distances (blocks, for one of that size) the next smaller skin; from the last on the body and the face are coarser too. */
     private static final double[] FARTHER = {8, 16, 26};
 
     /** What a Tarr {@code blocks} away is drawn with, 0 (near) to 3; {@code now}: with what it was drawn before, so that it does not switch to and fro. */
@@ -167,6 +169,18 @@ final class TarrMesh {
             int k = g.base.quads[c], i = k * 3;
             vc.addVertex(seen[i], seen[i + 1], seen[i + 2], argb(bright[k], bright[k], bright[k], 1), g.uv[c * 2] + drift, g.uv[c * 2 + 1], overlay, light, lit[i], lit[i + 1], lit[i + 2]);
         }
+    }
+
+    /** The faint coloured edge a Tarr has at night, half a pixel off the skin: strongest where the skin turns away from the viewer, as {@link SlimeBodyMesh#emitHalo}. */
+    static void emitRim(PoseStack.Pose pose, VertexConsumer vc, Frame f, float toCamX, float toCamY, float toCamZ, float glow, float[] rgb) {
+        float[] p = f.place(), n = f.normal(), at = new float[p.length];
+        int[] colour = new int[p.length / 3];
+        for (int k = 0, i = 0; k < colour.length; k++, i += 3) {
+            for (int d = 0; d < 3; d++) at[i + d] = p[i + d] + n[i + d] * SlimeBodyMesh.HALO_OUT;
+            float rim = SlimeBodyMesh.haloRim(n[i] * toCamX + n[i + 1] * toCamY + n[i + 2] * toCamZ);
+            colour[k] = argb(rgb[0], rgb[1], rgb[2], clamp(rim * 0.58F * glow, 0, 0.88F));
+        }
+        Draw.mesh(pose, vc, f.quads(), at, n, colour, 0, null, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0);
     }
 
     // ---- the face
