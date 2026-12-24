@@ -1,0 +1,15 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_tower_gem_door", "particle": "mcslime:block/labyrinth_tower_gem_door"},
+ "elements": [
+  {"from": [-16, 0, 12], "to": [32, 24, 12.8], "shade_direction_override": "up", "faces": {"south": {"uv": [5.3125, 3.3125, 8.3125, 4.8125], "texture": "#0"}}},
+  {"from": [-16, 0, 3.4], "to": [32, 24, 4.4], "shade_direction_override": "up", "faces": {"north": {"uv": [8.4375, 3.3125, 11.4375, 4.8125], "texture": "#0"}}},
+  {"from": [-1.88864, 13.19444, 13.1], "to": [7.06241, 15.19444, 13.6], "rotation": {"origin": [2.58688, 14.19444, 13.35], "axis": "z", "angle": -78.75}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.564, 13.125, 10.1235, 13.25], "texture": "#0"}}},
+  {"from": [3.36396, 7.19239, 9.6], "to": [25.36396, 11.19239, 14.4], "rotation": {"origin": [14.36396, 9.19239, 12], "axis": "z", "angle": -45}, "shade_direction_override": "up", "faces": {"south": {"uv": [7.4375, 10.75, 8.8125, 11], "texture": "#0"}, "up": {"uv": [4.4375, 10.6312, 5.8125, 10.9313], "texture": "#0"}, "down": {"uv": [14.4375, 10.4437, 15.8125, 10.7438], "texture": "#0"}, "west": {"uv": [12.8187, 12.75, 13.1188, 13], "texture": "#0"}}},
+  {"from": [-4.242, -0.758, 9.092], "to": [8.758, 12.242, 10.092], "rotation": {"origin": [2.258, 5.742, 9.592], "x": -18.249, "y": -17.388, "z": 2.814}, "shade_direction_override": "up", "light_emission": 8, "faces": {"south": {"uv": [3.625, 13.25, 4.4375, 14.0625], "texture": "#0"}}},
+  {"from": [7.242, -0.758, 9.092], "to": [20.242, 12.242, 10.092], "rotation": {"origin": [13.742, 5.742, 9.592], "x": -18.249, "y": 17.388, "z": -2.814}, "shade_direction_override": "up", "light_emission": 8, "faces": {"south": {"uv": [7.1875, 13.25, 8, 14.0625], "texture": "#0"}}},
+  {"from": [-6.864, 5.157, 9], "to": [10.136, 6.157, 11], "rotation": {"origin": [1.636, 5.657, 10], "axis": "z", "angle": 45}, "shade_direction_override": "up", "light_emission": 8, "faces": {"south": {"uv": [14.3125, 13.375, 15.375, 13.4375], "texture": "#0"}, "down": {"uv": [9.5625, 13.375, 10.625, 13.5], "texture": "#0"}}},
+  {"from": [5.157, 5.864, 9], "to": [22.157, 6.864, 11], "rotation": {"origin": [13.657, 6.364, 10], "axis": "z", "angle": -45}, "shade_direction_override": "up", "light_emission": 8, "faces": {"south": {"uv": [8.125, 13.4375, 9.1875, 13.5], "texture": "#0"}, "down": {"uv": [13.125, 13.375, 14.1875, 13.5], "texture": "#0"}}}
+ ]
+}

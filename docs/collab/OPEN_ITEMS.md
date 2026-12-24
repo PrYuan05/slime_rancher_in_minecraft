@@ -63,3 +63,7 @@
 
 ## 可以清的技術債
 - 舊的 partner 協作文件和腳本（`GOAL.md`、`PROGRESS.md`、`PROJECT_SPEC_FOR_PARTNER_AI.md`、`PARTNER_*`、`scripts/collab/`、`.githooks/post-commit`）：已經被 CLAUDE.md 取代，之後可以整批刪除。
+
+## 水工廠第 4b 棟（下層隧道 B）
+- **按按鈕升起的步道**：平常沒有路，坑是空的。升起後要放的 2101 格寫在 `ww_lower_b_mechs.json` 的 `mechs` → `risen`。會動的程式和長路那兩座按鈕升起的石橋用同一套，還沒做。
+- **天花板按鈕**：只有外觀，在圓弧零件裡，按了沒有反應。和步道一起做。
