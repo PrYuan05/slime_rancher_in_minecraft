@@ -74,27 +74,27 @@ def drums():
     body(disc(PAV, 12.1), 102, FLOOR)
 
 
-def carve():
+def carve(x=(0, 70), y=(68, 112), z=(80, 150), top=101):
     """the drums' sides below the courtyard, worn like the hills beside them (garden_70.carve: user, 「外觀的山請消一下形狀」)"""
     from scipy import ndimage
-    P = np.array([p for p in list(G) + list(BESIDE) if 0 < p[0] < 70 and 68 < p[1] < 112 and 80 < p[2] < 150])
+    P = np.array([p for p in list(G) + list(BESIDE) if x[0] < p[0] < x[1] and y[0] < p[1] < y[1] and z[0] < p[2] < z[1]])
     lo, n = P.min(0) - 3, np.ptp(P, 0) + 7
     on = np.zeros(n, bool)
     on[tuple((P - lo).T)] = True
     deep = ndimage.distance_transform_edt(on, sampling=(1, 2.5, 1))
     rng = np.random.default_rng(7)
     low = ndimage.zoom(rng.random([k // 8 + 2 for k in (n[0], n[2])]), 8, order=3)[:n[0], None, :n[2]]
-    cut = on & (deep <= garden.CARVE * np.clip(low * 1.5 - .25, 0, 1)) & (np.arange(n[1])[None, :, None] + lo[1] < 101)
+    cut = on & (deep <= garden.CARVE * np.clip(low * 1.5 - .25, 0, 1)) & (np.arange(n[1])[None, :, None] + lo[1] < top)
     for grow in (2, 5):                                                                  # nothing left one block thin, no hole of one block
         solid = on & ~cut
         near = sum(np.roll(solid, s, a).astype(np.int8) for a in range(3) for s in (1, -1))
-        cut = cut | on & (near <= 2) & (np.arange(n[1])[None, :, None] + lo[1] < 101) if grow == 2 else cut & ~(near >= 5)
+        cut = cut | on & (near <= 2) & (np.arange(n[1])[None, :, None] + lo[1] < top) if grow == 2 else cut & ~(near >= 5)
     for c in (np.argwhere(cut) + lo).tolist():
         if G.pop(tuple(c), None):
             log['carved'] += 1
 
 
-def ours():
+def ours(top=101):
     """the neighbours keep what is theirs; what is left hanging goes"""
     from scipy import ndimage
     for p in BESIDE:
@@ -102,7 +102,7 @@ def ours():
             log["the neighbours'"] += 1
     for _ in range(6):
         there = lambda q: q in G or q in BESIDE
-        for p in [p for p in G if sum(there(add(p, d)) for d in SIX) < 2 or p[1] < 101 and sum(there((p[0] + a, p[1], p[2] + b)) for a, b in FLAT) < 2]:
+        for p in [p for p in G if sum(there(add(p, d)) for d in SIX) < 2 or p[1] < top and sum(there((p[0] + a, p[1], p[2] + b)) for a, b in FLAT) < 2]:
             del G[p]
             log['loose ends'] += 1
     P = np.array(list(G) + list(BESIDE))
