@@ -311,12 +311,11 @@ def pane(L_, a, b, y0, y1, n, front):
             L_.box(m, np.stack([np.cross((0, 1., 0), n), (0, 1., 0), n], 1), (e1 - e0, h, 1), {'north': f, 'south': f}, m)
 
 
-def trough(L_, p, n, half, deep, y):
+def trough(L_, p, n, half, deep, y, green='!minecraft:block/dark_prismarine', rim='!minecraft:block/oxidized_copper'):
     """SR2's green wall planter: a rim over a box, corals in it"""
     n = np.array(n, float)
     w = np.cross((0, 1., 0), n)
     c = np.array(p, float) * (1, 0, 1)
-    green, rim = '!minecraft:block/dark_prismarine', '!minecraft:block/oxidized_copper'
     Q = np.stack([w, (0, 1., 0), n], 1)
     for i in range(int(half * 2)):
         q = c + w * (i + .5 - half) + n * deep

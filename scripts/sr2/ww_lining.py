@@ -335,6 +335,8 @@ def sort_cells(shapes, plain, lo, hi):
     cut, inside = set(), set(map(tuple, (np.argwhere(some & all_) + lo).tolist()))
     look = np.argwhere(some & ~all_) + lo
     look = look[np.lexsort((look[:, 1] // 8, look[:, 2] // 8, look[:, 0] // 8))]
+    if not len(look):
+        return cut, inside
     corners = np.array(list(np.ndindex(3, 3, 3))) / 2
     for part_ in np.array_split(look, max(1, len(look) // 200)):
         q = part_.min(0) + corners * (part_.max(0) + 1 - part_.min(0))
