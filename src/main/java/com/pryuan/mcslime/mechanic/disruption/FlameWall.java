@@ -45,4 +45,16 @@ public record FlameWall(double x, double y, double z, float yaw, float width, fl
         }
         return new Vec3(x + a * cos - b * sin, y + up, z + a * sin + b * cos);
     }
+
+    /** The other way round from {@link #at}: how far along the wall (x), up (y) and before it (z) a place is. */
+    public Vec3 from(Vec3 place) {
+        double cos = Math.cos(Math.toRadians(yaw)), sin = Math.sin(Math.toRadians(yaw)), dx = place.x - x, dz = place.z - z;
+        double a = dx * cos + dz * sin, b = dz * cos - dx * sin;
+        if (radius > 0) {
+            double out = Math.hypot(a, b + radius);
+            a = radius * Math.atan2(a, b + radius);
+            b = out - radius;
+        }
+        return new Vec3(a, place.y - y, b);
+    }
 }

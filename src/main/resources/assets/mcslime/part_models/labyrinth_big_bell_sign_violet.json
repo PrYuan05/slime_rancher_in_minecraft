@@ -1,0 +1,6 @@
+{
+ "textures": {"all": "mcslime:block/labyrinth_big_bell_sign", "particle": "mcslime:block/labyrinth_big_bell_sign"},
+ "elements": [
+  {"from": [3.5, 74.5, -16.9], "to": [12.5, 83.5, -16.1], "faces": {"north": {"uv": [9.25, 1, 11.5, 10], "texture": "#all"}}}
+ ]
+}

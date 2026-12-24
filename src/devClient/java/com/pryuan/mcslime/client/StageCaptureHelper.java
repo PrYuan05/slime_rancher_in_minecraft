@@ -69,6 +69,7 @@ public final class StageCaptureHelper {
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
@@ -195,6 +196,7 @@ public final class StageCaptureHelper {
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
@@ -286,6 +288,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));   // 協調 #6：很多史萊姆時的 FPS／MSPT 量測
             } else if ("slime_cull_pixels".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 史萊姆少送頂點前後，同一個畫面逐像素比對
+            } else if ("radiant_slimes".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 光輝版和普通版並排
+            } else if ("radiant_fx".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 光輝特效的短片
             } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // 外觀審核 session: z-fighting orbit, near + ~8 blocks, 3 frames per view
             } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -353,6 +359,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioTarr(server));
             } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
+            } else if ("big_bell".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BELL] five great bells");   // BigBellStage hangs them in the Prisma Core
             } else if ("core_console".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CORE] the bells, their conduits and the console");   // CoreConsoleStage goes to the real ones
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
@@ -553,6 +561,10 @@ public final class StageCaptureHelper {
             tickStagePerfSlimes(mc, server, t);
         } else if ("slime_cull_pixels".equals(CAPTURE_STAGE)) {
             tickStageSlimeCullPixels(mc, server, t);
+        } else if ("radiant_slimes".equals(CAPTURE_STAGE)) {
+            RadiantSlimeStage.tick(mc, server, t);   // 光輝版和普通版並排
+        } else if ("radiant_fx".equals(CAPTURE_STAGE)) {
+            RadiantFxStage.tick(mc, server, t);   // 光輝特效的短片
         } else if ("trait_flicker".equals(CAPTURE_STAGE)) {
             tickStageTraitFlicker(mc, server, t);
         } else if ("trait_twin".equals(CAPTURE_STAGE)) {
@@ -653,6 +665,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
+            StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
@@ -791,6 +805,8 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else if ("prisma_plort".equals(CAPTURE_STAGE)) {
             PrismaPlortStage.tick(mc, server, t);   // food, feeding, a portal, Prisma Plorts: prisma_plort_*.png
+        } else if ("big_bell".equals(CAPTURE_STAGE)) {
+            BigBellStage.tick(mc, server, t);   // dark, struck by an apple, swinging, all five lit: big_bell_*.png
         } else if ("core_console".equals(CAPTURE_STAGE)) {
             CoreConsoleStage.tick(mc, server, t);   // silent, one bell, all five, the battle: core_console_*.png
         } else if ("nullifier".equals(CAPTURE_STAGE)) {

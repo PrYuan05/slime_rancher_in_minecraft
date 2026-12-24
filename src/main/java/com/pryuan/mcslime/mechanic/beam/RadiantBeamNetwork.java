@@ -5,6 +5,7 @@ import com.pryuan.mcslime.block.LightOrbBlock;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.PrismaUpperBlock;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
+import com.pryuan.mcslime.mechanic.disruption.FlameBarrier;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -135,6 +136,8 @@ public final class RadiantBeamNetwork {
             if (!level.hasChunkAt(cur)) return new Leg(cur, End.AIR, Vec3.atCenterOf(cur), null);
             if (squeezed(prev, dir[0], dir[2], p -> blocks(level.getBlockState(p))))
                 return new Leg(prev, End.WALL, Vec3.atCenterOf(prev).add(half), null);
+            Vec3 flames = FlameBarrier.stops(level, Vec3.atCenterOf(prev), Vec3.atCenterOf(cur));
+            if (flames != null) return new Leg(cur, End.AIR, flames, null);
             BlockState state = level.getBlockState(cur);
             // 兩格高機關的鏡盤／靶心球在上半格（光束高度）：打到上半格等於打到下面的機關
             BlockPos devicePos = state.getBlock() instanceof PrismaUpperBlock ? cur.below() : cur;
@@ -182,10 +185,11 @@ public final class RadiantBeamNetwork {
         return out;
     }
 
-    /** Whether no wall stands between a lens and a device. */
+    /** Whether no wall and no rainbow flames stand between a lens and a device. */
     private static java.util.function.Predicate<BeamSnap.Target> clearFrom(ServerLevel level, BlockPos origin, Vec3 start) {
         return t -> BlockGetter.traverseBlocks(start, Vec3.atCenterOf(t.aim()), t, (target, q) ->
-                q.equals(origin) || q.equals(target.aim()) || level.hasChunkAt(q) && !blocks(level.getBlockState(q)) ? null : Boolean.FALSE, target -> Boolean.TRUE);
+                q.equals(origin) || q.equals(target.aim()) || level.hasChunkAt(q) && !blocks(level.getBlockState(q)) ? null : Boolean.FALSE, target -> Boolean.TRUE)
+                && FlameBarrier.stops(level, start, Vec3.atCenterOf(t.aim())) == null;
     }
 
     // How far from the middle of its block a beam leaves or meets a device. BeamDeviceModelsTest holds the models against them.

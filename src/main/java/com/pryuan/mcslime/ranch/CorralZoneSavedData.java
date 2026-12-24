@@ -713,6 +713,11 @@ public class CorralZoneSavedData extends SavedData {
         return false;
     }
 
+    /** Whether a corral wall stands between the two spots. */
+    public static boolean wallBetween(ServerLevel level, Vec3 from, Vec3 to) {
+        return stepsThrough(get(level).zones, from.x, from.z, to.x, to.z);
+    }
+
     /** {@link #shorten} for the step this mob is about to make; {@code through}: only if it would lead through the wall. */
     public static boolean shortenStep(Mob mob, boolean through) {
         if (!(mob.level() instanceof ServerLevel serverLevel)) return false;
