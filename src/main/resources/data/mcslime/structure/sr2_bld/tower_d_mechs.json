@@ -1,0 +1,314 @@
+{
+ "building": "tower_d",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHub_Tower_D",
+ "origin_mod_y100": [
+  37,
+  59,
+  -35
+ ],
+ "size": [
+  50,
+  107,
+  65
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "scripts/sr2/tower_d_70.py 直接照 SR2 的圓筒、環和拱的尺寸砌，沒有用體素轉換。圓窗、圓肋和拱的 labyrinth_round_lining 編號接在 courtyard_70.py 後面。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "mechs": [
+  {
+   "kind": "gem_door（寶石圓門，Sloomber、Shadow、Twin 三座雕像都餵過才開）",
+   "sr2_node": "Main Nav/objLabyrinthPlortDoor02Small (2)",
+   "struct": [
+    26,
+    54,
+    54
+   ],
+   "mod": [
+    63,
+    113,
+    19
+   ],
+   "sr2_centre_mod": [
+    63.5,
+    113.0,
+    19.5
+   ],
+   "block": "還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替，遊戲裡不能用它：那是按鈕門，不看雕像。",
+   "facing": "south",
+   "cells": "門洞 5×5×2：x 61–65、y 111–115、z 18–19，nbt 裡是空的；裡側 z 17 有圓拱（寬 5）。",
+   "measured": "圓盤直徑 4.67 格、厚 0.64；中間四面菱形寶石，尖到尖 1.53 格，外面的菱形框 2.2 格。左半邊兩道淺溝由下往上，到上面往左彎。",
+   "rule": {
+    "gate_id": "labyrinth:sky_gem_door（還沒寫進 LabyrinthLayout）",
+    "required_parts": [
+     "sloomber",
+     "shadow",
+     "twin"
+    ],
+    "statues": {
+     "sloomber": "塔 A 上層，檔案在 main_bridge：mod (62, 137, 47)",
+     "shadow": "塔 C：mod (-3, 129, 16)",
+     "twin": "塔 E：mod (-38, 117, 70)"
+    },
+    "how": "三座雕像填同一個 GateId，PartId 各填自己的名字，RequiredParts 填三個。餵了哪座，門上就亮哪顆；三座都餵過門才開，開了就一直開著。",
+    "leads_to": "開關房。這扇門是唯一的路。",
+    "no_way_round": "離線查過（門關著、走廊北端接上開關房、挖得掉的方塊都當作沒有）：從外面進不了大廳、直井、陽台和走廊。走廊北端現在是開口，開關房要先接上，門才擋得住；開關房自己的外牆和其他出口也不能通到外面。",
+    "tests_when_wired": [
+     "只餵一座、只餵兩座：門不開",
+     "每座只亮自己的那顆寶石",
+     "三座都餵過：門打開，存檔重開後還是開的",
+     "門關著時，從外面走不進也飛不進大廳、走廊和開關房",
+     "重置迷宮後三座雕像、三顆寶石和門都回到沒餵過的樣子"
+    ]
+   }
+  },
+  {
+   "kind": "gem_lamp_twin（門上的指示寶石，twin 雕像餵過才亮）",
+   "sr2_node": "Constructs/Sphere (3)_Twin_Off 和 Sphere (3)_Twin_On（外框 Mountains/labyrinthAccentWindow01_gold_0）",
+   "struct": [
+    23,
+    57,
+    55
+   ],
+   "mod": [
+    60,
+    116,
+    20
+   ],
+   "sr2_centre_mod": [
+    60.6,
+    116.0,
+    21.1
+   ],
+   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "facing": "south",
+   "part": "twin",
+   "look_off": "灰綠色玻璃球",
+   "look_on": "上面白帶淡藍、下面桃紅（錄影）",
+   "measured": "寶石直徑 0.88 格，銅框 1.9×1.8 格；一格放一顆，銅框的模型超出格子。"
+  },
+  {
+   "kind": "gem_lamp_sloomber（門上的指示寶石，sloomber 雕像餵過才亮）",
+   "sr2_node": "Constructs/Sphere_SloomberOff 和 Sphere_SloomberOn（外框 Mountains/labyrinthAccentWindow01_gold_0 (1)）",
+   "struct": [
+    26,
+    58,
+    55
+   ],
+   "mod": [
+    63,
+    117,
+    20
+   ],
+   "sr2_centre_mod": [
+    63.5,
+    117.5,
+    21.3
+   ],
+   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "facing": "south",
+   "part": "sloomber",
+   "look_off": "灰綠色玻璃球",
+   "look_on": "粉紅，上緣淡藍紫（錄影）",
+   "measured": "寶石直徑 0.88 格，銅框 1.7×2.3 格；一格放一顆，銅框的模型超出格子。"
+  },
+  {
+   "kind": "gem_lamp_shadow（門上的指示寶石，shadow 雕像餵過才亮）",
+   "sr2_node": "Constructs/Sphere (2)_ShadowOff 和 Sphere (2)_Shadow_On（外框 Mountains/labyrinthAccentWindow01_gold_0 (2)）",
+   "struct": [
+    29,
+    57,
+    55
+   ],
+   "mod": [
+    66,
+    116,
+    20
+   ],
+   "sr2_centre_mod": [
+    66.4,
+    116.0,
+    21.1
+   ],
+   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "facing": "south",
+   "part": "shadow",
+   "look_off": "灰綠色玻璃球",
+   "look_on": "沒有拍到；SR2 用的材質是 plortShadowBase，先照我們的 Shadow plort",
+   "measured": "寶石直徑 0.88 格，銅框 1.8×1.8 格；一格放一顆，銅框的模型超出格子。"
+  },
+  {
+   "kind": "labyrinth_geyser（迷宮大噴泉 5×5，把人往上推）",
+   "sr2_node": "Constructs/labyGeyser_0 (3)",
+   "struct": [
+    28,
+    60,
+    46
+   ],
+   "mod": [
+    65,
+    119,
+    11
+   ],
+   "sr2_centre_mod": [
+    65.3,
+    119.5,
+    11.0
+   ],
+   "block": "mcslime:labyrinth_geyser[cell=12,patina=false]",
+   "cells": "5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）",
+   "block_entity": {
+    "Lift": 31
+   },
+   "lift": 31,
+   "target_y": 147,
+   "clear_to_y": 163,
+   "height_note": "從腳高 119 到上面陽台腳高 147，要升 28 格；一般的噴泉只推約 22 格。這一座的中心格要寫 Lift=31（從格柵頂面算的格數，LabyrinthGeyserBlockEntity），其他噴泉不寫，照舊。上方 5×5 到 y 162 都是空的。",
+   "measured": "離線用原版的飛行算式模擬（生存、無噴射背包，150 種站法和方向）：推 28 格有 99 種站上陽台，31 格有 135 種；沒上去的會落回來再噴一次。還沒在遊戲裡量。"
+  },
+  {
+   "kind": "open_end（走廊北端是開口，外面是空的）",
+   "sr2_node": "Solid Filler/labyCurvedGlass",
+   "struct": [
+    26,
+    88,
+    2
+   ],
+   "mod": [
+    63,
+    147,
+    -33
+   ],
+   "facing": "north",
+   "cells": "x 60–66、y 147–155；地板再往北伸 2 格到 z -35",
+   "note": "SR2 從這裡走到開關房（cellHubSwitchRoom）。接上之前，玩家會從這裡掉下去。"
+  }
+ ],
+ "not_built": {
+  "資源點": [
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     79.1,
+     100.3,
+     3.2
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     79.8,
+     100.2,
+     8.3
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerHive_RoyalJelly",
+    "mod": [
+     84.6,
+     100.8,
+     6.2
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     77.6,
+     95,
+     23.1
+    ]
+   },
+   {
+    "sr2": "ResourceNodeSpawnerOre_TinPetal/BlackIndigo",
+    "mod": [
+     78.1,
+     95.6,
+     1.0
+    ]
+   },
+   {
+    "sr2": "treePolaricherry03",
+    "mod": [
+     74.6,
+     98.1,
+     9.3
+    ]
+   }
+  ],
+  "穩定力場生成點": [
+   {
+    "sr2": "StabilizingFieldSpawner",
+    "mod": [
+     79.5,
+     96,
+     12.1
+    ]
+   }
+  ],
+  "史萊姆生成點": [
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     40.2,
+     92.4,
+     6.2
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     51.4,
+     92.3,
+     -7.2
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     42.0,
+     92.1,
+     0.7
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     64.0,
+     110.6,
+     9.1
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     64.8,
+     119.4,
+     11.2
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     60.6,
+     148.9,
+     5.3
+    ]
+   },
+   {
+    "sr2": "nodeSlimeTrigger",
+    "mod": [
+     67.5,
+     148.9,
+     4.5
+    ]
+   }
+  ]
+ },
+ "decor": {
+  "石雕史萊姆": "ruin_slime_statue_cracked ×2，陽台兩邊",
+  "燈": "壁燈 10、膠囊燈 4",
+  "圓石柱": "labyrinth_pillar_ringed ×3，撐走廊",
+  "金環": "labyrinth_brass_ring d7、d9、d15 加 labyrinth_brass_band",
+  "藤": "labyrinth_ivy（SR2 廳裡的藤有藍色果子，我們的沒有）"
+ }
+}
