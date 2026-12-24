@@ -53,6 +53,8 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public float sink, shakeX, shakeY, glow;
         /** The stone's tint from the rock round the doorway ({@link DoorRockTint}); the glow is never tinted. */
         public float tr = 1, tg = 1, tb = 1;
+        /** The same for the turning stone of a round door, its brightness included. */
+        public final float[] stone = {1, 1, 1};
         /** The Strand entrance's copper gate instead of the slab, how bright the crystal over it is, and the light the gate gets low and high up. */
         public boolean bronze;
         public float lit;
@@ -94,11 +96,12 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             if (be.getLevel() instanceof ClientLevel level) s.shade = level.cardinalLighting();
         }
         if (be.rockTint == null || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
-            be.rockTint = s.round ? DoorRockTint.frame(be) : DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
+            be.rockTint = s.round ? DoorRockTint.round(be) : DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
         }
         s.tr = be.rockTint[0];
         s.tg = be.rockTint[1];
         s.tb = be.rockTint[2];
+        if (s.round) System.arraycopy(be.rockTint, 3, s.stone, 0, 3);
         boolean open = bs.hasProperty(PlortDoorBlock.OPEN) && bs.getValue(PlortDoorBlock.OPEN);
         float t = be.anim < 0 ? (open ? be.animEnd() : 0)
                 : Mth.lerp(partialTick, be.prevAnim, be.anim);
@@ -164,16 +167,14 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
     }
 
     private static final Identifier BIG = PixelBoxes.blockTexture("plort_door_5"), SMALL = PixelBoxes.blockTexture("plort_door_3");
-    /** The stone's own brightness beside the walls' (0.8 facing north or south, 0.6 facing east or west). */
-    private static final float STONE = 0.92F;
 
     /** SR2's round door: its front half is drawn once for either side. */
     private static void round(RenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
         String name = "plort_door_" + s.h;
         Identifier picture = s.h == 5 ? BIG : SMALL;
         PartModel frame = PartModel.large(name + "_frame"), stone = PartModel.large(name + "_stone"), gem = PartModel.large(name + "_gem");
-        float wall = s.alongX ? 0.84F : 0.63F, face = s.alongX ? STONE : STONE * 0.85F;
-        int rock = ARGB.colorFromFloat(1.0F, wall * s.tr, wall * s.tg, wall * s.tb), grey = ARGB.colorFromFloat(1.0F, face, face, face);
+        float wall = s.alongX ? 1.0F : 0.75F, face = s.alongX ? 1.0F : 0.85F;
+        int rock = ARGB.colorFromFloat(1.0F, wall * s.tr, wall * s.tg, wall * s.tb), grey = ARGB.colorFromFloat(1.0F, face * s.stone[0], face * s.stone[1], face * s.stone[2]);
         int size = s.h, shine = 7 + Math.round(8.0F * s.glow);
         float turn = s.turn, down = s.sink;
         boolean there = !s.hidden, framed = s.framed;
