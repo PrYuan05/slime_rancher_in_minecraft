@@ -37,9 +37,10 @@ DOOR, GEMS, PLORT = 'labyrinth_tower_gem_door', 'labyrinth_tower_gem', 'plort_do
 # HALF, WIDE, SUNK: half the gem's side, its mount's width, how deep it lies; WALLS: half the opening; WHOLE: both sides, else the front half, which
 # PlortDoorRenderer draws twice; PLATE: with the wall round the hole. The big plort door needs none, the small one only in the hand: in the world the
 # wall beside them goes on there (GemDoorWallModel)
-TOWER = dict(YC=32, R=37.5, FRONT=13, BACK=3, EDGE=42, SLOT=39.6, HALF=9, WIDE=4, SUNK=3, WALLS=40, K=1.0, WHOLE=True, PLATE=True)
-BIG = TOWER | dict(BACK=8, WHOLE=False, PLATE=False)
-SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False, PLATE=True)
+TOWER = dict(YC=32, R=37.5, FRONT=13, BACK=3, EDGE=42, SLOT=39.6, HALF=9, WIDE=4, SUNK=3, WALLS=40, K=1.0, WHOLE=True, PLATE=True, LIP=17)
+# LIP: how far the hole's edge comes out. Ivy hangs in the plane 17 on the walls round plort doors, vines in 16.8: it has to lie well behind both
+BIG = TOWER | dict(BACK=8, WHOLE=False, PLATE=False, LIP=16.6)
+SMALL = dict(YC=19, R=22.5, FRONT=12, BACK=8, EDGE=25.5, SLOT=24, HALF=4.5, WIDE=3, SUNK=1.6, WALLS=24, K=.6, WHOLE=False, PLATE=True, LIP=16.6)
 
 
 def use(door):
@@ -86,7 +87,7 @@ def slab(x0, x1, y0, y1, z0, z1, faces, mat, tag, turn=0.0, at=None):
 def hole():
     """What stays when the stone has gone: the wall's front and back round the hole, its edge, the way through and the groove in it."""
     low = range(-6, 7)                                         # the three lowest sides lie under the floor
-    o = ring(R, EDGE, FRONT + .3, 17, 'lip', 'south up down north', 'stone', low, back=True)
+    o = ring(R, EDGE, FRONT + .3, LIP, 'lip', 'south up down north', 'stone', low, back=True)
     o += ring(SLOT, EDGE, BACK - .3 * WHOLE, FRONT + .3, 'slot', 'down', 'stone', low, front=False)
     if WHOLE:
         o += ring(R, EDGE, -16, BACK - .3, 'bore', 'down south north', 'stone', low, back=True)
