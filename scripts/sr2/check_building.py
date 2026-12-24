@@ -147,7 +147,8 @@ def pool_faults(mechs, at, water):
             bad.append(f"{pool['name']}: {len(dry)} cells without water")
         rim = {(x + dx, y, z + dz) for x, y, z in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - cells
         floor = {(x, y - 1, z) for x, y, z in cells} - cells
-        # a pipe is no full block, but water does not wash it away and does not run into a dry one
+        # a pipe is no full block, but water does not wash it away and does not run into a dry one (LabyrinthPipeWaterBlock): neither the pipe nor its hollow is a gap
+        rim -= {(x, y, z) for x, y, z in rim if (x, y, z) not in at and all('labyrinth_pipe_' in at.get(q, '') for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)))}
         weak = [q for q in rim | floor if q not in at or (any(w in at[q].split(':')[1] for w in THIN) and 'labyrinth_pipe_' not in at[q])]
         if weak:
             bad.append(f"{pool['name']}: rim or floor not a full block at {sorted(weak)[:4]}")
@@ -216,7 +217,10 @@ def main():
     wet = np.array([n.startswith('minecraft:water') or 'waterlogged=true' in n for n in pal])[C]
     W = I[wet]
     under = int((~solid[W[:, 0], W[:, 1] - 1, W[:, 2]]).sum())
-    side = sum(int((~solid[W[:, 0] + dx, W[:, 1], W[:, 2] + dz]).sum()) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    pipe = np.zeros_like(solid)                  # a pipe's hollow, pipe on all four sides: water does not run into it
+    pipe[I[:, 0], I[:, 1], I[:, 2]] = np.array(['labyrinth_pipe_' in n for n in pal])[C]
+    shut = solid | np.roll(pipe, 1, 0) & np.roll(pipe, -1, 0) & np.roll(pipe, 1, 2) & np.roll(pipe, -1, 2)
+    side = sum(int((~shut[W[:, 0] + dx, W[:, 1], W[:, 2] + dz]).sum()) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
     print(f'water: {len(W)}  bot_air={under}  side_exp={side}' + (f'  mod {box(M[wet])}' if len(W) else ''))
     if under or side:
         bad.append(f'open water (bot_air {under}, side_exp {side})')

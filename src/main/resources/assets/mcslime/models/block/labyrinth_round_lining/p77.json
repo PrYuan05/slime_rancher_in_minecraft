@@ -1,0 +1,200 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
+  "rock": "mcslime:block/labyrinth_violet_rock"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    7.0,
+    0
+   ],
+   "to": [
+    15.0,
+    10.0,
+    18
+   ],
+   "rotation": {
+    "origin": [
+     7.686,
+     11.647,
+     8
+    ],
+    "axis": "z",
+    "angle": -73.125
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      3.25,
+      1.75,
+      6.75,
+      6.25
+     ],
+     "texture": "#s60"
+    },
+    "up": {
+     "uv": [
+      3.25,
+      1.75,
+      6.75,
+      6.25
+     ],
+     "texture": "#s60"
+    },
+    "east": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "west": {
+     "uv": [
+      8.05,
+      8.05,
+      8.2,
+      8.2
+     ],
+     "texture": "#s80"
+    },
+    "south": {
+     "uv": [
+      3.25,
+      3.75,
+      6.75,
+      4.5
+     ],
+     "texture": "#s80"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    4,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      7,
+      12,
+      16,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    4,
+    0
+   ],
+   "to": [
+    16,
+    8,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      6,
+      8,
+      16,
+      12
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    8,
+    0
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      5,
+      4,
+      16,
+      8
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    12,
+    0
+   ],
+   "to": [
+    16,
+    14,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      4,
+      2,
+      16,
+      4
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    14,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      3,
+      0,
+      16,
+      2
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  }
+ ]
+}
