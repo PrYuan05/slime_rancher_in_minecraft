@@ -182,7 +182,9 @@ def ball(at, z):
         o.append(e)
     top = slab(-4, 4, -4, 4, z + 1.9, z + 2.9, 'south', 'crystal', 'ball', at=at)
     top.true, top.octagon = False, 3.9
-    return o + [top]
+    under = slab(-5, 5, -5, 5, z + 0.7, z + 1.7, 'south', 'crystal', 'ball', at=at)        # glass behind the eight points where the top and two sides meet:
+    under.true, under.octagon, under.keep = False, 4.9, True                                 # each leaves a hole a hair wide there
+    return o + [top, under]
 
 
 def mount(kind):
