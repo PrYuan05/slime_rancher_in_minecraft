@@ -93,7 +93,7 @@ public final class RadiantBeamNetwork {
         int[] dir = initialStep;
 
         for (int bounce = 0; bounce <= MAX_BOUNCES; bounce++) {
-            Vec3 start = Vec3.atCenterOf(origin).add(unit(dir).scale(bounce == 0 ? SOURCE_LENS : dir[1] != 0 ? PROJECTOR_TOP : PROJECTOR_LENS));
+            Vec3 start = Vec3.atCenterOf(origin).add(unit(dir).scale(bounce == 0 ? SOURCE_LENS : dir[1] != 0 ? PROJECTOR_TOP : PROJECTOR_DISH));
             Leg leg = straight(level, origin, dir);
             if (leg.device == null) {
                 BeamSnap.Target t = BeamSnap.pick(origin, dir, devicesNear(level, origin, visitedProjectors), clearFrom(level, origin, start));
@@ -189,7 +189,7 @@ public final class RadiantBeamNetwork {
     }
 
     // How far from the middle of its block a beam leaves or meets a device. BeamDeviceModelsTest holds the models against them.
-    static final double SOURCE_LENS = 0.375D, PROJECTOR_LENS = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_DISC = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
+    static final double SOURCE_LENS = 0.375D, PROJECTOR_DISH = 0.5D, PROJECTOR_TOP = 0.3D, PROJECTOR_BALL = 0.85D, PROJECTOR_BODY = 0.3D, ORB = 0.42D;
 
     private static Vec3 unit(int[] step) { return new Vec3(step[0], step[1], step[2]).normalize(); }
 
@@ -199,7 +199,7 @@ public final class RadiantBeamNetwork {
         if (!(device.getBlock() instanceof RadiantProjectorBlock)) return mid.subtract(way.scale(ORB));
         int[] step = RadiantProjectorBlock.beamStep(device);
         Vec3 facing = unit(step);
-        return step[1] == 0 && way.dot(facing) > 0.35D ? mid.subtract(facing.scale(PROJECTOR_DISC)) : mid.subtract(way.scale(PROJECTOR_BODY));
+        return step[1] == 0 && way.dot(facing) > 0.35D ? mid.subtract(facing.scale(PROJECTOR_BALL)) : mid.subtract(way.scale(PROJECTOR_BODY));
     }
 
     public static void clearSource(@Nullable Level level, BlockPos sourcePos) {

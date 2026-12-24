@@ -24,8 +24,8 @@ class BeamDeviceModelsTest {
     @Test
     void lightEndsInTheProjectorsBall() throws IOException {
         for (String light : new String[]{"off", "on"}) for (String pose : new String[]{"level", "up"}) {
-            assertEquals(RadiantBeamNetwork.PROJECTOR_DISC + 0.0125, surface(NORTH, "beam_projector/" + pose + "_" + light), 0.0125, pose + " " + light);
-            assertEquals(RadiantBeamNetwork.PROJECTOR_DISC + 0.0125, surface(new Vec3(1, 0, -1), "beam_projector/" + pose + "_diagonal_" + light), 0.0125, pose + " diagonal " + light);
+            assertEquals(RadiantBeamNetwork.PROJECTOR_BALL + 0.0125, surface(NORTH, "beam_projector/" + pose + "_" + light), 0.0125, pose + " " + light);
+            assertEquals(RadiantBeamNetwork.PROJECTOR_BALL + 0.0125, surface(new Vec3(1, 0, -1), "beam_projector/" + pose + "_diagonal_" + light), 0.0125, pose + " diagonal " + light);
         }
     }
 
@@ -34,7 +34,7 @@ class BeamDeviceModelsTest {
     void lightComesOutOfTheDish() throws IOException {
         double floor = surface(SOUTH, "beam_projector/level_on"), up = surface(new Vec3(0, -1, 0), "beam_projector/up_on");
         assertEquals(floor, up, 1.0E-3, "one dish, turned");
-        assertTrue(floor < RadiantBeamNetwork.PROJECTOR_LENS && RadiantBeamNetwork.PROJECTOR_LENS - floor < 0.03, "floor " + floor);
+        assertTrue(floor < RadiantBeamNetwork.PROJECTOR_DISH && RadiantBeamNetwork.PROJECTOR_DISH - floor < 0.03, "floor " + floor);
         assertTrue(up > RadiantBeamNetwork.PROJECTOR_TOP, "floor " + up);
     }
 
@@ -49,6 +49,23 @@ class BeamDeviceModelsTest {
             Vec3 way = new Vec3(Math.sin(Math.toRadians(a)), 0, Math.cos(Math.toRadians(a)));
             assertEquals(RadiantBeamNetwork.ORB, surface(way, "beam_receiver/on", "beam_receiver/glass_on"), 0.03, a + " degrees");
         }
+    }
+
+    /** Each of the 32 states a projector can be in has its own line in the file, with the model for how it stands and the turn for where it faces. */
+    @Test
+    void everyStateHasItsModel() throws IOException {
+        JsonObject lines = JsonParser.parseString(Files.readString(models().resolveSibling("../blockstates/radiant_projector.json").normalize())).getAsJsonObject().getAsJsonObject("variants");
+        String[] facings = {"north", "east", "south", "west"};
+        for (boolean up : new boolean[]{false, true}) for (boolean diagonal : new boolean[]{false, true}) for (boolean lit : new boolean[]{false, true}) for (int f = 0; f < 4; f++) {
+            String state = "aim_up=" + up + ",diagonal=" + diagonal + ",facing=" + facings[f] + ",lit=" + lit;
+            assertTrue(lines.has(state), "no line for " + state);
+            JsonObject line = lines.getAsJsonObject(state);
+            String model = "beam_projector/" + (up ? "up" : "level") + (diagonal ? "_diagonal" : "") + (lit ? "_on" : "_off");
+            assertEquals("mcslime:block/" + model, line.get("model").getAsString(), state);
+            assertEquals(90 * f, line.has("y") ? line.get("y").getAsInt() : 0, state);
+            assertTrue(Files.exists(models().resolve(model + ".json")), model);
+        }
+        assertEquals(32, lines.size(), "and no line for a state there is not");
     }
 
     /** How far from the middle of the upper block, in blocks, a ray along {@code way} through it first meets a face that looks towards it. */

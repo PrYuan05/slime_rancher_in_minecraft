@@ -50,7 +50,7 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
      * {@link #LOOK} ticks whether any is still there. (Not the network when a source goes: that also runs while a chunk is unloaded.)
      */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final int LOOK = 10;
+    private static final int LOOK = 10, QUIETLY = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;   // the upper half and the blocks beside it are not asked for anything
 
     /** The beam's step per block from a projector in {@code state}: {dx, dy, dz}, a diagonal one moving in x and z at once. */
     public static int[] beamStep(BlockState state) {
@@ -100,14 +100,14 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
 
     /** A beam has reached the projector at {@code pos}, which is in {@code state}. */
     public static void reached(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, true), UPDATE_CLIENTS);
+        if (!state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, true), QUIETLY);
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         if (RadiantBeamNetwork.reaches(level, pos)) level.scheduleTick(pos, this, LOOK);
-        else level.setBlock(pos, state.setValue(LIT, false), UPDATE_CLIENTS);
+        else level.setBlock(pos, state.setValue(LIT, false), QUIETLY);
     }
 
     @Override

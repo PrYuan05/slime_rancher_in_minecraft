@@ -252,6 +252,36 @@ final class RadiantBeamGameTests {
         });
     }
 
+    /**
+     * Turned by a player, a projector stays lit and shines the new way at once; the one it shone on goes out, and one aimed up lights where it
+     * points now. Turned on all the way round, it is as before.
+     */
+    static void lightsWhereItIsTurned(GameTestHelper helper) {
+        BlockPos turned = new BlockPos(8, 2, 1), next = new BlockPos(8, 2, 9), up = new BlockPos(3, 2, 6);
+        projector(helper, turned, Direction.SOUTH);
+        projector(helper, next, Direction.EAST);
+        helper.setBlock(new BlockPos(10, 3, 9), Blocks.STONE);         // the light goes no further than this
+        helper.setBlock(up, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState().setValue(RadiantProjectorBlock.AIM_UP, true));
+        source(helper, SOURCE, Direction.EAST);
+        Runnable asBefore = () -> {
+            lit(helper, turned, true, "the source shines on it");
+            lit(helper, next, true, "it shines south");
+            lit(helper, up, false, "not that way");
+        };
+        helper.startSequence()
+                .thenWaitUntil(asBefore)
+                .thenExecute(() -> helper.useBlock(turned))
+                .thenExecuteFor(24, () -> lit(helper, turned, true, "turning it does not put it out"))
+                .thenExecute(() -> {
+                    lit(helper, next, false, "it shines south-west now");
+                    lit(helper, up, true, "one aimed up lights too");
+                    for (int i = 0; i < 7; i++) helper.useBlock(turned);
+                })
+                .thenWaitUntil(asBefore)
+                .thenExecute(() -> away(helper, SOURCE))
+                .thenSucceed();
+    }
+
     /** A projector saved before it could be lit loads unlit, turned as it was, and lights up; one put down lit without a beam goes out by itself. */
     static void lightsOldProjector(GameTestHelper helper) {
         var saved = new net.minecraft.nbt.CompoundTag();
