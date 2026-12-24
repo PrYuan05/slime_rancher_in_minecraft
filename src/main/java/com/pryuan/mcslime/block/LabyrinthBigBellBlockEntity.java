@@ -1,10 +1,12 @@
 package com.pryuan.mcslime.block;
 
+import com.pryuan.mcslime.mechanic.CameraShake;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -53,7 +55,10 @@ public class LabyrinthBigBellBlockEntity extends BlockEntity {
     @Override
     public boolean triggerEvent(int b0, int b1) {
         if (b0 != EVENT_RING) return super.triggerEvent(b0, b1);
-        if (level != null && level.isClientSide()) strokes.addLast(new Stroke(level.getGameTime(), Math.toRadians(b1 * 360 / 256.0)));
+        if (level != null && level.isClientSide()) {
+            strokes.addLast(new Stroke(level.getGameTime(), Math.toRadians(b1 * 360 / 256.0)));
+            CameraShake.add(Vec3.atCenterOf(worldPosition.above(3)), 8, 32, 1, 30, level.getGameTime());
+        }
         return true;
     }
 

@@ -5,14 +5,12 @@ SR2 尺寸（×0.9 換成格）：投射器 1.7×2.4 m → 2 格；光球 1.75×
 
 - 輻射投射器：八角底座＋發光環、石柱、後方的鏡筒、14 px 圓鏡盤（中心 y=24，對準光束高度：上半格 +0.55）。
 - 光球：底座、細柱、靶心球在上半格（中心 y=25）。靶心面沿用動畫貼圖 prisma_bullseye_off/on（不打包）。
-- 和諧鐘：照 SR2 的 gadgetHarmonizer——三腳底座、短柱；C 形環＋發光球＋兩根尖角由 HarmonizerRenderer 畫（會轉）。
+- 和諧鐘（小共鳴器）的舊樣子：三腳底座、短柱、會轉的 C 形環＋發光球＋兩根尖角。當時把 SR2 的 gadgetHarmonizer 當成共鳴器，
+  其實它是 Nullifier 的舊名；SR2 沒有小共鳴器，只有五座大鐘。
   物品模型把環和球也放進去（用 16×16 零件貼圖 prisma_brass、prisma_orb_<色>_on）。
 
-投射器、光球、光源從 2026-12-24 起改由 docs/art_spec_v7/labyrinth/build_beam_devices.py 產生；這裡的三段只是舊紀錄，
-重跑會寫出已經沒人用的舊檔。現在只有和諧鐘還靠這支。
-
-用法（在專案根目錄）：python -I docs/art_spec_v7/models/build_tall_prisma.py [--dry-run]
-輸出：模型、blockstate、貼圖寫進 src/main/resources/assets/mcslime（覆寫前備份），預覽圖在 build/previews/tall_prisma/。
+整支都是舊紀錄，直接執行只會印一句話就停。2026-12-24 起，投射器、光球、光源改由 docs/art_spec_v7/labyrinth/build_beam_devices.py
+產生，小共鳴器改由同一個資料夾的 build_harmonizer.py 產生；重跑這支會蓋掉小共鳴器現在的 blockstate。
 """
 from __future__ import annotations
 
@@ -117,7 +115,7 @@ HARMONIZER_BASE = [
     (7, 5, 7, 9, 12, 9, 'brass'),
     (6, 11, 6, 10, 13, 10, 'dark'),
 ]
-# 會轉的部分（HarmonizerRenderer 畫，Java 端的常數要和這裡一致）
+# 會轉的部分（以前由 HarmonizerRenderer 畫）
 HARMONIZER_RING = [
     (3, 13, 7, 13, 15, 9), (2, 14, 7, 3, 16, 9), (13, 14, 7, 14, 16, 9),
     (1, 15, 7, 3, 27, 9), (13, 15, 7, 15, 27, 9),
@@ -426,4 +424,4 @@ def main():
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    main()
+    print('這支是舊紀錄，不執行：投射器、光球、光源看 labyrinth/build_beam_devices.py，小共鳴器看 labyrinth/build_harmonizer.py。')
