@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,9 +37,30 @@ public final class DoorRockTint {
     /** The mean colour of the picture of a round door's frame (docs/art_spec_v7/labyrinth/build_gem_doors.py). */
     private static final float[] FRAME = {0.650F, 0.647F, 0.668F};
 
-    /** As {@link #of}, for the frame of a round door: as light as the rock round it. */
-    public static float[] frame(PlortDoorBlockEntity be) {
-        return times(rock(be), 1.0F, FRAME);
+    /** The mean colour of the picture of a round door's turning stone, and how bright that is drawn where nothing round it has a colour. */
+    private static final float[] STONE = {0.517F, 0.493F, 0.588F};
+    private static final float OWN = 0.92F;
+    /** How bright the rock's colour is drawn on the frame and on the turning stone (the wall next to them: 0.8). Reckoned in before the limit of 1, so that light rock keeps its hue. */
+    private static final float FRAME_AS_ROCK = 0.84F, STONE_AS_ROCK = 0.713F;
+
+    /**
+     * For a round door that faces north or south: {r, g, b} multipliers of its frame, which is as light as the rock round it, then those of its turning stone.
+     * The user (2026-12-24): every door's colour follows its surroundings, so the stone is grey-violet beside grey-violet stone and dark in a
+     * dark cave.
+     */
+    public static float[] round(PlortDoorBlockEntity be) {
+        float[] rock = rock(be), frame = framing(rock), stone = turning(rock);
+        return new float[]{frame[0], frame[1], frame[2], stone[0], stone[1], stone[2]};
+    }
+
+    /** The frame's multipliers beside rock of this colour (0 .. 1), or beside nothing. */
+    static float[] framing(float @Nullable [] rock) {
+        return rock == null ? new float[]{FRAME_AS_ROCK, FRAME_AS_ROCK, FRAME_AS_ROCK} : times(rock, FRAME_AS_ROCK, FRAME);
+    }
+
+    /** The turning stone's multipliers beside rock of this colour (0 .. 1), or beside nothing. */
+    static float[] turning(float @Nullable [] rock) {
+        return rock == null ? new float[]{OWN, OWN, OWN} : times(rock, STONE_AS_ROCK, STONE);
     }
 
     private static float[] times(float[] rock, float much, float[] own) {
