@@ -1735,9 +1735,9 @@ public final class TerrainKits {
             return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-VAULT_FACE + 14, -VAULT_FACE + 6, dz);
         }
 
-        /** Mesa top block: two layers of rock over the room's roof (floor + 11). */
+        /** Mesa top block: a few layers of rock over the cavern's roof ({@link #VAULT_ROOF}). */
         int vaultMesaTop() {
-            return vaultFloor + 14;
+            return vaultFloor + 20;
         }
 
         /** Bowl / plunge-pool top block in front of the face. */
@@ -1772,10 +1772,12 @@ public final class TerrainKits {
             return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
         }
 
-        /** Cavern radius around the pivot: snug around the room's statues, door, portal and Crystal Gordo. */
-        static final double CAVERN_R = 9;
-        /** Radius of the flat, open floor around the pivot: the room turns about its middle (its centre jigsaw sits on the pivot), so its pieces stay within 6.3. */
-        static final double STAGE_R = 7;
+        /** Cavern radius around the pivot: SR2's round chamber, a seal 12 across inside a C-shaped wall 10 to 13 out, with a way round behind it. */
+        static final double CAVERN_R = 17;
+        /** Radius of the flat, open floor around the pivot (the seal's middle), where the room's pieces stand. */
+        static final double STAGE_R = 14.5;
+        /** The highest open level over the cavern's floor. */
+        static final int VAULT_ROOF = 15;
 
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
@@ -1789,7 +1791,7 @@ public final class TerrainKits {
                 if (dz == -VAULT_FACE + SPRING_BACK) return Mat.WATER;                    // the spring
             }
             if (y > vaultBowlTop() - 4 && y <= vaultBowlTop() && inPool(dx, dz)) return Mat.WATER;
-            if (y <= f || y > f + 11) return null;
+            if (y <= f || y > f + VAULT_ROOF) return null;
             return vaultTunnel(dx, y - f, dz) || vaultCavern(dx, y - f, dz) ? Mat.AIR : null;
         }
 
@@ -1827,12 +1829,12 @@ public final class TerrainKits {
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
-            double roof = 1 + 7.0 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
+            double roof = 1 + 12.5 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
                     - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
-            if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
-            return ly + 0.5 < Math.min(roof, 8.5);
+            if (stage) roof = Math.max(roof, 9.5);                        // headroom over the ring wall, the statues and the Gordo
+            return ly + 0.5 < Math.min(roof, VAULT_ROOF - 0.5);
         }
 
         @Override
@@ -2071,7 +2073,7 @@ public final class TerrainKits {
 
         /** True for open air of the vault cave (mouth, tunnel or cavern); {@code ly} is the height above the floor block. */
         boolean vaultCave(int dx, int ly, int dz) {
-            return ly >= 1 && ly <= 11 && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
+            return ly >= 1 && ly <= VAULT_ROOF && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
         }
 
         /**
@@ -2135,9 +2137,9 @@ public final class TerrainKits {
             }
             if (!Double.isNaN(vaultX)) {
                 int vx = (int) Math.floor(vaultX), vz = (int) Math.floor(vaultZ), r = (int) CAVERN_R + 6;
-                skinCave(s, vx - r, vx + r, vz - VAULT_FACE - 4, vz + r, vaultFloor - 1, vaultFloor + 13,
+                skinCave(s, vx - r, vx + r, vz - VAULT_FACE - 4, vz + r, vaultFloor - 1, vaultFloor + VAULT_ROOF + 2,
                         (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, this::sr2Cave);
-                lightCave(s, vx - r, vx + r, vz - VAULT_FACE + 2, vz + r, vaultFloor + 1, vaultFloor + 12,
+                lightCave(s, vx - r, vx + r, vz - VAULT_FACE + 2, vz + r, vaultFloor + 1, vaultFloor + VAULT_ROOF + 1,
                         (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, 4);
             }
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
