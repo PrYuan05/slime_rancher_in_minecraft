@@ -475,6 +475,9 @@ def lay(last):
         t = sorted(at(SA, T0 + way * d * R5)[2] for d in (7, 9))
         for y0 in (72, 76):
             L_.wall(at(SA, T0 + way * 7 * R5), ALONG, *t, y0, y0 + 2)
+            if way < 0:                                       # the shelf's last stone ends at S 28.56 on this side: the piece up to its end
+                L_.wall(at(SA, T0 - 7 * R5), NORTH, *sorted((X(28.4, T0 - 7 * R5), X(SA, T0 - 7 * R5))), y0, y0 + 2)
+                bar(L_, at(SA, T0 - 7 * R5, y0 + 1.9375), at(28.4, T0 - 7 * R5, y0 + 1.9375), NORTH, 6, 3, 2)
     # frames
     here = lambda s, t: at(s, t)[0]
     for o, (a, b) in zip(by('hall rib'), HALL_RIBS):
