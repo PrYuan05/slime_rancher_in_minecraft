@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "mcslime:pomegranite_log"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mcslime:pomegranite_planks"
+  }
+}

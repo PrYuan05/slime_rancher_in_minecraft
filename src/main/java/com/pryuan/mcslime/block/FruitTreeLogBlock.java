@@ -79,6 +79,12 @@ public class FruitTreeLogBlock extends RotatedPillarBlock {
     }
 
     @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        LeafFall.fruitWoodGone(level, pos, this);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (state.getValue(ROOT) != Root.NONE) return SHAPE_ROOT;
         return switch (state.getValue(AXIS)) {

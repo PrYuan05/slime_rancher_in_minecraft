@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/prickle_pear_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/prickle_pear_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/prickle_pear_slab_top"
+    }
+  }
+}

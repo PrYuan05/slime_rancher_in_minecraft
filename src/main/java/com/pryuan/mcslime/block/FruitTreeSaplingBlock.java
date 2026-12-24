@@ -165,7 +165,7 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(5) == 0) {
-            growTree(level, pos, random);
+            growTree(level, pos, random, wild(level, pos));
         }
     }
 
@@ -181,10 +181,21 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
-        growTree(level, pos, random);
+        growTree(level, pos, random, wild(level, pos));
     }
 
+    /** A garden's tree stands on Nutrient Soil: its crown stays when the trunk is cut, as before. Any other loses it ({@link LeafFall}). */
+    private static boolean wild(LevelReader level, BlockPos pos) {
+        return !(level.getBlockState(pos.below()).getBlock() instanceof NutrientSoilBlock);
+    }
+
+    /** A tree set up by a building, the Labyrinth or a showcase: its leaves stay for good. */
     public void growTree(WorldGenLevel level, BlockPos origin, RandomSource random) {
+        growTree(level, origin, random, false);
+    }
+
+    /** {@code falls}: the leaves go once the trunk is cut ({@link LeafFall}). */
+    public void growTree(WorldGenLevel level, BlockPos origin, RandomSource random, boolean falls) {
         FruitingLeavesBlock leaves = leavesBlock.get();
         if (this.shape == TreeShape.KOOKADOBA) {
             // Pineapple-like tropical rosette plant growing straight from the ground
@@ -232,7 +243,7 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
             } else {
                 initialAge = 0;
             }
-            level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
+            level.setBlock(p, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge).setValue(LeafFall.FALLS, falls), 3);
         }
     }
 

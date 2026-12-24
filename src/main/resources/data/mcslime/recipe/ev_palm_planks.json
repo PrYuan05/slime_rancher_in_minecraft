@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      "mcslime:ev_palm_log",
+      "mcslime:magma_palm_log"
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "mcslime:ev_palm_planks"
+  }
+}

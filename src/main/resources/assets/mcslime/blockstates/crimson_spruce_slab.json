@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/crimson_spruce_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/crimson_spruce_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/crimson_spruce_slab_top"
+    }
+  }
+}
