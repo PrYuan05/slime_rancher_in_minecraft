@@ -20,6 +20,8 @@ public final class CoreFightRules {
     static final int[] GROWTH_EVERY = {60, 45, 30};
     /** How long a growth stays red after a spray. */
     static final int RED_TICKS = 8;
+    /** From small to middling, and again to big. */
+    static final int GROW_TICKS = 10;
 
     // --- the Tarr that bite, in both parts
     public static final int TARR_AT_ONCE = 4;

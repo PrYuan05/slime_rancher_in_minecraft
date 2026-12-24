@@ -87,7 +87,7 @@ final class CoreFightGameTests {
         void build() {
             for (BlockPos p : BlockPos.betweenClosed(-5, 1, -5, 5, 1, 5)) level.setBlock(at(p), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             for (BlockPos p : SMALL.waterStands()) level.setBlock(at(p), McSlimeBlocks.CORE_WATER_STAND.get().defaultBlockState(), Block.UPDATE_ALL);
-            for (var i : SMALL.intakes()) McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(at(i.at()), arena.facing(i.facing()), false).forEach((p, st) -> level.setBlock(p, st, Block.UPDATE_ALL));
+            for (var i : SMALL.intakes()) McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(at(i.at()), arena.facing(i.facing()), false, 0).forEach((p, st) -> level.setBlock(p, st, Block.UPDATE_ALL));
             level.setBlock(at(SMALL.sprinkler()), McSlimeBlocks.CORE_SPRINKLER.get().defaultBlockState(), Block.UPDATE_ALL);
         }
 
@@ -122,6 +122,18 @@ final class CoreFightGameTests {
             for (BlockPos p : BlockPos.betweenClosed(SMALL.exitFrom(), SMALL.exitTo())) if (level.getBlockState(at(p)).is(McSlimeBlocks.CORE_EXIT_SEAL.get())) n++;
             return n;
         }
+
+        /** What the gauge of an intake shows, 0 to 6. */
+        int gauge(int intake) {
+            CoreFightPlaces.Intake in = SMALL.intakes().get(intake);
+            for (BlockPos p : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(at(in.at()), arena.facing(in.facing()), false, 0).keySet()) {
+                BlockState st = level.getBlockState(p);
+                if (st.getValue(CoreSlimeIntakeBlock.PART) == CoreSlimeIntakeBlock.GAUGE) return st.getValue(CoreSlimeIntakeBlock.FILL);
+            }
+            return -1;
+        }
+
+        int size(BlockPos growth) { return level.getBlockState(growth).getValue(CoreTarrGrowthBlock.SIZE); }
 
         boolean lit(int intake) {
             BlockState st = level.getBlockState(at(SMALL.intakes().get(intake).at()));
@@ -214,6 +226,10 @@ final class CoreFightGameTests {
             helper.assertTrue(CoreFight.start(g.level, g.arena, SMALL, data, l -> g.players) == null, "a second battle started in the same hall");
             helper.assertTrue(g.seals() == 9, "the way out must be shut, seals " + g.seals());
             helper.assertTrue(g.growths().size() == CoreFightRules.GROWTHS_AT_START, "growths at the start: " + g.growths().size());
+            BlockPos young = g.growths().getFirst();
+            helper.assertTrue(g.size(young) == 0, "it starts small");
+            g.steps(20);
+            helper.assertTrue(g.size(young) == CoreTarrGrowthBlock.GROWN, "after a second it is big, not " + g.size(young));
             helper.assertTrue(g.fight.bossBar().getPlayers().contains(p) && g.fight.bossBar().getProgress() == 1.0F, "a full bar for who is in the hall");
 
             for (int i = 0; i < 900; i++) {
@@ -242,7 +258,7 @@ final class CoreFightGameTests {
             g.steps(1);
             helper.assertTrue(g.growths().isEmpty() && g.fight.bossBar().getProgress() == 1.0F, "the second part starts with a full bar and no growths");
             helper.assertTrue(g.fight.bossBar().getName().toString().contains("core_fight.barrier"), "the bar's name: " + g.fight.bossBar().getName());
-            helper.assertTrue(g.lit(0) && g.lit(1), "both intakes wait for slimes");
+            helper.assertTrue(g.lit(0) && g.lit(1) && g.gauge(0) == 0 && g.gauge(1) == 0, "both intakes wait for slimes");
             g.sprayBarrier(20);
             helper.assertTrue(g.fight.score().bar() == 1.0F, "a shut barrier must not be hurt");
 
@@ -251,6 +267,7 @@ final class CoreFightGameTests {
             helper.assertTrue(g.fight.score().slimes() == 0, "slimes in: " + g.fight.score().slimes());
             helper.assertFalse(g.before(1, McSlimeEntities.PINK_SLIME.get(), true).isAlive(), "the first slime must go in");
             helper.assertTrue(!g.lit(0) && g.lit(1), "the first intake shot into is the one that counts");
+            helper.assertTrue(g.gauge(1) > 0 && g.gauge(0) == 0, "the gauges show " + g.gauge(0) + " and " + g.gauge(1));
             helper.assertTrue(g.before(0, McSlimeEntities.PINK_SLIME.get(), true).isAlive(), "the other intake must take none");
             for (int i = 1; i < CoreFightRules.SLIMES_TO_OPEN; i++) {
                 helper.assertFalse(g.fight.score().isOpen(), "opened with " + i);
@@ -261,7 +278,7 @@ final class CoreFightGameTests {
             float left = g.fight.score().bar();
             helper.assertTrue(left < 1.0F, "an open barrier must be hurt");
             g.steps(CoreFightRules.OPEN_TICKS);
-            helper.assertTrue(!g.fight.score().isOpen() && !g.sprinklerRuns() && g.lit(0) && g.lit(1) && g.fight.bossBar().getColor() == BossEvent.BossBarColor.PURPLE, "it shuts after 10 seconds");
+            helper.assertTrue(!g.fight.score().isOpen() && !g.sprinklerRuns() && g.lit(0) && g.lit(1) && g.gauge(0) == 0 && g.gauge(1) == 0 && g.fight.bossBar().getColor() == BossEvent.BossBarColor.PURPLE, "it shuts after 10 seconds");
             g.sprayBarrier(10);
             helper.assertTrue(g.fight.score().bar() == left, "shut again, it must not be hurt");
             g.steps(300);

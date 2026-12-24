@@ -73,7 +73,7 @@ public final class CoreFight {
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bossbar.mcslime.core_fight.growths"),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     /** For every spot: how many sprays its growth still takes, 0 when there is none; and how long it stays red. */
-    private final int[] left, red;
+    private final int[] left, red, since;
     /** Slimes that were just shot, and how long they still count as that. */
     private final Map<UUID, Integer> shot = new HashMap<>();
     /** By player: how many of the battle's own slimes are in the Vacpack, by {@code VacHotbar}'s name for them. */
@@ -89,6 +89,7 @@ public final class CoreFight {
         this.crowd = crowd;
         left = new int[places.growths().size()];
         red = new int[left.length];
+        since = new int[left.length];
     }
 
     public CoreFightScore score() { return score; }
@@ -229,7 +230,9 @@ public final class CoreFight {
     }
 
     private void firstPart(ServerLevel level) {
-        for (int i = 0; i < left.length; i++) if (red[i] > 0 && --red[i] == 0 && left[i] > 0) level.setBlock(spot(i), growth(false), Block.UPDATE_ALL);
+        for (int i = 0; i < left.length; i++) if (red[i] > 0 && --red[i] == 0 && left[i] > 0) level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
+        for (int i = 0; i < left.length; i++)
+            if (left[i] > 0 && size(i) < CoreTarrGrowthBlock.GROWN && ++since[i] % CoreFightRules.GROW_TICKS == 0) level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
         if (--nextGrowth > 0) return;
         nextGrowth = CoreFightRules.GROWTH_EVERY[score.fierceness()];
         growOne(level);
@@ -260,7 +263,8 @@ public final class CoreFight {
         int i = free.get(level.getRandom().nextInt(free.size()));
         left[i] = CoreFightRules.SPRAYS_PER_GROWTH;
         red[i] = 0;
-        level.setBlock(spot(i), growth(false), Block.UPDATE_ALL);
+        since[i] = 0;
+        level.setBlock(spot(i), growth(i), Block.UPDATE_ALL);
         puff(level, ParticleTypes.SMOKE, Vec3.atCenterOf(spot(i)), 20, 0.5);
         sound(level, spot(i), McSlimeSounds.TARR_INFECT.get(), 1.0F, 0.8F);
     }
@@ -288,7 +292,7 @@ public final class CoreFight {
         BlockPos at = spot(i);
         if (--left[i] > 0) {
             red[i] = CoreFightRules.RED_TICKS;
-            level.setBlock(at, growth(true), Block.UPDATE_ALL);
+            level.setBlock(at, growth(i), Block.UPDATE_ALL);
             puff(level, ParticleTypes.SPLASH, Vec3.atCenterOf(at), 10, 0.4);
             return;
         }
@@ -364,14 +368,15 @@ public final class CoreFight {
         if (open) sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.RANCH_SPRINKLER.get(), 2.0F, 0.8F);
     }
 
-    /** Lights the intakes that take slimes now. */
+    /** Lights the intakes that take slimes now, and shows on the one in use how many it has. */
     private void intakes(ServerLevel level) {
+        int fill = Math.min(CoreSlimeIntakeBlock.FULL, score.slimes() * CoreSlimeIntakeBlock.FULL / CoreFightRules.SLIMES_TO_OPEN);
         for (int i = 0; i < places.intakes().size(); i++)
-            lightIntake(level, arena, places.intakes().get(i), score.part() == Part.BARRIER && !score.isOpen() && (score.intake() < 0 || score.intake() == i));
+            lightIntake(level, arena, places.intakes().get(i), score.part() == Part.BARRIER && !score.isOpen() && (score.intake() < 0 || score.intake() == i), score.intake() == i ? fill : 0);
     }
 
-    private static void lightIntake(ServerLevel level, Arena arena, CoreFightPlaces.Intake intake, boolean lit) {
-        for (var cell : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(intake.at()), arena.facing(intake.facing()), lit).entrySet())
+    private static void lightIntake(ServerLevel level, Arena arena, CoreFightPlaces.Intake intake, boolean lit, int fill) {
+        for (var cell : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(intake.at()), arena.facing(intake.facing()), lit, fill).entrySet())
             if (level.getBlockState(cell.getKey()).is(McSlimeBlocks.CORE_SLIME_INTAKE.get())) level.setBlock(cell.getKey(), cell.getValue(), Block.UPDATE_ALL);
     }
 
@@ -455,7 +460,7 @@ public final class CoreFight {
     public static void clear(ServerLevel level, Arena arena, CoreFightPlaces places) {
         for (BlockPos g : places.growths()) removeOwn(level, arena.at(g), McSlimeBlocks.CORE_TARR_GROWTH.get());
         for (BlockPos p : exitCells(arena, places)) removeOwn(level, p, McSlimeBlocks.CORE_EXIT_SEAL.get());
-        for (CoreFightPlaces.Intake i : places.intakes()) lightIntake(level, arena, i, false);
+        for (CoreFightPlaces.Intake i : places.intakes()) lightIntake(level, arena, i, false, 0);
         BlockPos top = arena.at(places.sprinkler());
         BlockState st = level.getBlockState(top);
         if (st.is(McSlimeBlocks.CORE_SPRINKLER.get()) && st.getValue(CoreSprinklerBlock.ON)) level.setBlock(top, st.setValue(CoreSprinklerBlock.ON, false), Block.UPDATE_ALL);
@@ -493,7 +498,7 @@ public final class CoreFight {
     private AABB intakeBox(int i) {
         CoreFightPlaces.Intake in = places.intakes().get(i);
         AABB box = null;
-        for (BlockPos p : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(in.at()), arena.facing(in.facing()), false).keySet()) box = box == null ? new AABB(p) : box.minmax(new AABB(p));
+        for (BlockPos p : McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(in.at()), arena.facing(in.facing()), false, 0).keySet()) box = box == null ? new AABB(p) : box.minmax(new AABB(p));
         return box;
     }
 
@@ -503,7 +508,11 @@ public final class CoreFight {
         return Math.hypot(p.x - m.getX() - 0.5D, p.z - m.getZ() - 0.5D) <= b.radius() && p.y >= m.getY() + b.bottom() && p.y <= m.getY() + b.top();
     }
 
-    private static BlockState growth(boolean red) { return McSlimeBlocks.CORE_TARR_GROWTH.get().defaultBlockState().setValue(CoreTarrGrowthBlock.RED, red); }
+    private int size(int i) { return Math.min(CoreTarrGrowthBlock.GROWN, since[i] / CoreFightRules.GROW_TICKS); }
+
+    private BlockState growth(int i) {
+        return McSlimeBlocks.CORE_TARR_GROWTH.get().defaultBlockState().setValue(CoreTarrGrowthBlock.RED, red[i] > 0).setValue(CoreTarrGrowthBlock.SIZE, size(i));
+    }
 
     // --- what the players see and hear
 

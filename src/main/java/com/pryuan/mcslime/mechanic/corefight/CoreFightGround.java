@@ -60,7 +60,7 @@ public final class CoreFightGround {
     static Map<BlockPos, BlockState> machines(Arena arena, CoreFightPlaces places) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         for (BlockPos p : places.waterStands()) out.put(arena.at(p), McSlimeBlocks.CORE_WATER_STAND.get().defaultBlockState());
-        for (CoreFightPlaces.Intake i : places.intakes()) out.putAll(McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(i.at()), arena.facing(i.facing()), false));
+        for (CoreFightPlaces.Intake i : places.intakes()) out.putAll(McSlimeBlocks.CORE_SLIME_INTAKE.get().cells(arena.at(i.at()), arena.facing(i.facing()), false, 0));
         out.put(arena.at(places.sprinkler()), McSlimeBlocks.CORE_SPRINKLER.get().defaultBlockState());
         return out;
     }
