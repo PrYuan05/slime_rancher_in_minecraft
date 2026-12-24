@@ -55,6 +55,8 @@ final class EmberCrags {
     private final List<Mountain> mountains;
     private final List<Ridge> ridges;
     private final int maxTop;
+    /** Whether round bowls are sunk into the open country (not where the land lies at sea level: they would all be ponds). */
+    private final boolean bowlsToo;
     /** The slabs that reach into a tile and the bowl that does, or null. */
     private record Tile(Slab[] slabs, Bowl bowl) {}
 
@@ -64,12 +66,17 @@ final class EmberCrags {
     private static final Bowl NO_BOWL = new Bowl(0, 0, 0, 0, 0);
 
     EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop) {
+        this(seed, land, mountains, ridges, maxTop, true);
+    }
+
+    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop, boolean bowlsToo) {
         this.seed = seed ^ 0x0C2A6L;
         this.n = new Noise(seed ^ 0x6A09E667F3BCC909L);
         this.land = land;
         this.mountains = List.copyOf(mountains);
         this.ridges = List.copyOf(ridges);
         this.maxTop = maxTop;
+        this.bowlsToo = bowlsToo;
     }
 
     private static double range(SplittableRandom r, double a, double b) {
@@ -133,6 +140,7 @@ final class EmberCrags {
     // ------------------------------------------------------------------ bowls
 
     Bowl bowl(int cx, int cz) {
+        if (!bowlsToo) return null;
         Bowl b = bowls.computeIfAbsent(key(cx, cz), k -> {
             SplittableRandom r = rng(3, cx, cz);
             if (r.nextDouble() > 0.62) return NO_BOWL;

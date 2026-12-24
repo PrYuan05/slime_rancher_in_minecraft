@@ -3127,7 +3127,69 @@ public final class TerrainKits {
             return h;
         }
 
+        // ---- rock mountains, ridges and outcrops in the marsh (SR2's zoneStrand: clusters of round-topped rocks), see EmberCrags
+
+        private EmberCrags crags;
+
+        /** The rock country laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's rock clusters over the twin marsh; call after the layout, the rift and the Gordo caves are set. The
+         * routes, the great tree, the Midday Trees, the golden north and the platform before the giant wall stay clear.
+         *
+         * @param keep {x, z, radius} of the buildings whose ground stays as it is
+         * @param mountains {x, z, foot radius, height over the marsh}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         */
+        public StarlightStrand withCrags(double[][] keep, double[][] mountains, double[][] ridges) {
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return Math.max(sea, plain(x, z));
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // no gorges in the marsh
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double d = Math.min(200, heartDist(x, z) - 46);
+                    d = Math.min(d, Math.min(-northU(x, z) * 180, -southU(x, z) * 100) - 4);
+                    d = Math.min(d, Math.min(routeDist(x, z) - ROUTE_HALF_WIDTH - 5, Math.min(riftRoomDist(x, z) - 40, gcDist(x, z) - KNOLL_R - 10)));
+                    for (double[] k : keep) d = Math.min(d, Math.hypot(x - k[0], z - k[1]) - k[2]);
+                    if (d < 5) return d;
+                    int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+                    for (int[] t : middayTrees(ix - 60, iz - 60, ix + 60, iz + 60)) d = Math.min(d, Math.hypot(x - t[0], z - t[1]) - 20);
+                    return d;
+                }
+            };
+            java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false);
+            return this;
+        }
+
+        /** The rock of one slab: every layer has one plain colour, chalk white and its side's pink or blue by turns. */
+        private Mat slabRock(EmberCrags.Slab s, int x, int y, int z) {
+            int k = ((int) s.top() - y) / EmberCrags.layer(s);
+            if ((k + s.tone()) % 2 == 0) return Mat.SS_WHITE_ROCK;
+            return pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
+        }
+
         double ground(double x, double z) {
+            double h = openLand(x, z);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
+        }
+
+        /** The ground without the rock country. */
+        double openLand(double x, double z) {
             if (ROUTE_A) return Math.max(Math.min(plain(x, z), riftCap(x, z)), giantWall(x, z));
             return Math.max(forms.over(x, z, plain(x, z)), giantWall(x, z));
         }
@@ -3214,7 +3276,7 @@ public final class TerrainKits {
                 double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
                 int count = 2 + r.nextInt(4);
                 double scale = range(r, 0.8, 1.25), a = r.nextDouble() * Math.PI * 2;
-                if (!openGround(x, z, 14 * scale)) return;
+                if (!openGround(x, z, 14 * scale) || crags != null && crags.rise(x, z) > 0) return;   // the mountains have their own rocks
                 double baseY = Math.floor(ground(x, z));
                 for (int k = 0; k < count; k++) {
                     double rx = range(r, 7, 13) * scale, rz = range(r, 5, 10) * scale, ry = range(r, 5, 11) * scale;
@@ -3471,7 +3533,15 @@ public final class TerrainKits {
             int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
             Landforms.Kind[] kind = {Landforms.Kind.GROUND};
             int[] region = {0};   // 0 forest, 1 golden heights, 2 old paving, 3 giant wall
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
             s.ground(this::ground, c -> {
+                if (crags != null) {
+                    crags.column(rocks, c.x, c.z, this::openLand);
+                    if (c.y > rocks.base - 3 && c.y < rocks.top && (c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) {
+                        EmberCrags.Slab slab = crags.rockAt(rocks, c.y);
+                        if (slab != null) return slabRock(slab, c.x, c.y, c.z);
+                    }
+                }
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
@@ -3508,6 +3578,10 @@ public final class TerrainKits {
                 return rock(c);
             });
 
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers and overhangs, over the water
+                crags.column(rocks, x, z, this::openLand);
+                return y > sea && crags.open(rocks, y) ? Mat.AIR : null;
+            });
             if (ROUTE_A) {
                 if (hasGordoCaves()) {
                     s.volume((x, y, z, g) -> gcAir(x, y, z) ? Mat.AIR : null);
@@ -3596,7 +3670,7 @@ public final class TerrainKits {
             // every underground hollow (the caves, their side pockets and breakthroughs) in SR2 cave rock, before
             // anything else stands in it (the caves' own dressing below then adds its shrooms)
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-            CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)) - 1.5;
+            CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> openLand(x, z)) - 1.5;   // the creases of the rock country are no caves
             if (ROUTE_A) skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, this::sr2Cave);
             if (ROUTE_A) redVines(s);
 

@@ -98,6 +98,22 @@ public final class ArchipelagoTerrain {
     /** Curved ridges round a glade (zoneGorge_Area2's long arc): {x, z, radius, from, to, half width, height}. */
     private static final double[][] EMBER_RIDGES = {{-824, -472, 82, 2.5, 4.6, 12, 24}, {-856, -1048, 74, -1.1, 1.3, 11, 22}, {-860, -180, 70, 3.4, 5.6, 11, 20}};
 
+    /** Starlight Strand's buildings: {x, z, radius} the rock country keeps clear of (arrival, Honey, Angler, Hunter, Flutter). */
+    private static final double[][] STRAND_KEEP = {{840, 808, 60}, {1512, 904, 46}, {808, 1256, 46}, {1112, 1464, 46}, {1016, 1736, 50}};
+
+    /**
+     * SR2's rock clusters in the Strand (zoneStrand seen from above: groups of round-topped rocks with low marsh between),
+     * as {x, z, foot radius, height over the marsh}; each group is a high one with one or two lower ones grown into it.
+     */
+    private static final double[][] STRAND_MOUNTAINS = {
+            {1140, 720, 84, 42}, {1215, 690, 60, 28}, {1085, 665, 52, 20}, {1400, 690, 80, 38}, {1460, 745, 58, 25}, {1345, 635, 50, 18},
+            {1620, 1120, 92, 46}, {1565, 1180, 60, 28}, {1655, 1035, 58, 30}, {740, 1020, 76, 36}, {695, 1090, 56, 24}, {795, 955, 44, 15},
+            {1000, 1210, 84, 42}, {1065, 1155, 58, 27}, {940, 1160, 48, 19}, {850, 1530, 80, 40}, {915, 1575, 56, 26}, {775, 1475, 60, 23},
+            {1290, 1530, 80, 32}, {1240, 1595, 50, 19}, {800, 610, 64, 30}, {740, 565, 48, 17}, {1700, 760, 70, 36}, {1750, 695, 52, 22}};
+
+    /** Curved ridges round the great tree's glade and the Honey cave: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] STRAND_RIDGES = {{1240, 1020, 128, -1.0, 0.75, 12, 20}, {1512, 904, 76, -0.6, 1.5, 11, 18}, {840, 808, 84, 2.4, 4.3, 11, 18}};
+
     private ArchipelagoTerrain() {}
 
     /** Binds the fields to the world seed; call when the overworld loads, before chunks generate. */
@@ -136,7 +152,8 @@ public final class ArchipelagoTerrain {
                         TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4))
                 // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
                 .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
-                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4));
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4))
+                .withCrags(STRAND_KEEP, STRAND_MOUNTAINS, STRAND_RIDGES);
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
         ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])
