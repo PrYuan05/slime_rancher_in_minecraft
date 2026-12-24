@@ -404,9 +404,9 @@ public final class StoryStructureBuilder implements DataProvider {
             CompoundTag nbt = statueNbt("boom", "gate:ev_rock_boom", "boom_" + "abc".charAt((i + layout) % 3), boom);
             nbt.putFloat("Scale", com.pryuan.mcslime.block.PlortStatuePartBlock.SCALE);
             // its seat: a block of the cave's rock grown out of the wall; over the door a shelf on two corbels
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -1; dz <= 2; dz++) {
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -1; dz <= 1; dz++) {
                 double out = Math.hypot(Math.max(0, Math.abs(dx) - 0.6), Math.max(0, dz + 0.4)) + 0.5 * GordoHomes.noise(0xB003L + i, (at[0] + dx) / 1.7, layout, dz / 1.7);
-                boolean under = Math.abs(dx) <= 1 && dz <= 1;
+                boolean under = Math.abs(dx) <= 1;
                 for (int y = i == 1 ? at[1] - 2 : 1; y < at[1]; y++) {
                     if (i == 1 && y == at[1] - 2 && (dz > 0 || Math.abs(dx) != 2)) continue;
                     if (under || out < 2.1 - 0.12 * (at[1] - y)) g.set(at[0] + dx, y, at[2] + dz, seatRock(at[0] + dx, y, at[2] + dz));
