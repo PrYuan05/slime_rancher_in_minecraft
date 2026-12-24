@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.GemDoorMove;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -26,7 +27,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Draws a {@link PlortDoorBlock}'s whole slab from its bottom-centre controller: a 0.75-block-thick stone slab with
+ * Draws a whole {@link PlortDoorBlock} from its bottom-centre controller. The stone doors of 5 x 5 and 3 x 3 blocks are
+ * SR2's round ones ({@link #round}): a round stone with two grooves and a cut gem in a round hole, whose frame takes the
+ * colour of the rock round it and stays when the stone has turned and gone down ({@link GemDoorMove}).
+ * <p>
+ * Other sizes (1 x 1 in very old saves) keep the flat one: a 0.75-block-thick stone slab with
  * SR2's round seal and plort diamond on both faces (textures/block/plort_door_slab.png, 16 px per block, painted by
  * docs/art_spec_v7/story/paint_plort_door.py) and the diamond's crystal core glowing on an unlit layer.
  * <p>
@@ -53,6 +58,10 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public float lit;
         public final int[] light = new int[2];
         public CardinalLighting shade = CardinalLighting.DEFAULT;
+        /** A round door: how far its stone has turned to the right as seen from +z / +x, the light of each row of blocks. */
+        public boolean round;
+        public float turn;
+        public int[] rows = {};
     }
 
     @Override
@@ -77,22 +86,35 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         s.w = be.width();
         s.h = be.height();
         s.bronze = be.bronze();
+        s.round = be.round();
         if (s.bronze && be.getLevel() != null) {
             s.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
             s.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(3));
             if (be.getLevel() instanceof ClientLevel level) s.shade = level.cardinalLighting();
         }
         if (be.rockTint == null || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
-            be.rockTint = DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
+            be.rockTint = s.round ? DoorRockTint.frame(be) : DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
         }
         s.tr = be.rockTint[0];
         s.tg = be.rockTint[1];
         s.tb = be.rockTint[2];
         boolean open = bs.hasProperty(PlortDoorBlock.OPEN) && bs.getValue(PlortDoorBlock.OPEN);
-        float t = be.anim < 0 ? (open ? PlortDoorBlockEntity.ANIM_END : 0)
+        float t = be.anim < 0 ? (open ? be.animEnd() : 0)
                 : Mth.lerp(partialTick, be.prevAnim, be.anim);
         long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         float time = (gt % 24000L) + partialTick;
+        if (s.round) {
+            if (s.rows.length != s.h) s.rows = new int[s.h];
+            for (int j = 0; j < s.h && be.getLevel() != null; j++) s.rows[j] = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above(j));
+            s.turn = GemDoorMove.turn(t) * (be.seenFromFront ? 1.0F : -1.0F);
+            s.sink = (GemDoorMove.middle(s.h) + GemDoorMove.radius(s.h) + 1.0F) * GemDoorMove.down(t);
+            s.hidden = t >= GemDoorMove.DOWN;
+            s.glow = GemDoorMove.glow(t, 0.30F + 0.10F * Mth.sin(time * 0.08F));
+            boolean grinds = t > GemDoorMove.SINKS && t < GemDoorMove.DOWN || t > GemDoorMove.TURNS && t < GemDoorMove.TURNED;
+            s.shakeX = grinds ? 0.012F * Mth.sin(t * 2.9F) : 0.0F;
+            s.shakeY = grinds ? 0.006F * Mth.sin(t * 3.7F + 1.0F) : 0.0F;
+            return;
+        }
 
         int flare = PlortDoorBlockEntity.FLARE_END, sinkEnd = PlortDoorBlockEntity.SINK_END, end = PlortDoorBlockEntity.ANIM_END;
         float k = Mth.clamp((t - flare) / (sinkEnd - flare), 0.0F, 1.0F);
@@ -119,6 +141,10 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             bronze(s, poseStack, collector);
             return;
         }
+        if (s.round) {
+            round(s, poseStack, collector);
+            return;
+        }
         if (s.hidden) return;
         float vis = s.h - s.sink;
         if (vis <= 0.001F) return;
@@ -134,6 +160,40 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
             collector.submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, true, g, 1, 1, 1));
         }
         poseStack.popPose();
+    }
+
+    private static final Identifier BIG = PixelBoxes.blockTexture("plort_door_5"), SMALL = PixelBoxes.blockTexture("plort_door_3");
+    /** The stone's own brightness beside the walls' (0.8 facing north or south, 0.6 facing east or west). */
+    private static final float STONE = 0.92F;
+
+    /** SR2's round door: its front half is drawn once for either side. */
+    private static void round(RenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
+        String name = "plort_door_" + s.h;
+        Identifier picture = s.h == 5 ? BIG : SMALL;
+        PartModel frame = PartModel.large(name + "_frame"), stone = PartModel.large(name + "_stone"), gem = PartModel.large(name + "_gem");
+        float wall = s.alongX ? 0.84F : 0.63F, face = s.alongX ? STONE : STONE * 0.85F;
+        int rock = ARGB.colorFromFloat(1.0F, wall * s.tr, wall * s.tg, wall * s.tb), grey = ARGB.colorFromFloat(1.0F, face, face, face);
+        int size = s.h, shine = 7 + Math.round(8.0F * s.glow);
+        float turn = s.turn, down = s.sink;
+        boolean there = !s.hidden;
+        int[] rows = s.rows.clone();
+        for (int side = 0; side < 2; side++) {
+            float right = side == 0 ? turn : -turn;
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.0, 0.5);
+            poseStack.rotateDegrees(Axis.YP, (s.alongX ? 0.0F : 90.0F) + 180.0F * side);
+            poseStack.translate(-0.5F, 0.0F, -0.5F);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(picture), (pose, vc) -> GemDoorDraw.part(frame, pose, vc, size, 0.0F, 0.0F, rock, rows, 0));
+            if (there) {
+                poseStack.translate(side == 0 ? s.shakeX : -s.shakeX, 0.0F, 0.0F);
+                float into = down - 16.0F * s.shakeY;
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(picture), (pose, vc) -> {
+                    GemDoorDraw.part(stone, pose, vc, size, right, into, grey, rows, 0);
+                    GemDoorDraw.part(gem, pose, vc, size, right, into, -1, rows, shine);
+                });
+            }
+            poseStack.popPose();
+        }
     }
 
     /** Copper gate and crystal, a quarter of their size in their models (docs/art_spec_v7/strand_gate/build_beam_door.py). */

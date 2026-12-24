@@ -1161,7 +1161,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "crystal_spikes", FN_CRYSTAL_SPIKES.key());
         register(event, env, emptyStructure, "progression_gordo_link", FN_PROGRESSION_GORDO_LINK.key());
         register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
-        register(event, env, emptyStructure, "waterfall_statue_gate", FN_WATERFALL_STATUE_GATE.key());
+        event.registerTest(McSlimeMod.id("waterfall_statue_gate"), new FunctionGameTestInstance(FN_WATERFALL_STATUE_GATE.key(),   // the stone takes 85 ticks
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
         register(event, env, emptyStructure, "plort_statue_resize", FN_PLORT_STATUE_RESIZE.key());
         register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
@@ -1182,7 +1183,8 @@ public final class McSlimeGameTests {
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
-        register(event, env, emptyStructure, "labyrinth_m4_beam_room", FN_LABYRINTH_M4_BEAM_ROOM.key());
+        event.registerTest(McSlimeMod.id("labyrinth_m4_beam_room"), new FunctionGameTestInstance(FN_LABYRINTH_M4_BEAM_ROOM.key(),   // the light, then 85 ticks for the stone
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
         register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
         register(event, env, emptyStructure, "landmark_footings", FN_LANDMARK_FOOTINGS.key());
@@ -1955,6 +1957,16 @@ public final class McSlimeGameTests {
                 helper.fail("Expected PlortDoorBlock to open once gate unlocked");
                 return;
             }
+            // SR2's stone turns, waits and goes down first (GemDoorMove): until then nobody gets through
+            for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(doorAbs, doorState.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 5, 5)) {
+                if (level.getBlockState(c).getCollisionShape(level, c) != net.minecraft.world.phys.shapes.Shapes.block()) {
+                    helper.fail("The stone is still moving, but the way is free at " + c);
+                    return;
+                }
+            }
+        });
+        helper.runAfterDelay(12 + com.pryuan.mcslime.block.GemDoorMove.DOWN, () -> {
+            var doorState = level.getBlockState(doorAbs);
             if (!doorState.getCollisionShape(level, doorAbs).isEmpty()) {
                 helper.fail("Opened PlortDoorBlock must have empty collision shape");
                 return;
@@ -1965,8 +1977,14 @@ public final class McSlimeGameTests {
                     helper.fail("The 5 x 5 slab should fill every cell, missing at " + c);
                     return;
                 }
-                if (!cs.getCollisionShape(level, c).isEmpty()) {
-                    helper.fail("Every cell of the opened 5 x 5 slab must let the player through, blocked at " + c);
+                int side = Math.abs(c.getX() - doorAbs.getX()) + Math.abs(c.getZ() - doorAbs.getZ()), up = c.getY() - doorAbs.getY();
+                boolean empty = cs.getCollisionShape(level, c).isEmpty();
+                if (side <= 1 && up <= 2 && !empty) {
+                    helper.fail("The opened 5 x 5 door must let the player through its middle, blocked at " + c);
+                    return;
+                }
+                if (side == 2 && (up == 0 || up == 4) && empty) {
+                    helper.fail("The round hole's frame must stay solid in the corners, free at " + c);
                     return;
                 }
             }
@@ -2442,9 +2460,9 @@ public final class McSlimeGameTests {
             for (BlockPos d : doors) {
                 var ds = level.getBlockState(d);
                 helper.assertTrue(ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), "the alcove's plort door should open");
-                // the whole 3 x 3 slab: every cell is walk-through
-                for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(d, ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 3, 3))
-                    helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "every cell of the opened slab should let the player through");
+                // the middle of the round hole is walk-through once the stone is down
+                for (BlockPos c : java.util.List.of(d, d.above()))
+                    helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "the middle of the opened door should let the player through");
             }
             com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos);
             com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.clearSource(level, srcPos.above());

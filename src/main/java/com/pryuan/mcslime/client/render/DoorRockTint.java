@@ -30,8 +30,27 @@ public final class DoorRockTint {
 
     /** {r, g, b} multipliers in 0.25 .. 1 for the door's stone; white when nothing round it has a colour. */
     public static float[] of(PlortDoorBlockEntity be) {
+        return times(rock(be), DARKER, slab());
+    }
+
+    /** The mean colour of the picture of a round door's frame (docs/art_spec_v7/labyrinth/build_gem_doors.py). */
+    private static final float[] FRAME = {0.650F, 0.647F, 0.668F};
+
+    /** As {@link #of}, for the frame of a round door: as light as the rock round it. */
+    public static float[] frame(PlortDoorBlockEntity be) {
+        return times(rock(be), 1.0F, FRAME);
+    }
+
+    private static float[] times(float[] rock, float much, float[] own) {
+        float[] out = {1, 1, 1};
+        for (int i = 0; rock != null && i < 3; i++) out[i] = Math.max(0.25F, Math.min(1.0F, rock[i] * much / own[i]));
+        return out;
+    }
+
+    /** The mean colour of the blocks framing the opening, or null when none has one. */
+    private static float[] rock(PlortDoorBlockEntity be) {
         Level level = be.getLevel();
-        if (level == null) return new float[]{1, 1, 1};
+        if (level == null) return null;
         BlockState st = be.getBlockState();
         boolean alongX = !st.hasProperty(PlortDoorBlock.AXIS) || st.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
         int half = (be.width() - 1) / 2, h = be.height();
@@ -49,15 +68,7 @@ public final class DoorRockTint {
             b += c[2];
             n++;
         }
-        if (n == 0) return new float[]{1, 1, 1};
-        float[] s = slab();
-        float[] out = new float[3];
-        long[] sum = {r, g, b};
-        for (int i = 0; i < 3; i++) {
-            float rock = sum[i] / (float) n / 255.0F;
-            out[i] = Math.max(0.25F, Math.min(1.0F, rock * DARKER / s[i]));
-        }
-        return out;
+        return n == 0 ? null : new float[]{r / (float) n / 255.0F, g / (float) n / 255.0F, b / (float) n / 255.0F};
     }
 
     private static int[] mean(BlockState s, Level level, BlockPos p) {
