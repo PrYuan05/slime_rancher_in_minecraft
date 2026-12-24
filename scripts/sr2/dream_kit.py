@@ -515,7 +515,7 @@ def stands():
         if 'petals' in v:
             assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
         if 'ivy[' in v:
-            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()), ('ivy on nothing', p, v)
+            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()) or 'up=true' in v and add(p, (0, 1, 0)) in G, ('ivy on nothing', p, v)
         if 'capsule_lamp' in v:
             d = WAY[re.search(r'facing=(\w+)', v)[1]]
             assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)

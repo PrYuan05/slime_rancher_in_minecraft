@@ -31,7 +31,8 @@ BENT = {'archCurved01_a': 13.95, 'archCurved01_b': 7.07}               # a quart
 BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a': (42.1, 1.544, 1.605), 'box02_b': (14.03, 1.544, 1.605)}
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
-GLASS = {'glass': 'labyrinth_dome_glass'}
+GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
+         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)}}   # the maze's smooth stone as the game shades it on each side
 PLAIN = {'lamp': 'labyrinth_brass_flat_hi'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
@@ -180,7 +181,7 @@ def element(cell, piece):
         if glass:
             u, v = [q for q in range(3) if q != k]
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
-            e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#glass'}
+            e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
         else:
             e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{mat}_{tone(n)}')}
     return e
@@ -191,10 +192,13 @@ def place(G, only=None, solid=()):
     held, lost = {}, []
     for piece in WAITING:
         mid, axes, half = piece[:3]
-        reach = np.abs(axes.T) @ half
         home = np.floor(mid).astype(int)
-        near = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
-        near = sorted((c for c in near if ((mid - c - half.max()) >= -.99).all() and ((mid - c + half.max()) <= 1.99).all()), key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
+        around = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
+        near = [c for c in around if ((mid - c - half.max()) >= -.99).all() and ((mid - c + half.max()) <= 1.99).all()]
+        if not near:                                                     # broad and flat: each of the model's directions by its own size
+            h = half[list(turned(axes)[0])]
+            near = [c for c in around if ((mid - c - h) >= -.99).all() and ((mid - c + h) <= 1.99).all()]
+        near = sorted(near, key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
         c = next((tuple(int(v) for v in c) for c in near if tuple(int(v) for v in c) not in G and tuple(int(v) for v in c) not in solid and (only is None or only(c))), None)
         if c is None:
             lost.append((mat_of(piece), *np.round(mid).astype(int).tolist()))
@@ -260,7 +264,7 @@ def write():
         els = json.loads(text)
         masks.append(mask(els))
         tex = {}
-        for m in ('copper', 'steel'):
+        for m in ('copper', 'steel', 'stone'):
             for t in TONES:
                 if f'"#{m}_{t}"' in text:
                     tex[f'{m}_{t}'] = f'mcslime:block/labyrinth_{m}_flat_{t}'
