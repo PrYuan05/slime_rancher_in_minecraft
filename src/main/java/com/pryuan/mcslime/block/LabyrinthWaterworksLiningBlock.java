@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -68,6 +69,16 @@ public class LabyrinthWaterworksLiningBlock extends Block {
         return LabyrinthWaterworksLiningData.kind(state.getValue(PART)) == 1;
     }
 
+    /** 立在海裡的零件：空的部分就是海水，不然水面會在圓柱旁邊缺一圈。 */
+    public static boolean isUnderWater(BlockState state) {
+        return LabyrinthWaterworksLiningData.kind(state.getValue(PART)) == 3;
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return isUnderWater(state) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PART);
@@ -91,7 +102,7 @@ public class LabyrinthWaterworksLiningBlock extends Block {
     /** 玻璃外面就是水：水朝玻璃的那一面是一格一格的平面，畫出來會在弧面後面變成階梯，所以不畫。 */
     @Override
     public boolean shouldHideAdjacentFluidFace(BlockState state, Direction selfFace, FluidState adjacentFluid) {
-        return true;
+        return !isUnderWater(state);
     }
 
     @Override
