@@ -4,6 +4,19 @@
     "mcslime:rf_cypress_fence",
     "mcslime:ev_amber_fence",
     "mcslime:ss_mangrove_fence",
-    "mcslime:redwood_fence"
+    "mcslime:redwood_fence",
+    "mcslime:rf_bonsai_fence",
+    "mcslime:ev_charwood_fence",
+    "mcslime:ev_palm_fence",
+    "mcslime:crimson_spruce_fence",
+    "mcslime:ss_puffball_fence",
+    "mcslime:aurora_pine_fence",
+    "mcslime:pogofruit_fence",
+    "mcslime:mint_mango_fence",
+    "mcslime:cuberry_fence",
+    "mcslime:phase_lemon_fence",
+    "mcslime:pomegranite_fence",
+    "mcslime:prickle_pear_fence",
+    "mcslime:polaricherry_fence"
   ]
 }

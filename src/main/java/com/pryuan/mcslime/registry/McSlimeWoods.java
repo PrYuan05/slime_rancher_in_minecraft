@@ -30,6 +30,19 @@ public final class McSlimeWoods {
         wood("ev_amber", MapColor.TERRACOTTA_ORANGE, SoundType.WOOD, WoodType.OAK);
         wood("ss_mangrove", MapColor.TERRACOTTA_WHITE, SoundType.CHERRY_WOOD, WoodType.CHERRY);
         wood("redwood", MapColor.TERRACOTTA_RED, SoundType.WOOD, WoodType.OAK);
+        wood("rf_bonsai", MapColor.TERRACOTTA_LIGHT_BLUE, SoundType.CHERRY_WOOD, WoodType.CHERRY);
+        wood("ev_charwood", MapColor.TERRACOTTA_GRAY, SoundType.WOOD, WoodType.OAK);
+        wood("ev_palm", MapColor.TERRACOTTA_BLUE, SoundType.WOOD, WoodType.OAK);
+        wood("crimson_spruce", MapColor.TERRACOTTA_PURPLE, SoundType.WOOD, WoodType.SPRUCE);
+        wood("ss_puffball", MapColor.TERRACOTTA_PINK, SoundType.CHERRY_WOOD, WoodType.CHERRY);
+        wood("aurora_pine", MapColor.TERRACOTTA_CYAN, SoundType.WOOD, WoodType.SPRUCE);
+        wood("pogofruit", MapColor.SAND, SoundType.WOOD, WoodType.OAK);
+        wood("mint_mango", MapColor.TERRACOTTA_LIGHT_GREEN, SoundType.WOOD, WoodType.OAK);
+        wood("cuberry", MapColor.TERRACOTTA_ORANGE, SoundType.WOOD, WoodType.OAK);
+        wood("phase_lemon", MapColor.SAND, SoundType.WOOD, WoodType.BIRCH);
+        wood("pomegranite", MapColor.COLOR_MAGENTA, SoundType.WOOD, WoodType.OAK);
+        wood("prickle_pear", MapColor.TERRACOTTA_BLACK, SoundType.WOOD, WoodType.DARK_OAK);
+        wood("polaricherry", MapColor.TERRACOTTA_RED, SoundType.CHERRY_WOOD, WoodType.CHERRY);
     }
 
     /** 野外樹的樹苗；星光巨樹和正午樹沒有，它們的葉子掉傘樹或紅樹林的。資料檔由 build_saplings.py 產生。 */

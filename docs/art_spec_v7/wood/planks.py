@@ -14,6 +14,20 @@ WOODS = {
     "ev_amber": (("584a4c", "6c5c5a", "86756c"), "knot", (12, 4, 14, 6), 5),
     "ss_mangrove": (("7e5e5c", "96766c", "ae8f7e"), "wavy", (5, 13, 9, 1), 8),
     "redwood": (("6a3636", "824640", "9e5c50"), "broken", (10, 2, 13, 6), 13),
+    "rf_bonsai": (("506a98", "6888ac", "88aac2"), "wavy", (9, 1, 13, 5), 21),
+    "ev_charwood": (("47454c", "59575e", "706e74"), "broken", (4, 12, 7, 15), 23),
+    "ev_palm": (("61597c", "736a8f", "8b83ab"), "straight", (11, 3, 6, 14), 26),
+    "crimson_spruce": (("56384e", "6a465a", "82586a"), "knot", (2, 10, 5, 13), 29),
+    "ss_puffball": (("8d6b8a", "a8849f", "c29bb6"), "straight", (6, 14, 1, 9), 31),
+    "aurora_pine": (("3a6676", "4e808a", "6c9ea0"), "broken", (13, 5, 10, 2), 34),
+    # 果樹：切面太淡，改取定稿的樹皮（fruit_trees/trunks.py）
+    "pogofruit": (("b28663", "c4976d", "d8b184"), "wavy", (3, 11, 8, 0), 37),
+    "mint_mango": (("7a7c64", "989a7c", "b2b490"), "straight", (12, 5, 1, 9), 40),
+    "cuberry": (("a26331", "b87c40", "cb925d"), "broken", (8, 0, 11, 4), 43),
+    "phase_lemon": (("a8a48b", "c4c09e", "d8d2b0"), "knot", (1, 9, 14, 6), 46),
+    "pomegranite": (("9680a2", "b094ba", "c6aed0"), "wavy", (14, 6, 2, 10), 49),
+    "prickle_pear": (("3c353c", "50454e", "64565c"), "knot", (5, 13, 8, 1), 52),
+    "polaricherry": (("6e3a4b", "8c4a5a", "a15a64"), "straight", (10, 2, 15, 7), 55),
 }
 
 

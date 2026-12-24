@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mcslime:block/ev_charwood_planks",
+    "side": "mcslime:block/ev_charwood_planks",
+    "top": "mcslime:block/ev_charwood_planks"
+  }
+}
