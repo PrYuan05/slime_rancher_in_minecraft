@@ -177,9 +177,9 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     }
 
     /**
-     * The vault door's picture is round-topped (user: 「上角改透明」, its corners clear in the texture): its cells at the
+     * The vault door is round-topped (user: 「上角改透明」, nothing of it in its corners): its cells at the
      * top follow the outline, pixel row by pixel row, so neither the outline nor the player's step catches on the clear
-     * corners. The outline is paint_shadow_door_vault.py's in_arch: a circle of radius 34 px about (40, 40) over the
+     * corners. The outline is that of build_shadow_door_big.py's window: a circle of radius 34 px about (40, 40) over the
      * 80 x 96 px picture, 16 px a cell, the square below it.
      */
     private static final VoxelShape[][] VAULT_SHAPES = roundTopped(5, 6, 40, 34);

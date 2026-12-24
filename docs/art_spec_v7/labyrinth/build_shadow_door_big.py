@@ -1,5 +1,6 @@
 """The two big barred Shadow doors, 5 x 6 blocks, as solid models: style=vault (the vaults' bronze one) and style=sky (the Impossible
-Sky's of carved stone, files named _sr2). Before, each was a flat picture 2 px thick; the picture, its size and what it does stay.
+Sky's of carved stone, files named _sr2). Until 2026-12-24 each was a flat picture 2 px thick (paint_shadow_door_vault.py and
+paint_shadow_door_sr2.py, see git); the picture, its size and what it does stay.
 
 Step 0:
   what      SR2's shadow plort door (labyDoorShadow_bronze) in a taller doorway: a half-round window with a sun over a crossbar, on
@@ -10,9 +11,9 @@ Step 0:
   like      the door of an old stove; a church door's round window
   vanilla   cut_copper (light along worn edges), deepslate (stone in few tones), sea_lantern (light with only a few tones)
   frames    those of build_shadow_door_small.py, the same door at 70%
-  shape     the flat pictures' (paint_shadow_door_vault.py, paint_shadow_door_sr2.py): the window 34 px round a point 56 over the
-            floor, which just clears the doorway's stepped corners, the crossbar 51 to 58, the boss's middle at 54, bars 7 wide
-            every 15. How far each part stands out is the small door's, by its size
+  shape     the flat pictures': the window 34 px round a point 56 over the floor, which just clears the doorway's stepped corners,
+            the crossbar 51 to 58, the boss's middle at 54, bars 7 wide every 15. How far each part stands out is the small door's,
+            by its size
 
 It looks the same from both sides, for the block knows only the axis it stands along. Round parts are bars 22.5 degrees apart (the
 user, 2026-12-23: decorations stay round).
@@ -22,7 +23,7 @@ shadow_sundial_door_sr2_<part>.json, parts 1 to 30 row by row from the top left,
 doorway's top corners, where the map has wall: nothing of the door may be drawn by them. Parts 21 to 25 of the sky's are also
 labyrinth_bronze_grille, one cell at a time: each holds what lies in its own cell and nothing else.
 
-Usage: python -I docs/art_spec_v7/labyrinth/build_shadow_door_big.py [--check] [--only vault] [--to <folder like assets/mcslime>]
+Usage: python -I docs/art_spec_v7/labyrinth/build_shadow_door_big.py [--check] [--only vault] [--look gilt] [--to <folder like assets/mcslime>]
 """
 import math
 import sys
@@ -194,7 +195,7 @@ class Door(Thing):
         self.cut |= w & (np.abs(cv.nrm[..., 2]) > 0.9) & (arch < RIM + 1.5)
 
 
-LOOKS = {'vault': ((BRASS, 0.5, 0.0, 0.0, 0.35), None), 'old': (sky_kit.MATS['copper'], green), 'sr2': ((CARVED, 0.6, 0.0, 0.0, 0.35), None)}
+LOOKS = {'vault': (sky_kit.MATS['copper'], green), 'gilt': ((BRASS, 0.5, 0.0, 0.0, 0.35), None), 'sr2': ((CARVED, 0.6, 0.0, 0.0, 0.35), None)}       # gilt: the vault's in the flat picture's gold bronze
 
 
 def turned(b, els):
@@ -259,12 +260,19 @@ def parts(t, only=None, skip=()):
             if f in e.faces and abs(at - edge) < 1e-6 and np.allclose(e.m, np.eye(3)):
                 j['faces'][f]['cullface'] = f                  # what stands against the doorway
         out[p].append(j)
+    if any(not 0 <= v <= 16 for p in skip for j in out[p] for v in j['from'] + j['to']):
+        raise SystemExit('a cell that also stands alone as labyrinth_bronze_grille reaches out of itself')
     maps = {'0': f'mcslime:block/{t.name}', 'particle': f'mcslime:block/{t.name}'}
     return {p: {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': maps, 'elements': v} for p, v in out.items()}
 
 
 def files(door, look=None):
     t = make(door, look)
+    grid = np.stack(np.meshgrid(*[np.linspace(-1, 1, 9)] * 3), -1).reshape(-1, 3)
+    for e in t.els:
+        P = e.c + (grid * e.h) @ e.m.T
+        if e.tag not in ('corner', 'window') and ((np.abs(P[:, 0] - 8) > 24.1) & (P[:, 1] > 80.1)).any():       # the window's picture is cut away there
+            raise SystemExit(f'the {e.tag} reaches into the doorway\'s top corners, where the map has wall')
     skip = range(21, 26) if door == 'sr2' else ()
     out = {f'textures/block/{t.name}.png': t.rgba} | {f'models/block/{t.name}_{p}.json': m for p, m in parts(t, None, skip).items()}
     if door == 'vault':
