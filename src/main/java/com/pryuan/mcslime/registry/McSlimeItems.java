@@ -514,6 +514,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_ANEMONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_anemone", McSlimeBlocks.LABYRINTH_ANEMONE);
     public static final DeferredItem<BlockItem> POTTED_LAVA_PLANT_ITEM = ITEMS.registerSimpleBlockItem("potted_lava_plant", McSlimeBlocks.POTTED_LAVA_PLANT);
     public static final DeferredItem<BlockItem> TERRARIUM_GLASS_ITEM = ITEMS.registerSimpleBlockItem("terrarium_glass", McSlimeBlocks.TERRARIUM_GLASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_DOME_GLASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dome_glass", McSlimeBlocks.LABYRINTH_DOME_GLASS);
     public static final DeferredItem<BlockItem> TERRARIUM_DISPLAY_ITEM = ITEMS.registerSimpleBlockItem("terrarium_display", McSlimeBlocks.TERRARIUM_DISPLAY);
     public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
     public static final DeferredItem<BlockItem> LABYRINTH_SWIRL_MEDALLION_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_swirl_medallion", McSlimeBlocks.LABYRINTH_SWIRL_MEDALLION);
@@ -789,6 +790,7 @@ public final class McSlimeItems {
     /** The same button with the sign of the Waterworks' rune gate. */
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
+    public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
 
     // 餘燼山谷迷宮入口
     public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);

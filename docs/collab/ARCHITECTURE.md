@@ -108,6 +108,7 @@
   | 門洞拱角、石拱柱、圓角和 2×2 大圓角 | `LabyrinthArchCornerBlock`、`LabyrinthArchPostBlock`、`LabyrinthRoundCornerBlock` | `build_round_corners.py` |
   | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
+  | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
@@ -117,6 +118,8 @@
 - 天空石的拱角、拱柱、圓角要接上牆的石縫，用 `mcslime:position_tiled`：正的拱角直接取牆的大圖 `labyrinth_sky_smooth_ctm`（8×8 格，64 個模型）；斜 45° 的和圓角只分單雙層（`_low` 是有石縫的那一層）。
   - 遊戲依每一面的實際朝向選模型，45° 的面可能算成朝下。會隨單雙層改變的圖案，不要畫在朝上、朝下或 45° 的面上。
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
+- 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
+  - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
 - 大圓拱角是一個角三格：`part` 0 是角落、1 是往門洞中央的那格、2 是角落下面那格，`facing` 朝門洞中央；厚牆每一層各放一組。拱最薄的兩端（不到 3 px）畫在再過去的那格，那裡沒有碰撞。拱面是直邊，貼在圓的外側；碰撞照圓算、每 4 px 一階，和看到的石頭最多差約 2 px。要別種磚的，在產生器的 `STONES` 加一行。測試在 `WideArchGameTests`。
@@ -186,6 +189,9 @@
   - 四種不穩定外觀（水果、蔬菜、雞、plort）的圖示、貼圖和模型由 `docs/art_spec_v7/unstable/build_unstable.py` 產生，`--check` 只檢查。
   - 不穩定牆（`unstable_wall`）：相連的方塊是一整面膜，由 `client/render/UnstableFilm.java`＋著色器 `unstable_film` 畫，區塊重建時才重算，每面牆每幀只畫一次。
     - 方塊自己的模型是膜底下的安靜紫色；膜畫不出來時，牆還是看得到。底色和物品圖由 `docs/art_spec_v7/labyrinth/paint_unstable_wall.py` 產生。
+  - 彩虹火焰（SR2 的 PrismaBarrier）：`client/render/RainbowFlames.java`＋著色器 `rainbow_flames`，不放方塊。客戶端呼叫 `RainbowFlames.burn(清單)`，清單裡的火焰牆（`mechanic/disruption/FlameWall.java`：位置、方向、寬、高、弧度、種子）會燒起來，其他的熄掉。
+    - 約 10 格以下畫成火舌，15 格以上畫成越高越淡的火簾。燒起來分三段：火星 1 秒、0.9 秒衝到頂、再從火色變成彩虹色（照使用者的 SR2 錄影）。
+    - 目前只有拍照（`MCSLIME_CAPTURE_STAGE=rainbow_flames`）會用到，還沒接上 Prisma 事件，也還沒有碰撞、傷害和聲音。
     - 改模組的著色器之後跑 `ShadersCompileTest`：不開視窗就能知道編不編得過。新增 pipeline 時，把它的 `onRegisterPipelines` 加進這個測試。
   - 迷宮穩定門（`labyrinth_stabilizing_gate`）：走得過去的大穩定門，圓環和前後兩個滾筒會一直轉。穿過圓環的玩家和掉落物都會做 `PrismaStabilizing.stabilize`。鎖寶藏室的薄膜是另一個方塊（`stabilizing_gate`），沒有改。
     - 一座 98 格：寬 9、前後 5、高 6，地板要平。蓋建築時用 `LabyrinthStabilizingGateBlock.cells(中間那格, 正面朝向)` 拿到每一格的狀態；中間那格是最底層的正中央，會轉的東西都由它的方塊實體畫。

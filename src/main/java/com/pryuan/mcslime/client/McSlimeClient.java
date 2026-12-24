@@ -198,6 +198,11 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAfterOpaqueBlocks);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onLevelUnload);
+        // the walls of rainbow flames; which burn is told to RainbowFlames.burn
+        modEventBus.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onLevelUnload);
         // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
@@ -463,6 +468,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
+        );
+        // the round door's leaf on its way into the wall under it (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
+                com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
         );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(

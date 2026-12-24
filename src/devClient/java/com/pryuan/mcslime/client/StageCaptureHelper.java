@@ -70,6 +70,7 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -79,6 +80,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
+                    || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -194,6 +196,7 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -203,6 +206,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
+                    || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -653,6 +657,8 @@ public final class StageCaptureHelper {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
+        } else if ("rainbow_flames".equals(CAPTURE_STAGE)) {
+            RainbowFlamesStage.tick(mc, server, t);   // the walls of rainbow flames in tower C and on a plain floor (MCSLIME_CAPTURE_STAGE=rainbow_flames)
         } else if ("steel_copper".equals(CAPTURE_STAGE)) {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
@@ -667,6 +673,8 @@ public final class StageCaptureHelper {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
+        } else if ("round_door".equals(CAPTURE_STAGE)) {
+            RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
             tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
         } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {

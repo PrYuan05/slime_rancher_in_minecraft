@@ -103,6 +103,8 @@ public class CoplanarFacesTest {
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
             "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
+            // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
+            "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
             // textures/models 2026-12-23: unstable food and plorts
             "item/unstable_"
             // next area: one string per line here
