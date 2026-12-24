@@ -200,6 +200,7 @@ public final class McSlimeEvents {
                     .orElse("plains");
             String variant = pickChickenVariantForBiome(biomePath, isBaby, sl.getRandom());
             var customName = vanilla.getCustomName();
+            boolean stays = vanilla instanceof net.minecraft.world.entity.Mob mob && mob.isPersistenceRequired();
             double x = vanilla.getX(), y = vanilla.getY(), z = vanilla.getZ();
             float yRot = vanilla.getYRot(), xRot = vanilla.getXRot();
             event.setCanceled(true);
@@ -210,6 +211,7 @@ public final class McSlimeEvents {
                     sr.setVariant(variant);
                     sr.snapTo(x, y, z, yRot, xRot);
                     if (customName != null) sr.setCustomName(customName);
+                    if (stays) sr.setPersistenceRequired();
                     sl.addFreshEntity(sr);
                 }
             });
