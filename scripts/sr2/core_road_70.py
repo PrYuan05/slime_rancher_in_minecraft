@@ -48,12 +48,15 @@ def put(mask,block):
 # ---------- scenery: crystals, far ruins
 # SR2 names every natural rock mtnRock..: ice, ice with gold edges, plain rock, and all of them look blue violet in the game. Broken arches, towers and
 # pillars have other names (Arch.., labyBlock.., labyBuilding.., Pillar.., ruinDoorFrame..): they are in far() and stay stone.
-RAMP=[(4,M+'ember_boulder_rock_dark_violet'),(6,L+'lilac_moss'),(8,L+'violet_rock'),(10,M+'sr2_cave_floor'),(12,M+'sr2_soft_rock_light'),(15,M+'sr2_snow')]   # up to which step: foot .. tip
+RAMP=[(t,L+f'crystal_rock_{n}') for n,t in enumerate((4,6,8,10,12,15),1)]   # up to which step: foot .. tip
 def crystals():
     """one colour runs from the foot of a rock to its tip, in whole bands; tone (1-15) is measured along every rock by itself"""
     tone=Zf['tone']; name=np.array([next(b for t,b in RAMP if i<=t) for i in range(16)])
     for k in(1,2,3):
-        m=full_grid(f'crystal{k}'); m[42-LO[0]:79-LO[0],80-LO[1]:125-LO[1],-436-LO[2]:-351-LO[2]]&=False if k==3 else True; m=drop(tidy(m),40); s=shell(m)
+        m=full_grid(f'crystal{k}'); m[42-LO[0]:79-LO[0],80-LO[1]:125-LO[1],-436-LO[2]:-351-LO[2]]&=False if k==3 else True; m=drop(tidy(m),40)
+        if k==3:      # the rock behind the island: the greenhouse's round wall and its pillars stand there now
+            l,_=nd.label(m); m&=l!=l[ix(165,60,-120)] if l[ix(165,60,-120)] else True
+        s=shell(m)
         i=nd.distance_transform_edt(tone==0,return_distances=False,return_indices=True) if k==1 else i   # cells tidy() has added: as their neighbour
         for c in np.argwhere(s): G[at(c)]=str(name[tone[tuple(i[:,c[0],c[1],c[2]])]])
         log[f'crystal{k}']=int(s.sum())
@@ -608,6 +611,8 @@ def finish():
     for x,z in cells(47,60,-78,-64):       # the island goes up to the underside of the tower's platform
         if (x,74,z) in G and math.hypot(x+.5-63.5,z+.5+56.5)>=15.6:
             for y in range(56,74): G.setdefault((x,y,z),STONE if y>70 else CLIFF)
+    for x,y,z in((80,74,-164),(81,74,-164),(53,70,-127),(35,71,-79)):       # holes one block wide behind the bushes
+        for h in(0,1): G.setdefault((x,y+h,z),STONE)
     for p in [p for p in G if not any((p[0]+a,p[1]+b,p[2]+c) in G for a,b,c in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))) and p not in SC]: del G[p]
 def hoops():
     ring_up(5,57,81,-293,'east'); ring_up(5,63,76,-282,'south')
