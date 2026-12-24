@@ -143,13 +143,14 @@ final class NullifierStage {
         McSlimeMod.LOGGER.info("[NULLIFIER] no open floor near Gigi");
     }
 
-    /** Three Prisma Plorts to Gigi, then a Nullifier in hand. */
+    /** A first talk with Gigi, three Prisma Plorts to her, then a Nullifier in hand. */
     private static void give(IntegratedServer server) {
         ServerPlayer p = player(server);
         ServerLevel lab = p.level();
         var near = lab.getEntitiesOfClass(com.pryuan.mcslime.entity.npc.GigiEntity.class, p.getBoundingBox().inflate(8));
         McSlimeMod.LOGGER.info("[NULLIFIER] {} Gigi here", near.size());
-        if (!near.isEmpty()) near.getFirst().interactWithPlayer(lab, p, new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3));
+        var data = com.pryuan.mcslime.progression.ProgressionSavedData.get(lab);
+        for (int i = 0; i < 2 && !near.isEmpty(); i++) near.getFirst().interactWithPlayer(lab, p, new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3), data);
         McSlimeMod.LOGGER.info("[NULLIFIER] blueprint unlocked: {}", com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(lab, com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED));
         p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(McSlimeItems.NULLIFIER.get()));
     }

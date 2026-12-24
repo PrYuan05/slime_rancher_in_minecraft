@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.entity.npc;
 
+import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas;
 import com.pryuan.mcslime.mechanic.nullifier.GigiTalk;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
@@ -21,12 +22,15 @@ import net.minecraft.world.level.Level;
 
 /**
  * Gigi, the translucent holographic guardian NPC inside the Grey Labyrinth Prisma Core.
- * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked}, the Nullifier's
- * blueprint: from then on anyone can make Nullifiers at a Refinery, as many as they like.
- * The one in the Prisma Core also starts the Purification Battle, when asked to ({@link GigiTalk}).
+ * The one in the Prisma Core tells of the five bells and the Nullifier when she is first spoken to there, and from then on accepts
+ * 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked}, its blueprint (SR2's order; user 2026-12-25:
+ * 「可以，核心才給」): anyone can then make Nullifiers at a Refinery, as many as they like. A world that has the blueprint keeps it.
+ * She also starts the battle, when asked to ({@link GigiTalk}). A Gigi elsewhere only sends players to the core.
  */
 public class GigiEntity extends PathfinderMob {
     public static final String FLAG_NULLIFIER_UNLOCKED = "flag:nullifier_unlocked";
+    /** Someone in this world has spoken to her in the Prisma Core. */
+    public static final String FLAG_MET = "flag:gigi_met";
     public static final int REQUIRED_PRISMA_PLORTS = 3;
 
     public GigiEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -68,32 +72,43 @@ public class GigiEntity extends PathfinderMob {
         if (!(this.level() instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
             return InteractionResult.SUCCESS;
         }
-        return interactWithPlayer(sl, sp, player.getItemInHand(hand));
+        return interactWithPlayer(sl, sp, player.getItemInHand(hand), ProgressionSavedData.get(sl));
     }
 
-    public InteractionResult interactWithPlayer(ServerLevel sl, ServerPlayer sp, ItemStack held) {
-        ProgressionSavedData data = ProgressionSavedData.get(sl);
-        boolean blueprint = data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED);
-        if (!blueprint && held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
+    /** Whether she stands in the Prisma Core: the hall there is, or one with SR2's battle that is no test ground. */
+    private boolean atCore(ServerLevel sl) {
+        CoreFightArenas.Arena hall = CoreFightArenas.get(sl).at(position());
+        return hall != null ? !hall.practice() : GigiTalk.atCore(sl.dimension(), position());
+    }
+
+    /** {@code data}: the world's own progress; tests bring one of theirs. */
+    public InteractionResult interactWithPlayer(ServerLevel sl, ServerPlayer sp, ItemStack held, ProgressionSavedData data) {
+        boolean blueprint = data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED), atCore = atCore(sl), met = data.isFlagUnlocked(FLAG_MET);
+        if (!blueprint && atCore && met && held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
             if (!sp.isCreative()) held.shrink(REQUIRED_PRISMA_PLORTS);
-            LinkNodeManager.unlock(sl, FLAG_NULLIFIER_UNLOCKED);
+            unlock(sl, data, FLAG_NULLIFIER_UNLOCKED);
             sl.playSound(null, blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.GIGI_AWARD.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             sl.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1.2, getZ(), 28, 0.45, 0.5, 0.45, 0.05);
             sendChat(sp, Component.translatable("dialogue.mcslime.gigi.nullifier_unlocked"));
             com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(sl);
             return InteractionResult.SUCCESS;
         }
+        boolean busy = data.isPurificationActive();   // no time for long talks in a battle
+        if (!blueprint && !busy) sendChat(sp, !atCore ? Component.translatable("dialogue.mcslime.gigi.find_core")
+                : Component.translatable(met ? "dialogue.mcslime.gigi.need_prisma" : "dialogue.mcslime.gigi.first_talk", REQUIRED_PRISMA_PLORTS));
+        if (atCore && !met && !busy) unlock(sl, data, FLAG_MET);
 
-        if (com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.talk(sl, sp, position(), data) != null) {   // she stands in a hall with SR2's battle
-            if (!blueprint) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
-            return InteractionResult.SUCCESS;
-        }
+        if (com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.talk(sl, sp, position(), data) != null) return InteractionResult.SUCCESS;   // she stands in a hall with SR2's battle
         GigiTalk.Talk talk = GigiTalk.atCore(sl.dimension(), position()) ? GigiTalk.talk(sl, sp, data) : null;   // null: a Gigi set down elsewhere, who has no battle to start
         if (talk == GigiTalk.Talk.BATTLE_RUNNING) return InteractionResult.SUCCESS;
         if (data.isLabyrinthStabilized()) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));
         else if (blueprint && talk != GigiTalk.Talk.READY) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
-        if (!blueprint) sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
         return InteractionResult.SUCCESS;
+    }
+
+    private static void unlock(ServerLevel sl, ProgressionSavedData data, String flag) {
+        if (data == ProgressionSavedData.get(sl)) LinkNodeManager.unlock(sl, flag);   // tells the world's listeners too
+        else data.unlockFlag(flag);
     }
 
     private static void sendChat(ServerPlayer sp, Component msg) {

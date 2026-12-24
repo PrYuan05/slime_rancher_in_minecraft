@@ -1643,6 +1643,8 @@
   "block.mcslime.shadow_sundial_door": "暗影日晷寶庫門",
   "gui.mcslime.refinery.locked_nullifier": "尚未解鎖！請先在稜鏡核心交付 3 顆稜鏡結晶給琪琪。",
   "dialogue.mcslime.gigi.need_prisma": "琪琪：請帶給我 %s 顆穩定的稜鏡結晶，我就能為你解鎖消融器藍圖！",
+  "dialogue.mcslime.gigi.first_talk": "琪琪：你走到稜鏡核心了！灰色迷宮五個區域各有一座共鳴器，五座都敲響，核心才會穩定。擋路的不穩定波紋牆要用消融器打開。帶 %s 顆穩定的稜鏡結晶來，我就給你藍圖。",
+  "dialogue.mcslime.gigi.find_core": "琪琪：到稜鏡核心來找我，我在那裡再告訴你。",
   "dialogue.mcslime.gigi.nullifier_unlocked": "琪琪：藍圖已解鎖！回到精煉廠打造「稜鏡消融器」，放在不穩定波紋牆旁邊就能打開它。",
   "dialogue.mcslime.gigi.harmonizers_hint": "琪琪：敲響灰色迷宮五個區域的共鳴器，喚醒稜鏡核心吧！",
   "dialogue.mcslime.gigi.stabilized": "琪琪：稜鏡核心已恢復和諧！你隨時可以在控制台重播干擾或再次挑戰淨化戰。",

@@ -1643,6 +1643,8 @@
   "block.mcslime.shadow_sundial_door": "Shadow Sundial Vault Door",
   "gui.mcslime.refinery.locked_nullifier": "Locked! Bring 3 Prisma Plorts to Gigi in the Prisma Core first.",
   "dialogue.mcslime.gigi.need_prisma": "Gigi: Bring me %s stabilized Prisma Plorts and I will unlock the Nullifier blueprint!",
+  "dialogue.mcslime.gigi.first_talk": "Gigi: You have reached the Prisma Core! Each of the 5 zones of the Grey Labyrinth has a Harmonizer. Ring all 5 to steady the Core. Unstable Barriers block the way, and a Nullifier opens them. Bring me %s stabilized Prisma Plorts and I will give you its blueprint.",
+  "dialogue.mcslime.gigi.find_core": "Gigi: Come and find me at the Prisma Core. I will tell you more there.",
   "dialogue.mcslime.gigi.nullifier_unlocked": "Gigi: Blueprint unlocked! Craft the Nullifier at your Refinery and place it beside an Unstable Barrier to open it.",
   "dialogue.mcslime.gigi.harmonizers_hint": "Gigi: Ring all 5 Harmonizers across the Grey Labyrinth to awaken the Prisma Core!",
   "dialogue.mcslime.gigi.stabilized": "Gigi: The Prisma Core shines in harmony! Use the console anytime to replay disruptions.",

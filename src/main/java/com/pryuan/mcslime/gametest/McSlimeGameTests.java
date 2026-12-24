@@ -2201,12 +2201,27 @@ public final class McSlimeGameTests {
         var gigi = helper.spawn(McSlimeEntities.GIGI.get(), 2, 1, 2);
         var sp = new net.neoforged.neoforge.common.util.FakePlayer(
                 level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGigi"));
-        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3);
-        gigi.interactWithPlayer(level, sp, plorts);
-        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
-            helper.fail("Gigi must unlock flag:nullifier_unlocked after receiving 3 Prisma Plorts!");
-            return;
+        // the blueprint is given in the Prisma Core only, and not before a first talk there (user 2026-12-25)
+        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 4);
+        var data = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        var halls = com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.get(level);
+        String met = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_MET, blueprint = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED;
+        String[] talks = {"a Gigi elsewhere", "a test ground's Gigi", "a first talk in the core", "the second talk in the core", "a talk with the blueprint"};
+        for (int i = 0; i < talks.length; i++) {
+            var hall = i == 0 ? null : new com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena(gigi.blockPosition().below(2), net.minecraft.world.level.block.Rotation.NONE, i == 1);
+            if (hall != null) halls.add(hall);
+            for (int twice = 0; twice < (i < 2 ? 2 : 1); twice++) gigi.interactWithPlayer(level, sp, plorts, data);
+            if (hall != null) halls.remove(hall);
+            if (data.isFlagUnlocked(met) != i >= 2 || data.isFlagUnlocked(blueprint) != i >= 3 || plorts.getCount() != (i >= 3 ? 1 : 4)) {
+                helper.fail(talks[i] + ": met " + data.isFlagUnlocked(met) + ", blueprint " + data.isFlagUnlocked(blueprint) + ", plorts left " + plorts.getCount());
+                return;
+            }
         }
+        // a world that had the blueprint before she had to be met keeps it
+        var old = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        old.unlockFlag(blueprint);
+        gigi.interactWithPlayer(level, sp, plorts, old);
+        if (!old.isFlagUnlocked(blueprint) || plorts.getCount() != 1) { helper.fail("an old world's blueprint must stay, for no more plorts"); return; }
 
         // A 3x3 unstable wall opens whole for one Nullifier beside its corner
         for (int dx = 0; dx < 3; dx++) {
