@@ -1402,5 +1402,9 @@ public final class McSlimeBlocks {
                 p -> new Block(p.mapColor(onMaps[i]).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)))).toList();
     }
 
+    /** The unseen, solid body round an overworld plort statue as big as SR2's; no item, the structures alone place it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
+            BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
+
     private McSlimeBlocks() {}
 }
