@@ -3179,12 +3179,13 @@ public final class TerrainKits {
             for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
             java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
             for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
-            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false);
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, true);
             return this;
         }
 
         /** The rock of one slab: every layer has one plain colour, chalk white and its side's pink or blue by turns. */
         private Mat slabRock(EmberCrags.Slab s, int x, int y, int z) {
+            if (s.dome() > 0) return s.tone() % 3 > 0 ? Mat.SS_WHITE_ROCK : pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
             int k = ((int) s.top() - y) / EmberCrags.layer(s);
             if ((k + s.tone()) % 2 == 0) return Mat.SS_WHITE_ROCK;
             return pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
@@ -3544,9 +3545,13 @@ public final class TerrainKits {
             s.ground(this::ground, c -> {
                 if (crags != null) {
                     crags.column(rocks, c.x, c.z, this::openLand);
-                    if (c.y > rocks.base - 3 && c.y < rocks.top && (c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) {
+                    if (c.y > rocks.base - 3 && c.y < rocks.top) {
                         EmberCrags.Slab slab = crags.rockAt(rocks, c.y);
-                        if (slab != null) return slabRock(slab, c.x, c.y, c.z);
+                        for (int k = 1; slab == null && k <= 12 && c.y > rocks.base; k++) {   // a crease too shallow to stay open: as the rock next to it
+                            slab = crags.rockAt(rocks, c.y - k);
+                            if (slab == null) slab = crags.rockAt(rocks, c.y + k);
+                        }
+                        if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.y, c.z);
                     }
                 }
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column

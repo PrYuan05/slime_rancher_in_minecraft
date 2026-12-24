@@ -60,6 +60,24 @@ class StrandCragsTest {
         }
     }
 
+    /** Every cluster has its big round rock: bare, higher than the slabs round it, and coming down evenly to its outline. */
+    @Test
+    void roundRocksStandOnTheMountains() {
+        for (long seed : SEEDS) {
+            TerrainKits.StarlightStrand s = strand(seed);
+            EmberCrags c = s.crags();
+            int over = 0;
+            for (EmberCrags.Slab d : c.domes()) {
+                assertTrue(d.dome() > 0 && d.rx() >= 5, "not a round rock: " + d);
+                if (c.apply(d.x(), d.z(), 70 - 40) > d.top() + 0.01) continue;   // a higher rock covers it
+                over++;
+                double last = c.apply(d.x(), d.z(), 30);
+                assertEquals(d.top(), last, 0.01, "the middle of " + d);
+            }
+            assertTrue(over >= 24, "only " + over + " round rocks show, seed " + seed);
+        }
+    }
+
     /** The nearest-first search over the ground: one block up, up to four down; pools are swum across at sea level. */
     private static boolean walks(TerrainKits.StarlightStrand v, int x, int z, int tx, int tz) {
         record Step(int x, int z, int h, int far) {}

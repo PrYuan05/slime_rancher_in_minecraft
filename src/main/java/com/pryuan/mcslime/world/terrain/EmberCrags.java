@@ -27,8 +27,11 @@ final class EmberCrags {
         double room(double x, double z);
     }
 
-    /** One slab: an oval of half-widths (rx, rz) turned by (cos, sin), its top at {@code top}. */
-    record Slab(double x, double z, double rx, double rz, double cos, double sin, double top, int tone) {
+    /**
+     * One slab: an oval of half-widths (rx, rz) turned by (cos, sin), its top at {@code top}. With {@code dome} over 0 it is
+     * a round rock instead: half a ball that comes down by {@code dome} blocks from its middle to its outline.
+     */
+    record Slab(double x, double z, double rx, double rz, double cos, double sin, double top, int tone, double dome) {
         double reach() {
             return Math.max(rx, rz) * 1.08;
         }
@@ -57,6 +60,8 @@ final class EmberCrags {
     private final int maxTop;
     /** Whether round bowls are sunk into the open country (not where the land lies at sea level: they would all be ponds). */
     private final boolean bowlsToo;
+    /** Whether the mountains carry big round rocks, as in the Strand. */
+    private final boolean domesToo;
     /** The slabs that reach into a tile and the bowl that does, or null. */
     private record Tile(Slab[] slabs, Bowl bowl) {}
 
@@ -66,10 +71,10 @@ final class EmberCrags {
     private static final Bowl NO_BOWL = new Bowl(0, 0, 0, 0, 0);
 
     EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop) {
-        this(seed, land, mountains, ridges, maxTop, true);
+        this(seed, land, mountains, ridges, maxTop, true, false);
     }
 
-    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop, boolean bowlsToo) {
+    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop, boolean bowlsToo, boolean domesToo) {
         this.seed = seed ^ 0x0C2A6L;
         this.n = new Noise(seed ^ 0x6A09E667F3BCC909L);
         this.land = land;
@@ -77,6 +82,7 @@ final class EmberCrags {
         this.ridges = List.copyOf(ridges);
         this.maxTop = maxTop;
         this.bowlsToo = bowlsToo;
+        this.domesToo = domesToo;
     }
 
     private static double range(SplittableRandom r, double a, double b) {
@@ -270,7 +276,44 @@ final class EmberCrags {
         if (free < 5) return;
         double rx = Math.min(wide, free);
         if (atBridge(x, z, rx)) return;
-        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(top)), tone));
+        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(top)), tone, 0));
+    }
+
+    // ------------------------------------------------------------------ round rocks
+
+    private volatile List<Slab> domes;
+
+    /**
+     * The round rocks of the mountains (zoneStrand from above: a big ball on top of every cluster, one or two smaller ones
+     * leaning on it, and little ones on the shelves round it); the same for every chunk.
+     */
+    List<Slab> domes() {
+        List<Slab> d = domes;
+        if (d != null) return d;
+        d = new ArrayList<>();
+        for (int i = 0; domesToo && i < mountains.size(); i++) {
+            Mountain m = mountains.get(i);
+            SplittableRandom r = rng(9, i, 0);
+            double a = r.nextDouble() * Math.PI * 2, big = Math.max(9, Math.min(25, m.r * range(r, 0.26, 0.31))), x = m.x + Math.cos(a) * m.r * 0.08, z = m.z + Math.sin(a) * m.r * 0.08;
+            dome(x, z, big, m.h * 0.9 + big * 1.1, big * 1.35, r, d);
+            double b = r.nextDouble() * Math.PI * 2;
+            dome(x + Math.cos(b) * big, z + Math.sin(b) * big, big * 0.7, m.h * 0.9 + big * 0.62, big * 0.95, r, d);
+            b += range(r, 1.6, 2.6);
+            dome(x + Math.cos(b) * big * 1.1, z + Math.sin(b) * big * 1.1, big * 0.52, m.h * 0.86 + big * 0.42, big * 0.7, r, d);
+            for (int k = 0; k < 5; k++) {
+                double c = a + (k + range(r, 0, 0.8)) / 5 * Math.PI * 2, q = m.r * range(r, 0.5, 0.86), small = range(r, 5.5, 10), sx = m.x + Math.cos(c) * q, sz = m.z + Math.sin(c) * q;
+                dome(sx, sz, small, rise(sx, sz) * 0.9 + small * 0.95, small * 1.25, r, d);
+            }
+        }
+        domes = d;
+        return d;
+    }
+
+    private void dome(double x, double z, double wide, double up, double down, SplittableRandom r, List<Slab> out) {
+        double squash = range(r, 0.84, 1), turn = r.nextDouble() * Math.PI, rx = Math.min(wide, land.room(x, z));
+        int tone = r.nextInt(6);
+        if (rx < 5) return;
+        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(land.plateau(x, z) + up)), tone, down));
     }
 
     /** The broken rim round a bowl: slabs of different heights with a gap at the way out. */
@@ -298,6 +341,7 @@ final class EmberCrags {
                     Bowl b = bowl(cx, cz);
                     if (b != null) rim(b, cx, cz, all);
                 }
+            all.addAll(domes());
             Bowl bowl = bowlNear(x0 + TILE / 2.0, z0 + TILE / 2.0, 26 + TILE * 0.71);
             for (Slab s : all) {
                 double dx = Math.max(0, Math.max(x0 - s.x, s.x - x0 - TILE)), dz = Math.max(0, Math.max(z0 - s.z, s.z - z0 - TILE));
@@ -317,6 +361,7 @@ final class EmberCrags {
         double dx = x - s.x, dz = z - s.z, r = s.reach() + 1;
         if (Math.abs(dx) > r || Math.abs(dz) > r) return 9;
         double u = Math.abs(dx * s.cos + dz * s.sin) / s.rx, v = Math.abs(dz * s.cos - dx * s.sin) / s.rz;
+        if (s.dome > 0) return Math.sqrt(u * u + v * v);
         return Math.cbrt(u * u * u + v * v * v);
     }
 
@@ -329,6 +374,7 @@ final class EmberCrags {
     private double heightOn(Slab s, double x, double z, double over) {
         double q = out(s, x, z);
         if (q >= 1.1) return Double.NEGATIVE_INFINITY;
+        if (s.dome > 0) return domeTop(s, q);
         int thick = layer(s);
         for (int k = 0; s.top - k * thick > over && k < 12; k++) {
             double e = q < 0.72 ? q : q + wander(s, k, x, z);
@@ -337,6 +383,18 @@ final class EmberCrags {
             return s.top - k * thick - 1.2 * e * e - 2.4 * edge * edge;
         }
         return Double.NEGATIVE_INFINITY;
+    }
+
+    /** Top of a round rock at {@code q} (0 its middle, 1 its outline). */
+    private static double domeTop(Slab s, double q) {
+        return q >= 1 ? Double.NEGATIVE_INFINITY : s.top - s.dome * (1 - Math.sqrt(1 - q * q));
+    }
+
+    /** A round rock is worn into bands: every so many blocks one row round its side stands back by a block. */
+    private static boolean inDome(Slab s, double q, int y) {
+        int down = (int) s.top - y;
+        boolean groove = q > 0.62 && Math.floorMod(down, 6 + s.tone % 3) == 5;
+        return y < domeTop(s, groove ? q + 1.15 / s.rx : q);
     }
 
     /** One column's slabs, worked out once and kept while the sculptor goes through the column. */
@@ -381,6 +439,10 @@ final class EmberCrags {
             Slab s = c.slabs.get(i);
             if (y >= s.top) continue;
             double q = c.outs.get(i);
+            if (s.dome > 0) {
+                if (inDome(s, q, y)) return s;
+                continue;
+            }
             if (q < 0.7) return s;
             int thick = layer(s), k = (int) ((s.top - y - 0.5) / thick);
             double p = 2 * ((s.top - y - 0.5) / thick - k) - 1;                      // -1 at a layer's top, 1 at its foot
