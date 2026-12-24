@@ -8,15 +8,21 @@ import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Switch;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Target;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -25,6 +31,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -38,6 +45,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -46,7 +54,7 @@ import java.util.stream.Stream;
  */
 @EventBusSubscriber(modid = McSlimeMod.MODID)
 public final class RisingRoutes {
-    /** The ways of the Grey Labyrinth, once their buildings are on the map: {@code RisingRoute.FROM_SWITCH_ROOM_TO_CORE.moved(...)}. */
+    /** The ways of the Grey Labyrinth, once their buildings are on the map: {@code RisingRoute.FROM_SWITCH_ROOM_TO_CORE.moved(...)}, {@code WATERWORKS_PIT.moved(...)}. */
     public static final List<RisingRoute> ON_THE_MAP = List.of();
 
     /** A way for a test, in the level that runs it. */
@@ -58,6 +66,9 @@ public final class RisingRoutes {
 
     /** How far a switch may stand from where its route has it, in blocks, and how often the ways are looked over, in ticks. */
     private static final int NEAR = 3, LOOK = 20;
+    /** How far the Vacpack's jet of water carries, and how many ticks a walkway that comes up from its foot takes for a row. */
+    private static final double JET = 8;
+    private static final int SLOW = 2;
 
     /** How far a walkway has come up, in rows, and the chunks that have their part of it. Of this run of the server only. */
     private static final class Progress {
@@ -82,15 +93,72 @@ public final class RisingRoutes {
         for (RisingRoute route : in(level)) {
             for (Switch s : route.switches()) {
                 if (!s.at().closerThan(at, NEAR)) continue;
-                if (!LinkNodeManager.isUnlocked(level, s.flag())) {
-                    for (Rise r : route.rises()) if (r.flag().equals(s.flag())) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
-                    LinkNodeManager.unlock(level, s.flag());
-                }
+                unlock(level, route, s.flag());
                 return s.flag();
             }
         }
         return null;
     }
+
+    /** False if it was unlocked before. */
+    private static boolean unlock(ServerLevel level, RisingRoute route, String flag) {
+        if (LinkNodeManager.isUnlocked(level, flag)) return false;
+        for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
+        LinkNodeManager.unlock(level, flag);
+        return true;
+    }
+
+    // --- targets
+
+    /** Presses the targets that {@code met} picks. True if one of them had not been pressed before. */
+    private static boolean press(ServerLevel level, Predicate<AABB> met) {
+        boolean first = false;
+        for (RisingRoute route : in(level)) {
+            for (Target t : route.targets()) {
+                if (!met.test(t.box()) || !unlock(level, route, t.flag())) continue;
+                first = true;
+                Vec3 at = t.box().getCenter();
+                level.playSound(null, at.x, at.y, at.z, McSlimeSounds.LABYRINTH_SWITCH_PRESS.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                McSlimeMod.LOGGER.info("[RisingRoute] {} unlocked by its target at {}", t.flag(), BlockPos.containing(at).toShortString());
+            }
+        }
+        return first;
+    }
+
+    /** The Vacpack's jet of water, from the player's eye. A wall before the target stops it. */
+    public static boolean jet(ServerLevel level, Player by, Vec3 eye, Vec3 look) {
+        Vec3 end = eye.add(look.scale(JET));
+        return press(level, box -> {
+            Optional<Vec3> hit = box.contains(eye) ? Optional.of(eye) : box.clip(eye, end);
+            // the target lies in the blocks of its wall: what is hit half a block before it is that wall
+            return hit.isPresent() && level.clip(new ClipContext(eye, hit.get(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by)).getLocation().closerThan(hit.get(), 0.5);
+        });
+    }
+
+    /** Something shot by the Vacpack, on its way {@code from} here {@code to} there within a tick. */
+    public static boolean struck(ServerLevel level, AABB from, AABB to) {
+        Vec3 start = from.getCenter(), end = to.getCenter();
+        return press(level, box -> {
+            AABB wide = box.inflate(to.getXsize() / 2 + 0.05, to.getYsize() / 2 + 0.05, to.getZsize() / 2 + 0.05);
+            return wide.contains(start) || wide.contains(end) || wide.clip(start, end).isPresent();
+        });
+    }
+
+    @VisibleForTesting
+    public static boolean touched(ServerLevel level, Player p) {
+        return !p.isSpectator() && press(level, box -> box.inflate(0.05).intersects(p.getBoundingBox()));
+    }
+
+    @SubscribeEvent
+    public static void onUse(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getEntity().isSpectator()) return;
+        Vec3 at = event.getHitVec().getLocation();
+        if (!press(level, box -> box.inflate(0.05).contains(at))) return;
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    // --- every tick
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -98,6 +166,7 @@ public final class RisingRoutes {
         List<RisingRoute> routes = in(level);
         if (routes.isEmpty()) return;
         boolean look = level.getGameTime() % LOOK == 0;
+        for (ServerPlayer p : level.players()) touched(level, p);
         for (RisingRoute route : routes) {
             for (ServerPlayer p : level.players()) soften(route, p);
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
@@ -133,9 +202,12 @@ public final class RisingRoutes {
         Vec3i size = template.get().getSize();
         BoundingBox all = BoundingBox.fromCorners(r.low(), r.low().offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
         if (now.row != Integer.MAX_VALUE) {
+            boolean up = r.towards() == Direction.UP;
+            if (up && level.getGameTime() % SLOW != 0) return;
             BoundingBox row = row(all, r.towards(), now.row++);
             if (row != null) {
                 chunks(row).filter(c -> level.hasChunk(c.x(), c.z())).forEach(c -> put(level, template.get(), r.low(), within(row, c)));
+                if (up) lift(level, row);
                 return;
             }
             now.row = Integer.MAX_VALUE;
@@ -146,8 +218,18 @@ public final class RisingRoutes {
         });
     }
 
+    /** Whoever stands on a walkway that comes up goes up with it, and is not walled in. */
+    private static void lift(ServerLevel level, BoundingBox row) {
+        for (Entity e : level.getEntities((Entity) null, AABB.of(row), e -> !e.isSpectator() && !e.isPassenger())) {
+            if (level.noBlockCollision(e, e.getBoundingBox().deflate(1.0E-3))) continue;
+            AABB up = e.getBoundingBox().move(0, row.maxY() + 1 - e.getY(), 0);
+            if (level.noBlockCollision(e, up.deflate(1.0E-3))) e.teleportTo(e.getX(), row.maxY() + 1, e.getZ());
+        }
+    }
+
     /** The {@code n}th row of a box on the way {@code towards} its far end; null past that. */
     private static @Nullable BoundingBox row(BoundingBox all, Direction towards, int n) {
+        if (towards == Direction.UP) return n >= all.getYSpan() ? null : new BoundingBox(all.minX(), all.minY() + n, all.minZ(), all.maxX(), all.minY() + n, all.maxZ());
         boolean x = towards.getAxis() == Direction.Axis.X;
         if (n >= (x ? all.getXSpan() : all.getZSpan())) return null;
         int at = switch (towards) {
@@ -155,7 +237,7 @@ public final class RisingRoutes {
             case WEST -> all.maxX() - n;
             case SOUTH -> all.minZ() + n;
             case NORTH -> all.maxZ() - n;
-            default -> throw new IllegalArgumentException("a walkway comes up sideways, not " + towards);
+            default -> throw new IllegalArgumentException("a walkway comes up sideways or from its foot, not " + towards);
         };
         return x ? new BoundingBox(at, all.minY(), all.minZ(), at, all.maxY(), all.maxZ()) : new BoundingBox(all.minX(), all.minY(), at, all.maxX(), all.maxY(), at);
     }
