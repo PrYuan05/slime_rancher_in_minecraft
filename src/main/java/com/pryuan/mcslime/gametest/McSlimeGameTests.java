@@ -1168,6 +1168,11 @@ public final class McSlimeGameTests {
         event.registerTest(McSlimeMod.id("gem_door_left_halfway"), new FunctionGameTestInstance(FN_GEM_DOOR_LEFT_HALFWAY.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "gem_door_old_save", FN_GEM_DOOR_OLD_SAVE.key());
+        event.registerTest(McSlimeMod.id("tower_gem_door_opens"), new FunctionGameTestInstance(FN_TOWER_GEM_DOOR_OPENS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("tower_gem_door_left_halfway"), new FunctionGameTestInstance(FN_TOWER_GEM_DOOR_LEFT_HALFWAY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 240, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+
         register(event, env, emptyStructure, "gem_door_colour", FN_GEM_DOOR_COLOUR.key());
         register(event, env, emptyStructure, "gem_door_wall", FN_GEM_DOOR_WALL.key());
         register(event, env, emptyStructure, "plort_statue_tilt", FN_PLORT_STATUE_TILT.key());
@@ -1434,6 +1439,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_hitbox_ways_through", FN_SLIME_HITBOX_WAYS_THROUGH.key());
         register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
+        register(event, env, emptyStructure, "waterworks_tube_walk", FN_WATERWORKS_TUBE_WALK.key());
     }
 
     /**
@@ -4436,6 +4442,11 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("gem_door_left_halfway", () -> GemDoorGameTests::leftHalfway);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_OLD_SAVE =
             TEST_FUNCTIONS.register("gem_door_old_save", () -> GemDoorGameTests::openInOldSave);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GEM_DOOR_OPENS =
+            TEST_FUNCTIONS.register("tower_gem_door_opens", () -> TowerGemDoorGameTests::opensForThreeStatues);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GEM_DOOR_LEFT_HALFWAY =
+            TEST_FUNCTIONS.register("tower_gem_door_left_halfway", () -> TowerGemDoorGameTests::leftHalfway);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_COLOUR =
             TEST_FUNCTIONS.register("gem_door_colour", () -> GemDoorGameTests::colourOfTheStones);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_WALL =
@@ -4495,6 +4506,8 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
+            TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_BODY =
             TEST_FUNCTIONS.register("plort_statue_body", () -> PlortStatueBodyGameTest::run);
 }

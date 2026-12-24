@@ -491,6 +491,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
                 com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
         );
+        // tower D's round gem door while its stone turns and goes down (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GEM_DOOR.get(),
+                com.pryuan.mcslime.client.render.LabyrinthTowerGemDoorRenderer::new
+        );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TELEPORTER.get(),
