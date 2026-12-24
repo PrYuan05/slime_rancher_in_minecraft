@@ -297,6 +297,8 @@ def grass():
         G[x, 110, z] = PAVING
     for x, z in disc(TOWER, 4.4):
         G[x, 118, z] = PAVING
+    for x, z in ring((38, 125), 3.3, 5.2):                                               # the ring in the lawn round the button (courtyard_70.py)
+        G[x, FEET - 1, z] = PAVING
     for y in (111, 122):
         for x, z in box2((28, 29), (183, 187)):
             G[x, y - 1, z] = PAVING
@@ -654,7 +656,11 @@ def loose():
             for part, q in enumerate(cells(at)):
                 G[q] = f'{L}violet_{kind}' + (f'[facing=north,part={part}]' if kind != 'pebbles' else '')
         log[kind if at else f'no place for a {kind}'] += 1
-    for p, v in list(G.items()):                                                         # tufts on the open moss, as in the towers
+    tufts(list(G.items()))
+
+
+def tufts(cells):
+    for p, v in cells:                                                                   # on the open moss, as in the towers
         q = add(p, (0, 1, 0))
         if v == MOSS and inside(p[0], p[2]) and q not in G and q not in BESIDE and add(q, (0, 1, 0)) not in G and random.random() < .12:
             G[q] = 'mcslime:ember_teal_tuft'
@@ -702,8 +708,8 @@ def loose_ends():
 THROUGH = ('tuft', 'ivy', 'light[', 'chain', 'pendant', 'lamp', 'brass_ring')
 
 
-def reach(start):
-    """(feet places one can walk to from `start`, those of them one cannot come back from): half a block up, a whole one by a jump, down any"""
+def reach(start, low=FEET - 1):
+    """(feet places one can walk to from `start`, those of them, from `low` up, one cannot come back from): half a block up, a whole one by a jump, down any"""
     def top(x, y, z):
         v = G.get((x, y, z)) or BESIDE.get((x, y, z))
         if v is None or any(w in v for w in THROUGH):
@@ -735,7 +741,7 @@ def reach(start):
             if p not in home:
                 home.add(p)
                 ways.append(p)
-    return seen, {q for q in seen - home if inside(q[0], q[2]) and q[1] >= FEET - 1}
+    return seen, {q for q in seen - home if inside(q[0], q[2]) and q[1] >= low}
 
 
 def check():

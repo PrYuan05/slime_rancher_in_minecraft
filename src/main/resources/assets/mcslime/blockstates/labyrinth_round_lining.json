@@ -6009,6 +6009,254 @@
     "model": "mcslime:block/labyrinth_round_lining/p702",
     "y": 90
    }
+  },
+  {
+   "when": {
+    "part": "703"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p703"
+   }
+  },
+  {
+   "when": {
+    "part": "704"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p704"
+   }
+  },
+  {
+   "when": {
+    "part": "705"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p705"
+   }
+  },
+  {
+   "when": {
+    "part": "706"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p706"
+   }
+  },
+  {
+   "when": {
+    "part": "707"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p707"
+   }
+  },
+  {
+   "when": {
+    "part": "708"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p708"
+   }
+  },
+  {
+   "when": {
+    "part": "709"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p709"
+   }
+  },
+  {
+   "when": {
+    "part": "710"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p710"
+   }
+  },
+  {
+   "when": {
+    "part": "711"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p711"
+   }
+  },
+  {
+   "when": {
+    "part": "712"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p712"
+   }
+  },
+  {
+   "when": {
+    "part": "713"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p713"
+   }
+  },
+  {
+   "when": {
+    "part": "714"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p714"
+   }
+  },
+  {
+   "when": {
+    "part": "715"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p715"
+   }
+  },
+  {
+   "when": {
+    "part": "716"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p716"
+   }
+  },
+  {
+   "when": {
+    "part": "717"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p717"
+   }
+  },
+  {
+   "when": {
+    "part": "718"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p718"
+   }
+  },
+  {
+   "when": {
+    "part": "719"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p719"
+   }
+  },
+  {
+   "when": {
+    "part": "720"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p720"
+   }
+  },
+  {
+   "when": {
+    "part": "721"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p721"
+   }
+  },
+  {
+   "when": {
+    "part": "722"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p722"
+   }
+  },
+  {
+   "when": {
+    "part": "723"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p723"
+   }
+  },
+  {
+   "when": {
+    "part": "724"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p724"
+   }
+  },
+  {
+   "when": {
+    "part": "725"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p725"
+   }
+  },
+  {
+   "when": {
+    "part": "726"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p726"
+   }
+  },
+  {
+   "when": {
+    "part": "727"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p727"
+   }
+  },
+  {
+   "when": {
+    "part": "728"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p728"
+   }
+  },
+  {
+   "when": {
+    "part": "729"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p729"
+   }
+  },
+  {
+   "when": {
+    "part": "730"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p730"
+   }
+  },
+  {
+   "when": {
+    "part": "731"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p731"
+   }
+  },
+  {
+   "when": {
+    "part": "732"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p732"
+   }
+  },
+  {
+   "when": {
+    "part": "733"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p733"
+   }
   }
  ]
 }

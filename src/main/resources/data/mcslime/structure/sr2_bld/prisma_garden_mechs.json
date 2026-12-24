@@ -33,31 +33,31 @@
    "note": "z 196 以南屬於連接段；兩座山架在連接段屋頂上，兩個 nbt 沒有重疊的格子。"
   },
   {
-   "to": "strand_exit_courtyard（按鈕房，70% 還沒做）",
+   "to": "strand_exit_courtyard（按鈕房）",
    "mod": [
     38,
     108,
     134
    ],
    "opening": "x 35..41、y 108..116，往北（-z）；腳底 108",
-   "note": "StrandExitDoor 的位置在 z 114.5，屬於按鈕房那一側；使用者說這道門要留著。"
+   "note": "圓亭的地板和南半圈牆在這個 nbt，北半圈、柱子、屋頂、按鈕和圓門在按鈕房的 nbt。使用者說這道門要留著。"
   }
  ],
  "mechs": [
   {
-   "kind": "door (StrandExitDoor_UP/_DOWN, 上下對開)",
+   "kind": "door（圓門；屬於按鈕房，見 strand_exit_courtyard_mechs.json）",
    "sr2_node": "cellHubPrismaRoom/Sector/Constructs/StrandExitDoor (含 StrandExitDoor_UP / StrandExitDoor_DOWN)",
    "struct": [
     66,
     68,
-    -1
+    0
    ],
    "mod": [
-    38.5,
-    112.6,
-    114.5
+    38,
+    112,
+    115
    ],
-   "place_note": "1.0 的門洞中心換成 70%。SR2 節點 node_mod 是沒有模型的空節點，照它放會嵌進西側牆裡。門片大小不確定，等按鈕房 70% 做好再定。",
+   "place_note": "門洞中心、靠南那一格；門屬於按鈕房的 nbt。SR2 節點 node_mod 是沒有模型的空節點，照它放會嵌進西側牆裡。",
    "node_mod": [
     32.4,
     112.5,
@@ -94,8 +94,8 @@
      ]
     }
    },
-   "facing": "south（朝按鈕房；實機截圖 1d_button_room_pavilion 從南邊看，門正對按鈕。模型裡沒有門片，門的大小不確定）",
-   "opened_by": "按鈕房（strand_exit_courtyard）的 portal_switch；70% 的座標等那一棟做好再填"
+   "facing": "朝南（朝按鈕那一側）",
+   "opened_by": "按鈕房（strand_exit_courtyard）的 portal_switch"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器 StabilizingFieldSpawner；對應模組方塊 mcslime:stabilizing_gate，待確認是否全數掛進 LabyrinthLayout）",
