@@ -650,6 +650,7 @@ final class CoreFightGameTests {
                     clearChain(level, middle);
                 }
                 ProgressionSavedData data = copy(world);
+                boolean wonBefore = world.isLabyrinthStabilized();
                 helper.assertTrue(PurificationBattleManager.missingHarmonizers(data).isEmpty(), "still missing: " + PurificationBattleManager.missingHarmonizers(data));
                 Talk talk = CoreFightTalk.state(level, p, g.arena, data);
                 helper.assertTrue(talk == Talk.READY, "all bells rung, but Gigi says " + talk);
@@ -660,7 +661,7 @@ final class CoreFightGameTests {
                 helper.assertTrue(g.fight.bossBar().getPlayers().contains(p), "who is in the hall should see the bar");
                 helper.assertTrue(CoreFightTalk.state(level, p, g.arena, data) == Talk.RUNNING, "the battle should go on");
                 g.win();
-                helper.assertTrue(data.isLabyrinthStabilized() && !world.isLabyrinthStabilized(), "won in the copy, and only there");
+                helper.assertTrue(data.isLabyrinthStabilized() && world.isLabyrinthStabilized() == wonBefore, "won in the copy, and only there");
             } finally {
                 clearChain(level, middle);
                 g.tearDown();
@@ -669,8 +670,12 @@ final class CoreFightGameTests {
         });
     }
 
+    /** The world's progress as it stands, but for the battle: another test may have fought or won one in the same world. */
     private static ProgressionSavedData copy(ProgressionSavedData data) {
-        return ProgressionSavedData.CODEC.parse(JsonOps.INSTANCE, ProgressionSavedData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        ProgressionSavedData out = ProgressionSavedData.CODEC.parse(JsonOps.INSTANCE, ProgressionSavedData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        out.setLabyrinthStabilized(false);
+        out.setPurificationState(false, 0);
+        return out;
     }
 
     private static void clearChain(ServerLevel level, BlockPos middle) {
