@@ -1,0 +1,208 @@
+{
+ "building": "lower_courtyard_a",
+ "sr2_cell": "zoneLabyrinthHub/cellHub_LowerCourtyard_A",
+ "origin_mod_y100": [
+  7,
+  68,
+  -2
+ ],
+ "size": [
+  63,
+  34,
+  60
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "scripts/sr2/lower_courtyard_a_70.py 直接照 SR2 的圓台、花圃、銅環和樓梯的尺寸砌，沒有用體素轉換。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt。",
+ "joins": [
+  {
+   "to": "core_road",
+   "where": "長路南端的山丘頂（腳高 86）往南走上中庭的草地（腳高 87），x 24–31、z 5–6"
+  },
+  {
+   "to": "tower_d",
+   "where": "中庭的彎樓梯往上到塔 D 西花園（腳高 90），x 43–46、z 21–25"
+  },
+  {
+   "to": "中庭 cellHub_MidCourtyard（還沒有人蓋）",
+   "where": "南邊兩道圓牆的後面留空。SR2 從中庭往下到這裡靠一座彎樓梯，在 x 18.5–24.6、z 36.7–46，屬於中庭那一棟"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "unstable_wall（不穩定波紋牆）",
+   "sr2_node": "Constructs/PrismaBarrier (9)",
+   "struct": [
+    13,
+    17,
+    16
+   ],
+   "mod": [
+    20,
+    85,
+    14
+   ],
+   "sr2_box_mod": [
+    [
+     20.4,
+     29.5
+    ],
+    [
+     85.4,
+     100
+    ],
+    [
+     14.4,
+     14.9
+    ]
+   ],
+   "across": "x"
+  },
+  {
+   "kind": "unstable_wall（不穩定波紋牆）",
+   "sr2_node": "Constructs/PrismaBarrier (8)",
+   "struct": [
+    33,
+    20,
+    15
+   ],
+   "mod": [
+    40,
+    88,
+    13
+   ],
+   "sr2_box_mod": [
+    [
+     40.1,
+     49.1
+    ],
+    [
+     88.9,
+     98.9
+    ],
+    [
+     13.5,
+     14.2
+    ]
+   ],
+   "across": "x"
+  },
+  {
+   "kind": "unstable_wall（不穩定波紋牆）",
+   "sr2_node": "Constructs/PrismaBarrier (7)",
+   "struct": [
+    39,
+    17,
+    31
+   ],
+   "mod": [
+    46,
+    85,
+    29
+   ],
+   "sr2_box_mod": [
+    [
+     46.1,
+     50.2
+    ],
+    [
+     85.4,
+     100
+    ],
+    [
+     29.1,
+     37.1
+    ]
+   ],
+   "across": "z"
+  }
+ ],
+ "mechs_note": "三道波紋牆只記位置，沒有放。(8) 站在塔 D 的西花園裡。放的時候要留一條不用消融器也走得回來的路：長路 → 草地 → 彎樓梯 → 塔 D 西花園 → 下層橋。",
+ "not_built": {
+  "穩定力場生成點": [
+   {
+    "sr2": "StabilizingFieldSpawner",
+    "mod": [
+     49.3,
+     92,
+     21.8
+    ]
+   },
+   {
+    "sr2": "StabilizingFieldSpawner (1)",
+    "mod": [
+     24.5,
+     89.4,
+     34.4
+    ]
+   },
+   {
+    "sr2": "StabilizingFieldSpawner (2)",
+    "mod": [
+     57.5,
+     89.2,
+     40
+    ]
+   },
+   {
+    "sr2": "StabilizingFieldSpawner (3)",
+    "mod": [
+     22.8,
+     89,
+     8
+    ]
+   }
+  ],
+  "箱子": [
+   {
+    "sr2": "nodeCrate (24)",
+    "mod": [
+     29.9,
+     87,
+     7.5
+    ]
+   },
+   {
+    "sr2": "nodeCrate (25)",
+    "mod": [
+     36.6,
+     89,
+     -0.9
+    ]
+   }
+  ],
+  "雞窩": [
+   [
+    58,
+    91.5,
+    47
+   ],
+   [
+    18.8,
+    95,
+    20.8
+   ],
+   [
+    28.2,
+    87,
+    41
+   ],
+   [
+    51.5,
+    89.8,
+    27
+   ]
+  ],
+  "胡蘿蔔田": 14,
+  "果樹": 5,
+  "史萊姆生成點": "nodeSlimeTrigger，草地上約 20 個",
+  "石頭斜坡 ruinStairsRockRub01 (13)": "在 SR2 通往塔 D 的花園。我們的塔 D 在那裡是矮牆（腳高 94），所以不做，改由彎樓梯上去"
+ },
+ "decor": {
+  "月環": "labyrinth_moon_ring ×2（水池中間、東邊草地）",
+  "金環": "labyrinth_brass_ring_d15，平放在水池外圈",
+  "膠囊燈": "5 盞，SR2 這裡沒有燈，是我們為了晚上看得到加的",
+  "圓石柱": "labyrinth_pillar_ringed ×2，南邊矮牆的缺口兩旁"
+ }
+}
