@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** The way from the switch room to the core: the button, the rainbow ball, the two bridges, and the jump down to the islands (2026-12-25). */
+/** The way from the switch room to the core: the button, the door in the well, the rainbow ball, the two bridges, and the jump down to the islands (2026-12-25). */
 final class RisingRouteGameTests {
     private RisingRouteGameTests() {}
 
@@ -172,6 +172,46 @@ final class RisingRouteGameTests {
             if (wrong[0] != null) helper.fail(wrong[0]);
             else if (now.getValue(LabyrinthRoundDoorBlock.GATE) != Gate.OPEN || !free) helper.fail("the door should be open: " + now);
             else helper.succeed();
+        });
+    }
+
+    /** The switch room's button opens its own round door and the bronze door at the bottom of the well, 55 blocks off, where the room has them. */
+    static void wellDoor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RisingRoute real = RisingRoute.FROM_SWITCH_ROOM_TO_CORE;
+        BlockPos button = helper.absolutePos(new BlockPos(0, 256, 0)), by = button.subtract(real.switches().getFirst().at());
+        String room = "link:test_rising_well_" + level.getGameTime();
+        List<RisingRoute.Door> doors = real.doors().stream().map(d -> new RisingRoute.Door(d.at().offset(by), room)).toList();
+        RisingRoute route = new RisingRoute(List.of(new RisingRoute.Switch(button, room)), List.of(), doors, List.of(), List.of());
+        List<LabyrinthRoundDoorBlock> kinds = List.of(McSlimeBlocks.LABYRINTH_ROUND_DOOR.get(), McSlimeBlocks.LABYRINTH_BRONZE_DOOR.get());
+        List<BlockPos> laid = new ArrayList<>();
+        List<ChunkPos> forced = new ArrayList<>();
+        ChunkPos.rangeClosed(ChunkPos.containing(doors.getLast().at().offset(-4, 0, -4)), ChunkPos.containing(button.offset(4, 0, 4))).forEach(p -> {
+            level.getChunk(p.x(), p.z());
+            if (level.setChunkForced(p.x(), p.z(), true)) forced.add(p);
+        });
+        Map<BlockPos, BlockState> all = new HashMap<>(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get().cells(button.offset(-2, 0, -2), Direction.NORTH, false));
+        for (int i = 0; i < doors.size(); i++) all.putAll(kinds.get(i).cells(doors.get(i).at(), i == 0 ? Direction.SOUTH : Direction.NORTH));
+        all.forEach((p, s) -> {
+            level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            laid.add(p);
+        });
+        RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
+        String[] wrong = {null};
+        helper.runAfterDelay(22, () -> {
+            for (RisingRoute.Door d : doors) if (level.getBlockState(d.at()).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "a door is open before the button is pressed: " + d.at();
+            if (!LabyrinthFloorButtonBlock.press(level, button)) wrong[0] = "the button could not be pressed";
+            else if (level.getBlockState(doors.getLast().at()).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "the door in the well is too far off to open as one near the button";
+        });
+        helper.runAfterDelay(110, () -> {
+            for (RisingRoute.Door d : doors) {
+                BlockState now = level.getBlockState(d.at());
+                if (wrong[0] == null && (now.getValue(LabyrinthRoundDoorBlock.GATE) != Gate.OPEN || !now.getCollisionShape(level, d.at()).isEmpty())) wrong[0] = "the door should be open: " + now;
+            }
+            RisingRoutes.TEST.removeIf(t -> t.route() == route);
+            for (BlockPos p : laid) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            if (wrong[0] != null) helper.fail(wrong[0]); else helper.succeed();
         });
     }
 
