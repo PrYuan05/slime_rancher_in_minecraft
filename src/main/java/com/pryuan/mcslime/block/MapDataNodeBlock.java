@@ -81,7 +81,7 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
         if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
             return InteractionResult.SUCCESS;
         }
-        String nodeId = "node:rainbow_hub";
+        String nodeId = MapDataNodeBlockEntity.DEFAULT_NODE;
         if (sl.getBlockEntity(pos) instanceof MapDataNodeBlockEntity be) {
             nodeId = be.getNodeId();
             be.triggerBeaconBurst();

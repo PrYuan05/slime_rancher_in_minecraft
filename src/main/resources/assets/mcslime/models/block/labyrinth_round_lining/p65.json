@@ -1,0 +1,153 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "rock": "mcslime:block/labyrinth_violet_rock"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    2,
+    7,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      9,
+      2,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    0,
+    0
+   ],
+   "to": [
+    4,
+    9,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2,
+      7,
+      4,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    0,
+    0
+   ],
+   "to": [
+    6,
+    11,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      4,
+      5,
+      6,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    0,
+    0
+   ],
+   "to": [
+    8,
+    13,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      6,
+      3,
+      8,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    0,
+    0
+   ],
+   "to": [
+    10,
+    15,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      8,
+      1,
+      10,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      10,
+      0,
+      16,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "south"
+    }
+   }
+  }
+ ]
+}

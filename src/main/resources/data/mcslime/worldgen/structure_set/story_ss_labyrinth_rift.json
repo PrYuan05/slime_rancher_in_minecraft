@@ -1,8 +1,9 @@
 {
   "placement": {
     "type": "mcslime:unique_region",
-    "chunk_x": 96,
+    "chunk_x": 90,
     "chunk_z": 98,
+    "locate_chunks_x": 6,
     "locate_y": 87
   },
   "structures": [

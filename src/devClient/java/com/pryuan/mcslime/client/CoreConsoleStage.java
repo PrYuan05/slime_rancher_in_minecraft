@@ -3,6 +3,7 @@ package com.pryuan.mcslime.client;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.EnergyConduitBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
@@ -11,6 +12,7 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,8 +26,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * MCSLIME_CAPTURE_STAGE=core_console: the Prisma Core's bells, their conduits and the console, used as a player would: silent, one bell rung,
- * all five, the battle started and pressed again. Shots core_console_*.png, log lines [CORE].
+ * MCSLIME_CAPTURE_STAGE=core_console: the Prisma Core's bells, their conduits and the talk with Gigi, used as a player would: silent, one bell
+ * rung, all five, her question, "not now", the battle started by its button, a talk during it, and the console before the purification. Shots core_console_*.png, log lines [CORE].
  */
 final class CoreConsoleStage {
     private CoreConsoleStage() {}
@@ -33,7 +35,7 @@ final class CoreConsoleStage {
     private static int waited;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null || mc.gui.overlay() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) || mc.gui.overlay() != null)) { waited++; return; }
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -47,8 +49,8 @@ final class CoreConsoleStage {
         if (t == 200) server.execute(() -> { above(server); report(server, "silent", 0, false); });
         if (t == 220) { shot(mc, "core_console_1_dark_day"); time(server, 18000); }
         if (t == 240) { shot(mc, "core_console_1_dark_night"); time(server, 6000); }
-        if (t == 243) { mc.options.fov().set(70); hud(mc, true); server.execute(() -> { atConsole(server); }); }
-        if (t == 263) server.execute(() -> press(server));
+        if (t == 243) { mc.options.fov().set(70); hud(mc, true); server.execute(() -> { com.pryuan.mcslime.progression.LinkNodeManager.unlock(lab(server), GigiEntity.FLAG_NULLIFIER_UNLOCKED); atGigi(server); }); }
+        if (t == 263) server.execute(() -> talk(server));
         if (t == 273) shot(mc, "core_console_2_missing");
         if (t == 276) server.execute(() -> atBell(server, 0));
         if (t == 330) server.execute(() -> ring(server, 0));
@@ -59,12 +61,18 @@ final class CoreConsoleStage {
         if (t == 435) { hud(mc, false); mc.options.fov().set(100); server.execute(() -> above(server)); }
         if (t == 460) { shot(mc, "core_console_5_lit_day"); time(server, 18000); }
         if (t == 480) { shot(mc, "core_console_5_lit_night"); time(server, 6000); }
-        if (t == 483) { hud(mc, true); mc.options.fov().set(70); server.execute(() -> atConsole(server)); }
-        if (t == 503) server.execute(() -> press(server));
-        if (t == 513) { shot(mc, "core_console_6_battle"); server.execute(() -> report(server, "started", 5, true)); }
-        if (t == 520) server.execute(() -> press(server));
-        if (t == 530) shot(mc, "core_console_7_pressed_again");
-        if (t == 550) mc.stop();
+        if (t == 483) { hud(mc, true); mc.options.fov().set(70); server.execute(() -> atGigi(server)); }
+        if (t == 503) server.execute(() -> talk(server));
+        if (t == 515) { shot(mc, "core_console_6_question"); server.execute(() -> report(server, "asked", 5, false)); }
+        if (t == 520) click(mc, "not_yet");
+        if (t == 530) server.execute(() -> { report(server, "not now", 5, false); talk(server); });
+        if (t == 542) click(mc, "start");
+        if (t == 554) { shot(mc, "core_console_7_battle"); server.execute(() -> report(server, "started", 5, true)); }
+        if (t == 560) server.execute(() -> talk(server));
+        if (t == 570) shot(mc, "core_console_8_talk_in_battle");
+        if (t == 575) server.execute(() -> { ProgressionSavedData.get(lab(server)).setPurificationState(false, 0); use(server, pos(mechs(MechKind.CONSOLE).getFirst())); report(server, "console before", 5, false); });
+        if (t == 585) shot(mc, "core_console_9_console_before");
+        if (t == 600) mc.stop();
     }
 
     private static void hud(Minecraft mc, boolean shown) { if (mc.gui.hud.isHidden() == shown) mc.gui.hud.toggle(); }
@@ -97,9 +105,9 @@ final class CoreConsoleStage {
         look(server, mid.add(0, 21, 0.1D), mid);
     }
 
-    private static void atConsole(IntegratedServer server) {
-        Vec3 c = Vec3.atCenterOf(pos(mechs(MechKind.CONSOLE).getFirst()));
-        look(server, c.add(0, 1.2D, 4), c);
+    private static void atGigi(IntegratedServer server) {
+        Vec3 c = Vec3.atCenterOf(pos(mechs(MechKind.GIGI).getFirst()));
+        look(server, c.add(0, 1.2D, 4), c.add(0, 0.4D, 0));
     }
 
     /** Before a bell, a little to the side, its whole line in view. */
@@ -114,7 +122,35 @@ final class CoreConsoleStage {
         lab(server).getBlockState(at).useWithoutItem(lab(server), player(server), new BlockHitResult(Vec3.atCenterOf(at), Direction.SOUTH, at, false));
     }
 
-    private static void press(IntegratedServer server) { use(server, pos(mechs(MechKind.CONSOLE).getFirst())); }
+    /** As a right click on her does; without a Gigi on her dais the run stops. */
+    private static void talk(IntegratedServer server) {
+        BlockPos at = pos(mechs(MechKind.GIGI).getFirst());
+        var there = lab(server).getEntitiesOfClass(GigiEntity.class, new net.minecraft.world.phys.AABB(at).inflate(1.5D));
+        if (there.size() == 1) { player(server).interactOn(there.getFirst(), net.minecraft.world.InteractionHand.MAIN_HAND, there.getFirst().position()); return; }
+        stop("found " + there.size() + " Gigis at " + at.toShortString());
+    }
+
+    /** Presses one of her buttons on the player's own screen. */
+    private static void click(Minecraft mc, String answer) {
+        String label = net.minecraft.network.chat.Component.translatable("dialogue.mcslime.gigi.answer." + answer).getString();
+        if (mc.gui.screen() instanceof DialogScreen<?> s)
+            for (var w : allButtons(s)) if (w.getMessage().getString().equals(label)) { w.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0)); return; }
+        stop("no button " + label + " on " + mc.gui.screen());
+    }
+
+    private static List<net.minecraft.client.gui.components.Button> allButtons(net.minecraft.client.gui.components.events.ContainerEventHandler in) {
+        List<net.minecraft.client.gui.components.Button> out = new java.util.ArrayList<>();
+        for (var c : in.children()) {
+            if (c instanceof net.minecraft.client.gui.components.Button b) out.add(b);
+            else if (c instanceof net.minecraft.client.gui.components.events.ContainerEventHandler more) out.addAll(allButtons(more));
+        }
+        return out;
+    }
+
+    private static void stop(String why) {
+        McSlimeMod.LOGGER.error("[CORE] STOPPED: {}", why);
+        Minecraft.getInstance().execute(Minecraft.getInstance()::stop);
+    }
 
     private static void ring(IntegratedServer server, int i) { use(server, pos(mechs(MechKind.HARMONIZER).get(i))); }
 
@@ -131,8 +167,7 @@ final class CoreConsoleStage {
         }
         McSlimeMod.LOGGER.info("[CORE] {}: {} bells rung, {} of {} conduits lit, {} wrong, battle {}", when, 5 - missing, lit, mechs(MechKind.CONDUIT).size(), wrong, data.isPurificationActive());
         if (5 - missing == rung && wrong == 0 && data.isPurificationActive() == battle) return;
-        McSlimeMod.LOGGER.error("[CORE] STOPPED: {} is not as it should be", when);
-        Minecraft.getInstance().execute(Minecraft.getInstance()::stop);
+        stop(when + " is not as it should be");
     }
 
     private static void shot(Minecraft mc, String name) {

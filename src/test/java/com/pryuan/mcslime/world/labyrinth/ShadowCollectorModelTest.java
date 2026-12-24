@@ -20,11 +20,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShadowCollectorModelTest {
     @Test
     void everyModelSitsOnTheFloorWithABottom() throws Exception {
+        sitsOnTheFloor("shadow_plort_collector", 16);
+        sitsOnTheFloor("shadow_plort_collector_small", 5);          // the 70% one's bottom is five crossed plates
+    }
+
+    private static void sitsOnTheFloor(String folder, int plates) throws Exception {
         String[] names = {"fill_0", "fill_1", "fill_2", "fill_3", "fill_4", "fill_5", "fill_6", "fill_7", "fill_8", "claimed"};
         for (String name : names) {
             JsonObject m;
-            try (InputStream in = ShadowCollectorModelTest.class.getResourceAsStream("/assets/mcslime/models/block/shadow_plort_collector/" + name + ".json")) {
-                assertNotNull(in, "missing model " + name);
+            try (InputStream in = ShadowCollectorModelTest.class.getResourceAsStream("/assets/mcslime/models/block/" + folder + "/" + name + ".json")) {
+                assertNotNull(in, "missing model " + folder + "/" + name);
                 m = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
             }
             double low = Double.MAX_VALUE;
@@ -34,8 +39,8 @@ class ShadowCollectorModelTest {
                 JsonObject e = je.getAsJsonObject();
                 if (e.getAsJsonArray("from").get(1).getAsDouble() == low && e.getAsJsonObject("faces").has("down")) bottoms++;
             }
-            assertEquals(-16.0, low, name + ": the base does not reach the floor");
-            assertTrue(bottoms >= 16, name + ": the base has no bottom (" + bottoms + " faces)");
+            assertEquals(-16.0, low, folder + "/" + name + ": the base does not reach the floor");
+            assertTrue(bottoms >= plates, folder + "/" + name + ": the base has no bottom (" + bottoms + " faces)");
         }
     }
 

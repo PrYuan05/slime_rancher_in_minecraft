@@ -52,7 +52,7 @@ class RegionMapTest {
         try (var in = RegionMapTest.class.getResourceAsStream("/assets/mcslime/textures/gui/map/cloud.png")) {
             cloud = javax.imageio.ImageIO.read(in);
         }
-        String[][] cases = {{"none"}, {"two", "node:rainbow_hub", "node:ember_basin"}, {"all"}};
+        String[][] cases = {{"none"}, {"two", "node:rainbow_fields", "node:ember_basin"}, {"all"}};
         for (String[] c : cases) {
             BufferedImage img = new BufferedImage(m, m, BufferedImage.TYPE_INT_ARGB);
             img.setRGB(0, 0, m, m, px, 0, m);
@@ -104,6 +104,31 @@ class RegionMapTest {
         for (byte r : region) if (r >= 0) count[r]++;
         for (int k = 0; k < count.length; k++)
             assertTrue(count[k] > 200, MapNodeTracker.ALL_NODES.get(k).id() + " reveals only " + count[k] + " pixels");
+    }
+
+    /** The beacon that was listed at (8, 8) is gone: its land is not left under the clouds, and no other land changes hands. */
+    @Test
+    void theLandAroundTheSpawnBelongsToRainbowFields() {
+        int n = RegionMap.SIZE, near = 0, fields = 0, east = 0;
+        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
+            byte b = raster[j * n + i];
+            if (RegionMap.zone(b) != RegionMap.RAINBOW) continue;
+            int x = RegionMap.worldOf(i), z = RegionMap.worldOf(j);
+            String id = RegionMap.nodeFor(x, z, RegionMap.RAINBOW).id();
+            double hub = Math.hypot(x - 8, z - 8), f = Math.hypot(x + 11, z + 59), e = Math.hypot(x - 232, z - 232);
+            assertEquals(f <= e ? "node:rainbow_fields" : "node:rainbow_east", id, x + ", " + z);
+            if (Math.hypot(x, z) < 100) {
+                near++;
+                assertEquals("node:rainbow_fields", id, x + ", " + z);
+            }
+            if (hub < Math.min(f, e)) {
+                if (id.equals("node:rainbow_fields")) fields++;
+                else east++;
+            }
+        }
+        System.out.println("[RegionMapTest] the old spawn beacon's land: " + fields + " to rainbow_fields, " + east + " to rainbow_east");
+        assertTrue(near > 200, "only " + near + " pixels of land around the spawn");
+        assertTrue(fields > 0);
     }
 
     @Test

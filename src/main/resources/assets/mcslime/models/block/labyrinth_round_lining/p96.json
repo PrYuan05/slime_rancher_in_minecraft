@@ -1,0 +1,105 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "rock": "mcslime:block/labyrinth_violet_rock"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    3,
+    0
+   ],
+   "to": [
+    2,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14,
+      0,
+      16,
+      13
+     ],
+     "texture": "#rock",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    2,
+    0
+   ],
+   "to": [
+    4,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12,
+      0,
+      14,
+      14
+     ],
+     "texture": "#rock",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    1,
+    0
+   ],
+   "to": [
+    6,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      0,
+      12,
+      15
+     ],
+     "texture": "#rock",
+     "cullface": "north"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      10,
+      16
+     ],
+     "texture": "#rock",
+     "cullface": "north"
+    }
+   }
+  }
+ ]
+}

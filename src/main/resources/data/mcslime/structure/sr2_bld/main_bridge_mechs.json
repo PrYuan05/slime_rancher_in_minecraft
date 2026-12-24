@@ -2,44 +2,50 @@
  "building": "main_bridge",
  "sr2_cell": "cellHub_MainBridge（zoneLabyrinthHub_C）",
  "origin_mod_y100": [
-  73,
-  59,
-  17
+  52,
+  72,
+  19
  ],
  "size": [
-  36,
-  95,
-  87
+  23,
+  66,
+  55
  ],
- "build_opts": "--scale=1.0 --name=main_bridge --decor  '--with=BlockPile|ruinRail|RotatingSlime|rockFields0[5-9]|decoRuinBlockPath' '--without=Hills_Green|PlortSwitch'  '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs|ring' --paths --one-piece --vines  '--flora=mcslime:ev_amber_tuft=objFieldsFlowers01' --minus=tower_a",
- "build_steps": ["sr2_building.py（build_opts）", "bridge_arch_model.py：圓拱；拱圈、拱洞和拱腳凹槽裡的石塊一律讓開，不和拱重疊", "level_tops.py <SR2 場景> zoneLabyrinthHub_C cellHub_MainBridge main_bridge --write：轉換時墊高一格的石塊邊緣，照 SR2 高度降下來（281 格）"],
- "note": "塔 A 北側平台到塔 D 寶石門的上層橋，橋面頂 y=114（腳底 115），中間圓台立著 Sloomber 雕像的高柱。北端接塔 D 寶石門前平台（SR2 地面 y≈115）。和塔 A 重疊的 532 格留給塔 A。",
+ "scale": 0.7,
+ "scale_note": "使用者 2026-12-23 看過塔 A、B、C 70% 說可以，天空區照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_opts": "--scale=0.7 --name=main_bridge --decor --plain-tops --paths --one-piece --vines '--with=BlockPile|ruinRail|RotatingSlime|decoRuinBlockPath' '--without=Hills_Green|labyArchwayPillar|ruinDoorFrame|PlortSwitch' '--groups=Main Nav,Solid Filler,Constructs,Deco,Cliffs,Mountains,Rocks' '--trim=Arch|Cylinder|Cube|frame|lanter|Stairs|ring'",
+ "build_steps": [
+  "sr2_building.py <SR2 場景> zoneLabyrinthHub_C cellHub_MainBridge <暫存資料夾>（build_opts，加 --nbt=<暫存資料夾>/main/raw.nbt）；只取藤蔓的位置",
+  "sky_bridges_70.py：見 lower_bridge_mechs.json"
+ ],
+ "note": "塔 A 北側平台到塔 D 寶石門的上層橋，橋面和圓台頂都是 y=110（腳底 111），圓台中間的圓柱頂上是 Sloomber 雕像。北端接塔 D 寶石門前平台。和塔 A 重疊的格子留給塔 A。",
  "mechs": [
   {
    "kind": "statue_switch（PlortSwitch_sloomber，RotatingSlime 會旋轉）",
    "sr2_node": "RotatingSlime / PlortSwitch_sloomber",
    "mod": [
-    90,
-    152,
-    59
+    62,
+    137,
+    47
    ],
    "block": "mcslime:plort_statue",
    "facing": "東（場景檔的初始方向；SR2 裡會旋轉，我們的雕像不會轉）",
    "links_to": "和 Shadow、Twin 一起開塔 D 的寶石門，見 STATUES.md",
+   "block_nbt": "RequiredSpecies=sloomber、Scale=4.3（SR2 縮放 6.2 × 0.7）、Shift=0.5、Tilt=0",
+   "note": "圓柱中心在格角 (63,48)，雕像往東移半格對齊；南北向還差半格",
    "struct": [
-    17,
-    93,
-    42
-   ],
-   "block_nbt": "RequiredSpecies=sloomber、Scale=6.0（SR2 縮放 1.89 × 3.3 = 6.2，上限 6）、Tilt=0"
+    10,
+    65,
+    28
+   ]
   }
  ],
  "other": [
   {
    "kind": "寶石門 objLabyrinthPlortDoor02Small",
    "mod": [
-    91,
-    115,
+    64,
+    111,
     19
    ],
    "note": "屬於塔 D，在橋的北端"
@@ -47,9 +53,9 @@
   {
    "kind": "caretaker_broken02（壞掉的管理者，可對話）",
    "mod": [
-    79,
-    115,
-    62
+    56,
+    111,
+    49
    ],
    "note": "沒有放"
   },
@@ -57,24 +63,24 @@
    "kind": "nodeCrate 補給箱",
    "mod": [
     [
-     79,
-     115,
-     57
+     56,
+     111,
+     46
     ],
     [
-     87,
-     115,
-     33
+     61,
+     111,
+     29
     ],
     [
-     93,
-     115,
-     78
+     65,
+     111,
+     61
     ],
     [
-     95,
-     117,
-     96
+     67,
+     112,
+     73
     ]
    ],
    "note": "沒有放"
@@ -84,77 +90,80 @@
   {
    "kind": "nodeSlimeSHADOW（暗影寶石點）",
    "mod": [
-    90,
-    115,
-    35
+    63,
+    111,
+    30
    ],
    "struct": [
-    17,
-    56,
-    18
+    11,
+    39,
+    11
    ]
   },
   {
    "kind": "nodeSlimeSHADOW（暗影寶石點）",
    "mod": [
-    90,
-    157,
-    60
+    65,
+    137,
+    48
    ],
+   "note": "在雕像旁的平台上",
    "struct": [
-    17,
-    98,
-    43
+    13,
+    65,
+    29
    ]
   },
   {
    "kind": "nodeSlimeSHADOW（暗影寶石點）",
    "mod": [
-    90,
-    115,
-    84
+    63,
+    111,
+    65
    ],
    "struct": [
-    17,
-    56,
-    67
+    11,
+    39,
+    46
    ]
   },
   {
    "kind": "nodeSlimeTriggerSORadiant",
    "mod": [
-    79,
-    117,
-    61
+    55,
+    111,
+    49
    ],
    "struct": [
-    6,
-    58,
-    44
+    3,
+    39,
+    30
    ]
   }
  ],
  "stand_ins": {
-  "labyrinth_sky_smooth 疊成的高柱": "labyrinthPillar01 圓柱（y 115～152），還沒有圓柱方塊"
+  "mcslime:labyrinth_cobalt_leaves": "fieldsBush 灌木",
+  "minecraft:vine": "SR2 的青色藤蔓；圓柱上的藤蔓沒有放，原版藤蔓掛不住圓的面",
+  "mcslime:labyrinth_brass_ring_d15、d11": "圓台中間的圓形銅浮雕（labyMuralFloor，直徑 15）"
  },
  "joints": [
   {
    "to": "tower_a",
    "at": [
-    90,
-    115,
-    94
+    62,
+    111,
+    71
    ],
-   "note": "橋面腳底 115；塔 A 門檻腳底 116～117（SR2 門檻 115.89），進去後 115。往上每次 1 格，往下最多 2 格，不扣血"
+   "note": "橋面腳底 111，z=71 鋪半磚，塔 A 門檻腳底 112，進去後 111，不用跳"
   },
   {
    "to": "tower_d",
    "at": [
-    91,
-    115,
+    64,
+    111,
     20
    ],
-   "note": "SR2 橋面 114.91、塔 D 寶石門前平台 115.08～115.19（x 86..96、z 13..21）。做塔 D 時平台腳底對 y=115"
+   "note": "SR2 橋面和塔 D 寶石門前平台差 0.2 以內。做塔 D 時平台腳底對 y=111"
   }
  ]
 }

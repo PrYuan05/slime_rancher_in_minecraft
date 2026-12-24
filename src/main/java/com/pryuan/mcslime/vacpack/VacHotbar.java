@@ -230,6 +230,7 @@ public final class VacHotbar {
                 SRChickenEntity c = McSlimeEntities.getChickenType(v).create(level, EntitySpawnReason.SPAWN_ITEM_USE);
                 if (c == null) continue;
                 c.setVariant(v);
+                c.setRanch();
                 c.setPos(at.x, at.y, at.z);
                 c.setDeltaMovement(motion);
                 c.setUnstableUntil(PrismaDisruptionManager.expiryOf(stack));

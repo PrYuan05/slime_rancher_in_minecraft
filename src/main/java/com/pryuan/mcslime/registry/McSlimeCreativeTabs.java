@@ -413,6 +413,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_IVY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CRIMSON_IVY_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BLUE_IVY_ITEM.get());
@@ -465,6 +466,13 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_BIG_BELL_RED_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BIG_BELL_VIOLET_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BIG_BELL_EMERALD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_FLOATING_STONE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_DEAD_TREE_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_STALACTITE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_BELL_SHROOMS_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_SHELF_SHROOM_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_TREE_ITEM.get());
+                        out.accept(McSlimeItems.STRAND_ROOTS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_GRATE_ITEM.get());

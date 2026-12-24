@@ -74,7 +74,7 @@ public class GordoSnareBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GordoSnareBlockEntity be) {
             if (be.baitItem() == null) {
-                player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_snare.empty"));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_snare.empty", com.pryuan.mcslime.mechanic.KeyHint.use()));
             } else {
                 int left = Math.max(0, (int) ((GordoSnareBlockEntity.SPRING_TICKS - (level.getGameTime() - be.baitedAt())) / 20));
                 player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_snare.waiting",

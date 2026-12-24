@@ -35,8 +35,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Unmineable Grey Labyrinth Harmonizer chime (gold, blue, red, violet, emerald).
- * Each lights its line of energy conduits ({@link ConduitLines}). Once all 5 have rung, the Prisma Core's console starts the Purification
- * Battle ({@link PrismaCoreConsoleBlock}); ringing the last one no longer does.
+ * Each lights its line of energy conduits ({@link ConduitLines}). Once all 5 have rung, the Purification Battle
+ * can be started with Gigi ({@link com.pryuan.mcslime.mechanic.nullifier.GigiTalk}); ringing the last one no longer does.
  */
 public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");

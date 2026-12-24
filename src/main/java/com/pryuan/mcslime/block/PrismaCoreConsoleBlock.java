@@ -28,12 +28,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The Prisma Core's control console.
- * <ul>
- *   <li>Before the labyrinth is purified: starts the Purification Battle once all 5 Harmonizers have rung; until then it says which are missing.</li>
- *   <li>During a battle: says how far it is. It never starts one over.</li>
- *   <li>Afterwards: right-click toggles manual Prisma Disruption replay, sneak + right-click takes on the battle again.</li>
- * </ul>
+ * Post-purification Prisma Core control console:
+ * - Normal right-click toggles manual Prisma Disruption replay mode.
+ * - Sneak + right-click restarts the Purification Battle challenge.
  */
 public class PrismaCoreConsoleBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -73,31 +70,22 @@ public class PrismaCoreConsoleBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
-    /** What a press did. */
-    public enum Press { HARMONIZERS_MISSING, BATTLE_STARTED, BATTLE_RUNNING, BATTLE_AGAIN, REPLAY_ON, REPLAY_OFF }
-
-    public static Press toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle) {
-        return press(sl, pos, sp, restartBattle, ProgressionSavedData.get(sl));
+    public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle) {
+        toggleOrRestart(sl, pos, sp, restartBattle, ProgressionSavedData.get(sl));
     }
 
-    /** {@code data}: the world's own progress; tests bring one of theirs. */
-    public static Press press(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle, ProgressionSavedData data) {
-        if (data.isPurificationActive() && (restartBattle || !data.isLabyrinthStabilized())) {
-            tell(sp, Component.translatable("message.mcslime.console_battle_running", data.getPurificationClears(), PurificationBattleManager.TARGET_CLEARS));
-            return Press.BATTLE_RUNNING;
-        }
+    /** {@code data}: the world's own progress; tests bring one of theirs. Before the purification it only points to Gigi: she starts the battle. */
+    public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle, ProgressionSavedData data) {
         if (!data.isLabyrinthStabilized()) {
-            if (!PurificationBattleManager.tryStartBattle(sl, data)) {
-                tell(sp, missingMessage(PurificationBattleManager.missingHarmonizers(data)));
-                return Press.HARMONIZERS_MISSING;
+            if (sp.connection != null && !sp.isFakePlayer()) {
+                sp.sendOverlayMessage(Component.translatable("message.mcslime.console_ask_gigi"));
             }
-            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_BARRIER_START.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
-            return Press.BATTLE_STARTED;
+            return;
         }
         if (restartBattle) {
             PurificationBattleManager.restartChallenge(sl, data);
             sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_BARRIER_START.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
-            return Press.BATTLE_AGAIN;
+            return;
         }
         boolean next = !data.isManualReplayDisruption();
         data.setManualReplayDisruption(next);
@@ -106,22 +94,10 @@ public class PrismaCoreConsoleBlock extends Block {
             SyncDisruptionPayload.broadcastToLabyrinth(sl);
         }
         sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.ENERGY_LINK_CONNECT.get(), SoundSource.BLOCKS, 0.9F, next ? 1.1F : 0.8F);
-        tell(sp, Component.translatable(next ? "message.mcslime.console_replay_on" : "message.mcslime.console_replay_off"));
-        return next ? Press.REPLAY_ON : Press.REPLAY_OFF;
-    }
-
-    /** "2 Harmonizers still to ring: Fire (red), Moon (violet)". */
-    public static Component missingMessage(java.util.List<String> colors) {
-        net.minecraft.network.chat.MutableComponent names = Component.empty();
-        for (int i = 0; i < colors.size(); i++) {
-            // Chinese has no spaces to break a line at, so its fourth name starts a new one
-            if (i > 0) names.append(Component.translatable(i == 3 ? "message.mcslime.list_separator_wrap" : "message.mcslime.list_separator"));
-            names.append(Component.translatable("harmonizer.mcslime." + colors.get(i)));
+        if (sp.connection != null && !sp.isFakePlayer()) {
+            sp.sendOverlayMessage(Component.translatable(next
+                    ? "message.mcslime.console_replay_on"
+                    : "message.mcslime.console_replay_off"));
         }
-        return Component.translatable("message.mcslime.console_harmonizers_missing", colors.size(), names);
-    }
-
-    private static void tell(ServerPlayer sp, Component message) {
-        if (sp.connection != null && !sp.isFakePlayer()) sp.sendOverlayMessage(message);
     }
 }

@@ -34,10 +34,10 @@ public final class McSlimeItems {
     // Plorts
     public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerItem("puddle_plort", com.pryuan.mcslime.item.PuddlePlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerItem("phosphor_plort", com.pryuan.mcslime.item.PhosphorPlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort", p -> p.stacksTo(32));
@@ -757,6 +757,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_wide_arch_corner", McSlimeBlocks.LABYRINTH_PALE_WIDE_ARCH_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ivy", McSlimeBlocks.LABYRINTH_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_CRIMSON_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_crimson_ivy", McSlimeBlocks.LABYRINTH_CRIMSON_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_BLUE_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_blue_ivy", McSlimeBlocks.LABYRINTH_BLUE_IVY);
@@ -809,6 +810,16 @@ public final class McSlimeItems {
             case EMERALD -> LABYRINTH_BIG_BELL_EMERALD_ITEM;
         }).get();
     }
+
+    // 餘燼山谷迷宮入口
+    public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);
+    public static final DeferredItem<BlockItem> EMBER_DEAD_TREE_ITEM = ITEMS.registerSimpleBlockItem("ember_dead_tree", McSlimeBlocks.EMBER_DEAD_TREE);
+    public static final DeferredItem<BlockItem> EMBER_STALACTITE_ITEM = ITEMS.registerSimpleBlockItem("ember_stalactite", McSlimeBlocks.EMBER_STALACTITE);
+    // 星光海岸迷宮入口
+    public static final DeferredItem<BlockItem> STRAND_BELL_SHROOMS_ITEM = ITEMS.registerSimpleBlockItem("strand_bell_shrooms", McSlimeBlocks.STRAND_BELL_SHROOMS);
+    public static final DeferredItem<BlockItem> STRAND_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem("strand_shelf_shroom", McSlimeBlocks.STRAND_SHELF_SHROOM);
+    public static final DeferredItem<BlockItem> STRAND_TREE_ITEM = ITEMS.registerSimpleBlockItem("strand_tree", McSlimeBlocks.STRAND_TREE);
+    public static final DeferredItem<BlockItem> STRAND_ROOTS_ITEM = ITEMS.registerSimpleBlockItem("strand_roots", McSlimeBlocks.STRAND_ROOTS);
 
     private McSlimeItems() {}
 }

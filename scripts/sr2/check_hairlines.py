@@ -23,6 +23,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime')
 LIGHT = {(1, 1): 1.0, (1, -1): 0.5, (0, 1): 0.6, (0, -1): 0.6, (2, 1): 0.8, (2, -1): 0.8}
+TOLD = {'up': 1.0, 'down': 0.5, 'east': 0.6, 'west': 0.6, 'north': 0.8, 'south': 0.8}     # "shade_direction_override"
 # hair pixels in 10,000 allowed. When the user saw the dots the pillars had 104 and 53 and the geyser 95; real edges and
 # joints leave 14 to 19, 47 and 2 to 4
 LIMIT = {'pillar': 25, 'geyser': 50, 'lower': 10, 'main': 10}
@@ -98,6 +99,8 @@ class Assets:
         """The brightness of each texel, and the uv as (u0, v0, u1, v1) in texels."""
         while key.startswith('#'):
             key = tex[key[1:]]
+        if key.startswith('minecraft:'):                        # the round tubes' glass, one colour
+            return np.full((16, 16), 0.6), uv
         if key not in self.images:
             im = Image.open(os.path.join(self.root, 'textures', *key.split(':')[1].split('/')) + '.png').convert('L')
             self.images[key] = np.asarray(im.crop((0, 0, im.width, im.width)), float) / 255
@@ -134,7 +137,7 @@ def assemble(assets, block, cells):
                     q = (q - 8) @ (Y @ X).T + 8 + np.array(off) * 16
                     n = np.cross(q[1] - q[0], q[2] - q[1])
                     k = int(np.argmax(np.abs(np.round(n / np.linalg.norm(n), 4))))
-                    lit = 1.0 if e.get('shade_direction_override') == 'up' else LIGHT[k, 1 if n[k] > 0 else -1]
+                    lit = TOLD[e['shade_direction_override']] if 'shade_direction_override' in e else LIGHT[k, 1 if n[k] > 0 else -1]
                     Q.append(q)
                     B.append((lit, *assets.texels(tex, f['texture'], f.get('uv', [0, 0, 16, 16])), f.get('rotation', 0) // 90))
     return np.array(Q), B

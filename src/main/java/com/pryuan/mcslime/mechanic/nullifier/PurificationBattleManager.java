@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Orchestrates the 5-Harmonizer convergence and Prisma Core Purification Battle:
- * - Once all 5 Harmonizers ({@code gold, blue, red, violet, emerald}) are rung, activates the battle.
+ * - Once all 5 Harmonizers ({@code gold, blue, red, violet, emerald}) are rung, the battle can be started with Gigi.
  * - Every 100 ticks spawns a {@code mcslime:tarr_growth} inside the Prisma Core arena.
  * - Washing 18 Tarr Growths via Vacpack water spray stabilizes the Grey Labyrinth, halts wild
  *   disruptions, awards {@code mcslime:prisma_core_trophy}, and unlocks replay controls.
@@ -45,7 +45,7 @@ public final class PurificationBattleManager {
         return HARMONIZER_COLORS.stream().filter(c -> !data.isFlagUnlocked(harmonizerFlag(c))).toList();
     }
 
-    /** Only the Prisma Core's console calls this (user 2026-12-23: the five bells first, then the console, as in SR2). Never starts a battle anew. */
+    /** Only a yes to Gigi calls this ({@link GigiTalk}; user 2026-12-24: 「改成跟 Gigi 說話」). Never starts a battle anew. */
     public static boolean tryStartBattle(ServerLevel level, ProgressionSavedData data) {
         if (data.isPurificationActive() || data.isLabyrinthStabilized()) return false;
         if (!areAllFiveHarmonizersUnlocked(data)) return false;

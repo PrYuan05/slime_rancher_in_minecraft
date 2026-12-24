@@ -26,22 +26,27 @@ final class LabyrinthGateway {
      * way through cleared two blocks either side.
      */
     static void beamDoor(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, boolean alongX, String gate) {
-        int ax = alongX ? 1 : 0, az = alongX ? 0 : 1, nx = az, nz = ax;
-        for (int s : new int[]{-2, -1, 1, 2}) for (int a = -1; a <= 1; a++) for (int h = 0; h <= 2; h++)
+        beamDoor(g, x, y, z, alongX, gate, DOOR);
+    }
+
+    /** The same with a slab {@code size} x {@code size} (odd). */
+    static void beamDoor(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, boolean alongX, String gate, int size) {
+        int ax = alongX ? 1 : 0, az = alongX ? 0 : 1, nx = az, nz = ax, half = size / 2;
+        for (int s : new int[]{-2, -1, 1, 2}) for (int a = -half; a <= half; a++) for (int h = 0; h < size; h++)
             g.set(x + s * nx + a * ax, y + h, z + s * nz + a * az, "minecraft:cave_air");
-        for (int a = -3; a <= 3; a++) for (int h = -1; h <= 4; h++) {
+        for (int a = -half - 2; a <= half + 2; a++) for (int h = -1; h <= size + 1; h++) {
             int cx = x + a * ax, cz = z + a * az;
-            if (Math.abs(a) <= 1 && h >= 0 && h <= 2) continue;
-            String b = h == -1 ? RUIN_DRESSED : Math.abs(a) == 3 ? RUIN_ROCK
-                    : h == 3 ? (a == 0 ? RUIN_WEATHERED : RUIN_DRESSED) : Math.abs(a) == 2 && h <= 3 ? RUIN_DRESSED : RUIN_ROCK;
+            if (Math.abs(a) <= half && h >= 0 && h < size) continue;
+            String b = h == -1 ? RUIN_DRESSED : Math.abs(a) == half + 2 ? RUIN_ROCK
+                    : h == size ? (a == 0 ? RUIN_WEATHERED : RUIN_DRESSED) : Math.abs(a) == half + 1 && h <= size ? RUIN_DRESSED : RUIN_ROCK;
             g.set(cx, y + h, cz, b);
         }
-        for (int a = -1; a <= 1; a++) for (int h = 0; h <= 2; h++) g.set(x + a * ax, y + h, z + a * az, "minecraft:cave_air");
+        for (int a = -half; a <= half; a++) for (int h = 0; h < size; h++) g.set(x + a * ax, y + h, z + a * az, "minecraft:cave_air");
         CompoundTag t = new CompoundTag();
         t.putString("id", "mcslime:plort_door");
         t.putString("GateId", gate);
-        t.putInt("Width", DOOR);
-        t.putInt("Height", DOOR);
+        t.putInt("Width", size);
+        t.putInt("Height", size);
         g.set(x, y, z, "mcslime:plort_door[axis=" + (alongX ? "x" : "z") + "]", t);
     }
 

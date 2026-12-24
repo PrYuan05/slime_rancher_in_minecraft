@@ -1,10 +1,12 @@
 package com.pryuan.mcslime.block;
 
+import com.pryuan.mcslime.mechanic.KeyHint;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -236,11 +238,12 @@ public class GardenDomeBlock extends Block implements EntityBlock {
             }
             if (plantBlock instanceof FruitTreeSaplingBlock && hasExistingTree) {
                 level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.65F, 1.0F);
-                player.sendOverlayMessage(Component.literal("§e這塊耕地已有果樹！每塊耕地限種一棵（潛行＋右鍵圓頂可清空並更換）"));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.garden_dome.has_tree", KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.YELLOW));
                 return InteractionResult.SUCCESS;
             }
             if (emptySoil.isEmpty()) {
-                player.sendOverlayMessage(Component.literal("§e耕地已種滿！潛行＋持新作物右鍵圓頂即可一鍵更換（潛行＋空手右鍵可清空）"));
+                player.sendOverlayMessage(Component.translatable("message.mcslime.garden_dome.full",
+                        KeyHint.sneak(), KeyHint.use(), KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.YELLOW));
                 return InteractionResult.SUCCESS;
             }
             int planted = 0;
@@ -310,7 +313,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                     }
                     player.sendOverlayMessage(Component.literal("§e已清空耕地上的作物（共清除 " + cleared + " 個植物方塊），可重新種植！"));
                 } else {
-                    player.sendOverlayMessage(Component.literal("§7耕地目前是空的，持蔬菜、水果或樹苗右鍵即可種植！"));
+                    player.sendOverlayMessage(Component.translatable("message.mcslime.garden_dome.empty", KeyHint.use()).withStyle(ChatFormatting.GRAY));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -334,8 +337,8 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                 ItemStack icon = !detected.isEmpty() ? detected : (plantedSoil > 0 ? domeBe.getPlantedIcon() : ItemStack.EMPTY);
                 domeBe.updateDisplay(icon, plantedSoil, totalSoil);
             }
-            player.sendOverlayMessage(Component.literal(
-                    "§b農地圓頂：已種植 " + plantedSoil + "/" + totalSoil + " 格（持作物右鍵播種｜潛行＋右鍵清空或更換作物）"));
+            player.sendOverlayMessage(Component.translatable("message.mcslime.garden_dome.status",
+                    plantedSoil, totalSoil, KeyHint.use(), KeyHint.sneak(), KeyHint.use()).withStyle(ChatFormatting.AQUA));
         }
         return InteractionResult.SUCCESS;
     }

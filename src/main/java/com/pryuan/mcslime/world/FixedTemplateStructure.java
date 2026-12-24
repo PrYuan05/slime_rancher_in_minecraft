@@ -14,7 +14,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -43,6 +45,10 @@ import java.util.Optional;
  * template's corner moves to where that turned N x N square's minimum corner lay (as FixedFacingProcessor placed it),
  * so a part built in the template's first N x N cells lands exactly where it did, and the rest reaches on in +x and
  * +z. The biome is checked at that square's centre (else at the template's corner).
+ * <p>
+ * {@code offset_x} / {@code offset_z} (optional, 0) move the corner from there: a structure may reach up to 8 chunks from its
+ * start chunk either way, so a long one starts before it. {@code anchor_chunk_x} (optional, 0) is where the square's own chunk
+ * lies from the start chunk: the turn is drawn, and the square laid, as if the structure started there.
  */
 public final class FixedTemplateStructure extends Structure {
     private static final Holder<StructureProcessorList> NO_PROCESSORS = Holder.direct(new StructureProcessorList(List.of()));
@@ -52,7 +58,10 @@ public final class FixedTemplateStructure extends Structure {
             Identifier.CODEC.fieldOf("template").forGetter(s -> s.template),
             StructureProcessorType.LIST_CODEC.optionalFieldOf("processors", NO_PROCESSORS).forGetter(s -> s.processors),
             HeightProvider.CODEC.fieldOf("start_height").forGetter(s -> s.startHeight),
-            Codec.intRange(0, 256).optionalFieldOf("anchor_square", 0).forGetter(s -> s.anchorSquare)
+            Codec.intRange(0, 256).optionalFieldOf("anchor_square", 0).forGetter(s -> s.anchorSquare),
+            Codec.intRange(-240, 240).optionalFieldOf("offset_x", 0).forGetter(s -> s.offsetX),
+            Codec.intRange(-240, 240).optionalFieldOf("offset_z", 0).forGetter(s -> s.offsetZ),
+            Codec.intRange(-8, 8).optionalFieldOf("anchor_chunk_x", 0).forGetter(s -> s.anchorChunkX)
     ).apply(i, FixedTemplateStructure::new));
 
     public static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, McSlimeMod.MODID);
@@ -65,15 +74,18 @@ public final class FixedTemplateStructure extends Structure {
     private final Identifier template;
     private final Holder<StructureProcessorList> processors;
     private final HeightProvider startHeight;
-    private final int anchorSquare;
+    private final int anchorSquare, offsetX, offsetZ, anchorChunkX;
 
     public FixedTemplateStructure(StructureSettings settings, Identifier template, Holder<StructureProcessorList> processors,
-                                  HeightProvider startHeight, int anchorSquare) {
+                                  HeightProvider startHeight, int anchorSquare, int offsetX, int offsetZ, int anchorChunkX) {
         super(settings);
         this.template = template;
         this.processors = processors;
         this.startHeight = startHeight;
         this.anchorSquare = anchorSquare;
+        this.offsetX = offsetX;
+        this.offsetZ = offsetZ;
+        this.anchorChunkX = anchorChunkX;
     }
 
     /**
@@ -101,11 +113,17 @@ public final class FixedTemplateStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
-        int y = startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
+        WorldgenRandom random = context.random();
+        if (anchorChunkX != 0) {   // the draws of a structure that starts in the square's own chunk
+            chunk = new ChunkPos(chunk.x() + anchorChunkX, chunk.z());
+            random = new WorldgenRandom(new LegacyRandomSource(0L));
+            random.setLargeFeatureSeed(context.seed(), chunk.x(), chunk.z());
+        }
+        int y = startHeight.sample(random, new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
         // drawn as the jigsaw draws its start piece's turn: the next draw after the start height
-        int[] off = anchorOffset(Rotation.getRandom(context.random()).ordinal(), anchorSquare);
-        BlockPos corner = new BlockPos(chunk.getMinBlockX() + off[0], y, chunk.getMinBlockZ() + off[1]);
-        BlockPos check = anchorSquare > 0 ? corner.offset(anchorSquare / 2, 0, anchorSquare / 2) : corner;
+        int[] off = anchorOffset(Rotation.getRandom(random).ordinal(), anchorSquare);
+        BlockPos corner = new BlockPos(chunk.getMinBlockX() + off[0] + offsetX, y, chunk.getMinBlockZ() + off[1] + offsetZ);
+        BlockPos check = anchorSquare > 0 ? corner.offset(anchorSquare / 2 - offsetX, 0, anchorSquare / 2 - offsetZ) : corner;
         StructureTemplateManager templates = context.structureTemplateManager();
         return Optional.of(new GenerationStub(check, builder -> builder.addPiece(new Piece(templates, template, processors, corner))));
     }

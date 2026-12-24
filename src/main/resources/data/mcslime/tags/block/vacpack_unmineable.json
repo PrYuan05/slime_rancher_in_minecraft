@@ -148,6 +148,7 @@
     "mcslime:ruin_slime_statue_cracked",
     "mcslime:labyrinth_geyser",
     "mcslime:labyrinth_bridge_arch",
+    "mcslime:labyrinth_round_lining",
     "mcslime:labyrinth_water_disc",
     "mcslime:labyrinth_water_disc_part",
     "mcslime:labyrinth_pipe_med_elbow",
@@ -181,6 +182,7 @@
     "mcslime:labyrinth_sky_copper_band_round_corner",
     "mcslime:labyrinth_sky_copper_band_round_corner_slab",
     "mcslime:labyrinth_sky_wide_round_corner",
+    "mcslime:labyrinth_pale_wide_arch_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner_slab",
     "mcslime:labyrinth_ivy",
@@ -212,6 +214,18 @@
     "mcslime:labyrinth_sound",
     "mcslime:labyrinth_floor_button",
     "mcslime:labyrinth_big_bell",
-    "mcslime:labyrinth_big_bell_part"
+    "mcslime:labyrinth_big_bell_part",
+    "mcslime:labyrinth_lilac_arch",
+    "mcslime:labyrinth_wine_ring",
+    "mcslime:labyrinth_floating_stone",
+    "mcslime:ember_dead_tree",
+    "mcslime:ember_red_vine",
+    "mcslime:ember_stalactite",
+    "mcslime:strand_arch",
+    "mcslime:strand_bell_shrooms",
+    "mcslime:strand_shelf_shroom",
+    "mcslime:strand_tree",
+    "mcslime:strand_roots",
+    "mcslime:strand_beam_door"
   ]
 }

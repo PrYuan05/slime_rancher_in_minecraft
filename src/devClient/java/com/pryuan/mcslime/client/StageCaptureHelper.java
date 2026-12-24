@@ -74,6 +74,8 @@ public final class StageCaptureHelper {
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
+                    || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -194,6 +196,8 @@ public final class StageCaptureHelper {
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
+                    || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
@@ -649,6 +653,10 @@ public final class StageCaptureHelper {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
+        } else if ("key_icons".equals(CAPTURE_STAGE)) {
+            KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
+        } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
+            BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
@@ -8877,17 +8885,21 @@ public final class StageCaptureHelper {
         l1Names = names.toArray(new String[0]);
     }
 
+    private static int sr2Buildings;   // how many sr2_bld sets this launch has so far
+
     /**
      * One SR2 building on its own (user 12-21: 「先一棟一棟蓋好，再放進地圖」): the structure
      * mcslime:sr2_bld/&lt;name&gt; (scripts/sr2/sr2_building.py --nbt) placed far out in the labyrinth's empty sky, then
      * front (from the south), side (from the east), straight down and a three-quarter view. arg: "name sx sy sz".
+     * Several sr2_bld sets in one launch stand apart: the first at 3000, y, 3000, each next one 256 further west and south
+     * (out of the others' pictures).
      */
     private static void sr2BuildingShots(String arg) {
         String[] a = arg.trim().split("\\s+");
         String name = a[0];
         int sx = Integer.parseInt(a[1]), sy = Integer.parseInt(a[2]), sz = Integer.parseInt(a[3]);
         // a 5th number is the floor's height (a 1:1 building 170 high goes in low, under the dimension's 255 roof)
-        int ox = 3000, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000;
+        int ox = 3000 - 256 * sr2Buildings, oy = a.length > 4 ? Integer.parseInt(a[4]) : 130, oz = 3000 + 256 * sr2Buildings++;
         double cx = ox + sx / 2.0, cy = oy + sy / 2.0, cz = oz + sz / 2.0;
         // each view from where the building fills about 4/5 of the frame (16:9, the capture's field of view)
         double fit = 0.68, wide = 16 / 9.0;
@@ -8906,7 +8918,7 @@ public final class StageCaptureHelper {
         l1Shots = java.util.Arrays.copyOf(l1Shots, base + inside);
         for (int k = 0; k < inside; k++) {
             double[] v = new double[6];
-            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 1 ? oy : 3000) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;   // ox = oz = 3000
+            for (int i = 0; i < 6; i++) v[i] = (i % 3 == 0 ? ox : i % 3 == 1 ? oy : oz) + Double.parseDouble(a[5 + 6 * k + i]) + 0.5;
             l1Shots[base + k] = lookAt(v[0], v[1], v[2], v[3], v[4], v[5]);
         }
         l1Names = new String[]{"bld_" + name + "_warm", "bld_" + name + "_front", "bld_" + name + "_side", "bld_" + name + "_top", "bld_" + name + "_34"};
@@ -8924,7 +8936,7 @@ public final class StageCaptureHelper {
             boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lv.getRandom(), 2);
             boolean one = lv.setBlock(at.offset(-2, 0, -2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
             var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
-            McSlimeMod.LOGGER.info("[SR2BLD] placed {} size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
+            McSlimeMod.LOGGER.info("[SR2BLD] placed {} at " + at.toShortString() + " size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",
                     name, tpl.getSize(), ok, tag.getListOrEmpty("blocks").size(), tag.getListOrEmpty("palette").size(), one,
                     lv.getBlockState(at.offset(-2, 0, -2)), sr2BuildingCount(lv, ox, oy, oz, sx, sy, sz));
         });
@@ -10196,7 +10208,7 @@ public final class StageCaptureHelper {
 
     /**
      * A portal switch or a round floor button pressed while a shot is taken (MCSLIME_BLD_PRESS="inside12 x y z;...", the end of the shot's name and the
-     * switch or any cell of the button in world blocks): the copper gates round it are shut again first, then go down before the camera, with a frame
+     * switch or any cell of the button in world blocks; a Shadow plort door or collector there is fed full, a plort statue gets its plort): the copper gates round it are shut again first, then go down before the camera, with a frame
      * every quarter of the way (_t17, _t34, _t51) and the shot itself once they are down.
      */
     private static void tickBldPress(Minecraft mc, IntegratedServer server, String name, int local) {
@@ -10207,11 +10219,19 @@ public final class StageCaptureHelper {
             if (!name.endsWith("_" + a[0])) continue;
             BlockPos at = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
             if (local == 307 || local == 324 || local == 341) grab(mc, name + "_t" + (local - 290) + ".png");
-            if (local == 262 || local == 290) server.execute(() -> {
+            if (local == 262 || local == 290 || local == 352) server.execute(() -> {
                 ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
                 if (lv == null) return;
+                if (local == 352) {
+                    McSlimeMod.LOGGER.info("[SR2BLD] {}: afterwards it is {}", name, lv.getBlockState(at));
+                    return;
+                }
                 if (local == 290) {
-                    if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
+                    var be = lv.getBlockEntity(at);
+                    if (be instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity door) door.depositShadowPlorts(lv, door.getRequiredCount());
+                    else if (be instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlockEntity box) box.deposit(lv, box.getRequiredCount());
+                    else if (be instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity statue) statue.activate(lv);
+                    else if (!com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.press(lv, at)) com.pryuan.mcslime.block.PortalSwitchFlow.press(lv, at);
                     return;
                 }
                 int r = com.pryuan.mcslime.block.LabyrinthCopperGateBlock.REACH, n = 0;
@@ -10240,19 +10260,21 @@ public final class StageCaptureHelper {
      * MCSLIME_BLD_HOLD=mcslime:item puts that item into the walker's hand, to see its icon and its model.
      */
     private static float walkHealth;
+    private static int walkEndAt, walkSaved;   // a walk that is over gives the rest of its time back
     private static double walkTop;   // highest feet y, in the STUCK line: a geyser at the path's end throws the walker up
     private static boolean tickBldWalks(Minecraft mc, IntegratedServer server, int k) {
         String env = System.getenv("MCSLIME_BLD_WALKS");
         if (env == null || env.isBlank() || mc.player == null) return false;
         String[] all = env.split(";");
         final int step = 1300;
+        k += walkSaved;
         int n = k / step, local = k % step;
         if (n >= all.length) return false;
         String[] a = all[n].trim().split("\\s+");
         int cells = (a.length - 1) / 3;
         var p = mc.player;
         if (local == 0) {
-            walkAt = 1; walkSince = 0; walkEnd = 0; walkHealth = 0; walkTop = -999;
+            walkAt = 1; walkSince = 0; walkEnd = 0; walkEndAt = 0; walkHealth = 0; walkTop = -999;
             double x = Integer.parseInt(a[1]) + 0.5, y = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]) + 0.5;
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
@@ -10269,6 +10291,10 @@ public final class StageCaptureHelper {
                         "item replace entity @a hotbar.0 with " + hold.trim());
                 McSlimeMod.LOGGER.info("[WALK] {} starts at {} {} {}, {} cells", a[0], x, y, z, cells);
             });
+        }
+        if (walkEnd != 0 && local > 40) {
+            if (walkEndAt == 0) walkEndAt = local;
+            if (local == walkEndAt + 20) walkSaved += step - 1 - local;
         }
         if (local < 40 || walkEnd != 0) return true;
         if (local % 100 == 0) grab(mc, "walk_" + a[0] + "_" + local + ".png");
@@ -10333,9 +10359,18 @@ public final class StageCaptureHelper {
             for (int k = 0; k < shots.length; k++) if (pm.matcher(names[k]).find()) order.add(k);
         } else if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
-        int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
+        int n = 0, local = t - 20;
+        boolean quick = false;   // MCSLIME_BLD_QUICK: the same building's next picture needs no new chunks, so 180 ticks instead of 380
+        for (; n < order.size(); n++) {
+            quick = n > 0 && System.getenv("MCSLIME_BLD_QUICK") != null && sameBuilding(names[order.get(n - 1)], names[order.get(n)]);
+            int took = quick ? BLD_QUICK_STEP : M4_STEP;
+            if (local < took) break;
+            local -= took;
+        }
+        final boolean arrive = local == 0;
+        if (n < order.size() && quick) local += M4_STEP - BLD_QUICK_STEP;
         if (n >= order.size()) {
-            int after = t - 20 - order.size() * M4_STEP;
+            int after = local;
             if (l1 && tickBldFlights(mc, server, after)) return;
             String fl = System.getenv("MCSLIME_BLD_FLIGHTS");
             if (l1 && tickBldWalks(mc, server, after - (fl == null || fl.isBlank() ? 0 : fl.split(";").length * 260))) return;
@@ -10344,10 +10379,21 @@ public final class StageCaptureHelper {
                 SkyLampStage.items(mc, t - bldItemsFrom);
                 return;
             }
-            if (local == 0) mc.stop();
+            mc.stop();
             return;
         }
-        final int i = order.get(n);
+        shoot(mc, server, order.get(n), local, arrive, l1, shots, names);
+    }
+
+    private static final int BLD_QUICK_STEP = 180;
+
+    /** Two pictures of one sr2_bld building ("bld_tower_b_side", "bld_tower_b_inside3"). */
+    private static boolean sameBuilding(String a, String b) {
+        return a.startsWith("bld_") && b.startsWith("bld_") && a.substring(0, a.lastIndexOf('_')).equals(b.substring(0, b.lastIndexOf('_')));
+    }
+
+    /** One tick of one picture: local runs from 0 (arrive: go to the camera) to M4_STEP, the picture itself is at 360. */
+    private static void shoot(Minecraft mc, IntegratedServer server, final int i, final int local, boolean arrive, boolean l1, double[][] shots, String[] names) {
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
         if (local == 60 && name.contains("_verify_yolky_")) server.execute(() -> {   // labyrinth session: a still Yolky on its fixed point
@@ -10367,7 +10413,7 @@ public final class StageCaptureHelper {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                     String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4]));
         });
-        else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+        else if (arrive) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 0 && name.contains("_wg_")) com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer.captureOpen =   // 光影 session: water gate shots
                 name.endsWith("_open") ? 1F : name.endsWith("_half") ? 0.5F : name.endsWith("_shut") ? 0F : -1F;
@@ -12388,8 +12434,8 @@ public final class StageCaptureHelper {
                 double[] c = caves.getFirst().centre();
                 evrSsCave = BlockPos.containing(c[0], c[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y, c[2]);
             }
-            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_LOG.get(), -1350, -600, 50);
-            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_LOG.get(), -900, -1080, 60);
+            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_TREE.get(), -1350, -600, 50);
+            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_TREE.get(), -900, -1080, 60);
             McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={} charwood={} palm={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm);
         });
         if (t == 40) evrAt(server, -640, -150, 70, -820, -330, 0);   // let the first view's chunks render
@@ -12565,15 +12611,22 @@ public final class StageCaptureHelper {
     // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
     // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
     private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "hole_open", "shaft_down",
-            /* SR2's way down: the pit's floor, the ramp to the higher cave, the beam hall, the slabs, onto the pads, the landing */
-            "pit_floor", "ramp_high_cave", "beam_hall", "slabs_gate",
-            /* 2026-12-20: the hall's daises from above, the gate straight ahead, the white crack left in the wall */
-            "hall_daises", "gate_front", "white_crack", "on_pad", "lab_landing"};
+            /* SR2's way down: the pit's floor, the sandy cave, the beam hall, the slabs, onto the pads, the landing */
+            "pit_floor", "sand_cave", "beam_hall", "slabs_gate",
+            /* 2026-12-20: the hall back from its door, the gate straight ahead, the white crack left in the wall */
+            "hall_back", "gate_front", "white_crack", "on_pad", "lab_landing"};
 
     private static double[] ssfWorld(double tx, double tz, long seed) {
         var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
         if (ss != null) return ss.riftWorld(tx, tz);
         return m3Rift(tx, tz, seed);
+    }
+
+    /** Looks from one of StrandGate's cells (u, y, z) at another. */
+    private static void ssfAim(IntegratedServer server, double u, double y, double z, double u1, double y1, double z1, long seed) {
+        double fy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y - 56;
+        double[] cam = ssfWorld(15.5 - u, z + 0.5, seed), p = ssfWorld(15.5 - u1, z1 + 0.5, seed);
+        rfrAim(server, cam[0], fy + y, cam[1], p[0], fy + y1, p[1]);
     }
 
     private static boolean ssfGrabbed;
@@ -12631,45 +12684,39 @@ public final class StageCaptureHelper {
                     double[] cam = ssfWorld(16, 19.6, seed), p = ssfWorld(16, 20.6, seed);
                     rfrAim(server, cam[0], fy + 4, cam[1], p[0], fy - 30, p[1]);
                 }
-                case 5 -> {   // the pit's floor: the pool under the shaft, the lamp post, the pods
-                    // (the template reaches SS_RIFT_DEPTH (36) under the garden: a template y Y stands at fy + Y - 36)
-                    double[] cam = ssfWorld(12.5, 17.5, seed), p = ssfWorld(24, 24, seed);   // 12-20: in the de-noised cave's air
-                    rfrAim(server, cam[0], fy - 23, cam[1], p[0], fy - 27, p[1]);
+                // the way to the gate, StrandGate's own cells: (u past the hole, y, z)
+                case 5 -> {   // the pit: the pool under the shaft, the great mushrooms and trees
+                    ssfAim(server, -14, 12.7, 38, 8, 20, 22, seed);
                 }
-                case 6 -> {   // up the ramp into the higher cave
+                case 6 -> {   // the sandy cave: the round arches on to the hall
                     server.execute(() -> com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld())
                             .unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
-                    double[] cam = ssfWorld(22.5, 26.5, seed), p = ssfWorld(36, 27, seed);
-                    rfrAim(server, cam[0], fy - 22, cam[1], p[0], fy - 19, p[1]);
+                    ssfAim(server, 36, 20.7, 44, 62, 21, 43, seed);
                 }
-                case 7 -> {   // the beam hall, the door open
-                    double[] cam = ssfWorld(54.5, 30.5, seed), p = ssfWorld(74.5, 26.5, seed);
-                    rfrAim(server, cam[0], fy - 16.5, cam[1], p[0], fy - 18.5, p[1]);
+                case 7 -> {   // the beam hall, the round door open
+                    ssfAim(server, 79, 21.7, 41, 115, 25, 40, seed);
                 }
-                case 8 -> {   // past the door: the fallen slabs over the deep pit, the gate beyond
-                    double[] cam = ssfWorld(80.5, 25.5, seed), p = ssfWorld(109.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 13, cam[1], p[0], fy - 13, p[1]);
+                case 8 -> {   // past the door: the slabs over the void under the great pale arches
+                    ssfAim(server, 137, 21.7, 57, 165, 25, 58, seed);
                 }
-                case 9 -> {   // the beam hall's daises from above its way in
-                    double[] cam = ssfWorld(57.5, 36.5, seed), p = ssfWorld(63.5, 27.5, seed);
-                    rfrAim(server, cam[0], fy - 14, cam[1], p[0], fy - 20, p[1]);
+                case 9 -> {   // the beam hall back from the door
+                    ssfAim(server, 104, 24, 44, 80, 26, 36, seed);
                 }
-                case 10 -> {   // the last slabs, straight on into the arch
-                    double[] cam = ssfWorld(96.5, 10.5, seed), p = ssfWorld(109.5, 10.5, seed);
-                    rfrAim(server, cam[0], fy - 11, cam[1], p[0], fy - 12, p[1]);
+                case 10 -> {   // the last slabs, straight on into the gate
+                    ssfAim(server, 179, 22.7, 58, 193, 27, 58, seed);
                 }
                 case 11 -> {   // back up in the garden: the white crack still in the wall, shut, after the burst
                     double[] cam = ssfWorld(16, 13, seed), p = ssfWorld(16, 22, seed);
                     rfrAim(server, cam[0], fy + 12, cam[1], p[0], fy + 13, p[1]);
                 }
                 case 12 -> {   // walk onto the middle pad and stand: the dwell sends the player to the labyrinth
-                    double[] pad = ssfWorld(109.5, 10.5, seed), out = ssfWorld(95, 12.5, seed);   // facing back out over the cave
+                    double[] pad = ssfWorld(15.5 - 193, 58.5, seed), out = ssfWorld(15.5 - 175, 57.5, seed);   // facing back out over the cave
                     float yaw = (float) Math.toDegrees(Math.atan2(-(out[0] - pad[0]), out[1] - pad[1]));
                     server.execute(() -> {
                         var src = server.createCommandSourceStack().withSuppressedOutput();
                         server.getCommands().performPrefixedCommand(src, "gamemode survival @a");
                         server.getCommands().performPrefixedCommand(src, String.format(java.util.Locale.ROOT,
-                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 14.0, pad[1], yaw));   // on top of the pad
+                                "execute in minecraft:overworld run tp @a %.2f %.2f %.2f %.1f 10", pad[0], fy - 34.0, pad[1], yaw));   // on top of the pad
                     });
                 }
                 default -> { }
@@ -12683,7 +12730,7 @@ public final class StageCaptureHelper {
                 double[] w = ssfWorld(tx + 0.5, tz + 0.5, seed);
                 BlockPos col = BlockPos.containing(w[0], fy, w[1]);
                 level.getChunk(col.getX() >> 4, col.getZ() >> 4);
-                for (int y = (int) fy - 27; y < (int) fy; y++) {
+                for (int y = (int) fy - 46; y < (int) fy; y++) {
                     var st = level.getBlockState(col.atY(y));
                     if (!st.getFluidState().isEmpty()) fluid++;
                     if (st.isAir()) { cave++; if (level.canSeeSky(col.atY(y))) sky++; }
@@ -12694,16 +12741,16 @@ public final class StageCaptureHelper {
         if (i == 6 && local == 10) server.execute(() -> {   // the way's rock where the world has it: any cell the template walls
             // in (lilac brick, cave rock) that the world shows as air, per chunk (a chunk the piece never reached)
             ServerLevel level = server.overworld();
-            var tpl = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse("mcslime:story/ss_labyrinth_rift"));
+            var tpl = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse("mcslime:story/ss_labyrinth_rift_v2"));
             if (tpl.isEmpty()) { McSlimeMod.LOGGER.info("[SsFlutter] rock check: no template"); return; }
             java.util.Map<Long, int[]> perChunk = new java.util.TreeMap<>();
             for (String id : new String[]{"mcslime:labyrinth_lilac_brick", "mcslime:ss_cave_rock"}) {
                 var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(id));
                 for (var info : tpl.get().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), block)) {
                     BlockPos tp = info.pos();
-                    if (tp.getY() >= 35) continue;
-                    double[] w = ssfWorld(tp.getX() + 0.5, tp.getZ() + 0.5, seed);
-                    BlockPos wp = BlockPos.containing(w[0], fy + tp.getY() - 36, w[1]);
+                    if (tp.getY() >= 55) continue;   // (the garden stands 198 blocks in, 56 up)
+                    double[] w = ssfWorld(tp.getX() - 198 + 0.5, tp.getZ() + 0.5, seed);
+                    BlockPos wp = BlockPos.containing(w[0], fy + tp.getY() - 56, w[1]);
                     long key = net.minecraft.world.level.ChunkPos.pack(wp.getX() >> 4, wp.getZ() >> 4);
                     int[] c = perChunk.computeIfAbsent(key, k -> new int[2]);
                     c[0]++;
@@ -13614,7 +13661,7 @@ public final class StageCaptureHelper {
             long seed = lv.getSeed();
             McSlimeMod.LOGGER.info("[TF4] seed {}", seed);
             // the bonsai the offline scan found on seed 777 near (-394, -172): the lowest of its logs
-            var log = com.pryuan.mcslime.registry.McSlimeBlocks.RF_BONSAI_LOG.get();
+            var log = com.pryuan.mcslime.registry.McSlimeBlocks.RF_BONSAI_TREE.get();
             int logs = 0;
             long sx = 0, sy = 0, sz = 0;
             for (int x = -420; x <= -360; x++) for (int z = -200; z <= -140; z++) {
@@ -13802,7 +13849,7 @@ public final class StageCaptureHelper {
             case 162 -> { pressKey(mc, minus); pressKey(mc, minus); }
             case 168 -> grab(mc, "regionmap_02_none_overview.png");
             case 172 -> mc.gui.setScreen(null);
-            case 175 -> { cmd.accept("mcslime map reveal node:rainbow_hub"); cmd.accept("mcslime map reveal node:ember_basin"); }
+            case 175 -> { cmd.accept("mcslime map reveal node:rainbow_fields"); cmd.accept("mcslime map reveal node:ember_basin"); }
             case 195 -> open.run();
             case 211 -> grab(mc, "regionmap_03_two_clearing_a.png");
             case 222 -> grab(mc, "regionmap_04_two_clearing_b.png");
@@ -14169,8 +14216,8 @@ public final class StageCaptureHelper {
         if (t == 40) rfrAim(server, -60.5, 150, -1390.5, 0.5, 95, -1450.5);
         if (t == 360) server.execute(() -> {
             ServerLevel lv = server.overworld();
-            var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_LOG.get();
-            var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_LOG.get();
+            var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_TREE.get();
+            var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_TREE.get();
             pbtSpruce = pbtTallest(lv, spruce, -20, -1420, 50, false);
             pbtPalm = pbtTallest(lv, palm, -20, -1420, 50, false);
             pbtSnow = pbtTallest(lv, spruce, 20, -1560, 80, true);
@@ -15961,7 +16008,7 @@ public final class StageCaptureHelper {
     // ---- textures/models 2026-12-21, MCSLIME_CAPTURE_STAGE=moon_ring: Tower B's moon ring on teal moss before a smooth wall
     private static final int MRG_STEP = 220;
     private static final String[] MRG_NAMES = {"front_close", "three_quarter_close", "side_close", "front_8_blocks",
-            "three_quarter_8_blocks", "from_above", "back_close"};
+            "three_quarter_8_blocks", "from_above", "back_close", "base_close", "ends_close"};
     private static BlockPos mrgSpot;
 
     private static void tickStageMoonRing(Minecraft mc, IntegratedServer server, int t) {
@@ -15997,13 +16044,15 @@ public final class StageCaptureHelper {
         double x = s.getX() + 0.5, y = s.getY() + 1.0, z = s.getZ() + 0.5;   // y: the floor the ring stands on
         if (local == 0 || local == 40) {
             switch (i) {
-                case 0 -> rfrAim(server, x, y + 3.0, z - 6.0, x, y + 3.0, z);
-                case 1 -> rfrAim(server, x - 4.5, y + 3.5, z - 4.5, x, y + 2.8, z);
-                case 2 -> rfrAim(server, x + 6.0, y + 3.0, z, x, y + 3.0, z);
-                case 3 -> rfrAim(server, x, y + 3.0, z - 8.0, x, y + 3.0, z);
-                case 4 -> rfrAim(server, x - 5.7, y + 3.5, z - 5.7, x, y + 2.8, z);
-                case 5 -> rfrAim(server, x + 0.5, y + 10.0, z - 3.0, x, y + 1.0, z);
-                case 6 -> rfrAim(server, x + 2.0, y + 3.5, z + 6.0, x, y + 3.0, z);
+                case 0 -> rfrAim(server, x, y + 2.0, z - 4.2, x, y + 2.0, z);
+                case 1 -> rfrAim(server, x - 3.2, y + 2.6, z - 3.2, x, y + 1.9, z);
+                case 2 -> rfrAim(server, x + 4.2, y + 2.0, z, x, y + 2.0, z);
+                case 3 -> rfrAim(server, x, y + 2.2, z - 8.0, x, y + 2.2, z);
+                case 4 -> rfrAim(server, x - 5.7, y + 2.8, z - 5.7, x, y + 2.0, z);
+                case 5 -> rfrAim(server, x + 0.5, y + 7.5, z - 2.2, x, y + 0.8, z);
+                case 6 -> rfrAim(server, x + 1.4, y + 2.6, z + 4.2, x, y + 2.0, z);
+                case 7 -> rfrAim(server, x - 1.0, y + 1.7, z - 1.9, x, y + 0.5, z);
+                case 8 -> rfrAim(server, x + 0.4, y + 3.2, z - 1.9, x + 0.9, y + 3.1, z);
                 default -> { }
             }
         }

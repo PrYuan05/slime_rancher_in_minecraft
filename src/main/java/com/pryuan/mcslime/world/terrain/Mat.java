@@ -75,7 +75,11 @@ public enum Mat {
     // Starlight's red vines on the giant wall (vanilla weeping vines: the hanging stem, and its tip at the bottom)
     SS_RED_VINE(false), SS_RED_VINE_TIP(false),
     // Starlight's golden north: dry coral clumps at the rocks' feet (SR2 2:20:00), the labyrinth's own coral blocks
-    SS_CORAL(false), SS_CORAL_FAN(false), SS_ANEMONE(false);
+    SS_CORAL(false), SS_CORAL_FAN(false), SS_ANEMONE(false),
+    // the outdoor trees' round wood: which tree and which part of it is in Sculpt.tree
+    TREE_WOOD,
+    /** Daylight falling through a big crown: hidden light over the ground, and a weaker one nearer the trunk. */
+    SHADE_LIGHT(false), SHADE_LIGHT_DIM(false);
 
     private final boolean solid;
 
