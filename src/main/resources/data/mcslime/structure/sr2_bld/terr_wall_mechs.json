@@ -30,193 +30,193 @@
      166,
      110,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1336]"
+     "mcslime:labyrinth_copper_trim[part=1370]"
     ],
     [
      166,
      111,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1336]"
+     "mcslime:labyrinth_copper_trim[part=1370]"
     ],
     [
      166,
      112,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1336]"
+     "mcslime:labyrinth_copper_trim[part=1370]"
     ],
     [
      166,
      113,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1336]"
+     "mcslime:labyrinth_copper_trim[part=1370]"
     ],
     [
      166,
      114,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1336]"
+     "mcslime:labyrinth_copper_trim[part=1370]"
     ],
     [
      167,
      110,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1335]"
+     "mcslime:labyrinth_copper_trim[part=1369]"
     ],
     [
      167,
      110,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1334]"
+     "mcslime:labyrinth_copper_trim[part=1368]"
     ],
     [
      167,
      110,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1333]"
+     "mcslime:labyrinth_copper_trim[part=1367]"
     ],
     [
      167,
      111,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1339]"
+     "mcslime:labyrinth_copper_trim[part=1373]"
     ],
     [
      167,
      111,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1334]"
+     "mcslime:labyrinth_copper_trim[part=1368]"
     ],
     [
      167,
      111,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1338]"
+     "mcslime:labyrinth_copper_trim[part=1372]"
     ],
     [
      167,
      112,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1342]"
+     "mcslime:labyrinth_copper_trim[part=1376]"
     ],
     [
      167,
      112,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1334]"
+     "mcslime:labyrinth_copper_trim[part=1368]"
     ],
     [
      167,
      112,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1341]"
+     "mcslime:labyrinth_copper_trim[part=1375]"
     ],
     [
      167,
      113,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1345]"
+     "mcslime:labyrinth_copper_trim[part=1379]"
     ],
     [
      167,
      113,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1334]"
+     "mcslime:labyrinth_copper_trim[part=1368]"
     ],
     [
      167,
      113,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1344]"
+     "mcslime:labyrinth_copper_trim[part=1378]"
     ],
     [
      167,
      114,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1349]"
+     "mcslime:labyrinth_copper_trim[part=1383]"
     ],
     [
      167,
      114,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1348]"
+     "mcslime:labyrinth_copper_trim[part=1382]"
     ],
     [
      167,
      114,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1347]"
+     "mcslime:labyrinth_copper_trim[part=1381]"
     ],
     [
      167,
      115,
      -129,
-     "mcslime:labyrinth_copper_trim[part=1353]"
+     "mcslime:labyrinth_copper_trim[part=1387]"
     ],
     [
      167,
      115,
      -128,
-     "mcslime:labyrinth_copper_trim[part=1352]"
+     "mcslime:labyrinth_copper_trim[part=1386]"
     ],
     [
      167,
      115,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1351]"
+     "mcslime:labyrinth_copper_trim[part=1385]"
     ],
     [
      168,
      110,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1332]"
+     "mcslime:labyrinth_copper_trim[part=1366]"
     ],
     [
      168,
      111,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1337]"
+     "mcslime:labyrinth_copper_trim[part=1371]"
     ],
     [
      168,
      112,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1340]"
+     "mcslime:labyrinth_copper_trim[part=1374]"
     ],
     [
      168,
      113,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1343]"
+     "mcslime:labyrinth_copper_trim[part=1377]"
     ],
     [
      168,
      114,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1356]"
+     "mcslime:labyrinth_copper_trim[part=1390]"
     ],
     [
      168,
      114,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1346]"
+     "mcslime:labyrinth_copper_trim[part=1380]"
     ],
     [
      168,
      115,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1355]"
+     "mcslime:labyrinth_copper_trim[part=1389]"
     ],
     [
      168,
      115,
      -126,
-     "mcslime:labyrinth_copper_trim[part=1350]"
+     "mcslime:labyrinth_copper_trim[part=1384]"
     ],
     [
      168,
      116,
      -127,
-     "mcslime:labyrinth_copper_trim[part=1354]"
+     "mcslime:labyrinth_copper_trim[part=1388]"
     ]
    ],
    "needs": "closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標）；門開了就換成空氣，之後一直開著。",

@@ -62,7 +62,7 @@ def line(pts, across, out, wide, high, mat='copper', closed=False, ends=(True, T
         bend = 0
         for r in ((at(i + 2) - q,) if closed or i + 2 < len(pts) else ()) + ((p - at(i - 1),) if closed or i else ()):
             bend = max(bend, math.acos(np.clip(np.dot(unit(t), unit(r)), -1, 1)))
-        half = np.linalg.norm(t) / 2 + wide / 2 * math.tan(bend / 2)
+        half = np.linalg.norm(t) / 2 + max(wide / 2 * math.tan(bend / 2), .02 if n > 1 else 0)     # .02: rounding to an eighth of a pixel leaves no slit at a straight joint
         a, o = np.asarray(across[i], float) + np.asarray(across[(i + 1) % len(across)], float), np.asarray(out[i], float) + np.asarray(out[(i + 1) % len(out)], float)
         shut = (int(not closed and i == 0 and ends[0]), int(not closed and i == n - 1 and ends[1]))
         deep = math.ceil(high / 2.2)                                   # a cell draws no further than the next one: a deep frame in layers
