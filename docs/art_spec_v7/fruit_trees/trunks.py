@@ -11,7 +11,11 @@
 → 虛擬相機筆刷（樹幹四周 16 個方向，刷過轉角仍是同一筆）→ 吸回色盤。
 
     python -I docs/art_spec_v7/fruit_trees/trunks.py <預覽資料夾> [種類…]     只畫，不寫進遊戲
+    python -I docs/art_spec_v7/fruit_trees/trunks.py game                      寫進遊戲：textures/block/<種>_trunk.png、
+                                                                              models/block/<種>_trunk_<第幾格>.json、<種>_log_root_*.json
 """
+import json
+import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
@@ -21,6 +25,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+ASSETS = ROOT / 'src/main/resources/assets/mcslime'
 sys.path.insert(0, str(ROOT / 'tools'))
 import ssbrush_baker as sb  # noqa: E402
 
@@ -57,7 +62,7 @@ SHAPES = {
     'phase_lemon': ([(0, 6, 20, 0, 0), (6, 13, 18, 0, 0), (13, 25, 14, 0, 0), (25, 34, 16, 0, 0)], [(4, 29, 4, 45, 35, 16, 6), (4, 29, -4, 135, 35, 16, 6), (-4, 29, -4, 225, 35, 16, 6), (-4, 29, 4, 315, 35, 16, 6), (6, 18, 3, 70, 55, 8, 4)], (8, 6, 12, 15)),
     'pomegranite': ([(0, 8, 18, 0, 0), (8, 18, 14, 0, 0), (18, 34, 12, 0, 0), (34, 80, 10, 0, 0)], [(-3, 30, 0, -90, 57.5, 7, 6)], (6, 8, 15, 15)),
     'prickle_pear': ([(0, 7, 20, 0, 0), (7, 17, 16, 0, 0), (17, 29, 14, 0, 0), (29, 64, 16, 0, 0)], [(5, 14, 2, 75, 62.5, 7, 6)], (6, 6, 18, 12.5)),
-    'polaricherry': ([(0, 7, 16, 0, 0), (7, 20, 12, 0, 0), (20, 28, 16, 0, 0)], [(3, 26, 0, 90, 30, 24, 8), (-3, 26, 1, -97.5, 35, 24, 6)], (6, 6, 13, 15)),
+    'polaricherry': ([(0, 7, 16, 0, 0), (7, 20, 12, 0, 0), (20, 28, 16, 0, 0)], [(3, 26, 0, 90, 30, 22, 8), (-3, 26, 1, -97.5, 35, 22, 6)], (6, 6, 13, 15)),
 }
 SPECIES = tuple(SHAPES)
 STRAND = {'pogofruit': 5, 'mint_mango': 4.6, 'cuberry': 4.6, 'phase_lemon': 5, 'prickle_pear': 5, 'pomegranite': 7, 'polaricherry': 5}     # px a strand is wide
@@ -87,6 +92,7 @@ def white(kind):
         add((x - w // 2, y - 3, z - w // 2), (x + w // 2, y + long, z + w // 2), 'limb', (x, y, z), yaw, lean, w=w, x=x, z=z, cell=y // 16)
     for name, long, off in (('short', reach, 200), ('long', round(reach * 1.35), 260)):     # the roots, painted apart from the trunk
         add((off - rw // 2, -6, 0), (off + rw // 2, rh, long), 'root', (off, 0, 0), 0, drop, w=rw, x=off, z=0, name=name, long=long, h=rh + 6)
+    add((320 - 3, 0, -3), (320 + 3, 16, 3), 'post', w=6, x=320, z=0, end=True)                # a log put down by hand
     return out
 
 
@@ -117,7 +123,7 @@ class Bark:
             if i['part'] == 'stem' and i['end'] and 'up' not in c.faces:         # the cut end of a trunk felled at this block
                 c.faces.append('up')
                 gone.discard((c.idx, 'up'))
-            drop = {'stem': ('down',), 'limb': ('down',), 'root': ('down', 'north')}[i['part']]
+            drop = {'post': (), 'stem': ('down',), 'limb': ('down',), 'root': ('down', 'north')}[i['part']]
             for f in drop:
                 if f in c.faces:
                     c.faces.remove(f)
@@ -139,6 +145,8 @@ class Bark:
             q = r.cube.to_local(c.pos[m].reshape(-1, 3)).reshape(r.ph, r.pw, 3)
             x, y, z, w = q[..., 0] - i['x'], q[..., 1], q[..., 2] - i['z'], i['w']
             f, turn = r.face, 0.0
+            if i['part'] == 'post':
+                y = np.abs(y - 8) if f not in ('up', 'down') else y             # its two ends alike, so posts stand on each other without a break
             if i['part'] == 'root':                                             # it lies: along it is away from the trunk, round it is x and up
                 x, y, z = x, -z, np.where(f in ('up', 'south'), w / 2, y * 1.0)
                 f = 'south' if f in ('up', 'south') else f
@@ -154,6 +162,9 @@ class Bark:
                 a = np.choose(k, (x, -z, -x, z))
                 self.p[m] = ((k + 0.5 + np.clip(a / np.maximum(far * 2, 1), -0.5, 0.5)) / 4) % 1
                 self.y[m] = r.cube.to[1] + (w / 2 - far)
+                if i['part'] == 'post':
+                    self.end[m] = True
+                    continue
                 top = i['part'] == 'limb' or (i.get('end') and (r.cube.idx, 'up') and not any(s0[0] == r.cube.to[1] and s0[2] < w for s0 in segs))
                 self.end[m] = bool(top)
             if i['part'] == 'stem':
@@ -314,7 +325,7 @@ class Bark:
             m = (slice(r.py, r.py + r.ph), slice(r.px, r.px + r.pw))
             if self.end[m].any():
                 i = self.model[r.cube.idx][1]
-                deep = d[m] - r.cube.to[1] if i['part'] == 'stem' else d[m] - r.cube.to[1] - i['x'] * 1.7
+                deep = d[m] - r.cube.to[1] if i['part'] in ('stem', 'post') else d[m] - r.cube.to[1] - i['x'] * 1.7
                 ring = np.where(deep < 1, 2, np.where(np.floor(deep) % 3 == 1, 4, np.where(np.floor(deep) % 3 == 2, 6, 5)))
                 c.rgba[m][..., :3] = self.ramp[ring.astype(int)]
         c.snap_to_palette(self.ramp)
@@ -327,6 +338,57 @@ def show(b, path):
     sb.render_preview(b.c, path, b.kind, center=(0, 30, 0), span=74, px_per_unit=5)
 
 
+START = {'pogofruit': 4, 'mint_mango': 4, 'cuberry': 5, 'phase_lemon': 6, 'pomegranite': 6, 'prickle_pear': 6, 'polaricherry': 5}      # how far from the trunk's middle a root begins
+
+
+def write(kind):
+    """Into the game: the trunk cut into pieces one block high, and the roots in the block beside it."""
+    b = Bark(kind).paint()
+    b.c.save_png(ASSETS / f'textures/block/{kind}_trunk.png')
+    a = np.asarray(b.c.to_image().convert('RGB'))                                       # what flies off when it is broken: a piece of its bark
+    big = max((r for r in b.rects if b.model[r.cube.idx][1]['part'] == 'stem' and r.face != 'up'), key=lambda r: min(r.pw, 16) * min(r.ph, 16))
+    q = a[big.py:big.py + min(16, big.ph), big.px:big.px + min(16, big.pw)]
+    Image.fromarray(np.pad(q, ((0, 16 - q.shape[0]), (0, 16 - q.shape[1]), (0, 0)), 'symmetric')).save(ASSETS / f'textures/block/{kind}_log.png')
+    faces = {}
+    for r in b.rects:
+        u = [round(v, 4) for v in (r.px / b.w * 16, r.py / b.h * 16, (r.px + r.pw) / b.w * 16, (r.py + r.ph) / b.h * 16)]
+        faces.setdefault(r.cube.idx, {})[r.face] = {'uv': u, 'texture': '#bark'}
+    head = {'parent': 'minecraft:block/block', 'textures': {'particle': f'mcslime:block/{kind}_log', 'bark': f'mcslime:block/{kind}_trunk'}}
+
+    def save(name, elements):
+        (ASSETS / f'models/block/{name}.json').write_text(json.dumps({**head, 'elements': elements}, indent=1) + '\n', encoding='utf-8', newline='\r\n')
+
+    pieces = {}
+    for n, (e, i) in enumerate(b.model):
+        if i['part'] == 'root':
+            for k in range(4):
+                yaw = -22.5 + 22.5 * k
+                x, z = 8 + math.sin(math.radians(yaw)) * START[kind], -8 + math.cos(math.radians(yaw)) * START[kind]
+                w = i['w'] / 2
+                box = {'from': [x - w, -6, z], 'to': [x + w, i['h'] - 6, z + i['long']], 'rotation': {'x': SHAPES[kind][2][3], 'y': yaw, 'z': 0, 'origin': [x, 0, z]}}
+                box = json.loads(json.dumps(box), parse_float=lambda v: round(float(v), 4))
+                save(f'{kind}_log_root_{i["name"]}_{k}', [{**box, 'faces': faces[n]}])
+            continue
+        if i['part'] == 'post':
+            side = {q: {**v, **({'cullface': q} if q in ('up', 'down') else {})} for q, v in faces[n].items()}
+            save(f'{kind}_log', [{'from': [5, 0, 5], 'to': [11, 16, 11], 'faces': side}])
+            continue
+        k = i['cell']
+        at = lambda q: [q[0] + 8, q[1] - 16 * k, q[2] + 8]
+        box = {'from': at(e['from']), 'to': at(e['to'])}
+        assert all(-16 <= v <= 32 for v in box['from'] + box['to']), (kind, box)
+        if 'rotation' in e:
+            box['rotation'] = {**e['rotation'], 'origin': at(e['rotation']['origin'])}
+        f = {q: dict(v) for q, v in faces.get(n, {}).items()}
+        if i['part'] == 'stem' and i['end'] and 'up' in f:
+            f['up']['cullface'] = 'up'                                          # the cut end: only drawn when the block above is no longer the trunk
+        if f:
+            pieces.setdefault(k, []).append({**box, 'faces': f})
+    for k, elements in pieces.items():
+        save(f'{kind}_trunk_{k}', elements)
+    return f'{kind} pieces {sorted(pieces)} faces {[sum(len(e["faces"]) for e in pieces[k]) for k in sorted(pieces)]} picture {b.w}'
+
+
 def job(kind, out):
     b = Bark(kind).paint()
     b.c.save_png(out / f'{kind}_trunk.png')
@@ -335,6 +397,10 @@ def job(kind, out):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'game':
+        with ProcessPoolExecutor(4) as pool:
+            print(*pool.map(write, SPECIES), sep='\n')
+        raise SystemExit
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(4) as pool:
