@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_round_door", "particle": "mcslime:block/labyrinth_round_door"},
+ "elements": [
+  {"from": [-16, -1.94113, 9.4], "to": [32, 17.94113, 12], "shade_direction_override": "up", "faces": {"north": {"uv": [0.0625, 0.0662, 3.0625, 1.3088], "texture": "#0"}}},
+  {"from": [-16, -1.94113, 9.6], "to": [32, 17.94113, 12], "rotation": {"origin": [8, 8, 10.8], "axis": "z", "angle": 45}, "shade_direction_override": "up", "faces": {"north": {"uv": [0.0625, 0.0662, 3.0625, 1.3088], "texture": "#0"}}},
+  {"from": [-16, -1.94113, 9.8], "to": [32, 17.94113, 12], "rotation": {"origin": [8, 8, 10.9], "axis": "z", "angle": 90}, "shade_direction_override": "up", "faces": {"north": {"uv": [0.0625, 0.0662, 3.0625, 1.3088], "texture": "#0"}}},
+  {"from": [-16, -1.94113, 10], "to": [32, 17.94113, 12], "rotation": {"origin": [8, 8, 11], "axis": "z", "angle": 135}, "shade_direction_override": "up", "faces": {"north": {"uv": [0.0625, 0.0662, 3.0625, 1.3088], "texture": "#0"}}}
+ ]
+}
