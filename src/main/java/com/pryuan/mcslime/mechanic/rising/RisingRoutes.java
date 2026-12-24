@@ -162,7 +162,7 @@ public final class RisingRoutes {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !level.tickRateManager().runsNormally()) return;
         List<RisingRoute> routes = in(level);
         if (routes.isEmpty()) return;
         boolean look = level.getGameTime() % LOOK == 0;

@@ -48,7 +48,7 @@ final class WaterworksPitStage {
             Shot.late("06_on_the_disc", 60, s -> see(s, new Vec3(-83, 70.62, 151.5), new Vec3(-60, 69.5, 159))),
             Shot.late("07_after_from_the_east", 60, s -> see(s, new Vec3(-66, 71.2, 156.5), new Vec3(-80, 68.5, 151.5))),
             // once more from the side, the whole of it
-            new Shot("film_2_rises", 60, 30, 3, CameraType.FIRST_PERSON, false, s -> { build(s); see(s, new Vec3(-95.5, 73.5, 151.5), new Vec3(-80, 62, 151.5)); }, (s, i) -> { if (i == 2) hit(s); }));
+            new Shot("film_2_rises", 60, 36, 2, CameraType.FIRST_PERSON, false, s -> { build(s); see(s, new Vec3(-95.5, 73.5, 151.5), new Vec3(-80, 62, 151.5)); }, (s, i) -> { if (i == 2) hit(s); }));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
 
