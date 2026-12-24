@@ -10,7 +10,7 @@ the turned half stands two blocks along to one across, as in ww_lower_b_70.py, w
             wall, the Sanctuary of Steel) in the east at the bend; a wall across with an opening at z 216..219; from z 220 down 1 in 4
             to 63 at z 244, where door 13 leads to the tower; three swirl windows in the west
 
-What lies behind the windows is SR2's central pavilion. It is not built yet: until then a strip of sea, four blocks deep (`tank`).
+What lies behind the windows is SR2's central pavilion, ww_pavilion_70.py: this building's wall ends with the face it shows there (TO).
 
 Run from the root of the repo: python -I scripts/sr2/ww_lower_c_70.py [--out=<.nbt>] [--with-mechs=<.nbt>] [--root=<folder>] [--dry=1]
 """
@@ -39,9 +39,11 @@ ALONG, NORTH = np.array(AX) / R5, np.array((1, 0, -2)) / R5
 R, SPRING = 9, 78
 T0, X0 = -76, -54                                              # the two axes
 TN, TS = T0 + R * R5, T0 - R * R5                              # the hall's sides
+TO, GALLERY = TS - 2.9, 33                                     # the face the hall's wall shows to the pavilion; the pavilion's gallery before it begins at this S
 APSE, SA = np.array((-80, 0, 189.5)), 29.5                     # the middle of the round end, on the axis; the hall begins at this S
 MITRE = np.array(((5 ** .5 - 1) / 2, 0, 1))                    # square to the plane the two barrels meet in
 MC = float(MITRE @ (X0, 0, 202.5))
+TF = TS - 7.4                                                  # the pavilion's own wall, two blocks before its gallery's
 BEFORE, BEYOND = (tuple(MITRE), MC), (tuple(-MITRE), -MC)
 DOOR11 = 49
 UP_ONLY = lambda y: ((0, -1, 0), -y)
@@ -111,6 +113,7 @@ def shapes():
     out += [Round('slope', (X0, SPRING, 220), (0, -1, 4), 'z', R, a, b, 6) for a, b in ((222, 230), (233, 241))]
     out += [Round('door 13', (X0, 68, 244), (0, 0, 1), 'z', 5, 244, 247, 11.25, long=1, clip=(UP_ONLY(63),)), Round('door 12', (-45, 72, 204), (1, 0, 0), 'x', 4, -45, -44, 180 / 14, long=1, clip=(UP_ONLY(69),))]
     out += [Box('window ' + n, (t_to(TS), t_from(TS - 2.9), s_from(a), s_to(b)), y0, y1) for n, a, b, y0, y1 in SLANTED]
+    out.append(Box('pavilion', (t_to(TO), t_from(TS - 12), s_from(GALLERY), ((1, 0, 0), -64)), 66, 77))
     # what stands in it
     for x, z, y0, y1 in PILLARS:
         out += [Round('pillar foot', (x, y0, z), up, 'y', 1.5, y0, y0 + (1 if y0 == 69 and z < 222 else 2), 22.5, **solid), Round('pillar', (x, y0, z), up, 'y', 1.2, y0 + (1 if y0 == 69 and z < 222 else 2), y1 - 1, 22.5, **solid),
@@ -133,8 +136,9 @@ def flat(p):
     a = b(-63, -45, 69, 78, 209, 216) | b(-60, -48, 69, 78, 216, 219) | b(-63, -45, 60, 78, 219, 222) | b(-63, -45, 60, 75, 230, 233) | b(-63, -45, 60, 73, 241, 244)
     a |= (np.abs(x - X0) < 9) & (z > 222) & (z < 244) & (y < crown(z)) | b(-44, -42, 69, 75, 201, 207)
     for _, z0, z1, y0, y1 in STRAIGHT:
-        a |= b(-64, -62.9, y0, y1, z0, z1)
-    return a & (y > np.floor(ground(z)))
+        a |= b(-64.1, -62.9, y0, y1, z0, z1)
+    a |= b(-69, -64, 66, 77, 209, 243)                         # the pavilion's gallery
+    return a & ((y > np.floor(ground(z))) | (x < -64))
 
 
 class Ground(Box):
@@ -144,7 +148,7 @@ class Ground(Box):
         super().__init__('ground', (), 0, 1, 'in')
 
     def within(self, p, grow=0.0):
-        return (p[..., 1] < np.floor(ground(p[..., 2]))) & (p[..., 2] > 220)
+        return (p[..., 1] < np.floor(ground(p[..., 2]))) & (p[..., 2] > 220) & (p[..., 0] > -64)
 
 
 ALL = shapes()
@@ -167,16 +171,10 @@ def open_(p):
     for o in INS:
         if here(o):
             a &= ~o.within(p)
-    return a & ~((p[..., 1] < ground(p[..., 2])) & (p[..., 2] > 220))
+    return a & ~((p[..., 1] < ground(p[..., 2])) & (p[..., 2] > 220) & (p[..., 0] > -64))
 
 
-def tank(p):
-    """the sea behind the windows, until the pavilion is there"""
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    return (T(x, z) < TS - 4.3) & (T(x, z) > TS - 13.5) & (S(x, z) > 32) & (x < -64) & (y > 67) & (y < 79) & (z < 212) | (x > -69) & (x < -64) & (z > 209) & (z < 243) & (y > np.where(z < 231, 67, 63)) & (y < np.where(z < 231, 79, 75)) & (T(x, z) < TS - 4.3)
-
-
-ENDS = lambda x, y, z: (T(x, z) > -31) | (z > 247) | (x > -42) & (z > 197) & (z < 211) & (y > 66) & (y < 79)      # where the next building begins
+ENDS = lambda x, y, z: (T(x, z) > -31) | (z > 247) | (x > -42) & (z > 197) & (z < 211) & (y > 66) & (y < 79) | (T(x, z) < TS - 5.4) & (S(x, z) > 20) & (x < -64) | (x < -65) & (z > 209)      # where the next building begins
 
 
 TAKEN = set()
@@ -192,13 +190,9 @@ def shell():
     room = np.zeros(n, bool)
     for c in inside:
         room[tuple(np.array(c) - LO)] = True
-    wet = tank(g) & ~room
     M[big(room)] = AIR
-    for c in CUTS:
-        wet[tuple(np.array(c) - LO)] = False
-    M[big(wet)] = st.WET
     near = np.sqrt((np.mgrid[-3:4, -3:4, -3:4] ** 2).sum(0)) < 3.1
-    seen_ = room | wet
+    seen_ = room.copy()
     for c in CUTS:
         seen_[tuple(np.array(c) - LO)] = True
     hull = ndimage.binary_dilation(seen_, near) & ~ENDS(g[..., 0], g[..., 1], g[..., 2])
@@ -468,6 +462,7 @@ def lay(last):
         for s, n in ((a, ALONG), (b, -ALONG)):
             L_.wall(at(s, TS), n, *sorted((at(s, TS)[2], at(s, TS - 2.9)[2])), y0, y1)
     L_.wall((-63, 0, 210), (1, 0, 0), 208.06, 209, 69, 78, lambda y: 'stone' if y == 69 else 'pale')
+    gallery_wall(L_)
     for way in (-1, 1):                                       # door 11's passage; the ends of the apse's shelves
         q = DOOR11 + way * d11.r * R5
         L_.wall(at(q, -21), -way * ALONG, *sorted((at(q, -31)[2], at(q, TN)[2])), 69, 73)
@@ -540,6 +535,17 @@ def lay(last):
         log['cells of round lining'] += 1
         log['of them with nothing drawn'] += not els
     return L_.lost
+
+
+def gallery_wall(L_):
+    """the wall's other face, which the pavilion shows"""
+    X = lambda s: at(s, TO)[0]
+    cuts = [GALLERY] + [v for _, a, b, _, _ in SLANTED for v in (a, b)] + [None]
+    for a, b in zip(cuts[::2], cuts[1::2]):
+        L_.wall(at(56, TO), -NORTH, X(a), X(b) if b else -64, 66, 77)
+    for _, a, b, y0, _ in SLANTED:
+        L_.wall(at(56, TO), -NORTH, X(a), X(b), 66, y0)
+    L_.wall(at(GALLERY, TO), ALONG, *sorted((at(GALLERY, TO)[2], at(GALLERY, TF)[2])), 66, 77)
 
 
 def near(p, x, z, r):
@@ -714,30 +720,6 @@ def apse_reefs():
                 G[c] = 'minecraft:light[level=11,waterlogged=false]'
 
 
-def sea_life():
-    wet_ = POOLS['窗外的海']
-    for p in sorted(wet_):
-        if G.get(p) != WATER or not full(add(p, (0, -1, 0))) or G.get(add(p, (0, -1, 0))) == WATER:
-            continue
-        q = random.random()
-        G[add(p, (0, -1, 0))] = KIND[SAND]
-        if q < .1:
-            n = random.randint(3, 7)
-            if all(G.get(add(p, (0, i, 0))) == WATER for i in range(n + 1)):
-                for i in range(n):
-                    G[add(p, (0, i, 0))] = 'minecraft:kelp_plant' if i < n - 1 else 'minecraft:kelp[age=25]'
-                log['tall weed'] += 1
-        elif q < .25:
-            G[p] = 'minecraft:seagrass'
-        elif q < .35:
-            G[p] = L + random.choice(('coral', 'coral_fan', 'anemone')) + '[waterlogged=true]'
-            log['corals in water'] += 1
-    for x, y, z in sorted(wet_):
-        if x % 3 == 0 and z % 4 == 0 and y in (66, 69, 72, 75) and G[x, y, z] == WATER:
-            G[x, y, z] = 'minecraft:light[level=15,waterlogged=true]'
-            log['unseen lights in water'] += 1
-
-
 def light():
     for x, y, z in sorted(ww.INSIDE):
         if (x + y // 3 % 2 * 2) % 4 == 0 and (z + y // 3 % 2 * 2) % 4 == 1 and y in (65, 68, 71, 74, 77, 80, 83) and (x, y, z) not in G and (x, y, z) not in MECH:
@@ -771,7 +753,6 @@ def furnish():
     lamps()
     furniture()
     plants()
-    sea_life()
     light()
 
 
@@ -836,7 +817,7 @@ def write_mechs(path, lo, size):
            'round_note': '和 ww_lower_b_mechs.json 一樣；斜拱頂和圓頂不列露出的點（seen 是空的）。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': [], 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['漩渦窗外面：SR2 看出去是中央涼亭，還沒蓋；先放 4 格深的海。蓋涼亭時要拆掉這片海和外牆', '史萊姆頭噴水台：石史萊姆像', '長壁燈：壁龕燈', '粉紅和藍色發光珊瑚：珊瑚扇加隱形光源', '牆上花槽：原版的深海磷石和氧化銅材質', '海草和珊瑚：現有的種類'],
+           'stand_ins': ['史萊姆頭噴水台：石史萊姆像', '長壁燈：壁龕燈', '粉紅和藍色發光珊瑚：珊瑚扇加隱形光源', '牆上花槽：原版的深海磷石和氧化銅材質', '海草和珊瑚：現有的種類'],
            'not_built': ['斜坡兩側的水溝格柵', '庫貝莓樹 (-51,72.8,216.8)', '箱子 (-84.4,68.8,187)', '藍色泡泡珊瑚串', '稜晶不穩定場', '12 號門後的鋼之聖所、13 號門後的主塔']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -864,7 +845,6 @@ def build(root=''):
         if lab[tuple(np.array(p) - LO)] != most:
             del G[p]
     recolour()
-    POOLS['窗外的海'] = {p for p, s in G.items() if s == WATER}
     furnish()
     linings()
     for c in POOLS.values():
