@@ -79,11 +79,17 @@ def rounded(cells, y, state, corner):
         G[x, y, z] = state if len(out) != 1 else f"{corner}[facing={ {(1, -1): 'north', (1, 1): 'east', (-1, 1): 'south', (-1, -1): 'west'}[out[0]]}]"
 
 
+EVERY = [False]                                                  # True: parts() also gives objects that have the same name in different places (buildings 5 on)
+
+
 def parts(mesh, where=lambda p: True):
     """SR2's objects of that mesh (a regular expression), each once, with middle and size"""
     out, seen = [], set()
     for p in PARTS:
         key = p['path'].rsplit('/', 1)[0] if '/' in p['path'] else p['path']
+        if EVERY[0]:
+            mid = [(a + b) / 2 for a, b in zip(p['lo'], p['hi'])]
+            key = next((k for k, m in seen if m == p['mesh'] and k[0] == key and max(abs(a - b) for a, b in zip(k[1], mid)) < .8), (key, tuple(mid)))
         if re.fullmatch(mesh + r'(_LOD0+)?( ?\(\d+\))?(_LOD0+)?', p['mesh']) and (key, p['mesh']) not in seen:
             q = dict(p, mid=[(a + b) / 2 for a, b in zip(p['lo'], p['hi'])], size=[b - a for a, b in zip(p['lo'], p['hi'])])
             turn = abs(p['look'][0]) + abs(p['look'][2])
