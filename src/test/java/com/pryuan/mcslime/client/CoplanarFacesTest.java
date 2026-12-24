@@ -113,7 +113,9 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
             "item/labyrinth_big_bell",
             // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
-            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_"
+            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_",
+            // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
+            "block/labyrinth_waterworks_lining/"
             // next area: one string per line here
     );
 
