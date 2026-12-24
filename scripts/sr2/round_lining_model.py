@@ -11,7 +11,7 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
          end, dark steel at the higher one (the recording, 4:36: gold is what one sees ahead on the way north)
   rock   the wall of the tank round the glass; its cells hold water
   rim    the other way about: the outside of a round thing, the stone within the circle
-  trim   a round bar of dark steel along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
+  trim   a round bar of dark steel (bar: or of gold) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
   dome   a shallow dome over a round room, SR2's labyBlock_CeilingCorner06: flat pieces that touch a sphere, wider than their share, so
          each runs on behind its neighbours (seen from inside nothing shows of that), and the one rib across it, labyBlock_Arch_B_03.
          A section for each level of blocks
@@ -39,7 +39,7 @@ NAME = 'labyrinth_round_lining'
 STEP = 11.25
 # r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
 # counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
-# lie inside to leave it empty
+# lie inside to leave it empty; high: the highest row, if not all of them; metal: of both rings of a glass section ('g', 't')
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3),                       # labyBuildingCylinder_Hollow: 3.81 blocks
     'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
@@ -64,7 +64,15 @@ SECTIONS |= {                                                           # the pa
 DOME = dict(r=218, up=165, levels=4, edges=(0, 5, 12, 19, 26, 33, 41), around=(1, 18, 18, 18, 36, 36), light=(50, 50, 50, 50, 60, 70))     # up: of its lowest level over the sphere's middle, px
 RIB = dict(r=149, down=59, wide=18, light=(70, 60))                     # down: its middle over the sphere's; light: its underside, its sides
 SECTIONS |= {f'dome{k}': dict(r=DOME['r'], cy=3, low=-12, band=3, poly=True, up=DOME['up'] + 16 * k) for k in range(DOME['levels'])}
-RING = ((61, 64, 5, 1), (64, 68, 3, -1), (68, 72, 5, 0))            # the gold ring: from, to px from the middle (1 px into the glass), how far it stands out, tone
+SECTIONS |= {                                                           # Tower D's hallway and the arches under it
+    'sky70': dict(r=70, cy=0, low=0, band=2, glass=True, metal='g'),    # labyCurvedGlass: 4.76, between two straight walls
+    'rim88': dict(r=88, cy=0, low=0, band=3, rim=True),                 # its stone ribs, 'vault56' inside
+    'rim120': dict(r=120, cy=8, low=-8, band=3, rim=True),              # the round ends of the flange where it meets the tower
+    'bowl72': dict(r=72, cy=0, low=-5, high=-1, band=3),                # the round feet of its tall openings, 'vault72' over them
+    'arch104': dict(r=104, cy=0, low=0, band=3),                        # between the round pillars
+}
+SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='g', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
+RING = ((-10, -7, 5, 1), (-7, -3, 3, -1), (-3, 1, 5, 0))             # the metal ring: from, to px from the glass (1 px into it), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
 LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
@@ -86,7 +94,7 @@ def cells(name):
     cut, inside = set(), set()
     n = 13 if s.get('poly') else 10
     for a in range(1 - n, n):
-        for q in range(s['low'], n):
+        for q in range(s['low'], s.get('high', n - 1) + 1):
             d = pixels(s, a, q)
             if 'up' in s:
                 roof = lambda r: np.sqrt(np.clip(r * r - d * d, 0, None)) - s['up']        # of the sphere over the cell's floor, px
@@ -152,8 +160,8 @@ def angles(s, name):
     out = []
     for i in range(round(360 / step)):
         phi = (i + 0.5) * step
-        top = max(s['r'] * math.sin(math.radians(phi + d)) for d in (-half, half))
-        if top > s['low'] * 16 - s['cy'] + 0.5:
+        ends = [s['r'] * math.sin(math.radians(phi + d)) for d in (-half, half)]
+        if max(ends) > s['low'] * 16 - s['cy'] + 0.5 and min(ends) < s.get('high', 99) * 16 + 15.5 - s['cy']:
             out.append((i, phi))
     return out
 
@@ -176,11 +184,11 @@ def models(name, ends, axis, cut):
         if s.get('glass'):
             w = round(2 * r * half, 3)
             out[cell].append(turned(cell, s, r, r + b, phi, w, 0, 16, {'down': {'uv': [6, 6, 7, 7], 'texture': '#pane'}, 'up': {'uv': [6, 6, 7, 7], 'texture': '#pane'}}))
-            for r0, r1, deep, step in RING if ends else ():
+            for r0, r1, deep, step in [(r + a, r + b, *t) for a, b, *t in RING] if ends else ():
                 w = math.ceil(2 * r1 * half) + 1
                 deep = deep - (i % 2) * 0.5
                 z0, z1 = (0, deep) if ends == 'l' else (16 - deep, 16)
-                metal = 'g' if ends == 'l' else 't'
+                metal = s.get('metal') or ('g' if ends == 'l' else 't')
                 flat = {'uv': [4, 4, 12, 6], 'texture': tone(phi, step, metal)}
                 faces = {'south' if ends == 'l' else 'north': flat}
                 if deep > 3:                                        # the groove between the two others: they cover its sides, a face there would only touch theirs
@@ -209,9 +217,9 @@ def models(name, ends, axis, cut):
         uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
         flat, under = shade((0, 0, -1), axis), shade((-c, -y, 0), axis)
         for e, (t0, t1) in trims.items():                               # on the wall, half of it standing out
-            at, w1, tone1 = near(phi, r - 4), 2 * math.ceil((r + 4) * half), lambda v: {'uv': [4, 4, 12, 6], 'texture': f'#t_{v}'}
+            at, w1, tone1 = near(phi, r - 4), 2 * math.ceil((r + 4) * half), lambda v: {'uv': [4, 4, 12, 6], 'texture': f"#{s.get('bar', 't')}_{v}"}
             t0, t1 = t0 - i % 2 * 0.5, t1 - (i % 2 * 0.5 if t1 < 16 else 0)
-            out[at].append(turned(at, s, r - 4, r + 4, phi, w1, t0, t1, {'down': tone1('mid'), 'north': tone1('deep'), **({'south': tone1('light')} if t1 < 16 else {})}))
+            out[at].append(turned(at, s, r - 4, r + 4, phi, w1, t0, t1, {'down': tone1('mid'), 'north': tone1('dark' if s.get('bar') else 'deep'), **({'south': tone1('light')} if t1 < 16 else {})}))
         if trims and 'l' in ends:                                       # the bar hides the wall's end
             z0 = 0
         faces = {'down': {'uv': uv(u0, v0, w, z1 - z0), 'texture': under}}
