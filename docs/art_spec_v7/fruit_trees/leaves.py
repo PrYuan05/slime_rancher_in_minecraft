@@ -6,12 +6,16 @@
 3. 參照：SR2 的果樹葉。波哥果圓葉、芒果長葉、立方莓方葉、檸檬水滴葉、花崗石榴寬長葉、刺梨鋸齒葉、極地櫻桃一輪輪的小圓葉。
 4. 原版基準：樹葉方塊，16 texel／格；每種 5 階色。
 
-圖集（x, y, 寬, 高）：大葉片 4 張 (26i, 0, 24, 22)；小葉片 4 張 (20i, 24, 18, 16)；內層暗葉 (0, 42, 48, 48)；葉芯 (50, 42, 36, 12)；細枝 (104, 0, 4, 28)
+圖集（x, y, 寬, 高）：樹冠的大葉片 4 張 (26i, 0, 24, 22)；內層暗葉 (0, 42, 48, 48)；細枝 (104, 0, 4, 28)
+單獨一塊葉子（使用者 2026-12-24：「單一一個的材質不太像遊戲內會有的葉子材質」）改用原本 <種>_leaves.png 的碎葉像素：
+原圖 (50, 42, 16, 16)；補滿透空、壓暗的葉芯 (68, 42, 16, 16)；邊緣撕成不規則的葉片 4 張 (18i, 92, 16, 16)
 
     python -I docs/art_spec_v7/fruit_trees/leaves.py
 """
+import json
 import math
 import random
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -93,23 +97,58 @@ def rooted(im,top=.42):
     o=im.copy(); [o.__setitem__((y,x,3),0) for y in range(H) for x in range(W) if (y,x) not in seen]; o[:]=np.roll(o,-y0,0); return o
 
 
+def torn(tile, seed):
+    """The leaf block's own picture with a ragged edge."""
+    r = np.random.default_rng(seed)
+    im = np.roll(tile, (int(r.integers(16)), int(r.integers(16))), (0, 1)).copy()
+    y, x = np.mgrid[:16, :16] - 7.5
+    a, turn = np.arctan2(y, x), r.uniform(0, 6.28, 3)
+    im[np.hypot(x, y) > 7.1 + .9 * np.sin(3 * a + turn[0]) + .7 * np.sin(5 * a + turn[1]) + .5 * np.sin(8 * a + turn[2])] = 0
+    return im
+
+
 def sheet(sp):
     global GAP
     im = np.zeros((128, 128, 4), np.uint8)
     GAP = 1.0
-    for n, (w, h, step, y) in enumerate(((24, 22, 26, 0), (18, 16, 20, 24))):
-        for i, card in enumerate(cardset(sp, W=w, H=h)):
-            im[y:y + h, i * step:i * step + w] = rooted(card)
+    for i, card in enumerate(cardset(sp, W=24, H=22)):
+        im[0:22, i * 26:i * 26 + 24] = rooted(card)
     GAP = .16
     im[42:90, 0:48] = np.tile(shelltile(sp), (2, 2, 1))[:48, :48]
-    GAP = 0
-    im[42:54, 50:86] = np.tile(shelltile(sp), (1, 2, 1))[:12, :36]
+    tile = np.asarray(Image.open(ASSETS / f'textures/block/{sp}_leaves.png').convert('RGBA'))
+    im[42:58, 50:66] = tile
+    im[42:58, 68:84] = np.where(tile[..., 3:] > 0, tile, np.array([*ramp(sp)[1], 255]).astype(np.uint8))
+    for i in range(4):
+        im[92:108, i * 18:i * 18 + 16] = torn(tile, zlib.crc32(f'{sp}{i}'.encode()))
     bark = np.asarray(Image.open(ASSETS / f'textures/block/{sp}_log.png').convert('RGBA'))
     im[0:28, 104:108] = np.tile(bark, (2, 1, 1))[:28, 6:10]
     return im
+
+
+
+# a leaf block by itself, the same as LeafShape.BUSH: each torn leaf's turn, how far it looks up, how far from the middle (px), how much lower
+BUSH = [(45, 38, 6.6, 0), (135, 38, 6.6, 0), (225, 38, 6.6, 0), (315, 38, 6.6, 0), (0, 14, 6.9, .5), (90, 14, 6.9, .5), (180, 14, 6.9, .5), (270, 14, 6.9, .5), (20, 82, 6.8, 0)]
+
+
+def item(sp):
+    """The leaf block in the hand: one bush (as a leaf block that stands by itself)."""
+    def box(a, u):
+        uv = [(u + a) / 8, (42 + a) / 8, (u + 16 - a) / 8, (58 - a) / 8]
+        return {'from': [a] * 3, 'to': [16 - a] * 3, 'faces': {f: {'uv': uv, 'texture': '#leaf'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
+
+    out = [box(3, 68), box(2, 50)]
+    for k, (yaw, lean, far, low) in enumerate(BUSH):
+        n = [math.sin(math.radians(yaw)) * math.cos(math.radians(lean)), math.sin(math.radians(lean)), math.cos(math.radians(yaw)) * math.cos(math.radians(lean))]
+        c = [round(8 + n[0] * far, 3), round(8 - low + n[1] * far, 3), round(8 + n[2] * far, 3)]
+        uv = [k % 4 * 2.25, 11.5, k % 4 * 2.25 + 2, 13.5]
+        out.append({'from': [c[0] - 8, c[1] - 8, c[2]], 'to': [c[0] + 8, c[1] + 8, c[2]], 'rotation': {'x': -lean, 'y': yaw, 'z': 0, 'origin': c},
+                    'faces': {'south': {'uv': uv, 'texture': '#leaf'}, 'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': '#leaf'}}})
+    show = {'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [.6, .6, .6]}}
+    return {'parent': 'minecraft:block/block', 'textures': {'particle': f'mcslime:block/{sp}_leaves', 'leaf': f'mcslime:block/{sp}_crown'}, 'display': show, 'elements': out}
 
 
 if __name__ == '__main__':
     for sp in SP:
         Image.fromarray(sheet(sp)).save(ASSETS / f'textures/block/{sp}_crown.png')
         (ASSETS / f'textures/block/{sp}_crown.png.mcmeta').write_text('{\n  "texture": {\n    "mipmap_strategy": "dark_cutout"\n  }\n}\n', encoding='utf-8', newline='\r\n')
+        (ASSETS / f'models/item/{sp}_leaves.json').write_text(json.dumps(item(sp), indent=1) + '\n', encoding='utf-8', newline='\r\n')

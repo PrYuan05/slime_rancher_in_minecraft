@@ -85,6 +85,13 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.POMEGRANITE_LOG_ITEM.get());
                         out.accept(McSlimeItems.PRICKLE_PEAR_LOG_ITEM.get());
                         out.accept(McSlimeItems.KOOKADOBA_LOG_ITEM.get());
+                        out.accept(McSlimeItems.POGOFRUIT_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.MINT_MANGO_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.CUBERRY_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.PHASE_LEMON_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.POMEGRANITE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.PRICKLE_PEAR_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.POLARICHERRY_LEAVES_ITEM.get());
                         // Ranch Facilities & Economy
                         out.accept(McSlimeItems.REFINERY_ITEM.get());
                         out.accept(McSlimeItems.REFINERY_CASING_ITEM.get());
