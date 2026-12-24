@@ -1,0 +1,15 @@
+[
+  {"building": "tower_c", "zone": "mcslime:labyrinth_impossible_sky", "x": -1.32, "y": 101, "z": 4.45, "yaw": 90.0, "width": 5.67, "height": 17.5, "radius": 0, "seed": 130},
+  {"building": "tower_c", "zone": "mcslime:labyrinth_impossible_sky", "x": 13.43, "y": 101, "z": 13.87, "yaw": 89.8, "width": 4.72, "height": 17.5, "radius": 0, "seed": 170},
+  {"building": "tower_c", "zone": "mcslime:labyrinth_impossible_sky", "x": 7.62, "y": 101, "z": 0.28, "yaw": 135.0, "width": 8.69, "height": 17.5, "radius": 0, "seed": 210},
+  {"building": "tower_c", "zone": "mcslime:labyrinth_impossible_sky", "x": -20.93, "y": 101, "z": 30.01, "yaw": 46.4, "width": 5.29, "height": 17.5, "radius": 0, "seed": 0},
+  {"building": "tower_c", "zone": "mcslime:labyrinth_impossible_sky", "x": -27.54, "y": 101, "z": 14.98, "yaw": 92.4, "width": 5.29, "height": 17.5, "radius": 0, "seed": 40},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -158.84, "y": 86, "z": 209.52, "yaw": 180.0, "width": 6.24, "height": 10.0, "radius": 0, "seed": 150},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -169.92, "y": 84, "z": 244.06, "yaw": 170.4, "width": 8.5, "height": 8.1, "radius": 0, "seed": 190},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -164.07, "y": 84, "z": 241.93, "yaw": 146.9, "width": 6.24, "height": 4.9, "radius": 0, "seed": 230},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -161.3, "y": 84, "z": 237.55, "yaw": 100.5, "width": 6.24, "height": 8.1, "radius": 0, "seed": 20},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -164.21, "y": 85, "z": 209.97, "yaw": 161.4, "width": 6.24, "height": 5.2, "radius": 0, "seed": 60},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -172.91, "y": 85, "z": 211.44, "yaw": 175.3, "width": 5.1, "height": 7.9, "radius": 0, "seed": 100},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -159.05, "y": 84, "z": 233.83, "yaw": 142.4, "width": 6.24, "height": 5.4, "radius": 0, "seed": 140},
+  {"building": "ww_courtyard", "zone": "mcslime:labyrinth_waterworks", "x": -176.28, "y": 84, "z": 244.9, "yaw": 178.6, "width": 5.48, "height": 5.6, "radius": 0, "seed": 180}
+]
