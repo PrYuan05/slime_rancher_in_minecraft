@@ -56,6 +56,7 @@ public final class CoopSpace {
             SRChickenEntity chick = McSlimeEntities.getChickenType(breed.chick).create(level, EntitySpawnReason.BREEDING);
             if (chick == null) continue;
             chick.setVariant(breed.chick);
+            chick.setRanch();
             chick.setPos(hen.getX() + (hen.getRandom().nextDouble() - 0.5), hen.getY(), hen.getZ() + (hen.getRandom().nextDouble() - 0.5));
             level.addFreshEntity(chick);
         }
@@ -82,6 +83,7 @@ public final class CoopSpace {
             SRChickenEntity c = McSlimeEntities.getChickenType(v).create(level, EntitySpawnReason.MOB_SUMMONED);
             if (c == null) continue;
             c.setVariant(v);
+            c.setRanch();
             double a = level.getRandom().nextDouble() * Math.PI * 2;
             c.setPos(player.getX() + Math.cos(a) * 1.5, player.getY(), player.getZ() + Math.sin(a) * 1.5);
             level.addFreshEntity(c);

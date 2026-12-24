@@ -200,6 +200,7 @@ public final class McSlimeEvents {
                     .orElse("plains");
             String variant = pickChickenVariantForBiome(biomePath, isBaby, sl.getRandom());
             var customName = vanilla.getCustomName();
+            boolean stays = vanilla instanceof net.minecraft.world.entity.Mob mob && mob.isPersistenceRequired();
             double x = vanilla.getX(), y = vanilla.getY(), z = vanilla.getZ();
             float yRot = vanilla.getYRot(), xRot = vanilla.getXRot();
             event.setCanceled(true);
@@ -210,6 +211,7 @@ public final class McSlimeEvents {
                     sr.setVariant(variant);
                     sr.snapTo(x, y, z, yRot, xRot);
                     if (customName != null) sr.setCustomName(customName);
+                    if (stays) sr.setPersistenceRequired();
                     sl.addFreshEntity(sr);
                 }
             });
@@ -638,6 +640,12 @@ public final class McSlimeEvents {
     @SubscribeEvent
     public void onRegisterShowcaseCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
         com.pryuan.mcslime.world.showcase.ShowcaseCommand.register(event.getDispatcher());
+    }
+
+    /** A plort a rancher throws away on purpose may vanish; what falls out of a full inventory has no thrower and stays. */
+    @SubscribeEvent
+    public void onPlortThrown(net.neoforged.neoforge.event.entity.item.ItemTossEvent event) {
+        if (event.getEntity().getOwner() != null) com.pryuan.mcslime.item.PlortDecay.loose(event.getEntity());
     }
 
     /** Overworld monsters: none spawn by themselves on the spawn plateau, and Magma Cubes need the dark (OverworldMonsterRules). */

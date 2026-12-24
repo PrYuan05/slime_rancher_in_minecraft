@@ -10,7 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * SR2 Fire Plort: vanishes in a puff of smoke and a hiss whenever it touches water.
+ * SR2 Fire Plort: a loose one ({@link PlortDecay}) vanishes in a puff of smoke and a hiss whenever it touches water, and
+ * snuffs out when it lies away from ash or heat for {@link PlortDecay#HOMELESS} ticks.
  */
 public class FirePlortItem extends Item {
     public FirePlortItem(Properties properties) {
@@ -19,8 +20,9 @@ public class FirePlortItem extends Item {
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
-        if (!entity.level().isClientSide()
-                && (entity.isInWater() || entity.level().getFluidState(entity.blockPosition()).is(FluidTags.WATER))) {
+        if (!entity.level().isClientSide() && PlortDecay.isLoose(entity)
+                && (entity.isInWater() || entity.level().getFluidState(entity.blockPosition()).is(FluidTags.WATER)
+                || PlortDecay.gone(entity, PlortDecay.HOMELESS, sl -> !com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(entity, sl)))) {
             if (entity.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE,
                         entity.getX(), entity.getY() + 0.15, entity.getZ(),

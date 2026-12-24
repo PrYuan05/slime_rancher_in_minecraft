@@ -15,7 +15,7 @@ import net.minecraft.util.RandomSource;
  * with a motion style per kind. Glowing kinds ignore world light.
  */
 public class SlimeFxParticle extends SingleQuadParticle {
-    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, LED_GLINT, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD, HALO }
+    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, LED_GLINT, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD, HALO, DUST, CHIP }
 
     private static final int FULL_BRIGHT = 15728880;
 
@@ -59,6 +59,8 @@ public class SlimeFxParticle extends SingleQuadParticle {
             case WISP -> { s = 0.16F + random.nextFloat() * 0.08F; life = 34 + random.nextInt(16); this.yd += 0.012; this.friction = 0.97F; }
             case CLOUD -> { s = 0.38F + random.nextFloat() * 0.20F; life = 36 + random.nextInt(18); this.friction = 0.96F; }
             case HALO -> { s = 1.0F; life = 8; this.xd = this.yd = this.zd = 0; this.friction = 1.0F; }
+            case DUST -> { s = 0.11F + random.nextFloat() * 0.07F; life = 10 + random.nextInt(7); this.friction = 0.86F; this.yd = Math.abs(yd) * 0.6 + 0.012; setAlpha(0.6F); }
+            case CHIP -> { s = 0.05F + random.nextFloat() * 0.03F; life = 12 + random.nextInt(8); this.gravity = 0.7F; this.hasPhysics = true; sp = 0.2F; }
             case GOO -> { s = 0.07F + random.nextFloat() * 0.05F; life = 14 + random.nextInt(8); this.gravity = 0.6F; this.hasPhysics = true; }
         }
         this.baseSize = s;
@@ -136,6 +138,14 @@ public class SlimeFxParticle extends SingleQuadParticle {
                 this.quadSize = baseSize * (0.9F + 1.5F * (1.0F - (1.0F - u) * (1.0F - u)));
                 setAlpha(u < 0.2F ? u / 0.2F : (float) Math.pow(1.0F - (u - 0.2F) / 0.8F, 1.5));
             }
+            case DUST -> {
+                this.quadSize = baseSize * (0.7F + 0.8F * t);
+                setAlpha(0.6F * (1.0F - t));
+            }
+            case CHIP -> {
+                if (!onGround) this.roll += spin;
+                setAlpha(t > 0.75F ? (1.0F - t) * 4.0F : 1.0F);
+            }
             case BOOM_SPARK, HONEY_DRIP, GOO -> setAlpha(t > 0.75F ? (1.0F - t) * 4.0F : 1.0F);
         }
     }
@@ -181,6 +191,25 @@ public class SlimeFxParticle extends SingleQuadParticle {
         public Particle createParticle(ColorParticleOption opt, ClientLevel level, double x, double y, double z,
                                        double xd, double yd, double zd, RandomSource random) {
             SlimeFxParticle p = new SlimeFxParticle(level, x, y, z, xd, yd, zd, sprites, Kind.GOO);
+            p.setColor(opt.getRed(), opt.getGreen(), opt.getBlue());
+            return p;
+        }
+    }
+
+    /** Any kind in the colour it is sent with. */
+    public static class TintedProvider implements ParticleProvider<ColorParticleOption> {
+        private final SpriteSet sprites;
+        private final Kind kind;
+
+        public TintedProvider(SpriteSet sprites, Kind kind) {
+            this.sprites = sprites;
+            this.kind = kind;
+        }
+
+        @Override
+        public Particle createParticle(ColorParticleOption opt, ClientLevel level, double x, double y, double z,
+                                       double xd, double yd, double zd, RandomSource random) {
+            SlimeFxParticle p = new SlimeFxParticle(level, x, y, z, xd, yd, zd, sprites, kind);
             p.setColor(opt.getRed(), opt.getGreen(), opt.getBlue());
             return p;
         }

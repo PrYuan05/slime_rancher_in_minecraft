@@ -31,9 +31,6 @@ public final class SlimeTraitMeshes {
     private static final float[] TABBY_INNER  = rgb(0xD9C3C3);
 
     // SR2 iconSlimeRock 岩塊：暗面 #556170（V0.44）、亮面 #7789A2（V0.64）；舊的 8AA2BE 在實拍比 SR2 亮約 0.3，岩冠看起來像淺色薄片
-    private static final float[] ROCK_LIGHT   = rgb(0x7789A2);
-    private static final float[] ROCK_MAIN    = rgb(0x5C6B80);
-    private static final float[] ROCK_DARK    = rgb(0x434E5E);
 
     private static final float[] PHOS_STEM    = rgb(0xB9BCFF);
     private static final float[] PHOS_BULB    = rgb(0xF3E2B8);
@@ -69,6 +66,8 @@ public final class SlimeTraitMeshes {
     private static final float[] RT_STONE_DK   = rgb(0x8A8497);
     /** Ringtail 耳朵和尾巴的手繪貼圖（64×32：左半尾巴、右上耳朵正面／背面；paint_ringtail_3d.py 畫）。 */
     private static final net.minecraft.resources.Identifier TAB_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/tabby_parts.png");
+    private static final net.minecraft.resources.Identifier ROCK_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts.png");
+    private static final net.minecraft.resources.Identifier ROCK_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/rock_parts_stone.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts.png");
     private static final net.minecraft.resources.Identifier RT_PARTS_STONE_TEX = com.pryuan.mcslime.McSlimeMod.id("textures/entity/slime/ringtail_parts_stone.png");
     private static final float[] WHITE_RGB = {1f, 1f, 1f};
@@ -244,7 +243,7 @@ public final class SlimeTraitMeshes {
         // 0. （Mosaic 的身體改由 MosaicGlass 畫：玻璃磁磚殼＋暖色果凍；舊的彩虹多面體核心已拿掉）
 
         // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）；沒有任何飾件會畫在這層時不送
-        final boolean ownParts = hasCotton || hasBatty || hasHunter || hasRock || hasAngler || hasTangle || hasSaber || hasDervish || hasYolky
+        final boolean ownParts = hasCotton || hasBatty || hasHunter || hasAngler || hasTangle || hasSaber || hasDervish || hasYolky
                 || hasHyper || hasLucky || hasTwin || hasFlutter || hasPhosphor || (isLargo && (hasTabby || hasRingtail));
         if (ownParts) geo(view, collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                 (pose, vc) -> {
@@ -276,10 +275,7 @@ public final class SlimeTraitMeshes {
                     }
 
                     // CROWN 槽位
-                    if (hasRock) {
-                        SlimeBodyMesh.Draw.closed(1, () -> emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal || hasTangle, bodyLight, overlay));
-                        SlimeBodyMesh.Draw.closed(1, () -> emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay));
-                    }
+                    // （Rock 的岩塊有自己的貼圖，下面 1a）
                     if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
                         emitAnglerDorsalFin(pose, vc, shellP, hasHoney || hasRock || hasCrystal || hasTangle, finCol, bodyLight, overlay);
@@ -370,6 +366,16 @@ public final class SlimeTraitMeshes {
                         SlimeBodyMesh.Draw.closed(-1, () -> emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay));
                     }
                 });
+
+        // 1a. Rock（含 Largo、Gordo、雕像）的岩塊：石頭貼圖
+        if (hasRock) {
+            // 雕像、石化的 Largo：StoneTintConsumer 只改頂點顏色，蓋不掉貼圖的藍色 → 換石頭灰的貼圖，不再染色
+            final boolean carved = statue > 0F;
+            geo(view, collector.order(2), 0F, poseStack, RenderTypes.entityCutout(carved ? ROCK_PARTS_STONE_TEX : ROCK_PARTS_TEX), (pose, vc) -> SlimeBodyMesh.Draw.closed(1, () -> {
+                emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal || hasTangle, bodyLight, overlay);
+                emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay);
+            }));
+        }
 
         // 1c. 純 Tabby（含 Gordo）：耳朵和尾巴用手繪貼圖（內耳深灰帶細毛、尾巴環紋）
         if (hasTabby && !isLargo) {
@@ -820,7 +826,7 @@ public final class SlimeTraitMeshes {
         float[][] b = radialTiltBasis((float) Math.toRadians(s[2]), (float) Math.toRadians(s[3]), i * 0.6f);
         float[] a = addScaled(spineAnchor(s[0], s[1], shellP), b[1], -SPINE_SINK);
         float r = s[5] * SPINE_SIZE;
-        emitRockSpike(pose, vc, a, b, r * 0.85f, r * 0.32f, s[4] * SPINE_SIZE + SPINE_SINK, light, overlay);
+        emitRockSpike(pose, vc, a, b, r * 0.85f, r * 0.32f, s[4] * SPINE_SIZE + SPINE_SINK, i, light, overlay);
     }
 
     /** 頭頂正中（仰角 ≥ 70°）或額頭上方（前方 ±60°、仰角 ≥ 40°）：融合時讓給別的種族的頭頂飾件。 */
@@ -840,11 +846,36 @@ public final class SlimeTraitMeshes {
         return out;
     }
 
+    // 岩塊貼圖 rock_parts.png（64×16，paint_rock_parts.py 畫的）：每 px 1 個貼圖像素（16 texel／格），v 從岩塊頂端往下量，
+    // 所以頂端的亮面和大小無關、四面接得起來。大岩塊側面 8 款 6×6（第 0 列），小石側面 8 款 4×4（第 6 列），
+    // 頂面 4 款 3×3（第 10 列），底面埋在身體裡（和側面最下緣同色，第 13 列）。
+    private static final int ROCK_FACES = 8, ROCK_TOPS = 4;
+
     private static void emitRockSpike(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
-                                      float baseR, float tipR, float height, int light, int overlay) {
-        emitTaperedBox(pose, vc, origin, basis, baseR, baseR, tipR, tipR, height,
-                ROCK_MAIN, ROCK_LIGHT, ROCK_DARK, light, overlay);
+                                      float baseR, float tipR, float height, int i, int light, int overlay) {
+        float[][] bot = new float[4][], top = new float[4][];
+        for (int k = 0; k < 4; k++) {   // 從上面看逆時針：(-x,-z) (-x,+z) (+x,+z) (+x,-z)
+            float sx = k < 2 ? -1f : 1f, sz = k == 1 || k == 2 ? 1f : -1f;
+            bot[k] = offsetLocal(origin, basis, sx * baseR, 0f, sz * baseR);
+            top[k] = offsetLocal(origin, basis, sx * tipR, height, sz * tipR);
+        }
+        float slant = (float) Math.hypot(height, baseR - tipR), wb = baseR, wt = tipR;
+        boolean big = slant > 4f || wb > 2f;
+        float cell = big ? 6f : 4f, v0 = big ? 0f : 6f;
+        for (int k = 0; k < 4; k++) {
+            int n = (k + 1) % 4;
+            float mid = ((i * 3 + k * 5) % ROCK_FACES + 0.5f) * cell;
+            putQuadUV(pose, vc, top[k], bot[k], bot[n], top[n], rockUv(mid - wt, v0), rockUv(mid - wb, v0 + slant),
+                    rockUv(mid + wb, v0 + slant), rockUv(mid + wt, v0), 1f, light, overlay);
+        }
+        float tm = (i % ROCK_TOPS + 0.5f) * 3f, tv = 11.5f;
+        putQuadUV(pose, vc, top[0], top[1], top[2], top[3], rockUv(tm - wt, tv - wt), rockUv(tm - wt, tv + wt),
+                rockUv(tm + wt, tv + wt), rockUv(tm + wt, tv - wt), 1f, light, overlay);
+        float[] under = rockUv(1f, 14f);
+        putQuadUV(pose, vc, bot[0], bot[3], bot[2], bot[1], under, under, under, under, 1f, light, overlay);
     }
+
+    private static float[] rockUv(float x, float y) { return new float[]{x / 64f, y / 16f}; }
 
     // =========================================================================
     //  3. PHOSPHOR — 球頭觸角 ＋ 雙面半透明昆蟲翅 ＋ 螢火蟲自發光核心與光暈
@@ -3743,7 +3774,7 @@ public final class SlimeTraitMeshes {
     private static final float[] HYPER_LENS = rgb(0xFFA82B), HYPER_LENS_TOP = rgb(0xFF8437), HYPER_LENS_BOT = rgb(0xFE8E29),
             HYPER_LENS_SIDE = rgb(0xFEC939), HYPER_GLINT = rgb(0xFFE8B8);
 
-    private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+    static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        int light, int overlay) {
         final int NS = HYPER_SHADES.length, NC = NS * 2 - 1, NR = 5;
         // i 沿左右（−x → +x），j 繞截面一圈：前面從下到上 NR 點、後面從上到下 NR 點（厚 0.3，貼在身體表面外 0.15）
@@ -3785,6 +3816,15 @@ public final class SlimeTraitMeshes {
         float zz = (float) Math.sqrt(Math.max(0.3f, 36f - x * x - dy * dy));
         float[] n = SlimeBodyMesh.norm(x, dy, -zz);
         return new float[]{x + n[0] * out, y + n[1] * out, -zz + n[2] * out};
+    }
+
+    /** 墨鏡前面的一點和往外的方向 → b（野化的眼睛貼在鏡片上用，見 SlimeBodyMesh.FaceSurface.lens）；x、y 是還沒變形的身體上從正面看到的位置。 */
+    static void lensBasis(float x, float y, SlimeBodyMesh.Params shellP, float[] b) {
+        final float k = 6f / 6.55f, sx = x * k, sy = 6f + (y - 6f - HYPER_LIFT) * k;
+        float[] a = jelly(lift(shellPoint(sx, sy, 0.55f), HYPER_LIFT), shellP), o = jelly(lift(shellPoint(sx, sy, 1.55f), HYPER_LIFT), shellP);
+        float[] n = SlimeBodyMesh.norm(o[0] - a[0], o[1] - a[1], o[2] - a[2]);
+        System.arraycopy(a, 0, b, 0, 3);
+        System.arraycopy(n, 0, b, 3, 3);
     }
 
     // =========================================================================

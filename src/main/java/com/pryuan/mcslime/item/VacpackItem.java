@@ -786,6 +786,7 @@ public class VacpackItem extends Item {
             SRChickenEntity chicken = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (chicken != null) {
                 chicken.setVariant(variant);
+                chicken.setRanch();
                 chicken.setUnstableUntil(com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.expiryOf(one));
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
@@ -852,6 +853,7 @@ public class VacpackItem extends Item {
                 ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, one);
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
+                PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
             }
