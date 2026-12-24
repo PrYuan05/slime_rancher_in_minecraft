@@ -21,6 +21,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -92,7 +94,8 @@ final class RisingRouteGameTests {
     private static Map<BlockPos, BlockState> blocks(Identifier structure, BlockPos low) {
         CompoundTag tag;
         try (InputStream in = RisingRouteGameTests.class.getResourceAsStream("/data/" + structure.getNamespace() + "/structure/" + structure.getPath() + ".nbt")) {
-            tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            CompoundTag file = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            tag = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), file, NbtUtils.getDataVersion(file, 500));   // as the game reads it: older files name their blocks differently
         } catch (IOException e) {
             throw new IllegalStateException(structure.toString(), e);
         }
@@ -105,6 +108,7 @@ final class RisingRouteGameTests {
             BlockState state = palette.get(b.getIntOr("state", 0));
             if (!state.isAir()) out.put(low.offset(at.getIntOr(0, 0), at.getIntOr(1, 0), at.getIntOr(2, 0)), state);
         }
+        if (out.isEmpty()) throw new IllegalStateException("no blocks read from " + structure);
         return out;
     }
 
