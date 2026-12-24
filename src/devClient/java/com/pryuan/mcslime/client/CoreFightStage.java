@@ -221,7 +221,7 @@ final class CoreFightStage {
         // --- a won one
         ask("09_again", "after a lost one");
         then("battle 1", 14000, t -> fight(t, true));
-        then("won", 60, t -> {
+        then("won", 90, t -> {
             if (t == 0) {
                 check(data().isLabyrinthStabilized(), "won: the labyrinth is purified");
                 check(trophies() == 1, "one trophy, there are " + trophies());
@@ -388,10 +388,13 @@ final class CoreFightStage {
             hold(true, false);
             return;
         }
-        ItemEntity drop = level.getEntitiesOfClass(ItemEntity.class, new AABB(arena.middle()).inflate(33, 30, 33), e -> e.isAlive() && e.getItem().is(McSlimeItems.getPlortItem(want)))
+        if (++trying > 80) { trying = 0; given.clear(); }
+        ItemEntity drop = level.getEntitiesOfClass(ItemEntity.class, new AABB(arena.middle()).inflate(33, 30, 33), e -> e.isAlive() && !given.contains(e.getId()) && e.getItem().is(McSlimeItems.getPlortItem(want)))
                 .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
         if (drop == null) { hold(false, false); return; }
-        if (drop.distanceTo(p) > 5) { hold(false, false); if (!near(drop.position(), 2, 4)) wait = 10; else wait = 2; return; }
+        if (drop.getId() != going) { going = drop.getId(); after = 0; }
+        if (++after > 40) { given.add(drop.getId()); near(drop.position().add(6, 0, 0), 2, 6); return; }   // out of reach: another one
+        if (drop.distanceTo(p) > 5) { hold(false, false); if (!near(drop.position(), 2, 4)) { given.add(drop.getId()); wait = 5; } else wait = 2; return; }
         if (card >= 0 && !select(card)) return;
         if (card < 0 && vac().isWaterSlotSelected() && !select(0)) return;
         face(drop.position().add(0, 0.1, 0));
@@ -399,6 +402,9 @@ final class CoreFightStage {
         if (first) picture("16_collecting", 4);
     }
 
+    /** Plorts left alone for a while, the one it is after, and how long. */
+    private static final Set<Integer> given = new HashSet<>();
+    private static int trying, going, after;
     private static boolean feeding;
     private static int waited;
     private static float since0;
@@ -498,6 +504,7 @@ final class CoreFightStage {
             double d = Math.abs(eye.distanceTo(at) - (from + to) / 2) + Math.abs(eye.y - 1.2 - at.y) * 0.5;
             if (d >= least || eye.distanceTo(at) < from || eye.distanceTo(at) > to) continue;
             if (Math.hypot(b.getX() - arena.middle().getX(), b.getZ() - arena.middle().getZ()) > 32) continue;
+            if (level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b) == 0) continue;   // the ground is hollow under its platforms
             if (!level.getBlockState(b).isAir() || !level.getBlockState(b.above()).isAir() || !level.getBlockState(b.below()).isCollisionShapeFullBlock(level, b.below())) continue;
             var hit = level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (hit.getType() != HitResult.Type.MISS && hit.getLocation().distanceTo(at) > 1.9) continue;
