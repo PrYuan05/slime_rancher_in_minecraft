@@ -257,6 +257,15 @@ def drum(mid, r, y0, y1, state=COURSING, top=None, where=lambda x, z: True):
     lay(cells, (y1,), top or SMOOTH)
 
 
+def body(mid, rows):
+    """a round body, row by row: (radius, first, last, copper rows)"""
+    for r, y0, y1, *copper in rows:
+        cells = disc(mid, r)
+        for y in span(y0, y1):
+            band = y in copper
+            rounded(cells, y, COPPER if band else SMOOTH if y in (y0, y0 + 1, y1 - 1, y1) else COURSING, COPPER + '_round_corner' if band else L + 'sky_round_corner')
+
+
 def dome(mid, r, y0, high, state=SMOOTH, shell=None, ribs=None):
     """a round roof from row y0 up; `shell`: only that thick; `ribs`: the block of the cross over it"""
     size = lambda h: r * np.sqrt(max(0, 1 - (h / high) ** 2))

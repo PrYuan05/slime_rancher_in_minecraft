@@ -29,35 +29,26 @@ UP = (-211.5, -319.5)                                            # what the stai
 GATE = (-206.9, -300.3)                                          # the middle of the gate; it stands across the bridge, which runs at 45 degrees
 
 
-def body(mid, rows):
-    """a round body, row by row: (radius, first, last, copper rows)"""
-    for r, y0, y1, *copper in rows:
-        cells = disc(mid, r)
-        for y in span(y0, y1):
-            band = y in copper
-            kit.rounded(cells, y, COPPER if band else SMOOTH if y in (y0, y0 + 1, y1 - 1, y1) else COURSING, BAND if band else CORNER)
-
-
 def masses():
-    body(FLOOR, ((17.4, 92, 132), (23, 132, 132), (23.8, 133, 135, 133, 135)))
-    body(TERRACE, ((7.7, 98, 131), (12.6, 131, 148, 138, 146)))
-    body(HOUSE, ((5.5, 107, 135), (6.5, 136, 159, 155, 159), (7, 136, 138), (7, 149, 151)))
+    kit.body(FLOOR, ((17.4, 92, 132), (23, 132, 132), (23.8, 133, 135, 133, 135)))
+    kit.body(TERRACE, ((7.7, 98, 131), (12.6, 131, 148, 138, 146)))
+    kit.body(HOUSE, ((5.5, 107, 135), (6.5, 136, 159, 155, 159), (7, 136, 138), (7, 149, 151)))
     kit.dome(HOUSE, 6.6, 160, 3.4)
-    body((-195.5, -342.5), ((3.2, 104, 148),))                   # the broken tower beside the house: its drums have slipped, some hang on the house only
+    kit.body((-195.5, -342.5), ((3.2, 104, 148),))                   # the broken tower beside the house: its drums have slipped, some hang on the house only
     for mid, r, y0, y1 in (((-194.5, -341.5), 2.6, 149, 149), ((-193.5, -341.5), 2.6, 152, 155), ((-194, -341), 2.6, 157, 159), ((-193.5, -341.5), 2.6, 161, 164)):
-        body(mid, ((r, y0, y1),))
+        kit.body(mid, ((r, y0, y1),))
     for y in (165, 166):                                         # the last one is a wide thin plate
         kit.rounded(disc((-192.5, -341.5), 4), y, SMOOTH, CORNER)
     lay(disc((-192.5, -341.5), 2.6), (166,), LILAC)
-    body(COURT, ((6, 88, 133), (12.4, 134, 140), (12.6, 141, 142)))
-    body((-197.5, -321.5), ((4, 132, 142),))
-    body(BED, ((4, 135, 137), (3.6, 138, 141), (4, 142, 142), (3, 143, 149, 147)))
-    body(SECOND, ((4, 139, 147), (2.6, 148, 148)))
+    kit.body(COURT, ((6, 88, 133), (12.4, 134, 140), (12.6, 141, 142)))
+    kit.body((-197.5, -321.5), ((4, 132, 142),))
+    kit.body(BED, ((4, 135, 137), (3.6, 138, 141), (4, 142, 142), (3, 143, 149, 147)))
+    kit.body(SECOND, ((4, 139, 147), (2.6, 148, 148)))
     kit.platform((-204, -323), 3.6, 150, LILAC)
     kit.platform((-208, -323), 4.2, 151, LILAC)
     for name, mid in POSTS.items():
         low = {'west': 103, 'north': 136, 'east': 109}[name]
-        body(mid, ((2.5 if name == 'north' else 2.3, low, 143), (2.6, 144, 147, 145)))
+        kit.body(mid, ((2.5 if name == 'north' else 2.3, low, 143), (2.6, 144, 147, 145)))
         kit.platform((int(np.floor(mid[0])), int(np.floor(mid[1]))), 3.6, 149, LILAC)
 
 
