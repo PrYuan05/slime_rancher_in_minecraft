@@ -46,19 +46,16 @@ def put(mask,block):
     I=np.argwhere(mask)
     for i in I: G[at(i)]=block if isinstance(block,str) else block(tuple(i))
 # ---------- scenery: crystals, far ruins
+# SR2 names every natural rock mtnRock..: ice, ice with gold edges, plain rock, and all of them look blue violet in the game. Broken arches, towers and
+# pillars have other names (Arch.., labyBlock.., labyBuilding.., Pillar.., ruinDoorFrame..): they are in far() and stay stone.
+RAMP=[(4,M+'ember_boulder_rock_dark_violet'),(6,L+'lilac_moss'),(8,L+'violet_rock'),(10,M+'sr2_cave_floor'),(12,M+'sr2_soft_rock_light'),(15,M+'sr2_snow')]   # up to which step: foot .. tip
 def crystals():
-    from numpy.random import default_rng
-    r=default_rng(3); noise=nd.zoom(r.normal(size=[s//12+3 for s in SH]),12,order=1)[:SH[0],:SH[1],:SH[2]]
+    """one colour runs from the foot of a rock to its tip, in whole bands; tone (1-15) is measured along every rock by itself"""
+    tone=Zf['tone']; name=np.array([next(b for t,b in RAMP if i<=t) for i in range(16)])
     for k in(1,2,3):
-        m=full_grid(f'crystal{k}'); m[42-LO[0]:79-LO[0],80-LO[1]:125-LO[1],-436-LO[2]:-351-LO[2]]&=False if k==3 else True; m=drop(tidy(m),40); s=shell(m); up=np.zeros(SH,bool)
-        if k==1:
-            lab,n=nd.label(m); box=nd.find_objects(lab)
-            top=np.array([0]+[b[1].stop for b in box]); bot=np.array([0]+[b[1].start for b in box]); y=np.arange(SH[1])[None,:,None]; q=(y-bot[lab])/np.maximum(1,top[lab]-bot[lab])
-            put(s&(q<.62),L+'violet_rock'); put(s&(q>=.62),M+'sr2_snow'); open_=m&~np.roll(m,-1,1)&(q<.75)&(noise>.45)
-            put(s&(q>=.35)&(q<.8)&(noise>.55),M+'ember_cypress_leaves')
-        elif k==3: put(s,M+'sr2_snow')
-        else:
-            y=np.arange(SH[1])[None,:,None]+noise*9; put(s&(y<62),L+'violet_rock'); put(s&(y>=62)&(y<86),M+'sr2_cave_floor'); put(s&(y>=86),CLIFF)
+        m=full_grid(f'crystal{k}'); m[42-LO[0]:79-LO[0],80-LO[1]:125-LO[1],-436-LO[2]:-351-LO[2]]&=False if k==3 else True; m=drop(tidy(m),40); s=shell(m)
+        i=nd.distance_transform_edt(tone==0,return_distances=False,return_indices=True) if k==1 else i   # cells tidy() has added: as their neighbour
+        for c in np.argwhere(s): G[at(c)]=str(name[tone[tuple(i[:,c[0],c[1],c[2]])]])
         log[f'crystal{k}']=int(s.sum())
 def far():
     m=full_grid('far'); m[60-LO[0]:88-LO[0],60-LO[1]:90-LO[1],-276-LO[2]:-258-LO[2]]=False; m=drop(tidy(m),60); s=shell(m); put(s,FAR); log['far']=int(s.sum())
@@ -447,7 +444,6 @@ def colour(m,n):
     if '_Red' in m: return 'rose'
     if 'Blue' in m: return 'blue'
     return 'green'
-LOG=M+'redwood_log[axis=y]'
 def blob(cx,cy,cz,rx,ry,rz,f,low=-1.0):
     for x in range(int(cx-rx)-1,int(cx+rx)+2):
         for y in range(int(cy-ry)-1,int(cy+ry)+2):
@@ -457,41 +453,75 @@ def blob(cx,cy,cz,rx,ry,rz,f,low=-1.0):
 WAY=set()
 def free_way(x,y,z): return (x,z) not in WAY or y>way_y.get((x,z),0)+4
 way_y={}
+# ---------- trees: the overworld's round trunks (OutdoorTreeBlock), whose shapes come from the same SR2 trees at 70%
+def tree_shapes():
+    """TreeShapesData.java -> kind: [(wood x y z .. , leaves x y z, number of the first piece)]; a piece's number counts on through all shapes of its kind"""
+    with open(os.path.join(HERE,'../../src/main/java/com/pryuan/mcslime/world/terrain/TreeShapesData.java'),encoding='utf-8') as f: S=re.findall(r'"([^"\\]*)"',f.read())
+    C=lambda r:[tuple(int(v) for v in c.split()) for c in r.split(';')] if r else []; O={}; n={}
+    for i,a in enumerate(S):
+        if re.fullmatch(r'\w+_tree/\w+',a):
+            k=a.split('/')[0]; w=C(S[i+1]); O.setdefault(k,[]).append((w,C(S[i+2]),n.get(k,0))); n[k]=n.get(k,0)+len(w)
+    return O
+TURN=((1,0,0,1),(0,-1,1,0),(-1,0,0,-1),(0,1,-1,0)); FACE=('north','east','south','west')
+def soft(p): v=G.get(p); return v is None or 'leaves' in v
+def tree(kind,shape,turn,x,z,want):
+    """where a tree can stand near (x, z): every piece of its foot on the ground, nothing in the way of its wood. -> its cells, or None"""
+    r=TURN[turn]; wood,leaves,first=SHAPES[kind][shape]; T=lambda c:(r[0]*c[0]+r[1]*c[2],c[1],r[2]*c[0]+r[3]*c[2]); W=[(T(c),first+i) for i,c in enumerate(wood) if c[1]>-90]; foot=[c for c,_ in W if c[1]==0]
+    near=sorted(((a,b) for a in range(-5,6) for b in range(-5,6)),key=lambda q:q[0]**2+q[1]**2); soil={*GRASS.values(),CLIFF}
+    for earth,(dx,dz) in [(True,q) for q in near]+[(False,q) for q in near]:      # in the grass if there is some, else on stone
+        X,Z=x+dx,z+dz; y=ground(X,Z,want-7,want+5)
+        if y is None or earth and not all(G.get((X+a,y-1,Z+c)) in soil for a,_,c in foot): continue
+        if sum(not free_way(X+a,y+b,Z+c) for a,b,c in map(T,leaves))>len(leaves)*.06: continue      # the road would cut its crown
+        if all(solid_ground(X+a,y-1,Z+c) for a,_,c in foot) and all(soft((X+a,y+b,Z+c)) and free_way(X+a,y+b,Z+c) for (a,b,c),_ in W): return (X,y,Z),[((X+a,y+b,Z+c),n) for (a,b,c),n in W],[tuple(u+v for u,v in zip((X,y,Z),T(c))) for c in leaves]
+    return None
+def loose_leaves():
+    """no leaves in the air: every bunch hangs on a tree's wood or lies on something"""
+    left={p for p,v in G.items() if 'leaves' in v and p not in SC}; n=0
+    while left:
+        q=[left.pop()]; g=[]; held=False
+        while q:
+            p=q.pop(); g.append(p)
+            for a,b,c in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
+                r=(p[0]+a,p[1]+b,p[2]+c)
+                if r in left: left.remove(r); q.append(r)
+                elif r in G and 'leaves' not in G[r] and (b==-1 or '_tree[' in G[r]): held=True
+        if not held:
+            n+=len(g)
+            for p in g: del G[p]
+    log['loose leaves']=n
+def solid_ground(x,y,z): v=G.get((x,y,z)); return v is not None and not any(k in v for k in('leaves','_tree','_slab','ring','water','_wall','button','icicle'))
 def plants():
-    P=[]; 
-    for p in PARTS:
-        n,m=p[0],p[1]; lo,hi=np.array(p[2:5]),np.array(p[5:8]); c=(lo+hi)/2; s=hi-lo
-        k=('spruce' if n.startswith('icetree') else 'column' if n.startswith('FieldsTree') else 'ball' if 'labyTree' in n and 'leaves' in n else 'flat' if n.startswith('overgrownTreeLeaves') else 'bush' if 'Bush' in n else None)
-        if not k: continue
-        if np.hypot(c[0]-63.5,c[2]+57)<13 or (k=='bush' and c[2]<-364 and abs(c[0]-60)<18): continue
-        for q in P:
-            if q[0]==k and (np.hypot(q[1][0]-c[0],q[1][2]-c[2])<6.5 and k=='flat' or np.abs(q[1]-c).max()<(1.6 if k!='bush' else 2.2)): break
-        else: P.append([k,c,s,lo,hi,colour(m,n)])
-    P.sort(key=lambda q:q[0]=='bush'); cnt={}
-    for k,c,s,lo,hi,col in P:
-        X,Zc=math.floor(c[0]),math.floor(c[2]); y=ground(X,Zc,int(lo[1])-(14 if k in('ball','flat') else 5),int(lo[1])+4 if k not in('ball','flat') else int(lo[1])+1)
-        if y is None or (X,Zc) in WAY: cnt[k+' no place']=cnt.get(k+' no place',0)+1; continue
-        cnt[k]=cnt.get(k,0)+1; leaf=LEAF[col]
-        if k=='bush':
-            r=max(s[0],s[2])/2; h=min(3.4,max(1.2,s[1]*.75)); blob(c[0],y,c[2],max(1.2,r*.85),h,max(1.2,r*.85),lambda u,q:leaf,0)
-        elif k in('column','spruce'):
-            h=round(s[1]) if k=='column' else round(s[1]); r=max(1.05,min(s[0],s[2])/2*(.8 if k=='column' else .62)); G[X,y,Zc]=LOG; 
-            if k=='spruce': leaf=LEAF['spruce']; G[X,y+1,Zc]=LOG
-            b=1 if k=='column' else 2
-            for i in range(b,h):
-                t=(i-b)/max(1,h-b)
-                rr=r*math.sin(math.pi*min(1,.18+t*.82))**.7 if k=='column' else r*(1-t)*(1.0 if i%3==2 else .78 if i%3==0 else .6)+.55; rr=max(rr,1.05) if k=='spruce' and i<h-1 else rr
-                for a in range(-6,7):
-                    for d in range(-6,7):
-                        if math.hypot(a,d)<=max(.5,rr) and (X+a,y+i,Zc+d) not in G and free_way(X+a,y+i,Zc+d): G[X+a,y+i,Zc+d]=leaf if not(k=='spruce' and i%3==2 and math.hypot(a,d)>rr-1 and rr>1.4) else leaf
-                if i<h-2 and k=='spruce': G[X,y+i,Zc]=LOG
+    global SHAPES; SHAPES=tree_shapes(); cnt={}; stood=[]
+    for k,m,foot,lo,hi,kind,shape,turn in sorted(json.loads(Zf['trees'].tobytes()),key=lambda t:('ball','flat','ice','column').index(t[0])):
+        if math.hypot(foot[0]-63.5,foot[2]+57)<13: continue
+        t=tree(kind,shape,turn,math.floor(foot[0]),math.floor(foot[2]),round(foot[1]))
+        if t is None: t=next((q for q in(tree(kind,shape,(turn+i)%4,math.floor(foot[0]),math.floor(foot[2]),round(foot[1])) for i in(1,2,3)) if q),None); turn=None if t is None else next(i for i in((turn+j)%4 for j in(1,2,3)) if tree(kind,shape,i,math.floor(foot[0]),math.floor(foot[2]),round(foot[1])))
+        if t is None: cnt[k+' no place']=cnt.get(k+' no place',0)+1; cnt.setdefault('where',[]).append([round(v) for v in foot]); continue
+        (X,y,Z),wood,leaves=t; cnt[k]=cnt.get(k,0)+1; leaf=LEAF['spruce'] if k=='ice' else LEAF[colour(m,'')]
+        for p,n in wood: G[p]=f'{M}{kind}[facing={FACE[turn]},part={n}]'
+        if k=='ball':      # SR2's own round crown, sitting on the ends of the branches: green above, blue below
+            top=max(p[1] for p,_ in wood); up=[p for p,_ in wood if p[1]>=top-1]; s=[(b-a)/2 for a,b in zip(lo,hi)]; mx=sum(p[0]+.5 for p in up)/len(up); mz=sum(p[2]+.5 for p in up)/len(up)
+            f=(lambda u,q:LEAF['green'] if u[1]>-.1 else LEAF['blue']) if leaf==LEAF['green'] else (lambda u,q:leaf); blob(mx,top+s[1]*.66,mz,s[0]*.97,s[1]*1.02,s[2]*.97,f,-.8)
         else:
-            top=hi[1]; cy=max(c[1],y+3.2); ry=max(1.3,s[1]/2*(.9 if k=='ball' else 1)); rx,rz=s[0]/2*.88,s[2]/2*.88
-            for yy in range(y,int(cy)+1): G[X,yy,Zc]=LOG
-            if k=='ball' and col=='green': f=lambda u,q:LEAF['green'] if u[1]>-.15 else LEAF['blue']
-            else: f=lambda u,q:leaf
-            blob(c[0],cy,c[2],rx,ry,rz,f,-.75 if k=='ball' else -.35)
-    log['plants']=cnt
+            for p in leaves:
+                if p not in G and free_way(*p): G[p]=leaf
+        stood.append((k,X,y,Z))
+    B=[]
+    for p in PARTS:
+        if 'Bush' not in p[0]: continue
+        lo,hi=np.array(p[2:5]),np.array(p[5:8]); c=(lo+hi)/2; s=hi-lo
+        if math.hypot(c[0]-63.5,c[2]+57)<13 or (c[2]<-364 and abs(c[0]-60)<18) or any(np.abs(q-c).max()<2.2 for q in B): continue
+        B.append(c); X,Z=math.floor(c[0]),math.floor(c[2]); y=ground(X,Z,int(lo[1])-5,int(lo[1])+4); leaf=LEAF[colour(p[1],p[0])]
+        if y is None or (X,Z) in WAY or not solid_ground(X,y-1,Z): cnt['bush no place']=cnt.get('bush no place',0)+1; continue
+        r=max(1.2,max(s[0],s[2])/2*.85); h=min(3.4,max(1.2,s[1]*.75)); cnt['bush']=cnt.get('bush',0)+1
+        for a in range(int(c[0]-r)-1,int(c[0]+r)+2):
+            for b in range(int(c[2]-r)-1,int(c[2]+r)+2):
+                d=((a+.5-c[0])/r)**2+((b+.5-c[2])/r)**2; g=next((q for q in(y,y-1,y+1) if solid_ground(a,q-1,b) and (a,q,b) not in G),None)
+                if d>1 or g is None: continue                      # a bush stands on the ground with every column: nothing hangs over an edge
+                for q in range(g,y+max(1,math.ceil(h*math.sqrt(1-d)))):
+                    if (a,q,b) in G or not free_way(a,q,b): break
+                    G[a,q,b]=leaf
+    log['plants']=cnt; log['trees']=stood
 def fountains():
     W='minecraft:water[level=0]'
     for x,z in((76,-173),(47,-150),(55,-261)):
@@ -623,8 +653,8 @@ if __name__=='__main__':
             for h in range(1,5): 
                 if G.get((x,y+h,z),'')!=BAND and (x,y+h,z) not in b: G.pop((x,y+h,z),None)
         G.update(b)
-    path_inlay(); ramp(-309,-361,0,80,94); mural(79,-183,6); mural(68,-247,5); sweep(); fountains(); pillars(); crystals_small(); hall_beds(); plants(); hoops(); theirs(); finish(); prisms()
-    print(log,len(G),round(time.time()-t,1))
+    path_inlay(); ramp(-309,-361,0,80,94); mural(79,-183,6); mural(68,-247,5); sweep(); fountains(); pillars(); crystals_small(); hall_beds(); plants(); hoops(); theirs(); loose_leaves(); finish(); prisms()
+    trees=log.pop('trees'); print(log,len(G),round(time.time()-t,1))
     if 'pickle' in opt: pickle.dump(G,open(opt['pickle'],'wb'))
     B={n:{p:G[p] for p in b if p in G} for n,b in BR.items()}; held=set().union(*B.values()); scen={p:v for p,v in G.items() if SC.get(p)==v and p not in held}
     road={p:v for p,v in G.items() if p not in held and p not in scen}
