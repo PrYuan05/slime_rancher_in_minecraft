@@ -59,8 +59,8 @@ final class OverworldPortalsStage {
 
     private static final List<View> VIEWS = List.of(
             new View("arch", false, -1119, 84, -258, -1119, 84, -293), new View("drums", false, -1090, 90, -600, -1040, 80, -560),
-            new View("way", true, -835, 1.6, -505, -900, 84, -640), new View("mountain", false, -884, 92, -566, -985, 92, -760),
-            new View("bowl", true, -1262, 3, -318, -1296, 74, -350), new View("volcano", false, -1660, 96, -330, -1560, 82, -420),
+            new View("way", false, -835, 98, -505, -900, 86, -640), new View("mountain", false, -884, 92, -566, -985, 92, -760),
+            new View("bowl", true, -1262, 3, -318, -1296, 74, -350), new View("volcano", false, -1605, 94, -375, -1540, 80, -430),
             new View("tables", true, -1575, 4, -285, -1500, 84, -400), new View("vault_front", false, -1024, 92, -1292, -1024, 100, -1240),
             new View("vault_from_the_way_in", false, -1023.5, 101.5, -1231, -1023.5, 98, -1212), new View("vault_from_behind", false, -1015, 106, -1208, -1026, 97, -1217));
 
@@ -72,7 +72,15 @@ final class OverworldPortalsStage {
     private static final String ONLY = System.getenv("MCSLIME_CAPTURE_ONLY");
     private static volatile boolean planned = true;
     private static boolean done;
-    private static int at = -1, since;
+    private static int at = -1, since, patience;
+
+    /** Whether the client has all the land round the camera, and has drawn it. */
+    private static boolean loaded(Minecraft mc) {
+        if (mc.player == null || mc.level == null) return false;
+        int cx = mc.player.blockPosition().getX() >> 4, cz = mc.player.blockPosition().getZ() >> 4;
+        for (int i = -9; i <= 9; i++) for (int j = -9; j <= 9; j++) if (!mc.level.getChunkSource().hasChunk(cx + i, cz + j)) return false;
+        return mc.levelRenderer.hasRenderedAllSections();
+    }
 
     private static boolean wanted(String name) {
         return ONLY == null || java.util.regex.Pattern.compile(ONLY).matcher(name).find();
@@ -127,6 +135,12 @@ final class OverworldPortalsStage {
             });
             return;
         }
+        // a view of the land waits (two minutes at most) for all the land it can see
+        if (since == 98 && SHOTS.get(at).name.startsWith("land_") && patience < 2400 && !loaded(mc)) {
+            patience++;
+            return;
+        }
+        if (since == 98) patience = 0;
         if (++since == 100) Screenshot.grab(mc.gameDirectory, "op_" + String.format("%02d", at) + "_" + SHOTS.get(at).name + ".png", mc.gameRenderer.mainRenderTarget(), 1, msg -> { });
     }
 
