@@ -109,6 +109,7 @@
   | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
+  | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
@@ -120,6 +121,10 @@
 - 銅柵拱門下沉時兩面都會畫，桿子的邊要剛好相接（`El.true`：寬度不是整數 px）。留縫或多出一點，都會露出裡面，看起來是一條黑線。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
+- 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。
+  - 舊版本已經打開的門沒有門框，整個門口照舊是空的（nbt 沒有 `Hole`）。1×1 的舊門和星光海岸的銅柵門不轉，直接沉。
+- 塔 D 的寶石圓門跟圓門一樣佔 5×5×2、`part` 編號相同，但按鈕和紅石開不了。part 22 那格記 `GateId`；三座雕像的 `PartId` 是 `twin`、`sloomber`、`shadow`，餵了哪座就亮哪顆寶石，三座都餵過門才開。寶石的位置用 `LabyrinthTowerGemBlock.Kind.at(門的中心, facing)` 算。
+  - 拍照場地是 `GemDoorsStage`（`MCSLIME_CAPTURE_STAGE=gem_doors`）。
 - 比牆面凸出 0.2～0.4 px 的零件（石框、燈框），下緣要一直做到自己的正面。中間留縫的話，從斜下方看會是一段一段的亮暗線。
 - 朝向：燈和吊飾的 `rotation` 每格 22.5°，0 朝南、順時針；拱角的 `turn` 每格 45°，0 朝東、逆時針，指向門洞中央。
 - 大圓拱角是一個角三格：`part` 0 是角落、1 是往門洞中央的那格、2 是角落下面那格，`facing` 朝門洞中央；厚牆每一層各放一組。拱最薄的兩端（不到 3 px）畫在再過去的那格，那裡沒有碰撞。拱面是直邊，貼在圓的外側；碰撞照圓算、每 4 px 一階，和看到的石頭最多差約 2 px。要別種磚的，在產生器的 `STONES` 加一行。測試在 `WideArchGameTests`。

@@ -1,0 +1,10 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_tower_gem_door", "particle": "mcslime:block/labyrinth_tower_gem_door"},
+ "elements": [
+  {"from": [-8, 0, 15], "to": [32, 32, 16], "faces": {"south": {"uv": [10.5625, 0.0625, 13.0625, 2.0625], "texture": "#0"}}},
+  {"from": [6.10754, 3.43324, 3], "to": [21.02597, 17.43324, 13.2], "rotation": {"origin": [13.56676, 10.43324, 8.1], "axis": "z", "angle": -135}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.065, 8.1875, 0.9975, 9.0625], "texture": "#0"}, "up": {"uv": [3.3775, 9.9938, 4.31, 10.6312], "texture": "#0"}, "north": {"uv": [1.1275, 7.9375, 2.06, 8.8125], "texture": "#0"}}},
+  {"from": [-3.78737, -3.17833, 3.2], "to": [11.13106, 10.82167, 13], "rotation": {"origin": [3.67184, 3.82167, 8.1], "axis": "z", "angle": -157.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [9.7525, 8.1875, 10.685, 9.0625], "texture": "#0"}, "up": {"uv": [7.6275, 10.0062, 8.56, 10.6188], "texture": "#0"}, "north": {"uv": [8.69, 8.1875, 9.6225, 9.0625], "texture": "#0"}}}
+ ]
+}

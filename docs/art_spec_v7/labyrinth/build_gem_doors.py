@@ -370,8 +370,7 @@ def model(t, tex, cells, light=8, tags=None):
     return {c: head | {'elements': v} for c, v in out.items() if v}
 
 
-CELLS = [(x, y, z) for z in (0, -1) for y in range(5) for x in range(-2, 3)]
-name = lambda c: f'{c[0] + 2}_{c[1]}_{-c[2]}'
+CELLS = [(x, y, z) for z in (0, -1) for y in range(4, -1, -1) for x in range(-2, 3)]             # as LabyrinthRoundDoorBlock.PART counts them
 FRAME, GEM = ('plate', 'plate_b', 'lip', 'slot', 'bore'), ('gem', 'gem_table', 'gem_edge')
 
 
@@ -385,6 +384,13 @@ def parts(t, prefix, **which):
                 els.append(e.json() | {'faces': {f: {'uv': t.uv[(n, f)], 'texture': '#0'} for f in e.faces}})
         out[f'part_models/{prefix}_{part}.json'] = {'textures': {'0': f'mcslime:block/{t.name}'}, 'elements': els}
     return out
+
+
+def in_hand(t, name, floor=0):
+    """The item: the whole thing small, without what lies under the floor."""
+    m = t.item(15, (10, 20, 0))
+    m['elements'] = [j for j, e in zip(m['elements'], t.els) if e.c[1] > floor]
+    return {f'models/item/{name}.json': m, f'items/{name}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}}}
 
 
 def behind(els):
@@ -411,11 +417,19 @@ def build():
     use(TOWER)
     t = checked(Piece(DOOR, hole() + stone(), seed=5).bake(), counts)
     files[f'textures/block/{DOOR}.png'] = t.rgba
-    rest = {e.tag for e in t.els} - set(FRAME)
-    for part, tags in (('hole', FRAME), ('stone', rest)):
+    for kind, tags in (('shut', None), ('open', FRAME)):
         for c, m in model(t, DOOR, CELLS, tags=tags).items():
-            files[f'models/block/{DOOR}/{part}_{name(c)}.json'] = m
-    files |= parts(t, DOOR, stone=rest - set(GEM), gem=GEM)
+            files[f'models/block/{DOOR}/{kind}_{CELLS.index(c)}.json'] = m
+    files[f'models/block/{DOOR}/empty.json'] = {'textures': {'particle': f'mcslime:block/{DOOR}'}}
+
+    def shown(kind, n, y):
+        there = f'models/block/{DOOR}/{kind}_{n}.json' in files
+        return {'model': f'mcslime:block/{DOOR}/' + (f'{kind}_{n}' if there else 'empty')} | ({'y': 90 * y} if y and there else {})
+
+    facings = list(enumerate(('south', 'west', 'north', 'east')))
+    files[f'blockstates/{DOOR}.json'] = {'variants': {f'facing={f},gate={gate},part={n}': shown(kind, n, y) for y, f in facings
+                                                       for gate, kind in (('shut', 'shut'), ('sinking', 'open'), ('open', 'open')) for n in range(len(CELLS))}}
+    files |= parts(t, DOOR, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM) | in_hand(t, DOOR)
     for kind, (at, z, ears) in PLACES.items():
         cell = tuple(int(math.floor(v / 16)) for v in (at[0], at[1] + (0 if kind == 'sloomber' else 1), 20))
         for lit in (False, True):
@@ -425,16 +439,16 @@ def build():
             files[f'textures/block/{t.name}.png'] = t.rgba
             for m in model(t, t.name, [cell], 12 if lit else 3).values():
                 files[f'models/block/{t.name}.json'] = m
+        files |= in_hand(t, f'{GEMS}_{kind}', -99)
+        files[f'blockstates/{GEMS}_{kind}.json'] = {'variants': {f'facing={f},lit={str(lit).lower()}': {'model': f'mcslime:block/{GEMS}_{kind}' + '_lit' * lit} | ({'y': 90 * y} if y else {})
+                                                                 for y, f in facings for lit in (False, True)}}
     for size, door in ((5, BIG), (3, SMALL)):
         use(door)
         t = checked(Piece(f'{PLORT}_{size}', hole() + stone(), seed=5 + size).bake(), counts, lambda els: els + behind(els))
         files[f'textures/block/{t.name}.png'] = t.rgba
         files |= parts(t, t.name, frame=FRAME, stone={e.tag for e in t.els} - set(FRAME + GEM), gem=GEM)
-        if size == 3:                                          # in the hand: what stands over the floor
-            m = t.item(15, (10, 20, 0))
-            m['elements'] = [j for j, e in zip(m['elements'], t.els) if e.c[1] > 0]
-            files['models/item/plort_door.json'] = m
-            files['items/plort_door.json'] = {'model': {'type': 'minecraft:model', 'model': 'mcslime:item/plort_door'}}
+        if size == 3:
+            files |= in_hand(t, PLORT)
         f = [t.rgba[int(v0):int(v1), int(u0):int(u1)] for u0, v0, u1, v1 in ([q * s / 16 for q, s in zip(t.uv[(n, 'south')], (t.tw, t.th) * 2)] for n, e in enumerate(t.els) if e.tag in FRAME and 'south' in e.faces) if u1 > u0 and v1 > v0]
         f = np.concatenate([q[q[..., 3] > 25][:, :3] for q in f]) / 255.0
         print(t.name, 'frame mean (DoorRockTint.FRAME)', np.round(f.mean(0), 3))

@@ -229,6 +229,10 @@
     "mcslime:strand_tree",
     "mcslime:strand_roots",
     "mcslime:strand_beam_door",
-    "mcslime:labyrinth_round_door"
+    "mcslime:labyrinth_round_door",
+    "mcslime:labyrinth_tower_gem_door",
+    "mcslime:labyrinth_tower_gem_twin",
+    "mcslime:labyrinth_tower_gem_sloomber",
+    "mcslime:labyrinth_tower_gem_shadow"
   ]
 }
