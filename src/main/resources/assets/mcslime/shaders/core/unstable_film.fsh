@@ -56,7 +56,8 @@ void main() {
     float state = mod(t / STATE_SECONDS, 3.0);
     int s = min(int(state), 2);
     float turn = smoothstep(0.55, 1.0, state - float(s));
-    vec3 color = noise(at * vec2(0.8, 0.55) + vec2(4.6, 1.1 - t * 0.03) + OWN, 46) > 0.55 ? BASE : DEEP;
+    vec2 aslant = vec2(at.x * 0.86 - at.y * 0.5, at.x * 0.5 + at.y * 0.86);   // or the two quiet tones part along upright lines as high as the wall
+    vec3 color = noise(aslant * vec2(0.8, 0.55) + vec2(4.6, 1.1 - t * 0.03) + OWN, 46) > 0.55 ? BASE : DEEP;
     if (v > 0.0) {
         int k = min(int(v * float(RINGS)), RINGS - 1);
         color = mix(color, ring(s, k, turn), COVER[k]);
