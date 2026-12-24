@@ -493,6 +493,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             var chick = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO).create(level, EntitySpawnReason.EVENT);
             if (chick != null) {
                 chick.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO);
+                chick.setRanch();   // only a player takes the pod off
                 chick.setPos(getX(), y, getZ());
                 level.addFreshEntity(chick);
             }
