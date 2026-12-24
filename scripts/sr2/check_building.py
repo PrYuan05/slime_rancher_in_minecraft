@@ -214,7 +214,7 @@ def main():
     solid = np.zeros(np.array(size) + 2, bool)   # a rim of air around it
     I = P + 1
     solid[I[:, 0], I[:, 1], I[:, 2]] = True
-    wet = np.array([n.startswith('minecraft:water') or 'waterlogged=true' in n for n in pal])[C]
+    wet = np.array([n.startswith(('minecraft:water', 'minecraft:kelp', 'minecraft:seagrass', 'minecraft:tall_seagrass')) or 'waterlogged=true' in n for n in pal])[C]
     W = I[wet]
     under = int((~solid[W[:, 0], W[:, 1] - 1, W[:, 2]]).sum())
     pipe = np.zeros_like(solid)                  # a pipe's hollow, pipe on all four sides: water does not run into it

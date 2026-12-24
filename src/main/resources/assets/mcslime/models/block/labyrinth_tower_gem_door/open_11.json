@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_tower_gem_door", "particle": "mcslime:block/labyrinth_tower_gem_door"},
+ "elements": [
+  {"from": [-16, 0, 15], "to": [24, 16, 16], "faces": {"south": {"uv": [5.3125, 2.1875, 7.8125, 3.1875], "texture": "#0"}}}
+ ]
+}
