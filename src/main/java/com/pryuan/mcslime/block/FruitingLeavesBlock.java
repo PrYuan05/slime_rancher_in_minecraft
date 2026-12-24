@@ -48,7 +48,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
                 : properties.strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
         this.fruitItem = fruitItem;
         this.bushMode = bushMode;
-        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(LeafFall.FALLS, false));
     }
 
     public boolean isBush() {
@@ -83,7 +83,12 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+        builder.add(AGE, LeafFall.FALLS);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        LeafFall.tick(state, level, pos);
     }
 
     @Override

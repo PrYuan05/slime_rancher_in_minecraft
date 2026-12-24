@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_slender_short_1",
-  "textures": {
-    "particle": "mcslime:block/phase_lemon_log",
-    "root": "mcslime:block/phase_lemon_log_root",
-    "end": "mcslime:block/phase_lemon_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/phase_lemon_log",
+  "bark": "mcslime:block/phase_lemon_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    4.25,
+    -6,
+    -2.0
+   ],
+   "to": [
+    12.25,
+    6,
+    10.0
+   ],
+   "rotation": {
+    "x": 15,
+    "y": 0.0,
+    "z": 0,
+    "origin": [
+     8.25,
+     0,
+     -2.0
+    ]
+   },
+   "faces": {
+    "east": {
+     "uv": [
+      2.25,
+      4.75,
+      3.75,
+      6.25
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      3.875,
+      4.75,
+      5.375,
+      6.25
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      4.75,
+      6.5,
+      6.25
+     ],
+     "texture": "#bark"
+    },
+    "up": {
+     "uv": [
+      6.625,
+      4.75,
+      7.625,
+      6.25
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }

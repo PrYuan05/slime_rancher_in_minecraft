@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "mcslime:block/rf_cypress_planks"
+  }
+}
