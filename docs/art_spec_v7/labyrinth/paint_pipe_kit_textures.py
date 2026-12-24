@@ -5,7 +5,8 @@ Material brief
               48 texels round (three times round the 16 bars of 9) and every 32 along, so a bend's bars carry on from one another.
   brass       old turned brass (the look of vanilla cut copper): brushed along the ring, a worn bright outer edge, dull inside,
               a little green in the dull parts. Four tones, one a texture; the right-hand column is a plate's outer edge.
-  edge        the narrow faces: one strip for each height, bright along the top, dark along the bottom; the last is the pipe wall cut across.
+  edge        the narrow faces: one strip for each height, bright along the top, dark along the bottom; then the pipe wall cut across, and
+              the same for the joints of a bend, where a hair of it shows beside the skin: no bright edge, about 0.72 of the skin's light.
   sky copper  the sky's rose copper band as the half slab's top (plates of 4 x 4 blocks, the full band's own seams) and the
               planter's rim: brushed along the plate, five near tones, where the full band's top is two thirds one colour.
   clay        hand-thrown terracotta: rings left by the fingers, a pale worn lip, a darker foot. 48 texels round, 32 up.
@@ -29,7 +30,7 @@ CLAY = ramp('683628 7e4632 93563d a5664a b87a5a cc9570')
 ROSE = ramp('ab787c bf8e8a cfa59b d5afa3 debdaf e5c9ba ebd7c7')
 # strips of the edge texture: face height -> first row
 STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}
-CUT_ROW = 42
+CUT_ROW, JOINT_ROW = 42, 52
 
 
 def streaks(w, h, rng, share, runs, along='x'):
@@ -95,6 +96,14 @@ def edge():
     for y in range(CUT_ROW + 7, 64):
         for x in range(W):
             im.putpixel((x, y), im.getpixel((x, CUT_ROW + 2)))
+    rng = random.Random(52)
+    for y in range(JOINT_ROW, JOINT_ROW + 7):
+        x = 0
+        while x < W:
+            n, c = rng.randint(2, 5), BODY[rng.choice((0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2))]
+            for i in range(x, min(W, x + n)):
+                im.putpixel((i, y), c)
+            x += n
     return im
 
 
