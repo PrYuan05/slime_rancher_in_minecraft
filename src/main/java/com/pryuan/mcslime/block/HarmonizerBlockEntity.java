@@ -2,6 +2,7 @@ package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -16,6 +17,13 @@ public class HarmonizerBlockEntity extends BlockEntity {
 
     public HarmonizerBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.HARMONIZER.get(), pos, state);
+    }
+
+    /** A bell that had been rung in an older world lights its conduits when its chunk is loaded ({@link HarmonizerBlock#tick}). */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel sl) sl.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
     @Override

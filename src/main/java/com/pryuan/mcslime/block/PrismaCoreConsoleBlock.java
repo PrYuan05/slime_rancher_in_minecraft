@@ -71,15 +71,19 @@ public class PrismaCoreConsoleBlock extends Block {
     }
 
     public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle) {
-        ProgressionSavedData data = ProgressionSavedData.get(sl);
+        toggleOrRestart(sl, pos, sp, restartBattle, ProgressionSavedData.get(sl));
+    }
+
+    /** {@code data}: the world's own progress; tests bring one of theirs. Before the purification it only points to Gigi: she starts the battle. */
+    public static void toggleOrRestart(ServerLevel sl, BlockPos pos, ServerPlayer sp, boolean restartBattle, ProgressionSavedData data) {
         if (!data.isLabyrinthStabilized()) {
             if (sp.connection != null && !sp.isFakePlayer()) {
-                sp.sendOverlayMessage(Component.translatable("message.mcslime.console_locked"));
+                sp.sendOverlayMessage(Component.translatable("message.mcslime.console_ask_gigi"));
             }
             return;
         }
         if (restartBattle) {
-            PurificationBattleManager.restartChallenge(sl);
+            PurificationBattleManager.restartChallenge(sl, data);
             sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_BARRIER_START.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             return;
         }
