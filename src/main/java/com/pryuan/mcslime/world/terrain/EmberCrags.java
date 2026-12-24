@@ -1,0 +1,393 @@
+package com.pryuan.mcslime.world.terrain;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SplittableRandom;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Ember Valley's rock country, shaped after the scene files of SR2 (zoneGorge_Area1 to 5): broad rounded slabs of rock
+ * piled into mountains with a wide foot of low shelves, curved ridges round a glade, scattered outcrops, and round
+ * sunken bowls with a pond and a broken rim. Every slab has a nearly flat top and a steep side, so the land steps up in
+ * big pieces instead of rolling at one height.
+ *
+ * <p>Slabs never reach into a canyon: the gorges stay open, and a mountain on both banks makes a deep one. Everything is
+ * a function of position and seed, so all chunks agree.
+ */
+final class EmberCrags {
+    /** What the crags need to know of the land under them. */
+    interface Land {
+        /** Height of the plateau at (x, z), without crags. */
+        double plateau(double x, double z);
+
+        /** Blocks to the nearest canyon's edge (large when far away, 0 or less inside one); {@code slot}: to the narrow bed itself, for a gorge through a mountain. */
+        double toCanyon(double x, double z, boolean slot);
+
+        /** Blocks a slab may reach at (x, z) before it touches a building, a cave or a path that must stay clear. */
+        double room(double x, double z);
+    }
+
+    /** One slab: an oval of half-widths (rx, rz) turned by (cos, sin), its top at {@code top}. */
+    record Slab(double x, double z, double rx, double rz, double cos, double sin, double top, int tone) {
+        double reach() {
+            return Math.max(rx, rz) * 1.08;
+        }
+    }
+
+    /** A mountain: centre, radius of its foot, height over the plateau. */
+    record Mountain(double x, double z, double r, double h) {}
+
+    /** A curved ridge: the circle it follows, the angles it starts and ends at, half its width, its height. */
+    record Ridge(double x, double z, double r, double from, double to, double half, double h) {}
+
+    /** A round sunken bowl: centre, radius, depth under the plateau and the way out. */
+    record Bowl(double x, double z, double r, double depth, double out) {}
+
+    static final int SLAB_CELL = 15, TILE = 32, BOWL_CELL = 230;
+    /** The largest reach of any slab, with the raggedness of its outline. */
+    private static final double MAX_REACH = 27;
+
+    private final long seed;
+    private final Noise n;
+    private final Land land;
+    private final List<Mountain> mountains;
+    private final List<Ridge> ridges;
+    private final int maxTop;
+    /** The slabs that reach into a tile and the bowl that does, or null. */
+    private record Tile(Slab[] slabs, Bowl bowl) {}
+
+    private static final Tile EMPTY = new Tile(new Slab[0], null);
+    private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Bowl> bowls = new ConcurrentHashMap<>();
+    private static final Bowl NO_BOWL = new Bowl(0, 0, 0, 0, 0);
+
+    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop) {
+        this.seed = seed ^ 0x0C2A6L;
+        this.n = new Noise(seed ^ 0x6A09E667F3BCC909L);
+        this.land = land;
+        this.mountains = List.copyOf(mountains);
+        this.ridges = List.copyOf(ridges);
+        this.maxTop = maxTop;
+    }
+
+    private static double range(SplittableRandom r, double a, double b) {
+        return a + r.nextDouble() * (b - a);
+    }
+
+    private SplittableRandom rng(long salt, long i, long j) {
+        return new SplittableRandom(seed * 0x9E3779B97F4A7C15L ^ salt * 0xC2B2AE3D27D4EB4FL ^ i * 0x165667B19E3779F9L ^ j * 0x27D4EB2F165667C5L);
+    }
+
+    private static long key(int i, int j) {
+        return ((long) i << 32) ^ (j & 0xffffffffL);
+    }
+
+    // ------------------------------------------------------------------ how high the rock stands where
+
+    /**
+     * How a mountain rises from its foot (0) to its middle (1): a ring of low shelves a quarter of the height, a steep wall,
+     * a broad shoulder and the high tops (measured on zoneGorge_Area3's mountain: 190 across, shelves 25 to 45, top 140).
+     */
+    static double profile(double t) {
+        if (t <= 0) return 0;
+        if (t < 0.24) return 0.12 + 0.16 * t / 0.24;
+        if (t < 0.40) return 0.36 + 0.20 * (t - 0.24) / 0.16;
+        if (t < 0.66) return 0.68 + 0.10 * (t - 0.40) / 0.26;
+        return 0.92 + 0.08 * (t - 0.66) / 0.34;
+    }
+
+    /** Height of the rock over the plateau at (x, z), before it is broken into slabs; 0 where there is none. */
+    double rise(double x, double z) {
+        double best = 0;
+        for (Mountain m : mountains) {
+            double d = Math.hypot(x - m.x, z - m.z);
+            if (d > m.r * 1.3) continue;
+            d *= 1 + 0.24 * n.fbm(x, z, 70, 2);   // the foot bulges and draws back
+            best = Math.max(best, m.h * profile(1 - d / m.r));
+        }
+        for (Ridge g : ridges) {
+            double dx = x - g.x, dz = z - g.z, d = Math.abs(Math.hypot(dx, dz) - g.r);
+            if (d > g.half * 1.8) continue;
+            double a = Math.atan2(dz, dx) - g.from, span = g.to - g.from;
+            a -= Math.floor(a / (2 * Math.PI)) * 2 * Math.PI;
+            if (a > span) continue;
+            double end = Math.min(1, Math.min(a, span - a) * g.r / 22);   // it steps down at both ends
+            double side = 1 - d / g.half;
+            if (side <= 0) continue;
+            best = Math.max(best, g.h * (0.35 + 0.65 * end) * (side > 0.45 ? 1 : 0.55) * (1 + 0.18 * n.fbm(x + 300, z, 34, 1)));
+        }
+        return best;
+    }
+
+    /** Outcrops scattered over the open country: 0 on most of the land, up to about 1 in the middle of a group. */
+    double outcrop(double x, double z) {
+        return Math.max(0, n.fbm(x - 5120, z + 2310, 120, 2) - 0.34) / 0.3;
+    }
+
+    double landRoom(double x, double z) {
+        return land.room(x, z);
+    }
+
+    // ------------------------------------------------------------------ bowls
+
+    Bowl bowl(int cx, int cz) {
+        Bowl b = bowls.computeIfAbsent(key(cx, cz), k -> {
+            SplittableRandom r = rng(3, cx, cz);
+            if (r.nextDouble() > 0.62) return NO_BOWL;
+            double x = (cx + range(r, 0.25, 0.75)) * BOWL_CELL, z = (cz + range(r, 0.25, 0.75)) * BOWL_CELL, rad = range(r, 15, 22);
+            if (land.room(x, z) < rad + 14 || land.toCanyon(x, z, false) < rad + 6 || rise(x, z) > 0) return NO_BOWL;
+            return new Bowl(x, z, rad, range(r, 7, 9.5), r.nextDouble() * Math.PI * 2);
+        });
+        return b == NO_BOWL ? null : b;
+    }
+
+    Bowl bowlNear(double x, double z, double margin) {
+        int gx = (int) Math.floor(x / BOWL_CELL), gz = (int) Math.floor(z / BOWL_CELL);
+        for (int cx = gx - 1; cx <= gx + 1; cx++) for (int cz = gz - 1; cz <= gz + 1; cz++) {
+            Bowl b = bowl(cx, cz);
+            if (b != null && Math.hypot(x - b.x, z - b.z) < b.r + margin) return b;
+        }
+        return null;
+    }
+
+    /** True where a bowl's pond lies (the ground there is level with the bowl's floor). */
+    boolean pond(double x, double z) {
+        Bowl b = tile(x, z).bowl;
+        return b != null && Math.hypot(x - b.x, z - b.z) + 2.2 * n.fbm(x, z, 11, 1) < b.r * 0.46;
+    }
+
+    /** Lowers {@code h} into a bowl: a level floor, a steep side and a ramp up to the plateau at the way out. */
+    private double sink(Bowl b, double x, double z, double h) {
+        double dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) + 1.6 * n.fbm(x + 70, z, 15, 1);
+        double floor = land.plateau(b.x, b.z) - b.depth;
+        double off = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) - b.out, 2 * Math.PI)) * Math.max(d, 4);
+        double way = Math.max(0, Math.min(1, (9 - off) / 4));                       // 1 in the middle of the way out
+        double run = 3.5 + way * 20;                                                // the side is steep, the way out a slope of 1 in 2.5
+        double t = Math.max(0, Math.min(1, (d - b.r) / run));
+        return Math.min(h, floor + (h - floor) * t);
+    }
+
+    // ------------------------------------------------------------------ stone bridges
+
+    /** A natural bridge over a gorge: its middle, the way it runs (radians) and half the gap it spans. */
+    record Bridge(double x, double z, double yaw, double half) {}
+
+    private volatile List<Bridge> bridges;
+
+    /** Up to two bridges at every mountain, on the gorges by its foot; the same for every chunk. */
+    List<Bridge> bridges() {
+        List<Bridge> b = bridges;
+        if (b != null) return b;
+        b = new ArrayList<>();
+        for (int i = 0; i < mountains.size(); i++) {
+            Mountain m = mountains.get(i);
+            SplittableRandom r = rng(7, i, 0);
+            int found = 0;
+            for (int k = 0; k < 260 && found < 2; k++) {
+                double a = r.nextDouble() * Math.PI * 2, d = m.r * range(r, 0.55, 1.15), x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d;
+                if (land.room(x, z) < 26) continue;
+                // walk to the middle of the gorge: down the slope of the distance to its edge
+                for (int s = 0; s < 12; s++) {
+                    double gx = land.toCanyon(x + 1, z, false) - land.toCanyon(x - 1, z, false), gz = land.toCanyon(x, z + 1, false) - land.toCanyon(x, z - 1, false), g = Math.hypot(gx, gz);
+                    if (g < 1e-6 || g > 20) break;
+                    double step = land.toCanyon(x, z, false) > 0 ? 2.5 : 1;
+                    x -= gx / g * step;
+                    z -= gz / g * step;
+                }
+                if (land.toCanyon(x, z, true) > -3) continue;
+                double yaw = 0, half = 99;
+                for (int t = 0; t < 12; t++) {                                       // the narrowest way across
+                    double w = t * Math.PI / 12, left = bank(x, z, w), right = bank(x, z, w + Math.PI);
+                    if (left + right < 2 * half) {
+                        half = (left + right) / 2;
+                        yaw = w;
+                    }
+                }
+                if (half < 7 || half > 17) continue;
+                double mid = (bank(x, z, yaw) - bank(x, z, yaw + Math.PI)) / 2, bx = x + Math.cos(yaw) * mid, bz = z + Math.sin(yaw) * mid;
+                boolean apart = true;
+                for (Bridge o : b) apart &= Math.hypot(o.x - bx, o.z - bz) > 60;
+                if (!apart) continue;
+                b.add(new Bridge(bx, bz, yaw, half));
+                found++;
+            }
+        }
+        bridges = b;
+        return b;
+    }
+
+    /** Blocks from (x, z) in direction {@code a} to the gorge's bank. */
+    private double bank(double x, double z, double a) {
+        for (int d = 1; d < 40; d++) if (land.toCanyon(x + Math.cos(a) * d, z + Math.sin(a) * d, false) > 0) return d;
+        return 99;
+    }
+
+    /** True where a bridge's foot stands: no slab there, so that the way over it stays open. */
+    private boolean atBridge(double x, double z, double reach) {
+        for (Bridge b : bridges()) {
+            double dx = x - b.x, dz = z - b.z, along = Math.abs(dx * Math.cos(b.yaw) + dz * Math.sin(b.yaw)), side = Math.abs(dz * Math.cos(b.yaw) - dx * Math.sin(b.yaw));
+            if (along < b.half + 14 + reach && side < 4 + reach) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ slabs
+
+    /** The slabs whose centre lies in grid cell (i, j). */
+    private void cell(int i, int j, List<Slab> out) {
+        SplittableRandom r = rng(1, i, j);
+        double x = (i + range(r, 0.1, 0.9)) * SLAB_CELL, z = (j + range(r, 0.1, 0.9)) * SLAB_CELL;
+        double up = rise(x, z), wide, squash = range(r, 0.72, 1), turn = r.nextDouble() * Math.PI, jit = range(r, -1, 1);
+        int tone = r.nextInt(6);
+        if (up > 0) {
+            // broad plates on the heights, smaller ones round the foot
+            wide = up > 24 ? range(r, 14, 24) : range(r, 9, 16);
+            up += jit * Math.min(5, up * 0.22);
+        } else {
+            double o = outcrop(x, z);
+            if (o <= 0 || r.nextDouble() > 0.35 + 0.5 * o) return;
+            wide = range(r, 6, 11) + 3 * Math.min(1, o);
+            up = 3 + 9 * Math.min(1.2, o) + 2.5 * jit;
+            if (bowlNear(x, z, wide + 6) != null) return;
+        }
+        add(x, z, wide, squash, turn, land.plateau(x, z) + up, tone, up > 14, out);
+    }
+
+    private void add(double x, double z, double wide, double squash, double turn, double top, int tone, boolean slot, List<Slab> out) {
+        double free = land.room(x, z);
+        if (free < 5) return;
+        free = Math.min(free, land.toCanyon(x, z, slot));
+        if (free < 5) return;
+        double rx = Math.min(wide, free);
+        if (atBridge(x, z, rx)) return;
+        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(top)), tone));
+    }
+
+    /** The broken rim round a bowl: slabs of different heights with a gap at the way out. */
+    private void rim(Bowl b, int cx, int cz, List<Slab> out) {
+        SplittableRandom r = rng(5, cx, cz);
+        int count = (int) Math.round(b.r * 0.62);
+        for (int k = 0; k < count; k++) {
+            double a = (k + range(r, 0.2, 0.8)) / count * 2 * Math.PI, wide = range(r, 5, 8.5), up = range(r, 2.5, 9), sq = range(r, 0.75, 1), turn = r.nextDouble() * Math.PI;
+            int tone = r.nextInt(6);
+            if (Math.abs(Math.IEEEremainder(a - b.out, 2 * Math.PI)) * b.r < 9 + wide) continue;
+            double d = b.r + wide * 0.75 + 1.5;
+            add(b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, wide, sq, turn, land.plateau(b.x, b.z) + up, tone, false, out);
+        }
+    }
+
+    private Tile tile(double x, double z) {
+        int tx = (int) Math.floor(x / TILE), tz = (int) Math.floor(z / TILE);
+        return tiles.computeIfAbsent(key(tx, tz), k -> {
+            double x0 = tx * (double) TILE, z0 = tz * (double) TILE;
+            List<Slab> all = new ArrayList<>(), in = new ArrayList<>();
+            for (int i = (int) Math.floor((x0 - MAX_REACH) / SLAB_CELL); i <= (x0 + TILE + MAX_REACH) / SLAB_CELL; i++)
+                for (int j = (int) Math.floor((z0 - MAX_REACH) / SLAB_CELL); j <= (z0 + TILE + MAX_REACH) / SLAB_CELL; j++) cell(i, j, all);
+            for (int cx = (int) Math.floor((x0 - 60) / BOWL_CELL); cx <= (x0 + TILE + 60) / BOWL_CELL; cx++)
+                for (int cz = (int) Math.floor((z0 - 60) / BOWL_CELL); cz <= (z0 + TILE + 60) / BOWL_CELL; cz++) {
+                    Bowl b = bowl(cx, cz);
+                    if (b != null) rim(b, cx, cz, all);
+                }
+            Bowl bowl = bowlNear(x0 + TILE / 2.0, z0 + TILE / 2.0, 26 + TILE * 0.71);
+            for (Slab s : all) {
+                double dx = Math.max(0, Math.max(x0 - s.x, s.x - x0 - TILE)), dz = Math.max(0, Math.max(z0 - s.z, s.z - z0 - TILE));
+                if (Math.hypot(dx, dz) < s.reach() + 1) in.add(s);
+            }
+            return in.isEmpty() && bowl == null ? EMPTY : new Tile(in.toArray(new Slab[0]), bowl);
+        });
+    }
+
+    /** Thickness of one layer of the slab: 9 to 13 blocks. */
+    static int layer(Slab s) {
+        return 9 + s.tone % 5;
+    }
+
+    /** How far out (x, z) lies on slab {@code s}: 0 in the middle, 1 on its outline; a shape between a circle and a rounded square. */
+    private static double out(Slab s, double x, double z) {
+        double dx = x - s.x, dz = z - s.z, r = s.reach() + 1;
+        if (Math.abs(dx) > r || Math.abs(dz) > r) return 9;
+        double u = Math.abs(dx * s.cos + dz * s.sin) / s.rx, v = Math.abs(dz * s.cos - dx * s.sin) / s.rz;
+        return Math.cbrt(u * u * u + v * v * v);
+    }
+
+    /** The outline of layer {@code k} differs from the others': some stand out as ledges, some draw back. */
+    private double wander(Slab s, int k, double x, double z) {
+        return 0.105 * n.fbm(x + 41 * k + s.tone * 13, z - 29 * k, 11, 2);
+    }
+
+    /** Top of slab {@code s} at (x, z), or -infinity off it: of the highest layer that reaches there, rounded over at its edge. */
+    private double heightOn(Slab s, double x, double z, double over) {
+        double q = out(s, x, z);
+        if (q >= 1.1) return Double.NEGATIVE_INFINITY;
+        int thick = layer(s);
+        for (int k = 0; s.top - k * thick > over && k < 12; k++) {
+            double e = q < 0.72 ? q : q + wander(s, k, x, z);
+            if (e >= 1) continue;
+            double edge = Math.max(0, e - 0.8) / 0.2;
+            return s.top - k * thick - 1.2 * e * e - 2.4 * edge * edge;
+        }
+        return Double.NEGATIVE_INFINITY;
+    }
+
+    /** One column's slabs, worked out once and kept while the sculptor goes through the column. */
+    static final class Column {
+        private int x = Integer.MIN_VALUE, z;
+        private final List<Slab> slabs = new ArrayList<>();
+        private final List<Double> outs = new ArrayList<>();
+        /** Ground without the slabs, and the highest slab's top here (-infinity for none). */
+        double base, top;
+    }
+
+    /** Fills {@code c} for (x, z); {@code open} is the ground there without any crag. */
+    void column(Column c, int x, int z, Sculpt.Height open) {
+        if (c.x == x && c.z == z) return;
+        c.x = x;
+        c.z = z;
+        c.slabs.clear();
+        c.outs.clear();
+        c.top = Double.NEGATIVE_INFINITY;
+        Tile t = tile(x, z);
+        if (t.slabs.length == 0) return;
+        for (Slab s : t.slabs) {
+            double q = out(s, x, z);
+            if (q >= 1.1) continue;
+            c.slabs.add(s);
+            c.outs.add(q);
+            c.top = Math.max(c.top, heightOn(s, x, z, -99));
+        }
+        if (c.slabs.isEmpty()) return;
+        double h = open.at(x, z);
+        c.base = t.bowl == null ? h : sink(t.bowl, x, z, h);
+    }
+
+    /** The slab that holds the block (column, y), or null: open ground, or the crease between two rounded layers. */
+    Slab rockAt(Column c, int y) {
+        for (int i = 0; i < c.slabs.size(); i++) {
+            Slab s = c.slabs.get(i);
+            if (y >= s.top) continue;
+            double q = c.outs.get(i);
+            if (q < 0.7) return s;
+            int thick = layer(s), k = (int) ((s.top - y - 0.5) / thick);
+            double p = 2 * ((s.top - y - 0.5) / thick - k) - 1;                      // -1 at a layer's top, 1 at its foot
+            double round = p * p * p * p * (p > 0 ? 3.2 : 2) / s.rx;                 // it draws in more under its belly
+            if (q + wander(s, k, c.x, c.z) + round < 1) return s;
+        }
+        return null;
+    }
+
+    /** True where a crease or an overhang leaves the block (column, y) open. */
+    boolean open(Column c, int y) {
+        return !c.slabs.isEmpty() && y > c.base && y < c.top && rockAt(c, y) == null;
+    }
+
+    /** The crags over ground {@code h}: sunk into bowls first, then the slabs on top. */
+    double apply(double x, double z, double h) {
+        Tile t = tile(x, z);
+        if (t == EMPTY) return h;
+        if (t.bowl != null) h = sink(t.bowl, x, z, h);
+        for (Slab s : t.slabs) {
+            if (s.top > h) h = Math.max(h, heightOn(s, x, z, h));
+        }
+        return h;
+    }
+}

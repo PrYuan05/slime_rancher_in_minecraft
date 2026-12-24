@@ -83,6 +83,21 @@ public final class ArchipelagoTerrain {
 
     private record Bound(long seed, TerrainKits.Field[] fields) {}
 
+    /** Ember Valley's buildings: {x, z, radius} the rock mountains and bowls keep clear of (arrival, Tabby plateau, Labyrinth gate). */
+    private static final double[][] EMBER_KEEP = {{-824, -472, 58}, {-856, -1048, 46}, {-1784, -696, 130}};
+
+    /**
+     * SR2's rock mountains (zoneGorge_Area2, 3 and 4 seen from above: three of them with low country between), as
+     * {x, z, foot radius, height over the plateau}. The first two stand either side of the way north from the arrival.
+     */
+    private static final double[][] EMBER_MOUNTAINS = {{-980, -760, 134, 62}, {-685, -800, 96, 50}, {-1090, -410, 122, 58},
+            {-1050, -90, 104, 48}, {-735, -1290, 92, 44}, {-1130, -1450, 104, 44},
+            // charred rock on the volcanic side
+            {-1520, -420, 110, 50}, {-1800, -260, 96, 44}, {-1880, -1130, 90, 46}};
+
+    /** Curved ridges round a glade (zoneGorge_Area2's long arc): {x, z, radius, from, to, half width, height}. */
+    private static final double[][] EMBER_RIDGES = {{-824, -472, 82, 2.5, 4.6, 12, 24}, {-856, -1048, 74, -1.1, 1.3, 11, 22}, {-860, -180, 70, 3.4, 5.6, 11, 20}};
+
     private ArchipelagoTerrain() {}
 
     /** Binds the fields to the world seed; call when the overworld loads, before chunks generate. */
@@ -108,7 +123,8 @@ public final class ArchipelagoTerrain {
                 .withGrotto(LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z, LAVA_CAVE_FLOOR_Y - BASE_Y,
                         TerrainKits.StarlightStrand.jigsawRotation(seed, LAVA_CAVE_PIVOT_X >> 4, LAVA_CAVE_PIVOT_Z >> 4), 1)
                 // The Donut, the amber valley's hollow stone ring
-                .withDonut(-860, -180, 0.6);
+                .withDonut(-860, -180, 0.6)
+                .withCrags(EMBER_KEEP, EMBER_MOUNTAINS, EMBER_RIDGES);
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
         TerrainKits.StarlightStrand strand = (TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()];
         strand.withSide((x, z) -> ArchipelagoTopology.starlightSide(x + gateShift(strand, x, z), z), 1, 0)
