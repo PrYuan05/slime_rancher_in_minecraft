@@ -43,7 +43,7 @@ import java.util.Map;
 /**
  * SR2's round button in the floor (objLabySwitchSimple) at 70 %: a low round platform of stone 4 blocks wide that you can walk
  * onto, with a stone bell in its middle. Using it sinks the disc on the bell's top for good, lights the ring round that disc, and
- * opens the copper gates near it ({@link LabyrinthCopperGateBlock#openNear}).
+ * opens the copper gates and the round doors near it ({@link LabyrinthCopperGateBlock#openNear}, {@link LabyrinthRoundDoorBlock#openNear}).
  * User 2026-12-23, of the switch below Tower A: 「塔Ａ下面用的應該是圓按鈕」. With {@link #RUNE} it is the one that opens the Waterworks'
  * rune gate: dark steel for the copper, and a sign on its three plates that lights up when it is down. {@link RuneItem} places that one.
  *
@@ -195,7 +195,7 @@ public class LabyrinthFloorButtonBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
-    /** Presses the button that the cell at {@code pos} is part of and opens the copper gates near it. False if there is none, or it is down already. */
+    /** Presses the button that the cell at {@code pos} is part of and opens the copper gates and round doors near it. False if there is none, or it is down already. */
     public static boolean press(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof LabyrinthFloorButtonBlock button) || state.getValue(PRESS) != Press.UP) return false;
@@ -203,7 +203,8 @@ public class LabyrinthFloorButtonBlock extends Block {
         level.scheduleTick(pos, button, SINK_TICKS);
         BlockPos middle = originOf(state, pos).offset(WIDE / 2, 0, WIDE / 2);
         level.playSound(null, middle.getX(), middle.getY() + 1.5, middle.getZ(), McSlimeSounds.LABYRINTH_SWITCH_PRESS.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        McSlimeMod.LOGGER.info("[FloorButton] {} pressed: {} copper gates", middle.toShortString(), LabyrinthCopperGateBlock.openNear(level, middle));
+        McSlimeMod.LOGGER.info("[FloorButton] {} pressed: {} copper gates, {} round doors", middle.toShortString(),
+                LabyrinthCopperGateBlock.openNear(level, middle), LabyrinthRoundDoorBlock.openNear(level, middle));
         return true;
     }
 
