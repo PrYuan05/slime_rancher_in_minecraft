@@ -52,11 +52,11 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
         List<BlockStateModelPart> own = new ArrayList<>();
         original.collectParts(level, pos, state, random, own);
         if (own.isEmpty()) return;
-        CrownCells cells = CrownCells.at(level, pos);
+        CrownCells cells = CrownCells.at(level, pos, LeafShape.Style.FRUIT);
         BlockPos at = CrownCells.local(level, pos);
         int cell = at.getY() << 8 | at.getZ() << 4 | at.getX();
         Material.Baked particle = own.getFirst().particleMaterial();
-        parts.add(new Faces(leaves(cells, at, cell, pos), particle));
+        parts.add(new Faces(leaves(cells, at, cell, pos, leaf), particle));
         if (state != null && state.hasProperty(FruitingLeavesBlock.AGE) && state.getValue(FruitingLeavesBlock.AGE) == 0) return;
         List<BakedQuad> fruit = fruit(cells, at, cell, own);
         if (!fruit.isEmpty()) parts.add(new Faces(fruit, particle));
@@ -64,24 +64,25 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
 
     // ------------------------------------------------------------------------------------------------ leaves
 
-    @SuppressWarnings("unchecked")
-    private List<BakedQuad> leaves(CrownCells cells, BlockPos at, int cell, BlockPos pos) {
-        Object known = cells.leaves.get(cell);
-        if (known != null) return (List<BakedQuad>) known;
+    private record Shaped(BakedQuad.MaterialInfo leaf, List<BakedQuad> quads) {}
+
+    /** The leaves of the block at {@code at} (in its section), in the picture {@code leaf}; kept until what shapes them changes. */
+    static List<BakedQuad> leaves(CrownCells cells, BlockPos at, int cell, BlockPos pos, BakedQuad.MaterialInfo leaf) {
+        if (cells.leaves.get(cell) instanceof Shaped known && known.leaf == leaf) return known.quads;
         List<LeafShape.Face> faces;
         synchronized (cells) {
             faces = cells.shape.faces(at.getX(), at.getY(), at.getZ(), pos.asLong());
         }
         List<BakedQuad> quads = new ArrayList<>(faces.size() * 2);
         for (LeafShape.Face f : faces) {
-            quads.add(quad(f, at, false));
-            if (f.twoSided()) quads.add(quad(f, at, true));
+            quads.add(quad(f, at, false, leaf));
+            if (f.twoSided()) quads.add(quad(f, at, true, leaf));
         }
-        cells.leaves.put(cell, quads);
+        cells.leaves.put(cell, new Shaped(leaf, quads));
         return quads;
     }
 
-    private BakedQuad quad(LeafShape.Face f, BlockPos at, boolean back) {
+    private static BakedQuad quad(LeafShape.Face f, BlockPos at, boolean back, BakedQuad.MaterialInfo leaf) {
         Vector3f[] p = new Vector3f[4];
         long[] uv = new long[4];
         int[] normal = new int[4], tone = new int[4];
@@ -217,7 +218,7 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
     // ------------------------------------------------------------------------------------------------ the rest
 
     /** Faces that no neighbour hides. */
-    private record Faces(List<BakedQuad> quads, Material.Baked particleMaterial) implements BlockStateModelPart {
+    record Faces(List<BakedQuad> quads, Material.Baked particleMaterial) implements BlockStateModelPart {
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
             return direction == null ? quads : List.of();
