@@ -63,6 +63,7 @@ public class CoplanarFacesTest {
             "block/tree/",
             // sky buildings 2026-12-22: the round stone pillars
             "block/labyrinth_pillar_tapered/", "block/labyrinth_pillar_ringed/",
+            "block/labyrinth_pillar_tapered_small/", "block/labyrinth_pillar_ringed_small/",
             // sky buildings 2026-12-22: the labyrinth geyser
             "block/labyrinth_geyser/", "item/labyrinth_geyser",
             // sky buildings 2026-12-22: the sky bridges' round arches
@@ -111,6 +112,8 @@ public class CoplanarFacesTest {
             "item/unstable_",
             // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
             "item/labyrinth_big_bell",
+            // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
+            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_",
             // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
             "block/labyrinth_waterworks_lining/"
             // next area: one string per line here
