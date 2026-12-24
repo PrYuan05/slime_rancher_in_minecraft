@@ -1,0 +1,323 @@
+{
+ "building": "strand_hub_connection",
+ "sr2_cell": "zoneLabStrandEntranceMain_B/cellStrandEntry_TowerHubConnectionB",
+ "origin_mod_y100": [
+  10,
+  106,
+  196
+ ],
+ "size": [
+  38,
+  23,
+  99
+ ],
+ "scale": 0.7,
+ "scale_note": "天空區建築照 70% 做。1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
+ "build_note": "不是從體素轉的：scripts/sr2/connection_70.py 照 SR2 模型量到的尺寸直接鋪，材質照使用者的實機錄影（play4 seg_002，4:15～4:48）。圓管、玻璃、拱頂、大石環是 labyrinth_round_lining，模型、方塊狀態、編號和這個 nbt 要一起重產。",
+ "waiting": [
+  "漩渦鐵花窗（labyrinthWindow01b）：先用玻璃代替。",
+  "水流（Water_Stream_*）：模組沒有流水方塊，水盆先放靜止的水和噴泉聲。",
+  "四瓣牆座（labyPipeGrate_02 後面那一片）：先只放圓格柵。",
+  "珊瑚樹：先用一格高的珊瑚代替。"
+ ],
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。還沒接進 LabyrinthLayout。水族箱的水封在岩壁裡，外面看不到。",
+ "joints": [
+  {
+   "to": "prisma_garden（圓頂花園）",
+   "mod": [
+    38,
+    111,
+    196
+   ],
+   "opening": "x 33..43、y 111..119，往北（-z）；腳底 111",
+   "note": "花園 70% 要讓出 z 195～207 的 669 格。"
+  },
+  {
+   "to": "waterworks 塔頂（LabHubDoor 圓門）",
+   "mod": [
+    10,
+    111,
+    283
+   ],
+   "opening": "門框直徑 10.0、中心 (7.0,116.1,283.2)、x 5.75～8.3、y 111.0～121.1、z 278.2～288.2；門扇直徑 6.2。兩邊腳底都是 111；我們的平台到 x=10",
+   "note": "水之區參考從 SR2 模型量的（同一組 70% 公式）。節點 LabHubDoor 的原點是 (4.9,116.1,282.5)，不是門的中心。門裡側 x -14 以西的平台在 y 105.9，低 5 格，屬於水之塔。"
+  }
+ ],
+ "ambient_sounds": [
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_fountain,waterlogged=true]",
+   "mod": [
+    34,
+    112,
+    271
+   ],
+   "struct": [
+    24,
+    6,
+    75
+   ],
+   "note": "已經在 nbt 裡，泡在水盆的水裡。"
+  },
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_fountain,waterlogged=true]",
+   "mod": [
+    43,
+    112,
+    271
+   ],
+   "struct": [
+    33,
+    6,
+    75
+   ],
+   "note": "已經在 nbt 裡，泡在水盆的水裡。"
+  },
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_fountain,waterlogged=true]",
+   "mod": [
+    42,
+    112,
+    283
+   ],
+   "struct": [
+    32,
+    6,
+    87
+   ],
+   "note": "已經在 nbt 裡，泡在水盆的水裡。"
+  },
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_aquarium,waterlogged=true]",
+   "mod": [
+    38,
+    120,
+    221
+   ],
+   "struct": [
+    28,
+    14,
+    25
+   ],
+   "note": "已經在 nbt 裡，在玻璃管上方的水裡。"
+  },
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_aquarium,waterlogged=true]",
+   "mod": [
+    38,
+    120,
+    237
+   ],
+   "struct": [
+    28,
+    14,
+    41
+   ],
+   "note": "已經在 nbt 裡，在玻璃管上方的水裡。"
+  },
+  {
+   "block": "mcslime:labyrinth_sound[sound=labyrinth_aquarium,waterlogged=true]",
+   "mod": [
+    38,
+    120,
+    251
+   ],
+   "struct": [
+    28,
+    14,
+    55
+   ],
+   "note": "已經在 nbt 裡，在玻璃管上方的水裡。"
+  }
+ ],
+ "basins": [
+  {
+   "name": "西牆水盆",
+   "cells": "x 32..34、y 112、z 270..272"
+  },
+  {
+   "name": "東牆水盆",
+   "cells": "x 42..44、y 112、z 270..272"
+  },
+  {
+   "name": "史萊姆噴泉",
+   "cells": "x 41..44、y 112、z 282..284（(42,112,284) 是雕像）"
+  }
+ ],
+ "streams": [
+  {
+   "sr2_node": "Water_Stream_Stand_.8W_Group_Tall",
+   "mod": [
+    42.8,
+    112.1,
+    282.4
+   ],
+   "top_y": 120.1,
+   "width": 0.56
+  },
+  {
+   "sr2_node": "Water_Stream_Stand_.8W_Group_Tall (1)",
+   "mod": [
+    42.9,
+    112.1,
+    284.9
+   ],
+   "top_y": 120.1,
+   "width": 0.56
+  },
+  {
+   "sr2_node": "Water_Stream_Stand_1.6W_Group_Short",
+   "mod": [
+    43.0,
+    112.1,
+    283.6
+   ],
+   "top_y": 114.2,
+   "width": 1.12
+  },
+  {
+   "sr2_node": "Water_Stream_Stand_1.6W_Group_Short (1)",
+   "mod": [
+    43.0,
+    111.9,
+    271.3
+   ],
+   "top_y": 114.4,
+   "width": 1.12
+  },
+  {
+   "sr2_node": "Water_Stream_Stand_1.6W_Group_Short (2)",
+   "mod": [
+    34.0,
+    111.9,
+    271.3
+   ],
+   "top_y": 114.4,
+   "width": 1.12
+  }
+ ],
+ "streams_note": "要畫的水流。x 往東為正；top_y 是量節點間距估的，寬度是節點名稱 ×0.7。",
+ "mechs": [
+  {
+   "kind": "resource_node（礦點 ResourceNodeSpawnerOre）",
+   "sr2_node": "ResourceNodeSpawnerOre_TinPetalStrangeDiamond (13)",
+   "struct": [
+    26,
+    6,
+    92
+   ],
+   "mod": [
+    36,
+    112,
+    288
+   ],
+   "facing": "無方向",
+   "links_to": "無",
+   "note": "地上的格子留空。"
+  },
+  {
+   "kind": "resource_node（礦點 ResourceNodeSpawnerOre）",
+   "sr2_node": "ResourceNodeSpawnerOre_TinPetalStrangeDiamond (14)",
+   "struct": [
+    30,
+    6,
+    94
+   ],
+   "mod": [
+    40,
+    112,
+    290
+   ],
+   "facing": "無方向",
+   "links_to": "無",
+   "note": "地上的格子留空，南邊緊鄰碎石。"
+  },
+  {
+   "kind": "resource_node（AquaGlass 出水口 ResourceNodeSpawnerSpout）",
+   "sr2_node": "ResourceNodeSpawnerSpout_AquaGlass (13)",
+   "struct": [
+    32,
+    6,
+    74
+   ],
+   "mod": [
+    42,
+    112,
+    270
+   ],
+   "facing": "西（從東牆的圓格柵出來）",
+   "links_to": "無",
+   "note": "在東牆水盆裡，這一格現在是水。"
+  },
+  {
+   "kind": "resource_node（AquaGlass 出水口 ResourceNodeSpawnerSpout）",
+   "sr2_node": "ResourceNodeSpawnerSpout_AquaGlass (14)",
+   "struct": [
+    24,
+    6,
+    74
+   ],
+   "mod": [
+    34,
+    112,
+    270
+   ],
+   "facing": "東（從西牆的圓格柵出來）",
+   "links_to": "無",
+   "note": "在西牆水盆裡，這一格現在是水。"
+  },
+  {
+   "kind": "statue（裝飾，已在 nbt）",
+   "sr2_node": "ruinSlimeStatue01_0",
+   "struct": [
+    34,
+    12,
+    87
+   ],
+   "mod": [
+    44,
+    118,
+    283
+   ],
+   "block": "mcslime:ruin_slime_statue_laughing",
+   "facing": "西",
+   "block_nbt": "Scale=4.3、Tilt=-26",
+   "links_to": "無"
+  },
+  {
+   "kind": "statue（裝飾，已在 nbt）",
+   "sr2_node": "ruinSlimeStatue05_0",
+   "struct": [
+    34,
+    8,
+    87
+   ],
+   "mod": [
+    44,
+    114,
+    283
+   ],
+   "block": "mcslime:ruin_slime_statue_shattered",
+   "facing": "西",
+   "block_nbt": "Scale=3.6、Tilt=-26",
+   "links_to": "無"
+  },
+  {
+   "kind": "statue（裝飾，已在 nbt）",
+   "sr2_node": "ruinSlimeStatue06B",
+   "struct": [
+    32,
+    6,
+    88
+   ],
+   "mod": [
+    42,
+    112,
+    284
+   ],
+   "block": "mcslime:ruin_slime_statue_cracked",
+   "facing": "南",
+   "block_nbt": "Scale=1.7",
+   "links_to": "無"
+  }
+ ]
+}

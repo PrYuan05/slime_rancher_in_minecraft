@@ -259,6 +259,8 @@ def lay_pipes(pipes):
 WEST_BOWL = [(53, 81), (54, 81), (55, 81), (55, 82), (55, 83), (55, 84), (52, 85), (53, 85), (54, 85), (55, 85)]                  # y 111
 EAST_BOWL = [(67, 81), (68, 81), (69, 81), (67, 82), (70, 82)]                                                                  # y 113, and round
 EAST_BOWL_PIPE = [(67, 83), (68, 83), (69, 83), (70, 83), (70, 84), (70, 85), (70, 86)]                                         # the pipe's foot
+EAST_BOWL_SEAT = [(67, 84), (68, 84), (69, 84), (69, 85), (69, 86)]             # the pipe's own cells on that side stand in the water
+EAST_BOWL_ENDS = [(66, 84), (69, 87)]                                           # stone where that ring of water stops
 
 
 def bowls(pipes):
@@ -553,6 +555,12 @@ def main():
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))
         G[x, 113, z] = 'minecraft:water'
+    for x, z in EAST_BOWL_SEAT:                     # the water comes up to the pipe, with no gap of air round it (it does not run into it)
+        assert 'pipe_med_wall_seat[' in G[x, 113, z], (x, z, G[x, 113, z])
+        G[x, 113, z] = G[x, 113, z].replace(']', ',waterlogged=true]')
+    for x, z in EAST_BOWL_ENDS:
+        assert G.get((x, 113, z)) is None and full((x, 112, z)), (x, z)
+        G[x, 113, z] = L + 'sky_smooth'
     assert G[FOUNTAIN_SOUND] == 'minecraft:water'
     G[FOUNTAIN_SOUND] = L + 'sound[sound=labyrinth_fountain,waterlogged=true]'
     check(pipes)

@@ -47,18 +47,42 @@
     0
    ],
    "to": [
+    14,
+    4,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      7.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#s80_60"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    4,
+    0
+   ],
+   "to": [
     16,
     16,
     16
    ],
    "shade_direction_override": "up",
    "faces": {
-    "south": {
+    "north": {
      "uv": [
       4.0,
       4.0,
       8.0,
-      8.0
+      7.0
      ],
      "texture": "#s80_60"
     }
