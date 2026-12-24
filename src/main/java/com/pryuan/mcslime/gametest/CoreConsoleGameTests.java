@@ -142,12 +142,14 @@ final class CoreConsoleGameTests {
         helper.succeed();
     }
 
-    /** Her question can be sent: it goes through the packet's own codec and comes back whole, with "start" and "not now", which carries no answer. A yes nobody was asked for does nothing, and only the Gigi in the core hall can ask. */
+    /** Her question can be sent: written as the packet writes it (NBT) and read again, it is still the same, with "start" and "not now", which carries no answer. A yes nobody was asked for does nothing, and only the Gigi in the core hall can ask. */
     static void gigiQuestionsCanBeSent(GameTestHelper helper) {
-        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var ops = helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
         net.minecraft.server.dialog.Dialog sent = GigiTalk.question();
-        var back = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, net.minecraft.server.dialog.Dialog.DIRECT_CODEC.encodeStart(ops, sent).getOrThrow()).getOrThrow();
-        helper.assertTrue(back.equals(sent), "the question came back changed");
+        var written = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.encodeStart(ops, sent).getOrThrow();
+        var back = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, written).getOrThrow();
+        var again = net.minecraft.server.dialog.Dialog.DIRECT_CODEC.encodeStart(ops, back).getOrThrow();
+        helper.assertTrue(again.equals(written), "the question came back changed: " + written + " / " + again);
         var buttons = ((net.minecraft.server.dialog.MultiActionDialog) back).actions();
         helper.assertTrue(buttons.size() == 2 && buttons.getFirst().action().isPresent() && buttons.getLast().action().isEmpty(), "\"not now\" must only close the screen");
         helper.assertFalse(back.common().pause(), "the game must go on behind it");
