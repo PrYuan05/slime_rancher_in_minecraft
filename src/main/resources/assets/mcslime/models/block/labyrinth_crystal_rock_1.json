@@ -1,0 +1,8 @@
+{
+ "parent": "mcslime:block/ctm/cube4_5",
+ "textures": {
+  "side": "mcslime:block/labyrinth_crystal_rock_1_ctm",
+  "top": "mcslime:block/labyrinth_crystal_rock_1_ctm",
+  "bottom": "mcslime:block/labyrinth_crystal_rock_1_ctm"
+ }
+}

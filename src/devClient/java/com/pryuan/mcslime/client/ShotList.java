@@ -39,6 +39,8 @@ final class ShotList {
     private final List<Shot> shots;
     private int next, waited, frame;
     private boolean started, inventory, still, stepping;
+    /** Whether the server has done what comes first for this picture: after the world opens it can be busy for most of a minute, while the window goes on. */
+    private volatile boolean placed;
     /** How many frames were drawn; and when the ticks of this picture were over (-1: not yet). */
     private long frames, drawn = -1;
 
@@ -65,8 +67,18 @@ final class ShotList {
         if (waited == 0) {
             mc.options.setCameraType(s.camera);
             if (mc.gui.hud.isHidden() == s.hud) mc.gui.hud.toggle();
-            server.execute(() -> s.first.accept(server));
+            placed = false;
+            server.execute(() -> {
+                try {
+                    s.first.accept(server);
+                } finally {
+                    placed = true;
+                }
+            });
+            waited = 1;
+            return;
         }
+        if (!still && !(placed && arrived(mc, server))) return;
         if (waited == 30 && s.ready >= 60) server.execute(() -> relight(server.overworld(), player(server).blockPosition()));   // the light is worked out once more with the player there
         if (waited == 45 && s.ready >= 60) relight(mc.level, mc.player.blockPosition());
         if (waited == s.ready - 15 && s.name.endsWith("inventory")) {
@@ -78,6 +90,12 @@ final class ShotList {
         save(mc, s.name);
         next++;
         waited = 0;
+    }
+
+    /** Whether the player in the window is where the server has put it. */
+    private static boolean arrived(Minecraft mc, IntegratedServer server) {
+        ServerPlayer there = player(server);
+        return mc.level.dimension() == there.level().dimension() && mc.player.position().distanceToSqr(there.position()) < 16;
     }
 
     /** Holds the game, then for every picture: its ticks, two frames drawn, the picture. */
