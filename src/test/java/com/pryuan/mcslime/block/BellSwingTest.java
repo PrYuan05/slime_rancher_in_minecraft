@@ -38,6 +38,33 @@ class BellSwingTest {
         }
     }
 
+    /** Struck from all sides in quick turn: no body leaves the one around it, and none of them jumps. */
+    @Test
+    void theBodiesStayInsideEachOther() {
+        java.util.Random random = new java.util.Random(7);
+        boolean held = false;
+        for (int round = 0; round < 60; round++) {
+            List<double[]> struck = new ArrayList<>();
+            for (int at = 0; at < 80; at += 3 + random.nextInt(10)) struck.add(new double[]{at, random.nextDouble() * 2 * Math.PI});
+            double[][] was = new double[3][2];
+            for (double now = 0; now < 160; now += 0.25) {
+                List<double[]> strokes = new ArrayList<>();
+                for (double[] s : struck) if (s[0] <= now) strokes.add(new double[]{now - s[0], s[1]});
+                double[][] lean = {BellSwing.lean(0, strokes), BellSwing.lean(1, strokes), BellSwing.lean(2, strokes)};
+                for (int part = 0; part < 3; part++) {
+                    assertTrue(Math.hypot(lean[part][0], lean[part][1]) <= BellSwing.MOST + 1e-9);
+                    assertTrue(Math.hypot(lean[part][0] - was[part][0], lean[part][1] - was[part][1]) < 3, "part " + part + " jumps at tick " + now);
+                    if (part == 0) continue;
+                    double apart = Math.hypot(lean[part][0] - lean[part - 1][0], lean[part][1] - lean[part - 1][1]);
+                    assertTrue(apart <= BellSwing.APART[part] + 1e-9, "part " + part + " is " + apart + " degrees from the one around it");
+                    held |= apart > BellSwing.APART[part] - 1e-6;
+                }
+                was = lean;
+            }
+        }
+        assertTrue(held, "these strokes never brought them that far apart, so the test shows nothing");
+    }
+
     @Test
     void theWayItWasStruck() {
         double[] east = BellSwing.lean(0, List.of(new double[]{5, 0})), south = BellSwing.lean(0, List.of(new double[]{5, Math.PI / 2}));

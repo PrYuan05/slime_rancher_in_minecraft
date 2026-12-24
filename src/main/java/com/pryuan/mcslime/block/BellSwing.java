@@ -11,6 +11,8 @@ public final class BellSwing {
     public static final int TICKS = 64;
     /** Never leaning further than this many degrees, however often it is struck. */
     public static final double MOST = 8.0;
+    /** How many degrees each body may lean apart from the one around it: any more and the inner one would show through the outer. */
+    public static final double[] APART = {MOST, 4.0, 2.9};
     private static final double[] FAR = {4.0, 5.0, 6.5}, LATER = {0, 1.5, 3.5};
     private static final double THERE_AND_BACK = 22, FADES = 20;
 
@@ -32,6 +34,16 @@ public final class BellSwing {
             z += a * Math.sin(s[1]);
         }
         double far = Math.hypot(x, z), k = far > 1.0E-6 ? MOST * Math.tanh(far / MOST) / far : 1;
-        return new double[]{x * k, z * k};
+        x *= k;
+        z *= k;
+        if (part > 0) {
+            double[] around = lean(part - 1, strokes);
+            double dx = x - around[0], dz = z - around[1], apart = Math.hypot(dx, dz);
+            if (apart > APART[part]) {
+                x = around[0] + dx * APART[part] / apart;
+                z = around[1] + dz * APART[part] / apart;
+            }
+        }
+        return new double[]{x, z};
     }
 }
