@@ -1265,6 +1265,12 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "radiant_beam_never_back", FN_RADIANT_BEAM_NEVER_BACK.key());
         register(event, env, emptyStructure, "radiant_beam_by_level", FN_RADIANT_BEAM_BY_LEVEL.key());
         register(event, env, emptyStructure, "radiant_beam_puzzles_still_work", FN_RADIANT_BEAM_PUZZLES.key());
+        // what burning rainbow flames do (user 2026-12-24)
+        register(event, env, emptyStructure, "rainbow_flames_throw_back", FN_RAINBOW_FLAMES_THROW_BACK.key());
+        register(event, env, emptyStructure, "rainbow_flames_let_through", FN_RAINBOW_FLAMES_LET_THROUGH.key());
+        register(event, env, emptyStructure, "rainbow_flames_send_out", FN_RAINBOW_FLAMES_SEND_OUT.key());
+        register(event, env, emptyStructure, "rainbow_flames_stop_beams", FN_RAINBOW_FLAMES_STOP_BEAMS.key());
+        register(event, env, emptyStructure, "rainbow_flames_burn_in_their_area", FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA.key());
         register(event, env, emptyStructure, "core_console_names_missing_bells", FN_CORE_CONSOLE_NAMES_MISSING_BELLS.key());
         register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
         register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
@@ -1280,6 +1286,9 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
+        register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
+        register(event, env, emptyStructure, "stabilizing_gate_walk_through", FN_STABILIZING_GATE_WALK_THROUGH.key());
+        register(event, env, emptyStructure, "stabilizing_gate_throw_through", FN_STABILIZING_GATE_THROW_THROUGH.key());
         register(event, env, emptyStructure, "round_pillar_and_ruin_statue", FN_ROUND_PILLAR_AND_RUIN_STATUE.key());
         event.registerTest(McSlimeMod.id("geysers_do_not_hurt"), new FunctionGameTestInstance(FN_GEYSERS_DO_NOT_HURT.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
@@ -1403,6 +1412,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "prisma_dropped_food_turns", FN_PRISMA_DROPPED_FOOD_TURNS.key());
         register(event, env, emptyStructure, "ranch_chickens_are_kept", FN_RANCH_CHICKENS_ARE_KEPT.key());
         register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
+        register(event, env, emptyStructure, "slime_hitbox_sizes", FN_SLIME_HITBOX_SIZES.key());
+        register(event, env, emptyStructure, "slime_hitbox_old_saves", FN_SLIME_HITBOX_OLD_SAVES.key());
+        register(event, env, emptyStructure, "slime_hitbox_ways_through", FN_SLIME_HITBOX_WAYS_THROUGH.key());
+        register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
+        register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
     }
 
     /**
@@ -3631,6 +3645,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_STOPS_PLAYERS =
             TEST_FUNCTIONS.register("stabilizing_gate_stops_players", () -> McSlimeGameTests::testStabilizingGateStopsPlayers);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_BY_HAND =
+            TEST_FUNCTIONS.register("stabilizing_gate_by_hand", () -> StabilizingGateGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_WALK_THROUGH =
+            TEST_FUNCTIONS.register("stabilizing_gate_walk_through", () -> StabilizingGateGameTests::walkThrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STABILIZING_GATE_THROW_THROUGH =
+            TEST_FUNCTIONS.register("stabilizing_gate_throw_through", () -> StabilizingGateGameTests::throwThrough);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_DIAGONAL =
             TEST_FUNCTIONS.register("radiant_beam_diagonal", () -> McSlimeGameTests::testRadiantBeamDiagonal);
 
@@ -4327,6 +4350,21 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_PUZZLES =
             TEST_FUNCTIONS.register("radiant_beam_puzzles_still_work", () -> RadiantBeamGameTests::puzzlesStillWork);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_THROW_BACK =
+            TEST_FUNCTIONS.register("rainbow_flames_throw_back", () -> RainbowFlameGameTests::throwsBack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_LET_THROUGH =
+            TEST_FUNCTIONS.register("rainbow_flames_let_through", () -> RainbowFlameGameTests::letsThrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_SEND_OUT =
+            TEST_FUNCTIONS.register("rainbow_flames_send_out", () -> RainbowFlameGameTests::sendsOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_STOP_BEAMS =
+            TEST_FUNCTIONS.register("rainbow_flames_stop_beams", () -> RainbowFlameGameTests::stopsBeams);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA =
+            TEST_FUNCTIONS.register("rainbow_flames_burn_in_their_area", () -> RainbowFlameGameTests::burnsInItsArea);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_BY_HAND =
             TEST_FUNCTIONS.register("round_door_by_hand", () -> RoundDoorGameTests::byHand);
 
@@ -4356,6 +4394,21 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CONDUITS_ACROSS_A_CHUNK_EDGE =
             TEST_FUNCTIONS.register("conduits_across_a_chunk_edge", () -> CoreConsoleGameTests::conduitsAcrossAChunkEdge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_SIZES =
+            TEST_FUNCTIONS.register("slime_hitbox_sizes", () -> SlimeHitboxGameTests::sizes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_OLD_SAVES =
+            TEST_FUNCTIONS.register("slime_hitbox_old_saves", () -> SlimeHitboxGameTests::oldSaves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_WAYS_THROUGH =
+            TEST_FUNCTIONS.register("slime_hitbox_ways_through", () -> SlimeHitboxGameTests::waysThrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_GORDO =
+            TEST_FUNCTIONS.register("slime_hitbox_gordo", () -> SlimeHitboxGameTests::gordo);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_LARGO_REACH =
+            TEST_FUNCTIONS.register("slime_hitbox_largo_reach", () -> SlimeHitboxGameTests::largoReach);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_BY_HAND =
             TEST_FUNCTIONS.register("big_bell_by_hand", () -> BigBellGameTests::byHand);

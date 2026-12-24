@@ -81,6 +81,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.PRISMA_CORE_TROPHY.get()
             ));
 
+    /** The middle of the walk-through stabilizing gate: LabyrinthStabilizingGateRenderer draws its ring, rollers and light there. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity>> LABYRINTH_STABILIZING_GATE =
+            BLOCK_ENTITIES.register("labyrinth_stabilizing_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get()
+            ));
+
     /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.UnstablePortalBlockEntity>> UNSTABLE_PORTAL =
             BLOCK_ENTITIES.register("unstable_portal", () -> new BlockEntityType<>(

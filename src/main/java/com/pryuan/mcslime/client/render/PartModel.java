@@ -119,6 +119,34 @@ public final class PartModel {
         return m;
     }
 
+    /** 一個角：像素座標和貼圖座標（0..1）。 */
+    public interface Corner {
+        void at(float x, float y, float z, float u, float v);
+    }
+
+    /** 每一面的四個角，順序同 {@link #FACES}；4、2、1 代表 x、y、z 在大的那一側。 */
+    private static final int[][] CORNERS = {{3, 1, 5, 7}, {6, 4, 0, 2}, {7, 5, 4, 6}, {2, 0, 1, 3}, {2, 3, 7, 6}, {1, 0, 4, 5}};
+
+    /** 一個方塊所有面的角，一面四個，自己的旋轉已經算進去；順序和 {@link #render} 畫的一樣。給要自己決定亮度和法線的渲染器用。 */
+    public static void corners(Box b, Corner out) {
+        for (int f = 0; f < 6; f++) {
+            float[] uv = b.uv[f];
+            if (uv == null) continue;
+            for (int i = 0; i < 4; i++) {
+                int c = CORNERS[f][i];
+                float x = (c & 4) != 0 ? b.x1 : b.x0, y = (c & 2) != 0 ? b.y1 : b.y0, z = (c & 1) != 0 ? b.z1 : b.z0;
+                if (b.rot != null) {
+                    float[] m = b.rot, o = b.origin;
+                    float dx = x - o[0], dy = y - o[1], dz = z - o[2];
+                    x = m[0] * dx + m[1] * dy + m[2] * dz + o[0];
+                    y = m[3] * dx + m[4] * dy + m[5] * dz + o[1];
+                    z = m[6] * dx + m[7] * dy + m[8] * dz + o[2];
+                }
+                out.at(x, y, z, uv[i < 2 ? 0 : 2], uv[i == 0 || i == 3 ? 1 : 3]);
+            }
+        }
+    }
+
     /** 畫整個零件（像素座標，跟方塊模型一樣 0..16 = 一格）。 */
     public void render(PoseStack.Pose pose, VertexConsumer vc, int light, int argb) {
         for (Box b : boxes) {

@@ -12,17 +12,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 史萊姆整體放大（BODY_SCALE）之後：碰撞箱寬度、走道通行，以及 Corral 圍欄還關得住 Largo。
  * 碰撞箱 = EntityType 的 0.75 格 × Attributes.SCALE（LivingEntity.getDimensions 會乘 getScale）。
+ * 這裡只用數字算圍欄；真的史萊姆有沒有拿到這個大小，由 GameTest slime_hitbox_* 生出每一種來量（SlimeHitboxGameTests）。
  */
 class BodyScaleCorralTest {
     static final double BASE = 0.75;
     static final double NORMAL = BASE * BaseSlimeEntity.BODY_SCALE;
     static final double LARGO = BASE * 1.85 * BaseSlimeEntity.BODY_SCALE;
     static final double GORDO = BASE * 3.2 * BaseSlimeEntity.BODY_SCALE;
+    /** 最寬、最高的一般史萊姆（McSlimeEntities 裡寬高都不超過 0.78）。 */
+    static final double WIDEST = 0.78 * BaseSlimeEntity.BODY_SCALE;
 
     @Test
     void hitboxesFitPassages() {
-        assertTrue(NORMAL < 1.0, "一般史萊姆要能過 1 格寬的走道：" + NORMAL);
-        assertTrue(NORMAL * 0.85 / 0.75 < 2.0, "最高的一般史萊姆（0.85 高）要能過 2 格高的通道");
+        assertTrue(NORMAL < 1.0 && WIDEST < 1.0, "一般史萊姆要能過 1 格寬、1 格高的走道：" + NORMAL + "、" + WIDEST);
         assertTrue(LARGO < 2.0, "Largo 要能過 2 格寬、2 格高的通道：" + LARGO);
         assertTrue(GORDO <= 3.01, "Gordo 碰撞箱約 3 格：" + GORDO);
     }

@@ -1625,6 +1625,7 @@
   "block.mcslime.radiant_projector": "輻射光束投影儀",
   "block.mcslime.light_orb": "輻射接收球",
   "block.mcslime.stabilizing_gate": "稜鏡穩定門",
+  "block.mcslime.labyrinth_stabilizing_gate": "迷宮穩定門",
   "block.mcslime.unstable_portal": "不穩定傳送門",
   "item.mcslime.unstable_name": "不穩定的%s",
   "message.mcslime.unstable_no_travel": "身上有不穩定的東西，無法傳送。先丟掉，或用穩定門變成 Prisma Plort。",
