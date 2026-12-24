@@ -145,14 +145,14 @@ final class OverworldPortalsStage {
             return;
         }
         boolean small = level.getBlockState(new BlockPos(cx + 4, ry, cz)).getValue(PortalRingBlock.SMALL);
-        int whole = 0, missing = 0, hollow = 0;
+        int whole = 0, cells = 0, hollow = 0;
         Map<String, Integer> over = new TreeMap<>(), beside = new TreeMap<>();
         for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 11; dz++) {
             double d = Math.hypot(dx, dz);
-            boolean ring = PortalRingShape.used(small, dx, dz);
-            if (ring) {
-                BlockState b = level.getBlockState(new BlockPos(cx + dx, ry, cz + dz));
-                if (b.getBlock() instanceof PortalRingBlock) whole++; else missing++;
+            if (PortalRingShape.used(small, dx, dz)) cells++;
+            // the building may be turned, and the ring's gaps with it: count its blocks, not the unturned ring's cells
+            if (level.getBlockState(new BlockPos(cx + dx, ry, cz + dz)).getBlock() instanceof PortalRingBlock) {
+                whole++;
                 BlockState u = level.getBlockState(new BlockPos(cx + dx, ry - 1, cz + dz));
                 if (u.isAir() || !u.getFluidState().isEmpty()) hollow++;
             }
@@ -162,7 +162,7 @@ final class OverworldPortalsStage {
                 (d <= (small ? 6.6 : 8.8) ? over : beside).merge(BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath(), 1, Integer::sum);
             }
         }
-        McSlimeMod.LOGGER.info("[OP] site={} small={} at {} {} {} whole={} missing={} nothingUnder={} inTheRing={} beside={}", s.name, small, cx, ry, cz, whole, missing, hollow, over, beside);
+        McSlimeMod.LOGGER.info("[OP] site={} small={} at {} {} {} blocks={} of {} nothingUnder={} inTheRing={} beside={}", s.name, small, cx, ry, cz, whole, cells, hollow, over, beside);
         Vec3 mid = new Vec3(cx + 0.5, ry + 0.5, cz + 0.5);
         Vec3 far = clearest(level, mid, 19, 11), near = clearest(level, mid, 13, 2.4), high = mid.add(0.01, 24, 3);
         SHOTS.add(new Shot(s.name + "_asleep", far, mid, null));
