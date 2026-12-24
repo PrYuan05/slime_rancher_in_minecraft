@@ -4,6 +4,9 @@ import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.Press;
+import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
+import com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity;
+import com.pryuan.mcslime.block.PortalSwitchFlow;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.registry.McSlimeSounds;
@@ -34,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** The Labyrinth's round floor button: put down whole, walked onto, pressed once for good, and the gates it opens (2026-12-23). */
+/** The Labyrinth's round floor button: put down whole, walked onto, pressed once for good, and the gates and round doors it opens (2026-12-23). */
 final class FloorButtonGameTests {
     private FloorButtonGameTests() {}
 
@@ -128,12 +131,18 @@ final class FloorButtonGameTests {
         helper.succeed();
     }
 
+    /** A shut round door that looks south, its front's middle at {@code middle}. */
+    private static void doorway(ServerLevel level, BlockPos middle) {
+        McSlimeBlocks.LABYRINTH_ROUND_DOOR.get().cells(middle, Direction.SOUTH).forEach((p, s) -> level.setBlock(p, s, 3));
+    }
+
     static void presses(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos c = helper.absolutePos(new BlockPos(0, 250, 0)), gate = c.offset(-2, 0, 8);
+        BlockPos c = helper.absolutePos(new BlockPos(0, 250, 0)), gate = c.offset(-2, 0, 8), door = c.offset(2, 2, -8);
         arena(level, c);
         button().cells(c, Direction.EAST, false).forEach((p, s) -> level.setBlock(p, s, 3));
         McSlimeBlocks.LABYRINTH_COPPER_GATE.get().cells(gate, 0).forEach((p, s) -> level.setBlock(p, s, 3));
+        doorway(level, door);
         List<Vec3> heard = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
             if (e.getLevel() == level && e.getSound() != null && e.getSound().value() == McSlimeSounds.LABYRINTH_SWITCH_PRESS.get()
@@ -151,7 +160,7 @@ final class FloorButtonGameTests {
         List<BlockState> half = List.copyOf(found(level, c).values());
         InteractionResult again = level.getBlockState(at).useWithoutItem(level, player, hit);
         boolean twice = LabyrinthFloorButtonBlock.press(level, c);
-        helper.runAfterDelay(LabyrinthCopperGateBlockEntity.SINK + 4, () -> {
+        helper.runAfterDelay(Math.max(LabyrinthCopperGateBlockEntity.SINK, LabyrinthRoundDoorBlockEntity.SINK) + 4, () -> {
             NeoForge.EVENT_BUS.unregister(ear);
             if (!(first instanceof InteractionResult.TryEmptyHandInteraction) || !then.consumesAction()) { helper.fail("a player with a Vacpack should press the button: " + first + ", " + then); return; }
             if (half.size() != LabyrinthFloorButtonBlock.PARTS || half.stream().anyMatch(s -> s.getValue(LabyrinthFloorButtonBlock.PRESS) != Press.HALF)) { helper.fail("the whole button should be half way down at first: " + half); return; }
@@ -161,6 +170,13 @@ final class FloorButtonGameTests {
             if (is.get(at).getLightEmission(level, at) != 9) { helper.fail("the ring round a pressed disc should shine, got " + is.get(at).getLightEmission(level, at)); return; }
             if (heard.size() != 1 || heard.getFirst().distanceTo(Vec3.atLowerCornerOf(c).add(2, 1.5, 2)) > 0.01) { helper.fail("the button should be heard once, from its middle: " + heard); return; }
             if (level.getBlockState(gate).getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("the gate near it should be open: " + level.getBlockState(gate)); return; }
+            if (level.getBlockState(door).getValue(LabyrinthRoundDoorBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("the round door near it should be open: " + level.getBlockState(door)); return; }
+            // a portal switch opens a round door too, and then looks for no portal
+            arena(level, c);
+            doorway(level, door);
+            level.setBlock(c, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState(), 3);
+            String flag = PortalSwitchFlow.press(level, c);
+            if (flag != null || level.getBlockState(door).getValue(LabyrinthRoundDoorBlock.GATE) != LabyrinthCopperGateBlock.Gate.SINKING) { helper.fail("a portal switch should open the round door and nothing else: " + flag + ", " + level.getBlockState(door)); return; }
             arena(level, c);
             helper.succeed();
         });

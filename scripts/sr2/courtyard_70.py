@@ -8,8 +8,8 @@ Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own.
   pavilion   round, its middle (38.5, 124.8), radius 12, feet 108. Its floor and its south half belong to the garden (garden_70.py);
              here are the button, the six columns, the two tall windows, the ring of beams and the roof. Seen from inside the
              ceiling is round_lining_model's: a wall between two steel bars, two rings, a shallow dome with one rib across it
-  door       in the north wall, two thick and flat for 9 x 9 round it: the round door's 5 x 5 x 2 cells (DOOR), its frame 7.75 across.
-             The block is still to come (ROUND_DOOR): until then a round hole of stone stands there, open
+  door       in the north wall, two thick and flat for 9 x 9 round it: the round door (LabyrinthRoundDoorBlock), 5 x 5 x 2 cells, its
+             frame 7.75 across; shut, and the button opens it. Like the button it is in the .nbt
   courtyard  two drums, feet 105: the steps, a fountain, two basins against the hills, a low wall along the edge
   north      Tower B's terrace, feet 105, level with it
 
@@ -44,7 +44,6 @@ COLUMNS = [(32, 116), (44, 116), (30, 124), (46, 124), (27, 122), (49, 122)]    
 RUINS = [(28, 99, 10), (35, 91, 10)]    # x, z, height
 BUTTON = (36, FLOOR, 123)               # its low corner
 DOOR = (38, 112)                        # x, y of the round door's middle cell; z 114 and 115, it looks south
-ROUND_DOOR = False                      # True: its cells are left empty for it, as every mechanism's are
 
 BESIDE = {}
 far = garden.far
@@ -160,14 +159,8 @@ def walls():
 
 
 def door():
-    if ROUND_DOOR:
-        empty((x, y, z) for x in span(36, 40) for y in span(110, 114) for z in (114, 115))
-        return
-    cut, hole = lining.cells('gate39')
-    for z, end in ((114, 'l'), (115, 'h')):
-        empty((DOOR[0] + a, DOOR[1] + q, z) for a, q in hole)
-        for a, q in cut:
-            G[DOOR[0] + a, DOOR[1] + q, z] = lining.part('gate39', end, 'z', a, q)
+    for part in range(50):                                                               # row by row from the top left, the front first (LabyrinthRoundDoorBlock.cell)
+        G[DOOR[0] - 2 + part % 5, DOOR[1] + 2 - part // 5 % 5, 115 - part // 25] = f'{L}round_door[facing=south,gate=shut,part={part}]'
 
 
 def steps():
@@ -338,17 +331,32 @@ def check():
         elif any(w in v for w in ('pot_', 'tuft', 'pebbles', 'poppy')):
             assert G.get(add(p, (0, -1, 0))), ('stands on nothing', p, v)
     garden_side, hub_side = (38, 108, 136), (41, 105, 87)
-    there, _ = garden.reach(garden_side)
-    back, lost = garden.reach(hub_side, GROUND - 1)
     places = {'the button': (34, 108, 125), 'the doorway': (38, 110, 114), 'the courtyard': (31, 105, 106), "Tower B's terrace": hub_side, "the garden's arch": garden_side}
+    met = lambda seen, p: any(abs(q[0] - p[0]) < 2 and abs(q[2] - p[2]) < 2 and abs(q[1] - p[1]) <= .5 for q in seen)
+    there, lost = walk(garden_side, True)
+    back, shut_in = walk(hub_side, True)
+    assert met(there, places['the button']) and not met(there, places['the courtyard']), 'a way past the shut door, or none to the button'
+    assert met(back, places['the courtyard']) and not met(back, places['the button']), 'a way past the shut door from the hub'
+    ours_ = lambda q: (q[0], int(np.ceil(q[1])) - 1, q[2]) in G and (q[0], int(np.ceil(q[1])) - 1, q[2]) not in BESIDE
+    log['no way back while the door is shut'] = sum(map(ours_, lost | shut_in))
+    there, _ = walk(garden_side, False)
+    back, lost = walk(hub_side, False)
     for way, seen in (('from the garden', there), ('from the hub', back)):
         for what, p in places.items():
-            ok = any(abs(q[0] - p[0]) < 2 and abs(q[2] - p[2]) < 2 and abs(q[1] - p[1]) <= .5 for q in seen)
-            log[f"{way} {'one can walk to' if ok else 'NO WAY TO'} {what}"] += 1
-    here = {q for q in there | back if (q[0], int(np.ceil(q[1])) - 1, q[2]) in G and (q[0], int(np.ceil(q[1])) - 1, q[2]) not in BESIDE}
+            log[f"{way} {'one can walk to' if met(seen, p) else 'NO WAY TO'} {what}"] += 1
+    here = set(filter(ours_, there | back))
     log['places one can walk to'], log['with no way back to the hub'] = len(here), len(here & lost)
     if here & lost:
         print('no way back from', sorted(here & lost)[:40])
+
+
+def walk(start, shut):
+    """garden.reach with the round door shut, or open: then only its corners are in the way"""
+    free = [] if shut else [p for p, v in G.items() if 'round_door' in v and (abs(p[0] - DOOR[0]) < 2 or abs(p[1] - DOOR[1]) < 2)]
+    held = {p: G.pop(p) for p in free}
+    out = garden.reach(start, GROUND - 1)
+    G.update(held)
+    return out
 
 
 def build():
