@@ -342,18 +342,56 @@
  ],
  "mechs": [
   {
-   "kind": "labyrinth_floor_button（鐘塔裡的地面圓按鈕，按下去升起兩座石橋）",
+   "kind": "labyrinth_floor_button（鐘塔裡的地面圓按鈕，按下去讓大鐘從圓坑的水裡升起來）",
    "mod": [
     62,
     79,
     -50
    ],
    "block": "mcslime:labyrinth_floor_button[facing=north]，20 格，已經放在 nbt 裡",
-   "links_to": "core_road_bridge1、core_road_bridge2",
+   "links_to": "大鐘",
+   "sr2_node": "cellTheGoldenBell/Constructs/labySwitchSimple_GoldenBell",
    "struct": [
     122,
     59,
     397
+   ]
+  },
+  {
+   "kind": "portal_switch（彩虹球開關：升起兩座石橋、打開傳送面）",
+   "mod": [
+    63,
+    118,
+    -115
+   ],
+   "block": "mcslime:portal_switch，還沒放；站在開關房（switchroom）井底出口外的平台上",
+   "links_to": "core_road_bridge1、core_road_bridge2、通往核心的傳送門",
+   "shown_by": "開關房的地面按鈕按下後才從石座裡升起來",
+   "seen": "使用者 2026-12-20 的錄影 play5 seg_008 第 33～41 秒；場景檔比較舊，沒有這個開關，所以位置是照畫面估的",
+   "struct": [
+    123,
+    98,
+    332
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser（噴泉，往上是溫室謎題塔的活動平台，腳高約 116）",
+   "mod": [
+    121,
+    79,
+    -102
+   ],
+   "block": "還沒放；凹槽是 3×3，現在只放得下小噴泉",
+   "sr2_centre_mod": [
+    121.4,
+    80.3,
+    -101.4
+   ],
+   "sr2_node": "cellGoldenPath/Constructs/labyGeyser (1)",
+   "struct": [
+    181,
+    59,
+    345
    ]
   },
   {
@@ -364,6 +402,7 @@
     -57
    ],
    "block": "現有的大鐘，還沒放",
+   "raised_by": "鐘塔的地面圓按鈕",
    "struct": [
     123,
     58,
@@ -378,6 +417,7 @@
     -448
    ],
    "block": "暫代：ss_rift_seal",
+   "opened_by": "開關房井底出口外的彩虹球開關",
    "note": "z 是傳送面大約的位置，門框要等新零件",
    "struct": [
     120,
