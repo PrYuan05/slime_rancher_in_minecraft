@@ -698,6 +698,25 @@ public final class LabyrinthLayout {
     }
 
     public List<Mech> mechs() { return Collections.unmodifiableList(mechs); }
+
+    /** The blocks of one kind by the doorway they fill: those that touch, side to side, are one (as a Nullifier opens an unstable wall). */
+    public List<List<Mech>> doorways(MechKind kind) {
+        Map<List<Integer>, Mech> left = new java.util.LinkedHashMap<>();
+        for (Mech m : mechs) if (m.kind() == kind) left.put(List.of(m.x(), m.y(), m.z()), m);
+        List<List<Mech>> out = new ArrayList<>();
+        while (!left.isEmpty()) {
+            List<Mech> one = new ArrayList<>(List.of(left.remove(left.keySet().iterator().next())));
+            for (int i = 0; i < one.size(); i++) {
+                Mech m = one.get(i);
+                for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                    Mech next = left.remove(List.of(m.x() + d[0], m.y() + d[1], m.z() + d[2]));
+                    if (next != null) one.add(next);
+                }
+            }
+            out.add(one);
+        }
+        return out;
+    }
     public List<Room> rooms() { return Collections.unmodifiableList(rooms); }
     public List<int[]> fragments() { return Collections.unmodifiableList(fragments); }
     public List<Module> modules() { return Collections.unmodifiableList(modules); }
