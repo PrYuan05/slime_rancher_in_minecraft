@@ -294,5 +294,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity>> LABYRINTH_TOWER_GEM_DOOR =
+            BLOCK_ENTITIES.register("labyrinth_tower_gem_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity::new,
+                    McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

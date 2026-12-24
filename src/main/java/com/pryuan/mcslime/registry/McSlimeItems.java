@@ -794,6 +794,10 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
+    /** Tower D's round gem door and the three gems over it. */
+    public static final DeferredItem<BlockItem> LABYRINTH_TOWER_GEM_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_door", McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR);
+    public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_TOWER_GEM_ITEMS = McSlimeBlocks.LABYRINTH_TOWER_GEMS.entrySet().stream()
+            .map(e -> ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_" + e.getKey().part(), e.getValue())).toList();
 
     /** The great bells of the five regions, one block. */
     public static final DeferredItem<BlockItem> LABYRINTH_BIG_BELL_GOLD_ITEM = bigBellOf(com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.GOLD);

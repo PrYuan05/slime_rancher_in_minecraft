@@ -108,12 +108,16 @@ public class CoplanarFacesTest {
             "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
+            // textures/models 2026-12-24: tower D's round gem door, its gems, and the plort doors' item (what moves: largePartsHaveNone)
+            "block/labyrinth_tower_gem_", "item/labyrinth_tower_gem_", "item/plort_door",
             // textures/models 2026-12-23: unstable food and plorts
             "item/unstable_",
             // textures/models 2026-12-24: the great bell's items (its parts: largePartsHaveNone)
             "item/labyrinth_big_bell",
             // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
-            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_"
+            "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_",
+            // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
+            "block/labyrinth_waterworks_lining/"
             // next area: one string per line here
     );
 
