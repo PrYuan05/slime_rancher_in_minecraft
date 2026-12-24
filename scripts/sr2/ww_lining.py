@@ -214,6 +214,9 @@ RUNS = {'up': ((0, 1), (2, 1)), 'down': ((0, 1), (2, -1)), 'north': ((0, -1), (1
 
 def window(f, e, k, a, b, n):
     """the part of a face that lies from a to b px of the box's n along its axis k"""
+    if e.get('rotation') == 90 and (f, k) == ('down', 2):       # a brick that lies along z: its picture runs against z
+        u0, v0, u1, v1 = e['uv']
+        return {**e, 'uv': [round(x, 4) for x in (u0 + (u1 - u0) * (n - b) / n, v0, u0 + (u1 - u0) * (n - a) / n, v1)]}
     if WAY[f][k] or e.get('rotation') or e['texture'] == '#pane':
         return e
     u0, v0, u1, v1 = e['uv']
@@ -227,7 +230,7 @@ def window(f, e, k, a, b, n):
     return {**e, 'uv': [round(x, 4) for x in (u0, v0, u1, v1)]}
 
 
-def whole_px(m, Q, size):
+def whole_px(m, Q, size, slack=.01):
     """(corner, origin): a box with whole px for its corner that, turned by Q about the origin, has its middle at m, to a hundredth of a px; None if there is none in reach"""
     size = np.array(size)
     if np.abs(Q - np.eye(3)).max() < 1e-6:
@@ -238,7 +241,7 @@ def whole_px(m, Q, size):
     c = near + CLOSE
     c = c[((c >= -16) & (c + size <= 32)).all(1)]
     off = np.abs((m - c - size / 2) @ ax)
-    if not len(c) or off.min() > .01:
+    if not len(c) or off.min() > slack:
         return None
     c, off = c[off < max(off.min() + 1e-6, 2e-3)], off.min()
     lo = c[0]
@@ -295,6 +298,18 @@ class Box:
         return d
 
 
+class Dome:
+    """a quarter of a hollow ball. at: the ball's middle; keep(x, z): which side of it; step: degrees a flat piece covers"""
+
+    def __init__(self, name, at, r, keep, step=6, stone='pale', tone=0):
+        self.name, self.at, self.r, self.keep, self.step, self.stone, self.tone, self.solid = name, np.array(at, float), r, keep, step, stone, tone, 'out'
+        self.spare = r * (1 / math.cos(math.radians(step / 2)) ** 2 - 1) + .06 / 16      # its flat pieces lie so much outside the ball
+
+    def within(self, p, grow=0.0):
+        d = p - self.at
+        return ((d ** 2).sum(-1) < (self.r + grow) ** 2) & (d[..., 1] > -1e-6 - grow) & self.keep(p[..., 0], p[..., 2])
+
+
 def sort_cells(shapes, plain, lo, hi):
     """(cut, open) as classify gives, for Rounds and Boxes together. shapes: solid 'in' ones are taken out of the rest; plain(p): open space with sides along the axes"""
     outs, ins = [o for o in shapes if o.solid == 'out'], [o for o in shapes if o.solid == 'in']
@@ -302,7 +317,7 @@ def sort_cells(shapes, plain, lo, hi):
     def space(p, grow, flat=False, outs=outs, ins=ins):
         a = np.array(plain(p))
         for o in outs:
-            a |= o.within(p, grow)
+            a |= o.within(p, grow + o.spare if flat and isinstance(o, Dome) else grow)
             if flat and isinstance(o, Round):                   # the flat pieces lie a little outside the circle
                 a |= ((o.across(p)[1] > 0) | (not o.half)) & o.within(p, o.r * (1 / math.cos(math.radians(o.step / 2)) - 1) + .06 / 16)
         for o in ins:
@@ -338,6 +353,7 @@ class Lining:
         self.cut = cut
         self.els = {c: [] for c in cut}
         self.lost = []
+        self.loose = 0                                          # px a piece may lie beside its place if it fits nowhere else; a building sets it
 
     def box(self, mid, Q, size, faces, look, halves=2):
         """mid: px, world; Q: columns are the box's own x, y, z; look: where on the surface its cell is sought. Where it came to lie: [(cell, middle)]"""
@@ -345,14 +361,17 @@ class Lining:
         size = np.array(size, int)
         c0 = np.floor(np.array(look) / 16).astype(int)
         best = None
-        for d in ROUND_ABOUT:
-            c = tuple(int(v) for v in c0 + d)
-            if c in self.cut:
-                m = mid - np.array(c) * 16
-                fit = whole_px(m, Q, size) if (m - size / 2 >= -16.01).all() and (m + size / 2 <= 32.01).all() else None
-                if fit:
-                    best, (lo, o) = c, fit
-                    break
+        for slack in (.01, self.loose) if self.loose else (.01,):
+            for d in ROUND_ABOUT:
+                c = tuple(int(v) for v in c0 + d)
+                if c in self.cut:
+                    m = mid - np.array(c) * 16
+                    fit = whole_px(m, Q, size, slack) if (m - size / 2 >= -16.01).all() and (m + size / 2 <= 32.01).all() else None
+                    if fit:
+                        best, (lo, o) = c, fit
+                        break
+            if best is not None:
+                break
         k = int(np.argmax(size))
         if best is None and halves and size[k] > 12:              # too long for any cell near it: in two pieces
             half, at, all_ = int(size[k]) // 2, None, []
@@ -376,6 +395,8 @@ class Lining:
         if best is None:
             self.lost.append(tuple(int(v) for v in c0))
             return []
+        if o is None and self.loose:                              # one that stands straight, on whole px too
+            lo = np.floor(np.array(lo, float) + .5)
         r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
         e = {'from': r3(lo), 'to': r3(lo + size)}
         if o is not None:
@@ -464,7 +485,32 @@ class Lining:
                     px, v = brick(o.stone, n, i * 7 + turn * 3)
                     size = (size[0], SKIN, 16) if o.run == 'x' else (16, SKIN, size[2])
                     px = [px[0] + p0, px[1], px[0] + p1, px[3]]
-                self.box(mid, Q, size, {face: {'uv': uv8(px), **({'rotation': 90} if o.run == 'z' else {}), 'texture': f'#{o.stone}{v}@{light(see, o.tone)}'}}, look, 0 if o.run == 'z' else 2)
+                self.box(mid, Q, size, {face: {'uv': uv8(px), **({'rotation': 90} if o.run == 'z' else {}), 'texture': f'#{o.stone}{v}@{light(see, o.tone)}'}}, look, 0 if o.run == 'z' and not self.loose else 2)
+
+    def dome(self, o):
+        """a Dome's pieces, row over row"""
+        for j in range(round(90 / o.step)):
+            low = math.radians(j * o.step)
+            mid_ = math.radians((j + .5) * o.step)
+            n = max(4, math.ceil(2 * math.pi * math.cos(low) * o.r * 16 / 15.6))
+            wide = min(16, math.ceil(2 * o.r * 16 * math.cos(low) * math.tan(math.pi / n)))
+            for i in range(n):
+                phi = 2 * math.pi * (i + j % 2 / 2) / n
+                flat = np.array((math.cos(phi), 0, math.sin(phi)))
+                if not o.keep(*(o.at + flat * o.r * math.cos(mid_) * .999)[[0, 2]]):
+                    continue
+                out = math.cos(mid_) * flat + np.array((0, math.sin(mid_), 0))
+                up = np.array((0, math.cos(mid_), 0)) - math.sin(mid_) * flat
+                high = math.ceil(2 * o.r * 16 * math.tan(math.radians(o.step / 2)))
+                px, v = brick(o.stone, wide, i * 7 + j * 3)
+                self.box(o.at * 16 + out * (o.r * 16 + SKIN / 2), np.stack([np.cross(up, out), up, out], 1), (wide, high, SKIN), {'north': {'uv': uv8([px[0], px[3] - high, px[2], px[3]]), 'texture': f'#{o.stone}{v}@{light(-out, o.tone)}'}}, o.at * 16 + out * (o.r * 16 - .6), 0)
+
+    def cross(self, c, texture, move=(0, 0, 0)):
+        """a plant of two crossed pictures in this cell, moved by so many px"""
+        for a in (45, -45):
+            m = np.array((8, 8, 8)) + np.array(move, float)
+            self.els[c].append({'from': [float(v) for v in m - (8, 8, 0)], 'to': [float(v) for v in m + (8, 8, 0)], 'rotation': {'origin': [float(v) for v in m], 'axis': 'y', 'angle': a}, 'shade_direction_override': 'up',
+                                'faces': {f: {'uv': [0, 0, 16, 16], 'texture': '!' + texture} for f in ('north', 'south')}})
 
     def wall(self, at, n, a0, a1, y0, y1, stone='pale', tone=0, holes=(), clip=(), depth=0.0):
         """a flat wall that stands askew, in bricks two blocks of its run long. at: a point of it where a joint is; n: the way it looks; a0, a1: from, to along its run, as the
@@ -538,7 +584,7 @@ class Lining:
                 p[..., 1] = out_
                 for z0, z1, x0, x1 in strips(solid & open_(p)):
                     v = [x0, z0, x1, z1] if way == 'up' else [x0, 16 - z1, x1, 16 - z0]
-                    self.els[c].append({'from': [x0, 0, z0], 'to': [x1, 16, z1], 'faces': {way: {'uv': v, 'texture': '!mcslime:block/' + sheet(c, way), 'cullface': way}}})
+                    self.els[c].append({'from': [x0, 0, z0], 'to': [x1, 16, z1], 'faces': {way: {'uv': v, 'texture': '!' + (sheet(c, way) if ':' in sheet(c, way) else 'mcslime:block/' + sheet(c, way)), 'cullface': way}}})
 
     def frame(self, o, t, side, sunk=False, metal=None):
         """the stones round an opening's end. t: blocks along run; side: -1 or 1, the way it looks; sunk: 1 and 2 px behind the wall's face instead of before it"""
@@ -727,7 +773,7 @@ def write(root=''):
                     tex[k] = f'mcslime:block/{STONES[stone]}_ctm{v}' + ('' if lev == '100' else f'_shade{lev}')
                     sheets.add((stone, v, int(lev)))
                 f['texture'] = '#' + k
-        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {}), 'textures': tex, 'elements': els})
+        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith('g_labyrinth_coral') for k in tex) else {}), 'textures': tex, 'elements': els})
         lines.append(f'{key} {bits:016x} {STATE[kind]}')
     with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
         f.write(''.join(v + '\n' for v in lines))
