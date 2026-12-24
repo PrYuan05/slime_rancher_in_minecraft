@@ -1,6 +1,3 @@
 {
-  "model": {
-    "type": "minecraft:model",
-    "model": "mcslime:block/plort_door_closed"
-  }
+ "model": {"type": "minecraft:model", "model": "mcslime:item/plort_door"}
 }
