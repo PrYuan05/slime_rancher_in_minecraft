@@ -32,6 +32,13 @@ class CameraShakeTest {
         assertEquals(0, most(Vec3.ZERO, 2060, 2070));
     }
 
+    /** With the option "Damage Tilt" at 0 the view is never asked for: a bell rung again and again must not leave its old shakes behind. */
+    @Test
+    void oldShakesGoWhenANewOneComes() {
+        for (int i = 0; i < 50; i++) CameraShake.add(Vec3.ZERO, 8, 32, 1, 30, 20_000 + 40 * i);
+        assertEquals(1, CameraShake.kept());
+    }
+
     @Test
     void aShakeOfAnotherTimeIsForgotten() {
         CameraShake.add(Vec3.ZERO, 8, 32, 1, 30, 9000);

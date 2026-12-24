@@ -23,12 +23,23 @@ public final class CameraShake {
 
     /** Client: felt in full within {@code near} blocks of {@code from}, less further away and not at all beyond {@code far}. */
     public static void add(Vec3 from, double near, double far, double strength, int ticks, long now) {
+        forget(now);                                    // here as well: with "Damage Tilt" at 0 nobody calls at
         SHAKES.add(new Shake(from, near, far, strength, ticks, now));
+    }
+
+    /** Drops the shakes that are over. The server may set the clock back a little, another world by far. */
+    private static void forget(double now) {
+        SHAKES.removeIf(s -> now - s.start > s.ticks || s.start - now > 20);
+    }
+
+    /** How many shakes it still keeps. */
+    static int kept() {
+        return SHAKES.size();
     }
 
     /** Degrees to add to yaw, pitch and roll of a camera at {@code eye}. {@code now} is the level's time with the partial tick. */
     public static double[] at(Vec3 eye, double now) {
-        SHAKES.removeIf(s -> now - s.start > s.ticks || s.start - now > 20);   // the server may set the clock back a little, another world by far
+        forget(now);
         double[] sum = new double[3];
         double strong = 0;
         for (Shake s : SHAKES) {
