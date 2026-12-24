@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +34,9 @@ final class WaterworksPitStage {
     private WaterworksPitStage() {}
 
     /** From the building's own coordinates (origin_mod_y100) to where it stands here. */
-    private static final BlockPos BY = new BlockPos(122, 50, -136);
+    private static final BlockPos FIRST = new BlockPos(122, 50, -136), SECOND = FIRST.offset(0, 0, 96);
+    /** The hall that is looked at. The second film has one of its own: where a hall is taken down and laid again, light is left over. */
+    private static BlockPos by = FIRST;
     private static final Vec3 BUTTON = new Vec3(-79.5, 78, 151.5);
 
     private static final ShotList SHOTS = new ShotList("waterworks_pit_",
@@ -47,18 +48,18 @@ final class WaterworksPitStage {
             Shot.late("05_after_down", 60, s -> see(s, new Vec3(-94, 71.5, 151.5), new Vec3(-80, 50, 151.5))),
             Shot.late("06_on_the_disc", 60, s -> see(s, new Vec3(-83, 70.62, 151.5), new Vec3(-60, 69.5, 159))),
             Shot.late("07_after_from_the_east", 60, s -> see(s, new Vec3(-66, 71.2, 156.5), new Vec3(-80, 68.5, 151.5))),
-            // once more from the side, the whole of it
-            new Shot("film_2_rises", 60, 36, 2, CameraType.FIRST_PERSON, false, s -> { build(s); see(s, new Vec3(-95.5, 73.5, 151.5), new Vec3(-80, 62, 151.5)); }, (s, i) -> { if (i == 2) hit(s); }));
+            // once more, the whole of it, in the other hall
+            new Shot("film_2_rises", 200, 36, 2, CameraType.FIRST_PERSON, false, s -> { by = SECOND; build(s); see(s, new Vec3(-95.5, 73.5, 151.5), new Vec3(-80, 62, 151.5)); }, (s, i) -> { if (i == 2) hit(s); }));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
 
     private static void see(IntegratedServer server, Vec3 eye, Vec3 at) {
-        look(server, eye.add(Vec3.atLowerCornerOf(BY)), at.add(Vec3.atLowerCornerOf(BY)));
+        look(server, eye.add(Vec3.atLowerCornerOf(by)), at.add(Vec3.atLowerCornerOf(by)));
     }
 
     private static void hit(IntegratedServer server) {
         ServerLevel level = server.overworld();
-        RisingRoutes.jet(level, player(server), BUTTON.add(0, -4, 0).add(Vec3.atLowerCornerOf(BY)), new Vec3(0, 1, 0));
+        RisingRoutes.jet(level, player(server), BUTTON.add(0, -4, 0).add(Vec3.atLowerCornerOf(by)), new Vec3(0, 1, 0));
     }
 
     private static void arm(IntegratedServer server) {
@@ -73,18 +74,16 @@ final class WaterworksPitStage {
         p.syncData(McSlimeAttachments.VACPACK_DATA);
     }
 
-    /** The hall as its file has it, over whatever stood here, and its route with a flag of its own: the way is not open yet. */
+    /** The hall as its file has it, and its route with a flag of its own: the way is not open yet. */
     private static void build(IntegratedServer server) {
         for (String c : List.of("time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false")) run(server, c);
         player(server).setGameMode(GameType.CREATIVE);
         player(server).getInventory().clearContent();
         ServerLevel level = server.overworld();
         String flag = "gate:stage_waterworks_pit_" + level.getGameTime();
-        RisingRoute way = RisingRoute.WATERWORKS_PIT.moved(BY);
+        RisingRoute way = RisingRoute.WATERWORKS_PIT.moved(by);
         RisingRoute.Rise rise = way.rises().getFirst();
-        var walkway = server.getStructureTemplateManager().get(rise.structure()).orElseThrow().getSize();
-        for (BlockPos p : BlockPos.betweenClosed(rise.low(), rise.low().offset(walkway).offset(-1, -1, -1))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        BlockPos low = new BlockPos(-122, 35, 136).offset(BY);
+        BlockPos low = new BlockPos(-122, 35, 136).offset(by);
         server.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/ww_lower_b")).orElseThrow()
                 .placeInWorld(level, low, low, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         RisingRoutes.TEST.clear();
