@@ -1271,6 +1271,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "rainbow_flames_send_out", FN_RAINBOW_FLAMES_SEND_OUT.key());
         register(event, env, emptyStructure, "rainbow_flames_stop_beams", FN_RAINBOW_FLAMES_STOP_BEAMS.key());
         register(event, env, emptyStructure, "rainbow_flames_burn_in_their_area", FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA.key());
+        register(event, env, emptyStructure, "radiant_beam_lights_projector", FN_RADIANT_BEAM_LIGHTS_PROJECTOR.key());
+        register(event, env, emptyStructure, "radiant_beam_lights_the_one_it_takes_hold_of", FN_RADIANT_BEAM_LIGHTS_BESIDE.key());
+        register(event, env, emptyStructure, "radiant_beam_lights_old_projector", FN_RADIANT_BEAM_LIGHTS_OLD.key());
+        register(event, env, emptyStructure, "radiant_beam_lights_where_it_is_turned", FN_RADIANT_BEAM_LIGHTS_TURNED.key());
         register(event, env, emptyStructure, "core_console_names_missing_bells", FN_CORE_CONSOLE_NAMES_MISSING_BELLS.key());
         register(event, env, emptyStructure, "core_console_starts_battle_once", FN_CORE_CONSOLE_STARTS_BATTLE_ONCE.key());
         register(event, env, emptyStructure, "core_console_old_save_in_battle", FN_CORE_CONSOLE_OLD_SAVE_IN_BATTLE.key());
@@ -4364,6 +4368,16 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_BURN_IN_THEIR_AREA =
             TEST_FUNCTIONS.register("rainbow_flames_burn_in_their_area", () -> RainbowFlameGameTests::burnsInItsArea);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_LIGHTS_PROJECTOR =
+            TEST_FUNCTIONS.register("radiant_beam_lights_projector", () -> RadiantBeamGameTests::lightsProjector);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_LIGHTS_BESIDE =
+            TEST_FUNCTIONS.register("radiant_beam_lights_the_one_it_takes_hold_of", () -> RadiantBeamGameTests::lightsTheOneItTakesHoldOf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_LIGHTS_OLD =
+            TEST_FUNCTIONS.register("radiant_beam_lights_old_projector", () -> RadiantBeamGameTests::lightsOldProjector);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_LIGHTS_TURNED =
+            TEST_FUNCTIONS.register("radiant_beam_lights_where_it_is_turned", () -> RadiantBeamGameTests::lightsWhereItIsTurned);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_BY_HAND =
             TEST_FUNCTIONS.register("round_door_by_hand", () -> RoundDoorGameTests::byHand);
