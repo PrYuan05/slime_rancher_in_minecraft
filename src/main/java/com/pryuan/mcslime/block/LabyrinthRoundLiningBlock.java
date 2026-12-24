@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 天空區建築裡圓形空間的弧面：圓石管、玻璃管、水族箱的岩壁、拱頂和圓拱（SR2 {@code labyBuildingCylinder_Hollow}、{@code labyCurvedGlassFull}…）。
+ * 天空區建築裡圓形空間的弧面：圓石管、玻璃管、水族箱的岩壁、拱頂、圓拱，和圓亭的圓環、圓頂（SR2 {@code labyBuildingCylinder_Hollow}、{@code labyCurvedGlassFull}…）。
  * 使用者的規定：圓的部分用斜放元素做，不用階梯。
  *
  * <p>{@link #PART} 是哪一種圓、哪一個方向、圓上的哪一格。模型、方塊狀態、{@link LabyrinthRoundLiningData} 和用到它的結構檔都由
@@ -36,11 +36,12 @@ public class LabyrinthRoundLiningBlock extends Block {
         for (int i : LabyrinthRoundLiningData.LAMPS) LAMPS.set(i);
     }
 
-    /** What lies outside the circle, or within it for the outside of a ring, in rows of 4 px. */
+    /** What lies outside the circle, or within it for the outside of a ring, in rows of 4 px; for a dome what lies over it, in columns of 8 px. */
     private static VoxelShape shape(int part) {
         int[] all = LabyrinthRoundLiningData.PARTS;
         int[] section = LabyrinthRoundLiningData.SECTIONS[all[part * 4]];
-        boolean alongX = all[part * 4 + 1] == 1;
+        int along = all[part * 4 + 1];
+        if (section[3] == 4) return dome(section, all[part * 4 + 2], all[part * 4 + 3]);
         VoxelShape out = Shapes.empty();
         for (int y = 0; y < 16; y += 4) {
             double up = y + 2 + all[part * 4 + 3] * 16 - section[2];
@@ -50,9 +51,26 @@ public class LabyrinthRoundLiningBlock extends Block {
                 boolean solid = a < 16 && across * across + up * up >= section[0] * section[0] != (section[3] == 3);
                 if (solid && from < 0) from = a;
                 if (!solid && from >= 0) {
-                    out = Shapes.or(out, alongX ? Block.box(0, y, from, 16, y + 4, a) : Block.box(from, y, 0, a, y + 4, 16));
+                    out = Shapes.or(out, switch (along) {
+                        case 1 -> Block.box(0, y, from, 16, y + 4, a);
+                        case 2 -> Block.box(from, 0, 12 - y, a, 16, 16 - y);
+                        default -> Block.box(from, y, 0, a, y + 4, 16);
+                    });
                     from = -1;
                 }
+            }
+        }
+        return out;
+    }
+
+    private static VoxelShape dome(int[] section, int a, int q) {
+        VoxelShape out = Shapes.empty();
+        for (int x = 0; x < 16; x += 8) {
+            for (int up = 0; up < 16; up += 8) {
+                double across = x + 4 + a * 16 - section[1], north = up + 4 + q * 16 - section[2];
+                double left = section[0] * section[0] - across * across - north * north;
+                double from = Math.max(0, Math.round(Math.sqrt(Math.max(0, left)) - section[4]));
+                if (from < 16) out = Shapes.or(out, Block.box(x, from, 8 - up, x + 8, 16, 16 - up));
             }
         }
         return out;
