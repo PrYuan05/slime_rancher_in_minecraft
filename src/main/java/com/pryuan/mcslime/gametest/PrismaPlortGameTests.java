@@ -44,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -56,6 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -89,10 +91,19 @@ final class PrismaPlortGameTests {
     /** Tests that use {@link #whenLive} get this many ticks in all, and may wait this long for the chunk. */
     static final int LIVE_TICKS = 400, LIVE_MAX_WAIT = 250;
 
-    /**
-     * Drops only move, and blocks only tick, where the chunk runs them, and a test keeps just the chunk of its own block going:
-     * a spot three blocks on may be in the next one. Sets up once the spot's chunk runs, then steps every tick from 1 on.
-     */
+    /** How far from its spot a test may drop things, and the chunks kept going for that: by how many tests, and which of them were not forced before. */
+    private static final int LIVE_REACH = 5;
+    private static final java.util.Map<ChunkPos, Integer> HELD = new java.util.HashMap<>();
+    private static final Set<ChunkPos> FORCED_HERE = new java.util.HashSet<>();
+
+    private static void hold(ServerLevel level, ChunkPos c) {
+        if (HELD.merge(c, 1, Integer::sum) == 1 && level.setChunkForced(c.x(), c.z(), true)) FORCED_HERE.add(c);
+    }
+
+    private static void letGo(ServerLevel level, ChunkPos c) {
+        if (HELD.merge(c, -1, (a, b) -> a + b == 0 ? null : a + b) == null && FORCED_HERE.remove(c)) level.setChunkForced(c.x(), c.z(), false);
+    }
+
     /** Writes its name to the log when it starts: the game only names tests that fail, never those that did not run. */
     static java.util.function.Consumer<GameTestHelper> logged(String name, java.util.function.Consumer<GameTestHelper> test) {
         return helper -> {
@@ -101,21 +112,28 @@ final class PrismaPlortGameTests {
         };
     }
 
-    private static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
+    /**
+     * Drops only move, and blocks only tick, where the chunk runs them, and a test keeps just the chunk of its own block going: a spot three
+     * blocks on may be in the next one, where a drop hangs in the air. So all chunks within {@link #LIVE_REACH} blocks of the spot are kept
+     * going. Sets up once they all run, then steps every tick from 1 on.
+     */
+    static void whenLive(GameTestHelper helper, BlockPos rel, Runnable setUp, BiConsumer<Integer, Runnable> step) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(rel);
-        int cx = at.getX() >> 4, cz = at.getZ() >> 4;
-        boolean forced = level.setChunkForced(cx, cz, true);
+        List<ChunkPos> chunks = new ArrayList<>();
+        for (int cx = at.getX() - LIVE_REACH >> 4; cx <= at.getX() + LIVE_REACH >> 4; cx++)
+            for (int cz = at.getZ() - LIVE_REACH >> 4; cz <= at.getZ() + LIVE_REACH >> 4; cz++) chunks.add(new ChunkPos(cx, cz));
+        for (ChunkPos c : chunks) hold(level, c);
         // it runs only once the chunks around it are there; made in the background they come late, as the test server ticks as fast as it can
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(cx + dx, cz + dz);
+        for (ChunkPos c : chunks) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(c.x() + dx, c.z() + dz);
         Runnable done = () -> {
-            if (forced) level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
+            for (ChunkPos c : chunks) letGo(level, c);
             helper.succeed();
         };
         int[] t = {-1}, waited = {0};
         helper.onEachTick(() -> {
-            if (t[0] < 0 && !level.isPositionEntityTicking(at)) {
-                helper.assertTrue(++waited[0] < LIVE_MAX_WAIT, "the chunk of " + at + " still does not run after " + waited[0] + " ticks");
+            if (t[0] < 0 && !chunks.stream().allMatch(c -> level.isPositionEntityTicking(c.getWorldPosition()))) {
+                helper.assertTrue(++waited[0] < LIVE_MAX_WAIT, "the chunks around " + at + " still do not run after " + waited[0] + " ticks");
                 return;
             }
             if (++t[0] == 0) {

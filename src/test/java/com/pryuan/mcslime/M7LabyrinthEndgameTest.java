@@ -86,6 +86,12 @@ class M7LabyrinthEndgameTest {
         Set<String> enKeys = en.keySet();
         Set<String> zhKeys = zh.keySet();
         assertEquals(enKeys, zhKeys, "en_us.json and zh_tw.json must have 100% symmetric keys");
+        // the console names the missing Harmonizers as their own blocks are named
+        for (String c : PurificationBattleManager.HARMONIZER_COLORS) {
+            String key = "harmonizer.mcslime." + c, block = "block.mcslime.harmonizer_" + c;
+            assertEquals(en.get(block).getAsString(), "Harmonizer of " + en.get(key).getAsString());
+            assertEquals(zh.get(block).getAsString(), zh.get(key).getAsString().replace("（", "之共鳴器（"));
+        }
 
         String[] newTextures = {
                 "textures/block/slime_sea_still.png",
