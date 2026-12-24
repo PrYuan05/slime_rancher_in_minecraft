@@ -34,6 +34,8 @@ public class UnstablePortalRenderer implements BlockEntityRenderer<UnstablePorta
     private static final float MIDDLE = 1.42F, RADIUS = 1.15F;
     /** Half the width of the light's picture, in blocks. */
     private static final float GLOW = 2.0F;
+    /** From where to where the light goes out with the distance: added to fog it would be a bright spot. */
+    private static final float FADES = 24.0F, GONE = 48.0F;
     private static final float GROWS = 10.0F;
     private static final int SPARKS = 11, LIFE = 44;
 
@@ -78,8 +80,9 @@ public class UnstablePortalRenderer implements BlockEntityRenderer<UnstablePorta
         if (right.lengthSquared() < 1.0E-6F) right.set(1, 0, 0);
         right.normalize();
         Vector3f up = new Vector3f(out).cross(right);
-        collector.submitCustomGeometry(poseStack, GlowRenderTypes.added(HALO), (pose, vc) ->
-                facing(pose, vc, middle, out, right, up, far, Math.min(far * 0.4F, GLOW), s.size * GLOW, 0, 0, 1, 1));
+        int light = Math.clamp((int) (255 * (GONE - far) / (GONE - FADES)), 0, 255);
+        if (light > 0) collector.submitCustomGeometry(poseStack, GlowRenderTypes.added(HALO), (pose, vc) ->
+                facing(pose, vc, middle, out, right, up, far, Math.min(far * 0.4F, GLOW), s.size * GLOW, 0, 0, 1, 1, light));
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(BALL), (pose, vc) -> {
             cell(pose, vc, middle, out, right, up, far, Math.min(far * 0.4F, RADIUS), s.size, (int) (s.time / TICKS) % MOMENTS, CELL);
             for (int k = 0; k < SPARKS; k++) spark(pose, vc, middle, out, right, up, k, s);
@@ -107,7 +110,7 @@ public class UnstablePortalRenderer implements BlockEntityRenderer<UnstablePorta
     /** The middle {@code px} x {@code px} of a cell of the ball's picture. */
     private static void cell(PoseStack.Pose pose, VertexConsumer vc, Vector3f at, Vector3f out, Vector3f right, Vector3f up, float far, float nearer, float size, int cell, int px) {
         float u = cell % COLUMNS * CELL + (CELL - px) / 2.0F, v = cell / COLUMNS * CELL + (CELL - px) / 2.0F;
-        facing(pose, vc, at, out, right, up, far, nearer, size * px / 32.0F, u / SHEET_WIDE, v / SHEET_HIGH, (u + px) / SHEET_WIDE, (v + px) / SHEET_HIGH);
+        facing(pose, vc, at, out, right, up, far, nearer, size * px / 32.0F, u / SHEET_WIDE, v / SHEET_HIGH, (u + px) / SHEET_WIDE, (v + px) / SHEET_HIGH, 255);
     }
 
     /**
@@ -115,12 +118,12 @@ public class UnstablePortalRenderer implements BlockEntityRenderer<UnstablePorta
      * same while the floor and the walls beside it cut off less of it.
      */
     private static void facing(PoseStack.Pose pose, VertexConsumer vc, Vector3f at, Vector3f out, Vector3f right, Vector3f up, float far, float nearer, float half,
-                               float u0, float v0, float u1, float v1) {
+                               float u0, float v0, float u1, float v1, int alpha) {
         float h = half * (far - nearer) / far;
         for (int i = 0; i < 4; i++) {
             float x = i == 1 || i == 2 ? h : -h, y = i > 1 ? h : -h;
             vc.addVertex(pose, at.x + out.x * nearer + right.x * x + up.x * y, at.y + out.y * nearer + right.y * x + up.y * y, at.z + out.z * nearer + right.z * x + up.z * y)
-                    .setColor(-1).setUv(x > 0 ? u1 : u0, y > 0 ? v0 : v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+                    .setColor(255, 255, 255, alpha).setUv(x > 0 ? u1 : u0, y > 0 ? v0 : v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         }
     }
 }

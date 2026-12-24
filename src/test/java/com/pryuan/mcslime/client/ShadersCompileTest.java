@@ -33,6 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.jspecify.annotations.Nullable;
@@ -94,10 +96,13 @@ class ShadersCompileTest {
         return type.cast(Proxy.newProxyInstance(ShadersCompileTest.class.getClassLoader(), new Class<?>[]{type}, does));
     }
 
-    /** The shader files as the game's resources have them. */
+    /** The shader files: the game's own out of its jar, the mod's as the resources have them. */
     private static final class Files implements ShaderSource {
         private static @Nullable String read(Identifier id, String folder, String ending) {
-            try (InputStream in = ShadersCompileTest.class.getClassLoader().getResourceAsStream("assets/" + id.getNamespace() + "/shaders/" + folder + id.getPath() + ending)) {
+            String path = "assets/" + id.getNamespace() + "/shaders/" + folder + id.getPath() + ending;
+            ZipFile jar = CoplanarFacesTest.jar();
+            ZipEntry entry = jar == null ? null : jar.getEntry(path);
+            try (InputStream in = entry == null ? ShadersCompileTest.class.getClassLoader().getResourceAsStream(path) : jar.getInputStream(entry)) {
                 return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
