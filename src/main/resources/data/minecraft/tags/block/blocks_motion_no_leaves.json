@@ -282,6 +282,7 @@
     "mcslime:strand_arch",
     "mcslime:strand_beam_door",
     "mcslime:labyrinth_round_door",
-    "mcslime:labyrinth_tower_gem_door"
+    "mcslime:labyrinth_tower_gem_door",
+    "mcslime:labyrinth_tower_gem_sloomber"
   ]
 }
