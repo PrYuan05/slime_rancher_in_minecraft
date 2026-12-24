@@ -77,6 +77,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
+                    || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -199,6 +200,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
+                    || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -657,6 +659,8 @@ public final class StageCaptureHelper {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
+        } else if ("round_door".equals(CAPTURE_STAGE)) {
+            RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
             tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
         } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {

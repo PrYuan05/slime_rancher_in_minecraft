@@ -1,0 +1,10 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/labyrinth_round_door", "light": "mcslime:block/labyrinth_round_door_light_open", "particle": "mcslime:block/labyrinth_round_door"},
+ "elements": [
+  {"from": [-1.41401, -2.76488, 16], "to": [16.88592, 4.23512, 18.8], "rotation": {"origin": [7.73595, 0.73512, 17.4], "axis": "z", "angle": 157.5}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.4281, 8.375, 1.5719, 8.8125], "texture": "#0"}, "up": {"uv": [9.9469, 13.7562, 8.8031, 13.9313], "texture": "#0"}, "down": {"uv": [8.6969, 13.7562, 7.5531, 13.9313], "texture": "#0"}}},
+  {"from": [-4.3447, -15.0279, 16], "to": [20.3204, -10.0279, 19.7], "rotation": {"origin": [16, -16, -16], "axis": "z", "angle": 179.8}, "shade_direction_override": "up", "faces": {"south": {"uv": [8.5105, 11.9375, 10.052, 12.25], "texture": "#0"}, "up": {"uv": [8.5105, 13.0719, 10.052, 13.3031], "texture": "#0"}, "down": {"uv": [6.823, 12.7594, 8.3645, 12.9906], "texture": "#0"}}},
+  {"from": [-3.338, -10, 14], "to": [19.338, 1, 17.4], "rotation": {"origin": [16, -8, -16], "axis": "z", "angle": -180}, "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [6.3952, 5, 9.2297, 6.375], "texture": "#light"}}}
+ ]
+}
