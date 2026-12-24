@@ -660,12 +660,14 @@ def cell_name(c):
 
 
 def item(still, ring_, rolls, uv, k=0.125):
-    """The whole gate in one piece, an eighth of its size: a model may not reach past -16..32 px."""
+    """The whole gate in one piece, an eighth of its size: a model may not reach past -16..32 px. Of the rollers only what stands over the floor."""
     o, mid = [], np.array([8, 46, 8])
     away = [np.array([0, AXLE[0] - 8, s * AXLE[1]]) for s in (1, -1)]
     for es, tex, by in [(still, '#0', [np.zeros(3)]), (ring_, '#ring', [np.zeros(3)]), (rolls, '#roller', away)]:
         for d in by:
             for e in es:
+                if tex == '#roller' and (e.c + d)[1] < 0:
+                    continue
                 c, h = 8 + k * (e.c + d - mid), k * e.h
                 j = {'from': [num(v, 5) for v in c - h], 'to': [num(v, 5) for v in c + h]}
                 t = [num(v) for v in sky_kit.euler(e.m)]
