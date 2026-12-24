@@ -293,25 +293,21 @@ def town(c, y, kind, out=(0, 1)):
     log['miniatures'] += 1
 
 
+HOODS = []
+
+
 def hood(wall_at, y, out, r=2.35, kind=0):
     """labyPlanter_glass02: half a round glass hood against a wall, on a low half round step"""
     n = np.array([out[0], 0, out[1]], float)
     t = np.cross(UP, n)
     m = np.array([wall_at[0], y + 1, wall_at[1]], float)
-    for x, z in disc(wall_at, r + .3):
+    HOODS.append(wall_at)
+    trim.arc(m - UP * .52, t * (r - .3), n * (r - .3), UP, 0, 180, 1.0, .96, 'stone', step=1.2)
+    for x, z in disc(wall_at, 1.6):
         d = (np.array([x + .5, 0, z + .5]) - [m[0], 0, m[2]]) @ n
         if d > 0:
-            G[x, y, z] = SMOOTH if far(x, z, wall_at) > 1.5 else MOSS
-    rows = [(r, 0, r * .93, .8), (r * .93, .8, r * .7, 1.6), (r * .7, 1.6, .1, 2.2)]
-    for r0, y0, r1, y1 in rows:
-        for a in (22.5, 67.5, 112.5, 157.5):
-            d = t * np.cos(np.radians(a)) + n * np.sin(np.radians(a))
-            across = np.cross(d, UP)
-            p, q = d * r0 + UP * y0, d * r1 + UP * y1
-            up = q - p
-            w = 2 * np.tan(np.pi / 8) * r0
-            o = np.cross(across, up)
-            trim.pane(m + (p + q) / 2, across, up, o if o @ (d + UP * .01) > 0 else -o, w, np.linalg.norm(up))
+            G[x, y, z] = MOSS
+    trim.hood(m, t, n, r, 0, 2.2, 180, rib=.16)
     trim.arc(m + UP * .06 + n * .03, t * r, n * r, UP, 0, 180, .28, .2, 'steel', step=1.2)
     trim.arc(m + n * .16, t * r, UP * 2.25, n, 0, 180, .3, .3, 'steel', step=1.2)
     for k, s in ((kind, -1.0), (kind + 1, 1.0)):
@@ -565,6 +561,8 @@ def trims():
             continue
         if at[1] < 152 and np.hypot(at[0] - 347.5, at[2] + 182.5) < 5.5:
             continue                                                                         # the portal's own ring is there
+        if at[1] < 152.6 and any(np.hypot(*((trim.ends(t)[0] + trim.ends(t)[1])[[0, 2]] / 2 - c)) < 3.6 for c in HOODS):
+            continue                                                                         # the hoods have their own
         t = dict(t)
         m = np.array(t['m'])
         level = abs(m[1, 1]) > .9 * np.linalg.norm(m[:, 1])

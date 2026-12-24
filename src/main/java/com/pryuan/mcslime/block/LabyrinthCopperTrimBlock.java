@@ -21,13 +21,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 沒有物品，只出現在結構裡，也不支援把結構轉向。碰撞箱照零件的樣子，每 4 px 一格。
  */
 public class LabyrinthCopperTrimBlock extends Block {
-    public static final int PARTS = LabyrinthCopperTrimData.SOLID.length() / 16;
+    private static final String SOLID = String.join("", LabyrinthCopperTrimData.SOLID);
+    public static final int PARTS = SOLID.length() / 16;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS - 1);
 
     private static final VoxelShape[] SHAPES = new VoxelShape[PARTS];
 
     static {
-        for (int i = 0; i < PARTS; i++) SHAPES[i] = shape(Long.parseUnsignedLong(LabyrinthCopperTrimData.SOLID, i * 16, i * 16 + 16, 16));
+        for (int i = 0; i < PARTS; i++) SHAPES[i] = shape(Long.parseUnsignedLong(SOLID, i * 16, i * 16 + 16, 16));
     }
 
     private static VoxelShape shape(long solid) {
@@ -71,6 +72,12 @@ public class LabyrinthCopperTrimBlock extends Block {
     @Override
     protected int getLightDampening(BlockState state) {
         return 0;
+    }
+
+    /** 不讓旁邊的面因為它變黑（零件只佔一格的一部分）。 */
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return 1.0F;
     }
 
     @Override

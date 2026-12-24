@@ -420,22 +420,9 @@ def arrow_windows():
 
 # --- the terrace ---
 
-def capsule(c, y, r, high, mat='glass'):
-    """a round glass hood: eight sides and two rows of slanting panes"""
-    rows = [(r, 0, r, high - r * .8), (r, high - r * .8, r * .72, high - r * .22), (r * .72, high - r * .22, .12, high)]
-    for r0, y0, r1, y1 in rows:
-        for k in range(8):
-            a = np.pi / 4 * k
-            n = np.array([np.cos(a), 0, np.sin(a)])
-            t = np.array([-n[2], 0, n[0]])
-            p, q = n * r0 + UP * y0, n * r1 + UP * y1
-            up = q - p
-            long = np.linalg.norm(up)
-            steps = max(1, round(long / 1.2))
-            for i in range(steps):
-                m = p + up * (i + .5) / steps
-                w = 2 * np.tan(np.pi / 8) * np.hypot(*(p + up * i / steps)[[0, 2]])
-                trim.pane(np.array([c[0], y, c[1]]) + m, t, up, np.cross(t, up) * np.sign(np.cross(t, up) @ (n + UP * .01)), w, long / steps)
+def capsule(c, y, r, high, mat='copper'):
+    """a round glass hood, upright and then rounded off"""
+    trim.hood(np.array([c[0], y, c[1]]), np.array([1., 0, 0]), np.array([0, 0, 1.]), r, high - r * .8, r * .8, mat=mat)
     log['glass hoods'] += 1
 
 

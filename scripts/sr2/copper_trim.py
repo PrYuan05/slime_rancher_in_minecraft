@@ -134,6 +134,36 @@ def pane(mid, across, up, out, wide, high, thick=1 / 16, mat='glass'):
     box(mid, across, up, out, (wide / 2, high / 2, thick / 2), mat, (0, 0, 0, 0, 1, 1))
 
 
+def hood(mid, x, z, r, straight, rise, a1=360, mat='steel', rib=.2):
+    """an eight sided glass hood on mid, from the direction x towards z: upright for `straight`, then an ellipse `rise` high. The panes of a row are
+    as wide as half way up it, so that they hardly pass one another, and thin ribs hide their edges (no pane may be seen to cross another)"""
+    mid, x, z = (np.asarray(v, float) for v in (mid, x, z))
+    up = np.array([0, 1., 0])
+    t = np.pi / 8
+    rows = [(r, y) for y in np.linspace(0, straight, max(1, math.ceil(straight / 1.2)) + 1)] if straight > .05 else [(r, 0)]
+    n = math.ceil((r - .12) / .33)
+    rows += [(q, straight + rise * math.sqrt(max(0, 1 - (q / r) ** 2))) for q in np.linspace(r, .12, n + 1)[1:]]
+    way = lambda a: x * math.cos(a) + z * math.sin(a)
+    sides = round(a1 / 45)
+    for (r0, y0), (r1, y1) in zip(rows, rows[1:]):
+        for k in range(sides):
+            d = way((2 * k + 1) * t)
+            across = np.cross(d, up)
+            p, q = d * r0 + up * y0, d * r1 + up * y1
+            o = np.cross(across, q - p)
+            pane(mid + (p + q) / 2, across, q - p, o if o @ (d + up * .01) > 0 else -o, (r0 + r1) * math.tan(t), np.linalg.norm(q - p))
+    for k in range(sides) if a1 >= 360 else range(1, sides):
+        d = way(2 * k * t)
+        pts = [mid + d * q / math.cos(t) + up * y for q, y in rows]
+        side = np.cross(d, up)
+        out = []
+        for i in range(len(pts)):
+            g = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]
+            o = np.cross(side, g)
+            out.append(unit(o if o @ (d + up * .01) > 0 else -o))
+        line(pts, [side] * len(pts), out, rib, rib * .9, mat)
+
+
 def plate(mid, across, up, out, wide, high, thick, mat='copper'):
     box(mid, across, up, out, (wide / 2, high / 2, thick / 2), mat, (1, 1, 1, 1, 1, 1))
 
@@ -189,8 +219,9 @@ def element(cell, piece):
 
 def place(G, only=None, solid=()):
     """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either)"""
-    held, lost = {}, []
-    for piece in WAITING:
+    held, lost, mixed = {}, [], 0
+    clear = lambda piece: piece[3] == 'glass'
+    for piece in sorted(WAITING, key=clear):                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
         mid, axes, half = piece[:3]
         home = np.floor(mid).astype(int)
         around = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
@@ -199,12 +230,16 @@ def place(G, only=None, solid=()):
             h = half[list(turned(axes)[0])]
             near = [c for c in around if ((mid - c - h) >= -.99).all() and ((mid - c + h) <= 1.99).all()]
         near = sorted(near, key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
-        c = next((tuple(int(v) for v in c) for c in near if tuple(int(v) for v in c) not in G and tuple(int(v) for v in c) not in solid and (only is None or only(c))), None)
+        may = [c for c in (tuple(int(v) for v in c) for c in near) if c not in G and c not in solid and (only is None or only(c))]
+        c = next((c for c in may if not clear(piece) or all(clear(q) for q in held.get(c, ()))), may[0] if may else None)
+        mixed += c is not None and clear(piece) and not all(clear(q) for q in held.get(c, ()))
         if c is None:
             lost.append((mat_of(piece), *np.round(mid).astype(int).tolist()))
             continue
         held.setdefault(c, []).append(piece)
     WAITING.clear()
+    if mixed:
+        print('trims: panes in one cell with bars:', mixed)
     if lost:
         print('trims: pieces inside the walls, not drawn:', len(lost), sorted(lost)[::max(1, len(lost) // 40)])
     return {c: state(c, ps) for c, ps in held.items()}
@@ -243,8 +278,56 @@ def book():
     return _book
 
 
+def spin(e):
+    r = e.get('rotation')
+    if not r:
+        return np.eye(3)
+    (cx, sx), (cy, sy), (cz, sz) = ((math.cos(math.radians(r[k])), math.sin(math.radians(r[k]))) for k in 'xyz')
+    return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+
+
+def apart(els):
+    """no two faces in one plane, or they flicker: one of two bars is made a quarter pixel thinner there. Two bars of one colour may share a
+    plane, but not in a cell with glass in it, where the game draws everything as glass"""
+    clear = [any(f['texture'] == '#glass' for f in e['faces'].values()) for e in els]
+    left = set()
+    for _ in range(60):
+        seen, hit = [], None
+        for i, e in enumerate(els):
+            R = spin(e)
+            mid = np.array(e['rotation']['origin'] if 'rotation' in e else [(a + b) / 2 for a, b in zip(e['from'], e['to'])])
+            half = (np.array(e['to']) - e['from']) / 2
+            for f, (k, w) in FACES.items():
+                if f not in e['faces']:
+                    continue
+                n = R[:, k] * w
+                at, tex = n @ mid + half[k], e['faces'][f]['texture']
+                for j, m, d, t in seen:
+                    same = abs(n - m).max() < .002 and abs(at - d) < .15
+                    back = abs(n + m).max() < .002 and abs(at + d) < .15
+                    if i != j and not (clear[i] and clear[j]) and (same and (any(clear) or t != tex) or back and any(clear)):
+                        thin = (j if clear[i] else i, k if not clear[i] else next(q for q in range(3) if abs(abs(spin(els[j])[:, q] @ n) - 1) < .01))
+                        if thin not in left:
+                            hit = thin
+                            break
+                if hit:
+                    break
+                seen.append((i, n, at, tex))
+            if hit:
+                break
+        if not hit:
+            break
+        i, k = hit
+        if els[i]["to"][k] - els[i]["from"][k] < .6:                                      # as thin as it can be
+            left.add(hit)
+            continue
+        els[i]['from'][k] = round(els[i]['from'][k] + .25, 3)
+        els[i]['to'][k] = round(els[i]['to'][k] - .25, 3)
+    return els
+
+
 def state(cell, pieces):
-    els = sorted((json.dumps(element(np.array(cell), p), separators=(',', ':')) for p in pieces))
+    els = sorted((json.dumps(e, separators=(',', ':')) for e in apart([element(np.array(cell), p) for p in pieces])))
     text = '[' + ','.join(els) + ']'
     b = book()
     if text not in book.at:
@@ -280,11 +363,13 @@ def write():
     with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('{"variants": {\n' + ',\n'.join(f'  "part={i}": {{"model": "mcslime:block/{NAME}/p{i}"}}' for i in range(len(b))) + '\n}}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
+    full = 300                                                           # rows to a string: Java takes 65535 characters in one
     text = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/copper_trim.py: what each part of {@link LabyrinthCopperTrimBlock} fills. */', 'final class LabyrinthCopperTrimData {',
-            '    /** 16 hex digits a part: a bit for each of its 4 x 4 x 4 small cubes, x fastest, then z, then y. */', '    static final String SOLID = ""'] \
-        + [f'            + "{r}"' for r in rows]
-    text[-1] += ';'
-    text += ['', '    private LabyrinthCopperTrimData() {}', '}', '']
+            '    /** 16 hex digits a part: a bit for each of its 4 x 4 x 4 small cubes, x fastest, then z, then y; 1800 parts to a string. */', '    static final String[] SOLID = {']
+    for i in range(0, len(rows), full):
+        text += ['            ""'] + [f'                    + "{r}"' for r in rows[i:i + full]]
+        text[-1] += ','
+    text += ['    };', '', '    private LabyrinthCopperTrimData() {}', '}', '']
     with open(JAVA, 'w', encoding='utf-8', newline='') as f:
         f.write('\r\n'.join(text))
     print(NAME, len(b), 'parts, most elements in one', max((t.count('"from"') for t in b), default=0))
