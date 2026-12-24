@@ -198,6 +198,11 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAfterOpaqueBlocks);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onLevelUnload);
+        // the walls of rainbow flames; which burn is told to RainbowFlames.burn
+        modEventBus.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onLevelUnload);
         // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);

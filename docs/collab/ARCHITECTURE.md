@@ -185,6 +185,8 @@
   - 四種不穩定外觀（水果、蔬菜、雞、plort）的圖示、貼圖和模型由 `docs/art_spec_v7/unstable/build_unstable.py` 產生，`--check` 只檢查。
   - 不穩定牆（`unstable_wall`）：相連的方塊是一整面膜，由 `client/render/UnstableFilm.java`＋著色器 `unstable_film` 畫，區塊重建時才重算，每面牆每幀只畫一次。
     - 方塊自己的模型是膜底下的安靜紫色；膜畫不出來時，牆還是看得到。底色和物品圖由 `docs/art_spec_v7/labyrinth/paint_unstable_wall.py` 產生。
+  - 彩虹火焰（SR2 的 PrismaBarrier）：`client/render/RainbowFlames.java`＋著色器 `rainbow_flames`，不放方塊。客戶端呼叫 `RainbowFlames.burn(清單)`，清單裡的火焰牆（`mechanic/disruption/FlameWall.java`：位置、方向、寬、高、弧度、種子）升起，其他的沉下去。
+    - 目前只有拍照（`MCSLIME_CAPTURE_STAGE=rainbow_flames`）會用到，還沒接上 Prisma 事件，也還沒有碰撞、傷害和聲音。
     - 改模組的著色器之後跑 `ShadersCompileTest`：不開視窗就能知道編不編得過。新增 pipeline 時，把它的 `onRegisterPipelines` 加進這個測試。
   - 整個都會發亮的物品：物品檔用 `"type": "mcslime:evenly_lit"`（`EvenlyLitItemModel`，每一面一樣亮，不多畫），模型的每個方塊加 `"light_emission": 15`（晚上也亮），兩個都要。活的不穩定母雞是 `SRChickenRenderer.GlowingHenModel`。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
