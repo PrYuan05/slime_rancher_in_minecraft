@@ -225,6 +225,12 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
         return closedShape(state.getValue(STYLE), state.getValue(PART), state.getValue(AXIS));
     }
 
+    /** A picture door is thinner than its cells: counted as solid blocks they would blacken the doorway's sides and top, which show round it. */
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(PART) > 0 ? 1.0F : super.getShadeBrightness(state, level, pos);
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ShadowSundialDoorBlockEntity(pos, state);
