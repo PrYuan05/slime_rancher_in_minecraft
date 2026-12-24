@@ -1399,6 +1399,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
         register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+        register(event, env, emptyStructure, "portal_switch_rises", FN_PORTAL_SWITCH_RISES.key());
+        register(event, env, emptyStructure, "portal_switch_sinks", FN_PORTAL_SWITCH_SINKS.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -4496,4 +4498,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_RISES =
+            TEST_FUNCTIONS.register("portal_switch_rises", () -> PortalSwitchGameTests::rises);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_SINKS =
+            TEST_FUNCTIONS.register("portal_switch_sinks", () -> PortalSwitchGameTests::sinks);
 }

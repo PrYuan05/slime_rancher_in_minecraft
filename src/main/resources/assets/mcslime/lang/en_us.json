@@ -2065,5 +2065,6 @@
   "message.mcslime.plort_board.next_page": "Next page, all plort prices updated　%s + %s print the full price list",
   "message.mcslime.plort_price_sign.best": "§6Best price today: %s %s §aemeralds　§7Plort in hand: %s see its price",
   "message.mcslime.vacpack.water_empty": "Water Tank empty! Aim at water and press %s to refill",
-  "block.mcslime.labyrinth_waterworks_lining": "Waterworks Round Lining"
+  "block.mcslime.labyrinth_waterworks_lining": "Waterworks Round Lining",
+  "block.mcslime.labyrinth_portal_switch": "Labyrinth Portal Switch"
 }

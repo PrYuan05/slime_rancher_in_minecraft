@@ -833,5 +833,7 @@ public final class McSlimeItems {
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_CRYSTAL_ROCK_ITEMS =
             McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
 
+    public static final DeferredItem<BlockItem> LABYRINTH_PORTAL_SWITCH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_portal_switch", McSlimeBlocks.LABYRINTH_PORTAL_SWITCH);
+
     private McSlimeItems() {}
 }

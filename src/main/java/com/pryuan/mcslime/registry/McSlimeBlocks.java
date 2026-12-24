@@ -1418,5 +1418,9 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock::light)));
 
+    /** The Labyrinth's portal switch: SR2's ball on its foot. Pressed, it sinks into the ground and its lids shut (docs/art_spec_v7/labyrinth/build_rising_switch.py). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
+            BLOCKS.registerBlock("labyrinth_portal_switch", p -> new com.pryuan.mcslime.block.PortalSwitchBlock(p.noLootTable(), true));
+
     private McSlimeBlocks() {}
 }

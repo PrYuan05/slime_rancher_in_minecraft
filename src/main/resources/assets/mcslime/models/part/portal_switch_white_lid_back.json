@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/portal_switch_white", "particle": "mcslime:block/portal_switch_white"},
+ "elements": [
+  {"from": [-4, -0.3, 5], "to": [20, 0.7, 8], "rotation": {"origin": [8, 0.2, 6.5], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"up": {"uv": [3.625, 3.125, 5.125, 3.5], "texture": "#0"}}},
+  {"from": [-4, -0.3, 2], "to": [20, 0.7, 5], "rotation": {"origin": [8, 0.2, 3.5], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"up": {"uv": [7.1875, 3.125, 8.6875, 3.5], "texture": "#0"}}},
+  {"from": [-3, -0.3, -1], "to": [19, 0.7, 2], "rotation": {"origin": [8, 0.2, 0.5], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"up": {"uv": [5.25, 3.375, 6.625, 3.75], "texture": "#0"}}},
+  {"from": [0, -0.3, -4], "to": [16, 0.7, -1], "rotation": {"origin": [8, 0.2, -2.5], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"up": {"uv": [11.4375, 3.375, 12.4375, 3.75], "texture": "#0"}}},
+  {"from": [-3, -0.95, 6], "to": [19, 1.05, 8], "rotation": {"origin": [8, 0.05, 7], "x": 180, "y": 0, "z": 180}, "shade_direction_override": "up", "faces": {"up": {"uv": [1.8125, 6.125, 3.1875, 6.375], "texture": "#0"}, "north": {"uv": [12.3125, 5.75, 13.6875, 6], "texture": "#0"}, "south": {"uv": [10.1875, 6, 11.5625, 6.25], "texture": "#0"}}}
+ ]
+}
