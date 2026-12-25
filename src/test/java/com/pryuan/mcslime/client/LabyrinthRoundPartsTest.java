@@ -57,4 +57,15 @@ class LabyrinthRoundPartsTest {
             assertEquals(LabyrinthRoundLiningBlock.PARTS, list.filter(f -> !f.endsWith("lamp.json")).count());
         }
     }
+
+    /** The game refuses a whole model when one of its elements has no face: the part is then the pink and black cube. */
+    @Test
+    void everyElementOfTheTrimsHasAFace() throws IOException {
+        List<String> empty = new ArrayList<>();
+        try (var list = Files.list(assets().resolve("models/block/labyrinth_copper_trim"))) {
+            for (Path f : list.toList())
+                if (Files.readString(f).replaceAll("\\s", "").matches("(?s).*(\"faces\":\\{\\}|\"elements\":\\[\\]).*")) empty.add(f.getFileName().toString());
+        }
+        assertTrue(empty.isEmpty(), "elements without a face: " + empty);
+    }
 }

@@ -684,6 +684,10 @@ def build():
     hung()
     for p in kit.bumps():
         del G[p]
+    for x, z in HALL:                                                                       # no hole in the glass floor (two cells were taken for lone bumps)
+        if (x, FEET - 1, z) not in G:
+            G[x, FEET - 1, z] = ICE
+            log['holes in the glass floor closed'] += 1
     plants()
     green(HALL, 160, [((x + .5, z + .5), 4.2) for x, z in PILLARS])
     green({(x, z) for x, z in HALL if (x, 160, z) in G}, 159, [((341.5, -160), 3), ((354.5, -148), 3)])

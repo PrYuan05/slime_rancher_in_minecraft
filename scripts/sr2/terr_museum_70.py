@@ -616,7 +616,7 @@ def stone_block(t):
             m[k] = lo[k] + sum(got) / 2
             m[u] += half[u] * ((2 * i + 1) / nu - 1)
             m[v] += half[v] * ((2 * j + 1) / nv - 1)
-            trim.box(m, e[u], e[v], e[k], (half[u] / nu, half[v] / nv, (got[1] - got[0]) / 2), 'stone', (int(i == 0), int(i == nu - 1), int(j == 0), int(j == nv - 1), 1, 1))
+            trim.box(m, e[u], e[v], e[k], (half[u] / nu + (.015 if nu > 1 else 0), half[v] / nv + (.015 if nv > 1 else 0), (got[1] - got[0]) / 2), 'stone', (int(i == 0), int(i == nu - 1), int(j == 0), int(j == nv - 1), 1, 1))
     log['stone plates'] += 1
 
 

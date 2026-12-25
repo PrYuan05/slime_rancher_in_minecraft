@@ -356,7 +356,7 @@ def write():
             if f'"#{m}"' in text:
                 tex[m] = 'mcslime:block/' + name
         model = {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if '"#glass"' in text else {}),
-                 'textures': {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **tex}, 'elements': els}
+                 'textures': {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **tex}, 'elements': [e for e in els if e['faces']]}   # the game refuses a model with an element of no faces
         with open(os.path.join(folder, f'p{i}.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(model, f, separators=(',', ':'))
             f.write('\n')
