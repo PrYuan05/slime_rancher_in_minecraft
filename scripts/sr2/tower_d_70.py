@@ -230,7 +230,7 @@ def door():
     line = box((57, 69), (118, 118), (19, 20))                                           # the copper line, straight over that wall, one block out: the outer
     assert all(G.get(p, COPPER) == COPPER for p in line)                                 # quarter rounds run up into it from below, as SR2's do
     G.update((p, COPPER) for p in line)
-    lay('arch40', 'z', CX, 113, 17, 17, 'l')
+    lay('arch40', 'z', CX, 113, 17, 17, 'lh')                                            # both ends: the higher one is seen while the gem door is open
     G.update((p, PAVING) for p in box((61, 65), (110, 110), (17, 19)))
 
 
@@ -279,6 +279,9 @@ def hallway():
                 if q * way >= 0 and far(CX + a, z, C) > 9.5 and (CX + a, y + q, z) not in G:
                     G[CX + a, y + q, z] = SMOOTH if (a, q) in inside else lining.part('rim120', 'l' if z == -2 else '', 'z', a, q)
         body([(x, z) for x in span(56, 70) if far(x, z, C) > 9.5], 147, 151, over=False)
+    for x, z in [(x, z) for x in span(56, 70) for z in (0, 1)]:                          # nothing of it under the dome
+        if 'glass' not in G.get((x, 158, z), 'glass'):
+            del G[x, 158, z]
     body([(x, 1) for x in span(58, 68)], 147, 157, over=False)                           # flat behind the inner arch
     empty(box((58, 68), (147, 156), (2, 2)))
     for lo, hi in RIBS:
