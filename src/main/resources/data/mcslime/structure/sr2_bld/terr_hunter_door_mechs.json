@@ -1,0 +1,18 @@
+{
+ "building": "terr_hunter_door",
+ "origin_mod_y100": [
+  399,
+  148,
+  -124
+ ],
+ "size": [
+  3,
+  4,
+  3
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "objLabyrinthPlortDoor_door_mesh",
+ "build_note": "scripts/sr2/terr_weeds_70.py 的 leaf()。",
+ "note": "Hunter 圓門關著時的門板，放在第 5 棟和第 9 棟之間的圓洞裡。"
+}

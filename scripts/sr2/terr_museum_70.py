@@ -57,6 +57,7 @@ SIDES = ((-1, 90, 180), (1, 180, 270))                                          
 RAILS = (((393.4, -171), 270, 360), ((393.4, -163), 0, 90))
 POOL_RINGS = ((405.4, -177.5), (405.4, -156.5), (421.9, -177.5), (421.9, -156.5))
 PLATE = (413, -167)
+HATCH = set()                                                                              # the cells of the hole behind the Hunter's door
 
 
 def in_drum(x, z):
@@ -476,16 +477,20 @@ def displays():
 
 
 def hunter():
-    """the round door, shut, on the slanted wall at the nook's end"""
+    """the frame of the round door on the slanted wall at the nook's end, and the hole behind it (its leaf: terr_weeds_70.py)"""
     n, t = np.array([1, 0, -1.]) / 2 ** .5, np.array([1, 0, 1.]) / 2 ** .5
-    m = np.array([402.1, 149.7, -124.3])
+    m = np.array([399.75, 149.65, -121.75])
     m = m + n * ((526 - (m[0] - m[2])) / 2 ** .5 + .12)
-    for r in (.45, 1.35, 2.25, 3.0):
-        trim.arc(m, t * r, UP * r, n, 0, 360, .94 if r < 3 else .62, .24, 'stone', step=1.1)
-    for a, b in (((1, 0), (0, 1)), ((0, 1), (-1, 0)), ((-1, 0), (0, -1)), ((0, -1), (1, 0))):
-        p, q = (m + n * .2 + t * u * 1.5 + UP * v * 1.5 for u, v in (a, b))
-        trim.bar(p, q, n, .34, .3, 'stone')
-    trim.plate(m + n * .2, t + UP, UP - t, n, 1.8, 1.8, .12, 'copper')
+    for x in range(394, 410):
+        for y in range(FEET, 153):
+            for z in range(-131, -114):
+                d = np.array([x + .5, y + .5, z + .5]) - m
+                if -5 < d @ n < .5 and np.hypot(max(0, abs(d @ t) - .7), max(0, abs(d[1]) - .5)) < 2.62 and d[1] > -2.7:
+                    G.pop((x, y, z), None)
+                    G[x, FEET - 1, z] = SMOOTH
+                    HATCH.add((x, y, z))
+    trim.WAITING[:] = [w for w in trim.WAITING if not (w[3].startswith('wall') and abs((w[0] - m) @ n) < 6 and np.hypot((w[0] - m) @ t, w[0][1] - m[1]) < 3.1)]
+    trim.arc(m, t * 3.05, UP * 3.05, n, 0, 360, .8, .3, 'stone', step=1.1)
     for k in (-1, 1):
         trim.bar(m + t * k * 4.35 - UP * 2.6, m + t * k * 4.35, n, 1.7, .5, 'stone', step=1.4)
     trim.arc(m, t * 4.35, UP * 4.35, n, 0, 180, 1.7, .5, 'stone', step=1.4)
@@ -768,6 +773,7 @@ def build():
     displays()
     CLEAR.update((x, y, z) for x in range(426, 450) for z in range(-171, -163) for y in range(int(np.ceil(ramp(x))) + 1, int(np.ceil(ramp(x))) + 5))
     kit.KEEP.update(CLEAR)
+    hall.ROUND_WALL.update(HATCH)
     stones()
     wall.tidy_seams()
     trims()
@@ -818,12 +824,12 @@ def lists():
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。',
         'joints': {'西': '接第 4 棟知識大廳的兩層大拱：x 388、z -171..-164、腳高 151。',
                    '東': '拱門接第 6 棟前廳走廊：x 451、z -169..-165、腳高 155。',
-                   '南': 'Hunter 的圓門在 45 度斜牆上（中心約 (402,149,-124)），通往第 9 棟雜草通道。牆先沒有開洞。'},
+                   '南': 'Hunter 的圓門在 45 度斜牆上（中心約 (402,149,-124)），通往第 9 棟雜草通道。牆上有圓洞，門板另外放（terr_hunter_door）。'},
         'mechs': [
             {'kind': 'main_beam（主光束的發射器，SR2 會從水池升起來）', 'sr2_node': 'MainEnergyBeamPuzzle', 'at': (413, FEET, -167), 'note': '水池中間的金色圓台。升起後的高度約 y 168，光往東射到涼亭 (538,167)。'},
             {'kind': 'beam_vent（光束穿過東牆的洞）', 'sr2_node': 'Constructs/labyLightPuzzleVent', 'at': (450, 174, -167), 'note': '另一個在 (450,168,-167)。牆先沒有開洞。'},
             {'kind': 'beam_door（光束門）', 'sr2_node': 'FoyerHallway', 'at': (450, EAST, -167), 'cells': 'x 450、z -169..-165、y 155..159'},
-            {'kind': 'hunter_door（Hunter 雕像餵滿後開的圓門）', 'sr2_node': 'Hunter Statue', 'at': (401, FEET, -124), 'note': '門在 45 度斜牆上，方塊還沒有斜的門。'}]}
+            {'kind': 'hunter_door（Hunter 雕像餵滿後開的圓門）', 'sr2_node': 'Hunter Statue', 'at': (401, FEET, -124), 'structure': 'terr_hunter_door', 'note': '門在 45 度斜牆上，門板是另一個建築檔，看第 9 棟的 mechs。'}]}
 
 
 def check():
