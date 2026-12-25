@@ -29,6 +29,7 @@ from ww_lower_c_70 import CUT, PANES, TAKEN, T, S, TO, TF, GALLERY, NORTH, ALONG
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, FLAT, SIX, add, put, ivy, kelp, reef, log
 from ww_strand_70 import paint, AIR, WALL, STONE, FLOOR, STEEL, SAND, ROCK, DUSK, LILAC
 from ww_courtyard_70 import tree
+import pipe_lines
 
 KIND = st.KIND
 SBLD = 'src/main/resources/data/mcslime/structure/sr2_bld/'
@@ -51,7 +52,10 @@ BASINS = [('7 號門上花台（北）', 247), ('7 號門上花台（南）', 26
 WINDOW = (101, 111, 257, 266)
 COLUMNS = [(WEST, 220), (-111, 204), (-86.2, 200.1), (EAST, 209.75), (EAST, 244)]
 SMALL = [('z', -104, 204), ('z', -97, 204), ('x', EAST, 219), ('x', EAST, 226), ('x', EAST, 233)]       # little arched windows, at 103 and at 117
-PIPE = ((-119, 119, 226), (-74, 119, 226 + 45 * np.tan(np.radians(30))), 2)
+# where the thick pipes go into the tower: SR2's connectors, square blocks of steel that give the round wall a flat face. x, y, z from, to
+CONNECTORS = [(-77, -60, 116, 123, 245, 257), (-81, -72, 110, 117, 250, 262), (-78, -60, 65, 72, 246, 253)]
+BUTTRESSES = [(-125, -121), (-83, -79)]                        # SR2's quarter arches against the south wall: x from, to
+BUTTRESS = (72, 270.5, 10, 13.5)                               # their middle (y, z), inner and outer radius
 # wall planters: a point of the wall in their middle, how it looks, half their length, how deep, y, what grows there
 SLANT = tuple(at(48, TF)[::2])
 TROUGHS = [((-101, 0, 267), (0, 0, -1), 16, 1.75, 90, 'pink'), ((-101, 0, 267), (0, 0, -1), 16, 1.75, 97, 'blue')] \
@@ -130,8 +134,11 @@ def shapes():
         out.append(Bowl('column foot', (x, 82, z), 2.2, 2.4))
     for x, z in GALLERY_POSTS:
         out += [Round('post', (x, a, z), UP, 'y', r, a, b, 30, **solid) for r, a, b in ((.9, 66, 67), (.65, 67, 76), (.9, 76, 77))]
-    a, b, r = PIPE
-    out.append(Round('pipe', a, np.subtract(b, a), 'x', r, a[0], b[0], 30, half=False, solid='in', long=1))
+    for x0, x1, y0, y1, z0, z1 in CONNECTORS:
+        out.append(lin.Box('connector', [((1, 0, 0), x1), ((-1, 0, 0), -x0), ((0, 0, 1), z1), ((0, 0, -1), -z0)], y0, y1, 'in'))
+    y, z, r0, r1 = BUTTRESS
+    for a, b in BUTTRESSES:
+        out.append(Round('buttress', (a, y, z), (1, 0, 0), 'x', r1, a, b, step_of(r1), when=lambda x, Y, Z, y=y, z=z: (Y > y) & (Z < 267.2) & (np.hypot(Y - y, Z - z) > r0), **solid))
     for p, n, half, deep, y, _ in TROUGHS:
         n = np.array(n, float)
         w, c = np.cross((0, 1., 0), n), np.array(p, float)
@@ -352,29 +359,6 @@ def round_bar(L_, c, r, a0, a1, y, inward):
         steel_box(L_, m, n, np.array((0, 1., 0)), (size, 6 - i % 2 * 2, 4))
 
 
-def tube(L_, a, b, r):
-    """SR2's thick steel pipe, twelve sides, a collar every nine blocks"""
-    a, b = np.array(a, float), np.array(b, float)
-    u = (b - a) / np.linalg.norm(b - a)
-    side = np.cross(u, (0, 1., 0))
-    side /= np.linalg.norm(side)
-    up = np.cross(side, u)
-    picture = '!mcslime:block/labyrinth_round_pipe'
-    for j in range(int(np.linalg.norm(b - a))):
-        for i in range(12):
-            phi = np.radians(30 * i + 15)
-            n = np.cos(phi) * side + np.sin(phi) * up
-            Q = np.stack([np.cross(np.cross(n, u), n), np.cross(n, u), n], 1)
-            for collar in (False, True)[:1 + (j % 9 == 4)]:
-                q, long = r * 16 + 2 * collar - i % 2 * .25 - j % 2 * .12, 5 - i % 2 * 2 if collar else 16
-                high = int(np.ceil(2 * q * np.tan(np.radians(15))))
-                m = a * 16 + u * (j * 16 + 8) + n * (q - 1.5)
-                f = {'south': {'uv': [0, 11.2, 1.25, 15.8] if collar else [0, .2, 4, 4.9], 'texture': picture}}
-                if collar:
-                    f |= {k: {'uv': [0, 11.2, .75, 15.8], 'texture': picture} for k in ('east', 'west')}
-                L_.box(m, Q, (long, high, 3), f, m)
-
-
 def plate(L_, m, n, out, size, picture, lift=0.0, sides=True):
     """a piece before a wall that looks along n: size: along, outward (out), deep (whole px); m: the middle of its back, blocks; lift: px before that"""
     Q = np.stack([np.cross(out, n), out, n], 1)
@@ -444,7 +428,6 @@ def steelwork(L_):
         round_bar(L_, (WEST, z), 6, -90, 90, 100.25, False)
     for q in GRATES:
         grate(L_, *q)
-    tube(L_, *PIPE)
     for q in LAMPS:
         round_lamp(L_, *q)
     a, b, y0, y1, way = window_line()
@@ -461,6 +444,29 @@ def walls(L_):
     L_.wall(at(GALLERY, TO), ALONG, *sorted((at(GALLERY, TO)[2], at(GALLERY, TF)[2])), 66, 77)
 
 
+def buttresses(L_):
+    """the under side of the quarter arches, their sides, and a row of stones along either edge"""
+    y, z, r0, r1 = BUTTRESS
+    there = lambda x, Y, Z: (Y > y) & (Z < 267)
+    g = (np.arange(16) + .5) / 16
+    for a, b in BUTTRESSES:
+        L_.pieces(Round('buttress under', (a, y, z), (1, 0, 0), 'x', r0, a, b, step_of(r0), half=False, long=1, when=there))
+        for t, side, face in ((a, -1, 'west'), (b, 1, 'east')):
+            if (t + side * .5 < WEST) or t == b == BUTTRESSES[1][1]:       # a wall is there
+                continue
+            layer = t if side < 0 else t - 1
+            for c in sorted(L_.cut):
+                if c[0] != layer or not (y <= c[1] < y + r1 + 1 and z - r1 - 1 < c[2] < 267):
+                    continue
+                d = np.hypot(c[1] + g[:, None] - y, c[2] + g[None] - z)
+                for y0, y1, z0, z1 in lin.strips((d > r0) & (d < r1)):
+                    L_.els[c].append({'from': [0, y0, z0], 'to': [16, y1, z1], 'shade_direction_override': 'up', 'faces': {face: {'uv': lin.PLAIN['pale'](z0, z1, y0, y1), 'texture': f'#pale@{lin.light(lin.WAY[face])}', 'cullface': face}}})
+            L_.fill, kept = lambda *_: None, L_.fill                # frame would fill the wall round it, and there is none
+            for r in (r0, r1 - 1):
+                L_.frame(Round('buttress edge', (t, y, z), (1, 0, 0), 'x', r, a, b, step_of(r), half=False, long=1, when=there), t, side)
+            L_.fill = kept
+
+
 def lay(last):
     faces = []
     d7, d8, bay = (by(n)[0] for n in ('door 7', 'door 8', 'bay door'))
@@ -469,9 +475,9 @@ def lay(last):
         faces += [(o, *v) for v in upright(o, o.t0, o.t1, int(-o.clip[0][1]), int(o.t0))]
     L_ = lin.Lining(set(CUT))
     L_.loose = .3
-    hid = lambda o_, q: any(b is not o_ and b.name != 'pipe' and b.within(np.array((q[0], (o_.t0 + o_.t1) / 2, q[2])), .02) for b in INS if o_.run == 'y')
+    hid = lambda o_, q: any(b is not o_ and b.within(np.array((q[0], (o_.t0 + o_.t1) / 2, q[2])), .02) for b in INS if o_.run == 'y')
     for o in ALL:
-        if isinstance(o, Round) and o.name != 'pipe':
+        if isinstance(o, Round):
             L_.pieces(o, hid if o.solid == 'in' else None)
         elif isinstance(o, Bowl):
             L_.bowl(o)
@@ -486,6 +492,7 @@ def lay(last):
     for o, t, way in RINGS:
         L_.frame(o, t, way)
     walls(L_)
+    buttresses(L_)
     steelwork(L_)
     for p, n, half, deep, y, kind in TROUGHS:
         trough(L_, p, n, half, deep, y, green='!mcslime:block/labyrinth_lilac_brick', rim='!mcslime:block/labyrinth_wine_brick')
@@ -638,18 +645,56 @@ def level_pipe(z, y, x0, x1, rings=(), glow=()):
             log['pipe'] += 1
 
 
+def line(*pieces):
+    """a bent 5-wide pipe of pipe_lines.py's pieces: (from, to, rings) a straight one, (where, out, lean) an elbow. Nothing of it may be missing but the straight ends in a round wall"""
+    s = pipe_lines.Laid()
+    for a, b, more, *axis in pieces:
+        if isinstance(b, str):
+            s.piece('large_elbow', a, b, more)
+        else:
+            s.straight(a, b, more, *axis, wide=True)
+    for p, state in s.items():
+        if p in ww.INSIDE and p not in G and p not in CUT and p not in MECH:
+            G[p] = state
+            log['pipe'] += 1
+        else:
+            log['pipe cells in a wall'] += 1
+            if 'elbow' in state:
+                print('an elbow is cut off at', p, G.get(p, 'part' if p in CUT else None))
+
+
+def lid(cells):
+    for p in cells:
+        if p in ww.INSIDE:
+            G[p] = L + 'sky_copper_grate'
+
+
 def pipes():
-    big_pipe((-113.5, 215.5), 62, 142, (62, 63, 78, 79, 96, 97, 114, 115), ((66, 76), (82, 94), (100, 112)), (1, 4))
-    big_pipe((-70.5, 240.5), BOT, 142, (60, 61, 72, 73, 89, 90, 110, 111), ((75, 87),), (0, 0))
-    big_pipe((-83.5, 249.5), BOT, 67, (56, 57, 66))
-    big_pipe((-107.5, 207.5), BOT, 64, (54, 55))
-    for a in (-1, 0, 1):                                       # a lid to land on
-        for b in (-1, 0, 1):
-            p = (-84 + a, 66, 249 + b)
-            if p in ww.INSIDE:
-                G[p] = L + 'sky_copper_grate'
+    three = (-1, 0, 1)
+    # out of the north wall under the balcony, up, a step south, up, into the room over door 7
+    line(((-114, 61, 204), (-114, 61, 209), (204, 209)), ((-114, 61, 210), '+z', '+y'), ((-114, 86, 213), '+y', '+z'), ((-114, 89, 217), (-114, 89, 217), (217,), 2), ((-114, 89, 218), '+z', '+y'), ((-114, 116, 221), '+y', '-x'))
+    big_pipe((-113.5, 213.5), 65, 86, (65, 78, 79, 85), ((67, 77),), (1, 4))
+    big_pipe((-113.5, 221.5), 93, 116, (93, 114, 115), ((95, 103), (105, 113)), (1, 4))
+    # up the east wall, west, into the tower
+    big_pipe((-70.5, 240.5), BOT, 110, (60, 61, 72, 73, 89, 90, 108, 109), ((75, 87),), (0, 0))
+    line(((-71, 110, 240), '+y', '-x'), ((-75, 113, 240), '-x', '+z'), ((-78, 113, 244), (-78, 113, 249), (244, 249)))
+    # out of the sea into the tower, and into the north wall
+    big_pipe((-83.5, 249.5), BOT, 65, (56, 57, 64))
+    line(((-84, 65, 249), '+y', '+x'), ((-80, 68, 249), (-79, 68, 249), (-79,)))
+    big_pipe((-107.5, 207.5), BOT, 58, (54, 55))
+    line(((-108, 58, 207), '+y', '-z'))
+    # over the great island: from the room over door 7 to the tower; to a mouth over the island; from the tower to a mouth
+    line(((-117, 119, 227), (-105, 119, 227), (-117, -106, -105)), ((-104, 119, 227), '+x', '+z'), ((-101, 119, 231), (-101, 119, 244), (231, 238, 244)), ((-101, 119, 245), '+z', '+x'), ((-97, 119, 248), (-78, 119, 248), (-97, -88, -87, -78)))
+    line(((-117, 119, 233), (-111, 119, 233), (-117, -111)), ((-110, 119, 233), '+x', '+z'), ((-107, 119, 237), (-107, 119, 239), (237, 239)), ((-107, 119, 240), '+z', '-y'), ((-107, 115, 243), (-107, 113, 243), (113, 115)))
+    line(((-92, 119, 254), (-78, 119, 254), (-92, -91, -84, -78)),)
+    lid([(-107 + a, 113, 243 + b) for a in three for b in three] + [(-92, 119 + a, 254 + b) for a in three for b in three])
     level_pipe(264, 115, WEST, -79, (-125, -112, -111, -97, -96, -83), ((-124, -113), (-109, -99), (-94, -84)))
-    level_pipe(259, 70, -130, -79, (-122, -121, -102, -101, -86))
+    level_pipe(259, 69, -130, -79, (-122, -121, -102, -101, -86))
+    for x0, x1, y0, y1, z0, z1 in CONNECTORS:
+        for p in np.ndindex(x1 - x0, y1 - y0, z1 - z0):
+            p = add(p, (x0, y0, z0))
+            if G.get(p) in KIND and SE_R < np.hypot(p[0] + .5 - SE[0], p[2] + .5 - SE[1]) + .7:
+                G[p] = KIND[STEEL]
     ww.INSIDE.difference_update(p for p in G if 'pipe_large' in G[p] or G[p] == PORT or 'copper_grate' in G[p])
 
 
@@ -799,7 +844,7 @@ def write_mechs(path, lo, size):
             runs.setdefault((x, z), []).append(y)
         falls.append({'name': name, 'columns_mod': [[x, z, min(v), max(v)] for (x, z), v in sorted(runs.items())]})
     num = lambda v: [round(float(x), 6) for x in v]
-    rounds = [(o, seen(o)) for o in ALL if isinstance(o, Round) and o.name != 'pipe']
+    rounds = [(o, seen(o)) for o in ALL if isinstance(o, Round)]
     doc = {'building': 'ww_pavilion', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterWorks_CentralPavilion', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_lower_c_70.py（窗外改成涼亭的廊）', 'python -I scripts/sr2/ww_pavilion_70.py（要先有主中庭、4a、4b、4c、主塔、上層隧道的 nbt）'],
@@ -807,8 +852,8 @@ def write_mechs(path, lo, size):
            'note': '結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，海底 y 45；SR2 的海更深。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['西牆比 SR2 往東 4 格：主中庭的外牆已經在那裡', '發光管的窗：浮冰的材質，會發光', '粗的橫管只有一根，從西側凸出的房間斜接到主塔外牆；SR2 有三根，彎來彎去', '低圓島西邊一圈往上的石階是我們加的，掉進海裡的人才上得來'],
-           'not_built': ['7 號門和 8 號門的門板', '南牆兩端的大圓弧撐牆', '樹珊瑚']}
+           'stand_ins': ['西牆比 SR2 往東 4 格：主中庭的外牆已經在那裡', '發光管的窗：浮冰的材質，會發光', '大水管照 SR2 的走法轉彎，但都是直角彎（模組的大水管沒有 45 度的彎）；SR2 有幾段是斜的', '低圓島西邊一圈往上的石階是我們加的，掉進海裡的人才上得來'],
+           'not_built': ['7 號門和 8 號門的門板', '大圓島上方管口流下來的水', '樹珊瑚']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

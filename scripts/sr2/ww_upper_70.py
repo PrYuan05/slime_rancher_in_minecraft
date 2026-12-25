@@ -244,7 +244,7 @@ def linings():
     pane_cells()
     RINGS.extend(medals())
     lost = lay(False)
-    more = {c for c in lost if c not in CUT and (c not in G or 'minecraft:light[' in G[c]) and (c in ww.INSIDE or any(add(c, d) in ww.INSIDE for d in SIX)) and c not in TAKEN and not ends(*(np.array(c) + .5))}
+    more = {c for c in lost if c not in CUT and (c not in G or 'minecraft:light[' in G[c] or '_ivy[' in G[c]) and (c in ww.INSIDE or any(add(c, d) in ww.INSIDE for d in SIX)) and c not in TAKEN and not ends(*(np.array(c) + .5))}
     ww.INSIDE.difference_update(more)
     CUT.update({c: 'leg' for c in more})
     for c in more:
@@ -265,6 +265,13 @@ def steelwork(L_):
     arc(L_, (-153, 87, 268), w, n, 6.4, 10, 6, 5, 0, 180)       # over the Rock door
     for x in (-159.4, -146.6):
         steel_box(L_, np.array((x * 16, 86 * 16, 268 * 16)), n, w, (32, 10, 6))
+    arc(L_, (W0, 114, 304), w, s, 24, 22, 10, 11, -90, 0)      # SR2's great quarter ring on the south wall, over the western grate's edge
+    arc(L_, (W0, ALCOVES[1][1], ALCOVES[1][0]), s, w, 7.7, 14, 8, 7, 0, 180)        # round the southern alcove's head
+    x, z, r = DAIS
+    for i in range(8):                                         # the low step's edge
+        phi = np.radians(180 + 90 * (i + .5) / 8)
+        out = np.array((np.cos(phi), 0, np.sin(phi)))
+        steel_box(L_, np.array((x, 84.875, z)) * 16 + out * (r * 16 + 1 - i % 2), out, np.array((0, 1., 0)), (int(np.ceil(2 * (r * 16 + 3) * np.tan(np.pi / 32))), 6, 4))
     for x, y, r in [(-162.5, 91, 3.8), (-141, 102, 3.8)] + [((a + b) / 2, 97.5, 1.5) for a, b in CHANNELS]:       # SR2's round grates: a ring, an S in it, three drops
         c = np.array((x, y, 304 if r > 2 else 288))
         big = r > 2
@@ -527,7 +534,7 @@ def write_mechs(path, lo, size):
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['大廳北側的天花板在 y 96（SR2 約 99）：上面是主中庭樓上的地板，已經蓋好', 'Rock 雕像的托盤比 SR2 低 2 格，雕像才放得下', '發光的珊瑚：珊瑚扇加看不見的光'],
-           'not_built': ['稜晶裝置的 8 片簾幕', '天花板掛的銅工具（圓盤、長牌）：沒有這種方塊', '大廳牆上的大弧形鋼條', '往中央涼亭的水管（隧道北牆下，x -109）', '地上破掉的缺口（x -115..-102）']}
+           'not_built': ['稜晶裝置的 8 片簾幕', '天花板掛的銅工具（圓盤、長牌）：沒有這種方塊', '往中央涼亭的水管（隧道北牆下，x -109）', '地上破掉的缺口（x -115..-102）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

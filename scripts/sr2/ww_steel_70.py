@@ -43,6 +43,8 @@ COLUMNS = [(CX, 197), (CX, 211), (6, CZ), (-6, 198), (-6, 210)]
 TROUGHS = [((x, 0, z), (0, 0, n), 2, 1, y) for y in (70, 72) for z, n in ((200, 1), (208, -1)) for x in (-36, -31, -23, -17)]
 LOGS = [((-8.5, 72, 193.2), (1.5, 72.2, 190.6), .9), ((3.4, 72, 192.4), (9.8, 72.2, 196.4), .8), ((-6, 72, 215.4), (4.6, 72.2, 214), .9)]      # from, to, radius
 DISC = (2, 84, 87)                                            # the lamp under the dome: radius, from, to
+RAILS, RAIL = [(110, 160), (200, 250)], (7, 8, 70.5)          # SR2's two stone railings on the rim, beside the steps: degrees from +x to +z; inner and outer radius, top
+STAIR = (-11, 202, 206, (3, 5))                               # the small steps from the corridor up to the rim: x, z from, to, their heights in px
 UP_ONLY = lambda y: ((0, -1, 0), -y)
 QUARTERS = low.QUARTERS
 
@@ -76,6 +78,9 @@ def shapes():
     for x, z in COLUMNS:
         for r, a, b in ((1.5, FLOOR_Y, 70), (1.2, 70, 71), (.8, 71, 77), (1.3, 77, GLASS1)):
             out.append(Round('column', (x, a, z), UP, 'y', r, a, b, 22.5, 'pale' if r < 1 else 'stone', when=inside, **solid))
+    r0, r1, top = RAIL
+    on_rail = lambda x, y, z: (off(x, z) > r0) & np.any([np.abs(np.degrees(np.arctan2(z - CZ, x - CX)) % 360 - (a + b) / 2) < (b - a) / 2 for a, b in RAILS], 0)
+    out.append(Round('rail', (CX, RIM, CZ), UP, 'y', r1, RIM, top, step_of(r1), 'stone', when=on_rail, **solid))
     r, a, b = DISC
     out.append(Round('disc', (CX, a, CZ), UP, 'y', r, a, b, 15, **solid))
     for a, b, r in LOGS:
@@ -386,6 +391,49 @@ def steelwork(L_):
     round_bar(L_, (CX, CZ), DISC[0], 0, 360, DISC[1] + .0625, False, 6, 3, 16)
 
 
+def railings(L_):
+    """SR2's railing: a thick rail on short feet, round openings between them"""
+    r0, r1, top = RAIL
+    mid = (r0 + r1) / 2 * 16
+    stone = lambda n, seed: (lambda q: {'uv': lin.uv8(q[0]), 'texture': f'#stone{q[1]}@{lin.light(n)}'})(lin.brick('stone', 16, seed))
+    def face(n, seed, wide, high):
+        f = stone(n, seed)
+        u, v = f['uv'][:2]
+        return {**f, 'uv': [u, v, round(u + wide / 8, 4), round(v + high / 8, 4)]}
+    for a, b in RAILS:
+        k = 7
+        for i in range(k * 2 + 1):
+            foot = i % 2 == 0                                  # a foot under every joint
+            phi = np.radians(a + (b - a) * i / k / 2)
+            out = np.array((np.cos(phi), 0, np.sin(phi)))
+            p = np.array((CX, 0, CZ)) + out * mid / 16
+            if any(np.hypot(p[0] - x, p[2] - z) < (1.35 if foot else 1.1) for x, z in COLUMNS):
+                continue
+            Q = np.stack([np.cross((0, 1., 0), out), (0, 1., 0), out], 1)
+            wide, high, deep = (6, 6, 12) if foot else (int(np.ceil(2 * (r1 * 16) * np.tan(np.radians((b - a) / k / 2)))), 10 - i // 2 % 2, 16)
+            y0 = RIM * 16 if foot else RIM * 16 + 6
+            m = np.array((p[0] * 16, y0 + high / 2, p[2] * 16))
+            f = {'south': face(out, i, wide, high), 'north': face(-out, i + 3, wide, high), **{s: face(Q @ lin.WAY[s], i, deep, high) for s in ('east', 'west')}}
+            if not foot:
+                f |= {'up': face((0, 1, 0), i, wide, deep), 'down': face((0, -1, 0), i, wide, deep)}
+            L_.box(m, Q, (wide, high, deep), f, m, 0)
+    x, z0, z1, h = STAIR                                       # what is left between the upper step and the round rim
+    for z in range(z0, z1):
+        L_.els[x + 2, FLOOR_Y, z].append({'from': [0, 0, 0], 'to': [5, h[1], 16], 'faces': {'up': {'uv': [0, 0, 5, 16], 'texture': '!mcslime:block/labyrinth_stone_brick'}}})
+
+
+def steps():
+    """SR2's small steps up to the rim"""
+    x, z0, z1, h = STAIR
+    for i, high in enumerate(h):
+        q = {f: {'uv': [0, 0, 16, 16] if f == 'up' else [0, 16 - high, 16, 16], 'texture': '!mcslime:block/labyrinth_stone_brick', **({'cullface': 'down'} if f == 'down' else {})} for f in ('up', 'north', 'south', 'west', 'east')}
+        low = {f: dict(q[f]) for f in q}
+        for z in range(z0, z1):
+            p = (x + i, FLOOR_Y, z)
+            G[p] = lin.part([{'from': [0, 0, 0], 'to': [16, high, 16], 'faces': low}], sum(1 << j for j in range(64) if j // 4 % 4 < 1))
+            ww.INSIDE.discard(p)
+
+
 def level_tops(L_):
     """the tops of what is half a block high"""
     g = (np.arange(16) + .5) / 16
@@ -425,7 +473,7 @@ def lay(last):
     L_.loose = .3
     hid = lambda o_, q: any(b is not o_ and b.name != 'log' and b.within(np.array((q[0], (o_.t0 + o_.t1) / 2, q[2])), .02) for b in INS)
     for o in ALL:
-        if isinstance(o, Round) and o.name not in ('log', 'rim', 'tank'):
+        if isinstance(o, Round) and o.name not in ('log', 'rim', 'tank', 'rail'):
             L_.pieces(o, hid if o.solid == 'in' else None)
         elif isinstance(o, Dome):
             L_.dome(o)
@@ -446,6 +494,7 @@ def lay(last):
     pane(L_, (CORNER, 0, CZ - R), (CX, 0, CZ - R), GLASS0, GLASS1, (0, 0, 1), 0)
     pane(L_, (CX, 0, CZ + R), (CORNER, 0, CZ + R), GLASS0, GLASS1, (0, 0, -1), 0)
     round_glass(L_)
+    railings(L_)
     tank_wall(L_)
     for q in LOGS:
         log_(L_, *q)
@@ -608,6 +657,7 @@ def furnish():
     tank_life(POOLS['水族箱'])
     ww.KEEP.update((x, y, z) for x in range(WEST, -7) for y in range(69, 74) for z in (203, 204))      # the way in stays clear
     lamps()
+    steps()
     drifts()
     plants()
     light()
@@ -631,7 +681,7 @@ def write_mechs(path, lo, size):
             rim = {add(p, (a, 0, b)) for p in c for a, b in FLAT} - c
             pools.append({'name': f'{name} y{y}', 'surface_y': round(y + .89, 2), 'rim_top_y': min([y + (2 if add(q, (0, 1, 0)) in G else 1) for q in rim]), 'cells_mod': [list(p) for p in sorted(c)]})
     num = lambda v: [round(float(x), 6) for x in v]
-    rounds = [(o, seen(o)) for o in ALL if isinstance(o, Round) and o.name != 'log']
+    rounds = [(o, seen(o)) for o in ALL if isinstance(o, Round) and o.name not in ('log', 'rail')]
     doc = {'building': 'ww_steel', 'sr2_cell': 'zoneLabStrandEntranceMain_B/cellWaterworks_SanctuaryOfSteel', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。中線放在 z 204（SR2 是 204.75），對準 4c 的不穩定牆。',
            'build_steps': ['python -I scripts/sr2/ww_steel_70.py（要先有 ww_lower_c.nbt）'],
@@ -640,7 +690,7 @@ def write_mechs(path, lo, size):
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': [], 'falls': [], 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['水族箱裡的大珊瑚：粉紅珊瑚方塊', '發光指狀珊瑚：粉紅珊瑚方塊加隱形光源', '枯木：寶果樹皮'],
-           'not_built': ['流沙 5 道', '走廊的 2 段欄杆', '圓廳往走廊的小台階']}
+           'not_built': ['流沙 5 道']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')
