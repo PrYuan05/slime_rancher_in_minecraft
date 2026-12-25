@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -7,
+    "chunk_z": -91,
+    "locate_y": 97
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_pb_saber_spring",
+      "weight": 1
+    }
+  ]
+}

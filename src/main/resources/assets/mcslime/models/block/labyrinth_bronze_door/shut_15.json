@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_bronze_door", "particle": "mcslime:block/labyrinth_bronze_door"},
+ "elements": [
+  {"from": [-13.84923, 5.14923, 18], "to": [25.24923, 12.94923, 19], "rotation": {"origin": [5.7, 9.04923, 18.5], "axis": "z", "angle": 90}, "faces": {"south": {"uv": [12.2469, 2.5125, 14.6906, 3.4875], "texture": "#0"}, "east": {"uv": [0.625, 3.8875, 0.6875, 4.8625], "texture": "#0"}, "west": {"uv": [0.8125, 3.8875, 0.875, 4.8625], "texture": "#0"}}},
+  {"from": [-10.5, -14.7252, 11.2853], "to": [29.1952, -10.2778, 12.2853], "rotation": {"origin": [0, 0, 0], "x": -44.519, "y": 0, "z": 90}, "faces": {"south": {"uv": [3.6345, 4.972, 6.1155, 5.528], "texture": "#0"}}},
+  {"from": [-8.79752, 7.03182, 17.167], "to": [29.29942, 10.06512, 18.167], "rotation": {"origin": [10.25095, 8.54847, 17.667], "x": 44.275, "y": 0, "z": 90}, "faces": {"south": {"uv": [0.0595, 5.7479, 2.4405, 6.1271], "texture": "#0"}}},
+  {"from": [-7.57401, 7.67401, 0], "to": [29.77401, 8.67401, 17.05], "rotation": {"origin": [11.1, 8.17401, 8.525], "axis": "z", "angle": 90}, "faces": {"down": {"uv": [6.3641, 0.1219, 8.6984, 2.2531], "texture": "#0"}}},
+  {"from": [-15, -15.8, 6.8], "to": [26.9674, -10, 15.2], "rotation": {"origin": [0, 0, -16], "axis": "z", "angle": 90}, "shade_direction_override": "up", "faces": {"south": {"uv": [5.3135, 7.3875, 7.9365, 8.1125], "texture": "#0"}, "north": {"uv": [5.3135, 6.3875, 7.9365, 7.1125], "texture": "#0"}}}
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ss_honey_door",
+        "projection": "rigid",
+        "processors": "mcslime:story_ruins"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ss_honey_door_b",
+        "projection": "rigid",
+        "processors": "mcslime:story_ruins"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ss_honey_door_c",
+        "projection": "rigid",
+        "processors": "mcslime:story_ruins"
+      }
+    }
+  ]
+}

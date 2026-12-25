@@ -1,6 +1,8 @@
 """#91 round 3: the bounce bloom (2x2 3D flower with a petal-fling), the lamp bloom (new sprites + glow layer), the 3x3
 warp portal, Waterworks lilac moss and the giant lily pad's underside. Textures and the models/blockstates that use them.
 
+Since 2026-12-25 the giant lily pad (models and picture) comes from docs/art_spec_v7/labyrinth/build_ornaments.py; running this puts the old one back.
+
 Material Briefs
 ---------------
 Bounce bloom (labyrinth_bounce_bloom.png, 64x64 atlas, 16 texels/block)

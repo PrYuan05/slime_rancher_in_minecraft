@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -174,7 +175,9 @@ class LabyrinthWaterworksLiningTest {
             assertTrue(Files.exists(assets.resolve("models/block/" + NAME + "/p" + n + ".json")), "no model for part " + n);
             assertEquals("mcslime:block/" + NAME + "/p" + n, variants.getAsJsonObject("part=" + n).get("model").getAsString());
             String model = Files.readString(assets.resolve("models/block/" + NAME + "/p" + n + ".json"));
-            assertEquals(LabyrinthWaterworksLiningData.kind(n) == 2, model.contains("block/labyrinth_ceiling_lamp"), "part " + n + ": what has a lamp in it shines, nothing else does");
+            // 亮的面：圓燈（天花板燈，或銅圈裡的蛙明燈）和管口的藍光（浮冰）
+            boolean lit = Stream.of("labyrinth_ceiling_lamp", "ochre_froglight", "packed_ice").anyMatch(t -> model.contains("block/" + t));
+            assertEquals(LabyrinthWaterworksLiningData.kind(n) == 2, lit, "part " + n + ": what has a lit face shines, nothing else does");
             assertTrue(LabyrinthWaterworksLiningData.kind(n) == 1 || !model.contains("light_blue_stained_glass"), "part " + n + " has glass in it but counts as stone");
         }
         try (var list = Files.list(assets.resolve("models/block/" + NAME))) {

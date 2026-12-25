@@ -11,6 +11,7 @@ import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,10 +21,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.function.Consumer;
 
 /** What burning rainbow flames do (user 2026-12-24: 「彈開，扣 1 顆心，但彈開太多次會短暫接受人穿過去」); numbers in FlameBarrier. */
 final class RainbowFlameGameTests {
@@ -91,6 +96,24 @@ final class RainbowFlameGameTests {
         p.setHealth(p.getMaxHealth());
         FlameBarrier.visit(helper.getLevel(), p, List.of(wall), p.now++);
         helper.assertTrue(p.getHealth() == p.getMaxHealth(), "hurt above the wall");
+        helper.succeed();
+    }
+
+    /** One sound each time they throw somebody back, and none while nobody is in them. */
+    static void heardOnce(GameTestHelper helper) {
+        FlameWall wall = wall(helper, 0, 0);
+        Walker p = new Walker(helper, wall, "TestFlameHeard");
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> heard = MechanismSoundGameTests.listen(helper, McSlimeSounds.RAINBOW_FLAMES_BURN.get(), wall.at(0, 0, 0), 8, made);
+        try {
+            p.to(0, 2);
+            helper.assertTrue(heard.isEmpty(), "heard before anyone was in them");
+            p.to(0, 0.2);
+            p.to(0, 2);
+            helper.assertTrue(heard.size() == 1, "thrown back once, heard " + heard.size() + " times");
+        } finally {
+            made.forEach(NeoForge.EVENT_BUS::unregister);
+        }
         helper.succeed();
     }
 

@@ -106,6 +106,11 @@ public final class TerrainKits {
             prepare(x, z, x, z, feather).evalColumn(x, z, out);
         }
 
+        /** Whether this water is a waterfall's own spring: meant to run over the edge, so it is not drained as a leak. */
+        public boolean feedsFall(int x, int y, int z) {
+            return false;
+        }
+
         boolean isFocus(int x, int z) {
             return x == 0 && z == 0;
         }
@@ -125,11 +130,29 @@ public final class TerrainKits {
             return true;
         }
 
+        /**
+         * The middles (x, z) of the great portal rings on the ground: no tree's crown and no boulder may hang over one. A
+         * building wider than a ring says by how much in a third number.
+         */
+        private int[][] rings = {};
+
+        public final void withPortalRings(int[][] middles) {
+            rings = middles;
+        }
+
+        final boolean nearPortalRing(double x, double z, double dist) {
+            for (int[] r : rings) if (Math.hypot(x - r[0] - 0.5, z - r[1] - 0.5) < dist + (r.length > 2 ? r[2] : 0)) return true;
+            return false;
+        }
+
+        /** The ring's own reach (8.5) and the widest fruit tree's or wood tree's crown. */
+        static final double RING_FRUIT = 13, RING_WOOD = 17;
+
         /** Where the zone's wild fruit trees stand in [x0, x1] x [z0, z1]; the ground there is for the caller to look at. */
         public final void fruitTrees(int x0, int z0, int x1, int z1, java.util.function.Consumer<TreePlan.Site> out) {
             if (treeStyle() == null) return;
             new TreePlan(seed, treeStyle(), this::fruitGround).fruits(x0, z0, x1, z1, t -> {
-                if (treeMayStand(t.x(), t.z())) out.accept(t);
+                if (treeMayStand(t.x(), t.z()) && !nearPortalRing(t.x(), t.z(), RING_FRUIT)) out.accept(t);
             });
         }
 
@@ -137,7 +160,7 @@ public final class TerrainKits {
         final void woods(Sculpt s, TreePlan.Spacing spacing, WoodFn fn) {
             new TreePlan(seed, treeStyle(), this::fruitGround).woods(s.x0 - WOOD_REACH, s.z0 - WOOD_REACH, s.x1 + WOOD_REACH, s.z1 + WOOD_REACH, spacing, t -> {
                 int x = t.x(), z = t.z();
-                if (s.weight(x, z) < 0.95 || !treeMayStand(x, z)) return;
+                if (s.weight(x, z) < 0.95 || !treeMayStand(x, z) || nearPortalRing(x, z, RING_WOOD)) return;
                 Sculpt.Surface su = s.surface(x, z);
                 if (su.y() >= 0 && !su.wet()) fn.draw(t.random(), t.roll(), x, su.y() + 1, z, su.mat());
             });
@@ -643,7 +666,80 @@ public final class TerrainKits {
                     && grottoDist(x, z) > rad + 20;
         }
 
+        // ---- rocky hills and chains of round hills (SR2's zoneFields: ridges of rounded rock with ponds and meadows between), see EmberCrags
+
+        private EmberCrags crags;
+
+        /** The hills laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's hills over the meadow; call after the layout and the spawn plateau are set. The plateau, the routes,
+         * the ravine, the grottos, the north-west highland and the shore stay as they are.
+         *
+         * @param keep {x, z, radius} of the buildings whose ground stays as it is
+         * @param mountains {x, z, foot radius, height over the meadow}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
+         */
+        public RainbowFields withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return Math.max(sea + 1, openLand(x, z));
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // the ravine is kept clear by the room
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double d = Math.min(60, plateauDist(x, z) - PLATEAU_BLEND - 12);
+                    d = Math.min(d, Math.min(routeDist(x, z) - ROUTE_HALF_WIDTH - 6, Math.min(ravineDist(x, z, null) - 14, grottoDist(x, z) - 30)));
+                    for (double[] k : keep) d = Math.min(d, Math.hypot(x - k[0], z - k[1]) - k[2]);
+                    for (int r = 0; r <= 24 && d >= 5; r += 8) for (int k = 0; k < 8; k++) {   // dry meadow all round, off the highland
+                        double px = x + r * Math.cos(k * Math.PI / 4), pz = z + r * Math.sin(k * Math.PI / 4);
+                        if (landAt(px, pz) < 0.8 || highT(wx(px, pz), wz(px, pz)) > 0.02) d = Math.min(d, r - 3);
+                    }
+                    return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
+                }
+            };
+            java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 1.75);
+            return this;
+        }
+
+        /** Lavender rock with broad, gently dipping lighter beds, as SR2's smooth hills in the fields. */
+        private Mat hillRock(EmberCrags.Slab slab, int x, int y, int z) {
+            double bed = y + 0.12 * (x * slab.cos() + z * slab.sin()) + 2.5 * n.fbm(x + 300, z + 91, 26, 2) + slab.tone() * 3;
+            double k = bed - Math.floor(bed / 13) * 13;
+            return k < 3 || k > 6 && k < 7.2 ? Mat.RF_ROCK_BAND : Mat.RF_ROCK;
+        }
+
+        /** True on or beside one of the hills: the meadow's own boulders and domes stay away. */
+        private boolean onCrags(double x, double z) {
+            return crags != null && crags.rise(x, z) > 0;
+        }
+
         double ground(double x, double z) {
+            double h = openLand(x, z);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
+        }
+
+        /** The ground without the rocky hills. */
+        double openLand(double x, double z) {
             double ax = wx(x, z), az = wz(x, z);
             double l = land(ax, az);
             double h = lerp(sea - 6, meadow(ax, az), l);
@@ -731,7 +827,7 @@ public final class TerrainKits {
                 double scale = range(r, 0.75, 1.2), a = r.nextDouble() * Math.PI * 2;
                 double l = landAt(x, z), high = highT(wx(x, z), wz(x, z));
                 double chance = 0.4 + 0.45 * high + (l > 0.25 && l < 0.6 ? 0.25 : 0);
-                if (roll > chance || l < 0.3) return;
+                if (roll > chance || l < 0.3 || onCrags(x, z)) return;
                 scale *= 1 + 0.35 * high;
                 double baseY = Math.floor(ground(x, z));
                 for (int k = 0; k < count; k++) {
@@ -752,7 +848,13 @@ public final class TerrainKits {
         @Override
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, sea, seed).feather(feather);
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
             s.ground(this::ground, c -> {
+                if (crags != null) {
+                    crags.column(rocks, c.x, c.z, this::openLand);
+                    EmberCrags.Slab slab = crags.rockFor(rocks, c.y);
+                    if (slab != null && (slab.dome() > 0 || c.depth > 0 || c.slope > 1.4 || c.y < rocks.top - 4)) return hillRock(slab, c.x, c.y, c.z);
+                }
                 boolean shore = c.y <= sea + 1;
                 if (c.depth <= 1 && nicheBase(c.x, c.z)) return Mat.RF_ROCK_BAND;
                 if (c.depth == 0) {
@@ -761,6 +863,10 @@ public final class TerrainKits {
                 }
                 if (c.depth <= 2) return shore ? Mat.RF_SAND : c.slope > 1.7 ? rock(c) : Mat.RF_SOIL;
                 return rock(c);
+            });
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers and overhangs
+                crags.column(rocks, x, z, this::openLand);
+                return y > sea && crags.open(rocks, y) ? Mat.AIR : null;
             });
             Sculpt.Painter grass = c -> Mat.GRASS;
 
@@ -774,7 +880,7 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.5) return;
                 double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
                 double rx = range(r, 14, 22), ry = rx * range(r, 1.2, 1.6), rz = rx * range(r, 0.8, 1.1), yaw = r.nextDouble() * Math.PI;
-                if (landAt(x, z) < 0.9 || highT(wx(x, z), wz(x, z)) > 0 || !clear(x, z, Math.max(rx, rz))) return;
+                if (landAt(x, z) < 0.9 || highT(wx(x, z), wz(x, z)) > 0 || !clear(x, z, Math.max(rx, rz)) || onCrags(x, z)) return;
                 Shape dome = Shape.wobble(Shape.superquadric(x, ground(x, z) - ry * 0.35, z, rx, ry, rz, 2.0, 2.4, yaw, 0), n2, 14, 1.6);
                 s.add(dome, capped(dome, grass, Mat.RF_SOIL, 0.8, this::rock), 4);
             });
@@ -1046,7 +1152,7 @@ public final class TerrainKits {
                 boolean grows = main || crown < 0.4;
                 for (double[] t : cluster) grows &= Math.hypot(t[0] - x, t[1] - z) >= t[2] + (spreads ? 9 : 4);   // crowns never meet
                 if (grows) cluster.add(new double[]{x, z, spreads ? 9 : 4});
-                if (grows
+                if (grows && !nearPortalRing(ix, iz, RING_WOOD)
                         && Math.abs(ix - Math.max(s.x0, Math.min(s.x1, ix))) <= TREE_REACH
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
@@ -1092,7 +1198,7 @@ public final class TerrainKits {
             if (shrub) {
                 int x = (int) Math.floor(cx), z = (int) Math.floor(cz);
                 double rx = range(r, 1.3, 2.0), ry = range(r, 1.0, 1.5), rz = range(r, 1.3, 2.0);
-                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2) return;
+                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || nearPortalRing(x, z, 11.5)) return;
                 int y = s.top(x, z);
                 if (y > 0 && s.get(x, y, z) == Mat.GRASS) {
                     s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), 41, 0.55),
@@ -1273,7 +1379,8 @@ public final class TerrainKits {
             return false;
         }
 
-        double ground(double x, double z) {
+        /** The valley's floor, walls and plateaus, before any crag, cone or cave stands on them. */
+        double openGround(double x, double z) {
             double t = wallT(x, z);
             double floor = base - 2 + n.fbm(x, z, 20, 1);
             double h = lerp(floor, plateau(x, z), t);   // route A: smooth canyon walls, no cake-layer terraces
@@ -1281,9 +1388,105 @@ public final class TerrainKits {
             // rings of 1-block contour steps; strongest on the plateau tops, faint on the canyon floors
             h += (0.5 + 1.3 * t) * n2.fbm(x + 600, z - 900, 18, 2);
             // the volcanic plates roll too (they were flat slabs at the plateau height)
-            h = lerp(h, plateau(x, z) - 1.5 + 2.2 * n2.fbm(x, z, 26, 2), plain(x, z));
+            return lerp(h, plateau(x, z) - 1.5 + 2.2 * n2.fbm(x, z, 26, 2), plain(x, z));
+        }
+
+        double ground(double x, double z) {
+            double h = openGround(x, z);
+            if (crags != null) h = crags.apply(x, z, h);
             h = Math.max(h, Math.max(cone(x, z), sideCones(x, z)));
             return vaultSite(x, z, grottoSite(x, z, h));
+        }
+
+        // ---- rock mountains, curved ridges, outcrops and sunken bowls (SR2's zoneGorge), see EmberCrags
+
+        private EmberCrags crags;
+
+        /** The rock country laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's rock country over the valley; call after the vault, the caves and the Donut are set.
+         *
+         * @param keep {x, z, radius} of the buildings and paths whose ground stays as it is
+         * @param mountains {x, z, foot radius, height over the plateau}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
+         */
+        public EmberValley withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return EmberValley.this.plateau(x, z);
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    double f = n.fbm(x, z, 150, 2), gx = n.fbm(x + 3, z, 150, 2) - f, gz = n.fbm(x, z + 3, 150, 2) - f, g = Math.hypot(gx, gz) / 3;
+                    return Math.min(80, (Math.abs(f) - (slot ? 0.05 : 0.085)) / Math.max(g, 1e-4));
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double d = Math.min(200, coneDist(x, z) - coneR - 6);
+                    if (volcano(x, z) > 0.4) {
+                        int gx = Math.floorDiv((int) Math.floor(x), CONE_CELL), gz = Math.floorDiv((int) Math.floor(z), CONE_CELL);
+                        for (int cx = gx - 1; cx <= gx + 1; cx++) for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                            Cone c = sideCone(cx, cz);
+                            if (c != null) d = Math.min(d, Math.hypot(x - c.x, z - c.z) - c.r - 5);
+                        }
+                    }
+                    for (double[] k : keep) d = Math.min(d, Math.hypot(x - k[0], z - k[1]) - k[2]);
+                    if (!Double.isNaN(donutX)) d = Math.min(d, Math.hypot(x - donutX, z - donutZ) - 36);
+                    for (Grotto g : grottos) d = Math.min(d, Math.hypot(x - g.cx, z - g.cz) - GROTTO_R - GROTTO_APRON);
+                    if (!Double.isNaN(vaultX)) d = Math.min(d, Math.max(Math.abs(x - vaultX) - 62, Math.max(-102 - (z - vaultZ), z - vaultZ - 58)));
+                    return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
+                }
+            };
+            java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6);
+            return this;
+        }
+
+        /** What a whole column shares, worked out once for it: its slabs, and the fields that say which country it lies in. */
+        private final class Here extends EmberCrags.Column {
+            private int atX = Integer.MIN_VALUE, atZ;
+            double plateau, volcano, north, ridge;
+
+            Here at(int x, int z) {
+                if (atX == x && atZ == z) return this;
+                atX = x;
+                atZ = z;
+                plateau = EmberValley.this.plateau(x, z);
+                volcano = EmberValley.this.volcano(x, z);
+                north = EmberValley.this.north(x, z);
+                ridge = EmberValley.this.ridge(x, z);
+                if (crags != null) crags.column(this, x, z, EmberValley.this::openGround);
+                return this;
+            }
+        }
+
+        /**
+         * The rock of one slab: every layer has one plain colour. SR2's crags are a grey lavender by day (the walls at 0:23:15
+         * and 0:23:50 of the walkthrough average 113, 107, 115), which is the boulder rock; the lowest layers keep the valley's
+         * orange clay, so that a mountain grows out of the canyon's own bands.
+         */
+        private Mat slabRock(EmberCrags.Slab s, Sculpt.Cell c, Here here) {
+            int thick = EmberCrags.layer(s), k = ((int) s.top() - c.y) / thick;
+            double mid = s.top() - (k + 0.5) * thick - here.plateau + (s.tone() - 2.5) * 1.6;   // the layer's height over the land
+            if (here.volcano > 0.5) return mid > 26 || k == 0 ? Mat.TUFF : Mat.BASALT;   // charred rock
+            if (here.north > 0.5) return mid < 6 ? Mat.EV_ORANGE : mid < 20 ? Mat.EV_YELLOW : Mat.SMOOTH_SANDSTONE;
+            return mid < 3 ? Mat.EV_ORANGE : Mat.EV_BOULDER;
         }
 
         // ---- the volcanic highland's side cones (reshape): rounded, stacked blackstone cones with lava channels
@@ -1359,6 +1562,8 @@ public final class TerrainKits {
 
         /** Massif footprint radius and peak over the cave floor; cavern radius, flat stage radius, roof height; apron width. */
         // snug rooms (SR2's Gordo caves are barely bigger than their Gordo and pieces), not halls
+        // (the rock cavern is bigger: its three Boom statues, 3.3 times life size, stand round the back door, one of them over it)
+        static final double ROCK_CAVE_R = 15, ROCK_ROOF = 16;
         static final double GROTTO_R = 36, GROTTO_PEAK = 31, GROTTO_CAVE_R = 10.5, GROTTO_STAGE_R = 6.5, GROTTO_ROOF = 11, GROTTO_APRON = 20;
 
         /**
@@ -1371,6 +1576,8 @@ public final class TerrainKits {
         final class Grotto {
             final double px, pz, cx, cz;
             final int floor, rot, kind;
+            /** The cavern's radius and the height of its roof. */
+            final double caveR, roof;
             /**
              * Minimum corner (block x, z) of the square the turned 16 x 16 template covers: the room's processor list
              * undoes the turn (mcslime:fixed_facing), so template (tx, tz) lands at (mx + tx, mz + tz) and its z+ is
@@ -1386,6 +1593,8 @@ public final class TerrainKits {
                 this.floor = floor;
                 this.rot = rot & 3;
                 this.kind = kind;
+                caveR = kind == 0 ? ROCK_CAVE_R : GROTTO_CAVE_R;
+                roof = kind == 0 ? ROCK_ROOF : GROTTO_ROOF;
                 mx = (int) Math.floor(px) - (this.rot == 1 || this.rot == 2 ? 15 : 0);
                 mz = (int) Math.floor(pz) - (this.rot >= 2 ? 15 : 0);
                 double[] c = world(8, 8);
@@ -1485,26 +1694,28 @@ public final class TerrainKits {
             return null;
         }
 
-        private double grottoE(double wx, double wz, double dx, double dz, int ly) {
+        private double grottoE(Grotto g, double wx, double wz, double dx, double dz, int ly) {
             double warpX = 3.2 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.2 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
-            return Math.hypot(dx + warpX, dz + warpZ) / GROTTO_CAVE_R + 0.10 * n.noise(wx / 9.0, ly / 6.0, wz / 9.0)
-                    + 2.0 * caveRough(wx, ly, wz) / GROTTO_CAVE_R;   // broken rock, not a smooth bowl
+            return Math.hypot(dx + warpX, dz + warpZ) / g.caveR + 0.10 * n.noise(wx / 9.0, ly / 6.0, wz / 9.0)
+                    + 2.0 * caveRough(wx, ly, wz) / g.caveR;   // broken rock, not a smooth bowl
         }
 
         /** A domed cavern (vanilla "cheese" style): flat stage under the room's pieces, rubble slopes to the walls, stalactites. */
         private boolean grottoCavern(Grotto g, double wx, double wz, double dx, double dz, int ly) {
-            double e = grottoE(wx, wz, dx, dz, ly);
-            boolean stage = Math.hypot(dx, dz) <= GROTTO_STAGE_R;
+            double e = grottoE(g, wx, wz, dx, dz, ly);
+            boolean statues = g.kind == 0 && Math.abs(dx - 0.5) <= 7.5 && dz <= -2;   // round the back door, where the Boom statues stand
+            boolean stage = statues || Math.hypot(dx, dz) <= (g.kind == 0 ? GROTTO_STAGE_R + 2 : GROTTO_STAGE_R);
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.78) * 26 + 1.3 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.78, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
             double ee = Math.min(1, e);
-            double roof = 1 + (GROTTO_ROOF - 1) * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.8 * n2.noise(wx / 6.0, wz / 6.0)
+            double roof = 1 + (g.roof - 1) * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.8 * n2.noise(wx / 6.0, wz / 6.0)
                     - 1.7 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.4, 1.7 + g.kind, wz / 2.4);       // stalactites (rock) / lava drips (lava)
             if (drip > 0.45) roof -= Math.min(5, (drip - 0.45) * 15);
             if (stage) roof = Math.max(roof, 6);                          // headroom over the room's pieces and Gordo
-            return ly + 0.5 < Math.min(roof, GROTTO_ROOF + 1.5);
+            if (statues) roof = Math.max(roof, Math.abs(dx - 0.5) <= 3 ? 12.6 : 8.6 + 0.8 * n.noise(wx / 3.0, 8.2, wz / 3.0));   // and over their heads
+            return ly + 0.5 < Math.min(roof, g.roof + 1.5);
         }
 
         /**
@@ -1554,7 +1765,7 @@ public final class TerrainKits {
         private boolean grottoLavaPool(Grotto g, double wx, double wz, double dx, double dz) {
             double r = Math.hypot(dx, dz);
             if (r < GROTTO_STAGE_R + 0.5 || (dz > 0 && Math.abs(dx) < 4)) return false;
-            double e = grottoE(wx, wz, dx, dz, 1);
+            double e = grottoE(g, wx, wz, dx, dz, 1);
             return e < 0.88 && n.noise(wx / 6.0, 2.2, wz / 6.0) > -0.25;
         }
 
@@ -1629,9 +1840,9 @@ public final class TerrainKits {
             return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-VAULT_FACE + 14, -VAULT_FACE + 6, dz);
         }
 
-        /** Mesa top block: two layers of rock over the room's roof (floor + 11). */
+        /** Mesa top block: a few layers of rock over the cavern's roof ({@link #VAULT_ROOF}). */
         int vaultMesaTop() {
-            return vaultFloor + 14;
+            return vaultFloor + 20;
         }
 
         /** Bowl / plunge-pool top block in front of the face. */
@@ -1666,10 +1877,24 @@ public final class TerrainKits {
             return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
         }
 
-        /** Cavern radius around the pivot: snug around the room's statues, door, portal and Crystal Gordo. */
-        static final double CAVERN_R = 9;
-        /** Radius of the flat, open floor around the pivot: the room turns about its middle (its centre jigsaw sits on the pivot), so its pieces stay within 6.3. */
-        static final double STAGE_R = 7;
+        /** Cavern radius around the pivot: SR2's round chamber, a seal 12 across inside a C-shaped wall 10 to 13 out, with a way round behind it. */
+        static final double CAVERN_R = 17;
+        /** Radius of the flat, open floor around the pivot (the seal's middle), where the room's pieces stand. */
+        static final double STAGE_R = 14.5;
+        /** The highest open level over the cavern's floor. */
+        static final int VAULT_ROOF = 15;
+
+        @Override
+        public boolean feedsFall(int x, int y, int z) {
+            return !Double.isNaN(vaultX) && y == vaultMesaTop() && Math.abs(Math.round(x - vaultX)) <= CURTAIN_W / 2
+                    && Math.round(z - vaultZ) == -VAULT_FACE + SPRING_BACK;
+        }
+
+        /** The vault spring and the channel its water runs along to the lip. */
+        private boolean inSpringChannel(int x, int z) {
+            long dx = Math.round(x - vaultX), dz = Math.round(z - vaultZ);
+            return Math.abs(dx) <= CURTAIN_W / 2 && dz >= -VAULT_FACE && dz <= -VAULT_FACE + SPRING_BACK;
+        }
 
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
@@ -1683,7 +1908,7 @@ public final class TerrainKits {
                 if (dz == -VAULT_FACE + SPRING_BACK) return Mat.WATER;                    // the spring
             }
             if (y > vaultBowlTop() - 4 && y <= vaultBowlTop() && inPool(dx, dz)) return Mat.WATER;
-            if (y <= f || y > f + 11) return null;
+            if (y <= f || y > f + VAULT_ROOF) return null;
             return vaultTunnel(dx, y - f, dz) || vaultCavern(dx, y - f, dz) ? Mat.AIR : null;
         }
 
@@ -1721,12 +1946,12 @@ public final class TerrainKits {
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
-            double roof = 1 + 7.0 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
+            double roof = 1 + 12.5 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
                     - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
-            if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
-            return ly + 0.5 < Math.min(roof, 8.5);
+            if (stage) roof = Math.max(roof, 9.5);                        // headroom over the ring wall, the statues and the Gordo
+            return ly + 0.5 < Math.min(roof, VAULT_ROOF - 0.5);
         }
 
         @Override
@@ -1748,7 +1973,15 @@ public final class TerrainKits {
         @Override
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
+            Here rocks = new Here();   // the sculptor goes through one column at a time
             s.ground(this::ground, c -> {
+                if (crags != null) {
+                    rocks.at(c.x, c.z);
+                    if (c.y > rocks.base - 3 && c.y < rocks.top && (c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) {
+                        EmberCrags.Slab slab = crags.rockAt(rocks, c.y);
+                        if (slab != null) return slabRock(slab, c, rocks);
+                    }
+                }
                 Grotto gr = grottoAt(c.x, c.z, GROTTO_R + 2);
                 if (gr != null) {
                     if (c.depth > 0 || c.y < Math.floor(ground(c.x, c.z)) - 1) return grottoRock(gr, c);   // walls and cave floor
@@ -1756,6 +1989,7 @@ public final class TerrainKits {
                     return c.slope > 1.5 ? grottoRock(gr, c) : Mat.EMBER_GRASS;
                 }
                 if (nearVault(c.x, c.z)) {
+                    if (inSpringChannel(c.x, c.z) && c.y <= vaultMesaTop() && c.y > vaultMesaTop() - 3) return Mat.SMOOTH_SANDSTONE;   // no soil under the spring: a crop growing in it holds the water back
                     boolean inMesa = mesaNorm(c.x - vaultX, c.z - vaultZ) <= 1.02;
                     if (c.y < vaultMesaTop() - 2 && c.y > vaultBowlTop() && (inMesa || c.depth > 0)) return strata(c);   // cliff rock, tunnel and hub
                     if (c.y <= vaultBowlTop() && inPool((int) Math.round(c.x - vaultX), (int) Math.round(c.z - vaultZ))) return Mat.SMOOTH_SANDSTONE;
@@ -1786,12 +2020,16 @@ public final class TerrainKits {
             s.volume((x, y, z, g) -> {
                 if (nearVault(x, z)) return vaultVolume(x, y, z);
                 if (nearGrotto(x, z, GROTTO_R + GROTTO_APRON + 8)) return grottoVolume(x, y, z);
+                rocks.at(x, z);
+                if (crags != null && crags.open(rocks, y)) return Mat.AIR;
                 // lava channels down the side cones (lava sources the whole way, so the fall reaches the foot)
                 if (y >= Math.floor(g) - 1 && lavaChannel(x + 0.5, z + 0.5) < 1.1) return Mat.LAVA;
-                double rdg = ridge(x, z);
-                boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
-                double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
-                if (rdg < width && y >= Math.floor(g) - 2 && coneDist(x, z) > coneR && !nearDonut(x, z, 26)) return hot ? Mat.LAVA : Mat.WATER;
+                double rdg = rocks.ridge;
+                boolean hot = volcanoFn == null || rocks.volcano > 0.5;
+                double width = hot ? 0.022 : rocks.north > 0.5 ? 0.04 : 0.026;
+                // (only the ground's own top blocks: a stone bridge over the river stays stone)
+                if (rdg < width && y >= Math.floor(g) - 2 && (crags == null || y <= g) && coneDist(x, z) > coneR && !nearDonut(x, z, 26)) return hot ? Mat.LAVA : Mat.WATER;
+                if (crags != null && y >= Math.floor(g) - 2 && crags.pond(x + 0.5, z + 0.5)) return hot ? Mat.LAVA : Mat.WATER;
                 if (wallCave(x, y, z, g)) return y <= base + 1 ? (hot ? Mat.LAVA : Mat.WATER) : Mat.AIR;
                 // the volcano's crater lake, and three lava channels spilling from its rim down the flanks
                 if (!Double.isNaN(coneX) && y >= Math.floor(g) - 2 && coneDist(x, z) < coneR * 0.1) return Mat.LAVA;
@@ -1820,6 +2058,28 @@ public final class TerrainKits {
                     s.add(b, c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER, 2.5);
                 }
             }
+            // natural stone bridges over the gorges at the mountains' feet, low and flat-topped (SR2's cliffArch02: 24 to 30
+            // wide and 21 to 26 tall, five of them in the zone)
+            if (crags != null) for (EmberCrags.Bridge b : crags.bridges()) {
+                double reach = b.half() + 18;
+                if (b.x() + reach < x0 || b.x() - reach > x1 || b.z() + reach < z0 || b.z() - reach > z1) continue;
+                double ux = Math.cos(b.yaw()), uz = Math.sin(b.yaw()), big = b.half() + 9;
+                double bank = (openGround(b.x() + ux * (b.half() + 6), b.z() + uz * (b.half() + 6)) + openGround(b.x() - ux * (b.half() + 6), b.z() - uz * (b.half() + 6))) / 2;
+                Shape span = Shape.wobble(Shape.arch(b.x(), bank + 2.5 - big * 0.78, b.z(), big, 4.4, b.yaw(), -big), n2, 8, 0.8);
+                boolean ash = volcano(b.x(), b.z()) > 0.5, teal = north(b.x(), b.z()) > 0.5;
+                s.add(span, capped(span, c -> ash ? Mat.TUFF : teal ? Mat.TEAL_GRASS : Mat.EMBER_GRASS, ash ? Mat.BASALT : Mat.COARSE_DIRT, 0.7,
+                        c -> ash ? Mat.BASALT : teal ? Mat.EV_YELLOW : Mat.EV_BOULDER), 2.5);
+            }
+            // flat-topped rock tables on thin necks, over the lava country (SR2's zoneGorge_Area4)
+            if (crags != null) forCells(s, 88, 16, 57, (r, ox, oz, sz) -> {
+                double x = ox + range(r, 0.2, 0.8) * sz, z = oz + range(r, 0.2, 0.8) * sz, wide = range(r, 7, 11), tall = range(r, 9, 17);
+                if (r.nextDouble() > 0.6 || volcano(x, z) < 0.7 || crags.landRoom(x, z) < wide + 4 || crags.rise(x, z) > 0 || wallT(x, z) < 0.35) return;
+                double y = openGround(x, z), turn = r.nextDouble() * Math.PI;
+                Shape neck = Shape.wobble(Shape.superquadric(x, y + tall * 0.35, z, 3.4, tall * 0.75, 3.1, 2.2, 3, turn, 0), n2, 6, 0.7);
+                Shape plate = Shape.wobble(Shape.superquadric(x + range(r, -1.5, 1.5), y + tall, z + range(r, -1.5, 1.5), wide, 2.6, wide * range(r, 0.72, 0.95), 2.3, 3.4, turn, 0), n2, 7, 0.7);
+                s.add(neck, c -> Mat.BASALT, 2);
+                s.add(plate, c -> c.depth == 0 ? Mat.TUFF : Mat.BASALT, 1.5);
+            });
             // the cave massifs: big rounded boulders piled over the dome, so it reads as a heap of rock (SR2) and not as a
             // stepped mound; the tunnel's mouth (south) and the skylight stay open
             for (int gi = 0; gi < grottos.size(); gi++) {
@@ -1890,7 +2150,11 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
                 if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)
-                        || nearGrotto(x, z, GROTTO_R + 12) || nearDonut(x, z, 30)) return;
+                        || nearGrotto(x, z, GROTTO_R + 12) || nearDonut(x, z, 30) || nearPortalRing(x, z, 20)) return;
+                if (crags != null && r.nextInt(5) < 3) {   // SR2's pillarDrum: a column of stone drums, sometimes one has rolled off
+                    drums(s, r, x, z, boulder);
+                    return;
+                }
                 double rad = range(r, 5, 7), y = ground(x, z) + rad * 0.3;
                 int count = 2 + r.nextInt(3);
                 for (int k = 0; k < count; k++) {
@@ -1905,9 +2169,29 @@ public final class TerrainKits {
             return s;
         }
 
+        /** Two to four stone drums on top of each other, each a little off the one below; every third column has a fallen one. */
+        private void drums(Sculpt s, SplittableRandom r, double x, double z, Sculpt.Painter rock) {
+            double rad = range(r, 4.2, 6.2), y = ground(x, z) - 1.5, turn = r.nextDouble() * Math.PI;
+            int count = 2 + r.nextInt(3);
+            boolean teal = north(x, z) > 0.5;
+            for (int k = 0; k < count; k++) {
+                double tall = range(r, 6, 9);
+                Shape drum = Shape.superquadric(x, y + tall / 2, z, rad, tall / 2, rad, 2, 7, turn, 0);
+                s.add(drum, k == count - 1 ? capped(drum, c -> teal ? Mat.TEAL_GRASS : Mat.EMBER_GRASS, Mat.COARSE_DIRT, 0.8, rock) : rock, 0);
+                y += tall;
+                x += range(r, -1, 1);
+                z += range(r, -1, 1);
+                rad *= range(r, 0.86, 1);
+            }
+            if (r.nextInt(3) == 0) {   // the one that rolled off lies half sunk beside it
+                double fx = x + Math.cos(turn) * (rad + 9), fz = z + Math.sin(turn) * (rad + 9);
+                if (wallT(fx, fz) > 0.9) s.add(Shape.superquadric(fx, ground(fx, fz) + rad * 0.45, fz, rad * 0.95, 3.6, rad * 0.95, 2, 7, turn, 1.15), rock, 0.5);
+            }
+        }
+
         /** True for open air of the vault cave (mouth, tunnel or cavern); {@code ly} is the height above the floor block. */
         boolean vaultCave(int dx, int ly, int dz) {
-            return ly >= 1 && ly <= 11 && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
+            return ly >= 1 && ly <= VAULT_ROOF && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
         }
 
         /**
@@ -1962,18 +2246,18 @@ public final class TerrainKits {
         /** Every Ember cave (Gordo grottos, the waterfall vault, the plateau caverns) in the SR2 cave rock. */
         void skinCaves(Sculpt s) {
             for (Grotto g : grottos) {
-                int cx = (int) Math.floor(g.cx), cz = (int) Math.floor(g.cz), r = (int) GROTTO_CAVE_R + 8;
-                skinCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor - 1, g.floor + (int) GROTTO_ROOF + 4,
+                int cx = (int) Math.floor(g.cx), cz = (int) Math.floor(g.cz), r = (int) g.caveR + 8;
+                skinCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor - 1, g.floor + (int) g.roof + 4,
                         (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, this::evCave);
                 // the lava seams alone left the Batty lava cave and the rock cavern too dark (review round 2)
-                lightCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor + 1, g.floor + (int) GROTTO_ROOF + 3,
+                lightCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor + 1, g.floor + (int) g.roof + 3,
                         (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, 5);
             }
             if (!Double.isNaN(vaultX)) {
                 int vx = (int) Math.floor(vaultX), vz = (int) Math.floor(vaultZ), r = (int) CAVERN_R + 6;
-                skinCave(s, vx - r, vx + r, vz - VAULT_FACE - 4, vz + r, vaultFloor - 1, vaultFloor + 13,
+                skinCave(s, vx - r, vx + r, vz - VAULT_FACE - 4, vz + r, vaultFloor - 1, vaultFloor + VAULT_ROOF + 2,
                         (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, this::sr2Cave);
-                lightCave(s, vx - r, vx + r, vz - VAULT_FACE + 2, vz + r, vaultFloor + 1, vaultFloor + 12,
+                lightCave(s, vx - r, vx + r, vz - VAULT_FACE + 2, vz + r, vaultFloor + 1, vaultFloor + VAULT_ROOF + 1,
                         (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, 4);
             }
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
@@ -1989,7 +2273,7 @@ public final class TerrainKits {
 
         @Override
         public boolean treeMayStand(int x, int z) {
-            return !nearVault(x, z) && !nearGrotto(x, z, GROTTO_CAVE_R + 6) && !nearDonut(x, z, 22);
+            return !nearVault(x, z) && !nearGrotto(x, z, ROCK_CAVE_R + 6) && !nearDonut(x, z, 22);
         }
 
         @Override
@@ -2180,7 +2464,7 @@ public final class TerrainKits {
         /**
          * Walkable routes (world x, z polylines; ground steps of at most one block, ramps up the cliff steps): the
          * Rainbow portal at the Gordo caves to the great tree and on to the labyrinth rift, and up the golden north.
-         * Both leave from {@link #GORDO_CAVES_MOUTH}, east of the caves' knoll; the cave's own tunnel leads there.
+         * Both leave from {@link #GORDO_CAVES_MOUTH}, at the foot of the Ringtail's terrace, its stair leading up from there.
          */
         public static final double[][][] ROUTES = {
                 {{972, 880}, {1090, 950}, {1240, 1020}},
@@ -2311,7 +2595,8 @@ public final class TerrainKits {
             return Math.abs(perp) - RIFT_HALF_FLOOR - jag;
         }
 
-        // ---- the Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside
+        // ---- the old Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside. No world
+        // makes them any more: the Ringtail sits out in the open, as in SR2 (datagen.RingtailTerrace)
 
         /** Knoll footprint radius and height over the cave floor at its top (outline and top are noise-warped). */
         static final double KNOLL_R = 30, KNOLL_PEAK = 18;
@@ -2942,7 +3227,85 @@ public final class TerrainKits {
             return h;
         }
 
+        // ---- rock mountains, ridges and outcrops in the marsh (SR2's zoneStrand: clusters of round-topped rocks), see EmberCrags
+
+        private EmberCrags crags;
+
+        /** The rock country laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's rock clusters over the twin marsh; call after the layout, the rift and the Gordo caves are set. The
+         * routes, the great tree, the Midday Trees, the golden north and the platform before the giant wall stay clear.
+         *
+         * @param keep {x, z, radius} of the buildings whose ground stays as it is
+         * @param mountains {x, z, foot radius, height over the marsh}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
+         */
+        public StarlightStrand withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return Math.max(sea, plain(x, z));
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // no gorges in the marsh
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double d = Math.min(200, heartDist(x, z) - 46);
+                    d = Math.min(d, Math.min(-northU(x, z) * 180, -southU(x, z) * 100) - 4);
+                    d = Math.min(d, Math.min(routeDist(x, z) - ROUTE_HALF_WIDTH - 5, Math.min(riftRoomDist(x, z) - 40, gcDist(x, z) - KNOLL_R - 10)));
+                    for (double[] k : keep) d = Math.min(d, Math.hypot(x - k[0], z - k[1]) - k[2]);
+                    if (d < 5) return d;
+                    int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+                    for (int[] t : middayTrees(ix - 60, iz - 60, ix + 60, iz + 60)) d = Math.min(d, Math.hypot(x - t[0], z - t[1]) - 20);
+                    return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
+                }
+            };
+            java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 1);
+            return this;
+        }
+
+        /**
+         * The rock of the crags: its side's pink or blue at the foot, chalk white above, and one thin coloured seam in the white.
+         * The beds belong to the whole mountain and rise and fall gently, so they run on from one rock to the next (SR2's rocks
+         * go from blue to pale toward the top, 0:50:50 of the walkthrough). A dome has one colour.
+         *
+         * @param up the height over the land under the crags
+         */
+        private Mat slabRock(EmberCrags.Slab s, int x, int z, double up, double[] bed) {
+            if (bed[0] != x || bed[1] != z) {   // how high the coloured foot reaches: once a column
+                bed[0] = x;
+                bed[1] = z;
+                bed[2] = 9 + 11 * n2.fbm(x + 77, z - 31, 58, 2);
+            }
+            boolean white = s.dome() > 0 ? s.tone() % 3 > 0 : up > bed[2] && (up < bed[2] + 8 || up > bed[2] + 10);
+            return white ? Mat.SS_WHITE_ROCK : pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
+        }
+
         double ground(double x, double z) {
+            double h = openLand(x, z);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
+        }
+
+        /** The ground without the rock country. */
+        double openLand(double x, double z) {
             if (ROUTE_A) return Math.max(Math.min(plain(x, z), riftCap(x, z)), giantWall(x, z));
             return Math.max(forms.over(x, z, plain(x, z)), giantWall(x, z));
         }
@@ -3029,7 +3392,7 @@ public final class TerrainKits {
                 double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
                 int count = 2 + r.nextInt(4);
                 double scale = range(r, 0.8, 1.25), a = r.nextDouble() * Math.PI * 2;
-                if (!openGround(x, z, 14 * scale)) return;
+                if (!openGround(x, z, 14 * scale) || crags != null && crags.rise(x, z) > 0) return;   // the mountains have their own rocks
                 double baseY = Math.floor(ground(x, z));
                 for (int k = 0; k < count; k++) {
                     double rx = range(r, 7, 13) * scale, rz = range(r, 5, 10) * scale, ry = range(r, 5, 11) * scale;
@@ -3220,7 +3583,7 @@ public final class TerrainKits {
                 double x = Math.floor(ox + range(r, 8, sz - 8)) + 0.5, z = Math.floor(oz + range(r, 8, sz - 8)) + 0.5;
                 // the real ground (the kit blends into the topology toward the coast, where the marsh is lowest)
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
-                if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7)) return;
+                if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7) || nearPortalRing(x, z, RING_WOOD)) return;
                 double g = s.blendedGround(ix, iz);
                 if (g > sea + 3.2 || g < sea - 2) return;
                 double y = Math.max(Math.floor(g), sea + 1);
@@ -3286,7 +3649,14 @@ public final class TerrainKits {
             int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
             Landforms.Kind[] kind = {Landforms.Kind.GROUND};
             int[] region = {0};   // 0 forest, 1 golden heights, 2 old paving, 3 giant wall
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
+            double[] bed = {Double.NaN, 0, 0};   // the rock beds of one column, see slabRock
             s.ground(this::ground, c -> {
+                if (crags != null) {
+                    crags.column(rocks, c.x, c.z, this::openLand);
+                    EmberCrags.Slab slab = crags.rockFor(rocks, c.y);
+                    if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.z, c.y - rocks.base, bed);
+                }
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
@@ -3323,6 +3693,10 @@ public final class TerrainKits {
                 return rock(c);
             });
 
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers and overhangs, over the water
+                crags.column(rocks, x, z, this::openLand);
+                return y > sea && crags.open(rocks, y) ? Mat.AIR : null;
+            });
             if (ROUTE_A) {
                 if (hasGordoCaves()) {
                     s.volume((x, y, z, g) -> gcAir(x, y, z) ? Mat.AIR : null);
@@ -3411,7 +3785,7 @@ public final class TerrainKits {
             // every underground hollow (the caves, their side pockets and breakthroughs) in SR2 cave rock, before
             // anything else stands in it (the caves' own dressing below then adds its shrooms)
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-            CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)) - 1.5;
+            CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> openLand(x, z)) - 1.5;   // the creases of the rock country are no caves
             if (ROUTE_A) skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, this::sr2Cave);
             if (ROUTE_A) redVines(s);
 
@@ -3776,6 +4150,52 @@ public final class TerrainKits {
             return this;
         }
 
+        // ---- SR2's Steamy Falls: the table the Saber Gordo sits on, and the way down to it from the summit
+
+        private SteamyFalls falls;
+
+        /** Raises the Steamy Falls table with its middle at (x, z) in the hot-spring basin; call after {@link #withLayout}. */
+        public PowderfallBluffs withFalls(double x, double z) {
+            falls = new SteamyFalls(x, z, base + 1, n2);
+            return this;
+        }
+
+        private double nodeX = Double.NaN, nodeZ;
+
+        /** Level, bare ground for the map node's ruin in the basin; call after {@link #withLayout}. */
+        public PowderfallBluffs withMapNode(double x, double z) {
+            nodeX = x;
+            nodeZ = z;
+            return this;
+        }
+
+        /** Blocks from the map node, or infinity. */
+        private double nodeDist(double x, double z) {
+            return Double.isNaN(nodeX) ? Double.POSITIVE_INFINITY : Math.hypot(x - nodeX - 0.5, z - nodeZ - 0.5);
+        }
+
+        /** The table, or null. */
+        SteamyFalls falls() {
+            return falls;
+        }
+
+        /** The snow road off the summit: a shelf {@link #ROAD_WIDE} wide round its cliff, from the south-west edge down to the south bridge's ground. */
+        static final double ROAD_WIDE = 9, ROAD_FOOT = Math.PI / 2 + 0.1, ROAD_HEAD = ROAD_FOOT + 0.82;
+
+        /** The ground with the snow road on it ({@code h}: without); only where there is a table to walk to. */
+        private double summitRoad(double x, double z, double h) {
+            if (falls == null || Double.isNaN(summitX)) return h;
+            double rx = x - summitX, rz = z - summitZ, r = Math.hypot(rx, rz);
+            if (r < summitR - 10 || r > summitR + 24 || rz < 0) return h;
+            double a = Math.atan2(rz, rx);
+            if (a < Math.PI / 2 - 0.05 || a > ROAD_HEAD + 0.16) return h;
+            double low = Math.floor(summitTop) + 4 - AURORA_GAIN - 1, t = Math.clamp((a - ROAD_FOOT) / (ROAD_HEAD - ROAD_FOOT), 0, 1);
+            double road = lerp(low, summitTop, t), mid = summitR + 9, half = ROAD_WIDE / 2;
+            double in = lerp(mid - half, summitR - 6, smoothstep(ROAD_HEAD - 0.1, ROAD_HEAD, a));   // at its head it runs on into the summit
+            double w = smoothstep(in - 4, in, r) * (1 - smoothstep(mid + half, mid + half + 4, r)) * (1 - smoothstep(ROAD_HEAD + 0.08, ROAD_HEAD + 0.16, a));
+            return lerp(h, road, w);
+        }
+
         double summitDist(double x, double z) {
             return Double.isNaN(summitX) ? Double.POSITIVE_INFINITY : Math.hypot(x - summitX, z - summitZ);
         }
@@ -3812,13 +4232,171 @@ public final class TerrainKits {
             terraces(pieceRandom(5));
             outcrops(pieceRandom(6));
             snowfieldBlocks();
+            index();
+            return this;
+        }
+
+        private void index() {
             near.clear();
             for (IceSculpture q : skyline) {
                 for (int cx = Math.floorDiv(q.minX, 16); cx <= Math.floorDiv(q.maxX, 16); cx++)
                     for (int cz = Math.floorDiv(q.minZ, 16); cz <= Math.floorDiv(q.maxZ, 16); cz++)
                         near.computeIfAbsent(((long) cx << 32) ^ (cz & 0xffffffffL), k -> new ArrayList<>()).add(q);
             }
+        }
+
+        // ---- the snow terraces (SR2's zoneBluffs: shelf upon shelf of layered ice rock under snow, 7:08:20 of the
+        // walkthrough, with huddles of square ice blocks on them, 7:16:40), see EmberCrags
+
+        private EmberCrags crags;
+        private double[][] cragMountains;
+
+        /** The terraces laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's snow terraces over the empty snowfields; call after {@link #withSkyline}. The oasis, the skyline's arches and
+         * walls, the glaciers with their ramps and caves, the summit, the aurora bridges and the way in from the south stay clear.
+         *
+         * @param mountains {x, z, foot radius, height over the snowfield}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
+         */
+        public PowderfallBluffs withCrags(double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
+            skyline.removeIf(q -> q.name().startsWith("block_"));   // laid again below, on the new ground
+            List<IceSculpture> pieces = List.copyOf(skyline);
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return snow(x, z);
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // no gorges in the snow
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double sd = summitDist(x, z), d = Math.min(200, sd - summitR - 26);
+                    if (sd < summitR + 200) d = Math.min(d, auroraLane(x, z) - 24);
+                    d = Math.min(d, (oasisE(x, z) - 1.42) * Math.min(oasisRx, oasisRz));
+                    if (z > oasisZ) d = Math.min(d, Math.abs(x - oasisX) - 44);   // the way in from the southern landing
+                    for (IceSculpture q : pieces) {
+                        if (d < 5) return d;
+                        double dx = Math.max(0, Math.max(q.minX - x, x - q.maxX)), dz = Math.max(0, Math.max(q.minZ - z, z - q.maxZ));
+                        d = Math.min(d, Math.hypot(dx, dz) - 8);
+                    }
+                    return d < 5 ? d : Math.min(d, toGlacier(x, z) - 5);
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
+                }
+            };
+            List<EmberCrags.Mountain> ms = new ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            List<EmberCrags.Ridge> rs = new ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 0);
+            cragMountains = mountains;
+            iceHuddles(pieceRandom(7), share);
+            snowfieldBlocks();
+            index();
             return this;
+        }
+
+        /** Where the glaciers stand, on a grid {@link #ICE_STEP} apart: 0 not looked at yet, 1 snowfield, 2 glacier (looked up some hundred times a slab). */
+        private final byte[] iceGrid = new byte[ICE_GRID * ICE_GRID];
+        private static final int ICE_STEP = 5, ICE_GRID = 260, ICE_NEAR = 35;
+
+        /** Blocks to the nearest glacier, a cliff's foot included; {@link #ICE_NEAR} or more is far. */
+        private double toGlacier(double x, double z) {
+            int cx = (int) Math.floor((x - summitX) / ICE_STEP), cz = (int) Math.floor((z - summitZ) / ICE_STEP), n = ICE_NEAR / ICE_STEP + 1;
+            double best = 200;
+            for (int i = cx - n; i <= cx + n; i++) for (int j = cz - n; j <= cz + n; j++) {
+                double gx = summitX + i * ICE_STEP, gz = summitZ + j * ICE_STEP, dist = Math.hypot(gx - x, gz - z);
+                if (dist > ICE_NEAR || dist >= best) continue;
+                int k = (j + ICE_GRID / 2) * ICE_GRID + i + ICE_GRID / 2;
+                boolean known = i >= -ICE_GRID / 2 && i < ICE_GRID / 2 && j >= -ICE_GRID / 2 && j < ICE_GRID / 2, ice;
+                if (known && iceGrid[k] != 0) ice = iceGrid[k] == 2;
+                else {
+                    ice = plateauT(gx, gz) > 0.03;
+                    if (known) iceGrid[k] = (byte) (ice ? 2 : 1);   // the same answer whichever thread writes it
+                }
+                if (ice) best = dist;
+            }
+            return best;
+        }
+
+        /** How much the ground differs between the middle and the rim of a circle. */
+        private double uneven(double x, double z, double rad) {
+            double g = ground(x, z), worst = 0;
+            for (int k = 0; k < 8; k++) worst = Math.max(worst, Math.abs(ground(x + rad * Math.cos(k * Math.PI / 4), z + rad * Math.sin(k * Math.PI / 4)) - g));
+            return worst;
+        }
+
+        /**
+         * SR2's huddles of square ice blocks: a big one (12-18 wide, as tall), leaning a little, with smaller ones pressed
+         * round it. Every terrace mountain has one at its foot and, where it is broad enough, one on a high shelf.
+         */
+        private void iceHuddles(SplittableRandom rnd, java.util.function.DoubleBinaryOperator share) {
+            int n = 0;
+            for (double[] m : cragMountains) for (int high = 0; high < 2; high++) for (int tries = 0; tries < 40; tries++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = m[2] * (high == 0 ? range(rnd, 0.85, 1.25) : range(rnd, 0, 0.55));
+                double x = m[0] + Math.cos(a) * d, z = m[1] + Math.sin(a) * d, half = high == 0 ? range(rnd, 6, 9) : range(rnd, 4, 6);
+                double g = ground(x, z);
+                if (high == 0 ? g > plain(x, z) + 0.5 : g < plain(x, z) + 7) continue;
+                if (plateauT(x, z) > 0.02 || oasisE(x, z) < 1.4 || summitDist(x, z) < summitR + 52 || auroraLane(x, z) < 46) continue;
+                if (z > oasisZ && Math.abs(x - oasisX) < 50 || plain(x, z) < base + 1 || nearSkyline(x, z, 28) || uneven(x, z, half + 2) > 2.5) continue;
+                boolean coast = false;   // the world takes the zone's height in full there: not on the slope down to the sea
+                for (int k = 0; k < 8 && !coast; k++) coast = share.applyAsDouble(x + 24 * Math.cos(k * Math.PI / 4), z + 24 * Math.sin(k * Math.PI / 4)) < 0.9;
+                if (coast) continue;
+                IceSculpture s = new IceSculpture("huddle_" + (++n));
+                double yaw = rnd.nextDouble() * Math.PI, tilt = Math.toRadians(range(rnd, 4, 13)) * (rnd.nextBoolean() ? 1 : -1);
+                s.block(x, Math.floor(g) - 3, z, half, half * range(rnd, 0.95, 1.15) + 1, half * range(rnd, 0.85, 1), yaw, tilt);
+                int more = 3 + rnd.nextInt(3);
+                for (int i = 0; i < more; i++) {
+                    double b = half * range(rnd, 0.32, 0.6), at = yaw + (i + range(rnd, 0.1, 0.9)) * 2 * Math.PI / more, off = half * 1.12 + b * range(rnd, 0.7, 1.1);
+                    double bx = x + Math.cos(at) * off, bz = z + Math.sin(at) * off, bg = ground(bx, bz);
+                    if (Math.abs(bg - g) > 4) continue;
+                    s.block(bx, Math.floor(bg) - 2, bz, b, b * range(rnd, 0.8, 1.2) + 1, b * range(rnd, 0.85, 1), yaw + range(rnd, -0.6, 0.6), Math.toRadians(range(rnd, -14, 14)));
+                }
+                skyline.add(s.finish());
+                break;
+            }
+        }
+
+        /** True where a block of the open snow (up to 9 from its middle to a corner) would touch a huddle. */
+        private boolean nearHuddle(double x, double z) {
+            for (IceSculpture q : skyline) if (q.name().startsWith("huddle_") && x > q.minX - 11 && x < q.maxX + 11 && z > q.minZ - 11 && z < q.maxZ + 11) return true;
+            return false;
+        }
+
+        /** The rock of a terrace: layered ice rock with a thin, gently dipping seam of blue frozen stone every nine blocks. */
+        private Mat terraceRock(int x, int y, int z, double[] bed) {
+            if (bed[0] != x || bed[1] != z) {   // the seams' height: once a column
+                bed[0] = x;
+                bed[1] = z;
+                bed[2] = 10 * n2.fbm(x + 77, z - 31, 70, 2);
+            }
+            return Math.floorMod((int) Math.floor(y + bed[2]), 9) < 2 ? Mat.FROZEN_STONE : Mat.PACKED_ICE;
+        }
+
+        /** True on a frozen pond: ovals of bare cracked ice, 14-26 across, on level snow (SR2 has them on its shelves). */
+        boolean frozenPond(double x, double z) {
+            int gx = (int) Math.floor(x / 88), gz = (int) Math.floor(z / 88);
+            for (int cx = gx - 1; cx <= gx + 1; cx++) for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                SplittableRandom r = new SplittableRandom(seed * 0x9E3779B97F4A7C15L ^ 71 * 0xC2B2AE3D27D4EB4FL ^ cx * 0x165667B19E3779F9L ^ cz * 0x27D4EB2F165667C5L);
+                if (r.nextDouble() > 0.6) continue;
+                double px = (cx + range(r, 0.2, 0.8)) * 88, pz = (cz + range(r, 0.2, 0.8)) * 88, a = r.nextDouble() * Math.PI, rx = range(r, 8, 13), rz = rx * range(r, 0.55, 0.8);
+                double dx = x - px, dz = z - pz, u = (dx * Math.cos(a) + dz * Math.sin(a)) / rx, v = (dz * Math.cos(a) - dx * Math.sin(a)) / rz;
+                if (u * u + v * v < 1 + 0.35 * n2.fbm(x, z, 9, 1)) return true;
+            }
+            return false;
         }
 
         private SplittableRandom pieceRandom(int piece) {
@@ -3855,9 +4433,10 @@ public final class TerrainKits {
                     double x = cx * 34 + r.nextDouble() * 34, z = cz * 34 + r.nextDouble() * 34;
                     if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3 || summitDist(x, z) < summitR + 34 || auroraLane(x, z) < 16) continue;
                     if (plain(x, z) < base + 1) continue;   // the shore
+                    if (crags != null && (nearHuddle(x, z) || ground(x, z) > plain(x, z) && uneven(x, z, 4) > 1.5)) continue;   // on the terraces only where it is level
                     boolean big = r.nextDouble() < 0.4;
                     double a = big ? range(r, 4, 6) : range(r, 2, 3.5), hy = big ? range(r, 3.5, 5) : range(r, 1.5, 3);
-                    double yaw = r.nextDouble() * Math.PI, g = Math.floor(plain(x, z)) - 1;
+                    double yaw = r.nextDouble() * Math.PI, g = Math.floor(ground(x, z)) - 1;
                     IceSculpture q = new IceSculpture("block_" + (++k)).block(x, g, z, a, hy, a * range(r, 0.8, 1.0), yaw, 0);
                     if (big && r.nextDouble() < 0.5) {
                         double b = a * range(r, 0.45, 0.6);
@@ -4274,7 +4853,10 @@ public final class TerrainKits {
             }
             double sd = summitDist(x, z) + 5 * n2.fbm(x + 19, z - 23, 30, 2);
             if (sd < summitR + 10) h = lerp(h, summitTop + 0.8 * n.fbm(x, z, 25, 1), smoothstep(summitR + 10, summitR, sd));
-            return auroraCorridor(x, z, h);
+            h = auroraCorridor(x, z, summitRoad(x, z, h));
+            double nd = nodeDist(x, z);
+            if (nd < 14) h = lerp(h, base + 1.5, smoothstep(14, 6, nd));
+            return falls == null ? h : falls.over(x, z, h);
         }
 
         /**
@@ -4316,7 +4898,9 @@ public final class TerrainKits {
         }
 
         double ground(double x, double z) {
-            return ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z));
+            double h = plain(x, z);
+            if (!ROUTE_A) return forms.over(x, z, h);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
         }
 
         @Override
@@ -4329,13 +4913,33 @@ public final class TerrainKits {
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
-            boolean[] steps = {false}, oasis = {false};
+            boolean[] steps = {false}, oasis = {false}, pond = {false}, pink = {false}, table = {false}, puddle = {false};
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
+            double[] bed = {Double.NaN, 0, 0};
             s.ground(this::ground, c -> {
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
                     steps[0] = landform(c.x, c.z) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
                     oasis[0] = oasisE(c.x, c.z) < 1.0;
+                    pond[0] = crags != null && c.slope < 0.7 && oasisE(c.x, c.z) > 1.4 && plateauT(c.x, c.z) < 0.01 && plain(c.x, c.z) > base + 1
+                            && summitDist(c.x, c.z) > summitR + 20 && auroraLane(c.x, c.z) > 26 && frozenPond(c.x, c.z);
+                    table[0] = falls != null && falls.near(c.x, c.z) && ground(c.x, c.z) > oasisFloor(c.x, c.z) + 1.5;
+                    pink[0] = falls != null && falls.near(c.x, c.z) && falls.pink(c.x, c.z, ground(c.x, c.z));
+                    puddle[0] = table[0] && falls.puddle(c.x, c.z);
+                }
+                if (table[0] || pink[0]) {   // Steamy Falls: smooth pink rock and ruby grass on it, the terraces' layered rock in its cliffs
+                    if (c.y < falls.top - 6 && falls.edge(c.x, c.z) < -2)   // in the cave: the way is pink rock too
+                        return c.depth == 0 && n2.fbm(c.x + 40, c.z, 9, 2) > -0.25 ? Mat.SS_PINK_ROCK : terraceRock(c.x, c.y, c.z, bed);
+                    if (puddle[0] && c.depth == 0) return Mat.WATER;
+                    if (pink[0] && c.depth <= 2) return Mat.SS_PINK_ROCK;
+                    if (c.slope < 2.2 && c.depth <= 2) return c.depth == 0 ? Mat.BIOME_GRASS : Mat.DIRT;
+                    return c.depth == 0 ? Mat.PACKED_ICE : terraceRock(c.x, c.y, c.z, bed);   // bare frozen stone grows wild crops
+                }
+                if (pond[0] && c.depth == 0) return Mat.CRACKED_GROUND_ICE;
+                if (crags != null) {   // a terrace: snow on every shelf and over its rim, the layered rock in its walls
+                    crags.column(rocks, c.x, c.z, this::plain);
+                    if (crags.rockFor(rocks, c.y) != null) return c.depth < 2 ? Mat.SNOW_BLOCK : terraceRock(c.x, c.y, c.z, bed);
                 }
                 if (steps[0] && c.depth <= 1) return c.depth == 0 ? Mat.CRACKED_GROUND_ICE : Mat.GLACIER_STONE;
                 if (oasis[0]) {   // thawed ground: ruby grass (the biome tints it red) over warm brown earth
@@ -4355,18 +4959,83 @@ public final class TerrainKits {
                 if (c.depth <= 3) return Mat.PACKED_ICE;
                 return c.hash() < 0.15 ? Mat.GLACIER_STONE : Mat.FROZEN_STONE;
             });
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers
+                crags.column(rocks, x, z, this::plain);
+                return crags.open(rocks, y) ? Mat.AIR : null;
+            });
             // ice caves inside the glacier plateaus; they break out where the cliff face cuts through them
-            s.volume((x, y, z, g) -> iceCave(x, y, z, g) ? Mat.AIR : null);
+            CaveColumns caves = new CaveColumns(x0, z0, x1, z1);
+            s.volume((x, y, z, g) -> caves.at(x, y, z, g) ? Mat.AIR : falls == null ? null : falls.hollow(x, y, z));
+            if (falls != null) steamyFalls(s);
             // steaming hot springs in the oasis, rimmed with pale travertine
             forCells(s, 30, 10, 0x5B1, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.55) return;
                 double x = ox + range(r, 6, sz - 6), z = oz + range(r, 6, sz - 6);
-                if (oasisE(x, z) > 0.78) return;
+                if (oasisE(x, z) > 0.78 || nodeDist(x, z) < 22 || falls != null && falls.near(x, z) && falls.edge(x, z) < 28) return;
                 double fl = Math.floor(oasisFloor(x, z)), rx = range(r, 4, 8), rz = rx * range(r, 0.6, 1.0), yaw = r.nextDouble() * Math.PI;
                 s.add(Shape.superquadric(x, fl - 0.5, z, rx + 1.6, 1.6, rz + 1.6, 2.2, 3, yaw, 0), c -> Mat.CALCITE, 0);
                 s.carve(Shape.superquadric(x, fl + 0.5, z, rx, 2.6, rz, 2.2, 3, yaw, 0), Mat.WATER, fl);
             });
             return s;
+        }
+
+        /** What stands on the Steamy Falls table: the round pools with their spikes, the pillars and the rim's boulders. */
+        private void steamyFalls(Sculpt s) {
+            if (!falls.near(s.x0, s.z0) && !falls.near(s.x1, s.z1) && !falls.near(s.x0, s.z1) && !falls.near(s.x1, s.z0)) return;
+            double[] bed = {Double.NaN, 0, 0};
+            Sculpt.Painter rock = c -> terraceRock(c.x, c.y, c.z, bed);
+            {
+                double[] p = SteamyFalls.POOL;
+                double x = falls.x + p[0], z = falls.z + p[1], g = Math.floor(falls.surface(x, z, -20)), r = p[2];
+                s.add(Shape.superquadric(x, g, z, r + 2, 2.2, r + 2, 2, 4, 0, 0), rock, 0);
+                s.carve(Shape.superquadric(x, g + 2, z, r, 3.4, r, 2, 4, 0, 0), Mat.WATER, g);
+                double[] m = SteamyFalls.MUSHROOM;
+                double mx = falls.x + m[0], mz = falls.z + m[1], mg = Math.floor(falls.surface(mx, mz, -20));
+                s.add(Shape.superquadric(mx, mg, mz, 4.2, 5, 4.2, 2, 5, 0, 0), rock, 0);
+                Shape cap = Shape.superquadric(mx, mg + 4, mz, m[2], 2, m[2], 2, 3, 0, 0);
+                s.add(cap, capped(cap, c -> Mat.BIOME_GRASS, Mat.DIRT, 0.7, rock), 0);
+            }
+            for (double[] p : SteamyFalls.BUTTRESSES) {
+                double[] f = falls.foot(p[0]);
+                double h = p[2] / 2 + 3;
+                Shape b = Shape.superquadric(f[0], falls.floor - 6 + h, f[1], p[1] * 0.8, h, p[1], 2.6, 3.4, p[0] + 0.35 * Math.sin(p[1] * 7 + p[2]), 0.16);
+                s.add(b, capped(b, c -> Mat.SNOW_BLOCK, Mat.SNOW_BLOCK, 0.6, c -> c.depth <= 1 ? Mat.PACKED_ICE : Mat.FROZEN_STONE), 0);   // bare frozen stone grows wild crops
+            }
+            for (double[] p : SteamyFalls.PILLARS) {
+                double x = falls.x + p[0], z = falls.z + p[1], tall = p[2] + 8;
+                s.add(Shape.superquadric(x, falls.top - 8 + tall / 2, z, 5.4, tall / 2, 4.7, 3.4, 9, p[0] * 0.05, 0.03), rock, 0);
+            }
+            for (double[] p : SteamyFalls.BOULDERS) {
+                double x = falls.x + p[0], z = falls.z + p[1], r = p[2];
+                Shape b = Shape.superquadric(x, falls.top + r * 0.35, z, r, r * 0.95, r * 0.85, 2.8, 3, p[0] * 0.31 + p[1], 0.18);
+                s.add(b, capped(b, c -> Mat.BIOME_GRASS, Mat.DIRT, 0.75, rock), 0);
+            }
+        }
+
+        /** The table's palms, red bushes and snow streaks, the lights in its cave and the geyser on its rock in the cave's pool. */
+        private void steamyFallsPlants(Sculpt s) {
+            if (s.x1 < falls.x - 80 || s.x0 > falls.x + 80 || s.z1 < falls.z - 72 || s.z0 > falls.z + 72) return;
+            int cx = (int) falls.x, cz = (int) falls.z, low = (int) falls.floor;
+            lightCave(s, cx - 20, cx + 62, cz - 10, cz + 28, low - 1, (int) falls.top - 5, (x, y, z) -> falls.hollow(x, y, z) == Mat.AIR, 5);
+            int[] g = falls.geyser();
+            int gy = (int) falls.chamberFloor() - 1;
+            if (s.inside(g[0], gy, g[1])) s.set(g[0], gy, g[1], Mat.GORDO_GEYSER);
+            SplittableRandom r = new SplittableRandom(seed ^ 0x57EA3F);
+            for (int[] p : SteamyFalls.SHRUBS) TreeShapes.grow(s, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), cx + p[0], tableTop(p[0], p[1]), cz + p[1], (lx, lz) -> Mat.CRIMSON_SPRUCE_LEAVES);
+            for (int[] p : SteamyFalls.PALMS) magmaPalm(s, r, cx + p[0], tableTop(p[0], p[1]), cz + p[1], false);
+            double[] m = SteamyFalls.MUSHROOM;
+            magmaPalm(s, r, cx + (int) m[0], tableTop(m[0], m[1]) + 5, cz + (int) m[1], false);
+            for (int x = s.x0; x <= s.x1; x++) for (int z = s.z0; z <= s.z1; z++) {
+                int top = s.top(x, z);
+                if (top > falls.top - 8 && s.get(x, top, z) == Mat.SS_PINK_ROCK && s.get(x, top + 1, z) == Mat.AIR && falls.near(x, z) && falls.edge(x, z) < -2 && falls.snowStreak(x, z))
+                    s.set(x, top + 1, z, Mat.SNOW_LAYER);
+            }
+        }
+
+        /** The first open block over the table's own ground, {@code dx, dz} from its middle. */
+        private int tableTop(double dx, double dz) {
+            double x = falls.x + dx, z = falls.z + dz;
+            return (int) Math.floor(falls.surface(x, z, Math.min(0, falls.edge(x, z))));
         }
 
         /** A roomy ice cave floor spot in column (x, z): {x, y, z, dx, dz} looking along the longest open run, or null. */
@@ -4389,10 +5058,49 @@ public final class TerrainKits {
 
         /** The ice caves inside the glacier plateaus. */
         boolean iceCave(int x, int y, int z, double g) {
-            if (wallT(x, z) < 0.45) return false;
-            double sl = snow(x, z);
+            return wallT(x, z) >= 0.45 && iceCave(x, y, z, g, snow(x, z));
+        }
+
+        private boolean iceCave(int x, int y, int z, double g, double sl) {
             if (y < Math.floor(sl) + 1 || y > sl + 12 || y >= g - 2) return false;
             return n.noise(x / 20.0, y / 8.0, z / 20.0) + 0.3 * n2.noise(x / 8.0, y / 5.0, z / 8.0) - 0.14 * caveRough(x, y, z) > 0.30;
+        }
+
+        /**
+         * {@link #iceCave} for one piece of land: a column's glacier, snow line and height are worked out once instead of for
+         * every block of it (that was three quarters of the zone's generation time).
+         */
+        private final class CaveColumns {
+            private static final int MARGIN = 8;
+            private final int x0, z0, w, d;
+            /** The column's snow line; NaN not looked at yet, -infinity no glacier and so no cave. */
+            private final double[] line, top;
+
+            CaveColumns(int x0, int z0, int x1, int z1) {
+                this.x0 = x0 - MARGIN;
+                this.z0 = z0 - MARGIN;
+                w = x1 - x0 + 1 + 2 * MARGIN;
+                d = z1 - z0 + 1 + 2 * MARGIN;
+                line = new double[w * d];
+                top = new double[w * d];
+                java.util.Arrays.fill(line, Double.NaN);
+                java.util.Arrays.fill(top, Double.NaN);
+            }
+
+            /** {@code g}: the column's height where the caller has it, or NaN for {@link #ground}. */
+            boolean at(int x, int y, int z, double g) {
+                int i = x - x0, j = z - z0;
+                if (i < 0 || j < 0 || i >= w || j >= d) return iceCave(x, y, z, Double.isNaN(g) ? ground(x, z) : g);
+                int k = j * w + i;
+                double sl = line[k];
+                if (Double.isNaN(sl)) line[k] = sl = wallT(x, z) < 0.45 ? Double.NEGATIVE_INFINITY : snow(x, z);
+                if (sl == Double.NEGATIVE_INFINITY) return false;
+                if (Double.isNaN(g)) {
+                    if (Double.isNaN(top[k])) top[k] = ground(x, z);
+                    g = top[k];
+                }
+                return iceCave(x, y, z, g, sl);
+            }
         }
 
         /**
@@ -4411,7 +5119,7 @@ public final class TerrainKits {
 
         @Override
         public boolean treeMayStand(int x, int z) {
-            return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
+            return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (falls == null || !falls.clear(x, z)) && nodeDist(x, z) > 13 && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
         }
 
         @Override
@@ -4421,13 +5129,14 @@ public final class TerrainKits {
 
         @Override
         void decorate(Sculpt s) {
-            java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-            CaveAir ice = (x, y, z) -> iceCave(x, y, z, tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)));
+            CaveColumns columns = new CaveColumns(s.x0, s.z0, s.x1, s.z1);
+            CaveAir ice = (x, y, z) -> columns.at(x, y, z, Double.NaN);
             skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, this::pbCave);
             lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, 4);   // soft light with no visible source (6 apart was dim)
             caveIcicles(s, ice);
 
             if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
+            if (falls != null) steamyFallsPlants(s);
 
             // columnar orange pines at the skyline's feet
             for (int[] p : skylinePines) {
@@ -4469,7 +5178,7 @@ public final class TerrainKits {
                         boolean roof = above == Mat.FROZEN_STONE || above == Mat.GLACIER_STONE
                                 || above == Mat.PACKED_ICE || above == Mat.SNOW_BLOCK;
                         // a hidden light under the roof, not a froglight set into it (no glow blocks scattered over cave rock)
-                        if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05) {
+                        if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05 && (crags == null || ground(x, z) <= plain(x, z))) {
                             s.set(x, y, z, Mat.CAVE_LIGHT);
                         }
                     }

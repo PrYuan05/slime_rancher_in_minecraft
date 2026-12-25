@@ -1,5 +1,7 @@
 """Capsule wall lamp (labyrinth_capsule_lamp), method H (tools/ssbrush_baker.py).
 
+Not in use since 2026-12-25: the lamp comes from docs/art_spec_v7/labyrinth/build_ornaments.py; --write here would put the old one back.
+
 Material brief
   1. Identity: the Grey Labyrinth's wall lamps (SR2 footage RPOdy1XP2WI, 9:17:48 t=33468 close-up at frame left,
      7:40:03 t=27603 in an arched niche left of centre, 9:10:07 t=33007 a pair flanking the portal; all gameplay).

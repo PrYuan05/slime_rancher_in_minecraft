@@ -1,14 +1,17 @@
 {
-  "type": "minecraft:jigsaw",
-  "biomes": "mcslime:starlight_strand_blue",
-  "max_distance_from_center": 48,
-  "size": 1,
+  "type": "mcslime:fixed_template",
+  "biomes": [
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
+  ],
+  "offset_x": -10,
+  "offset_z": -12,
+  "processors": "mcslime:story_ruins",
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 64
+    "absolute": 60
   },
-  "start_pool": "mcslime:story/ss_gordo_caves",
   "step": "surface_structures",
-  "terrain_adaptation": "none",
-  "use_expansion_hack": false
+  "template": "mcslime:story/ss_ringtail_terrace",
+  "terrain_adaptation": "none"
 }
