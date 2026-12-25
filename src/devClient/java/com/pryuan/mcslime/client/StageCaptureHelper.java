@@ -71,6 +71,7 @@ public final class StageCaptureHelper {
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -80,11 +81,13 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -203,6 +206,7 @@ public final class StageCaptureHelper {
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -212,11 +216,13 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -681,6 +687,8 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("gem_doors".equals(CAPTURE_STAGE)) {
             GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
+        } else if ("pipe_parts".equals(CAPTURE_STAGE)) {
+            PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
@@ -693,6 +701,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("corner_slab".equals(CAPTURE_STAGE)) {
+            CornerSlabStage.tick(mc, server, t);   // the round corner slab on a round low wall (MCSLIME_CAPTURE_STAGE=corner_slab)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
@@ -707,6 +717,8 @@ public final class StageCaptureHelper {
             TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
+        } else if ("bronze_door".equals(CAPTURE_STAGE)) {
+            BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {

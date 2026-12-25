@@ -587,7 +587,7 @@ def write_mechs(path, lo, size):
     doc = {'building': 'ww_courtyard', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterworksCourtyardMain', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_courtyard_shape.py <SR2 匯出>/…/zoneLabStrandEntrance.glb：構件轉成半格方塊，存 ww_courtyard_shape.npz（只有外形要改時才重跑）', 'python -I scripts/sr2/ww_courtyard_70.py（要先有 ww_corridor.nbt）'],
-           'joins': 'ww_corridor：西牆 x -178、z 222..234，走廊地面 82，往上兩級到 84，兩棟沒有共用的格子。其他門洞（5、6、7 號門、樓上大門、圓井頂房間、水之聖所）先開著，等隔壁那棟蓋好再接。',
+           'joins': 'ww_corridor：西牆 x -178、z 222..234，走廊地面 82，往上兩級到 84，兩棟沒有共用的格子。其他門洞（5、6、7 號門、樓上大門、圓井頂房間）先開著，等隔壁那棟蓋好再接。水之聖所是 ww_water（x -193 往西）。',
            'note': '結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，池底 y 46；SR2 的海更深，而且和中央涼亭的井底相通，蓋涼亭時再一起決定。',
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。',
            'ambient_sounds': [{'sr2_source': n, 'mod': at(*p)} for n, p in sounds],

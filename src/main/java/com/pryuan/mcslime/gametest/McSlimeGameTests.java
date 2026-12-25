@@ -1348,6 +1348,12 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(McSlimeMod.id("pipe_water_pieces_3"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_4"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_4.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_5"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_5.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_6"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_6.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
@@ -1401,6 +1407,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
         register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+        register(event, env, emptyStructure, "bronze_door", FN_BRONZE_DOOR.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -4334,6 +4341,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_3 =
             TEST_FUNCTIONS.register("pipe_water_pieces_3", () -> h -> PipeWaterGameTests.pieces(h, 6, 8));
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_4 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_4", () -> h -> PipeWaterGameTests.pieces(h, 8, 10));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_5 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_5", () -> h -> PipeWaterGameTests.pieces(h, 10, 12));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_6 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_6", () -> h -> PipeWaterGameTests.pieces(h, 12, 14));
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
             TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);
 
@@ -4449,6 +4465,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
             TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BRONZE_DOOR =
+            TEST_FUNCTIONS.register("bronze_door", () -> RoundDoorGameTests::bronze);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_ROWS =
             TEST_FUNCTIONS.register("gem_door_rows", () -> GemDoorGameTests::rowByRow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_LEFT_HALFWAY =
