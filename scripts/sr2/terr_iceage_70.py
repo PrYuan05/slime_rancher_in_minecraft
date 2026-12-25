@@ -61,7 +61,7 @@ def rocks(built):
         for p, v in list(G.items()):
             near = [G[q] for q in (kit.add(p, d) for d in kit.SIX) if q in G]
             if near and near.count(v) < 1 and v != SMOOTH:
-                G[p] = max(set(near), key=near.count)
+                G[p] = max(sorted(set(near)), key=near.count)
     log['cells of the cave'] = len(G)
 
 
@@ -186,7 +186,7 @@ def gate(first):
             play.chunk(np.array([m[0] + s * (r0 + r1) / 2, (168.9 + y) / 2, m[2]]), (X * s, UP, Z), ((r1 - r0) / 2, (y - 168.9) / 2 + .02, (z1 - z0) / 2), 'reef', (1, 1, 0, 0, 1, 1))
 
 
-def spikes():
+def spikes(look=lambda t: (BLUE, 'reef')):
     """SR2's hanging ice, each spike upright on the middle of a block so that they share their pieces: whole blocks where it is thick"""
     todo = sorted(load('spikes'), key=lambda t: -max(t['r']))
     for t in todo:
@@ -207,18 +207,19 @@ def spikes():
         if len(row) < 2 or (x, row[-1][0] + 1, z) not in G:
             continue
         log['ice spikes'] += 1
+        rock, thin = look(t)
         for y, q in row:
             if q > .75:
                 for a in range(-4, 5):
                     for b in range(-4, 5):
                         if np.hypot(a, b) < q and air((x + a, y, z + b)):
-                            G.setdefault((x + a, y, z + b), BLUE)
+                            G.setdefault((x + a, y, z + b), rock)
             else:
                 k = max(.125, round(min(q, .5) * 16) / 16)
                 for turn in (0, 45):
                     w = np.radians(turn)
                     u, v = np.cos(w) * X + np.sin(w) * Z, np.cos(w) * Z - np.sin(w) * X
-                    trim.box(np.array([x + .5, y + .5, z + .5]), UP, u, v, (.5 - (.01 if turn else 0), k * .707, k * .707), 'reef', (1, 0, 1, 1, 1, 1))
+                    trim.box(np.array([x + .5, y + .5, z + .5]), UP, u, v, (.5 - (.01 if turn else 0), k * .707, k * .707), thin, (1, 0, 1, 1, 1, 1))
 
 
 def open_up(cells):
