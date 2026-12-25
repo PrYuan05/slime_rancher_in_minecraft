@@ -15,7 +15,8 @@ Step 0:
 All in px, x to the right and z to the front from the gate's middle, y from the floor.
 
 Writes the block models of its cells, the blockstate and the item; what turns (models/part) and what shines (textures/effect) are drawn by
-LabyrinthStabilizingGateRenderer. Run from the repository's root: python -X utf8 docs/art_spec_v7/labyrinth/build_stabilizing_gate.py [--check] [--to assets]
+LabyrinthStabilizingGateRenderer. The small gate, for places whose ceiling is four blocks high, is the same machine at 0.698 of the size, painted
+anew with texels as large as everywhere. Run from the repository's root: python -X utf8 docs/art_spec_v7/labyrinth/build_stabilizing_gate.py [--check] [--to assets]
 """
 import math
 import os
@@ -29,6 +30,7 @@ import sky_kit  # noqa: E402
 from sky_kit import STEP, El, Thing, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 NAME = 'labyrinth_stabilizing_gate'
+K = 1.0                                                        # how large it is built (the small gate: SMALL); all measures below are the large one's
 YC = 46.5                                                      # the ring's middle over the floor
 HOLE, RIM, BAND, OUT = 28.3, 31.1, 41.0, 45.0                  # the ring: its inside, the slope's outer edge, the raised band's inner edge, its outside
 FRONT, RAISED = 9.6, 10.4                                      # how far before its middle its plate and its band lie
@@ -72,6 +74,19 @@ def block(x0, x1, y0, y1, z0, z1, mat, tag, faces, **k):
     for a, b in k.items():
         setattr(e, a, b)
     return e
+
+
+def built(els, base):
+    """The same in the size it is built in, from the point base."""
+    for e in els:
+        e.c, e.h = np.array(base) + K * (e.c - np.array(base)), K * e.h
+        e.base = base
+    return els
+
+
+def large(P, base):
+    """A place on what is built, on the large gate."""
+    return np.array(base) + (P - np.array(base)) / K
 
 
 def mirrored(els):
@@ -149,10 +164,11 @@ def saddle():
     far = np.array([xs(27) - CUT, 27.0, zf(27)])               # on the front, where the cut corner begins
     u = np.cross(d, n)
     o = [face((32.5, 27.1, zf(27.1)), (1, 0, 0), v, 33, 30.4, 3, 'stone', 'saddle')]
-    o.append(face(far - u * 2.65 - n * STEP, u, d, 5.7, 30.6, 3, 'stone', 'saddle'))
+    o.append(face(far - u * (5.5 - STEP) / 2 - n * STEP, u, d, 5.5 + STEP, 30.6, 3, 'stone', 'saddle'))        # as far under the cut corner's piece as it lies deeper
     n = unit(np.array([1.0, 0, 1]) - d * (np.array([1.0, 0, 1]) @ d))
     y, h = (12 + TOP - 3) / 2, (TOP - 15) / d[1]
-    o.append(face((xs(y) - CUT / 2, y, zf(y) - CUT / 2), np.cross(d, n), d, 4.42, h, 3.2, 'stone', 'edge', 'south up'))
+    w = 4.42 - 2 * math.sqrt(2) * (STEP - sky_kit.STEP)        # to where it comes out of its neighbours, which lie STEP deeper than the stone's sides
+    o.append(face((xs(y) - CUT / 2, y, zf(y) - CUT / 2), np.cross(d, n), d, w, h, 3.2, 'stone', 'edge', 'south up'))
     return o
 
 
@@ -169,7 +185,7 @@ def flank():
     for q in (1, -1):
         d = unit((-SIDE[1], 1, -q * FACE[2]))
         u = np.cross(d, n)
-        o.append(face(np.array([xs(y), y, q * (zf(y) - CUT)]) + u * q * 1.9 - n * STEP, u, d, 4.2, h, 3, 'stone', 'flank'))
+        o.append(face(np.array([xs(y), y, q * (zf(y) - CUT)]) + u * q * (4 - STEP) / 2 - n * STEP, u, d, 4 + STEP, h, 3, 'stone', 'flank'))
     o.append(block(43, xs(TOP) - 3, 39, TOP, -8.05, 8.05, 'stone', 'top', 'up'))
     p, m = ROOF
     v = unit((-m[1], m[0], 0))
@@ -180,12 +196,13 @@ def flank():
     n = np.cross((0, 0, -1), v)
     foot = np.array([61.4, 6.0, 0])
     a, up = SLAB
+    deep = 4 if K == 1 else 5.8                                # to the stone behind its upper corners, where that is cut off (the large one's leaves a small opening there)
     m, b = foot + v * up, a * math.tan(rad(22.5))
-    o.append(face(foot + v * (up + b) / 2, (0, 0, -1), v, 2 * a, up + b, 4, 'dusk', 'slab', 'south east west up'))
-    o.append(face(m + v * a / 2 - n * STEP, (0, 0, -1), v, 2 * b, a, 4 - STEP, 'dusk', 'slab', 'south up'))
+    o.append(face(foot + v * (up + b) / 2, (0, 0, -1), v, 2 * a, up + b, deep, 'dusk', 'slab', 'south east west up'))
+    o.append(face(m + v * a / 2 - n * STEP, (0, 0, -1), v, 2 * b, a, deep - STEP, 'dusk', 'slab', 'south up'))
     for q in (1, -1):
         w = unit(v + q * np.array([0, 0, 1.0]))
-        o.append(face(m + w * a / 2 - n * STEP * (2 if q > 0 else 3), np.cross(w, n), w, 2 * b, a, 4 - 3 * STEP, 'dusk', 'slab', 'south up'))
+        o.append(face(m + w * a / 2 - n * STEP * (2 if q > 0 else 3), np.cross(w, n), w, 2 * b, a, deep - 3 * STEP, 'dusk', 'slab', 'south up'))
     for e in o:
         if e.tag == 'slab':
             e.mid, e.up = m, v
@@ -230,13 +247,13 @@ def knob():
 
 def foot():
     o = [block(24, 57, 0, 6, 8, 22, 'copper', 'foot', 'south up'), block(24, 56.3, 6, 12, 6, 20.5, 'dusk', 'base', 'south up')]
-    o.append(face((60, 2.9, 19), (1, 0, -1), (0, 1, 0), 8.5, 5.8, 5, 'copper', 'foot', 'south up'))
-    o.append(face((58.45, 8.9, 18.35), (1, 0, -1), (0, 1, 0), 6.08, 5.8, 5, 'dusk', 'base', 'south up'))
+    o.append(face((60, 3 - STEP / 2, 19), (1, 0, -1), (0, 1, 0), 8.5, 6 - STEP, 5, 'copper', 'foot', 'south up'))
+    o.append(face((58.45, 9 - STEP / 2, 18.35), (1, 0, -1), (0, 1, 0), 6.08, 6 - STEP, 5, 'dusk', 'base', 'south up'))
     return o
 
 
 def foot_side():
-    return [block(50, 63, 0, 5.6, -16, 16, 'copper', 'foot', 'east up')]
+    return [block(50, 63, 0, 6 - 2 * STEP, -16, 16, 'copper', 'foot', 'east up')]
 
 
 def on_axle(r0, r1, x0, x1, a, mat, tag, faces, back=0.0, **k):
@@ -268,8 +285,8 @@ def house():
         o.append(on_axle(9, 14.3, 23, 28.4 - STEP * (i % 2), a, 'dusk', 'toe', 'up east' + ('', ' south', ' north south')[(i == 0) + 2 * (i == 2)]))
     o.append(block(12.6 + 2 * STEP, 17.2 - 2 * STEP, 0, 3, 34, 39.5, 'pale', 'bow', 'south east west'))
     o.append(block(16.6, 20.6, 0, 5.4, 32, 39.7, 'copper', 'sill', 'south up west'))
-    o.append(face((22.9, 2.6, 37.3), (1, 0, -1), (0, 1, 0), 7.3, 5.2, 4, 'copper', 'sill', 'south up'))
-    o.append(block(20, 25.4, 0, 5, 26, 34.8, 'copper', 'sill', 'east up'))
+    o.append(face((22.9, 2.7 - STEP / 2, 37.3), (1, 0, -1), (0, 1, 0), 7.3, 5.4 - STEP, 4, 'copper', 'sill', 'south up'))
+    o.append(block(20, 25.4, 0, 5.4 - 2 * STEP, 26, 34.8, 'copper', 'sill', 'east up'))
     return o
 
 
@@ -318,7 +335,7 @@ def ring():
                     m = rot(z=-22.5 * j)
                     w = 2 * 9 * math.tan(rad(11.25))
                     put(i, 0, 2.4, 0, 3, w, ('south' if s > 0 else 'north') + ' down', 'copper', 'moon', m=m, j=j, s=s,
-                        at=np.array([0, OUT, s * (11.0 - STEP * (j % 2) - 1.5)]) + m @ np.array([0, -7.8, 0]))
+                        at=np.array([0, OUT, s * (11.0 + 2 * (STEP - sky_kit.STEP) - STEP * (j % 2) - 1.5)]) + m @ np.array([0, -7.8, 0]))
     return o
 
 
@@ -344,8 +361,9 @@ def holes_of(e, pw, ph):
         j, i = np.mgrid[0:ph, 0:pw]
         a, b = ((i + 0.5) / pw - 0.5) * 2 * e.h[0], (0.5 - (j + 0.5) / ph) * 2 * e.h[1]
         P = e.c + a[..., None] * e.m[:, 0] + b[..., None] * e.m[:, 1]
+        P = large(P, e.base) if hasattr(e, 'base') else P      # what is not built yet is as large as the large gate
         return under(np.abs(P[..., 0] - 8), P[..., 1]) < 1.8
-    if e.tag == 'strap' and ph > 7 or e.tag == 'cleat' and min(pw, ph) > 2:                             # rounded ends
+    if e.tag == 'strap' and ph > (7 * K if hasattr(e, 'base') else 7) or e.tag == 'cleat' and min(pw, ph) > 2:                             # rounded ends
         j, i = np.mgrid[0:ph, 0:pw]
         end = (j == 0) | (e.tag == 'cleat') & (j == ph - 1) if e.tag == 'strap' else (i == 0) | (i == pw - 1)
         side = (i == 0) | (i == pw - 1) if e.tag == 'strap' else (j == 0) | (j == ph - 1)
@@ -364,16 +382,17 @@ class Gate(Thing):
         return np.where(r < share, 1.0, 0.0) - np.where(r > 1 - share, 1.0, 0.0)
 
     def paint(self):
-        cv, P, N, m = self.cv, self.cv.pos, self.cv.nrm, self.cv.mask
+        cv, Q, N, m = self.cv, self.cv.pos, self.cv.nrm, self.cv.mask                                    # Q: where a texel lies; P: there on the large gate
+        P, p = large(Q, self.base), 1 / K                                                                # p: a texel's width there
         pad = self.els + [None]
         get = lambda f, none: np.array([none if e is None else f(e) for e in pad])[cv.owner]
         tags = np.array([e.tag for e in self.els] + [''], object)[cv.owner].astype(str)
-        C, M, H = get(lambda e: e.c, np.zeros(3)), get(lambda e: e.m, np.eye(3)), get(lambda e: e.h, np.ones(3))
+        C, M, H = large(get(lambda e: e.c, np.zeros(3)), self.base), get(lambda e: e.m, np.eye(3)), get(lambda e: e.h / K, np.ones(3))
         L = np.einsum('...i,...ij->...j', P - C, M)            # from the element's middle, along its own axes
         F = np.einsum('...i,...ij->...j', N, M)                # which of its own sides this is
         row, col, fh, fw = cv.face_rc()
         is_ = lambda *t: np.isin(tags, t)
-        soft = lambda cell, share, k=0: self.soft_(P + 7.3 * k, cell, share)
+        soft = lambda cell, share, k=0: self.soft_(Q + 7.3 * k, cell, share)
         x, y, z = P[..., 0] - 8, P[..., 1], P[..., 2] - 8
         self.cut = np.zeros(m.shape, bool)
         for r in self.rects:
@@ -384,7 +403,7 @@ class Gate(Thing):
         def put(ramp, where, level):
             cv.paint_ramp(fine(ramp), m & where, 0, np.round(2 * np.broadcast_to(level, m.shape) + 1e-6).astype(int))
 
-        a, b = P[..., 0] + 0.35 * P[..., 2], P[..., 1] + 0.2 * P[..., 2]
+        a, b = Q[..., 0] + 0.35 * Q[..., 2], Q[..., 1] + 0.2 * Q[..., 2]
         v = np.sin(a * 0.19 + 1.1) + np.sin(b * 0.23 + 0.4) + np.sin((a + b) * 0.13 + 2.6) + np.sin((a - 1.3 * b) * 0.17 + 0.9) + 0.35 * soft((3, 2), 0.3)
 
         def bronze(where, level, ramp=COPPER, least=1.95):
@@ -401,25 +420,25 @@ class Gate(Thing):
         s = plain + 0.5 * soft((9, 5), 0.13)
         w = is_('saddle')
         d = under(np.abs(x), y)
-        put(STONE, w, s - np.select([d < THICK + 1.0, d < THICK + 2.0], [1.2, 0.5], 0) - np.select([y < 13, y < 14], [1.0, 0.5], 0) + np.where(np.abs(x) > xs(y) - CUT - 1, 0.6, 0))
-        put(STONE, is_('edge'), s + np.where(south, 0.65 + np.where((col > 0) & (col < fw - 1), 0.7, 0.2) - np.where(y < 13, 0.9, 0), 0))
-        put(STONE, is_('flank'), s - np.where(np.abs(z) > zf(y) - CUT - 1, -0.6, 0))
+        put(STONE, w, s - np.select([d < THICK + p, d < THICK + 2 * p], [1.2, 0.5], 0) - np.select([y < 12 + p, y < 12 + 2 * p], [1.0, 0.5], 0) + np.where(np.abs(x) > xs(y) - CUT - p, 0.6, 0))
+        put(STONE, is_('edge'), s + np.where(south, 0.65 + np.where((col > 0) & (col < fw - 1), 0.7, 0.2) - np.where(y < 12 + p, 0.9, 0), 0))
+        put(STONE, is_('flank'), s - np.where(np.abs(z) > zf(y) - CUT - p, -0.6, 0))
         put(STONE, is_('crown'), s + np.where(south, 0.3, -0.3))
         put(STONE, is_('top'), s - 0.8)
         w = is_('knob')
-        put(STONE, w, s - np.where(y < 43.2, 0.9, 0) + np.where((F[..., 2] > 0.9) & (np.abs(n[..., 0]) > 0.3), 0.5, 0))
+        put(STONE, w, s - np.where(y < 42.2 + p, 0.9, 0) + np.where((F[..., 2] > 0.9) & (np.abs(n[..., 0]) > 0.3), 0.5, 0))
         w = is_('base')
-        put(STONE, w, s - 0.8 + np.where((np.abs(n[..., 1]) < 0.5) & (row == 0), 0.9, 0) - np.where((y < 7) & (np.abs(n[..., 1]) < 0.5), 0.8, 0))
+        put(STONE, w, s - 0.8 + np.where((np.abs(n[..., 1]) < 0.5) & (row == 0), 0.9, 0) - np.where((y < 6 + p) & (np.abs(n[..., 1]) < 0.5), 0.8, 0))
         w = is_('slab')
         up = P - (8, 0, 8) - get(lambda e: np.array(getattr(e, 'mid', (0.0, 0, 0)), float), np.zeros(3))
         high = np.einsum('...i,...i->...', up, get(lambda e: np.array(getattr(e, 'up', (0.0, 1, 0)), float), np.zeros(3)))
         out = np.maximum(np.maximum(np.abs(z), high), (np.abs(z) + high) / math.sqrt(2))
         q = np.hypot(z, y - 6.0)                               # the small round niche low in its middle
-        put(STONE, w & south, s - 0.5 + np.where(out > SLAB[0] - 1, 0.9, 0) - np.where(y < 7.2, 0.7, 0) + np.select([q < 8, q < 9], [0.8, -1.0], 0))
+        put(STONE, w & south, s - 0.5 + np.where(out > SLAB[0] - p, 0.9, 0) - np.where(y < 6.2 + p, 0.7, 0) + np.select([q < 8, q < 8 + p], [0.8, -1.0], 0))
         put(STONE, w & ~south, s - 0.3)
         w = is_('bow')
         up = F[..., 1] > 0.9
-        put(PALE, w & up, plain + 0.7 + np.where(np.abs(L[..., 0]) > H[..., 0] - 1, 0.7, 0))
+        put(PALE, w & up, plain + 0.7 + np.where(np.abs(L[..., 0]) > H[..., 0] - p, 0.7, 0))
         put(PALE, w & ~up, plain - 0.5)
         put(STONE, is_('dome'), plain + 0.25 * soft((9, 5), 0.13) - np.where((row == 0) & (np.abs(x) < 19), 1.0, 0))
         put(STONE, is_('toe'), plain - 0.6 + np.where((F[..., 1] > 0.9) & (np.abs(x) > 27), 0.9, 0))
@@ -430,23 +449,23 @@ class Gate(Thing):
         top, edge = np.abs(H[..., 2] * 2 - THICK) < 0.01, np.abs(H[..., 1] * 2 - 2.12) < 0.02
         bronze(w & top & south, 4.9 + 0.6 * N[..., 1] + grain, GILT, 2.2)
         bronze(w & edge & south, 6.0 + 0.7 * N[..., 1] + 0.5 * grain, GILT, 2.6)
-        bronze(w & ~top & ~edge & south, 4.4 + 0.8 * N[..., 1] + grain + np.select([d > THICK - 1.0, d > THICK - 2.0], [-2.2, -0.7], 0), GILT, 2.2)
+        bronze(w & ~top & ~edge & south, 4.4 + 0.8 * N[..., 1] + grain + np.select([d > THICK - p, d > THICK - 2 * p], [-2.2, -0.7], 0), GILT, 2.2)
         bronze(w & ~south, 3.6 + N[..., 1], GILT, 9)
         w = is_('collar')
-        bronze(w, 0.75 * lit + 1.2 + grain + np.where(np.abs(x) > 47, 0.8, 0) - np.where(y < 43.2, 1.0, 0), GILT, 2.3)
+        bronze(w, 0.75 * lit + 1.2 + grain + np.where(np.abs(x) > 47, 0.8, 0) - np.where(y < 42.2 + p, 1.0, 0), GILT, 2.3)
         w = is_('foot', 'sill', 'bar')
         side = np.abs(N[..., 1]) < 0.5
         bronze(w & side, lit + 0.1 + grain + np.where((row == 0) & (fh > 2), 1.7, np.where((row == fh - 1) & (fh > 3), -0.9, 0)), FOOT, 1.7)
         bronze(w & ~side, lit - 0.5 + 0.5 * grain, FOOT, 1.7)
         # ---- what turns: no light from one side, for it goes round with it
-        r_ = L[..., 1] + get(lambda e: float(np.linalg.norm((e.c - (8, YC, 8))[:2])), 0.0)
+        r_ = L[..., 1] + get(lambda e: float(np.linalg.norm((large(e.c, self.base) - (8, YC, 8))[:2])), 0.0)
         flat = np.abs(N[..., 2]) > 0.9
         w = is_('band')
-        bronze(w & flat, 3.8 + grain + np.select([r_ > OUT - 1, r_ < BAND + 1], [0.9, 1.8], 0), BRONZE, 2.0)
-        bronze(w & (F[..., 1] > 0.9), 3.6 + grain + np.select([np.abs(z) > RAISED - 1.2, np.abs(np.abs(z) - 6) < 0.6], [1.5, -1.3], 0), BRONZE, 2.0)
+        bronze(w & flat, 3.8 + grain + np.select([r_ > OUT - p, r_ < BAND + p], [0.9, 1.8], 0), BRONZE, 2.0)
+        bronze(w & (F[..., 1] > 0.9), 3.6 + grain + np.select([np.abs(z) > RAISED - 0.2 - p, np.abs(np.abs(z) - 6) < 0.6 * p], [1.5, -1.3], 0), BRONZE, 2.0)
         put(BRONZE, w & (F[..., 1] < -0.9), 1.6)
         w = is_('plate')
-        bronze(w, 3.2 + grain + np.select([r_ > BAND - 1, r_ < RIM + 1], [-1.3, 0.9], 0), BRONZE, 2.2)
+        bronze(w, 3.2 + grain + np.select([r_ > BAND - p, r_ < RIM + p], [-1.3, 0.9], 0), BRONZE, 2.2)
         w = is_('strap')
         i = np.array([getattr(e, 'i', 0) for e in self.els] + [0])[cv.owner]
         old = np.where((i // 2) % 2 == 0, r_ > 34.5, r_ < 36.5) & (np.abs(L[..., 0]) < 1.6)
@@ -462,7 +481,7 @@ class Gate(Thing):
         w = is_('wall')
         q, belt = np.abs(L[..., 0]), (i % 2 == 0) & (np.abs(z) < 5.6)                                    # every other side carries a belt
         patch = np.where((i // 2) % 2 == 0, np.abs(z - 3) < 2, np.abs(z + 2) < 2)
-        put(GOLD, w, np.where(belt, np.select([q < 2, q < 3], [4.9 - 1.0 * patch, 6.2], 3.5), 4.6 + 0.5 * soft((7, 5), 0.12) - np.where(np.abs(z) > 5.6, 0.9, 0)))
+        put(GOLD, w, np.where(belt, np.select([q < 4 - 2 * p, q < 4 - p], [4.9 - 1.0 * patch, 6.2], 3.5), 4.6 + 0.5 * soft((7, 5), 0.12) - np.where(np.abs(z) > 5.6, 0.9, 0)))
         w = is_('rim')
         sg = np.where(N[..., 2] > 0, 1, -1)
         put(GOLD, w, np.select([row * 0 + L[..., 1] < -1, L[..., 1] < 0, L[..., 1] < 1], [6.9, 5.8, 4.6], 2.9) + 0.0 * sg)
@@ -555,7 +574,7 @@ def lend_roller(els):
     return out
 
 
-def sheet(name, els, lent, seed):
+def sheet(name, els, lent, seed, base):
     """Every side's texels in one picture: {(element, side): uv}, the thing."""
     all_ = {id(e): list(e.faces) for e in els}
     need = {(id(o), g) for (k, f), (o, g) in lent.items()}
@@ -563,7 +582,7 @@ def sheet(name, els, lent, seed):
         e.faces = [f for f in all_[id(e)] if (id(e), f) not in lent]
         e.faces += [g for (k, g) in need if k == id(e) and g not in e.faces]
     t = Gate(name, [], seed=seed)
-    t.els = [e for e in els if e.faces]
+    t.els, t.base = [e for e in els if e.faces], base
     keep, sky_kit.drop_unseen = sky_kit.drop_unseen, lambda q: q
     t.bake()
     sky_kit.drop_unseen = keep
@@ -573,6 +592,9 @@ def sheet(name, els, lent, seed):
     for (k, f), (o, g) in lent.items():
         uv[k, f] = uv[id(o), g]
     return uv, t
+
+
+FLOOR, AXLES = (8.0, 0.0, 8.0), (8.0, 8.0, 8.0)                 # what a gate, and a roller by itself, is made smaller from
 
 
 def make():
@@ -595,8 +617,10 @@ def make():
         if getattr(e, 'of', None) is not None:
             e.faces = list(e.of.faces)
     uv, sheets = {}, {}
-    for name, els, lent, seed in ((NAME, [e for e in half if e.faces], {}, 5), (NAME + '_ring', ring_, lend_ring(ring_), 3), (NAME + '_roller', rolls, lend_roller(rolls), 4)):
-        u, sheets[name] = sheet(name, els, lent, seed)
+    built(still, FLOOR), built(ring_, FLOOR), built(rolls, AXLES)
+    for name, els, lent, seed, base in ((NAME, [e for e in half if e.faces], {}, 5, FLOOR), (NAME + '_ring', ring_, lend_ring(ring_), 3, FLOOR),
+                                        (NAME + '_roller', rolls, lend_roller(rolls), 4, AXLES)):
+        u, sheets[name] = sheet(name, els, lent, seed, base)
         uv |= u
     for e in still:
         if getattr(e, 'of', None) is not None:
@@ -605,17 +629,22 @@ def make():
     return [e for e in still if e.faces], ring_, rolls, uv, sheets
 
 
-CELLS = sorted(((x, y, z) for x in range(-4, 5) for y in range(4) for z in range(-2, 3)), key=lambda c: (abs(c[0]) + abs(c[2]) + c[1], c))
+SMALL = 0.698
 # the cells of the block in the order of its part numbers, as in LabyrinthStabilizingGateBlock: how far it reaches to either side, by |z| and y
 WIDE = ((4, 4, 3, 3, 2, 2), (4, 3, 3), (2,))
-PARTS = [(x, y, z) for y in range(6) for z in range(-2, 3) if y < len(WIDE[abs(z)]) for x in range(-WIDE[abs(z)][y], WIDE[abs(z)][y] + 1)]
+SMALL_WIDE = ((3, 3, 2, 2), (3, 2), (1,))
+
+
+def parts():
+    wide = WIDE if K == 1 else SMALL_WIDE
+    return [(x, y, z) for y in range(len(wide[0])) for z in range(-2, 3) if y < len(wide[abs(z)]) for x in range(-wide[abs(z)][y], wide[abs(z)][y] + 1)]
 
 
 def models(els, uv):
     """{cell: model json}: each element in the nearest cell that can hold it."""
     out = {}
     for e in els:
-        for c in sorted(CELLS, key=lambda c: (np.abs(e.c - (8, 8, 8) - 16 * np.array(c)).max().round(3), c)):
+        for c in sorted((q for q in parts() if q[1] < 4), key=lambda c: (np.abs(e.c - (8, 8, 8) - 16 * np.array(c)).max().round(3), c)):
             j = e.json(c)
             if all(-16 <= v <= 32 for v in j['from'] + j['to']):
                 break
@@ -651,7 +680,7 @@ def state(there):
     """Which model each part shows; there: the cells that have one."""
     out = {}
     for y, facing in enumerate(('south', 'west', 'north', 'east')):
-        for n, c in enumerate(PARTS):
+        for n, c in enumerate(parts()):
             out[f'facing={facing},part={n}'] = {'model': f'mcslime:block/{NAME}/' + (cell_name(c) if c in there else 'empty')} | ({'y': 90 * y} if y and c in there else {})
     return {'variants': out}
 
@@ -662,8 +691,8 @@ def cell_name(c):
 
 def item(still, ring_, rolls, uv, k=0.125):
     """The whole gate in one piece, an eighth of its size: a model may not reach past -16..32 px. Of the rollers only what stands over the floor."""
-    o, mid = [], np.array([8, 46, 8])
-    away = [np.array([0, AXLE[0] - 8, s * AXLE[1]]) for s in (1, -1)]
+    o, mid = [], np.array([8, 46 * K, 8])
+    away = [np.array([0, AXLE[0] * K - 8, s * AXLE[1] * K]) for s in (1, -1)]
     for es, tex, by in [(still, '#0', [np.zeros(3)]), (ring_, '#ring', [np.zeros(3)]), (rolls, '#roller', away)]:
         for d in by:
             for e in es:
@@ -685,32 +714,43 @@ def item(still, ring_, rolls, uv, k=0.125):
 
 def files(made):
     still, ring_, rolls, uv, sheets = made
-    out = {f'textures/block/{n}.png': t.rgba for n, t in sheets.items()} | {f'textures/effect/{NAME}_light.png': light(), f'textures/effect/{NAME}_star.png': star()}
+    out = {f'textures/block/{n}.png': t.rgba for n, t in sheets.items()} | ({f'textures/effect/{NAME}_light.png': light(), f'textures/effect/{NAME}_star.png': star()} if K == 1 else {})
     cells = models(still, uv)
     for c, m in cells.items():
         out[f'models/block/{NAME}/{cell_name(c)}.json'] = m
-    assert set(cells) <= set(PARTS), set(cells) - set(PARTS)
     out[f'models/block/{NAME}/empty.json'] = {'textures': {'particle': f'mcslime:block/{NAME}'}}
     out[f'blockstates/{NAME}.json'] = state(cells)
     out[f'models/item/{NAME}.json'] = item(still, ring_, rolls, uv)
     out[f'items/{NAME}.json'] = {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{NAME}'}}
-    mid = (8, YC, 8)
+    mid = (8, K * YC, 8)
     out[f'models/part/{NAME}_ring.json'] = part([e for e in ring_ if e.skin != 'gold'], uv, NAME + '_ring', mid)
     out[f'models/part/{NAME}_gold.json'] = part([e for e in ring_ if e.skin == 'gold'], uv, NAME + '_ring', mid)
     out[f'models/part/{NAME}_roller.json'] = part(rolls, uv, NAME + '_roller', (8, 8, 8))
     return out
 
 
-if __name__ == '__main__':
+def of_size(k):
+    """The files of the gate built k times as large as the large one, and what they are made of."""
+    global NAME, K, STEP
+    NAME, K, STEP = 'labyrinth_stabilizing_gate' + ('' if k == 1 else '_small'), k, sky_kit.STEP / k      # faces lie as far apart in either size
     made = make()
-    fs = files(made)
-    for n, t in made[4].items():
-        print(f'{n}: {t.tw}x{t.th} ({t.area():.0%} full)')
-    for k in ('models/block/', *(n for n in fs if n.startswith(('models/part', 'models/item')))):
-        ms = [m for n, m in fs.items() if n.startswith(k) and 'elements' in m]
-        print(f'  {k:52} {sum(len(m["elements"]) for m in ms)} elements, {sum(len(e["faces"]) for m in ms for e in m["elements"])} faces, {len(ms)} models')
-    for what, es in (('still', made[0]), ('ring', made[1]), ('roller', made[2])):
-        bad = flicker(es)
-        print(f'  {what}: {len(bad)} pairs of faces that would flicker', [(es[i].tag, f, es[j].tag, g, d, q) for i, f, j, g, d, q in bad[:14]])
-    if save(fs, sys.argv[sys.argv.index('--to') + 1] if '--to' in sys.argv else None) and '--check' in sys.argv:
+    return files(made), made
+
+
+if __name__ == '__main__':
+    all_ = {}
+    for k in (1.0, SMALL):
+        if '--small' in sys.argv and k == 1:
+            continue
+        fs, made = of_size(k)
+        all_ |= fs
+        for n, t in made[4].items():
+            print(f'{n}: {t.tw}x{t.th} ({t.area():.0%} full)')
+        for k in ('models/block/', *(n for n in fs if n.startswith(('models/part', 'models/item')))):
+            ms = [m for n, m in fs.items() if n.startswith(k) and 'elements' in m]
+            print(f'  {k:52} {sum(len(m["elements"]) for m in ms)} elements, {sum(len(e["faces"]) for m in ms for e in m["elements"])} faces, {len(ms)} models')
+        for what, es in (('still', made[0]), ('ring', made[1]), ('roller', made[2])):
+            bad = flicker(es)
+            print(f'  {what}: {len(bad)} pairs of faces that would flicker', [(es[i].tag, f, es[j].tag, g, d, q) for i, f, j, g, d, q in bad[:14]])
+    if save(all_, sys.argv[sys.argv.index('--to') + 1] if '--to' in sys.argv else None) and '--check' in sys.argv:
         raise SystemExit(1)

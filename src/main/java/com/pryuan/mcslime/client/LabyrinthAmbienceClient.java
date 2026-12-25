@@ -112,6 +112,9 @@ public final class LabyrinthAmbienceClient {
             case PIPE_GRATE -> McSlimeSounds.LABYRINTH_PIPE_GRATE_AMBIENT;
             case AQUARIUM -> McSlimeSounds.LABYRINTH_AQUARIUM_AMBIENT;
             case LAMP_HUM -> McSlimeSounds.LABYRINTH_LAMP_HUM;
+            case UNSTABLE_WALL -> McSlimeSounds.UNSTABLE_WALL_HUM;
+            case STABILIZING_GATE -> McSlimeSounds.STABILIZING_GATE_HUM;
+            case LIGHT_BEAM -> McSlimeSounds.LIGHT_BEAM_HUM;
         }).get();
     }
 

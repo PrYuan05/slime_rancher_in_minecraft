@@ -372,7 +372,7 @@ def pack(cubes, els):
     them. Where a face ends the game mixes its last texel with the next one in the sheet: that has to be the face's own too."""
     order = {m: i for i, m in enumerate(('wall', 'stone', 'foot', 'copper', 'patina', 'metal', 'glow', 'crystal'))}
     items = [(c, f, *(max(1, int(round(v))) for v in sb.face_size(c, f))) for c in cubes for f in c.faces if not els[c.idx].tile and not els[c.idx].like]
-    items.sort(key=lambda t: (order[els[t[0].idx].mat], -t[3], -t[2], t[0].idx, t[1]))
+    items.sort(key=lambda t: (order.get(els[t[0].idx].mat, 9), els[t[0].idx].mat, -t[3], -t[2], t[0].idx, t[1]))
     for W, H in ((16, 16), (32, 16), (32, 32), (64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256)):
         sky, rects = [0] * W, []                                # the lowest free row in each column
         for c, f, w, h in items:

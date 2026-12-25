@@ -1,0 +1,19 @@
+{
+ "building": "dream_vista_bridge",
+ "origin_mod_y100": [
+  -560,
+  104,
+  -363
+ ],
+ "size": [
+  98,
+  151,
+  216
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland_B/cellSkyBridges_VistaBridge_Vista",
+ "build_note": "scripts/sr2/dream_vista_70.py bridge：西邊的六拱高架橋，盡頭的弧牆和圓塔。遠景，裡面是空的，不能進去。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。和別棟重疊的格子已經拿掉，要在夢境其他棟之後放。會轉的葉片在 nbt 裡（labyrinth_windmill_hub）。",
+ "mechs": []
+}

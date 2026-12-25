@@ -141,11 +141,11 @@ public final class McSlimeGadgetData {
                 JsonObject variants = new JsonObject();
                 if ("teleporter".equals(id)) {
                     for (int ch = 0; ch < 8; ch++) {
-                        JsonObject v = new JsonObject();
-                        v.addProperty("model", blockModelRef);
+                        JsonObject v = new JsonObject();   // 每個頻道的底座有自己的顏色（build_small_gadgets.py）
+                        v.addProperty("model", ch == 0 ? blockModelRef : McSlimeMod.MODID + ":block/teleporter_shell_" + ch);
                         variants.add("channel=" + ch, v);
                     }
-                } else if ("slime_bait".equals(id)) {   // 食物 × 朝向；每種食物一個手做模型（build_gadgets_c.py）
+                } else if ("slime_bait".equals(id)) {   // 食物 × 朝向；每種食物一個手做模型（build_small_gadgets.py）
                     String[] dirs = {"north", "east", "south", "west"};
                     for (String food : new String[]{"none", "fruit", "veggie", "meat"}) {
                         for (int i = 0; i < 4; i++) {
@@ -176,7 +176,8 @@ public final class McSlimeGadgetData {
 
                 // 3. models/item/<id>.json (inherits 3D block model in hand/inventory)
                 JsonObject im = new JsonObject();
-                im.addProperty("parent", blockModelRef);
+                // 傳送器的物品多一圈圓環；放下後的圓環由 PlayerTeleporterRenderer 畫
+                im.addProperty("parent", "teleporter".equals(id) ? McSlimeMod.MODID + ":block/teleporter_item" : blockModelRef);
                 futures.add(DataProvider.saveStable(cache, im, itemModels.json(res)));
 
                 // 4. items/<id>.json (MC 26.3 Client Items)
