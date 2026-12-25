@@ -69,6 +69,7 @@ public final class StageCaptureHelper {
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -199,6 +200,7 @@ public final class StageCaptureHelper {
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -677,6 +679,8 @@ public final class StageCaptureHelper {
             GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("bell_lamp".equals(CAPTURE_STAGE)) {
+            BellLampStage.tick(mc, server, t);   // the bell lamps and the core's pipe lights (MCSLIME_CAPTURE_STAGE=bell_lamp)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
