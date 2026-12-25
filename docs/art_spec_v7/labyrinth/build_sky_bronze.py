@@ -11,7 +11,9 @@
 組成
 - labyrinth_sky_copper_band：8×8 格一張（position_tiled），四張輪流，每列高 16 px、每塊長 64 px，接縫位置和以前一樣。
 - labyrinth_brass_ring_d*：真的圓。沿圓周排直條，每條是一段圓管：外側面、一或兩片斜面、中間的平脊。
-  隔一條的平脊低 0.2 px，所以相鄰兩條不會在同一個平面上閃爍。格子、名字、狀態、碰撞都沒有改。
+  隔一條的平脊低 0.02 px，所以相鄰兩條不會在同一個平面上閃爍。格子、名字、狀態、碰撞都沒有改。
+  每一格另外帶著「往外再長一段」的零件（面上有 tintindex），d 是單數的還有 *_up、*_down、*_left、*_right（那半邊是直的）；
+  要畫哪一個由遊戲看隔壁方塊決定（client/render/BrassRingModels），建築檔不用改。
 - labyrinth_brass_band_w*：同一個剖面的直段；inner_* 是兩段直的相交，outer_* 是補在轉角的小方柱。
 - labyrinth_bronze_ring：圓框和直段共用的一張 64×64 貼圖，每一種零件一組橫列，沿著弧走的細線。
 銅鏈和吊牌在 build_sky_pendants.py，色階從這裡拿。
@@ -138,7 +140,7 @@ HAIR = 0.02                                       # past the cut between two bar
 UNDER = {-1: 0.25, 0: 0.2, 1: 0.15}               # px: the plates on the inner slope, the crest, the outer slope
 LAY = 0.012                                        # px between two plates of one tone that overlap: the least the test for faces in one plane lets pass
 FOOT = 2.0                                        # px that stand straight out of the wall
-THIN, INTO = 0.12, 3.5                            # px: how much thinner an arc's end is where it runs on into what it meets, and how far it goes
+THIN = 0.12                                       # px: how much thinner an arc's end is where it runs on into what it meets
 # the strip's rows from the top: what each part shows across its width, the outer half first
 ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light'], 'one3': ['warm', 'mid', 'light'], 'one2': ['mid', 'light'],
         'flat_': ['mid', 'low'], 'steep_': ['low', 'dark'], 'one3_': ['mid', 'low', 'dark'], 'one2_': ['low', 'dark'], 'in': ['dark', 'deep'],
@@ -200,39 +202,40 @@ def lining(w, thin):
     return 2 * corner[0][0], corner[0][1], [(a[0] - b[0], b[1] - a[1]) for a, b in zip(corner, corner[1:])], 2 * corner[-1][0], names
 
 
-# Where an arc in the map's buildings ends against something else: another ring, the band, an ornament, a wall ({cells across: {(column, row): ends}}, 'w' is the
-# end where the arc begins against the clock, 'e' the other). Only those ends run on, see sleeve(). Found by ring_ends.py; left and right alike.
-MEETS = {
-    5: {(0, 1): 'w', (0, 2): 'ew', (0, 3): 'w', (1, 4): 'ew', (2, 0): 'ew', (2, 4): 'ew', (3, 4): 'ew', (4, 1): 'e', (4, 2): 'ew', (4, 3): 'e'},
-    7: {(0, 1): 'w', (1, 5): 'e', (2, 0): 'e', (2, 6): 'w', (3, 0): 'ew', (3, 6): 'ew', (4, 0): 'w', (4, 6): 'e', (5, 5): 'w', (6, 1): 'e'},
-    9: {(0, 2): 'ew', (0, 3): 'ew', (0, 4): 'ew', (0, 5): 'ew', (1, 1): 'e', (1, 7): 'ew', (2, 0): 'w', (2, 8): 'ew', (3, 0): 'ew', (3, 8): 'w', (4, 8): 'ew', (5, 0): 'ew', (5, 8): 'e',
-        (6, 0): 'e', (6, 8): 'ew', (7, 1): 'w', (7, 7): 'ew', (8, 2): 'ew', (8, 3): 'ew', (8, 4): 'ew', (8, 5): 'ew'},
-    11: {(0, 4): 'w', (0, 5): 'e', (0, 6): 'e', (0, 7): 'e', (1, 2): 'ew', (1, 8): 'w', (2, 1): 'ew', (2, 9): 'e', (3, 0): 'w', (3, 10): 'ew', (4, 0): 'ew', (5, 0): 'ew', (5, 10): 'ew',
-         (6, 0): 'ew', (7, 0): 'e', (7, 10): 'ew', (8, 1): 'ew', (8, 9): 'w', (9, 2): 'ew', (9, 8): 'e', (10, 4): 'e', (10, 5): 'w', (10, 6): 'w', (10, 7): 'w'},
-    13: {(0, 6): 'e', (0, 8): 'w', (0, 9): 'w', (1, 3): 'e', (2, 1): 'e', (3, 12): 'w', (9, 12): 'e', (10, 1): 'w', (11, 3): 'w', (12, 6): 'w', (12, 8): 'e', (12, 9): 'e'},
-    15: {(0, 4): 'w', (0, 8): 'e', (0, 9): 'e', (5, 14): 'w', (6, 14): 'w', (8, 14): 'e', (9, 14): 'e', (14, 4): 'e', (14, 8): 'w', (14, 9): 'w'},
-    17: {(0, 6): 'w', (0, 7): 'e', (0, 8): 'e', (1, 3): 'w', (1, 4): 'e', (1, 5): 'e', (1, 11): 'e', (1, 12): 'e', (2, 2): 'w', (2, 14): 'w', (4, 1): 'w', (5, 0): 'e', (5, 1): 'e',
-         (5, 15): 'w', (5, 16): 'w', (7, 0): 'e', (7, 16): 'ew', (8, 16): 'ew', (9, 0): 'w', (9, 16): 'ew', (11, 0): 'w', (11, 1): 'w', (11, 15): 'e', (11, 16): 'e', (12, 1): 'e',
-         (14, 2): 'e', (14, 14): 'e', (15, 3): 'e', (15, 4): 'w', (15, 5): 'w', (15, 11): 'w', (15, 12): 'w', (16, 6): 'e', (16, 7): 'w', (16, 8): 'w'},
-}
-
-
 def r3(v):
     return round(float(v) + 0.0, 3)
 
 
-def bar(els, cx, cy, psi, reach, turns, w, odd, s, ends=()):
+def closed(wide, deep):
+    """An end face."""
+    y = AT['cap'][0]
+    return {'uv': [0, r3(y / 4), r3(wide / 4), r3((y + deep) / 4)], 'rotation': 90, 'texture': '#ring'}
+
+
+def within(e):
+    """The same box turned about another point, if it would lie more than a cell outside its own before the turn: the game takes only -16 .. 32."""
+    lo, hi, r = np.array(e['from'], float), np.array(e['to'], float), e['rotation']
+    if lo.min() < -16 or hi.max() > 32:
+        m, o, c, h = rot(x=r.get('x', 0), y=r.get('y', 0), z=r['z'] if 'z' in r else r['angle']), np.array(r['origin'], float), (lo + hi) / 2, (hi - lo) / 2
+        there, axis = o + m @ (c - o), np.linalg.svd(np.eye(3) - m)[2][2]
+        c = np.clip(c, -16 + h, 32 - h)
+        c[2] += axis @ (there - c) / axis[2]                                       # no turn moves it along its own axis
+        r['origin'] = [r3(v) for v in np.linalg.pinv(np.eye(3) - m) @ (there - m @ c)]
+        e['from'], e['to'] = [r3(v) for v in c - h], [r3(v) for v in c + h]
+
+
+def bar(els, cx, cy, psi, reach, turns, w, low, s, ends=()):
     """One straight piece. (cx, cy): the middle of its width in the cell; psi: its turn; reach: half its length along that middle; turns: the angle it makes
     with the piece at its left ('west') and at its right end (0 beside a straight leg): both are cut along the line that halves it, so every plate meets its
-    neighbour. odd: its crest stands RISE higher than an even one's; s: where its side walls (from the left) and its plates (from the right) begin on the strip;
+    neighbour. low: how many RISE its crest stands under a leg's, so that no two that meet lie in one plane; s: where its side walls (from the left) and its plates (from the right) begin on the strip;
     ends: 'west', 'east' if closed."""
     plates, crest, names = section(w)
-    if not odd:
-        plates[-1] = (plates[-1][0], plates[-1][1] - RISE)
-    high, less, bent = FOOT + sum(p[1] for p in plates), 0 if odd else RISE, any(turns)
-    # how far a plate whose outer edge lies x px outside the middle runs to either side: a hair past the cut, and an even bar's upper plates by `under` more,
+    if low:
+        plates[-1] = (plates[-1][0], plates[-1][1] - RISE * low)
+    high, less, bent = FOOT + sum(p[1] for p in plates), RISE * low, any(turns)
+    # how far a plate whose outer edge lies x px outside the middle runs to either side: a hair past the cut, and a lower bar's upper plates by `under` more,
     # in under the higher ones beside them, so that no eye gets in between (less at a sharp turn, where it would stick out and the plates cross further anyway)
-    at = lambda x, under=0: tuple(reach + x * tan(t / 2) + (HAIR + (0 if odd else under * min(1, radians(8) / t)) if t else 0) for t in turns)
+    at = lambda x, under=0: tuple(reach + x * tan(t / 2) + (HAIR + (under * min(1, radians(8) / abs(t)) if low else 0) if t else 0) for t in turns)
     outer_ = at(w / 2)
 
     def face(name, run, y, rows, begin=1):
@@ -245,8 +248,7 @@ def bar(els, cx, cy, psi, reach, turns, w, odd, s, ends=()):
         els.append({'from': [r3(ox - run[0]), r3(oy - across), r3(z0)], 'to': [r3(ox + run[1]), r3(oy + across), r3(z1)],
                     'rotation': {'origin': [r3(ox), r3(oy), r3(16 - out)], **({'x': r3(tilt), 'y': 0, 'z': r3(psi)} if tilt else {'axis': 'z', 'angle': r3(psi)})}, 'faces': faces})
 
-    y, yi, yc = AT['out'][0], AT['in'][0], AT['cap'][0]
-    cap = lambda wide, deep: {'uv': [0, r3(yc / 4), r3(wide / 4), r3((yc + deep) / 4)], 'rotation': 90, 'texture': '#ring'}
+    y, yi = AT['out'][0], AT['in'][0]
     shut = lambda x, by: tuple(v - by for v in at(x))                              # an end face lies so much behind the end of the plates over it
     box(0, 0, outer_, w / 2, 16 - FOOT, 16 - less, {'up': face('out', outer_, y, FOOT - less, 0), 'down': face('in', outer_, yi, FOOT - less, 0),
                                                     'south': {'uv': [1, 1, r3(1 + sum(outer_) / 8), r3(1 + w / 8)], 'texture': '#back', 'cullface': 'south'}})
@@ -258,7 +260,7 @@ def bar(els, cx, cy, psi, reach, turns, w, odd, s, ends=()):
             run, (yk, n) = at(edge, UNDER[sign] if k == names[-1] else 0), AT[name]
             box(sign * m, d, run, wide / 2 + 0.01, 16 - d, 16.5 - d, {'north': face(name, run, yk, n)}, sign * lean)     # a hair wider: plates that only just touch let single pixels through
             if free:
-                box(sign * m, d, shut(edge, back), wide / 2, 16 - d, 16 + thick - d, {q: cap(wide, thick) for q in free}, sign * lean)
+                box(sign * m, d, shut(edge, back), wide / 2, 16 - d, 16 + thick - d, {q: closed(wide, thick) for q in free}, sign * lean)
         x, dep, back = x - dx, dep + dz, back + (STEP if free else 0)
     (yk, n), half_up = AT[f'c{crest}'], (high + FOOT) / 2
     run = at(crest / 2, UNDER[0])
@@ -266,17 +268,17 @@ def bar(els, cx, cy, psi, reach, turns, w, odd, s, ends=()):
     if ends:                                                                       # three steps; a bar's lie a hair inside the plates over them, so that nothing sticks out between cells
         shy, back, brim = (0.05, 0.05, 0) if bent else (0, back, 0.05)
         mid = (w + crest) / 4
-        box(0, 0, shut(w / 2, back), w / 2, 16 - FOOT, 16, {q: cap(w, FOOT) for q in ends})
-        box(0, high - shy, shut(crest / 2, back), crest / 2 + brim, 16 - high + shy, 16 - half_up, {q: cap(crest + 2 * brim, high - shy - half_up) for q in ends})
-        box(0, half_up, shut(mid, back), mid - shy, 16 - half_up, 16 - FOOT, {q: cap(2 * (mid - shy), half_up - FOOT) for q in ends})
+        box(0, 0, shut(w / 2, back), w / 2, 16 - FOOT, 16, {q: closed(w, FOOT) for q in ends})
+        box(0, high - shy, shut(crest / 2, back), crest / 2 + brim, 16 - high + shy, 16 - half_up, {q: closed(crest + 2 * brim, high - shy - half_up) for q in ends})
+        box(0, half_up, shut(mid, back), mid - shy, 16 - half_up, 16 - FOOT, {q: closed(2 * (mid - shy), half_up - FOOT) for q in ends})
 
 
-def sleeve(els, cx, cy, psi, reach, turns, w, s):
-    """The first px of the piece that would come next, a hair thinner: where an arc runs into another frame, the band or a wall, it goes on inside that.
-    In a whole ring it lies hidden in the next piece. Arguments as for bar()."""
-    wide, foot, plates, crest, names = lining(w, THIN)
+def sleeve(els, cx, cy, psi, reach, turns, w, s, thin, last=None):
+    """A piece that goes on beyond the cell, `thin` px thinner: where an arc runs into another frame, the band or a wall, its end is hidden in there. `last`: which
+    end that is, 'west' or 'east'; it is closed as far as it may rise over a lower frame. Other arguments as for bar()."""
+    wide, foot, plates, crest, names = lining(w, thin)
     high = foot + sum(p[1] for p in plates)
-    at = lambda x: tuple(reach + (x * tan(t / 2) + THIN if t else 0) for t in turns)
+    at = lambda x: tuple(reach + (x * tan(t / 2) + thin if t else 0) for t in turns)
     outer_ = at(w / 2)
 
     def face(name, run, rows, begin=1):
@@ -300,6 +302,11 @@ def sleeve(els, cx, cy, psi, reach, turns, w, s):
         x, dep = x - dx, dep + dz
     run = at(crest / 2)
     box(0, high, run, crest / 2, 16 - high, 16.5 - high, {'north': face(f'c{round(crest)}', run, crest)})
+    if last:
+        mid, half_up = (wide + crest) / 4, (high + foot) / 2
+        box(0, high, run, crest / 2, 16 - high, 16 - half_up, {last: closed(crest, high - half_up)})
+        box(0, half_up, at(mid), mid, 16 - half_up, 16 - foot, {last: closed(2 * mid, half_up - foot)})
+        box(0, foot, outer_, wide / 2, 16 - foot, 15.5, {last: closed(wide, foot - 0.5)})             # (clear of the wall: the game looks where its corners are)
 
 
 def ring_cells(d):
@@ -331,39 +338,94 @@ def ring_runs(d):
     return runs
 
 
+def beyond(w, g, right, up):
+    """How many px the short and the longer piece reach beyond a cell that the arc leaves at the angle g: both edges should be past the cell's side."""
+    x, y = abs(cos(g)), abs(sin(g))
+    short = min(max(3.5, w / 2 * (1 if right and up else x / y if right else y / x) + 0.5), 8)
+    return short, min(short + 8, 12)
+
+
 def ring(d):
-    """{cell: elements}. Each run of the middle line becomes bars of equal length, an even number round the whole circle."""
+    """{cell: elements}, and for an odd size {(cell, way): elements}.
+
+    Each run of the middle line becomes bars of equal length, an even number round the whole circle. After them a cell holds, for either end, how the ring goes on
+    beyond it: a few px, and some more. Where the ring's next cell is missing, the game draws the first of the two whose end face would lie inside something
+    (BrassRingModels). `tintindex` says to which cell the end leads, 3 * (up + 1) + right + 1 as one looks at the front, 9 more for the longer one, and 18 more
+    for the end face that has to be hidden.
+
+    way: the outermost cell on each side with its half towards 'down', 'up', 'left' or 'right' straight, for a leg that goes on there. Of an odd size the ring's
+    middle runs through that cell: beyond it the ring bends in again, away from the leg."""
     r, w, runs = 8.0 * d, WIDTH[d], ring_runs(d)
     rm = r - w / 2
     most = 2 * acos(1 - 0.28 / r)                                                  # a bar leaves the circle by no more than 0.28 px
     parts = [max(1, ceil((b - a) / most - 0.12)) for a, b, _ in runs]
     if sum(parts) % 2:
         parts[max(range(len(runs)), key=lambda i: (runs[i][1] - runs[i][0]) / parts[i])] += 1
-    out = {c: [] for c in ring_cells(d)}
+    out, halves = {c: [] for c in ring_cells(d)}, {}
     bars = [(a + (b - a) * (j + 0.5) / many, (b - a) / many / 2, c, [e for e, k in (('west', 0), ('east', many - 1)) if j == k]) for (a, b, c), many in zip(runs, parts) for j in range(many)]
-    for i, (f, h, c, ends) in enumerate(bars):
+    turns = [(bars[i - 1][1] + h, h + bars[(i + 1) % len(bars)][1]) for i, (_, h, _, _) in enumerate(bars)]        # the angle to the bar before and to the next one
+
+    def one(els, i):
+        f, h, c, ends = bars[i]
         m = rm * cos(h)                                                             # its middle's distance: every joint lies on the circle, whatever the bars' lengths
-        turns = bars[i - 1][1] + h, h + bars[(i + 1) % len(bars)][1]                # the angle to the bar before and to the next one
-        bar(out[c], 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), rm * sin(h), turns, w, i % 2, (rm * (f - h), -rm * (f + h)), ends)
+        bar(els, 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), rm * sin(h), turns[i], w, 1 - i % 2, (rm * (f - h), -rm * (f + h)), ends)
+
+    for i, (f, h, c, ends) in enumerate(bars):
+        one(out[c], i)
+
+    def onward(els, c, i, step, far, thin, mark):
+        """The next `far` px of the ring after bar i, towards greater or smaller angles."""
+        first, k = len(els), 0
+        while far > 0.5:
+            t, i, k = turns[i][step > 0], (i + step) % len(bars), k + 1
+            f, h, _, _ = bars[i]
+            full, m = 2 * rm * sin(h), rm * cos(h)
+            long = min(far, full)
+            back = step * (long - full) / 2                                         # from that bar's middle towards the bar before
+            x, y = m * cos(f) - sin(f) * back, m * sin(f) + cos(f) * back
+            ends, begin = (t, 0 if long < full else turns[i][step > 0]), (rm * (f - h) + (full - long if step < 0 else 0), -rm * (f + h) + (full - long if step > 0 else 0))
+            sleeve(els, 16 - (r + x - 16 * c[0]), r + y - 16 * c[1], 90 - degrees(f), long / 2, ends if step > 0 else ends[::-1], w, begin,
+                   thin + RISE * (k % 2 == 0), None if long < far - 0.5 else 'east' if step > 0 else 'west')
+            far -= long
+        for e in els[first:]:
+            within(e)
+            for face in e['faces'].values():
+                face['tintindex'] = mark + 18 * (e is els[-1])                      # its foot's end face
+
+    for i, (f, h, c, ends) in enumerate(bars):
         for end in ends:
-            if end[0] not in MEETS.get(d, {}).get(c, ''):
-                continue
-            east = end == 'east'
-            f2, h2, to, _ = bars[(i + 1) % len(bars) if east else i - 1]
-            g = f + h if east else f - h                                            # where the two meet, on a border that the arc crosses at a slant
-            up, over = abs(cos(g)), abs(sin(g))
-            slant = up / over if to[1] == c[1] else over / up if to[0] == c[0] else 1
-            long, full = max(INTO, w / 2 * slant + 0.5), 2 * rm * sin(h2)
-            if long > full:
-                print(f'  d{d} {c} {end}: {long:.1f} px wanted, the next piece has {full:.1f}')
-                long = full
-            along = (long / 2 - full / 2) * (1 if east else -1)                     # from the next piece's middle towards the meeting
-            m2 = rm * cos(h2)
-            x, y = m2 * cos(f2) - sin(f2) * along, m2 * sin(f2) + cos(f2) * along
-            t = h + h2
-            s = (rm * (f2 - h2), -rm * (f2 + h2) + full - long) if east else (rm * (f2 - h2) + full - long, -rm * (f2 + h2))
-            sleeve(out[c], 16 - (r + x - 16 * c[0]), r + y - 16 * c[1], 90 - degrees(f2), long / 2, (t, 0) if east else (0, t), w, s)
-    return out
+            step = 1 if end == 'east' else -1
+            to, g = bars[(i + step) % len(bars)][2], f + step * h                    # where the two meet, on a border that the arc crosses at a slant
+            for longer, far in enumerate(beyond(w, g, to[0] - c[0], to[1] - c[1])):
+                onward(out[c], c, i, step, far, THIN + 2 * RISE * longer, 9 * longer + 3 * (to[1] - c[1] + 1) + to[0] - c[0] + 1)
+    for c, ways in (((d - 1, d // 2), ('down', 'up')), ((d // 2, d - 1), ('right', 'left')), ((0, d // 2), ('up', 'down')), ((d // 2, 0), ('left', 'right'))) if d % 2 else ():
+        own = [i for i, b in enumerate(bars) if b[2] == c]
+        many, mid = len(own), len(own) // 2
+        for way, name in zip((-1, 1), ways):                                        # towards smaller and greater angles
+            if many % 2:                                                            # a bar lies across the middle: from its joint on the kept side on it leans out to the leg's line
+                kept, i = own[mid + 1:] if way < 0 else own[:mid], own[mid]
+                h = bars[i][1]
+                joint = np.array([rm * cos(h), -way * rm * sin(h)])
+            else:                                                                   # a joint lies there: straight on from it
+                kept, i = own[mid:] if way < 0 else own[:mid], own[mid - 1] if way < 0 else own[mid]
+                h = bars[i][1]
+                joint = np.array([rm, 0.0])
+            a, b = (joint, np.array([rm, 8.0])) if way > 0 else (np.array([rm, -8.0]), joint)            # (outwards, along the ring) from the middle of the cell's side
+            lean = atan2(a[0] - b[0], b[1] - a[1])                                  # its front's turn against the outermost bar's
+            was = 0 if many % 2 else way * h                                        # the same of the bar whose place it takes
+            old = turns[i][0] if way > 0 else turns[i][1]                           # at the kept end it is cut where that one was
+            kept_turn = 2 * way * (lean - was) + old
+            both = (kept_turn, -2 * lean or 1e-9) if way > 0 else (2 * lean or 1e-9, kept_turn)                        # (never 0: it reaches a hair into the leg)
+            x, y = (a + b) / 2
+            f, long = bars[i][0] - was, hypot(*(b - a))                             # that side of the ring
+            begin = rm * f + a[1]
+            els = []
+            for k in kept:
+                one(els, k)
+            ends = [e for e in ('west', 'east') if e == ('east' if way > 0 else 'west') or not kept]
+            bar(els, 16 - (r + x * cos(f) - y * sin(f) - 16 * c[0]), r + x * sin(f) + y * cos(f) - 16 * c[1], 90 - degrees(f + lean), long / 2, both, w, 1 + i % 2, (begin, -begin - long), ends)
+            halves[c, name] = els
+    return out, halves
 
 
 # the straight legs: turn 0 .. 3 hug the cell's lower, left, upper, right edge as one looks at the front; 'west' is their left end
@@ -381,7 +443,7 @@ def leg(turn, w, ends=('west', 'east'), length=16.0, shift=0.0):
     """A straight piece along that edge; shift: px towards its left end."""
     x, y, psi = edge(turn, w)
     els = []
-    bar(els, x + LEFT[turn][0] * shift, y + LEFT[turn][1] * shift, psi, length / 2, (0, 0), w, 1, (0, 0), ends)
+    bar(els, x + LEFT[turn][0] * shift, y + LEFT[turn][1] * shift, psi, length / 2, (0, 0), w, 0, (0, 0), ends)
     return els
 
 
@@ -477,10 +539,11 @@ def files():
     out = band()
     out['textures/block/labyrinth_bronze_ring.png'] = strip()
     for d in WIDTH:
-        made = ring(d)
-        els = [e for v in made.values() for e in v]
-        print(f'd{d}: {len(made)} cells, {len(els)} elements, {sum(len(e["faces"]) for e in els)} faces')
+        made, halves = ring(d)
+        faces = [v for els in made.values() for e in els for v in e['faces'].values()]
+        print(f'd{d}: {len(made)} cells, {sum("tintindex" not in v for v in faces)} faces, {sum("tintindex" in v for v in faces)} more at the ends, {len(halves)} halves')
         out.update({f'models/block/brass_ring/labyrinth_brass_ring_d{d}_c{x}_{y}.json': model(v) for (x, y), v in made.items()})
+        out.update({f'models/block/brass_ring/labyrinth_brass_ring_d{d}_c{x}_{y}_{way}.json': model(v) for ((x, y), way), v in halves.items()})
         out[f'textures/item/labyrinth_brass_ring_d{d}.png'] = icon(d)
     for width in range(4, 15):
         w = width - 1 if width == 13 else width                                    # no ring is 13 px wide: its leg is drawn like the 12 px one
