@@ -41,7 +41,11 @@ final class MessagePopupStage {
     private static final Component RED = Component.literal("§c多邊形邊線自交，已重置草稿！");
     private static final Component COLOURS = Component.literal("§a綠 §2深綠 §e黃 §6金 §c紅 §b青 §f白 §7灰 §r一般");
 
-    private enum With { NOTHING, CHAT, WEATHER_AND_BOSS, TARGET, INVENTORY, HIDDEN, SPECTATOR, EVERY_TICK, RECORD }
+    private static final Component TANK_EMPTY = Component.translatable("message.mcslime.vacpack.water_empty", com.pryuan.mcslime.mechanic.KeyHint.use());
+    private static final Component WON = Component.literal("琪琪：成功了！稜鏡核心穩定下來了。");
+
+    private enum With { NOTHING, CHAT, WEATHER_AND_BOSS, TARGET, INVENTORY, HIDDEN, SPECTATOR, EVERY_TICK, RECORD,
+        WEATHER, BOSS_SLIDES, BOSS_AND_TARGET, NOTICE, NOTICE_LATER, NOTICES_CHANGE, SMALL_TWO_NOTICES, SMALL_THREE_NOTICES, SMALL_BOSS_AND_TARGET }
 
     private record Shot(String name, boolean before, boolean vacpack, boolean right, Component message, With with) {}
 
@@ -54,14 +58,51 @@ final class MessagePopupStage {
             new Shot("longest_after", false, true, false, LONGEST, With.NOTHING), new Shot("colours_after", false, true, false, COLOURS, With.NOTHING),
             new Shot("every_tick_after", false, true, false, SHORT, With.EVERY_TICK), new Shot("record_after", false, false, false, LONG_ZH, With.RECORD),
             new Shot("inventory_after", false, false, false, SHORT, With.INVENTORY), new Shot("hidden_after", false, false, false, SHORT, With.HIDDEN),
-            new Shot("spectator_after", false, false, false, SHORT, With.SPECTATOR));
+            new Shot("spectator_after", false, false, false, SHORT, With.SPECTATOR),
+            // 2026-12-26: clear of the boss bar while it slides, and of the game's notices in the corner
+            new Shot("tank_empty", false, true, false, TANK_EMPTY, With.NOTHING), new Shot("weather", false, true, false, TANK_EMPTY, With.WEATHER),
+            new Shot("boss_slides", false, true, false, WON, With.BOSS_SLIDES), new Shot("boss_target", false, true, false, WON, With.BOSS_AND_TARGET),
+            new Shot("notice", false, true, false, LONG_ZH, With.NOTICE), new Shot("notice_later", false, true, false, LONG_ZH, With.NOTICE_LATER),
+            new Shot("notices_change", false, true, false, LONG_ZH, With.NOTICES_CHANGE), new Shot("small_two_notices", false, true, false, WON, With.SMALL_TWO_NOTICES),
+            new Shot("small_three_notices", false, true, false, WON, With.SMALL_THREE_NOTICES), new Shot("small_boss_target", false, true, false, LONG_ZH, With.SMALL_BOSS_AND_TARGET));
+
+    private static final List<String> NOTICES = List.of("story/mine_stone", "story/upgrade_tools", "story/smelt_iron", "story/lava_bucket", "story/enter_the_nether");
+    private static final java.util.regex.Pattern Y = java.util.regex.Pattern.compile("slide ([0-9.]+), x [-0-9.]+, y ([-0-9.]+)");
+    /** NOTICES_CHANGE: the card's height frame by frame, how often it turned round, and its longest step. */
+    private static float lastY = Float.NaN, lastStep, longest;
+    private static int turns;
+
+    private static void follow() {
+        var m = Y.matcher(MessagePopup.state());
+        if (!m.find() || Float.parseFloat(m.group(1)) < 1.0F) return;
+        float y = Float.parseFloat(m.group(2)), step = Float.isNaN(lastY) ? 0.0F : y - lastY;
+        lastY = y;
+        if (Math.abs(step) < 0.02F) return;
+        if (step * lastStep < 0.0F) turns++;
+        lastStep = step;
+        longest = Math.max(longest, Math.abs(step));
+        McSlimeMod.LOGGER.info("[MessagePopup] y {}", y);
+    }
+
+    /** One of the game's own notices, only on this client: nothing is won. */
+    private static void notice(Minecraft mc, IntegratedServer server, int which) {
+        mc.gui.toastManager().addToast(new net.minecraft.client.gui.components.toasts.AdvancementToast(
+                server.getAdvancements().get(net.minecraft.resources.Identifier.withDefaultNamespace(NOTICES.get(which)))));
+    }
+
+    private static boolean small(With with) { return with == With.SMALL_TWO_NOTICES || with == With.SMALL_THREE_NOTICES || with == With.SMALL_BOSS_AND_TARGET; }
+
+    private static boolean boss(With with) { return with == With.WEATHER_AND_BOSS || with == With.BOSS_SLIDES || with == With.BOSS_AND_TARGET || with == With.SMALL_BOSS_AND_TARGET; }
+
+    private static boolean target(With with) { return with == With.TARGET || with == With.BOSS_AND_TARGET || with == With.SMALL_BOSS_AND_TARGET; }
 
     /** The burst: every frame drawn while a progress line changes each tick, one picture per frame, so a card that slid in again would show. */
     private static final int BURST_MAX = 40;
-    private static boolean burst;
+    private static boolean burst, following;
     private static int burstFrames;
 
     private static void onFrame(RenderFrameEvent.Post event) {
+        if (following) follow();
         if (!burst || burstFrames >= BURST_MAX) return;
         burstFrames++;
         McSlimeMod.LOGGER.info("[MessagePopup] burst frame {}: {}", burstFrames, MessagePopup.state());
@@ -117,6 +158,21 @@ final class MessagePopupStage {
         Shot shot = SHOTS.get(i);
         if (local == 0) prepare(mc, server, shot);
         if (local == SHOW) show(mc, shot);
+        if (shot.with == With.NOTICE && local == SHOW - 15) notice(mc, server, 0);
+        if (shot.with == With.NOTICE_LATER && local == SHOW + 12) notice(mc, server, 0);
+        if (shot.with == With.NOTICE_LATER && local == SHOW + 11) picture(mc, "message_popup_notice_later_just_before.png");
+        if (shot.with == With.SMALL_TWO_NOTICES && local == SHOW - 15) for (int n = 0; n < 2; n++) notice(mc, server, n);
+        if (shot.with == With.SMALL_THREE_NOTICES && local == SHOW - 15) for (int n = 0; n < 3; n++) notice(mc, server, n);
+        if (shot.with == With.BOSS_SLIDES && local > SHOW && local <= SHOW + 10) picture(mc, String.format("message_popup_slide_%02d.png", local - SHOW));
+        if (shot.with == With.NOTICES_CHANGE) {   // one or two of them come and go every few ticks
+            int since = local - SHOW;
+            if (since == 9) { following = true; lastY = Float.NaN; lastStep = longest = 0.0F; turns = 0; }
+            if (since > 9 && since < 45 && since % 6 == 0) { mc.gui.toastManager().clear(); if (since % 12 == 0) for (int n = 0; n <= since / 12 % 2; n++) notice(mc, server, n); }
+            if (since == 46) {
+                following = false;
+                McSlimeMod.LOGGER.info("[MessagePopup] {} notices that come and go: the card turned round {} times, its longest step in a frame {} px", turns == 0 && !Float.isNaN(lastY) && longest > 0 ? "PASS" : "FAIL", turns, longest);
+            }
+        }
         if (shot.with == With.EVERY_TICK && local > SHOW && local < STEP - 5) {   // a progress line: new text every tick
             mc.gui.hud.setOverlayMessage(Component.literal("日晷轉動中：" + (local - SHOW) * 2 + "%"), false);
         }
@@ -130,7 +186,7 @@ final class MessagePopupStage {
     }
 
     private static void show(Minecraft mc, Shot shot) {
-        if (shot.with == With.WEATHER_AND_BOSS) WeatherAlertClient.show("message.mcslime.weather.storm", "storm", 2);
+        if (shot.with == With.WEATHER_AND_BOSS || shot.with == With.WEATHER) WeatherAlertClient.show("message.mcslime.weather.storm", "storm", 2);
         if (shot.with == With.RECORD) mc.gui.hud.setNowPlaying(Component.literal("C418 - cat"));
         else mc.gui.hud.setOverlayMessage(shot.message, false);
     }
@@ -141,7 +197,15 @@ final class MessagePopupStage {
         if (mc.options.guiScale().get() != 4) mc.options.guiScale().set(4);
     }
 
+    private static void picture(Minecraft mc, String name) {
+        McSlimeMod.LOGGER.info("[MessagePopup] {}: {}", name, MessagePopup.state());
+        Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, msg -> {});
+    }
+
     private static void prepare(Minecraft mc, IntegratedServer server, Shot shot) {
+        int wide = small(shot.with) ? 1280 : 1920, high = small(shot.with) ? 960 : 1080;
+        if (mc.getWindow().getScreenWidth() != wide || mc.getWindow().getScreenHeight() != high) mc.getWindow().setWindowed(wide, high);
+        mc.gui.toastManager().clear();   // the last picture's
         hudOn(mc);
         MessagePopup.debugVanilla = shot.before;
         McSlimeClientConfig.VAC_HUD_SIDE.set(shot.right ? McSlimeClientConfig.Side.RIGHT : McSlimeClientConfig.Side.LEFT);
@@ -150,14 +214,14 @@ final class MessagePopupStage {
         onServer(server, () -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             p.setGameMode(shot.with == With.SPECTATOR ? GameType.SPECTATOR : GameType.SURVIVAL);
-            p.connection.teleport(FLOOR.getX() + 0.5, FLOOR.getY() + 1, FLOOR.getZ() + 0.5, 0.0F, shot.with == With.TARGET ? 25.0F : 4.0F);
+            p.connection.teleport(FLOOR.getX() + 0.5, FLOOR.getY() + 1, FLOOR.getZ() + 0.5, 0.0F, target(shot.with) ? 25.0F : 4.0F);
             if (p.getData(McSlimeAttachments.VACPACK_DATA).isEquipped() != shot.vacpack) VacpackItem.toggleEquip(p);
             if (shot.with == With.CHAT) for (int n = 1; n <= 4; n++) p.sendSystemMessage(Component.literal("<Rancher> 聊天視窗第 " + n + " 行"));
-            if (shot.with == With.WEATHER_AND_BOSS) {
+            if (boss(shot.with)) {
                 command(server, "bossbar add mcslime:capture \"Boss\"");
                 command(server, "bossbar set mcslime:capture players @a");
             }
-            if (shot.with == With.TARGET) {
+            if (target(shot.with)) {
                 var slime = McSlimeEntities.PINK_SLIME.get().create(server.overworld(), EntitySpawnReason.COMMAND);
                 slime.setNoAi(true);
                 slime.snapTo(FLOOR.getX() + 0.5, FLOOR.getY() + 1, FLOOR.getZ() + 2.8, 180.0F, 0.0F);
@@ -170,8 +234,8 @@ final class MessagePopupStage {
     private static void clear(Minecraft mc, IntegratedServer server, Shot shot) {
         if (shot.with == With.INVENTORY) mc.gui.setScreen(null);
         if (shot.with == With.HIDDEN && mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-        if (shot.with == With.WEATHER_AND_BOSS) command(server, "bossbar remove mcslime:capture");
-        if (shot.with == With.TARGET) command(server, "kill @e[tag=message_popup]");
+        if (boss(shot.with)) command(server, "bossbar remove mcslime:capture");
+        if (target(shot.with)) command(server, "kill @e[tag=message_popup]");
         if (shot.with == With.CHAT) mc.gui.hud.getChat().clearMessages(false);
     }
 
