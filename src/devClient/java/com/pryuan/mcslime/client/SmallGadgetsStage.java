@@ -7,9 +7,12 @@ import static com.pryuan.mcslime.client.ShotList.run;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.GordoSnareBlock;
 import com.pryuan.mcslime.block.HydroTurretBlock;
+import com.pryuan.mcslime.block.MapDataNodeBlock;
 import com.pryuan.mcslime.block.SlimeBaitBlock.BaitFood;
 import com.pryuan.mcslime.block.SlimeBaitBlock;
 import com.pryuan.mcslime.block.TeleporterBlock;
+import com.pryuan.mcslime.block.TreasurePodBlock;
+import com.pryuan.mcslime.block.TreasurePodBlockEntity;
 import com.pryuan.mcslime.client.ShotList.Shot;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -42,6 +45,8 @@ import net.minecraft.world.phys.Vec3;
  * MCSLIME_CAPTURE_STAGE=small_gadgets: the Gordo snares with and without bait, the water turret four ways, the slime baits, a teleporter of every
  * colour (first alone, then with its partner) and the home portal on one lawn in the air; then in the hand, dropped, in frames and in the inventory.
  * Pictures small_gadgets_*.png.
+ * MCSLIME_CAPTURE_STAGE=field_devices: the same with what one comes upon in the field: treasure pods four ways and one that opens, a map data node
+ * before and after it is read, the guide beacon. Pictures field_devices_*.png.
  */
 final class SmallGadgetsStage {
     private SmallGadgetsStage() {}
@@ -103,13 +108,7 @@ final class SmallGadgetsStage {
             near("39_night_baits", "bait_fruit", 1.5, 2.4, 3.6, 1.5, 0.8, 0),
             Shot.late("40_night_teleporters", 60, s -> view(s, 11, 7.0, 9.5, 11, 0.6, 0.5)),
             near("41_night_home_portal", "home", 1.7, 1.9, 2.6, 0, 0.9, 0),
-            new Shot("42_in_the_hand", 60, 1, 0, CameraType.FIRST_PERSON, true, s -> {
-                run(s, "time set 6000");
-                player(s).setGameMode(GameType.CREATIVE);
-                view(s, 4, 2.6, 30, 4, 1.2, WALL);
-                for (int i = 0; i < items().size(); i++) player(s).getInventory().setItem(i, new ItemStack(items().get(i)));
-                hold(s, 0);
-            }, (s, i) -> {}),
+            new Shot("42_in_the_hand", 60, 1, 0, CameraType.FIRST_PERSON, true, SmallGadgetsStage::carry, (s, i) -> {}),
             held("43_in_the_hand_advanced", 1, CameraType.FIRST_PERSON),
             held("44_in_the_hand_master", 2, CameraType.FIRST_PERSON),
             held("45_in_the_hand_turret", 3, CameraType.FIRST_PERSON),
@@ -121,7 +120,46 @@ final class SmallGadgetsStage {
             held("51_from_outside_teleporter", 5, CameraType.THIRD_PERSON_FRONT),
             new Shot("52_inventory", 60, 1, 0, CameraType.FIRST_PERSON, true, s -> player(s).setGameMode(GameType.SURVIVAL), (s, i) -> {}));
 
+    private static final ShotList DEVICES = new ShotList("field_devices_",
+            Shot.late("01_pods", 220, s -> { build(s); view(s, -9.5, 2.8, PADS + 5.4, -9.5, 0.5, PADS); }),
+            near("02_pod", "pod", 1.3, 1.5, 1.9, 0, 0.5, 0),
+            near("03_pod_front", "pod", 0, 0.9, 2.0, 0, 0.5, 0),
+            near("04_pod_side", "pod", 2.0, 1.2, 0.2, 0, 0.5, 0),
+            near("05_pod_behind", "pod", -1.2, 1.5, -1.8, 0, 0.5, 0),
+            near("06_pod_from_above", "pod", 0.3, 2.6, 0.9, 0, 0.5, 0),
+            near("07_pod_close", "pod", 0.5, 0.9, 1.2, 0, 0.6, 0),
+            near("08_node", "node", 1.2, 1.5, 1.9, 0, 0.5, 0),
+            near("09_node_low", "node", 0.6, 0.5, 1.7, 0, 0.2, 0),
+            near("10_node_read", "node_read", 0.9, 1.2, 1.4, 0, 0.2, 0),
+            near("11_node_read_from_above", "node_read", 0.2, 1.9, 0.5, 0, 0.2, 0),
+            near("12_node_read_behind", "node_read", -0.9, 1.1, -1.4, 0, 0.2, 0),
+            near("13_beacon", "beacon", 1.4, 1.6, 2.0, 0, 0.5, 0),
+            near("14_beacon_from_above", "beacon", 0.6, 1.9, 1.0, 0, 0.5, 0),
+            near("15_beacon_and_its_crystal", "beacon", 2.6, 2.2, 5.6, 0, 1.7, 0),
+            film("pod_opens", 34, 2, "pod_opening", 1.1, 1.3, 2.2, 0, 0.5, 0, (s, i) -> { if (i == 0) open(s); }),
+            film("slide_near", 24, 1, "pod", 0, 2.4, 4.5, 4, 0.2, 0, (s, i) -> see(s, "pod", i * 0.05, 2.4, 4.5, 4, 0.2, 0)),
+            film("slide_far", 24, 1, "beacon", 0, 9, 22, 0, 0.5, 0, (s, i) -> view(s, -6 + i * 0.05, 9, 26 - i * 0.05, -6, 0, 2)),
+            Shot.late("16_dropped", 60, s -> view(s, 3.5, 1.5, WALL + 3.8, 3.5, 0.2, WALL + 1.5)),
+            near("17_in_frames", "frames", 1.5, 1.6, 2.6, 1.5, 1.4, 0),
+            Shot.late("18_night_pod", 60, s -> { run(s, "time set 18000"); see(s, "pod", 1.3, 1.5, 1.9, 0, 0.5, 0); }),
+            near("19_night_node", "node", 1.2, 1.5, 1.9, 0, 0.5, 0),
+            near("20_night_beacon", "beacon", 1.4, 1.6, 2.0, 0, 0.5, 0),
+            new Shot("21_in_the_hand", 60, 1, 0, CameraType.FIRST_PERSON, true, SmallGadgetsStage::carry, (s, i) -> {}),
+            held("22_in_the_hand_node", 1, CameraType.FIRST_PERSON),
+            held("23_in_the_hand_beacon", 2, CameraType.FIRST_PERSON),
+            held("24_from_outside_pod", 0, CameraType.THIRD_PERSON_FRONT),
+            held("25_from_outside_beacon", 2, CameraType.THIRD_PERSON_FRONT),
+            new Shot("26_inventory", 60, 1, 0, CameraType.FIRST_PERSON, true, s -> player(s).setGameMode(GameType.SURVIVAL), (s, i) -> {}));
+
+    /** Which of the two is run. */
+    private static boolean field;
+
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
+
+    static void devices(Minecraft mc, IntegratedServer server, int now) {
+        field = true;
+        DEVICES.tick(mc, server, now);
+    }
 
     private static Shot near(String name, String gadget, double right, double up, double out, double toRight, double toUp, double toOut) {
         return new Shot(name, 40, 1, 0, CameraType.FIRST_PERSON, false, s -> see(s, gadget, right, up, out, toRight, toUp, toOut), (s, i) -> {});
@@ -162,6 +200,34 @@ final class SmallGadgetsStage {
             level.setBlock(new BlockPos(x, GRASS - 1, z), Blocks.DIRT.defaultBlockState(), 2);
             level.setBlock(new BlockPos(x, GRASS, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         }
+        if (field) devices(level); else gadgets(level);
+        FOUND.put("frames", new BlockPos(2, G, WALL + 1));
+        for (int i = 0; i < items().size(); i++) {
+            BlockPos frame = new BlockPos(2 + i, G + 1, WALL + 1);
+            for (int y = 0; y < 3; y++) level.setBlock(new BlockPos(2 + i, G + y, WALL), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+            ItemFrame it = new ItemFrame(level, frame, Direction.SOUTH);
+            it.setItem(new ItemStack(items().get(i)));
+            level.addFreshEntity(it);
+            ItemEntity dropped = new ItemEntity(level, 2.5 + i, G + 0.2, WALL + 2.5, new ItemStack(items().get(i)));
+            dropped.setDeltaMovement(Vec3.ZERO);
+            dropped.setPickUpDelay(32767);
+            level.addFreshEntity(dropped);
+        }
+        player(s).setGameMode(GameType.SPECTATOR);
+        McSlimeMod.LOGGER.info("[SHOTS] built: {}", FOUND);
+    }
+
+    private static void devices(ServerLevel level) {
+        BlockState pod = McSlimeBlocks.TREASURE_POD.get().defaultBlockState(), node = McSlimeBlocks.MAP_DATA_NODE.get().defaultBlockState();
+        Direction[] ways = {Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST};
+        for (int i = 0; i < 4; i++) put(level, ways[i] == Direction.SOUTH ? "pod" : "pod_" + ways[i].getSerializedName(), -14 + 3 * i, PADS, pod.setValue(TreasurePodBlock.FACING, ways[i]));
+        put(level, "pod_opening", -2, BAITS, pod);
+        put(level, "node", -14, BAITS, node);
+        put(level, "node_read", -10, BAITS, node.setValue(MapDataNodeBlock.UNLOCKED, true));
+        put(level, "beacon", 6, PADS, McSlimeBlocks.GUIDE_BEACON.get().defaultBlockState());
+    }
+
+    private static void gadgets(ServerLevel level) {
         List<GordoSnareBlock> snares = List.of(McSlimeBlocks.NOVICE_GORDO_SNARE.get(), McSlimeBlocks.ADVANCED_GORDO_SNARE.get(), McSlimeBlocks.MASTER_GORDO_SNARE.get());
         String[] tiers = {"novice", "advanced", "master"};
         for (int i = 0; i < 3; i++) {
@@ -177,20 +243,24 @@ final class SmallGadgetsStage {
         }
         for (int channel = 0; channel < 8; channel++) put(level, "pad" + channel, 1 + 3 * channel, PADS, pad(channel));
         put(level, "home", 4, HOME, McSlimeBlocks.HOME_PORTAL.get().defaultBlockState());
-        FOUND.put("frames", new BlockPos(2, G, WALL + 1));
-        for (int i = 0; i < items().size(); i++) {
-            BlockPos frame = new BlockPos(2 + i, G + 1, WALL + 1);
-            for (int y = 0; y < 3; y++) level.setBlock(new BlockPos(2 + i, G + y, WALL), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
-            ItemFrame it = new ItemFrame(level, frame, Direction.SOUTH);
-            it.setItem(new ItemStack(items().get(i)));
-            level.addFreshEntity(it);
-            ItemEntity dropped = new ItemEntity(level, 2.5 + i, G + 0.2, WALL + 2.5, new ItemStack(items().get(i)));
-            dropped.setDeltaMovement(Vec3.ZERO);
-            dropped.setPickUpDelay(32767);
-            level.addFreshEntity(dropped);
-        }
-        player(s).setGameMode(GameType.SPECTATOR);
-        McSlimeMod.LOGGER.info("[SHOTS] built: {}", FOUND);
+    }
+
+    /** What a click does to a pod. */
+    private static void open(IntegratedServer s) {
+        ServerLevel level = s.overworld();
+        BlockPos at = FOUND.get("pod_opening");
+        if (at == null) return;
+        level.setBlock(at, level.getBlockState(at).setValue(TreasurePodBlock.OPENING, true), Block.UPDATE_ALL);
+        if (level.getBlockEntity(at) instanceof TreasurePodBlockEntity pod) pod.openTicks = 0;
+    }
+
+    /** Every item into the bar at the bottom, the first into both hands. */
+    private static void carry(IntegratedServer s) {
+        run(s, "time set 6000");
+        player(s).setGameMode(GameType.CREATIVE);
+        view(s, 4, 2.6, 30, 4, 1.2, WALL);
+        for (int i = 0; i < items().size(); i++) player(s).getInventory().setItem(i, new ItemStack(items().get(i)));
+        hold(s, 0);
     }
 
     private static BlockState pad(int channel) { return McSlimeBlocks.TELEPORTER.get().defaultBlockState().setValue(TeleporterBlock.CHANNEL, channel); }
@@ -225,7 +295,7 @@ final class SmallGadgetsStage {
     }
 
     private static List<ItemLike> items() {
-        return List.of(McSlimeItems.NOVICE_GORDO_SNARE_ITEM.get(), McSlimeItems.ADVANCED_GORDO_SNARE_ITEM.get(), McSlimeItems.MASTER_GORDO_SNARE_ITEM.get(),
+        return field ? List.of(McSlimeItems.TREASURE_POD_ITEM.get(), McSlimeItems.MAP_DATA_NODE_ITEM.get(), McSlimeItems.GUIDE_BEACON_ITEM.get()) : List.of(McSlimeItems.NOVICE_GORDO_SNARE_ITEM.get(), McSlimeItems.ADVANCED_GORDO_SNARE_ITEM.get(), McSlimeItems.MASTER_GORDO_SNARE_ITEM.get(),
                 McSlimeItems.HYDRO_TURRET_ITEM.get(), McSlimeItems.SLIME_BAIT_ITEM.get(), McSlimeItems.TELEPORTER_ITEM.get(), McSlimeItems.HOME_PORTAL_ITEM.get());
     }
 }
