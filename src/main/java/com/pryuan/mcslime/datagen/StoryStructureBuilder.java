@@ -48,6 +48,8 @@ public final class StoryStructureBuilder implements DataProvider {
             "ss_gordo_caves",
             "ss_labyrinth_rift_v2",
             "pb_saber_return",
+            "pb_saber_spring",
+            "pb_map_node",
             // every Gordo its own home (SR2 "All Gordo Locations"): the ones that shared a cave or the vault moved out;
             // Tabby is Ember's way home (portal flow type B), on a lone plateau in northern Ember Valley
             "ev_tabby_plateau",
@@ -98,6 +100,8 @@ public final class StoryStructureBuilder implements DataProvider {
             case "ss_gordo_caves" -> buildSsGordoCaves();
             case "ss_labyrinth_rift_v2" -> buildSsLabyrinthRift();
             case "pb_saber_return" -> buildPbSaberReturn();
+            case "pb_saber_spring" -> buildPbSaberSpring();
+            case "pb_map_node" -> buildPbMapNode();
             case "ev_tabby_plateau" -> buildEvTabbyPlateau();
             case "ss_honey_cave" -> buildSsHoneyCave();
             case "ss_angler_cave" -> buildSsAnglerCave();
@@ -994,36 +998,34 @@ public final class StoryStructureBuilder implements DataProvider {
 
     // --- 11. PB Saber Return (0, -108) ---
     /**
-     * SR2's Saber Gordo out in the open on Powderfall's snowy bluffs, beside the 3 x 3 portal back to Ember on a low
-     * ruined platform and the Powderfall map node. No air and no floor slab: the template sets only its own pieces,
-     * so the snow, the ground and its plants stay as the world made them, and the structure's beard_thin levels the
-     * ground under it with a slope at its edges instead of a cut. Frost shrubs, frost flowers, snow drifts and small
-     * ice crystal clusters lie scattered round it.
+     * Powderfall's arrival from the vault: SR2's ice cave ({@link PowderfallCave}) with the 3 x 3 portal back to Ember in it,
+     * and outside its mouth open snow with low ice rocks, frost shrubs and flowers, drifts and small ice crystals lying
+     * about. The Saber Gordo, whose link this building is named after, sits by the hot springs as in SR2
+     * ({@link #buildPbSaberSpring}); the name stays because worlds hold it.
      */
     private static CompoundTag buildPbSaberReturn() {
         TemplateGrid g = new TemplateGrid(59, 27, 70);
-        int pcx = PowderfallCave.X, pcz = PowderfallCave.Z, scx = PowderfallCave.X, scz = 62;   // 33 apart: the cave's wall ends short of the Gordo's ring
-        // SR2: two great rings, the arrival's full size and the Saber Gordo's three quarters of it
-        java.util.Random rs = new java.util.Random(0x5ABE5L);
-        ringGround(g, scx, 1, scz, 6.56, 0x5ABE0L, rs);
+        int pcx = PowderfallCave.X, pcz = PowderfallCave.Z, out = 62;   // out: the open snow before the mouth
         // the arrival from the vault, in its ice cave: it shares the vault statues' flag, so whoever arrives finds it already lit
         PowderfallCave.cave(g, 1);
         portalSite(g, pcx, 1, pcz, portalNbt("portal:powderfall_to_ember", "gate:ev_waterfall_vault",
-                "portal:ember_to_powderfall", "minecraft:overworld", -1024, 80, -1200), 0x5ABE1L, pcx + 0.5, scz + 0.5);
+                "portal:ember_to_powderfall", "minecraft:overworld", -1024, 80, -1200), 0x5ABE1L, pcx + 0.5, out + 0.5);
         PowderfallCave.dress(g, 1);
-        portalRing(g, scx, 1, scz, true);
-        // the map node in a small ruin between the two, on a patch of ground of its own (the ruin needs a floor to lie on)
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.2) {
-            g.set(43 + dx, 0, 58 + dz, RUIN_ROCK);
-            for (int k = 1; k <= 4; k++) if (!isPiece(g.idAt(43 + dx, k, 58 + dz))) g.set(43 + dx, k, 58 + dz, "minecraft:cave_air");
+        // SR2's snow outside the cave: low rocks of ice with snow on them, off to the sides of the way out of the mouth
+        int[][] rocks = {{11, 57, 3}, {16, 65, 2}, {47, 61, 3}};
+        for (int[] c : rocks) for (int dx = -c[2] - 1; dx <= c[2] + 1; dx++) for (int dz = -c[2]; dz <= c[2]; dz++) {
+            double d = Math.hypot(dx / (c[2] + 0.9), dz / (c[2] + 0.2)) + 0.3 * GordoHomes.noise(0x1CEL, (c[0] + dx) / 1.7, 0, (c[1] + dz) / 1.7);
+            int h = (int) Math.floor((1 - d) * (c[2] + 1.4) + 0.6);
+            for (int k = 1; k <= h; k++) g.set(c[0] + dx, k, c[1] + dz, k == 1 ? "minecraft:blue_ice" : "minecraft:packed_ice");
+            if (h > 0) g.set(c[0] + dx, h + 1, c[1] + dz, "minecraft:snow[layers=" + (1 + Math.floorMod(dx * 7 + dz * 3, 3)) + "]");
         }
-        nodeRuin(g, 43, 1, 58, "node:powderfall", new double[]{scx + 0.5, scz + 0.5, 7.4}, new double[]{39.5, 58.5, 2.2});
         // scattered (not in rows): frost shrubs and flowers, snow drifts, little clusters of ice crystals
         java.util.Random r = new java.util.Random(0x5ABE4L);
-        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, PowderfallCave.OUT + 9}, new double[]{scx + 0.5, scz + 0.5, 7.0},
-                new double[]{43.5, 58.5, 3.4}, new double[]{pcx + 0.5, 51.5, 4.5}));
+        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, PowderfallCave.OUT + 9},
+                new double[]{pcx + 0.5, 51.5, 4.5}, new double[]{pcx + 0.5, 60.5, 3.5}));
+        for (int[] c : rocks) taken.add(new double[]{c[0] + 0.5, c[1] + 0.5, c[2] + 1.5});
         int placed = 0;
-        for (int tries = 0; tries < 400 && placed < 16; tries++) {
+        for (int tries = 0; tries < 400 && placed < 20; tries++) {
             int x = 1 + r.nextInt(57), z = 42 + r.nextInt(27), on = Math.max(0, topSolid(g, x, z)) + 1;
             if (on > 2 || blocked(taken, x + 0.5, z + 0.5, 1.2)) continue;
             double v = r.nextDouble();
@@ -1046,11 +1048,39 @@ public final class StoryStructureBuilder implements DataProvider {
             }
             placed++;
         }
-        // portal flow type B: the Saber Gordo sits on a dais over a hidden 3 x 3 portal home (niche C), which rises
-        // into the dais where it sat once it bursts
-        hiddenPad(g, scx, 1, scz, portalNbt("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber",
+        return g.toNbt();
+    }
+
+    /**
+     * SR2's Saber Gordo on the Steamy Falls table west of the hot springs ({@code zoneBluffs_Area2}, world.terrain.SteamyFalls
+     * raises the table): its three-quarter ring on the table's smooth pink rock and, portal flow type B, the Gordo on a dais
+     * over a hidden 3 x 3 portal home (niche C), which rises into the dais where it sat once it bursts.
+     */
+    private static CompoundTag buildPbSaberSpring() {
+        int c = 10;
+        TemplateGrid g = new TemplateGrid(2 * c + 1, 8, 2 * c + 1);
+        ringGround(g, c, 1, c, 6.56, 0x5ABE0L, new java.util.Random(0x5ABE5L));
+        for (int x = 0; x < g.sx(); x++) for (int z = 0; z < g.sz(); z++) for (int y = 0; y <= 1; y++) {
+            String at = g.idAt(x, y, z);
+            if (RUIN_ROCK.equals(at) || RUIN_ERODED.equals(at)) g.set(x, y, z, "mcslime:ss_pink_rock");
+        }
+        portalRing(g, c, 1, c, true);
+        hiddenPad(g, c, 1, c, portalNbt("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber",
                 "minecraft:overworld", 0, 73, 0));
-        g.addGordo(scx + 0.5, 2.0, scz + 0.5, "saber", "link:pb_saber_return");
+        g.addGordo(c + 0.5, 2.0, c + 0.5, "saber", "link:pb_saber_return");
+        return g.toNbt();
+    }
+
+    /** Powderfall's map node where SR2 has its one: on the low ground south-east of the hot springs, in the same small ruin as every other node. */
+    private static CompoundTag buildPbMapNode() {
+        TemplateGrid g = new TemplateGrid(11, 5, 11);
+        int c = 5;
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.2) {
+            g.set(c + dx, 0, c + dz, RUIN_ROCK);
+            for (int k = 1; k <= 4; k++) g.set(c + dx, k, c + dz, "minecraft:cave_air");
+        }
+        // open toward the springs, north and west, where the player comes from
+        nodeRuin(g, c, 1, c, "node:powderfall", new double[]{c + 0.5, c - 2.5, 2.6}, new double[]{c - 2.5, c + 0.5, 2.6});
         return g.toNbt();
     }
 

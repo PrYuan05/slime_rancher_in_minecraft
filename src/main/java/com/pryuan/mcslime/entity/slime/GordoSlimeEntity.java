@@ -164,6 +164,11 @@ public class GordoSlimeEntity extends Mob {
             return;
         }
         if (this.level() instanceof ServerLevel pl) {
+            if (this.tickCount % 20 == 1 && com.pryuan.mcslime.world.archipelago.PortalNetwork.SABER_RETURN.equals(linkId)
+                    && com.pryuan.mcslime.progression.ProgressionSavedData.get(pl).isFlagUnlocked(linkId)) {
+                discard();   // the Saber moved from the summit to the springs: an older world can hold both, and one of them has burst
+                return;
+            }
             tickPetrify(pl);
             if (tickPop(pl)) return;
         }

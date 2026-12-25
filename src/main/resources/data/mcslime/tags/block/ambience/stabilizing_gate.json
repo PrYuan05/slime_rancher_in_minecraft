@@ -1,0 +1,7 @@
+{
+  "values": [
+    "mcslime:labyrinth_stabilizing_gate",
+    {"id": "mcslime:labyrinth_stabilizing_gate_small", "required": false},
+    "mcslime:stabilizing_gate"
+  ]
+}

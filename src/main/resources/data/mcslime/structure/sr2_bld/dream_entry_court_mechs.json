@@ -1,0 +1,95 @@
+{
+ "building": "dream_entry_court",
+ "origin_mod_y100": [
+  -120,
+  83,
+  -163
+ ],
+ "size": [
+  99,
+  136,
+  81
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland/cellEntryTransitionCourtyard",
+ "build_note": "scripts/sr2/dream_entry_court_70.py。室內的弧形廳照 SR2 的兩個圓（中心 (-91, -99)，半徑 18 和 33.5）。大門轉正了，所以南端加一個圓形門廳；北端的拱廊 SR2 斜 45 度，這裡轉正朝北。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放 dream_pathway、dream_gate，再放這一棟。",
+ "joints": {
+  "南": "接第 2 棟大門的光束門，腳高 138。",
+  "西": "草台上的拱門 (-96, 135, -137) 出去就是主庭院（第 4 棟）。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_geyser_small（小噴泉）",
+   "sr2_node": "Constructs/labyGeyser",
+   "sr2_centre_mod": [
+    -69.4,
+    135.2,
+    -122.8
+   ],
+   "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
+   "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。",
+   "target_y": 144,
+   "place_note": "把人從草台（腳高 135）送回室內的上層（腳高 144）。上面的拱頂在 y 151，人會頂到拱頂再往南走上去；最好能設定噴的高度。",
+   "struct": [
+    50,
+    52,
+    38
+   ],
+   "mod": [
+    -70,
+    135,
+    -125
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [],
+  "史萊姆生成點": [
+   [
+    -97.6,
+    147.6,
+    -137.0
+   ],
+   [
+    -91.8,
+    136.9,
+    -141.5
+   ],
+   [
+    -81.3,
+    136.2,
+    -127.3
+   ],
+   [
+    -80.4,
+    137.1,
+    -143.4
+   ],
+   [
+    -73.8,
+    136.2,
+    -144.9
+   ],
+   [
+    -72.6,
+    139.2,
+    -88.4
+   ],
+   [
+    -67.0,
+    142.4,
+    -102.3
+   ],
+   [
+    -61.0,
+    139.1,
+    -90.3
+   ]
+  ]
+ },
+ "decor": {
+  "東牆的石門": "labyrinthDoor_solid，SR2 也打不開，只是裝飾，在 (-56, 142, -99)。"
+ }
+}

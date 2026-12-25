@@ -1,0 +1,277 @@
+{
+ "note": "座標是 mod 座標（y100、比例 0.7）。先放建築本身，再放 _lift_raised（建築的 nbt 裡已經有升起的那一塊，只缺噴泉或光源）。往下動：每一排都是同一組方塊整組往下移一格，低於 bottom 的就消失。兩個 nbt 的範圍一樣，另一個狀態才有的格子寫成空氣，直接蓋上去就換好。sink 是 RisingRoute.Sink 要的值，_lift_raised.nbt 可以直接當它的 structure（空氣不算）。",
+ "lifts": {
+  "dream_pathway": {
+   "sr2_node": "DreamlandEntryBooster",
+   "origin_mod_y100": [
+    -101,
+    113,
+    -39
+   ],
+   "size": [
+    9,
+    15,
+    9
+   ],
+   "middle": [
+    -97,
+    -35
+   ],
+   "feet_before": 127,
+   "feet_after": 118,
+   "rows_down": 9,
+   "bottom": 113,
+   "blocks": {
+    "raised": 203,
+    "lowered": 122
+   },
+   "geyser_middle": {
+    "before": [
+     -97,
+     127,
+     -35
+    ],
+    "after": [
+     -97,
+     118,
+     -35
+    ]
+   },
+   "geyser_lift": 0,
+   "geyser_lift_note": "0 = 一般小噴泉，推 21.7 格：從 118 到得了大門前的地板（腳高 134），再用噴射背包往北飛約 15 格。",
+   "trigger": {
+    "kind": "light_orb",
+    "mod": [
+     -100,
+     113,
+     -29
+    ],
+    "sure": "錄影 play5 seg_002 4:04：光束射進這顆受光球，圓台之後降下來"
+   },
+   "sink": {
+    "structure": "sr2_bld/dream_pathway_lift_raised",
+    "low": [
+     -101,
+     113,
+     -39
+    ],
+    "drop": 9,
+    "geyser": [
+     -97,
+     127,
+     -35
+    ],
+    "flag": "gate:dream_pathway_platform",
+    "switch": null
+   }
+  },
+  "dream_lighthouse_gate": {
+   "sr2_node": "Platform_A",
+   "origin_mod_y100": [
+    -224,
+    149,
+    -114
+   ],
+   "size": [
+    7,
+    8,
+    7
+   ],
+   "middle": [
+    -221,
+    -111
+   ],
+   "feet_before": 156,
+   "feet_after": 150,
+   "rows_down": 6,
+   "bottom": 149,
+   "blocks": {
+    "raised": 112,
+    "lowered": 46
+   },
+   "geyser_middle": {
+    "before": [
+     -221,
+     156,
+     -111
+    ],
+    "after": [
+     -221,
+     150,
+     -111
+    ]
+   },
+   "geyser_lift": 0,
+   "geyser_lift_note": "0 = 一般小噴泉，推 21.7 格：從 150 到得了旁邊兩根柱子（159、160）和牆頂（171）。SR2 要送人去哪裡，沒有確認。",
+   "trigger": {
+    "kind": "labyrinth_floor_button",
+    "building": "dream_switch_hut",
+    "mod": [
+     -200,
+     150,
+     -134
+    ],
+    "corner": [
+     -202,
+     150,
+     -136
+    ],
+    "sure": "推論：SR2 把這顆按鈕算在燈塔大門那一格裡；也可能它開的是柵門"
+   },
+   "sink": {
+    "structure": "sr2_bld/dream_lighthouse_gate_lift_raised",
+    "low": [
+     -224,
+     149,
+     -114
+    ],
+    "drop": 6,
+    "geyser": [
+     -221,
+     156,
+     -111
+    ],
+    "flag": "switch:dream_lighthouse_platform",
+    "switch": [
+     -200,
+     150,
+     -134
+    ]
+   }
+  },
+  "dream_gate": {
+   "sr2_node": "DreamlandEntryEmitter",
+   "origin_mod_y100": [
+    -94,
+    135,
+    -64
+   ],
+   "size": [
+    7,
+    14,
+    7
+   ],
+   "middle": [
+    -91,
+    -61
+   ],
+   "feet_before": 147,
+   "feet_after": 138,
+   "rows_down": 9,
+   "bottom": 135,
+   "blocks": {
+    "raised": 153,
+    "lowered": 69
+   },
+   "light": {
+    "block": "mcslime:light_source[facing=east]",
+    "before": [
+     -91,
+     147,
+     -61
+    ],
+    "after": [
+     -91,
+     138,
+     -61
+    ],
+    "note": "光源（下半格）和它的上半格 mcslime:prisma_upper 都在兩個 nbt 裡，跟柱子一起動；上半格不一起搬的話，會在原來的高度留下一格看不見的方塊。大門建築的 nbt 沒有光源，放進地圖時照 mechs 放。"
+   },
+   "trigger": {
+    "kind": "light_orb",
+    "building": "dream_pathway",
+    "mod": [
+     -100,
+     113,
+     -29
+    ],
+    "sure": "推測：SR2 的檔案沒寫。錄影 play5 seg_002：第 1 棟的受光球 12:44 點亮，柱子大約 12:53 開始降，13:01 停，大門的受光球 13:05 之後才點亮。中間沒有別的機關"
+   },
+   "sink": {
+    "structure": "sr2_bld/dream_gate_lift_raised",
+    "low": [
+     -94,
+     135,
+     -64
+    ],
+    "drop": 9,
+    "geyser": null,
+    "flag": "gate:dream_pathway_platform",
+    "switch": null
+   }
+  },
+  "dream_central_tower": {
+   "sr2_node": "CenterTower_Geyser",
+   "origin_mod_y100": [
+    -122,
+    159,
+    -151
+   ],
+   "size": [
+    12,
+    11,
+    18
+   ],
+   "middle": [
+    -114,
+    -148
+   ],
+   "feet_before": 169,
+   "feet_after": 162,
+   "rows_down": 7,
+   "bottom": 159,
+   "blocks": {
+    "raised": 180,
+    "lowered": 180
+   },
+   "geyser_middle": {
+    "before": [
+     -114,
+     169,
+     -148
+    ],
+    "after": [
+     -114,
+     162,
+     -148
+    ]
+   },
+   "geyser_lift": 0,
+   "geyser_lift_note": "0 = 一般小噴泉，推 21.7 格：從 162 到得了花園（176），14 格以上就夠。",
+   "trigger": {
+    "kind": "labyrinth_floor_button",
+    "mod": [
+     -124,
+     162,
+     -140
+    ],
+    "corner": [
+     -126,
+     162,
+     -142
+    ],
+    "sure": "推測：SR2 的檔案沒寫按鈕開什麼，錄影裡也沒有拍到；同一個場景間裡只有這一組會動"
+   },
+   "sink": {
+    "structure": "sr2_bld/dream_central_tower_lift_raised",
+    "low": [
+     -122,
+     159,
+     -151
+    ],
+    "drop": 7,
+    "geyser": [
+     -114,
+     169,
+     -148
+    ],
+    "flag": "switch:dream_central_tower_bridge",
+    "switch": [
+     -124,
+     162,
+     -140
+    ]
+   }
+  }
+ }
+}

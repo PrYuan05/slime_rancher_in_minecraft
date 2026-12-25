@@ -1,0 +1,46 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.entity.slime.GordoSlimeEntity;
+import com.pryuan.mcslime.progression.ProgressionSavedData;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.pryuan.mcslime.world.archipelago.PortalNetwork;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+
+/**
+ * The Saber Gordo moved from Powderfall's summit to the springs, so a world from before can hold both: once the link has been
+ * unlocked (one of them burst) the other leaves quietly, and a Gordo of any other link stays.
+ */
+final class SaberMovedGameTest {
+    private SaberMovedGameTest() {}
+
+    static void run(GameTestHelper helper) {
+        GordoSlimeEntity second = gordo(helper, 2, PortalNetwork.SABER_RETURN);
+        GordoSlimeEntity other = gordo(helper, 6, "link:gametest_not_the_saber");
+        boolean open = ProgressionSavedData.get(helper.getLevel()).isFlagUnlocked(PortalNetwork.SABER_RETURN);
+        helper.runAtTickTime(30, () -> {
+            if (!open && !second.isAlive()) { helper.fail("the Saber left before any Saber had burst"); return; }
+            ProgressionSavedData.get(helper.getLevel()).unlockFlag(PortalNetwork.SABER_RETURN);
+        });
+        helper.runAtTickTime(60, () -> {
+            if (second.isAlive()) { helper.fail("the second Saber is still there after the first one burst"); return; }
+            if (!other.isAlive()) { helper.fail("a Gordo of another link left as well"); return; }
+            other.discard();
+            helper.succeed();
+        });
+    }
+
+    private static GordoSlimeEntity gordo(GameTestHelper helper, int x, String link) {
+        ServerLevel level = helper.getLevel();
+        GordoSlimeEntity g = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.STRUCTURE);
+        g.setSpecies(SlimeSpecies.SABER);
+        g.setLinkId(link);
+        BlockPos at = helper.absolutePos(new BlockPos(x, 2, 4));
+        g.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        level.addFreshEntity(g);
+        return g;
+    }
+}

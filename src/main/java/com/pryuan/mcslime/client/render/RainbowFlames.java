@@ -94,6 +94,11 @@ public final class RainbowFlames {
         for (FlameWall wall : walls) FIRES.computeIfAbsent(wall, w -> new Fire()).burns = true;
     }
 
+    /** Client thread: the walls that burn now, without those that are dying down. */
+    public static List<FlameWall> burning() {
+        return FIRES.entrySet().stream().filter(e -> e.getValue().burns).map(Map.Entry::getKey).toList();
+    }
+
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PIPELINE);
         event.registerOitPipelineSet(OIT);

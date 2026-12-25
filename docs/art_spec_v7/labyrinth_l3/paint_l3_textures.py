@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """灰色迷宮 L3：新方塊的平面貼圖（材質 session，2026-12-12）。
 
+2026-12-25 起，大蓮葉 giant_lily_pad 的貼圖改由 docs/art_spec_v7/labyrinth/build_ornaments.py 產生；再跑這支會蓋回舊的樣子。
+
 規格：GREY_LABYRINTH_SPEC.md 4.7 節（迷宮設計 session）；參考 zones_ref.jpg（各區影片截圖，右上是影片時間）。
 共用 docs/art_spec_v7/terrain/repaint_terrain_30.py 的管線（環面雜訊、左上光、分位數量化、色相偏移色階、去孤兒、橫向共色）。
 3D 模型（管子、展示櫃）另見 build_l3_models.py（工法 H）。
