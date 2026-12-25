@@ -196,6 +196,7 @@
     - 樣子是一顆金色光球（`UnstablePortalRenderer`，直徑 2.3 格，永遠面向玩家），圖由 `docs/art_spec_v7/labyrinth/paint_unstable_portal.py` 產生。光加在背景上的畫法是共用的 `GlowRenderTypes.added`。
   - 大鐘（`LabyrinthBigBellBlock`＋`LabyrinthBigBellPartBlock`，3×6×3 共 54 格）和小共鳴器共用同一個進度。放的那一邊要把 `LabyrinthBigBellBlock.cells()` 逐格寫好；地圖生成不會呼叫 `onPlace`。真空槍射出的東西由 `ShotImpact` 追蹤，`LabyrinthBells` 記住已載入的鐘，附近沒有鐘就不查。外觀由 `docs/art_spec_v7/labyrinth/build_big_bell.py` 產生（零件太大，放在 `part_models/`，用 `PartModel.large` 讀），搖的算式在 `BellSwing`。敲過才會畫標誌，五個顏色各有自己的零件 `labyrinth_big_bell_sign_<顏色>`。
     - 大鐘被敲時，`mechanic/CameraShake` 讓 32 格內的玩家畫面震動（`client/CameraShakeView` 轉鏡頭，跟著原版「受傷晃動」選項）。別的地方要震也呼叫 `CameraShake.add`。
+    - 顯示某區的鐘敲過沒：`BellProgressBlock`，自己不能敲。`labyrinth_bell_lamp` 是通往鐘房路上的提示燈（樣子暫用小共鳴器），`labyrinth_pipe_light` 是核心大廳五根水管的端點。放下、區塊載入、同色的鐘響時（`LabyrinthBells`）會去看進度。
   - 核心淨化戰是跟核心大廳的琪琪說話開始的（`GigiTalk`，用原版對話視窗，字是我們自己寫的）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；選「開始淨化戰」才開戰，伺服器收到回答時會再檢查一次；戰鬥中只顯示進度。放在別處的琪琪不能開戰。控制台（`PrismaCoreConsoleBlock`）淨化前只提示去找琪琪，淨化後管重播干擾和再次挑戰。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
   - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
   - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。
