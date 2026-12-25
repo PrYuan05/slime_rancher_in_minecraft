@@ -42,7 +42,7 @@ final class CoreHallStage {
             new Shot("07_near_b", s -> window(s, 0.05, 10.52, 6, -4, 13, 0)),
             new Shot("08_far_a", s -> window(s, 5, 10.5, 9, 0, 12, 0)),
             new Shot("08_far_b", s -> window(s, 5.1, 10.5, 9, 0, 12, 0)),
-            Shot.late("09_from_her_room", 60, s -> window(s, 3, 9.6, -7.5, 0, 11.5, 0)),
+            Shot.late("09_from_her_room", 60, s -> window(s, 0, 9.4, -10.4, 0, 10.6, 0)),
             Shot.late("10_purified_window", 160, s -> { place(s, "core_hall_after"); window(s, 0, 9, 12, 0, 10, -3); }),
             Shot.late("11_purified_hall", 60, s -> look(s, new Vec3(60.5, 126.5, -517), new Vec3(60.5, 118, -545))));
 
