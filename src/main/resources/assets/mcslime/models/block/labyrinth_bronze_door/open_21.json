@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_bronze_door", "particle": "mcslime:block/labyrinth_bronze_door"},
+ "elements": [
+  {"from": [3.5, 0, 13.5], "to": [22.5, 5.7, 23.6], "faces": {"south": {"uv": [14.6875, 3.8937, 15.875, 4.6062], "texture": "#0"}, "up": {"uv": [8.375, 2.4937, 9.5625, 3.7563], "texture": "#0"}}}
+ ]
+}

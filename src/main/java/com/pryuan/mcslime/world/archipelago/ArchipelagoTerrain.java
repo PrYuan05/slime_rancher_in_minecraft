@@ -48,8 +48,36 @@ public final class ArchipelagoTerrain {
             // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
             // so is (96, 98) ss_labyrinth_rift: the Starlight kit opens the giant wall around it (withRift)
-            // and (58, 54) ss_gordo_caves: the Starlight kit raises a knoll over it with a natural cave inside (withGordoCaves)
+            // and (58, 54) ss_gordo_caves: the Ringtail's terrace stands on a level pad of its own (RINGTAIL_PAD)
     };
+
+    /**
+     * The plort doors out in the open ({@code datagen.StoryDoorSites}): {chunk x, chunk z, the ground's top block y}. Each
+     * stands on a level pad of its own, the same height in every world, that runs out into the zone's ground; its building
+     * turns about the chunk's corner (the pad's middle) and its start_height is three under the pad. Order: Batty and
+     * Angler in Ember; Honey, Pink, Angler, the Flutter wall, Hunter and Rock (by the beach) in Starlight.
+     */
+    static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}, {75, 81, 64}, {39, 51, 64}};
+    /** The Ringtail's terrace ({@code datagen.RingtailTerrace}): the block x, z of its template's middle and its ground's y. */
+    static final int[] RINGTAIL_PAD = {942, 876, 64};
+    /**
+     * The Powderfall summit's level middle ({@code pb_saber_return}: the arrival cave and the Saber Gordo): block x, z, the
+     * ground's y. Unlike the pads it only flattens the topology's own ground, which rolls up into snow hills round it.
+     */
+    static final int[] SUMMIT_PAD = {8, -1720, 108};
+    /** Every level pad: block x, z, the ground's y. */
+    private static final int[][] PADS = java.util.stream.Stream.concat(java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, p[2]}),
+            java.util.stream.Stream.of(RINGTAIL_PAD)).toArray(int[][]::new);
+    /** A pad is level this far from its middle (a building reaches 38), and the zone's own ground again this far out. */
+    static final int PAD_LEVEL = 40, PAD_END = 68;
+    /** Trees keep this much further from a pad's middle than from a portal ring's: no crown reaches the building's corners. */
+    static final int PAD_TREES = 40;
+
+    /** The door pad this column lies on or beside, or null. */
+    private static int @org.jspecify.annotations.Nullable [] doorPad(int x, int z) {
+        for (int[] p : PADS) if (Math.abs(x - p[0]) < PAD_END && Math.abs(z - p[1]) < PAD_END && Math.hypot(x - p[0], z - p[1]) < PAD_END) return p;
+        return null;
+    }
 
     /**
      * ev_waterfall_vault: its corner (the jigsaw pivot, chunk -64, -76's minimum) and its floor block's world y. The
@@ -71,7 +99,8 @@ public final class ArchipelagoTerrain {
     public static final int RIFT_PIVOT_X = 96 * 16, RIFT_PIVOT_Z = 98 * 16, RIFT_FLOOR_Y = 86;
 
     /**
-     * ss_gordo_caves (route A M3): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
+     * ss_gordo_caves as it was, a cave in a knoll (TerrainKits.StarlightStrand.withGordoCaves; no world makes it any more, see
+     * RINGTAIL_PAD): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
      * water, level with the causeway the routes leave on. Its start_height is one higher (64), as for the vault.
      */
     public static final int GORDO_CAVES_PIVOT_X = 58 * 16, GORDO_CAVES_PIVOT_Z = 54 * 16, GORDO_CAVES_FLOOR_Y = 63;
@@ -82,6 +111,57 @@ public final class ArchipelagoTerrain {
     private static volatile Bound bound;
 
     private record Bound(long seed, TerrainKits.Field[] fields) {}
+
+    /** Ember Valley's buildings: {x, z, radius} the rock mountains and bowls keep clear of (arrival, Tabby plateau, Labyrinth gate). */
+    private static final double[][] EMBER_KEEP = {{-824, -472, 58}, {-856, -1048, 46}, {-1784, -696, 130}};
+
+    /**
+     * SR2's rock mountains (zoneGorge_Area2, 3 and 4 seen from above: three of them with low country between), as
+     * {x, z, foot radius, height over the plateau}. The first two stand either side of the way north from the arrival.
+     */
+    private static final double[][] EMBER_MOUNTAINS = {{-980, -760, 134, 62}, {-685, -800, 96, 50}, {-1090, -410, 122, 58},
+            {-1050, -90, 104, 48}, {-735, -1290, 92, 44}, {-1130, -1450, 104, 44},
+            // charred rock on the volcanic side
+            {-1520, -420, 110, 50}, {-1800, -260, 96, 44}, {-1880, -1130, 90, 46}};
+
+    /** Curved ridges round a glade (zoneGorge_Area2's long arc): {x, z, radius, from, to, half width, height}. */
+    private static final double[][] EMBER_RIDGES = {{-824, -472, 82, 2.5, 4.6, 12, 24}, {-856, -1048, 74, -1.1, 1.3, 11, 22}, {-860, -180, 70, 3.4, 5.6, 11, 20}};
+
+    /** Starlight Strand's buildings: {x, z, radius} the rock country keeps clear of (arrival, Honey, Angler, Hunter, Flutter). */
+    private static final double[][] STRAND_KEEP = {{840, 808, 60}, {1512, 904, 46}, {808, 1256, 46}, {1112, 1464, 46}, {1016, 1736, 50}};
+
+    /**
+     * SR2's rock clusters in the Strand (zoneStrand seen from above: groups of round-topped rocks with low marsh between),
+     * as {x, z, foot radius, height over the marsh}; each group is a high one with one or two lower ones grown into it.
+     */
+    private static final double[][] STRAND_MOUNTAINS = {
+            {1140, 720, 84, 42}, {1215, 690, 60, 28}, {1085, 665, 52, 20}, {1400, 690, 80, 38}, {1460, 745, 58, 25}, {1345, 635, 50, 18},
+            {1620, 1120, 92, 46}, {1565, 1180, 60, 28}, {1655, 1035, 58, 30}, {740, 1020, 76, 36}, {695, 1090, 56, 24}, {795, 955, 44, 15},
+            {1000, 1210, 84, 42}, {1065, 1155, 58, 27}, {940, 1160, 48, 19}, {850, 1530, 80, 40}, {915, 1575, 56, 26}, {775, 1475, 60, 23},
+            {1290, 1530, 80, 32}, {1240, 1595, 50, 19}, {800, 610, 64, 30}, {740, 565, 48, 17}, {1700, 760, 70, 36}, {1750, 695, 52, 22}};
+
+    /** Curved ridges round the great tree's glade and the Honey cave: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] STRAND_RIDGES = {{1240, 1020, 128, -1.0, 0.75, 12, 20}, {1512, 904, 76, -0.6, 1.5, 11, 18}, {840, 808, 84, 2.4, 4.3, 11, 18}};
+
+    /** The Rainbow Fields' buildings (cotton cave, phosphor rift, pink geyser ledge) whose ground stays as it is: {x, z, radius}. */
+    private static final double[][] FIELDS_KEEP = {{232, 232, 44}, {-248, 264, 56}, {-216, -184, 46}};
+
+    /** SR2's rocky hills in the fields (zoneFields from above: a few high ones far from the middle), {x, z, foot radius, height over the meadow}. */
+    private static final double[][] FIELDS_MOUNTAINS = {
+            {262, -268, 80, 32}, {200, -322, 52, 17}, {322, -205, 54, 20}, {345, 90, 60, 26}, {385, 30, 44, 15}, {325, 172, 46, 16},
+            {186, 296, 54, 28}, {128, 318, 46, 17}, {78, 345, 40, 13}, {80, -325, 58, 22}, {140, -362, 44, 14}, {-345, 130, 50, 18}};
+
+    /** Its chains of round hills between the ponds: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] FIELDS_RIDGES = {{205, -60, 128, -2.5, -0.9, 12, 13}, {205, -60, 135, 0.15, 1.15, 12, 12},
+            {60, -200, 80, 2.4, 4.4, 11, 11}, {110, 230, 62, 0.7, 2.6, 11, 11}, {-60, 230, 70, -2.6, -1.2, 10, 9}};
+
+    /** SR2's snow terraces on Powderfall's empty snowfields, east and west of the hot springs and round the summit: {x, z, foot radius, height over the snow}. */
+    private static final double[][] BLUFFS_MOUNTAINS = {
+            {-396, -1552, 88, 34}, {-404, -1352, 74, 26}, {372, -1552, 90, 32}, {398, -1348, 74, 28}, {-384, -1900, 74, 26}, {172, -1930, 62, 24},
+            {412, -1880, 66, 22}, {-176, -1650, 52, 18}, {186, -1655, 54, 20}, {-190, -1290, 46, 15}, {196, -1284, 46, 15}, {-330, -1650, 50, 16}};
+
+    /** Curved snow ridges between them: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] BLUFFS_RIDGES = {{-400, -1450, 74, 2.0, 4.3, 11, 13}, {392, -1450, 74, -1.1, 1.0, 11, 13}, {-300, -1900, 66, -1.2, 0.9, 10, 11}, {300, -1880, 60, 1.8, 3.9, 10, 11}};
 
     private ArchipelagoTerrain() {}
 
@@ -95,7 +175,8 @@ public final class ArchipelagoTerrain {
         // the Conservatory is gone: the kit owns the centre too and lays the empty spawn plateau (top block at
         // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
         ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
-                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
+                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0)
+                .withCrags(FIELDS_KEEP, FIELDS_MOUNTAINS, FIELDS_RIDGES, share(Zone.RAINBOW_FIELDS));
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
@@ -108,7 +189,8 @@ public final class ArchipelagoTerrain {
                 .withGrotto(LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z, LAVA_CAVE_FLOOR_Y - BASE_Y,
                         TerrainKits.StarlightStrand.jigsawRotation(seed, LAVA_CAVE_PIVOT_X >> 4, LAVA_CAVE_PIVOT_Z >> 4), 1)
                 // The Donut, the amber valley's hollow stone ring
-                .withDonut(-860, -180, 0.6);
+                .withDonut(-860, -180, 0.6)
+                .withCrags(EMBER_KEEP, EMBER_MOUNTAINS, EMBER_RIDGES, share(Zone.EMBER_VALLEY));
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
         TerrainKits.StarlightStrand strand = (TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()];
         strand.withSide((x, z) -> ArchipelagoTopology.starlightSide(x + gateShift(strand, x, z), z), 1, 0)
@@ -118,9 +200,8 @@ public final class ArchipelagoTerrain {
                 .withLayout(220, STARLIGHT_WALL_R, RIFT_PIVOT_X + 9, RIFT_PIVOT_Z + 9)
                 .withRift(RIFT_PIVOT_X, RIFT_PIVOT_Z, RIFT_FLOOR_Y - BASE_Y,
                         TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4))
-                // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
-                .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
-                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4));
+                // (the Ringtail sits out in the open now, on a terrace of its own over RINGTAIL_PAD: no knoll with a cave here)
+                .withCrags(STRAND_KEEP, STRAND_MOUNTAINS, STRAND_RIDGES, share(Zone.STARLIGHT_STRAND));
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
         ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])
@@ -129,7 +210,11 @@ public final class ArchipelagoTerrain {
                 // reached at night by aurora bridges
                 .withSummit(8, -1720, 108 - BASE_Y, 92)
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
-                .withSkyline();
+                .withSkyline()
+                .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
+        int[][] rings = java.util.stream.Stream.concat(java.util.Arrays.stream(portalRings(seed)),
+                java.util.Arrays.stream(PADS).map(p -> new int[]{p[0], p[1], PAD_TREES})).toArray(int[][]::new);
+        for (TerrainKits.Field f : fields) if (f != null) f.withPortalRings(rings);
         bound = new Bound(seed, fields);
     }
 
@@ -161,6 +246,11 @@ public final class ArchipelagoTerrain {
                 if (kitZone(t.x(), t.z()) == zone) out.accept(t);
             });
         }
+    }
+
+    /** A zone's kit over one window of the bound world, trees and plants included: what its chunks are made from (tests look at it). */
+    static com.pryuan.mcslime.world.terrain.Sculpt window(Zone zone, int x0, int z0, int x1, int z1) {
+        return bound.fields[zone.ordinal()].sculpt(x0, z0, x1, z1, feather(zone));
     }
 
     /** The zone kit that paints a column, or null (sea, core edge, unbound). */
@@ -209,11 +299,36 @@ public final class ArchipelagoTerrain {
     }
 
     /**
+     * The great portal rings lying on the ground: their building's chunk and the ring's middle in its template
+     * (PortalRingSitesTest holds the same places against the templates).
+     */
+    static final int[][] PORTAL_RINGS = {
+            {-14, -12, 22, 49}, {14, 14, 24, 57}, {-52, -30, 12, 12}, {52, 50, 12, 12}, {-54, -66, 15, 15}, {0, -108, 12, 27}, {0, -108, 12, 7}
+    };
+
+    /** Where those rings' middles (x, z) are in the world of this seed: each building turns about its chunk's corner. */
+    static int[][] portalRings(long seed) {
+        int[][] out = new int[PORTAL_RINGS.length][];
+        for (int i = 0; i < out.length; i++) {
+            int[] p = PORTAL_RINGS[i];
+            int x = p[2], z = p[3];
+            for (int k = TerrainKits.StarlightStrand.jigsawRotation(seed, p[0], p[1]); k > 0; k--) {
+                int t = x;
+                x = -z;
+                z = t;
+            }
+            out[i] = new int[]{p[0] * 16 + x, p[1] * 16 + z};
+        }
+        return out;
+    }
+
+    /**
      * True within {@code dist} of a story structure, a route A set piece (vault, rift, Gordo caves, the Starlight
      * tree, the Saber summit, Powderfall's skyline landmarks) or the spawn plateau: arch-kit ruins keep away from them.
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
+        for (int[] p : PADS) if (Math.hypot(x - p[0], z - p[1]) < dist) return true;
         if (emberGateDist(x, z) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
@@ -365,8 +480,8 @@ public final class ArchipelagoTerrain {
         return y.isPresent() ? y.getAsInt() : ArchipelagoTopology.SEA_LEVEL - 10;
     }
 
-    /** Pivots (block x, z) of the story rooms whose caves the zone kits carve: Ringtail, Rock, Batty, the vault. */
-    private static final int[][] KIT_CAVES = {{GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z}, {ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z},
+    /** Pivots (block x, z) of the story rooms whose caves the zone kits carve: Rock, Batty, the vault. */
+    private static final int[][] KIT_CAVES = {{ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z},
             {LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z}, {VAULT_PIVOT_X, VAULT_PIVOT_Z}};
 
     /**
@@ -395,6 +510,8 @@ public final class ArchipelagoTerrain {
             double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
             if (d < 100) w *= smoothstep(44, 100, d);
         }
+        int[] pad = doorPad(x, z);
+        if (pad != null) w *= smoothstep(PAD_LEVEL, PAD_END, Math.hypot(x - pad[0], z - pad[1]));
         // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
         // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it). No
         // wider than the cave needs, so the lava canyons round it stay
@@ -428,6 +545,11 @@ public final class ArchipelagoTerrain {
         return topologyY(x, z) >= ArchipelagoTopology.SEA_LEVEL - 6;
     }
 
+    /** {@link #weight} for the rock mountains: they keep off the ground that is levelled toward a building or the coast. */
+    private static java.util.function.DoubleBinaryOperator share(Zone zone) {
+        return (x, z) -> weight((int) Math.floor(x), (int) Math.floor(z), zone);
+    }
+
     private static Sculpt.Feather feather(Zone zone) {
         return new Sculpt.Feather() {
             @Override
@@ -437,7 +559,11 @@ public final class ArchipelagoTerrain {
 
             @Override
             public double worldHeight(int x, int z) {
-                return topologyY(x, z) - BASE_Y + 1.0;
+                int[] pad = doorPad(x, z);
+                if (pad != null) return pad[2] - BASE_Y + 1.0;
+                double y = topologyY(x, z), d = Math.hypot(x - SUMMIT_PAD[0], z - SUMMIT_PAD[1]);
+                if (d < PAD_END) y = SUMMIT_PAD[2] + (y - SUMMIT_PAD[2]) * smoothstep(PAD_LEVEL, PAD_END, d);
+                return y - BASE_Y + 1.0;
             }
 
             @Override
@@ -514,6 +640,17 @@ public final class ArchipelagoTerrain {
         }
     }
 
+    /** The bound world's field of a zone, for the tests. */
+    static TerrainKits.Field field(Zone zone) {
+        return bound.fields[zone.ordinal()];
+    }
+
+    /** The water {@link #perchedLeaks} drains in one chunk of the bound world (corner cx0, cz0), for the tests. */
+    static java.util.Set<Long> drainedWater(Zone zone, int cx0, int cz0) {
+        Bound b = bound;
+        return perchedLeaks(b, zone, b.fields[zone.ordinal()].sculpt(cx0, cz0, cx0 + 15, cz0 + 15, feather(zone)), cx0, cz0);
+    }
+
     /** How far round the chunk {@link #perchedLeaks} looks, so a pool or channel crossing the border drains the same in both chunks. */
     private static final int LEAK_MARGIN = 12;
 
@@ -522,6 +659,7 @@ public final class ArchipelagoTerrain {
      * island as a falling sheet (user: 懸浮的原版水環會流動的問題(他只會直接流到底部)). Leaking cells are drained, and
      * the cells next to them re-checked, until what is left is held on every side. Worked on a window
      * {@link #LEAK_MARGIN} wider than the chunk (windows agree where they overlap), so neighbouring chunks drain alike.
+     * A waterfall's own spring ({@link TerrainKits.Field#feedsFall}: the Ember vault's curtain) is left to run.
      * Returns the drained cells of the chunk as world block positions.
      */
     private static java.util.Set<Long> perchedLeaks(Bound b, Zone zone, Sculpt chunkWindow, int cx0, int cz0) {
@@ -544,7 +682,7 @@ public final class ArchipelagoTerrain {
         while (!todo.isEmpty()) {
             int[] c = todo.poll();
             long key = BlockPos.asLong(c[0], c[1], c[2]);
-            if (gone.contains(key) || !w.get(c[0], c[1], c[2]).fluid()) continue;
+            if (gone.contains(key) || !w.get(c[0], c[1], c[2]).fluid() || b.fields[zone.ordinal()].feedsFall(c[0], c[1], c[2])) continue;
             boolean leaks = false;
             for (int[] d : around) {
                 int nx = c[0] + d[0], ny = c[1] + d[1], nz = c[2] + d[2];

@@ -63,7 +63,9 @@ public final class FixedFacingProcessor implements StructureProcessor {
         BlockPos local = original.pos();
         BlockPos pos = new BlockPos(m[0] + local.getX(), processed.pos().getY(), m[1] + local.getZ());
         // placement turns the state by the piece's rotation: pre-turn it back so it lands as built
-        return new StructureTemplate.StructureBlockInfo(pos, original.state().rotate(inverse(settings.getRotation())), processed.nbt());
+        // (a jigsaw block is already its final state here, and stays that)
+        var state = original.state().is(net.minecraft.world.level.block.Blocks.JIGSAW) ? processed.state() : original.state().rotate(inverse(settings.getRotation()));
+        return new StructureTemplate.StructureBlockInfo(pos, state, processed.nbt());
     }
 
     @Override
