@@ -11,7 +11,7 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
          end, dark steel at the higher one (the recording, 4:36: bronze is what one sees ahead on the way north)
   rock   the wall of the tank round the glass; its cells hold water
   rim    the other way about: the outside of a round thing, the stone within the circle
-  trim   a round bar of dark steel (bar: or of gold) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
+  trim   a round bar of dark steel (bar: or of magenta paint) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
   dome   a shallow dome over a round room, SR2's labyBlock_CeilingCorner06: flat pieces that touch a sphere, wider than their share, so
          each runs on behind its neighbours (seen from inside nothing shows of that), and the one rib across it, labyBlock_Arch_B_03.
          A section for each level of blocks
@@ -71,11 +71,13 @@ SECTIONS |= {                                                           # Tower 
     'bowl72': dict(r=72, cy=0, low=-5, high=-1, band=3),                # the round feet of its tall openings, 'vault72' over them
     'arch104': dict(r=104, cy=0, low=0, band=3),                        # between the round pillars
 }
-SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='g', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
+SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='m', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
 RING = ((-10, -7, 5, 1), (-7, -3, 3, -1), (-3, 1, 5, 0))             # the metal ring: from, to px from the glass (1 px into it), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 BRONZE = 'labyrinth_bronze_flat_'                                   # five of the shades of build_sky_bronze.py's RAMP, light to dark as TONES
 BRONZES = ((154, 96, 73), (173, 110, 80), (196, 135, 95), (207, 150, 107), (223, 171, 125))
+LACQUER = 'labyrinth_lacquer_flat_'                                 # SR2's magenta paint; its mid tone from the recording (N, 07:28 in the shaft): the band against the stone beside it, times labyrinth_sky_smooth
+LACQUERS = ((116, 72, 112), (142, 91, 130), (172, 115, 150), (190, 132, 162), (208, 154, 174))
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
 LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
 PARTS = {}                                                          # (section, ends, axis, a, q, lamp) -> number
@@ -342,8 +344,8 @@ def write():
             if f'"#s{v}"' in text:
                 tex[f's{v}'] = arches.TEX + ('' if v == 100 else f'_shade{v}')
         for t in TONES:
-            if f'"#g_{t}"' in text:
-                tex[f'g_{t}'] = f'mcslime:block/labyrinth_brass_flat_{t}'
+            if f'"#m_{t}"' in text:
+                tex[f'm_{t}'] = f'mcslime:block/{LACQUER}{t}'
             if f'"#b_{t}"' in text:
                 tex[f'b_{t}'] = f'mcslime:block/{BRONZE}{t}'
             if f'"#t_{t}"' in text:
@@ -385,8 +387,9 @@ def steel():
 
 
 def bronze():
-    for t, c in zip(TONES, BRONZES):
-        Image.fromarray(np.tile(np.array(c, np.uint8), (16, 16, 1))).save(os.path.join(ROOT, 'textures', 'block', f'{BRONZE}{t}.png'))
+    for name, tones in ((BRONZE, BRONZES), (LACQUER, LACQUERS)):
+        for t, c in zip(TONES, tones):
+            Image.fromarray(np.tile(np.array(c, np.uint8), (16, 16, 1))).save(os.path.join(ROOT, 'textures', 'block', f'{name}{t}.png'))
 
 
 def java(parts):
