@@ -12,6 +12,11 @@
     "mcslime:labyrinth_pipe_med_s_long",
     "mcslime:labyrinth_pipe_med_s_short",
     "mcslime:labyrinth_pipe_med_slant",
-    "mcslime:labyrinth_pipe_med_end_cap"
+    "mcslime:labyrinth_pipe_med_end_cap",
+    "mcslime:labyrinth_pipe_med_tee",
+    "mcslime:labyrinth_pipe_med_window",
+    "mcslime:labyrinth_pipe_med_burst",
+    "mcslime:labyrinth_pipe_large_elbow",
+    "mcslime:labyrinth_pipe_large_tee"
   ]
 }

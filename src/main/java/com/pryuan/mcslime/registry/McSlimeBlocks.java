@@ -1179,6 +1179,19 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.WallSeat(pipeKit(p, MapColor.COLOR_GRAY)));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_med_round_support",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundSupport(pipeKit(p, MapColor.COLOR_GRAY)));
+    // 2026-12-25: what the round pipes still lacked: T joint, window and torn end (3 wide), bend and T (5 wide), bend (1 wide)
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_TEE = BLOCKS.registerBlock("labyrinth_pipe_med_tee",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Tee(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_WINDOW = BLOCKS.registerBlock("labyrinth_pipe_med_window",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Window(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_BURST = BLOCKS.registerBlock("labyrinth_pipe_med_burst",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Burst(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_LARGE_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_large_elbow",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.LargeElbow(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_LARGE_TEE = BLOCKS.registerBlock("labyrinth_pipe_large_tee",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.LargeTee(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeThinElbowBlock> LABYRINTH_PIPE_THIN_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_thin_elbow",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeThinElbowBlock(pipeKit(p, MapColor.COLOR_GRAY)));
 
     private static net.minecraft.world.level.block.state.BlockBehaviour.Properties pipeKit(net.minecraft.world.level.block.state.BlockBehaviour.Properties p, MapColor color) {
         return p.mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()

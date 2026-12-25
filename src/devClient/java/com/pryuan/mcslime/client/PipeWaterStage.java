@@ -172,7 +172,7 @@ final class PipeWaterStage {
             else if (s.isAir() && p.getY() <= O.getY() + TOP && p.getZ() < O.getZ() + NZ) lv.setBlock(p, Blocks.WATER.defaultBlockState(), QUIET);
         }
         List<Shot> shots = new ArrayList<>();
-        List<Block> kit = BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof LabyrinthPipeKitBlock).toList();
+        List<Block> kit = BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof LabyrinthPipeKitBlock).limit(9).toList();      // the later ones: PipePartsStage
         for (int i = 0; i < kit.size(); i++) bay(lv, kit.get(i), i, shots);
         shots.add(new Shot(HAND, spot(9).getX() - O.getX() + 9.5, 6.6, spot(9).getZ() - O.getZ() + 13.5, spot(9).getX() - O.getX() + 9.5, 1.6, spot(9).getZ() - O.getZ() + 9));
         pieces = List.copyOf(shots);
