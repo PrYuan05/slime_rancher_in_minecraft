@@ -153,7 +153,7 @@ public final class ArchipelagoTerrain {
                 // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
                 .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
                         TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4))
-                .withCrags(STRAND_KEEP, STRAND_MOUNTAINS, STRAND_RIDGES);
+                .withCrags(STRAND_KEEP, STRAND_MOUNTAINS, STRAND_RIDGES, share(Zone.STARLIGHT_STRAND));
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
         ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])

@@ -3156,8 +3156,9 @@ public final class TerrainKits {
          * @param keep {x, z, radius} of the buildings whose ground stays as it is
          * @param mountains {x, z, foot radius, height over the marsh}
          * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
          */
-        public StarlightStrand withCrags(double[][] keep, double[][] mountains, double[][] ridges) {
+        public StarlightStrand withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
             EmberCrags.Land land = new EmberCrags.Land() {
                 @Override
                 public double plateau(double x, double z) {
@@ -3179,6 +3180,11 @@ public final class TerrainKits {
                     int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                     for (int[] t : middayTrees(ix - 60, iz - 60, ix + 60, iz + 60)) d = Math.min(d, Math.hypot(x - t[0], z - t[1]) - 20);
                     return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
                 }
             };
             java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
