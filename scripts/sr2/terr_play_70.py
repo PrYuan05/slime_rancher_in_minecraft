@@ -130,11 +130,11 @@ def stone_arc(t):
         for a, b in zip(angle, angle[1:]):
             p, q = mid + ray(a) * rr, mid + ray(b) * rr
             out = ray((a + b) / 2)
-            long = n(q - p) / 2 * (1 + wide / bands / 2 / rr) + LAP
+            long = n(q - p) / 2 * (1 + wide / bands / 2 / rr) + 2 * LAP
             for j in range(layers):
                 m = (p + q) / 2 + d * high * ((j + .5) / layers - .5)
                 seen = [0, 0, i == 0, i == bands - 1, j == 0, j == layers - 1]
-                half = (long, wide / bands / 2, high / layers / 2)
+                half = (long, wide / bands / 2 + (.012 if bands > 1 else 0), high / layers / 2 + (.02 if layers > 1 else 0))
                 for f, v in ((2, -out * half[1]), (3, out * half[1]), (4, -d * half[2]), (5, d * half[2])):
                     seen[f] = int(seen[f] and not solid_at(m + v * 1.25))
                 if any(seen):
