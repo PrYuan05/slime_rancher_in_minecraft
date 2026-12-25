@@ -27,7 +27,6 @@
     "axis": "x",
     "angle": 70.0
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -87,7 +86,6 @@
     "axis": "x",
     "angle": 63.333
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -147,7 +145,6 @@
     "axis": "x",
     "angle": 71.595
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -198,7 +195,6 @@
     "axis": "x",
     "angle": 71.595
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -249,7 +245,6 @@
     "axis": "x",
     "angle": 71.595
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -300,7 +295,6 @@
     "axis": "x",
     "angle": 66.164
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -351,7 +345,6 @@
     "axis": "x",
     "angle": 66.164
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -402,7 +395,6 @@
     "axis": "x",
     "angle": 66.164
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -453,7 +445,6 @@
     "axis": "x",
     "angle": -13.515
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -504,7 +495,6 @@
     "axis": "x",
     "angle": -13.515
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -555,7 +545,6 @@
     "axis": "x",
     "angle": -13.515
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -606,7 +595,6 @@
     "axis": "x",
     "angle": -16.607
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -657,7 +645,6 @@
     "axis": "x",
     "angle": -16.607
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -708,7 +695,6 @@
     "axis": "x",
     "angle": -16.607
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [

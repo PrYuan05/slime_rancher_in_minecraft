@@ -243,7 +243,6 @@ class Panes:
         turn = (t - 90 + 180) % 360 - 180
         if abs(turn) > 1e-6:
             e['rotation'] = {'origin': [round(float(x), 3) for x in ((8, v, u) if axis == 'x' else (u, v, 8))], 'axis': axis, 'angle': round(-turn if axis == 'x' else turn, 3)}
-        e['shade_direction_override'] = 'up'
         return e
 
     def rim(self, axis, c, kind, q, sides, far, more):
@@ -265,7 +264,8 @@ class Panes:
             a = i * 13 % (arches.SIDE - 20)
             faces[f] = {'uv': [0, 4, min(16, round(w, 2)), 8], 'texture': '#b_mid'} if kind == 'bronze' else \
                 {'uv': [round(x / 4, 4) for x in (a, 40, a + w, 44)], 'texture': lining.shade((0, 0, 1), axis)}
-        return {**e, 'faces': faces}
+        # bronze takes the light as the brass rings do; the stone's own is in its tones already
+        return {**e, **({} if kind == 'bronze' else {'shade_direction_override': 'up'}), 'faces': faces}
 
     # --- the block ---
 

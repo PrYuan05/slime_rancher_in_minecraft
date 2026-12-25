@@ -27,7 +27,6 @@
     "axis": "z",
     "angle": 13.256
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
@@ -87,7 +86,6 @@
     "axis": "z",
     "angle": 17.674
    },
-   "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
