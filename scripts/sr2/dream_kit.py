@@ -977,6 +977,11 @@ def bumps(only=FULL):
 # --- files ---
 
 def write(name, mechs):
+    over = [p for p in G if p[1] > 255]                          # the world ends at y 255
+    for p in over:
+        del G[p]
+    if over:
+        print('above the world, left out', len(over))
     P = np.array(list(G))
     lo = P.min(0).tolist()
     size = (np.ptp(P, 0) + 1).tolist()
