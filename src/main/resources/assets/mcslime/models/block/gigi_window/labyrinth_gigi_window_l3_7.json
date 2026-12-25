@@ -1,0 +1,201 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_gigi_window",
+  "ring": "mcslime:block/labyrinth_gigi_window",
+  "back": "mcslime:block/labyrinth_gigi_window_back",
+  "stone": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    0.9835,
+    -0.4582,
+    9.0
+   ],
+   "to": [
+    14.6436,
+    0.5418,
+    13.5
+   ],
+   "rotation": {
+    "origin": [
+     7.8135,
+     0.0418,
+     8
+    ],
+    "axis": "z",
+    "angle": 179.9572
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      2.3399,
+      4.0,
+      16.0,
+      8.5
+     ],
+     "texture": "#back"
+    },
+    "south": {
+     "uv": [
+      2.3399,
+      4.0,
+      16.0,
+      5.0
+     ],
+     "texture": "#back"
+    }
+   }
+  },
+  {
+   "from": [
+    0.9867,
+    4.5418,
+    9.0
+   ],
+   "to": [
+    14.6478,
+    5.5418,
+    13.5
+   ],
+   "rotation": {
+    "origin": [
+     7.8172,
+     5.0418,
+     8
+    ],
+    "axis": "z",
+    "angle": 179.9572
+   },
+   "faces": {
+    "down": {
+     "uv": [
+      2.3388,
+      4.0,
+      16.0,
+      8.5
+     ],
+     "texture": "#back"
+    },
+    "south": {
+     "uv": [
+      2.3388,
+      4.0,
+      16.0,
+      5.0
+     ],
+     "texture": "#back"
+    }
+   }
+  },
+  {
+   "from": [
+    0.9835,
+    -0.9582,
+    8.134
+   ],
+   "to": [
+    14.6436,
+    1.0418,
+    8.634
+   ],
+   "rotation": {
+    "origin": [
+     7.8135,
+     0.0418,
+     8.134
+    ],
+    "x": 60.0,
+    "y": 0,
+    "z": 179.9572
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      1.75,
+      9.915,
+      2.25
+     ],
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    0.9867,
+    4.0418,
+    8.134
+   ],
+   "to": [
+    14.6478,
+    6.0418,
+    8.634
+   ],
+   "rotation": {
+    "origin": [
+     7.8172,
+     5.0418,
+     8.134
+    ],
+    "x": -60.0,
+    "y": 0,
+    "z": 179.9572
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      4.0,
+      9.9153,
+      4.5
+     ],
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    0.9849,
+    0.5418,
+    7.2679
+   ],
+   "to": [
+    14.6459,
+    4.5418,
+    13.5
+   ],
+   "rotation": {
+    "origin": [
+     7.8154,
+     2.5418,
+     8
+    ],
+    "axis": "z",
+    "angle": 179.9572
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      5.0,
+      9.9152,
+      6.0
+     ],
+     "texture": "#ring"
+    },
+    "south": {
+     "uv": [
+      2.339,
+      4.0,
+      16.0,
+      8.0
+     ],
+     "texture": "#back"
+    }
+   }
+  }
+ ]
+}

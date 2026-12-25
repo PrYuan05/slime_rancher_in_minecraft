@@ -17,9 +17,10 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, '../../docs/art_spec_v7/labyrinth')]
 import numpy as np
 import garden_70 as garden
+import gen_gigi_window as gigi_window
 import sr2_building
 import ww_corridor_70
 from tower_a_70 import G, log, L
@@ -89,8 +90,10 @@ def stairs(grid, lo):
             G[at(-17 - k, 2 + k, z)] = f'{L}sky_smooth_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]'
 
 
-# --- Gigi's window: SR2's three lobes and the bell inside them, from the mod's round brass frames ---
-LOBES = ((0, 11, 15), (-7, 8, 9), (7, 8, 9))                                                 # middle across, middle up, blocks across
+# --- Gigi's window: SR2's three lobes and the bell inside them, one model of its own (gen_gigi_window.py) ---
+gigi_window.draw()
+OPEN = set(gigi_window.CELLS)                                                                # alike on both sides of the middle
+PIECES = [c for c in gigi_window.CELLS if gigi_window.els[c]]                                # in the order of the block's cells
 
 
 def brass(d, middle, facing):
@@ -102,19 +105,8 @@ def brass(d, middle, facing):
     return out
 
 
-def far(x, y, lobe):
-    return np.hypot(x - lobe[0], y - lobe[1]) - lobe[2] / 2
-
-
-def frame(d, x, y, z, keep):
-    """the cells of one brass frame on the window that keep(x, y) likes"""
-    for p, v in brass(d, at(x, y, z), 'east').items():
-        if keep(p[2] - MID[2], p[1] - MID[1]):
-            G[p] = v
-
-
 def window():
-    inside = lambda x, y, by: min(far(x, y, k) for k in LOBES) < by
+    out = lambda x, y: min(np.hypot(x - a, y + .5 - b) - r for a, b, r in gigi_window.LOBES)       # how far a cell's middle lies outside the lobes
     for x in range(-13, 14):
         for y in range(2, 22):
             for z in range(27, 46):
@@ -123,7 +115,7 @@ def window():
                 if y <= 6:
                     if z >= 30 and abs(x) <= 11 and z <= 43:
                         G[p] = f'{L}sky_paving' if y == 6 and z >= 33 else SMOOTH
-                elif z <= 32 and inside(x, y, .6 if z <= 30 else -.2):
+                elif z <= 32 and ((x, y) in OPEN if z >= 31 else out(x, y) < .9):
                     G.pop(p, None)
                     if z == 32:
                         G[p] = f'{L}dome_glass'
@@ -134,12 +126,8 @@ def window():
                         G[p] = SMOOTH
     for x in range(-11, 12):                                                                 # the sill
         G[at(x, 6, 31)] = COPPER
-    frame(15, 0, 11, 31, lambda x, y: y >= 7 and min(far(x, y, k) for k in LOBES[1:]) > -.6)
-    for s in (-1, 1):
-        frame(9, 7 * s, 8, 31, lambda x, y: y >= 7 and far(x, y, LOBES[0]) > -.6)
-        frame(9, 9 * s, 12, 31, lambda x, y: abs(x) < 9 and y <= 12 and at(x, y, 31) not in G)           # the bell's foot, curving out
-        frame(5, 11 * s, 7, 31, lambda x, y: y >= 7 and abs(x) <= 11 and at(x, y, 31) not in G)
-    frame(9, 0, 12, 31, lambda x, y: y >= 12 and at(x, y, 31) not in G)                                  # the bell's top
+    for n, (x, y) in enumerate(PIECES):                                                      # x to the right as seen from the hall
+        G[at(-x, y, 31)] = f'{L}gigi_window[cell={n},facing=east]'
     for part in (0, 1):
         G[at(0, 16 + part, 38)] = f'{L}ring_lamp[part={part},rotation=4]'
 

@@ -1,0 +1,160 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_gigi_window",
+  "ring": "mcslime:block/labyrinth_gigi_window",
+  "back": "mcslime:block/labyrinth_gigi_window_back",
+  "stone": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -0.6858,
+    10.6872,
+    12.4
+   ],
+   "to": [
+    11.478,
+    13.1872,
+    14.3
+   ],
+   "rotation": {
+    "origin": [
+     5.3961,
+     11.9372,
+     8
+    ],
+    "axis": "z",
+    "angle": 158.4076
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      2.0,
+      4.0,
+      14.1638,
+      5.9
+     ],
+     "texture": "#back"
+    },
+    "south": {
+     "uv": [
+      2.0,
+      4.0,
+      14.1638,
+      6.5
+     ],
+     "texture": "#back"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.9962,
+    10.1531,
+    11.4865
+   ],
+   "to": [
+    11.1677,
+    12.1531,
+    11.9865
+   ],
+   "rotation": {
+    "origin": [
+     5.0857,
+     11.1531,
+     11.4865
+    ],
+    "x": 66.0,
+    "y": 0,
+    "z": 158.4076
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      8.5,
+      0.0,
+      11.541,
+      0.5
+     ],
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.4747,
+    11.3154,
+    10.0354
+   ],
+   "to": [
+    11.5662,
+    13.3154,
+    10.5354
+   ],
+   "rotation": {
+    "origin": [
+     5.5457,
+     12.3154,
+     10.0354
+    ],
+    "x": 32.5137,
+    "y": 0,
+    "z": 158.4076
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      8.5,
+      0.5,
+      11.5102,
+      1.0
+     ],
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    0.6989,
+    12.9591,
+    9.4979
+   ],
+   "to": [
+    12.4852,
+    16.9591,
+    14.3
+   ],
+   "rotation": {
+    "origin": [
+     6.5921,
+     14.9591,
+     8
+    ],
+    "axis": "z",
+    "angle": 158.4076
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      8.5,
+      5.0,
+      11.4466,
+      6.0
+     ],
+     "texture": "#ring"
+    },
+    "south": {
+     "uv": [
+      2.0,
+      4.0,
+      13.7862,
+      8.0
+     ],
+     "texture": "#back"
+    }
+   }
+  }
+ ]
+}
