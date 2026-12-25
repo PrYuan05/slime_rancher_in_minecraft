@@ -3,6 +3,6 @@
  "render_type": "minecraft:cutout",
  "textures": {"0": "mcslime:block/labyrinth_stabilizing_gate_small", "particle": "mcslime:block/labyrinth_stabilizing_gate_small"},
  "elements": [
-  {"from": [-0.9344, 0, -0.268], "to": [16.9344, 1.8148, 3.8502], "shade_direction_override": "up", "faces": {"south": {"uv": [8.8832, 12.0116, 11.1168, 12.2384], "texture": "#0"}, "up": {"uv": [8.2582, 10.6176, 10.4918, 11.1324], "texture": "#0"}}}
+  {"from": [-0.9344, 0, -0.268], "to": [16.9344, 1.8148, 3.8502], "shade_direction_override": "up", "faces": {"south": {"uv": [12.0082, 12.0116, 14.2418, 12.2384], "texture": "#0"}, "up": {"uv": [0.1332, 10.9926, 2.3668, 11.5074], "texture": "#0"}}}
  ]
 }

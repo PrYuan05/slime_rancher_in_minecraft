@@ -164,10 +164,11 @@ def saddle():
     far = np.array([xs(27) - CUT, 27.0, zf(27)])               # on the front, where the cut corner begins
     u = np.cross(d, n)
     o = [face((32.5, 27.1, zf(27.1)), (1, 0, 0), v, 33, 30.4, 3, 'stone', 'saddle')]
-    o.append(face(far - u * 2.65 - n * STEP, u, d, 5.7, 30.6, 3, 'stone', 'saddle'))
+    o.append(face(far - u * (5.5 - STEP) / 2 - n * STEP, u, d, 5.5 + STEP, 30.6, 3, 'stone', 'saddle'))        # as far under the cut corner's piece as it lies deeper
     n = unit(np.array([1.0, 0, 1]) - d * (np.array([1.0, 0, 1]) @ d))
     y, h = (12 + TOP - 3) / 2, (TOP - 15) / d[1]
-    o.append(face((xs(y) - CUT / 2, y, zf(y) - CUT / 2), np.cross(d, n), d, 4.42, h, 3.2, 'stone', 'edge', 'south up'))
+    w = 4.42 - 2 * math.sqrt(2) * (STEP - sky_kit.STEP)        # to where it comes out of its neighbours, which lie STEP deeper than the stone's sides
+    o.append(face((xs(y) - CUT / 2, y, zf(y) - CUT / 2), np.cross(d, n), d, w, h, 3.2, 'stone', 'edge', 'south up'))
     return o
 
 
@@ -184,7 +185,7 @@ def flank():
     for q in (1, -1):
         d = unit((-SIDE[1], 1, -q * FACE[2]))
         u = np.cross(d, n)
-        o.append(face(np.array([xs(y), y, q * (zf(y) - CUT)]) + u * q * 1.9 - n * STEP, u, d, 4.2, h, 3, 'stone', 'flank'))
+        o.append(face(np.array([xs(y), y, q * (zf(y) - CUT)]) + u * q * (4 - STEP) / 2 - n * STEP, u, d, 4 + STEP, h, 3, 'stone', 'flank'))
     o.append(block(43, xs(TOP) - 3, 39, TOP, -8.05, 8.05, 'stone', 'top', 'up'))
     p, m = ROOF
     v = unit((-m[1], m[0], 0))
@@ -195,12 +196,13 @@ def flank():
     n = np.cross((0, 0, -1), v)
     foot = np.array([61.4, 6.0, 0])
     a, up = SLAB
+    deep = 4 if K == 1 else 5.8                                # to the stone behind its upper corners, where that is cut off (the large one's leaves a small opening there)
     m, b = foot + v * up, a * math.tan(rad(22.5))
-    o.append(face(foot + v * (up + b) / 2, (0, 0, -1), v, 2 * a, up + b, 4, 'dusk', 'slab', 'south east west up'))
-    o.append(face(m + v * a / 2 - n * STEP, (0, 0, -1), v, 2 * b, a, 4 - STEP, 'dusk', 'slab', 'south up'))
+    o.append(face(foot + v * (up + b) / 2, (0, 0, -1), v, 2 * a, up + b, deep, 'dusk', 'slab', 'south east west up'))
+    o.append(face(m + v * a / 2 - n * STEP, (0, 0, -1), v, 2 * b, a, deep - STEP, 'dusk', 'slab', 'south up'))
     for q in (1, -1):
         w = unit(v + q * np.array([0, 0, 1.0]))
-        o.append(face(m + w * a / 2 - n * STEP * (2 if q > 0 else 3), np.cross(w, n), w, 2 * b, a, 4 - 3 * STEP, 'dusk', 'slab', 'south up'))
+        o.append(face(m + w * a / 2 - n * STEP * (2 if q > 0 else 3), np.cross(w, n), w, 2 * b, a, deep - 3 * STEP, 'dusk', 'slab', 'south up'))
     for e in o:
         if e.tag == 'slab':
             e.mid, e.up = m, v

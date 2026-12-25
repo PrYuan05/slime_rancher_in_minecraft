@@ -28,7 +28,7 @@ class LabyrinthStabilizingGateTest {
 
     /** What to expect of either gate; in px where nothing else is said. */
     private enum Gate {
-        LARGE(LabyrinthStabilizingGateBlock.LARGE, "labyrinth_stabilizing_gate", 98, 4, 6, 16, 56, 18, 24), SMALL(LabyrinthStabilizingGateBlock.SMALL, "labyrinth_stabilizing_gate_small", 54, 3, 4, 7, 34, 12, 16);
+        LARGE(LabyrinthStabilizingGateBlock.LARGE, "labyrinth_stabilizing_gate", 98, 4, 6, 16, 56, 18, 24), SMALL(LabyrinthStabilizingGateBlock.SMALL, "labyrinth_stabilizing_gate_small", 54, 3, 4, 7, 32, 12, 16);
 
         final LabyrinthStabilizingGateBlock.Size size;
         final String name;
