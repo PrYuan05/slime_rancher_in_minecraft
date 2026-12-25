@@ -339,9 +339,10 @@ def window():
                     e, f = point(a, (c + d) / 2), point(b, (c + d) / 2)
                     o = outward((p + q) / 2)
                     far = (i + j) % 2 * 2 + (v in (1, 2))                                    # neighbours one before the other, and of other sizes: their edges do not lie in one plane
+                    broad = (i + j) % 2 * 2 + (len(parts_) > 1 and v in (0, 2))                # of two quarters the lower one, which the dome makes the broader one anyway
                     # all six faces: between two panes one before the other one would see through at a slant
                     trim.box((p + q) / 2 + o * .012 * far, f - e, q - p, o,
-                             ((np.linalg.norm(point(b, c) - point(a, c)) + .0175 + .0026 * far) / 2, (np.linalg.norm(q - p) + .0175 + .0026 * far) / 2, 1 / 64),
+                             ((np.linalg.norm(point(b, c) - point(a, c)) + .0175 + .0026 * broad) / 2, (np.linalg.norm(q - p) + .0175 + .0026 * far) / 2, 1 / 64),
                              'glass_' + tint[int(field[min(field.shape[0] - 1, int((a + b) / 2 * k)), min(field.shape[1] - 1, int((c + d) / 2 * k))])], (1, 1, 1, 1, 1, 1))
     log['fields'] = str({f: (tint[f], int(size[f])) for f in tint})
     log['panes of the window'] = len([w for w in trim.WAITING if w[3].startswith('glass_')])
