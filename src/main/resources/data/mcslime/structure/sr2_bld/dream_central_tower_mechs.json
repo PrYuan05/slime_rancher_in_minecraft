@@ -34,7 +34,7 @@
    "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
    "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
    "middle_mod": [
-    -124,
+    -123,
     162,
     -140
    ],
@@ -42,12 +42,12 @@
    "links_to": "彎橋、圓台和噴泉（Constructs/CenterTower_Geyser）往下降 7 格，降到這一間的門口。",
    "flag_note": "推測：SR2 的檔案沒寫按鈕開什麼，錄影裡也沒有拍到；同一個場景間裡只有這一組會動。",
    "struct": [
-    57,
+    58,
     25,
     64
    ],
    "mod": [
-    -126,
+    -125,
     162,
     -142
    ]

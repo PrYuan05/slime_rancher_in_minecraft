@@ -13,33 +13,37 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the wall round a round gem door is made of. The user (2026-12-24): the door's edge should simply copy the material next to it. So every
- * cell of the doorway looks like the stone that is seen beside it, on either side of the wall by itself, right up to the edge of the round hole
- * ({@code GemDoorWallModel} draws it).
+ * What the wall round a doorway is made of, round the gem doors' round hole and over the bronze door's arch ({@code GemDoorWallModel} draws it).
+ * The user (2026-12-24): the door's edge should simply copy the material next to it; and (2026-12-25, of the bronze door, over which a course of
+ * other stone juts out): what it has to take are the blocks to its left and right. So every cell looks like the wall beside the hole in its own
+ * row, on either side of the wall by itself: the left half of the doorway like the wall on the left, the right half like the one on the right.
+ * What lies over the hole counts only where no stone stands beside it.
  */
 public final class GemDoorWall {
     private GemDoorWall() {}
 
-    /**
-     * @param cell a cell of a door {@code size} blocks wide, {@code i} beside its middle column and {@code j} up
-     * @param face the side of the wall that is looked at
-     */
+    /** {@link #beside(BlockGetter, BlockPos, Direction, int, int, int, int)} on the cell's own side; of the middle column its western or northern half. */
     public static BlockState beside(BlockGetter level, BlockPos cell, Direction face, int size, int i, int j) {
-        Direction along = face.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH, out = i > 0 ? along : along.getOpposite();
-        boolean side = Math.abs(i) == size / 2, top = j == size - 1;
-        BlockPos beside = cell.relative(out), above = cell.above();
-        BlockState a = side ? seen(level, beside, face) : null, b = top ? seen(level, above, face) : null;
-        if (a != null && b != null && a != b && seen(level, beside.above(), face) == b) return b;     // a corner: like two of the three
-        if (a != null || b != null) return a != null ? a : b;
-        // grass, soil or nothing is seen there: the nearest stone, whether it is seen or lies behind that
-        List<BlockPos> near = side ? List.of(beside.above(), beside.below(), above) : List.of(above.relative(along), above.relative(along.getOpposite()));
-        for (BlockPos p : near) {
-            BlockState s = side || top ? seen(level, p, face) : null;
+        return beside(level, cell, face, size, i, j, i > 0 ? 1 : -1);
+    }
+
+    /**
+     * @param cell a cell of a door {@code size} blocks wide, {@code i} beside its middle column (east or south of it) and {@code j} up
+     * @param face the side of the wall that is looked at
+     * @param way  1 for the wall east or south of the doorway, -1 for the other
+     */
+    public static BlockState beside(BlockGetter level, BlockPos cell, Direction face, int size, int i, int j, int way) {
+        Direction along = face.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+        BlockPos middle = cell.relative(along, -i), own = middle.relative(along, way * (size / 2 + 1)), other = middle.relative(along, -way * (size / 2 + 1));
+        BlockPos over = cell.above(size - j);
+        // where grass, soil or nothing is seen beside the hole: the rows next to it, the wall across, what lies over the hole
+        for (BlockPos p : List.of(own, j > 0 ? own.below() : own, j < size - 1 ? own.above() : own, other, over)) {
+            BlockState s = seen(level, p, face);
             if (s != null) return s;
         }
-        if (side && stone(level.getBlockState(beside))) return level.getBlockState(beside);
-        if (top && stone(level.getBlockState(above))) return level.getBlockState(above);
-        return most(level, cell.relative(along, -i).below(j), face, along, size);
+        // stone that lies behind grass or soil
+        for (BlockPos p : List.of(own, other, over)) if (stone(level.getBlockState(p))) return level.getBlockState(p);
+        return most(level, middle.below(j), face, along, size);
     }
 
     /** The stone seen at {@code p} from the side {@code face}: a block before it hides it. Null where anything else is seen. */
