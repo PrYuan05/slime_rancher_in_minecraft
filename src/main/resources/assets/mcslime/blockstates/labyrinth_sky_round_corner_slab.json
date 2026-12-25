@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=east": {"model": "mcslime:block/labyrinth_sky_round_corner_slab"},
+  "facing=south": {"model": "mcslime:block/labyrinth_sky_round_corner_slab", "y": 90, "uvlock": true},
+  "facing=west": {"model": "mcslime:block/labyrinth_sky_round_corner_slab", "y": 180, "uvlock": true},
+  "facing=north": {"model": "mcslime:block/labyrinth_sky_round_corner_slab", "y": 270, "uvlock": true}
+ }
+}

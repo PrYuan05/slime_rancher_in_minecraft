@@ -52,8 +52,8 @@ public final class PortalNetwork {
 
     // ---- the spawn plateau's pads (placed by SpawnPlateau): rim niches A, B, C, the type B returns' home ends
     public static final Pad NICHE_EMBER = new Pad("portal:niche_ember", "link:ev_tabby_return", "portal:shortcut_ember_tabby", new BlockPos(-856, 106, -1048));
-    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 66, 872));
-    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1720));
+    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(944, 72, 876));
+    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 109, -1693));
     /** Plateau pads in rim order: niche A, niche B, niche C. */
     public static final List<Pad> PLATEAU_PADS = List.of(NICHE_EMBER, NICHE_STARLIGHT, NICHE_SABER);
 

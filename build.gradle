@@ -107,6 +107,8 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // The tests read every building of the mod; Gradle's own 512 MB is too little for that.
+    maxHeapSize = '2g'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

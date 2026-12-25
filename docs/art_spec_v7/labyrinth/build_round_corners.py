@@ -9,7 +9,8 @@ Step 0:
             arch post     a block's height of the leg that the slanted arch stands on. SR2's doors have a stone frame of their own
                           (labyrinthDoor_frame) with two legs down to the floor; in a straight wall its blocks are the legs
             round corner  a block or a slab whose one upright edge is a quarter round, for a wall's end; and one 2 blocks wide, for
-                          the rim of a basin (D), where a corner is a step of one block
+                          the rim of a basin (D), where a corner is a step of one block. The stone slab is the coping on a round
+                          parapet (the Terrarium's stage): it stands between labyrinth_sky_smooth_slab and takes that one's own texture
   made of   the wall's own stone. The walls are drawn in stones 4 blocks wide and 2 high (labyrinth_sky_smooth_ctm), so an arch
             corner that lies level with the wall shows the very stones of that wall (mcslime:position_tiled) and its joints run on to
             the arch. What stands askew or is round carries only the wall's rows: a light upper edge in every other row of blocks, a
@@ -154,9 +155,10 @@ def worn(P, L, N, tags, low, mid):
     return np.where(joint & (rim | (tags == 'under')), JOINT, out)
 
 
-def round_corner(size, h):
+def round_corner(size, h, strips=None):
     """The templates of a corner with a quarter round of size blocks at +x, +z, one for each of its cells: the one at the round's
-    middle, the next to +x, the next to +z, the outermost. The bars' tops lie a hair under the boxes', and each other's."""
+    middle, the next to +x, the next to +z, the outermost. The bars' tops lie a hair under the boxes', and each other's.
+    strips: the column of the texture at which each of the three bars begins."""
     r, depth, y, out = 16 * size, 6, 16 - h, []
     flat, w = round(r * T16, 3), round(2 * r * T16 + 0.04, 3)       # the sides meet at their very ends: what ran on past the next one showed as a line
     for cz, cx in ((0, 0), (0, 1), (1, 0), (1, 1))[:size * size]:
@@ -198,17 +200,17 @@ def round_corner(size, h):
             x, z = ((r - depth / 2) * f(math.radians(a)) for f in (math.sin, math.cos))
             if (x // 16, z // 16) != (cx, cz) and size > 1:
                 continue
-            x, z, low, u = x - 16 * cx, z - 16 * cz, STEP * (1 + i % 2), int(i * (16 - w) // 2)
+            x, z, low, u = x - 16 * cx, z - 16 * cz, STEP * (1 + i % 2), strips[i] if strips else int(i * (16 - w) // 2)
             el((x - w / 2, 0, z - depth / 2), (x + w / 2, h, z + depth / 2), {'south': [u, y, u + w, 16]}, a)
             el((x - w / 2, low, z - depth / 2), (x + w / 2, h - low, z + depth / 2), {'up': [u, 16 - depth, u + w, 16], 'down': [u, 0, u + w, depth]}, a)
         out.append({'parent': 'minecraft:block/block', 'textures': {'particle': '#side'}, 'elements': els})
     return out
 
 
-def whole(size, h, maps):
+def whole(size, h, maps, strips=None):
     """All of it in one model as small as an item, the round edge to the front."""
     els = []
-    for part, m in enumerate(round_corner(size, h)):
+    for part, m in enumerate(round_corner(size, h, strips)):
         at = np.array([part % 2, 0, part // 2]) * 16
         for e in m['elements']:
             if e.get('shade_direction_override') == 'up':       # what closes the steps in the top: an item is lit by its normals, there they are dark dashes
@@ -232,6 +234,8 @@ def plain():
 STONE, BAND = 'labyrinth_sky_round_corner', 'labyrinth_sky_copper_band'
 ROUND = {f'{base}_{kind}_corner{slab}': (size, h, base, side, end) for size, kind in ((1, 'round'), (2, 'wide_round'))
          for base, slab, h, side, end in (('labyrinth_sky', '', 16, STONE + '_top', STONE), (BAND, '', 16, BAND, BAND + '_top'), (BAND, '_slab', 8, BAND, BAND + '_slab_top'))}
+SLAB, PLAIN = STONE + '_slab', 'labyrinth_sky_smooth'           # the plain slab's texture has a dark right edge, 2 px: no bar may show it, it would look
+ROUND[SLAB], STRIPS = (1, 8, 'labyrinth_sky', PLAIN, PLAIN), {SLAB: (0, 4, 7)}      # like a joint in the middle of the round
 
 
 def things():
@@ -318,13 +322,16 @@ def files(ts):
         for part in range(size * size):
             model, parent = k + f'_{part}' * (size > 1), f'mcslime:block/round_corner_{size}{"_slab" * (h == 8)}_{part}'
             out[f'models/block/{model}.json'] = {'parent': parent, 'textures': maps}
+            if k in STRIPS:
+                m = round_corner(size, h, STRIPS[k])[part]
+                out[f'models/block/{model}.json'] = m | {'textures': m['textures'] | maps}
             if end == STONE:                                    # the wall's stone goes in rows
                 out[f'models/block/{model}{LOW}.json'] = {'parent': parent, 'textures': maps | {'side': f'mcslime:block/{STONE}{LOW}'}}
             for i, f in enumerate(('east', 'south', 'west', 'north')):
                 both = [{'model': f'mcslime:block/{m}', **({'y': 90 * i, 'uvlock': True} if i else {})} for m in (model, model + LOW)]
                 v[f'facing={f}' + f',part={part}' * (size > 1)] = rows(*both) if end == STONE else both[0]
         out[f'blockstates/{k}.json'] = {'variants': v}
-        out[f'models/item/{k}.json'] = whole(size, h, maps)
+        out[f'models/item/{k}.json'] = whole(size, h, maps, STRIPS.get(k))
     out[f'models/item/{name}.json'] = straight[0].item(13.0, (-18, -28, 0))         # 13 px: turned, its corners stay in the slot
     return out | {f'items/{k}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{k}'}} for k in (name, post.name, *ROUND)}
 

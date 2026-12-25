@@ -1,51 +1,66 @@
 package com.pryuan.mcslime.datagen;
 
+import com.pryuan.mcslime.block.PlortStatuePartBlock;
 import com.pryuan.mcslime.block.VaultSealBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 
 import static com.pryuan.mcslime.datagen.StoryStructureBuilder.RUIN_DRESSED;
-import static com.pryuan.mcslime.datagen.StoryStructureBuilder.RUIN_ROCK;
 import static com.pryuan.mcslime.datagen.StoryStructureBuilder.RUIN_WEATHERED;
 
 /**
- * SR2's way from Ember Valley to Powderfall Bluffs, in the waterfall vault (story_ev_waterfall_vault): the Boom, Tabby
- * and Batty statues stand in stone niches round a round seal in the chamber floor, all facing it. Feeding all three
- * opens {@code gate:ev_waterfall_vault}; the seal grinds down {@link #DEPTH} blocks ({@link VaultSealBlockEntity}),
- * carrying whoever stands on it into an ice crystal cave under the floor, where the 3 x 3 portal to Powderfall waits on
- * a frozen stone dais (lit by the same flag). Once the seal is down a geyser opens in its middle: the way back up.
+ * SR2's way from Ember Valley to Powderfall Bluffs, in the waterfall vault (story_ev_waterfall_vault): a round chamber
+ * with a great seal in its floor (12.9 x 11.3 in SR2) inside a C-shaped wall 10 to 13 out, open toward the way in, and
+ * the Boom, Tabby and Batty statues let into that wall on plinths, all facing the seal. Feeding all three opens
+ * {@code gate:ev_waterfall_vault}; the seal grinds down {@link #DEPTH} blocks ({@link VaultSealBlockEntity}), carrying
+ * whoever stands on it into an ice crystal cave under the floor, where the 3 x 3 portal to Powderfall waits inside its
+ * great ring (lit by the same flag), broken stonework round it. Once the seal is down a geyser opens in its middle: the
+ * way back up.
  *
  * <p>The vault template's chamber floor is level {@link #DEPTH} (the room's jigsaw sits there, so the room stays
- * where the Ember kit carved it); levels 0 .. DEPTH - 1 are the ice cave, carved out of the kit's rock.
+ * where the Ember kit carved it); levels 0 .. DEPTH - 1 are the ice cave, carved out of the kit's rock. The room keeps
+ * its own z+ toward world south ({@code mcslime:fixed_facing}): the way in, the kit's tunnel, comes from the north.
  */
 final class VaultIceCave {
-    /** How far under the chamber floor the ice cave's floor lies: the seal's fall. */
-    static final int DEPTH = 7;
+    /** How far under the chamber floor the ice cave's floor lies: the seal's fall (19 in SR2). */
+    static final int DEPTH = 16;
+    /** The template's side: the middle cell is the seal's. */
+    static final int SIZE = 63;
     /** The seal's middle (template x, z) and radius. */
-    static final int SEAL_X = 8, SEAL_Z = 9;
-    static final double SEAL_R = 2.5;
-    /** The statues' spots round the seal (template x, z): west, east, south, on the room's tested spots. */
-    static final int[][] STATUE_SPOTS = {{4, 9}, {12, 9}, {8, 12}};
+    static final int SEAL_X = SIZE / 2, SEAL_Z = SIZE / 2;
+    static final double SEAL_R = 6;
+    /** The C-shaped wall round the seal: its inner and outer radius, and how far round from north (radians) its two ends stand. */
+    static final double WALL_IN = 10.3, WALL_OUT = 12.7, WALL_END = Math.toRadians(62);
+    /** The big statues' middles round the seal (template x, z): west, east, south. */
+    static final int[][] STATUE_SPOTS = {{SEAL_X - 9, SEAL_Z}, {SEAL_X + 9, SEAL_Z}, {SEAL_X, SEAL_Z + 9}};
+    /** How high each spot's plinth is (SR2's statues stand at different heights). */
+    static final int[] PLINTH = {2, 1, 3};
     /** The Powderfall portal's middle in the ice cave (template x, z). */
-    static final int PORTAL_X = 8, PORTAL_Z = 14;
+    static final int PORTAL_X = SEAL_X, PORTAL_Z = SEAL_Z + 16;
+    /** The Crystal Gordo's middle and the geyser beside it (template x, z), in the wall's gap west of the way in. */
+    static final int GORDO_X = SEAL_X - 7, GORDO_Z = SEAL_Z - 9, GEYSER_X = SEAL_X - 10, GEYSER_Z = SEAL_Z - 8;
     static final String GATE = "gate:ev_waterfall_vault";
+    /** The highest open level of the ice cave: two layers of rock stay under the chamber floor. */
+    private static final int ROOF = DEPTH - 3;
 
     private VaultIceCave() {}
 
     /**
      * The seal on chamber level {@code v}: a disc of seal stones flush with the floor, its rim a ring of glowing ones,
-     * the works right under it in the ice cave's floor, and a paved ring round it with carved stones at its four sides.
+     * the works right under it in the ice cave's floor, and the paving out to the wall: a border, then slabs with four
+     * spokes, and a paved way out through the wall's gap.
      */
     static void seal(StoryStructureBuilder.TemplateGrid g, int v) {
-        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
             double d = Math.hypot(dx, dz);
-            if (d <= SEAL_R + 0.01 || d > 4.6) continue;
-            g.set(SEAL_X + dx, v, SEAL_Z + dz, (dx == 0 || dz == 0) && Math.round(d) == 4 ? RUIN_WEATHERED
-                    : GordoHomes.hash(0x7A17L, dx, 0, dz) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
+            if (d <= SEAL_R + 0.01) continue;
+            boolean way = Math.abs(dx) <= 2 && dz < 0;
+            if (d > WALL_IN && !way) continue;
+            boolean spoke = Math.abs(dx) == Math.abs(dz), border = d < SEAL_R + 1.05;
+            g.set(SEAL_X + dx, v, SEAL_Z + dz, border || spoke || way && Math.abs(dx) == 2 ? RUIN_WEATHERED : RUIN_DRESSED);
         }
         for (int[] c : VaultSealBlockEntity.discCells(SEAL_R)) {
             boolean ring = c[0] * c[0] + c[1] * c[1] > (SEAL_R - 1) * (SEAL_R - 1);
             g.set(SEAL_X + c[0], v, SEAL_Z + c[1], "mcslime:vault_seal[ring=" + ring + "]");
-            for (int y = 1; y < v; y++) g.set(SEAL_X + c[0], y, SEAL_Z + c[1], "minecraft:cave_air");   // the shaft it falls down
         }
         CompoundTag core = new CompoundTag();
         core.putString("id", "mcslime:vault_seal");
@@ -53,6 +68,17 @@ final class VaultIceCave {
         core.putInt("Top", v);
         core.putInt("Radius10", (int) Math.round(SEAL_R * 10));
         g.set(SEAL_X, 0, SEAL_Z, "mcslime:vault_seal_core", core);
+    }
+
+    /** The C-shaped wall on floor {@code v}: a base course and a cap of worn stone, falling away toward its two broken ends. */
+    static void wall(StoryStructureBuilder.TemplateGrid g, int v) {
+        for (int dx = -13; dx <= 13; dx++) for (int dz = -13; dz <= 13; dz++) {
+            double d = Math.hypot(dx, dz), round = Math.abs(Math.atan2(dx, -dz));
+            if (d < WALL_IN || d > WALL_OUT || round < WALL_END) continue;
+            int h = (int) Math.round(3 + 6 * Math.min(1, (round - WALL_END) / Math.toRadians(40)));
+            g.set(SEAL_X + dx, v, SEAL_Z + dz, RUIN_DRESSED);
+            for (int y = 1; y <= h; y++) g.set(SEAL_X + dx, v + y, SEAL_Z + dz, y == 1 || y == h ? RUIN_WEATHERED : RUIN_DRESSED);
+        }
     }
 
     /** The statue facing that looks from {@code spot} at the seal's middle. */
@@ -63,87 +89,108 @@ final class VaultIceCave {
     }
 
     /**
-     * The three statues on level {@code v + 1}, each in its niche and facing the seal; which species stands where
-     * changes with the layout (0, 1, 2). Returns the spots in the statues' order.
+     * The three big statues over level {@code v}, each on its plinth against the wall and facing the seal; which species
+     * stands where changes with the layout (0, 1, 2). Returns the spots in the statues' order.
      */
     static java.util.List<int[]> statues(StoryStructureBuilder.TemplateGrid g, int v, int layout, CompoundTag... nbts) {
-        java.util.List<int[]> spots = new java.util.ArrayList<>(java.util.Arrays.asList(STATUE_SPOTS));
-        java.util.Collections.rotate(spots, layout);
+        java.util.List<Integer> order = new java.util.ArrayList<>(java.util.List.of(0, 1, 2));
+        java.util.Collections.rotate(order, layout);
+        java.util.List<int[]> spots = new java.util.ArrayList<>();
         for (int i = 0; i < nbts.length; i++) {
-            int[] s = spots.get(i);
-            niche(g, s[0], v, s[1]);
-            g.set(s[0], v + 1, s[1], "mcslime:plort_statue[facing=" + facingSeal(s) + "]", nbts[i]);
+            int[] s = STATUE_SPOTS[order.get(i)];
+            int h = PLINTH[order.get(i)];
+            plinth(g, s[0], v, s[1], h);
+            nbts[i].putFloat("Scale", PlortStatuePartBlock.SCALE);
+            g.set(s[0], v + h + 1, s[1], "mcslime:plort_statue[facing=" + facingSeal(s) + "]", nbts[i]);
+            StoryStructureBuilder.statueBody(g, s[0], v + h + 1, s[1], facingSeal(s), null);
+            spots.add(s);
         }
-        return spots.subList(0, nbts.length);
+        return spots;
     }
 
-    /** A stone niche round a statue at (x, z) on floor {@code y}, open toward the seal: a back wall, two sides and a lintel. */
-    static void niche(StoryStructureBuilder.TemplateGrid g, int x, int y, int z) {
+    /** A plinth {@code h} high on floor {@code y} under the statue at (x, z): five wide, back to the wall, a lantern at each front corner. */
+    private static void plinth(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int h) {
         int ux = Integer.signum(x - SEAL_X), uz = Integer.signum(z - SEAL_Z);
-        if (Math.abs(x - SEAL_X) < Math.abs(z - SEAL_Z)) ux = 0; else uz = 0;
-        int px = uz, pz = ux;   // across the niche
-        g.set(x, y, z, RUIN_DRESSED);
-        for (int k = -1; k <= 1; k++) for (int h = 1; h <= 4; h++) {
-            g.set(x + ux + k * px, y + h, z + uz + k * pz, h == 4 && k == 0 ? RUIN_WEATHERED : RUIN_DRESSED);   // the back wall
+        for (int out = -1; out <= 2; out++) for (int k = -2; k <= 2; k++) {
+            int px = x + out * ux + k * uz, pz = z + out * uz + k * ux;
+            for (int up = 1; up <= h; up++) g.set(px, y + up, pz, up == h ? RUIN_WEATHERED : RUIN_DRESSED);
+            if (Math.abs(k) == 2 && out == -1) g.set(px, y + h + 1, pz, "minecraft:lantern");
         }
-        for (int k : new int[]{-1, 1}) for (int h = 0; h <= 4; h++) {
-            g.set(x + k * px, y + h, z + k * pz, h == 4 ? RUIN_WEATHERED : RUIN_DRESSED);   // the sides
-        }
-        g.set(x, y + 4, z, RUIN_WEATHERED);   // the lintel
-        for (int h = 1; h <= 3; h++) g.set(x, y + h, z, "minecraft:cave_air");
+    }
+
+    /** How far out of the ice cave's two domes (round the seal's foot, round the portal's ring) a column lies: under 1 is inside. */
+    private static double[] dome(int x, int y, int z) {
+        double rough = 0.10 * GordoHomes.rough(0x1CE5L, x, y, z, 5);
+        double a = Math.hypot(x - SEAL_X, z - SEAL_Z) / 10.5 + rough, b = Math.hypot(x - PORTAL_X, z - PORTAL_Z) / 14.0 + rough;
+        double ra = 11.5 * Math.sqrt(Math.max(0, 1 - a * a)) + 0.6, rb = 14.5 * Math.sqrt(Math.max(0, 1 - b * b)) + 0.6;
+        double sag = 1.6 + 1.6 * GordoHomes.noise(0x1CE7L, x / 4.5, 0.5, z / 4.5);   // the roof hangs in soft swells, never a flat lid
+        return new double[]{Math.min(a, b), Math.min(ROOF + 0.5 - sag, Math.max(ra, rb))};
+    }
+
+    /** The ice of the cave's walls, in patches a few blocks across. */
+    private static String ice(int x, int y, int z) {
+        double n = GordoHomes.noise(0x1CE5L, x / 3.5, y / 2.5, z / 3.5);
+        return n < -0.35 ? "minecraft:blue_ice" : n < 0.15 ? "minecraft:packed_ice" : "mcslime:icy_glacier_stone";
     }
 
     /**
-     * The ice crystal cave under the chamber floor (template levels 0 .. {@code v - 1}): a low dome of packed and blue
-     * ice round the seal's shaft, frozen stone underfoot, ice spikes along the walls and hidden lights, and the
-     * Powderfall portal ({@code pad}, its 3 x 3) on a frozen stone dais at the far end. Nothing is placed on the chamber
-     * level itself: the room's floor stays the room's.
+     * The ice crystal cave under the chamber floor (template levels 0 .. {@code v - 1}): two domes of ice running into
+     * each other, one round the seal's shaft and a greater one round the Powderfall portal ({@code pad}, its 3 x 3) and
+     * its great ring, frozen stone underfoot, clusters of ice spikes along the walls, icicles and hidden lights. The
+     * shaft above the ice is lined with the vault's stone. Nothing is placed on the chamber level itself: the room's
+     * floor stays the room's.
      */
     static void cave(StoryStructureBuilder.TemplateGrid g, int v, CompoundTag pad) {
-        double cx = SEAL_X + 0.5, cz = SEAL_Z + 2.0;
         long seed = 0x1CE5L;
-        for (int x = 0; x < g.sizeX(); x++) for (int z = 0; z < g.sizeZ(); z++) for (int y = 0; y < v; y++) {
-            double dx = (x + 0.5 - cx) / 5.8, dz = (z + 0.5 - cz) / 6.6;
-            double flat = Math.sqrt(dx * dx + dz * dz) + 0.10 * GordoHomes.rough(seed, x, y, z, 3);
-            double roof = 5.2 * Math.sqrt(Math.max(0, 1 - flat * flat)) + 0.6;
-            boolean air = y >= 1 && flat < 1 && y < roof;
-            boolean shell = !air && flat < 1.28 && y <= roof + 1.6;
-            if (air) g.set(x, y, z, "minecraft:cave_air");
-            else if (shell) {
-                double h = GordoHomes.hash(seed, x, y, z);
-                g.set(x, y, z, y == 0 ? (h < 0.25 ? "minecraft:packed_ice" : "mcslime:frozen_stone")
-                        : h < 0.22 ? "minecraft:blue_ice" : h < 0.55 ? "minecraft:packed_ice" : "mcslime:icy_glacier_stone");
+        for (int x = 0; x < g.sizeX(); x++) for (int z = 0; z < g.sizeZ(); z++) for (int y = 0; y < v - 1; y++) {
+            double[] d = dome(x, y, z);
+            if (y >= 1 && d[0] < 1 && y < d[1]) g.set(x, y, z, "minecraft:cave_air");
+            else if (d[0] < 1.14 && y < d[1] + 1.6) g.set(x, y, z, y == 0 ? "mcslime:frozen_stone" : ice(x, y, z));
+        }
+        // the shaft the seal comes down, lined with stone where it runs through the rock
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) for (int y = 1; y < v; y++) {
+            double d = Math.hypot(dx, dz);
+            if (d <= SEAL_R + 0.01) g.set(SEAL_X + dx, y, SEAL_Z + dz, "minecraft:cave_air");
+            else if (d <= SEAL_R + 1.05 && !"minecraft:cave_air".equals(g.idAt(SEAL_X + dx, y, SEAL_Z + dz))) g.set(SEAL_X + dx, y, SEAL_Z + dz, RUIN_DRESSED);
+        }
+        // the portal in its great ring, flush with the frozen floor, a broken arch and stumps of stone round it
+        StoryStructureBuilder.portalSite(g, PORTAL_X, 0, PORTAL_Z, pad, 0x1CE6L, SEAL_X + 0.5, SEAL_Z + 0.5, new double[]{SEAL_X + 0.5, SEAL_Z + 0.5, 8});
+        for (int x = 0; x < g.sizeX(); x++) for (int z = 0; z < g.sizeZ(); z++) {
+            String id = g.idAt(x, 0, z);
+            if (id != null && (id.startsWith("minecraft:infested") || id.equals("minecraft:cave_air"))) g.set(x, 0, z, "mcslime:frozen_stone");
+        }
+        // clusters of ice spikes along the walls and icicles, clear of the shaft, the ring and the way between them
+        java.util.Random r = new java.util.Random(seed);
+        for (int i = 0; i < 900; i++) {
+            int x = r.nextInt(g.sizeX()), z = r.nextInt(g.sizeZ());
+            double wall = dome(x, 1, z)[0];
+            if (wall >= 1 || !air(g, x, 1, z)) continue;
+            boolean clear = Math.hypot(x - SEAL_X, z - SEAL_Z) > SEAL_R + 1.8 && Math.hypot(x - PORTAL_X, z - PORTAL_Z) > 9.6
+                    && !(Math.abs(x - SEAL_X) <= 4 && z > SEAL_Z && z < PORTAL_Z);
+            if (clear && wall > 0.80 && i % 3 == 0) {   // a cluster: a tall spike and lower ones beside it
+                int h = 3 + r.nextInt(4);
+                spike(g, x, z, h);
+                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (r.nextInt(3) > 0) spike(g, x + d[0], z + d[1], 1 + r.nextInt(h - 1));
+            } else if (wall < 0.9 && r.nextInt(3) == 0 && Math.hypot(x - SEAL_X, z - SEAL_Z) > SEAL_R + 1.5) {   // an icicle
+                int top = 1;
+                while (air(g, x, top + 1, z)) top++;
+                int len = Math.min(1 + r.nextInt(4), top - 5);
+                for (int k = 0; k < len; k++) g.set(x, top - k, z, k == len - 1 ? "minecraft:blue_ice" : "minecraft:packed_ice");
             }
         }
-        // ice spikes along the walls, clear of the shaft and the dais
-        java.util.Random r = new java.util.Random(seed);
-        for (int i = 0; i < 40; i++) {
-            int x = 2 + r.nextInt(14), z = 4 + r.nextInt(13);
-            if (Math.hypot(x - SEAL_X, z - SEAL_Z) < SEAL_R + 1.5 || Math.hypot(x - PORTAL_X, z - PORTAL_Z) < 3.2) continue;
-            if (!"minecraft:cave_air".equals(g.idAt(x, 1, z)) || !wallBeside(g, x, z)) continue;
-            int h = 1 + r.nextInt(3);
-            for (int k = 1; k <= h && "minecraft:cave_air".equals(g.idAt(x, k, z)); k++) g.set(x, k, z, k == h ? "minecraft:blue_ice" : "minecraft:packed_ice");
+        // hidden lights: every six blocks, low over the floor and again higher up
+        for (int x = SEAL_X - 12; x <= SEAL_X + 12; x += 6) for (int z = SEAL_Z - 6; z <= PORTAL_Z + 12; z += 6) for (int y : new int[]{4, 9}) {
+            if (air(g, x, y, z) && Math.hypot(x - SEAL_X, z - SEAL_Z) > SEAL_R + 0.5) g.set(x, y, z, "minecraft:light[level=11]");
         }
-        for (int[] l : new int[][]{{5, 4, 8}, {11, 4, 8}, {8, 4, 16}, {5, 3, 13}, {11, 3, 13}}) {
-            if ("minecraft:cave_air".equals(g.idAt(l[0], l[1], l[2]))) g.set(l[0], l[1], l[2], "minecraft:light[level=12]");
-        }
-        // the portal on its dais: frozen stone under the pads, a rim of the vault's stone round them, one clear block round
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-            boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
-            if (!corner) g.set(PORTAL_X + dx, 0, PORTAL_Z + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? RUIN_DRESSED : "mcslime:frozen_stone");
-            for (int y = 2; y <= 3; y++) g.set(PORTAL_X + dx, y, PORTAL_Z + dz, "minecraft:cave_air");
-            if (Math.abs(dx) == 2 || Math.abs(dz) == 2) g.set(PORTAL_X + dx, 1, PORTAL_Z + dz, "minecraft:cave_air");
-        }
-        StoryStructureBuilder.pad3(g, PORTAL_X, 1, PORTAL_Z, pad);
-        g.set(SEAL_X, 0, SEAL_Z - 3, RUIN_ROCK);   // a stone in the ice floor at the foot of the shaft
     }
 
-    /** True when the cell beside (x, 1, z) on some side is ice or rock (a wall to lean an ice spike on). */
-    private static boolean wallBeside(StoryStructureBuilder.TemplateGrid g, int x, int z) {
-        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-            String id = g.idAt(x + d[0], 1, z + d[1]);
-            if (id != null && (id.contains("ice") || id.contains("frozen") || id.contains("glacier"))) return true;
-        }
-        return false;
+    private static boolean air(StoryStructureBuilder.TemplateGrid g, int x, int y, int z) {
+        return "minecraft:cave_air".equals(g.idAt(x, y, z));
+    }
+
+    /** An ice spike {@code h} high on the cave floor, blue at its tip; not where something stands or over the ring. */
+    private static void spike(StoryStructureBuilder.TemplateGrid g, int x, int z, int h) {
+        if (Math.hypot(x - PORTAL_X, z - PORTAL_Z) <= 9.6 || Math.hypot(x - SEAL_X, z - SEAL_Z) <= SEAL_R + 1.8) return;
+        for (int k = 1; k <= h && air(g, x, k, z); k++) g.set(x, k, z, k == h ? "minecraft:blue_ice" : "minecraft:packed_ice");
     }
 }

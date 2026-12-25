@@ -420,6 +420,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_POST_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ROUND_CORNER_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_SKY_ROUND_CORNER_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TERRARIUM_BRONZE_BAND_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER_ITEM.get());
@@ -468,6 +469,12 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_PIPE_MED_ROUND_GRATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_MED_WALL_SEAT_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PIPE_MED_ROUND_SUPPORT_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_MED_TEE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_MED_WINDOW_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_MED_BURST_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_THIN_ELBOW_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_LARGE_ELBOW_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_LARGE_TEE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_POT_LOW_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_POT_ROUND_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_POT_TALL_ITEM.get());
@@ -476,6 +483,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BRONZE_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TOWER_GEM_DOOR_ITEM.get());
                         McSlimeItems.LABYRINTH_TOWER_GEM_ITEMS.forEach(gem -> out.accept(gem.get()));
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());
