@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": {
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/cube8",
+      "maps": [
+        {
+          "side": "mcslime:block/labyrinth_terrarium_bronze_band_ctm",
+          "top": "mcslime:block/labyrinth_terrarium_bronze_band_top_ctm",
+          "bottom": "mcslime:block/labyrinth_terrarium_bronze_band_top_ctm"
+        }
+      ]
+    }
+  }
+}

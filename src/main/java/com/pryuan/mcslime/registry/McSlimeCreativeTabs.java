@@ -421,6 +421,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_ARCH_POST_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_BRONZE_BAND_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM.get());

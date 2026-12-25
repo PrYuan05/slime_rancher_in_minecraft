@@ -393,8 +393,9 @@ def bush(p, wide):
     LOG_['bushes'] += 1
 
 
-def drape(kind, x, top, z, long, wide, hold=(*MASONRY, ROCK, MOSS), near=3):
+def drape(kind, x, top, z, long, wide, hold=None, near=3):
     """ivy on the nearest wall, longest in the middle"""
+    hold = hold or (*MASONRY, ROCK, MOSS)
     holds = lambda c, y: [d for d in FLAT if G.get((c[0] + d[0], y, c[1] + d[1])) in hold]
     free = lambda q: q not in G and q not in KEEP
     found = [(a * a + b * b + 3 * h * h, (x + a, z + b), top - 1 - h) for a in range(-near, near + 1) for b in range(-near, near + 1) for h in range(3)

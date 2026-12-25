@@ -1236,6 +1236,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The Terrarium's old gold-bronze: rims rubbed bright round a dark middle; the same tones as LABYRINTH_COPPER_TRIM. */
+    public static final DeferredBlock<Block> LABYRINTH_TERRARIUM_BRONZE_BAND = BLOCKS.registerSimpleBlock("labyrinth_terrarium_bronze_band",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_terrarium_bronze_band_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner_slab",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_WIDE_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_wide_round_corner",

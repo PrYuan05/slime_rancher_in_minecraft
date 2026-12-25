@@ -147,7 +147,7 @@ def frames():
             t['m'][1] = [v * .7 for v in t['m'][1]]
     was = len(trim.WAITING)
     foyer.lay_trims(use, [(142, 143.7, FEET)], lambda t, m: np.array([0, 0, 1.1]) if m[2] < -24.2 else None)
-    trim.WAITING[was:] = [(*w[:3], 'brass' if w[3] == 'copper' else w[3], w[4]) for w in trim.WAITING[was:]]
+    trim.WAITING[was:] = [(*w[:3], 'brass' if w[3] in ('copper', trim.RIB) else w[3], w[4]) for w in trim.WAITING[was:]]
 
 
 def middle():
