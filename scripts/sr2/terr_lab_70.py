@@ -303,6 +303,7 @@ def build():
     for x, z in ((418, -30), (440, -43), (452, -52)):                                        # before the three gates
         kit.KEEP.update((a, y, b) for a in range(x - 2, x + 3) for b in range(z - 2, z + 3) for y in range(FEET, FEET + 3))
     kit.KEEP.update((a, y, b) for a in range(454, 459) for b in range(-55, -49) for y in range(FEET, FEET + 3))      # the geyser
+    kit.KEEP.update((a, y, b) for a in range(464, 473) for b in range(-60, -47) for y in range(153, 158))          # building 15's steps
     kit.hollow(2)
     for _ in range(3):
         while kit.bumps():
