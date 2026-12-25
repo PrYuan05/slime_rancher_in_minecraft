@@ -88,6 +88,8 @@ final class SkyBronzeStage {
         door(l, "07_top_near", 27.5, 58.1, 58.9, 26.5, 58.6, 55.8);
         door(l, "08_8_blocks_a", 26.5, 56.4, 63.5, 26.5, 57.3, 55);
         door(l, "09_8_blocks_b", 26.6, 56.4, 63.6, 26.5, 57.3, 55);
+        door(l, "09b_side_arc_meets_the_arch", 22.6, 56.4, 57.6, 23, 54.6, 55);
+        door(l, "09c_arc_meets_the_band", 22.2, 57.4, 58.4, 20.6, 58.7, 55);
         l.add(still("10_gem_door_front", 59, s -> {
             ServerLevel level = s.getLevel(LabyrinthDimension.LEVEL);
             McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get().cells(DOORWAY, Direction.SOUTH).forEach((p, state) -> level.setBlock(p, state, 3));
@@ -190,6 +192,7 @@ final class SkyBronzeStage {
         add(l, "dream_gate", "03_dream_gate_low", 27.5, 58.5, 31, 27.5, 61, 17);
         add(l, "dream_gate", "03b_floor_ring_close", 24.2, 55.75, 27.6, 29.5, 55.15, 23.5);
         add(l, "dream_gate", "03c_floor_ring_along", 33.6, 55.6, 26.6, 34.7, 55.05, 21);
+        add(l, "dream_gate", "03d_frame_meets_the_band", 23.5, 62.5, 22.5, 20.3, 61.6, 17);
         go(l, "tower_d", 20.5, 57, 67.5, 26.3, 55.8, 55);
         add(l, "tower_d", "04_tower_d_door", 20.5, 57, 67.5, 26.3, 55.8, 55);
         add(l, "tower_d", "05_tower_d_frame_near", 22.2, 58.9, 58.4, 26.5, 58.6, 55.2);
@@ -214,6 +217,7 @@ final class SkyBronzeStage {
         add(l, "core_hall", "17_core_hall", 56, 15, 40, 62, 9.2, 55);
         add(l, "core_hall", "18_core_hall_basin", 56, 13.2, 31, 64, 7.5, 47);
         add(l, "core_hall", "19_core_hall_window", 45, 12.5, 56.5, 31.5, 14.5, 56.5);
+        add(l, "core_hall", "19b_core_hall_window_corner", 36.5, 12, 48.5, 31.5, 10.8, 46.5);
         add(l, "core_hall", "20_core_hall_frame_near", 56.5, 11.6, 38.6, 60.5, 9.2, 42.4);
         l.add(still("night_go", 59, s -> { ShotList.run(s, "time set 18000"); look(s, "dream_gate", 24, 77, 30, 24, 77.5, 17); }));
         add(l, "dream_gate", "21_dream_gate_night", 24, 77, 30, 24, 77.5, 17);
