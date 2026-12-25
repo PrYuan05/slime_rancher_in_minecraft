@@ -200,17 +200,17 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PINK).strength(0.6F).sound(SoundType.GRASS));
     public static final DeferredBlock<Block> STARLIGHT_BLUE_GRASS = BLOCKS.registerSimpleBlock("starlight_blue_grass",
             p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6F).sound(SoundType.GRASS));
-    public static final DeferredBlock<Block> STARLIGHT_PINK_LEAVES = BLOCKS.registerSimpleBlock("starlight_pink_leaves",
-            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
-    public static final DeferredBlock<Block> STARLIGHT_BLUE_LEAVES = BLOCKS.registerSimpleBlock("starlight_blue_leaves",
-            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
+    public static final DeferredBlock<Block> STARLIGHT_PINK_LEAVES = BLOCKS.registerBlock("starlight_pink_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()));
+    public static final DeferredBlock<Block> STARLIGHT_BLUE_LEAVES = BLOCKS.registerBlock("starlight_blue_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()));
     public static final DeferredBlock<Block> EMBER_GRASS = BLOCKS.registerSimpleBlock("ember_grass",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.6F).sound(SoundType.GRASS));
     /** Ember Valley's northern waterfall country: teal grass (#2AA198) on ember soil. */
     public static final DeferredBlock<Block> EMBER_TEAL_GRASS = BLOCKS.registerSimpleBlock("ember_teal_grass",
             p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.6F).sound(SoundType.GRASS));
-    public static final DeferredBlock<Block> EMBER_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("ember_cypress_leaves",
-            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<Block> EMBER_CYPRESS_LEAVES = BLOCKS.registerBlock("ember_cypress_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(0.2F).sound(SoundType.GRASS).noOcclusion()));
     public static final DeferredBlock<Block> FROZEN_STONE = BLOCKS.registerSimpleBlock("frozen_stone",
             p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> ICY_GLACIER_STONE = BLOCKS.registerSimpleBlock("icy_glacier_stone",
@@ -303,8 +303,8 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> EMBER_ASH_ROCK = BLOCKS.registerSimpleBlock("ember_ash_rock",
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 6.0F).sound(SoundType.TUFF).requiresCorrectToolForDrops());
-    public static final DeferredBlock<Block> EMBER_RED_SHRUB = BLOCKS.registerSimpleBlock("ember_red_shrub",
-            p -> p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.AZALEA_LEAVES));
+    public static final DeferredBlock<Block> EMBER_RED_SHRUB = BLOCKS.registerBlock("ember_red_shrub",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.AZALEA_LEAVES)));
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> EMBER_TEAL_TUFT = BLOCKS.registerBlock("ember_teal_tuft",
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_CYAN).replaceable().noCollision().instabreak()
                     .sound(SoundType.GRASS)
@@ -347,8 +347,8 @@ public final class McSlimeBlocks {
                     p -> new net.minecraft.world.level.block.RotatedPillarBlock(
                             p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0F).sound(SoundType.WOOD).lightLevel(s -> 4)));
     public static final DeferredBlock<Block> AURORA_PINE_LEAVES =
-            BLOCKS.registerSimpleBlock("aurora_pine_leaves",
-                    p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 9));
+            BLOCKS.registerBlock("aurora_pine_leaves",
+                    p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 9)));
     public static final DeferredBlock<Block> AURORA_FLOWER =
             BLOCKS.registerSimpleBlock("aurora_flower",
                     p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 9));
@@ -555,12 +555,12 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PINK).strength(1.2F, 4.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> RF_CORAL_ROCK_LIGHT = BLOCKS.registerSimpleBlock("rf_coral_rock_light",
             p -> p.mapColor(MapColor.COLOR_PINK).strength(1.2F, 4.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
-    public static final DeferredBlock<Block> RF_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("rf_cypress_leaves",
-            p -> p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
-                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
-    public static final DeferredBlock<Block> RF_BONSAI_LEAVES = BLOCKS.registerSimpleBlock("rf_bonsai_leaves",
-            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()
-                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<Block> RF_CYPRESS_LEAVES = BLOCKS.registerBlock("rf_cypress_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
+    public static final DeferredBlock<Block> RF_BONSAI_LEAVES = BLOCKS.registerBlock("rf_bonsai_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
 
     // Ember Valley reshape (SR2 art language): mod blocks in place of the last vanilla blocks on the island
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> EV_CHARWOOD_LOG =
@@ -584,9 +584,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> CRIMSON_SPRUCE_LOG =
             BLOCKS.registerBlock("crimson_spruce_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
                     p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(2.0F).sound(SoundType.WOOD)));
-    public static final DeferredBlock<Block> CRIMSON_SPRUCE_LEAVES = BLOCKS.registerSimpleBlock("crimson_spruce_leaves",
-            p -> p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
-                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<Block> CRIMSON_SPRUCE_LEAVES = BLOCKS.registerBlock("crimson_spruce_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MAGMA_PALM_LOG =
             BLOCKS.registerBlock("magma_palm_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
                     p.mapColor(MapColor.TERRACOTTA_BLUE).strength(2.0F).sound(SoundType.WOOD)));
@@ -655,8 +655,8 @@ public final class McSlimeBlocks {
     /** The glowing carved seal in the Flutter Gordo's wall: blown out when the Gordo bursts (RiftWallBurst). */
     public static final DeferredBlock<Block> SS_RIFT_SEAL = BLOCKS.registerSimpleBlock("ss_rift_seal",
             p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).lightLevel(st -> 7));
-    public static final DeferredBlock<Block> STARLIGHT_VIOLET_LEAVES = BLOCKS.registerSimpleBlock("starlight_violet_leaves",
-            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
+    public static final DeferredBlock<Block> STARLIGHT_VIOLET_LEAVES = BLOCKS.registerBlock("starlight_violet_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()));
 
     // island-own blocks for spots that borrowed another island's block (docs/art_spec_v7/terrain/worldgen_block_audit.md)
     public static final DeferredBlock<Block> SS_PINK_TUFT = BLOCKS.registerSimpleBlock("ss_pink_tuft",
@@ -671,10 +671,10 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.SAND).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
                     .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
-    public static final DeferredBlock<Block> PB_SPIRE_LEAVES = BLOCKS.registerSimpleBlock("pb_spire_leaves",
-            p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
-    public static final DeferredBlock<Block> PB_FROST_SHRUB = BLOCKS.registerSimpleBlock("pb_frost_shrub",
-            p -> p.mapColor(MapColor.COLOR_BLUE).strength(0.2F).sound(SoundType.AZALEA_LEAVES));
+    public static final DeferredBlock<Block> PB_SPIRE_LEAVES = BLOCKS.registerBlock("pb_spire_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.GRASS).noOcclusion()));
+    public static final DeferredBlock<Block> PB_FROST_SHRUB = BLOCKS.registerBlock("pb_frost_shrub",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_BLUE).strength(0.2F).sound(SoundType.AZALEA_LEAVES)));
     public static final DeferredBlock<Block> PB_FROST_FLOWER = BLOCKS.registerSimpleBlock("pb_frost_flower",
             p -> p.mapColor(MapColor.ICE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 5));
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> RF_BONSAI_LOG = BLOCKS.registerBlock("rf_bonsai_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(

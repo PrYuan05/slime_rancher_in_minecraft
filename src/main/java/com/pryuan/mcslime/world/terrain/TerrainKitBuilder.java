@@ -63,6 +63,7 @@ public final class TerrainKitBuilder {
         Mat m = s.get(x, y, z);
         BlockState st = pal.get(m);
         if (m == Mat.TREE_WOOD) return McSlimeBlocks.outdoorTree(s.tree(x, y, z));
+        if (s.falls(x, y, z) && st.hasProperty(com.pryuan.mcslime.block.LeafFall.FALLS)) return st.setValue(com.pryuan.mcslime.block.LeafFall.FALLS, true);
         if (m != Mat.GORDO_GEYSER) return st;
         int[][] around = {{0, -1, 0}, {0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}};
         for (int[] d : around) {

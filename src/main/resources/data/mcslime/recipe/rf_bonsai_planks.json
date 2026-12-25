@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "mcslime:rf_bonsai_log"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mcslime:rf_bonsai_planks"
+  }
+}
