@@ -308,8 +308,12 @@ public class RefineryBlock extends Block implements EntityBlock {
                     level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), SoundSource.BLOCKS, 0.7F, 1.0F);
                     if (level instanceof ServerLevel sl) {
                         BlockPos center = pos.relative(state.getValue(FACING).getOpposite(), 1);
-                        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                center.getX() + 0.5, center.getY() + 2.6, center.getZ() + 0.5, 8, 0.25, 0.15, 0.25, 0.02);
+                        double front = Math.toRadians(state.getValue(FACING).toYRot());
+                        for (int i = 0; i < 3; i++) {   // from each of the three slanted chimneys: one over the front, the others a third of a turn on
+                            double a = front + i * 2.0 * Math.PI / 3.0;
+                            sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                                    center.getX() + 0.5 - 1.02 * Math.sin(a), center.getY() + 1.6, center.getZ() + 0.5 + 1.02 * Math.cos(a), 3, 0.08, 0.05, 0.08, 0.02);
+                        }
                     }
                     player.sendOverlayMessage(Component.literal(
                             "§a投入 " + amt + "× " + stack.getHoverName().getString()

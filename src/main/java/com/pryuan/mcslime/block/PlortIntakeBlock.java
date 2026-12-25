@@ -77,10 +77,10 @@ public class PlortIntakeBlock extends Block {
         Direction f = state.getValue(FACING), r = f.getCounterClockWise();
         for (int side = -1; side <= 1; side += 2) {
             if (random.nextFloat() < 0.6F) continue;
-            double lx = side * 4.0 / 16.0, lz = 7.0 / 16.0 + 0.04;
+            double lx = side * 3.6 / 16.0, lz = 4.6 / 16.0 + 0.04;
             double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
             double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
-            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 17.0 / 16.0, z,
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 18.0 / 16.0, z,
                     f.getStepX() * 0.006, 0.01 + random.nextFloat() * 0.01, f.getStepZ() * 0.006);
         }
     }

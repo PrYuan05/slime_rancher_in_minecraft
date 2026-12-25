@@ -183,10 +183,10 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         float t = state.animTime;
 
         if (state.kind == DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) {
-            // SR2-style Auto-Feeder capsule: one screen (model x 3..13, front z = 10 px): icon square centre y = 1.8125,
+            // SR2-style Auto-Feeder: one screen in the slab behind the round body (model x 3..13, front z = 6 px): icon square centre y = 1.8125,
             // count row y = 1.625 above the base block; the speed pill under it is painted (lit bars = tier).
             float scaleBoost = 1.0F + pulse * 0.22F;
-            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, 0.129F, 0.0F, 1.8125F, 1.6250F,
+            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, -0.121F, 0.0F, 1.8125F, 1.6250F,
                     state.slots.isEmpty() ? List.of() : List.of(state.slots.getFirst()), light, scaleBoost);
         } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
             // Crop Harvester (model harvester.json): its slime mouth faces the garden; the screen faces out (FACING,
@@ -196,18 +196,18 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             drawHarvesterGrid(poseStack, collector, dirToYRot(state.facing), state.slots, scaleBoost);
         } else {
             // SR2 Plort Collector wrapped around a corral corner (an L): capsule A faces the device's facing, its screen
-            // front at model (8, z 11); capsule B faces the right-hand side, its screen front at model (x 27, z -8).
+            // front at model (8, z 6); capsule B faces the right-hand side, its screen front at model (x 22, z -8).
             // Screen A shows plort type 0, screen B type 1; an empty screen shows SR2's grey X and "x0".
             float rot = dirToYRot(state.facing);
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.25F;
             for (int screen = 0; screen < 2; screen++) {
                 List<SlotVisual> shown = screen < state.slots.size() ? List.of(state.slots.get(screen)) : List.of();
-                if (state.twin) {   // fallback: the two capsules side by side (model x -6..4 and 12..22, front z = 10 px)
-                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, 0.129F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                if (state.twin) {   // fallback: the two capsules side by side (model x -6..4 and 12..22, front z = 6 px)
+                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, -0.121F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
                 } else if (screen == 0) {
-                    drawCollectorScreen(poseStack, collector, rot, 0.0F, 0.1915F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, 0.0F, -0.121F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
                 } else {
-                    drawCollectorScreen(poseStack, collector, rot, 1.1915F, -1.0F, 90.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, 0.879F, -1.0F, 90.0F, 1.75F, 1.40F, shown, light, scaleBoost);
                 }
             }
         }

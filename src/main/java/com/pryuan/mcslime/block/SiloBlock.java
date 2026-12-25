@@ -275,7 +275,7 @@ public class SiloBlock extends Block implements EntityBlock {
                     pos.getX() + (e[0] + e[3]) / 32.0, pos.getY() + 3.0 / 16.0, pos.getZ() + (e[2] + e[5]) / 32.0, 0, 0.004, 0);
         }
         if (random.nextFloat() < 0.35F) {
-            double[] a = turn(new double[]{11, 0, 11, 13, 0, 13}, f);
+            double[] a = turn(new double[]{10.1, 0, 10.1, 12.1, 0, 12.1}, f);
             level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
                     pos.getX() + (a[0] + a[3]) / 32.0, pos.getY() + (TANK_TOP[ports] + 7.3) / 16.0, pos.getZ() + (a[2] + a[5]) / 32.0, 0, 0.004, 0);
         }

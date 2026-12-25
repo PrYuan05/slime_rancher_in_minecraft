@@ -418,6 +418,7 @@
   - 原因：面板在 texel 密度那一輪被切成上下兩塊。兩塊都用原版自動 UV，所以 16×16 圖示被切開、上下顛倒。
   - 做法：合回一塊，每個塔一張 `<模型>_panels.png`，照面板實際大小畫（螢幕、進料口、+／− 餵食鈕、喇叭）。柱身和底座不動。
   - 這三種的物品圖示原本是每面都貼平面圖示的方塊，改成縮小的塔（`<id>_item.json`）。
+  - 2026-12-25 起這些塔（還有投入口、花園巨蛋、採收機、價格牌、兩個連結器、筒倉、精煉廠）改由 [`build_ranch_machines.py`](../art_spec_v7/facilities/build_ranch_machines.py) 產生，照 SR2 的圓身形狀。`build_ranch_towers.py` 和 `rebake_tower_panels.py` 不要再執行，會蓋掉新的模型。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - McSlimeGadgetData 的這兩個模型改成只有 parent，指到手做的 `<id>_shell`。
   - 水砲台新增 `facing`，放下時鏡頭朝向玩家。

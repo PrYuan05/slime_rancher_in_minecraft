@@ -256,18 +256,18 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
      * nx/nz in the model frame; y 1..3): the L on a corner (capsule A faces +z, capsule B faces +x) and the side-by-side
      * fallback. Their texture ranch_led_eye.png blinks; {@link #animateTick} adds a green sparkle now and then.
      */
-    private static final double[][] COLLECTOR_EYES = {{4, 11, 0, 1}, {12, 11, 0, 1}, {27, -4, 1, 0}, {27, -12, 1, 0}};
-    private static final double[][] TWIN_EYES = {{-5, 10, 0, 1}, {3, 10, 0, 1}, {13, 10, 0, 1}, {21, 10, 0, 1}};
+    private static final double[][] COLLECTOR_EYES = {{4, 13.4, 0, 1}, {12, 13.4, 0, 1}, {29.4, -4, 1, 0}, {29.4, -12, 1, 0}};
+    private static final double[][] TWIN_EYES = {{-5, 13.4, 0, 1}, {3, 13.4, 0, 1}, {13, 13.4, 0, 1}, {21, 13.4, 0, 1}};
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            // the harvester's twin slime-eye LEDs (model px (4, 14, 15) and (12, 14, 15); model +z faces the garden,
+            // the harvester's twin slime-eye LEDs (model px (4.6, 14.3, 11.8) and (11.4, 14.3, 11.8); model +z faces the garden,
             // model +x is FACING's clockwise side)
             Direction f = state.getValue(FACING), cw = f.getClockWise(), in = f.getOpposite();
-            for (double ex : new double[]{4, 12}) {
+            for (double ex : new double[]{4.6, 11.4}) {
                 if (random.nextFloat() < 0.6F) continue;
-                double lx = (ex - 8) / 16.0, lz = (15.4 - 8) / 16.0;
+                double lx = (ex - 8) / 16.0, lz = (12.8 - 8) / 16.0;
                 level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
                         pos.getX() + 0.5 + cw.getStepX() * lx + in.getStepX() * lz, pos.getY() + 14.0 / 16.0,
                         pos.getZ() + 0.5 + cw.getStepZ() * lx + in.getStepZ() * lz, in.getStepX() * 0.004, 0.004, in.getStepZ() * 0.004);
@@ -282,7 +282,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
             double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
             double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
             double nx = e[2] * r.getStepX() + e[3] * f.getStepX(), nz = e[2] * r.getStepZ() + e[3] * f.getStepZ();
-            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 1.0 + 2.0 / 16.0, z,
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 1.0, z,
                     nx * 0.006, 0.01 + random.nextFloat() * 0.01, nz * 0.006);
         }
     }
