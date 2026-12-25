@@ -92,6 +92,7 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -232,6 +233,7 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -737,6 +739,8 @@ public final class StageCaptureHelper {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
         } else if ("bronze_door".equals(CAPTURE_STAGE)) {
             BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
+        } else if ("sky_bronze".equals(CAPTURE_STAGE)) {
+            SkyBronzeStage.tick(mc, server, t);   // the sky buildings' pale bronze (MCSLIME_CAPTURE_STAGE=sky_bronze)
         } else if ("portal_switch".equals(CAPTURE_STAGE)) {
             PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
