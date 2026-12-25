@@ -143,7 +143,7 @@ class ImprovedTransparencyTest {
     /** The mod's classes that have this name somewhere in them; only those are worth reading. */
     private static List<ClassModel> classesNaming(String name) throws IOException, URISyntaxException {
         List<ClassModel> found = new ArrayList<>();
-        try (Stream<Path> files = Files.walk(Path.of(McSlimeMod.class.getProtectionDomain().getCodeSource().getLocation().toURI()))) {
+        try (Stream<Path> files = Files.walk(Path.of(McSlimeMod.class.getResource("McSlimeMod.class").toURI()).getParent())) {
             for (Path file : files.filter(file -> file.toString().endsWith(".class")).toList()) {
                 byte[] bytes = Files.readAllBytes(file);
                 if (new String(bytes, StandardCharsets.ISO_8859_1).contains(name)) found.add(ClassFile.of().parse(bytes));

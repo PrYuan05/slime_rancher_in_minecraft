@@ -68,6 +68,12 @@ void main() {
     if (top < minTop || edge <= 0.0) {
         discard;
     }
+    #ifdef OIT
+    // with the video setting "improved transparency" the cloud blocks hide nothing behind them: drop what is inside a mound
+    if (float(CameraBlockPos.y) + relPos.y - CameraOffset.y < top) {
+        discard;
+    }
+    #endif
     float density = texture(Sampler0, texCoord0).a;
     float towardSun = texture(Sampler0, texCoord0 + SUN_UV).a;
     float slope = clamp((density - towardSun) * SLOPE_GAIN, -1.0, 1.0);
@@ -95,7 +101,7 @@ void main() {
     vec3 lit = min(vertexColor.rgb * LINING_GAIN * mix(MOON_LINING, SUN_LINING, day), vec3(1.0));
     vec4 color = vec4(mix(body, lit, lining), a);
 
-    // with the video setting "improved transparency" the game draws each slice three times: how deep and how thick, then its colour
+    // with "improved transparency" the game draws each slice three times: how deep and how thick, then its colour
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #elif defined(OIT_ACCUMULATE)
