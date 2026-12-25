@@ -23,6 +23,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -30,6 +34,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,7 +50,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** The way from the switch room to the core: the button, the rainbow ball, the two bridges, and the jump down to the islands (2026-12-25). */
+/** The way from the switch room to the core: the button, the rainbow ball, the two bridges, and the jump down to the islands (2026-12-25); and the Waterworks' walkway. */
 final class RisingRouteGameTests {
     private RisingRouteGameTests() {}
 
@@ -61,7 +69,7 @@ final class RisingRouteGameTests {
                 if (level.setChunkForced(p.x(), p.z(), true)) forced.add(p);
             });
             RisingRoute route = new RisingRoute(
-                    List.of(new RisingRoute.Switch(c.offset(2, 0, 2), room), new RisingRoute.Switch(c.offset(10, 0, 0), road)),
+                    List.of(new RisingRoute.Switch(c.offset(2, 0, 2), room), new RisingRoute.Switch(c.offset(10, 0, 0), road)), List.of(),
                     List.of(new RisingRoute.Ball(c.offset(10, 0, 0), room, road)), List.of(new RisingRoute.Door(c.offset(4, 6, 0), room)),
                     List.of(new RisingRoute.Rise(BRIDGE, low, road, Direction.NORTH)), List.of());
             Way way = new Way(level, c, route, room, road, bridge, forced);
@@ -211,6 +219,103 @@ final class RisingRouteGameTests {
         helper.succeed();
     }
 
+    /** The Waterworks' pit: only what hits the button over it brings the walkway up, from the bottom, and whoever is over its foot goes up with it. */
+    static void walkway(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RisingRoute real = RisingRoute.WATERWORKS_PIT;
+        BlockPos low = helper.absolutePos(new BlockPos(0, 62, 0)), by = low.subtract(real.rises().getFirst().low());
+        String flag = "gate:test_walkway_" + level.getGameTime();
+        AABB box = real.targets().getFirst().box().move(by);
+        RisingRoute route = new RisingRoute(List.of(), List.of(new RisingRoute.Target(box, flag)), List.of(), List.of(),
+                List.of(new RisingRoute.Rise(real.rises().getFirst().structure(), low, flag, Direction.UP)), List.of());
+        Map<BlockPos, BlockState> walkway = blocks(real.rises().getFirst().structure(), low);
+        int top = walkway.keySet().stream().mapToInt(BlockPos::getY).max().orElseThrow();
+        List<ChunkPos> forced = new ArrayList<>();
+        ChunkPos.rangeClosed(ChunkPos.containing(low), ChunkPos.containing(low.offset(31, 0, 16))).forEach(p -> {
+            level.getChunk(p.x(), p.z());
+            if (level.setChunkForced(p.x(), p.z(), true)) forced.add(p);
+        });
+        Runnable clear = () -> BlockPos.betweenClosed(low, low.offset(30, 45, 15)).forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        clear.run();
+        ArmorStand rider = EntityTypes.ARMOR_STAND.create(level, EntitySpawnReason.EVENT);
+        rider.setPos(box.getCenter().x, low.getY(), box.getCenter().z);
+        rider.setNoGravity(true);
+        level.addFreshEntity(rider);
+        RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 eye = box.getCenter().add(0, -6, 0), up = new Vec3(0, 1, 0);
+        String[] wrong = {null};
+        helper.runAfterDelay(22, () -> {
+            BlockPos wall = BlockPos.containing(eye).above(2);
+            level.setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
+            if (RisingRoutes.jet(level, player, eye, up)) wrong[0] = "a wall should stop the jet";
+            level.setBlock(wall, Blocks.AIR.defaultBlockState(), 3);
+            if (RisingRoutes.jet(level, player, eye.add(0, -6, 0), up)) wrong[0] = "the jet should not carry that far";
+            if (RisingRoutes.jet(level, player, eye, new Vec3(1, 0, 0))) wrong[0] = "a jet beside the button should not press it";
+            if (LinkNodeManager.isUnlocked(level, flag) || walkway.keySet().stream().anyMatch(p -> !level.getBlockState(p).isAir())) wrong[0] = "there must be no walkway before the button is hit";
+            if (!RisingRoutes.jet(level, player, eye, up)) wrong[0] = "the jet should press the button";
+            else if (!LinkNodeManager.isUnlocked(level, flag) || RisingRoutes.jet(level, player, eye, up)) wrong[0] = "the button is pressed once";
+        });
+        helper.runAfterDelay(42, () -> {
+            boolean foot = walkway.keySet().stream().filter(p -> p.getY() == low.getY()).noneMatch(p -> level.getBlockState(p).isAir());
+            boolean head = walkway.keySet().stream().filter(p -> p.getY() == top).anyMatch(p -> !level.getBlockState(p).isAir());
+            if (wrong[0] == null && (!foot || head)) wrong[0] = "the walkway should come up from its foot";
+        });
+        helper.runAfterDelay(120, () -> {
+            long is = walkway.entrySet().stream().filter(e -> level.getBlockState(e.getKey()) == e.getValue()).count();
+            double y = rider.getY();
+            RisingRoutes.TEST.removeIf(t -> t.route() == route);
+            rider.discard();
+            clear.run();
+            for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            if (wrong[0] != null) helper.fail(wrong[0]);
+            else if (is != walkway.size()) helper.fail("the whole walkway should be there: " + is + " of " + walkway.size() + " blocks");
+            else if (Math.abs(y - top - 1) > 0.01) helper.fail("who stands over its foot should end up on top, " + (top + 1) + ", not at " + y);
+            else helper.succeed();
+        });
+    }
+
+    /** The other ways to hit a target, and the hall as it is built: from the gatehouse's hall one gets across the pit only on the walkway. */
+    static void walkwayIsTheOnlyWay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(0, 62, 0)));
+        String name = "gate:test_target_" + level.getGameTime() + "_";
+        List<RisingRoute.Target> targets = new ArrayList<>();
+        for (int i = 0; i < 3; i++) targets.add(new RisingRoute.Target(AABB.ofSize(at.add(0, 8 * i, 0), 2, 2, 2), name + i));
+        RisingRoute trial = new RisingRoute(List.of(), targets, List.of(), List.of(), List.of(), List.of());
+        RisingRoutes.TEST.add(new RisingRoutes.Trial(level, trial));
+        String wrong = null;
+        try {
+            AABB shot = AABB.ofSize(at.add(-3, 0, 0), 0.25, 0.25, 0.25);
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            if (RisingRoutes.struck(level, shot.move(0, 0, 1.6), shot.move(6, 0, 1.6))) wrong = "a shot beside the button should not press it";
+            else if (!RisingRoutes.struck(level, shot, shot.move(6, 0, 0))) wrong = "a fast shot should press the button on its way";
+            player.setPos(at.x, at.y + 8 - 1 - 2.1, at.z);
+            if (RisingRoutes.touched(level, player)) wrong = "a player under the button does not touch it yet";
+            player.setPos(at.x, at.y + 8 - 1 - 1.78, at.z);
+            if (!RisingRoutes.touched(level, player)) wrong = "a player who jumps against it should press it";
+            BlockPos wall = BlockPos.containing(at.add(0, 16, 0));
+            var use = CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, wall, new BlockHitResult(Vec3.atCenterOf(wall).add(0, -0.5, 0), Direction.DOWN, wall, false));
+            if (!use.isCanceled()) wrong = "it can be used by hand";
+            for (int i = 0; i < 3; i++) if (wrong == null && !LinkNodeManager.isUnlocked(level, name + i)) wrong = "each target should unlock its own flag: " + i;
+        } finally {
+            RisingRoutes.TEST.removeIf(t -> t.route() == trial);
+        }
+        if (wrong != null) { helper.fail(wrong); return; }
+
+        RisingRoute.Rise rise = RisingRoute.WATERWORKS_PIT.rises().getFirst();
+        Map<BlockPos, BlockState> hall = blocks(McSlimeMod.id("sr2_bld/ww_lower_b"), new BlockPos(-122, 35, 136));
+        BlockPos start = new BlockPos(-104, 69, 148);
+        Set<BlockPos> without = solid(hall), with = new HashSet<>(without);
+        with.addAll(solid(blocks(rise.structure(), rise.low())));
+        if (!stands(without, start)) { helper.fail("no floor in the hall at " + start); return; }
+        if (reaches(without, start, p -> p.getX() > -64)) { helper.fail("there is a way across the pit without the walkway"); return; }
+        if (!reaches(with, start, p -> p.getX() > -50)) { helper.fail("the walkway should lead across the pit"); return; }
+        AABB box = RisingRoute.WATERWORKS_PIT.targets().getFirst().box();
+        if (hall.keySet().stream().noneMatch(p -> p.getY() == 78 && box.intersects(new AABB(p)))) { helper.fail("the button is not where the hall has it"); return; }
+        helper.succeed();
+    }
+
     private static Set<BlockPos> solid(Map<BlockPos, BlockState> blocks) {
         Set<BlockPos> out = new HashSet<>();
         blocks.forEach((p, s) -> {
@@ -226,11 +331,15 @@ final class RisingRouteGameTests {
 
     /** Whether one walks from {@code start} as far north as {@code z}: a block up, three down, no jumps over a gap. */
     private static boolean reaches(Set<BlockPos> solid, BlockPos start, int z) {
+        return reaches(solid, start, p -> p.getZ() <= z);
+    }
+
+    private static boolean reaches(Set<BlockPos> solid, BlockPos start, Predicate<BlockPos> there) {
         Set<BlockPos> seen = new HashSet<>(Set.of(start));
         ArrayDeque<BlockPos> todo = new ArrayDeque<>(seen);
         while (!todo.isEmpty()) {
             BlockPos p = todo.poll();
-            if (p.getZ() <= z) return true;
+            if (there.test(p)) return true;
             for (Direction d : Direction.Plane.HORIZONTAL) for (int up = 1; up >= -3; up--) {
                 BlockPos to = p.relative(d).above(up);
                 if (!stands(solid, to) || up > 0 && solid.contains(p.above(2)) || up < 0 && (solid.contains(p.relative(d)) || solid.contains(p.relative(d).above()))) continue;

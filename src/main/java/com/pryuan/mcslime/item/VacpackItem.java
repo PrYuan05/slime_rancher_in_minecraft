@@ -701,6 +701,7 @@ public class VacpackItem extends Item {
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, 1.05F + level.getRandom().nextFloat() * 0.1F);
 
             Vec3 sprayEnd = eye.add(look.scale(8.0D));
+            com.pryuan.mcslime.mechanic.rising.RisingRoutes.jet(level, player, eye, look);
             for (int i = 1; i <= 16; i++) {          // dense spray cone of our own droplet clumps
                 Vec3 p = eye.add(look.scale(0.8D + i * 0.45D)).add(0, -0.2D, 0);
                 double spread = 0.06D + i * 0.025D;
