@@ -4,6 +4,8 @@ import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -32,8 +35,9 @@ import java.util.Map;
 
 /**
  * The bends and fittings of the Grey Labyrinth's 3-wide round pipe ({@link LabyrinthPipeMedBlock}), after SR2's labyPipe90_01,
- * labyPipeS_01, labyPipeSupport_01, labyPipeDecoCap_01, labyPipeConnectorWall_01 and labyPipeGrate_01. Every opening is the
- * straight pipe's own 3 x 3, so they all join one another and it.
+ * labyPipeS_01, labyPipeT_01, labyPipe01_glassPort, labyPipe01_burst, labyPipeSupport_01, labyPipeDecoCap_01,
+ * labyPipeConnectorWall_01 and labyPipeGrate_01, and the bend and T of the 5-wide one ({@link LabyrinthPipeLargeBlock}). Every
+ * opening is the straight pipe's own 3 x 3 or 5 x 5, so all of one width join one another and it.
  *
  * <p>A piece is many cells. {@link Kind#part} says which of them this is and {@link #TURN} which of the 24 quarter turns the
  * piece has; cell {@code c} of a piece whose first opening's middle cell is {@code o} stands at {@code o + turn * c}. The
@@ -45,20 +49,30 @@ import java.util.Map;
 public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 23);
 
-    /** What the pieces are. {@code lean}: which way along x the piece goes off to (a support: where its feet are). */
+    /**
+     * What the pieces are. {@code lean}: which way along x the piece goes off to (a support: where its feet are; a window: away
+     * from the glass). {@code half}: how far its openings go from their middle cell.
+     */
     enum Kind {
         ELBOW(LabyrinthPipeKitData.ELBOW, 1), S_LONG(LabyrinthPipeKitData.S_LONG, 1), S_SHORT(LabyrinthPipeKitData.S_SHORT, 1),
         ELBOW45(LabyrinthPipeKitData.ELBOW45, 1), SLANT(LabyrinthPipeKitData.SLANT, 1), END_CAP(LabyrinthPipeKitData.END_CAP, 1),
-        ROUND_GRATE(LabyrinthPipeKitData.ROUND_GRATE, 1), WALL_SEAT(LabyrinthPipeKitData.WALL_SEAT, 1), ROUND_SUPPORT(LabyrinthPipeKitData.ROUND_SUPPORT, -1);
+        ROUND_GRATE(LabyrinthPipeKitData.ROUND_GRATE, 1), WALL_SEAT(LabyrinthPipeKitData.WALL_SEAT, 1), ROUND_SUPPORT(LabyrinthPipeKitData.ROUND_SUPPORT, -1),
+        TEE(LabyrinthPipeKitData.TEE, 1), WINDOW(LabyrinthPipeKitData.WINDOW, -1), BURST(LabyrinthPipeKitData.BURST, 1),
+        LARGE_ELBOW(LabyrinthPipeKitData.LARGE_ELBOW, 1, 2), LARGE_TEE(LabyrinthPipeKitData.LARGE_TEE, 1, 2);
 
         final LabyrinthPipeKitData.Shape shape;
-        final int lean;
+        final int lean, half;
         final IntegerProperty part;
         private final VoxelShape[] boxes;
 
         Kind(LabyrinthPipeKitData.Shape shape, int lean) {
+            this(shape, lean, 1);
+        }
+
+        Kind(LabyrinthPipeKitData.Shape shape, int lean, int half) {
             this.shape = shape;
             this.lean = lean;
+            this.half = half;
             this.part = IntegerProperty.create("part", 0, shape.parts() - 1);
             this.boxes = new VoxelShape[shape.parts() * 24];
         }
@@ -143,6 +157,44 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
         @Override Kind kind() { return Kind.ROUND_SUPPORT; }
     }
 
+    public static final class Tee extends LabyrinthPipeKitBlock {
+        public Tee(Properties p) { super(p); }
+        @Override Kind kind() { return Kind.TEE; }
+    }
+
+    /** A length of pipe with a long round-ended window, glowing water behind it; the glass is on the piece's +x side. */
+    public static final class Window extends LabyrinthPipeKitBlock {
+        public Window(Properties p) { super(p); }
+        @Override Kind kind() { return Kind.WINDOW; }
+    }
+
+    /** The pipe's torn end. No water source runs out of it: it drips, from the rim of its mouth, and lying down only from the lower part of that. */
+    public static final class Burst extends LabyrinthPipeKitBlock {
+        public Burst(Properties p) { super(p); }
+        @Override Kind kind() { return Kind.BURST; }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            Vec3i cell = kind().cell(state.getValue(kind().part));
+            Vec3 out = Vec3.atLowerCornerOf(turned(state.getValue(TURN), UP)), aside = Vec3.atLowerCornerOf(turned(state.getValue(TURN), new Vec3i(cell.getX(), 0, cell.getZ())));
+            if (cell.getY() != 2 || out.y > 0 || out.y == 0 && aside.y >= 0 || random.nextInt(3) != 0) return;
+            double angle = (random.nextDouble() - 0.5) * Math.PI / 4;       // the cell's eighth of the rim, which is 1.25 blocks from the middle
+            Vec3 rim = aside.normalize().scale(1.25 * Math.cos(angle)).add(out.cross(aside.normalize()).scale(1.25 * Math.sin(angle)));
+            Vec3 at = Vec3.atCenterOf(pos).subtract(aside).add(rim).add(out.scale(0.55));
+            level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.FALLING_WATER : ParticleTypes.DRIPPING_WATER, at.x, at.y, at.z, 0, 0, 0);
+        }
+    }
+
+    public static final class LargeElbow extends LabyrinthPipeKitBlock {
+        public LargeElbow(Properties p) { super(p); }
+        @Override Kind kind() { return Kind.LARGE_ELBOW; }
+    }
+
+    public static final class LargeTee extends LabyrinthPipeKitBlock {
+        public LargeTee(Properties p) { super(p); }
+        @Override Kind kind() { return Kind.LARGE_TEE; }
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
@@ -223,12 +275,36 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
         return out;
     }
 
-    /** The middle cell of the open end that the block at {@code pos} has on its {@code face}, or null: of the straight pipe or a piece. */
+    /**
+     * Puts the whole piece down, for buildings and pictures: the middle cell of its first opening at {@code first}, going on
+     * toward {@code along}. {@code side}: where a bend, an S or a T's branch goes off to, where a window has its glass, a torn
+     * end its longest tongue; a support has its feet on the other side.
+     */
+    public void place(LevelAccessor level, BlockPos first, Direction side, Direction along) {
+        cellsAt(first, turnOf(side.getUnitVec3i(), along.getUnitVec3i())).forEach((p, s) -> level.setBlock(p, s, UPDATE_CLIENTS));
+    }
+
+    /** How far a pipe's section goes from its middle cell: 1 for all that is 3 wide, 2 for the 5-wide pipe and its pieces, 0 for any other block. */
+    public static int halfWidth(Block block) {
+        if (block instanceof LabyrinthPipeKitBlock kit) return kit.kind().half;
+        return block instanceof LabyrinthPipeMedBlock ? 1 : block instanceof LabyrinthPipeLargeBlock ? 2 : 0;
+    }
+
+    /** From a section's low corner to its middle cell. */
+    private static Vec3i across(Direction.Axis axis, int half) {
+        return new Vec3i(axis == Direction.Axis.X ? 0 : half, axis == Direction.Axis.Y ? 0 : half, axis == Direction.Axis.Z ? 0 : half);
+    }
+
+    /** The middle cell of the open end that the block at {@code pos} has on its {@code face}, or null: of a straight pipe or a piece. */
     public static @Nullable BlockPos openEnd(BlockState state, BlockPos pos, Direction face) {
+        Direction.Axis axis = face.getAxis();
         if (state.getBlock() instanceof LabyrinthPipeMedBlock) {
-            if (state.getValue(LabyrinthPipeMedBlock.AXIS) != face.getAxis()) return null;
-            BlockPos low = pos.subtract(LabyrinthPipeMedBlock.partPos(BlockPos.ZERO, face.getAxis(), state.getValue(LabyrinthPipeMedBlock.PART)));
-            return low.offset(face.getAxis() == Direction.Axis.X ? 0 : 1, face.getAxis() == Direction.Axis.Y ? 0 : 1, face.getAxis() == Direction.Axis.Z ? 0 : 1);
+            if (state.getValue(LabyrinthPipeMedBlock.AXIS) != axis) return null;
+            return pos.subtract(LabyrinthPipeMedBlock.partPos(BlockPos.ZERO, axis, state.getValue(LabyrinthPipeMedBlock.PART))).offset(across(axis, 1));
+        }
+        if (state.getBlock() instanceof LabyrinthPipeLargeBlock) {
+            if (state.getValue(LabyrinthPipeLargeBlock.AXIS) != axis) return null;
+            return pos.subtract(LabyrinthPipeLargeBlock.partPos(BlockPos.ZERO, axis, state.getValue(LabyrinthPipeLargeBlock.PART))).offset(across(axis, 2));
         }
         if (!(state.getBlock() instanceof LabyrinthPipeKitBlock kit)) return null;
         BlockPos origin = kit.originOf(state, pos);
@@ -236,7 +312,7 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
         for (int i = 0; i < ports.length; i += 6) {
             BlockPos mid = origin.offset(turned(state.getValue(TURN), new Vec3i(ports[i], ports[i + 1], ports[i + 2])));
             Vec3i out = turned(state.getValue(TURN), new Vec3i(ports[i + 3], ports[i + 4], ports[i + 5])), d = pos.subtract(mid);
-            if (out.equals(face.getUnitVec3i()) && dot(d, out) == 0 && Math.max(Math.abs(d.getX()), Math.max(Math.abs(d.getY()), Math.abs(d.getZ()))) <= 1) return mid;
+            if (out.equals(face.getUnitVec3i()) && dot(d, out) == 0 && Math.max(Math.abs(d.getX()), Math.max(Math.abs(d.getY()), Math.abs(d.getZ()))) <= kit.kind().half) return mid;
         }
         return null;
     }
@@ -249,15 +325,16 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
 
     /**
      * Where the piece goes: with its first opening against what was clicked, on the middle of an open pipe end if that is what
-     * it was, else as {@link HandPlacement#lowCorner} sets a 3 x 3 section. It leans the way the player looks, across the clicked
-     * face's axis. A slanted pipe goes on from a slanted end, and so does the 45 degree bend, which closes the run.
+     * it was, else as {@link HandPlacement#lowCorner} sets such a section. It leans the way the player looks, across the clicked
+     * face's axis (a window looks back at the player, a torn end lying down has its longest tongue on top). A slanted pipe goes on
+     * from a slanted end, and so does the 45 degree bend, which closes the run.
      */
     @Nullable Plan plan(BlockPlaceContext ctx) {
         Direction face = ctx.getClickedFace();
         BlockPos behind = ctx.replacingClickedOnBlock() ? ctx.getClickedPos() : ctx.getClickedPos().relative(face.getOpposite());
         BlockState there = ctx.getLevel().getBlockState(behind);
-        BlockPos end = openEnd(there, behind, face);
         Kind kind = kind();
+        BlockPos end = halfWidth(there.getBlock()) == kind.half ? openEnd(there, behind, face) : null;
         boolean onSlant = there.getBlock() instanceof LabyrinthPipeKitBlock k && (k.kind() == Kind.SLANT || k.kind() == Kind.ELBOW45 && end == null);
         if (onSlant && kind == Kind.SLANT) return nextSlant(ctx, there, behind);
         if (onSlant && kind == Kind.ELBOW45) return closeSlant(ctx, there, behind);
@@ -266,10 +343,9 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
         if (end != null) {
             start = end.relative(face);
         } else {
-            BlockPos low = HandPlacement.lowCorner(ctx, 3);
-            start = low.offset(face.getAxis() == Direction.Axis.X ? 0 : 1, face.getAxis() == Direction.Axis.Y ? 0 : 1, face.getAxis() == Direction.Axis.Z ? 0 : 1);
+            start = HandPlacement.lowCorner(ctx, 2 * kind.half + 1).offset(across(face.getAxis(), kind.half));
         }
-        Direction lean = looked(ctx, face.getAxis());
+        Direction lean = kind == Kind.BURST && face.getAxis().isHorizontal() ? Direction.UP : looked(ctx, face.getAxis());
         int turn = turnOf(lean.getUnitVec3i().multiply(kind.lean), face.getUnitVec3i());
         if (kind == Kind.SLANT) start = start.relative(face, -1);   // its lowest cell is one up
         return new Plan(cellsAt(start, turn));
@@ -411,17 +487,17 @@ public abstract class LabyrinthPipeKitBlock extends LabyrinthPipeWaterBlock {
     /** The straight pipe used on an open end lines up with it: its own placing knows only its own ends. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof LabyrinthPipeMedBlock) {
+        int half = kind().half;
+        if (stack.getItem() instanceof BlockItem item && (half == 1 ? item.getBlock() instanceof LabyrinthPipeMedBlock : item.getBlock() instanceof LabyrinthPipeLargeBlock)) {
             BlockPos end = openEnd(state, pos, hit.getDirection());
             if (end != null) {
-                BlockPos low = end.relative(hit.getDirection()).offset(hit.getDirection().getAxis() == Direction.Axis.X ? 0 : -1,
-                        hit.getDirection().getAxis() == Direction.Axis.Y ? 0 : -1, hit.getDirection().getAxis() == Direction.Axis.Z ? 0 : -1);
-                for (BlockPos q : BlockPos.betweenClosed(end.offset(-1, -1, -1), end.offset(1, 1, 1))) {
+                BlockPos low = end.relative(hit.getDirection()).subtract(across(hit.getDirection().getAxis(), half));
+                for (BlockPos q : BlockPos.betweenClosed(end.offset(-half, -half, -half), end.offset(half, half, half))) {
                     if (q.get(hit.getDirection().getAxis()) != end.get(hit.getDirection().getAxis()) || level.getBlockState(q).canBeReplaced()) continue;
                     BlockPos on = q.immutable();
                     BlockPlaceContext ctx = new BlockPlaceContext(level, player, hand, stack,
                             new BlockHitResult(Vec3.atCenterOf(on).relative(hit.getDirection(), 0.5), hit.getDirection(), on, false));
-                    if (HandPlacement.lowCorner(ctx, 3).equals(low)) return item.place(ctx);
+                    if (HandPlacement.lowCorner(ctx, 2 * half + 1).equals(low)) return item.place(ctx);
                 }
             }
         }

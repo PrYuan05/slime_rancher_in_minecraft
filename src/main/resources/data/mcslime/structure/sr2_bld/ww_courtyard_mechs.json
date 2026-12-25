@@ -17,7 +17,7 @@
   "python -I scripts/sr2/ww_courtyard_shape.py <SR2 匯出>/…/zoneLabStrandEntrance.glb：構件轉成半格方塊，存 ww_courtyard_shape.npz（只有外形要改時才重跑）",
   "python -I scripts/sr2/ww_courtyard_70.py（要先有 ww_corridor.nbt）"
  ],
- "joins": "ww_corridor：西牆 x -178、z 222..234，走廊地面 82，往上兩級到 84，兩棟沒有共用的格子。其他門洞（5、6、7 號門、樓上大門、圓井頂房間、水之聖所）先開著，等隔壁那棟蓋好再接。",
+ "joins": "ww_corridor：西牆 x -178、z 222..234，走廊地面 82，往上兩級到 84，兩棟沒有共用的格子。其他門洞（5、6、7 號門、樓上大門、圓井頂房間）先開著，等隔壁那棟蓋好再接。水之聖所是 ww_water（x -193 往西）。",
  "note": "結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，池底 y 46；SR2 的海更深，而且和中央涼亭的井底相通，蓋涼亭時再一起決定。",
  "mechs": [
   {

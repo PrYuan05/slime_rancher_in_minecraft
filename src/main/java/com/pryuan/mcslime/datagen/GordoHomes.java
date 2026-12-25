@@ -416,10 +416,10 @@ final class GordoHomes {
      * rim round the top, and a ledge path winding up from the water to the rim. Returns the top's radius.
      */
     static double seaStack(TemplateGrid g, long seed, double cx, double cz, int water, int top, int sx, int sz, Skin skin) {
-        double topR = 6.4;
+        double foot = 12.2, topR = 10.6;   // wide enough at the top for the portal ring the Gordo sits in
         for (int y = 0; y <= top; y++) {
             double t = (double) y / top;
-            double r = 7.6 - 1.6 * t + (y >= top - 1 ? 0.8 : 0);   // tapers upward, a slight lip at the very top
+            double r = foot - 1.6 * t + (y >= top - 1 ? 0.8 : 0);   // tapers upward, a slight lip at the very top
             for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
                 double dx = x + 0.5 - cx, dz = z + 0.5 - cz;
                 double rr = r + 0.9 * rough(seed, x, y, z, 4) + 0.6 * noise(seed + 2, Math.atan2(dz, dx) * 2.2, y / 5.0, 0.5);
@@ -435,7 +435,7 @@ final class GordoHomes {
         int steps = top - water;
         for (int k = 0; k < steps; k++) {
             int y = water + k;
-            double r = 7.6 - 1.6 * ((double) y / top);
+            double r = foot - 1.6 * ((double) y / top);
             for (double a = k * 2 * Math.PI / 16; a < (k + 1) * 2 * Math.PI / 16 + 0.02; a += 0.05) {
                 for (double out = r + 0.2; out <= r + 2.0; out += 0.5) {
                     int x = (int) Math.floor(cx + Math.cos(a) * out), z = (int) Math.floor(cz + Math.sin(a) * out);
