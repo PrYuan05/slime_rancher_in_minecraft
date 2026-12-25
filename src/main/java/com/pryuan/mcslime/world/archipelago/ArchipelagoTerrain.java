@@ -61,7 +61,7 @@ public final class ArchipelagoTerrain {
     /** The Ringtail's terrace ({@code datagen.RingtailTerrace}): the block x, z of its template's middle and its ground's y. */
     static final int[] RINGTAIL_PAD = {942, 876, 64};
     /**
-     * The Powderfall summit's level middle ({@code pb_saber_return}: the arrival cave and the Saber Gordo): block x, z, the
+     * The Powderfall summit's level middle ({@code pb_saber_return}: the arrival cave; its Saber Gordo moved to {@link #FALLS_X}): block x, z, the
      * ground's y. Unlike the pads it only flattens the topology's own ground, which rolls up into snow hills round it.
      */
     static final int[] SUMMIT_PAD = {8, -1720, 108};

@@ -142,15 +142,14 @@ final class SteamyFalls {
         return dx > 40 && dx < 72 && Math.abs(dz - HOLE[1]) < 9;
     }
 
-    /** The smooth pink rock: round the ring, the pool and the hole and on the path ({@code ground}: the column's height); ruby grass everywhere else. */
+    /** The smooth pink rock, the table's floor and the path ({@code ground}: the column's height); ruby grass keeps to the rim, the shelves' steps and a few patches. */
     boolean pink(double px, double pz, double ground) {
         double e = edge(px, pz), dx = px - x, dz = pz - z, w = 7 * n.fbm(px + 300, pz, 16, 2);
         double p = path(px, pz, e);
         if (e > -2 && !Double.isNaN(p) && Math.abs(ground - p) < 1.2) return e < PATH - 1.5 + 0.2 * w;
         if (e > -1.5) return false;
-        if (Math.hypot(dx - SABER[0], dz - SABER[1]) < FLAT + 7 + w) return true;
-        if (Math.hypot(dx - POOL[0], dz - POOL[1]) < POOL[2] + 6 + w) return true;
-        return Math.hypot(dx - HOLE[0], dz - HOLE[1]) < HOLE_R + 5 + 0.6 * w;
+        if (Math.hypot(dx - SABER[0], dz - SABER[1]) < FLAT + 3 + 0.5 * w || Math.hypot(dx - HOLE[0], dz - HOLE[1]) < HOLE_R + 3) return true;
+        return e < -5 + 0.9 * w && n.fbm(px + 700, pz + 200, 11, 2) < 0.17;
     }
 
     /** A streak of thin snow on the pink floor. */
