@@ -114,7 +114,7 @@ final class SinkingPlatformStage {
         level.setBlock(ORB.offset(BY), McSlimeBlocks.LIGHT_ORB.get().defaultBlockState(), Block.UPDATE_ALL);
         ((LightOrbBlockEntity) level.getBlockEntity(ORB.offset(BY))).setGateId(sink.flag());
         RisingRoutes.TEST.clear();
-        RisingRoutes.TEST.add(new RisingRoutes.Trial(level, new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink))));
+        RisingRoutes.TEST.add(new RisingRoutes.Trial(level, new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of())));
         McSlimeMod.LOGGER.info("[SINKING] platform at {}", sink.low());
     }
 }

@@ -44,7 +44,7 @@ final class SinkingGameTests {
             RisingRoute.Sink sink = new RisingRoute.Sink(at.structure(), at.low(), at.drop(), at.geyser(), flag);
             // a floor button by the platform, where the real one is in the next building
             RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(foot.offset(-10, 0, 2), flag)).toList(),
-                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink));
+                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of());
             Map<BlockPos, BlockState> up = RisingRouteGameTests.blocks(sink.structure(), sink.low()), down = new HashMap<>();
             up.forEach((p, s) -> { if (p.getY() - sink.drop() >= foot.getY()) down.put(p.below(sink.drop()), s); });
             return new Platform(level, foot, route, sink, up, down);

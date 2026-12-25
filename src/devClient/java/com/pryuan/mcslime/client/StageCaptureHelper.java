@@ -71,6 +71,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -202,6 +203,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -677,6 +679,8 @@ public final class StageCaptureHelper {
             GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("tower_gates".equals(CAPTURE_STAGE)) {
+            TowerGatesStage.tick(mc, server, t);   // the water gates of the Waterworks' tower (MCSLIME_CAPTURE_STAGE=tower_gates)
         } else if ("sinking_platform".equals(CAPTURE_STAGE)) {
             SinkingPlatformStage.tick(mc, server, t);   // the Dreamland's platform that sinks (MCSLIME_CAPTURE_STAGE=sinking_platform)
         } else if ("waterworks_pit".equals(CAPTURE_STAGE)) {

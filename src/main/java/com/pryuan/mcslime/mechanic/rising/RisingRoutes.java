@@ -2,10 +2,12 @@ package com.pryuan.mcslime.mechanic.rising;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
+import com.pryuan.mcslime.block.LabyrinthTowerGateBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Gate;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Switch;
@@ -90,6 +92,7 @@ public final class RisingRoutes {
         for (RisingRoute route : in(level)) {
             for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
             for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.start(level, s);
+            for (Gate g : route.gates()) if (g.flag().equals(flag) && level.isLoaded(g.at())) LabyrinthTowerGateBlock.open(level, g.at());
         }
     }
 
@@ -186,6 +189,7 @@ public final class RisingRoutes {
             if (!look) continue;
             for (Ball b : route.balls()) if (LinkNodeManager.isUnlocked(level, b.flag())) show(level, b);
             for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) LabyrinthRoundDoorBlock.open(level, d.at());
+            for (Gate g : route.gates()) if (level.isLoaded(g.at())) gate(level, g, LinkNodeManager.isUnlocked(level, g.flag()));
         }
     }
 
@@ -199,6 +203,13 @@ public final class RisingRoutes {
             return true;
         }
         return false;
+    }
+
+    /** Shut there until its flag is unlocked. Unlocked while it was not loaded it opens when it is. */
+    private static void gate(ServerLevel level, Gate g, boolean unlocked) {
+        if (unlocked) LabyrinthTowerGateBlock.open(level, g.at());
+        else if (level.getBlockState(g.at()).isAir()) level.setBlock(g.at(), McSlimeBlocks.LABYRINTH_TOWER_GATE.get().defaultBlockState()
+                .setValue(LabyrinthTowerGateBlock.FACING, g.facing()).setValue(LabyrinthTowerGateBlock.TALL, g.tall()), Block.UPDATE_CLIENTS);
     }
 
     private static void show(ServerLevel level, Ball b) {

@@ -490,6 +490,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
                 com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
         );
+        // the leaf of a water gate in the Waterworks' tower
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthTowerGateRenderer::new
+        );
         // tower D's round gem door while its stone turns and goes down (textures/models, 2026-12-24)
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GEM_DOOR.get(),
