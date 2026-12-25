@@ -338,7 +338,7 @@ def window():
                     p, q = point((a + b) / 2, c), point((a + b) / 2, d)
                     e, f = point(a, (c + d) / 2), point(b, (c + d) / 2)
                     o = outward((p + q) / 2)
-                    trim.pane((p + q) / 2 + o * .012 * ((i + j) % 2 * 2 + (v in (1, 2))), f - e, q - p, o, np.linalg.norm(point(b, c) - point(a, c)) + .03, np.linalg.norm(q - p) + .03, 1 / 32,
+                    trim.pane((p + q) / 2 + o * .012 * ((i + j) % 2 * 2 + (v in (1, 2))), f - e, q - p, o, np.linalg.norm(point(b, c) - point(a, c)) + .0175, np.linalg.norm(q - p) + .0175, 1 / 32,
                               'glass_' + tint[int(field[min(field.shape[0] - 1, int((a + b) / 2 * k)), min(field.shape[1] - 1, int((c + d) / 2 * k))])])
     log['fields'] = str({f: (tint[f], int(size[f])) for f in tint})
     log['panes of the window'] = len([w for w in trim.WAITING if w[3].startswith('glass_')])
@@ -348,7 +348,7 @@ def window():
         q = np.array([[np.interp(s, long, q[:, c]) for c in range(3)] for s in np.linspace(0, long[-1], n + 1)])
         o = [-outward(p) for p in q]
         t = np.gradient(q, axis=0)
-        trim.line([p + a * .12 for p, a in zip(q, o)], [np.cross(a, b) for a, b in zip(t, o)], o, .4, .3)
+        trim.line([p + a * .04 for p, a in zip(q, o)], [np.cross(a, b) for a, b in zip(t, o)], o, .4, .46)      # through the glass: seen from outside too
     foot_ = [point(s, 0) for s in np.linspace(0, foot, 41)]                                  # its bronze foot and the bronze arch in the great stone one
     trim.line([p + UP * .2 for p in foot_], [outward(p) * (1, 0, 1) for p in foot_], [UP] * 41, .5, .42)
     A = np.linspace(0, tall, 18)
@@ -453,6 +453,16 @@ def plants():
             G[p] = 'mcslime:ss_pink_tuft' if edge and v < .12 else TUFT
 
 
+def inside_glass():
+    """leaves that would reach through the window are taken away"""
+    for p, v in list(G.items()):
+        if 'leaves' in v and p[2] + 1 > CZ:
+            far = [(max(0, abs(p[0] + a - CX) - HALF) / R) ** 2 + (max(0, p[1] + b - CY) / RISE) ** 2 + (max(0, p[2] + c - CZ) / R) ** 2 for a in (-.2, 1.2) for b in (0, 1.2) for c in (-.2, 1.2)]
+            if max(far) > .97:
+                del G[p]
+                log['leaves in the glass'] += 1
+
+
 def build():
     random.seed(115)
     kit.measured(NAME)
@@ -472,6 +482,8 @@ def build():
     first = trim.place(G, solid=built)
     G.update(first)
     plants()
+    inside_glass()
+    G.pop((399, 159, 11), None)                                                              # or one could not climb out of the nook behind these leaves
     stones()
     bronze()
     window()
@@ -504,7 +516,7 @@ def check():
         if 'light[' in v or 'copper_trim[' in v and (not trim.mask(json.loads(trim.book()[int(re.search(r'part=(\d+)', v)[1])])) or near(p[0] + .5, p[2] + .5)[1] < W - .2 and p[2] < 24 or p[1] == TOP and p[2] > 23):
             del G[p]
     G.update({p: SMOOTH for p in hall.built('terr_lab') if p[1] < 155 and p not in G})
-    seen, lost = kit.reach((401, IN, -8), lambda x, z: z > 23 or near(x + .5, z + .5)[1] < W + .5)
+    seen, lost = kit.reach((401, IN + .5, -8), lambda x, z: z > 23 or near(x + .5, z + .5)[1] < W + .5)
     if not any(p[1] == TOP for p in seen):
         for z in range(9, 24):
             print(z, ' '.join('%5s' % next((h + (.5 if 'slab' in G[x, h, z] else 1) for h in range(170, 150, -1) if (x, h, z) in G and h < 163 and near(x + .5, z + .5)[1] < W), '.') for x in range(394, 410)))
