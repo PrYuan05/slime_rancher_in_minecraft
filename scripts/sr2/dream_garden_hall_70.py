@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import dream_kit as kit
+import round_pane
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, COPPER, LILAC, COBALT, GLASS, FULL, add, box, span, disc, lay, parts, spot
 
 NAME = 'dream_garden_hall'
@@ -25,6 +26,7 @@ INNER, MIDDLE, OUTER = 60.7, 69.3, 78.2                          # the two rows 
 PIERS = {INNER: (4.7, 18.3, 31.9, 45.3, 58.9, 72.6), OUTER: (5, 15.5, 26.2, 36.8, 50.9, 61.5, 71.9, 82.5)}       # the outer row leaves a wide gap at 44
 RIBS = (7.7, 24.4, 37, 52.2, 66.2)
 BELL = (-292.3, -309)                                            # the round house of the bell stands across the hallway's west end
+PANES = round_pane.Panes(NAME)
 WINDOW = (-258, 161, -305)
 
 
@@ -110,19 +112,21 @@ def roof():
 def window():
     """the round window that hangs in the west end, straight, though SR2's is turned by 11 degrees"""
     x, y0, z0 = WINDOW
-    for z in span(z0 - 6, z0 + 6):
-        for y in span(y0 - 6, y0 + 6):
-            r = np.hypot(z - z0, y - y0)
-            if r < 6.4:
-                G[x, y, z] = GLASS if r < 5.4 else COPPER
+    around, edge = {(y, z): G.get((x, y, z)) for z in span(z0 - 7, z0 + 7) for y in span(y0 - 7, y0 + 7)}, 6.5 - kit.RING_WIDTH[13] / 32
+    for y, z in around:
+        if np.hypot(z - z0, y - y0) < edge:
+            G[x, y, z] = GLASS
     for z in (*span(z0 - 9, z0 - 7), *span(z0 + 7, z0 + 9)):      # what holds it at its sides
         if (x, SPRING + 1, z) not in G:
             G[x, SPRING + 1, z] = COPPER
-    for a, way in ((x - 1, 'west'), (x + 1, 'east')):
+    arcs = ((13, (-304.5, 161.5), 0, 360), (17, (-314.5, 156.5), -7, 60), (15, (-297.5, 166.5), 170, 261), (9, (-309.5, 163.5), -57, 58),
+            (11, (-301.5, 155.5), 92, 162), (8, (-301, 155), 61, 175))
+    PANES.cut(G, 'x', x, [round_pane.ring(*arcs[0])], lambda z, y: GLASS if np.hypot(z - z0 - .5, y - y0 - .5) < edge else around[int(np.floor(y)), int(np.floor(z))])
+    for a, way, side in ((x - 1, 'west', '-'), (x + 1, 'east', '+')):
         for p in [p for p in G if p[0] == a and np.hypot(p[2] - z0, p[1] - y0) < 6.9]:
             del G[p]
-        kit.bows('x', a, way, ((13, (-304.5, 161.5), 0, 360), (17, (-314.5, 156.5), -7, 60), (15, (-297.5, 166.5), 170, 261), (9, (-309.5, 163.5), -57, 58),
-                               (11, (-301.5, 155.5), 92, 162), (8, (-301, 155), 61, 175)))
+        kit.bows('x', a, way, arcs)
+        PANES.mend(G, 'x', x, side, arcs)
 
 
 def low_walls():
@@ -242,6 +246,7 @@ def main():
     build()
     check()
     print(dict(log))
+    print(PANES.write())
     kit.out()
     kit.write(NAME, lists())
 

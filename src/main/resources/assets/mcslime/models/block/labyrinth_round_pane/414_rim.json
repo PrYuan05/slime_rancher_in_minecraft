@@ -1,0 +1,182 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light"
+ },
+ "elements": [
+  {
+   "from": [
+    -0.58,
+    4.132,
+    8.082
+   ],
+   "to": [
+    16.58,
+    8.132,
+    17.813
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     6.132,
+     12.948
+    ],
+    "axis": "x",
+    "angle": -12.105
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      9.73,
+      4
+     ],
+     "texture": "#b_light"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      9.73,
+      4
+     ],
+     "texture": "#b_dark"
+    },
+    "west": {
+     "uv": [
+      0,
+      4,
+      9.73,
+      8
+     ],
+     "texture": "#b_mid"
+    },
+    "east": {
+     "uv": [
+      0,
+      4,
+      9.73,
+      8
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.83,
+    1.805,
+    -1.106
+   ],
+   "to": [
+    16.83,
+    5.805,
+    8.625
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     3.805,
+     3.76
+    ],
+    "axis": "x",
+    "angle": -16.316
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      9.73,
+      4
+     ],
+     "texture": "#b_light"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      9.73,
+      4
+     ],
+     "texture": "#b_dark"
+    },
+    "west": {
+     "uv": [
+      0,
+      4,
+      9.73,
+      8
+     ],
+     "texture": "#b_mid"
+    },
+    "east": {
+     "uv": [
+      0,
+      4,
+      9.73,
+      8
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.5,
+    7.0,
+    -0.308
+   ],
+   "to": [
+    16.5,
+    15.7,
+    16.0
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#b_light"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#b_dark"
+    },
+    "west": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#b_mid"
+    },
+    "east": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  }
+ ]
+}

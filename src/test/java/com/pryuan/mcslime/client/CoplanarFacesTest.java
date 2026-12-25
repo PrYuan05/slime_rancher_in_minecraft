@@ -89,6 +89,8 @@ public class CoplanarFacesTest {
             "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
             // sky buildings 2026-12-23: the round tubes, glass, vaults and rings
             "block/labyrinth_round_lining/",
+            // sky buildings 2026-12-26: the round windows' edges
+            "block/labyrinth_round_pane/",
             // textures/models 2026-12-23: the round arch 3 blocks in radius
             "block/labyrinth_pale_wide_arch_corner", "item/labyrinth_pale_wide_arch_corner",
             // textures/models 2026-12-23: the sky buildings' ivy, plants, boulders and copper pendants

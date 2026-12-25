@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.block.LabyrinthBridgeArchBlock;
 import com.pryuan.mcslime.block.LabyrinthRoundLiningBlock;
+import com.pryuan.mcslime.block.LabyrinthRoundPaneBlock;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LabyrinthRoundPartsTest {
     private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_pillar_tapered_small", "labyrinth_pillar_ringed_small",
             "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining", "labyrinth_waterworks_lining",
-            "portal_switch");
+            "portal_switch", "labyrinth_round_pane");
 
     private static Path assets() {
         for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
@@ -57,5 +58,25 @@ class LabyrinthRoundPartsTest {
         try (var list = Files.list(assets().resolve("models/block/labyrinth_round_lining"))) {
             assertEquals(LabyrinthRoundLiningBlock.PARTS, list.filter(f -> !f.endsWith("lamp.json")).count());
         }
+    }
+
+    /** And for the edges of the round windows: up to three models a part, stone, glass and rim, and no part that draws nothing. */
+    @Test
+    void everyPartOfTheRoundPaneIsDrawn() throws IOException {
+        try (var list = Files.list(assets().resolve("models/block/labyrinth_round_pane"))) {
+            assertEquals(LabyrinthRoundPaneBlock.PARTS, list.map(f -> f.getFileName().toString().split("_")[0]).distinct().count());
+        }
+    }
+
+    /** Its stone, glass and rim are models of their own, drawn in one place: no two of their faces may lie in one plane. */
+    @Test
+    void theRoundPaneDoesNotFlicker() throws IOException {
+        List<String> bad = new java.util.ArrayList<>();
+        for (int part = 0; part < LabyrinthRoundPaneBlock.PARTS; part++) {
+            int n = part;
+            bad.addAll(CoplanarFacesTest.find(java.util.stream.Stream.of("stone", "glass", "rim").map(f -> "block/labyrinth_round_pane/" + n + "_" + f)
+                    .filter(f -> Files.exists(assets().resolve("models/" + f + ".json"))).toArray(String[]::new)));
+        }
+        assertEquals(List.of(), bad);
     }
 }

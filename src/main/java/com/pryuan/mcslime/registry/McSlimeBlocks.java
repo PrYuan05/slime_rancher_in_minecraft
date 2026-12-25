@@ -1411,6 +1411,12 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundLiningBlock::light)));
 
+    /** Where the round edge of a window runs through a wall: glass and stone cut along it; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundPaneBlock> LABYRINTH_ROUND_PANE = BLOCKS.registerBlock("labyrinth_round_pane",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundPaneBlock(p.mapColor(MapColor.GLOW_LICHEN).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                    .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
+
     /** SR2's round door for a 5 x 5 hole in a wall two blocks thick: its leaf sinks when a button near it is pressed (user 2026-12-24: 「圓門可以」). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundDoorBlock> LABYRINTH_ROUND_DOOR = BLOCKS.registerBlock("labyrinth_round_door",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundDoorBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)

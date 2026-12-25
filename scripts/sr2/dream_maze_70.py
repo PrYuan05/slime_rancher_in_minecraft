@@ -15,9 +15,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import dream_kit as kit
+import round_pane
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, COPPER, ROCK, LILAC, GLASS, COBALT, PURPLE, VIOLET, FULL, add, box, span, disc, far, bearing, lay, parts, spot
 
 NAME = 'dream_maze'
+PANES = round_pane.Panes(NAME)
 CORNER, BAND, SLAB = L + 'sky_round_corner', COPPER + '_round_corner', SMOOTH + '_slab[type=bottom]'
 SHOULDER = L + 'sky_arch_corner[turn=%d]'                                              # in an opening along x: 0 west, 4 east; along z: 6 north, 2 south
 FEET, HEDGE, EDGE = 153, 159, 162                                                      # the hedges' top rows: in the maze, along its walls
@@ -127,68 +129,77 @@ def arcade(side):
 
 def panes():
     """the northern wall: three round panes over the hedge, the outer ones half hidden behind the pillars"""
-    rounds = ((-388, 161), (-405, 162), (-371, 162))
+    rounds = ((-387.5, 161.5), (-404.5, 162.5), (-370.5, 162.5))
+    edge = 8.5 - kit.RING_WIDTH[17] / 32
+    what = lambda a, y: GLASS if any(np.hypot(a - c, y - h) < edge for c, h in rounds) else SMOOTH if y < 166 else ''      # stone where two of them part
     for x in span(-404, -371):
         lay([(x, NORTH)], span(FEET, 160), SMOOTH)
         for y in span(161, 171):
-            if any(np.hypot(abs(x - a) + .5, abs(y - b) + .5) < 8.8 for a, b in rounds):
-                G[x, y, NORTH] = GLASS
-            elif y < 166:                                        # where two of them part
-                G[x, y, NORTH] = SMOOTH
+            if what(x + .5, y + .5):
+                G[x, y, NORTH] = what(x + .5, y + .5)
+    PANES.cut(G, 'z', NORTH, [round_pane.ring(17, c, -5, 185, free=True) for c in rounds], what, keep=lambda x, y: y > 160 and -405 < x < -370)
     for a, b in rounds:
         for z, way in ((NORTH + 1, 'south'), (NORTH - 1, 'north')):
-            for d in (17, 11) if a == -388 else (17,):
-                kit.ring(d, (a, b, z), way, lambda p: p[1] > 160 and -405 < p[0] < -370, FULL | {GLASS, None})
+            for d in (17, 11) if a == -387.5 else (17,):
+                kit.ring(d, (int(a - .5), int(b - .5), z), way, lambda p: p[1] > 160 and -405 < p[0] < -370, FULL | {GLASS, None, *PANES.marks()})
 
 
-def curtain(z, y):
-    """the eastern wall over the arcade: what SR2 has there. '' nothing, else stone, glass, or copper for its straight lines; the bent ones are ARCS"""
-    a, r = z + .5, lambda c, h: np.hypot(z + .5 - c, y + .5 - h)
+def curtain(a, y):
+    """the eastern wall over the arcade at a point, z and height: what SR2 has there, its middles and radii measured from its model. '' for nothing"""
+    r = lambda c, h: np.hypot(a - c, y - h)
     if y < 172:
-        if a > -8.5:
+        if a > -8:
             return GLASS if a < -3 else ''
-        d = r(-46.5, 164) if a > -46.5 else y + .5 - 164         # the quarter round in the north: lines one within the other
-        if a < -46.5 or a < -36 and d < 10:
-            edge = r(-47.5, 164.5) if a > -47.5 else y - 164
-            return GLASS if d < 2.5 or edge > 6.2 else COPPER if edge > 5.2 and a < -46.5 else SMOOTH
-        if y == 167 and -36 < a < -23:
-            return COPPER                                        # the wave in the middle
-        if y > 167 and -28 < a and r(-23, 174.4) <= 7.6:
+        if (r(-48.5, 164) if a > -48.5 else y - 164) < 3.5:      # the quarter round in the north: lines one within the other
             return GLASS
-        s = -13 - .12 * (171 - y) ** 1.6                         # a slanting pane
-        return GLASS if s - 4 < a < s else SMOOTH
+        if (r(-47.5, 164.5) if a > -47.5 else y - 164.5) < MID[13]:
+            return SMOOTH
+        if a > -35 and a < -25 and 167 <= y < 168:
+            return COPPER                                        # the wave in the middle, level: its two bent ends do not lie at one height
+        if a < -35.5 and (r(-48, 164.5) if a > -48 else y - 164.5) < 8.9 and r(-35.5, 162.5) > MID[11]:
+            return GLASS
+        if y >= 168 and -35 < a < -24.5 and (r(-29.7, 174.7) > 5.95 if a > -29.7 else y < 168.75) or a >= -24.5 and r(-24.5, 173.5) < MID[13] and r(-29.7, 174.7) > 5.95:
+            return GLASS
+        return GLASS if (r(-19.06, 171.5) < 7.41 if y < 171.5 else -20 < a < -11.65) and r(-24.8, 173) > 8.87 else SMOOTH      # a slanting pane
     if y < 178:
         return SMOOTH
-    bent = a > -38 and y > 181
-    d = r(-38, 181) if bent else a + 38 if a > -38 else y + .5 - 181                                                       # the northern pane in its double frame
-    if a < -29.3 and d < 8.65:
-        return GLASS if d < 4.6 else COPPER if (d < 5.6 or d > 7.6) and not bent else SMOOTH
-    if y == 183 and -11 < a:
-        return COPPER                                            # the low shoulder in the south
-    if a > -11 and y < 183 or r(-10.5, 175.5) <= 8.2:
+    d = lambda w: r(-37.5, 181.5) - w if a > -37.5 and y > 181.5 else max(a + 37.5, y - 181.5) - w                          # the northern pane in its double frame
+    if d(MID[17]) < 0:
+        return GLASS if d(MID[11]) < 0 else SMOOTH
+    if (r(-10.5, 175.5) if a < -10.5 else y - 175.5) < MID[17]:
+        return SMOOTH                                            # the low shoulder in the south
+    if a > -4 and r(4.5, 184.5) < MID[17]:                       # and the quarter round against the hall
         return SMOOTH
-    if a > -4 and r(4.5, 184.5) < 8.2:                           # and the quarter round against the hall
-        return SMOOTH
-    if a < -23.5 and y > 184:                                    # the great pane, free on its northern and upper side
-        return GLASS if np.hypot(abs(a + 23.5) + .5, abs(y - 184) + .5) < 8.8 else ''
-    return '' if a < -32 or y > 192 else COPPER if a < -31 or y == 192 else GLASS
+    return GLASS if (r(-23.5, 184.5) if a < -23.5 else y - 184.5) < MID[17] else ''                                          # the great pane, free on its northern and upper side
 
 
-ARCS = (((13, (-47.5, 164.5), 0, 92), (11, (-35.5, 162.5), 88, 151), (15, (-22.5, 174.5), 268, 339)),                       # brass rings under the beam and
-        ((17, (-37.5, 181.5), 0, 92), (11, (-37.5, 181.5), 0, 92), (17, (-23.5, 184.5), 88, 165), (17, (-10.5, 175.5), 88, 162),    # over it: width, middle, bearings
+MID = {d: d / 2 - kit.RING_WIDTH[d] / 32 for d in (11, 13, 17)}  # cells from a ring's middle to the middle of its band: there the wall is cut
+ARCS = (((13, (-47.5, 164.5), -4, 90), (11, (-35.5, 162.5), 90, 163), (13, (-24.5, 173.5), 270, 346)),                      # brass rings under the beam and
+        ((17, (-37.5, 181.5), 0, 90), (11, (-37.5, 181.5), 0, 90), (17, (-23.5, 184.5), 90, 165), (17, (-10.5, 175.5), 90, 162),    # over it: width, middle, bearings
          (17, (4.5, 184.5), 100, 180), (13, (4.5, 184.5), 100, 180)))
+BARS = (((13, 'top', (-57, -49), (170, 170)),),                  # and what is straight between them
+        ((17, 'top', (-57, -39), (189, 189)), (11, 'top', (-57, -39), (186, 186)), (17, 'right', (-30, -30), (178, 180)), (11, 'right', (-33, -33), (178, 180)),
+         (17, 'top', (-23, 2), (192, 192)), (17, 'top', (-10, -5), (183, 183))))
+E_, L_ = round_pane.edge, round_pane.line
+EDGES = [round_pane.ring(*arc, free=arc[1] == (-23.5, 184.5)) for arcs in ARCS for arc in arcs if arc[:2] != (13, (4.5, 184.5))] + [
+    L_('h', 171, -57, -47.5, ring=13), E_(3.5, (-48.5, 164), 0, 90), E_(8.9, (-48, 164.5), 11, 57.4), L_('h', 168.75, -35, -29.7), L_('y', -35, 168, 168.75), E_(5.95, (-29.7, 174.7), 270, 333),
+    E_(8.87, (-24.8, 173), 281, 353.6), E_(7.41, (-19.06, 171.5), 284, 360), L_('y', -11.65, 171.5, 172),
+    L_('h', 190, -57, -37.5, ring=17, free=True), L_('h', 187, -57, -37.5, ring=11), L_('y', -32, 178, 181.5, ring=11), L_('y', -29, 178, 181.5, ring=17),
+    L_('h', 193, -23.5, 3, ring=17, free=True), L_('h', 184, -10.5, -4, ring=17)]
 
 
 def east_wall():
     x = EAST[1]
     for z in span(-57, 2):
         for y in span(EDGE + 3, 193):
-            state = curtain(z, y)
+            state = curtain(z + .5, y + .5)
             if state:
                 G[x, y, z] = state
-    for arcs in ARCS:
-        for side, way in ((x + 1, 'east'), (x - 1, 'west')):
-            kit.bows('x', side, way, arcs)
+    PANES.cut(G, 'x', x, EDGES, curtain, keep=lambda z, y: -57 <= z <= 2 and y >= EDGE + 3)
+    for arcs, bars in zip(ARCS, BARS):
+        for at, way, side in ((x + 1, 'east', '+'), (x - 1, 'west', '-')):
+            kit.bows('x', at, way, arcs, bars)
+            PANES.mend(G, 'x', x, side, arcs)
     for z in span(-57, 2):
         lay([(x + d, z) for d in (1, 2, 3)], span(172, 177), SMOOTH)                    # the beam on the pillars
         lay([(x + d, z) for d in (1, 2, 3)], (178,), COPPER)
@@ -478,6 +489,7 @@ def main():
     build()
     check()
     print({k: v for k, v in log.items() if v})
+    print(PANES.write())
     kit.out()
     kit.write(NAME, lists())
 
