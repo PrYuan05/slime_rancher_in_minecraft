@@ -132,7 +132,8 @@ def band():
 
 # ================================================================= the frames
 WIDTH = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9, 11: 10, 13: 11, 15: 12, 17: 14}        # BrassRingMath.RING_WIDTH
-STEP = 0.2                                        # neighbours' crests lie this much apart, never in one plane
+RISE = 0.02                                       # neighbouring bars' crests lie this much apart, never in one plane; more shows as a dark line from low down
+STEP = 0.2                                        # what closes a leg's end lies behind the plates by so much each
 FOOT = 2.0                                        # px that stand straight out of the wall
 # the strip's rows from the top: what each part shows across its width, the outer half first
 ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light'], 'one3': ['warm', 'mid', 'light'], 'one2': ['mid', 'light'],
@@ -182,11 +183,11 @@ def r3(v):
 
 def bar(els, cx, cy, psi, length, r_out, half, w, odd, s, ends=()):
     """One straight piece. (cx, cy): the middle of its width in the cell; psi: its turn; length: its outer edge's; half: half the angle it covers (0: a
-    straight leg); odd: its crest stands STEP higher than an even one's; s: where it begins on the strip; ends: 'west' (its left end) and 'east' if closed."""
+    straight leg); odd: its crest stands RISE higher than an even one's; s: where it begins on the strip; ends: 'west' (its left end) and 'east' if closed."""
     plates, crest, names = section(w)
     if not odd:
-        plates[-1] = (plates[-1][0], plates[-1][1] - STEP)
-    high, less = FOOT + sum(p[1] for p in plates), 0 if odd else STEP
+        plates[-1] = (plates[-1][0], plates[-1][1] - RISE)
+    high, less = FOOT + sum(p[1] for p in plates), 0 if odd else RISE
     at = lambda rho: 2 * rho * tan(half) if half else length                       # how long a piece must be to meet its neighbours so far from the middle
 
     def face(name, long, y, rows):
@@ -201,22 +202,22 @@ def bar(els, cx, cy, psi, length, r_out, half, w, odd, s, ends=()):
     y, yi, yc = AT['out'][0], AT['in'][0], AT['cap'][0]
     cap = lambda wide, deep: {'uv': [0, r3(yc / 4), r3(wide / 4), r3((yc + deep) / 4)], 'rotation': 90, 'texture': '#ring'}
     box(0, 0, length, w / 2, 16 - FOOT, 16 - less, {'up': face('out', length, y, FOOT - less), 'down': face('in', length, yi, FOOT - less),
-                                                    'south': {'uv': [1, 1, r3(1 + length / 8), r3(1 + w / 8)], 'texture': '#back', 'cullface': 'south'}, **{q: cap(w, FOOT) for q in ends if half}})
+                                                    'south': {'uv': [1, 1, r3(1 + length / 8), r3(1 + w / 8)], 'texture': '#back', 'cullface': 'south'}})
     free = () if half else ends                                                    # a leg's end may be seen: its plates have ends of their own, and what closes the rest lies behind them, STEP by STEP
-    x, dep, end, thick = w / 2, FOOT, length, 1.3 if w >= 9 else 0.8 if w >= 7 else 0.5
+    x, dep, end, thick = w / 2, FOOT, length - (0.1 if half else 0), 1.3 if w >= 9 else 0.8 if w >= 7 else 0.5
     for (dx, dz), k in zip(plates, names):
         lean, wide, m, d = degrees(atan2(dz, dx)), hypot(dx, dz), x - dx / 2, dep + dz / 2
         for sign, name, rho in ((1, k, r_out - w / 2 + x), (-1, k + '_', r_out - w / 2 - x + dx)):
             long, (yk, n) = at(rho), AT[name]
-            box(sign * m, d, long, wide / 2, 16 - d, 16.5 - d, {'north': face(name, long, yk, n)}, sign * lean)
+            box(sign * m, d, long, wide / 2 + 0.01, 16 - d, 16.5 - d, {'north': face(name, long, yk, n)}, sign * lean)     # a hair wider: plates that only just touch let single pixels through
             if free:
                 box(sign * m, d, end, wide / 2, 16 - d, 16 + thick - d, {q: cap(wide, thick) for q in free}, sign * lean)
         x, dep, end = x - dx, dep + dz, end - (2 * STEP if free else 0)
-    long, (yk, n), half_up = min(at(r_out - w / 2 + crest / 2) + (0 if odd else 1.2), 16.0), AT[f'c{crest}'], (high + FOOT) / 2
+    long, (yk, n), half_up = at(r_out - w / 2 + crest / 2), AT[f'c{crest}'], (high + FOOT) / 2
     top = {q: cap(crest + 0.1, high - half_up) for q in ends}
-    box(0, high, long, crest / 2 + 0.05, 16 - high, 16 - (half_up if ends and half else high - 0.5), {'north': face('c', long, yk, n), **(top if half else {})})
-    if free:
-        box(0, 0, end, w / 2, 16 - FOOT, 16, {q: cap(w, FOOT) for q in free})
+    box(0, high, long, crest / 2 + 0.05, 16 - high, 16.5 - high, {'north': face('c', long, yk, n)})
+    if ends:
+        box(0, 0, end, w / 2, 16 - FOOT, 16, {q: cap(w, FOOT) for q in ends})
         box(0, high, end, crest / 2 + 0.05, 16 - high, 16 - half_up, top)
     if ends:                                                                       # two steps under the leaning plates, so that nothing sticks out between cells
         box(0, half_up, end, (w + crest) / 4, 16 - half_up, 16 - FOOT, {q: cap((w + crest) / 2, half_up - FOOT) for q in ends})
@@ -257,7 +258,8 @@ def ring(d):
         for j in range(many):
             f, h = a + (b - a) * (j + 0.5) / many, (b - a) / many / 2
             ends = (['west'] if j == 0 else []) + (['east'] if j == many - 1 else [])
-            bar(out[c], 16 - (r + rm * cos(f) - 16 * c[0]), r + rm * sin(f) - 16 * c[1], 90 - degrees(f), 2 * r * tan(h), r, h, w, odd, -rm * (f + h), ends)
+            m = rm * cos(h)                                                         # its middle's distance: every joint lies on the circle, whatever the bars' lengths
+            bar(out[c], 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), 2 * (m + w / 2) * tan(h), m + w / 2, h, w, odd, -rm * (f + h), ends)
             odd ^= 1
     return out
 
