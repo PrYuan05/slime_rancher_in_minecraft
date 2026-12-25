@@ -50,8 +50,9 @@ def whole(wanted):
 # --- the land ---
 
 def later(x, y, z):
-    """the rooms of the temple and the cave behind it (buildings 18 and 19): no rock of this one in there"""
-    return 186 <= y <= 200 and -470 <= x <= -444 and -436 <= z <= -407 or 186 <= y <= 200 and far(x, z, (-465.5, -444.5)) < 17 or 186 <= y <= 210 and far(x, z, (-500, -470)) < 25
+    """the rooms of the temple and the cave behind it (buildings 18 and 19): nothing of this one in there"""
+    return (187 <= y <= 198 and (-466 <= x <= -445 and -438 <= z <= -403 or -474 <= x <= -464 and -428 <= z <= -414)
+            or 187 <= y <= 200 and far(x, z, (-480, -436)) < 18 or 186 <= y <= 210 and far(x, z, (-500, -470)) < 25)
 
 
 def land():
@@ -367,6 +368,8 @@ def build():
     court()
     terrace()
     tower()
+    for p in [p for p in G if later(*p)]:                        # the temple's south side lies in the tower's foot
+        del G[p]
     viaduct()
     for x, y, z in light():                                      # the light clears the ground
         if G.pop((x, y, z), None):
