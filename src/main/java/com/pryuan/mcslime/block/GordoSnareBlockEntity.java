@@ -8,8 +8,13 @@ import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -18,6 +23,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,6 +68,7 @@ public class GordoSnareBlockEntity extends BlockEntity {
         this.bait = item;
         this.baitedAt = now;
         setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     void serverTick(ServerLevel level) {
@@ -126,5 +133,16 @@ public class GordoSnareBlockEntity extends BlockEntity {
         bait = b.isEmpty() ? null : BuiltInRegistries.ITEM.getValue(Identifier.parse(b));
         if (bait == net.minecraft.world.item.Items.AIR) bait = null;
         baitedAt = in.getLongOr("BaitedAt", 0L);
+    }
+
+    /** The players' games draw the food on the plate, so they are told which one it is. */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
