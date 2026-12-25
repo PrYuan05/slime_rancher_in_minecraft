@@ -1,6 +1,6 @@
 """史萊姆臉浮雕圓牌 labyrinth_slime_face（SR2 labyFlatSlimeDeco＋貼圖 objLabyMuralSlime 上半的小圓：閉著的彎彎眼、小微笑）。
 
-一塊 7×7 格去掉四角的古銅圓牌：外框就是 labyrinth_brass_ring_d7（同樣的像素和厚度），裡面一圈凹溝，中間是凸起的臉，和 SR2 一樣連成一片。
+一塊 7×7 格去掉四角的古銅圓牌：外圈是 labyrinth_brass_ring_d7（同樣的像素和厚度），接一圈寬的古銅框、一道細凹溝，中間是凸起的臉，比例照 SR2（臉的半徑是整塊的 0.7，SR2 是 0.65）。
 圓用 1 px 的格子判斷，和銅環同一種畫法。眼睛和嘴是刻進去的溝，不是貼圖畫的。
 
 輸出：textures/block/labyrinth_slime_face.png、models/block/slime_face/*.json、blockstates/labyrinth_slime_face.json。
@@ -23,9 +23,10 @@ A = Path('src/main/resources/assets/mcslime')
 NAME, SHEET = 'labyrinth_slime_face', 128
 D = 7
 CELLS = [(cx, cy) for cy in range(D) for cx in range(D) if (cx in (0, D - 1)) + (cy in (0, D - 1)) < 2]    # Java LabyrinthSlimeFaceBlock：從左下一列一列往上
-N, MID, R = 16 * D, 8 * D, 43                                                                      # 整塊 112 px 見方，圓心 (56,56)，臉的半徑 43 px
-PLATE, CUT, GAP = 7, 4, 2                                                                          # 離牆：臉 7 px，眼和嘴的底 4 px，臉和外框中間的凹溝 2 px
-STEPS = (3, 5, 6)                                                                                  # 臉最外三圈的斜邊
+N, MID, R, RIM = 16 * D, 8 * D, 39, 41                                                             # 整塊 112 px 見方，圓心 (56,56)；臉的半徑 39 px，古銅框從 41 px 開始
+PLATE, CUT, GAP = 7, 4, 1                                                                          # 離牆：臉 7 px，眼和嘴的底 4 px，臉和框中間的細溝 1 px
+STEPS = (4, 6)                                                                                     # 臉最外兩圈的斜邊
+COLLAR = (3, 5, 5, 5, 5, 4, 3)                                                                     # 古銅框由內往外的高度，接到金環
 
 
 def hsv(h, s, v):
@@ -49,7 +50,7 @@ def inside(x, y):
 
 
 # 五官：(中間 x, 端點 y, 半寬, 弧高（正＝往上拱）, 中間粗, 兩端粗)，單位 px、圓心是 0
-FACE = ((-24, -1, 10, 6, 5.4, 3), (24, -1, 10, 6, 5.4, 3), (0, -7, 10.5, -6, 4.6, 3))
+FACE = ((-21.5, -2.5, 8, 4.2, 4.4, 2.6), (21.5, -2.5, 8, 4.2, 4.4, 2.6), (0, -8, 8.5, -4.2, 3.8, 2.6))
 
 
 def cut(x, y):
@@ -67,36 +68,48 @@ def depth(x, y):
     if framed(x, y):
         return relief(D, x, y)
     if not inside(x, y):
-        return GAP if 0 <= x < N and 0 <= y < N and dist(x, y) < 8 * D - 4 else 0
+        if not (0 <= x < N and 0 <= y < N) or dist(x, y) > 8 * D - 4:
+            return 0
+        k = int(dist(x, y) - RIM)
+        return GAP if dist(x, y) < RIM else COLLAR[min(k, len(COLLAR) - 1)]
     k = int(R - dist(x, y))
     return STEPS[k] if k < len(STEPS) else CUT if cut(x, y) else PLATE
 
 
+def grain(x, y):
+    """橫的短擦痕：高 2 px、長 5～8 px，每列錯開；-0.5～0.5"""
+    row = y // 2
+    return random.Random(row * 977 + (x + row * row * 5) // (5 + row * 7 % 4)).random() - .5
+
+
 def colour(x, y):
-    """正面的顏色；光從左上來，圓牌微微鼓起"""
-    if not inside(x, y):
-        return C1 if dist(x, y) < R + 2 and y < MID or dist(x, y) > R + 3 and y > MID else C2
-    k = R - dist(x, y)
+    """正面的顏色；光從左上來，臉微微鼓起"""
     a = math.atan2(y + .5 - MID, x + .5 - MID)
     lit = math.cos(a - math.radians(125))                                                           # 左上 1，右下 -1
+    if not inside(x, y):
+        k = int(dist(x, y) - RIM)
+        if dist(x, y) < RIM:
+            return C0 if lit > -.3 else C1
+        if k == 0:                                                                                  # 朝裡的斜邊：右下那側接到光
+            return C4 if lit < -.45 else C3a if lit < .2 else C1
+        if k >= len(COLLAR) - 2:                                                                    # 朝外的斜邊
+            return C3 if lit > .45 and k == len(COLLAR) - 2 else C1 if lit < -.2 or k > len(COLLAR) - 2 else C2
+        v = lit * .9 + grain(x, y) * .7
+        return C4 if v > .8 else C3b if v > .3 else C3 if v > -.3 else C3a if v > -.8 else C2
+    k = R - dist(x, y)
     if k < 1:
-        return C1
+        return C2 if lit > .1 else C1
     if k < 2:
-        return C3a if lit > .2 else C2
-    if k < 3:
         return C5 if lit > .55 else C4 if lit > -.25 else C2
     if cut(x, y):
         return C0 if not cut(x, y + 1) or not cut(x, y + 2) else C1
-    if not cut(x, y) and cut(x, y + 1):                                                             # 溝的下緣接到光
+    if cut(x, y + 1):                                                                               # 溝的下緣接到光
         return C5
     if cut(x, y - 1):
         return C3a
-    if k < 5:
+    if k < 4:
         return C4 if lit > .5 else C2 if lit < -.45 else C3
-    puff = (dist(x, y) / R) ** 2 * -lit                                                             # 左上亮、右下暗，中間平
-    row = y // 2
-    grain = random.Random(row * 977 + (x + row * row * 5) // (5 + row * 7 % 4)).random() - .5                # 橫的短擦痕：高 2 px、長 5～8 px，每列錯開
-    v = -puff * 1.7 + grain * .75
+    v = (dist(x, y) / R) ** 2 * lit * 1.7 + grain(x, y) * .75                                          # 左上亮、右下暗，中間平
     return C4 if v > .95 else C3b if v > .22 else C3 if v > -.32 else C3a if v > -.95 else C2
 
 
