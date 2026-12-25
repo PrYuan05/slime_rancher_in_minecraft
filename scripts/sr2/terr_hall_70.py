@@ -21,7 +21,7 @@ import dream_kit as kit
 import terr_gate_70 as gate
 import terr_kit as terr
 import terr_wall_70 as wall
-from dream_kit import BLUE, COPPER, G, HERE, L, LILAC, LOG_ as log, MOSS, SMOOTH, STEEL, TEAL, add, disc, far
+from dream_kit import BLUE, G, HERE, L, LILAC, LOG_ as log, MOSS, SMOOTH, STEEL, TEAL, add, disc, far
 from terr_gate_70 import CLEAR, grow, polygon, rim
 from terr_wall_70 import GLASS, POPPY, UP, ring, round_level
 

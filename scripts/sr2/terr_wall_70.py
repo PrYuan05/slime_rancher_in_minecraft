@@ -18,7 +18,8 @@ import numpy as np
 import copper_trim as trim
 import dream_kit as kit
 import terr_kit as terr
-from dream_kit import COPPER, G, HERE, L, LOG_ as log, MOSS, PAVING, SMOOTH, TEAL, add, bearing, disc, far, parts, rounded
+from dream_kit import G, HERE, L, LOG_ as log, MOSS, PAVING, SMOOTH, TEAL, add, bearing, disc, far, parts, rounded
+from terr_kit import COPPER
 
 NAME = 'terr_wall'
 FEET = 110

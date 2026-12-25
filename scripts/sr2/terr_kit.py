@@ -4,7 +4,13 @@ them, and slim round pillars with copper bands. A building lays its cells into G
 import numpy as np
 
 import dream_kit as kit
-from dream_kit import G, LOG_ as log, L, SMOOTH, COPPER, SIDE, add, bearing, disc, far, rounded
+from dream_kit import G, LOG_ as log, L, SMOOTH, SIDE, add, bearing, disc, far, rounded
+
+BAND = 'sky_copper_band'                                             # the Terrarium's wide band: this one name changes it in every building
+COPPER = L + BAND                                                    # its corner is <name>_round_corner; the sky zone keeps its own band
+kit.COPPER = COPPER                                                  # dream_kit's round platforms take it too
+kit.MASONRY = tuple(dict.fromkeys((*kit.MASONRY, COPPER)))
+kit.FULL.add(COPPER)
 
 RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
 CORNER = L + 'sky_round_corner'
