@@ -46,7 +46,8 @@
   "rose": {"of": "own", "tones": "#4f3638 #664643 #7d574e #966a5b #ad7d69 #c49178 #d8a98b #ebc5a4 #f8dfc0", "for": "舊粉銅。只給大鐘、小共鳴器、地板按鈕、傳送門開關；別的東西不要再用"},
   "greenhouse": {"of": "own", "tones": "#4a211c #6b3325 #87452f #a15a37 #bf7a45 #d08a4b #e09a50 #f0b05e #fbbf6a", "for": "溫室的偏橘舊金銅（使用者選的圖 112 甲）"},
   "carved": {"of": "own", "tones": "#3a2629 #523a35 #6e5246 #7e6050 #8a6a57 #a08068 #b09278 #c8ae92", "for": "暗影大門（sr2 款）的雕花舊木銅"},
-  "wood_axle": {"of": "own", "tones": "#4c3b2c #66533d #857255 #a39372", "for": "風車的木軸"}
+  "wood_axle": {"of": "own", "tones": "#4c3b2c #66533d #857255 #a39372", "for": "風車的木軸"},
+  "water_steel": {"of": "steel", "tones": "#283635 #384b4a #445a59 #4f6a69 #668887", "for": "水工廠的綠鋼 waterworks_steel_flat_*（PR 364）"}
  },
  "retired": {
   "old_sky_pink": "#946873 #ab787c #bf8e8a #cfa59b #d5afa3 #debdaf #e5c9ba #ebd7c7",
@@ -72,6 +73,8 @@
   {"what": "天花板燈", "textures": "labyrinth_ceiling_lamp", "ramps": "bronze_kit", "lamp": true, "with": "#eda055 #fbbd70 #ffd690 #ffe9b4 #fff6d8 | #df7364 #ee896d #f89e79 #feb287 #ffc597 #ffd5a7 #ffe4bb #fff1d3", "sr2": "壁燈的座：青銅 104", "state": "ok", "say": "2026-12-26 換成乙；圓內襯裡和水工廠連接段的燈用同一張"},
   {"what": "月環石雕的底座", "textures": "labyrinth_moon_ring", "ramps": "bronze_kit", "sr2": "objLabyrinthDonut01（自己的石頭），底座一圈青銅", "state": "ok", "say": "2026-12-26 換成乙"},
   {"what": "花槽的上緣", "textures": "labyrinth_planter_rim", "ramps": "bronze", "sr2": "labyrinthPlanter：青銅 240、鋼 18", "state": "ok", "say": "2026-12-26 換成乙"},
+  {"what": "水工廠的青銅", "textures": "waterworks_bronze waterworks_bronze_flat_*", "ramps": "bronze bronze_kit", "with": "#c1764e #d06a40 | #927047 #977348", "later": "PR 364", "sr2": "envLabyrinthBronzeTrim01", "state": "ok"},
+  {"what": "最後一戰的出水台", "textures": "core_water_stand", "ramps": "bronze_kit pale_stone", "later": "PR 310", "sr2": "還沒查", "state": "ok", "say": "310 現在還是舊粉銅，合併前要重畫"},
   {"what": "水管配件", "textures": "labyrinth_pipe_fitting* labyrinth_pipe_kit_brass_* labyrinth_pipe_kit_edge", "ramps": "brass brass_pipe brass_pipe_dark brass_pipe_light brass_pipe_deep brass_fitting brass_fitting_dark brass_fitting_light brass_fitting_bright brass_fitting_flat", "sr2": "labyPipe：鋼 423；管帽：鋼 322、青銅 51", "state": "keep", "say": "使用者：金黃色那一家不要動"},
   {"what": "水管管身和銅圈", "textures": "labyrinth_round_pipe labyrinth_pipe_trough_* labyrinth_pipe labyrinth_pipe_kit_body", "ramps": "pipe_steel brass_hoop", "sr2": "labyPipe：鋼 423", "state": "keep", "say": "使用者：水管維持"},
   {"what": "手輪閥、水閘、單色黃銅", "textures": "labyrinth_brass_flat_* labyrinth_brass_tones labyrinth_gate_brass_sides", "ramps": "brass", "sr2": "閥門：鋼 9；水閘：envTechLabMetalTrim01", "state": "keep", "say": "使用者：金黃色那一家不要動"},
@@ -83,6 +86,8 @@
   {"what": "核心獎座", "textures": "prisma_core_trophy", "ramps": "brass_ornament", "sr2": "沒有查到對應的東西", "state": "keep", "say": "PR 358 做的"},
   {"what": "藍灰鋼", "textures": "labyrinth_steel labyrinth_steel_ctm labyrinth_steel_flat_*", "ramps": "steel", "whole": true, "sr2": "envLabSteelTrim01", "state": "ok"},
   {"what": "主塔水閘", "textures": "labyrinth_tower_gate", "ramps": "grey_steel", "whole": true, "sr2": "envTechLabMetalTrim01", "state": "ok"},
+  {"what": "水工廠的綠鋼", "textures": "waterworks_steel waterworks_steel_ctm waterworks_steel_smooth waterworks_steel_flat_*", "ramps": "water_steel", "with": "#3e645c #42695f #48605f #4d6663 | #506051 #546454 | #4b5b54 #575e54 #5f6458 #6a6a5b", "whole": true, "later": "PR 364", "sr2": "envLabSteelTrim01", "state": "ok"},
+  {"what": "水工廠的中性灰鋼", "textures": "waterworks_grey_steel_*", "ramps": "grey_steel", "with": "#272b31 #31343b | #63666f #81848d", "whole": true, "later": "PR 364", "sr2": "envTechLabMetalTrim01", "state": "ok"},
   {"what": "迷宮的燈", "textures": "labyrinth_arch_lamp labyrinth_capsule_lamp labyrinth_hanging_lamp labyrinth_niche_lamp labyrinth_ring_lamp labyrinth_staff_lamp labyrinth_staff_lamp_single labyrinth_wall_lamp labyrinth_lamp_chain* item/labyrinth_capsule_lamp", "ramps": "lamp_metal", "with": "#df7364 #ee896d #f89e79 #feb287 #ffc597 #ffd5a7 #ffe4bb #fff1d3 | #f2a586", "sr2": "objLabyrinthLamps01（深紫金屬）", "state": "ok"},
   {"what": "綠色噴泉", "textures": "labyrinth_geyser_patina*", "ramps": "patina_geyser", "whole": true, "sr2": "mesh_labyGeyser：青銅，凹處銅綠", "state": "keep", "say": "使用者：藍綠色的維持"},
   {"what": "青銅門", "textures": "labyrinth_bronze_door", "sr2": "labyrinthDoor_solid：石頭、青銅 13、青銅磚 13", "state": "exception", "say": "使用者定案，照它自己的顏色"},
@@ -91,6 +96,7 @@
   {"what": "地板按鈕", "textures": "labyrinth_floor_button", "ramps": "rose steel", "sr2": "objLabySwitchSimple：青銅 21、鋼 1", "state": "exception", "say": "協調：先不動（按鈕房的樣子還在等使用者）"},
   {"what": "傳送門開關", "textures": "portal_switch_bronze portal_switch_bronze_on portal_switch_white portal_switch_white_on", "ramps": "rose", "with": "#8d7050 #9d7e5a #a5845e #ae8b63 #b79267 #d0a776 #d8ae7b | #ffa079 #ffae63 #ffc267 #ffd774", "sr2": "labyPortalSwitch_pedestal：青銅 16", "state": "exception", "say": "協調：先不動"},
   {"what": "溫室的展示座", "textures": "terrarium_display", "ramps": "greenhouse", "with": "#5a3038 #71403d #8a5244 #a4674f #bd8061", "sr2": "溫室的青銅偏橘", "state": "exception", "say": "使用者選的圖 112 甲"},
+  {"what": "溫室的寬條和單色銅", "textures": "labyrinth_terrarium_bronze_band* labyrinth_copper_flat_*", "ramps": "greenhouse bronze_olive", "with": "#7b6d47 #aa8c66", "later": "PR 349", "sr2": "溫室的青銅偏橘", "state": "exception", "say": "使用者選的圖 112 甲"},
   {"what": "主世界傳送門的圈", "textures": "portal_ring_bronze", "sr2": "主世界，不是迷宮", "state": "exception", "say": "主世界那組的，使用者定案"},
   {"what": "青銅方塊", "textures": "labyrinth_bronze labyrinth_bronze_ctm", "sr2": "envLabyrinthBronzeTrim01", "state": "ask", "say": "圖 51：整塊的銅方塊要不要一起換，使用者還沒回"},
   {"what": "黃銅方塊、鍍金石磚", "textures": "labyrinth_brass_block labyrinth_brass_block_ctm gilded_labyrinth_brick gilded_labyrinth_brick_ctm", "sr2": "沒有這種方塊", "state": "ask", "say": "圖 51：使用者還沒回"},
@@ -104,6 +110,9 @@
   {"what": "還沒換新的舊模型", "textures": "energy_conduit_* stabilizing_gate shadow_sundial_door plort_door_closed portal_switch", "state": "old", "say": "亮金色是舊畫法；換新模型時照色票"},
   {"what": "植物", "textures": "labyrinth_amber_poppy labyrinth_bell_flower labyrinth_bud_grass labyrinth_cobalt_grass_side labyrinth_coral labyrinth_crimson_ivy labyrinth_ember_fungus labyrinth_plume_grass labyrinth_ruby_grass* item/labyrinth_shelf_fungus", "state": "other"},
   {"what": "陶罐、彩色玻璃", "textures": "labyrinth_pot_clay labyrinth_stained_glass_orange", "state": "other"},
-  {"what": "光和記號", "textures": "strand_beam_light labyrinth_round_door_light* harmonizer_sign labyrinth_big_bell_sign", "state": "other"}
+  {"what": "光和記號", "textures": "strand_beam_light labyrinth_round_door_light* harmonizer_sign labyrinth_big_bell_sign", "state": "other"},
+  {"what": "沙流", "textures": "labyrinth_sand_stream item/labyrinth_sand_stream", "later": "PR 359", "state": "other"},
+  {"what": "水工廠的繩子、木頭、燈光", "textures": "waterworks_rope waterworks_wood waterworks_lamp", "later": "PR 364", "state": "other"},
+  {"what": "溫室的單色火光", "textures": "labyrinth_ember_flat", "later": "PR 357", "state": "other"}
  ]
 }

@@ -57,6 +57,7 @@
 | `greenhouse` | 自己的顏色 | 溫室的偏橘舊金銅（使用者選的圖 112 甲） | 4a211c 6b3325 87452f a15a37 bf7a45 d08a4b e09a50 f0b05e fbbf6a |
 | `carved` | 自己的顏色 | 暗影大門（sr2 款）的雕花舊木銅 | 3a2629 523a35 6e5246 7e6050 8a6a57 a08068 b09278 c8ae92 |
 | `wood_axle` | 自己的顏色 | 風車的木軸 | 4c3b2c 66533d 857255 a39372 |
+| `water_steel` | 灰鋼 | 水工廠的綠鋼 waterworks_steel_flat_*（PR 364） | 283635 384b4a 445a59 4f6a69 668887 |
 
 停用的色階（檢查時會認出來）：`old_sky_pink` 946873 ab787c bf8e8a cfa59b d5afa3 debdaf e5c9ba ebd7c7；`old_geyser_copper` 965f53 a2685a b6785f c08268 d09472 d9a07d e4b08c ecbc98；`old_switch` 5e3f3e 7e5a55 9e766a ba9282 d2ae9a e6cbb6
 
@@ -81,6 +82,8 @@
 | 天花板燈 | `labyrinth_ceiling_lamp` | 一致 | `bronze_kit` | 壁燈的座：青銅 104 | 2026-12-26 換成乙；圓內襯裡和水工廠連接段的燈用同一張 |
 | 月環石雕的底座 | `labyrinth_moon_ring` | 一致 | `bronze_kit` | objLabyrinthDonut01（自己的石頭），底座一圈青銅 | 2026-12-26 換成乙 |
 | 花槽的上緣 | `labyrinth_planter_rim` | 一致 | `bronze` | labyrinthPlanter：青銅 240、鋼 18 | 2026-12-26 換成乙 |
+| 水工廠的青銅 | `waterworks_bronze`、`waterworks_bronze_flat_*` | 一致 | `bronze` `bronze_kit` | envLabyrinthBronzeTrim01 |  |
+| 最後一戰的出水台 | `core_water_stand` | 一致 | `bronze_kit` `pale_stone` | 還沒查 | 310 現在還是舊粉銅，合併前要重畫 |
 | 水管配件 | `labyrinth_pipe_fitting*`、`labyrinth_pipe_kit_brass_*`、`labyrinth_pipe_kit_edge` | 維持 | `brass` `brass_pipe` `brass_pipe_dark` `brass_pipe_light` `brass_pipe_deep` `brass_fitting` `brass_fitting_dark` `brass_fitting_light` `brass_fitting_bright` `brass_fitting_flat` | labyPipe：鋼 423；管帽：鋼 322、青銅 51 | 使用者：金黃色那一家不要動 |
 | 水管管身和銅圈 | `labyrinth_round_pipe`、`labyrinth_pipe_trough_*`、`labyrinth_pipe`、`labyrinth_pipe_kit_body` | 維持 | `pipe_steel` `brass_hoop` | labyPipe：鋼 423 | 使用者：水管維持 |
 | 手輪閥、水閘、單色黃銅 | `labyrinth_brass_flat_*`、`labyrinth_brass_tones`、`labyrinth_gate_brass_sides` | 維持 | `brass` | 閥門：鋼 9；水閘：envTechLabMetalTrim01 | 使用者：金黃色那一家不要動 |
@@ -92,6 +95,8 @@
 | 核心獎座 | `prisma_core_trophy` | 維持 | `brass_ornament` | 沒有查到對應的東西 | PR 358 做的 |
 | 藍灰鋼 | `labyrinth_steel`、`labyrinth_steel_ctm`、`labyrinth_steel_flat_*` | 一致 | `steel` | envLabSteelTrim01 |  |
 | 主塔水閘 | `labyrinth_tower_gate` | 一致 | `grey_steel` | envTechLabMetalTrim01 |  |
+| 水工廠的綠鋼 | `waterworks_steel`、`waterworks_steel_ctm`、`waterworks_steel_smooth`、`waterworks_steel_flat_*` | 一致 | `water_steel` | envLabSteelTrim01 |  |
+| 水工廠的中性灰鋼 | `waterworks_grey_steel_*` | 一致 | `grey_steel` | envTechLabMetalTrim01 |  |
 | 迷宮的燈 | `labyrinth_arch_lamp`、`labyrinth_capsule_lamp`、`labyrinth_hanging_lamp`、`labyrinth_niche_lamp`、`labyrinth_ring_lamp`、`labyrinth_staff_lamp`、`labyrinth_staff_lamp_single`、`labyrinth_wall_lamp`、`labyrinth_lamp_chain*`、`item/labyrinth_capsule_lamp` | 一致 | `lamp_metal` | objLabyrinthLamps01（深紫金屬） |  |
 | 綠色噴泉 | `labyrinth_geyser_patina*` | 維持 | `patina_geyser` | mesh_labyGeyser：青銅，凹處銅綠 | 使用者：藍綠色的維持 |
 | 青銅門 | `labyrinth_bronze_door` | 例外 |  | labyrinthDoor_solid：石頭、青銅 13、青銅磚 13 | 使用者定案，照它自己的顏色 |
@@ -100,6 +105,7 @@
 | 地板按鈕 | `labyrinth_floor_button` | 例外 | `rose` `steel` | objLabySwitchSimple：青銅 21、鋼 1 | 協調：先不動（按鈕房的樣子還在等使用者） |
 | 傳送門開關 | `portal_switch_bronze`、`portal_switch_bronze_on`、`portal_switch_white`、`portal_switch_white_on` | 例外 | `rose` | labyPortalSwitch_pedestal：青銅 16 | 協調：先不動 |
 | 溫室的展示座 | `terrarium_display` | 例外 | `greenhouse` | 溫室的青銅偏橘 | 使用者選的圖 112 甲 |
+| 溫室的寬條和單色銅 | `labyrinth_terrarium_bronze_band*`、`labyrinth_copper_flat_*` | 例外 | `greenhouse` `bronze_olive` | 溫室的青銅偏橘 | 使用者選的圖 112 甲 |
 | 主世界傳送門的圈 | `portal_ring_bronze` | 例外 |  | 主世界，不是迷宮 | 主世界那組的，使用者定案 |
 | 青銅方塊 | `labyrinth_bronze`、`labyrinth_bronze_ctm` | 等使用者 |  | envLabyrinthBronzeTrim01 | 圖 51：整塊的銅方塊要不要一起換，使用者還沒回 |
 | 黃銅方塊、鍍金石磚 | `labyrinth_brass_block`、`labyrinth_brass_block_ctm`、`gilded_labyrinth_brick`、`gilded_labyrinth_brick_ctm` | 等使用者 |  | 沒有這種方塊 | 圖 51：使用者還沒回 |
@@ -114,3 +120,6 @@
 | 植物 | `labyrinth_amber_poppy`、`labyrinth_bell_flower`、`labyrinth_bud_grass`、`labyrinth_cobalt_grass_side`、`labyrinth_coral`、`labyrinth_crimson_ivy`、`labyrinth_ember_fungus`、`labyrinth_plume_grass`、`labyrinth_ruby_grass*`、`item/labyrinth_shelf_fungus` | 不是金屬 |  |  |  |
 | 陶罐、彩色玻璃 | `labyrinth_pot_clay`、`labyrinth_stained_glass_orange` | 不是金屬 |  |  |  |
 | 光和記號 | `strand_beam_light`、`labyrinth_round_door_light*`、`harmonizer_sign`、`labyrinth_big_bell_sign` | 不是金屬 |  |  |  |
+| 沙流 | `labyrinth_sand_stream`、`item/labyrinth_sand_stream` | 不是金屬 |  |  |  |
+| 水工廠的繩子、木頭、燈光 | `waterworks_rope`、`waterworks_wood`、`waterworks_lamp` | 不是金屬 |  |  |  |
+| 溫室的單色火光 | `labyrinth_ember_flat` | 不是金屬 |  |  |  |
