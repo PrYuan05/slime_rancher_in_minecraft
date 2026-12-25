@@ -99,7 +99,8 @@ def _states(kind, crown):
 
 
 def mark(G):
-    """gives the leaves of the mod's trees that stand in G already the state crown: those where the tree's shape has them, and those that touch one; how many"""
+    """gives the leaves of the mod's trees that stand in G already the state crown: those where the tree's shape has them, and the rest of the
+    crown they are part of. Leaves on a wall or on the ground stay blocks, unless the crown closes around them; how many"""
     own = set()
     for c, v in G.items():
         m = re.match(r'mcslime:(\w+_tree)\[(?:facing=(\w+),)?part=(\d+)', v)
@@ -111,6 +112,12 @@ def mark(G):
                 own.update((foot[0] + turn[0] * a + turn[1] * d, foot[1] + b, foot[2] + turn[2] * a + turn[3] * d) for a, b, d in s.leaves)
     own = {c for c in own if G.get(c, '').split('[')[0] in CROWNS}
     own |= {n for c in own for n in _near(c) if G.get(n, '').split('[')[0] in CROWNS}
+    side = lambda c: [(c[0] + a, c[1] + b, c[2] + d) for a, b, d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    leans = lambda c: any(n in G and G[n].split('[')[0] not in CROWNS and '_tree[' not in G[n] and solid(G[n]) for n in side(c))
+    last = own
+    for _ in range(10):                                     # a crown wider than the tree's own; a hedge that goes on and on is not one
+        last = {n for c in last for n in side(c) if n not in own and G.get(n, '').split('[')[0] in CROWNS and (not leans(n) or sum(m in own for m in side(n)) > 2)}
+        own |= last
     for c in own:
         if 'crown=' not in G[c]:
             G[c] = G[c].split('[')[0] + '[crown=round]'
