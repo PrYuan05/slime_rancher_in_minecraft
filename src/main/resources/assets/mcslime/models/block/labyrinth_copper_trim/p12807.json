@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid","lamp":"mcslime:block/labyrinth_brass_flat_hi"},"elements":[{"from":[14.875,-3.25,-0.875],"to":[16.125,24.75,18.375],"shade_direction_override":"up","faces":{"west":{"uv":[4,4,12,12],"texture":"#lamp"}}}]}

@@ -1,0 +1,103 @@
+package com.pryuan.mcslime.client.model;
+
+import com.google.gson.JsonElement;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
+import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
+import net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.neoforged.neoforge.client.model.block.CustomBlockModelDefinition;
+
+/**
+ * A block of thousands of small parts whose models all stand in its one blockstate file. Fifteen thousand model files take the
+ * game many seconds to find, open and read one by one.
+ *
+ * <p>Blockstate JSON: {@code {"neoforge:definition_type": "mcslime:parts", "property": "part", "textures": {...}, "parts": [[...], ...]}}.
+ * Entry n of {@code parts} is the {@code elements} list of a model, drawn where the block's whole-number property is n. All of
+ * them share {@code textures} (with {@code particle}) and have no ambient occlusion.
+ */
+public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<JsonElement> parts) implements CustomBlockModelDefinition {
+    public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.STRING.fieldOf("property").forGetter(PartsBlockDefinition::property),
+            Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("textures").forGetter(PartsBlockDefinition::textures),
+            ExtraCodecs.JSON.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts))
+            .apply(i, PartsBlockDefinition::new));
+
+    @Override
+    public Map<BlockState, BlockStateModel.UnbakedRoot> instantiate(StateDefinition<Block, BlockState> states, Supplier<String> source) {
+        if (!(states.getProperty(property) instanceof IntegerProperty number)) {
+            throw new IllegalArgumentException("no whole-number property " + property + " for " + source.get());
+        }
+        TextureSlots.Data.Builder data = new TextureSlots.Data.Builder();
+        textures.forEach((slot, texture) -> data.addTexture(slot, new Material(texture)));
+        TextureSlots slots = new TextureSlots.Resolver().addLast(data.build()).resolve(source::get);
+        Map<BlockState, BlockStateModel.UnbakedRoot> out = new IdentityHashMap<>();
+        for (BlockState state : states.getPossibleStates()) {
+            int n = state.getValue(number);
+            if (n < parts.size()) {
+                out.put(state, new Part(parts.get(n), slots, () -> source.get() + " part " + n));
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public MapCodec<? extends CustomBlockModelDefinition> codec() {
+        return MAP_CODEC;
+    }
+
+    private record Part(JsonElement elements, TextureSlots slots, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
+        @Override
+        public BlockStateModel bake(BlockState state, ModelBaker baker) {
+            List<CuboidModelElement> list = new ArrayList<>();
+            for (JsonElement e : elements.getAsJsonArray()) {
+                list.add(CuboidModel.GSON.fromJson(e, CuboidModelElement.class));
+            }
+            return new SingleVariant(new SimpleModelWrapper(
+                    UnbakedCuboidGeometry.bake(list, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name),
+                    false, ResolvedModel.resolveParticleMaterial(slots, baker, name)));
+        }
+
+        @Override
+        public Object visualEqualityGroup(BlockState state) {
+            return this;
+        }
+
+        @Override
+        public void resolveDependencies(Resolver resolver) {
+            // no model files
+        }
+
+        /** One of a kind: the game compares these by the thousand, and comparing the elements themselves is slow. */
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+    }
+}

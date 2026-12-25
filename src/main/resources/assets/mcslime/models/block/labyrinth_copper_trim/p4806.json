@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid","stone_light":"mcslime:block/labyrinth_stone_flat_light"},"elements":[{"from":[3.375,-2.375,-5.5],"to":[27.125,16.875,10.5],"rotation":{"origin":[15.25,7.25,2.5],"x":-29.68,"y":0.0,"z":0.0},"shade_direction_override":"up","faces":{"south":{"uv":[4,4,12,12],"texture":"#stone_light"}}}]}
