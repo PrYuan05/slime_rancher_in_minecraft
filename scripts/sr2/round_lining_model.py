@@ -7,8 +7,8 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
 
   stone  a skin 3 px or more thick. Where the end of it can be seen (ends) it stands 1 or 2 px proud, neighbours by turns, so no
          two faces share a plane, and the wall round it is drawn flush: of the same stone, or of dark rock where it stands in water
-  glass  a pane, with the metal ring of the stone beside it at an end, as SR2's rings sit between stone and glass: gold at the lower
-         end, dark steel at the higher one (the recording, 4:36: gold is what one sees ahead on the way north)
+  glass  a pane, with the metal ring of the stone beside it at an end, as SR2's rings sit between stone and glass: bronze at the lower
+         end, dark steel at the higher one (the recording, 4:36: bronze is what one sees ahead on the way north)
   rock   the wall of the tank round the glass; its cells hold water
   rim    the other way about: the outside of a round thing, the stone within the circle
   trim   a round bar of dark steel (bar: or of gold) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
@@ -21,8 +21,8 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
 then +x and up is -z. connection_70.py lays the cells and
 calls write(); the numbers follow from what is laid, so there is no item, only structures that this script writes together.
 
-The stone is labyrinth_bridge_arch's texture and its shades (bridge_arch_model.py), the gold the flat tones of the brass rings, the
-glass one texel of vanilla's light blue stained glass. Light is painted in, for the game lights a turned face by its nearest axis.
+The stone is labyrinth_bridge_arch's texture and its shades (bridge_arch_model.py), the bronze the Sky area's own (BRONZE), the gold
+the flat tones of the brass rings, the glass one texel of vanilla's light blue stained glass. Light is painted in, for the game lights a turned face by its nearest axis.
 """
 import json
 import math
@@ -39,7 +39,7 @@ NAME = 'labyrinth_round_lining'
 STEP = 11.25
 # r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
 # counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
-# lie inside to leave it empty; high: the highest row, if not all of them; metal: of both rings of a glass section ('g', 't')
+# lie inside to leave it empty; high: the highest row, if not all of them; metal: of both rings of a glass section ('b' bronze, 't' steel)
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3),                       # labyBuildingCylinder_Hollow: 3.81 blocks
     'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
@@ -65,7 +65,7 @@ DOME = dict(r=218, up=165, levels=4, edges=(0, 5, 12, 19, 26, 33, 41), around=(1
 RIB = dict(r=149, down=59, wide=18, light=(70, 60))                     # down: its middle over the sphere's; light: its underside, its sides
 SECTIONS |= {f'dome{k}': dict(r=DOME['r'], cy=3, low=-12, band=3, poly=True, up=DOME['up'] + 16 * k) for k in range(DOME['levels'])}
 SECTIONS |= {                                                           # Tower D's hallway and the arches under it
-    'sky70': dict(r=70, cy=0, low=0, band=2, glass=True, metal='g'),    # labyCurvedGlass: 4.76, between two straight walls
+    'sky70': dict(r=70, cy=0, low=0, band=2, glass=True, metal='b'),    # labyCurvedGlass: 4.76, between two straight walls
     'rim88': dict(r=88, cy=0, low=0, band=3, rim=True),                 # its stone ribs, 'vault56' inside
     'rim120': dict(r=120, cy=8, low=-8, band=3, rim=True),              # the round ends of the flange where it meets the tower
     'bowl72': dict(r=72, cy=0, low=-5, high=-1, band=3),                # the round feet of its tall openings, 'vault72' over them
@@ -74,6 +74,8 @@ SECTIONS |= {                                                           # Tower 
 SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='g', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
 RING = ((-10, -7, 5, 1), (-7, -3, 3, -1), (-3, 1, 5, 0))             # the metal ring: from, to px from the glass (1 px into it), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
+BRONZE = 'labyrinth_bronze_flat_'                                   # five of the shades of build_sky_bronze.py's RAMP, light to dark as TONES
+BRONZES = ((154, 96, 73), (173, 110, 80), (196, 135, 95), (207, 150, 107), (223, 171, 125))
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
 LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
 PARTS = {}                                                          # (section, ends, axis, a, q, lamp) -> number
@@ -188,7 +190,7 @@ def models(name, ends, axis, cut):
                 w = math.ceil(2 * r1 * half) + 1
                 deep = deep - (i % 2) * 0.5
                 z0, z1 = (0, deep) if ends == 'l' else (16 - deep, 16)
-                metal = s.get('metal') or ('g' if ends == 'l' else 't')
+                metal = s.get('metal') or ('b' if ends == 'l' else 't')
                 flat = {'uv': [4, 4, 12, 6], 'texture': tone(phi, step, metal)}
                 faces = {'south' if ends == 'l' else 'north': flat}
                 if deep > 3:                                        # the groove between the two others: they cover its sides, a face there would only touch theirs
@@ -342,6 +344,8 @@ def write():
         for t in TONES:
             if f'"#g_{t}"' in text:
                 tex[f'g_{t}'] = f'mcslime:block/labyrinth_brass_flat_{t}'
+            if f'"#b_{t}"' in text:
+                tex[f'b_{t}'] = f'mcslime:block/{BRONZE}{t}'
             if f'"#t_{t}"' in text:
                 tex[f't_{t}'] = f'mcslime:block/{STEEL}{t}'
         model = {'ambientocclusion': False}
@@ -363,6 +367,7 @@ def write():
                 v[1] = round(v[1] - LAMP_OUT, 3)
         arches.dump(f'models/block/{NAME}/lamp.json', model)
     steel()
+    bronze()
     arches.dump(f'blockstates/{NAME}.json', {'multipart': shown})
     java(sorted(PARTS.items(), key=lambda t: t[1]))
     return len(PARTS), most
@@ -377,6 +382,11 @@ def steel():
     for t, at, k in zip(TONES, (0.12, 0.2, 0.5, 0.8, 0.96), (0.8, 0.88, 1.0, 1.1, 1.22)):
         c = np.clip(px[int(at * len(px))] * k, 0, 250).round().astype(np.uint8)
         Image.fromarray(np.tile(c, (16, 16, 1))).save(os.path.join(folder, f'{STEEL}{t}.png'))
+
+
+def bronze():
+    for t, c in zip(TONES, BRONZES):
+        Image.fromarray(np.tile(np.array(c, np.uint8), (16, 16, 1))).save(os.path.join(ROOT, 'textures', 'block', f'{BRONZE}{t}.png'))
 
 
 def java(parts):
