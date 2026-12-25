@@ -44,6 +44,9 @@ public final class PortalNetwork {
     public static final String BEAM_EMBER_LABYRINTH = "gate:ev_labyrinth_beam";
     public static final String BEAM_STARLIGHT_LABYRINTH = "gate:ss_labyrinth_beam";
 
+    /** The Saber Gordo's link. It sits by Powderfall's hot springs; worlds from before that hold it on the summit, or in both places. */
+    public static final String SABER_RETURN = "link:pb_saber_return";
+
     /** One pad of a link: its own anchor id, unlock flag, the anchor it sends you to and a fallback spot. */
     public record Pad(String linkId, String unlockFlag, String targetLinkId, BlockPos fallback) {}
 
@@ -53,7 +56,7 @@ public final class PortalNetwork {
     // ---- the spawn plateau's pads (placed by SpawnPlateau): rim niches A, B, C, the type B returns' home ends
     public static final Pad NICHE_EMBER = new Pad("portal:niche_ember", "link:ev_tabby_return", "portal:shortcut_ember_tabby", new BlockPos(-856, 106, -1048));
     public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(944, 72, 876));
-    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 109, -1693));
+    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(-107, 98, -1445));
     /** Plateau pads in rim order: niche A, niche B, niche C. */
     public static final List<Pad> PLATEAU_PADS = List.of(NICHE_EMBER, NICHE_STARLIGHT, NICHE_SABER);
 

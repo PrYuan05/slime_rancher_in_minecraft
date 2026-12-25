@@ -2049,6 +2049,7 @@
   "block.mcslime.labyrinth_floor_button": "Labyrinth Floor Button",
   "block.mcslime.labyrinth_floor_button_rune": "Labyrinth Rune Floor Button",
   "block.mcslime.labyrinth_round_door": "Labyrinth Round Door",
+  "block.mcslime.labyrinth_tower_gate": "Waterworks Tower Gate",
   "block.mcslime.labyrinth_bronze_door": "Labyrinth Bronze Door",
   "block.mcslime.labyrinth_tower_gem_door": "Labyrinth Round Gem Door",
   "block.mcslime.labyrinth_tower_gem_twin": "Twin Door Gem",
@@ -2233,5 +2234,6 @@
   "block.mcslime.waterworks_steel": "Waterworks Steel",
   "block.mcslime.waterworks_gate": "Waterworks Steel Gate",
   "block.mcslime.waterworks_grey_steel_grate": "Waterworks Grey Steel Grate",
-  "block.mcslime.waterworks_gate_small": "Small Waterworks Steel Gate"
+  "block.mcslime.waterworks_gate_small": "Small Waterworks Steel Gate",
+  "message.mcslime.guide_beacon.goal.saber_springs": "Next: go down from the ice cave on Powderfall Bluffs and feed the Saber Gordo on the table west of the hot springs, to open the portal home (%s blocks away)."
 }
