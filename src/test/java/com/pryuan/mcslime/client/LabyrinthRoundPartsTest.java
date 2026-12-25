@@ -58,6 +58,13 @@ class LabyrinthRoundPartsTest {
         }
     }
 
+    /** Ours in the project folder, the game's own ("minecraft:block/pink_stained_glass") in its resources. */
+    private static boolean hasTexture(String name) {
+        if (name.startsWith("minecraft:"))
+            return LabyrinthRoundPartsTest.class.getClassLoader().getResource("assets/minecraft/textures/" + name.substring(10) + ".png") != null;
+        return Files.exists(assets().resolve("textures/" + name.replace("mcslime:", "") + ".png"));
+    }
+
     /** The trims' models stand in their blockstate file, one for each part; the game refuses an element without a face. */
     @Test
     void everyTrimHasAModelAndEveryElementAFace() throws IOException {
@@ -70,6 +77,6 @@ class LabyrinthRoundPartsTest {
                 if (e.getAsJsonObject().getAsJsonObject("faces").isEmpty()) empty.add(i);
         assertTrue(empty.isEmpty(), "parts with an element without a face: " + empty);
         for (var t : root.getAsJsonObject("textures").entrySet())
-            assertTrue(Files.exists(assets().resolve("textures/" + t.getValue().getAsString().replace("mcslime:", "") + ".png")), "no texture " + t);
+            assertTrue(hasTexture(t.getValue().getAsString()), "no texture " + t);
     }
 }
