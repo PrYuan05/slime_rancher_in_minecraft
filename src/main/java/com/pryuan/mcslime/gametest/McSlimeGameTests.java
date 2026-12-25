@@ -1307,6 +1307,9 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "rising_route_no_way_without_the_bridges", FN_RISING_ROUTE_NO_WAY.key());
         registerLive(event, env, emptyStructure, "rising_walkway", FN_RISING_WALKWAY.key());
         registerLive(event, env, emptyStructure, "rising_walkway_is_the_only_way", FN_RISING_WALKWAY_ONLY_WAY.key());
+        registerLive(event, env, emptyStructure, "sinking_platform_by_the_orb", FN_SINKING_PLATFORM_BY_THE_ORB.key());
+        registerLive(event, env, emptyStructure, "sinking_platform_by_the_button", FN_SINKING_PLATFORM_BY_THE_BUTTON.key());
+        registerLive(event, env, emptyStructure, "sinking_platform_of_an_old_world", FN_SINKING_PLATFORM_OF_AN_OLD_WORLD.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4513,6 +4516,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_WALKWAY_ONLY_WAY =
             TEST_FUNCTIONS.register("rising_walkway_is_the_only_way", () -> RisingRouteGameTests::walkwayIsTheOnlyWay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_PLATFORM_BY_THE_ORB =
+            TEST_FUNCTIONS.register("sinking_platform_by_the_orb", () -> PrismaPlortGameTests.logged("sinking_platform_by_the_orb", SinkingGameTests::byTheOrb));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_PLATFORM_BY_THE_BUTTON =
+            TEST_FUNCTIONS.register("sinking_platform_by_the_button", () -> PrismaPlortGameTests.logged("sinking_platform_by_the_button", SinkingGameTests::byTheButton));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_PLATFORM_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("sinking_platform_of_an_old_world", () -> PrismaPlortGameTests.logged("sinking_platform_of_an_old_world", SinkingGameTests::ofAnOldWorld));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);

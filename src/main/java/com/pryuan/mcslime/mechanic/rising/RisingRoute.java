@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -18,8 +19,18 @@ import java.util.List;
  * @param doors    round doors, by any of their cells; those near a button open by themselves, these however far off they are
  * @param rises    walkways that are not there until their flag is unlocked
  * @param soft     where a fall does not hurt: SR2 has no fall damage, and some of its ways are a jump down
+ * @param sinks    platforms that stand too high until their flag is unlocked
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks) {
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
+        this(switches, targets, balls, doors, rises, soft, List.of());
+    }
+
+    /** A way of one platform that sinks. A light orb needs no switch here: its own GateId is the platform's flag. */
+    private static RisingRoute sinking(List<Switch> switches, Sink sink) {
+        return new RisingRoute(switches, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink));
+    }
+
     /** A switch unlocks its flag when it is pressed; {@code at} is the middle of a floor button, or a portal switch's place. */
     public record Switch(BlockPos at, String flag) {}
 
@@ -33,6 +44,15 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
 
     /** The structure whose low corner goes to {@code low}. Just unlocked, it comes up row by row {@code towards} its far end, or from its foot {@code UP}. */
     public record Rise(Identifier structure, BlockPos low, String flag, Direction towards) {}
+
+    /**
+     * A platform on its pillar that goes {@code drop} blocks down with {@code flag} and stays there. The structure is what stands there before
+     * that, its low corner at {@code low}; the building has it in its own file too. What gets below {@code low} is gone in the ground.
+     *
+     * @param geyser the middle of the small geyser on the platform, before it sinks: it is a floor like any other until the platform is down.
+     *               The route puts it there, the map does not. Null if there is none
+     */
+    public record Sink(Identifier structure, BlockPos low, int drop, @Nullable BlockPos geyser, String flag) {}
 
     /** The button in the switch room: its round door and the bronze door at the bottom of the well open, and the rainbow ball comes up. */
     public static final String SWITCH_ROOM = "link:laby_switch_room";
@@ -64,6 +84,17 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             List.of(new Target(new AABB(-80.6, 77.2, 150.4, -78.4, 79, 152.6), "gate:ww_lower_b_walkway")), List.of(), List.of(),
             List.of(new Rise(McSlimeMod.id("sr2_bld/ww_lower_b_walkway"), new BlockPos(-95, 38, 145), "gate:ww_lower_b_walkway", Direction.UP)), List.of());
 
+    /**
+     * The Dreamland's pathway: the light in the orb lets the platform with the geyser down from 127 to 118 (feet), where one gets on it from the
+     * garden; the geyser throws one up to the gate (SR2's DreamlandEntryBooster; user 2026-12-25: as SR2 has it). dream_pathway.nbt's own coordinates.
+     */
+    public static final RisingRoute DREAM_PATHWAY = sinking(List.of(),
+            new Sink(McSlimeMod.id("sr2_bld/dream_pathway_platform"), new BlockPos(-101, 113, -39), 9, new BlockPos(-97, 127, -35), "gate:dream_pathway_platform"));
+
+    /** The lighthouse gate: the button in the hut beside it lets the platform with the geyser down from 156 to 150 (SR2's Platform_A). dream_lighthouse_gate.nbt's own coordinates. */
+    public static final RisingRoute DREAM_LIGHTHOUSE_GATE = sinking(List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")),
+            new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform"));
+
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
                 switches.stream().map(s -> new Switch(s.at.offset(by), s.flag)).toList(),
@@ -71,6 +102,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 balls.stream().map(b -> new Ball(b.at.offset(by), b.flag, b.pressed)).toList(),
                 doors.stream().map(d -> new Door(d.at.offset(by), d.flag)).toList(),
                 rises.stream().map(r -> new Rise(r.structure, r.low.offset(by), r.flag, r.towards)).toList(),
-                soft.stream().map(b -> b.move(by)).toList());
+                soft.stream().map(b -> b.move(by)).toList(),
+                sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList());
     }
 }

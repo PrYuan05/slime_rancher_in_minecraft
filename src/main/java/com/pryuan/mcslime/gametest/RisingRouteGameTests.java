@@ -99,7 +99,7 @@ final class RisingRouteGameTests {
     }
 
     /** A structure file's blocks, air left out, with its low corner at {@code low}. */
-    private static Map<BlockPos, BlockState> blocks(Identifier structure, BlockPos low) {
+    static Map<BlockPos, BlockState> blocks(Identifier structure, BlockPos low) {
         CompoundTag tag;
         try (InputStream in = RisingRouteGameTests.class.getResourceAsStream("/data/" + structure.getNamespace() + "/structure/" + structure.getPath() + ".nbt")) {
             CompoundTag file = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
@@ -165,6 +165,7 @@ final class RisingRouteGameTests {
             if (w.level.getBlockState(door).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "the door must stay shut until its flag is unlocked";
             LinkNodeManager.unlock(w.level, w.room);
             LinkNodeManager.unlock(w.level, w.road);
+            RisingRoutes.forget(w.route);
         });
         helper.runAfterDelay(44, () -> {
             long is = w.there(p -> true);

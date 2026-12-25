@@ -7,6 +7,7 @@ import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Switch;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Target;
 import com.pryuan.mcslime.progression.LinkNodeManager;
@@ -80,6 +81,25 @@ public final class RisingRoutes {
 
     private RisingRoutes() {}
 
+    static {
+        LinkNodeManager.addUnlockListener(RisingRoutes::unlocked);
+    }
+
+    /** However a flag was unlocked, by a switch of the route or by a light orb of the building: what it moves starts to. */
+    private static void unlocked(ServerLevel level, String flag) {
+        for (RisingRoute route : in(level)) {
+            for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
+            for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.start(level, s);
+        }
+    }
+
+    /** As if the server had been stopped and started again: only the flags are left. */
+    @VisibleForTesting
+    public static void forget(RisingRoute route) {
+        route.rises().forEach(PROGRESS::remove);
+        route.sinks().forEach(Sinking::forget);
+    }
+
     private static List<RisingRoute> in(ServerLevel level) {
         List<RisingRoute> own = LabyrinthDimension.isLabyrinth(level) ? ON_THE_MAP : List.of();
         if (TEST.isEmpty()) return own;
@@ -93,19 +113,11 @@ public final class RisingRoutes {
         for (RisingRoute route : in(level)) {
             for (Switch s : route.switches()) {
                 if (!s.at().closerThan(at, NEAR)) continue;
-                unlock(level, route, s.flag());
+                LinkNodeManager.unlock(level, s.flag());
                 return s.flag();
             }
         }
         return null;
-    }
-
-    /** False if it was unlocked before. */
-    private static boolean unlock(ServerLevel level, RisingRoute route, String flag) {
-        if (LinkNodeManager.isUnlocked(level, flag)) return false;
-        for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
-        LinkNodeManager.unlock(level, flag);
-        return true;
     }
 
     // --- targets
@@ -115,7 +127,7 @@ public final class RisingRoutes {
         boolean first = false;
         for (RisingRoute route : in(level)) {
             for (Target t : route.targets()) {
-                if (!met.test(t.box()) || !unlock(level, route, t.flag())) continue;
+                if (!met.test(t.box()) || !LinkNodeManager.unlock(level, t.flag())) continue;
                 first = true;
                 Vec3 at = t.box().getCenter();
                 level.playSound(null, at.x, at.y, at.z, McSlimeSounds.LABYRINTH_SWITCH_PRESS.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -170,6 +182,7 @@ public final class RisingRoutes {
         for (RisingRoute route : routes) {
             for (ServerPlayer p : level.players()) soften(route, p);
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
+            for (Sink s : route.sinks()) Sinking.tick(level, s, LinkNodeManager.isUnlocked(level, s.flag()), look);
             if (!look) continue;
             for (Ball b : route.balls()) if (LinkNodeManager.isUnlocked(level, b.flag())) show(level, b);
             for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) LabyrinthRoundDoorBlock.open(level, d.at());
@@ -242,7 +255,7 @@ public final class RisingRoutes {
         return x ? new BoundingBox(at, all.minY(), all.minZ(), at, all.maxY(), all.maxZ()) : new BoundingBox(all.minX(), all.minY(), at, all.maxX(), all.maxY(), at);
     }
 
-    private static Stream<ChunkPos> chunks(BoundingBox box) {
+    static Stream<ChunkPos> chunks(BoundingBox box) {
         return ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4));
     }
 
@@ -259,5 +272,6 @@ public final class RisingRoutes {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         PROGRESS.clear();
+        Sinking.clear();
     }
 }
