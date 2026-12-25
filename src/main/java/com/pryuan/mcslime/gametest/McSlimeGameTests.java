@@ -1437,6 +1437,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
         register(event, env, emptyStructure, "slime_hitbox_sizes", FN_SLIME_HITBOX_SIZES.key());
         register(event, env, emptyStructure, "slime_hitbox_old_saves", FN_SLIME_HITBOX_OLD_SAVES.key());
+        register(event, env, emptyStructure, "slime_corral_beside_a_block", FN_SLIME_CORRAL_BESIDE_A_BLOCK.key());
         register(event, env, emptyStructure, "slime_hitbox_ways_through", FN_SLIME_HITBOX_WAYS_THROUGH.key());
         register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
@@ -4481,6 +4482,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_OLD_SAVES =
             TEST_FUNCTIONS.register("slime_hitbox_old_saves", () -> SlimeHitboxGameTests::oldSaves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_CORRAL_BESIDE_A_BLOCK =
+            TEST_FUNCTIONS.register("slime_corral_beside_a_block", () -> SlimeHitboxGameTests::corralBesideABlock);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_WAYS_THROUGH =
             TEST_FUNCTIONS.register("slime_hitbox_ways_through", () -> SlimeHitboxGameTests::waysThrough);
