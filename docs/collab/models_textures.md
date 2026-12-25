@@ -396,7 +396,7 @@
   - Gordo 陷阱 ×3，外觀寬 28／30／32 px，照 SR2 圖示：[`build_gordo_snares.py`](../art_spec_v7/models/build_gordo_snares.py)。
 - 對照圖：[`models_review/ssbrush_round/`](models_review/ssbrush_round/)（左邊是上一輪，右邊是這一輪）。
 - 測試：單元測試 84/85、GameTest 35/36。失敗的 `allElevenStoryStructureNbts…` 和 `biomes_registered` 都是地形那邊原本就壞的。
-- 已經沒有人用的舊貼圖（留著沒刪）：`prisma_brass`、`prisma_stone_dark`、`prisma_door`、`prisma_wall_core`、`prisma_conduit_off`、`prisma_copper`、`prisma_mirror`、`sr2_part_hive`、`gordo_snare_bowl`、`gordo_snare_{novice,advanced,master}_top`。
+- 已經沒有人用的舊貼圖（留著沒刪）：`prisma_brass`、`prisma_stone_dark`、`prisma_door`、`prisma_wall_core`、`prisma_conduit_off`、`prisma_copper`、`prisma_mirror`、`sr2_part_hive`、`gordo_snare_bowl`、`gordo_snare_{novice,advanced,master}_top`、`gordo_snare_bait`（2026-12-25 起）。
 
 ### 蜂巢吊在樹上（同一分支，2026-12-09）
 
@@ -419,7 +419,7 @@
   - 做法：合回一塊，每個塔一張 `<模型>_panels.png`，照面板實際大小畫（螢幕、進料口、+／− 餵食鈕、喇叭）。柱身和底座不動。
   - 這三種的物品圖示原本是每面都貼平面圖示的方塊，改成縮小的塔（`<id>_item.json`）。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
-  - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。
+  - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。陷阱盤子上的餌由 `GordoSnareRenderer` 畫：放什麼就畫什麼，用作物掉在地上時的立體模型（`item/<作物>_3d`）。只有灰燼沒有立體模型，用它的物品圖交叉立著。
   - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。
   - 這兩支共用的圓形零件和畫法在 [`round_kit.py`](../art_spec_v7/facilities/round_kit.py)：板子互相搭過去的量（`MEET`）只有 0.002 px，大了邊上會有細線。
   - McSlimeGadgetData 的這兩個模型改成只有 parent，指到手做的 `<id>_shell`。

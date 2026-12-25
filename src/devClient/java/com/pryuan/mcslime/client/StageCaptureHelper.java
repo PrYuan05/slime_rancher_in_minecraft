@@ -70,6 +70,10 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
+                    || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
@@ -88,6 +92,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -210,6 +215,10 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
+                    || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
@@ -228,6 +237,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -701,6 +711,14 @@ public final class StageCaptureHelper {
             PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("sinking_dream".equals(CAPTURE_STAGE)) {
+            SinkingDreamStage.tick(mc, server, t);   // the pillar with the light and the bent bridge (MCSLIME_CAPTURE_STAGE=sinking_dream)
+        } else if ("tower_gates".equals(CAPTURE_STAGE)) {
+            TowerGatesStage.tick(mc, server, t);   // the water gates of the Waterworks' tower (MCSLIME_CAPTURE_STAGE=tower_gates)
+        } else if ("sinking_platform".equals(CAPTURE_STAGE)) {
+            SinkingPlatformStage.tick(mc, server, t);   // the Dreamland's platform that sinks (MCSLIME_CAPTURE_STAGE=sinking_platform)
+        } else if ("waterworks_pit".equals(CAPTURE_STAGE)) {
+            WaterworksPitStage.tick(mc, server, t);   // the walkway that rises in the Waterworks' pit (MCSLIME_CAPTURE_STAGE=waterworks_pit)
         } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tickSmall(mc, server, t);   // the small one, beside the large one and in a low room (MCSLIME_CAPTURE_STAGE=stabilizing_gate_small)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
@@ -725,6 +743,8 @@ public final class StageCaptureHelper {
             SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
         } else if ("field_devices".equals(CAPTURE_STAGE)) {
             SmallGadgetsStage.devices(mc, server, t);   // treasure pods, map data nodes, the guide beacon (MCSLIME_CAPTURE_STAGE=field_devices)
+        } else if ("snare_baits".equals(CAPTURE_STAGE)) {
+            SnareBaitStage.tick(mc, server, t);   // every food on a Gordo snare's plate (MCSLIME_CAPTURE_STAGE=snare_baits)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
