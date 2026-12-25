@@ -120,6 +120,44 @@ class DoorPadsTest {
         }
     }
 
+    @Test
+    void theBuildingStandsOnThePadAndNoTreeInIt() {
+        for (long seed : new long[]{777, 1, 42}) {
+            ArchipelagoTerrain.bind(seed);
+            for (int i = 0; i < IDS.size(); i++) {
+                int[] p = ArchipelagoTerrain.DOOR_PADS[i];
+                int cx = p[0] * 16, cz = p[1] * 16;
+                var zone = ArchipelagoTerrain.kitZone(cx, cz);
+                var land = ArchipelagoTerrain.window(zone, cx - 34, cz - 34, cx + 34, cz + 34);
+                int hollow = 0, deepest = 0, trees = 0;
+                // it may turn any way about the pad's middle
+                for (int layout = 0; layout < 3; layout++) {
+                    var g = StoryStructureBuilder.gridForTest(IDS.get(i), layout);
+                    for (int tx = 0; tx < 33; tx++) for (int tz = 0; tz < 33; tz++) {
+                        int low = 0;
+                        while (low < g.sy() && open(g, tx, low, tz)) low++;
+                        boolean stands = low < g.sy();
+                        for (int turn = 0; turn < 4; turn++) {
+                            int x = cx + new int[]{tx, -tz, -tx, tz}[turn], z = cz + new int[]{tz, tx, -tz, -tx}[turn];
+                            if (stands) {
+                                int gap = p[2] - BASE + low - 1 - ground(x, z);
+                                if (gap > 0) hollow++;
+                                deepest = Math.max(deepest, ground(x, z) - p[2]);
+                            }
+                            for (int y = p[2] + 3; y < p[2] + 24; y++) if (stands && land.get(x, y - ArchipelagoTerrain.BASE_Y, z).solid()) trees++;
+                        }
+                    }
+                }
+                for (int gx = (cx >> 4) - 3; gx <= (cx >> 4) + 3; gx++) for (int gz = (cz >> 4) - 3; gz <= (cz >> 4) + 3; gz++)
+                    ArchipelagoTerrain.fruitTrees(gx, gz, t -> assertTrue(Math.hypot(t.x() - cx, t.z() - cz) > 48, "a fruit tree at " + t.x() + ", " + t.z()));
+                System.out.println("pad fit " + IDS.get(i) + " seed " + seed + " hollow " + hollow + " buried " + deepest + " trees " + trees);
+                assertEquals(0, hollow, IDS.get(i) + " seed " + seed + ": columns hang over the ground");
+                assertTrue(deepest <= 2, IDS.get(i) + " seed " + seed + " stands " + deepest + " deep in the ground");
+                assertEquals(0, trees, IDS.get(i) + " seed " + seed + ": a tree stands in it");
+            }
+        }
+    }
+
     private static long key(int x, int y, int z) {
         return (x + 100L) << 40 | (y + 100L) << 20 | z + 100L;
     }

@@ -52,7 +52,10 @@ final class OverworldPortalsStage {
     /** The rooms with plort statues, each with the chunk its structure starts in. */
     private record Room(String name, int chunkX, int chunkZ) {}
 
-    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24));
+    private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24),
+            // the doors that stand out in the open, each a building of its own (StoryDoorSites)
+            new Room("door_ev_batty", -46, -30), new Room("door_ev_angler", -59, -17), new Room("door_ss_honey", 57, 45),
+            new Room("door_ss_pink", 71, 62), new Room("door_ss_angler", 56, 65), new Room("door_ss_flutter", 85, 86));
 
     /** A view of the rock country in Ember Valley, Starlight Strand, the Rainbow Fields or Powderfall Bluffs (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
@@ -248,6 +251,11 @@ final class OverworldPortalsStage {
             if (door != null) {
                 Vec3 both = mid.add(Vec3.atBottomCenterOf(door.getBlockPos()).add(0, 2.5, 0)).scale(0.5);
                 SHOTS.add(new Shot(name + "_door", before(level, both, face.toYRot(), 0.3, 12), both, null));
+                if (room.name.startsWith("door_")) for (int turn : new int[]{18, 62, 200}) {    // the whole building: from before it, from its side, from behind
+                    double a = Math.toRadians(face.toYRot() + turn);
+                    Vec3 foot = Vec3.atBottomCenterOf(door.getBlockPos()).add(-face.getStepX() * 5, 0, -face.getStepZ() * 5);
+                    SHOTS.add(new Shot(name + "_site" + turn, foot.add(-Math.sin(a) * 36, 13, Math.cos(a) * 36), foot.add(0, 7, 0), null));
+                }
             }
         }
     }

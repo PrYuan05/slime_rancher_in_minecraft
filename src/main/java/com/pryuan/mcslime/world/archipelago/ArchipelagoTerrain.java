@@ -60,6 +60,8 @@ public final class ArchipelagoTerrain {
     static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}};
     /** A pad is level this far from its middle (a building reaches 38), and the zone's own ground again this far out. */
     static final int PAD_LEVEL = 40, PAD_END = 68;
+    /** Trees keep this much further from a pad's middle than from a portal ring's: no crown reaches the building's corners. */
+    static final int PAD_TREES = 40;
 
     /** The door pad this column lies on or beside, or null. */
     private static int @org.jspecify.annotations.Nullable [] doorPad(int x, int z) {
@@ -201,7 +203,8 @@ public final class ArchipelagoTerrain {
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
                 .withSkyline()
                 .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
-        int[][] rings = portalRings(seed);
+        int[][] rings = java.util.stream.Stream.concat(java.util.Arrays.stream(portalRings(seed)),
+                java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, PAD_TREES})).toArray(int[][]::new);
         for (TerrainKits.Field f : fields) if (f != null) f.withPortalRings(rings);
         bound = new Bound(seed, fields);
     }

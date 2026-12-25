@@ -130,7 +130,10 @@ public final class TerrainKits {
             return true;
         }
 
-        /** The middles (x, z) of the great portal rings on the ground: no tree's crown and no boulder may hang over one. */
+        /**
+         * The middles (x, z) of the great portal rings on the ground: no tree's crown and no boulder may hang over one. A
+         * building wider than a ring says by how much in a third number.
+         */
         private int[][] rings = {};
 
         public final void withPortalRings(int[][] middles) {
@@ -138,7 +141,7 @@ public final class TerrainKits {
         }
 
         final boolean nearPortalRing(double x, double z, double dist) {
-            for (int[] r : rings) if (Math.hypot(x - r[0] - 0.5, z - r[1] - 0.5) < dist) return true;
+            for (int[] r : rings) if (Math.hypot(x - r[0] - 0.5, z - r[1] - 0.5) < dist + (r.length > 2 ? r[2] : 0)) return true;
             return false;
         }
 
