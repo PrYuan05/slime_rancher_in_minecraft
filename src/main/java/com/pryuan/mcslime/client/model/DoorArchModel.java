@@ -16,6 +16,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.TriState;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -93,10 +94,30 @@ public final class DoorArchModel implements DynamicBlockStateModel {
                         arch.addUnculledFace(moved(q, beside));
                     }
                 });
-                parts.add(new SimpleModelWrapper(wall.build(), part.useAmbientOcclusion(), part.particleMaterial()));
+                parts.add(new Wall(wall.build(), soft(part.ambientOcclusion(), stone.getLightEmission(level, pos)), part.particleMaterial()));
                 parts.add(new SimpleModelWrapper(arch.build(), false, part.particleMaterial()));
             }
         }
+    }
+
+    /**
+     * Whether the stone gets the soft shadows of its corners, as told by its own model and its own light. A block that shines has none unless its model asks
+     * for them, and the vault doors do shine: beside the wall their stone would be flat and lighter.
+     */
+    static TriState soft(TriState asked, int light) { return asked == TriState.DEFAULT ? light == 0 ? TriState.TRUE : TriState.FALSE : asked; }
+
+    /** Faces of the stone in the wall's own plane. */
+    private record Wall(QuadCollection quads, TriState ambientOcclusion, Material.Baked particleMaterial) implements BlockStateModelPart {
+        @Override
+        public List<BakedQuad> getQuads(@Nullable Direction side) { return quads.getQuads(side); }
+
+        @Override
+        @Deprecated
+        public boolean useAmbientOcclusion() { return ambientOcclusion != TriState.FALSE; }
+
+        @Override
+        @BakedQuad.MaterialFlags
+        public int materialFlags() { return quads.materialFlags(); }
     }
 
     private static List<BakedQuad> facing(BlockStateModelPart part, Direction side) {

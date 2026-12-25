@@ -4,6 +4,7 @@ import com.pryuan.mcslime.block.DoorArch;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
+import net.minecraft.util.TriState;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -211,5 +212,16 @@ class DoorArchModelTest {
         BakedQuad half = new BakedQuad(new Vector3f(0, 0.5F, 1), all.position(1), all.position(2), low, all.packedUV0(), all.packedUV1(), all.packedUV2(), all.packedUV3(), Direction.SOUTH, NONE);
         assertNull(DoorArchModel.Sheet.of(half, Direction.Axis.X, Direction.Axis.Y));
         assertFalse(drawn(DoorArch.FOUR_WIDE, Direction.Axis.X, 0).isEmpty());
+    }
+
+    /** The vault doors shine; their stone keeps the soft shadows that the wall beside it has. A stone that shines itself has none, as in the wall. */
+    @Test
+    void theStoneIsLitLikeTheWallBesideAShiningDoor() {
+        assertEquals(TriState.TRUE, DoorArchModel.soft(TriState.DEFAULT, 0));
+        assertEquals(TriState.FALSE, DoorArchModel.soft(TriState.DEFAULT, 7));
+        for (int light : new int[]{0, 7}) {
+            assertEquals(TriState.TRUE, DoorArchModel.soft(TriState.TRUE, light));
+            assertEquals(TriState.FALSE, DoorArchModel.soft(TriState.FALSE, light));
+        }
     }
 }
