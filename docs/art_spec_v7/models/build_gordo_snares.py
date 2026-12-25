@@ -1,5 +1,7 @@
 """Gordo 陷阱 ×3 重做：外觀加寬、凸出到鄰格，貼圖用工法 H（2026-12-09）。
 
+2026-12-25 起這些模型和貼圖改由 docs/art_spec_v7/facilities/build_small_gadgets.py 產生。這支留著當紀錄，不要再執行，會蓋掉新的模型。
+
 使用者：
 - 「礦物節點、間歇泉、Gordo 陷阱的外觀可以凸出到旁邊的格子」（碰撞仍是 1 格，GordoSnareBlock.SHAPE 不動）。
 - 「你的材質請用新工具 tools/ssbrush_baker.py」；著色照 docs/art_spec_v7/audit/vanilla_3d_painting.md（vanilla_paint）。
