@@ -8,6 +8,8 @@ import com.pryuan.mcslime.client.ShotList.Shot;
 import com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.world.SlimeWeatherManager;
+import com.pryuan.mcslime.world.SlimeWeatherType;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -25,6 +27,8 @@ import java.util.List;
 /**
  * MCSLIME_CAPTURE_STAGE=stabilizing_gate: the walk-through stabilizing gate before a wall of the Sky zone, from the same places as in sheet 63, and
  * another in a dark hall. Pictures stabilizing_gate_*.png, films stabilizing_gate_film_*_000.png …
+ *
+ * <p>MCSLIME_CAPTURE_STAGE=stabilizing_gate_small: the small one beside the large one, by itself, and in a room four blocks high, where one walks through it.
  */
 final class StabilizingGateStage {
     private StabilizingGateStage() {}
@@ -60,6 +64,46 @@ final class StabilizingGateStage {
             new Shot("17_inventory", 40, 1, 0, CameraType.FIRST_PERSON, true, s -> player(s).setGameMode(GameType.SURVIVAL), (s, i) -> {}));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
+
+    /** The small gate beside the large one at {@link #DAY}, and another in a room four blocks high. */
+    private static final BlockPos SMALL = DAY.offset(9, 0, 0), ROOM = new BlockPos(-60, 100, 0);
+
+    private static final ShotList SMALL_SHOTS = new ShotList("stabilizing_gate_small_",
+            Shot.late("01_both", 200, s -> { build(s); buildSmall(s); see(s, DAY, 4.6, 2.6, 14.5, 4.6, 2.3, 0); }),
+            new Shot("02_front", s -> see(s, SMALL, 0, 1.9, 6.2, 0, 1.95, 0)),
+            new Shot("03_askew", s -> see(s, SMALL, 3.3, 2.2, 5.2, 0, 1.75, 0)),
+            new Shot("04_near", s -> see(s, SMALL, -1.5, 1.9, 3.4, 0.1, 1.5, 0)),
+            new Shot("05_side", s -> see(s, SMALL, 6.6, 1.9, 1.6, 0, 1.6, 0)),
+            new Shot("06_from_above", s -> see(s, SMALL, -2.3, 5.8, 3.9, 0, 1.1, 0)),
+            new Shot("07_the_roller_from_near", s -> see(s, SMALL, 0.9, 1.6, 2.9, 0.6, 0.5, 1)),
+            new Shot("08_in_the_ring", s -> see(s, SMALL, 0, 0.81 + 1.62, 0.6, 1.2, 1.7, -0.3)),
+            Shot.late("09_room", 100, s -> see(s, ROOM, -3.4, 1.62, 6.6, 0.2, 1.7, 0)),
+            new Shot("10_room_near", s -> see(s, ROOM, 1.3, 1.62, 3.6, 0, 1.8, 0)),
+            new Shot("film_1_turns", 40, 60, 3, CameraType.FIRST_PERSON, false, s -> see(s, ROOM, 2.6, 1.9, 5.2, 0, 1.8, 0), (s, i) -> {}),
+            new Shot("film_2_walks_through", 25, 80, 1, CameraType.FIRST_PERSON, false, s -> walkSmall(s, 0), StabilizingGateStage::walkSmall),
+            new Shot("11_in_the_hand", 40, 1, 0, CameraType.FIRST_PERSON, true, s -> {
+                player(s).getInventory().setItem(0, new ItemStack(McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get()));
+                player(s).getInventory().setItem(1, new ItemStack(McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get()));
+                see(s, SMALL, 0, 1.9, 6.2, 0, 1.95, 0);
+            }, (s, i) -> {}),
+            new Shot("12_inventory", 40, 1, 0, CameraType.FIRST_PERSON, true, s -> player(s).setGameMode(GameType.SURVIVAL), (s, i) -> {}));
+
+    static void tickSmall(Minecraft mc, IntegratedServer server, int now) { SMALL_SHOTS.tick(mc, server, now); }
+
+    /** Frame {@code i} of the way through the small gate in its room, with the feet where the steps carry them. */
+    private static void walkSmall(IntegratedServer s, int i) {
+        double z = 4 - 0.1 * i, out = Math.abs(z), feet = out > 1.86 ? 0 : out > 1.68 ? 0.375 : out > 1.43 ? 0.56 : out > 0.74 ? 0.69 : 0.81;
+        see(s, ROOM, 0, feet + 1.62, z, 0, 1.7, z - 6);
+    }
+
+    private static void buildSmall(IntegratedServer s) {
+        ServerLevel level = s.overworld();
+        SlimeWeatherManager.applyWeather(level, SlimeWeatherType.CLEAR, 72000);                     // no storm over the pictures
+        for (int x = -6; x <= 6; x++) for (int z = -7; z <= 9; z++) for (int y = -1; y <= 4; y++) {
+            if (y == -1 || y == 4 || Math.abs(x) == 6 || z == -7 || z == 9) put(level, ROOM.offset(x, y, z), (y == -1 ? McSlimeBlocks.LABYRINTH_SKY_PAVING : y == 4 ? McSlimeBlocks.LABYRINTH_SKY_SMOOTH : McSlimeBlocks.LABYRINTH_SKY_ASHLAR).get());
+        }
+        for (BlockPos p : List.of(SMALL, ROOM)) McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get().cells(p, Direction.SOUTH).forEach((q, is) -> level.setBlock(q, is, 3));
+    }
 
     /** The eye so far right of a gate's middle, over the floor and before it, looking at another such place. */
     private static void see(IntegratedServer s, BlockPos gate, double x, double y, double z, double atX, double atY, double atZ) {

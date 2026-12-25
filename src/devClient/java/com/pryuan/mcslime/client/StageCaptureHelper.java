@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -207,6 +208,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -691,6 +693,8 @@ public final class StageCaptureHelper {
             PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {
+            StabilizingGateStage.tickSmall(mc, server, t);   // the small one, beside the large one and in a low room (MCSLIME_CAPTURE_STAGE=stabilizing_gate_small)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
