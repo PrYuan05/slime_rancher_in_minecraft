@@ -61,15 +61,15 @@ class LabyrinthRoundPartsTest {
     /** The trims' models stand in their blockstate file, one for each part; the game refuses an element without a face. */
     @Test
     void everyTrimHasAModelAndEveryElementAFace() throws IOException {
-        String text = Files.readString(assets().resolve("blockstates/labyrinth_copper_trim.json"));
-        var parts = com.google.gson.JsonParser.parseString(text).getAsJsonObject().getAsJsonArray("parts");
+        var root = com.google.gson.JsonParser.parseString(Files.readString(assets().resolve("blockstates/labyrinth_copper_trim.json"))).getAsJsonObject();
+        var parts = root.getAsJsonArray("parts");
         assertEquals(com.pryuan.mcslime.block.LabyrinthCopperTrimBlock.PARTS, parts.size());
         List<Integer> empty = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++)
-            for (var e : parts.get(i).getAsJsonArray())
+            for (var e : com.google.gson.JsonParser.parseString(parts.get(i).getAsString()).getAsJsonArray())
                 if (e.getAsJsonObject().getAsJsonObject("faces").isEmpty()) empty.add(i);
         assertTrue(empty.isEmpty(), "parts with an element without a face: " + empty);
-        for (var t : com.google.gson.JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("textures").entrySet())
+        for (var t : root.getAsJsonObject("textures").entrySet())
             assertTrue(Files.exists(assets().resolve("textures/" + t.getValue().getAsString().replace("mcslime:", "") + ".png")), "no texture " + t);
     }
 }

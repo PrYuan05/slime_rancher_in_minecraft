@@ -347,7 +347,7 @@ def write():
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"parts": [\n' + ',\n'.join(seen) + '\n]}\n')
+        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
     full = 300                                                           # rows to a string: Java takes 65535 characters in one
     text = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/copper_trim.py: what each part of {@link LabyrinthCopperTrimBlock} fills. */', 'final class LabyrinthCopperTrimData {',

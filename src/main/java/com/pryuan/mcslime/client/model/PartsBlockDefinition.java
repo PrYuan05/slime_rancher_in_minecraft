@@ -1,10 +1,8 @@
 package com.pryuan.mcslime.client.model;
 
-import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +20,6 @@ import net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -33,15 +30,16 @@ import net.neoforged.neoforge.client.model.block.CustomBlockModelDefinition;
  * A block of thousands of small parts whose models all stand in its one blockstate file. Fifteen thousand model files take the
  * game many seconds to find, open and read one by one.
  *
- * <p>Blockstate JSON: {@code {"neoforge:definition_type": "mcslime:parts", "property": "part", "textures": {...}, "parts": [[...], ...]}}.
- * Entry n of {@code parts} is the {@code elements} list of a model, drawn where the block's whole-number property is n. All of
- * them share {@code textures} (with {@code particle}) and have no ambient occlusion.
+ * <p>Blockstate JSON: {@code {"neoforge:definition_type": "mcslime:parts", "property": "part", "textures": {...}, "parts": ["...", ...]}}.
+ * Entry n of {@code parts} is the {@code elements} list of a model written out as text, with ' for its quotes, drawn where the
+ * block's whole-number property is n. Text, because the whole file read into Json objects takes hundreds of megabytes. All parts
+ * share {@code textures} (with {@code particle}) and have no ambient occlusion.
  */
-public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<JsonElement> parts) implements CustomBlockModelDefinition {
+public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts) implements CustomBlockModelDefinition {
     public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("property").forGetter(PartsBlockDefinition::property),
             Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("textures").forGetter(PartsBlockDefinition::textures),
-            ExtraCodecs.JSON.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts))
+            Codec.STRING.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts))
             .apply(i, PartsBlockDefinition::new));
 
     @Override
@@ -67,13 +65,10 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         return MAP_CODEC;
     }
 
-    private record Part(JsonElement elements, TextureSlots slots, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
+    private record Part(String elements, TextureSlots slots, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
         @Override
         public BlockStateModel bake(BlockState state, ModelBaker baker) {
-            List<CuboidModelElement> list = new ArrayList<>();
-            for (JsonElement e : elements.getAsJsonArray()) {
-                list.add(CuboidModel.GSON.fromJson(e, CuboidModelElement.class));
-            }
+            List<CuboidModelElement> list = List.of(CuboidModel.GSON.fromJson(elements, CuboidModelElement[].class));
             return new SingleVariant(new SimpleModelWrapper(
                     UnbakedCuboidGeometry.bake(list, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name),
                     false, ResolvedModel.resolveParticleMaterial(slots, baker, name)));

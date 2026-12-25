@@ -201,7 +201,7 @@ public class CoplanarFacesTest {
             JsonObject m = new JsonObject();
             m.addProperty("ambientocclusion", false);
             m.add("textures", root.get("textures"));
-            m.add("elements", parts.get(i));
+            m.add("elements", JsonParser.parseString(parts.get(i).getAsString()));
             String name = "block/labyrinth_copper_trim/p" + i;
             READ.put(name, m);
             bad.addAll(find(name));
