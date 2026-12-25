@@ -43,7 +43,7 @@ final class SinkingGameTests {
             String flag = "gate:test_" + name + "_" + level.getGameTime();
             RisingRoute.Sink sink = new RisingRoute.Sink(at.structure(), at.low(), at.drop(), at.geyser(), flag);
             // a floor button by the platform, where the real one is in the next building
-            RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(foot.offset(-8, 0, 2), flag)).toList(),
+            RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(foot.offset(-10, 0, 2), flag)).toList(),
                     List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink));
             Map<BlockPos, BlockState> up = RisingRouteGameTests.blocks(sink.structure(), sink.low()), down = new HashMap<>();
             up.forEach((p, s) -> { if (p.getY() - sink.drop() >= foot.getY()) down.put(p.below(sink.drop()), s); });
@@ -52,13 +52,13 @@ final class SinkingGameTests {
 
         void build() {
             clear();
-            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-9, -1, -5), foot.offset(5, -1, 5))) level.setBlock(p, Blocks.STONE.defaultBlockState(), QUIET);
+            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-11, -1, -5), foot.offset(5, -1, 5))) level.setBlock(p, Blocks.STONE.defaultBlockState(), QUIET);
             up.forEach((p, s) -> level.setBlock(p, s, QUIET));
             RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
         }
 
         private void clear() {
-            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-9, -1, -5), foot.offset(5, 18, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-11, -1, -5), foot.offset(5, 18, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         }
 
         void end() {
