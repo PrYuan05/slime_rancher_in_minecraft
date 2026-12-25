@@ -767,6 +767,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_wide_arch_corner", McSlimeBlocks.LABYRINTH_PALE_WIDE_ARCH_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ivy", McSlimeBlocks.LABYRINTH_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_CRIMSON_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_crimson_ivy", McSlimeBlocks.LABYRINTH_CRIMSON_IVY);
@@ -799,6 +800,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRONZE_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bronze_door", McSlimeBlocks.LABYRINTH_BRONZE_DOOR);
+
     /** Tower D's round gem door and the three gems over it. */
     public static final DeferredItem<BlockItem> LABYRINTH_TOWER_GEM_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_door", McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR);
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_TOWER_GEM_ITEMS = McSlimeBlocks.LABYRINTH_TOWER_GEMS.entrySet().stream()

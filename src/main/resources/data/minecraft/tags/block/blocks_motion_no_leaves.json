@@ -265,6 +265,7 @@
     "mcslime:labyrinth_pale_wide_arch_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner_slab",
+    "mcslime:labyrinth_sky_round_corner_slab",
     "mcslime:labyrinth_violet_rock",
     "mcslime:labyrinth_violet_rock_stairs",
     "mcslime:labyrinth_violet_rock_slab",
@@ -290,6 +291,7 @@
     "mcslime:strand_arch",
     "mcslime:strand_beam_door",
     "mcslime:labyrinth_round_door",
+    "mcslime:labyrinth_bronze_door",
     "mcslime:labyrinth_tower_gem_door",
     "mcslime:labyrinth_tower_gem_sloomber",
     "mcslime:labyrinth_crystal_rock_1",
@@ -298,6 +300,7 @@
     "mcslime:labyrinth_crystal_rock_4",
     "mcslime:labyrinth_crystal_rock_5",
     "mcslime:labyrinth_crystal_rock_6",
-    "mcslime:labyrinth_waterworks_lining"
+    "mcslime:labyrinth_waterworks_lining",
+    "mcslime:plort_statue_part"
   ]
 }

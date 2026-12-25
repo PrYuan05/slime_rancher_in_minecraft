@@ -1194,6 +1194,8 @@ public final class McSlimeGameTests {
         // route A M2: the dwell / cooldown portal link runs ~210 ticks
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("plort_statue_body"), new FunctionGameTestInstance(FN_PLORT_STATUE_BODY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 500, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
         event.registerTest(McSlimeMod.id("labyrinth_m4_beam_room"), new FunctionGameTestInstance(FN_LABYRINTH_M4_BEAM_ROOM.key(),   // the light, then 85 ticks for the stone
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -1405,6 +1407,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
         register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+        register(event, env, emptyStructure, "bronze_door", FN_BRONZE_DOOR.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -2593,8 +2596,9 @@ public final class McSlimeGameTests {
 
     /**
      * A story template placed turned keeps its plort door spanning its doorway and its statue facing out: the Phosphor
-     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (17, 5, 22) facing east) placed a
-     * quarter turn anticlockwise must have its door spanning x and its statue facing north.
+     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (16, 5, 24) facing east) placed a
+     * quarter turn anticlockwise must have its door spanning x and its statue facing north, and all 26 cells of the
+     * statue's body must still find it.
      */
     private static void testStoryTemplateRotation(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2605,13 +2609,22 @@ public final class McSlimeGameTests {
         var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90);
         opt.get().placeInWorld(level, at, at, settings, level.getRandom(), 2);
         var door = level.getBlockState(at.offset(19, 5, -14));
-        var statue = level.getBlockState(at.offset(22, 5, -17));
+        BlockPos statueAt = at.offset(24, 5, -16);
+        var statue = level.getBlockState(statueAt);
         String got = "door " + door + ", statue " + statue;
         if (!door.is(McSlimeBlocks.PLORT_DOOR.get()) || !statue.is(McSlimeBlocks.PLORT_STATUE.get())) { helper.fail("not where expected: " + got); return; }
         if (door.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) != net.minecraft.core.Direction.Axis.X
                 || statue.getValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING) != net.minecraft.core.Direction.NORTH) {
             helper.fail("turned anticlockwise, want door axis x and statue north: " + got);
             return;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(statueAt.offset(-1, 0, -1), statueAt.offset(1, 2, 1))) {
+            if (p.equals(statueAt)) continue;
+            var cell = level.getBlockState(p);
+            if (!cell.is(McSlimeBlocks.PLORT_STATUE_PART.get()) || !statueAt.equals(com.pryuan.mcslime.block.PlortStatuePartBlock.statue(level, p, cell))) {
+                helper.fail("turned anticlockwise, the statue's cell at " + p.subtract(statueAt).toShortString() + " no longer finds it: " + cell);
+                return;
+            }
         }
         helper.succeed();
     }
@@ -4453,6 +4466,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
             TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BRONZE_DOOR =
+            TEST_FUNCTIONS.register("bronze_door", () -> RoundDoorGameTests::bronze);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_ROWS =
             TEST_FUNCTIONS.register("gem_door_rows", () -> GemDoorGameTests::rowByRow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_LEFT_HALFWAY =
@@ -4531,4 +4546,7 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_STREAMS =
             TEST_FUNCTIONS.register("waterworks_streams", () -> WaterworksLiningGameTests::streams);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_BODY =
+            TEST_FUNCTIONS.register("plort_statue_body", () -> PlortStatueBodyGameTest::run);
 }

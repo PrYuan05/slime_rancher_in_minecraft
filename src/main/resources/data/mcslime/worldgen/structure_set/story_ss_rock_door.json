@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 39,
+    "chunk_z": 51,
+    "locate_y": 66
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_rock_door",
+      "weight": 1
+    }
+  ]
+}
