@@ -158,13 +158,13 @@ def is_front(t):
     return '/stoneWall' in '/' + t['path'] or t['kind'].startswith('A_') and np.linalg.norm(np.array(t['m'])[:, 0]) > 1.1
 
 
-def stones():
-    for t in STONES:
+def stones(all_=STONES, skip=is_front):
+    for t in all_:
         at, M = np.array(t['at']), np.array(t['m'])
         if t['kind'] in ARCS:
             c, r0, r1, _ = ARCS[t['kind']]
             top = (at + M @ np.array([c, 3, 0]))[1] + 3 * abs(M[1, 1])
-            if is_front(t):
+            if skip(t):
                 continue
             if abs(unit(M[:, 1])[1]) > .99 and top < 143.8:
                 paving(at, M, t['kind'])
@@ -251,17 +251,17 @@ def beds():
                 trim.box(m, np.cross(UP, d), UP, d, (RB * np.tan(np.radians(3.75)), .5, .0625), 'wall60', (0, 0, 0, 0, 0, 1))
 
 
-def court():
+def court(start=(414, -53), area=(388, 462, -108, -38), before=('terr_jungle', 'terr_secrets', 'terr_weeds')):
     """grass wherever one can stand between all this"""
-    taken = hall.built('terr_jungle') | hall.built('terr_secrets') | hall.built('terr_weeds')
+    taken = set().union(*(hall.built(n) for n in before))
     free = lambda x, z: all((x, y, z) not in taken and G.get((x, y, z)) not in HARD for y in (143, 144))
-    todo, seen = [(414, -53)], {(414, -53)}
+    todo, seen = [start], {start}
     while todo:
         x, z = todo.pop()
         for a, b in kit.FLAT:
             q = x + a, z + b
             if q not in seen and free(*q):
-                if not (388 < q[0] < 462 and -108 < q[1] < -38):
+                if not (area[0] < q[0] < area[1] and area[2] < q[1] < area[3]):
                     log['the court leaks'] += 1
                     continue
                 seen.add(q)
@@ -562,12 +562,12 @@ def charms():
         log['charms'] += 1
 
 
-def plants(floor):
+def plants(here=lambda p: p['mid'][2] < -47 and p['mid'][1] < 172):
     weeds.FEET, weeds.AIR, weeds.CLEAR = FEET, Everywhere(), set(kit.KEEP)
     for p in parts(r'magmaPalmTree0\d'):
         shape = 'dwarf_1' if p['size'][1] < 6 else 'palm_4' if round(p['mid'][2]) % 2 else 'palm_3'
         weeds.palm(shape, (int(np.floor(p['at'][0])), int(round(p['at'][1])), int(np.floor(p['at'][2]))))
-    for p in parts(r'(rockFields0[3-9]|rockFieldsGrp0\d|decoFieldsRock0\d)(_0)?', lambda p: max(p['size']) > 1.6 and p['mid'][2] < -47 and p['mid'][1] < 172):
+    for p in parts(r'(rockFields0[3-9]|rockFieldsGrp0\d|decoFieldsRock0\d)(_0)?', lambda p: max(p['size']) > 1.6 and here(p)):
         big = max(p['size'][0], p['size'][2])
         kit.boulder('boulder' if big > 3 and p['size'][1] > 2.2 else 'boulder_group' if big > 2 and p['size'][1] > 1.2 else 'pebbles',
                     (int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .3)), int(np.floor(p['mid'][2]))), 2)
@@ -644,7 +644,7 @@ def build():
             for y in (147, 155, 163):
                 if (x, y, z) not in G and (x, y, z) not in built:
                     G[x, y, z] = LIGHT
-    plants(floor)
+    plants()
     for p in [p for p in G if p in built]:
         del G[p]
 

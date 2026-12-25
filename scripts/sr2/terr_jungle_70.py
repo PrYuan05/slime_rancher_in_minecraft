@@ -555,7 +555,7 @@ def lists():
         mechs.append({'kind': f'labyrinth_copper_gate（格柵門 {k}，由按鈕 {k} 打開）', 'sr2_node': f'labyDoorSimple_bronze_{k}', 'centre': [round(float(m[0]), 2), FEET, round(float(m[2]), 2)],
                       'block': f'mcslime:labyrinth_copper_gate[gate=shut,turn={turn}]', 'cells': f'{wide} 格寬、4 格高（同 tower_a 的門 {"A" if wide == 4 else "B"}），放在門洞正中間',
                       'note': '最上排左右兩格是拱角，不放柵門。' + ('門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。' if k in 'AB' else '')})
-    for k, p, note in (('E', (431, FEET, -59), '在圓房間正中間'), ('D', (451, 153, -53), '二樓平台，第 14 棟'), ('C', (463, 153, -34), '第 14 棟'), ('B', (447, 161, -29), '第 14 棟'), ('A', (438, 153, -82), '第 13 棟')):
+    for k, p, note in (('E', (431, FEET, -59), '在圓房間正中間'), ('D', (451, 153, -53), '二樓平台，第 14 棟'), ('C', (463, 152, -34), '第 14 棟'), ('B', (447, 161, -29), '第 14 棟'), ('A', (438, 153, -82), '第 13 棟')):
         mechs.append({'kind': f'floor_button（按鈕 {k}）', 'sr2_node': f'labySwitchSimple_{k}', 'at': p, 'block': 'mcslime:labyrinth_floor_button', 'note': note + f'；打開格柵門 {k}。'})
     return {
         'sr2_cell': 'zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_JungleRoom_Building、cellTerrarium_JungleSwitchesDoors',
