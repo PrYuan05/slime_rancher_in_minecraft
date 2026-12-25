@@ -129,6 +129,7 @@
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
+  - 按了才出現的路：`mechanic/rising/`。`RisingRoute` 記哪個開關解鎖哪個旗標、旗標亮了要出現或打開什麼（彩虹球、圓門、步道的結構檔、摔不死的範圍），`RisingRoutes` 每 tick 照著做。只存旗標；按下時沒載入的區塊，載入後補上。放上地圖時把路線加進 `RisingRoutes.ON_THE_MAP`。測試是 `RisingRouteGameTests`。
 - 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
 - 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。
   - 舊版本已經打開的門沒有門框，整個門口照舊是空的（nbt 沒有 `Hole`）。1×1 的舊門和星光海岸的銅柵門不轉，直接沉。
