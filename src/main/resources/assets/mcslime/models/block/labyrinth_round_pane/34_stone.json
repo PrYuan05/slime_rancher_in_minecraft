@@ -7,31 +7,31 @@
   {
    "from": [
     0.0,
-    0.0,
+    11.0,
     0.0
    ],
    "to": [
     16.0,
-    5.0,
+    16.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
-      0.0,
-      3.375,
-      2.0,
-      4.0
+      12.0,
+      14.0,
+      14.0,
+      14.625
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      0.0,
-      3.375,
-      2.0,
-      4.0
+      4.0,
+      14.0,
+      6.0,
+      14.625
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"

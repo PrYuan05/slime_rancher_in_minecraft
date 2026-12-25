@@ -31,21 +31,21 @@
   {
    "from": [
     0.0,
-    2.0,
+    0.0,
     2.0
    ],
    "to": [
     16.0,
-    16.0,
+    14.0,
     4.0
    ],
    "faces": {
     "west": {
      "uv": [
       2.25,
-      0.0,
+      0.25,
       2.5,
-      1.75
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -55,21 +55,21 @@
   {
    "from": [
     0.0,
-    4.0,
+    0.0,
     4.0
    ],
    "to": [
     16.0,
-    16.0,
+    12.0,
     6.0
    ],
    "faces": {
     "west": {
      "uv": [
       2.5,
-      0.0,
+      0.5,
       2.75,
-      1.5
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -79,21 +79,21 @@
   {
    "from": [
     0.0,
-    6.0,
+    0.0,
     6.0
    ],
    "to": [
     16.0,
-    16.0,
+    10.0,
     8.0
    ],
    "faces": {
     "west": {
      "uv": [
       2.75,
-      0.0,
+      0.75,
       3.0,
-      1.25
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -103,21 +103,21 @@
   {
    "from": [
     0.0,
-    8.0,
+    0.0,
     8.0
    ],
    "to": [
     16.0,
-    16.0,
+    8.0,
     10.0
    ],
    "faces": {
     "west": {
      "uv": [
       3.0,
-      0.0,
+      1.0,
       3.25,
-      1.0
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -127,21 +127,21 @@
   {
    "from": [
     0.0,
-    10.0,
+    0.0,
     10.0
    ],
    "to": [
     16.0,
-    16.0,
+    6.0,
     12.0
    ],
    "faces": {
     "west": {
      "uv": [
       3.25,
-      0.0,
+      1.25,
       3.5,
-      0.75
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -151,21 +151,21 @@
   {
    "from": [
     0.0,
-    12.0,
+    0.0,
     12.0
    ],
    "to": [
     16.0,
-    16.0,
+    4.0,
     14.0
    ],
    "faces": {
     "west": {
      "uv": [
       3.5,
-      0.0,
+      1.5,
       3.75,
-      0.5
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
@@ -175,21 +175,21 @@
   {
    "from": [
     0.0,
-    14.0,
+    0.0,
     14.0
    ],
    "to": [
     16.0,
-    16.0,
+    2.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
       3.75,
-      0.0,
+      1.75,
       4.0,
-      0.25
+      2.0
      ],
      "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"

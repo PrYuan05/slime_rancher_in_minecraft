@@ -7,31 +7,65 @@
   {
    "from": [
     0.0,
+    7.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    2.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      4.0,
+      14.0,
+      4.25,
+      15.125
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      13.75,
+      14.0,
+      14.0,
+      15.125
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
     0.0,
+    6.0,
     2.0
    ],
    "to": [
     16.0,
-    1.0,
-    4.0
+    16.0,
+    6.0
    ],
    "faces": {
     "west": {
      "uv": [
-      6.25,
-      1.875,
-      6.5,
-      2.0
+      4.25,
+      14.0,
+      4.75,
+      15.25
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      11.5,
-      1.875,
-      11.75,
-      2.0
+      13.25,
+      14.0,
+      13.75,
+      15.25
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -41,31 +75,31 @@
   {
    "from": [
     0.0,
-    0.0,
-    4.0
+    5.0,
+    6.0
    ],
    "to": [
     16.0,
-    2.0,
-    6.0
+    16.0,
+    8.0
    ],
    "faces": {
     "west": {
      "uv": [
-      6.5,
-      1.75,
-      6.75,
-      2.0
+      4.75,
+      14.0,
+      5.0,
+      15.375
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      11.25,
-      1.75,
-      11.5,
-      2.0
+      13.0,
+      14.0,
+      13.25,
+      15.375
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -75,65 +109,31 @@
   {
    "from": [
     0.0,
-    0.0,
-    6.0
-   ],
-   "to": [
-    16.0,
     4.0,
     8.0
    ],
-   "faces": {
-    "west": {
-     "uv": [
-      6.75,
-      1.5,
-      7.0,
-      2.0
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      11.0,
-      1.5,
-      11.25,
-      2.0
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    0.0,
-    8.0
-   ],
    "to": [
     16.0,
-    5.0,
+    16.0,
     10.0
    ],
    "faces": {
     "west": {
      "uv": [
-      7.0,
-      1.375,
-      7.25,
-      2.0
+      5.0,
+      14.0,
+      5.25,
+      15.5
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      10.75,
-      1.375,
-      11.0,
-      2.0
+      12.75,
+      14.0,
+      13.0,
+      15.5
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -143,31 +143,31 @@
   {
    "from": [
     0.0,
-    0.0,
+    3.0,
     10.0
    ],
    "to": [
     16.0,
-    7.0,
+    16.0,
     12.0
    ],
    "faces": {
     "west": {
      "uv": [
-      7.25,
-      1.125,
-      7.5,
-      2.0
+      5.25,
+      14.0,
+      5.5,
+      15.625
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      10.5,
-      1.125,
-      10.75,
-      2.0
+      12.5,
+      14.0,
+      12.75,
+      15.625
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -177,31 +177,31 @@
   {
    "from": [
     0.0,
-    0.0,
+    2.0,
     12.0
    ],
    "to": [
     16.0,
-    8.0,
+    16.0,
     14.0
    ],
    "faces": {
     "west": {
      "uv": [
-      7.5,
-      1.0,
-      7.75,
-      2.0
+      5.5,
+      14.0,
+      5.75,
+      15.75
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      10.25,
-      1.0,
-      10.5,
-      2.0
+      12.25,
+      14.0,
+      12.5,
+      15.75
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -211,31 +211,31 @@
   {
    "from": [
     0.0,
-    0.0,
+    1.0,
     14.0
    ],
    "to": [
     16.0,
-    10.0,
+    16.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
-      7.75,
-      0.75,
-      8.0,
-      2.0
+      5.75,
+      14.0,
+      6.0,
+      15.875
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      10.0,
-      0.75,
-      10.25,
-      2.0
+      12.0,
+      14.0,
+      12.25,
+      15.875
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"

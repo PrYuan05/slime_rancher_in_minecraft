@@ -201,7 +201,8 @@ class Panes:
                 return
             self.put(G, p, axis, 0xffff, [], [self.flat(axis, p, (0, 0, 16, 16), GLASS, '-+')], [])
         u, v = spot[0] - 16 * c[0], spot[1] - 16 * c[1]
-        for wide, high, face, tone in ((w, 1.8, 'mid', 'dark'), (w * .66, 2.9, 'light', 'mid'), (w * .3, 3.6, 'mid', 'light')):
+        # all of it lies inside the rings' own cross-section: where a ring grows in here by itself (BrassRingModels) it covers this
+        for wide, high, face, tone in ((w - .6, 1.8, 'mid', 'dark'), (w * .66, 2.9, 'light', 'mid'), (w * .3, 3.6, 'mid', 'light')):
             q = 2 * (r + wide / 2) * math.tan(long / r / 2) + .1
             e = self.turned(axis, (u, v), t, q, wide / 2, *((-high, .5) if side == '-' else (15.5, 16 + high)))
             flat = lambda tone: {'uv': [0, 0, round(min(16, q), 2), round(min(16, wide), 2)], 'texture': '#b_' + tone}

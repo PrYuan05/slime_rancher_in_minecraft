@@ -7,31 +7,31 @@
   {
    "from": [
     0.0,
-    0.0,
-    1.0
+    4.0,
+    0.0
    ],
    "to": [
     16.0,
-    2.0,
-    16.0
+    16.0,
+    2.0
    ],
    "faces": {
     "west": {
      "uv": [
-      10.125,
-      13.75,
-      12.0,
-      14.0
+      8.0,
+      0.0,
+      8.25,
+      1.5
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      6.0,
-      13.75,
-      7.875,
-      14.0
+      9.75,
+      0.0,
+      10.0,
+      1.5
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -46,60 +46,26 @@
    ],
    "to": [
     16.0,
-    4.0,
-    16.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      10.25,
-      13.5,
-      12.0,
-      13.75
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      6.0,
-      13.5,
-      7.75,
-      13.75
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    4.0,
-    3.0
-   ],
-   "to": [
     16.0,
-    6.0,
-    16.0
+    4.0
    ],
    "faces": {
     "west": {
      "uv": [
-      10.375,
-      13.25,
-      12.0,
-      13.5
+      8.25,
+      0.0,
+      8.5,
+      1.75
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      6.0,
-      13.25,
-      7.625,
-      13.5
+      9.5,
+      0.0,
+      9.75,
+      1.75
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"
@@ -109,133 +75,31 @@
   {
    "from": [
     0.0,
-    6.0,
+    0.0,
     4.0
    ],
    "to": [
     16.0,
-    8.0,
-    16.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      10.5,
-      13.0,
-      12.0,
-      13.25
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      6.0,
-      13.0,
-      7.5,
-      13.25
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    8.0,
-    5.0
-   ],
-   "to": [
-    16.0,
-    10.0,
-    16.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      10.625,
-      12.75,
-      12.0,
-      13.0
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      6.0,
-      12.75,
-      7.375,
-      13.0
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    10.0,
-    6.0
-   ],
-   "to": [
-    16.0,
-    14.0,
-    16.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      10.75,
-      12.25,
-      12.0,
-      12.75
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      6.0,
-      12.25,
-      7.25,
-      12.75
-     ],
-     "texture": "#labyrinth_sky_coursing_ctm",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    14.0,
-    7.0
-   ],
-   "to": [
-    16.0,
     16.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
-      10.875,
-      12.0,
-      12.0,
-      12.25
+      8.5,
+      0.0,
+      10.0,
+      2.0
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "west"
     },
     "east": {
      "uv": [
-      6.0,
-      12.0,
-      7.125,
-      12.25
+      8.0,
+      0.0,
+      9.5,
+      2.0
      ],
      "texture": "#labyrinth_sky_coursing_ctm",
      "cullface": "east"

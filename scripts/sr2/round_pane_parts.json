@@ -50,6 +50,7 @@
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
@@ -85,7 +86,6 @@
 {"of": "dream_garden_entrance", "axis": "x", "mask": 34816, "files": ["stone", "rim"], "ring": "mcslime:labyrinth_brass_ring_d11[cell=28,facing=west]"},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 52360, "files": ["stone", "rim"], "ring": "mcslime:labyrinth_brass_ring_d11[cell=32,facing=west]"},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65516, "files": ["stone", "rim"]},
-{"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
 {"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
 {"of": "dream_garden_hall", "axis": "x", "mask": 32768, "files": ["glass", "rim"]},
@@ -413,5 +413,12 @@
 {"of": "dream_maze", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
 {"of": "dream_maze", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "dream_maze", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
-{"of": "dream_maze", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]}
+{"of": "dream_maze", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["stone", "rim"]},
+{"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
+{"of": "dream_garden_entrance", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
+{"of": "dream_garden_hall", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
+{"of": "dream_garden_hall", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
+{"of": "dream_garden_hall", "axis": "x", "mask": 65535, "files": ["glass", "rim"]},
+{"of": "dream_garden_hall", "axis": "x", "mask": 65535, "files": ["glass", "rim"]}
 ]

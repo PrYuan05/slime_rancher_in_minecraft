@@ -1,29 +1,29 @@
 {
  "textures": {
-  "particle": "mcslime:block/labyrinth_sky_smooth_ctm",
-  "labyrinth_sky_smooth_ctm": "mcslime:block/labyrinth_sky_smooth_ctm"
+  "particle": "mcslime:block/labyrinth_sky_copper_band_ctm",
+  "labyrinth_sky_copper_band_ctm": "mcslime:block/labyrinth_sky_copper_band_ctm"
  },
  "elements": [
   {
    "from": [
     0.0,
-    14.0,
+    0.0,
     0.0
    ],
    "to": [
     16.0,
-    16.0,
+    2.0,
     4.0
    ],
    "faces": {
     "west": {
      "uv": [
       4.0,
-      14.0,
+      3.75,
       4.5,
-      14.25
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }
@@ -31,23 +31,23 @@
   {
    "from": [
     0.0,
-    13.0,
+    0.0,
     4.0
    ],
    "to": [
     16.0,
-    16.0,
+    3.0,
     6.0
    ],
    "faces": {
     "west": {
      "uv": [
       4.5,
-      14.0,
+      3.625,
       4.75,
-      14.375
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }
@@ -55,23 +55,23 @@
   {
    "from": [
     0.0,
-    12.0,
+    0.0,
     6.0
    ],
    "to": [
     16.0,
-    16.0,
+    4.0,
     10.0
    ],
    "faces": {
     "west": {
      "uv": [
       4.75,
-      14.0,
+      3.5,
       5.25,
-      14.5
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }
@@ -79,23 +79,23 @@
   {
    "from": [
     0.0,
-    11.0,
+    0.0,
     10.0
    ],
    "to": [
     16.0,
-    16.0,
+    5.0,
     12.0
    ],
    "faces": {
     "west": {
      "uv": [
       5.25,
-      14.0,
+      3.375,
       5.5,
-      14.625
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }
@@ -103,23 +103,23 @@
   {
    "from": [
     0.0,
-    10.0,
+    0.0,
     12.0
    ],
    "to": [
     16.0,
-    16.0,
+    6.0,
     14.0
    ],
    "faces": {
     "west": {
      "uv": [
       5.5,
-      14.0,
+      3.25,
       5.75,
-      14.75
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }
@@ -127,23 +127,23 @@
   {
    "from": [
     0.0,
-    9.0,
+    0.0,
     14.0
    ],
    "to": [
     16.0,
-    16.0,
+    7.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
       5.75,
-      14.0,
+      3.125,
       6.0,
-      14.875
+      4.0
      ],
-     "texture": "#labyrinth_sky_smooth_ctm",
+     "texture": "#labyrinth_sky_copper_band_ctm",
      "cullface": "west"
     }
    }

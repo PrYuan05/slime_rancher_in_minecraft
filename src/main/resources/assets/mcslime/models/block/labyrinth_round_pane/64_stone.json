@@ -1,7 +1,7 @@
 {
  "textures": {
-  "particle": "mcslime:block/labyrinth_sky_copper_band_ctm",
-  "labyrinth_sky_copper_band_ctm": "mcslime:block/labyrinth_sky_copper_band_ctm"
+  "particle": "mcslime:block/labyrinth_sky_smooth_ctm",
+  "labyrinth_sky_smooth_ctm": "mcslime:block/labyrinth_sky_smooth_ctm"
  },
  "elements": [
   {
@@ -18,12 +18,12 @@
    "faces": {
     "west": {
      "uv": [
-      4.0,
       2.0,
-      4.25,
-      4.0
+      0.0,
+      2.25,
+      2.0
      ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
+     "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
     }
    }
@@ -31,47 +31,23 @@
   {
    "from": [
     0.0,
-    0.0,
+    2.0,
     2.0
    ],
    "to": [
     16.0,
-    15.0,
-    4.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      4.25,
-      2.125,
-      4.5,
-      4.0
-     ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
-     "cullface": "west"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    0.0,
-    4.0
-   ],
-   "to": [
     16.0,
-    14.0,
-    6.0
+    4.0
    ],
    "faces": {
     "west": {
      "uv": [
-      4.5,
       2.25,
-      4.75,
-      4.0
+      0.0,
+      2.5,
+      1.75
      ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
+     "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
     }
    }
@@ -79,71 +55,47 @@
   {
    "from": [
     0.0,
+    4.0,
+    4.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    6.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      2.5,
+      0.0,
+      2.75,
+      1.5
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
     0.0,
+    6.0,
     6.0
    ],
    "to": [
     16.0,
-    13.0,
+    16.0,
     8.0
    ],
    "faces": {
     "west": {
      "uv": [
-      4.75,
-      2.375,
-      5.0,
-      4.0
-     ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
-     "cullface": "west"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    0.0,
-    8.0
-   ],
-   "to": [
-    16.0,
-    11.0,
-    10.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      5.0,
-      2.625,
-      5.25,
-      4.0
-     ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
-     "cullface": "west"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    0.0,
-    10.0
-   ],
-   "to": [
-    16.0,
-    10.0,
-    12.0
-   ],
-   "faces": {
-    "west": {
-     "uv": [
-      5.25,
       2.75,
-      5.5,
-      4.0
+      0.0,
+      3.0,
+      1.25
      ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
+     "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
     }
    }
@@ -151,23 +103,71 @@
   {
    "from": [
     0.0,
+    8.0,
+    8.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    10.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      3.0,
+      0.0,
+      3.25,
+      1.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
     0.0,
+    10.0,
+    10.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    12.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      3.25,
+      0.0,
+      3.5,
+      0.75
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    12.0,
     12.0
    ],
    "to": [
     16.0,
-    9.0,
+    16.0,
     14.0
    ],
    "faces": {
     "west": {
      "uv": [
-      5.5,
-      2.875,
-      5.75,
-      4.0
+      3.5,
+      0.0,
+      3.75,
+      0.5
      ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
+     "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
     }
    }
@@ -175,23 +175,23 @@
   {
    "from": [
     0.0,
-    0.0,
+    14.0,
     14.0
    ],
    "to": [
     16.0,
-    8.0,
+    16.0,
     16.0
    ],
    "faces": {
     "west": {
      "uv": [
-      5.75,
-      3.0,
-      6.0,
-      4.0
+      3.75,
+      0.0,
+      4.0,
+      0.25
      ],
-     "texture": "#labyrinth_sky_copper_band_ctm",
+     "texture": "#labyrinth_sky_smooth_ctm",
      "cullface": "west"
     }
    }

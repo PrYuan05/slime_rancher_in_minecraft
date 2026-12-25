@@ -43,12 +43,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    1.0,
     2.0
    ],
    "to": [
     16.0,
-    15.0,
+    16.0,
     4.0
    ],
    "shade_direction_override": "up",
@@ -56,9 +56,9 @@
     "west": {
      "uv": [
       2,
-      1,
+      0,
       4,
-      16
+      15
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -66,9 +66,9 @@
     "east": {
      "uv": [
       12,
-      1,
+      0,
       14,
-      16
+      15
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -78,12 +78,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    2.0,
     4.0
    ],
    "to": [
     16.0,
-    14.0,
+    16.0,
     6.0
    ],
    "shade_direction_override": "up",
@@ -91,9 +91,9 @@
     "west": {
      "uv": [
       4,
-      2,
+      0,
       6,
-      16
+      14
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -101,9 +101,9 @@
     "east": {
      "uv": [
       10,
-      2,
+      0,
       12,
-      16
+      14
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -113,12 +113,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    4.0,
     6.0
    ],
    "to": [
     16.0,
-    12.0,
+    16.0,
     8.0
    ],
    "shade_direction_override": "up",
@@ -126,9 +126,9 @@
     "west": {
      "uv": [
       6,
-      4,
+      0,
       8,
-      16
+      12
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -136,9 +136,9 @@
     "east": {
      "uv": [
       8,
-      4,
+      0,
       10,
-      16
+      12
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -148,12 +148,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    5.0,
     8.0
    ],
    "to": [
     16.0,
-    11.0,
+    16.0,
     10.0
    ],
    "shade_direction_override": "up",
@@ -161,9 +161,9 @@
     "west": {
      "uv": [
       8,
-      5,
+      0,
       10,
-      16
+      11
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -171,9 +171,9 @@
     "east": {
      "uv": [
       6,
-      5,
+      0,
       8,
-      16
+      11
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -183,12 +183,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    7.0,
     10.0
    ],
    "to": [
     16.0,
-    9.0,
+    16.0,
     12.0
    ],
    "shade_direction_override": "up",
@@ -196,9 +196,9 @@
     "west": {
      "uv": [
       10,
-      7,
+      0,
       12,
-      16
+      9
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -206,9 +206,9 @@
     "east": {
      "uv": [
       4,
-      7,
+      0,
       6,
-      16
+      9
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -218,12 +218,12 @@
   {
    "from": [
     0.0,
-    0.0,
-    12.0
-   ],
-   "to": [
-    16.0,
     8.0,
+    12.0
+   ],
+   "to": [
+    16.0,
+    16.0,
     14.0
    ],
    "shade_direction_override": "up",
@@ -231,9 +231,9 @@
     "west": {
      "uv": [
       12,
-      8,
+      0,
       14,
-      16
+      8
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -241,9 +241,9 @@
     "east": {
      "uv": [
       2,
-      8,
+      0,
       4,
-      16
+      8
      ],
      "texture": "#pane",
      "cullface": "east"
@@ -253,12 +253,12 @@
   {
    "from": [
     0.0,
-    0.0,
+    10.0,
     14.0
    ],
    "to": [
     16.0,
-    6.0,
+    16.0,
     16.0
    ],
    "shade_direction_override": "up",
@@ -266,9 +266,9 @@
     "west": {
      "uv": [
       14,
-      10,
+      0,
       16,
-      16
+      6
      ],
      "texture": "#pane",
      "cullface": "west"
@@ -276,9 +276,9 @@
     "east": {
      "uv": [
       0,
-      10,
+      0,
       2,
-      16
+      6
      ],
      "texture": "#pane",
      "cullface": "east"

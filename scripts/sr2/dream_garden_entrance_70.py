@@ -226,7 +226,7 @@ def window():
     bows = ((17, (-240.5, 140.5), 20, 85), (9, (-239.5, 149.5), -33, 56), (15, (-239.5, 149.5), -38, 34),                  # the northern three
             (11, (-217.5, 145.5), 103, 204), (9, (-222.5, 152.5), 163, 279), (8, (-220, 154), 184, 276))                    # and the southern
     for x, way in ((-192, 'west'), (-190, 'east')):
-        kit.bows('x', x, way, frame + bows, [(11, side, (-234, -225), (y, y)) for side, y in (('top', 153), ('bottom', 143))])
+        kit.bows('x', x, way, frame + bows, [(11, side, (-234, -225), (y, y)) for side, y in (('top', 153), ('bottom', 143))], frame=2)
     of = lambda x, r, inner: lambda z, y: inner if away(z, y) < r else wall[x, int(np.floor(y)), int(np.floor(z))]
     PANES.cut(G, 'x', -191, [round_pane.ring(*f) for f in frame] + [round_pane.line('h', 154, *ends, ring=11), round_pane.line('h', 143, *ends, ring=11, side=-1)],
               of(-191, 5.5 - kit.RING_WIDTH[11] / 32, GLASS))

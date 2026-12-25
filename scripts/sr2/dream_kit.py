@@ -508,11 +508,12 @@ def ring(d, middle, facing, keep=lambda p: True, on=FULL):
                 i += 1
 
 
-def bows(axis, at, way, rings, bars=()):
+def bows(axis, at, way, rings, bars=(), frame=0):
     """copper that bends and meets in one plane (axis 'x' or 'z', at `at`), looking `way`: its ends run into each other instead of stopping short.
     rings: (d, (h, y), a, b): the brass ring of d whose middle is at (h, y), h being z or x, from bearing a to b in degrees, anticlockwise from +h.
     bars: (d, side, (h0, h1), (y0, y1)): straight pieces, the middle cell of that ring's 'left' (-h), 'right', 'top' or 'bottom' again and again.
     A cell holds one block, so it goes to the piece that leaves the least of the whole drawing out; what is missing over copper counts little.
+    frame: so many of the rings, from the first, and the bars go round the others: they get every cell they run through, or an arc's end would stand out beyond them
     Cells that hold something else than such a ring stay as they are"""
     dx, dz = WAY[way]
     turn = 1 if way in ('west', 'south') else -1                                         # does h grow to the right of one who looks at it
@@ -543,9 +544,11 @@ def bows(axis, at, way, rings, bars=()):
     w16 = wide(weight)
     least, owner = count(want * w16), np.full(n, -1)
     whole = least.copy()
+    outer = [k < frame or k >= len(rings) for k in range(len(pieces))] if frame else [False] * len(pieces)
+    taken = np.any([count(w) >= 8 for (_, w, _), f in zip(pieces, outer) if f], 0) if frame else np.zeros(n, bool)
     for k, (px, wanted, _) in enumerate(pieces):
         loss = whole - count((want & px) * w16) + .7 * count((px & ~want) * w16)
-        better = (count(wanted) > 0) & free & (loss < least - 1e-3)
+        better = (count(wanted) > 0) & free & (taken & (owner < 0) | (loss < least - 1e-3)) & (outer[k] | ~taken) & (~taken | (count(wanted) >= 8))
         least, owner = np.where(better, loss, least), np.where(better, k, owner)
     for i, j in zip(*np.nonzero(owner >= 0)):
         d, cx, cy = pieces[owner[i, j]][2](i + lo[0], j + lo[1])

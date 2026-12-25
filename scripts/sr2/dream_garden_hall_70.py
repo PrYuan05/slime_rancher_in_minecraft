@@ -125,7 +125,7 @@ def window():
     for a, way, side in ((x - 1, 'west', '-'), (x + 1, 'east', '+')):
         for p in [p for p in G if p[0] == a and np.hypot(p[2] - z0, p[1] - y0) < 6.9]:
             del G[p]
-        kit.bows('x', a, way, arcs)
+        kit.bows('x', a, way, arcs, frame=1)
         PANES.mend(G, 'x', x, side, arcs)
 
 

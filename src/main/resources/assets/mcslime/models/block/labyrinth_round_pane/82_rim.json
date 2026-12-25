@@ -3,54 +3,106 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch_shade60",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s70": "mcslime:block/labyrinth_bridge_arch_shade70",
   "s80": "mcslime:block/labyrinth_bridge_arch_shade80"
  },
  "elements": [
   {
    "from": [
     -0.62,
-    2.653,
-    10.858
+    0.21,
+    4.644
    ],
    "to": [
     16.0,
-    6.653,
-    20.934
+    4.21,
+    14.72
    ],
    "rotation": {
     "origin": [
      8.0,
-     4.653,
-     15.896
+     2.21,
+     9.682
     ],
     "axis": "x",
-    "angle": 102.414
+    "angle": 114.828
    },
    "shade_direction_override": "up",
    "faces": {
     "up": {
      "uv": [
-      6.0,
+      10.5,
       2.0,
-      8.519,
+      13.019,
       6.155
      ],
-     "texture": "#s80"
+     "texture": "#s70"
     },
     "down": {
      "uv": [
-      6.0,
+      10.5,
       2.0,
-      8.519,
+      13.019,
       6.155
      ],
      "texture": "#s80"
     },
     "west": {
      "uv": [
-      6.0,
+      10.5,
       10.0,
-      8.519,
+      13.019,
+      11.0
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.87,
+    9.263,
+    8.251
+   ],
+   "to": [
+    16.0,
+    13.263,
+    18.327
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     11.263,
+     13.289
+    ],
+    "axis": "x",
+    "angle": 108.621
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      2.75,
+      2.0,
+      5.269,
+      6.2175
+     ],
+     "texture": "#s80"
+    },
+    "down": {
+     "uv": [
+      2.75,
+      2.0,
+      5.269,
+      6.2175
+     ],
+     "texture": "#s80"
+    },
+    "west": {
+     "uv": [
+      2.75,
+      10.0,
+      5.269,
       11.0
      ],
      "texture": "#s60"
