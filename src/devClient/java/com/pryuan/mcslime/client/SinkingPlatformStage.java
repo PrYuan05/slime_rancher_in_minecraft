@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,9 +47,29 @@ final class SinkingPlatformStage {
             new Shot("film_1_sinks", 60, 34, 2, CameraType.FIRST_PERSON, false, s -> { cows(s); see(s, SIDE, MIDDLE.add(0, -1.5, 0)); }, (s, i) -> { if (i == 3) light(s); }),
             Shot.late("04_after_from_the_side", 60, s -> see(s, SIDE, MIDDLE.add(0, -1.5, 0))),
             Shot.late("05_after_from_behind", 60, s -> see(s, BEHIND, MIDDLE.add(0, -2, 0))),
-            Shot.late("06_after_the_geyser_spouts", 80, s -> see(s, new Vec3(-92.5, 121.5, -30), new Vec3(-97, 120, -35))));
+            Shot.late("06_after_the_geyser_spouts", 80, s -> see(s, new Vec3(-92.5, 121.5, -30), new Vec3(-97, 120, -35))),
+            Shot.late("07_ridden_down", 170, s -> { raise(s); ride(s); }));
 
-    static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
+    private static int riding = -1;
+
+    /** With the pictures, how far the player is above the platform in the player's own game while it goes down ([SINKING] in the log). */
+    static void tick(Minecraft mc, IntegratedServer server, int now) {
+        SHOTS.tick(mc, server, now);
+        if (riding < 0 || mc.player == null) return;
+        if (riding++ == 80) server.execute(() -> light(server));
+        if (riding < 78 || riding > 140) return;
+        BlockPos.MutableBlockPos top = mc.player.blockPosition().above(2).mutable();
+        while (top.getY() > 100 && mc.level.getBlockState(top).isAir()) top.move(0, -1, 0);
+        McSlimeMod.LOGGER.info("[SINKING] {} player {} over the platform {}", riding, "%.2f".formatted(mc.player.getY()), "%.2f".formatted(mc.player.getY() - top.getY() - 1));
+    }
+
+    private static void ride(IntegratedServer server) {
+        player(server).setGameMode(GameType.SURVIVAL);
+        look(server, new Vec3(-94, 128.63, -33.5).add(Vec3.atLowerCornerOf(BY)), new Vec3(-97, 126, -36).add(Vec3.atLowerCornerOf(BY)));
+        player(server).getAbilities().flying = false;
+        player(server).onUpdateAbilities();
+        riding = 0;
+    }
 
     private static void see(IntegratedServer server, Vec3 eye, Vec3 at) {
         look(server, eye.add(Vec3.atLowerCornerOf(BY)), at.add(Vec3.atLowerCornerOf(BY)));
@@ -78,7 +99,14 @@ final class SinkingPlatformStage {
         for (String c : List.of("time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false")) run(server, c);
         player(server).setGameMode(GameType.CREATIVE);
         player(server).getInventory().clearContent();
+        raise(server);
+    }
+
+    /** The pathway with its platform up, and a flag that was never unlocked. */
+    private static void raise(IntegratedServer server) {
         ServerLevel level = server.overworld();
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(-101, 114, -39).offset(BY), new BlockPos(-93, 128, -31).offset(BY))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(ORB.offset(BY), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         RisingRoute.Sink there = RisingRoute.DREAM_PATHWAY.moved(BY).sinks().getFirst();
         RisingRoute.Sink sink = new RisingRoute.Sink(there.structure(), there.low(), there.drop(), there.geyser(), "gate:stage_sinking_platform_" + level.getGameTime());
         place(server, McSlimeMod.id("sr2_bld/dream_pathway"), new BlockPos(-156, 43, -97).offset(BY));

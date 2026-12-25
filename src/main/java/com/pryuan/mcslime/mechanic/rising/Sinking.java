@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -130,9 +131,11 @@ final class Sinking {
 
     private void step(ServerLevel level) {
         Map<BlockPos, BlockState> before = at(down), now = at(++down);
+        List<Entity> riders = level.getEntities((Entity) null, AABB.of(box).expandTowards(0, 2, 0), e -> !e.isSpectator() && !e.isPassenger() && rides(e, before));
         for (BlockPos p : before.keySet()) if (!now.containsKey(p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         now.forEach((p, s) -> level.setBlock(p, s, QUIET));
         geyser(level, down);
+        riders.forEach(e -> carry(level, e));
         push(level, now);
         double x = (box.minX() + box.maxX() + 1) / 2.0, z = (box.minZ() + box.maxZ() + 1) / 2.0;
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState()), x, sink.low().getY() + 0.2, z, 24, 1.2, 0.1, 1.2, 0.05);
@@ -165,6 +168,28 @@ final class Sinking {
         if (!(level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity))
             McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(middle).forEach((p, s) -> level.setBlock(p, s, QUIET));
         if (level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity geyser) geyser.setAsleep(k < sink.drop());
+    }
+
+    private static boolean rides(Entity e, Map<BlockPos, BlockState> platform) {
+        if (e instanceof Player p && p.getAbilities().flying) return false;
+        AABB is = e.getBoundingBox().deflate(1.0E-3, 0, 1.0E-3);
+        double below = e instanceof Player ? 0.4 : 0.1;                       // what the server knows of a player is a little old
+        return BlockPos.betweenClosedStream(new AABB(is.minX, is.minY - below, is.minZ, is.maxX, is.minY - 0.01, is.maxZ)).anyMatch(platform::containsKey);
+    }
+
+    /**
+     * Down with it. By itself one would fall a block behind at every step. A player's own game moves the player, and to be set somewhere is a
+     * jerk: so a push, with which a block is fallen in just {@link #STEP} ticks.
+     */
+    private static void carry(ServerLevel level, Entity e) {
+        if (e instanceof Player p) {
+            Vec3 v = p.getKnownMovement();
+            if (v.y > 0.1) return;                                             // jumps
+            p.setDeltaMovement(v.x, -0.15, v.z);
+            p.syncVelocity = true;
+        } else if (level.noBlockCollision(e, e.getBoundingBox().deflate(1.0E-3).move(0, -1, 0))) {
+            e.setPos(e.getX(), e.getY() - 1, e.getZ());
+        }
     }
 
     /** Whoever rides on it, or steps off it on the way, does not get hurt. */
