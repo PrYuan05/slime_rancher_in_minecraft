@@ -673,7 +673,7 @@ ITEMS = {'auto_feeder_tower': ('block/auto_feeder_item', 0, 0.25), 'plort_collec
          'silo_p1': (None, 180, 0.35), 'market_link_shell': (None, 180, 0.4), 'refinery_link_shell': (None, 180, 0.4)}
 
 
-def poses(P, front, hand):
+def poses(P, front, hand, tilt=30):
     """An item's display. P: the model's corners, in px from the middle of its block; front: how many degrees its front is turned from the south. In the
     inventory the front is on the left, where that light comes from, and the machine fills the slot; everywhere it is held by its middle."""
     def pose(tilt, turn, scale, at=(0, 0, 0), size=None):
@@ -683,7 +683,7 @@ def poses(P, front, hand):
         t = np.array(at) - s * (lo + hi) / 2 * ((1, 1, 0) if size else (1, 1, 1))
         return {'rotation': [tilt, turn % 360, 0], 'translation': [K.num(v, 2) for v in t], 'scale': [s] * 3}
     held = pose(0, 315 - front, hand)
-    return {'gui': pose(30, 315 - front, 0.625, size=15.0), 'fixed': pose(0, 180 - front, 0.5, size=14.0), 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
+    return {'gui': pose(tilt, 315 - front, 0.625, size=15.0), 'fixed': pose(0, 180 - front, 0.5, size=14.0), 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
             'thirdperson_righthand': pose(75, 225 - front, 0.9 * hand, (0, 2.5, 0)), 'firstperson_righthand': held, 'firstperson_lefthand': held}
 
 
@@ -722,9 +722,9 @@ def build(n):
     return files, line
 
 
-def main():
+def main(build=build, every=tuple(BUILD)):
     from concurrent.futures import ProcessPoolExecutor
-    names = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--to'] or list(BUILD)
+    names = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--to'] or every
     to = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else ASSETS
     files = {}
     with ProcessPoolExecutor(5) as pool:

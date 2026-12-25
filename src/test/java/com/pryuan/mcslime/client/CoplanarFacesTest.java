@@ -52,6 +52,10 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-25: the ranch's machines in SR2's round shapes
             "block/auto_feeder", "block/plort_collector", "block/slime_music_box", "block/plort_intake", "block/garden_dome", "block/harvester",
             "block/plort_price_sign", "block/refinery", "block/market_link", "block/silo_p",
+            // textures/models 2026-12-25: the small gadgets in SR2's round shapes
+            "block/novice_gordo_snare", "block/advanced_gordo_snare", "block/master_gordo_snare", "block/hydro_turret", "block/slime_bait",
+            "block/teleporter", "block/home_portal", "item/novice_gordo_snare", "item/advanced_gordo_snare", "item/master_gordo_snare", "item/hydro_turret",
+            "item/slime_bait", "item/teleporter",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
             // textures/models 2026-12-21: Tower B's wall copper gear ring

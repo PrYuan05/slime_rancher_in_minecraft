@@ -1,5 +1,7 @@
 """Home portal pad (user 2026-12-19: 小型 teleporter 如 home teleporter 改成 teleporter 的造型，但底部要修顏色與材質).
 
+Since 2026-12-25 docs/art_spec_v7/facilities/build_small_gadgets.py paints the pad. This one is kept as a record; do not run it, it would paint over the new one.
+
 The home portal now uses the teleporter's half-height pad model (teleporter_shell). Its texture is teleporter.png
 recoloured, rank for rank, into the home portal's own material (home_portal_side/top.png): the navy frame becomes the
 pale lavender stone, the grey metal trim a darker lilac-grey, and the pink accents the home portal's violet.
