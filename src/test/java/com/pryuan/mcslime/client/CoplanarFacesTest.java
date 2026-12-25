@@ -118,6 +118,9 @@ public class CoplanarFacesTest {
             "item/labyrinth_big_bell",
             // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
             "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_",
+            // textures/models 2026-12-25: the labyrinth's wall lamp and medallion, giant lily pad, plant under glass and trophy
+            "block/labyrinth_capsule_lamp", "block/labyrinth_swirl_medallion", "block/giant_lily_pad_", "block/terrarium_display", "block/prisma_core_trophy",
+            "item/labyrinth_capsule_lamp", "item/labyrinth_swirl_medallion", "item/giant_lily_pad",
             // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
             "block/labyrinth_waterworks_lining/",
             // textures/models 2026-12-25: the portal switches that rise and sink (what moves: largePartsHaveNone)

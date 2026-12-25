@@ -77,6 +77,7 @@ public final class StageCaptureHelper {
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -214,6 +215,7 @@ public final class StageCaptureHelper {
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -701,6 +703,8 @@ public final class StageCaptureHelper {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
             BeamDevicesStage.tick(mc, server, t);   // the light puzzle's emitter, projector and receiver (MCSLIME_CAPTURE_STAGE=beam_devices)
+        } else if ("labyrinth_ornaments".equals(CAPTURE_STAGE)) {
+            LabyrinthOrnamentsStage.tick(mc, server, t);   // the labyrinth's lamp, medallion, lily pad, plant under glass, trophy (MCSLIME_CAPTURE_STAGE=labyrinth_ornaments)
         } else if ("rainbow_flames".equals(CAPTURE_STAGE)) {
             RainbowFlamesStage.tick(mc, server, t);   // the walls of rainbow flames in tower C and on a plain floor (MCSLIME_CAPTURE_STAGE=rainbow_flames)
         } else if ("steel_copper".equals(CAPTURE_STAGE)) {
