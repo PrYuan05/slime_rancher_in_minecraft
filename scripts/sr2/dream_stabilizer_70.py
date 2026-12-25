@@ -24,38 +24,39 @@ SLAB = SMOOTH + '_slab[type=bottom]'
 GATE = (X, FLOOR, Z)
 
 
-def tower():
-    kit.body(MID, ((3.6, FLOOR - 58, FLOOR - 12), (4.1, FLOOR - 30, FLOOR - 26, FLOOR - 30, FLOOR - 26), (4.1, FLOOR - 14, FLOOR - 11, FLOOR - 14),
-                   (5.3, FLOOR - 10, FLOOR - 10, FLOOR - 10), (6, FLOOR - 9, FLOOR - 8), (6.8, FLOOR - 7, FLOOR - 7, FLOOR - 7), (8.9, FLOOR - 6, FLOOR - 2)))
-    kit.rounded(disc(MID, 9.4), FLOOR - 1, COPPER, COPPER + '_round_corner')
-    for x, z in disc(MID, 8.4):
-        r = far(x, z, MID)
-        G[x, FLOOR - 1, z] = SMOOTH if r > 6.6 else COPPER if r > 5.6 else LILAC
+def tower(mid=MID, floor=FLOOR, inner=LILAC):
+    """the round tower itself; stabilizer tower B uses it too"""
+    kit.body(mid, ((3.6, floor - 58, floor - 12), (4.1, floor - 30, floor - 26, floor - 30, floor - 26), (4.1, floor - 14, floor - 11, floor - 14),
+                   (5.3, floor - 10, floor - 10, floor - 10), (6, floor - 9, floor - 8), (6.8, floor - 7, floor - 7, floor - 7), (8.9, floor - 6, floor - 2)))
+    kit.rounded(disc(mid, 9.4), floor - 1, COPPER, COPPER + '_round_corner')
+    for x, z in disc(mid, 8.4):
+        r = far(x, z, mid)
+        G[x, floor - 1, z] = SMOOTH if r > 6.6 else COPPER if r > 5.6 else inner
 
 
-def arm(way, steps=(), chipped=()):
+def arm(way, steps=(), chipped=(), mid=(X, Z), floor=FLOOR):
     """the stone block on one side, on its quarter arch, and the first steps of the bridge that went on from it. way: outwards; steps: for each cell from the
     edge of the floor on, how high it stands over the floor, in half blocks; chipped: (cells out, cells to the side) that have broken off its upper half"""
-    at = lambda u, v: (X + way[0] * u - way[1] * v, Z + way[1] * u + way[0] * v)
+    at = lambda u, v: (mid[0] + way[0] * u - way[1] * v, mid[1] + way[1] * u + way[0] * v)
     for v in span(-2, 2):
         for u in span(5, 10):
             x, z = at(u, v)
-            for y in span(FLOOR - 10, FLOOR - 7):
-                if np.hypot(max(0, 10.5 - u), max(0, y + .5 - (FLOOR - 10))) > 4.3 and (x, y, z) not in G and u < 10:
+            for y in span(floor - 10, floor - 7):
+                if np.hypot(max(0, 10.5 - u), max(0, y + .5 - (floor - 10))) > 4.3 and (x, y, z) not in G and u < 10:
                     G[x, y, z] = SMOOTH
-            for y in span(FLOOR - 6, FLOOR - 2):
-                if (u, v) in chipped and y > FLOOR - 5:
+            for y in span(floor - 6, floor - 2):
+                if (u, v) in chipped and y > floor - 5:
                     continue
-                G[x, y, z] = COPPER if y == FLOOR - 6 else SLAB if y == FLOOR - 2 and u == 10 and not steps else SMOOTH
+                G[x, y, z] = COPPER if y == floor - 6 else SLAB if y == floor - 2 and u == 10 and not steps else SMOOTH
         for i, h in enumerate(steps):
             x, z = at(10 + i, v)
             if i == len(steps) - 1 and v == 2:                   # its end is broken
                 continue
-            for y in span(FLOOR - 1, FLOOR + h // 2 - 1):
-                if y > FLOOR + h // 2 - 3:
+            for y in span(floor - 1, floor + h // 2 - 1):
+                if y > floor + h // 2 - 3:
                     G[x, y, z] = SMOOTH
             if h % 2:
-                G[x, FLOOR + h // 2, z] = SLAB
+                G[x, floor + h // 2, z] = SLAB
     log['stone blocks on its sides'] += 1
 
 
