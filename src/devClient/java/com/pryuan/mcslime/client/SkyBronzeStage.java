@@ -33,6 +33,9 @@ import net.minecraft.world.phys.Vec3;
  * MCSLIME_CAPTURE_STAGE=sky_bronze: the pale bronze of the sky buildings (band, round frames, hoops, chain, pendants, grate). The buildings stand
  * out in the labyrinth's empty sky; the core hall and the greenhouse's stand high in their own zones, for the light there. A building
  * whose template is not on this branch is left out with its pictures. Pictures sky_bronze_*.png.
+ *
+ * <p>MCSLIME_CAPTURE_STAGE=beam_door: the round beam door (strand_beam_door), whose ring, seal and sill are of the same bronze: in the dream gate, in the
+ * overworld's way from Starlight Strand (shut and open), and Ember Valley's way, where only the chains are bronze. Pictures beam_door_*.png.
  */
 final class SkyBronzeStage {
     private SkyBronzeStage() {}
@@ -46,6 +49,68 @@ final class SkyBronzeStage {
     private static final ShotList SHOTS = shots();
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
+
+    private static final ShotList BEAM_DOOR = beamDoor();
+
+    static void tickBeamDoor(Minecraft mc, IntegratedServer server, int now) { BEAM_DOOR.tick(mc, server, now); }
+
+    private static ShotList beamDoor() {
+        List<Shot> l = new ArrayList<>();
+        l.add(still("go", 59, s -> { quiet(s); place(s, "dream_gate", AT.get("dream_gate")); look(s, "dream_gate", 27.5, 58.5, 31, 27.5, 60.2, 17); }));
+        for (int i = 0; i < 3; i++) l.add(still("wait" + i, 59, s -> {}));
+        add(l, "dream_gate", "01_dream_gate_front", 27.5, 58.5, 31, 27.5, 60.2, 17);
+        add(l, "dream_gate", "02_dream_gate_near", 24.6, 57.6, 23.4, 22.4, 58.4, 17.5);
+        add(l, "dream_gate", "03_dream_gate_seal", 26.2, 60.6, 23, 27.5, 62.6, 17);
+        l.add(still("strand_go", 59, s -> strand(s, 114.5, 25.5, 42.5, 99.5, 25.6, 40.3)));
+        for (int i = 0; i < 8; i++) l.add(still("strand_wait" + i, 59, s -> {}));
+        l.add(Shot.late("04_strand_hall", 60, s -> strand(s, 114.5, 25.5, 42.5, 99.5, 25.6, 40.3)));
+        l.add(Shot.late("05_strand_near", 60, s -> strand(s, 106.5, 23.2, 43.4, 100.6, 24.6, 36.5)));
+        l.add(Shot.late("06_strand_from_the_cave", 60, s -> strand(s, 86.5, 23.6, 41.5, 97, 25, 40.4)));
+        l.add(still("strand_open", 59, s -> {
+            com.pryuan.mcslime.progression.ProgressionSavedData.get(s.overworld()).unlockFlag(com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
+            strand(s, 114.5, 25.5, 42.5, 99.5, 25.6, 40.3);
+        }));
+        for (int i = 0; i < 3; i++) l.add(still("open_wait" + i, 59, s -> {}));
+        l.add(Shot.late("07_strand_hall_open", 60, s -> strand(s, 114.5, 25.5, 42.5, 99.5, 25.6, 40.3)));
+        l.add(still("ember_go", 59, s -> ember(s, 38.5, 17.6, 57, 38.5, 18.8, 70)));
+        for (int i = 0; i < 8; i++) l.add(still("ember_wait" + i, 59, s -> {}));
+        l.add(Shot.late("08_ember_door", 60, s -> ember(s, 38.5, 17.6, 57, 38.5, 18.8, 70)));
+        l.add(Shot.late("09_ember_chains", 60, s -> ember(s, 38.5, 18, 112, 38.5, 21.5, 123)));
+        return new ShotList("beam_door_", l.toArray(new Shot[0]));
+    }
+
+    /** In story/ss_labyrinth_rift_v2's own cells: its garden stands 198 blocks in and 56 up. */
+    private static void strand(IntegratedServer s, double x, double y, double z, double tx, double ty, double tz) {
+        var way = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+        double floor = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y - 56;
+        double[] eye = way.riftWorld(x - 198, z), at = way.riftWorld(tx - 198, tz);
+        overworld(s, new Vec3(eye[0], floor + y, eye[1]), new Vec3(at[0], floor + ty, at[1]));
+    }
+
+    /** In story/ev_labyrinth_gate_v2's own cells (its lowest corner: worldgen/structure/story_ev_labyrinth_gate.json). */
+    private static void ember(IntegratedServer s, double x, double y, double z, double tx, double ty, double tz) {
+        Vec3 o = new Vec3(-112 * 16 - 46, 80, -44 * 16 - 50);
+        overworld(s, o.add(x, y, z), o.add(tx, ty, tz));
+    }
+
+    private static void overworld(IntegratedServer s, Vec3 eye, Vec3 at) {
+        ShotList.player(s).setGameMode(GameType.SPECTATOR);
+        ShotList.look(s, eye, at);
+    }
+
+    private static void quiet(IntegratedServer s) {
+        ShotList.run(s, "gamerule spawn_mobs false");
+        ShotList.run(s, "time set 6000");
+        SlimeWeatherManager.applyWeather(s.getLevel(LabyrinthDimension.LEVEL), SlimeWeatherType.CLEAR, 72000);
+    }
+
+    private static void place(IntegratedServer s, String name, BlockPos at) {
+        ServerLevel level = s.getLevel(LabyrinthDimension.LEVEL);
+        s.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).ifPresentOrElse(t -> {
+            load(level, at, t.getSize().getX(), t.getSize().getZ());
+            McSlimeMod.LOGGER.info("[SHOTS] {} at {}: {}", name, at, t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        }, () -> McSlimeMod.LOGGER.info("[SHOTS] {} is not on this branch", name));
+    }
 
     private static ShotList shots() {
         List<Shot> l = new ArrayList<>();
@@ -111,13 +176,8 @@ final class SkyBronzeStage {
 
     private static void build(IntegratedServer s) {
         ServerLevel level = s.getLevel(LabyrinthDimension.LEVEL);
-        ShotList.run(s, "gamerule spawn_mobs false");
-        ShotList.run(s, "time set 6000");
-        SlimeWeatherManager.applyWeather(level, SlimeWeatherType.CLEAR, 72000);
-        AT.forEach((name, at) -> s.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).ifPresentOrElse(t -> {
-            load(level, at, t.getSize().getX(), t.getSize().getZ());
-            McSlimeMod.LOGGER.info("[SHOTS] {} at {}: {}", name, at, t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
-        }, () -> McSlimeMod.LOGGER.info("[SHOTS] {} is not on this branch", name)));
+        quiet(s);
+        AT.forEach((name, at) -> place(s, name, at));
         load(level, WALL, 24, 16);
         BlockState smooth = McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState(), paving = McSlimeBlocks.LABYRINTH_SKY_PAVING.get().defaultBlockState();
         for (int x = -2; x <= 22; x++) for (int z = -1; z <= 12; z++) level.setBlock(WALL.offset(x, -1, z), paving, 2);
