@@ -14,6 +14,7 @@ from scipy import ndimage
 
 import check_building
 import check_pits
+import mod_trees
 import sr2_building
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,7 @@ SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 THROUGH = ('tuft', 'ivy', 'capsule_lamp', 'pebbles', 'wisteria', 'brass_ring', 'beam_door', 'chain', 'pendant')    # one walks through these (or over them)
 
 G, LOG_, KEEP = {}, collections.Counter(), set()                    # KEEP: cells that stay free of plants and stones
+CROWNED = set()                                                     # the leaves of the trees that stand: the next one's keep off them, and write() gives them their blades
 PARTS = []
 NEAR = {}                                                           # what the buildings beside this one have here: to stand on, not to write
 
@@ -698,7 +700,10 @@ def crown_of(mid, r, lo, hi, colours, waves=0):
             v = (h - c) / high
             wide = (r + .3) * (1 + waves * np.sin(3 * way + h * .45) * np.cos(2 * way - h * .3))
             if (far(i, k, mid) / wide) ** 2 + (v if v > 0 else v * 1.3) ** 2 < 1:
-                leaf((i, h, k), colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1])
+                p = (i, h, k)
+                if p not in G and p not in KEEP:
+                    G[p] = colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1]
+                    CROWNED.add(p)
     LOG_['trees'] += 1
 
 
@@ -761,23 +766,19 @@ def grow(p, trunks, colours=(PURPLE, VIOLET)):
     tree(shape, foot, tuple(mid.tolist()), r, lo, max(hi, top + 1, lo + 2), colours)
 
 
-def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4):
-    """FieldsTree: a teal (or blue) flame on a short stem; sharp: the tall one, that narrows all the way up; most: the widest it may get"""
-    at = spot(p, r=1)
-    if not at:
-        LOG_['no place for a cypress'] += 1
-        return
-    x, y, z = at
-    G[at] = LOG % 'y'
-    r = min(most, max(1.3, wide * .48))
-    for h in range(1, high):
-        t = (h - 1) / (high - 1)
-        w = r * (.8 if h == 1 and r > 1.5 else (1 - max(0, t - .2) / .8) ** .8 if sharp else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
-        for a in range(-3, 4):
-            for b in range(-3, 4):
-                if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
-                    leaf((x + a, y + h, z + b), colour)
-    LOG_['cypresses'] += 1
+def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4, keep=()):
+    """FieldsTree: the mod's cypress as high and wide as SR2's (mod_trees.py), where that finds no room a little lower or a few steps aside.
+    keep: more cells its leaves have to leave free. (sharp, most: of the flame of leaves this once built itself)"""
+    at, wide = spot(p, r=1) or p, max(wide, 2.4)                        # narrower than that it is a bare stick
+    soil = lambda v: v in (MOSS, LILAC, PAVING, SMOOTH, ROCK)
+    aside = [(a, b) for a in (0, -3, 3) for b in (0, -3, 3)]
+    for less, (a, b) in [(n, (0, 0)) for n in range(4)] + [(n, d) for n in (0, 2) for d in aside]:
+        stood = (less == 0 or high - less >= 5) and mod_trees.plant(G, 'cypress', (at[0] + a, at[1], at[2] + b), max(5, high - less), wide=wide, leaves=colour, keep=KEEP.union(keep), trees=CROWNED, stands=soil)
+        if stood:
+            LOG_['cypresses'] += 1
+            return stood
+    LOG_['no place for a cypress'] += 1
+    print('no place for a cypress', p, high)
 
 
 def wisteria(x, y, z, long):
@@ -966,7 +967,7 @@ def stands():
 
 def pieces(limit=40):
     """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]"""
-    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'hanging_lamp'))])
+    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'crown=', 'hanging_lamp'))])
     lo = P.min(0)
     V = np.zeros(np.ptp(P, 0) + 1, bool)
     V[tuple((P - lo).T)] = True
@@ -1005,7 +1006,18 @@ def bumps(only=FULL):
 
 # --- files ---
 
+def crowns():
+    """the leaves of the trees get the state crown, which gives them their blades; not where one of a tree's two leaf blocks has no such state yet"""
+    names = {p: G[p].split('[')[0] for p in CROWNED if 'leaves' in G.get(p, '') or G.get(p) == PURPLE or 'shrub' in G.get(p, '')}
+    if set(names.values()) - {COBALT} <= mod_trees.CROWNS:
+        for p, v in names.items():
+            if v in mod_trees.CROWNS and 'crown=' not in G[p]:
+                G[p] = v + '[crown=round]'
+                LOG_['leaves of round crowns'] += 1
+
+
 def write(name, mechs):
+    crowns()
     over = [p for p in G if p[1] > 255]                          # the world ends at y 255
     for p in over:
         del G[p]
