@@ -84,6 +84,8 @@ public final class StageCaptureHelper {
                     || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -219,6 +221,8 @@ public final class StageCaptureHelper {
                     || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -707,6 +711,10 @@ public final class StageCaptureHelper {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
             KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
+        } else if ("small_gadgets".equals(CAPTURE_STAGE)) {
+            SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
+        } else if ("field_devices".equals(CAPTURE_STAGE)) {
+            SmallGadgetsStage.devices(mc, server, t);   // treasure pods, map data nodes, the guide beacon (MCSLIME_CAPTURE_STAGE=field_devices)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {

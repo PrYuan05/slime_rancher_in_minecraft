@@ -1,5 +1,8 @@
 """傳送器、市場連結、精煉廠連結重做（GOAL G4，工法 H，2026-12-10）。
 
+2026-12-25 起傳送器改由 docs/art_spec_v7/facilities/build_small_gadgets.py 產生，兩個連結器改由同一個資料夾的 build_ranch_machines.py 產生。
+這支留著當紀錄，不要再執行，會蓋掉新的模型。
+
 舊模型是 McSlimeGadgetData 用半格座標（1.5、3.5、5.5…）加共用色塊貼圖（sr2_part_*）拼的，
 違反工法 G（半像素、密度對不上）。改成整數座標的手做模型＋零重疊 UV（tools/ssbrush_baker.py），
 著色照 vanilla_paint；McSlimeGadgetData 的 `<id>.json` 只剩 parent 指到 `<id>_shell`（同 build_gadgets_c.py 的水砲台）。

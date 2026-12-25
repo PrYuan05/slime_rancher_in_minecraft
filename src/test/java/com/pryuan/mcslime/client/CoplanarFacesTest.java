@@ -49,6 +49,11 @@ public class CoplanarFacesTest {
             "block/beam_projector/", "block/beam_emitter", "block/beam_receiver/", "item/radiant_projector", "item/light_source", "item/light_orb",
             // textures/models 2026-12-24: the small Harmonizers, the great bell made small
             "block/harmonizer_stand", "item/harmonizer_", "part/harmonizer_bell", "part/harmonizer_inner", "part/harmonizer_plate", "part/harmonizer_sign_",
+            // textures/models 2026-12-25: the small gadgets in SR2's round shapes
+            "block/novice_gordo_snare", "block/advanced_gordo_snare", "block/master_gordo_snare", "block/hydro_turret", "block/slime_bait",
+            "block/teleporter", "block/home_portal", "item/novice_gordo_snare", "item/advanced_gordo_snare", "item/master_gordo_snare", "item/hydro_turret",
+            "item/slime_bait", "item/teleporter",
+            "block/treasure_pod", "block/map_data_node_", "block/guide_beacon",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
             // textures/models 2026-12-21: Tower B's wall copper gear ring
