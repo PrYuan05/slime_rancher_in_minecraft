@@ -793,7 +793,7 @@ def seen(o):
 def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
     mechs = [
-        entry('不穩定牆 3（後面是鋼之聖所）', '12 號門的不穩定牆', (-44, 69, 201), block='mcslime:unstable_wall', cells='6×6 一層：x=-44、y 69..74、z 201..206，mod／struct 是最低最北那格。', note='鋼之聖所蓋好以前，牆後面是空的。'),
+        entry('不穩定牆 3（後面是鋼之聖所）', '12 號門的不穩定牆', (-44, 69, 201), block='mcslime:unstable_wall', cells='6×6 一層：x=-44、y 69..74、z 201..206，mod／struct 是最低最北那格。', note='牆後面是 ww_steel 的走廊。'),
         entry('間歇泉（圓花台上）', 'geyser（下層 C）', (-63, 72, 199), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1，mod／struct 是中心格。'),
         entry('稜晶不穩定場', 'StabilizingFieldSpawner（下層 C）', (-63, 75, 199), block='缺', note='SR2 中心在 (-62.2, 74.8, 199)，就在間歇泉上方。出現的條件查不到。'),
         entry('雞窩', 'chicken nest', (-61, 69, 214), block='mcslime:chicken_nest', note='SR2 在 (-62.4, 69, 214)。已經放進 nbt。'),
@@ -812,7 +812,7 @@ def write_mechs(path, lo, size):
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'turned_note': '大廳照下層隧道 B 的斜方向（走 2 格、橫 1 格）：T = x - 2z + 383、S = 2x + z，除以 √5 是格數；大廳軸線 T = -76。廊道是正的，軸線 x = -54。',
            'build_steps': ['python -I scripts/sr2/ww_lower_c_70.py（要先有 ww_lower_a.nbt、ww_lower_b.nbt、ww_courtyard.nbt）'],
-           'joins': '11 號門接 ww_lower_b（T -31）；12 號門往鋼之聖所、13 號門往主塔（z 247），都還沒蓋。頂在 y 90 以下（上面是天空區的花園）。',
+           'joins': '11 號門接 ww_lower_b（T -31）；12 號門往鋼之聖所（ww_steel，x -42）、13 號門往主塔（z 247）。頂在 y 90 以下（上面是天空區的花園）。',
            'note': '結構座標 = mod − origin。間歇泉和不穩定牆不放進 nbt（要看全貌：--with-mechs=<檔案>）。',
            'round_note': '和 ww_lower_b_mechs.json 一樣；斜拱頂和圓頂不列露出的點（seen 是空的）。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],

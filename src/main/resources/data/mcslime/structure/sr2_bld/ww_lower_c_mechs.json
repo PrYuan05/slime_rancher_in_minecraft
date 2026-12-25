@@ -17,7 +17,7 @@
  "build_steps": [
   "python -I scripts/sr2/ww_lower_c_70.py（要先有 ww_lower_a.nbt、ww_lower_b.nbt、ww_courtyard.nbt）"
  ],
- "joins": "11 號門接 ww_lower_b（T -31）；12 號門往鋼之聖所、13 號門往主塔（z 247），都還沒蓋。頂在 y 90 以下（上面是天空區的花園）。",
+ "joins": "11 號門接 ww_lower_b（T -31）；12 號門往鋼之聖所（ww_steel，x -42）、13 號門往主塔（z 247）。頂在 y 90 以下（上面是天空區的花園）。",
  "note": "結構座標 = mod − origin。間歇泉和不穩定牆不放進 nbt（要看全貌：--with-mechs=<檔案>）。",
  "round_note": "和 ww_lower_b_mechs.json 一樣；斜拱頂和圓頂不列露出的點（seen 是空的）。",
  "rounds": [
@@ -3256,7 +3256,7 @@
    ],
    "block": "mcslime:unstable_wall",
    "cells": "6×6 一層：x=-44、y 69..74、z 201..206，mod／struct 是最低最北那格。",
-   "note": "鋼之聖所蓋好以前，牆後面是空的。"
+   "note": "牆後面是 ww_steel 的走廊。"
   },
   {
    "kind": "間歇泉（圓花台上）",
