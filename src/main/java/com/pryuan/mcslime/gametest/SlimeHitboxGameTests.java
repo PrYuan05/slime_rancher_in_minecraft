@@ -226,6 +226,37 @@ final class SlimeHitboxGameTests {
         });
     }
 
+    /** A corral whose wall runs into a block: the corral wall holds a Largo back, along it and back inside, but not into that block. */
+    static void corralBesideABlock(GameTestHelper helper) {
+        in(helper, (c, bad) -> {
+            ServerLevel level = helper.getLevel();
+            fill(level, c, Blocks.STONE, 1, 0, -4, 1, 3, 4);
+            List<CorralZoneSavedData.Vertex2D> v = new ArrayList<>();
+            for (int[] at : new int[][]{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) v.add(new CorralZoneSavedData.Vertex2D(c.getX() + 0.5D + at[0] * 3.5D, c.getZ() + 0.5D + at[1] * 3.5D));
+            var zone = CorralZoneSavedData.CorralZone.polygon(v, c.getY(), 1, false, false, false);
+            CorralZoneSavedData.get(level).addZone(zone);
+            try {
+                LargoSlimeEntity s = put(level, largo(level, SlimeSpecies.PINK, SlimeSpecies.HONEY), c, -0.6D, 2.3D);
+                Vec3 at = s.position();
+                for (double vx : new double[]{0.14D, 0.3D, 0.54D}) for (double vz : new double[]{0.35D, 0.53D}) {   // one step off the wall, as it hops at it
+                    s.setPos(at.add(0.23D, 0, 0));
+                    s.setDeltaMovement(vx, 0.38D, vz);
+                    if (!CorralZoneSavedData.enforceForMob(s, false)) bad.add("the corral should hold it back at " + vx + ", " + vz);
+                    if (inBlocks(level, s)) bad.add("into the stone along the corral wall at " + vx + ", " + vz + ", to " + s.position().subtract(at));
+                    if (!CorralZoneSavedData.isInsideHorizontally(zone, s.getX(), s.getZ())) bad.add("out of its corral at " + vx + ", " + vz);
+                }
+                s.setPos(at.add(0.23D, 0, -1));
+                s.setDeltaMovement(Vec3.ZERO);
+                CorralZoneSavedData.enforceForMob(s, false);   // here it stood last
+                s.setPos(at.add(0.23D, 0, 1.6D));
+                if (!CorralZoneSavedData.enforceForMob(s, false) || !CorralZoneSavedData.isInsideHorizontally(zone, s.getX(), s.getZ())) bad.add("shoved out, it should be back in its corral, not at " + s.position().subtract(at));
+                if (inBlocks(level, s)) bad.add("put back into the stone, to " + s.position().subtract(at));
+            } finally {
+                CorralZoneSavedData.get(level).removeZone(zone.id());
+            }
+        });
+    }
+
     /** All ordinary slimes still find their way through a gap one block wide, a Largo through one of two and not of one; a Tarr passes under a ceiling two high. */
     static void waysThrough(GameTestHelper helper) {
         in(helper, (c, bad) -> {
