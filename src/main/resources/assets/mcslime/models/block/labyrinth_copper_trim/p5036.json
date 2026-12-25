@@ -1,1 +1,1 @@
-{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid"},"elements":[{"from":[3.25,-1.5,-10.25],"to":[26.75,22.0,12.25],"rotation":{"origin":[15.0,10.25,1.0],"x":33.75,"y":0.0,"z":0.0},"shade_direction_override":"up","faces":{}}]}
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_copper_flat_mid"},"elements":[]}
