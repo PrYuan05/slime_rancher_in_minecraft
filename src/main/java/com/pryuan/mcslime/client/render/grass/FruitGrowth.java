@@ -131,6 +131,7 @@ public final class FruitGrowth {
     static boolean isLeaf(net.minecraft.world.level.block.Block block, BakedQuad q) {
         if (block instanceof com.pryuan.mcslime.block.HangingFruitBlock) return false;
         if (isLeafFace(q)) return true;
+        if (block instanceof com.pryuan.mcslime.block.FruitingLeavesBlock && q.materialInfo().sprite().contents().name().getPath().endsWith("_crown")) return true;   // the leaves shaped by their tree (client.render.tree)
         java.util.Set<String> bare = block == null ? null : BARE.get(block);
         return bare != null && bare.contains(signature(q));
     }

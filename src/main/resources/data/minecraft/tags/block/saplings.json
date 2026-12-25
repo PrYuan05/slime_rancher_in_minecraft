@@ -7,6 +7,17 @@
     "mcslime:phase_lemon_sapling",
     "mcslime:polaricherry_sapling",
     "mcslime:pomegranite_sapling",
-    "mcslime:prickle_pear_sapling"
+    "mcslime:prickle_pear_sapling",
+    "mcslime:rf_bonsai_sapling",
+    "mcslime:rf_cypress_sapling",
+    "mcslime:ev_amber_sapling",
+    "mcslime:ev_charwood_sapling",
+    "mcslime:ev_palm_sapling",
+    "mcslime:magma_palm_sapling",
+    "mcslime:ss_umbrella_sapling",
+    "mcslime:ss_mangrove_sapling",
+    "mcslime:crimson_spruce_sapling",
+    "mcslime:redwood_sapling",
+    "mcslime:aurora_pine_sapling"
   ]
 }
