@@ -27,7 +27,7 @@ DOOR = (-8, -2)                                                  # by z, in the 
 BULGE = (-163.5, -4.5)                                           # a round rib on the tower, under the hub
 HUB = (-152, 217, -5)
 GALLERY, LANDING = 150, 183
-GEYSER = (-154, 93, -10)
+GEYSER = (-154, 93, -9)                                          # SR2's is 0.8 of a block further north, where the stones leave no room
 COLLECTOR = (-195, FLOOR + 1, -20)                               # its north-west lower corner
 CORNER, BAND = L + 'sky_round_corner', COPPER + '_round_corner'
 SLAB, STAIR = SMOOTH + '_slab[type=bottom]', SMOOTH + '_stairs[facing=%s,half=%s,shape=straight,waterlogged=false]'
@@ -318,6 +318,8 @@ def check():
         for what, (x, y, z) in goals.items():
             near = [q for q in seen if abs(q[0] - x) < 2.5 and abs(q[2] - z) < 2.5 and abs(q[1] - y) < 1]
             log[f"{name} {'one can walk to' if near else 'NO WAY TO'} {what}{' and back' if any(q not in lost for q in near) else ''}"] += 1
+    taken = [p for p in box((GEYSER[0] - 1, GEYSER[0] + 1), (GEYSER[1], GEYSER[1] + 32), (GEYSER[2] - 1, GEYSER[2] + 1)) if p in G]
+    assert not taken, ('in the geyser or over it', taken)
     for a, b, climb in ((GEYSER, (-159, LEDGE, -5), 30), ((-209, 93, -19), (-206, 104, -5), 12), ((-206, 104, -5), (-158, 109, -21), 12), ((-158, 109, -21), (-168, 117, -22), 12),
                         ((-168, 117, -22), (-159, LEDGE, -5), 12), ((-172, FLOOR, 0), (-173, 143, 5), 24), ((-173, 143, 5), (-168, GALLERY, -5), 12)):
         log[f'by air {a} to {b}, {climb} up at most: {kit.fly(a, b, climb=climb, reach=60)}'] += 1

@@ -1,0 +1,111 @@
+"""迷宮的樹的葉片圖：八階顏色、柏樹往上長的長葉。大小和位置照 wild_leaves.py（128 x 128，16 texel／格）。
+
+繪製前設定卡
+1. 這是什麼：灰色迷宮裡樹的葉片。SR2 稜鏡花園的柏樹從腳到頂是藍到綠（實機畫面量到 197 → 150 度），圓樹是 215 → 158 度。
+2. 特性：啞光，一叢叢；柏樹的葉子往上貼著樹身，像火焰。
+3. 參照：義大利柏的鱗葉枝。
+4. 原版基準：樹葉方塊，16 texel／格；明暗沿用 rf_cypress_leaves_crown.png 的六階，只換色相、飽和度和亮度。
+
+labyrinth_tree_crown.png 是 512 x 256：八張 128 x 128，左上最藍（第 1 階），右下最綠（第 8 階）。
+長葉四張 15 x 28，在每張圖的 (50／66／82／108, 60)，第四張是樹頂。
+
+    python -I docs/art_spec_v7/overworld_trees/labyrinth_leaves.py [--to 資料夾]
+"""
+import colorsys
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+BLOCK = HERE.parents[2] / 'src/main/resources/assets/mcslime/textures/block'
+# 每一階葉子中間色的色相、飽和度、亮度；比 SR2 的亮兩成左右，因為遊戲會依面和深度壓暗
+STEPS = [(214, .52, .90), (206, .53, .85), (197, .53, .77), (187, .53, .715), (176, .51, .71), (166, .51, .71), (158, .51, .72), (150, .48, .74)]
+# 原圖的亮度 -> 色相往亮的一側轉多少、飽和度、亮度
+KEY = [(36, -.42, 1.32, .46), (61, -.30, 1.28, .60), (89, -.17, 1.20, .72), (111, -.08, 1.12, .85), (134, 0, 1, 1), (162, .09, .78, 1.12), (168, .11, .74, 1.15)]
+
+
+def ramp(step):
+    """the seven shades of one step: the dark side to violet, the light side to yellow; less of it in the blues, or the foot turns violet"""
+    h, s, v = step
+    out = []
+    for _, dh, ds, dv in KEY:
+        hue = (h - dh * .8 * (120 if h < 170 else 80 if h < 190 else 45)) / 360 % 1
+        deep = .72 if h > 200 else .85 if h > 190 else 1
+        out.append([255 * c for c in colorsys.hsv_to_rgb(hue, min(.86, s * ds), min(.95, v * (dv if dv > 1 else 1 - (1 - dv) * deep)))])
+    return np.array(out)
+
+
+def dye(im, step):
+    a = im[..., :3].astype(float)
+    wood = (a[..., 0] > a[..., 2] + 5) & (im[..., 3] > 0)
+    near = np.abs((a @ [.3, .59, .11])[..., None] - np.array([k[0] for k in KEY], float)).argmin(-1)
+    out = im.copy()
+    out[..., :3] = np.where(wood[..., None], a, ramp(step)[near]).round().clip(0, 255)
+    return out
+
+
+def lance(im, own, cx, tip, long, half, lean, tone, colours):
+    """one leaf pointing up, its tip at (cx, tip): widest at two fifths of its way, a fold down the middle, light on the left"""
+    high, wide = im.shape[:2]
+    for y in range(max(0, int(tip)), min(high, int(tip + long) + 1)):
+        t = (y + .5 - tip) / long
+        if not 0 <= t <= 1:
+            continue
+        w = half * (min(1, (t / .5) ** .62) if t < .5 else 1 - .3 * (t - .5) / .5)
+        x0 = cx + lean * (t * long)
+        for x in range(wide):
+            d = x + .5 - x0
+            if abs(d) > max(w, .5):
+                continue
+            v = tone + (d < -.15 * w and t < .72) - (d > .45 * w) - (t > .8)
+            if t < .16:
+                v = max(v, tone + 1)                                    # light tips
+            im[y, x] = (*np.clip(colours[min(5, max(1, v))], 0, 255).astype(int), 255)
+            own[y, x] = v
+        x = math.floor(x0 + w + .5)                                     # the shadow it throws on the one beside
+        if 0 <= x < wide and im[y, x, 3] and t > .25 and own[y, x] > 1:
+            im[y, x, :3] = np.clip(colours[1], 0, 255).astype(int)
+
+
+def card(k, colours):
+    im = np.zeros((28, 15, 4), np.uint8)
+    own = np.zeros((28, 15), int)
+    if k == 3:                                                          # the very top: one spire with a leaf on either side
+        for leaf in ((4.0, 10, 18, 3.0, .03, 3), (11.0, 8, 20, 3.0, -.03, 2), (7.5, 0, 28, 3.6, 0, 4), (6.0, 17, 11, 3.2, .03, 3)):
+            lance(im, own, *leaf, colours)
+        return im
+    a, b, c = [(8, 0, 5), (4, 7, 0), (0, 5, 9)][k]
+    for cx, tip, half, lean, tone in sorted(((3.4, a, 3.4, .03, 3), (11.6, c, 3.4, -.03, 3), (7.5, b, 3.9, 0, 4)), key=lambda leaf: leaf[1]):
+        lance(im, own, cx, tip, 28 - tip, half, lean, tone, colours)
+    lance(im, own, [10.2, 4.8, 8.6][k], 15 + k, 13 - k, 3.7, 0, 3, colours)
+    return im
+
+
+def lances(im, colours):
+    for k, u in enumerate((50, 66, 82, 108)):
+        im[60:88, u:u + 15] = card(k, colours)
+    return im
+
+
+def wild():
+    spec = importlib.util.spec_from_file_location('wild_leaves', HERE / 'wild_leaves.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def tree():
+    green = lances(np.array(Image.open(BLOCK / 'rf_cypress_leaves_crown.png').convert('RGBA')), wild().ramp('rf_cypress_leaves'))
+    out = np.zeros((256, 512, 4), np.uint8)
+    for i, step in enumerate(STEPS):
+        out[i // 4 * 128:i // 4 * 128 + 128, i % 4 * 128:i % 4 * 128 + 128] = dye(green, step)
+    return out
+
+
+if __name__ == '__main__':
+    to = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else BLOCK
+    Image.fromarray(tree()).save(to / 'labyrinth_tree_crown.png')
