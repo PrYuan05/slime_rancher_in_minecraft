@@ -5,6 +5,8 @@ import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock.Lift;
 import com.pryuan.mcslime.client.ShotList.Shot;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.SlimeWeatherManager;
+import com.pryuan.mcslime.world.SlimeWeatherType;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
@@ -74,6 +76,8 @@ final class PortalSwitchStage {
     private static void build(IntegratedServer s) {
         ServerLevel level = s.overworld();
         ShotList.run(s, "time set noon");
+        ShotList.run(s, "gamerule spawn_mobs false");
+        SlimeWeatherManager.applyWeather(s.overworld(), SlimeWeatherType.CLEAR, 72000);   // no storm over the pictures
         for (BlockPos c : List.of(WHITE, BALL)) {
             boolean white = c == WHITE;
             BlockState floor = white ? Blocks.GRASS_BLOCK.defaultBlockState() : McSlimeBlocks.LABYRINTH_SKY_PAVING.get().defaultBlockState();
