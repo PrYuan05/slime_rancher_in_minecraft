@@ -359,7 +359,7 @@ def check():
     free = kit.outdoors()
     print('pits', [p for p in kit.check_pits.pits(G) if free(p[1]) and p[1] not in kit.NEAR][:8])
     for start, name, goals in (((-339, LAWN, -79), 'before the bronze door', {'the lawn': (-339, LAWN, -60), 'the terrace': (-364, TERRACE, -33), 'the northern flight': (-360, TERRACE, -45), 'the southern flight': (-360, TERRACE, -20),
-                                                                              'the pavilion': (-300, HALL, -50), 'its collector': (-296, HALL + 1, -56), 'the grass west of the terrace': (-380, LAWN, -36), 'the pool': (-331, LAWN + 1, -47)}),):
+                                                                              'the pavilion': (-300, HALL, -50), 'its collector': (-289, HALL + 1, -56), 'the grass west of the terrace': (-380, LAWN, -36), 'the pool': (-331, LAWN + 1, -47)}),):
         seen, lost = kit.reach(start)
         log[f'{name}: places'] = len(seen)
         for what, (x, y, z) in goals.items():
@@ -385,8 +385,8 @@ def lists():
         'mechs': [{'kind': 'labyrinth_bronze_door（拱形銅門 5×5×2）', 'sr2_node': 'labyDoorSimple_bronze_0（在 cellSkyBridges_LighthouseLanding 裡）', 'at': (DOOR[0], LAWN, DOOR_Z[0]), 'sr2_centre_mod': [-339.0, 152.0, -74.0], 'facing': 'north',
                    'block': 'mcslime:labyrinth_bronze_door（PR 299，還沒合進 main）', 'cells': f'x {DOOR[0]}..{DOOR[1]}，y {LAWN}..{LAWN + 4}，z {DOOR_Z[0]}..{DOOR_Z[1]}；門洞已經留空，可以整組放。',
                    'links_to': '不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。'},
-                  {'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector / ShadowPlortDial', 'at': COLLECTOR, 'sr2_centre_mod': [-291.4, 158.5, -55.6], 'facing': 'west',
-                   'block': 'mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]', 'cells': '3×3×3；mod／struct 是西北下角。', 'links_to': '待查（和塔 C 的收集器一樣）'}],
+                  {'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector / ShadowPlortDial', 'at': COLLECTOR, 'sr2_centre_mod': [-291.4, 158.5, -55.6], 'facing': 'east',
+                   'block': 'mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0,small=true]', 'cells': '3×3×3；mod／struct 是西北下角。', 'links_to': '待查（和塔 C 的收集器一樣）'}],
         'not_built': {'寶箱 nodeCrate': node('nodeCrate')[::4], '環尾雕像的觸發點 nodeRingtailStatueTrigger': sorted({mid(p) for p in kit.PARTS if p['mesh'] == 'nodeRingtailMesh'}),
                       '穩定場 StabilizingFieldSpawner（球，直徑 2.8）': sorted({mid(p) for p in kit.PARTS if p['mesh'] == 'Sphere'}),
                       '彩虹火牆 PrismaBarrier（只記中心；高 10）': sorted({tuple(round(v) for v in mid(p)) for p in kit.PARTS if 'PrismaBarrierPlane' in p['mesh']})},

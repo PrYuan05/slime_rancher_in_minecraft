@@ -423,7 +423,7 @@ def check():
     kit.stands()
     free = kit.outdoors()
     print('pits', [p for p in kit.check_pits.pits(G) if free(p[1]) and p[1] not in kit.NEAR][:8])
-    goals = {'the corridor behind the eastern gate': (-372, FEET, -31), 'the space between the unstable walls': (-378, FEET, -31), 'the western gate': (-410, FEET, -31), "the island's collector": (-424, FEET, -31),
+    goals = {'the corridor behind the eastern gate': (-372, FEET, -31), 'the space between the unstable walls': (-378, FEET, -31), 'the western gate': (-410, FEET, -31), "the island's collector": (-417, FEET, -31),
              'the tree in the middle': (-392, FEET, -31), 'the hall': (-388, FEET, 0), 'the Shadow door': (-378, FEET, 19), 'behind the Shadow door': (-378, FEET, 26)}
     for shut in (True, False):
         if shut:
@@ -464,8 +464,8 @@ def lists():
                   {'kind': 'door（暗影寶石門 labyDoorShadow_bronze + ShadowPlortDial，餵滿 Shadow plort 才開）', 'sr2_node': 'labyDoorShadow_bronze', 'at': (x0, FEET, VAULT_Z), 'sr2_centre_mod': [-377.0, 156.0, 21.0], 'facing': 'north',
                    'block': 'mcslime:shadow_sundial_door[style=vault_small,axis=x]', 'cells': f'4×4 門圖，part 1..16，左上到右下：part 1 在 ({x0},{FEET + 3},{VAULT_Z})，part 16 在 ({x1},{FEET},{VAULT_Z})。part 1 和 4 是圓拱角，已經在 nbt。放進 layout 時 data 寫 "vault_small:<part>"。',
                    'place_note': 'SR2 斜約 25 度，這裡改成正對南北；轉盤朝大廳裡面。', 'links_to': '它自己的門；後面是迷宮密室（第 25 棟）。'},
-                  {'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector_bronze-PowerInjector', 'at': COLLECTOR, 'sr2_centre_mod': [-419.9, 154.7, -30.5], 'facing': 'west',
-                   'block': 'mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]', 'cells': '3×3×3；mod／struct 是西北下角。', 'links_to': '待查（SR2 名字是 PowerInjector）'}],
+                  {'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector_bronze-PowerInjector', 'at': COLLECTOR, 'sr2_centre_mod': [-419.9, 154.7, -30.5], 'facing': 'east',
+                   'block': 'mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0,small=true]', 'cells': '3×3×3；mod／struct 是西北下角。', 'links_to': '待查（SR2 名字是 PowerInjector）'}],
         'not_built': {'寶箱 nodeCrate': node('nodeCrate')[::4], '穩定場 StabilizingFieldSpawner（球，直徑 2.8）': sorted({mid(p) for p in kit.PARTS if p['mesh'] == 'Sphere'}),
                       '樹下的長椅 ranchHouseBench': sorted({mid(p) for p in kit.PARTS if 'ranchHouseBench' in p['mesh']}), '樹下的燈串 greenhouseLightsHanging': sorted({mid(p) for p in kit.PARTS if 'greenhouseLights' in p['mesh']}),
                       '彩虹火牆 PrismaBarrier（只記中心）': sorted({tuple(round(v) for v in mid(p)) for p in kit.PARTS if 'PrismaBarrierPlane' in p['mesh']})},

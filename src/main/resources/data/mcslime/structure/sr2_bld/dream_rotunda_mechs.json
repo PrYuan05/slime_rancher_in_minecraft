@@ -51,8 +51,8 @@
     158.5,
     -55.6
    ],
-   "facing": "west",
-   "block": "mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]",
+   "facing": "east",
+   "block": "mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0,small=true]",
    "cells": "3×3×3；mod／struct 是西北下角。",
    "links_to": "待查（和塔 C 的收集器一樣）",
    "struct": [
