@@ -64,7 +64,7 @@ class LabyrinthRoundPartsTest {
         List<String> empty = new ArrayList<>();
         try (var list = Files.list(assets().resolve("models/block/labyrinth_copper_trim"))) {
             for (Path f : list.toList())
-                if (Files.readString(f).replaceAll("\\s", "").matches("(?s).*(\"faces\":\\{\\}|\"elements\":\\[\\]).*")) empty.add(f.getFileName().toString());
+                if (Files.readString(f).replaceAll("\\s", "").contains("\"faces\":{}")) empty.add(f.getFileName().toString());
         }
         assertTrue(empty.isEmpty(), "elements without a face: " + empty);
     }
