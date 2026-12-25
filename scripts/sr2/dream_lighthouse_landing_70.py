@@ -26,6 +26,7 @@ BUTTON = (-351, PAVILION, -123)                                                 
 STAIRS, MIDDLE, TOP = (-344, -330), -337, -120                                         # x of the wide stairs, their middle cheek, their last row
 HUB = (-320, -94)                                                                      # what the winding stairs go round
 ISLAND, PLANTER = (-352, -152.5), (-363, -156.5)                                       # on the tiny island: its round floor, the round bed with the tree
+GAP = range(-125, -120)                                                                # the opening in the terrace's western wall, to the lighthouse's lane
 RING = (-368, -106.5)                                                                  # a round bed level with the lawn
 
 
@@ -237,7 +238,7 @@ def tiny_island():
 # --- low walls, slimes, lamps, plants ---
 
 def walls():
-    parapet(FLOOR, TERRACE, lambda x, z: z < -119 and not (x > -347 and z > -125), (((-364, -124), 2.6), ((-352, -132), 3)))
+    parapet(FLOOR, TERRACE, lambda x, z: z < -119 and not (x > -347 and z > -125) and not (x < -362 and z in GAP), (((-362, -131), 2.6), ((-352, -132), 3)))
     parapet(TUB, BALCONY, lambda x, z: not 50 < bearing(x, z, HUB) < 238, (((-312, -95), 2.6), ((-320, -103), 2.4)))
     for p in parts('ruinBlockRailing01', lambda p: p['mid'][0] < -371 or p['mid'][2] < -143):
         kit.low_wall(p)
@@ -357,7 +358,7 @@ def lists():
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。先放燈塔中塔（第 21 棟），再放這一棟。',
         'joints': {'東北': '燈塔中塔的長橋西端（x -332、腳高 138）→ 小島（腳高 132）或直接到寬樓梯底（腳高 138），用飛的。',
                    '南': f'坡頂腳高 {SILL}，中線 x -339，走到 z -76。銅門裝在圓頂廳（第 23 棟）的大牆上（SR2 -339, 149, -74），由第 23 棟放。',
-                   '西南': '燈塔步道（第 26 棟）從草地西南邊往下接。'},
+                   '西': '燈塔步道（第 26 棟）的圓台接在鋪石平台西牆的缺口外（x -365，z -125..-121，腳高 146；圓台 145）。'},
         'mechs': [{'kind': 'labyrinth_floor_button（地面圓按鈕）', 'sr2_node': 'switchGroup/objLabySwitchSimple', 'at': BUTTON, 'sr2_centre_mod': [-349.4, 154.0, -120.8], 'facing': 'north',
                    'block': 'mcslime:labyrinth_floor_button[facing=north,press=up]', 'cells': '4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。',
                    'links_to': '不確定，推論是南邊的銅門 labyDoorSimple_bronze_0（同一個場景裡只有這一顆按鈕和這一扇門）。'}],
