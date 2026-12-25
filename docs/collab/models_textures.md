@@ -635,6 +635,7 @@
 - 直段的外轉角也是圓的（`outer()`）：同一個截面繞著牆的直角邊轉四次，每次 22.5°，頭尾剛好接在兩邊直段的線上，沒有東西凸出來。以前那根方柱比銅箍高又寬，不要改回去。中間兩片的斜面要一排一排切，不然兩片的斜邊會互相戳出小三角。互相疊到的板子差 0.012 px（`LAY`），剛好過得了重疊面的測試；差更多，貼近看會變成縫。地圖上用在 Strand 中庭的廣場塔和三座風車塔。
 - 銅鏈和五種吊牌（`build_sky_pendants.py`）從 `RAMP` 拿顏色，只在那支程式裡換；它們不吃遊戲的方向光，所以暗的那一半再壓深，看起來才和牆上的銅邊一樣亮。燈、圓門、銅柵門用的 `sky_kit` 深銅沒有動。
 - 圓形光束門 `strand_beam_door` 的圓環、圓牌和門檻也是這組顏色（`docs/art_spec_v7/strand_gate/build_beam_door.py` 的 `PALE`，使用者 2026-12-25：「這個門的銅材質也要調」）；同一支程式畫的銅柵門 `strand_beam_gate` 還是深銅（`DEEP`）。用在星光海岸入口、夢境大門、夢境花園入口、風車田。拍照：`MCSLIME_CAPTURE_STAGE=beam_door`。
+- 塔 D 寶石門上面三顆圓飾 `labyrinth_tower_gem_twin`、`_sloomber`、`_shadow` 的銅座也是這組顏色（`build_gem_doors.py` 的 `mount()`，使用者 2026-12-26：「這個的外框也要改新版與新銅」）。形狀照 SR2 的 `labyrinthAccentWindow01_gold`：圓環加兩個相對的圓耳朵（不是上下左右四個），正面一整片平的，外緣一圈倒角。相鄰的正面只差 0.015～0.02 px；每一片要照自己離圓心的距離切寬度，用外圈的寬度切會戳出鄰片。物品是整顆縮小，所以間隔先放大 2.5 倍，縮完才不會低於重疊面測試的 0.01 px。玻璃球、寶石和門的圓盤沒有動。拍照：`MCSLIME_CAPTURE_STAGE=tower_d_door`（左右兩條弧在 #373 的建築檔裡才接好）。
 - 銅格柵：`paint_sky_copper_grate.py --write`、`build_sky_copper_grate_frame.py`，顏色同一組。
 - 溫室的寬條和細條是另一組偏橘的舊金銅（`copper_trim.py`），不是這組。水管上的銅圈也還是舊的黃銅。
 - 現在沒有人用、但留著的舊圖：`block/labyrinth_brass_ring_d*.png`、`block/labyrinth_brass_band_w*.png`、`block/labyrinth_brass_edge.png`。

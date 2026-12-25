@@ -3,9 +3,11 @@ package com.pryuan.mcslime.client;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthBrassBandBlock;
 import com.pryuan.mcslime.block.LabyrinthBrassRingBlock;
+import com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity;
 import com.pryuan.mcslime.block.BrassFrameGeometry;
 import com.pryuan.mcslime.client.ShotList.Shot;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.world.SlimeWeatherManager;
 import com.pryuan.mcslime.world.SlimeWeatherType;
@@ -36,6 +38,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>MCSLIME_CAPTURE_STAGE=beam_door: the round beam door (strand_beam_door), whose ring, seal and sill are of the same bronze: in the dream gate, in the
  * overworld's way from Starlight Strand (shut and open), and Ember Valley's way, where only the chains are bronze. Pictures beam_door_*.png.
+ *
+ * <p>MCSLIME_CAPTURE_STAGE=tower_d_door: Tower D's doorway with the three gems in their bronze mounts, dull as its template has them, then with the round
+ * gem door and one statue after the other fed. Pictures tower_d_door_*.png.
  */
 final class SkyBronzeStage {
     private SkyBronzeStage() {}
@@ -53,6 +58,70 @@ final class SkyBronzeStage {
     private static final ShotList BEAM_DOOR = beamDoor();
 
     static void tickBeamDoor(Minecraft mc, IntegratedServer server, int now) { BEAM_DOOR.tick(mc, server, now); }
+
+    /** Tower D on its own; the middle of its doorway's front and the gate its statues would open. */
+    private static final BlockPos TOWER = new BlockPos(3600, 57, 3200), DOORWAY = TOWER.offset(26, 54, 54);
+    private static final String STATUES = "labyrinth:shot_tower_d_door";
+    /** From where one looks and at what, in the template's own cells: the front, the left, from below, the left joint, the right, and nearer before the door. */
+    private static final double[] FRONT = {26.5, 56.88, 65.5, 26.5, 57.7, 53}, LEFT = {17.5, 60.08, 62.5, 24, 59.3, 55}, BELOW = {18.2, 55.68, 58.6, 21.2, 60.5, 54.6},
+            JOINT = {22.2, 58.88, 58.2, 23.6, 59.3, 55}, RIGHT = {34.6, 59.68, 59.6, 30.2, 59.7, 55}, BEFORE = {27.6, 55.2, 60.4, 26.4, 57.1, 55};
+
+    private static final ShotList TOWER_DOOR = towerDoor();
+
+    static void tickTowerDoor(Minecraft mc, IntegratedServer server, int now) { TOWER_DOOR.tick(mc, server, now); }
+
+    private static ShotList towerDoor() {
+        List<Shot> l = new ArrayList<>();
+        l.add(still("go", 59, s -> {
+            quiet(s);
+            place(s, "tower_d", TOWER);
+            McSlimeBlocks.LABYRINTH_TOWER_GEMS.forEach((kind, gem) -> s.getLevel(LabyrinthDimension.LEVEL).setBlock(kind.at(DOORWAY, Direction.SOUTH), gem.get().defaultBlockState(), 2));
+            see(s, FRONT);
+        }));
+        for (int i = 0; i < 4; i++) l.add(still("wait" + i, 59, s -> {}));
+        door(l, "01_front", FRONT);
+        door(l, "02_left", LEFT);
+        door(l, "03_from_below", BELOW);
+        door(l, "04_joint", JOINT);
+        door(l, "05_right", RIGHT);
+        door(l, "06_twin_near", 22.4, 56.6, 58.1, 23.6, 57, 55.6);
+        door(l, "07_top_near", 27.5, 58.1, 58.9, 26.5, 58.6, 55.8);
+        door(l, "08_8_blocks_a", 26.5, 56.4, 63.5, 26.5, 57.3, 55);
+        door(l, "09_8_blocks_b", 26.6, 56.4, 63.6, 26.5, 57.3, 55);
+        l.add(still("10_gem_door_front", 59, s -> {
+            ServerLevel level = s.getLevel(LabyrinthDimension.LEVEL);
+            McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get().cells(DOORWAY, Direction.SOUTH).forEach((p, state) -> level.setBlock(p, state, 3));
+            ((LabyrinthTowerGemDoorBlockEntity) level.getBlockEntity(DOORWAY.below(2))).setGateId(STATUES);
+            see(s, FRONT);
+        }));
+        door(l, "11_gem_door_left", LEFT);
+        l.add(still("12_two_lit_front", 59, s -> { feed(s, "twin"); feed(s, "sloomber"); see(s, FRONT); }));
+        door(l, "13_two_lit_before_the_door", BEFORE);
+        door(l, "14_two_lit_right", RIGHT);
+        door(l, "15_lit_near", 27.5, 58.1, 58.9, 26.5, 58.6, 55.8);
+        l.add(still("all_go", 59, s -> { feed(s, "shadow"); see(s, BEFORE); }));
+        l.add(still("all_wait", 59, s -> {}));
+        door(l, "16_all_lit_open", BEFORE);
+        l.add(still("17_night", 59, s -> { ShotList.run(s, "time set 18000"); see(s, FRONT); }));
+        l.add(new Shot("18_inventory", 59, 1, 0, CameraType.FIRST_PERSON, true, s -> {
+            ServerPlayer p = ShotList.player(s);
+            p.setGameMode(GameType.CREATIVE);
+            int slot = 0;
+            for (var gem : McSlimeBlocks.LABYRINTH_TOWER_GEMS.values()) p.getInventory().setItem(slot++, new ItemStack(gem.get()));
+            p.getInventory().setItem(slot++, new ItemStack(McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get()));
+            p.getInventory().setItem(slot++, new ItemStack(McSlimeBlocks.labyrinthBrassRing(9)));
+            p.getInventory().setItem(slot, new ItemStack(BuiltInRegistries.ITEM.getValue(McSlimeMod.id("labyrinth_sky_copper_band"))));
+        }, (s, i) -> {}));
+        return new ShotList("tower_d_door_", l.toArray(new Shot[0]));
+    }
+
+    private static void door(List<Shot> l, String name, double... from) { l.add(still(name, 59, s -> see(s, from))); }
+
+    private static void see(IntegratedServer s, double[] v) { look(s, TOWER, v[0], v[1], v[2], v[3], v[4], v[5]); }
+
+    private static void feed(IntegratedServer s, String slime) {
+        LinkNodeManager.submitStatueCondition(s.overworld(), STATUES, slime, Set.of("twin", "sloomber", "shadow"));
+    }
 
     private static ShotList beamDoor() {
         List<Shot> l = new ArrayList<>();

@@ -100,6 +100,7 @@ public final class StageCaptureHelper {
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
                     || "beam_door".equals(CAPTURE_STAGE) /* the round beam door in that bronze */
+                    || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -248,6 +249,7 @@ public final class StageCaptureHelper {
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
                     || "beam_door".equals(CAPTURE_STAGE) /* the round beam door in that bronze */
+                    || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -769,6 +771,8 @@ public final class StageCaptureHelper {
             SkyBronzeStage.tick(mc, server, t);   // the sky buildings' pale bronze (MCSLIME_CAPTURE_STAGE=sky_bronze)
         } else if ("beam_door".equals(CAPTURE_STAGE)) {
             SkyBronzeStage.tickBeamDoor(mc, server, t);   // the round beam door in that bronze (MCSLIME_CAPTURE_STAGE=beam_door)
+        } else if ("tower_d_door".equals(CAPTURE_STAGE)) {
+            SkyBronzeStage.tickTowerDoor(mc, server, t);   // Tower D's doorway: the gems' bronze mounts, the arcs, the gem door (MCSLIME_CAPTURE_STAGE=tower_d_door)
         } else if ("portal_switch".equals(CAPTURE_STAGE)) {
             PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
