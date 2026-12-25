@@ -186,9 +186,9 @@ def turned(axes):
     return p, s, R, [math.degrees(v) for v in (math.atan2(R[2, 1], R[2, 2]), y, math.atan2(R[1, 0], R[0, 0]))]
 
 
-def tone(n):
+def tone(n, mat=''):
     """light from above and a little from the south, painted in"""
-    v = 2 + 1.5 * n[1] + .35 * n[2]
+    v = 2 + 1.5 * n[1] + .35 * n[2] - (mat == 'brass')
     return TONES[int(np.clip(round(v), 0, 4))]
 
 
@@ -215,18 +215,20 @@ def element(cell, piece):
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
             e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
         else:
-            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{"copper" if mat == RIB else mat}_{tone(n)}')}
+            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{"copper" if mat == RIB else mat}_{tone(n, mat)}')}
             if mat == RIB and p[k] == 2:                               # worn bright there, as in SR2
                 name = e['faces'][f]['texture'][8:]
                 e['faces'][f]['texture'] = '#copper_' + TONES[min(4, TONES.index(name) + 1)]
     return e
 
 
-def place(G, only=None, solid=()):
-    """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either)"""
+def place(G, only=None, solid=(), quarter=False):
+    """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either; quarter: a pane that would have to share a
+    bar's cell, and make the bar as clear as glass, is cut in four first)"""
     held, lost, mixed = {}, [], 0
     clear = lambda piece: piece[3] == 'glass'
-    for piece in sorted(WAITING, key=clear):                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
+    todo = sorted(WAITING, key=clear)
+    for piece in todo:                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
         mid, axes, half = piece[:3]
         home = np.floor(mid).astype(int)
         around = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
@@ -237,6 +239,11 @@ def place(G, only=None, solid=()):
         near = sorted(near, key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
         may = [c for c in (tuple(int(v) for v in c) for c in near) if c not in G and c not in solid and (only is None or only(c))]
         c = next((c for c in may if not clear(piece) or all(clear(q) for q in held.get(c, ()))), may[0] if may else None)
+        if quarter and clear(piece) and half[:2].max() > .3 and (c is None or not all(clear(q) for q in held.get(c, ()))):
+            for i in (-.5, .5):
+                for j in (-.5, .5):
+                    todo.append((mid + axes[0] * half[0] * i + axes[1] * half[1] * j, axes, half * (.5, .5, 1), *piece[3:]))
+            continue
         mixed += c is not None and clear(piece) and not all(clear(q) for q in held.get(c, ()))
         if c is None:
             lost.append((mat_of(piece), *np.round(mid).astype(int).tolist()))
@@ -346,7 +353,7 @@ def write():
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
         f.write('[\n' + ',\n'.join(json.dumps(t) for t in b) + '\n]\n')
     masks = [mask(json.loads(t)) for t in b]
-    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem') for t in TONES},
+    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass') for t in TONES},
            **{m: 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
