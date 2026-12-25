@@ -195,11 +195,11 @@ final class OutdoorTreeGameTests {
             blocks++;
             for (String falls : new String[] {"true", "false", null}) {
                 var old = new net.minecraft.nbt.CompoundTag();
-                old.putString("Name", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString());
+                old.putString("id", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString());
                 if (falls != null) {
                     var states = new net.minecraft.nbt.CompoundTag();
                     states.putString("falls", falls);
-                    old.put("Properties", states);
+                    old.put("properties", states);
                 }
                 BlockState read = BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, old).getOrThrow();
                 helper.assertTrue(read == block.defaultBlockState().setValue(com.pryuan.mcslime.block.LeafFall.FALLS, "true".equals(falls)), "an old save's " + old + " became " + read);
