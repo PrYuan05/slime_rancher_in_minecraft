@@ -1,0 +1,91 @@
+{
+ "building": "terr_gold",
+ "origin_mod_y100": [
+  368,
+  100,
+  -27
+ ],
+ "size": [
+  31,
+  56,
+  31
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_GoldRoom、cellTerrarium_DropToTheDepths",
+ "build_note": "scripts/sr2/terr_gold_70.py。形狀照 SR2 模型檔，顏色照使用者的錄影（play4/seg_009，156–184 秒）。瞭望室（y 157 以上）另做一棟。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "北": "Shadow 門接第 10 棟秘密走廊：x 381..385、y 144..149、z −25，腳高 144。",
+  "東南（井底）": "岩洞接熔岩隧道：往東南 31 度，洞口中心約 (394, 104, −5)，寬約 4、高約 4。"
+ },
+ "mechs": [
+  {
+   "kind": "shadow_door（Shadow 門）",
+   "sr2_node": "objLabyrinthPlortDoor",
+   "block": "mcslime:shadow_sundial_door[axis=x,style=vault]",
+   "cells": "x 381..385、y 144..149，part 1..30 從左上往右下",
+   "note": "兩邊剩下的門洞 x 380、386、387 由第 11 棟的門框補滿。",
+   "struct": [
+    13,
+    44,
+    2
+   ],
+   "mod": [
+    381,
+    144,
+    -25
+   ]
+  },
+  {
+   "kind": "floor_button（按鈕）",
+   "sr2_node": "Constructs/labySwitchSimple",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "按下後中央圓柱沉下去。",
+   "struct": [
+    16,
+    44,
+    9
+   ],
+   "mod": [
+    384,
+    144,
+    -18
+   ]
+  },
+  {
+   "kind": "sinking_pillar（會沉的圓柱）",
+   "sr2_node": "labyBlock_Cylinder01",
+   "structure": "terr_gold_pillar",
+   "drop": 40,
+   "note": "origin 看 terr_gold_pillar_mechs.json；按鈕按下後整個往下移 40 格。",
+   "struct": [
+    16,
+    44,
+    16
+   ],
+   "mod": [
+    384,
+    144,
+    -11
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser（圓柱頂的噴泉）",
+   "sr2_node": "mesh_labyGeyser01",
+   "block": "mcslime:labyrinth_geyser",
+   "lift": 42,
+   "note": "跟著圓柱下去（停在 y 109），把玩家送回黃金房。沒有它，掉下去只能從熔岩走回來。",
+   "struct": [
+    16,
+    49,
+    16
+   ],
+   "mod": [
+    384,
+    149,
+    -11
+   ]
+  }
+ ]
+}

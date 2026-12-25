@@ -185,9 +185,9 @@ def turned(axes):
     return p, s, R, [math.degrees(v) for v in (math.atan2(R[2, 1], R[2, 2]), y, math.atan2(R[1, 0], R[0, 0]))]
 
 
-def tone(n):
+def tone(n, mat=''):
     """light from above and a little from the south, painted in"""
-    v = 2 + 1.5 * n[1] + .35 * n[2]
+    v = 2 + 1.5 * n[1] + .35 * n[2] - (mat == 'brass')
     return TONES[int(np.clip(round(v), 0, 4))]
 
 
@@ -214,7 +214,7 @@ def element(cell, piece):
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
             e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
         else:
-            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{mat}_{tone(n)}')}
+            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{mat}_{tone(n, mat)}')}
     return e
 
 
@@ -342,7 +342,7 @@ def write():
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
         f.write('[\n' + ',\n'.join(json.dumps(t) for t in b) + '\n]\n')
     masks = [mask(json.loads(t)) for t in b]
-    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem') for t in TONES},
+    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass') for t in TONES},
            **{m: 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
