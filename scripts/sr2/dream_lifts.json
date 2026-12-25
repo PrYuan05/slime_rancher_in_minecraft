@@ -241,12 +241,12 @@
    "trigger": {
     "kind": "labyrinth_floor_button",
     "mod": [
-     -124,
+     -123,
      162,
      -140
     ],
     "corner": [
-     -126,
+     -125,
      162,
      -142
     ],
@@ -267,7 +267,7 @@
     ],
     "flag": "switch:dream_central_tower_bridge",
     "switch": [
-     -124,
+     -123,
      162,
      -140
     ]
