@@ -88,16 +88,21 @@ final class PowderfallCave {
                 g.set(x, y - 1, z, "mcslime:frozen_stone");
             }
         }
-        // the cliff's snow lies on ledges, not on every single block of a steep place
+        // the cliff's snow lies on its top and on ledges, not on every single block of a steep place
         for (boolean more = true; more; ) {
             java.util.List<int[]> bare = new java.util.ArrayList<>();
             for (int[] c : caps) {
                 int beside = 0;
                 for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
                     if ((i != 0 || j != 0) && "minecraft:snow_block".equals(g.idAt(c[0] + i, c[1], c[2] + j))) beside++;
-                if (beside < 3) bare.add(c);
+                if (beside < 3 && c[1] < y + 17) bare.add(c);
             }
-            for (int[] c : bare) g.set(c[0], c[1], c[2], rock(c[0], c[1], c[2]));
+            for (int[] c : bare) {
+                String rock = rock(c[0], c[1], c[2]);
+                g.set(c[0], c[1], c[2], rock);
+                // vegetables grow on bare frozen stone
+                if (rock.endsWith("frozen_stone") && g.idAt(c[0], c[1] + 1, c[2]) == null) g.set(c[0], c[1] + 1, c[2], "minecraft:snow");
+            }
             caps.removeAll(bare);
             more = !bare.isEmpty();
         }
@@ -143,8 +148,8 @@ final class PowderfallCave {
     }
 
     /**
-     * Light that isn't seen, as strong as it gets and never more than two blocks from a wall: the game colours weaker
-     * light brown, and the snow and ice in here with it. None over the ring.
+     * Light that isn't seen, as strong as it gets and never more than two blocks from a wall, one from the snow on the
+     * floor and the ledge: the game colours weaker light brown, and the snow with it. None over the ring.
      */
     private static void light(StoryStructureBuilder.TemplateGrid g, int y) {
         java.util.Set<Long> dark = new java.util.LinkedHashSet<>();
@@ -157,12 +162,13 @@ final class PowderfallCave {
         }
         while (!dark.isEmpty()) {
             var at = BlockPos.of(dark.iterator().next());
+            int reach = at.getY() <= y + 6 ? 1 : 2;
             java.util.List<Long> best = java.util.List.of();
             BlockPos put = at;
-            for (var c : BlockPos.withinManhattan(at, 2)) {
-                if (c.distManhattan(at) > 2 || !free(g, c.getX(), c.getY(), c.getZ(), y)) continue;
+            for (var c : BlockPos.withinManhattan(at, reach)) {
+                if (c.distManhattan(at) > reach || !free(g, c.getX(), c.getY(), c.getZ(), y)) continue;
                 java.util.List<Long> lit = new java.util.ArrayList<>();
-                for (var d : BlockPos.withinManhattan(c, 2)) if (d.distManhattan(c) <= 2 && dark.contains(d.asLong())) lit.add(d.asLong());
+                for (var d : BlockPos.withinManhattan(c, reach)) if (d.distManhattan(c) <= reach && dark.contains(d.asLong())) lit.add(d.asLong());
                 if (lit.size() > best.size()) {
                     best = lit;
                     put = c.immutable();
