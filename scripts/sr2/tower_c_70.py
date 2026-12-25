@@ -190,7 +190,7 @@ def planters():
 # --- 5 tree ---
 
 # SR2's labyTree01 and FieldsTree01: the old crown's cells (from, to), kind, foot, height, width, which way (the ball leans to the wall as SR2's does)
-TREES = (((-23, 105, 9), (-13, 114, 22), 'ball', (-17, 101, 15), 14, 12, 'north'), ((7, 101, 28), (10, 108, 31), 'cypress', (9, 101, 30), 8, 2.4, None))
+TREES = (((-23, 105, 9), (-13, 114, 22), 'ball', (-17, 101, 15), 14, 11, 'north'), ((7, 101, 28), (10, 108, 31), 'cypress', (9, 101, 30), 8, 2.4, None))
 
 
 def trees():
@@ -199,7 +199,8 @@ def trees():
     for lo, hi, kind, foot, high, wide, way in TREES:
         for p in [p for p, v in G.items() if 'leaves' in v and all(a <= b <= c for a, b, c in zip(lo, p, hi))]:
             del G[p]
-        stood = mod_trees.plant(G, kind, foot, high, way, wide, keep=MECHS, least=.5, trees=crowns, free=lambda v: any(w in v for w in ('leaves', 'vine', 'grass', 'tuft')))
+        shape = 'ss_umbrella_tree/umbrella_1' if kind == 'ball' else None                       # a stout trunk, bare for six blocks as SR2's labyTree01a
+        stood = mod_trees.plant(G, kind, foot, high, way, wide, shape=shape, keep=MECHS, least=.5, trees=crowns, free=lambda v: any(w in v for w in ('leaves', 'vine', 'grass', 'tuft')))
         assert stood, (kind, foot)
         print(kind, foot, 'stands at', stood['foot'], len(stood['leaves']), 'leaves')
         log[f'{kind} trees'] += 1

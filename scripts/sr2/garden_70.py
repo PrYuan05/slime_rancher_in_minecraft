@@ -494,6 +494,7 @@ LOG = 'mcslime:rf_cypress_log[axis=%s]'
 TREES = [((28, 147), 108, (28.8, 148.4), 4.4, 113, 119, 0), ((16, 153), 114, (15.9, 152.9), 4.0, 119, 124, 0), ((64, 175), 119, (63, 175.5), 5.0, 126, 133, 0),
          ((64, 154), 110, (64.6, 154.2), 3.9, 116, 121, 0), ((20, 154), 111, (21.3, 154.4), 2.5, 114, 117, 0), ((37, 175), 132, (37.5, 174.8), 2.5, 135, 138, 1),
          ((36, 178), 132, (35.5, 178.5), 2.9, 136, 139, 0), ((56, 187), 114, (56.5, 187.1), 3.0, 118, 121, 0), ((65, 163), 114, (65.5, 163.4), 2.6, 117, 120, 0)]
+THICK = 'ss_umbrella_tree/umbrella_1'      # the trunk of the great ones (labyTree01a): the stoutest of the mod's that is no taller than SR2's, with its crown six blocks up
 #        x, z, feet: labyTree01c, a ball on a stick
 SMALL = [(11, 165, 111), (12, 157, 114), (36, 181, 113), (59, 175, 110), (61, 148, 110), (62, 156, 110), (63, 159, 110), (66, 160, 114), (66, 167, 119), (39, 168, 130)]
 #        x, z, feet, height, width: FieldsTree01 to 03
@@ -543,16 +544,17 @@ def grow(kind, x, y, z, high, wide, mid, crowns):
     mid: the middle of SR2's crown, a ball's trunk leans that way"""
     soil, wide = lambda v: v in (MOSS, SMOOTH, SAND, PAVING) or 'planter' in (v or ''), max(wide, 2.4)     # a narrower cypress is a bare stick
 
-    def put(a=0, b=0, less=0, least=.6, facing=None):
-        return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, keep=Away(), trees=crowns, stands=soil, least=least)
+    def put(a=0, b=0, less=0, least=.6, facing=None, shape=None):
+        return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, shape=shape, keep=Away(), trees=crowns, stands=soil, least=least)
 
-    def lean(way):
-        crown = mod_trees.tree(kind, (x, y, z), high, way, wide)[1]
+    def lean(way, shape):
+        crown = mod_trees.tree(kind, (x, y, z), high, way, wide, shape=shape)[1]
         return math.dist(np.mean([(a + .5, b + .5) for a, _, b in crown], 0), mid)
 
-    for way in sorted(mod_trees.FACES, key=lean) if mid else ():
-        if stood := put(facing=way):
-            return stood
+    for shape in ((THICK, None) if high >= 10 else (None,)) if mid else ():
+        for way in sorted(mod_trees.FACES, key=lambda way: lean(way, shape)):
+            if stood := put(facing=way, shape=shape):
+                return stood
     for less in range(4):
         if stood := put(less=less):
             return stood
