@@ -98,6 +98,11 @@
   - 半管方塊是 `block/LabyrinthPipeTroughBlock`：FACING 朝管心，另有 PART、UPPER；`upper=true` 在 blockstate 用 x:180 翻轉。
   - 半管模型由 `docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py` 產生。
   - `spoutChannel()` 放兩側管壁和底，流體用一般方塊。
+- 圓水管有 1、3、5 格寬（`labyrinth_pipe_thin`、`_med`、`_large`），直管各一個方塊，彎頭和其他零件是一整件的 `LabyrinthPipeKitBlock`（細彎頭是一格的 `LabyrinthPipeThinElbowBlock`）。
+  - 零件的模型、blockstate 和 `LabyrinthPipeKitData` 由 `scripts/sr2/labyrinth_pipe_kit.py` 產生，貼圖由 `docs/art_spec_v7/labyrinth/paint_pipe_kit_textures.py` 畫。**不要手改**，改完各加 `--check` 再跑一次。
+  - 程式裡放一整件用 `place(level, 第一個開口的中心格, 側邊方向, 管子的方向)`；做建築的 nbt 用 `scripts/sr2/pipe_lines.py` 的 `Laid`，兩邊用同一張格子表。
+  - 破口（`labyrinth_pipe_med_burst`）只滴水，不放水源。水窗的水是貼圖，不照亮旁邊的方塊。
+  - 拍照場地是 `PipePartsStage`（`MCSLIME_CAPTURE_STAGE=pipe_parts`）和 `PipeWaterStage`（`pipe_water`）。
 
 ### 天空區的燈、圓角和裝飾方塊
 - 模型、物品模型、貼圖、blockstate、`LabyrinthLampData`、`LabyrinthBoulderData` 都由產生器寫，**不要手改**。改產生器後跑一次，再加 `--check` 跑一次確認檔案是最新的（`python -I docs/art_spec_v7/labyrinth/<檔名>`）：
@@ -129,11 +134,11 @@
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
+- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
   - 按了才出現的路：`mechanic/rising/`。`RisingRoute` 記哪個開關解鎖哪個旗標、旗標亮了要出現或打開什麼（彩虹球、圓門、步道的結構檔、摔不死的範圍），`RisingRoutes` 每 tick 照著做。只存旗標；按下時沒載入的區塊，載入後補上。放上地圖時把路線加進 `RisingRoutes.ON_THE_MAP`。測試是 `RisingRouteGameTests`。
     - 開關不是單獨方塊的（畫在牆或天花板零件裡），用 `RisingRoute.Target` 給一個範圍：水柱、真空槍射出的東西、玩家碰到或右鍵都算按下。水工廠 4b 的步道就是這樣（`WATERWORKS_PIT`），步道從坑底往上長，站在上面的人會一起升上去。
-    - 會往下沉的圓台用 `RisingRoute.Sink`（夢境步道 `DREAM_PATHWAY` 127 → 118、燈塔大門 `DREAM_LIGHTHOUSE_GATE` 156 → 150），程式在 `Sinking`。結構檔是還沒解開的樣子，由 `scripts/sr2/sinking_platforms.py` 從整棟裡切出來；解開後整座往下移，低於底部的縮進地裡。旗標不管從哪裡亮（按鈕、受光球的 `GateId`）都會動；區塊沒載入或中途關伺服器，載入後直接換成降好的樣子。圓台上的小噴泉由路線自己放，降到定位前是睡著的（`LabyrinthGeyserBlockEntity.asleep`），**地圖不要再放一座**。測試是 `SinkingGameTests`，拍照是 `sinking_platform`。
+    - 會往下沉的圓台用 `RisingRoute.Sink`（夢境步道 `DREAM_PATHWAY` 127 → 118、燈塔大門 `DREAM_LIGHTHOUSE_GATE` 156 → 150、大門光源柱 `DREAM_GATE` 147 → 138、中央塔彎橋 `DREAM_CENTRAL_TOWER` 169 → 162），程式在 `Sinking`。結構檔是還沒解開的樣子，前兩座由 `scripts/sr2/sinking_platforms.py` 從整棟裡切出來，後兩座是天空區組的 `*_lift_raised`（`scripts/sr2/dream_lifts_70.py`）；解開後整座往下移，低於 `low` 的縮進地裡（彎橋是懸空的，`low` 給降完的最低點，整塊都看得到）。柱子上的光源跟著降，光束每降一格重算一次；光源由地圖照機關檔放在高處。旗標不管從哪裡亮（按鈕、受光球的 `GateId`）都會動；區塊沒載入或中途關伺服器，載入後直接換成降好的樣子。圓台上的小噴泉由路線自己放，降到定位前是睡著的（`LabyrinthGeyserBlockEntity.asleep`），**地圖不要再放一座**。測試是 `SinkingGameTests`，拍照是 `sinking_platform`。
     - 水工廠主塔的四扇水閘用 `RisingRoute.Gate`（`WATERWORKS_TOWER`）。路線載入時把下片 `LabyrinthTowerGateBlock` 放進建築開著的四分之一圓，按鈕按了就沉進地板、整個消失；玻璃和大弧是建築的，不動。擋人的是空格裡的屏障，跟著門片一排排拿掉。零件由 `docs/art_spec_v7/labyrinth/gen_tower_gate.py` 產生，弧線的圓心和半徑跟著 `ww_tower_70.py` 的 `face_lines`、`gate_middle`，那邊改了這邊要一起改。出口平台用 `RisingRoute.Slide`：建築檔是伸出後的樣子（`sr2_bld/ww_tower_platform`，跟主塔的建築一起來），一格一格從牆面出來，前面的人會被往外推；16 號圓門是一般的 `Door`。測試是 `TowerGateGameTests` 和 `SinkingGameTests.outOfTheWall`，拍照是 `tower_gates`（要有 `sr2_bld/ww_tower`）。
-- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
   - 不能挖的地方：`mechanic/KeptPlaces`。用範圍判斷，挖、放方塊、水桶、睡蓮、斧頭剝皮、真空槍吸、爆炸、活塞、終界使者都擋，創造模式除外；模組自己改方塊（門、升起的步道）不受影響。長路的範圍是 `CORE_ROAD`，放進地圖時在 `ON_THE_MAP` 填 `moved(CORE_ROAD, 位移)`。
 - 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。
   - 舊版本已經打開的門沒有門框，整個門口照舊是空的（nbt 沒有 `Hole`）。1×1 的舊門和星光海岸的銅柵門不轉，直接沉。
@@ -281,6 +286,8 @@
   - 配件用手繪貼圖的（頂點是白色，例：虎斑的耳朵和尾巴），換色表染不了：同一支腳本再產生一張 `X_radiant.png`，`SlimeTraitMeshes.painted(…)` 選貼圖，`RadiantColorsTest.PAINTED` 加上名字。
   - 耳朵、尾巴、翅膀這些零件的顏色在頂點上，`SlimeTraitMeshes.geo` 送出去時換；`RadiantColorsTest` 保證普通版不受影響。
   - 特效在 `entity/slime/RadiantFx`（星星、射出的軌跡、撞到的痕跡、出生的光圈）和 `client/render/RadiantHalo`（身體外圈的彩虹光）。`RadiantFx.READY` 是特效已經做好的種類；Largo 要兩邊都在裡面才有。加獵手時記得：隱身時不能有星星。
+- **焦油怪（Tarr）**：身體、臉、張嘴咬人、夜裡的邊光都在 `client/render/TarrMesh`，`ExtraEntityRenderers.TarrRenderer` 只決定位置、光和遠近。四種臉輪流變，每一隻的時鐘不同。
+  - 貼圖 `textures/entity/slime/tarr_skin*.png` 由 `docs/art_spec_v7/slime_tex/paint_tarr_skin.py` 產生（有 `--check`）。拍照用 `MCSLIME_CAPTURE_STAGE=tarr_look`。
 
 ## 7. 音效
 - **事件註冊**：`registry/McSlimeSounds.java`，用 `register("<id>")`。

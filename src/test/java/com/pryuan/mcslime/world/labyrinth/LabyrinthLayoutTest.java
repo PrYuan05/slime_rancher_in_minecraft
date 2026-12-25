@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.world.labyrinth;
 
+import com.pryuan.mcslime.Previews;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech;
@@ -10,7 +11,6 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.RoomKind;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import javax.imageio.ImageIO;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -2457,14 +2457,14 @@ class LabyrinthLayoutTest {
         g.setColor(new Color(120, 255, 200));
         for (Mech m : layout.mechs()) if (m.kind() == MechKind.PLORT_DOOR || m.kind() == MechKind.SUNDIAL_DOOR) g.fillRect(m.x() - X_MIN - 2, m.z() - Z_MIN - 2, 5, 5);
         g.dispose();
-        ImageIO.write(top, "png", new File(dir, "top.png"));
+        Previews.write(top, new File(dir, "top.png"));
         // north-south section through the sky plaza and the core
         BufferedImage sec = new BufferedImage(Z_MAX - Z_MIN, 120, BufferedImage.TYPE_INT_RGB);
         for (int t = Z_MIN; t < Z_MAX; t++) for (int y = 20; y < 140; y++) {
             Mat m = s.at(0, y, t);
             sec.setRGB(t - Z_MIN, 139 - y, m == null ? 0x2a2440 : color(m));
         }
-        ImageIO.write(sec, "png", new File(dir, "section_z.png"));
+        Previews.write(sec, new File(dir, "section_z.png"));
     }
 
     static int shade(int rgb, double f) {

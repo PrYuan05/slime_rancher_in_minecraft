@@ -234,6 +234,12 @@
     "mcslime:labyrinth_pipe_med_round_grate",
     "mcslime:labyrinth_pipe_med_wall_seat",
     "mcslime:labyrinth_pipe_med_round_support",
+    "mcslime:labyrinth_pipe_med_tee",
+    "mcslime:labyrinth_pipe_med_window",
+    "mcslime:labyrinth_pipe_med_burst",
+    "mcslime:labyrinth_pipe_thin_elbow",
+    "mcslime:labyrinth_pipe_large_elbow",
+    "mcslime:labyrinth_pipe_large_tee",
     "mcslime:labyrinth_pot_low",
     "mcslime:labyrinth_pot_round",
     "mcslime:labyrinth_pot_tall",
@@ -259,6 +265,7 @@
     "mcslime:labyrinth_pale_wide_arch_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner",
     "mcslime:labyrinth_sky_copper_band_wide_round_corner_slab",
+    "mcslime:labyrinth_sky_round_corner_slab",
     "mcslime:labyrinth_violet_rock",
     "mcslime:labyrinth_violet_rock_stairs",
     "mcslime:labyrinth_violet_rock_slab",
@@ -294,6 +301,7 @@
     "mcslime:labyrinth_crystal_rock_4",
     "mcslime:labyrinth_crystal_rock_5",
     "mcslime:labyrinth_crystal_rock_6",
-    "mcslime:labyrinth_waterworks_lining"
+    "mcslime:labyrinth_waterworks_lining",
+    "mcslime:plort_statue_part"
   ]
 }

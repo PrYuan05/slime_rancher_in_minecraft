@@ -191,6 +191,7 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
@@ -219,6 +220,10 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRightClickBlock);   // bone meal: the next stage shows at once
+        // the fruit trees' leaves and trunks take their shape from each other (HIGH: before SwayingPlants takes the fruit's models apart)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.tree.FruitTrees::onRegisterStandalone);
+        modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.pryuan.mcslime.client.render.tree.FruitTrees::onModifyBakingResult);
+        com.pryuan.mcslime.client.render.tree.WildTrees.register(modEventBus);   // the wild trees' leaves likewise, outside the labyrinth
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

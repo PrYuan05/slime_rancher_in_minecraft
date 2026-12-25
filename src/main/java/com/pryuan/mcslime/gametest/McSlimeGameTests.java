@@ -1194,6 +1194,8 @@ public final class McSlimeGameTests {
         // route A M2: the dwell / cooldown portal link runs ~210 ticks
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        event.registerTest(McSlimeMod.id("plort_statue_body"), new FunctionGameTestInstance(FN_PLORT_STATUE_BODY.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 500, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
         event.registerTest(McSlimeMod.id("labyrinth_m4_beam_room"), new FunctionGameTestInstance(FN_LABYRINTH_M4_BEAM_ROOM.key(),   // the light, then 85 ticks for the stone
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -1362,6 +1364,12 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(McSlimeMod.id("pipe_water_pieces_3"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_4"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_4.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_5"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_5.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_6"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_6.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
@@ -1420,6 +1428,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
         register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
+        register(event, env, emptyStructure, "outdoor_tree_leaves_fall", FN_OUTDOOR_TREE_LEAVES_FALL.key());
+        register(event, env, emptyStructure, "outdoor_tree_saplings_grow", FN_OUTDOOR_TREE_SAPLINGS_GROW.key());
+        register(event, env, emptyStructure, "outdoor_tree_big_few_saplings", FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS.key());
         event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
@@ -1451,6 +1462,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
         register(event, env, emptyStructure, "slime_hitbox_sizes", FN_SLIME_HITBOX_SIZES.key());
         register(event, env, emptyStructure, "slime_hitbox_old_saves", FN_SLIME_HITBOX_OLD_SAVES.key());
+        register(event, env, emptyStructure, "slime_corral_beside_a_block", FN_SLIME_CORRAL_BESIDE_A_BLOCK.key());
         register(event, env, emptyStructure, "slime_hitbox_ways_through", FN_SLIME_HITBOX_WAYS_THROUGH.key());
         register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
@@ -2599,8 +2611,9 @@ public final class McSlimeGameTests {
 
     /**
      * A story template placed turned keeps its plort door spanning its doorway and its statue facing out: the Phosphor
-     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (17, 5, 22) facing east) placed a
-     * quarter turn anticlockwise must have its door spanning x and its statue facing north.
+     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (16, 5, 24) facing east) placed a
+     * quarter turn anticlockwise must have its door spanning x and its statue facing north, and all 26 cells of the
+     * statue's body must still find it.
      */
     private static void testStoryTemplateRotation(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2611,13 +2624,22 @@ public final class McSlimeGameTests {
         var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90);
         opt.get().placeInWorld(level, at, at, settings, level.getRandom(), 2);
         var door = level.getBlockState(at.offset(19, 5, -14));
-        var statue = level.getBlockState(at.offset(22, 5, -17));
+        BlockPos statueAt = at.offset(24, 5, -16);
+        var statue = level.getBlockState(statueAt);
         String got = "door " + door + ", statue " + statue;
         if (!door.is(McSlimeBlocks.PLORT_DOOR.get()) || !statue.is(McSlimeBlocks.PLORT_STATUE.get())) { helper.fail("not where expected: " + got); return; }
         if (door.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) != net.minecraft.core.Direction.Axis.X
                 || statue.getValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING) != net.minecraft.core.Direction.NORTH) {
             helper.fail("turned anticlockwise, want door axis x and statue north: " + got);
             return;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(statueAt.offset(-1, 0, -1), statueAt.offset(1, 2, 1))) {
+            if (p.equals(statueAt)) continue;
+            var cell = level.getBlockState(p);
+            if (!cell.is(McSlimeBlocks.PLORT_STATUE_PART.get()) || !statueAt.equals(com.pryuan.mcslime.block.PlortStatuePartBlock.statue(level, p, cell))) {
+                helper.fail("turned anticlockwise, the statue's cell at " + p.subtract(statueAt).toShortString() + " no longer finds it: " + cell);
+                return;
+            }
         }
         helper.succeed();
     }
@@ -4256,6 +4278,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
             TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_LEAVES_FALL =
+            TEST_FUNCTIONS.register("outdoor_tree_leaves_fall", () -> OutdoorTreeGameTests::leavesFallWithTheTree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_SAPLINGS_GROW =
+            TEST_FUNCTIONS.register("outdoor_tree_saplings_grow", () -> OutdoorTreeGameTests::saplingsGrow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS =
+            TEST_FUNCTIONS.register("outdoor_tree_big_few_saplings", () -> OutdoorTreeGameTests::bigTreesGiveFewSaplings);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
             TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);
 
@@ -4325,6 +4356,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_3 =
             TEST_FUNCTIONS.register("pipe_water_pieces_3", () -> h -> PipeWaterGameTests.pieces(h, 6, 8));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_4 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_4", () -> h -> PipeWaterGameTests.pieces(h, 8, 10));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_5 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_5", () -> h -> PipeWaterGameTests.pieces(h, 10, 12));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_6 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_6", () -> h -> PipeWaterGameTests.pieces(h, 12, 14));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
             TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);
@@ -4489,6 +4529,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_OLD_SAVES =
             TEST_FUNCTIONS.register("slime_hitbox_old_saves", () -> SlimeHitboxGameTests::oldSaves);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_CORRAL_BESIDE_A_BLOCK =
+            TEST_FUNCTIONS.register("slime_corral_beside_a_block", () -> SlimeHitboxGameTests::corralBesideABlock);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_WAYS_THROUGH =
             TEST_FUNCTIONS.register("slime_hitbox_ways_through", () -> SlimeHitboxGameTests::waysThrough);
 
@@ -4563,4 +4606,6 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_BODY =
+            TEST_FUNCTIONS.register("plort_statue_body", () -> PlortStatueBodyGameTest::run);
 }

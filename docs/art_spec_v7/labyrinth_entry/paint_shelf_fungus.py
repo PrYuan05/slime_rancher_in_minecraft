@@ -1,4 +1,6 @@
-"""Labyrinth shelf fungus (labyrinth_shelf_fungus), SR2 footage RPOdy1XP2WI 7:40:05-7:40:07
+"""2026-12-24：層孔菌的模型和貼圖改由 docs/art_spec_v7/old_flowers/build_old_flowers.py 產生；這支只剩物品圖示有用。
+
+Labyrinth shelf fungus (labyrinth_shelf_fungus), SR2 footage RPOdy1XP2WI 7:40:05-7:40:07
 (docs/art_spec_v7/references/labyrinth_entry/fungus_7-40-06.jpg).
 
 What the frames show: thick, flat blue-violet caps (a rounded slab with faint bands, lighter on the rim) on short

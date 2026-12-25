@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_normal_short_0",
-  "textures": {
-    "particle": "mcslime:block/cuberry_log",
-    "root": "mcslime:block/cuberry_log_root",
-    "end": "mcslime:block/cuberry_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/cuberry_log",
+  "bark": "mcslime:block/cuberry_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    3.0866,
+    -6,
+    -3.3806
+   ],
+   "to": [
+    9.0866,
+    6,
+    9.6194
+   ],
+   "rotation": {
+    "x": 15,
+    "y": -22.5,
+    "z": 0,
+    "origin": [
+     6.0866,
+     0,
+     -3.3806
+    ]
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      12.5,
+      0.125,
+      13.25,
+      1.75
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      4.625,
+      3.125,
+      6.25,
+      4.625
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      6.375,
+      3.125,
+      8.0,
+      4.625
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      8.125,
+      3.125,
+      8.875,
+      4.625
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }

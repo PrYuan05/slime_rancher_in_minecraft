@@ -120,6 +120,13 @@ public class PlortStatueBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** A creative builder's: the body of an SR2-sized statue goes with it. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel && PlortStatuePartBlock.around(level, pos)) PlortStatuePartBlock.clear(level, pos);
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     /**
      * A pouring statue (the Lava arrival cave's) drips lava at its mouth, so the lava in the cell before its face reads
      * as coming out of it: {@link PlortStatueBlockEntity#mouth}, 0.41 out and 0.31 up times the statue's scale when it
