@@ -118,7 +118,7 @@ def stones():
 def lay_trims(trims, floors, near=lambda t, m: None):
     """SR2's trims in this building; floors: [(lowest, highest, feet)] lines in the floor come up so that their top shows"""
     for t in trims:
-        a, b = trim.ends(t)
+        a, b = trim.ends(t) if not t['kind'].startswith('archCurved') else [np.array(t['at'], float)] * 2
         m = (a + b) / 2
         t = dict(t)
         move = near(t, m)
@@ -130,7 +130,7 @@ def lay_trims(trims, floors, near=lambda t, m: None):
         M = np.array(t['m'])
         if abs(M[1, 1]) > .9 * np.linalg.norm(M[:, 1]):
             for lo, hi, feet in floors:
-                if lo < t['at'][1] < hi:
+                if lo < t['at'][1] < hi and not t['kind'].startswith('archCurved'):
                     kind = trim.KINDS.get(t['kind']) or trim.BOXES.get(t['kind'])
                     tall = np.linalg.norm(M[:, 1]) * kind[-1]
                     t['at'] = [t['at'][0], feet + (.09 if t['kind'].startswith('box') else .12) - tall, t['at'][2]]

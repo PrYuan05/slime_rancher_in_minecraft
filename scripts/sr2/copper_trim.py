@@ -34,7 +34,7 @@ TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)}}   # the maze's smooth stone as the game shades it on each side
-PLAIN = {'lamp': 'labyrinth_brass_flat_hi'}                              # one colour whichever way it looks
+PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
 
@@ -348,7 +348,7 @@ def write():
         els = json.loads(text)
         masks.append(mask(els))
         tex = {}
-        for m in ('copper', 'steel', 'stone'):
+        for m in ('copper', 'steel', 'stone', 'stem'):
             for t in TONES:
                 if f'"#{m}_{t}"' in text:
                     tex[f'{m}_{t}'] = f'mcslime:block/labyrinth_{m}_flat_{t}'
