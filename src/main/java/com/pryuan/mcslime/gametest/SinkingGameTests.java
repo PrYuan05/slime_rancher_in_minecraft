@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
@@ -114,6 +115,7 @@ final class SinkingGameTests {
         Platform p = Platform.of(helper, RisingRoute.DREAM_PATHWAY, rel, "sink_orb");
         BlockPos orb = p.foot.offset(-7, 0, 0);
         Cow[] cows = new Cow[2];
+        double[] gap = {0}, late = {0};
         String[] wrong = {null};
         PrismaPlortGameTests.whenLive(helper, rel, () -> {
             p.build();
@@ -132,7 +134,16 @@ final class SinkingGameTests {
                 boolean there = p.level.getBlockState(p.foot.offset(3, 13, 0)).isAir(), low = !p.level.getBlockState(p.foot.offset(3, 4, 0)).isAir();
                 if (!there || low) wrong[0] = "the platform should be on its way: off the top " + there + ", down " + low;
             }
+            if (t > 25 && t < 70 && wrong[0] == null) {
+                int top = 18;
+                while (top > 0 && p.level.getBlockState(p.foot.offset(3, top - 1, 0)).isAir()) top--;
+                double over = cows[0].getY() - p.foot.getY() - top;
+                gap[0] = Math.max(gap[0], over);
+                if (t > 40) late[0] = Math.max(late[0], over);
+            }
             if (t < 110) return;
+            McSlimeMod.LOGGER.info("[SINKING] the rider was at most {} above the platform, {} later on", gap[0], late[0]);
+            if (wrong[0] == null && (gap[0] > 1.5 || late[0] > 1.1)) wrong[0] = "who stands on it should come down with it: " + gap[0] + " above it, later " + late[0];
             if (wrong[0] == null) wrong[0] = p.wrong(true);
             if (wrong[0] == null && p.thrown(helper, true) < 1) wrong[0] = "the geyser should throw up who stands on it now";
             double y = cows[0].getY() - p.foot.getY();
