@@ -4,25 +4,25 @@
       "model": "mcslime:block/teleporter"
     },
     "channel=1": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_1"
     },
     "channel=2": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_2"
     },
     "channel=3": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_3"
     },
     "channel=4": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_4"
     },
     "channel=5": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_5"
     },
     "channel=6": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_6"
     },
     "channel=7": {
-      "model": "mcslime:block/teleporter"
+      "model": "mcslime:block/teleporter_shell_7"
     }
   }
 }

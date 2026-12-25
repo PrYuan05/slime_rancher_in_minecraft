@@ -419,6 +419,9 @@
   - 做法：合回一塊，每個塔一張 `<模型>_panels.png`，照面板實際大小畫（螢幕、進料口、+／− 餵食鈕、喇叭）。柱身和底座不動。
   - 這三種的物品圖示原本是每面都貼平面圖示的方塊，改成縮小的塔（`<id>_item.json`）。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
+  - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。
+  - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。
+  - 這兩支共用的圓形零件和畫法在 [`round_kit.py`](../art_spec_v7/facilities/round_kit.py)：板子互相搭過去的量（`MEET`）只有 0.002 px，大了邊上會有細線。
   - McSlimeGadgetData 的這兩個模型改成只有 parent，指到手做的 `<id>_shell`。
   - 水砲台新增 `facing`，放下時鏡頭朝向玩家。
   - 誘餌分成三種（使用者：「誘餌 三種可以都做嗎?」）。
