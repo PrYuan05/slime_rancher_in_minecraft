@@ -20,7 +20,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -236,7 +235,7 @@ final class SinkingGameTests {
             level.addFreshEntity(cow[0]);
         }, (t, done) -> {
             if (t == 25) {
-                if (level.getBlockStates(AABB.encapsulatingFullBlocks(low, wall.offset(-1, 6, 6))).anyMatch(s -> !s.isAir())) wrong[0] = "nothing should stand there yet";
+                if (BlockPos.betweenClosedStream(low, wall.offset(-1, 6, 6)).anyMatch(p -> !level.getBlockState(p).isAir())) wrong[0] = "nothing should stand there yet";
                 LinkNodeManager.unlock(level, flag);
             }
             if (t == 25 + 4 * 3 + 2 && wrong[0] == null) {
@@ -249,7 +248,7 @@ final class SinkingGameTests {
             if (t == 80) {
                 if (wrong[0] == null) wrong[0] = stands(level, low, want);
                 if (wrong[0] == null && (inBlocks(level, cow[0]) || cow[0].getHealth() < cow[0].getMaxHealth())) wrong[0] = "who was in its way should be free and unhurt: " + cow[0].position().subtract(Vec3.atLowerCornerOf(low));
-                if (wrong[0] == null && level.getBlockStates(AABB.encapsulatingFullBlocks(wall, past)).anyMatch(s -> !s.is(Blocks.STONE))) wrong[0] = "the wall should be whole";
+                if (wrong[0] == null && BlockPos.betweenClosedStream(wall, past).anyMatch(p -> !level.getBlockState(p).is(Blocks.STONE))) wrong[0] = "the wall should be whole";
                 for (BlockPos p : BlockPos.betweenClosed(low, wall.offset(-1, 6, 6))) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
                 RisingRoutes.forget(route);                                      // as in a world that was saved before it came out
             }
