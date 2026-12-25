@@ -85,13 +85,15 @@ final class SkyBronzeStage {
         add(l, "dream_gate", "21_dream_gate_night", 24, 77, 30, 24, 77.5, 17);
         l.add(still("map_go", 59, s -> { ShotList.run(s, "time set 6000"); map(s, 0, 0); }));
         l.add(still("map_wait", 59, s -> {}));
-        l.add(still("22_map_wheel_window", 59, s -> map(s, 0, 0.35)));
+        l.add(still("22_map_swirl", 59, s -> map(s, 0, 0.35)));
         l.add(still("map_go2", 59, s -> map(s, 2, 0.2)));
         l.add(still("map_wait2", 59, s -> {}));
-        l.add(still("23_map_temple", 59, s -> map(s, 2, 0.2)));
-        l.add(still("24_map_swirl", 59, s -> map(s, 1, 0.3)));
-        l.add(still("25_map_gem_tower", 59, s -> map(s, 3, 0.3)));
-        l.add(new Shot("26_inventory", 59, 1, 0, CameraType.FIRST_PERSON, true, SkyBronzeStage::items, (s, i) -> {}));
+        l.add(still("23_map_gem_tower", 59, s -> map(s, 2, 0.2)));
+        l.add(still("24_map_temple", 59, s -> map(s, 1, 0.3)));
+        l.add(still("map_go3", 59, s -> go(s, new Vec3(-183, 92.5, 411.5), new Vec3(-188.2, 89.8, 406.8))));
+        l.add(still("25_map_tower_hoops", 59, s -> go(s, new Vec3(-183, 92.5, 411.5), new Vec3(-188.2, 89.8, 406.8))));
+        l.add(still("26_map_tower_hoops_low", 59, s -> go(s, new Vec3(-185.2, 88.2, 409.4), new Vec3(-187.6, 89.4, 406.6))));
+        l.add(new Shot("27_inventory", 59, 1, 0, CameraType.FIRST_PERSON, true, SkyBronzeStage::items, (s, i) -> {}));
         return new ShotList("sky_bronze_", l.toArray(new Shot[0]));
     }
 
@@ -165,7 +167,7 @@ final class SkyBronzeStage {
                 "labyrinth_copper_pendant_ring", "labyrinth_copper_pendant_flower", "labyrinth_copper_pendant_loop")) p.getInventory().setItem(slot++, new ItemStack(BuiltInRegistries.ITEM.getValue(McSlimeMod.id(name))));
     }
 
-    /** Before one of the frames that stand in the map already: {x, y, z, facing, diameter} of its lowest middle cell. */
+    /** Before one of the Strand court's frames (0 the swirl, 1 the temple, 2 the gem tower): {x, y, z, facing, diameter} of its lowest middle cell. */
     private static void map(IntegratedServer s, int which, double aside) {
         int[] r = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().strandRings().get(which);
         var dir = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir.values()[r[3]];

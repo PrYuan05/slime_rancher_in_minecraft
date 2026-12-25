@@ -136,6 +136,7 @@ RISE = 0.02                                       # neighbouring bars' crests li
 STEP = 0.2                                        # what closes a leg's end lies behind the plates by so much each
 HAIR = 0.02                                       # past the cut between two bars, so that rounding leaves no crack
 UNDER = {-1: 0.25, 0: 0.2, 1: 0.15}               # px: the plates on the inner slope, the crest, the outer slope
+LAY = 0.012                                        # px between two plates of one tone that overlap: the least the test for faces in one plane lets pass
 FOOT = 2.0                                        # px that stand straight out of the wall
 # the strip's rows from the top: what each part shows across its width, the outer half first
 ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light'], 'one3': ['warm', 'mid', 'light'], 'one2': ['mid', 'light'],
@@ -278,22 +279,27 @@ OPP = {'east': 'west', 'west': 'east', 'up': 'down', 'down': 'up'}
 NAMES = {(1, 0, 0): 'east', (-1, 0, 0): 'west', (0, 1, 0): 'up', (0, -1, 0): 'down', (0, 0, 1): 'south', (0, 0, -1): 'north'}
 
 
+def edge(turn, w):
+    """The middle of a leg along that edge, and its turn."""
+    return ((8, w / 2, 180), (16 - w / 2, 8, -90), (8, 16 - w / 2, 0), (w / 2, 8, 90))[turn]
+
+
 def leg(turn, w, ends=('west', 'east'), length=16.0, shift=0.0):
     """A straight piece along that edge; shift: px towards its left end."""
-    x, y, psi = ((8, w / 2, 180), (16 - w / 2, 8, -90), (8, 16 - w / 2, 0), (w / 2, 8, 90))[turn]
+    x, y, psi = edge(turn, w)
     els = []
     bar(els, x + LEFT[turn][0] * shift, y + LEFT[turn][1] * shift, psi, length / 2, (0, 0), w, 1, (0, 0), ends)
     return els
 
 
-def turned(els, q, back):
-    """The elements turned round the cell's middle by q; their backs then lie on the side `back`."""
+def turned(els, q, back=None, about=8.0):
+    """The elements turned by q round the cell's middle, or that point; their backs then lie on the side `back`."""
     out = []
     for e in els:
         r, lo, hi = e['rotation'], np.array(e['from'], float), np.array(e['to'], float)
         m = rot(x=r.get('x', 0), y=r.get('y', 0), z=r['z'] if 'z' in r else r['angle'])
         o = np.array(r['origin'], float)
-        c, m2, h = q @ (o + m @ ((lo + hi) / 2 - o) - 8) + 8, q @ m, (hi - lo) / 2
+        c, m2, h = q @ (o + m @ ((lo + hi) / 2 - o) - about) + about, q @ m, (hi - lo) / 2
         a = euler(m2)
         faces = {k: ({**v, 'cullface': back} if 'cullface' in v else v) for k, v in e['faces'].items()}
         out.append({'from': [r3(v) for v in c - h], 'to': [r3(v) for v in c + h], 'rotation': {'origin': [r3(v) for v in c], 'x': r3(a[0]), 'y': r3(a[1]), 'z': r3(a[2])}, 'faces': faces})
@@ -310,28 +316,42 @@ def inner(turn, w, way):
 
 
 def outer(turn, w, way):
-    """The post in the notch between two legs that meet round a corner: as high towards the free side as towards the front, nowhere lower than the legs' ends, so it hides them."""
+    """Round the outside of a corner from one leg to the next: four short pieces, 22.5 degrees each, turned about the wall's edge. Each point of the profile runs
+    from the end of the one leg's line to that of the other's, so nothing stands out."""
     plates, crest, names = section(w)
-    along, across = LEFT[turn] * -way, {0: np.array([0, 1, 0]), 1: np.array([-1, 0, 0]), 2: np.array([0, -1, 0]), 3: np.array([1, 0, 0])}[turn]
-    start = 8 - 8 * (along + across) + np.array([0, 0, 8])
+    (x, y, psi), along = edge(turn, w), LEFT[turn] * -way
+    hub, axis = np.array([x, y, 16.0]) - 8 * along, np.cross([0, 0, -1], along)    # the wall's edge; about it a turn from the front towards the other leg
+    k_ = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    middle, half = cos(radians(11.25)), sin(radians(11.25))                        # of a chord whose ends lie at a depth of 1
     els = []
+    for i, low in enumerate((LAY, 3 * LAY, 4 * LAY, 2 * LAY)):                     # their sides overlap at the wall's edge, all one tone there: each that much lower than the legs'
+        piece, long = [], lambda depth: 2 * (half * depth + HAIR)
 
-    def box(v0, v1, high, y, rows, ledges):
-        a, b = start + across * v0, start + across * v1 + (along - np.array([0, 0, 1])) * high
-        front, run = {'uv': [0, r3(y / 4), r3(high / 4), r3((y + rows) / 4)], 'texture': '#ring'}, turn % 2
-        flat = {**front, **({'rotation': 90} if run else {})}
-        faces = {k: dict(flat) for k in ('north', 'south', *(NAMES[tuple(int(v) for v in along * q)] for q in (1, -1)))}       # it stands out past the legs' slopes: all four
-        for side_ in ledges:
-            faces[NAMES[tuple(int(v) for v in across * side_)]] = {'uv': [0, r3(AT['cap'][0] / 4), r3(high / 4), r3((AT['cap'][0] + high) / 4)], 'texture': '#ring'}
-        els.append({'from': [r3(v) for v in np.minimum(a, b)], 'to': [r3(v) for v in np.maximum(a, b)], 'faces': faces})
+        def box(mid, out, along_, across, z0, z1, faces, tilt=0.0):
+            ox, oy = hub[0] - sin(radians(psi)) * mid, hub[1] + cos(radians(psi)) * mid
+            piece.append({'from': [r3(ox - along_ / 2), r3(oy - across), r3(z0)], 'to': [r3(ox + along_ / 2), r3(oy + across), r3(z1)],
+                          'rotation': {'origin': [r3(ox), r3(oy), r3(16 - out)], 'x': r3(tilt), 'y': 0, 'z': r3(psi)}, 'faces': faces})
 
-    v, z = 0.0, FOOT
-    for (dx, dz), k in zip(plates, names):
-        (y, n), (y_, n_) = AT[k], AT[k + '_']
-        box(v, v + dx, z + dz, y, min(n, dx), (-1,))
-        box(w - v - dx, w - v, z + dz, y_, min(n_, dx), (1,))
-        v, z = v + dx, z + dz
-    box(v, w - v, z, *AT[f'c{crest}'], ())
+        def face(key, along_, row=0, rows=None):
+            (yk, n), a = AT[key], 25 + 2 * i                                       # the stretch of the strip with the least tarnish
+            return {'uv': [r3(a / 4), r3((yk + row) / 4), r3((a + along_) / 4), r3((yk + row + (rows or n)) / 4)], 'texture': '#ring'}
+
+        x_, dep = w / 2, FOOT
+        deep = FOOT * middle + low * plates[0][1] * middle / plates[0][0] + 0.05   # the sides reach in under the first slope
+        box(0, 0, long(FOOT), w / 2 - low, 16 - deep, 16, {'up': face('out', long(FOOT)), 'down': face('in', long(FOOT))})
+        for (dx, dz), k in zip(plates, names):
+            n = AT[k][1]
+            cut = n if i in (1, 2) else 1                                          # between these two the light changes, and slopes that cross show their ends: one row at a time, so those stay small
+            dx, dz = dx / cut, dz / cut
+            for j in range(cut):
+                lean, wide, m, d, run = degrees(atan2(dz * middle, dx)), hypot(dx, dz * middle), x_ - dx / 2, (dep + dz / 2) * middle, long(dep + dz)
+                for sign, name, row in ((1, k, j), (-1, k + '_', n - n // cut - j)):
+                    up = d + j % 2 * LAY / cos(radians(lean))                      # rows of one slope overlap a hair
+                    box(sign * m, up, run, wide / 2 + 0.01, 16 - up, 16.5 - up, {'north': face(name, run, row, n // cut)}, sign * lean)
+                x_, dep = x_ - dx, dep + dz
+        box(0, dep * middle, long(dep), crest / 2 + 0.05, 16 - dep * middle, 16.5 - dep * middle, {'north': face(f'c{crest}', long(dep))})
+        a = radians(11.25 + 22.5 * i)
+        els += turned(piece, np.eye(3) + sin(a) * k_ + (1 - cos(a)) * k_ @ k_, None, hub)
     return els
 
 
