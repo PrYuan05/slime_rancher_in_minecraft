@@ -769,7 +769,7 @@ def grow(p, trunks, colours=(PURPLE, VIOLET)):
 def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4, keep=()):
     """FieldsTree: the mod's cypress as high and wide as SR2's (mod_trees.py), where that finds no room a little lower or a few steps aside.
     keep: more cells its leaves have to leave free. (sharp, most: of the flame of leaves this once built itself)"""
-    at = spot(p, r=1) or p
+    at, wide = spot(p, r=1) or p, max(wide, 2.4)                        # narrower than that it is a bare stick
     soil = lambda v: v in (MOSS, LILAC, PAVING, SMOOTH, ROCK)
     aside = [(a, b) for a in (0, -3, 3) for b in (0, -3, 3)]
     for less, (a, b) in [(n, (0, 0)) for n in range(4)] + [(n, d) for n in (0, 2) for d in aside]:

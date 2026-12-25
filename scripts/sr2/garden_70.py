@@ -541,7 +541,7 @@ class Away:
 def grow(kind, x, y, z, high, wide, mid, crowns):
     """one of the mod's trees (mod_trees.py), where SR2's height finds no room up to three blocks lower, or at the nearest place a few steps aside.
     mid: the middle of SR2's crown, a ball's trunk leans that way"""
-    soil = lambda v: v in (MOSS, SMOOTH, SAND, PAVING) or 'planter' in (v or '')
+    soil, wide = lambda v: v in (MOSS, SMOOTH, SAND, PAVING) or 'planter' in (v or ''), max(wide, 2.4)     # a narrower cypress is a bare stick
 
     def put(a=0, b=0, less=0, least=.6, facing=None):
         return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, keep=Away(), trees=crowns, stands=soil, least=least)
