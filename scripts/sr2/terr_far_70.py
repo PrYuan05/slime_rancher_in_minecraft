@@ -185,6 +185,12 @@ def hall_roof():
         trim.bar(m - UP * 1.6, m + UP * 1.6, d, .22, .3, 'copper', step=1.1)
 
 
+def pokes(p):
+    """whether a piece of a tower or of the bridge behind the high wall would come out of the wall's front"""
+    d = p - WALL
+    return 82 < p[1] < 179 and WR - 4 < np.hypot(d[0], d[2]) < WR + .6 and -77 < np.degrees(np.arctan2(d[2], d[0])) < 9
+
+
 def high_wall():
     """the curved wall behind the gate: three storeys, a ledge on each, its two ends and its top"""
     a0, a1 = -78, 10
@@ -285,8 +291,9 @@ def build():
     kit.KEEP.clear()
     towers()
     hall_roof()
-    high_wall()
     bridge()
+    trim.WAITING[:] = [w for w in trim.WAITING if not pokes(w[0])]
+    high_wall()
     pipes()
     within = inside(('terr_wall', 'terr_gate', 'terr_hall', 'terr_pillars'))
     held = trim.place(G, only=lambda c: not within(c) and 45 <= c[1] < TOP)
