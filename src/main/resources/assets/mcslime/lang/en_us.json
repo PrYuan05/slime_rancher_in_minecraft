@@ -1626,6 +1626,7 @@
   "block.mcslime.light_orb": "Radiant Light Orb",
   "block.mcslime.stabilizing_gate": "Prisma Stabilizing Gate",
   "block.mcslime.labyrinth_stabilizing_gate": "Labyrinth Stabilizing Gate",
+  "block.mcslime.labyrinth_stabilizing_gate_small": "Small Labyrinth Stabilizing Gate",
   "block.mcslime.unstable_portal": "Unstable Portal",
   "item.mcslime.unstable_name": "Unstable %s",
   "message.mcslime.unstable_no_travel": "Unstable resources block warping. Drop them, or stabilize plorts at a Stabilizing Gate.",

@@ -85,7 +85,8 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity>> LABYRINTH_STABILIZING_GATE =
             BLOCK_ENTITIES.register("labyrinth_stabilizing_gate", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity::new,
-                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get()
+                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get(),
+                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get()
             ));
 
     /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */

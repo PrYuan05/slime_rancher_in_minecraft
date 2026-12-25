@@ -105,7 +105,7 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
-            "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
+            "block/labyrinth_stabilizing_gate/", "block/labyrinth_stabilizing_gate_small/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
             // textures/models 2026-12-24: tower D's round gem door, its gems, and the plort doors' item (what moves: largePartsHaveNone)

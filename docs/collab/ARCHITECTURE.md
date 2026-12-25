@@ -211,6 +211,7 @@
   - 迷宮穩定門（`labyrinth_stabilizing_gate`）：走得過去的大穩定門，圓環和前後兩個滾筒會一直轉。穿過圓環的玩家和掉落物都會做 `PrismaStabilizing.stabilize`。鎖寶藏室的薄膜是另一個方塊（`stabilizing_gate`），沒有改。
     - 一座 98 格：寬 9、前後 5、高 6，地板要平。蓋建築時用 `LabyrinthStabilizingGateBlock.cells(中間那格, 正面朝向)` 拿到每一格的狀態；中間那格是最底層的正中央，會轉的東西都由它的方塊實體畫。
     - 樣子由 `docs/art_spec_v7/labyrinth/build_stabilizing_gate.py` 產生（`--check` 只檢查）。格子表 `WIDE` 在產生器和方塊裡各有一份，要一起改；`LabyrinthStabilizingGateTest` 會核對。
+    - 小號（`labyrinth_stabilizing_gate_small`，`LabyrinthStabilizingGateBlock.Small`）：同一座機器做成 0.698 倍，給天花板只有 4 格高的地方。54 格：寬 7、前後 5、高 4，放法一樣（`cells(中間那格, 正面朝向)`）。兩個大小不同的數字都在 `LabyrinthStabilizingGateBlock.Size`，產生器一次產生兩個大小，貼圖各畫各的（都是 16 texel／格）。拍照：`MCSLIME_CAPTURE_STAGE=stabilizing_gate_small`。
   - 整個都會發亮的物品：物品檔用 `"type": "mcslime:evenly_lit"`（`EvenlyLitItemModel`，每一面一樣亮，不多畫），模型的每個方塊加 `"light_emission": 15`（晚上也亮），兩個都要。活的不穩定母雞是 `SRChickenRenderer.GlowingHenModel`。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
 - `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。

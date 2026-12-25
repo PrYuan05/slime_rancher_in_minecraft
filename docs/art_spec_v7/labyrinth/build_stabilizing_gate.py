@@ -479,7 +479,7 @@ class Gate(Thing):
         w = is_('wall')
         q, belt = np.abs(L[..., 0]), (i % 2 == 0) & (np.abs(z) < 5.6)                                    # every other side carries a belt
         patch = np.where((i // 2) % 2 == 0, np.abs(z - 3) < 2, np.abs(z + 2) < 2)
-        put(GOLD, w, np.where(belt, np.select([q < 2, q < 2 + p], [4.9 - 1.0 * patch, 6.2], 3.5), 4.6 + 0.5 * soft((7, 5), 0.12) - np.where(np.abs(z) > 5.6, 0.9, 0)))
+        put(GOLD, w, np.where(belt, np.select([q < 4 - 2 * p, q < 4 - p], [4.9 - 1.0 * patch, 6.2], 3.5), 4.6 + 0.5 * soft((7, 5), 0.12) - np.where(np.abs(z) > 5.6, 0.9, 0)))
         w = is_('rim')
         sg = np.where(N[..., 2] > 0, 1, -1)
         put(GOLD, w, np.select([row * 0 + L[..., 1] < -1, L[..., 1] < 0, L[..., 1] < 1], [6.9, 5.8, 4.6], 2.9) + 0.0 * sg)

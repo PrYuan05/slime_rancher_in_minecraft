@@ -309,6 +309,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LIGHT_ORB_ITEM.get());
                         out.accept(McSlimeItems.STABILIZING_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_SMALL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_WALL_ITEM.get());
                         out.accept(McSlimeItems.HARMONIZER_GOLD_ITEM.get());

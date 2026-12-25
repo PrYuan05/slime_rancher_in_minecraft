@@ -414,6 +414,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    /** The same machine for places whose ceiling is four blocks high (sheet 100). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock.Small> LABYRINTH_STABILIZING_GATE_SMALL = BLOCKS.registerBlock("labyrinth_stabilizing_gate_small",
+            p -> new com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock.Small(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock::light)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstablePortalBlock> UNSTABLE_PORTAL =
             BLOCKS.registerBlock("unstable_portal", com.pryuan.mcslime.block.UnstablePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstableWallBlock> UNSTABLE_WALL =
