@@ -9,6 +9,8 @@ import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.pryuan.mcslime.world.SlimeWeatherManager;
+import com.pryuan.mcslime.world.SlimeWeatherType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -41,7 +43,7 @@ final class TarrStage {
             still("1_four_looks", 50, s -> { four(s, DAY); see(s, 0, 1.5, 7.2, 0.7); }),
             film("film_1_looks", 50, 30, 1, s -> { four(s, DAY); see(s, 0, 1.5, 7.2, 0.7); }, (s, i) -> {}),
             still("2_front", 50, s -> { one(s, DAY); see(s, 0, 1.0, 3.3, 0.72); }),
-            film("film_2_near", 50, 30, 1, s -> { one(s, DAY); see(s, 0, 1.0, 3.3, 0.72); }, (s, i) -> {}),
+            film("film_2_near", 50, 92, 1, s -> { one(s, DAY); see(s, 0, 1.0, 3.3, 0.72); }, (s, i) -> {}),
             still("3_askew", 50, s -> { one(s, DAY); see(s, 2.3, 1.5, 2.5, 0.7); }),
             still("4_side", 50, s -> { one(s, DAY); see(s, 3.3, 1.0, 0, 0.7); }),
             still("5_back", 50, s -> { one(s, DAY); see(s, 0, 1.2, -3.3, 0.7); }),
@@ -87,6 +89,7 @@ final class TarrStage {
 
     private static void build(IntegratedServer s) {
         for (String c : List.of("weather clear", "gamerule advance_time false", "gamerule spawn_mobs false", "time set " + DAY)) run(s, c);
+        SlimeWeatherManager.applyWeather(s.overworld(), SlimeWeatherType.CLEAR, 72000);   // no storm over the pictures
         ServerLevel level = s.overworld();
         for (int x = -2; x <= 1; x++) for (int z = -1; z <= 2; z++) level.setChunkForced((LAWN.getX() >> 4) + x, (LAWN.getZ() >> 4) + z, true);
         for (int x = -11; x <= 11; x++) for (int z = -9; z <= 32; z++) {

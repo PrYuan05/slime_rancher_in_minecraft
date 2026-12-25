@@ -167,18 +167,32 @@ class TarrMeshTest {
     void theFaceLiesOnTheSkin() {
         for (int detail : new int[]{0, 3}) for (float t = 0; t < 4.6F; t += 0.31F) {
             TarrMesh.Frame f = frame(t, 0, detail);
-            List<Corner> skin = body(f);
-            for (List<Corner> part : List.of(solid(f), glow(f))) for (int q = 0; q < part.size(); q += 4) for (float[] w : WHERE) {
-                double x = 0, y = 0, z = 0;
-                for (int c = 0; c < 4; c++) {
-                    Corner k = part.get(q + c);
-                    x += k.x * w[c];
-                    y += k.y * w[c];
-                    z += k.z * w[c];
-                }
-                double off = offSkin(skin, x, y, z);
-                assertTrue(off > 0.012, String.format("t %.2f, detail %d: %s %d lies %.3f px off the skin at %.2f %.2f %.2f", t, detail, part.size() > 700 ? "face" : "light", q / 4, off, x, y, z));
+            for (List<Corner> part : List.of(solid(f), glow(f))) liesOn(body(f), part, "t " + t + ", detail " + detail + (part.size() > 700 ? ", face" : ", light"));
+        }
+    }
+
+    /** While it bites as well, for the eyes and the light round them: the torn skin is bent sharply there, and black holes in the eyes were seen in the game. */
+    @Test
+    void theEyesStayWholeWhileItBites() {
+        for (float bite : new float[]{0.1F, 0.3F, 0.5F, 0.65F, 0.8F, 0.9F, 1}) for (float t = 0; t < 4.6F; t += 0.47F) {
+            TarrMesh.Frame f = frame(t, bite, 0);
+            List<Corner> skin = body(f), face = solid(f), light = glow(f);
+            liesOn(skin, face.subList(176 * 4, 240 * 4), "t " + t + ", bite " + bite + ", eyes");
+            liesOn(skin, light.subList(96 * 4, 128 * 4), "t " + t + ", bite " + bite + ", light of the eyes");
+        }
+    }
+
+    private static void liesOn(List<Corner> skin, List<Corner> part, String what) {
+        for (int q = 0; q < part.size(); q += 4) for (float[] w : WHERE) {
+            double x = 0, y = 0, z = 0;
+            for (int c = 0; c < 4; c++) {
+                Corner k = part.get(q + c);
+                x += k.x * w[c];
+                y += k.y * w[c];
+                z += k.z * w[c];
             }
+            double off = offSkin(skin, x, y, z);
+            assertTrue(off > 0.012, String.format("%s: quad %d lies %.3f px off the skin at %.2f %.2f %.2f", what, q / 4, off, x, y, z));
         }
     }
 
