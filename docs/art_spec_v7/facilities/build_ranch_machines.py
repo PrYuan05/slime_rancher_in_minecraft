@@ -684,7 +684,11 @@ def poses(P, front, hand, tilt=30, frame=0, lean=0, lift=0):
         t = np.array(at) - s * (lo + hi) / 2 * ((1, 1, 0) if size else (1, 1, 1))
         return {'rotation': [tilt, turn % 360, 0], 'translation': [K.num(v, 2) for v in t], 'scale': [s] * 3}
     held = pose(lean, 315 - front, hand, (0, lift, 0))
-    return {'gui': pose(tilt, 315 - front, 0.625, size=15.0), 'fixed': pose(-frame, 180 - front, 0.5, size=14.0), 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
+    fixed = pose(-frame, 180 - front, 0.5, size=14.0)
+    if frame:                                                  # the frame's back is 1 px behind the item's middle: a tipped thing has to stand before it
+        back = (P @ (rot(x=-frame) @ rot(y=180 - front)).T)[:, 2].max()
+        fixed['translation'][2] = K.num(0.8 - fixed['scale'][0] * back, 2)
+    return {'gui': pose(tilt, 315 - front, 0.625, size=15.0), 'fixed': fixed, 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
             'thirdperson_righthand': pose(75, 225 - front, 0.9 * hand, (0, 2.5, 0)), 'firstperson_righthand': held, 'firstperson_lefthand': held}
 
 

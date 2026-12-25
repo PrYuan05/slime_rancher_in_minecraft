@@ -104,7 +104,8 @@ def snare(tier):
         g.append(Group([El((0, 5.0, 10.4), (4, 1.8, 6), rot(x=-13), 'tan', tag='arm')]).put(yaw=45 + 90 * k))
 
         def stripes(Q, M, tags, mat):
-            band = (px(Q[:, 0]) + px(-Q[:, 1]) + 9) // 3 % 2
+            P = Q - 0.5 * M                                    # a side takes the stripe of the top beside it
+            band = (px(P[:, 0]) + px(-P[:, 1]) + 9) // 3 % 2
             corner = np.abs(Q[:, 0]) + np.abs(Q[:, 1]) > 6.6
             mat[(M[:, 2] > -0.5) & (band == 0) & ~corner] = 'tier ' + ('green', 'blue', 'pink')[tier]
             return mat
@@ -268,10 +269,10 @@ def channel(ramp):
 
 SNARES, FOODS = ('novice', 'advanced', 'master'), ('none', 'fruit', 'veggie', 'meat')
 # name: how to make it, where its front is for the hand and the slot (degrees from the south), how steeply the slot looks down on it, its size in the hand
-BUILD = {f'{t}_gordo_snare': (lambda t=t: machine(f'{t}_gordo_snare', snare(SNARES.index(t))), -45, 55, 0.32) for t in SNARES}
+BUILD = {f'{t}_gordo_snare': (lambda t=t: machine(f'{t}_gordo_snare', snare(SNARES.index(t))), -45, 55, 0.28) for t in SNARES}
 BUILD |= {'hydro_turret_shell': (lambda: machine('hydro_turret_shell', turret(), 180), 180, 30, 0.4)}
 BUILD |= {f'slime_bait_{f}_shell': (lambda f=f: machine(f'slime_bait_{f}_shell', bait(f), 180), 180, 30, 0.4) for f in FOODS}
-BUILD |= {n: (lambda n=n: machine(n, pad(n.endswith('item')), 180), 135, 55, 0.32) for n in ('teleporter_shell', 'teleporter_item')}
+BUILD |= {n: (lambda n=n: machine(n, pad(n.endswith('item')), 180), 135, 55, 0.28) for n in ('teleporter_shell', 'teleporter_item')}
 channel(CHANNELS[0])
 # where the pictures have had other names than the models, they keep them
 PICTURES = {f'{t}_gordo_snare': f'gordo_snare_{t}' for t in SNARES} | {'hydro_turret_shell': 'hydro_turret', 'slime_bait_fruit_shell': 'slime_bait', 'home_portal': 'home_portal_pad'}
@@ -296,7 +297,7 @@ def build(name):
     make, front, tilt, hand = BUILD[name]
     t = make().bake()
     flat = tilt > 45                                           # snares and teleporters: seen from above in a frame, tipped towards the eye in the hand
-    shown = {'display': R.poses(corners(t) - 8, front, hand, tilt, **(dict(frame=60, lean=30, lift=4) if flat else dict(lift=2)))}
+    shown = {'display': R.poses(corners(t) - 8, front, hand, tilt, **(dict(frame=75, lean=30, lift=4) if flat else dict(lift=2)))}
     pic = PICTURES.get(name, name)
     files = {f'textures/block/{pic}.png': t.rgba, f'models/block/{name}.json': t.model(texture=pic) | shown}
     if name.endswith('_gordo_snare'):
