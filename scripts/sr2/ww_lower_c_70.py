@@ -228,7 +228,7 @@ def panel(y):
     return 'lilac' if 69 < y < 77 else 'stone' if y <= 69 else 'pale'
 
 
-def steel_box(L_, m, n, out, size, metal='steel', both=False):
+def steel_box(L_, m, n, out, size, metal='steel', both=False, ends=False):
     """a steel piece before a wall that looks along n: size: along, outward (out), deep. Its own x or z is the axis n lies along, so that on a straight wall it is turned about that alone"""
     long, wide, deep = size
     if n[1] > .99:                                            # it lies on the ground
@@ -241,8 +241,9 @@ def steel_box(L_, m, n, out, size, metal='steel', both=False):
         Q, box, fronts = np.stack([np.cross(out, e), out, e], 1), (long, wide, deep), ('south' if e @ n > 0 else 'north', 'north' if e @ n > 0 else 'south', 'up', 'down')
     if not both:                                              # both: its back is seen too
         fronts = fronts[:1] + fronts[2:]
+    ends = (('north', 'south') if abs(n[0]) > .99 and n[1] < .99 else ('west', 'east')) if ends else ()     # where the next piece lies 1 px deeper one would look into this one
     tone = lambda v: f'#{metal}_' + ('light' if v[1] > .5 else 'deep' if v[1] < -.5 else 'mid' if abs(v @ n) > .7 else 'dark')
-    L_.box(m, Q, box, {f: {'uv': [4, 4, 5, 5], 'texture': tone(Q @ np.array(lin.WAY[f], float))} for f in fronts}, m)
+    L_.box(m, Q, box, {f: {'uv': [4, 4, 5, 5], 'texture': tone(Q @ np.array(lin.WAY[f], float))} for f in fronts} | {f: {'uv': [4, 4, 5, 5], 'texture': f'#{metal}_mid'} for f in ends}, m)
 
 
 def bar(L_, a, b, n, high, deep, front, **look):
@@ -256,7 +257,7 @@ def bar(L_, a, b, n, high, deep, front, **look):
         size = 16 if (i + 1) * 16 <= long + .3 else int(np.ceil(long - i * 16))
         if size < 1:
             continue
-        m = a * 16 + w * (i * 16 + size / 2) + n * (front - deep / 2 - i % 2)
+        m = a * 16 + w * (i * 16 + size / 2) + n * (front - deep / 2 - (0 if look else i % 2))      # the windows' bars in one plane: no slit between two pieces
         steel_box(L_, m, n, out, (size, high, deep), **look)
 
 
@@ -267,9 +268,10 @@ def arc(L_, c, w, n, r, wide, deep, front, a0, a1, step=None, up=(0, 1., 0), **l
     for i in range(k):
         phi = np.radians(a0) + (i + .5) * d
         out = np.cos(phi) * w + np.sin(phi) * np.array(up)
-        size = int(np.ceil(2 * (r * 16 + wide / 2) * np.tan(abs(d) / 2)))
+        size, inner = int(np.ceil(2 * (r * 16 + wide / 2) * np.tan(abs(d) / 2))), 2 * (r * 16 - wide / 2) * np.tan(abs(d) / 2)
+        size += size + 1 < 1.9 * inner                             # 1 px into its neighbours, as its place is rounded; not in a small ring, where it would meet the next but one
         m = np.array(c, float) * 16 + out * r * 16 + n * (front - deep / 2 - i % 2)
-        steel_box(L_, m, n, out, (size, wide, deep), **look)
+        steel_box(L_, m, n, out, (size, wide, deep), **{'ends': True} | look)
 
 
 def swirl(L_, a, b, y0, y1, n, front, **look):

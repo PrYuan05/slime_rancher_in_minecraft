@@ -469,7 +469,7 @@ def steelwork(L_):
             bar(L_, (WEST, y, 237), (WEST, y, 220), w, 6, 4, 2)
     for _, z in BASINS:
         for y in (98, 100.9375):                              # SR2's two hoops, the upper one over the edge of the stone: bronze below the broken window, as that is
-            round_bar(L_, (WEST, z), 6, -90, 90, y, False, 4 if y == 98 else 7, **({'metal': 'bronze'} if z == BASINS[1][1] else {}))
+            round_bar(L_, (WEST, z), 6, -90, 90, y, False, 4 if y == 98 else 7, ends=True, **({'metal': 'bronze'} if z == BASINS[1][1] else {}))
     for q in GRATES:
         grate(L_, *q)
     for q in LAMPS:
