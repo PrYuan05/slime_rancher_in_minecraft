@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.block.PortalRingBlock;
 import com.pryuan.mcslime.block.StoryPortalBlock;
 import com.pryuan.mcslime.block.StoryPortalBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -27,6 +28,8 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
     private static final float BEAM_HEIGHT = 18.0F;
     /** A woken 3 x 3 portal's shaft: tall and faint, seen from far off over the land (SR2's portal beacons). */
     private static final float TALL_HEIGHT = 96.0F;
+    /** SR2's shaft over a portal with its great ring: 2.9 blocks in radius, 41 high. */
+    private static final float RING_BEAM_R = 2.9F;
     private static final float R = 0.37F, G = 0.89F, B = 0.88F;
 
     public StoryPortalRenderer(BlockEntityRendererProvider.Context context) {}
@@ -37,6 +40,8 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         public float time;
         /** 0..1: how far the beam has grown since the pad rose out of its dais (1 for a pad that was always up). */
         public float grow = 1.0F;
+        /** The great ring round the pad (PortalRingBlock): 1, 0.75 the small one, 0 none. Its shaft is as wide as SR2's. */
+        public float ring;
     }
 
     /** Ticks for the beam to climb out of a newly risen pad to full height. */
@@ -50,7 +55,7 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
     @Override
     public AABB getRenderBoundingBox(StoryPortalBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX() - 3, p.getY(), p.getZ() - 3, p.getX() + 4, p.getY() + TALL_HEIGHT + 2, p.getZ() + 4);
+        return new AABB(p.getX() - 4, p.getY(), p.getZ() - 4, p.getX() + 5, p.getY() + TALL_HEIGHT + 2, p.getZ() + 5);
     }
 
     @Override
@@ -69,6 +74,7 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         state.big = part == StoryPortalBlock.Part.CENTER;
         Level level = be.getLevel();
         state.time = level == null ? 0 : (level.getGameTime() % 24000L) + partialTick;
+        state.ring = level == null || !state.show || !state.big ? 0 : PortalRingBlock.around(level, be.getBlockPos());
         long risen = be.risenAt();
         state.grow = level == null || risen == Long.MIN_VALUE ? 1.0F
                 : net.minecraft.util.Mth.clamp((level.getGameTime() - risen + partialTick) / GROW_TICKS, 0.0F, 1.0F);
@@ -89,7 +95,7 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         if (g < 1.0F) poseStack.scale(1.0F, Math.max(0.02F, rise), 1.0F);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             if (s.big) {
-                bigBeam(pose, vc, t, pulse, light, overlay);
+                bigBeam(pose, vc, t, pulse, s.ring, light, overlay);
             } else {
                 beam(pose, vc, 0.02F, BEAM_HEIGHT * 0.6F, 0.21F, R, G, B, 0.26F * pulse, light, overlay);
                 beam(pose, vc, 0.02F, BEAM_HEIGHT * 0.5F, 0.08F, 0.8F, 1.0F, 1.0F, 0.62F * pulse, light, overlay);
@@ -106,12 +112,14 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
      * 3×3 傳送台的大光柱（使用者 2026-12-09：「大傳送台的光柱再大一點，像是圖片」，SR2 的傳送門光柱）：
      * 幾乎和主機一樣寬的圓柱光幕，沿圓周流動的彩虹色（青→綠→黃→粉→紫），中間白青色亮芯，
      * 十幾條往上竄、會閃的細亮紋，台面一圈彩虹光暈，再加兩圈往上飄的彩色光環。
+     * 外面有大石環的（{@code ring} > 0）照 SR2 的光柱：半徑 2.9、高 41 格，光暈浮在石環的白圈上面。
      */
-    private static void bigBeam(PoseStack.Pose pose, VertexConsumer vc, float t, float pulse, int light, int overlay) {
+    private static void bigBeam(PoseStack.Pose pose, VertexConsumer vc, float t, float pulse, float ring, int light, int overlay) {
         float flow = t * 0.004F;
-        cylinder(pose, vc, 0.0F, 9.5F, 1.30F, flow, 0.30F * pulse, light, overlay);
-        cylinder(pose, vc, 0.0F, 12.0F, 0.95F, flow + 0.35F, 0.22F * pulse, light, overlay);
-        cylinder(pose, vc, 0.0F, 14.0F, 0.50F, -1.0F, 0.50F * pulse, light, overlay);   // 白青色亮芯
+        float wide = ring > 0 ? RING_BEAM_R * ring / 1.30F : 1, tall = ring > 0 ? 41.0F / 9.5F : 1, lift = ring > 0 ? 0.33F * ring : 0;
+        cylinder(pose, vc, 0.0F, 9.5F * tall, 1.30F * wide, flow, 0.30F * pulse, light, overlay);
+        cylinder(pose, vc, 0.0F, ring > 0 ? 24.0F : 12.0F, 0.95F * wide, flow + 0.35F, 0.22F * pulse, light, overlay);
+        cylinder(pose, vc, 0.0F, ring > 0 ? 18.0F : 14.0F, 0.50F * wide, -1.0F, 0.50F * pulse, light, overlay);   // 白青色亮芯
         beam(pose, vc, 0.0F, BEAM_HEIGHT, 0.20F, 0.9F, 1.0F, 1.0F, 0.55F * pulse, light, overlay);
         // the tall shaft (fading out upward), its colour slowly running through the rainbow
         float[] tc = rainbow(flow * 2.0F);
@@ -121,7 +129,7 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         for (int i = 0; i < 14; i++) {
             float seed = i * 2.399F;                                   // 黃金角
             float ang = seed + t * 0.012F * (i % 2 == 0 ? 1 : -1);
-            float rad = 0.35F + 0.85F * ((i * 0.618F) % 1.0F);
+            float rad = (0.35F + 0.85F * ((i * 0.618F) % 1.0F)) * wide;
             float h = 5.0F + 6.0F * ((i * 0.377F) % 1.0F);
             float a = 0.45F + 0.4F * (float) Math.sin(t * 0.21F + i * 1.7F);
             float[] c = rainbow(flow + i * 0.07F);
@@ -131,13 +139,13 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         // 台面彩虹光暈
         for (int k = 0; k < 6; k++) {
             float[] c = rainbow(k / 6.0F + flow);
-            ring(pose, vc, 0.03F + k * 0.002F, 1.30F + k * 0.09F, 0.09F, c[0], c[1], c[2], 0.32F * pulse, light, overlay);
+            ring(pose, vc, lift + 0.03F + k * 0.002F, 1.30F * wide + k * 0.09F, 0.09F, c[0], c[1], c[2], 0.32F * pulse, light, overlay);
         }
         // 往上飄的彩色光環
         for (int i = 0; i < 2; i++) {
             float ph = (t * 0.012F + i * 0.5F) % 1.0F;
             float[] c = rainbow(ph + flow);
-            ring(pose, vc, 0.05F + ph * 4.0F, 1.45F - 0.4F * ph, 0.08F, c[0], c[1], c[2], 0.6F * (1.0F - ph), light, overlay);
+            ring(pose, vc, lift + 0.05F + ph * 4.0F, (1.45F - 0.4F * ph) * wide, 0.08F, c[0], c[1], c[2], 0.6F * (1.0F - ph), light, overlay);
         }
     }
 

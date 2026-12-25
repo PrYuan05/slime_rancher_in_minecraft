@@ -98,6 +98,11 @@
   - 半管方塊是 `block/LabyrinthPipeTroughBlock`：FACING 朝管心，另有 PART、UPPER；`upper=true` 在 blockstate 用 x:180 翻轉。
   - 半管模型由 `docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py` 產生。
   - `spoutChannel()` 放兩側管壁和底，流體用一般方塊。
+- 圓水管有 1、3、5 格寬（`labyrinth_pipe_thin`、`_med`、`_large`），直管各一個方塊，彎頭和其他零件是一整件的 `LabyrinthPipeKitBlock`（細彎頭是一格的 `LabyrinthPipeThinElbowBlock`）。
+  - 零件的模型、blockstate 和 `LabyrinthPipeKitData` 由 `scripts/sr2/labyrinth_pipe_kit.py` 產生，貼圖由 `docs/art_spec_v7/labyrinth/paint_pipe_kit_textures.py` 畫。**不要手改**，改完各加 `--check` 再跑一次。
+  - 程式裡放一整件用 `place(level, 第一個開口的中心格, 側邊方向, 管子的方向)`；做建築的 nbt 用 `scripts/sr2/pipe_lines.py` 的 `Laid`，兩邊用同一張格子表。
+  - 破口（`labyrinth_pipe_med_burst`）只滴水，不放水源。水窗的水是貼圖，不照亮旁邊的方塊。
+  - 拍照場地是 `PipePartsStage`（`MCSLIME_CAPTURE_STAGE=pipe_parts`）和 `PipeWaterStage`（`pipe_water`）。
 
 ### 天空區的燈、圓角和裝飾方塊
 - 模型、物品模型、貼圖、blockstate、`LabyrinthLampData`、`LabyrinthBoulderData` 都由產生器寫，**不要手改**。改產生器後跑一次，再加 `--check` 跑一次確認檔案是最新的（`python -I docs/art_spec_v7/labyrinth/<檔名>`）：
@@ -109,6 +114,7 @@
   | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
+  | 開關房井底的青銅門（同樣的洞；石拱框和門檻，門板沉進地裡） | `LabyrinthBronzeDoorBlock` | `build_bronze_door.py` |
   | 會升降的傳送門開關：主世界 `portal_switch`（白石立方體）、迷宮 `labyrinth_portal_switch`（SR2 的球） | `PortalSwitchBlock` | `build_rising_switch.py` |
   | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
   | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
@@ -129,6 +135,7 @@
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
+- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
 - 傳送門開關佔 1×1、高 2 格（上面那格是 `PortalSwitchTopBlock`），石台寬 3 格。`lift` 有 `up`（預設，舊存檔和舊擺法都是它）、`rising`、`sinking`、`down`（藏在蓋子下面，按不到、不擋路）。
   - 要先藏著，就在結構裡放 `lift=down`。升起的方法有三種：`PortalSwitchBlock.rise(level, pos)`、紅石訊號、方塊實體的 `RiseOn`（進度旗標，例如 `link:rf_cotton_portal`，解鎖後 2 秒內升起）。
   - 迷宮的按下後亮 1 秒就沉下去，不再升起；主世界的按下後一直站著。時間都在 `PortalSwitchBlockEntity`；移動中的部分由 `PortalSwitchRenderer` 畫。拍照場地是 `PortalSwitchStage`（`MCSLIME_CAPTURE_STAGE=portal_switch`）。
@@ -278,6 +285,8 @@
   - 配件用手繪貼圖的（頂點是白色，例：虎斑的耳朵和尾巴），換色表染不了：同一支腳本再產生一張 `X_radiant.png`，`SlimeTraitMeshes.painted(…)` 選貼圖，`RadiantColorsTest.PAINTED` 加上名字。
   - 耳朵、尾巴、翅膀這些零件的顏色在頂點上，`SlimeTraitMeshes.geo` 送出去時換；`RadiantColorsTest` 保證普通版不受影響。
   - 特效在 `entity/slime/RadiantFx`（星星、射出的軌跡、撞到的痕跡、出生的光圈）和 `client/render/RadiantHalo`（身體外圈的彩虹光）。`RadiantFx.READY` 是特效已經做好的種類；Largo 要兩邊都在裡面才有。加獵手時記得：隱身時不能有星星。
+- **焦油怪（Tarr）**：身體、臉、張嘴咬人、夜裡的邊光都在 `client/render/TarrMesh`，`ExtraEntityRenderers.TarrRenderer` 只決定位置、光和遠近。四種臉輪流變，每一隻的時鐘不同。
+  - 貼圖 `textures/entity/slime/tarr_skin*.png` 由 `docs/art_spec_v7/slime_tex/paint_tarr_skin.py` 產生（有 `--check`）。拍照用 `MCSLIME_CAPTURE_STAGE=tarr_look`。
 
 ## 7. 音效
 - **事件註冊**：`registry/McSlimeSounds.java`，用 `register("<id>")`。

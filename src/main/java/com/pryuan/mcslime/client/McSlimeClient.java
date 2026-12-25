@@ -68,6 +68,9 @@ public class McSlimeClient {
         // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
+        // a door that does not fill its hole, with the stone beside it in the corners: blockstate "type": "mcslime:door_in_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("door_in_wall"), com.pryuan.mcslime.client.model.DoorInWallModel.Unbaked.MAP_CODEC));
         // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
                 McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
@@ -188,6 +191,7 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
@@ -219,6 +223,7 @@ public class McSlimeClient {
         // the fruit trees' leaves and trunks take their shape from each other (HIGH: before SwayingPlants takes the fruit's models apart)
         modEventBus.addListener(com.pryuan.mcslime.client.render.tree.FruitTrees::onRegisterStandalone);
         modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.pryuan.mcslime.client.render.tree.FruitTrees::onModifyBakingResult);
+        com.pryuan.mcslime.client.render.tree.WildTrees.register(modEventBus);   // the wild trees' leaves likewise, outside the labyrinth
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
