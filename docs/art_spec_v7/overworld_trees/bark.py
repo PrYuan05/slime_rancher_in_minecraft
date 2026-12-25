@@ -5,7 +5,8 @@
 2. 特性：筆觸畫在「繞著樹幹攤開」的一張紙上（上下是沿著樹幹，左右是繞一圈），再貼回每一面，所以跨過轉角還是同一筆。
    另外烘上圓柱的明暗：受光的一側亮、背光和朝下的暗，樹腳和樹葉下面再暗一階。
 3. 參照（SR2 貼圖）：objMagmaPalmTrees01（棕櫚的環）、objFieldsTree01 和它的 Orange 版（斜刷）、objFieldsTreeBonsai01（藍色流紋）、
-   objIceTrees01（直的木片）、objMagmaTrees01（炭灰流紋）、objOvergrownTreeTrunk01（暖灰、紫褐凹洞）、objOvergrownHeroTree01（珊瑚橘和灰藍）。
+   objIceTrees01（直的木片）、objMagmaTrees01（炭灰流紋）、objOvergrownTreeTrunk01（暖灰、紫褐凹洞）、objOvergrownHeroTree01（珊瑚橘和灰藍）、
+   objLabyTree01（迷宮圓樹：褐，帶赭紅和橄欖綠）和 objLabyTree02（夢境的那一種：石板藍）。
 4. 原版基準：原木側面，16 texel／格，一筆 1 到 2 px 寬。每種樹 7 階色，暗的偏冷、亮的偏暖，左右常常共用同一色。
 """
 import numpy as np
@@ -20,11 +21,13 @@ RAMPS = {   # dark to light, then the accents (tones 7 and up)
     'aurora': ((26, 44, 66), (34, 60, 82), (44, 80, 100), (58, 102, 118), (78, 128, 138), (108, 158, 160), (150, 192, 186), (62, 70, 116)),
     'charwood': ((30, 29, 34), (42, 41, 47), (56, 54, 61), (71, 69, 76), (89, 87, 94), (112, 110, 116), (142, 139, 142), (62, 50, 54)),
     'strand': ((78, 48, 58), (102, 70, 76), (126, 94, 92), (150, 118, 108), (174, 143, 126), (200, 172, 146), (228, 206, 172), (138, 114, 138)),
+    'laby': ((62, 42, 40), (78, 53, 46), (95, 65, 52), (113, 78, 60), (132, 93, 70), (154, 111, 83), (180, 135, 102), (104, 86, 58), (138, 82, 60)),
+    'dream': ((46, 56, 76), (58, 71, 91), (71, 88, 108), (86, 106, 126), (104, 127, 146), (127, 151, 168), (157, 180, 193), (90, 88, 128), (74, 110, 128)),
     'hero': ((70, 64, 82), (94, 84, 98), (128, 98, 98), (160, 114, 98), (190, 135, 106), (214, 160, 124), (236, 190, 150), (102, 104, 86), (104, 104, 122)),
 }
 STYLE = {'palm': 'rings', 'cypress': 'slant', 'amber': 'slant', 'bonsai': 'flow', 'ice': 'chips', 'redwood': 'chips', 'aurora': 'chips', 'charwood': 'flow',
-         'strand': 'flow', 'hero': 'flow'}
-HOLLOWS = {'strand': 1.0, 'hero': 0.7, 'charwood': 0.35, 'bonsai': 0.5}
+         'strand': 'flow', 'hero': 'flow', 'laby': 'flow', 'dream': 'flow'}
+HOLLOWS = {'strand': 1.0, 'hero': 0.7, 'charwood': 0.35, 'bonsai': 0.5, 'laby': 0.35, 'dream': 0.35}
 LIGHT = np.array([-0.46, 0.74, -0.49])
 SHEETS = {}
 

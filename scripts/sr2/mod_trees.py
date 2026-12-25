@@ -8,6 +8,9 @@ G is the building, {(x, y, z): 'mod:block[state]'}. The foot is the cell of the 
 times 0.7. plant() moves the tree up to two blocks when it can't stand where it should, and gives None (and touches nothing) when it finds no place:
 every root has a full block under it, no wood goes into anything, no leaf into a cell of keep (roads, mechanisms, beams, geysers), and
 the crown stays two blocks (one, where there is no other way) from the crowns in trees, so that each tree is seen by itself.
+base is how many blocks the crown's underside is above the foot, for the round trees (ball, dream): without it, as on SR2's tree of that height. A ball
+of 6 blocks or more stands on SR2's own trunk, whose roots spread over about 0.4 of the tree's height and need full blocks under them; where there is no room for
+them, shape='redwood_tree/spire_1' is a trunk 1 block wide.
 
 Leaves on walls and floors stay cubes in the labyrinth; a tree's leaves carry the state crown (TreeLeavesBlock.CROWN), which gives them their blades:
 flame on a cypress, round on the others. A cypress and a ball go from blue at the foot to green at the top like SR2's: their leaves are all
@@ -20,7 +23,8 @@ Every trunk is one of the mod's own, never the game's logs. To see that a buildi
 
     kind        SR2's tree            the mod's                                              high
     cypress     FieldsTree01 to 03    rf_cypress_tree, a straight cone as high as asked       5 to 24
-    ball        labyTree01a, b, c     redwood_tree's brown trunk, a round crown             5 to 18
+    ball        labyTree01a, b, c     rf_cypress_tree/laby_1 (from 10.5) and laby_2, redwood_tree under 6     4 to 18
+    dream       labyTree01a, blue     aurora_pine_tree/laby_3, the dream's one great tree   16 to 26
     stilt       overgrownTree         ss_umbrella_tree                                       about 10
     mangrove    overgrownTree, great  ss_mangrove_tree                                       14 to 19
     pine        icetree               crimson_spruce_tree or redwood_tree, aurora leaves     11 to 19   (the mod has no ice tree)
@@ -41,16 +45,18 @@ FACES = {'north': (1, 0, 0, 1), 'east': (0, -1, 1, 0), 'south': (-1, 0, 0, -1), 
 STATE = '[distance=1,persistent=true,waterlogged=false]'
 TEAL, BLUE, PINK, VIOLET = ('mcslime:' + n + '_leaves' for n in ('rf_cypress', 'starlight_blue', 'starlight_pink', 'starlight_violet'))
 COBALT = 'mcslime:labyrinth_cobalt_leaves'
+DREAM = 'mcslime:dream_canopy'
 AURORA, SPRUCE, REDWOOD, CHAR = 'mcslime:aurora_pine_leaves', 'mcslime:crimson_spruce_leaves', 'mcslime:pb_spire_leaves', 'mcslime:ember_red_shrub'
 CROWNS = {'mcslime:' + n for n in ('starlight_pink_leaves', 'starlight_blue_leaves', 'starlight_violet_leaves', 'rf_cypress_leaves', 'rf_bonsai_leaves', 'ember_cypress_leaves',
                                    'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves')}     # the leaf blocks that have the state crown
 GAME_WOOD = re.compile(r'minecraft:(?:\w+_(?:log|wood|hyphae)|(?:stripped_)?(?:mushroom|crimson|warped)_stem)(?![a-z_])')
 CUBE_LOGS = re.compile(r'mcslime:(?!(?:stripped_)?(?:cuberry|pogofruit|prickle_pear|polaricherry|mint_mango|pomegranite|phase_lemon)_)\w+_(?:log|wood)(?![a-z_])')    # a fruit tree's log has the shape of a trunk
 OLD_WORLDS = {'ss_labyrinth_rift', 'ev_labyrinth_gate'}     # new worlds have the _v2 of these two (StoryStructureBuilder)
-Shape = collections.namedtuple('Shape', 'wood leaves first tip high')
+Shape = collections.namedtuple('Shape', 'wood leaves first tip high crown fill')     # crown: its balls; fill: where nothing is seen but nobody can go
 #        kind: (the shapes it may take, its leaves)
 KINDS = {'cypress': (['rf_cypress_tree/straight_1', 'rf_cypress_tree/straight_2'], TEAL),
-         'ball': (['redwood_tree/spire_1', 'redwood_tree/round_1', 'redwood_tree/round_2'], TEAL),
+         'ball': (['rf_cypress_tree/laby_1', 'rf_cypress_tree/laby_2', 'redwood_tree/round_2'], TEAL),
+         'dream': (['aurora_pine_tree/laby_3'], DREAM),
          'stilt': (['ss_umbrella_tree/umbrella_1', 'ss_umbrella_tree/umbrella_2', 'ss_umbrella_tree/umbrella_3'], BLUE),
          'mangrove': (['ss_mangrove_tree/mangrove_1', 'ss_mangrove_tree/mangrove_2', 'ss_mangrove_tree/mangrove_3'], BLUE),
          'pine': (['crimson_spruce_tree/spruce_1', 'crimson_spruce_tree/spruce_2', 'redwood_tree/spire_1', 'redwood_tree/spire_2'], AURORA),
@@ -65,15 +71,15 @@ def _read():
     out, count = {}, collections.Counter()
     for row in re.findall(r'\{((?:\s*"[^"]*"\s*,?)+)\}', re.sub(r'"\s*\+\s*"', '', text[text.index('ROWS'):])):
         part = re.findall(r'"([^"]*)"', row)
-        kind, wood, leaves = part[0].split('/')[0], cells(part[1]), cells(part[2])
+        kind, wood, leaves, crown, fill = part[0].split('/')[0], cells(part[1]), cells(part[2]), [], []
         if len(part) > 4:                                   # a great tree: its crown is written as balls of leaves
-            for c in part[6].split(';'):
-                x, y, z, a, b, d = map(float, c.split())
+            crown, fill = [tuple(map(float, c.split())) for c in part[6].split(';')], cells(part[5])
+            for x, y, z, a, b, d, *low in crown:
                 leaves += [(i, h, k) for i in range(math.floor(x - a), math.floor(x + a) + 1) for h in range(math.floor(y - b), math.floor(y + b) + 1)
                            for k in range(math.floor(z - d), math.floor(z + d) + 1)
-                           if abs((i - x) / a) ** 2.2 + abs((h + .5 - y) / b) ** 2.4 + abs((k - z) / d) ** 2.2 < 1]
+                           if abs((i - x) / a) ** 2.2 + abs((h + .5 - y) / b) ** 2.4 + abs((k - z) / d) ** 2.2 < 1 and (not low or h + .5 > low[0])]
         real = [c for c in wood if c[1] > -90]
-        out[part[0]] = Shape(wood, sorted(set(leaves) - set(real)), count[kind], tuple(map(float, part[3].split())), max(c[1] for c in real + leaves) + 1)
+        out[part[0]] = Shape(wood, sorted(set(leaves) - set(real)), count[kind], tuple(map(float, part[3].split())), max(c[1] for c in real + leaves) + 1, crown, [c for c in fill if c[1] >= 0])
         count[kind] += len(wood)
     return out
 
@@ -192,7 +198,7 @@ def _pick(kind, high):
     if kind == 'cypress':
         return names[high >= 12]                            # both straight
     if kind == 'ball':
-        return names[0] if high >= 10 else names[1] if high >= 7 else names[2]
+        return names[0] if high >= 10.5 else names[1] if high >= 6 else names[2]
     return min(names, key=lambda n: abs(SHAPES[n].high - high))
 
 
@@ -201,14 +207,17 @@ DISCS = {n: [(a, b) for a in range(-4, 5) for b in range(-4, 5) if a * a + b * b
 DISCS[3] = [(-1, 0), (0, 0), (1, 0)]
 
 
-def tree(kind, foot, high, facing='north', wide=None, leaves=None, shape=None):
-    """({cell: wood}, {cell: leaves}) of a tree. wide: how wide SR2's crown is (the blades stick out of ours by half a block); leaves: another leaf block; shape: a shape of TreeShapes, if not the one that suits"""
+def tree(kind, foot, high, facing='north', wide=None, leaves=None, shape=None, base=None):
+    """({cell: wood}, {cell: leaves}) of a tree. wide: how wide SR2's crown is (the blades stick out of ours by half a block); leaves: another leaf block; shape: a shape of TreeShapes, if not the one that suits;
+    base: how many blocks the underside of a round crown is above the foot"""
     if kind not in KINDS:
         raise ValueError(f'the mod has no tree like {kind}; it has {", ".join(KINDS)}')
     name = shape or _pick(kind, high)
     s, turn, leaf = SHAPES[name], FACES[facing], leaves or KINDS[kind][1]
     at = lambda c: (foot[0] + turn[0] * c[0] + turn[1] * c[2], foot[1] + c[1], foot[2] + turn[2] * c[0] + turn[3] * c[2])
     wood = {at(c): f'mcslime:{name.split("/")[0]}[facing={facing},part={s.first + i}]' for i, c in enumerate(s.wood) if c[1] > -90}
+    unseen = next((i for i, c in enumerate(s.wood) if c[1] == -99), None)
+    wood.update({at(c): f'mcslime:{name.split("/")[0]}[facing={facing},part={s.first + unseen}]' for c in s.fill if unseen is not None and '/laby_' in name})
     crown = {}
     if kind == 'cypress':                                   # SR2's flame, straight over a straight trunk: widest a quarter of the way up, then to a point
         low = max(1, min(len(s.wood), round(high * .19)))
@@ -221,10 +230,23 @@ def tree(kind, foot, high, facing='north', wide=None, leaves=None, shape=None):
             many = min(DISCS, key=lambda n: abs(math.sqrt(n / math.pi) - want)) if h < high - 1 else 1     # a layer as wide as a disc of that many blocks
             for a, b in DISCS[many]:
                 crown[at((b, h, a) if many == 3 and h % 2 else (a, h, b))] = leaf
+    elif '/laby_' in name:                                  # SR2's crown, made as high and as wide as asked over the same trunk
+        low, top = min(c[6] for c in s.crown), max(c[1] + c[4] for c in s.crown)
+        up = (high - (base or low * high / top)) / (top - low)
+        out = (wide or high * .75) / max(max(c[k] + c[k + 3] for c in s.crown) - min(c[k] - c[k + 3] for c in s.crown) for k in (0, 2))
+        balls = [(c[0] * out, high - (top - c[1]) * up, c[2] * out, c[3] * out, c[4] * up, c[5] * out) for c in s.crown]
+        for x, y, z, a, b, d in balls:
+            for i in range(math.floor(x - a), math.ceil(x + a) + 1):
+                for k in range(math.floor(z - d), math.ceil(z + d) + 1):
+                    for h in range(round(high - (top - low) * up), high):
+                        if abs((i - x) / a) ** 2.2 + abs((h + .5 - y) / b) ** 2.4 + abs((k - z) / d) ** 2.2 < 1:
+                            crown[at((i, h, k))] = leaf
+        for c in _single(crown, wood):
+            del crown[c]
     elif kind == 'ball':
         end = max(c[1] for c in s.wood)
         tip = at((s.tip[0], end, s.tip[2]))
-        r, bottom = (wide or high * .75) / 2 - .1, foot[1] + (end if end < 4 and high > end + 2 else end - 1)
+        r, bottom = (wide or high * .75) / 2 - .1, foot[1] + (base if base else end if end < 4 and high > end + 2 else end - 1)
         up = foot[1] + high - bottom
         mid = bottom + .36 * up
         for i in range(math.floor(tip[0] - r) - 1, math.ceil(tip[0] + r) + 2):
@@ -256,7 +278,7 @@ def solid(state):
     return state is not None and not re.search(r'leaves|_tree\[|_slab|_stairs|_wall|fence|water|ring|button|ivy|vine|grass\[|flower|carpet|lantern|chain|pane|bars|lining|pillar_round', state)
 
 
-def plant(G, kind, foot, high, facing=None, wide=None, leaves=None, shape=None, keep=(), trees=None, stands=solid, free=lambda state: False, least=.6):
+def plant(G, kind, foot, high, facing=None, wide=None, leaves=None, shape=None, keep=(), trees=None, stands=solid, free=lambda state: False, least=.6, base=None):
     """the tree in G, as near its place as it can stand -> {'kind', 'foot', 'facing', 'wood', 'leaves'}, or None.
     trees: cells of the crowns that stand already (added to); stands(state): may a trunk stand on it; free(state): what the tree may take the place of;
     least: how much of its crown has to find room"""
@@ -272,7 +294,7 @@ def plant(G, kind, foot, high, facing=None, wide=None, leaves=None, shape=None, 
         if not stands(G.get((at[0], at[1] - 1, at[2]))) or not room(at):
             continue
         for way in ways:
-            wood, crown = tree(kind, at, high, way, wide, leaves, shape)
+            wood, crown = tree(kind, at, high, way, wide, leaves, shape, base)
             if not all(room(c) for c in wood) or not all(stands(G.get((c[0], c[1] - 1, c[2]))) for c in wood if c[1] <= at[1]):
                 continue
             own = {c for c in crown if room(c) and not any(n in trees for n in _near(c, gap))}
@@ -319,7 +341,7 @@ if __name__ == '__main__':
         assert game_wood(post) == [(what, (0, 0, 0), 'minecraft:oak_log', 4)], what
     assert not game_wood({(0, 0, 0): 'mcslime:rf_cypress_log[axis=y]', (1, 0, 0): 'minecraft:pumpkin_stem[age=7]', (2, 0, 0): 'minecraft:mangrove_roots'})
     # every kind on a floor of its own: whole, on the ground, its crown on its trunk
-    for kind, highs in {'cypress': (5, 6, 8, 11, 15, 22), 'ball': (5, 8, 12, 14, 15, 16), 'stilt': (10,), 'mangrove': (15, 19), 'pine': (12, 19), 'charwood': (10, 14), 'palm': (4, 8), 'redwood': (7, 17)}.items():
+    for kind, highs in {'cypress': (5, 6, 8, 11, 15, 22), 'ball': (4, 5, 6, 8, 10, 11, 12, 14, 15, 16, 18), 'dream': (22,), 'stilt': (10,), 'mangrove': (15, 19), 'pine': (12, 19), 'charwood': (10, 14), 'palm': (4, 8), 'redwood': (7, 17)}.items():
         for high in highs:
             G = {(x, y, z): 'minecraft:stone' for x in range(-12, 13) for z in range(-12, 13) for y in range(-5, 0)}
             floor = dict(G)
@@ -327,11 +349,15 @@ if __name__ == '__main__':
             assert t, (kind, high)
             assert all(re.match(r'mcslime:\w+_tree\[', v) for v in t['wood'].values()) and not game_wood(G), (kind, high)
             tall = max(c[1] for c in (*t['wood'], *t['leaves'])) + 1
-            assert kind not in ('cypress', 'ball') or tall == high, (kind, high, tall)
+            assert kind not in ('cypress', 'ball', 'dream') or tall == high, (kind, high, tall)
             tones = [int(v.split('tone=')[1][:-1]) for _, v in sorted((c[1], v) for c, v in t['leaves'].items() if 'tone=' in v)]
             assert tones == sorted(tones) and bool(tones) == (kind in TONES), (kind, high, tones)
-            assert all('crown=' in v for v in t['leaves'].values()), (kind, high)
-            assert kind != 'ball' or not _single(t['leaves'], t['wood']), (kind, high)
+            assert KINDS[kind][1] not in CROWNS or all('crown=' in v for v in t['leaves'].values()), (kind, high)
+            assert kind not in ('ball', 'dream') or not _single(t['leaves'], t['wood']), (kind, high)
             bare = {c: v.split('[')[0] if 'crown=' in v else v for c, v in G.items()}
-            assert kind in TONES or mark(bare) == len(t['leaves']) and bare == G, (kind, high)
+            assert kind in TONES or KINDS[kind][1] not in CROWNS or mark(bare) == len(t['leaves']) and bare == G, (kind, high)
+            if kind in ('ball', 'dream'):                   # its crown's underside where it is asked for, roots on the ground, and no way in
+                for base in (round(high * .3), round(high * .45)):
+                    wood, crown = tree(kind, (0, 0, 0), high, base=base)
+                    assert min(c[1] for c in crown) in (base, base + 1) and max(c[1] for c in crown) + 1 == high, (kind, high, base, min(c[1] for c in crown))
             print(kind, high, '->', tall, 'high', max(c[0] for c in (*t['wood'], *t['leaves'])) - min(c[0] for c in (*t['wood'], *t['leaves'])) + 1, 'wide', len(t['wood']), 'wood', len(t['leaves']), 'leaves')

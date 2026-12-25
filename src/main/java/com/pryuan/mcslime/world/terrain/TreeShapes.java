@@ -21,14 +21,14 @@ public final class TreeShapes {
             return this != SS_GREAT;
         }
 
-        /** 野外和樹苗會長的樹形有幾種。排在最後的 {@code straight_} 是灰色迷宮柏樹用的直樹幹，不算在內。 */
+        /** 野外和樹苗會長的樹形有幾種。排在最後的 {@code straight_}（直樹幹）和 {@code laby_}（圓樹的樹幹）只有灰色迷宮用，不算在內。 */
         public int count() {
             int n = shapes().length;
-            while (shapes()[n - 1].name.startsWith("straight_")) n--;
+            while (shapes()[n - 1].name.startsWith("straight_") || shapes()[n - 1].name.startsWith("laby_")) n--;
             return n;
         }
 
-        /** 這種樹的各個樹形，連迷宮的直樹幹。 */
+        /** 這種樹的各個樹形，連迷宮專用的樹幹。 */
         Shape[] shapes() {
             if (shapes == null) load();
             return shapes;
@@ -51,7 +51,7 @@ public final class TreeShapes {
                 String[] tip = row[3].split(" ");
                 all.add(new Shape(row[0].substring(id.length() + 1), first, wood.subList(first, wood.size()).toArray(new Wood[0]), cells(row[2]),
                         new double[]{Double.parseDouble(tip[0]), Double.parseDouble(tip[1]), Double.parseDouble(tip[2])},
-                        cells(big ? row[4] : ""), cells(big ? row[5] : ""), big ? crown(row[6]) : new double[0][], big ? cells(row[7])[0] : new int[0]));
+                        cells(big ? row[4] : ""), cells(big ? row[5] : ""), big ? crown(row[6]) : new double[0][], big && !row[7].isEmpty() ? cells(row[7])[0] : new int[0]));
             }
             shapes = all.toArray(new Shape[0]);
             parts = wood.toArray(new Wood[0]);
@@ -79,7 +79,7 @@ public final class TreeShapes {
     }
 
     /**
-     * 一個樹形：第一格木頭的編號、木頭、樹葉的格子、樹幹頂端。大樹另外有：裡面的實木、擋人的空格、樹冠的葉團（中心和三個方向的半徑，格）、
+     * 一個樹形：第一格木頭的編號、木頭、樹葉的格子、樹幹頂端。大樹另外有：裡面的實木、擋人的空格、樹冠的葉團（中心和三個方向的半徑，格；迷宮的樹多一個數字：最低到哪裡有葉子）、
      * 哪幾格木頭有泡水的樣子。
      */
     record Shape(String name, int first, Wood[] wood, int[][] leaves, double[] tip, int[][] core, int[][] fill, double[][] crown, int[] wet) {}

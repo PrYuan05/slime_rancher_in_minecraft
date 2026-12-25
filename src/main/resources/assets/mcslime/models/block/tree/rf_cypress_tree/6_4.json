@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/rf_cypress_tree_0", "particle": "mcslime:block/rf_cypress_log"},
+ "elements": [
+  {"from": [9.54, 5.878, 10.215], "to": [18.54, 22.878, 10.215], "rotation": {"origin": [14.04, 14.378, 10.215], "x": -1.349, "y": 22.836, "z": -149.327}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.875, 10.05, 5.15625, 10.9], "texture": "#0"}}}
+ ]
+}
