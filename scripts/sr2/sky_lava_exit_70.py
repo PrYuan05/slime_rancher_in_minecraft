@@ -233,6 +233,7 @@ def trees():
                 for h in span(int(q[1] - r) - 1, int(q[1] + r) + 1):
                     if (far(i, k, (q[0], q[2])) / (r + .25)) ** 2 + ((h + .5 - q[1]) / (r + .15 if h + .5 > q[1] else .85 * r + .15)) ** 2 < 1:
                         kit.leaf((i, h, k), RED)
+                        kit.CROWNED.add((i, h, k))
             held.append(q)
         log['red trees' if balls else 'bare trees'] += 1
 

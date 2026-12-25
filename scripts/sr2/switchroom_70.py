@@ -31,6 +31,7 @@ import check_building
 import connection_70 as south
 import courtyard_70 as court
 import garden_70 as garden
+import mod_trees
 import round_lining_model as lining
 import sr2_building
 import tower_d_70 as tower_d
@@ -758,6 +759,7 @@ def build():
 def main():
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
     build()
+    log['leaves of crowns'] = mod_trees.mark(G)
     if '--dry' not in sys.argv:
         print('lining: %d parts, up to %d elements' % lining.write())
     lo, hi = np.array(list(G)).min(0), np.array(list(G)).max(0)

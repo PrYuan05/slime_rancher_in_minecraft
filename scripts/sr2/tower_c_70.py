@@ -23,6 +23,7 @@ import sr2_building, check_building
 import tower_a_70 as kit
 from tower_a_70 import G, log, add, L, FLAT, SIDE
 from tower_b_70 import runs
+import mod_trees
 
 ORIGIN, SIZE = (-51, 59, -16), (74, 95, 58)
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/tower_c.nbt'
@@ -188,16 +189,20 @@ def planters():
 
 # --- 5 tree ---
 
-def tree():
-    bark = 'mcslime:rf_cypress_log[axis='
-    for y in range(101, 109):
-        for x, z in ((-18, 15), (-17, 15), (-18, 16), (-17, 16)):
-            if clear((x, y, z)):
-                G[x, y, z] = bark + 'y]'
-                log['trunk'] += 1
-    for x, y, z, axis in ((-19, 101, 16, 'x'), (-20, 101, 16, 'x'), (-18, 101, 17, 'z'), (-18, 101, 18, 'z'), (-19, 101, 15, 'x'), (-19, 107, 15, 'x'), (-18, 107, 17, 'z')):
-        if clear((x, y, z)):
-            G[x, y, z] = bark + axis + ']'
+# SR2's labyTree01 and FieldsTree01: the old crown's cells (from, to), kind, foot, height, width, which way (the ball leans to the wall as SR2's does)
+TREES = (((-23, 105, 9), (-13, 114, 22), 'ball', (-17, 101, 15), 14, 12, 'north'), ((7, 101, 28), (10, 108, 31), 'cypress', (9, 101, 30), 8, 2.4, None))
+
+
+def trees():
+    """the mod's own trees (mod_trees.py) for the crowns the converter left"""
+    crowns = set()
+    for lo, hi, kind, foot, high, wide, way in TREES:
+        for p in [p for p, v in G.items() if 'leaves' in v and all(a <= b <= c for a, b, c in zip(lo, p, hi))]:
+            del G[p]
+        stood = mod_trees.plant(G, kind, foot, high, way, wide, keep=MECHS, least=.5, trees=crowns, free=lambda v: any(w in v for w in ('leaves', 'vine', 'grass', 'tuft')))
+        assert stood, (kind, foot)
+        print(kind, foot, 'stands at', stood['foot'], len(stood['leaves']), 'leaves')
+        log[f'{kind} trees'] += 1
 
 
 # --- 6 fittings ---
@@ -372,10 +377,10 @@ def main():
     rounds()
     stone_door()
     planters()
-    tree()
+    trees()
     fittings()
     for p in ((10, 101, -1), (10, 102, -1), (10, 101, 0), (16, 101, 17), (16, 102, 17)):   # holes one could fall into and not leave
-        assert G.get(p) is None, p
+        assert clear(p), p                          # a tuft may have found its way there
         G[p] = L + 'sky_smooth'
     kit.held_vines()
     check()
