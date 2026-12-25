@@ -22,8 +22,9 @@ import org.jspecify.annotations.Nullable;
  * old model with a few leaves sticking out of it ({@link WallLeaves}).
  *
  * @param dense the block lets no light through, so its own place is dark: each leaf is lit from the open side it lies on
+ * @param hedge as a cube it is bushy on top
  */
-record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, boolean dense, BooleanSupplier shaped) implements DynamicBlockStateModel {
+record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, boolean dense, boolean hedge, BooleanSupplier shaped) implements DynamicBlockStateModel {
     private static final Direction[] SIDES = {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP, Direction.DOWN};
 
     @Override
@@ -57,7 +58,7 @@ record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, bo
         BlockPos.MutableBlockPos beside = new BlockPos.MutableBlockPos();
         BlockState below = level.getBlockState(beside.setWithOffset(pos, Direction.DOWN));
         List<WallLeaves.Leaf> leaves = WallLeaves.of(0, 0, 0, pos.asLong(), side -> level.getBlockState(beside.setWithOffset(pos, SIDES[side])).isAir(),
-                !below.isAir() && (WildTrees.kind(below) & LeafShape.Cells.KIND) != LeafShape.Cells.LEAF);
+                !below.isAir() && (WildTrees.kind(below) & LeafShape.Cells.KIND) != LeafShape.Cells.LEAF, hedge);
         if (leaves.isEmpty()) return null;
         List<BakedQuad> all = new ArrayList<>();
         List<List<BakedQuad>> sides = new ArrayList<>();

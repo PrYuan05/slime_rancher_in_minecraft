@@ -140,7 +140,7 @@ public final class WildTrees {
             }
             for (BlockState state : l.block.get().getStateDefinition().getPossibleStates()) {
                 BakedQuad.MaterialInfo own = tone(state) > 0 ? tones : leaf;
-                if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), crowned(s) ? () -> true : WildTrees::shapedHere));
+                if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), s.is(McSlimeBlocks.DREAM_CANOPY.get()), crowned(s) ? () -> true : WildTrees::shapedHere));
             }
         }
     }
