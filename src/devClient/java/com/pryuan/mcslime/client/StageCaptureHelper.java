@@ -369,6 +369,8 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
             } else if ("big_bell".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[BELL] five great bells");   // BigBellStage hangs them in the Prisma Core
+            } else if ("bell_lamp".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BELLLAMP] five lamps and five pipe lights");   // BellLampStage lays them in the Prisma Core
             } else if ("core_console".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CORE] the bells, their conduits and the console");   // CoreConsoleStage goes to the real ones
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
