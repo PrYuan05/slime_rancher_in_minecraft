@@ -452,7 +452,7 @@ def hoods():
         G[c[0], 116, c[1]] = MOSS
         G[c[0], 117, c[1]] = kit.LOG % 'y'
         for h in range(118, 121):
-            G[c[0], h, c[1]] = TEAL
+            G[c[0], h, c[1]] = f'{TEAL}[crown=flame,tone={(2, 5, 8)[h - 118]}]'
         capsule(m, 117, 1.62, 7.2)
         trim.arc(np.array([m[0], 117.1, m[1]]), np.array([1.62, 0, 0]), np.array([0, 0, 1.62]), UP, 0, 360, .3, .26, step=1.2)
         for d in range(1, 6):                                                                 # its bracket, back to the wall

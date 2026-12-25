@@ -39,7 +39,17 @@ CORNER, RC = np.array([403.0, 0, -28.0]), 4.8                                   
 QX, QZ0, QZ1 = 448, -60, -47                                                                 # the square room's east, north and south
 TREES = ((412.5, -38.5), (420.5, -44.5))
 HALF, SPRING = 2.12, 146.4                                                                   # a doorway: half its width, where its round top begins
-LEAF = 'minecraft:azalea_leaves[distance=7,persistent=true,waterlogged=false]'
+LEAF = 'mcslime:rf_cypress_leaves[crown=round,tone=%d]'                                       # leaves with blades: 1 blue to 8 green
+# SR2's vines that lie flat under the bright ceiling (decoFieldsVines, 33 of them): {z: runs of x they cover}
+VINES = {-55: ((422, 423),), -54: ((421, 424),), -53: ((421, 423),), -51: ((423, 424),), -50: ((419, 421), (423, 425)), -49: ((415, 417), (419, 425)), -48:
+         ((415, 417), (419, 425)), -47: ((416, 422), (430, 430)), -46: ((414, 414), (417, 422), (430, 431)), -45: ((411, 412), (414, 414), (418, 423), (429,
+         430)), -44: ((409, 412), (414, 415), (418, 424)), -43: ((408, 415), (418, 420)), -42: ((409, 415), (419, 421)), -41: ((409, 415), (418, 418), (420,
+         422)), -40: ((407, 418), (421, 422), (424, 424)), -39: ((407, 414), (417, 417), (420, 421)), -38: ((409, 413), (417, 417)), -37: ((410, 413), (417,
+         417), (420, 420)), -36: ((406, 413),), -35: ((406, 410), (412, 412)), -34: ((406, 409),), -33: ((408, 409),), -30: ((408, 411),), -29: ((409, 410),),
+         -28: ((409, 409),)}
+# and those that hang down over the mouldings: x, z, how wide, how far down
+HANGING = ((409.0, -28.5, 1, 149.2), (418.1, -34.4, 1, 149.2), (419.2, -35.7, 1, 150.4), (420.1, -36.1, 1, 150.2), (426.1, -40.8, 2, 147.3), (429.9, -43.7, 2, 149.3), (430.9, -45.0, 1, 149.2),
+           (411.5, -29.0, 2, 150.1), (423.6, -54.2, 1, 149.6), (416.6, -52.4, 2, 149.8))
 AIR = sec.AIR
 AIR.clear()
 
@@ -369,16 +379,51 @@ def tree(x, z, arms):
             G[int(x - .5) + i, 144, int(np.floor(z)) + j] = MOSS
     a, b = int(x - .5), int(np.floor(z))
     G[a, 145, b] = trees.TRUNK
-    for q in ((a, 146, b), (a - 1, 146, b), (a + 1, 146, b), (a, 146, b - 1), (a, 146, b + 1), (a, 147, b)):
-        G[q] = LEAF
+    for q in ((a, 146, b), (a - 1, 146, b), (a + 1, 146, b), (a, 146, b - 1), (a, 146, b + 1), (a, 147, b)):       # more leaves, and their blades reach out of the cage
+        G[q] = LEAF % (q[1] - 139)
     for i, j, s in ((-1, 0, 'mcslime:ev_amber_tuft'), (1, 1, 'mcslime:ev_amber_tuft'), (0, 1, 'mcslime:ember_teal_tuft'), (1, -1, 'mcslime:ember_teal_tuft'), (-1, -1, 'mcslime:ev_amber_tuft')):
         G[a + i, 145, b + j] = s
-    for i in range(-3, 4):                                                                   # leaves under the ceiling
-        for j in range(-3, 4):
-            r = np.hypot(i, j)
-            if 1.6 < r < 3.4 and np.sin(3 * np.arctan2(j, i) + x) > -.1 and hall_(a + i + .5, b + j + .5) < -.9:
-                G.setdefault((a + i, 153, b + j), LEAF)
     log['caged trees'] += 1
+
+
+WAY = {'east': (1, 0), 'west': (-1, 0), 'south': (0, 1), 'north': (0, -1)}
+
+
+def ivy(on, tip):
+    return 'mcslime:labyrinth_ivy[' + ','.join(f'{s}={str(s in on).lower()}' for s in ('east', 'north', 'south', 'up', 'west')) + f',tip={str(tip).lower()}]'
+
+
+def vines():
+    """the ceiling's vines, before the trims are set: the bright panes over them are drawn from the cells beside them, everything else keeps its own cell.
+    The strands hang from the ceiling in front of the mouldings, on the side that is nearest to the wall"""
+    taken = {tuple(np.floor(p[0]).astype(int).tolist()) for p in trim.WAITING if p[3] != 'lamp'}
+    free = lambda p: p not in taken and p not in kit.KEEP and (p not in G or 'ivy[' in G[p])
+    for z, runs in VINES.items():
+        for x in (x for a, b in runs for x in range(a, b + 1)):
+            if free((x, 153, z)) and G.get((x, 154, z)) in kit.FULL:
+                G[x, 153, z] = ivy(('up',), False)
+                log['ceiling with vines'] += 1
+    for x, z, wide, low in HANGING:
+        found = []
+        for a in range(int(np.floor(x)) - 2, int(np.floor(x)) + 3):
+            for b in range(int(np.floor(z)) - 2, int(np.floor(z)) + 3):
+                on = [s for s, (i, j) in WAY.items() if (a + i, 153, b + j) in taken or G.get((a + i, 153, b + j)) in kit.FULL]
+                if on and hall_(a + .5, b + .5) < 0 and all(free((a, y, b)) for y in (153, 152, 151)) and G.get((a, 154, b)) in kit.FULL:
+                    found.append((np.hypot(a + .5 - x, b + .5 - z), a, b, max(on, key=lambda s: hall_(a + WAY[s][0] + .5, b + WAY[s][1] + .5))))
+        for n, (_, a, b, on) in enumerate(sorted(found)[:wide]):
+            run = [(a, 153, b)]
+            while run[-1][1] > low + 1.2 * n and free((a, run[-1][1] - 1, b)):
+                run.append((a, run[-1][1] - 1, b))
+            for p in run:
+                G[p] = ivy((on, 'up') if p[1] == 153 else (on,), p == run[-1])
+            log['strands before the mouldings'] += 1
+        log['no place for a strand'] += not found
+
+
+def unheld():
+    """the strands whose top finds nothing to hold on to beside it: a full block, or a trim that is not all air"""
+    solid = lambda v: v in kit.FULL or 'copper_trim[' in v and bool(trim.mask(json.loads(trim.book()[int(re.search(r'part=(\d+)', v)[1])])))
+    return [(p, v[23:]) for p, v in G.items() if p[1] == 153 and 'ivy[' in v and any(f'{s}=true' in v and not solid(G.get((p[0] + i, 153, p[2] + j), '')) for s, (i, j) in WAY.items())]
 
 
 LAMPS = ((395.5, -34.5, 153.4), (401.5, -34.5, 153.4), (421.5, -53.5, 153.4), (426.5, -49.5, 153.4), (427.5, -60.5, 151.9), (431.5, -64.5, 151.9), (433.5, -52.5, 151.9), (439.5, -58.5, 151.9))
@@ -470,16 +515,9 @@ def plants():
         kit.boulder(k, q, 2)
     for x, y, z in ((413, FEET, -43), (416, FEET, -34), (425, FEET, -52)):                   # round bushes
         for i, j, h in ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)):
-            kit.leaf((x + i, y + h, z + j), LEAF)
+            kit.leaf((x + i, y + h, z + j), LEAF % (3 + 2 * h))
     for x, z, y in ((396, -40, 152), (401, -34, 152), (438, -59, 151), (444, -59, 151), (446, -55, 151), (437, -48, 151), (443, -48, 151)):
         kit.drape('ivy', x, y, z, 5, 3)
-    for x in range(403, 434):                                                                # leaves hang in thick bunches from the ceiling's edge
-        for z in range(-58, -28):
-            h, u = hall_(x + .5, z + .5), (5 * x - 4 * z) / N41
-            thick = np.sin(u * .9 + (2.0 if 4 * x + 5 * z > 227 * N41 else 0)) + .45 * np.sin(u * 2.3)
-            if h < -.55 and thick > .35 - (h > -1.5) * .3 and h > -2.6:
-                for y in range(1 if h < -1.5 else int(1.5 + 2 * thick)):
-                    kit.leaf((x, 153 - y, z), LEAF)
     for x, y, z in sorted(p for p, v in G.items() if v == MOSS):
         p = (x, y + 1, z)
         if p in G or p in kit.KEEP or p not in AIR:
@@ -518,6 +556,7 @@ def build():
     wall.tidy_seams()
     for p in [p for p in G if p in built]:
         del G[p]
+    vines()
     held = trim.place(G, solid=built, quarter=True)
     G.update(held)
     log['cells of trims and panes'] = len(held)
@@ -575,6 +614,7 @@ def check():
     print('in the way:', [(p, G[p][:40]) for p in sorted(CLEAR) if p in G and not any(w in G[p] for w in (*kit.THROUGH, 'light[', 'copper_trim', 'slab'))][:12])
     loose = [(n, p, G[p][8:44]) for n, p in kit.pieces() if not re.search('light|ivy|water|copper_trim|leaves|_tree|tuft', G[p])]
     print('loose pieces', len(loose), loose[:14])
+    print('strands that nothing holds', unheld())
     print('single blocks that stick out', len(kit.bumps()), kit.bumps()[:12])
     try:
         kit.stands()

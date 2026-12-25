@@ -188,8 +188,8 @@ def plants():
     for p in parts(r'FieldsTree0\d', lambda p: p['size'][1] > 3):
         x, z = int(np.floor(p['mid'][0])), min(-175, int(np.floor(p['mid'][2])))
         trees.cypress((x, FEET, z), min(8, round(p['size'][1])), 2.0, p['size'])
-    for x, z in ((468, -176), (471, -176)):                                                 # labyTerrariumTree01 with its boughs, small
-        kit.cypress((x, FEET, z), 5, 2.0)
+    for x, z in ((468, -176), (471, -176)):                                                 # labyTerrariumTree01 with its boughs, until the mod has a tree like it
+        trees.cypress((x, FEET, z), 5, 2.0)
     for p in parts(r'fieldsBush0\d(_LOD0)?'):
         kit.bush((int(np.floor(p['mid'][0])), FEET, min(-175, int(np.floor(p['mid'][2])))), 2.0)
     for x, z in sorted(BED - ENDS):
