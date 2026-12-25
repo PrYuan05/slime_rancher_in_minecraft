@@ -1451,5 +1451,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
             BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
 
+    /** The Labyrinth's portal switch: SR2's ball on its foot. Pressed, it sinks into the ground and its lids shut (docs/art_spec_v7/labyrinth/build_rising_switch.py). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
+            BLOCKS.registerBlock("labyrinth_portal_switch", p -> new com.pryuan.mcslime.block.PortalSwitchBlock(p.noLootTable(), true));
+
     private McSlimeBlocks() {}
 }

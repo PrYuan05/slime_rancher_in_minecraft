@@ -2075,6 +2075,7 @@
   "message.mcslime.plort_price_sign.best": "§6今日最高價結晶：%s %s §a綠寶石　§7手持結晶 %s 查詢指定行情",
   "message.mcslime.vacpack.water_empty": "水箱空了！對準水 %s 補水",
   "block.mcslime.labyrinth_waterworks_lining": "水工廠圓弧內壁",
+  "block.mcslime.labyrinth_portal_switch": "迷宮傳送門開關",
   "block.mcslime.rf_cypress_planks": "柏樹木板",
   "block.mcslime.rf_cypress_stairs": "柏樹階梯",
   "block.mcslime.rf_cypress_slab": "柏樹半磚",
