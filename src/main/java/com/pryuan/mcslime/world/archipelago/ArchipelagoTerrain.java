@@ -114,6 +114,18 @@ public final class ArchipelagoTerrain {
     /** Curved ridges round the great tree's glade and the Honey cave: {x, z, radius, from, to, half width, height}. */
     private static final double[][] STRAND_RIDGES = {{1240, 1020, 128, -1.0, 0.75, 12, 20}, {1512, 904, 76, -0.6, 1.5, 11, 18}, {840, 808, 84, 2.4, 4.3, 11, 18}};
 
+    /** The Rainbow Fields' buildings (cotton cave, phosphor rift, pink geyser ledge) whose ground stays as it is: {x, z, radius}. */
+    private static final double[][] FIELDS_KEEP = {{232, 232, 44}, {-248, 264, 56}, {-216, -184, 46}};
+
+    /** SR2's rocky hills in the fields (zoneFields from above: a few high ones far from the middle), {x, z, foot radius, height over the meadow}. */
+    private static final double[][] FIELDS_MOUNTAINS = {
+            {262, -268, 80, 32}, {200, -322, 52, 17}, {322, -205, 54, 20}, {345, 90, 60, 26}, {385, 30, 44, 15}, {325, 172, 46, 16},
+            {186, 296, 54, 28}, {128, 318, 46, 17}, {78, 345, 40, 13}, {80, -325, 58, 22}, {140, -362, 44, 14}, {-345, 130, 50, 18}};
+
+    /** Its chains of round hills between the ponds: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] FIELDS_RIDGES = {{205, -60, 128, -2.5, -0.9, 12, 13}, {205, -60, 135, 0.15, 1.15, 12, 12},
+            {60, -200, 80, 2.4, 4.4, 11, 11}, {110, 230, 62, 0.7, 2.6, 11, 11}, {-60, 230, 70, -2.6, -1.2, 10, 9}};
+
     private ArchipelagoTerrain() {}
 
     /** Binds the fields to the world seed; call when the overworld loads, before chunks generate. */
@@ -126,7 +138,8 @@ public final class ArchipelagoTerrain {
         // the Conservatory is gone: the kit owns the centre too and lays the empty spawn plateau (top block at
         // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
         ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
-                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
+                .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0)
+                .withCrags(FIELDS_KEEP, FIELDS_MOUNTAINS, FIELDS_RIDGES);
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])

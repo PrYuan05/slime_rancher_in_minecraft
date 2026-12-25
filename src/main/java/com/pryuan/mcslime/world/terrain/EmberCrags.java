@@ -61,7 +61,8 @@ final class EmberCrags {
     /** Whether round bowls are sunk into the open country (not where the land lies at sea level: they would all be ponds). */
     private final boolean bowlsToo;
     /** Whether the mountains carry big round rocks, as in the Strand. */
-    private final boolean domesToo;
+    /** How tall the round rocks stand: 0 = there are none, 1 = balls (Starlight), more = upright eggs, also along the ridges (Rainbow Fields). */
+    private final double domesTall;
     /** The slabs that reach into a tile and the bowl that does, or null. */
     private record Tile(Slab[] slabs, Bowl bowl) {}
 
@@ -71,10 +72,10 @@ final class EmberCrags {
     private static final Bowl NO_BOWL = new Bowl(0, 0, 0, 0, 0);
 
     EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop) {
-        this(seed, land, mountains, ridges, maxTop, true, false);
+        this(seed, land, mountains, ridges, maxTop, true, 0);
     }
 
-    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop, boolean bowlsToo, boolean domesToo) {
+    EmberCrags(long seed, Land land, List<Mountain> mountains, List<Ridge> ridges, int maxTop, boolean bowlsToo, double domesTall) {
         this.seed = seed ^ 0x0C2A6L;
         this.n = new Noise(seed ^ 0x6A09E667F3BCC909L);
         this.land = land;
@@ -82,7 +83,7 @@ final class EmberCrags {
         this.ridges = List.copyOf(ridges);
         this.maxTop = maxTop;
         this.bowlsToo = bowlsToo;
-        this.domesToo = domesToo;
+        this.domesTall = domesTall;
     }
 
     private static double range(SplittableRandom r, double a, double b) {
@@ -291,10 +292,10 @@ final class EmberCrags {
         List<Slab> d = domes;
         if (d != null) return d;
         d = new ArrayList<>();
-        for (int i = 0; domesToo && i < mountains.size(); i++) {
+        for (int i = 0; domesTall > 0 && i < mountains.size(); i++) {
             Mountain m = mountains.get(i);
             SplittableRandom r = rng(9, i, 0);
-            double a = r.nextDouble() * Math.PI * 2, big = Math.max(9, Math.min(25, m.r * range(r, 0.26, 0.31))), x = m.x + Math.cos(a) * m.r * 0.08, z = m.z + Math.sin(a) * m.r * 0.08;
+            double a = r.nextDouble() * Math.PI * 2, big = Math.max(9, Math.min(25, m.r * range(r, 0.26, 0.31))) / Math.sqrt(domesTall), x = m.x + Math.cos(a) * m.r * 0.08, z = m.z + Math.sin(a) * m.r * 0.08;
             dome(x, z, big, m.h * 0.9 + big * 1.1, big * 1.35, r, d);
             double b = r.nextDouble() * Math.PI * 2;
             dome(x + Math.cos(b) * big, z + Math.sin(b) * big, big * 0.7, m.h * 0.9 + big * 0.62, big * 0.95, r, d);
@@ -305,6 +306,17 @@ final class EmberCrags {
                 dome(sx, sz, small, rise(sx, sz) * 0.9 + small * 0.95, small * 1.25, r, d);
             }
         }
+        for (int i = 0; domesTall > 1 && i < ridges.size(); i++) {   // eggs standing in twos and threes along the chains of hills
+            Ridge g = ridges.get(i);
+            SplittableRandom r = rng(11, i, 0);
+            for (double a = g.from + 12 / g.r; a < g.to - 6 / g.r; a += range(r, 24, 38) / g.r) {
+                double c = a, off = range(r, -0.3, 0.3) * g.half;
+                for (int k = 0, count = 1 + r.nextInt(3); k < count; k++, c += range(r, 7, 10) / g.r, off = -off + range(r, -3, 3)) {
+                    double small = range(r, 5.5, 8.5), sx = g.x + Math.cos(c) * (g.r + off), sz = g.z + Math.sin(c) * (g.r + off);
+                    dome(sx, sz, small, rise(sx, sz) * 0.9 + small * 0.95, small * 1.25, r, d);
+                }
+            }
+        }
         domes = d;
         return d;
     }
@@ -313,7 +325,7 @@ final class EmberCrags {
         double squash = range(r, 0.84, 1), turn = r.nextDouble() * Math.PI, rx = Math.min(wide, land.room(x, z));
         int tone = r.nextInt(6);
         if (rx < 5) return;
-        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(land.plateau(x, z) + up)), tone, down));
+        out.add(new Slab(x, z, rx, rx * squash, Math.cos(turn), Math.sin(turn), Math.min(maxTop, Math.round(land.plateau(x, z) + up + wide * (domesTall - 1))), tone, down + wide * (domesTall - 1)));
     }
 
     /** The broken rim round a bowl: slabs of different heights with a gap at the way out. */
@@ -386,14 +398,15 @@ final class EmberCrags {
     }
 
     /** Top of a round rock at {@code q} (0 its middle, 1 its outline). */
-    private static double domeTop(Slab s, double q) {
-        return q >= 1 ? Double.NEGATIVE_INFINITY : s.top - s.dome * (1 - Math.sqrt(1 - q * q));
+    private double domeTop(Slab s, double q) {
+        if (q >= 1) return Double.NEGATIVE_INFINITY;
+        return s.top - s.dome * (1 - Math.sqrt(1 - (domesTall > 1 ? Math.pow(q, 2.6) : q * q)));   // the upright ones have fuller shoulders
     }
 
-    /** A round rock is worn into bands: every so many blocks one row round its side stands back by a block. */
-    private static boolean inDome(Slab s, double q, int y) {
+    /** A ball is worn into bands: every so many blocks one row round its side stands back by a block. The upright rocks are smooth. */
+    private boolean inDome(Slab s, double q, int y) {
         int down = (int) s.top - y;
-        boolean groove = q > 0.62 && Math.floorMod(down, 6 + s.tone % 3) == 5;
+        boolean groove = domesTall <= 1 && q > 0.62 && Math.floorMod(down, 6 + s.tone % 3) == 5;
         return y < domeTop(s, groove ? q + 1.15 / s.rx : q);
     }
 
@@ -455,6 +468,20 @@ final class EmberCrags {
             if (q + w + round < 1) return s;
         }
         return null;
+    }
+
+    /**
+     * The slab whose rock the block (column, y) is made of, or null where it belongs to the land under the crags. In a crease
+     * too shallow to stay open it is the rock next to it.
+     */
+    Slab rockFor(Column c, int y) {
+        if (c.slabs.isEmpty() || y <= c.base - 3 || y >= c.top) return null;
+        Slab s = rockAt(c, y);
+        for (int k = 1; s == null && k <= 12 && y > c.base; k++) {
+            s = rockAt(c, y - k);
+            if (s == null) s = rockAt(c, y + k);
+        }
+        return s;
     }
 
     /** True where a crease or an overhang leaves the block (column, y) open. */

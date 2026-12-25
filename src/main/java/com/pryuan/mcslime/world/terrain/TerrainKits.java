@@ -663,7 +663,74 @@ public final class TerrainKits {
                     && grottoDist(x, z) > rad + 20;
         }
 
+        // ---- rocky hills and chains of round hills (SR2's zoneFields: ridges of rounded rock with ponds and meadows between), see EmberCrags
+
+        private EmberCrags crags;
+
+        /** The hills laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's hills over the meadow; call after the layout and the spawn plateau are set. The plateau, the routes,
+         * the ravine, the grottos, the north-west highland and the shore stay as they are.
+         *
+         * @param keep {x, z, radius} of the buildings whose ground stays as it is
+         * @param mountains {x, z, foot radius, height over the meadow}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         */
+        public RainbowFields withCrags(double[][] keep, double[][] mountains, double[][] ridges) {
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return Math.max(sea + 1, openLand(x, z));
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // the ravine is kept clear by the room
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double d = Math.min(60, plateauDist(x, z) - PLATEAU_BLEND - 12);
+                    d = Math.min(d, Math.min(routeDist(x, z) - ROUTE_HALF_WIDTH - 6, Math.min(ravineDist(x, z, null) - 14, grottoDist(x, z) - 30)));
+                    for (double[] k : keep) d = Math.min(d, Math.hypot(x - k[0], z - k[1]) - k[2]);
+                    for (int r = 0; r <= 24 && d >= 5; r += 8) for (int k = 0; k < 8; k++) {   // dry meadow all round, off the highland
+                        double px = x + r * Math.cos(k * Math.PI / 4), pz = z + r * Math.sin(k * Math.PI / 4);
+                        if (landAt(px, pz) < 0.8 || highT(wx(px, pz), wz(px, pz)) > 0.02) d = Math.min(d, r - 3);
+                    }
+                    return d;
+                }
+            };
+            java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 1.75);
+            return this;
+        }
+
+        /** Lavender rock with broad, gently dipping lighter beds, as SR2's smooth hills in the fields. */
+        private Mat hillRock(EmberCrags.Slab slab, int x, int y, int z) {
+            double bed = y + 0.12 * (x * slab.cos() + z * slab.sin()) + 2.5 * n.fbm(x + 300, z + 91, 26, 2) + slab.tone() * 3;
+            double k = bed - Math.floor(bed / 13) * 13;
+            return k < 3 || k > 6 && k < 7.2 ? Mat.RF_ROCK_BAND : Mat.RF_ROCK;
+        }
+
+        /** True on or beside one of the hills: the meadow's own boulders and domes stay away. */
+        private boolean onCrags(double x, double z) {
+            return crags != null && crags.rise(x, z) > 0;
+        }
+
         double ground(double x, double z) {
+            double h = openLand(x, z);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
+        }
+
+        /** The ground without the rocky hills. */
+        double openLand(double x, double z) {
             double ax = wx(x, z), az = wz(x, z);
             double l = land(ax, az);
             double h = lerp(sea - 6, meadow(ax, az), l);
@@ -751,7 +818,7 @@ public final class TerrainKits {
                 double scale = range(r, 0.75, 1.2), a = r.nextDouble() * Math.PI * 2;
                 double l = landAt(x, z), high = highT(wx(x, z), wz(x, z));
                 double chance = 0.4 + 0.45 * high + (l > 0.25 && l < 0.6 ? 0.25 : 0);
-                if (roll > chance || l < 0.3) return;
+                if (roll > chance || l < 0.3 || onCrags(x, z)) return;
                 scale *= 1 + 0.35 * high;
                 double baseY = Math.floor(ground(x, z));
                 for (int k = 0; k < count; k++) {
@@ -772,7 +839,13 @@ public final class TerrainKits {
         @Override
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, sea, seed).feather(feather);
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
             s.ground(this::ground, c -> {
+                if (crags != null) {
+                    crags.column(rocks, c.x, c.z, this::openLand);
+                    EmberCrags.Slab slab = crags.rockFor(rocks, c.y);
+                    if (slab != null && (slab.dome() > 0 || c.depth > 0 || c.slope > 1.4 || c.y < rocks.top - 4)) return hillRock(slab, c.x, c.y, c.z);
+                }
                 boolean shore = c.y <= sea + 1;
                 if (c.depth <= 1 && nicheBase(c.x, c.z)) return Mat.RF_ROCK_BAND;
                 if (c.depth == 0) {
@@ -781,6 +854,10 @@ public final class TerrainKits {
                 }
                 if (c.depth <= 2) return shore ? Mat.RF_SAND : c.slope > 1.7 ? rock(c) : Mat.RF_SOIL;
                 return rock(c);
+            });
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers and overhangs
+                crags.column(rocks, x, z, this::openLand);
+                return y > sea && crags.open(rocks, y) ? Mat.AIR : null;
             });
             Sculpt.Painter grass = c -> Mat.GRASS;
 
@@ -794,7 +871,7 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.5) return;
                 double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
                 double rx = range(r, 14, 22), ry = rx * range(r, 1.2, 1.6), rz = rx * range(r, 0.8, 1.1), yaw = r.nextDouble() * Math.PI;
-                if (landAt(x, z) < 0.9 || highT(wx(x, z), wz(x, z)) > 0 || !clear(x, z, Math.max(rx, rz))) return;
+                if (landAt(x, z) < 0.9 || highT(wx(x, z), wz(x, z)) > 0 || !clear(x, z, Math.max(rx, rz)) || onCrags(x, z)) return;
                 Shape dome = Shape.wobble(Shape.superquadric(x, ground(x, z) - ry * 0.35, z, rx, ry, rz, 2.0, 2.4, yaw, 0), n2, 14, 1.6);
                 s.add(dome, capped(dome, grass, Mat.RF_SOIL, 0.8, this::rock), 4);
             });
@@ -3179,7 +3256,7 @@ public final class TerrainKits {
             for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
             java.util.List<EmberCrags.Ridge> rs = new java.util.ArrayList<>();
             for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
-            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, true);
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 1);
             return this;
         }
 
@@ -3545,14 +3622,8 @@ public final class TerrainKits {
             s.ground(this::ground, c -> {
                 if (crags != null) {
                     crags.column(rocks, c.x, c.z, this::openLand);
-                    if (c.y > rocks.base - 3 && c.y < rocks.top) {
-                        EmberCrags.Slab slab = crags.rockAt(rocks, c.y);
-                        for (int k = 1; slab == null && k <= 12 && c.y > rocks.base; k++) {   // a crease too shallow to stay open: as the rock next to it
-                            slab = crags.rockAt(rocks, c.y - k);
-                            if (slab == null) slab = crags.rockAt(rocks, c.y + k);
-                        }
-                        if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.y, c.z);
-                    }
+                    EmberCrags.Slab slab = crags.rockFor(rocks, c.y);
+                    if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.y, c.z);
                 }
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
