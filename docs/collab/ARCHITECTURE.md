@@ -136,7 +136,7 @@
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
-- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
+- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的地方由 `DoorInWallModel` 抄門洞**左右兩邊**牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。左半抄左邊那面牆的同一排，右半抄右邊；上面那排不算，只有左右都沒有石頭時才用。規則在 `GemDoorWall`，寶石門的洞邊也用它。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
 - 傳送門開關佔 1×1、高 2 格（上面那格是 `PortalSwitchTopBlock`），石台寬 3 格。`lift` 有 `up`（預設，舊存檔和舊擺法都是它）、`rising`、`sinking`、`down`（藏在蓋子下面，按不到、不擋路）。
   - 要先藏著，就在結構裡放 `lift=down`。升起的方法有三種：`PortalSwitchBlock.rise(level, pos)`、紅石訊號、方塊實體的 `RiseOn`（進度旗標，例如 `link:rf_cotton_portal`，解鎖後 2 秒內升起）。
   - 迷宮的按下後亮 1 秒就沉下去，不再升起；主世界的按下後一直站著。時間都在 `PortalSwitchBlockEntity`；移動中的部分由 `PortalSwitchRenderer` 畫。拍照場地是 `PortalSwitchStage`（`MCSLIME_CAPTURE_STAGE=portal_switch`）。

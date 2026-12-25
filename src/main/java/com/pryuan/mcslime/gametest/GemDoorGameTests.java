@@ -127,7 +127,7 @@ final class GemDoorGameTests {
         helper.succeed();
     }
 
-    /** The wall round the hole is the stone seen beside it on that side: a layer before it counts, soil does not, and in a corner two of three decide. */
+    /** The wall round the hole is the stone seen on its left and right on that side: a layer before it counts, soil and what lies over the hole do not. */
     static void wallLikeItsNeighbour(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos foot = helper.absolutePos(new BlockPos(3, 1, 3));
@@ -140,13 +140,15 @@ final class GemDoorGameTests {
             level.setBlock(foot.offset(3, j, 0), j == 3 ? dirt : rock, 2);
         }
         for (int i = -3; i <= 3; i++) level.setBlock(foot.offset(i, 5, 0), wine, 2);
-        level.setBlock(foot.offset(0, 5, 0), dirt, 2);
         if (looksLike(helper, foot, Direction.SOUTH, -2, 3, indigo, "a wall two blocks thick, from the outer side")
                 && looksLike(helper, foot, Direction.NORTH, -2, 3, lilac, "the same wall from the other side")
-                && looksLike(helper, foot, Direction.NORTH, -2, 4, wine, "a corner with wine red brick over it and across from it")
-                && looksLike(helper, foot, Direction.NORTH, 1, 4, wine, "the top row")
+                && looksLike(helper, foot, Direction.NORTH, -2, 4, lilac, "a corner with wine red brick over it")
+                && looksLike(helper, foot, Direction.NORTH, 1, 4, rock, "the top row")
                 && looksLike(helper, foot, Direction.NORTH, 2, 3, rock, "beside dirt, the next stone")
-                && looksLike(helper, foot, Direction.NORTH, 0, 4, wine, "under dirt, the next stone")) helper.succeed();
+                && looksLike(helper, foot, Direction.NORTH, 0, 4, lilac, "the middle column's one half")) {
+            for (int j = 0; j < 5; j++) for (int i = -3; i <= 3; i += 6) for (int z = 0; z < 2; z++) level.setBlock(foot.offset(i, j, z), dirt, 2);
+            if (looksLike(helper, foot, Direction.NORTH, 1, 4, wine, "between walls of dirt, what lies over the hole")) helper.succeed();
+        }
     }
 
     private static boolean looksLike(GameTestHelper helper, BlockPos foot, Direction face, int i, int j, BlockState due, String what) {
