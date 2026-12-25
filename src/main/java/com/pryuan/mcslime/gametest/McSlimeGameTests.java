@@ -3848,6 +3848,7 @@ public final class McSlimeGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);

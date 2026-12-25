@@ -124,8 +124,7 @@ final class PrismaPlortGameTests {
         for (int cx = at.getX() - LIVE_REACH >> 4; cx <= at.getX() + LIVE_REACH >> 4; cx++)
             for (int cz = at.getZ() - LIVE_REACH >> 4; cz <= at.getZ() + LIVE_REACH >> 4; cz++) chunks.add(new ChunkPos(cx, cz));
         for (ChunkPos c : chunks) hold(level, c);
-        // it runs only once the chunks around it are there; made in the background they come late, as the test server ticks as fast as it can
-        for (ChunkPos c : chunks) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(c.x() + dx, c.z() + dz);
+        makeAround(level, chunks);
         Runnable done = () -> {
             for (ChunkPos c : chunks) letGo(level, c);
             helper.succeed();
@@ -143,6 +142,11 @@ final class PrismaPlortGameTests {
                 step.accept(t[0], done);
             }
         });
+    }
+
+    /** A forced chunk runs only once the chunks around it are there; made in the background they come late, as the test server ticks as fast as it can. */
+    static void makeAround(ServerLevel level, List<ChunkPos> chunks) {
+        for (ChunkPos c : chunks) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) level.getChunk(c.x() + dx, c.z() + dz);
     }
 
     private static int prisma(FakePlayer p) {
