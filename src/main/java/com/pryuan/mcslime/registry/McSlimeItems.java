@@ -840,6 +840,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> POMEGRANITE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POMEGRANITE_LEAVES);
     public static final DeferredItem<BlockItem> PRICKLE_PEAR_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PRICKLE_PEAR_LEAVES);
     public static final DeferredItem<BlockItem> POLARICHERRY_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POLARICHERRY_LEAVES);
+    public static final DeferredItem<BlockItem> LABYRINTH_GLACIER_ICE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.LABYRINTH_GLACIER_ICE);
 
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_CRYSTAL_ROCK_ITEMS =
             McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
