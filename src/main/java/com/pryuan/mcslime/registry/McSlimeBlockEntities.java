@@ -72,7 +72,8 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.HARMONIZER_BLUE.get(),
                     McSlimeBlocks.HARMONIZER_RED.get(),
                     McSlimeBlocks.HARMONIZER_VIOLET.get(),
-                    McSlimeBlocks.HARMONIZER_EMERALD.get()
+                    McSlimeBlocks.HARMONIZER_EMERALD.get(),
+                    McSlimeBlocks.LABYRINTH_BELL_LAMP.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PrismaCoreTrophyBlockEntity>> PRISMA_CORE_TROPHY =
@@ -286,6 +287,9 @@ public final class McSlimeBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.BellProgressBlockEntity>> BELL_PROGRESS =
+            BLOCK_ENTITIES.register("bell_progress", () -> new BlockEntityType<>(com.pryuan.mcslime.block.BellProgressBlockEntity::new, McSlimeBlocks.LABYRINTH_PIPE_LIGHT.get()));
 
     /** The round door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity>> LABYRINTH_ROUND_DOOR =

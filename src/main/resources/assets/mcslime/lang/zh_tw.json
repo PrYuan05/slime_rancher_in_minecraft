@@ -2161,5 +2161,8 @@
   "block.mcslime.polaricherry_stairs": "極地櫻桃階梯",
   "block.mcslime.polaricherry_slab": "極地櫻桃半磚",
   "block.mcslime.polaricherry_fence": "極地櫻桃柵欄",
-  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門"
+  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門",
+  "block.mcslime.labyrinth_bell_lamp": "大鐘提示燈",
+  "block.mcslime.labyrinth_pipe_light": "水管牆進度燈",
+  "block.mcslime.bell_progress_of": "%s：%s"
 }

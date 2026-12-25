@@ -2161,5 +2161,8 @@
   "block.mcslime.polaricherry_stairs": "Polaricherry Stairs",
   "block.mcslime.polaricherry_slab": "Polaricherry Slab",
   "block.mcslime.polaricherry_fence": "Polaricherry Fence",
-  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate"
+  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate",
+  "block.mcslime.labyrinth_bell_lamp": "Bell Lamp",
+  "block.mcslime.labyrinth_pipe_light": "Pipe Wall Light",
+  "block.mcslime.bell_progress_of": "%s: %s"
 }

@@ -1302,6 +1302,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
+        registerLive(event, env, emptyStructure, "bell_lamp_lit_by_its_bell", FN_BELL_LAMP_LIT_BY_ITS_BELL.key());
+        register(event, env, emptyStructure, "bell_lamp_of_an_old_world", FN_BELL_LAMP_OF_AN_OLD_WORLD.key());
+        register(event, env, emptyStructure, "bell_lamp_by_hand", FN_BELL_LAMP_BY_HAND.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4505,6 +4508,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_LIT_BY_ITS_BELL =
+            TEST_FUNCTIONS.register("bell_lamp_lit_by_its_bell", () -> BellLampGameTests::litByItsBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("bell_lamp_of_an_old_world", () -> BellLampGameTests::ofAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_BY_HAND =
+            TEST_FUNCTIONS.register("bell_lamp_by_hand", () -> BellLampGameTests::byHand);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
