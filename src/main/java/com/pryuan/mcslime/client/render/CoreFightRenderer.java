@@ -150,6 +150,7 @@ public class CoreFightRenderer implements BlockEntityRenderer<CoreFightPropBlock
         Level level = be.getLevel();
         double now = level == null ? 0 : level.getGameTime() + partialTick;
         Look l = LOOKS.computeIfAbsent(be, k -> new Look());
+        if (now < l.last && now > l.last - 5) now = l.last;         // the server may put the client's clock back a tick: what grows then waits, instead of twitching
         float gone = Double.isNaN(l.last) ? 0 : (float) Mth.clamp((now - l.last) / 20, 0, 0.25);
         l.last = now;
         BlockState st = be.getBlockState();
