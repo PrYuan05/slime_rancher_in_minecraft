@@ -242,7 +242,7 @@ def frames():
     The three lamps join it: each outer quarter round to the arch, and the arch's top to the copper line. Without them the quarter rounds
     end in the air (user 2026-12-25), so they stand in the nbt, dull; the door lights them"""
     upper = lambda cx, cy: cy > 2
-    brass(7, (CX, 113, 20), 'south', upper, 1)
+    brass(7, (CX, 113, 20), 'south', upper, 2)                                          # its feet stand on the main bridge's deck, which leaves them the place
     brass(7, (CX, 113, 16), 'north', upper, 2)
     brass(7, (60, 110, 20), 'south', lambda cx, cy: cx < 3 and cy > 3)
     brass(7, (66, 110, 20), 'south', lambda cx, cy: cx > 3 and cy > 3)
