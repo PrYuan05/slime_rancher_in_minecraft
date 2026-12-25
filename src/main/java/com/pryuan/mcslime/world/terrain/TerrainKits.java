@@ -679,8 +679,9 @@ public final class TerrainKits {
          * @param keep {x, z, radius} of the buildings whose ground stays as it is
          * @param mountains {x, z, foot radius, height over the meadow}
          * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
          */
-        public RainbowFields withCrags(double[][] keep, double[][] mountains, double[][] ridges) {
+        public RainbowFields withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
             EmberCrags.Land land = new EmberCrags.Land() {
                 @Override
                 public double plateau(double x, double z) {
@@ -702,6 +703,11 @@ public final class TerrainKits {
                         if (landAt(px, pz) < 0.8 || highT(wx(px, pz), wz(px, pz)) > 0.02) d = Math.min(d, r - 3);
                     }
                     return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
                 }
             };
             java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();

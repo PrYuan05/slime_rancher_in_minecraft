@@ -139,7 +139,7 @@ public final class ArchipelagoTerrain {
         // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
         ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
                 .withSpawnPlateau(ArchipelagoTopology.PLATEAU_X, ArchipelagoTopology.PLATEAU_Z, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0)
-                .withCrags(FIELDS_KEEP, FIELDS_MOUNTAINS, FIELDS_RIDGES);
+                .withCrags(FIELDS_KEEP, FIELDS_MOUNTAINS, FIELDS_RIDGES, share(Zone.RAINBOW_FIELDS));
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
