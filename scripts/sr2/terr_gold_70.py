@@ -140,6 +140,11 @@ def frames():
         m = (a + b) / 2
         if 369 < m[0] < 398 and -28 < m[2] < 3.5 and 142 < m[1] < 156.6 and not skip.search(t['path']) and not (t['kind'].startswith('ring') and np.hypot(m[0] - CX, m[2] - CZ) < 3):
             use.append(t)
+    for t in use:                                                                            # the two bows over the door: flatter, or their top is behind the leaning glass
+        if t['kind'].startswith('arch0') and t['at'][2] < -24.2 and t['at'][1] > 150:
+            low = min(trim.ends(t)[k][1] for k in (0, 1))
+            t['at'][1] = low + (t['at'][1] - low) * .7
+            t['m'][1] = [v * .7 for v in t['m'][1]]
     was = len(trim.WAITING)
     foyer.lay_trims(use, [(142, 143.7, FEET)], lambda t, m: np.array([0, 0, 1.1]) if m[2] < -24.2 else None)
     trim.WAITING[was:] = [(*w[:3], 'brass' if w[3] == 'copper' else w[3], w[4]) for w in trim.WAITING[was:]]
