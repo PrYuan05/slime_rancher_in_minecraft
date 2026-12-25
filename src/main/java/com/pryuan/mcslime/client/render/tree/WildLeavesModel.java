@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A wild tree's leaf block: leaves shaped by the trunk and the leaves near ({@link LeafShape.Style#WILD}) in place of the cube.
  * Where {@code shaped} says no (the leaves on the walls and floors of the Grey Labyrinth, whose buildings use the same blocks) it is the
- * old model and nothing else.
+ * old model with a few leaves sticking out of it ({@link WallLeaves}).
  *
  * @param dense the block lets no light through, so its own place is dark: each leaf is lit from the open side it lies on
  */
@@ -30,6 +30,8 @@ record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, bo
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
         if (!shaped.getAsBoolean()) {
             original.collectParts(level, pos, state, random, parts);
+            Sided wall = wall(level, pos);
+            if (wall != null) parts.add(wall);
             return;
         }
         CrownCells cells = CrownCells.at(level, pos, LeafShape.Style.WILD);
@@ -48,6 +50,24 @@ record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, bo
         Sided sided = sided(leaves, cells.shape, at, original.particleMaterial());
         cells.fruit.put(cell, sided);
         parts.add(sided);
+    }
+
+    /** The leaves of a block that stays a cube, each lit from the side it comes out of. */
+    private @Nullable Sided wall(BlockAndTintGetter level, BlockPos pos) {
+        BlockPos.MutableBlockPos beside = new BlockPos.MutableBlockPos();
+        BlockState below = level.getBlockState(beside.setWithOffset(pos, Direction.DOWN));
+        List<WallLeaves.Leaf> leaves = WallLeaves.of(0, 0, 0, pos.asLong(), side -> level.getBlockState(beside.setWithOffset(pos, SIDES[side])).isAir(),
+                !below.isAir() && (WildTrees.kind(below) & LeafShape.Cells.KIND) != LeafShape.Cells.LEAF);
+        if (leaves.isEmpty()) return null;
+        List<BakedQuad> all = new ArrayList<>();
+        List<List<BakedQuad>> sides = new ArrayList<>();
+        for (int f = 0; f < 7; f++) sides.add(new ArrayList<>());
+        for (WallLeaves.Leaf l : leaves) for (boolean back : new boolean[] {false, true}) {
+            BakedQuad q = FruitLeavesModel.quad(l.face(), BlockPos.ZERO, back, leaf);
+            all.add(q);
+            sides.get(SIDES[l.side()].ordinal()).add(q);
+        }
+        return new Sided(all, sides, original.particleMaterial());
     }
 
     static Sided sided(List<BakedQuad> leaves, LeafShape shape, BlockPos at, Material.Baked particle) {
@@ -104,7 +124,7 @@ record WildLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf, bo
 
     @Override
     public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-        return shaped.getAsBoolean() ? null : original.createGeometryKey(level, pos, state, random);
+        return null;     // no two blocks have the same leaves
     }
 
     @Override
